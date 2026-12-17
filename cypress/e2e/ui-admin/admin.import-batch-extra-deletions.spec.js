@@ -9,10 +9,11 @@ describe("An administrator sees what else removing an import batch deletes", () 
     const fileName = `warn-batch-${stamp}.csv`;
     let personId;
     let familyId;
+    let staleReviewUrl;
 
     const openReview = () => {
         cy.visit("/admin/import/batches");
-        cy.contains("#importBatches tbody th", fileName).closest("tr").contains("Review Batch").click();
+        cy.contains("#importBatches tbody th", fileName).closest("tr").contains("Check Import").click();
         cy.location("pathname").should("match", /\/admin\/import\/batches\/\d+$/);
     };
 
@@ -52,7 +53,7 @@ describe("An administrator sees what else removing an import batch deletes", () 
 
         openReview();
         cy.get("#importBatchExtraDeletions").should("not.exist");
-        cy.get('#importBatchRemovalCounts [data-kind="people"]').should("have.text", "1");
+        cy.get('#importBatchCounts tr[data-kind="people"] [data-count="landed"]').should("have.text", "1");
 
         cy.location("pathname").then((pathname) => {
             const batchId = Number(pathname.match(/(\d+)$/)[1]);
@@ -83,12 +84,15 @@ describe("An administrator sees what else removing an import batch deletes", () 
                     }).then((response) => {
                         expect(response.status).to.eq(303);
                         expect(response.headers.location).to.include(`/admin/import/batches/${batchId}`);
+                        staleReviewUrl = response.headers.location;
                     });
                 });
             });
         });
 
-        openReview();
+        cy.then(() => {
+            cy.visit(staleReviewUrl);
+        });
         cy.contains('[role="alert"]', "The records in this import batch changed.").should("be.visible");
         cy.get("#importBatchExtraDeletions").should("be.visible");
         cy.get(`#importBatchExtraDeletions [data-username="${userName}"]`).should("be.visible");
@@ -99,12 +103,12 @@ describe("An administrator sees what else removing an import batch deletes", () 
         cy.request("POST", `/api/people/properties/person/${personId}/1`, { value: "Uses a cane" })
             .its("status").should("eq", 200);
 
-        cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+        cy.visit(`/people/person/${personId}/edit`);
         cy.get("textarea#c3").type("Seminary");
         cy.get('button[name="PersonSubmit"]').click();
         cy.get("#person-profile-header").should("be.visible");
 
-        cy.visit(`/FamilyEditor.php?FamilyID=${familyId}`);
+        cy.visit(`/people/family/${familyId}/edit`);
         cy.get("input#c8").type("1998");
         cy.get('button[name="FamilySubmit"]').click();
         cy.get("#family-profile-header").should("be.visible");
@@ -113,7 +117,7 @@ describe("An administrator sees what else removing an import batch deletes", () 
         cy.get(`#importBatchExtraDeletions [data-username="${userName}"]`).should("be.visible");
         cy.get('#importBatchExtraDeletions [data-kind="custom_values"]').should("have.text", "2");
         cy.get('#importBatchExtraDeletions [data-kind="later_properties"]').should("have.text", "1");
-        cy.get('#importBatchRemovalCounts [data-kind="properties"]').should("not.exist");
+        cy.get('#importBatchCounts tr[data-kind="properties"] [data-count="landed"]').should("not.exist");
 
         // A new login writes an account note, and the new-account email writes a log row. Both block removal.
         cy.then(() => clearPersonHistory([personId], [familyId]));
