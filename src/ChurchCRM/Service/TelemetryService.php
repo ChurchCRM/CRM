@@ -539,15 +539,21 @@ class TelemetryService
         self::capture('install_failed', $properties, $installId);
     }
 
-    /** Report a completed setup that proceeded past failed system checks, by their fixed check ids. */
+    /** Report a completed setup that proceeded past failed system checks, by their fixed English names. */
     public static function captureSetupChecksBypassed(array $reportedChecks): void
     {
-        $checkIds = array_map(
-            static fn (Prerequisite $check): string => $check->getId(),
-            array_merge(AppIntegrityService::getApplicationPrerequisites(), AppIntegrityService::getFilesystemPrerequisites())
-        );
-        $checkIds[] = 'release-check';
-        $failedChecks = array_values(array_filter($checkIds, static fn (string $id): bool => in_array($id, $reportedChecks, true)));
+        $checks = array_merge(AppIntegrityService::getApplicationPrerequisites(), AppIntegrityService::getFilesystemPrerequisites());
+        $reported = static fn (string $value): bool => in_array($value, $reportedChecks, true);
+        $failedChecks = [];
+        foreach ($checks as $check) {
+            // The setup page sends check ids; older pages sent the shown name.
+            if ($reported($check->getId()) || $reported($check->getName()) || $reported($check->getTelemetryName())) {
+                $failedChecks[] = $check->getTelemetryName();
+            }
+        }
+        if ($reported('release-check') || $reported('Release check')) {
+            $failedChecks[] = 'Release check';
+        }
         if ($failedChecks === [] || ($installId = self::installId()) === null) {
             return;
         }

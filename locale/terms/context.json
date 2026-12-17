@@ -1,8 +1,23 @@
 {
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:500"
+  ],
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": [
     "src/finance/views/reports/giving-statements.php:96"
   ],
+  "Copy downloaded.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1376"
+  ],
+  "Download Copy": [
+    "src/finance/views/receipts/detail.php:51"
+  ],
+  "For the donor: every page is marked as a copy, not a second receipt.": [
+    "src/finance/views/receipts/detail.php:51"
+  ],
   "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": [
     "src/finance/views/reports/giving-statements.php:96"
+  ],
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:504"
   ]
 }

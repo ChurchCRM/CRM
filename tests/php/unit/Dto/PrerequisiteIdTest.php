@@ -11,7 +11,7 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 
 SystemURLs::init('', [], APP_ROOT);
 
-// Setup rows and telemetry key checks by id, so each id must be unique and must not change with the language.
+// The setup page keys its rows and failed-check report by id, so each id must be unique and must not change with the language.
 $checks = array_merge(AppIntegrityService::getApplicationPrerequisites(), AppIntegrityService::getFilesystemPrerequisites());
 $ids = array_map(fn ($check): string => $check->getId(), $checks);
 
