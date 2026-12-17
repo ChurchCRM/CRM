@@ -7916,5 +7916,22 @@
   "Same email address: {{value}}": "Sama sähköpostiosoite: {{value}}",
   "Same phone number: {{value}}": "Sama puhelinnumero: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Etu on mitä tahansa, mitä lahjoittaja sai lahjasta vastineeksi, kuten illallinen, tapahtumalippu tai tavara.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Jätä tämä valitsematta, jos johonkin lahjaan liittyi sellainen, tai jos kyse oli rahasta poiketen tavaroista, osakkeista tai palveluista."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Jätä tämä valitsematta, jos johonkin lahjaan liittyi sellainen, tai jos kyse oli rahasta poiketen tavaroista, osakkeista tai palveluista.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Peruutettua kuittia ei anneta uudelleen. Lataa sen alkuperäinen kappale arkistoosi tai anna lahjoittajalle sen korvaava kuitti.",
+  "A registration can include at most %d family members.": "Rekisteröinti voi sisältää enintään %d perheenjäsentä.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Pyydä palveluntarjoajaltasi MySQL %1$s+ tai MariaDB %2$s+, suositeltuja versioita.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Varainkeruuta ei voi poistaa: %d ostajanumeroa on vielä määritetty. Tyhjennä ostajanumerot ensin.",
+  "Copy downloaded.": "Kopio ladattu.",
+  "Copy this address now. It cannot be shown again.": "Kopioi tämä osoite nyt. Sitä ei voi näyttää uudelleen.",
+  "Download Copy": "Lataa kopio",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Lahjoittajalle: jokainen sivu on merkitty kopioksi, ei toiseksi kuitiksi.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Tässä alkuperäisessä on lomakekenttiä tai huomautuksia, jotka kopio jättäisi pois. Anna lahjoittajalle sen sijaan tuloste alkuperäisestä.",
+  "Too many registrations from this IP address": "Liian monta rekisteröintiä tästä IP-osoitteesta",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Kalenterisi osoitetta ei voi näyttää uudelleen. Saadaksesi uuden, nollaa linkki. Vanha osoite lakkaa toimimasta heti.",
+  "Related families": "Sukulaisperheet",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Ryhmässä olevia henkilöitä varten avaa kyseinen ryhmä ja vie sen jäsenluettelo CSV-tiedostona.",
+  "History such as tags and attendance cannot be imported from this screen.": "Historiaa, kuten tunnisteita ja läsnäoloa, ei voi tuoda tältä näytöltä.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Viimeisten 30 päivän aikana kirjautuneiden tilien määrä vaihteluvälinä (1, 2-5, 6+)",
+  "Split across %d funds": "Jaettu %d rahaston kesken",
+  "Understand team size": "Ymmärrä tiimin koko"
 }

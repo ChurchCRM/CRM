@@ -7916,5 +7916,22 @@
   "Same email address: {{value}}": "Sama e-posti aadress: {{value}}",
   "Same phone number: {{value}}": "Sama telefoninumber: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Eelis on kõik, mida annetaja kingituse eest tagasi sai, näiteks õhtusöök, ürituse pilet või kaup.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Jätke see märkimata, kui mõne kingitusega kaasnes midagi sellist või kui tegu oli raha asemel kaupade, aktsiate või teenustega."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Jätke see märkimata, kui mõne kingitusega kaasnes midagi sellist või kui tegu oli raha asemel kaupade, aktsiate või teenustega.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Tühistatud kviitungit ei väljastata uuesti. Laadige selle originaal oma arhiivi alla või andke annetajale selle asendus.",
+  "A registration can include at most %d family members.": "Registreerimine võib hõlmata kuni %d pereliiget.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Paluge oma majutusteenuse pakkujalt MySQL %1$s+ või MariaDB %2$s+, soovitatud versioone.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Korjandust ei saa kustutada: %d ostjanumbrit on endiselt määratud. Eemaldage kõigepealt ostjanumbrid.",
+  "Copy downloaded.": "Koopia on alla laaditud.",
+  "Copy this address now. It cannot be shown again.": "Kopeerige see aadress kohe. Seda ei saa uuesti näidata.",
+  "Download Copy": "Laadi koopia alla",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Annetajale: iga leht on märgitud koopiana, mitte teise kviitungina.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Sellel originaalil on vormivälju või märkusi, mille koopia jätaks välja. Andke annetajale selle asemel originaali väljatrükk.",
+  "Too many registrations from this IP address": "Sellest IP-aadressist on liiga palju registreerimisi",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Teie kalendri aadressi ei saa uuesti näidata. Uue saamiseks lähtestage link. Vana aadress lakkab kohe töötamast.",
+  "Related families": "Seotud perekonnad",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Grupis olevate inimeste jaoks avage see grupp ja eksportige selle liikmete nimekiri CSV-failina.",
+  "History such as tags and attendance cannot be imported from this screen.": "Ajalugu, nagu silte ja kohalolekut, ei saa sellelt ekraanilt importida.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Viimase 30 päeva jooksul sisse logitud kontode arv vahemikuna (1, 2-5, 6+)",
+  "Split across %d funds": "Jaotatud %d fondi vahel",
+  "Understand team size": "Meeskonna suuruse mõistmine"
 }
