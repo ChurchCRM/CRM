@@ -33,6 +33,30 @@ class EnvelopeService
     }
 
     /**
+     * Whether saving this switch turns person envelopes on.
+     * They are on only while both switches are on. The value uses boolval(),
+     * the same reading as SystemConfig::getBooleanValue().
+     */
+    public static function activatingPersonEnvelopes(string $setting, mixed $value): bool
+    {
+        if ($setting !== 'bUseDonationEnvelopes' && $setting !== 'bPersonEnvelopeNumbers') {
+            return false;
+        }
+        $donationOn = SystemConfig::getBooleanValue('bUseDonationEnvelopes');
+        $personOn = SystemConfig::getBooleanValue('bPersonEnvelopeNumbers');
+        if ($donationOn && $personOn) {
+            return false;
+        }
+        if ($setting === 'bUseDonationEnvelopes') {
+            $donationOn = boolval($value);
+        } else {
+            $personOn = boolval($value);
+        }
+
+        return $donationOn && $personOn;
+    }
+
+    /**
      * Why person envelopes cannot be turned on, or null when every positive
      * number belongs to one person, one family, or only to families.
      * Two families may share a number. A person may not share one with

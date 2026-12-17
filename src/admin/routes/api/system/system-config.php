@@ -126,10 +126,7 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
         }
     }
 
-    if ($configName === 'bPersonEnvelopeNumbers'
-        && !SystemConfig::getBooleanValue('bPersonEnvelopeNumbers')
-        && in_array((string) $value, ['1', 'true'], true)
-    ) {
+    if (EnvelopeService::activatingPersonEnvelopes($configName, $value)) {
         $conflicts = EnvelopeService::sharedGiverConflicts();
         if ($conflicts !== null) {
             return SlimUtils::renderErrorJSON($response, $conflicts, [], 400, null, $request);
