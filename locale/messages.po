@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 17:51+0000\n"
+"POT-Creation-Date: 2026-12-17 03:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -705,6 +705,9 @@ msgid "A calendar ID must be a number."
 msgstr ""
 
 msgid "A calendar event"
+msgstr ""
+
+msgid "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement."
 msgstr ""
 
 msgid "A change of your email address was requested"
@@ -4776,6 +4779,9 @@ msgstr ""
 msgid "Copy Members to Group"
 msgstr ""
 
+msgid "Copy downloaded."
+msgstr ""
+
 msgid "Copy error message"
 msgstr ""
 
@@ -6090,6 +6096,9 @@ msgid "Download CSV"
 msgstr ""
 
 msgid "Download CSV Template"
+msgstr ""
+
+msgid "Download Copy"
 msgstr ""
 
 #. plugin:openlp:link:3:label
@@ -8449,6 +8458,9 @@ msgid ""
 "- Links must use http:// or https:// protocols\n"
 "- HTML tags are not allowed in names or URLs\n"
 "- All input is validated and sanitized"
+msgstr ""
+
+msgid "For the donor: every page is marked as a copy, not a second receipt."
 msgstr ""
 
 msgid "For this many days after installation, administrators sign in to the Setup Dashboard. Set to 0 to turn it off."
@@ -20681,6 +20693,9 @@ msgid "This occurrence has been canceled"
 msgstr ""
 
 msgid "This occurrence has its own staffing needs, set apart from its schedule."
+msgstr ""
+
+msgid "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead."
 msgstr ""
 
 msgid "This page allows you to permanently erase all data in the ChurchCRM database. This action cannot be undone."
