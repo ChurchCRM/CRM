@@ -123,22 +123,14 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       CYPRESS_INSTALL_BINARY: '0'
-    services:
-      database:
-        image: mariadb:10.11
-        env:
-          MARIADB_ROOT_PASSWORD: php-test-password
-          MARIADB_ROOT_HOST: '%'
-        ports:
-          - 3306/tcp
-        options: >-
-          --health-cmd="mariadb-admin ping -h127.0.0.1 -uroot -pphp-test-password --silent"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=30
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    # A service container is pulled before any step, and that pull sends the
+    # hosted runner's Docker Hub login. Start the database here instead.
+    - name: Start MariaDB
+      run: node scripts/ci/start-service-database.js --image mariadb:10.11
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -150,10 +142,14 @@ jobs:
     - name: Database and HTTP regressions
       env:
         PHP_TEST_DISPOSABLE_DB: '1'
-        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=${{ job.services.database.ports[3306] }}
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
         UPGRADE_TEST_USER: root
         UPGRADE_TEST_PASSWORD: php-test-password
       run: npm run test:php:integration -- --junit
+
+    - name: Stop MariaDB
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
 
   build:
     name: PHP 8.4 and 8.5 images

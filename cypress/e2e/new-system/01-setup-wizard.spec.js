@@ -461,7 +461,7 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('stops install when the database is older than the minimum', () => {
-            const message = 'Your database (MySQL 5.7.44) is older than ChurchCRM can install or upgrade. Move it to MySQL 8.0 or newer, or MariaDB 10.6 or newer, first. ChurchCRM left the database unchanged.';
+            const message = 'Your database (MySQL 5.7.44) is older than ChurchCRM can install or upgrade. Move it to MySQL 8.0 or newer, or MariaDB 10.6 or newer, first. ChurchCRM left the database unchanged. Ask your host for MySQL 8.4+ or MariaDB 10.11+, the recommended versions.';
             cy.intercept('POST', /\/setup\/?$/, {
                 valid: true,
                 correct: false,
