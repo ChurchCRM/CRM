@@ -1,5 +1,32 @@
 {
-  "PhotoBook": [
-    "src/templates/reports/photo-book.html.twig:18"
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:500"
+  ],
+  "A registration can include at most %d family members.": [
+    "src/api/routes/public/public-register.php:125"
+  ],
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": [
+    "src/ChurchCRM/Service/DatabaseVersionService.php:112"
+  ],
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": [
+    "src/ChurchCRM/Service/FundRaiserService.php:427"
+  ],
+  "Copy downloaded.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1376"
+  ],
+  "Download Copy": [
+    "src/finance/views/receipts/detail.php:51"
+  ],
+  "For the donor: every page is marked as a copy, not a second receipt.": [
+    "src/finance/views/receipts/detail.php:51"
+  ],
+  "Related families": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:698"
+  ],
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:504"
+  ],
+  "Too many registrations from this IP address": [
+    "src/api/routes/public/public-register.php:44"
   ]
 }
