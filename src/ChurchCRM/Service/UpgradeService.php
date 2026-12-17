@@ -24,7 +24,7 @@ class UpgradeService
 {
     private const ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
 
-    public static function upgradeDatabaseVersion(?bool $oneScriptPerRequest = null): bool
+    public static function upgradeDatabaseVersion(?bool $oneScriptPerRequest = null, bool $runHeldCutover = false): bool
     {
         $logger = LoggerUtils::getAppLogger();
         
@@ -144,6 +144,17 @@ class UpgradeService
                                 $failureReason = 'script_interrupted';
                                 throw new \RuntimeException("Upgrade file $dbScript failed or was interrupted. Check the server logs and repair or restore the database before retrying.");
                             }
+                            // The cutover release is finished by an administrator in the upgrade wizard.
+                            // Later scripts stay on the automatic path.
+                            if (self::isHeldScript($dbScript, $runHeldCutover)) {
+                                if (session_status() !== PHP_SESSION_ACTIVE) {
+                                    @session_start();
+                                }
+                                $_SESSION['dbUpgradeHeld'] = true;
+                                unset($_SESSION['dbUpgradePending']);
+
+                                return false;
+                            }
                             if ($oneScriptPerRequest && $scriptsThisRequest === 1) {
                                 return false;
                             }
@@ -243,6 +254,15 @@ class UpgradeService
                 SchemaRebuildLock::release();
             }
         }
+    }
+
+    /**
+     * The permission cutover waits for the upgrade wizard. Every other script,
+     * including scripts shipped after this release, keeps the automatic path.
+     */
+    public static function isHeldScript(string $script, bool $runHeldCutover = false): bool
+    {
+        return $script === RoleCutover::SCRIPT_PATH && !$runHeldCutover;
     }
 
     /**

@@ -188,10 +188,19 @@ class Bootstrapper
                     }
                     self::$initialized = true;
                     return;
+                } elseif (!empty($_SESSION['dbUpgradeHeld'])) {
+                    self::stopForCutoverWizard();
+
+                    return;
                 } else {
                     try {
                         self::$bootStrapLogger->info("Auto-upgrading database from $dbVersion to $softwareVersion");
                         if (!UpgradeService::upgradeDatabaseVersion(true)) {
+                            if (!empty($_SESSION['dbUpgradeHeld'])) {
+                                self::stopForCutoverWizard();
+
+                                return;
+                            }
                             $_SESSION['dbUpgradePending'] = true;
                             $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
                             if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
@@ -208,6 +217,11 @@ class Bootstrapper
                         return;
                     } catch (\Throwable $e) {
                         if ($e->getCode() === 409) {
+                            if (!empty($_SESSION['dbUpgradeHeld'])) {
+                                self::stopForCutoverWizard();
+
+                                return;
+                            }
                             $_SESSION['dbUpgradePending'] = true;
                             $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
                             if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
@@ -546,6 +560,58 @@ class Bootstrapper
         if (SchemaRebuildLock::isHeld()) {
             self::gettingReady();
         }
+    }
+
+    /**
+     * Staff stay on the maintenance page. Sign-in and the wizard stay open so an
+     * administrator can take the backup and finish the cutover.
+     */
+    private static function stopForCutoverWizard(): void
+    {
+        if (PHP_SAPI === 'cli') {
+            self::$bootStrapLogger->info('Database upgrade is waiting for an administrator to finish the permission cutover.');
+            self::$initialized = true;
+
+            return;
+        }
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            @session_start();
+        }
+        $_SESSION['dbUpgradeHeld'] = true;
+        unset($_SESSION['dbUpgradePending']);
+
+        if (self::cutoverWizardAllowsRequest()) {
+            self::$initialized = true;
+
+            return;
+        }
+        RedirectUtils::redirect('external/system/db-upgrade');
+    }
+
+    private static function cutoverWizardAllowsRequest(): bool
+    {
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+        $path = rtrim($path, '/') ?: '/';
+        $root = rtrim((string) SystemURLs::getRootPath(), '/');
+        $allowed = [
+            '/external/system/db-upgrade',
+            '/external/system/db-upgrade/backup',
+            '/external/system/db-upgrade/finish',
+            '/session',
+            '/session/begin',
+            '/session/end',
+            '/session/two-factor',
+            '/account/password',
+            '/account/2fa',
+            '/login',
+        ];
+        foreach ($allowed as $suffix) {
+            if ($path === $root . $suffix) {
+                return true;
+            }
+        }
+
+        return str_starts_with($path, $root . '/external/system/db-upgrade/download/');
     }
 
     /**

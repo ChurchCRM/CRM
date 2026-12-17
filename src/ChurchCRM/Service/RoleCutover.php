@@ -137,7 +137,9 @@ class RoleCutover
         );
         foreach (self::PERMISSION_COLUMNS as $column) {
             $statement->execute(['user_usr', $column]);
-            if ($statement->fetchColumn() !== false) {
+            $name = $statement->fetchColumn();
+            $statement->closeCursor();
+            if ($this->resultHasRow($name)) {
                 $present[] = $column;
             }
         }
@@ -149,8 +151,20 @@ class RoleCutover
     {
         $statement = $db->prepare('SELECT 1 FROM role_audit_rau WHERE rau_Action = ? LIMIT 1');
         $statement->execute([self::COMMITTED_ACTION]);
+        $marker = $statement->fetchColumn();
+        $statement->closeCursor();
 
-        return $statement->fetchColumn() !== false;
+        return $this->resultHasRow($marker);
+    }
+
+    /**
+     * Propel's statement wrapper casts PDO's false (no row) to an empty string,
+     * and PDO can return the integer 1 for SELECT 1. Either value is a row.
+     * The upgrade script uses the Propel connection, so an empty string is not.
+     */
+    private function resultHasRow(mixed $value): bool
+    {
+        return $value !== false && $value !== null && $value !== '';
     }
 
     private function seedBuiltinRoles(PDO|ConnectionInterface $db): void
