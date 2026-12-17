@@ -10,6 +10,8 @@
  * (injected by attendance-tab.php) — no inline <script> needed.
  */
 
+import { escapeHtml } from "../utils/escape-html";
+
 /**
  * Sentinel used as the <option> value for attendance records whose
  * eventTypeId is null. Must be a non-empty string that cannot collide
@@ -152,15 +154,6 @@ function formatTime(isoString: string | null): string {
 }
 
 /**
- * Escape HTML special characters to prevent XSS.
- */
-function esc(value: string): string {
-  const div = document.createElement("div");
-  div.appendChild(document.createTextNode(value));
-  return div.innerHTML;
-}
-
-/**
  * Render the attendance table body with optional filtering applied.
  *
  * Date-range filter compares the raw YYYY-MM-DD date prefix of `eventStart`
@@ -206,16 +199,16 @@ function renderTable(
 
     // Use eventUrl from the API response (server-computed, correct path)
     const eventCell = `<td>
-      <a href="${esc(rec.eventUrl)}" class="fw-semibold">
-        ${esc(rec.eventTitle)}
+      <a href="${escapeHtml(rec.eventUrl)}" class="fw-semibold">
+        ${escapeHtml(rec.eventTitle)}
       </a>
-      ${rec.eventInactive ? `<span class="badge bg-secondary ms-1">${esc(i18n.inactive)}</span>` : ""}
+      ${rec.eventInactive ? `<span class="badge bg-secondary ms-1">${escapeHtml(i18n.inactive)}</span>` : ""}
     </td>`;
 
-    const typeCell = `<td><span class="text-body-secondary">${esc(rec.eventTypeName)}</span></td>`;
-    const dateCell = `<td>${esc(formatDate(rec.eventStart))}</td>`;
-    const checkinCell = `<td>${rec.checkinDate ? esc(formatTime(rec.checkinDate)) : '<span class="text-body-secondary">—</span>'}</td>`;
-    const checkoutCell = `<td>${rec.checkoutDate ? esc(formatTime(rec.checkoutDate)) : '<span class="text-body-secondary">—</span>'}</td>`;
+    const typeCell = `<td><span class="text-body-secondary">${escapeHtml(rec.eventTypeName)}</span></td>`;
+    const dateCell = `<td>${escapeHtml(formatDate(rec.eventStart))}</td>`;
+    const checkinCell = `<td>${rec.checkinDate ? escapeHtml(formatTime(rec.checkinDate)) : '<span class="text-body-secondary">—</span>'}</td>`;
+    const checkoutCell = `<td>${rec.checkoutDate ? escapeHtml(formatTime(rec.checkoutDate)) : '<span class="text-body-secondary">—</span>'}</td>`;
 
     tr.innerHTML = eventCell + typeCell + dateCell + checkinCell + checkoutCell;
     tbody.appendChild(tr);
