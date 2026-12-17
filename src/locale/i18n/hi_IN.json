@@ -6423,8 +6423,6 @@
   "No — different donors; handle outside this feature": "नहीं — भिन्न दाता; इसे इस सुविधा के बाहर संभालें",
   "Nobody in the %s family can sign in to the member portal under the current sign-in rule.": "वर्तमान साइन-इन नियम के तहत %s परिवार का कोई भी व्यक्ति सदस्य पोर्टल में साइन इन नहीं कर सकता।",
   "Not ready to issue Canadian receipts. Still missing": "कनाडाई रसीदें जारी करने के लिए तैयार नहीं। अभी भी गुम है",
-  "Official Receipt / Reçu officiel": "Official Receipt / Reçu officiel",
-  "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu": "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu",
   "Private giving-statement signature asset identifier. Managed by signature upload.": "निजी दान-विवरण हस्ताक्षर संपत्ति पहचानकर्ता। हस्ताक्षर अपलोड द्वारा प्रबंधित।",
   "Properties / Assignments": "गुण / असाइनमेंट",
   "Property deleted": "गुण हटाया गया",
@@ -6891,7 +6889,6 @@
   "Existing Family": "मौजूदा परिवार",
   "Family match value": "परिवार मिलान मान",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "जब आप उनकी समीक्षा कर रहे थे तब परिवार मिलान बदल गए। जारी रखने से पहले अपडेट किए गए मिलानों की समीक्षा करें।",
-  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": "SimpleChurchCRM Pledges के लिए, Pledge Start, Pledge End, Frequency, और Pledged Amount का उपयोग करें। आप पूरी फ़ाइल के लिए एक निधि चुन सकते हैं।",
   "Frequency": "आवृत्ति",
   "Funds Created": "बनाई गई निधियाँ",
   "Funds on skipped records only": "केवल छोड़े गए रिकॉर्ड पर निधियाँ",
@@ -7134,7 +7131,6 @@
   "Groups to Create": "बनाए जाने वाले समूह",
   "Head of Household": "परिवार के मुखिया",
   "Import Group Rosters": "समूह सूचियाँ आयात करें",
-  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": "SimpleChurchCRM Giving Detail में, तिथि और राशि को दान से और श्रेणी या अभियान को फंड से मैप करें।",
   "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": "समूह का नाम और व्यक्ति की बाहरी व्यक्ति आईडी या पहला और अंतिम नाम शामिल करें। यदि आपके पास भूमिका कॉलम है तो उसे जोड़ें।",
   "Map each import field to one CSV column.": "प्रत्येक आयात फ़ील्ड को एक CSV कॉलम से मैप करें।",
   "Map the first and last name columns before previewing groups.": "समूहों का पूर्वावलोकन करने से पहले पहले और अंतिम नाम के कॉलम मैप करें।",
@@ -7915,5 +7911,12 @@
   "Sibling Family": "भाई-बहन का परिवार",
   "These families are already related": "ये परिवार पहले से ही संबंधित हैं",
   "Unknown relationship type": "अज्ञात संबंध प्रकार",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "चुना गया परिवार इस परिवार के लिए क्या है। दूसरा परिवार इसका उल्टा दिखाता है, इसलिए बच्चे के परिवार का लिंक इस परिवार को उसके माता-पिता के परिवार के रूप में दिखाता है।"
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "चुना गया परिवार इस परिवार के लिए क्या है। दूसरा परिवार इसका उल्टा दिखाता है, इसलिए बच्चे के परिवार का लिंक इस परिवार को उसके माता-पिता के परिवार के रूप में दिखाता है।",
+  "PhotoBook": "फ़ोटोबुक",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "कोई उपहार उस वर्ष का होता है जिसमें वह प्राप्त हुआ था। डाक से भेजा गया चेक उसकी डाक मुहर की तारीख से गिना जाता है, इसलिए सुनिश्चित करें कि दिसंबर की डाक मुहर वाले और जनवरी में दर्ज किए गए चेकों पर डाक मुहर की तारीख दर्ज हो।",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "जाँच करें कि हस्ताक्षरकर्ता के रूप में छपा व्यक्ति वह है जिसे आपके धर्मार्थ संगठन ने आधिकारिक रसीदों पर हस्ताक्षर करने के लिए अधिकृत किया है, जैसे निदेशक या कोषाध्यक्ष।",
+  "Refund / adjustment": "धनवापसी / समायोजन",
+  "Same External Person ID: {{value}}": "वही बाहरी व्यक्ति ID: {{value}}",
+  "Same email address: {{value}}": "वही ईमेल पता: {{value}}",
+  "Same phone number: {{value}}": "वही फ़ोन नंबर: {{value}}"
 }

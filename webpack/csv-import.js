@@ -41,7 +41,7 @@ $(document).ready(() => {
       return;
     }
     setStatus("idle");
-    showMappingStep(data.token, data.headers, data.mappings, data.fields, data.sample);
+    showMappingStep(data.token, data.headers, data.mappings, data.fields, data.sample, data.samples);
     const $groupType = $("#import-group-type").val("").find("option:not(:first)").remove().end();
     for (const [id, name] of Object.entries(data.groupTypes ?? {})) {
       $groupType.append($("<option>").val(id).text(name));
@@ -268,7 +268,7 @@ $(document).ready(() => {
 
   function showDuplicateReview(duplicates) {
     const $rows = $("#duplicate-review-rows").empty();
-    for (const { line, name, exact, candidates } of duplicates) {
+    for (const { line, name, exact, nameFromSaved, candidates } of duplicates) {
       const $row = $("<tr>");
       for (const value of [line, name]) {
         $row.append($("<td>").addClass("text-break").text(value));
@@ -281,19 +281,30 @@ $(document).ready(() => {
         .attr("aria-label", i18next.t("Choose an action for row {{row}}", { row: line }))
         .append($("<option>").val("").text(i18next.t("Select an Action")));
       const actions = [];
-      for (const { id, name: matchedName, evidence } of candidates) {
+      for (const { id, name: matchedName, evidence, matchedOn } of candidates) {
         const person = i18next.t("{{name}} (person ID {{id}})", {
           name: matchedName,
           id,
           interpolation: { escapeValue: false },
         });
-        $matches.append($("<li>").addClass("text-break").text(`${person} · ${evidence}`));
+        // Literal keys so translation extraction finds each one.
+        const options = { value: evidence, interpolation: { escapeValue: false } };
+        const reasons = {
+          externalId: () => i18next.t("Same External Person ID: {{value}}", options),
+          email: () => i18next.t("Same email address: {{value}}", options),
+          phone: () => i18next.t("Same phone number: {{value}}", options),
+        };
+        const reason = reasons[matchedOn]?.() ?? evidence;
+        $matches.append($("<li>").addClass("text-break").text(`${person} · ${reason}`));
         actions.push([
           String(id),
           exact ? i18next.t("Update Existing Record") : i18next.t("Use existing record (person ID {{id}})", { id }),
         ]);
       }
-      actions.push(["both", i18next.t("Keep Both")]);
+      // A row with a blank name cell can only update the person its ID names.
+      if (!nameFromSaved) {
+        actions.push(["both", i18next.t("Keep Both")]);
+      }
       for (const [value, action] of actions) {
         const label = value === recommendation ? i18next.t("{{action}} (recommended)", { action }) : action;
         $select.append($("<option>").val(value).text(label));
@@ -485,7 +496,7 @@ function showImportError(xhr) {
 }
 
 // --- Mapping step ---
-function showMappingStep(token, headers, mappings, fields, sample) {
+function showMappingStep(token, headers, mappings, fields, sample, samples) {
   $("#upload-card").addClass("d-none");
   $("#mapping-card").removeClass("d-none");
 
@@ -506,7 +517,7 @@ function showMappingStep(token, headers, mappings, fields, sample) {
 
   headers.forEach((header) => {
     const mapped = mappings[header] || null;
-    const sampleValue = sample ? (sample[header] ?? "") : "";
+    const sampleValues = samples?.[header] ?? (sample?.[header] ? [sample[header]] : []);
     const rowClass = mapped ? "bg-success-lt" : "bg-warning-lt";
     const badge = mapped
       ? `<span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i>${i18next.t("Auto-mapped")}</span>`
@@ -533,7 +544,9 @@ function showMappingStep(token, headers, mappings, fields, sample) {
 
     const $row = $(`<tr class="${rowClass}">`);
     $("<td>").append($("<code>").text(header)).appendTo($row);
-    $("<td>").append($("<small>").addClass("text-muted").text(sampleValue)).appendTo($row);
+    $("<td>")
+      .append(sampleValues.map((value) => $("<small>").addClass("text-muted d-block text-break").text(value)))
+      .appendTo($row);
     $("<td>").html(badge).appendTo($row);
     $("<td>").append($select).appendTo($row);
 

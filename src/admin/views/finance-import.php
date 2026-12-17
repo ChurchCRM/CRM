@@ -103,12 +103,6 @@ $revision = $draft['revision'] ?? '';
                         <?php break;
                     case 2: ?>
                         <?php require __DIR__ . '/import-source-select.php'; ?>
-                        <?php if ($draft['mode'] !== 'Pledge'): ?>
-                            <p class="text-secondary"><?= gettext('In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.') ?></p>
-                        <?php endif; ?>
-                        <?php if ($draft['mode'] !== 'Payment'): ?>
-                            <p class="text-secondary"><?= gettext('For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.') ?></p>
-                        <?php endif; ?>
                         <?php if ($draft['mode'] === 'both'): ?>
                             <p class="text-secondary"><?= gettext('If your system exports separate files, import each file on its own or combine the records into one CSV and add a column with Payment or Pledge on each row.') ?></p>
                         <?php endif; ?>
