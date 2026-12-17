@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Rejesho / marekebisho",
   "Same External Person ID: {{value}}": "Kitambulisho sawa cha mtu wa nje: {{value}}",
   "Same email address: {{value}}": "Barua pepe sawa: {{value}}",
-  "Same phone number: {{value}}": "Nambari sawa ya simu: {{value}}"
+  "Same phone number: {{value}}": "Nambari sawa ya simu: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Faida ni chochote ambacho mtoaji alipata kama malipo ya zawadi, kama vile chakula cha jioni, tiketi ya tukio au bidhaa.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Acha hii bila tiki ikiwa zawadi yoyote ilikuja na kitu kama hicho, au ilikuwa bidhaa, hisa au huduma badala ya pesa."
 }

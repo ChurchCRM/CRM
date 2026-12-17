@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Refund / pagsasaayos",
   "Same External Person ID: {{value}}": "Parehong External Person ID: {{value}}",
   "Same email address: {{value}}": "Parehong email address: {{value}}",
-  "Same phone number: {{value}}": "Parehong numero ng telepono: {{value}}"
+  "Same phone number: {{value}}": "Parehong numero ng telepono: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Ang benepisyo ay anumang natanggap ng nagbigay kapalit ng regalo, tulad ng hapunan, tiket sa isang kaganapan o paninda.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Iwan itong walang tsek kung ang anumang regalo ay may kasamang ganoon, o kung ito ay mga kalakal, sapi o serbisyo sa halip na pera."
 }

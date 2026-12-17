@@ -7875,5 +7875,7 @@
   "Refund / adjustment": "Hoàn tiền / điều chỉnh",
   "Same External Person ID: {{value}}": "Cùng ID người bên ngoài: {{value}}",
   "Same email address: {{value}}": "Cùng địa chỉ email: {{value}}",
-  "Same phone number: {{value}}": "Cùng số điện thoại: {{value}}"
+  "Same phone number: {{value}}": "Cùng số điện thoại: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Lợi thế là bất cứ thứ gì người tặng nhận lại được cho món quà, chẳng hạn như một bữa tối, vé sự kiện hoặc hàng hóa.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Hãy để trống ô này nếu bất kỳ món quà nào đi kèm một lợi thế như vậy, hoặc là hàng hóa, cổ phần hay dịch vụ thay vì tiền."
 }

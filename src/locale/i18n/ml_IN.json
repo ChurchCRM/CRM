@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "റീഫണ്ട് / ക്രമീകരണം",
   "Same External Person ID: {{value}}": "ഒരേ ബാഹ്യ വ്യക്തി ID: {{value}}",
   "Same email address: {{value}}": "ഒരേ ഇമെയിൽ വിലാസം: {{value}}",
-  "Same phone number: {{value}}": "ഒരേ ഫോൺ നമ്പർ: {{value}}"
+  "Same phone number: {{value}}": "ഒരേ ഫോൺ നമ്പർ: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "ഒരു നേട്ടം എന്നത് അത്താഴം, ഒരു പരിപാടിയുടെ ടിക്കറ്റ് അല്ലെങ്കിൽ ചരക്കുകൾ പോലെ, സമ്മാനത്തിന് പകരമായി ദാതാവിന് തിരികെ ലഭിച്ച എന്തും ആണ്.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "ഏതെങ്കിലും സമ്മാനത്തോടൊപ്പം അത്തരമൊന്ന് ഉണ്ടായിരുന്നെങ്കിൽ, അല്ലെങ്കിൽ അത് പണത്തിന് പകരം സാധനങ്ങളോ ഓഹരികളോ സേവനങ്ങളോ ആയിരുന്നെങ്കിൽ ഇത് തിരഞ്ഞെടുക്കാതെ വിടുക."
 }

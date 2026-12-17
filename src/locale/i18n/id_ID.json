@@ -7875,5 +7875,7 @@
   "Refund / adjustment": "Pengembalian dana / penyesuaian",
   "Same External Person ID: {{value}}": "ID Orang Eksternal yang sama: {{value}}",
   "Same email address: {{value}}": "Alamat email yang sama: {{value}}",
-  "Same phone number: {{value}}": "Nomor telepon yang sama: {{value}}"
+  "Same phone number: {{value}}": "Nomor telepon yang sama: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Keuntungan adalah apa pun yang diterima kembali oleh pemberi untuk pemberian tersebut, seperti makan malam, tiket acara, atau barang dagangan.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Biarkan ini tidak dicentang jika ada pemberian yang disertai hal semacam itu, atau berupa barang, saham, atau layanan alih-alih uang."
 }

@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "החזר כספי / התאמה",
   "Same External Person ID: {{value}}": "אותו מזהה אדם חיצוני: {{value}}",
   "Same email address: {{value}}": "אותה כתובת דוא\"ל: {{value}}",
-  "Same phone number: {{value}}": "אותו מספר טלפון: {{value}}"
+  "Same phone number: {{value}}": "אותו מספר טלפון: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "יתרון הוא כל דבר שהתורם קיבל בתמורה למתנה, כגון ארוחת ערב, כרטיס לאירוע או סחורה.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "השאירו זאת ללא סימון אם מתנה כלשהי כללה דבר כזה, או אם מדובר בסחורות, במניות או בשירותים במקום בכסף."
 }

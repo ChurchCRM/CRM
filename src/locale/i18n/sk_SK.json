@@ -8004,5 +8004,7 @@
   "Refund / adjustment": "Vrátenie peňazí / úprava",
   "Same External Person ID: {{value}}": "Rovnaké externé ID osoby: {{value}}",
   "Same email address: {{value}}": "Rovnaká e-mailová adresa: {{value}}",
-  "Same phone number: {{value}}": "Rovnaké telefónne číslo: {{value}}"
+  "Same phone number: {{value}}": "Rovnaké telefónne číslo: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Výhoda je čokoľvek, čo darca za dar dostal späť, napríklad večera, vstupenka na podujatie alebo tovar.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Toto pole nechajte nezačiarknuté, ak bol k niektorému daru niečo také pripojené, alebo ak išlo o tovar, akcie či služby namiesto peňazí."
 }

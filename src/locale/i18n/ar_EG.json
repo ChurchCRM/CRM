@@ -8090,5 +8090,7 @@
   "Refund / adjustment": "استرداد / تسوية",
   "Same External Person ID: {{value}}": "نفس معرّف الشخص الخارجي: {{value}}",
   "Same email address: {{value}}": "نفس عنوان البريد الإلكتروني: {{value}}",
-  "Same phone number: {{value}}": "نفس رقم الهاتف: {{value}}"
+  "Same phone number: {{value}}": "نفس رقم الهاتف: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "الميزة هي أي شيء حصل عليه المتبرع في مقابل العطية، مثل عشاء أو تذكرة فعالية أو بضائع.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "اترك هذا الخيار دون تحديد إذا كانت أي عطية مصحوبة بواحدة من هذه، أو كانت سلعًا أو أسهمًا أو خدمات بدلاً من المال."
 }

@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Visszatérítés / kiigazítás",
   "Same External Person ID: {{value}}": "Ugyanaz a külső személyazonosító: {{value}}",
   "Same email address: {{value}}": "Ugyanaz az e-mail cím: {{value}}",
-  "Same phone number: {{value}}": "Ugyanaz a telefonszám: {{value}}"
+  "Same phone number: {{value}}": "Ugyanaz a telefonszám: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Előny minden, amit az adományozó az ajándékért cserébe kapott, például vacsora, rendezvényjegy vagy áru.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Hagyja ezt jelöletlenül, ha bármelyik ajándékhoz járt ilyen, vagy ha pénz helyett árukról, részvényekről vagy szolgáltatásokról volt szó."
 }

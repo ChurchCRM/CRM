@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Rimborso / rettifica",
   "Same External Person ID: {{value}}": "Stesso ID persona esterno: {{value}}",
   "Same email address: {{value}}": "Stesso indirizzo email: {{value}}",
-  "Same phone number: {{value}}": "Stesso numero di telefono: {{value}}"
+  "Same phone number: {{value}}": "Stesso numero di telefono: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Un vantaggio è qualsiasi cosa il donatore abbia ricevuto in cambio della donazione, come una cena, un biglietto per un evento o della merce.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lascia questa casella deselezionata se una donazione ne includeva uno, o se si trattava di beni, azioni o servizi invece di denaro."
 }

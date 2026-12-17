@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Refusjon / justering",
   "Same External Person ID: {{value}}": "Samme eksterne person-ID: {{value}}",
   "Same email address: {{value}}": "Samme e-postadresse: {{value}}",
-  "Same phone number: {{value}}": "Samme telefonnummer: {{value}}"
+  "Same phone number: {{value}}": "Samme telefonnummer: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "En fordel er alt giveren fikk tilbake for gaven, for eksempel en middag, en billett til et arrangement eller varer.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "La dette være umerket hvis en gave kom med noe slikt, eller var varer, aksjer eller tjenester i stedet for penger."
 }

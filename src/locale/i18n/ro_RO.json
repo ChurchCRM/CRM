@@ -7961,5 +7961,7 @@
   "Refund / adjustment": "Rambursare / ajustare",
   "Same External Person ID: {{value}}": "Același ID extern al persoanei: {{value}}",
   "Same email address: {{value}}": "Aceeași adresă de e-mail: {{value}}",
-  "Same phone number: {{value}}": "Același număr de telefon: {{value}}"
+  "Same phone number: {{value}}": "Același număr de telefon: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Un avantaj este orice a primit donatorul înapoi pentru dar, cum ar fi o cină, un bilet la un eveniment sau mărfuri.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lăsați nebifat dacă orice dar a venit cu așa ceva sau dacă au fost bunuri, acțiuni sau servicii în loc de bani."
 }

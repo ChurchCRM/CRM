@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Tagasimakse / korrigeerimine",
   "Same External Person ID: {{value}}": "Sama välise isiku ID: {{value}}",
   "Same email address: {{value}}": "Sama e-posti aadress: {{value}}",
-  "Same phone number: {{value}}": "Sama telefoninumber: {{value}}"
+  "Same phone number: {{value}}": "Sama telefoninumber: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Eelis on kõik, mida annetaja kingituse eest tagasi sai, näiteks õhtusöök, ürituse pilet või kaup.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Jätke see märkimata, kui mõne kingitusega kaasnes midagi sellist või kui tegu oli raha asemel kaupade, aktsiate või teenustega."
 }

@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Palautus / oikaisu",
   "Same External Person ID: {{value}}": "Sama ulkoinen henkilötunnus: {{value}}",
   "Same email address: {{value}}": "Sama sähköpostiosoite: {{value}}",
-  "Same phone number: {{value}}": "Sama puhelinnumero: {{value}}"
+  "Same phone number: {{value}}": "Sama puhelinnumero: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Etu on mitä tahansa, mitä lahjoittaja sai lahjasta vastineeksi, kuten illallinen, tapahtumalippu tai tavara.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Jätä tämä valitsematta, jos johonkin lahjaan liittyi sellainen, tai jos kyse oli rahasta poiketen tavaroista, osakkeista tai palveluista."
 }

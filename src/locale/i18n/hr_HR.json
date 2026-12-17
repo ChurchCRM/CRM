@@ -7961,5 +7961,7 @@
   "Refund / adjustment": "Povrat novca / prilagodba",
   "Same External Person ID: {{value}}": "Isti vanjski ID osobe: {{value}}",
   "Same email address: {{value}}": "Ista adresa e-pošte: {{value}}",
-  "Same phone number: {{value}}": "Isti telefonski broj: {{value}}"
+  "Same phone number: {{value}}": "Isti telefonski broj: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Pogodnost je sve što je darivatelj dobio zauzvrat za dar, poput večere, ulaznice za događaj ili robe.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Ostavite ovo neoznačeno ako je bilo koji dar uključivao takvo što, ili ako se radilo o robi, dionicama ili uslugama umjesto o novcu."
 }

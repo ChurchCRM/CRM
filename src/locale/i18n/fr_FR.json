@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Remboursement / ajustement",
   "Same External Person ID: {{value}}": "Même ID de personne externe : {{value}}",
   "Same email address: {{value}}": "Même adresse e-mail : {{value}}",
-  "Same phone number: {{value}}": "Même numéro de téléphone : {{value}}"
+  "Same phone number: {{value}}": "Même numéro de téléphone : {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Un avantage est tout ce que le donateur a reçu en retour du don, comme un dîner, un billet d'événement ou des marchandises.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Laissez cette case décochée si un don s'accompagnait d'un tel avantage, ou s'il s'agissait de biens, d'actions ou de services plutôt que d'argent."
 }
