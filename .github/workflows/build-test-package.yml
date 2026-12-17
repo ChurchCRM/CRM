@@ -1,21 +1,38 @@
 name: 'CI: build, test and package (quick)'
 
 concurrency:
-  # Two lanes, repo-wide, so at most two quick runs execute at once. Every
-  # pull request and branch run shares the one main lane and serializes
-  # there. Master has its own lane: a master run never waits behind pull
-  # request traffic, and pull requests never wait for master. queue: max
+  # Lanes, repo-wide. Every pull request and branch run shares the one main
+  # lane and serializes there. Master has its own lane: a master run never
+  # waits behind pull request traffic, and pull requests never wait for
+  # master. Merge queue builds have their own lane too: in the main lane a
+  # queue build waited behind every earlier pull request run, strictly in
+  # arrival order, so the front queue build sat pending for hours behind
+  # ordinary PR traffic (Dec 16, 2026) while the merge queue stood still.
+  # Queue builds still serialize among themselves, in the order the merge
+  # queue requests them, which is the order they merge in anyway. queue: max
   # keeps every waiting run pending in its lane (consuming nothing) instead
   # of dropping all but the latest, and nothing in progress is ever
   # cancelled by the concurrency system, so a started run always finishes.
-  # With the org's 20-job cap, two runs can oversubscribe it; GitHub queues
-  # the overflow jobs inside the runs.
+  # With the org's 20-job cap, runs in parallel lanes can oversubscribe it;
+  # GitHub queues the overflow jobs inside the runs.
   # A PR labelled ci-priority runs in its own serialized group instead, so it
   # starts immediately beside the runs in progress and skips the queue. The
   # label must be on the PR before its run is created to take effect. Pushes
   # have no labels: a push to master takes the master lane, any other push
   # takes the main lane.
-  group: ${{ github.ref == 'refs/heads/master' && 'churchcrm-quick-ci-master' || github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-priority') && 'churchcrm-quick-ci-priority' || 'churchcrm-quick-ci' }}
+  # Bypass: a run that must not wait at all takes a group unique to itself,
+  # so it starts immediately regardless of every lane. One way in per
+  # trigger, each set deliberately by a maintainer:
+  # - a pull request labelled ci-bypass (same label rules as ci-priority);
+  # - a merge queue build whose lead PR number is the value of the
+  #   CI_BYPASS_PR repository variable (the queue ref names the lead PR:
+  #   set the variable to that number to send one queued PR straight
+  #   through, then clear it);
+  # - a manual dispatch with the bypass_lane input set.
+  # A bypass removes only the lane wait: the run still executes the full
+  # suite and still reports test-summary, and the merge queue's
+  # combined-head testing is unchanged.
+  group: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-bypass') && format('churchcrm-quick-ci-bypass-{0}', github.run_id) || github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-priority') && 'churchcrm-quick-ci-priority' || github.event_name == 'merge_group' && vars.CI_BYPASS_PR != '' && contains(github.ref, format('pr-{0}-', vars.CI_BYPASS_PR)) && format('churchcrm-quick-ci-bypass-{0}', github.run_id) || github.event_name == 'merge_group' && 'churchcrm-quick-ci-queue' || github.event_name == 'workflow_dispatch' && inputs.bypass_lane && format('churchcrm-quick-ci-bypass-{0}', github.run_id) || github.ref == 'refs/heads/master' && 'churchcrm-quick-ci-master' || 'churchcrm-quick-ci' }}
   cancel-in-progress: false
   queue: max
 
@@ -112,11 +129,16 @@ on:
       - '.github/workflows/test-root-suite.yml'
   workflow_dispatch:
     # A manual dispatch always runs the full suite: the changes classifier
-    # runs everything for dispatches. The input below is the release
-    # override, and it skips only the master quiet period, never the suite.
+    # runs everything for dispatches. The inputs below are overrides, and
+    # they skip only the waits (the master quiet period, the lane queue),
+    # never the suite.
     inputs:
       skip_quiet_period:
         description: 'Release override: start a master run immediately, without the quiet period'
+        type: boolean
+        default: false
+      bypass_lane:
+        description: 'Bypass: run in a concurrency group of its own, skipping the lane wait entirely'
         type: boolean
         default: false
   merge_group:
@@ -124,15 +146,18 @@ on:
     # paths never reports its checks, which would stall the queue waiting
     # for a verdict that never comes. The changes classifier runs the full
     # suite for queue builds (scripts/ci/quick-changes.js), and the queue
-    # ref is not master, so queue builds take the main lane and never wait
-    # out the master quiet period.
+    # ref is not master, so queue builds never wait out the master quiet
+    # period. They take the dedicated queue lane (see the concurrency
+    # block), never the main lane, so a queued merge never waits behind
+    # pull request traffic.
 
 jobs:
   # Concurrency budget: one run holds at most 16 of the organization's 20 job
   # slots (the build and MariaDB integration jobs, 13 Cypress shards, the setup
-  # wizard and Semgrep). Two lanes run at once (see the concurrency block
-  # above), and the shards are sized to fill one run's lane and shorten its
-  # wall time; two runs together, or a ci-priority run beside them, can
+  # wizard and Semgrep). The lanes (see the concurrency block above) let a
+  # master run, a merge queue build and a main-lane run execute at once, and
+  # the shards are sized to fill one run's lane and shorten its
+  # wall time; parallel runs, or a ci-priority or bypass run beside them, can
   # oversubscribe the cap briefly, and GitHub queues the overflow. The changes
   # job gates the test groups, so a run whose
   # change cannot affect them holds fewer slots.
