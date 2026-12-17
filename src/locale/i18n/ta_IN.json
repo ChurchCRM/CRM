@@ -6423,8 +6423,6 @@
   "No — different donors; handle outside this feature": "இல்லை — வெவ்வேறு நன்கொடையாளர்கள்; இந்த அம்சத்திற்கு வெளியே கையாளவும்",
   "Nobody in the %s family can sign in to the member portal under the current sign-in rule.": "தற்போதைய உள்நுழைவு விதியின் கீழ் %s குடும்பத்தில் யாரும் உறுப்பினர் போர்ட்டலில் உள்நுழைய முடியாது.",
   "Not ready to issue Canadian receipts. Still missing": "கனடிய ரசீதுகளை வழங்கத் தயாராக இல்லை. இன்னும் விடுபட்டவை",
-  "Official Receipt / Reçu officiel": "Official Receipt / Reçu officiel",
-  "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu": "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu",
   "Private giving-statement signature asset identifier. Managed by signature upload.": "தனிப்பட்ட கொடை அறிக்கை கையொப்ப சொத்து அடையாளங்காட்டி. கையொப்பப் பதிவேற்றத்தால் நிர்வகிக்கப்படுகிறது.",
   "Properties / Assignments": "பண்புகள் / ஒதுக்கீடுகள்",
   "Property deleted": "பண்பு நீக்கப்பட்டது",
@@ -6891,7 +6889,6 @@
   "Existing Family": "ஏற்கனவே உள்ள குடும்பம்",
   "Family match value": "குடும்பப் பொருத்த மதிப்பு",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "நீங்கள் குடும்பப் பொருத்தங்களை மதிப்பாய்வு செய்யும்போது அவை மாறின. தொடர்வதற்கு முன் புதுப்பிக்கப்பட்ட பொருத்தங்களை மதிப்பாய்வு செய்யவும்.",
-  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": "SimpleChurchCRM Pledges க்கு, உறுதிமொழி தொடக்கம், உறுதிமொழி முடிவு, அதிர்வெண் மற்றும் உறுதிமொழி தொகையைப் பயன்படுத்தவும். முழு கோப்பிற்கும் ஒரு நிதியைத் தேர்ந்தெடுக்கலாம்.",
   "Frequency": "அதிர்வெண்",
   "Funds Created": "உருவாக்கப்பட்ட நிதிகள்",
   "Funds on skipped records only": "தவிர்க்கப்பட்ட பதிவுகளில் மட்டுமுள்ள நிதிகள்",
@@ -7134,7 +7131,6 @@
   "Groups to Create": "உருவாக்க வேண்டிய குழுக்கள்",
   "Head of Household": "குடும்பத் தலைவர்",
   "Import Group Rosters": "குழு பட்டியல்களை இறக்குமதி செய்",
-  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": "SimpleChurchCRM Giving Detail இல், Date மற்றும் Amount ஐ பரிசுக்கும், Category அல்லது Campaign ஐ நிதிக்கும் மேப் செய்யவும்.",
   "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": "குழுவின் பெயரையும் நபரின் வெளிப்புற நபர் ID அல்லது முதல் பெயர் மற்றும் கடைசி பெயரையும் சேர்க்கவும். உங்களிடம் பங்கு நெடுவரிசை இருந்தால் அதைச் சேர்க்கவும்.",
   "Map each import field to one CSV column.": "ஒவ்வொரு இறக்குமதி புலத்தையும் ஒரு CSV நெடுவரிசைக்கு மேப் செய்யவும்.",
   "Map the first and last name columns before previewing groups.": "குழுக்களை முன்னோட்டம் பார்ப்பதற்கு முன் முதல் பெயர் மற்றும் கடைசி பெயர் நெடுவரிசைகளை மேப் செய்யவும்.",
@@ -7915,5 +7911,12 @@
   "Sibling Family": "உடன்பிறந்தவர் குடும்பம்",
   "These families are already related": "இந்தக் குடும்பங்கள் ஏற்கனவே தொடர்புடையவை",
   "Unknown relationship type": "அறியப்படாத உறவு வகை",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "தேர்ந்தெடுக்கப்பட்ட குடும்பம் இந்தக் குடும்பத்திற்கு என்ன உறவு என்பது. மற்ற குடும்பம் தலைகீழ் உறவைக் காட்டும், எனவே குழந்தையின் குடும்ப இணைப்பு இந்தக் குடும்பத்தை அதன் பெற்றோர் குடும்பமாகக் காட்டும்."
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "தேர்ந்தெடுக்கப்பட்ட குடும்பம் இந்தக் குடும்பத்திற்கு என்ன உறவு என்பது. மற்ற குடும்பம் தலைகீழ் உறவைக் காட்டும், எனவே குழந்தையின் குடும்ப இணைப்பு இந்தக் குடும்பத்தை அதன் பெற்றோர் குடும்பமாகக் காட்டும்.",
+  "PhotoBook": "புகைப்பட புத்தகம்",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "ஒரு பரிசு அது பெறப்பட்ட ஆண்டுக்குரியது. அஞ்சல் மூலம் அனுப்பப்பட்ட காசோலை அதன் அஞ்சல் முத்திரை தேதியிலிருந்து கணக்கிடப்படுகிறது, எனவே டிசம்பரில் அஞ்சல் முத்திரையிடப்பட்டு ஜனவரியில் உள்ளிடப்பட்ட காசோலைகள் அஞ்சல் முத்திரை தேதியைக் கொண்டிருப்பதை உறுதிப்படுத்தவும்.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "இயக்குநர் அல்லது பொருளாளர் போன்ற, அதிகாரப்பூர்வ ரசீதுகளில் கையொப்பமிட உங்கள் அறக்கட்டளை அமைப்பு அங்கீகரித்த ஒருவர்தான் கையொப்பமிடுபவராக அச்சிடப்பட்ட நபர் என்பதைச் சரிபார்க்கவும்.",
+  "Refund / adjustment": "பணத்தைத் திரும்பப் பெறுதல் / சரிசெய்தல்",
+  "Same External Person ID: {{value}}": "அதே வெளிப்புற நபர் ID: {{value}}",
+  "Same email address: {{value}}": "அதே மின்னஞ்சல் முகவரி: {{value}}",
+  "Same phone number: {{value}}": "அதே தொலைபேசி எண்: {{value}}"
 }

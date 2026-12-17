@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 01:13+0000\n"
+"POT-Creation-Date: 2026-12-16 17:51+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -777,6 +777,9 @@ msgid "A fund allocation does not belong to this payment."
 msgstr ""
 
 msgid "A geocoding error occurred — try again later"
+msgstr ""
+
+msgid "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date."
 msgstr ""
 
 msgid "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people."
@@ -1973,6 +1976,9 @@ msgid "An administrator can give any permission to one person on that person's p
 msgstr ""
 
 msgid "An administrator uploads it under Report Settings."
+msgstr ""
+
+msgid "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise."
 msgstr ""
 
 msgid "An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator."
@@ -3616,6 +3622,9 @@ msgid "Check that Include/Config.php exists and was not changed by hand. If this
 msgstr ""
 
 msgid "Check that the event start/end times are correct"
+msgstr ""
+
+msgid "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer."
 msgstr ""
 
 msgid "Check the Column Matches"
@@ -8426,9 +8435,6 @@ msgstr ""
 msgid "Font Size"
 msgstr ""
 
-msgid "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file."
-msgstr ""
-
 msgid "For a different church system, ask us for help getting your files."
 msgstr ""
 
@@ -9953,9 +9959,6 @@ msgstr ""
 msgid "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours."
 msgstr ""
 
-msgid "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund."
-msgstr ""
-
 msgid "In Use"
 msgstr ""
 
@@ -10643,6 +10646,9 @@ msgstr ""
 msgid "Kiosk Settings"
 msgstr ""
 
+msgid "Kiosk Visibility Timestamp"
+msgstr ""
+
 msgid "Kiosk accepted"
 msgstr ""
 
@@ -10665,9 +10671,6 @@ msgid "Kiosk not found"
 msgstr ""
 
 msgid "Kiosk renamed"
-msgstr ""
-
-msgid "KioskVisibilityTimestamp"
 msgstr ""
 
 #. Context: countries
@@ -10895,6 +10898,9 @@ msgid "Leave out the days of the previous and next months from the month view."
 msgstr ""
 
 msgid "Leave out the days of the previous and next months when a calendar is printed."
+msgstr ""
+
+msgid "Leave this unticked if any gift came with one, or was goods, shares or services rather than money."
 msgstr ""
 
 #. Context: countries
@@ -13650,12 +13656,6 @@ msgstr ""
 msgid "Office list"
 msgstr ""
 
-msgid "Official Receipt / Reçu officiel"
-msgstr ""
-
-msgid "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu"
-msgstr ""
-
 msgid "Official receipts need a registration number in the form 123456789RR0001, a signature image, and a receipt archive folder, where the original of every issued receipt is kept."
 msgstr ""
 
@@ -14777,6 +14777,9 @@ msgid "Phone with Extension"
 msgstr ""
 
 msgid "Photo"
+msgstr ""
+
+msgid "Photo Book"
 msgstr ""
 
 msgid "Photo Directory"
@@ -15942,6 +15945,9 @@ msgstr ""
 msgid "Refreshing..."
 msgstr ""
 
+msgid "Refund / adjustment"
+msgstr ""
+
 msgid "Refused"
 msgstr ""
 
@@ -16821,7 +16827,16 @@ msgstr ""
 msgid "Salutation Utility"
 msgstr ""
 
+msgid "Same External Person ID: {{value}}"
+msgstr ""
+
+msgid "Same email address: {{value}}"
+msgstr ""
+
 msgid "Same location"
+msgstr ""
+
+msgid "Same phone number: {{value}}"
 msgstr ""
 
 #. Context: countries

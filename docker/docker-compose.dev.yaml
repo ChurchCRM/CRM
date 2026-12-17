@@ -59,6 +59,8 @@ services:
       - ../cypress/data/images/family:/var/www/html/Images/Family
     env_file:
       - .env
+    environment:
+      CHURCHCRM_DISABLE_POSTHOG_TELEMETRY: "1"
     extra_hosts:
       - host.docker.internal:host-gateway
     depends_on:

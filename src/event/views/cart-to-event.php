@@ -37,7 +37,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                             </a>
                                         </div>
                                     </td>
-                                    <td><?= $person->getClsid() ? InputUtils::escapeHTML($person->getClassification()->getOptionName()) : '<em class="text-body-secondary">' . gettext('Unclassified') . '</em>' ?></td>
+                                    <td><?= $person->getClsid() ? InputUtils::escapeHTML(gettext($person->getClassification()->getOptionName())) : '<em class="text-body-secondary">' . gettext('Unclassified') . '</em>' ?></td>
                                 </tr>
                             <?php } ?>
                         </tbody>

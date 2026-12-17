@@ -18,7 +18,7 @@ use Slim\Routing\RouteCollectorProxy;
 // a self-service account lands here and can reach nothing else, while staff
 // open it from their user menu and get back out through the header's account
 // menu ("Admin Console").
-$app = MvcAppFactory::create('/portal', [
+$GLOBALS['app'] = $app = MvcAppFactory::create('/portal', [
     'dashboardUrl' => '/portal/',
     'dashboardText' => gettext('Back to the Member Portal'),
     // The shared MVC error page is the admin shell; the portal draws its own
