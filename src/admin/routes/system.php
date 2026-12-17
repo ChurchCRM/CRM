@@ -1162,19 +1162,7 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
 
     // GET — load current values
     $pageArgs['sUserName']  = $user->getUserName();
-    $pageArgs['perms']      = [
-        'admin'        => $user->getAdmin(),
-        'addRecords'   => $user->getAddRecords(),
-        'editRecords'  => $user->getEditRecords(),
-        'deleteRecords' => $user->getDeleteRecords(),
-        'manageGroups'       => $user->getManageGroups(),
-        'finance'            => $user->getFinance(),
-        'manageFundraisers'  => $user->getManageFundraisers(),
-        'manageMinistries'   => $user->getManageMinistries(),
-        'manageMyMinistries' => $user->getManageMyMinistries(),
-        'notes'              => $user->getNotes(),
-        'addEvent'           => $userService->getAddEventPermission($personId),
-    ];
+    $pageArgs['perms']      = $userService->getEditorPermissions($user);
     $pageArgs['configRows'] = $userService->getUserConfigRows($personId);
 
     return $renderer->render($response, 'user-editor.php', $pageArgs);

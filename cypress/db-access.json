@@ -69,6 +69,14 @@
             "kind": "fixture",
             "reason": "Sets up stored event-to-place references and an events-only account for the Places API spec."
         },
+        "cypress/support/role-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Grants and removes a built-in role. The V1 permission columns are gone, and these specs are not testing the user editor."
+        },
+        "cypress/support/user-config-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Inserts temporary user-config defaults for the permission API. bAddEvent and bEmailMailto are no longer seeded."
+        },
         "cypress/support/member-sign-in.js": {
             "kind": "fixture",
             "reason": "Member sign-in row 5 (#10463): turns member sign-in on, ends the sign-in throttle windows and reads the sign-in audit and requests, none of which has an HTTP surface until row 9."
@@ -127,7 +135,7 @@
         "cypress/e2e/api/private/standard/private.portal.session.spec.js": 19,
         "cypress/e2e/api/private/standard/private.volunteer.anchored.spec.js": 90,
         "cypress/e2e/api/private/standard/private.volunteer.assignment.spec.js": 67,
-        "cypress/e2e/api/private/standard/private.volunteer.authorization.spec.js": 45,
+        "cypress/e2e/api/private/standard/private.volunteer.authorization.spec.js": 43,
         "cypress/e2e/api/private/standard/private.volunteer.calendar-grants.spec.js": 43,
         "cypress/e2e/api/private/standard/private.volunteer.class-events.spec.js": 84,
         "cypress/e2e/api/private/standard/private.volunteer.dashboard.spec.js": 54,
@@ -162,7 +170,6 @@
         "cypress/e2e/ui-admin/admin.volunteer-v2.calendar-grants.spec.js": 27,
         "cypress/e2e/ui-admin/admin.volunteer-v2.generate-guidance.spec.js": 8,
         "cypress/e2e/ui-admin/admin.volunteer-v2.horizon.spec.js": 6,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.menu.spec.js": 4,
         "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-events.spec.js": 22,
         "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-2.spec.js": 11,
         "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-3.spec.js": 12,

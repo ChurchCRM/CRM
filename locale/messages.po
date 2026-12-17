@@ -18,6 +18,21 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
+msgid "Permission check failed for user %d. The upgrade was rolled back."
+msgstr ""
+
+msgid "The Owner opens their user account, chooses Transfer ownership, picks an active account, and signs in again. The Owner cannot be deleted or demoted."
+msgstr ""
+
+msgid "The built-in roles are missing. Reload the database upgrade."
+msgstr ""
+
+msgid "The person selected as Owner does not have a user account."
+msgstr ""
+
+msgid "This upgrade needs a backup taken in the same session."
+msgstr ""
+
 #, php-format
 msgid "\"%s\" is not a kind of calendar this page knows about."
 msgstr ""

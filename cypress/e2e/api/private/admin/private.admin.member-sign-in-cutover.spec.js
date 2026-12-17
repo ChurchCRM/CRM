@@ -36,8 +36,35 @@ const db = (sql, params = []) =>
         return result.rows;
     });
 
-// These upgrade fixtures recreate the pre-7.8.3 schema only for this spec.
-const restoreLegacyColumn = () => db("ALTER TABLE user_usr ADD COLUMN usr_EditSelf tinyint(1) unsigned NOT NULL DEFAULT 0");
+// These upgrade fixtures recreate the pre-7.8.3 columns only for this spec.
+// The live schema no longer has the permission columns the 7.8.3 script reads.
+const LEGACY_USER_COLUMNS = [
+    ["usr_EditSelf", "tinyint(1) unsigned NOT NULL DEFAULT 0"],
+    ["usr_Admin", "tinyint(1) unsigned NOT NULL DEFAULT 0"],
+    ["usr_Notes", "tinyint(1) unsigned NOT NULL DEFAULT 0"],
+    ["usr_AddRecords", "tinyint(1) unsigned NOT NULL DEFAULT 0"],
+];
+const columnPresent = (name) =>
+    db(
+        "SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_usr' AND COLUMN_NAME = ?",
+        [name],
+    ).then((rows) => Number(rows[0].n) > 0);
+const ensureLegacyColumns = () =>
+    cy.wrap(LEGACY_USER_COLUMNS).each(([name, definition]) =>
+        columnPresent(name).then((present) => {
+            if (!present) {
+                return db(`ALTER TABLE user_usr ADD COLUMN ${name} ${definition}`);
+            }
+        }),
+    );
+const dropCutoverColumns = () =>
+    cy.wrap(["usr_Admin", "usr_Notes", "usr_AddRecords"]).each((name) =>
+        columnPresent(name).then((present) => {
+            if (present) {
+                return db(`ALTER TABLE user_usr DROP COLUMN ${name}`);
+            }
+        }),
+    );
 const dropLegacyColumn = () =>
     cy.task("db:upgradeBlock", { script: "7.8.5-drop-editself.sql", block: "drop retired Edit Self column" }).its("error").should("be.null");
 const runCutover = () => cy.task("db:upgradeBlock", CUTOVER).its("error").should("be.null");
@@ -66,7 +93,7 @@ const addAccount = (key, { editSelf, admin, notes, addRecords }, index) => {
 
 describe("7.8.3 upgrade: the release-day cutover", () => {
     before(() => {
-        restoreLegacyColumn();
+        ensureLegacyColumns();
         cy.makePrivateAdminAPICall("POST", "/admin/api/member-portal/calendars", { visible: [{ type: "calendar", id: 1 }] }, 200);
         config("iMemberSignInFormerAccounts").then((value) => {
             formerBefore = Number(value || 0);
@@ -102,6 +129,7 @@ describe("7.8.3 upgrade: the release-day cutover", () => {
 
     after(() => {
         dropLegacyColumn();
+        dropCutoverColumns();
         const ids = Object.values(per);
         db(`DELETE FROM user_usr WHERE usr_per_ID IN (${ids.map(() => "?").join(",")})`, ids);
         cy.cleanupPeople(ids);
@@ -318,7 +346,7 @@ describe("7.8.3 upgrade: what the removed self-service account leaves behind", (
         });
 
     before(() => {
-        restoreLegacyColumn();
+        ensureLegacyColumns();
         config("iMemberSignInFormerAccounts").then((value) => {
             formerCount = Number(value || 0);
         });
@@ -458,6 +486,7 @@ describe("7.8.3 upgrade: what the removed self-service account leaves behind", (
 
     after(() => {
         dropLegacyColumn();
+        dropCutoverColumns();
         cy.clearCookies();
         if (id.ministry) {
             cy.makePrivateAdminAPICall("POST", `${VOLUNTEER}/ministries/${id.ministry}`, { active: false }, [200, 404]);

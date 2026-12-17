@@ -21,7 +21,7 @@
  *   "events with a null ministry id behave exactly as today"
  *       → `regression — events with no ministry` block. A global AddEvent user
  *         with **no** volunteer scope (person 95, judith.matthews — her
- *         `bAddEvent` is flipped on for the spec and restored afterwards)
+ *         events.add role is granted for the spec and removed afterwards)
  *         creates, edits and deletes a null-ministry event exactly as before,
  *         and is refused a ministry id because she manages none (§2.16 item 9).
  *
@@ -57,7 +57,7 @@ const COORDINATOR_KEY = "user.api.key";
 const ADDEVENT_KEY = "nofinance.api.key";
 
 const PERSON_COORDINATOR = 3; // tony.wade — no bAddEvent in the seed
-const PERSON_ADDEVENT = 95; // judith.matthews — given bAddEvent for this spec
+const PERSON_ADDEVENT = 95; // judith.matthews — given events.add for this spec
 
 const CHURCH_SERVICE_TYPE = 1; // seed.sql — "Church Service"
 const PUBLIC_CALENDAR = 1;
@@ -309,12 +309,13 @@ describe("Volunteer v2 — event ministry ownership and calendar integration (#9
         cleanupFixtures();
 
         // Person 95 is the "global AddEvent, no volunteer scope" persona. The
-        // seed ships her ucfg row with permission FALSE; flip it on here and
-        // put it back in `after` so the regression block has a caller who
-        // exercises exactly today's behaviour.
+        // seed does not give her events.add; grant it here and remove it in
+        // `after` so the regression block has a caller who exercises today's
+        // behaviour.
         dbOk(
-            `UPDATE userconfig_ucfg SET ucfg_permission = 'TRUE'
-              WHERE ucfg_per_ID = ? AND ucfg_name = 'bAddEvent'`,
+            `INSERT IGNORE INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt)
+             SELECT ?, rol_ID, NOW() FROM role_rol
+              WHERE rol_Key = 'events.add' AND rol_Kind = 'builtin'`,
             [PERSON_ADDEVENT],
         );
 
@@ -431,8 +432,9 @@ describe("Volunteer v2 — event ministry ownership and calendar integration (#9
     after(() => {
         cleanupFixtures();
         dbOk(
-            `UPDATE userconfig_ucfg SET ucfg_permission = 'FALSE'
-              WHERE ucfg_per_ID = ? AND ucfg_name = 'bAddEvent'`,
+            `DELETE uro FROM user_role_uro AS uro
+               INNER JOIN role_rol AS r ON r.rol_ID = uro.uro_rol_ID
+              WHERE uro.uro_usr_ID = ? AND r.rol_Key = 'events.add'`,
             [PERSON_ADDEVENT],
         );
     });

@@ -3,23 +3,28 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\SignInThrottle;
+use ChurchCRM\Authorization\BuiltinRoles;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\NewAccountEmail;
 use ChurchCRM\Emails\users\ResetPasswordTokenEmail;
 use ChurchCRM\model\ChurchCRM\Map\UserSettingTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\RoleQuery;
 use ChurchCRM\model\ChurchCRM\Token;
 use ChurchCRM\model\ChurchCRM\TokenQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserConfig;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\UserRole;
+use ChurchCRM\model\ChurchCRM\UserRoleQuery;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\model\ChurchCRM\UserSettingQuery;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
+use DateTimeImmutable;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
 use Propel\Runtime\Propel;
@@ -30,6 +35,25 @@ class UserService
      * Matches the usr_UserName column width in orm/schema.xml / Install.sql.
      */
     public const MAX_USERNAME_LENGTH = 50;
+
+    /**
+     * Checkbox on the user editor to the built-in role it stores.
+     * Email is not a checkbox. Legacy Administrator is the Admin radio, not this list.
+     *
+     * @var array<string, string>
+     */
+    private const CHECKBOX_ROLES = [
+        'addRecords' => 'people.add',
+        'editRecords' => 'people.edit',
+        'deleteRecords' => 'people.delete',
+        'manageGroups' => 'groups.manage',
+        'finance' => 'finance',
+        'manageFundraisers' => 'fundraisers.manage',
+        'manageMinistries' => 'ministries.manage-all',
+        'manageMyMinistries' => 'ministries.manage-mine',
+        'notes' => 'notes',
+        'addEvent' => 'events.add',
+    ];
 
     public static function saveLocale(int $userId, string $locale, bool $onlyIfUnset = false): void
     {
@@ -115,8 +139,8 @@ class UserService
         $isTargetAdmin = false;
         $otherAdmins = 0;
 
-        foreach (UserQuery::create()->filterByAdmin(true)->find() as $admin) {
-            if (!$admin->canSignIn()) {
+        foreach (UserQuery::create()->find() as $admin) {
+            if (!$admin->isAdmin() || !$admin->canSignIn()) {
                 continue;
             }
             if ($admin->getPersonId() === $personId) {
@@ -141,10 +165,12 @@ class UserService
             return false;
         }
 
-        $otherAdmins = UserQuery::create()
-            ->filterByAdmin(true)
-            ->filterByPersonId($personId, Criteria::NOT_EQUAL)
-            ->count();
+        $otherAdmins = 0;
+        foreach (UserQuery::create()->filterByPersonId($personId, Criteria::NOT_EQUAL)->find() as $user) {
+            if ($user->isAdmin()) {
+                $otherAdmins++;
+            }
+        }
 
         return $otherAdmins === 0 || $this->isLastSignInCapableAdmin($personId);
     }
@@ -341,23 +367,11 @@ class UserService
             $newUser->setPersonId($personId)
                 ->setNeedPasswordChange(true)
                 ->setLastLogin(date('Y-m-d H:i:s'))
-                ->setAddRecords($perms['addRecords'])
-                ->setEditRecords($perms['editRecords'])
-                ->setDeleteRecords($perms['deleteRecords'])
-                ->setManageGroups($perms['manageGroups'])
-                ->setFinance($perms['finance'])
-                ->setManageFundraisers($perms['manageFundraisers'])
-                ->setManageMinistries($perms['manageMinistries'])
-                ->setManageMyMinistries($perms['manageMyMinistries'])
-                ->setNotes($perms['notes'])
-                ->setAdmin($perms['admin'])
                 ->setDefaultFY($defaultFY)
                 ->setUserName($userName);
             $newUser->updatePassword($rawPassword);
             $newUser->save();
-            // Always write an explicit TRUE/FALSE bAddEvent row for the new user
-            // so they never silently inherit the shared default (peronId=0) value.
-            $this->saveAddEventPermission($personId, (bool) ($perms['addEvent'] ?? false));
+            $this->syncSwitchRoles($newUser, $perms);
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
@@ -406,9 +420,6 @@ class UserService
             if ($types !== []) {
                 $this->saveUserConfig($personId, $newValue, $newPermission, $types);
             }
-            // Write bAddEvent last so the Permissions-card checkbox always wins
-            // over the raw User Config table permission dropdown for the same row.
-            $this->saveAddEventPermission($personId, (bool) ($perms['addEvent'] ?? false));
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
@@ -456,18 +467,9 @@ class UserService
             throw new \RuntimeException(gettext("Can't remove administrator access from the only administrator who can sign in"));
         }
 
-        $user->setAddRecords($perms['addRecords'])
-            ->setEditRecords($perms['editRecords'])
-            ->setDeleteRecords($perms['deleteRecords'])
-            ->setManageGroups($perms['manageGroups'])
-            ->setFinance($perms['finance'])
-            ->setManageFundraisers($perms['manageFundraisers'])
-            ->setManageMinistries($perms['manageMinistries'])
-            ->setManageMyMinistries($perms['manageMyMinistries'])
-            ->setNotes($perms['notes'])
-            ->setAdmin($perms['admin'])
-            ->setUserName($userName);
+        $user->setUserName($userName);
         $user->save();
+        $this->syncSwitchRoles($user, $perms);
         $user->reload();
         $user->createTimeLineNote('updated');
 
@@ -475,63 +477,100 @@ class UserService
     }
 
     /**
-     * Get the raw bAddEvent (Manage Events) permission for a user.
-     *
-     * Reads the per-user UserConfig row directly — no admin bypass — so the
-     * Permissions-card checkbox reflects the stored grant, not the effective
-     * computed value (which always returns true for admins).
-     *
-     * @param int $personId Person ID of the user to query
-     * @return bool True if the bAddEvent permission row is set to 'TRUE'
+     * Stored Events checkbox. This is the events.add role, not the effective
+     * permission: a Legacy Administrator can manage events while the box is off.
      */
     public function getAddEventPermission(int $personId): bool
     {
-        $row = UserConfigQuery::create()
-            ->filterByPeronId($personId)
-            ->filterByName('bAddEvent')
-            ->findOne();
-        return $row !== null && $row->getPermission() === 'TRUE';
+        return in_array('events.add', $this->heldBuiltinRoleKeys($personId), true);
     }
 
     /**
-     * Upsert the per-user bAddEvent (Manage Events) UserConfig permission row.
+     * Checkbox state for the editor. Admin means Legacy Administrator, which is
+     * what usr_Admin became. Other roles, including Manage places and Email, stay.
      *
-     * No-op when the Events module is disabled system-wide or when the default
-     * (peronId=0) seed row is missing. Clones field metadata from the default
-     * row on first write — identical to the saveUserConfig() clone pattern.
-     *
-     * @param int  $personId Person ID of the user
-     * @param bool $enabled  Whether to grant (TRUE) or deny (FALSE) the permission
+     * @return array<string, int>
      */
-    private function saveAddEventPermission(int $personId, bool $enabled): void
+    public function getEditorPermissions(User $user): array
     {
-        // No early-return on isEventsEnabled() — always write the explicit row
-        // so the user never inherits the shared default (peronId=0) value later
-        // when the Events module is re-enabled.
-        $default = UserConfigQuery::create()
-            ->filterByPeronId(0)
-            ->filterByName('bAddEvent')
-            ->findOne();
-        if ($default === null) {
-            return;
+        $held = $this->heldBuiltinRoleKeys((int) $user->getId());
+        $perms = [
+            'admin' => in_array(BuiltinRoles::LEGACY_ADMINISTRATOR, $held, true) ? 1 : 0,
+        ];
+        foreach (self::CHECKBOX_ROLES as $field => $role) {
+            $perms[$field] = in_array($role, $held, true) ? 1 : 0;
         }
-        $permission = $enabled ? 'TRUE' : 'FALSE';
-        $row = UserConfigQuery::create()
-            ->filterByPeronId($personId)
-            ->filterById($default->getId())
-            ->findOne();
-        if ($row === null) {
-            $row = new UserConfig();
-            $row->setPeronId($personId)
-                ->setId($default->getId())
-                ->setName($default->getName())
-                ->setValue($default->getValue())
-                ->setType($default->getType())
-                ->setTooltip($default->getTooltip())
-                ->setCat($default->getCat());
+
+        return $perms;
+    }
+
+    /**
+     * @param array<string, int|bool> $perms
+     */
+    private function syncSwitchRoles(User $user, array $perms): void
+    {
+        $wanted = [];
+        if (!empty($perms['admin'])) {
+            $wanted[] = BuiltinRoles::LEGACY_ADMINISTRATOR;
         }
-        $row->setPermission($permission);
-        $row->save();
+        foreach (self::CHECKBOX_ROLES as $field => $role) {
+            if (!empty($perms[$field])) {
+                $wanted[] = $role;
+            }
+        }
+        $managed = array_merge([BuiltinRoles::LEGACY_ADMINISTRATOR], array_values(self::CHECKBOX_ROLES));
+        $roleIdByKey = [];
+        foreach (RoleQuery::create()->filterByKind('builtin')->filterByKey($managed)->find() as $role) {
+            $roleIdByKey[$role->getKey()] = (int) $role->getId();
+        }
+        if (count($roleIdByKey) !== count($managed)) {
+            throw new \RuntimeException(gettext('The built-in roles are missing. Reload the database upgrade.'));
+        }
+
+        $keyById = array_flip($roleIdByKey);
+        $held = [];
+        $existing = UserRoleQuery::create()
+            ->filterByUserId($user->getId())
+            ->filterByRoleId(array_values($roleIdByKey))
+            ->find();
+        foreach ($existing as $assignment) {
+            $key = $keyById[(int) $assignment->getRoleId()] ?? null;
+            if ($key === null) {
+                continue;
+            }
+            if (!in_array($key, $wanted, true)) {
+                $assignment->delete();
+                continue;
+            }
+            $held[] = $key;
+        }
+
+        $now = new DateTimeImmutable();
+        foreach ($wanted as $key) {
+            if (in_array($key, $held, true)) {
+                continue;
+            }
+            (new UserRole())
+                ->setUserId($user->getId())
+                ->setRoleId($roleIdByKey[$key])
+                ->setAssignedAt($now)
+                ->save();
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function heldBuiltinRoleKeys(int $personId): array
+    {
+        return RoleQuery::create()
+            ->filterByKind('builtin')
+            ->useUserRoleQuery()
+                ->filterByUserId($personId)
+            ->endUse()
+            ->select(['Key'])
+            ->find()
+            ->toArray();
     }
 
     /**

@@ -47,7 +47,7 @@ foreach (['/people/person/123?personId=456', '/api/person/%31%32%33/photo/456?to
         context: ['route_pattern' => $url, 'role_name' => 'Admin', 'role_flags' => ['isAdmin' => false]], extra: ['url' => $url]));
 }
 if ('${level}' === 'default') {
-    $user = (new \ChurchCRM\model\ChurchCRM\User())->setPersonId(92837465)->setUserName('telemetry-private-user')->setAdmin(false)->setEditRecords(true);
+    $user = (new \ChurchCRM\model\ChurchCRM\User())->setPersonId(92837465)->setUserName('telemetry-private-user');
     $provider = new \ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication();
     $provider->__unserialize(['currentUserId' => $user->getId()]);
     (new \ReflectionProperty($provider, 'currentUser'))->setValue($provider, $user);

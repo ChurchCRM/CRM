@@ -108,41 +108,20 @@ final class AuthorizationService
     /** @return list<string> */
     private function roleKeysFor(User $user): array
     {
-        $assigned = [];
-        if (!$user->isNew() && self::hasRoleSchema()) {
-            self::$assignedRoleKeys ??= new WeakMap();
-            $assigned = self::$assignedRoleKeys[$user] ??= RoleQuery::create()
-                ->filterByKind('builtin')
-                ->useUserRoleQuery()
-                    ->filterByUserId($user->getId())
-                ->endUse()
-                ->select(['Key'])
-                ->find()
-                ->toArray();
-            // The Places role can coexist with V1 permissions before role conversion.
-            if (array_diff($assigned, [BuiltinRoles::PLACES_MANAGER]) !== []) {
-                return $assigned;
-            }
+        if ($user->isNew() || !self::hasRoleSchema()) {
+            return [];
         }
 
-        // Until conversion assigns roles, the current staff editor still writes V1 switches.
-        if ($user->getAdmin()) {
-            return [...$assigned, 'legacy-administrator'];
-        }
+        self::$assignedRoleKeys ??= new WeakMap();
 
-        return [...$assigned, ...array_keys(array_filter([
-            'people.add' => $user->isAddRecords(),
-            'people.edit' => $user->isEditRecords(),
-            'people.delete' => $user->isDeleteRecords(),
-            'groups.manage' => $user->isManageGroups(),
-            'finance' => $user->isFinance(),
-            'fundraisers.manage' => $user->isManageFundraisers(),
-            'ministries.manage-all' => $user->isManageMinistries(),
-            'ministries.manage-mine' => $user->isManageMyMinistries(),
-            'notes' => $user->isNotes(),
-            'events.add' => $this->hasUserConfigGrant($user, 'bAddEvent'),
-            'email' => $this->hasUserConfigGrant($user, 'bEmailMailto'),
-        ]))];
+        return self::$assignedRoleKeys[$user] ??= RoleQuery::create()
+            ->filterByKind('builtin')
+            ->useUserRoleQuery()
+                ->filterByUserId($user->getId())
+            ->endUse()
+            ->select(['Key'])
+            ->find()
+            ->toArray();
     }
 
     private static function hasRoleSchema(): bool

@@ -15,6 +15,51 @@ final class BuiltinRoles
     public const SCOPE_ALL = 'all';
     public const SCOPE_MY_MINISTRIES = 'my-ministries';
     public const PLACES_MANAGER = 'places-manager';
+    public const LEGACY_ADMINISTRATOR = 'legacy-administrator';
+
+    /**
+     * V1 switch storage (a user_usr column or a userconfig name) to its mirror role.
+     * usr_Admin is not a mirror: it becomes Legacy Administrator.
+     *
+     * @return array<string, string>
+     */
+    public static function switchRoles(): array
+    {
+        return [
+            'usr_AddRecords' => 'people.add',
+            'usr_EditRecords' => 'people.edit',
+            'usr_DeleteRecords' => 'people.delete',
+            'usr_ManageGroups' => 'groups.manage',
+            'usr_Finance' => 'finance',
+            'usr_ManageFundraisers' => 'fundraisers.manage',
+            'usr_ManageMinistries' => 'ministries.manage-all',
+            'usr_ManageMyMinistries' => 'ministries.manage-mine',
+            'usr_Notes' => 'notes',
+            'bAddEvent' => 'events.add',
+            'bEmailMailto' => 'email',
+        ];
+    }
+
+    public static function name(string $role): string
+    {
+        return match ($role) {
+            'people.add' => 'People: Add',
+            'people.edit' => 'People: Edit',
+            'people.delete' => 'People: Delete',
+            'groups.manage' => 'Groups: Manage',
+            'finance' => 'Finance',
+            'fundraisers.manage' => 'Fundraisers: Manage',
+            'ministries.manage-all' => 'Ministries: Manage All',
+            'ministries.manage-mine' => 'Ministries: Manage Mine',
+            'notes' => 'Notes',
+            'events.add' => 'Events: Add',
+            'email' => 'Email',
+            self::PLACES_MANAGER => 'Manage places',
+            'administrator' => 'Administrator',
+            self::LEGACY_ADMINISTRATOR => 'Legacy Administrator',
+            default => throw new LogicException('Unknown built-in role: ' . $role),
+        };
+    }
 
     /**
      * @return array<string, list<array{permission: string, scope: string}>>

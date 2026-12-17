@@ -226,7 +226,10 @@ describe("User Editor - Manage My Ministries on an existing user (#10370)", () =
 
     const storedManageMyMinistries = () =>
         cy
-            .dbQuery("SELECT usr_ManageMyMinistries AS v FROM user_usr WHERE usr_per_ID = ?", [personId])
+            .dbQuery(
+                "SELECT COUNT(*) AS v FROM user_role_uro AS uro INNER JOIN role_rol AS r ON r.rol_ID = uro.uro_rol_ID WHERE uro.uro_usr_ID = ? AND r.rol_Key = 'ministries.manage-mine'",
+                [personId],
+            )
             .then(({ rows }) => Number(rows[0].v));
 
     const saveAndReopen = () => {
@@ -245,7 +248,10 @@ describe("User Editor - Manage My Ministries on an existing user (#10370)", () =
     });
 
     after(() => {
-        cy.dbQuery("UPDATE user_usr SET usr_ManageMyMinistries = 0 WHERE usr_per_ID = ?", [personId]);
+        cy.dbQuery(
+            "DELETE uro FROM user_role_uro AS uro INNER JOIN role_rol AS r ON r.rol_ID = uro.uro_rol_ID WHERE uro.uro_usr_ID = ? AND r.rol_Key = 'ministries.manage-mine'",
+            [personId],
+        );
         cy.dbQuery("DELETE FROM userconfig_ucfg WHERE ucfg_per_id = ?", [personId]);
     });
 

@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { setBuiltinRole } from "../../support/role-fixtures";
+
 /**
  * Volunteer v2 — the two sidebar headings (product-owner navigation decision,
  * epic #9701).
@@ -50,13 +52,9 @@ const CREATE_NAME = `${PREFIX} New`;
 /** tony.wade — every flag but Admin, Manage My Ministries, and NOT a global volunteer manager. */
 const COORDINATOR_PERSON = 3;
 
-/** Flip person 3's Manage My Ministries flag; the seed value is 1. */
+/** Flip person 3's Ministries: Manage Mine role; the seed assigns it. */
 function setManageMyMinistries(value) {
-    cy.dbQuery("UPDATE user_usr SET usr_ManageMyMinistries = ? WHERE usr_per_ID = ?", [value, COORDINATOR_PERSON]).then(
-        (result) => {
-            expect(result.error).to.eq(null);
-        },
-    );
+    setBuiltinRole(COORDINATOR_PERSON, "ministries.manage-mine", Boolean(value));
 }
 
 let ministryA = 0;
