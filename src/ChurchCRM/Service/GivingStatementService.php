@@ -6,6 +6,7 @@ use ChurchCRM\Bootstrapper;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Family;
@@ -528,6 +529,7 @@ class GivingStatementService
                     'method' => PortalGivingHistoryService::methodLabel($pledge->getMethod()) . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : ''),
                     'amount' => CurrencyFormatter::format($pledge->getAmount()),
                     'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
+                    'refund' => PortalGivingHistoryService::isRefund((float) $pledge->getAmount()),
                 ];
                 $quidProQuoGift = self::quidProQuoGift($pledge, $date, $fund);
                 if ($quidProQuoGift !== null) {
@@ -778,7 +780,8 @@ class GivingStatementService
         unset($gift);
         return array_merge($document, [
             'canadian' => true, 'sample' => true, 'families' => [$family],
-            'title' => gettext('Official Receipt / Reçu officiel'),
+            'title' => CanadianDonationReceipt::LABEL_TITLE,
+            'labels' => ['tax_purposes' => CanadianDonationReceipt::LABEL_TAX_PURPOSES],
             'legal_name' => 'Sample Canadian Charity (fictional)',
             'registered_address' => "456 Sample Street\nOttawa, ON K1A 0A1\nCanada",
             'registration' => '123456789RR0001', 'locality' => 'Ottawa',

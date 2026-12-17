@@ -1,5 +1,8 @@
 {
-  "PhotoBook": [
-    "src/templates/reports/photo-book.html.twig:18"
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": [
+    "src/finance/views/reports/giving-statements.php:96"
+  ],
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": [
+    "src/finance/views/reports/giving-statements.php:96"
   ]
 }
