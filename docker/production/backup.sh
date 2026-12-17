@@ -81,7 +81,15 @@ in_web sh -c "$archive" archive /var/lib/churchcrm/receipts > "$target/receipts.
 # copied out of the web container itself, running or stopped.
 mkdir "$target/church-images"
 for file in church-logo.png church-letterhead.png; do
-    docker compose cp -L "web:/var/www/html/Images/$file" "$target/church-images/$file" >/dev/null 2>&1 || true
+    # Skip only an image the install does not have. A copy that fails for an
+    # image that exists must stop the backup: reporting success without it
+    # would leave the restore silently missing the logo or letterhead.
+    if in_web sh -c 'test -f "$1"' probe "/var/www/html/Images/$file"; then
+        docker compose cp -L "web:/var/www/html/Images/$file" "$target/church-images/$file" >/dev/null 2>&1 \
+            || fail "The church image $file exists in the web container but could not be copied out, so the backup would be incomplete."
+        [ -f "$target/church-images/$file" ] \
+            || fail "The church image $file exists in the web container but did not arrive in the backup, so the backup would be incomplete."
+    fi
 done
 
 if tar -tzf "$target/receipts.tar.gz" | grep -qv '^\./$' \

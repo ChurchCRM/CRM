@@ -49,16 +49,25 @@ fs.writeFileSync(path.join(directory, '.env'), [
     '',
 ].join('\n'));
 
-function run(command, args, options = {}) {
-    const result = spawnSync(command, args, { cwd: directory, env, encoding: 'utf8', ...options });
+function finish(result) {
     if (result.error) {
         throw result.error;
     }
     return result;
 }
 
+// The only two commands this walk runs, each named literally at its spawn
+// call: no command ever arrives here as a variable.
+function runDocker(args, options = {}) {
+    return finish(spawnSync('docker', args, { cwd: directory, env, encoding: 'utf8', ...options }));
+}
+
+function runSh(args, options = {}) {
+    return finish(spawnSync('sh', args, { cwd: directory, env, encoding: 'utf8', ...options }));
+}
+
 function compose(...args) {
-    const result = run('docker', ['compose', ...args]);
+    const result = runDocker(['compose', ...args]);
     if (result.status !== 0) {
         throw new Error(`docker compose ${args.join(' ')} failed\n${result.stdout}${result.stderr}`);
     }
@@ -158,7 +167,7 @@ async function main() {
         + ` printf logo > Images/church-logo.png; printf letterhead > Images/church-letterhead.png;`
         + ` mkdir -p -m 700 ${receipts}/2026; printf receipt > ${receipts}/2026/R-1.pdf`);
     const kept = people();
-    const backup = run('sh', ['backup.sh', 'backups/gate']);
+    const backup = runSh(['backup.sh', 'backups/gate']);
     check('backup.sh succeeds on the shipped stack', backup.status === 0, backup.stderr);
     const sums = fs.existsSync(path.join(directory, 'backups/gate/SHA256SUMS'))
         ? fs.readFileSync(path.join(directory, 'backups/gate/SHA256SUMS'), 'utf8') : '';
@@ -167,7 +176,7 @@ async function main() {
         check(`the backup holds ${file}`, sums.includes(` ${file}`) || sums.includes(`  ${file}`));
     }
     sql(`UPDATE config_cfg SET cfg_value = '/srv/elsewhere' WHERE cfg_name = 'sCanadianReceiptArchivePath'`);
-    check('backup.sh refuses a receipt folder it does not cover', run('sh', ['backup.sh', 'backups/uncovered']).status !== 0);
+    check('backup.sh refuses a receipt folder it does not cover', runSh(['backup.sh', 'backups/uncovered']).status !== 0);
     sql(`UPDATE config_cfg SET cfg_value = '${receipts}' WHERE cfg_name = 'sCanadianReceiptArchivePath'`);
 
     console.log('# container replacement');
@@ -186,12 +195,12 @@ async function main() {
     console.log('# restore');
     fs.cpSync(path.join(directory, 'backups/gate'), path.join(directory, 'backups/damaged'), { recursive: true });
     fs.appendFileSync(path.join(directory, 'backups/damaged/database.sql'), 'junk');
-    const damaged = run('sh', ['restore.sh', 'backups/damaged']);
+    const damaged = runSh(['restore.sh', 'backups/damaged']);
     check('a damaged backup is refused', damaged.status !== 0 && /Nothing was changed/.test(damaged.stderr), damaged.stderr);
     check('the refused restore leaves the site up and the data alone',
         compose('ps', '--status', 'running', '--services').split('\n').includes('web') && Number(people()) === Number(kept) + 1);
 
-    const restore = run('sh', ['restore.sh', 'backups/gate']);
+    const restore = runSh(['restore.sh', 'backups/gate']);
     check('restore.sh restores a good backup', restore.status === 0, restore.stderr);
     check('the database is the backed-up one', people() === kept, `${people()} people, expected ${kept}`);
     check('the files are the backed-up ones',
@@ -206,7 +215,7 @@ async function main() {
     check('Admin still signs in after the restore', (await signIn(adminPassword)).signedIn);
 
     console.log('# settings');
-    const bad = run('docker', ['run', '--rm', '-e', 'CHURCHCRM_DB_HOST=db', '-e', 'CHURCHCRM_DB_NAME=churchcrm',
+    const bad = runDocker(['run', '--rm', '-e', 'CHURCHCRM_DB_HOST=db', '-e', 'CHURCHCRM_DB_NAME=churchcrm',
         '-e', 'CHURCHCRM_DB_USER=churchcrm', '-e', 'CHURCHCRM_DB_PASSWORD=secret',
         '-e', 'CHURCHCRM_URL=https://crm.example.org/churchcrm/', image]);
     check('a wrong CHURCHCRM_URL stops the container at start and names the variable',

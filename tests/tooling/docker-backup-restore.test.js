@@ -37,6 +37,13 @@ if (args[1] === 'ps') {
     process.stdout.write(fs.readFileSync(env.FAKE_TARBALL));
 } else if (joined.includes(' php -r ')) {
     process.stdout.write(env.FAKE_IMAGE);
+} else if (joined.includes('test -f')) {
+    process.exit(env.FAKE_IMAGE_EXISTS === '1' ? 0 : 1);
+} else if (args[1] === 'cp') {
+    if (env.FAKE_CP_FAIL === '1') {
+        process.exit(1);
+    }
+    fs.writeFileSync(args[args.length - 1], 'church image\\n');
 }
 `;
 
@@ -249,4 +256,21 @@ test('backup refuses a receipt folder it does not cover', { skip }, (t) => {
 test('backup accepts the volume receipt folder with a trailing slash', { skip }, (t) => {
     const { run } = fixture(t, { FAKE_RECEIPT_PATH: '/var/lib/churchcrm/receipts/' });
     assert.equal(run('backup.sh', 'nightly').status, 0);
+});
+
+test('backup copies a church image that exists and lists it in the checksums', { skip }, (t) => {
+    const { stack, run } = fixture(t, { FAKE_IMAGE_EXISTS: '1' });
+    const result = run('backup.sh', 'nightly');
+    assert.equal(result.status, 0, result.stderr);
+    const sums = fs.readFileSync(path.join(stack, 'nightly', 'SHA256SUMS'), 'utf8');
+    assert.ok(sums.includes('church-images/church-logo.png'));
+    assert.ok(sums.includes('church-images/church-letterhead.png'));
+    assert.ok(fs.existsSync(path.join(stack, 'nightly', 'church-images', 'church-logo.png')));
+});
+
+test('backup fails when an existing church image cannot be copied out', { skip }, (t) => {
+    const { run } = fixture(t, { FAKE_IMAGE_EXISTS: '1', FAKE_CP_FAIL: '1' });
+    const result = run('backup.sh', 'nightly');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /could not be copied out, so the backup would be incomplete/);
 });
