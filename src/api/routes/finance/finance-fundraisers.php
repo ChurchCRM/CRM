@@ -225,7 +225,7 @@ $app->group('/fundraisers', function (RouteCollectorProxy $group): void {
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="Fundraiser deleted"),
      *     @OA\Response(response=404, description="Fundraiser not found"),
-     *     @OA\Response(response=409, description="Fundraiser still has associated donated items"),
+     *     @OA\Response(response=409, description="Fundraiser still has donated items or buyer numbers"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Manage Fundraisers role required")
      * )
@@ -238,10 +238,13 @@ $app->group('/fundraisers', function (RouteCollectorProxy $group): void {
                 return SlimUtils::renderErrorJSON($response, gettext('Fundraiser not found'), [], 404);
             }
 
-            // Block deletion when donated items still reference this fundraiser.
-            // Callers must remove the items first rather than silently orphan
-            // them or cascade-delete auction/raffle history.
-            $itemCount = (new FundRaiserService())->deleteIfEmpty($id);
+            $service = new FundRaiserService();
+            $blocker = $service->getDeleteBlocker($id);
+            if ($blocker !== null) {
+                return SlimUtils::renderErrorJSON($response, $blocker, [], 409);
+            }
+
+            $itemCount = $service->deleteIfEmpty($id);
             if ($itemCount > 0) {
                 return SlimUtils::renderErrorJSON(
                     $response,

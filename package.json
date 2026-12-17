@@ -125,9 +125,9 @@
         "jquery": "^3.8.0",
         "just-validate": "^4.3.0",
         "leaflet": "^1.9.4",
-        "marked": "^18.4.0",
+        "marked": "^18.4.1",
         "moment": "^2.31.0",
-        "posthog-js": "^1.457.6",
+        "posthog-js": "^1.458.9",
         "quill": "2.0.2",
         "temporal-polyfill": "^1.0.9",
         "tom-select": "^2.7.0"
