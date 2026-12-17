@@ -58,6 +58,9 @@ final class PersonSignInService
         if ($personId === (int) $actor->getPersonId()) {
             throw new DomainException(gettext("You can't disable your own sign-in."), 403);
         }
+        if ((new OwnerService())->isOwnerPerson($personId)) {
+            throw new DomainException(gettext("Can't disable sign-in for the Owner. Transfer ownership first."), 403);
+        }
         if ((new UserService())->isLastSignInCapableAdmin($personId)) {
             throw new DomainException(gettext("Can't disable sign-in for the only administrator who can sign in."), 403);
         }

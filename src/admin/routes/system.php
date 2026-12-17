@@ -20,6 +20,8 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
+use ChurchCRM\Emails\users\OwnerChangedEmail;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\PlacesRoleService;
 use ChurchCRM\Service\UserPermissionsService;
 use ChurchCRM\Service\UserService;
@@ -857,9 +859,47 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
     // User editor — edit existing user (GET shows form, POST processes it)
     $group->get('/users/{personId:[0-9]+}/edit', 'adminUserEditorEdit');
     $group->post('/users/{personId:[0-9]+}/edit', 'adminUserEditorEdit')->add(new CSRFMiddleware('user_editor'));
+    $group->get('/users/{personId:[0-9]+}/transfer-ownership', 'adminTransferOwnership');
+    $group->post('/users/{personId:[0-9]+}/transfer-ownership', 'adminTransferOwnership')->add(new CSRFMiddleware('transfer_ownership'));
     $group->post('/users/{personId:[0-9]+}/places-role', 'adminChangePlacesRole')->add(new CSRFMiddleware('places_role'));
 
 });
+
+function adminTransferOwnership(Request $request, Response $response, array $args): Response
+{
+    $actor = AuthenticationManager::getCurrentUser();
+    $target = UserQuery::create()->findPk((int) $args['personId']);
+    $usersUrl = SystemURLs::getRootPath() . '/admin/system/users';
+    if ($target === null || !$actor->getIsOwner() || $target->getIsOwner()) {
+        return SlimUtils::renderRedirect($response, $usersUrl);
+    }
+
+    $pageArgs = [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Transfer Ownership'),
+        'sPageSubtitle' => $target->getFullName(),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('Admin'), '/admin/'],
+            [gettext('Users'), '/admin/system/users'],
+            [$target->getFullName(), '/admin/system/users/' . $target->getId()],
+            [gettext('Transfer Ownership')],
+        ]),
+        'target' => $target,
+        'error' => null,
+    ];
+
+    if ($request->getMethod() === 'POST') {
+        try {
+            (new OwnerService())->transferOwnership($actor, (int) $target->getId(), (string) (((array) $request->getParsedBody())['CurrentPassword'] ?? ''));
+
+            return SlimUtils::renderRedirect($response, $usersUrl . '/' . $target->getId());
+        } catch (\DomainException $e) {
+            $pageArgs['error'] = $e->getMessage();
+        }
+    }
+
+    return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'transfer-ownership.php', $pageArgs);
+}
 
 function adminViewUserAccount(Request $request, Response $response, array $args): Response
 {
@@ -904,7 +944,9 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'statusRows' => $statusRows,
         'canAdminister' => $canAdminister,
         'canDelete' => $canAdminister && (new UserService())->getUserDeletionBlockedReason($user, AuthenticationManager::getCurrentUser()) === null,
-        'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
+        'isOwner' => (bool) $user->getIsOwner(),
+        'canTransferOwnership' => (bool) AuthenticationManager::getCurrentUser()->getIsOwner() && !$user->getIsOwner() && $user->canSignIn() && !$user->isLocked(),
+        'canResetPassword' => $canAdminister && !$user->getIsOwner() && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
@@ -956,7 +998,19 @@ function adminChangeUserPassword(Request $request, Response $response, array $ar
                 throw new PasswordChangeException('New', gettext('You must enter the same password in both boxes'));
             }
 
+            $ownerService = new OwnerService();
+            if ($user->getIsOwner()) {
+                try {
+                    $ownerService->requireReauthentication($curUser, (string) ($loginRequestBody['CurrentPassword'] ?? ''));
+                } catch (\DomainException $e) {
+                    throw new PasswordChangeException('Current', $e->getMessage());
+                }
+            }
+
             $user->adminSetUserPassword($newPassword);
+            if ($user->getIsOwner()) {
+                $ownerService->notifyOwnerSecurityChange($user, OwnerChangedEmail::PASSWORD, $curUser);
+            }
 
             $pageArgs['sPasswordChangeSuccess'] = true;
 

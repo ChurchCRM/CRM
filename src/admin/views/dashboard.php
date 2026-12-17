@@ -244,6 +244,16 @@ $statusRows = [
     [gettext('Configuration'), $root . '/admin/system/debug', !$hasWarnings, gettext('OK'), count($systemWarnings) . ' ' . gettext('issues')],
 ];
 ?>
+    <?php if (!empty($owner)): ?>
+    <div class="alert alert-info d-flex align-items-center mb-3" role="status" id="owner-card" data-cy="owner-card">
+        <i class="fa-solid fa-crown me-2 flex-shrink-0 fs-3" aria-hidden="true"></i>
+        <div>
+            <strong><?= gettext('Owner') ?>:</strong>
+            <a href="<?= $root ?>/admin/system/users/<?= (int) $owner['id'] ?>"><?= InputUtils::escapeHTML($owner['name']) ?></a>
+            <div class="small"><?= gettext('Last sign-in') ?>: <span data-cy="owner-last-login"><?= InputUtils::escapeHTML($owner['lastLogin'] ?: gettext('Never')) ?></span></div>
+        </div>
+    </div>
+    <?php endif; ?>
     <div class="row row-cards mb-3 g-2" id="admin-counts">
         <?php foreach ($counts as [$label, $count, $path, $icon, $colour]): ?>
         <div class="col-12 col-sm-4">

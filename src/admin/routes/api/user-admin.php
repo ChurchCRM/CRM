@@ -7,6 +7,8 @@ use ChurchCRM\Emails\users\AccountDeletedEmail;
 use ChurchCRM\Emails\users\ResetPasswordEmail;
 use ChurchCRM\Emails\users\UnlockedEmail;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
+use ChurchCRM\Emails\users\OwnerChangedEmail;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -57,6 +59,9 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
             );
         }
         $user = $request->getAttribute('user');
+        if ($user->getIsOwner()) {
+            return SlimUtils::renderErrorJSON($response, gettext('The Owner password is changed with Change Password, which asks you to confirm your own password.'), [], 403);
+        }
         $password = $user->resetPasswordToRandom();
         $user->save();
         $user->createTimeLineNote('password-reset');
@@ -88,8 +93,19 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
      */
     $group->post('/disableTwoFactor', function (Request $request, Response $response, array $args): Response {
         $user = $request->getAttribute('user');
+        if ($user->getIsOwner()) {
+            $input = $request->getParsedBody();
+            try {
+                (new OwnerService())->requireReauthentication(AuthenticationManager::getCurrentUser(), is_array($input) ? (string) ($input['password'] ?? '') : '');
+            } catch (\DomainException $e) {
+                return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 403);
+            }
+        }
         $user->disableTwoFactorAuthentication();
         $user->createTimeLineNote('2fa-disabled');
+        if ($user->getIsOwner()) {
+            (new OwnerService())->notifyOwnerSecurityChange($user, OwnerChangedEmail::TWO_FACTOR, AuthenticationManager::getCurrentUser());
+        }
 
         return SlimUtils::renderSuccessJSON($response);
     });

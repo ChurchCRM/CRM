@@ -9,6 +9,7 @@ use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\MemberSignInSettingsService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
@@ -83,6 +84,7 @@ $app->get('/', function (Request $request, Response $response) {
         'formerPortalAccounts' => (new MemberSignInSettingsService())->formerAccountsToNotify(),
         'hasEmail'             => $hasEmail,
         'userStats'            => (new UserService())->getUserStats(),
+        'owner'                => (new OwnerService())->getOwnerSummary(),
         'hasHttps'             => RequestUtils::isHttps(),
         'adminHasEmail'        => !empty(AuthenticationManager::getCurrentUser()->getEmail()),
         'latestRelease'        => ChurchCRMReleaseManager::checkSystemUpdateAvailable()['latestVersion']?->__toString(),

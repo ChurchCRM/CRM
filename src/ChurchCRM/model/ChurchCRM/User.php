@@ -7,6 +7,9 @@ use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
+use ChurchCRM\Emails\users\OwnerChangedEmail;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Utils\KeyManagerUtils;
 use ChurchCRM\model\ChurchCRM\Base\User as BaseUser;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
@@ -79,6 +82,18 @@ class User extends BaseUser
     public function getFullName(): string
     {
         return $this->getPerson()->getFullName();
+    }
+
+    public function preSave(?ConnectionInterface $con = null): bool
+    {
+        if ($this->getIsOwner() && ($this->isNew() || $this->isColumnModified(UserTableMap::COL_USR_ISOWNER))) {
+            $other = UserQuery::create()->filterByIsOwner(true)->filterByPersonId($this->getPersonId(), \Propel\Runtime\ActiveQuery\Criteria::NOT_EQUAL)->count();
+            if ($other > 0) {
+                throw new \LogicException(gettext('This install already has an Owner.'));
+            }
+        }
+
+        return parent::preSave($con);
     }
 
     public function isAdmin(): bool
@@ -955,6 +970,9 @@ class User extends BaseUser
         $this->setNeedPasswordChange(false);
         $this->save();
         $this->createTimeLineNote('password-changed');
+        if ($this->getIsOwner()) {
+            (new OwnerService())->notifyOwnerSecurityChange($this, OwnerChangedEmail::PASSWORD, $this);
+        }
     }
 
     public function validateNewPassword(string $newPassword): void

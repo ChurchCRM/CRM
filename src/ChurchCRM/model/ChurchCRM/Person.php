@@ -19,6 +19,7 @@ use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -828,6 +829,10 @@ class Person extends BasePerson implements PhotoInterface
 
         if (!$currentUser->isAdmin()) {
             return gettext('Only an administrator can delete a person who has a login.');
+        }
+
+        if ((new OwnerService())->isOwnerPerson((int) $this->getId())) {
+            return gettext('The Owner cannot be deleted. Transfer ownership first.');
         }
 
         if ((new UserService())->isLastAdmin((int) $this->getId())) {
