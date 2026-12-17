@@ -189,7 +189,7 @@ A person may start a portal session when **all** of these hold. The shared step 
 // The only code that creates a member session.
 PortalSessionStarter::start(
     int $personId,
-    SignInMethod $method,   // EMAIL_LINK, EMAIL_CODE, DEVICE, PASSKEY, STAFF, ASSISTED; later GOOGLE, MICROSOFT, APP
+    SignInMethod $method,   // EMAIL_LINK, EMAIL_CODE, DEVICE, PASSKEY, STAFF, ASSISTED, DEMO; later GOOGLE, MICROSOFT, APP
     ?User $actor = null     // the administrator, for ASSISTED (Login as Person) only
 ): PortalPrincipal;
 ```
@@ -329,6 +329,18 @@ Login as Person lets an administrator see the Member Portal exactly as a member 
 - A provider's claim doesn't prove that this person controls that exact mailbox. Microsoft's proves only the domain. So the first time a Google or Microsoft account is used, ChurchCRM emails a code to that address, as in §6.1, and links the account to the person only when the code is typed. Later sign-ins match the linked account (Google's `sub`, Microsoft's `tid` and `oid`), not the email.
 - The verified email goes through the same email rule as §4, and then the shared step with `GOOGLE` or `MICROSOFT`.
 - The detailed design is left to its own issue. It needs a second library.
+
+### 6.7 Demo sign-in
+
+- **Maintainer approval:** Introduced and approved in #12193 as a bounded exception for the live demo profile (uses a static published code so evaluators can sign into the member portal without working email delivery).
+- **When it is offered:** Only when all three conditions hold (`DemoMemberSignIn::isAvailable()`):
+  1. the site is running with demo data loaded (`isDemoDataLoaded()`);
+  2. member sign-in (`bMemberSignIn`) is turned on; and
+  3. `aDemoPortalMembers` has seeded entries populated during a fresh-install demo import (`DemoDataService::import()` passes `$isFreshInstall ? $this->personMap : []` to `DemoMemberSignIn::seed()`).
+- **Which accounts it reaches:** `POST /portal/login/demo` accepts the static demo code (`121040`) for the two seeded non-staff demo member accounts (`nancy.hernandez@demo.churchcrm.io` and `richard.scott2@demo.churchcrm.io`). `aDemoPortalMembers` binds each entry by person ID and family ID, and `PortalSignInRules::refusalReason()` enforces `DemoMemberSignIn::allows($person)` both at sign-in and on every subsequent portal request alongside living, active, non-staff, and family rules.
+- **What it cannot do:**
+  - **Remembered devices:** `SignInMethod::DEMO->isEmail()` is `false` and `POST /portal/login/demo` passes `$chosen = false` to `PortalSignInPages::rememberDevice()`, so demo sessions never set a remembered-device cookie.
+  - **Passkey enrollment:** `PasskeyService::isRecentEmailSignIn()` requires an email sign-in method (`isEmail()`), so demo sessions never receive the post-sign-in passkey offer and cannot enroll a passkey on `/portal/devices`.
 
 ## 7. Sign-in pages
 
