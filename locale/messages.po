@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 15:22+0000\n"
+"POT-Creation-Date: 2026-12-17 19:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2310,9 +2310,6 @@ msgid "Ask them"
 msgstr ""
 
 msgid "Ask us for help getting your files on Discord."
-msgstr ""
-
-msgid "Ask us for help with group rosters on Discord."
 msgstr ""
 
 #, php-format
@@ -8475,6 +8472,9 @@ msgstr ""
 msgid "For the donor: every page is marked as a copy, not a second receipt."
 msgstr ""
 
+msgid "For the people in a group, open that group and export its member list as a CSV file."
+msgstr ""
+
 msgid "For this many days after installation, administrators sign in to the Setup Dashboard. Set to 0 to turn it off."
 msgstr ""
 
@@ -9520,6 +9520,9 @@ msgstr ""
 msgid "History"
 msgstr ""
 
+msgid "History such as tags and attendance cannot be imported from this screen."
+msgstr ""
+
 msgid "Hit Rate"
 msgstr ""
 
@@ -9972,12 +9975,6 @@ msgid "In Giving Reports, open Category Detail by Date. Save the report as a spr
 msgstr ""
 
 msgid "In Giving, open the By Donation report and export it as a spreadsheet file (CSV)."
-msgstr ""
-
-msgid "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file."
-msgstr ""
-
-msgid "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders."
 msgstr ""
 
 msgid "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours."
@@ -13703,9 +13700,6 @@ msgid "On the old system, create a database backup and download it."
 msgstr ""
 
 msgid "On the same Export screen, choose Contributions. If a large download fails, export one year at a time."
-msgstr ""
-
-msgid "On the same Export screen, choose Tags to save your tags in an Excel file."
 msgstr ""
 
 #, php-format
@@ -18361,6 +18355,10 @@ msgid "Special option"
 msgstr ""
 
 msgid "Specify the amount basis when editing a recurring pledge."
+msgstr ""
+
+#, php-format
+msgid "Split across %d funds"
 msgstr ""
 
 msgid "Spot-Check a Few Families"
