@@ -50,6 +50,13 @@ test('the publish workflow pushes both PHP versions and keeps credentials out of
     assert.equal(runLine.includes('${{'), false);
 });
 
+test('a CI image build pulls the PHP base image without the runner Docker Hub login', () => {
+    const script = read('scripts/ci/ci-test-image.sh');
+    assert.match(script, /with_anonymous_docker_config\(\)/);
+    assert.match(script, /DOCKER_CONFIG="\$dir"/);
+    assert.equal(script.match(/with_anonymous_docker_config docker build/g).length, 2);
+});
+
 test('CI jobs pull the hashed image and build on a miss', () => {
     const quick = read('.github/workflows/build-test-package.yml');
     const full = read('.github/workflows/build-test-full.yml');
