@@ -7179,7 +7179,6 @@
   "User must have Manage places permission": "இடங்களை நிர்வகிக்க பயனர் அனுமதி பெற்றிருக்க வேண்டும்",
   "A fund allocation does not belong to this payment.": "ஒரு நிதி ஒதுக்கீடு இந்தக் கட்டணத்திற்குச் சொந்தமானது அல்ல.",
   "Ask us for help getting your files on Discord.": "உங்கள் கோப்புகளைப் பெற Discord இல் எங்களிடம் உதவி கேளுங்கள்.",
-  "Ask us for help with group rosters on Discord.": "குழு பட்டியல்கள் குறித்து Discord இல் எங்களிடம் உதவி கேளுங்கள்.",
   "Calendar ready to print.": "நாட்காட்டி அச்சிடத் தயாராக உள்ளது.",
   "Check the Column Matches": "நெடுவரிசை பொருத்தங்களைச் சரிபார்க்கவும்",
   "Check where each column will go in ChurchCRM. You can change any match for this import.": "ஒவ்வொரு நெடுவரிசையும் ChurchCRM இல் எங்கு செல்லும் என்பதைச் சரிபார்க்கவும். இந்த இறக்குமதிக்கான எந்தப் பொருத்தத்தையும் நீங்கள் மாற்றலாம்.",
@@ -7194,8 +7193,6 @@
   "In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there.": "நிதி அறிக்கைகளில், பரிவர்த்தனை விவரத்தைத் திறந்து, தேதிகளைத் தேர்ந்தெடுத்து, ஒரு விரிதாள் கோப்பாக (CSV) சேமிக்கவும். Pushpay Giving இல் உள்ள கொடைகளுக்கு, அங்கு பரிவர்த்தனைகளை ஏற்றுமதி செய் என்பதைத் தேர்ந்தெடுக்கவும்.",
   "In Giving Reports, open Category Detail by Date. Save the report as a spreadsheet file (CSV).": "கொடை அறிக்கைகளில், தேதி வாரியான வகை விவரத்தைத் திறக்கவும். அறிக்கையை ஒரு விரிதாள் கோப்பாக (CSV) சேமிக்கவும்.",
   "In Giving, open the By Donation report and export it as a spreadsheet file (CSV).": "கொடையில், நன்கொடை வாரியான அறிக்கையைத் திறந்து அதை ஒரு விரிதாள் கோப்பாக (CSV) ஏற்றுமதி செய்யவும்.",
-  "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file.": "குழுக்களில், குழுக்களின் பட்டியலை ஒரு விரிதாள் கோப்பாக (CSV) ஏற்றுமதி செய்யவும். ஒரு குழுவில் உள்ள மக்களுக்கு, அந்தக் குழுவைத் திறந்து அதன் உறுப்பினர் பட்டியலை ஒரு CSV கோப்பாக ஏற்றுமதி செய்யவும்.",
-  "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders.": "குழுக்களில், அறிக்கைகளைத் திறந்து, குழுக்களின் மற்றும் அவற்றின் தலைவர்களின் பட்டியலைச் சேமிக்க அனைத்து குழுக்களையும் ஏற்றுமதி செய் என்பதைத் தேர்ந்தெடுக்கவும்.",
   "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours.": "மக்களில், செயல்களைத் திறந்து, CSV இறக்குமதி & ஏற்றுமதியைத் தேர்ந்தெடுத்து, பின்னர் ஏற்றுமதியைத் தொடங்கு என்பதைத் தேர்ந்தெடுக்கவும். CSV ஐ உருவாக்கி அனுப்பு என்பதைத் தேர்ந்தெடுக்கவும். 48 மணி நேரத்திற்குள் மின்னஞ்சலில் இருந்து கோப்பைப் பதிவிறக்கவும்.",
   "Invalid Date": "தவறான தேதி",
   "Invalid value for %s.": "%s க்கான மதிப்பு தவறானது.",
@@ -7205,7 +7202,6 @@
   "Must select a valid fund": "செல்லுபடியாகும் நிதியைத் தேர்ந்தெடுக்க வேண்டும்",
   "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file.": "மக்கள் திரையில், அறிக்கைகள் தாவலைத் திறக்கவும். உங்கள் மக்களை ஒரு விரிதாள் கோப்பாகச் சேமிக்க CSV க்கு ஏற்றுமதி செய் என்பதைத் தேர்ந்தெடுக்கவும்.",
   "On the same Export screen, choose Contributions. If a large download fails, export one year at a time.": "அதே ஏற்றுமதி திரையில், பங்களிப்புகளைத் தேர்ந்தெடுக்கவும். ஒரு பெரிய பதிவிறக்கம் தோல்வியடைந்தால், ஒரு நேரத்தில் ஒரு ஆண்டை ஏற்றுமதி செய்யவும்.",
-  "On the same Export screen, choose Tags to save your tags in an Excel file.": "அதே ஏற்றுமதி திரையில், உங்கள் குறிச்சொற்களை ஒரு Excel கோப்பில் சேமிக்க குறிச்சொற்களைத் தேர்ந்தெடுக்கவும்.",
   "Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file.": "கணக்கு அமைப்புகளைத் திறந்து, பின்னர் கணக்கை நிர்வகி, பின்னர் ஏற்றுமதி. உங்கள் மக்கள் மற்றும் குடும்ப விவரங்களை ஒரு Excel கோப்பாகப் பதிவிறக்க மக்களைத் தேர்ந்தெடுக்கவும்.",
   "Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV).": "அறிக்கைகள் & அளவீடுகளைத் திறந்து, பின்னர் அமைப்பு அறிக்கைகள், பின்னர் மக்கள். மக்கள் அல்லது குடும்ப விவரங்களுக்கு தனிநபர்களை ஏற்றுமதி செய் என்பதைத் தேர்ந்தெடுக்கவும். மக்கள் தேடலில் இருந்து ஒரு மக்கள் பட்டியலை ஒரு விரிதாள் கோப்பாகவும் (CSV) ஏற்றுமதி செய்யலாம்.",
   "Preparing the calendar for printing…": "அச்சிடுவதற்கு நாட்காட்டியைத் தயார் செய்கிறது…",
@@ -7918,5 +7914,7 @@
   "Refund / adjustment": "பணத்தைத் திரும்பப் பெறுதல் / சரிசெய்தல்",
   "Same External Person ID: {{value}}": "அதே வெளிப்புற நபர் ID: {{value}}",
   "Same email address: {{value}}": "அதே மின்னஞ்சல் முகவரி: {{value}}",
-  "Same phone number: {{value}}": "அதே தொலைபேசி எண்: {{value}}"
+  "Same phone number: {{value}}": "அதே தொலைபேசி எண்: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "ஒரு நன்மை என்பது இரவு உணவு, ஒரு நிகழ்வுக்கான டிக்கெட் அல்லது பொருட்கள் போன்ற, பரிசுக்காக நன்கொடையாளர் திரும்பப் பெற்ற எதுவும் ஆகும்.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "ஏதேனும் பரிசுடன் அத்தகைய ஒன்று வந்திருந்தால், அல்லது அது பணத்திற்குப் பதிலாக பொருட்கள், பங்குகள் அல்லது சேவைகளாக இருந்தால் இதைத் தேர்வு செய்யாமல் விடவும்."
 }

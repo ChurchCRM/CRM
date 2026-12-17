@@ -7179,7 +7179,6 @@
   "User must have Manage places permission": "Kullanıcının Yerleri yönetme iznine sahip olması gerekir",
   "A fund allocation does not belong to this payment.": "Bir fon dağılımı bu ödemeye ait değil.",
   "Ask us for help getting your files on Discord.": "Dosyalarınızı alma konusunda Discord'da bizden yardım isteyin.",
-  "Ask us for help with group rosters on Discord.": "Grup listeleri konusunda Discord'da bizden yardım isteyin.",
   "Calendar ready to print.": "Takvim yazdırmaya hazır.",
   "Check the Column Matches": "Sütun Eşleşmelerini Kontrol Edin",
   "Check where each column will go in ChurchCRM. You can change any match for this import.": "Her sütunun ChurchCRM'de nereye gideceğini kontrol edin. Bu içe aktarma için herhangi bir eşleşmeyi değiştirebilirsiniz.",
@@ -7194,8 +7193,6 @@
   "In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there.": "Mali Raporlar'da İşlem Ayrıntısı'nı açın, tarihleri seçin ve elektronik tablo dosyası (CSV) olarak kaydedin. Pushpay Giving'deki bağışlar için orada İşlemleri Dışa Aktar'ı seçin.",
   "In Giving Reports, open Category Detail by Date. Save the report as a spreadsheet file (CSV).": "Bağış Raporları'nda Tarihe Göre Kategori Ayrıntısı'nı açın. Raporu elektronik tablo dosyası (CSV) olarak kaydedin.",
   "In Giving, open the By Donation report and export it as a spreadsheet file (CSV).": "Bağış'ta Bağışa Göre raporunu açın ve elektronik tablo dosyası (CSV) olarak dışa aktarın.",
-  "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file.": "Gruplar'da gruplar listesini elektronik tablo dosyası (CSV) olarak dışa aktarın. Bir gruptaki kişiler için o grubu açın ve üye listesini CSV dosyası olarak dışa aktarın.",
-  "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders.": "Gruplar'da Raporlar'ı açın ve grupların ve liderlerinin listesini kaydetmek için Tüm Grupları Dışa Aktar'ı seçin.",
   "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours.": "Kişiler'de Eylemler'i açın, CSV İçe ve Dışa Aktar'ı seçin, ardından Dışa Aktarmayı Başlat'ı seçin. CSV Oluştur ve Gönder'i seçin. Dosyayı 48 saat içinde e-postadan indirin.",
   "Invalid Date": "Geçersiz Tarih",
   "Invalid value for %s.": "%s için geçersiz değer.",
@@ -7205,7 +7202,6 @@
   "Must select a valid fund": "Geçerli bir fon seçmelisiniz",
   "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file.": "Kişiler ekranında Raporlar sekmesini açın. Kişilerinizi elektronik tablo dosyası olarak kaydetmek için CSV'ye Dışa Aktar'ı seçin.",
   "On the same Export screen, choose Contributions. If a large download fails, export one year at a time.": "Aynı Dışa Aktarma ekranında Katkılar'ı seçin. Büyük bir indirme başarısız olursa, her seferinde bir yılı dışa aktarın.",
-  "On the same Export screen, choose Tags to save your tags in an Excel file.": "Aynı Dışa Aktarma ekranında etiketlerinizi bir Excel dosyasına kaydetmek için Etiketler'i seçin.",
   "Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file.": "Hesap Ayarları'nı, ardından Hesabı Yönet'i, ardından Dışa Aktar'ı açın. Kişilerinizi ve aile ayrıntılarınızı Excel dosyası olarak indirmek için Kişiler'i seçin.",
   "Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV).": "Raporlar ve Ölçümler'i, ardından Sistem Raporları'nı, ardından Kişiler'i açın. Kişi veya aile ayrıntıları için Bireyleri Dışa Aktar'ı seçin. Ayrıca Kişi Arama'dan bir kişi listesini elektronik tablo dosyası (CSV) olarak dışa aktarabilirsiniz.",
   "Preparing the calendar for printing…": "Takvim yazdırma için hazırlanıyor…",
@@ -7918,5 +7914,7 @@
   "Refund / adjustment": "İade / düzeltme",
   "Same External Person ID: {{value}}": "Aynı harici kişi kimliği: {{value}}",
   "Same email address: {{value}}": "Aynı e-posta adresi: {{value}}",
-  "Same phone number: {{value}}": "Aynı telefon numarası: {{value}}"
+  "Same phone number: {{value}}": "Aynı telefon numarası: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Bir avantaj, bağışçının bağış karşılığında geri aldığı herhangi bir şeydir; örneğin bir akşam yemeği, bir etkinlik bileti veya ürünler.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Herhangi bir bağışla birlikte böyle bir şey geldiyse veya para yerine mal, hisse ya da hizmet söz konusuysa bunu işaretsiz bırakın."
 }

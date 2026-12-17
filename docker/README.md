@@ -1,15 +1,27 @@
-Getting Started with Docker for ChurchCRM
+Docker for ChurchCRM
 ===========================
 
-This directory contains Docker configurations for three scenarios:
+**Running ChurchCRM for your church?** Use [`production/`](production/compose.yaml)
+with the published release images. Copy it somewhere of your own, copy
+`.env.example` to `.env`, set the two passwords, and run `docker compose up -d`.
+The full guide (setup wizard, backup and restore, upgrades) is the
+[installation guide](https://docs.churchcrm.io/installation/docker). Details are
+in [Official Release Images](#official-release-images) below.
+
+Everything else in this directory is for contributors: development, test and CI
+stacks.
 
 | Scenario | Profile/File | Use Case |
 |----------|--------------|----------|
+| **Production** | `production/compose.yaml` | Run a published release image for your church |
 | **Dev** | `docker-compose.dev.yaml` | Edit code locally, build tools in Docker, instant live reload |
 | **Test** | `docker-compose.yaml --profile test` | Run pre-compiled code (you built locally with `npm run build`) |
 | **CI** | `docker-compose.yaml + docker-compose.parallel.yaml --profile ci-*` | Automated parallel testing (GitHub Actions) |
 
-Reference deployment templates are in `examples/`.
+Illustrations of other architectures are in `examples/`. They are not
+release-image recipes, they build from local Dockerfiles, and the nginx and
+FrankenPHP examples are unsupported (no FrankenPHP image is published and no
+workflow builds it). See [`examples/README.md`](examples/README.md).
 Self-serve PaaS deployment candidates and their verification requirements are in
 [`paas/`](paas/README.md).
 

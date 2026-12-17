@@ -7214,7 +7214,6 @@
   "User must have Manage places permission": "Korisnik mora imati dozvolu za upravljanje mjestima",
   "A fund allocation does not belong to this payment.": "Raspodjela fonda ne pripada ovoj uplati.",
   "Ask us for help getting your files on Discord.": "Zatražite našu pomoć pri dobivanju datoteka na Discordu.",
-  "Ask us for help with group rosters on Discord.": "Zatražite našu pomoć s popisima grupa na Discordu.",
   "Calendar ready to print.": "Kalendar je spreman za ispis.",
   "Check the Column Matches": "Provjerite podudaranja stupaca",
   "Check where each column will go in ChurchCRM. You can change any match for this import.": "Provjerite kamo će svaki stupac ići u ChurchCRM. Možete promijeniti bilo koje podudaranje za ovaj uvoz.",
@@ -7229,8 +7228,6 @@
   "In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there.": "U Financijskim izvješćima otvorite Pojedinosti transakcije, odaberite datume i spremite kao datoteku proračunske tablice (CSV). Za darove u Pushpay Giving tamo odaberite Izvezi transakcije.",
   "In Giving Reports, open Category Detail by Date. Save the report as a spreadsheet file (CSV).": "U Izvješćima o davanju otvorite Pojedinosti kategorije po datumu. Spremite izvješće kao datoteku proračunske tablice (CSV).",
   "In Giving, open the By Donation report and export it as a spreadsheet file (CSV).": "U odjeljku Davanje otvorite izvješće Po donaciji i izvezite ga kao datoteku proračunske tablice (CSV).",
-  "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file.": "U Grupama izvezite popis grupa kao datoteku proračunske tablice (CSV). Za osobe u grupi otvorite tu grupu i izvezite popis njezinih članova kao CSV datoteku.",
-  "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders.": "U Grupama otvorite Izvješća i odaberite Izvezi sve grupe kako biste spremili popis grupa i njihovih voditelja.",
   "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours.": "U odjeljku Osobe otvorite Radnje, odaberite Uvoz i izvoz CSV, a zatim Pokreni izvoz. Odaberite Generiraj i pošalji CSV. Datoteku preuzmite iz e-pošte u roku od 48 sati.",
   "Invalid Date": "Nevažeći datum",
   "Invalid value for %s.": "Nevažeća vrijednost za %s.",
@@ -7240,7 +7237,6 @@
   "Must select a valid fund": "Morate odabrati valjani fond",
   "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file.": "Na zaslonu Osobe otvorite karticu Izvješća. Odaberite Izvezi u CSV kako biste spremili svoje osobe kao datoteku proračunske tablice.",
   "On the same Export screen, choose Contributions. If a large download fails, export one year at a time.": "Na istom zaslonu za izvoz odaberite Doprinosi. Ako veliko preuzimanje ne uspije, izvozite jednu godinu odjednom.",
-  "On the same Export screen, choose Tags to save your tags in an Excel file.": "Na istom zaslonu za izvoz odaberite Oznake kako biste spremili svoje oznake u datoteku Excel.",
   "Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file.": "Otvorite Postavke računa, zatim Upravljanje računom, a zatim Izvoz. Odaberite Osobe kako biste preuzeli podatke o osobama i obiteljima kao datoteku Excel.",
   "Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV).": "Otvorite Izvješća i metrike, zatim Izvješća sustava, a zatim Osobe. Odaberite Izvezi pojedince za podatke o osobama ili obiteljima. Popis osoba možete izvesti i iz Pretraživanja osoba kao datoteku proračunske tablice (CSV).",
   "Preparing the calendar for printing…": "Priprema kalendara za ispis…",
@@ -7961,5 +7957,7 @@
   "Refund / adjustment": "Povrat novca / prilagodba",
   "Same External Person ID: {{value}}": "Isti vanjski ID osobe: {{value}}",
   "Same email address: {{value}}": "Ista adresa e-pošte: {{value}}",
-  "Same phone number: {{value}}": "Isti telefonski broj: {{value}}"
+  "Same phone number: {{value}}": "Isti telefonski broj: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Pogodnost je sve što je darivatelj dobio zauzvrat za dar, poput večere, ulaznice za događaj ili robe.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Ostavite ovo neoznačeno ako je bilo koji dar uključivao takvo što, ili ako se radilo o robi, dionicama ili uslugama umjesto o novcu."
 }

@@ -7144,7 +7144,6 @@
   "User must have Manage places permission": "ユーザーは場所管理権限が必要です",
   "A fund allocation does not belong to this payment.": "基金の配分がこの支払いに属していません。",
   "Ask us for help getting your files on Discord.": "ファイルの取得については、Discordでお問い合わせください。",
-  "Ask us for help with group rosters on Discord.": "グループ名簿については、Discordでお問い合わせください。",
   "Calendar ready to print.": "カレンダーの印刷準備ができました。",
   "Check the Column Matches": "列のマッチングを確認",
   "Check where each column will go in ChurchCRM. You can change any match for this import.": "各列がChurchCRMのどこに対応するかを確認してください。このインポートのマッチングは変更できます。",
@@ -7159,8 +7158,6 @@
   "In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there.": "財務レポートで「取引明細」を開き、日付を選択して、スプレッドシートファイル（CSV）として保存してください。Pushpay Givingでの献金については、そこで「取引をエクスポート」を選択してください。",
   "In Giving Reports, open Category Detail by Date. Save the report as a spreadsheet file (CSV).": "献金レポートで「日付別カテゴリ明細」を開いてください。レポートをスプレッドシートファイル（CSV）として保存してください。",
   "In Giving, open the By Donation report and export it as a spreadsheet file (CSV).": "献金で「寄付別」レポートを開き、スプレッドシートファイル（CSV）としてエクスポートしてください。",
-  "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file.": "グループで、グループ一覧をスプレッドシートファイル（CSV）としてエクスポートしてください。グループ内のメンバーについては、そのグループを開き、メンバー一覧をCSVファイルとしてエクスポートしてください。",
-  "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders.": "グループで「レポート」を開き、「すべてのグループをエクスポート」を選択して、グループとそのリーダーの一覧を保存してください。",
   "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours.": "メンバーで「アクション」を開き、「CSVのインポートとエクスポート」を選択して、「エクスポート開始」を選択してください。「CSVを生成して送信」を選択してください。48時間以内にメールからファイルをダウンロードしてください。",
   "Invalid Date": "無効な日付",
   "Invalid value for %s.": "%sの値が無効です。",
@@ -7170,7 +7167,6 @@
   "Must select a valid fund": "有効な基金を選択してください",
   "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file.": "メンバー画面で「レポート」タブを開いてください。「CSVにエクスポート」を選択して、メンバーをスプレッドシートファイルとして保存してください。",
   "On the same Export screen, choose Contributions. If a large download fails, export one year at a time.": "同じエクスポート画面で「献金」を選択してください。大きなダウンロードが失敗する場合は、1年分ずつエクスポートしてください。",
-  "On the same Export screen, choose Tags to save your tags in an Excel file.": "同じエクスポート画面で「タグ」を選択して、タグをExcelファイルに保存してください。",
   "Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file.": "アカウント設定を開き、次に「アカウント管理」、次に「エクスポート」を開いてください。「メンバー」を選択して、メンバーと世帯の詳細をExcelファイルとしてダウンロードしてください。",
   "Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV).": "「レポートと指標」を開き、次に「システムレポート」、次に「メンバー」を開いてください。メンバーまたは世帯の詳細には「個人をエクスポート」を選択してください。メンバー検索からメンバー一覧をスプレッドシートファイル（CSV）としてエクスポートすることもできます。",
   "Preparing the calendar for printing…": "印刷用にカレンダーを準備しています…",
@@ -7875,5 +7871,7 @@
   "Refund / adjustment": "返金 / 調整",
   "Same External Person ID: {{value}}": "同じ外部人物ID: {{value}}",
   "Same email address: {{value}}": "同じメールアドレス: {{value}}",
-  "Same phone number: {{value}}": "同じ電話番号: {{value}}"
+  "Same phone number: {{value}}": "同じ電話番号: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "特典とは、夕食、イベントのチケット、商品など、寄付者が寄付の見返りに受け取ったもののことです。",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "いずれかの寄付にそのようなものが伴っていた場合、またはお金ではなく物品、株式、サービスだった場合は、ここにチェックを入れないでください。"
 }

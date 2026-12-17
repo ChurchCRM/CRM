@@ -7319,7 +7319,6 @@
   "User must have Manage places permission": "يجب أن يكون لدى المستخدم إذن إدارة الأماكن",
   "A fund allocation does not belong to this payment.": "تخصيص صندوق لا ينتمي إلى هذه الدفعة.",
   "Ask us for help getting your files on Discord.": "اطلب منا المساعدة في الحصول على ملفاتك على Discord.",
-  "Ask us for help with group rosters on Discord.": "اطلب منا المساعدة في قوائم المجموعات على Discord.",
   "Calendar ready to print.": "التقويم جاهز للطباعة.",
   "Check the Column Matches": "تحقق من تطابقات الأعمدة",
   "Check where each column will go in ChurchCRM. You can change any match for this import.": "تحقق من المكان الذي سيذهب إليه كل عمود في ChurchCRM. يمكنك تغيير أي تطابق لهذا الاستيراد.",
@@ -7334,8 +7333,6 @@
   "In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there.": "في التقارير المالية، افتح تفاصيل المعاملات، واختر التواريخ، واحفظ كملف جدول بيانات (CSV). بالنسبة للعطايا في Pushpay Giving، اختر تصدير المعاملات هناك.",
   "In Giving Reports, open Category Detail by Date. Save the report as a spreadsheet file (CSV).": "في تقارير العطاء، افتح تفاصيل الفئة حسب التاريخ. احفظ التقرير كملف جدول بيانات (CSV).",
   "In Giving, open the By Donation report and export it as a spreadsheet file (CSV).": "في العطاء، افتح تقرير حسب التبرع وصدّره كملف جدول بيانات (CSV).",
-  "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file.": "في المجموعات، صدّر قائمة المجموعات كملف جدول بيانات (CSV). بالنسبة للأشخاص في مجموعة، افتح تلك المجموعة وصدّر قائمة أعضائها كملف CSV.",
-  "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders.": "في المجموعات، افتح التقارير واختر تصدير كل المجموعات لحفظ قائمة المجموعات وقادتها.",
   "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours.": "في الأشخاص، افتح الإجراءات، واختر استيراد وتصدير CSV، ثم ابدأ التصدير. اختر إنشاء CSV وإرساله. نزّل الملف من البريد الإلكتروني خلال 48 ساعة.",
   "Invalid Date": "تاريخ غير صالح",
   "Invalid value for %s.": "قيمة غير صالحة لـ %s.",
@@ -7345,7 +7342,6 @@
   "Must select a valid fund": "يجب تحديد صندوق صالح",
   "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file.": "في شاشة الأشخاص، افتح علامة تبويب التقارير. اختر تصدير إلى CSV لحفظ الأشخاص كملف جدول بيانات.",
   "On the same Export screen, choose Contributions. If a large download fails, export one year at a time.": "في شاشة التصدير نفسها، اختر المساهمات. إذا فشل تنزيل كبير، فصدّر سنة واحدة في كل مرة.",
-  "On the same Export screen, choose Tags to save your tags in an Excel file.": "في شاشة التصدير نفسها، اختر العلامات لحفظ علاماتك في ملف Excel.",
   "Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file.": "افتح إعدادات الحساب، ثم إدارة الحساب، ثم تصدير. اختر الأشخاص لتنزيل تفاصيل الأشخاص والعائلات كملف Excel.",
   "Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV).": "افتح التقارير والمقاييس، ثم تقارير النظام، ثم الأشخاص. اختر تصدير الأفراد للحصول على تفاصيل الأشخاص أو العائلات. يمكنك أيضًا تصدير قائمة أشخاص من بحث الأشخاص كملف جدول بيانات (CSV).",
   "Preparing the calendar for printing…": "جارٍ تجهيز التقويم للطباعة…",
@@ -8090,5 +8086,7 @@
   "Refund / adjustment": "استرداد / تسوية",
   "Same External Person ID: {{value}}": "نفس معرّف الشخص الخارجي: {{value}}",
   "Same email address: {{value}}": "نفس عنوان البريد الإلكتروني: {{value}}",
-  "Same phone number: {{value}}": "نفس رقم الهاتف: {{value}}"
+  "Same phone number: {{value}}": "نفس رقم الهاتف: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "الميزة هي أي شيء حصل عليه المتبرع في مقابل العطية، مثل عشاء أو تذكرة فعالية أو بضائع.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "اترك هذا الخيار دون تحديد إذا كانت أي عطية مصحوبة بواحدة من هذه، أو كانت سلعًا أو أسهمًا أو خدمات بدلاً من المال."
 }

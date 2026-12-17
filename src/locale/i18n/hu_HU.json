@@ -7179,7 +7179,6 @@
   "User must have Manage places permission": "A felhasználónak Helyek kezelésének engedéllyel kell rendelkeznie",
   "A fund allocation does not belong to this payment.": "Egy alapfelosztás nem tartozik ehhez a kifizetéshez.",
   "Ask us for help getting your files on Discord.": "Kérjen tőlünk segítséget a fájljai megszerzéséhez a Discordon.",
-  "Ask us for help with group rosters on Discord.": "Kérjen tőlünk segítséget a csoportnévsorokhoz a Discordon.",
   "Calendar ready to print.": "A naptár nyomtatásra kész.",
   "Check the Column Matches": "Az oszlopok megfeleltetésének ellenőrzése",
   "Check where each column will go in ChurchCRM. You can change any match for this import.": "Ellenőrizze, hogy az egyes oszlopok hová kerülnek a ChurchCRM-ben. Az importáláshoz bármelyik megfeleltetést megváltoztathatja.",
@@ -7194,8 +7193,6 @@
   "In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there.": "A Pénzügyi jelentésekben nyissa meg a Tranzakció részleteit, válassza ki a dátumokat, és mentse táblázatfájlként (CSV). A Pushpay Givingben lévő adományokhoz válassza ott a Tranzakciók exportálása lehetőséget.",
   "In Giving Reports, open Category Detail by Date. Save the report as a spreadsheet file (CSV).": "Az Adományozási jelentésekben nyissa meg a Kategória részleteit dátum szerint. Mentse a jelentést táblázatfájlként (CSV).",
   "In Giving, open the By Donation report and export it as a spreadsheet file (CSV).": "Az Adományozásban nyissa meg az Adomány szerinti jelentést, és exportálja táblázatfájlként (CSV).",
-  "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file.": "A Csoportokban exportálja a csoportok listáját táblázatfájlként (CSV). Egy csoport tagjaihoz nyissa meg az adott csoportot, és exportálja a taglistáját CSV-fájlként.",
-  "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders.": "A Csoportokban nyissa meg a Jelentéseket, és válassza az Összes csoport exportálása lehetőséget a csoportok és vezetőik listájának mentéséhez.",
   "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours.": "A Személyekben nyissa meg a Műveleteket, válassza a CSV importálása és exportálása lehetőséget, majd az Exportálás indítása lehetőséget. Válassza a CSV létrehozása és küldése lehetőséget. Töltse le a fájlt az e-mailből 48 órán belül.",
   "Invalid Date": "Érvénytelen dátum",
   "Invalid value for %s.": "Érvénytelen érték a következőhöz: %s.",
@@ -7205,7 +7202,6 @@
   "Must select a valid fund": "Érvényes alapot kell választani",
   "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file.": "A Személyek képernyőn nyissa meg a Jelentések lapot. Válassza az Exportálás CSV-be lehetőséget, hogy a személyeket táblázatfájlként mentse.",
   "On the same Export screen, choose Contributions. If a large download fails, export one year at a time.": "Ugyanazon az Exportálás képernyőn válassza a Hozzájárulások lehetőséget. Ha egy nagy letöltés sikertelen, egyszerre egy évet exportáljon.",
-  "On the same Export screen, choose Tags to save your tags in an Excel file.": "Ugyanazon az Exportálás képernyőn válassza a Címkék lehetőséget, hogy a címkéit Excel-fájlba mentse.",
   "Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file.": "Nyissa meg a Fiókbeállításokat, majd a Fiók kezelése, majd az Exportálás lehetőséget. Válassza a Személyek lehetőséget, hogy a személyek és családok adatait Excel-fájlként töltse le.",
   "Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV).": "Nyissa meg a Jelentések és mutatók, majd a Rendszerjelentések, majd a Személyek lehetőséget. Válassza az Egyének exportálása lehetőséget a személyek vagy családok adataihoz. A Személykeresésből is exportálhat személylistát táblázatfájlként (CSV).",
   "Preparing the calendar for printing…": "A naptár előkészítése nyomtatásra…",
@@ -7918,5 +7914,7 @@
   "Refund / adjustment": "Visszatérítés / kiigazítás",
   "Same External Person ID: {{value}}": "Ugyanaz a külső személyazonosító: {{value}}",
   "Same email address: {{value}}": "Ugyanaz az e-mail cím: {{value}}",
-  "Same phone number: {{value}}": "Ugyanaz a telefonszám: {{value}}"
+  "Same phone number: {{value}}": "Ugyanaz a telefonszám: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Előny minden, amit az adományozó az ajándékért cserébe kapott, például vacsora, rendezvényjegy vagy áru.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Hagyja ezt jelöletlenül, ha bármelyik ajándékhoz járt ilyen, vagy ha pénz helyett árukról, részvényekről vagy szolgáltatásokról volt szó."
 }

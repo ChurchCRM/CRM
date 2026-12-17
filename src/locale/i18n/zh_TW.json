@@ -7144,7 +7144,6 @@
   "User must have Manage places permission": "用戶必須具有「管理地點」權限",
   "A fund allocation does not belong to this payment.": "某項基金分配不屬於這筆付款。",
   "Ask us for help getting your files on Discord.": "請在 Discord 上向我們尋求協助以取得您的檔案。",
-  "Ask us for help with group rosters on Discord.": "請在 Discord 上向我們尋求有關群組名單的協助。",
   "Calendar ready to print.": "日曆已準備好列印。",
   "Check the Column Matches": "檢查欄位對應",
   "Check where each column will go in ChurchCRM. You can change any match for this import.": "檢查每一欄在 ChurchCRM 中的去向。您可以變更本次匯入的任何對應。",
@@ -7159,8 +7158,6 @@
   "In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there.": "在財務報告中，開啟交易明細，選擇日期，並另存為試算表檔案（CSV）。對於 Pushpay Giving 中的奉獻，請在那裡選擇匯出交易。",
   "In Giving Reports, open Category Detail by Date. Save the report as a spreadsheet file (CSV).": "在奉獻報告中，開啟按日期的類別明細。將報告另存為試算表檔案（CSV）。",
   "In Giving, open the By Donation report and export it as a spreadsheet file (CSV).": "在奉獻中，開啟按捐贈報告並將其匯出為試算表檔案（CSV）。",
-  "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file.": "在群組中，將群組清單匯出為試算表檔案（CSV）。對於群組中的人員，開啟該群組並將其成員清單匯出為 CSV 檔案。",
-  "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders.": "在群組中，開啟報告並選擇匯出所有群組，以儲存群組及其負責人的清單。",
   "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours.": "在人員中，開啟操作，選擇匯入和匯出 CSV，然後開始匯出。選擇產生並傳送 CSV。在 48 小時內從電子郵件中下載檔案。",
   "Invalid Date": "無效日期",
   "Invalid value for %s.": "%s 的值無效。",
@@ -7170,7 +7167,6 @@
   "Must select a valid fund": "必須選擇有效的基金",
   "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file.": "在人員畫面上，開啟報告索引標籤。選擇匯出為 CSV，將您的人員儲存為試算表檔案。",
   "On the same Export screen, choose Contributions. If a large download fails, export one year at a time.": "在同一個匯出畫面上，選擇捐款。如果大型下載失敗，請一次匯出一年。",
-  "On the same Export screen, choose Tags to save your tags in an Excel file.": "在同一個匯出畫面上，選擇標籤，將您的標籤儲存到 Excel 檔案中。",
   "Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file.": "開啟帳戶設定，然後管理帳戶，然後匯出。選擇人員，將您的人員和家庭詳細資訊下載為 Excel 檔案。",
   "Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV).": "開啟報告與指標，然後系統報告，然後人員。選擇匯出個人以取得人員或家庭詳細資訊。您也可以從人員搜尋中將人員清單匯出為試算表檔案（CSV）。",
   "Preparing the calendar for printing…": "正在準備列印日曆…",
@@ -7875,5 +7871,7 @@
   "Refund / adjustment": "退款 / 調整",
   "Same External Person ID: {{value}}": "相同的外部人員ID: {{value}}",
   "Same email address: {{value}}": "相同的電子郵件地址: {{value}}",
-  "Same phone number: {{value}}": "相同的電話號碼: {{value}}"
+  "Same phone number: {{value}}": "相同的電話號碼: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "好處是指捐贈者因禮物而得到的任何回報，例如晚餐、活動門票或商品。",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "如果任何禮物附帶了此類好處，或者是貨物、股份或服務而非金錢，請不要勾選此項。"
 }

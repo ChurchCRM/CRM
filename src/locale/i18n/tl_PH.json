@@ -7179,7 +7179,6 @@
   "User must have Manage places permission": "Ang user ay dapat may pahintulot sa Pamamahala ng mga Lugar",
   "A fund allocation does not belong to this payment.": "Ang alokasyon ng pondo ay hindi nabibilang sa bayad na ito.",
   "Ask us for help getting your files on Discord.": "Humingi sa amin ng tulong sa pagkuha ng iyong mga file sa Discord.",
-  "Ask us for help with group rosters on Discord.": "Humingi sa amin ng tulong sa mga roster ng grupo sa Discord.",
   "Calendar ready to print.": "Handa nang i-print ang kalendaryo.",
   "Check the Column Matches": "Suriin ang Pagtutugma ng mga Kolumna",
   "Check where each column will go in ChurchCRM. You can change any match for this import.": "Suriin kung saan mapupunta ang bawat kolumna sa ChurchCRM. Maaari mong baguhin ang anumang tugma para sa import na ito.",
@@ -7194,8 +7193,6 @@
   "In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there.": "Sa Mga Ulat sa Pananalapi, buksan ang Detalye ng Transaksyon, piliin ang mga petsa, at i-save bilang spreadsheet file (CSV). Para sa mga kaloob sa Pushpay Giving, piliin ang I-export ang mga Transaksyon doon.",
   "In Giving Reports, open Category Detail by Date. Save the report as a spreadsheet file (CSV).": "Sa Mga Ulat sa Pagbibigay, buksan ang Detalye ng Kategorya ayon sa Petsa. I-save ang ulat bilang spreadsheet file (CSV).",
   "In Giving, open the By Donation report and export it as a spreadsheet file (CSV).": "Sa Pagbibigay, buksan ang ulat na Ayon sa Donasyon at i-export ito bilang spreadsheet file (CSV).",
-  "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file.": "Sa Mga Grupo, i-export ang listahan ng mga grupo bilang spreadsheet file (CSV). Para sa mga tao sa isang grupo, buksan ang grupong iyon at i-export ang listahan ng mga miyembro nito bilang CSV file.",
-  "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders.": "Sa Mga Grupo, buksan ang Mga Ulat at piliin ang I-export ang Lahat ng Grupo upang i-save ang listahan ng mga grupo at ng kanilang mga pinuno.",
   "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours.": "Sa Mga Tao, buksan ang Mga Aksyon, piliin ang Mag-import at Mag-export ng CSV, pagkatapos ay Simulan ang Pag-export. Piliin ang Bumuo at ipadala ang CSV. I-download ang file mula sa email sa loob ng 48 oras.",
   "Invalid Date": "Hindi Wastong Petsa",
   "Invalid value for %s.": "Hindi wastong halaga para sa %s.",
@@ -7205,7 +7202,6 @@
   "Must select a valid fund": "Dapat pumili ng wastong pondo",
   "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file.": "Sa screen ng Mga Tao, buksan ang tab na Mga Ulat. Piliin ang I-export sa CSV upang i-save ang iyong mga tao bilang spreadsheet file.",
   "On the same Export screen, choose Contributions. If a large download fails, export one year at a time.": "Sa parehong screen ng Pag-export, piliin ang Mga Kontribusyon. Kung mabigo ang isang malaking download, mag-export ng isang taon sa bawat pagkakataon.",
-  "On the same Export screen, choose Tags to save your tags in an Excel file.": "Sa parehong screen ng Pag-export, piliin ang Mga Tag upang i-save ang iyong mga tag sa isang Excel file.",
   "Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file.": "Buksan ang Mga Setting ng Account, pagkatapos ay Pamahalaan ang Account, pagkatapos ay I-export. Piliin ang Mga Tao upang i-download ang mga detalye ng iyong mga tao at pamilya bilang Excel file.",
   "Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV).": "Buksan ang Mga Ulat at Sukatan, pagkatapos ay Mga Ulat ng Sistema, pagkatapos ay Mga Tao. Piliin ang I-export ang mga Indibidwal para sa mga detalye ng tao o pamilya. Maaari ka ring mag-export ng listahan ng mga tao mula sa Paghahanap ng Tao bilang spreadsheet file (CSV).",
   "Preparing the calendar for printing…": "Inihahanda ang kalendaryo para sa pag-print…",
@@ -7918,5 +7914,7 @@
   "Refund / adjustment": "Refund / pagsasaayos",
   "Same External Person ID: {{value}}": "Parehong External Person ID: {{value}}",
   "Same email address: {{value}}": "Parehong email address: {{value}}",
-  "Same phone number: {{value}}": "Parehong numero ng telepono: {{value}}"
+  "Same phone number: {{value}}": "Parehong numero ng telepono: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Ang benepisyo ay anumang natanggap ng nagbigay kapalit ng regalo, tulad ng hapunan, tiket sa isang kaganapan o paninda.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Iwan itong walang tsek kung ang anumang regalo ay may kasamang ganoon, o kung ito ay mga kalakal, sapi o serbisyo sa halip na pera."
 }

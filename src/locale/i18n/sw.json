@@ -7179,7 +7179,6 @@
   "User must have Manage places permission": "Mtumiaji lazima awe na ruhusa ya Kusimamia Mahali",
   "A fund allocation does not belong to this payment.": "Ugawaji wa mfuko si wa malipo haya.",
   "Ask us for help getting your files on Discord.": "Tuombe msaada wa kupata faili zako kwenye Discord.",
-  "Ask us for help with group rosters on Discord.": "Tuombe msaada kuhusu orodha za wanachama wa vikundi kwenye Discord.",
   "Calendar ready to print.": "Kalenda iko tayari kuchapishwa.",
   "Check the Column Matches": "Angalia Ulinganishaji wa Safu",
   "Check where each column will go in ChurchCRM. You can change any match for this import.": "Angalia kila safu itaenda wapi katika ChurchCRM. Unaweza kubadilisha ulinganishaji wowote kwa uingizaji huu.",
@@ -7194,8 +7193,6 @@
   "In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there.": "Katika Ripoti za Fedha, fungua Maelezo ya Miamala, chagua tarehe, na uhifadhi kama faili ya lahajedwali (CSV). Kwa zawadi katika Pushpay Giving, chagua Hamisha Miamala huko.",
   "In Giving Reports, open Category Detail by Date. Save the report as a spreadsheet file (CSV).": "Katika Ripoti za Utoaji, fungua Maelezo ya Kategoria kwa Tarehe. Hifadhi ripoti kama faili ya lahajedwali (CSV).",
   "In Giving, open the By Donation report and export it as a spreadsheet file (CSV).": "Katika Utoaji, fungua ripoti ya Kwa Mchango na uihamishe kama faili ya lahajedwali (CSV).",
-  "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file.": "Katika Vikundi, hamisha orodha ya vikundi kama faili ya lahajedwali (CSV). Kwa watu walio katika kikundi, fungua kikundi hicho na uhamishe orodha ya wanachama wake kama faili ya CSV.",
-  "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders.": "Katika Vikundi, fungua Ripoti na uchague Hamisha Vikundi Vyote ili kuhifadhi orodha ya vikundi na viongozi wake.",
   "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours.": "Katika Watu, fungua Vitendo, chagua Ingiza na Hamisha CSV, kisha Anza Kuhamisha. Chagua Tengeneza na utume CSV. Pakua faili kutoka kwenye barua pepe ndani ya saa 48.",
   "Invalid Date": "Tarehe Batili",
   "Invalid value for %s.": "Thamani batili kwa %s.",
@@ -7205,7 +7202,6 @@
   "Must select a valid fund": "Lazima uchague mfuko halali",
   "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file.": "Kwenye skrini ya Watu, fungua kichupo cha Ripoti. Chagua Hamisha hadi CSV ili kuhifadhi watu wako kama faili ya lahajedwali.",
   "On the same Export screen, choose Contributions. If a large download fails, export one year at a time.": "Kwenye skrini hiyohiyo ya Kuhamisha, chagua Michango. Ikiwa upakuaji mkubwa utashindwa, hamisha mwaka mmoja kwa wakati.",
-  "On the same Export screen, choose Tags to save your tags in an Excel file.": "Kwenye skrini hiyohiyo ya Kuhamisha, chagua Lebo ili kuhifadhi lebo zako katika faili ya Excel.",
   "Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file.": "Fungua Mipangilio ya Akaunti, kisha Dhibiti Akaunti, kisha Hamisha. Chagua Watu ili kupakua maelezo ya watu na familia zako kama faili ya Excel.",
   "Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV).": "Fungua Ripoti na Vipimo, kisha Ripoti za Mfumo, kisha Watu. Chagua Hamisha Watu Binafsi kwa maelezo ya watu au familia. Unaweza pia kuhamisha orodha ya watu kutoka Utafutaji wa Watu kama faili ya lahajedwali (CSV).",
   "Preparing the calendar for printing…": "Inaandaa kalenda kwa ajili ya kuchapisha…",
@@ -7918,5 +7914,7 @@
   "Refund / adjustment": "Rejesho / marekebisho",
   "Same External Person ID: {{value}}": "Kitambulisho sawa cha mtu wa nje: {{value}}",
   "Same email address: {{value}}": "Barua pepe sawa: {{value}}",
-  "Same phone number: {{value}}": "Nambari sawa ya simu: {{value}}"
+  "Same phone number: {{value}}": "Nambari sawa ya simu: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Faida ni chochote ambacho mtoaji alipata kama malipo ya zawadi, kama vile chakula cha jioni, tiketi ya tukio au bidhaa.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Acha hii bila tiki ikiwa zawadi yoyote ilikuja na kitu kama hicho, au ilikuwa bidhaa, hisa au huduma badala ya pesa."
 }

@@ -5,9 +5,6 @@
   "A registration can include at most %d family members.": [
     "src/api/routes/public/public-register.php:125"
   ],
-  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": [
-    "src/finance/views/reports/giving-statements.php:96"
-  ],
   "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": [
     "src/ChurchCRM/Service/DatabaseVersionService.php:112"
   ],
@@ -17,22 +14,40 @@
   "Copy downloaded.": [
     "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1376"
   ],
+  "Copy this address now. It cannot be shown again.": [
+    "src/Include/themes/default/templates/calendar/index.html.twig:170"
+  ],
   "Download Copy": [
     "src/finance/views/receipts/detail.php:51"
   ],
   "For the donor: every page is marked as a copy, not a second receipt.": [
     "src/finance/views/receipts/detail.php:51"
   ],
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": [
-    "src/finance/views/reports/giving-statements.php:96"
+  "For the people in a group, open that group and export its member list as a CSV file.": [
+    "src/admin/views/import-source-guide.php:12"
+  ],
+  "History such as tags and attendance cannot be imported from this screen.": [
+    "src/admin/views/import-source-guide.php:66"
+  ],
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": [
+    "src/admin/views/debug.php:554"
   ],
   "Related families": [
     "src/ChurchCRM/Service/FamilyMergeService.php:698"
+  ],
+  "Split across %d funds": [
+    "src/ChurchCRM/Service/GivingStatementService.php:559"
   ],
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": [
     "src/ChurchCRM/Service/CanadianDonationReceiptService.php:504"
   ],
   "Too many registrations from this IP address": [
     "src/api/routes/public/public-register.php:44"
+  ],
+  "Understand team size": [
+    "src/admin/views/debug.php:554"
+  ],
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": [
+    "src/Include/themes/default/templates/calendar/index.html.twig:153"
   ]
 }
