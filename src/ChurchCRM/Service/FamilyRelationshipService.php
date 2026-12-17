@@ -25,6 +25,11 @@ class FamilyRelationshipService
         'other'              => 'other',
     ];
 
+    public static function reverseType(string $type): string
+    {
+        return self::REVERSE_TYPES[$type] ?? $type;
+    }
+
     /**
      * @return array<string, string> type => label naming the related family
      */
