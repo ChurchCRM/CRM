@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FamilyRelationshipQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
@@ -33,10 +34,11 @@ use Propel\Runtime\Propel;
  *
  * The duplicate family's members move into the winner and everything keyed to the duplicate
  * family (pledges and payments, notes, properties, custom fields, email history, the family
- * email move log) re-points to the winner inside one transaction. The duplicate family is then
- * removed only when nothing points at it any more; otherwise the merge rolls back and both
- * families are untouched. The merge is one-way; a note on the winner records who merged which
- * family and what moved.
+ * email move log) re-points to the winner inside one transaction. Related-family links are
+ * carried onto the winner, except a link between the two families and a link the winner
+ * already has. The duplicate family is then removed only when nothing points at it any more;
+ * otherwise the merge rolls back and both families are untouched. The merge is one-way; a note
+ * on the winner records who merged which family and what moved.
  *
  * The member people themselves are never merged: two records of the same human stay two
  * records in the winner, for the person merge to combine.
@@ -244,6 +246,8 @@ final class FamilyMergeService
             $this->moveProperties($winnerId, $duplicateId, $taken, $con);
             $this->moveMembers($winnerId, $duplicateId, $actorId, $con);
             $this->moveHistory($winnerId, $duplicateId, $actorId, $con);
+            // Relationship rows cascade when either family is deleted.
+            (new FamilyRelationshipService())->carryLinks($duplicateId, $winnerId, $con);
             $this->applyPortalGrants($winnerId, $duplicateId, $plan, $taken, $con);
 
             $this->writeAuditNote($winner, $duplicate, $plan, $taken, $actorId, $con);
@@ -462,6 +466,7 @@ final class FamilyMergeService
             gettext('Properties') => count($this->familyProperties($id, $con)),
             gettext('Email History') => EmailLogQuery::create()->filterByFamId($id)->count($con),
             gettext('Family email moves') => FamilyEmailMoveQuery::create()->filterByFamilyId($id)->count($con),
+            gettext('Related Families') => (new FamilyRelationshipService())->countLinksToCarry($id, (int) $winner->getId(), $con),
             gettext('Photo') => $duplicatePhoto !== null && $duplicatePhoto->hasUploadedPhoto() && !($winnerPhoto !== null && $winnerPhoto->hasUploadedPhoto()) ? 1 : 0,
         ];
 
@@ -637,6 +642,10 @@ final class FamilyMergeService
         if (EmailLogQuery::create()->filterByFamId($duplicateId)->exists($con)
             || FamilyEmailMoveQuery::create()->filterByFamilyId($duplicateId)->exists($con)) {
             $left[] = gettext('Email History');
+        }
+        if (FamilyRelationshipQuery::create()->filterByFamilyId($duplicateId)->exists($con)
+            || FamilyRelationshipQuery::create()->filterByRelatedFamilyId($duplicateId)->exists($con)) {
+            $left[] = gettext('Related Families');
         }
         if (PortalGrantQuery::create()->filterByScopeType(Scope::FAMILY)->filterByScopeId($duplicateId)->exists($con)) {
             $left[] = gettext('Portal permissions');
