@@ -4803,6 +4803,9 @@ msgstr ""
 msgid "Copy this address and add it to your calendar app as a new calendar subscription."
 msgstr ""
 
+msgid "Copy this address now. It cannot be shown again."
+msgstr ""
+
 msgid "Copy to Group"
 msgstr ""
 
@@ -23408,6 +23411,9 @@ msgid "Your backup will be automatically upgraded to the latest database schema 
 msgstr ""
 
 msgid "Your browser language preference differs from your ChurchCRM locale"
+msgstr ""
+
+msgid "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away."
 msgstr ""
 
 msgid "Your calendar subscription was saved."
