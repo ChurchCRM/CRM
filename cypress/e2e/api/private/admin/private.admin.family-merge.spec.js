@@ -283,14 +283,26 @@ describe("API: Family merge carries related-family links", () => {
 
     before(() => {
         const suffix = Date.now();
-        cy.makePrivateAdminAPICall("POST", "/api/family", { Name: `RelWinner${suffix}` }, 200)
-            .then((r) => { families.winner = r.body.Id; })
-            .then(() => cy.makePrivateAdminAPICall("POST", "/api/family", { Name: `RelDup${suffix}` }, 200))
-            .then((r) => { families.duplicate = r.body.Id; })
-            .then(() => cy.makePrivateAdminAPICall("POST", "/api/family", { Name: `RelThird${suffix}` }, 200))
-            .then((r) => { families.third = r.body.Id; })
-            .then(() => cy.makePrivateAdminAPICall("POST", "/api/family", { Name: `RelShared${suffix}` }, 200))
-            .then((r) => { families.shared = r.body.Id; })
+        createPersonInEditor({ FirstName: `RelWinner${suffix}`, LastName: `${LAST_NAME}rel`, Gender: 1, Classification: 1, Family: -1, FamilyRole: 1 })
+            .then((id) => readPerson(id))
+            .then((person) => {
+                families.winner = Number(person.FamId);
+                return createPersonInEditor({ FirstName: `RelDup${suffix}`, LastName: `${LAST_NAME}rel`, Gender: 1, Classification: 1, Family: -1, FamilyRole: 1 });
+            })
+            .then((id) => readPerson(id))
+            .then((person) => {
+                families.duplicate = Number(person.FamId);
+                return createPersonInEditor({ FirstName: `RelThird${suffix}`, LastName: `${LAST_NAME}rel`, Gender: 1, Classification: 1, Family: -1, FamilyRole: 1 });
+            })
+            .then((id) => readPerson(id))
+            .then((person) => {
+                families.third = Number(person.FamId);
+                return createPersonInEditor({ FirstName: `RelShared${suffix}`, LastName: `${LAST_NAME}rel`, Gender: 1, Classification: 1, Family: -1, FamilyRole: 1 });
+            })
+            .then((id) => readPerson(id))
+            .then((person) => {
+                families.shared = Number(person.FamId);
+            })
             .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.duplicate}/relationships`, { relatedFamilyId: families.third, type: "parent" }, 201))
             .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.winner}/relationships`, { relatedFamilyId: families.duplicate, type: "sibling" }, 201))
             .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.winner}/relationships`, { relatedFamilyId: families.shared, type: "extended" }, 201))
