@@ -40,7 +40,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                     <td><?php
                                         $cls = $person->getClsid() ? $person->getClassification() : null;
                                         echo $cls
-                                            ? InputUtils::escapeHTML($cls->getOptionName())
+                                            ? InputUtils::escapeHTML(gettext($cls->getOptionName()))
                                             : '<em class="text-body-secondary">' . gettext('Unclassified') . '</em>';
                                     ?></td>
                                 </tr>

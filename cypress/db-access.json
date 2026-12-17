@@ -49,6 +49,10 @@
             "kind": "fixture",
             "reason": "Registers cy.dbQuery()."
         },
+        "cypress/support/refund-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A negative payment (refund or adjustment), which the portal and statements show but PledgeWriter refuses to write (amounts below 0.01)."
+        },
         "cypress/support/address-fixtures.js": {
             "kind": "fixture",
             "reason": "A family address that still holds markup, as older releases stored it; every address writer now strips tags."
@@ -56,6 +60,10 @@
         "cypress/support/people-status-fixtures.js": {
             "kind": "fixture",
             "reason": "Family and person statuses that disagree, written directly because the status routes reconcile them."
+        },
+        "cypress/support/receipt-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A gift with no fund, from older releases, written directly because the payment routes require a fund."
         },
         "cypress/support/places-fixtures.js": {
             "kind": "fixture",
