@@ -59,6 +59,40 @@ test('a pull request that changes only the locale catalog starts quick CI', () =
     assert.doesNotMatch(pullRequestPaths, /'!src\/locale\/locales\.json'/);
 });
 
+test('master, priority and ordinary runs each take their own quick CI lane', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    const concurrency = workflow.slice(workflow.indexOf('concurrency:'), workflow.indexOf('\npermissions:'));
+    // Master runs never wait behind pull request traffic.
+    assert.match(concurrency, /github\.ref == 'refs\/heads\/master' && 'churchcrm-quick-ci-master'/);
+    // A ci-priority pull request skips the shared queue in its own lane.
+    assert.match(concurrency, /contains\(github\.event\.pull_request\.labels\.\*\.name, 'ci-priority'\) && 'churchcrm-quick-ci-priority'/);
+    // Everything else shares the one main lane.
+    assert.match(concurrency, /\|\| 'churchcrm-quick-ci' \}\}/);
+    // Waiting runs stay pending and a started run is never cancelled.
+    assert.match(concurrency, /cancel-in-progress: false/);
+    assert.match(concurrency, /queue: max/);
+});
+
+test('master runs wait out a quiet period unless a dispatch overrides it', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    const dispatch = workflow.slice(workflow.indexOf('  workflow_dispatch:'), workflow.indexOf('  merge_group:'));
+    assert.match(dispatch, /skip_quiet_period:/);
+    assert.match(dispatch, /type: boolean/);
+    assert.match(dispatch, /default: false/);
+    const changes = workflow.slice(workflow.indexOf('\n  changes:'), workflow.indexOf('\n  build:'));
+    const quietPeriod = changes.slice(changes.indexOf('- name: Master quiet period'), changes.indexOf('- name: Checkout'));
+    assert.match(quietPeriod, /if: \$\{\{ github\.ref == 'refs\/heads\/master' && !inputs\.skip_quiet_period \}\}/);
+    assert.match(quietPeriod, /run: sleep 600/);
+});
+
+test('merge queue builds trigger quick CI with no path filters', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    // Without this trigger a queued merge never reports its checks and the queue stalls.
+    const mergeGroup = workflow.slice(workflow.indexOf('  merge_group:'), workflow.indexOf('\njobs:'));
+    assert.match(mergeGroup, /^  merge_group:/m);
+    assert.doesNotMatch(mergeGroup, /paths:/);
+});
+
 test('PHP test changes skip Cypress; integration runs only for integration tests', () => {
     const unit = classify(['tests/php/unit/Model/UserPasswordTest.php']);
     assert.equal(unit.class, 'php-tests');

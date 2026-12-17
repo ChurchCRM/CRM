@@ -32,6 +32,7 @@ final class PeopleGroupImportService
             throw new DomainException(gettext('Map the first and last name columns before previewing groups.'));
         }
 
+        $people = new ImportPersonMatcher($this->connection);
         $rows = [];
         $namesWithoutId = [];
         $unresolved = [];
@@ -40,8 +41,14 @@ final class PeopleGroupImportService
             $line = $offset + 1;
             $group = trim((string) ($row[$columns['Group']] ?? ''));
             $hasGroups = $hasGroups || $group !== '';
-            $first = InputUtils::sanitizeText(trim((string) ($row[$columns['FirstName']] ?? '')));
-            $last = InputUtils::sanitizeText(trim((string) ($row[$columns['LastName']] ?? '')));
+            $externalId = isset($columns['ExternalPersonID'])
+                ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? ''))
+                : '';
+            ['FirstName' => $first, 'LastName' => $last] = $people->withSavedName([
+                'FirstName' => InputUtils::sanitizeText(trim((string) ($row[$columns['FirstName']] ?? ''))),
+                'LastName' => InputUtils::sanitizeText(trim((string) ($row[$columns['LastName']] ?? ''))),
+                'ExternalPersonID' => $externalId,
+            ]);
             if (empty($first) || empty($last)) {
                 if ($group !== '') {
                     $unresolved[] = $line;
@@ -49,9 +56,6 @@ final class PeopleGroupImportService
                 continue;
             }
             $name = $first . ' ' . $last;
-            $externalId = isset($columns['ExternalPersonID'])
-                ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? ''))
-                : '';
             if ($externalId === '') {
                 $key = ImportPersonMatcher::nameKey($name);
                 $namesWithoutId[$key] = ($namesWithoutId[$key] ?? 0) + 1;
@@ -66,7 +70,6 @@ final class PeopleGroupImportService
         $reusedPeople = [];
         $ambiguousPeople = [];
         $newNamesakes = [];
-        $people = new ImportPersonMatcher($this->connection);
         foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId]) {
             if ($group === '' && $externalId === '' && $people->hasSavedName($name)) {
                 $newNamesakes[] = ['line' => $line, 'name' => $name];
