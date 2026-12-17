@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 03:59+0000\n"
+"POT-Creation-Date: 2026-12-17 15:22+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -939,6 +939,10 @@ msgid "A receipt that could not be issued keeps its number as cancelled. Fix the
 msgstr ""
 
 msgid "A recurring event needs a last date, so it is back to {{date}}."
+msgstr ""
+
+#, php-format
+msgid "A registration can include at most %d family members."
 msgstr ""
 
 #, php-format
@@ -2311,6 +2315,10 @@ msgstr ""
 msgid "Ask us for help with group rosters on Discord."
 msgstr ""
 
+#, php-format
+msgid "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions."
+msgstr ""
+
 msgid "Ask your system administrator to upgrade ChurchCRM to the latest version."
 msgstr ""
 
@@ -3295,6 +3303,10 @@ msgid "Cannot delete event: %d people are currently checked in."
 msgstr ""
 
 msgid "Cannot delete event: event is currently assigned to a kiosk."
+msgstr ""
+
+#, php-format
+msgid "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first."
 msgstr ""
 
 #, php-format
@@ -16050,6 +16062,9 @@ msgstr ""
 msgid "Related Families"
 msgstr ""
 
+msgid "Related families"
+msgstr ""
+
 msgid "Related family not found"
 msgstr ""
 
@@ -21157,6 +21172,9 @@ msgid "Too many occurrences (%d) — narrow the date range. Maximum allowed: %d"
 msgstr ""
 
 msgid "Too many recipients for email client ({{total}} > {{max}}). Use Copy Addresses instead."
+msgstr ""
+
+msgid "Too many registrations from this IP address"
 msgstr ""
 
 msgid "Too many sign-in emails today"
