@@ -26,13 +26,81 @@
   "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": [
     "src/finance/views/reports/giving-statements.php:96"
   ],
+  "No classification with this name": [
+    "src/admin/routes/api/import.php:1680"
+  ],
+  "No family role with this name": [
+    "src/admin/routes/api/import.php:1705"
+  ],
+  "No grade with this name": [
+    "src/admin/routes/api/import.php:1690"
+  ],
+  "Not a day from 1 to 31": [
+    "src/admin/routes/api/import.php:1660"
+  ],
+  "Not a four-digit year": [
+    "src/admin/routes/api/import.php:1634"
+  ],
+  "Not a month from 1 to 12": [
+    "src/admin/routes/api/import.php:1642"
+  ],
+  "Not a readable date": [
+    "src/admin/routes/api/import.php:1507",
+    "src/admin/routes/api/import.php:1616",
+    "src/admin/routes/api/import.php:1670"
+  ],
+  "Not a recognized gender": [
+    "src/admin/routes/api/import.php:1605"
+  ],
+  "Not a valid day for the birth month": [
+    "src/admin/routes/api/import.php:1657"
+  ],
+  "Not a valid envelope number, so it was not imported": [
+    "src/admin/routes/api/import.php:491"
+  ],
+  "Not a valid value for this custom field": [
+    "src/admin/routes/api/import.php:1545",
+    "src/admin/routes/api/import.php:1732"
+  ],
+  "Not a Yes or No value": [
+    "src/admin/routes/api/import.php:1491"
+  ],
   "Related families": [
     "src/ChurchCRM/Service/FamilyMergeService.php:698"
+  ],
+  "Scouts": [
+    "src/admin/demo/events.csv:9",
+    "src/admin/demo/events.csv:10",
+    "src/admin/demo/events.csv:12"
+  ],
+  "Showing the first %1$d of %2$d.": [
+    "src/admin/views/import-batches.php:98"
+  ],
+  "The person is not in a family": [
+    "src/admin/routes/api/import.php:1701"
+  ],
+  "These values were not imported. Correct them in your file, then import the corrected rows again.": [
+    "src/admin/views/csv-import.php:211",
+    "src/admin/views/import-batches.php:96"
+  ],
+  "This import could not use {{count}} values from the file. They are listed below.": [
+    "webpack/csv-import.js:464"
+  ],
+  "This import could not use %d value from the file. It is listed below.": [
+    "src/admin/views/import-batches.php:43",
+    "webpack/csv-import.js:463"
+  ],
+  "This import could not use 1 value from the file. It is listed below.": [
+    "webpack/csv-import.js:463"
   ],
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": [
     "src/ChurchCRM/Service/CanadianDonationReceiptService.php:504"
   ],
   "Too many registrations from this IP address": [
     "src/api/routes/public/public-register.php:44"
+  ],
+  "Values Not Imported": [
+    "src/admin/views/csv-import.php:210",
+    "src/admin/views/import-batches.php:93"
   ]
 }

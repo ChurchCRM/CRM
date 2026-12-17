@@ -8,7 +8,34 @@
   "Download Copy": "",
   "For the donor: every page is marked as a copy, not a second receipt.": "",
   "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "",
+  "No classification with this name": "",
+  "No family role with this name": "",
+  "No grade with this name": "",
+  "Not a Yes or No value": "",
+  "Not a day from 1 to 31": "",
+  "Not a four-digit year": "",
+  "Not a month from 1 to 12": "",
+  "Not a readable date": "",
+  "Not a recognized gender": "",
+  "Not a valid day for the birth month": "",
+  "Not a valid envelope number, so it was not imported": "",
+  "Not a valid value for this custom field": "",
   "Related families": "",
+  "Scouts": "",
+  "Showing the first %1$d of %2$d.": "",
+  "The person is not in a family": "",
+  "These values were not imported. Correct them in your file, then import the corrected rows again.": "",
+  "This import could not use %d value from the file. It is listed below.": {
+    "one": "",
+    "few": "",
+    "other": ""
+  },
+  "This import could not use 1 value from the file. It is listed below.": "",
+  "This import could not use {{count}} values from the file. They are listed below.": {
+    "one": "",
+    "other": ""
+  },
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "",
-  "Too many registrations from this IP address": ""
+  "Too many registrations from this IP address": "",
+  "Values Not Imported": ""
 }
