@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 15:22+0000\n"
+"POT-Creation-Date: 2026-12-17 08:32-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15421,6 +15421,9 @@ msgstr ""
 msgid "Printed first on the giving statement, followed by the date range."
 msgstr ""
 
+msgid "Printed under the totals on every giving statement. Blank uses the default wording."
+msgstr ""
+
 msgid "Printed when a family has no payments on record."
 msgstr ""
 
@@ -17073,6 +17076,10 @@ msgstr ""
 msgid "Scotland"
 msgstr ""
 
+#. Context: list_lst
+msgid "Scouts"
+msgstr ""
+
 msgid "Search"
 msgstr ""
 
@@ -18496,10 +18503,19 @@ msgstr ""
 msgid "Statement Template"
 msgstr ""
 
+msgid "Statement Terms"
+msgstr ""
+
 msgid "Statement Wording"
 msgstr ""
 
 msgid "Statement Year"
+msgstr ""
+
+msgid "Statement terms are fixed for churches in the United States and Canada."
+msgstr ""
+
+msgid "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording."
 msgstr ""
 
 msgid "Statements are not available yet. Please contact the church office if you need one."
@@ -18966,6 +18982,7 @@ msgstr ""
 msgid "Ten most recent sign-ins"
 msgstr ""
 
+#. Context: family_property
 msgid "Test"
 msgstr ""
 
@@ -19042,6 +19059,9 @@ msgid "Thank you for signing up to serve"
 msgstr ""
 
 msgid "Thank you for signing up to serve. You are on the schedule."
+msgstr ""
+
+msgid "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown."
 msgstr ""
 
 msgid "Thank you. The church office has your answer."
@@ -20620,6 +20640,9 @@ msgid "This is my own device. Keep me signed in."
 msgstr ""
 
 msgid "This is not a valid theme folder name."
+msgstr ""
+
+msgid "This is not an official receipt for income tax purposes. Official donation receipts are issued separately."
 msgstr ""
 
 msgid "This is the household statement. It includes gifts for your family."
@@ -23435,6 +23458,12 @@ msgid "Your church country is Canada, so Canadian official receipts are also ava
 msgstr ""
 
 msgid "Your church country is Canada, so Canadian official receipts are available on Giving Statements and ordinary statements are marked as not an official donation receipt."
+msgstr ""
+
+msgid "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited."
+msgstr ""
+
+msgid "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited."
 msgstr ""
 
 msgid "Your code"

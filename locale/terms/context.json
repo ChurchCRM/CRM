@@ -26,13 +26,43 @@
   "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": [
     "src/finance/views/reports/giving-statements.php:96"
   ],
+  "Printed under the totals on every giving statement. Blank uses the default wording.": [
+    "src/finance/routes/statements.php:59"
+  ],
   "Related families": [
     "src/ChurchCRM/Service/FamilyMergeService.php:698"
+  ],
+  "Scouts": [
+    "src/admin/demo/events.csv:9",
+    "src/admin/demo/events.csv:10",
+    "src/admin/demo/events.csv:12"
+  ],
+  "Statement Terms": [
+    "src/finance/routes/statements.php:58",
+    "src/finance/views/statements.php:41"
+  ],
+  "Statement terms are fixed for churches in the United States and Canada.": [
+    "src/finance/routes/api/statement-config-api.php:75"
+  ],
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": [
+    "src/ChurchCRM/dto/SystemConfig.php:205"
+  ],
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:887"
+  ],
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:892"
   ],
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": [
     "src/ChurchCRM/Service/CanadianDonationReceiptService.php:504"
   ],
   "Too many registrations from this IP address": [
     "src/api/routes/public/public-register.php:44"
+  ],
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": [
+    "src/finance/views/statements.php:46"
+  ],
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": [
+    "src/finance/views/statements.php:47"
   ]
 }
