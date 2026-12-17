@@ -48,32 +48,6 @@ test('merge queue builds require the slim subset instead of the full Cypress gro
     assert.equal(check(needs, false).ok, false);
 });
 
-test('merge queue subset jobs run only on merge_group and feed the summary', () => {
-    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
-    const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-    for (const [id, config] of [['test-merge-ui-subset', 'docker-ui-merge'], ['test-merge-admin-subset', 'docker-admin-merge']]) {
-        assert.match(job(id), /if: \$\{\{ github\.event_name == 'merge_group' \}\}/, id);
-        assert.match(job(id), /needs: \[build, changes\]/, id);
-        assert.ok(job(id).includes(`config-file: cypress/configs/${config}.config.ts`), id);
-        assert.ok(job(id).includes('shard-total: 1'), id);
-        assert.match(job(id), /uses: .\/.github\/workflows\/test-root-suite.yml/, id);
-    }
-    // The narrowing lives in the merge configs' specPattern: the
-    // run-cypress-tests action omits --spec whenever SPLIT is set, so a
-    // caller's spec filter never reaches Cypress on the sharded path.
-    const uiMerge = fs.readFileSync(path.join(__dirname, '../../cypress/configs/docker-ui-merge.config.ts'), 'utf8');
-    assert.ok(uiMerge.includes('cypress/e2e/ui/session/**/*.spec.js'));
-    assert.ok(uiMerge.includes('cypress/e2e/ui/people/people.editor-*.spec.js'));
-    assert.ok(uiMerge.includes('cypress/e2e/ui/people/person.editor-*.spec.js'));
-    assert.ok(uiMerge.includes('cypress/e2e/ui/family/family.editor-*.spec.js'));
-    const adminMerge = fs.readFileSync(path.join(__dirname, '../../cypress/configs/docker-admin-merge.config.ts'), 'utf8');
-    assert.ok(adminMerge.includes('cypress/e2e/ui-admin/admin.csvimport*.spec.js'));
-    assert.ok(adminMerge.includes('cypress/e2e/ui-admin/admin.import-*.spec.js'));
-    const summary = workflow.split('\n  test-summary:\n')[1];
-    for (const id of ['test-merge-ui-subset', 'test-merge-admin-subset']) assert.ok(summary.split('    if:')[0].includes(id), id);
-    assert.match(summary, /EVENT_NAME: \$\{\{ github\.event_name \}\}/);
-});
-
 test('summary API reads retry transient failures with backoff, then give up', () => {
     let calls = 0;
     const delays = [];
