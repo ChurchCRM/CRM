@@ -35,8 +35,7 @@ describe("Money custom fields in a locale that groups thousands with dots", () =
 
     [
         ["Person editor", "/people/person/2/edit", "c12", "PersonSubmit", "/people/view/2", "1250.00"],
-        // The Family editor round trip is left out until #13245: with it, person.properties-address.spec.js
-        // (a few specs later) stopped finding the map for seed person 2 in family 1. Cause not yet found.
+        ["Family editor", "/people/family/1/edit", "c6", "FamilySubmit", "/people/family/1", "600.00"],
     ].forEach(([editor, path, field, button, destination, seededAmount]) => {
         context(editor, () => {
             afterEach(() => {

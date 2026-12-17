@@ -195,6 +195,21 @@ class DateTimeUtils
     }
 
     /**
+     * The same day $months months away, or the last day of that month when it is shorter.
+     * PHP's "-1 month" from March 31 overflows into March 3.
+     */
+    public static function addMonthsClamped(\DateTimeImmutable $date, int $months): \DateTimeImmutable
+    {
+        $target = $date->modify('first day of this month')->modify(sprintf('%+d months', $months));
+
+        return $target->setDate(
+            (int) $target->format('Y'),
+            (int) $target->format('n'),
+            min((int) $date->format('j'), (int) $target->format('t'))
+        );
+    }
+
+    /**
      * Returns the system datetime format converted to Moment.js syntax,
      * JSON-encoded and ready for embedding in a JavaScript literal.
      *

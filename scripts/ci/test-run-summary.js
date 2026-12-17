@@ -115,23 +115,29 @@ function readCypressFailures(directory) {
 }
 
 const required = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+// Merge queue builds run the slim subset: the four full Cypress groups are
+// skipped by the classifier (and listed in skipGroups), and the two targeted
+// merge-queue Cypress jobs take their place as the required Cypress gate.
+const mergeRequired = ['build', 'php-integration-mariadb', 'test-merge-ui-subset', 'test-merge-admin-subset'];
 const cypressGroups = ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 
-function check(needs, localePR, skipGroups = [], draftPR = false) {
+function check(needs, localePR, skipGroups = [], draftPR = false, mergeGroup = false) {
+    const requiredGroups = mergeGroup ? mergeRequired : required;
     const gated = name => needs[name]?.result === 'skipped' && skipGroups.includes(name);
     // A draft PR never starts the Cypress groups, so a skipped Cypress group
     // is the expected state there, not a failure. Marking the PR ready starts
     // a fresh full run where the groups are required again. Only 'skipped' is
     // excused: a Cypress group that ran and failed still fails a draft.
     const draftSkipped = name => draftPR && cypressGroups.includes(name) && needs[name]?.result === 'skipped';
-    const bad = required.filter(name => needs[name]?.result !== 'success' && !gated(name) && !draftSkipped(name));
+    const bad = requiredGroups.filter(name => needs[name]?.result !== 'success' && !gated(name) && !draftSkipped(name));
     if (!bad.length) {
-        const skipped = required.filter(gated);
+        const skipped = requiredGroups.filter(gated);
         const note = skipped.length ? ` Groups skipped by the change filter: ${skipped.join(', ')}.` : '';
-        const draftNote = required.some(draftSkipped) ? ' Cypress groups skipped: draft PR (they run when the PR is marked ready).' : '';
-        return { ok: true, summary: `**Overall: ✅ PASSED**${note}${draftNote}\n` };
+        const draftNote = requiredGroups.some(draftSkipped) ? ' Cypress groups skipped: draft PR (they run when the PR is marked ready).' : '';
+        const mergeNote = mergeGroup ? ' Merge queue build: slim subset required, full Cypress groups skipped by the merge-queue class.' : '';
+        return { ok: true, summary: `**Overall: ✅ PASSED**${note}${draftNote}${mergeNote}\n` };
     }
-    if (localePR && required.every(name => needs[name]?.result === 'skipped')) {
+    if (localePR && requiredGroups.every(name => needs[name]?.result === 'skipped')) {
         return { ok: true, summary: '**Overall: ✅ LOCALE BRANCH SKIP**\nBuild and Cypress groups were skipped by the locale branch policy.\n' };
     }
     return { ok: false, summary: `**Overall: ❌ FAILED**\nRequired groups did not pass: ${bad.map(name => `${name} (${cell(needs[name]?.result ?? 'missing')})`).join(', ')}.\n` };
@@ -160,7 +166,7 @@ function retrySync(fn, attempts = 3, delayMs = 5000, sleepFn = sleep) {
 
 function main() {
     if (process.argv[2] === 'check') {
-        const result = check(JSON.parse(process.env.NEEDS_JSON), process.env.LOCALE_PR === 'true', (process.env.SKIP_GROUPS || '').split(',').filter(Boolean), process.env.DRAFT_PR === 'true');
+        const result = check(JSON.parse(process.env.NEEDS_JSON), process.env.LOCALE_PR === 'true', (process.env.SKIP_GROUPS || '').split(',').filter(Boolean), process.env.DRAFT_PR === 'true', process.env.EVENT_NAME === 'merge_group');
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n${result.summary}`);
         process.exitCode = result.ok ? 0 : 1;
         return;

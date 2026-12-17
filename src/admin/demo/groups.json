@@ -156,5 +156,14 @@
       "Coordinator": { "age": [21, 75], "limit": 1, "preferred": ["P-00024"] },
       "Volunteer": { "age": [16, 80], "limit": 8, "preferred": ["P-00098"] }
     }
+  },
+  {
+    "name": "Adult Bible Study",
+    "description": "Weekly small-group Bible study and Scripture discussion for adults.",
+    "groupType": 3,
+    "rosters": {
+      "Leader": { "age": [25, 80], "limit": 2 },
+      "Member": { "age": [19, 85], "limit": 18 }
+    }
   }
 ]

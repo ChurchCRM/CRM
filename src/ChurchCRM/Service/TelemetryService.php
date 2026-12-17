@@ -488,6 +488,7 @@ class TelemetryService
         'database_access_denied',
         'config_not_writable',
         'config_invalid',
+        'database_below_minimum',
     ];
 
     /** The MySQL error number behind a failed connection, or 0 when none is given. */
@@ -538,15 +539,21 @@ class TelemetryService
         self::capture('install_failed', $properties, $installId);
     }
 
-    /** Report a completed setup that proceeded past failed system checks. */
+    /** Report a completed setup that proceeded past failed system checks, by their fixed English names. */
     public static function captureSetupChecksBypassed(array $reportedChecks): void
     {
-        $checkNames = array_map(
-            static fn (Prerequisite $check): string => $check->getName(),
-            array_merge(AppIntegrityService::getApplicationPrerequisites(), AppIntegrityService::getFilesystemPrerequisites())
-        );
-        $checkNames[] = 'Release check';
-        $failedChecks = array_values(array_filter($checkNames, static fn (string $name): bool => in_array($name, $reportedChecks, true)));
+        $checks = array_merge(AppIntegrityService::getApplicationPrerequisites(), AppIntegrityService::getFilesystemPrerequisites());
+        $reported = static fn (string $value): bool => in_array($value, $reportedChecks, true);
+        $failedChecks = [];
+        foreach ($checks as $check) {
+            // The setup page sends check ids; older pages sent the shown name.
+            if ($reported($check->getId()) || $reported($check->getName()) || $reported($check->getTelemetryName())) {
+                $failedChecks[] = $check->getTelemetryName();
+            }
+        }
+        if ($reported('release-check') || $reported('Release check')) {
+            $failedChecks[] = 'Release check';
+        }
         if ($failedChecks === [] || ($installId = self::installId()) === null) {
             return;
         }
