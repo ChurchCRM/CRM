@@ -4,9 +4,16 @@
   "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "",
   "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "",
   "Copy downloaded.": "",
+  "Copy this address now. It cannot be shown again.": "",
   "Download Copy": "",
   "For the donor: every page is marked as a copy, not a second receipt.": "",
+  "For the people in a group, open that group and export its member list as a CSV file.": "",
+  "History such as tags and attendance cannot be imported from this screen.": "",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "",
   "Related families": "",
+  "Split across %d funds": "",
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "",
-  "Too many registrations from this IP address": ""
+  "Too many registrations from this IP address": "",
+  "Understand team size": "",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": ""
 }
