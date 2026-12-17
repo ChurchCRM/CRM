@@ -6,7 +6,9 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\Utils\VersionUtils;
+use Propel\Runtime\Adapter\Pdo\SqliteAdapter;
 use Propel\Runtime\Connection\PdoConnection;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -42,9 +44,10 @@ $sqlite->exec(
 );
 
 $container = Propel::getServiceContainer();
-$container->setDefaultDatasource('telemetry_bucket');
-$container->setAdapterClass('telemetry_bucket', 'sqlite');
-$container->setConnection('telemetry_bucket', $sqlite);
+$container->setAdapterClass('default', SqliteAdapter::class);
+$container->setDefaultDatasource('default');
+$container->setConnection('default', $sqlite);
+$container->initDatabaseMaps(['default' => [UserTableMap::class]]);
 
 $configItem = static fn (string $value) => new class($value) {
     public function __construct(private string $value) {}
@@ -129,7 +132,7 @@ $unavailable = new class extends PdoConnection {
         throw new \RuntimeException('Database unavailable');
     }
 };
-$container->setConnection('telemetry_bucket', $unavailable);
+$container->setConnection('default', $unavailable);
 Assert::null(TelemetryService::activeUsersBucket($now));
 SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
 $fallbackBeats = [];
