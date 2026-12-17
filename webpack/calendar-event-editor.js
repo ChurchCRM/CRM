@@ -8,6 +8,7 @@
 
 import { confirmAction } from "./common/confirm-action";
 import { deleteEvent, renderEventEditor, renderEventViewer, saveEvent, toWallClockString } from "./event-form.js";
+import { getGroups } from "./groups/group-api";
 import { escapeHtml } from "./utils/escape-html";
 
 // ---------------------------------------------------------------------------
@@ -340,7 +341,7 @@ window.showEventForm = (eventArg) => {
     fetchJSON(`${CRMRoot}/api/events/${eventArg.id}`),
     fetchJSON(`${CRMRoot}/api/calendars`),
     fetchJSON(`${CRMRoot}/api/events/types`),
-    fetchJSON(`${CRMRoot}/api/groups/`).catch(() => []),
+    Promise.resolve(getGroups({ suppressErrorDialog: true })).catch(() => []),
   ])
     .then(([eventData, calData, typeData, groups]) => {
       if (thisRequest !== activeRequestId) return;
@@ -385,7 +386,7 @@ window.showNewEventForm = (info) => {
   Promise.all([
     fetchJSON(`${CRMRoot}/api/calendars`),
     fetchJSON(`${CRMRoot}/api/events/types`),
-    fetchJSON(`${CRMRoot}/api/groups/`).catch(() => []),
+    Promise.resolve(getGroups({ suppressErrorDialog: true })).catch(() => []),
   ])
     .then(([calData, typeData, groups]) => {
       if (thisRequest !== activeRequestId) return;
