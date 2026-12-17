@@ -27,11 +27,16 @@ document.addEventListener("click", (e) => {
           return response.json();
         })
         .then((data) => {
+          const username = data?.defaultUsername || "admin";
+          const credentialsHtml = data?.passwordConfiguredByHost
+            ? `<strong>${i18next.t("Default admin username")}:</strong> <code>${window.CRM.escapeHtml(username)}</code><br>` +
+              i18next.t("Use the admin password configured by your host.")
+            : `<strong>${i18next.t("Default admin credentials")}:</strong> ` +
+              `<code>${window.CRM.escapeHtml(username)}</code> / <code>${window.CRM.escapeHtml(data?.defaultPassword || "changeme")}</code>`;
           alertAction(
             i18next.t("Ready for your church"),
             `<p>${i18next.t("The demo data is gone. Sign in with the default administrator account to set up your church.")}</p>` +
-              `<div class="alert alert-info mb-0"><strong>${i18next.t("Default admin credentials")}:</strong> ` +
-              `<code>${window.CRM.escapeHtml(data.defaultUsername)}</code> / <code>${window.CRM.escapeHtml(data.defaultPassword)}</code></div>`,
+              `<div class="alert alert-info mb-0">${credentialsHtml}</div>`,
             {
               onClose: () => {
                 window.location.assign(`${window.CRM.root}/session/begin`);
