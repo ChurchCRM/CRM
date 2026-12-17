@@ -83,18 +83,20 @@ test('master, queue, priority, bypass and ordinary runs each take their own quic
     assert.match(concurrency, /queue: max/);
 });
 
-test('master runs wait out a quiet period unless a dispatch overrides it', () => {
+test('master runs start at once: the quiet period is gone, the lane bypass stays', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    // Removed Dec 16, 2026: the sleep-600 quiet period in the changes job
+    // and its skip_quiet_period dispatch input. A master head sat untested
+    // for over 40 minutes behind that wait, so a push to master now starts
+    // work immediately.
+    assert.doesNotMatch(workflow, /skip_quiet_period/);
+    assert.doesNotMatch(workflow, /Master quiet period/);
+    assert.doesNotMatch(workflow, /sleep 600/);
     const dispatch = workflow.slice(workflow.indexOf('  workflow_dispatch:'), workflow.indexOf('  merge_group:'));
-    assert.match(dispatch, /skip_quiet_period:/);
+    // The lane bypass is a dispatch input (see the concurrency block).
+    assert.match(dispatch, /bypass_lane:/);
     assert.match(dispatch, /type: boolean/);
     assert.match(dispatch, /default: false/);
-    // The lane bypass is a dispatch input too (see the concurrency block).
-    assert.match(dispatch, /bypass_lane:/);
-    const changes = workflow.slice(workflow.indexOf('\n  changes:'), workflow.indexOf('\n  build:'));
-    const quietPeriod = changes.slice(changes.indexOf('- name: Master quiet period'), changes.indexOf('- name: Checkout'));
-    assert.match(quietPeriod, /if: \$\{\{ github\.ref == 'refs\/heads\/master' && !inputs\.skip_quiet_period \}\}/);
-    assert.match(quietPeriod, /run: sleep 600/);
 });
 
 test('merge queue builds trigger quick CI with no path filters', () => {
