@@ -332,7 +332,7 @@ Login as Person lets an administrator see the Member Portal exactly as a member 
 
 ### 6.7 Demo sign-in
 
-- **Maintainer approval:** Introduced and approved in #12193 as a bounded exception for the live demo profile (uses a static published code so evaluators can sign into the member portal without working email delivery).
+- **Maintainer approval:** Demo sign-in was merged in #12366 (superseding the closed #12193 proposal) as a bounded exception for the live demo profile (uses a static published code so evaluators can sign into the member portal without working email delivery); design documentation is submitted in #13692 (pending maintainer sign-off).
 - **When it is offered:** Only when all three conditions hold (`DemoMemberSignIn::isAvailable()`):
   1. the site is running with demo data loaded (`isDemoDataLoaded()`);
   2. member sign-in (`bMemberSignIn`) is turned on; and
