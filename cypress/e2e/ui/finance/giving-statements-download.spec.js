@@ -409,8 +409,17 @@ describe("Canadian reviewed receipts", () => {
             cy.writeFile("cypress/downloads/canadian-two-families.pdf", response.body, "binary");
             return pdfText(response.body);
         }).then((lines) => {
-            expect(lines.join(" ")).to.include("Fictional Second Donor").and.include("Élodie Marie Tremblay");
+            const text = lines.join(" ");
+            expect(text).to.include("Fictional Second Donor").and.include("Élodie Marie Tremblay");
             expect(lines.filter((line) => line.includes("Authorized Treasurer")).length).to.eq(2);
+            cy.request("/admin/api/system/config/sChurchName").then((nameCfg) => {
+                cy.request("/admin/api/system/config/sChurchPhone").then((phoneCfg) => {
+                    expect(nameCfg.body.value).to.not.be.empty;
+                    expect(phoneCfg.body.value).to.not.be.empty;
+                    expect(text).to.not.include(nameCfg.body.value);
+                    expect(text).to.not.include(phoneCfg.body.value);
+                });
+            });
         });
         cy.request({ url: `/people/report/verify?familyId=${familyId}`, encoding: "binary" })
             .then((response) => pdfText(response.body)).then((lines) => {
