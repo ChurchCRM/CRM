@@ -17,6 +17,7 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\MiscUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\SQLImportException;
+use ChurchCRM\Service\RoleCutover;
 use ChurchCRM\Service\TelemetryService;
 use Propel\Runtime\Propel;
 
@@ -35,7 +36,7 @@ class UpgradeService
         return trim((string) $value) === '1';
     }
 
-    public static function upgradeDatabaseVersion(?bool $oneScriptPerRequest = null): bool
+    public static function upgradeDatabaseVersion(?bool $oneScriptPerRequest = null, bool $runHeldCutover = false): bool
     {
         $logger = LoggerUtils::getAppLogger();
         
@@ -155,6 +156,18 @@ class UpgradeService
                                 $failureReason = 'script_interrupted';
                                 throw new \RuntimeException("Upgrade file $dbScript failed or was interrupted. Check the server logs and repair or restore the database before retrying.");
                             }
+                            // The cutover release is finished by an administrator in the upgrade wizard.
+                            // Later scripts stay on the automatic path.
+                            // A committed conversion only has its column cleanup left, which needs no backup.
+                            if (self::isHeldScript($dbScript, $runHeldCutover) && !self::cutoverCommitted($connection)) {
+                                if (session_status() !== PHP_SESSION_ACTIVE) {
+                                    @session_start();
+                                }
+                                $_SESSION['dbUpgradeHeld'] = true;
+                                unset($_SESSION['dbUpgradePending']);
+
+                                return false;
+                            }
                             if ($oneScriptPerRequest && $scriptsThisRequest === 1) {
                                 return false;
                             }
@@ -254,6 +267,25 @@ class UpgradeService
                 SchemaRebuildLock::release();
             }
         }
+    }
+
+    /**
+     * The permission cutover waits for the upgrade wizard. Every other script,
+     * including scripts shipped after this release, keeps the automatic path.
+     */
+    /** True once the cutover committed. Before the role tables exist there is no marker. */
+    private static function cutoverCommitted(mixed $connection): bool
+    {
+        try {
+            return (new RoleCutover())->isCommitted($connection);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    public static function isHeldScript(string $script, bool $runHeldCutover = false): bool
+    {
+        return $script === RoleCutover::SCRIPT_PATH && !$runHeldCutover;
     }
 
     /**

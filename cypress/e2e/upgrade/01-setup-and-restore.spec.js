@@ -7,8 +7,9 @@ import { storedGuid } from "../../support/photo-guid-fixtures";
  * Upgrade Restore Test — historical snapshots → current
  *
  * Installs a fresh ChurchCRM via the setup wizard, then restores a
- * historical database backup and verifies the auto-upgrade completes
- * successfully.
+ * historical database backup. Scripts before the permission cutover still
+ * run on their own. The cutover stops on a maintenance page until the
+ * restored administrator takes a backup and finishes it.
  *
  * Environment variables:
  *   CYPRESS_UPGRADE_SQL_FILE              — path to the SQL file to restore (relative to project root)
@@ -75,6 +76,10 @@ describe('Upgrade via Restore', () => {
     // Effective password for all Step 3 verification logins: the forced-change value when
     // the source requires it, otherwise the original restored password (silent migration).
     let verifyPassword = upgradeAdminPass;
+
+    // Set when the cutover sign-in is the MD5 account's first login, so step 2.5
+    // does not try to change a password that the wizard already replaced.
+    let cutoverPasswordChanged = false;
 
     // Person 1 exists in every upgrade snapshot.
     let photosBeforeUpgrade;
@@ -287,7 +292,7 @@ describe('Upgrade via Restore', () => {
             cy.contains('Restore Database').should('be.visible');
         });
 
-        it('should restore the old SQL file and auto-upgrade', () => {
+        it('should restore the old SQL file and finish the permission cutover', () => {
             cy.visit('/login');
             cy.get('input[name=User]').type(setupAdmin.username);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
@@ -310,19 +315,42 @@ describe('Upgrade via Restore', () => {
             // Click restore
             cy.get('#submitRestore').click();
 
-            // Wait for restore to process (includes auto-upgrade of all migrations)
+            // Wait for restore to process. The schema upgrade starts after this
+            // modal, one script per request, and stops at the permission cutover.
             cy.get('#statusRunning', { timeout: 10000 }).should('be.visible');
 
             // Success modal — may take a while for ChurchInfo (30+ migrations)
             cy.get('#restoreSuccessModal', { timeout: 180000 }).should('be.visible');
 
-            // Wait for page to redirect to login after restore completes.
-            // Restore ends the session and lands on the sign-in chooser at
-            // /session/ (#11844): a restored database that offers more than
-            // one door (the ChurchCRM 6.0.0 database has member sign-in on)
-            // stays on the chooser, while a single-door install (ChurchInfo
-            // 1.3.1) redirects straight through to staff sign-in.
-            cy.location('pathname', { timeout: 30000 }).should('match', /\/session(\/begin)?\/?$/);
+            // Earlier scripts still refresh through /external/system/db-upgrade.
+            // The maintenance page replaces that progress card at the cutover.
+            cy.get('#cutover-maintenance', { timeout: 300000 }).should('be.visible');
+            cy.get('#cutover-sign-in').click();
+            cy.get('input[name=User]', { timeout: 30000 }).should('be.visible');
+            cy.get('input[name=User]').type(upgradeAdminUser);
+            cy.get('input[name=Password]').type(upgradeAdminPass + '{enter}');
+
+            // An MD5 account's first sign-in is sent to change its password
+            // before the wizard. That consumes the one login step 2.5 expects.
+            // The wizard check stays in this callback so it runs after that form.
+            cy.location('pathname', { timeout: 30000 }).then((pathname) => {
+                if (pathname.includes('/account/password')) {
+                    cutoverPasswordChanged = true;
+                    cy.get('#OldPassword').type(upgradeAdminPass);
+                    cy.get('#NewPassword1').type(postUpgradePassword);
+                    cy.get('#NewPassword2').type(postUpgradePassword);
+                    cy.get('button[type=submit]').click();
+                }
+                cy.get('#cutover-wizard', { timeout: 30000 }).should('be.visible');
+            });
+            cy.get('#cutover-backup').click();
+            cy.get('#cutover-backup-done', { timeout: 180000 }).should('be.visible');
+            cy.get('#cutover-download').should('be.visible');
+            cy.get('#cutover-finish').click();
+
+            // Finish signs the administrator out. A database with more than one
+            // door stays on the chooser; a single-door install continues to staff sign-in.
+            cy.location('pathname', { timeout: 180000 }).should('match', /\/session(\/begin)?\/?$/);
             cy.get('body').then(($body) => {
                 if ($body.find('#sessionDoorStaff').length > 0) {
                     cy.get('#sessionDoorStaff').click();
@@ -384,7 +412,7 @@ describe('Upgrade via Restore', () => {
 
     describe('Step 2.5: Complete Forced Password Change (MD5 Migration)', () => {
         before(function () {
-            if (expectDbBlock || !forcesPasswordChange) {
+            if (expectDbBlock || !forcesPasswordChange || cutoverPasswordChanged) {
                 this.skip();
             }
         });

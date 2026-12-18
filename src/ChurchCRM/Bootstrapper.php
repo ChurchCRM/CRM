@@ -3,6 +3,7 @@
 namespace ChurchCRM;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -17,6 +18,8 @@ use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
 use Ramsey\Uuid\Uuid;
+use ChurchCRM\Service\CutoverWizard;
+use ChurchCRM\Service\RoleCutover;
 use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\InputUtils;
@@ -188,10 +191,29 @@ class Bootstrapper
                     }
                     self::$initialized = true;
                     return;
+                } elseif (!empty($_SESSION['dbUpgradeHeld']) && !(new RoleCutover())->isCommitted(Propel::getConnection())) {
+                    self::stopForCutoverWizard();
+
+                    return;
                 } else {
+                    if (!empty($_SESSION['dbUpgradeHeld'])) {
+                        unset(
+                            $_SESSION['dbUpgradeHeld'],
+                            $_SESSION[CutoverWizard::ERROR_KEY],
+                            $_SESSION[CutoverWizard::FILE_KEY],
+                            $_SESSION[RoleCutover::SESSION_ID],
+                            $_SESSION[RoleCutover::SESSION_BACKUP],
+                            $_SESSION[RoleCutover::SESSION_OWNER],
+                        );
+                    }
                     try {
                         self::$bootStrapLogger->info("Auto-upgrading database from $dbVersion to $softwareVersion");
                         if (!UpgradeService::upgradeDatabaseVersion(true)) {
+                            if (!empty($_SESSION['dbUpgradeHeld'])) {
+                                self::stopForCutoverWizard();
+
+                                return;
+                            }
                             $_SESSION['dbUpgradePending'] = true;
                             $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
                             if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
@@ -208,6 +230,11 @@ class Bootstrapper
                         return;
                     } catch (\Throwable $e) {
                         if ($e->getCode() === 409) {
+                            if (!empty($_SESSION['dbUpgradeHeld'])) {
+                                self::stopForCutoverWizard();
+
+                                return;
+                            }
                             $_SESSION['dbUpgradePending'] = true;
                             $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
                             if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
@@ -546,6 +573,84 @@ class Bootstrapper
         if (SchemaRebuildLock::isHeld()) {
             self::gettingReady();
         }
+    }
+
+    /**
+     * Staff stay on the maintenance page. Sign-in and the wizard stay open so an
+     * administrator can take the backup and finish the cutover.
+     */
+    private static function stopForCutoverWizard(): void
+    {
+        if (PHP_SAPI === 'cli') {
+            self::$bootStrapLogger->info('Database upgrade is waiting for an administrator to finish the permission cutover.');
+            self::$initialized = true;
+
+            return;
+        }
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            @session_start();
+        }
+        $_SESSION['dbUpgradeHeld'] = true;
+        unset($_SESSION['dbUpgradePending']);
+
+        if (self::cutoverWizardAllowsRequest()) {
+            self::$initialized = true;
+
+            return;
+        }
+        RedirectUtils::redirect('external/system/db-upgrade');
+    }
+
+    private static function cutoverWizardAllowsRequest(): bool
+    {
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+        $path = rtrim($path, '/') ?: '/';
+        $root = rtrim((string) SystemURLs::getRootPath(), '/');
+        $allowed = [
+            '/external/system/db-upgrade',
+            '/external/system/db-upgrade/backup',
+            '/external/system/db-upgrade/finish',
+            '/session',
+            '/session/begin',
+            '/session/end',
+            '/session/two-factor',
+            '/login',
+        ];
+        foreach ($allowed as $suffix) {
+            if ($path === $root . $suffix) {
+                return true;
+            }
+        }
+        if (str_starts_with($path, $root . '/external/system/db-upgrade/download/')) {
+            return true;
+        }
+
+        // Credential changes wait until the cutover finishes, so a rollback snapshot stays valid.
+        // An administrator who must change a password or enroll in 2FA before anything else still can.
+        return self::cutoverForcedCredentialStep($path, $root);
+    }
+
+    private static function cutoverForcedCredentialStep(string $path, string $root): bool
+    {
+        try {
+            if (!AuthenticationManager::validateUserSessionIsActive(false)) {
+                return false;
+            }
+            $forced = LocalAuthentication::forcedStepPath(AuthenticationManager::getCurrentUser());
+        } catch (\Throwable) {
+            return false;
+        }
+        if ($forced === null) {
+            return false;
+        }
+        $relative = substr($path, strlen($root));
+        if ($forced === LocalAuthentication::STAFF_PASSWORD_PATH) {
+            return $relative === LocalAuthentication::STAFF_PASSWORD_PATH;
+        }
+
+        return $forced === LocalAuthentication::STAFF_TWO_FACTOR_PATH
+            && ($relative === LocalAuthentication::STAFF_TWO_FACTOR_PATH
+                || str_starts_with($relative, '/api/user/current/'));
     }
 
     /**

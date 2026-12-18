@@ -24534,3 +24534,24 @@ msgstr ""
 
 msgid "This upgrade needs a backup taken in the same session."
 msgstr ""
+
+msgid "An administrator has to finish this upgrade before anyone can continue."
+msgstr ""
+
+msgid "Create a backup before the upgrade continues. ChurchCRM keeps the file for you to download."
+msgstr ""
+
+msgid "Download Backup"
+msgstr ""
+
+msgid "Finish Upgrade"
+msgstr ""
+
+msgid "Sign in as an administrator. The upgrade takes a backup and then updates permissions. You become the Owner."
+msgstr ""
+
+msgid "The backup is saved. Finish the upgrade to update permissions. You will be the Owner."
+msgstr ""
+
+msgid "You are signed in. An administrator still has to finish this upgrade."
+msgstr ""
