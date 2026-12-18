@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const { check, render, retrySync, parseJUnitFailures, readCypressFailures, readFlakyTests } = require('../../scripts/ci/test-run-summary');
 
-const groups = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const groups = ['build', 'php-integration-mariadb', 'cypress'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
 test('all required test groups must pass', () => {
@@ -59,20 +59,20 @@ test('a change outside the zip and the suites passes with every group skipped, b
 
 test('change-filtered groups pass when skipped and listed, fail otherwise', () => {
     const needs = successful();
-    needs['test-api-root'] = { result: 'skipped' };
+    needs['cypress'] = { result: 'skipped' };
     needs['php-integration-mariadb'] = { result: 'skipped' };
-    const gated = ['php-integration-mariadb', 'test-api-root'];
+    const gated = ['php-integration-mariadb', 'cypress'];
     assert.equal(check(needs, gated).ok, true);
-    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration-mariadb, test-api-root/);
+    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration-mariadb, cypress/);
     assert.equal(check(needs).ok, false);
-    assert.equal(check(needs, ['test-api-root']).ok, false);
-    needs['test-api-root'] = { result: 'failure' };
+    assert.equal(check(needs, ['cypress']).ok, false);
+    needs['cypress'] = { result: 'failure' };
     assert.equal(check(needs, gated).ok, false);
 });
 
 test('draft PRs pass with the Cypress groups skipped, and only then', () => {
     const needs = successful();
-    for (const name of ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system']) needs[name] = { result: 'skipped' };
+    for (const name of ['cypress']) needs[name] = { result: 'skipped' };
     assert.equal(check(needs, [], true).ok, true);
     assert.match(check(needs, [], true).summary, /Cypress groups skipped: draft PR/);
     // The same results without the draft flag fail: the excuse is the draft
@@ -80,12 +80,12 @@ test('draft PRs pass with the Cypress groups skipped, and only then', () => {
     assert.equal(check(needs).ok, false);
     assert.equal(check(needs, [], false).ok, false);
     // A Cypress group that ran and failed still fails a draft.
-    needs['test-api-root'] = { result: 'failure' };
+    needs['cypress'] = { result: 'failure' };
     assert.equal(check(needs, [], true).ok, false);
     // The non-Cypress groups stay required on drafts.
     const noIntegration = successful();
     noIntegration['php-integration-mariadb'] = { result: 'skipped' };
-    for (const name of ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system']) noIntegration[name] = { result: 'skipped' };
+    for (const name of ['cypress']) noIntegration[name] = { result: 'skipped' };
     assert.equal(check(noIntegration, [], true).ok, false);
 });
 
@@ -96,7 +96,7 @@ test('draft PRs run every quick job except the Cypress groups', () => {
     for (const id of ['changes', 'build', 'php-integration-mariadb', 'semgrep', 'test-summary']) {
         assert.doesNotMatch(jobIf(id), /pull_request\.draft/, id);
     }
-    for (const id of ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system']) {
+    for (const id of ['cypress']) {
         assert.match(jobIf(id), /!github\.event\.pull_request\.draft/, id);
     }
     assert.match(job('test-summary'), /DRAFT_PR: \$\{\{ github\.event_name == 'pull_request' && github\.event\.pull_request\.draft \}\}/);
@@ -163,7 +163,7 @@ test('summary command writes a failing aggregate and exits nonzero', t => {
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const report = path.join(dir, 'summary.md');
     const needs = successful();
-    needs['test-api-root'].result = 'failure';
+    needs['cypress'].result = 'failure';
     const result = spawnSync(process.execPath, [path.join(__dirname, '../../scripts/ci/test-run-summary.js'), 'check'], {
         encoding: 'utf8', env: { ...process.env, NEEDS_JSON: JSON.stringify(needs), GITHUB_STEP_SUMMARY: report },
     });
@@ -173,14 +173,20 @@ test('summary command writes a failing aggregate and exits nonzero', t => {
 
 test('root jobs retain separate spec discovery, all shards, and required summary dependencies', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    const groupsWorkflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/quick-cypress.yml'), 'utf8');
     assert.doesNotMatch(workflow, /^  test-root:/m);
+    const cypress = workflow.split('\n  cypress:\n')[1].split(/\n  \S/)[0];
+    assert.match(cypress, /needs: \[build, changes\]\n/);
+    assert.match(cypress, /uses: .\/.github\/workflows\/quick-cypress.yml/);
+    assert.match(cypress, /group: \$\{\{ github.ref == 'refs\/heads\/master' && 'quick-cypress-master' \|\| format\('quick-cypress-lane-\{0\}', needs.changes.outputs.lane\) }}/);
+    assert.match(cypress, /cancel-in-progress: false\n\s+queue: max/);
     for (const [id, area, config, count] of [
         ['test-api-root', 'api', 'docker-api', 1],
         ['test-admin-ui-root', 'ui-admin', 'docker-admin', 2],
         ['test-staff-ui-root', 'ui', 'docker-ui', 3],
     ]) {
-        const job = workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-        assert.match(job, /needs: \[build, changes\]\n/);
+        const job = groupsWorkflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
+        assert.doesNotMatch(job, /needs:/);
         assert.match(job, /fail-fast: false/);
         assert.ok(job.includes(`shard: [${Array.from({ length: count }, (_, index) => `'${index}'`).join(', ')}]`));
         assert.ok(job.includes(`config-file: cypress/configs/${config}.config.ts`));
@@ -189,6 +195,7 @@ test('root jobs retain separate spec discovery, all shards, and required summary
         assert.match(job, /shard-index: \$\{\{ matrix.shard }}/);
         assert.match(job, /uses: .\/.github\/workflows\/test-root-suite.yml/);
     }
+    assert.match(groupsWorkflow, /\n  test-new-system:\n/);
     const summary = workflow.split('\n  test-summary:\n')[1];
     for (const group of groups) assert.ok(summary.split('    if:')[0].includes(group), group);
     assert.match(summary, /if: \$\{\{ !cancelled\(\)[\s\S]*NEEDS_JSON: \$\{\{ toJSON\(needs\) }}/);
