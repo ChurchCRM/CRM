@@ -451,6 +451,27 @@ class FundRaiserService
         return $highest !== null ? (int) $highest->getPnNum() + 1 : 1;
     }
 
+    /**
+     * Why the person cannot be recorded as the buyer of an item in the fundraiser, or null when
+     * they can. A sale counts only while its buyer holds a paddle number in the item's
+     * fundraiser, so a buyer without one is refused. Buyer id 0 records no sale and is allowed.
+     */
+    public function getBuyerBlocker(int $fundraiserId, int $buyerId): ?string
+    {
+        if ($buyerId <= 0) {
+            return null;
+        }
+
+        $holdsPaddle = PaddleNumQuery::create()
+            ->filterByPnFrId($fundraiserId)
+            ->filterByPnPerId($buyerId)
+            ->exists();
+
+        return $holdsPaddle
+            ? null
+            : gettext('The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.');
+    }
+
     public function isPaddleNumberTaken(int $fundraiserId, int $number, int $exceptPaddleId = 0): bool
     {
         return PaddleNumQuery::create()

@@ -5,6 +5,8 @@ use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\FlashService;
+use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -66,6 +68,8 @@ $app->get('/{fundraiserId}/batch-winner', function (Request $request, Response $
         ];
     }
 
+    $flash = FlashService::take();
+
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     return $renderer->render($response, 'batch-winner.php', [
@@ -80,6 +84,8 @@ $app->get('/{fundraiserId}/batch-winner', function (Request $request, Response $
         'fundraiserId' => $fundraiserId,
         'donatedItems' => $donatedItems,
         'paddles'      => $paddles,
+        'sGlobalMessage'      => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
 });
 
@@ -97,6 +103,8 @@ $app->post('/{fundraiserId}/batch-winner', function (Request $request, Response 
 
     $_SESSION['iCurrentFundraiser'] = $fundraiserId;
 
+    $fundRaiserService = new FundRaiserService();
+    $sales             = [];
     for ($row = 0; $row < 10; $row++) {
         $buyer = (int) ($body["Paddle$row"] ?? 0);
         $di    = (int) ($body["Item$row"] ?? 0);
@@ -108,13 +116,26 @@ $app->post('/{fundraiserId}/batch-winner', function (Request $request, Response 
                 ->filterById($di)
                 ->filterByFrId($fundraiserId)
                 ->findOne();
-            if ($donatedItem !== null) {
-                $donatedItem
-                    ->setBuyerId($buyer)
-                    ->setSellprice($price);
-                $donatedItem->save();
+            if ($donatedItem === null) {
+                continue;
             }
+            $blocker = $fundRaiserService->getBuyerBlocker($fundraiserId, $buyer);
+            if ($blocker !== null) {
+                FlashService::set($blocker, 'danger');
+
+                return $response
+                    ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/batch-winner')
+                    ->withStatus(302);
+            }
+            $sales[] = [$donatedItem, $buyer, $price];
         }
+    }
+
+    foreach ($sales as [$donatedItem, $buyer, $price]) {
+        $donatedItem
+            ->setBuyerId($buyer)
+            ->setSellprice($price);
+        $donatedItem->save();
     }
 
     return $response
