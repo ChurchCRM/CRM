@@ -46,17 +46,29 @@ local_tag() {
   printf 'churchcrm/crm:php%s-test' "$1"
 }
 
+# Empty client config: the hosted runner's Docker Hub login is rejected, and
+# the PHP base-image pull must not send it. ghcr.io credentials stay in the
+# default config.
+with_anonymous_docker_config() {
+  local dir status=0
+  dir=$(mktemp -d)
+  printf '%s\n' '{"auths":{}}' > "$dir/config.json"
+  DOCKER_CONFIG="$dir" "$@" || status=$?
+  rm -rf "$dir"
+  return "$status"
+}
+
 build() {
   local version=$1 php_image_arg
   php_image_arg=$(php_image "$version")
   if [[ -n "$php_image_arg" ]]; then
-    docker build --target test --build-arg "PHP_IMAGE=$php_image_arg" \
+    with_anonymous_docker_config docker build --target test --build-arg "PHP_IMAGE=$php_image_arg" \
       -t "$(local_tag "$version")" \
       -f "$root/docker/Dockerfile.churchcrm-apache-php8" \
       "$root/docker"
-    return 0
+    return
   fi
-  docker build --target test \
+  with_anonymous_docker_config docker build --target test \
     -t "$(local_tag "$version")" \
     -f "$root/docker/Dockerfile.churchcrm-apache-php8" \
     "$root/docker"

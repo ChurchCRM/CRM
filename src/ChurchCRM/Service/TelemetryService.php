@@ -107,6 +107,26 @@ class TelemetryService
         return is_string($value) ? trim($value) : null;
     }
 
+    /** Restore a preserved install source after Start Fresh rebuilt the database. */
+    public static function restorePreservedInstallSource(): void
+    {
+        try {
+            if (!SystemConfig::isInitialized()) {
+                return;
+            }
+            $stored = SystemConfig::getValue('sInstallSource');
+            if (is_string($stored) && trim($stored) !== '') {
+                return;
+            }
+            $source = self::readPreservedInstallSource();
+            if ($source === null) {
+                return;
+            }
+            SystemConfig::setValue('sInstallSource', $source);
+        } catch (\Throwable) {
+        }
+    }
+
     /**
      * Stamp the install source from the CHURCHCRM_INSTALL_SOURCE environment variable.
      *
@@ -256,10 +276,13 @@ class TelemetryService
         ];
     }
 
-    /** The wizard's first render; once per install, however often the page is reloaded. */
-    public static function captureSetupStarted(): void
+    /**
+     * The wizard's first render; once per install, however often the page is reloaded.
+     * Config is not loaded yet, so the shared payload cannot know the wizard's language.
+     */
+    public static function captureSetupStarted(string $renderedLocale): void
     {
-        self::captureMilestone('setup_started');
+        self::captureMilestone('setup_started', ['locale' => $renderedLocale]);
     }
 
     /** Called once a request has built the schema into an empty database. */
@@ -273,10 +296,14 @@ class TelemetryService
     }
 
     /** The database was cleared; the next schema install completes the start fresh. */
-    public static function markStartFreshPending(): void
+    public static function markStartFreshPending(?string $installSource = null): void
     {
-        if (self::installProfile() !== 'test') {
-            self::claimMilestone('start_fresh_pending');
+        if (self::installProfile() === 'test') {
+            return;
+        }
+        self::claimMilestone('start_fresh_pending');
+        if ($installSource !== null && trim($installSource) !== '') {
+            self::preserveInstallSource($installSource);
         }
     }
 
@@ -286,13 +313,13 @@ class TelemetryService
     }
 
     /** At most once per install: the milestone is claimed before the send, so a lost event is not repeated. */
-    private static function captureMilestone(string $event): void
+    private static function captureMilestone(string $event, array $properties = []): void
     {
         try {
             if (self::installProfile() === 'test' || !self::claimMilestone($event)) {
                 return;
             }
-            self::capture($event, self::lifecycleProperties(VersionUtils::getInstalledVersion()));
+            self::capture($event, array_replace(self::lifecycleProperties(VersionUtils::getInstalledVersion()), $properties));
         } catch (\Throwable $e) {
             error_log('TelemetryService::captureMilestone failed: ' . $e->getMessage());
         }
@@ -307,6 +334,50 @@ class TelemetryService
     private static function hasMilestone(string $name): bool
     {
         return str_contains((string) @file_get_contents(self::milestonePath()), "// $name\n");
+    }
+
+    private static function preserveInstallSource(string $installSource): void
+    {
+        $sanitized = preg_replace('/[\r\n]+/', '', trim($installSource)) ?? '';
+        if ($sanitized === '') {
+            return;
+        }
+        $handle = @fopen(self::milestonePath(), 'c+');
+        if ($handle === false) {
+            return;
+        }
+        try {
+            if (!flock($handle, LOCK_EX)) {
+                return;
+            }
+            $contents = (string) stream_get_contents($handle);
+            $contents = (string) preg_replace('/^\/\/ install_source:.*\R?/m', '', $contents);
+            if ($contents === '') {
+                $contents = "<?php\n";
+            } elseif (!str_ends_with($contents, "\n")) {
+                $contents .= "\n";
+            }
+            $updated = $contents . "// install_source:$sanitized\n";
+            ftruncate($handle, 0);
+            rewind($handle);
+            fwrite($handle, $updated);
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    private static function readPreservedInstallSource(): ?string
+    {
+        $contents = @file_get_contents(self::milestonePath());
+        if (!is_string($contents)) {
+            return null;
+        }
+        if (preg_match('/^\/\/ install_source:(.+)$/m', $contents, $match) !== 1) {
+            return null;
+        }
+        $source = trim($match[1]);
+
+        return $source !== '' ? $source : null;
     }
 
     /** True for the one caller that records the milestone; false when already recorded or not writable. */
@@ -417,6 +488,7 @@ class TelemetryService
         'database_access_denied',
         'config_not_writable',
         'config_invalid',
+        'database_below_minimum',
     ];
 
     /** The MySQL error number behind a failed connection, or 0 when none is given. */
@@ -467,15 +539,21 @@ class TelemetryService
         self::capture('install_failed', $properties, $installId);
     }
 
-    /** Report a completed setup that proceeded past failed system checks. */
+    /** Report a completed setup that proceeded past failed system checks, by their fixed English names. */
     public static function captureSetupChecksBypassed(array $reportedChecks): void
     {
-        $checkNames = array_map(
-            static fn (Prerequisite $check): string => $check->getName(),
-            array_merge(AppIntegrityService::getApplicationPrerequisites(), AppIntegrityService::getFilesystemPrerequisites())
-        );
-        $checkNames[] = 'Release check';
-        $failedChecks = array_values(array_filter($checkNames, static fn (string $name): bool => in_array($name, $reportedChecks, true)));
+        $checks = array_merge(AppIntegrityService::getApplicationPrerequisites(), AppIntegrityService::getFilesystemPrerequisites());
+        $reported = static fn (string $value): bool => in_array($value, $reportedChecks, true);
+        $failedChecks = [];
+        foreach ($checks as $check) {
+            // The setup page sends check ids; older pages sent the shown name.
+            if ($reported($check->getId()) || $reported($check->getName()) || $reported($check->getTelemetryName())) {
+                $failedChecks[] = $check->getTelemetryName();
+            }
+        }
+        if ($reported('release-check') || $reported('Release check')) {
+            $failedChecks[] = 'Release check';
+        }
         if ($failedChecks === [] || ($installId = self::installId()) === null) {
             return;
         }

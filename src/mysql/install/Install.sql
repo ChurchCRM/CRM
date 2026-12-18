@@ -128,6 +128,7 @@ CREATE TABLE `events_event` (
   `event_end` datetime NOT NULL,
   `inactive` int(1) NOT NULL default '0',
   `location_id` INT DEFAULT NULL,
+  `event_room` varchar(100) DEFAULT NULL,
   `primary_contact_person_id` INT DEFAULT NULL,
   `secondary_contact_person_id` INT DEFAULT NULL,
   -- Volunteer v2 (#9713, D9): optional owning volunteer ministry. The FOREIGN KEY is added
@@ -1487,6 +1488,18 @@ CREATE TABLE `report_preset_rpp` (
   CONSTRAINT `fk_report_preset_user` FOREIGN KEY (`rpp_per_ID`) REFERENCES `user_usr` (`usr_per_ID`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `family_relationship_famrel` (
+  `famrel_ID` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `famrel_fam_ID` mediumint(9) unsigned NOT NULL,
+  `famrel_related_fam_ID` mediumint(9) unsigned NOT NULL,
+  `famrel_type` varchar(20) NOT NULL,
+  PRIMARY KEY (`famrel_ID`),
+  UNIQUE KEY `famrel_pair_uidx` (`famrel_fam_ID`, `famrel_related_fam_ID`),
+  KEY `famrel_related_fam_idx` (`famrel_related_fam_ID`),
+  CONSTRAINT `fk_famrel_family` FOREIGN KEY (`famrel_fam_ID`) REFERENCES `family_fam` (`fam_ID`) ON DELETE CASCADE,
+  CONSTRAINT `fk_famrel_related_family` FOREIGN KEY (`famrel_related_fam_ID`) REFERENCES `family_fam` (`fam_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `email_log_eml` (
   `eml_ID`        int(10) unsigned      NOT NULL AUTO_INCREMENT,
   `eml_per_ID`    mediumint(9) unsigned DEFAULT NULL,
@@ -1537,7 +1550,7 @@ CREATE TABLE `person_signin_psi` (
   `psi_LastSignIn`        datetime                       DEFAULT NULL,
   `psi_LastMethod`        varchar(20)                    DEFAULT NULL,
   `psi_LastActivity`      datetime                       DEFAULT NULL,
-  `psi_CalendarToken`     varchar(64)                    DEFAULT NULL,
+  `psi_CalendarToken`     varchar(71)                    DEFAULT NULL,
   `psi_CalendarSelection` text                           DEFAULT NULL,
   `psi_Language`          varchar(20)                    DEFAULT NULL,
   `psi_FirstWalk`         varchar(20)                    DEFAULT NULL,

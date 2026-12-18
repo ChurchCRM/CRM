@@ -194,7 +194,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                 </button>
             <?php } ?>
             <a href="<?= $sRootPath ?>/groups/reports/photo-book" target="_blank" rel="noopener" class="btn btn-outline-primary">
-                <i class="fa-solid fa-book me-1"></i><?= gettext('PhotoBook') ?>
+                <i class="fa-solid fa-book me-1"></i><?= gettext('Photo Book') ?>
             </a>
             <a href="<?= $sRootPath ?>/groups/sundayschool/reports/class-list" target="_blank" rel="noopener" class="btn btn-outline-primary">
                 <i class="fa-solid fa-list me-1"></i><?= gettext('Class List') ?>

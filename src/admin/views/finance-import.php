@@ -103,12 +103,6 @@ $revision = $draft['revision'] ?? '';
                         <?php break;
                     case 2: ?>
                         <?php require __DIR__ . '/import-source-select.php'; ?>
-                        <?php if ($draft['mode'] !== 'Pledge'): ?>
-                            <p class="text-secondary"><?= gettext('In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.') ?></p>
-                        <?php endif; ?>
-                        <?php if ($draft['mode'] !== 'Payment'): ?>
-                            <p class="text-secondary"><?= gettext('For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.') ?></p>
-                        <?php endif; ?>
                         <?php if ($draft['mode'] === 'both'): ?>
                             <p class="text-secondary"><?= gettext('If your system exports separate files, import each file on its own or combine the records into one CSV and add a column with Payment or Pledge on each row.') ?></p>
                         <?php endif; ?>
@@ -118,7 +112,7 @@ $revision = $draft['revision'] ?? '';
                             <p class="mb-1 fw-bold" id="finance-file-name"><?= gettext('Drag and drop your CSV file here') ?></p>
                             <p class="text-body-secondary mb-0"><?= gettext('or click to browse') ?></p>
                         </div>
-                        <div class="form-text"><?= gettext('Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.') ?></div>
+                        <div class="form-text"><?= gettext('Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.') ?></div>
                         <?php if (isset($draft['csv'])): ?>
                             <p class="mt-2"><?= gettext('Choose a file to replace the current upload or continue with it.') ?></p>
                         <?php endif; ?>

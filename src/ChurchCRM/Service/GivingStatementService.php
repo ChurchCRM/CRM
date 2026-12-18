@@ -6,7 +6,9 @@ use ChurchCRM\Bootstrapper;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
+use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
@@ -14,6 +16,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Portal\PortalGivingHistoryService;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -291,6 +294,123 @@ class GivingStatementService
     }
 
     /**
+     * Payments recorded in the period that are on no deposit, so a deposit-date run
+     * (PledgeQuery::filterByDateRange inner-joins the deposit) leaves them out. Only a
+     * deposit-date run over a date range can drop them: payment-date runs keep them, and a
+     * single chosen deposit never includes them. The payment-date filters of the run
+     * (period, funds, families, classifications) apply, so the count matches the run.
+     *
+     * @return array{count: int, total: string}|null null when the run cannot drop undeposited payments
+     */
+    public static function undepositedExcluded(array $criteria): ?array
+    {
+        if (!$criteria['byDepositDate'] || $criteria['depositId'] > 0) {
+            return null;
+        }
+        $byPaymentDate = $criteria;
+        $byPaymentDate['byDepositDate'] = false;
+        $payments = iterator_to_array(
+            self::paymentQuery($byPaymentDate)
+                // The payment-date query left-joins the deposit (PledgeQuery::filterByDateRange),
+                // so a payment on no deposit carries a null deposit id on the joined row.
+                ->where(DepositTableMap::COL_DEP_ID . ' IS NULL')
+                ->find()
+        );
+        $cents = 0;
+        foreach ($payments as $payment) {
+            $cents += (int) round((float) $payment->getAmount() * 100);
+        }
+
+        // Counted the way the preview counts Payments: one per payment row.
+        return ['count' => count($payments), 'total' => CurrencyFormatter::format($cents / 100)];
+    }
+
+    /**
+     * Payments recorded in the period that are on a deposit dated outside the period, so a
+     * deposit-date run leaves them out even though they are deposited: the run reaches a
+     * payment only through its deposit's date (PledgeQuery::filterByDateRange inner-joins
+     * the deposit and filters on the deposit date). Same gating and payment-date filters
+     * as undepositedExcluded(), and disjoint from it (a payment either has a deposit or it
+     * does not), so the run's gifts plus both excluded groups reconcile against the
+     * period's payments by Payment Date.
+     *
+     * @return array{count: int, total: string}|null null when the run cannot drop deposited payments
+     */
+    public static function outsidePeriodDepositExcluded(array $criteria): ?array
+    {
+        if (!$criteria['byDepositDate'] || $criteria['depositId'] > 0) {
+            return null;
+        }
+        if (empty($criteria['dateStart']) && empty($criteria['dateEnd'])) {
+            // An unbounded run drops nothing on a deposit: every deposit date is in range.
+            return ['count' => 0, 'total' => CurrencyFormatter::format(0)];
+        }
+        $byPaymentDate = $criteria;
+        $byPaymentDate['byDepositDate'] = false;
+        $query = self::paymentQuery($byPaymentDate)
+            ->where(DepositTableMap::COL_DEP_ID . ' IS NOT NULL');
+        $outside = [];
+        if (!empty($criteria['dateStart'])) {
+            $query->condition('beforeStart', DepositTableMap::COL_DEP_DATE . ' < ?', $criteria['dateStart']);
+            $outside[] = 'beforeStart';
+        }
+        if (!empty($criteria['dateEnd'])) {
+            $query->condition('afterEnd', DepositTableMap::COL_DEP_DATE . ' > ?', $criteria['dateEnd']);
+            $outside[] = 'afterEnd';
+        }
+        $payments = iterator_to_array($query->where($outside, Criteria::LOGICAL_OR)->find());
+        $cents = 0;
+        foreach ($payments as $payment) {
+            $cents += (int) round((float) $payment->getAmount() * 100);
+        }
+
+        // Counted the way the preview counts Payments: one per payment row.
+        return ['count' => count($payments), 'total' => CurrencyFormatter::format($cents / 100)];
+    }
+
+    /**
+     * The warning a deposit-date run shows before generation when recorded payments in the
+     * period are left out (#13186): payments on no deposit, and payments on a deposit dated
+     * outside the period. The two groups are named separately because their recoveries
+     * differ. Empty when nothing is left out.
+     */
+    public static function undepositedWarning(array $criteria): string
+    {
+        $parts = [];
+        $excluded = self::undepositedExcluded($criteria);
+        if ($excluded !== null && $excluded['count'] > 0) {
+            $parts[] = sprintf(
+                ngettext(
+                    '%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.',
+                    '%1$d payments (%2$s) recorded in this period are not on any deposit, so Deposit Date leaves them off every statement. Put them on a deposit, or apply the report dates to Payment Date to include them.',
+                    $excluded['count']
+                ),
+                $excluded['count'],
+                $excluded['total']
+            );
+        }
+        $outside = self::outsidePeriodDepositExcluded($criteria);
+        if ($outside !== null && $outside['count'] > 0) {
+            // One gettext call per sentence: the combined notice was too long to translate (terms PR #13381).
+            $parts[] = sprintf(
+                ngettext(
+                    '%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.',
+                    '%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement.',
+                    $outside['count']
+                ),
+                $outside['count'],
+                $outside['total']
+            ) . ' ' . ngettext(
+                'Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.',
+                'Widen the report dates to include the deposits, or apply the report dates to Payment Date to include them.',
+                $outside['count']
+            );
+        }
+
+        return implode(' ', $parts);
+    }
+
+    /**
      * @param array{heads: array<int, int[]>, deceased: array<int, true>} $recipients
      */
     private static function statementKey(Pledge $pledge, string $mode, array $recipients): ?string
@@ -398,16 +518,50 @@ class GivingStatementService
             $totals = self::totals($payments);
             $showGivenBy = $recipient['person'] === null && array_filter($payments, static fn (Pledge $pledge): bool => $pledge->getPerId() !== null) !== [];
 
+            // One payment split across funds shares a group key: print it once, with the funds as parts.
             $gifts = [];
+            $giftCents = [];
+            $giftByKey = [];
+            $quidProQuo = [];
             foreach ($payments as $pledge) {
-                $gifts[] = [
-                    'date' => DateTimeUtils::formatDate($pledge->getDate('Y-m-d')),
-                    'fund' => $pledge->getDonationFund()?->getName() ?? gettext('Undesignated'),
-                    'method' => trim($pledge->getMethod() . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : '')),
-                    'amount' => CurrencyFormatter::format($pledge->getAmount()),
-                    'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
-                ];
+                $date = DateTimeUtils::formatDate($pledge->getDate('Y-m-d'));
+                $fund = $pledge->getDonationFund()?->getName() ?? gettext('Undesignated');
+                $cents = (int) round((float) $pledge->getAmount() * 100);
+                $part = ['fund' => $fund, 'amount' => CurrencyFormatter::format($cents / 100)];
+                $groupKey = (string) $pledge->getGroupKey();
+                if ($groupKey !== '' && isset($giftByKey[$groupKey])) {
+                    $index = $giftByKey[$groupKey];
+                    $giftCents[$index] += $cents;
+                    $gifts[$index]['parts'][] = $part;
+                } else {
+                    $index = count($gifts);
+                    if ($groupKey !== '') {
+                        $giftByKey[$groupKey] = $index;
+                    }
+                    $giftCents[$index] = $cents;
+                    $gifts[] = [
+                        'date' => $date,
+                        'fund' => $fund,
+                        'method' => PortalGivingHistoryService::methodLabel($pledge->getMethod()) . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : ''),
+                        'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
+                        'parts' => [$part],
+                    ];
+                }
+                $quidProQuoGift = self::quidProQuoGift($pledge, $date, $fund);
+                if ($quidProQuoGift !== null) {
+                    $quidProQuo[] = $quidProQuoGift;
+                }
             }
+            foreach ($gifts as $index => &$gift) {
+                $gift['amount'] = CurrencyFormatter::format($giftCents[$index] / 100);
+                $gift['refund'] = PortalGivingHistoryService::isRefund($giftCents[$index] / 100);
+                if (count($gift['parts']) > 1) {
+                    $gift['fund'] = sprintf(gettext('Split across %d funds'), count($gift['parts']));
+                } else {
+                    $gift['parts'] = [];
+                }
+            }
+            unset($gift);
 
             $families[] = [
                 'salutation' => $recipient['salutation'],
@@ -417,12 +571,53 @@ class GivingStatementService
                 'total' => CurrencyFormatter::format($totals['total'] / 100),
                 'goods_services' => CurrencyFormatter::format($totals['nonDeductible'] / 100),
                 'deductible' => CurrencyFormatter::format(($totals['total'] - $totals['nonDeductible']) / 100),
-                'disclosure' => $totals['nonDeductible'] > 0 ? '' : gettext('No goods or services were provided in exchange for these contributions, other than intangible religious benefits.'),
+                'disclosure' => self::disclosure($totals['nonDeductible'] > 0, count($quidProQuo) < count($payments)),
                 'gifts' => $gifts,
+                'quid_pro_quo' => $quidProQuo,
+                'quid_pro_quo_note' => $quidProQuo === [] ? '' : gettext('Goods or services were provided in exchange for the gifts listed below.') . ' ' . gettext('The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.') . ' ' . gettext('The value shown is our good-faith estimate.'),
             ];
         }
 
         return $families;
+    }
+
+    /**
+     * The affirmation printed under a statement's totals. With no goods or services on the statement it
+     * covers every gift; when some gifts had goods or services in return (IRS Publication 1771, IRC 6115),
+     * it covers only the other gifts, and is left out when every gift had goods or services in return.
+     */
+    private static function disclosure(bool $hasQuidProQuo, bool $hasPureGifts): string
+    {
+        if (!$hasQuidProQuo) {
+            return gettext('No goods or services were provided in exchange for these contributions, other than intangible religious benefits.');
+        }
+
+        return $hasPureGifts ? gettext('No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.') : '';
+    }
+
+    /**
+     * A gift's quid pro quo disclosure row when goods or services were given in return for it: the
+     * description recorded on the gift (its fund when none was), the good-faith estimate of their value
+     * (the gift's non-deductible amount) and the deductible portion. Null for a gift with none.
+     *
+     * @return array{date: string, description: string, amount: string, goods_services: string, deductible: string}|null
+     */
+    private static function quidProQuoGift(Pledge $pledge, string $date, string $fund): ?array
+    {
+        $goodsCents = (int) round((float) $pledge->getNondeductible() * 100);
+        if ($goodsCents <= 0) {
+            return null;
+        }
+        $amountCents = (int) round((float) $pledge->getAmount() * 100);
+        $description = trim((string) $pledge->getComment());
+
+        return [
+            'date' => $date,
+            'description' => $description !== '' ? $description : $fund,
+            'amount' => CurrencyFormatter::format($amountCents / 100),
+            'goods_services' => CurrencyFormatter::format($goodsCents / 100),
+            'deductible' => CurrencyFormatter::format(max(0, $amountCents - $goodsCents) / 100),
+        ];
     }
 
     /**
@@ -574,21 +769,26 @@ class GivingStatementService
 
     /**
      * Summary the preview page shows before anything is downloaded: how many statements the run
-     * makes (one per family or person, by the statement mode), its gifts and their total.
+     * makes (one per family or person, by the statement mode), how many go to inactive families,
+     * its gifts and their total.
      *
      * @param array<string, Pledge[]> $groups
-     * @return array{statements: int, gifts: int, total: string}
+     * @return array{statements: int, inactive: int, gifts: int, total: string}
      */
     public static function summary(array $groups): array
     {
         $gifts = 0;
         $cents = 0;
+        $inactive = 0;
         foreach ($groups as $payments) {
             $gifts += count($payments);
             $cents += self::totals($payments)['total'];
+            if ($payments[0]->getFamily()?->isActive() === false) {
+                $inactive++;
+            }
         }
 
-        return ['statements' => count($groups), 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
+        return ['statements' => count($groups), 'inactive' => $inactive, 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
     }
 
     public static function canadianSampleDocument(): array
@@ -606,7 +806,8 @@ class GivingStatementService
         unset($gift);
         return array_merge($document, [
             'canadian' => true, 'sample' => true, 'families' => [$family],
-            'title' => gettext('Official Receipt / Reçu officiel'),
+            'title' => CanadianDonationReceipt::LABEL_TITLE,
+            'labels' => ['tax_purposes' => CanadianDonationReceipt::LABEL_TAX_PURPOSES],
             'legal_name' => 'Sample Canadian Charity (fictional)',
             'registered_address' => "456 Sample Street\nOttawa, ON K1A 0A1\nCanada",
             'registration' => '123456789RR0001', 'locality' => 'Ottawa',
@@ -616,6 +817,31 @@ class GivingStatementService
             'signer' => 'Sample Authorized Signer (fictional)',
             'setup_problems' => self::canadianSetupProblems(),
         ]);
+    }
+
+    /**
+     * Church Info a giving statement's letterhead still lacks. The church name names
+     * the organization acknowledging the gift, so statements are refused without it
+     * (statementsBlocked); a missing address is reported but does not block.
+     *
+     * @return string[]
+     */
+    public static function statementSetupProblems(): array
+    {
+        $problems = [];
+        if (self::statementsBlocked()) {
+            $problems[] = gettext('Church Name');
+        }
+        if (trim(ChurchMetaData::getChurchAddress()) === '' || trim(ChurchMetaData::getChurchCity()) === '') {
+            $problems[] = gettext('Church Address');
+        }
+
+        return $problems;
+    }
+
+    public static function statementsBlocked(): bool
+    {
+        return trim(ChurchMetaData::getChurchName()) === '';
     }
 
     /** What a Canadian church still has to fill in before official receipts can be generated. */

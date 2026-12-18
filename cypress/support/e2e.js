@@ -57,6 +57,20 @@ Cypress.on('uncaught:exception', (err) => {
   if (/^An unknown error has occurred:\s*\[object Object\]$/.test(message)) {
     return false;
   }
+  // The same signature also arrives wrapped: when the failed request's own
+  // jqXHR object surfaces as an unhandled promise rejection, Cypress prefixes
+  // its own explanation and quotes the reason on its own line ("  > An
+  // unknown error has occurred: [object Object]"). The restore spec's damaged
+  // backup POST is the live case: the page handles the 500 correctly, and the
+  // only failure is this delivery form escaping the anchored match above.
+  // Match that exact quoted line, nothing broader.
+  if (
+    message
+      .split('\n')
+      .some((line) => /^>\s*An unknown error has occurred:\s*\[object Object\]$/.test(line.trim()))
+  ) {
+    return false;
+  }
   // FC v7 fires a benign ResizeObserver notification in some CI environments
   // (Chrome/Electron). The notification is not an error; suppress it so it
   // doesn't fail unrelated calendar tests.

@@ -184,10 +184,10 @@ window.moment = moment;
           ? statusConfig.false
           : statusConfig.pending;
 
-    const sanitizedName = prerequisite.Name ? prerequisite.Name.replace(/[^A-Za-z0-9]/g, "") : "Prerequisite";
-    const rowId = `${group}-${sanitizedName}`;
+    // The name is translated, so rows and the failed-check report are keyed by the fixed id.
+    const rowId = `${group}-${prerequisite.Id}`;
 
-    state.prerequisites[rowId] = { name: prerequisite.Name, status: storedValue };
+    state.prerequisites[rowId] = { id: prerequisite.Id, name: prerequisite.Name, status: storedValue };
 
     const statusCell = isSoftMiss
       ? buildStatusCell(td, prerequisite.WarningMessage).prepend($("<span>", { text: `${i18next.t("Warning")} ` }))
@@ -390,7 +390,7 @@ window.moment = moment;
       .append($("<td>", statusConfig.pending));
     $(`#${rowId}`).remove();
     $(config.table).append(pendingRow);
-    const check = { name: i18next.t("Release check"), status: "pending" };
+    const check = { id: "release-check", name: i18next.t("Release check"), status: "pending" };
     state.prerequisites[rowId] = check;
     updateGroupStatus(groupKey);
 
@@ -471,6 +471,7 @@ window.moment = moment;
       .fail(() => {
         renderPrerequisite(
           {
+            Id: "check-unavailable",
             Name: i18next.t("ChurchCRM could not check the server software"),
             Satisfied: false,
           },
@@ -495,6 +496,7 @@ window.moment = moment;
       .fail(() => {
         renderPrerequisite(
           {
+            Id: "check-unavailable",
             Name: i18next.t("ChurchCRM could not check folder permissions"),
             Satisfied: false,
           },
@@ -510,6 +512,7 @@ window.moment = moment;
     const reportUnavailable = () => {
       renderPrerequisite(
         {
+          Id: "selected-language",
           Name: name,
           Satisfied: false,
           WarningMessage: i18next.t(
@@ -532,6 +535,7 @@ window.moment = moment;
         }
         renderPrerequisite(
           {
+            Id: "selected-language",
             Name: name,
             Satisfied: data.supportedLocales.some(
               (locale) => locale.locale === language.value && locale.systemAvailable === true,
@@ -561,9 +565,10 @@ window.moment = moment;
 
   // One install request at a time: field edits cannot re-enable Install while one is in flight.
   let installInFlight = false;
+  let setupAlreadyComplete = false;
 
   function updateInstallButton() {
-    installButton.disabled = !state.checksComplete || installInFlight;
+    installButton.disabled = !state.checksComplete || installInFlight || setupAlreadyComplete;
   }
 
   function setInstalling(installing) {
@@ -591,6 +596,8 @@ window.moment = moment;
 
   // The answer belonged to the values that were submitted; editing them clears it.
   function clearSetupProblem() {
+    if (setupAlreadyComplete) return;
+
     document.getElementById("db-connection-result").classList.add("d-none");
     document.getElementById("db-connection-help").classList.add("d-none");
     for (const field of document.querySelectorAll("#setup-form .is-invalid")) {
@@ -620,6 +627,21 @@ window.moment = moment;
     document.getElementById(Object.keys(errors)[0])?.focus();
   }
 
+  function showSetupAlreadyComplete() {
+    setupAlreadyComplete = true;
+    updateInstallButton();
+    showSetupProblem(
+      i18next.t("Setup is already complete. Nothing was installed. Sign in with your existing account."),
+      false,
+    );
+    const box = document.getElementById("db-connection-result");
+    const link = document.createElement("a");
+    link.href = `${rootPath}/session/begin`;
+    link.className = "btn btn-primary ms-2";
+    link.textContent = i18next.t("Go to sign in");
+    box.append(" ", link);
+  }
+
   function submitSetupData(failedChecks) {
     const formData = {};
     for (const [key, value] of new FormData(document.getElementById("setup-form")).entries()) {
@@ -638,10 +660,19 @@ window.moment = moment;
     })
       .done((response) => {
         setInstalling(false);
+        if (response === null || typeof response !== "object") {
+          showSetupProblem(
+            i18next.t(
+              "ChurchCRM could not finish the install. Try again, or ask your web host to check the server error log.",
+            ),
+          );
+          return;
+        }
         if (response?.correct === false) {
           if (response.reason === "database_below_minimum") {
             showSetupProblem(response.message);
             renderPrerequisite({
+              Id: "database-version",
               Name: i18next.t("Database version"),
               Satisfied: false,
               WarningMessage: response.message,
@@ -702,6 +733,10 @@ window.moment = moment;
           showFieldErrors(xhr.responseJSON.errors);
           return;
         }
+        if (xhr.responseJSON?.reason === "setup_already_complete") {
+          showSetupAlreadyComplete();
+          return;
+        }
         if (xhr.responseJSON?.reason === "setup_token_invalid") {
           showSetupProblem(xhr.responseJSON.message, false);
           return;
@@ -722,9 +757,6 @@ window.moment = moment;
       form.submit();
     });
 
-    // Reserve full-page form submission for the language selector.
-    form.addEventListener("submit", (event) => event.preventDefault());
-
     for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {
       document.getElementById(id).addEventListener("input", clearSetupProblem);
     }
@@ -743,21 +775,29 @@ window.moment = moment;
       document.getElementById("setup-url-display").textContent = event.target.value;
     });
 
-    installButton.addEventListener("click", () => {
+    // Install, or Enter in any field, sends the form here; only the language selector reloads the page.
+    const fieldMessages = JSON.parse(form.dataset.fieldMessages);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
       const confirmation = ".setup-check-confirmation";
       if (installButton.disabled || document.querySelector(confirmation)) {
         return;
       }
-      const failedChecks = Object.values(state.prerequisites)
-        .filter(({ status }) => status !== true && status !== "warning")
-        .map(({ name }) => name);
+      // The browser checks the rules the markup states; the server still checks everything.
+      const invalid = SETUP_VALUE_FIELDS.filter((id) => !document.getElementById(id).checkValidity());
+      if (invalid.length > 0) {
+        showFieldErrors(Object.fromEntries(invalid.map((id) => [id, fieldMessages[id]])));
+        return;
+      }
+      const failed = Object.values(state.prerequisites).filter(({ status }) => status !== true && status !== "warning");
+      const failedChecks = failed.map(({ id }) => id);
       if (failedChecks.length === 0) {
         submitSetupData(failedChecks);
         return;
       }
 
       const failedList = $("<ul>", { class: "mb-0" });
-      for (const name of failedChecks) {
+      for (const { name } of failed) {
         failedList.append($("<li>", { text: name }));
       }
       const message = $("<div>")
