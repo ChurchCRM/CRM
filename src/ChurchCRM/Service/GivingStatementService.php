@@ -927,16 +927,18 @@ class GivingStatementService
 
     /**
      * One page of the families chosen for Canadian receipts. The whole selection
-     * travels as one comma-separated value and keeps its order, so each page
-     * always holds the same families.
+     * travels as one comma-separated value and keeps its order, and the page size
+     * travels with it, so each page of a run holds the same families even after
+     * the setting changes.
      *
      * @return array{selection: int[], page: int, pages: int, size: int, familyIds: int[]}
      */
     public static function canadianPage(array $input): array
     {
         $selection = self::intList($input['selection'] ?? []) ?: self::intList($input['family'] ?? []);
+        $carried = InputUtils::filterInt(self::scalar($input['pageSize'] ?? '0'));
         $configured = InputUtils::filterInt(SystemConfig::getValue('iCanadianReceiptPageSize'));
-        $size = $configured > 0 ? min($configured, self::CANADIAN_PAGE_MAX) : self::CANADIAN_PAGE_SIZE;
+        $size = min($carried > 0 ? $carried : ($configured > 0 ? $configured : self::CANADIAN_PAGE_SIZE), self::CANADIAN_PAGE_MAX);
         $pages = max(1, (int) ceil(count($selection) / $size));
         $page = min($pages, max(1, InputUtils::filterInt(self::scalar($input['page'] ?? '1'))));
 
@@ -986,6 +988,7 @@ class GivingStatementService
                 'address' => $family->getMailingAddressLines(),
                 'suggestedName' => self::canadianSuggestedName($family),
                 'gifts' => count($payments),
+                'cents' => $cents,
                 'total' => CurrencyFormatter::format($cents / 100),
                 'problems' => array_values(array_unique(array_merge(self::canadianFamilyProblems($family, $payments, null, $holders), $register))),
                 'registerProblems' => $register,

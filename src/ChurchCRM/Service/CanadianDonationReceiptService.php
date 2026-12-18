@@ -111,7 +111,7 @@ class CanadianDonationReceiptService
      *
      * @param int[] $familyIds
      *
-     * @return array<int, array{id: int, serial: string}> by family ID
+     * @return array<int, array{id: int, serial: string, grossCents: int}> by family ID
      */
     public static function issuedAnnualReceipts(array $familyIds, int $year, ?int $ignoreReceiptId = null): array
     {
@@ -122,7 +122,7 @@ class CanadianDonationReceiptService
         $keys = array_map(static fn (int $familyId): string => self::annualKey($familyId, $year), $familyIds);
         foreach (CanadianDonationReceiptQuery::create()->filterByActiveAnnualKey($keys, Criteria::IN)->filterByState(CanadianDonationReceipt::STATE_ISSUED)->find() as $receipt) {
             if ($receipt->getId() !== $ignoreReceiptId) {
-                $receipts[(int) $receipt->getFamId()] = ['id' => (int) $receipt->getId(), 'serial' => (string) $receipt->getSerial()];
+                $receipts[(int) $receipt->getFamId()] = ['id' => (int) $receipt->getId(), 'serial' => (string) $receipt->getSerial(), 'grossCents' => (int) $receipt->getGrossCents()];
             }
         }
 

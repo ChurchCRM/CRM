@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
@@ -27,7 +28,9 @@ $base = SystemURLs::getRootPath() . '/finance/reports/giving-statements';
 <p><?= gettext('Mixed-donor family payment sets cannot be split here; handle them outside this feature.') ?></p>
 <?php
 $answer = static fn (string $key, string $default = ''): string => is_scalar($query[$key] ?? null) ? (string) $query[$key] : $default;
-$perFamily = static fn (string $key, int $id): string => is_array($query[$key] ?? null) && is_scalar($query[$key][$id] ?? null) ? (string) $query[$key][$id] : '';
+// A new page starts blank: answers given for other families never carry over.
+$kept = static fn (string $key): string => $canadianFresh ? '' : $answer($key);
+$perFamily = static fn (string $key, int $id): string => !$canadianFresh && is_array($query[$key] ?? null) && is_scalar($query[$key][$id] ?? null) ? (string) $query[$key][$id] : '';
 $checked = static fn (bool $on): string => $on ? 'checked' : '';
 $included = array_map('strval', (array) ($query['family'] ?? []));
 $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'] : (array) ($query['family'] ?? []));
@@ -39,6 +42,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
     <input type="hidden" name="calendarYear" value="<?= (int) $query['calendarYear'] ?>">
     <input type="hidden" name="selection" value="<?= InputUtils::escapeAttribute(implode(',', $canadianPage['selection'])) ?>">
     <input type="hidden" name="page" value="<?= (int) $canadianPage['page'] ?>">
+    <input type="hidden" name="pageSize" value="<?= (int) $canadianPage['size'] ?>">
     <input type="hidden" name="reviewed" value="<?= InputUtils::escapeAttribute(implode(',', array_column($canadianReview, 'id'))) ?>">
     <p><a href="<?= InputUtils::escapeAttribute($base . '?template=canadian') ?>"><?= gettext('Change Selection') ?></a></p>
     <?php endif; ?>
@@ -46,7 +50,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
         <label class="form-label" for="calendarYear"><?= gettext('Gift Calendar Year') ?></label>
         <input class="form-control mb-3" type="number" id="calendarYear" <?= $canadianReview !== [] ? 'disabled' : 'name="calendarYear"' ?> min="1991" max="<?= (int) DateTimeUtils::getToday()->format('Y') ?>" value="<?= InputUtils::escapeAttribute($answer('calendarYear', (string) ((int) DateTimeUtils::getToday()->format('Y') - 1))) ?>" required>
         <label class="form-label" for="canadianFamily"><?= gettext('Filter by Family') ?></label>
-        <select class="form-select mb-3" <?= $canadianReview !== [] ? 'disabled' : 'name="family[]"' ?> id="canadianFamily" multiple size="8" required>
+        <select class="form-select mb-3" <?= $canadianReview !== [] ? 'disabled' : 'name="family[]" data-compact-selection' ?> id="canadianFamily" multiple size="8" required>
             <?php foreach ($families as $family) : ?>
             <option value="<?= (int) $family['id'] ?>" <?= in_array((string) $family['id'], $chosen, true) ? 'selected' : '' ?>><?= InputUtils::escapeHTML($family['label']) ?></option>
             <?php endforeach; ?>
@@ -78,6 +82,9 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
             <legend class="float-none w-auto fs-4"><?= InputUtils::escapeHTML($review['name']) ?></legend>
             <input type="hidden" name="snapshot[<?= (int) $review['id'] ?>]" value="<?= InputUtils::escapeAttribute($review['snapshot']) ?>">
             <p class="text-success mb-0"><i class="fa-solid fa-circle-check me-1"></i><a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/receipts/' . $review['issued']['id']) ?>"><?= InputUtils::escapeHTML(sprintf(gettext('Receipt No. %s issued.'), $review['issued']['serial'])) ?></a></p>
+            <?php if ($review['issued']['grossCents'] !== $review['cents']) : ?>
+            <p class="text-warning mt-2 mb-0" data-gifts-changed="1"><i class="fa-solid fa-triangle-exclamation me-1"></i><?= InputUtils::escapeHTML(sprintf(gettext('Gifts now total %1$s, but receipt No. %2$s covers %3$s. To add or correct gifts, replace that receipt from the receipt register.'), $review['total'], $review['issued']['serial'], CurrencyFormatter::format($review['issued']['grossCents'] / 100))) ?></p>
+            <?php endif; ?>
         </fieldset>
         <?php continue; ?>
         <?php endif; ?>
@@ -121,11 +128,11 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
             ],
         ] as $key => [$label, $help]) : ?>
         <div class="mb-2">
-            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required aria-describedby="<?= InputUtils::escapeAttribute($key) ?>Help" <?= $checked($answer($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
+            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required aria-describedby="<?= InputUtils::escapeAttribute($key) ?>Help" <?= $checked($kept($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
             <div class="form-text ms-4" id="<?= InputUtils::escapeAttribute($key) ?>Help"><?= InputUtils::escapeHTML($help) ?></div>
         </div>
         <?php endforeach; ?>
-        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($answer('includeMemo') === '1') ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
+        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($kept('includeMemo') === '1') ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
         <input type="hidden" name="idempotencyKey" value="<?= InputUtils::escapeAttribute($idempotencyKey) ?>">
         <?php if ($canadianIssueProblems !== []) : ?>
         <div class="alert alert-warning" role="status" id="canadianIssueBlocked">

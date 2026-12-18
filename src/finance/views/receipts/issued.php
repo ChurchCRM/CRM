@@ -46,6 +46,7 @@ $hasNext = $page['page'] < $page['pages'];
         <input type="hidden" name="template" value="canadian">
         <input type="hidden" name="calendarYear" value="<?= (int) $year ?>">
         <input type="hidden" name="selection" value="<?= InputUtils::escapeAttribute(implode(',', $page['selection'])) ?>">
+        <input type="hidden" name="pageSize" value="<?= (int) $page['size'] ?>">
         <span class="me-auto" id="issuedPageLabel"><?= InputUtils::escapeHTML(sprintf(gettext('Page %1$s of %2$s'), $page['page'], $page['pages'])) ?></span>
         <button class="btn btn-primary" type="submit" name="toPage" value="<?= (int) $page['page'] + 1 ?>" id="reviewNextPage"><?= gettext('Review Next Families') ?></button>
     </div>

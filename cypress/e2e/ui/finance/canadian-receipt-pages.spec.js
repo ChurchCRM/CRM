@@ -33,6 +33,11 @@ describe("Treasurer issues Canadian receipts for a large church one page at a ti
         cy.get('#canadianReportForm input[name^="donorVerified"]').check();
         ["signerAuthorized", "monetaryOnly", "receivedDatesVerified"].forEach((name) => cy.get(`#canadianReportForm input[name="${name}"]`).check());
     };
+    const pageIsBlank = () => {
+        cy.get('#canadianReportForm input[name^="donorVerified"]').should("not.be.checked");
+        cy.get('#canadianReportForm select[name^="mixedDonors"]').should("have.value", "");
+        [...["signerAuthorized", "monetaryOnly", "receivedDatesVerified"], "includeMemo"].forEach((name) => cy.get(`#canadianReportForm input[name="${name}"]`).should("not.be.checked"));
+    };
     const familiesOnPage = () =>
         cy.get("#canadianReportForm fieldset[data-family-id]").then(($sets) => Array.from($sets, (set) => Number(set.dataset.familyId)));
 
@@ -77,7 +82,9 @@ describe("Treasurer issues Canadian receipts for a large church one page at a ti
         cy.get("#statementTax input[name='iCanadianReceiptPageSize']").should("not.be.disabled").clear().type("2").blur();
         cy.wait("@savePageSize").its("response.statusCode").should("eq", 200);
 
+        cy.intercept("POST", "**/finance/reports/giving-statements*").as("firstReview");
         reviewSelection();
+        cy.wait("@firstReview").its("request.body").should("match", /(^|&)selection=\d+%2C\d+%2C\d+(&|$)/).and("not.include", "family%5B%5D");
         cy.get("#canadianPageLabel").should("have.text", "Page 1 of 2");
         cy.get('#canadianReportForm input[name="selection"]').invoke("val").then((value) => {
             const selection = String(value).split(",").map(Number);
@@ -85,6 +92,14 @@ describe("Treasurer issues Canadian receipts for a large church one page at a ti
             familiesOnPage().should("deep.eq", selection.slice(0, 2));
             cy.wrap(selection).as("selection");
         });
+        confirmPage();
+        cy.get('#canadianReportForm input[name="includeMemo"]').check();
+        cy.get("#canadianNextPage").click();
+        cy.get("#canadianPageLabel").should("have.text", "Page 2 of 2");
+        pageIsBlank();
+        cy.get("#canadianPreviousPage").click();
+        cy.get("#canadianPageLabel").should("have.text", "Page 1 of 2");
+        pageIsBlank();
         confirmPage();
         // Every family adds the same few fields and the selection is one value, so even the largest page stays under PHP's max_input_vars (1000).
         cy.get("#canadianReportForm").then(($form) => {
@@ -98,6 +113,7 @@ describe("Treasurer issues Canadian receipts for a large church one page at a ti
         cy.get("#issueSummary").should("contain", `2 of 2 receipts issued for ${year}.`);
         cy.get('#issueResults tr[data-ok="1"]').should("have.length", 2);
         cy.get("#issuedPageLabel").should("have.text", "Page 1 of 2");
+        cy.setSystemConfig("iCanadianReceiptPageSize", "3");
         cy.get("#reviewNextPage").click();
 
         cy.get("#canadianPageLabel").should("have.text", "Page 2 of 2");
@@ -110,9 +126,18 @@ describe("Treasurer issues Canadian receipts for a large church one page at a ti
 
         cy.get("#issueSummary").should("contain", `1 of 1 receipts issued for ${year}.`);
         cy.get("#reviewNextPage").should("not.exist");
+        cy.setSystemConfig("iCanadianReceiptPageSize", "2");
+        cy.get("@selection").then((selection) => cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+            type: "Payment", iMethod: "CASH", FYID: 28, FamilyID: String(selection[0]), Date: `${year}-04-01`,
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: 5, NonDeductible: 0 }]),
+        }, 200)).then(({ body: payment }) => paymentKeys.push(payment.groupKey));
 
         reviewSelection();
         cy.get('#canadianReportForm fieldset[data-issued="1"]').should("have.length", 2).and("contain", "Receipt No.");
+        cy.get("@selection").then((selection) => {
+            cy.get(`#canadianReportForm fieldset[data-family-id="${selection[0]}"] [data-gifts-changed]`).should("contain", "replace that receipt");
+            cy.get(`#canadianReportForm fieldset[data-family-id="${selection[1]}"] [data-gifts-changed]`).should("not.exist");
+        });
         cy.get('#canadianReportForm input[name="family[]"]').should("not.exist");
         cy.get("#canadianBlocked").should("not.exist");
         cy.get("#canadianIssue").should("be.disabled");
