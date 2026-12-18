@@ -176,6 +176,12 @@ declare namespace Cypress {
     ): Chainable<any>;
 
     /**
+     * Reopen a closed deposit as the admin, giving a reason
+     * @param expectedStatus - 200 by default; cleanup passes [200, 404, 409] for a deposit that may be open or gone
+     */
+    reopenDeposit(depositId: number, expectedStatus?: number | number[]): Chainable<any>;
+
+    /**
      * Effective value of a SystemConfig key, as a string
      * @param name - Config key, e.g. "bEnableSelfRegistration"
      */

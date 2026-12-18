@@ -1,4 +1,4 @@
-import { confirmAction } from "./common/confirm-action";
+import { confirmAction, promptAction } from "./common/confirm-action";
 
 /**
  * Deposit editor (/finance/deposit/{id}).
@@ -259,6 +259,32 @@ import { confirmAction } from "./common/confirm-action";
             jqXHR.responseJSON?.message || i18next.t("There was a problem retrieving the requested object");
           window.CRM.notify(message, { type: "danger", delay: 7000 });
         });
+    });
+
+    $("#reopenDeposit").on("click", () => {
+      promptAction(
+        i18next.t("Reopen Deposit"),
+        (value) => {
+          const reason = value.trim();
+          if (!reason) {
+            window.CRM.notify(i18next.t("Enter a reason for reopening this deposit."), {
+              type: "warning",
+              delay: 5000,
+            });
+            return;
+          }
+          window.CRM.APIRequest({
+            method: "POST",
+            path: `deposits/${config.depositId}/reopen`,
+            data: JSON.stringify({ reason }),
+          }).done(() => window.location.reload());
+        },
+        {
+          inputType: "textarea",
+          message: i18next.t("Enter a reason for reopening this deposit."),
+          confirmLabel: i18next.t("Reopen Deposit"),
+        },
+      );
     });
 
     $("#DepositSlipEditor").on("submit", (event) => {

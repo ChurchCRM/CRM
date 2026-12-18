@@ -21,6 +21,10 @@ function privateApiCall(keyName) {
 
 Cypress.Commands.add("makePrivateAdminAPICall", privateApiCall("admin.api.key"));
 
+Cypress.Commands.add("reopenDeposit", (depositId, expectedStatus = 200) =>
+    cy.makePrivateAdminAPICall("POST", `/api/deposits/${depositId}/reopen`, { reason: "Correcting a payment" }, expectedStatus),
+);
+
 // POST /api/email/send only queues (#10356). Send the batch through the way the composer does
 // and yield the send response with the batch's final progress as `progress`.
 const sendEmailBatch = (batch) =>

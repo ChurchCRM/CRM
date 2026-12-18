@@ -97,6 +97,10 @@ class DepositService {
             if (DateTimeUtils::parseIsoDate($depositDate) === '') {
                 throw new \InvalidArgumentException(gettext('Invalid deposit date.'));
             }
+            // Reopening has its own action that records a reason (reopenDeposit).
+            if (!$depositClosed && $deposit->getClosed()) {
+                throw new \DomainException(gettext('This deposit is closed. Reopen it with a reason before changing its status.'));
+            }
             $connection = Propel::getWriteConnection(DepositTableMap::DATABASE_NAME);
             $closing = $connection->transaction(function () use ($deposit, $iDepositSlipID, $depositType, $depositDate, $depositComment, $depositClosed, $connection): bool {
                 // Only the request whose write moves the stored row from open to closed
@@ -112,6 +116,9 @@ class DepositService {
                     ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
                     ->setClosed(intval($depositClosed));
                 $deposit->save($connection);
+                if ($closing) {
+                    (new FinanceAuditService())->record('deposit.close', FinanceAuditService::ENTITY_DEPOSIT, (string) $iDepositSlipID, ['closed' => false], ['closed' => true], null, $connection);
+                }
 
                 return $closing;
             });
@@ -138,6 +145,33 @@ class DepositService {
             $iDepositSlipID = $deposit->getId();
         }
         FinanceSessionService::selectDeposit((int) $iDepositSlipID);
+    }
+
+    /**
+     * Reopen a closed deposit so its payments can be corrected, recording who, when and why.
+     *
+     * @throws \InvalidArgumentException when the reason is blank
+     * @throws \DomainException when the deposit is already open
+     */
+    public function reopenDeposit(int $depositId, string $reason): void
+    {
+        AuthService::requireUserGroupMembership('bFinance');
+        $reason = trim($reason);
+        if ($reason === '') {
+            throw new \InvalidArgumentException(gettext('Enter a reason for reopening this deposit.'));
+        }
+        $connection = Propel::getWriteConnection(DepositTableMap::DATABASE_NAME);
+        $connection->transaction(function () use ($depositId, $reason, $connection): void {
+            // Only the request that moves the row from closed to open records it.
+            $reopened = DepositQuery::create()
+                ->filterById($depositId)
+                ->filterByClosed(true)
+                ->update(['Closed' => false], $connection) === 1;
+            if (!$reopened) {
+                throw new \DomainException(gettext('This deposit is already open.'));
+            }
+            (new FinanceAuditService())->record('deposit.reopen', FinanceAuditService::ENTITY_DEPOSIT, (string) $depositId, ['closed' => true], ['closed' => false, 'reason' => $reason], null, $connection);
+        });
     }
 
     public function getDepositTotal($id, $type = null)

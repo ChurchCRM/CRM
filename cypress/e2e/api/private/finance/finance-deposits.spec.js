@@ -287,7 +287,7 @@ describe("API Private Deposit Operations", () => {
                         cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, 200);
                     });
 
-                    update(id, false);
+                    cy.reopenDeposit(id);
                     cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, 200);
                 });
             });
