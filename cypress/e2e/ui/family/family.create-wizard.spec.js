@@ -6,6 +6,7 @@ describe("Add Family wizard", () => {
     const createdCustomFieldIds = [];
 
     after(() => {
+        cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, [200, 401]);
         cy.cleanupFamilies(createdFamilyIds);
         createdGroupIds.forEach((groupId) => cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
         createdCustomFieldIds.forEach((fieldId) => cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/family/${fieldId}`, null, [200, 404]));
@@ -142,6 +143,9 @@ describe("Add Family wizard", () => {
             addFamilyCustomField(smallMoneyName, "10");
             addFamilyCustomField(largeMoneyName, "10");
 
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "de_DE" }, 200);
+            cy.freshAdminFormLogin({ enabled: true });
+
             cy.intercept("POST", "**/api/families").as("createCustomFamily");
             cy.visit("/people/family/wizard");
 
@@ -162,17 +166,22 @@ describe("Add Family wizard", () => {
             cy.get('[data-step="extras"]').should("be.visible");
             cy.then(() => {
                 cy.get(`#${fieldIds[yesNoName]}_yes`).check({ force: true });
+                cy.get(`label[for="${fieldIds[yesNoName]}_yes"]`)
+                    .invoke("text")
+                    .then((text) => cy.wrap(text.trim()).as("yesLabel"));
                 cy.get(`#${fieldIds[smallMoneyName]}`).type("1,23");
                 cy.get(`#${fieldIds[largeMoneyName]}`).type("1.234,56");
             });
             cy.get("#wizard-next").click();
 
             cy.get('[data-step="review"]').should("be.visible");
-            cy.get("#wizard-review")
-                .should("contain.text", `${yesNoName}: Yes`)
-                .and("not.contain.text", `${yesNoName}: true`)
-                .and("contain.text", `${smallMoneyName}: 1,23`)
-                .and("contain.text", `${largeMoneyName}: 1.234,56`);
+            cy.get("@yesLabel").then((yesLabel) => {
+                cy.get("#wizard-review")
+                    .should("contain.text", `${yesNoName}: ${yesLabel}`)
+                    .and("not.contain.text", `${yesNoName}: true`)
+                    .and("contain.text", `${smallMoneyName}: 1,23`)
+                    .and("contain.text", `${largeMoneyName}: 1.234,56`);
+            });
 
             cy.get("#wizard-create").click();
             cy.wait("@createCustomFamily").then(({ response }) => {
@@ -183,6 +192,7 @@ describe("Add Family wizard", () => {
 
             cy.contains("1.23").should("exist");
             cy.contains("1234.56").should("exist");
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
         });
     });
 
