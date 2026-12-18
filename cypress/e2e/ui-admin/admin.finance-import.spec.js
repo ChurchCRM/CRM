@@ -484,4 +484,21 @@ describe("Admin finance CSV import", () => {
 
         submit("cancel");
     });
+
+    it("keeps the upload step when a replacement file is too big", () => {
+        cy.visit(path);
+        upload("Family Name,Date,Amount\nHart,2022-07-03,10\n");
+        submit("back");
+        cy.get("#finance-import-file").should("not.have.attr", "required");
+        cy.get("#finance-import-file").invoke("attr", "data-max-bytes").then((max) => {
+            cy.get("#finance-import-file").selectFile({ contents: Cypress.Buffer.alloc(Number(max) + 1, "a"), fileName: "big.csv" }, { force: true });
+        });
+        cy.get('button[name="action"][value="next"]').click();
+        cy.get("#finance-import-file").should("match", ":invalid");
+        cy.get("#finance-file-too-large").should("be.visible");
+        cy.get("#finance-import-file").selectFile({ contents: Cypress.Buffer.from("Family Name,Date,Amount\nHart,2022-07-04,12\n"), fileName: "small.csv" }, { force: true });
+        cy.get("#finance-import-file").should("match", ":valid");
+
+        submit("cancel");
+    });
 });

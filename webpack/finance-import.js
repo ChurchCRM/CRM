@@ -25,9 +25,12 @@ if (file) {
     file.addEventListener(type, () => dropzone.classList.toggle("dragover", type === "dragenter"));
   }
   const tooLarge = document.getElementById("finance-file-too-large");
+  const required = file.required;
   file.addEventListener("change", () => {
     const over = file.files.length > 0 && file.files[0].size > Number(file.dataset.maxBytes);
     tooLarge.classList.toggle("d-none", !over);
+    // A rejected replacement must not continue with the file already uploaded.
+    file.required = required || over;
     if (over) file.value = "";
     if (file.files.length === 0) return;
     fileName.textContent = file.files[0].name;
