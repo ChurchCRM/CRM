@@ -208,7 +208,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
                 (string) ($input['depositComment'] ?? ''),
                 (string) ($input['depositDate'] ?? ''),
                 (int) $deposit->getId(),
-                filter_var($input['depositClosed'] ?? false, FILTER_VALIDATE_BOOLEAN)
+                filter_var($input['depositClosed'] ?? $deposit->getClosed(), FILTER_VALIDATE_BOOLEAN)
             );
         } catch (\InvalidArgumentException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);

@@ -45,7 +45,7 @@ describe("Treasurer closes a deposit: a plugin's deposit.closed action runs once
         cy.setupAdminSession();
         createdDeposits.forEach((id) => {
             cy.reopenDeposit(id, [200, 409]);
-            cy.request("DELETE", `/api/deposits/${id}`);
+            cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, 200);
         });
         cy.request({ method: "DELETE", url: PLUGIN_URL, failOnStatusCode: false });
         cy.task("pluginFixtures:clear");

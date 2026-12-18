@@ -147,6 +147,17 @@ describe("Payments on a closed deposit cannot be added or deleted", () => {
         });
     });
 
+    it("keeps a closed deposit closed when a save leaves out depositClosed", () => {
+        openDeposit().then((depositId) => {
+            closeDeposit(depositId);
+            cy.makePrivateAdminAPICall("POST", `/api/deposits/${depositId}`, { depositType: "Bank", depositComment: "Comment edited while closed", depositDate: "2024-07-01" }, 200);
+            cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}`, null, 200).then(({ body }) => {
+                expect(body.Closed).to.be.oneOf([true, 1, "1"]);
+                expect(body.Comment).to.equal("Comment edited while closed");
+            });
+        });
+    });
+
     it("deletes a deposit and its payments again once the deposit is reopened", () => {
         const date = "2024-07-08";
         openDeposit().then((depositId) => {

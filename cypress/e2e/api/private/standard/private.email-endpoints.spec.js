@@ -399,9 +399,7 @@ describe("GET /api/groups/:id/emails", () => {
             cy.setupAdminSession();
             testDepositIds.forEach((id) => {
                 cy.reopenDeposit(id, [200, 404, 409]);
-                cy.request({ method: "DELETE", url: `/api/deposits/${id}`, failOnStatusCode: false })
-                    .its("status")
-                    .should("be.oneOf", [200, 404]);
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]);
             });
         });
     });

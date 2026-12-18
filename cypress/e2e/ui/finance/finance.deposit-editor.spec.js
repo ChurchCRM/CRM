@@ -46,9 +46,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
         cy.setupAdminSession();
         createdDeposits.forEach((id) => {
             cy.reopenDeposit(id, [200, 404, 409]);
-            cy.request({ method: "DELETE", url: `/api/deposits/${id}`, failOnStatusCode: false })
-                .its("status")
-                .should("be.oneOf", [200, 404]);
+            cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]);
         });
     });
 
@@ -322,9 +320,7 @@ describe("Deposit editor: a treasurer closes a deposit and keeps its payments", 
         cy.setupAdminSession();
         createdDeposits.forEach(({ id }) => {
             cy.reopenDeposit(id, [200, 404, 409]);
-            cy.request({ method: "DELETE", url: `/api/deposits/${id}`, failOnStatusCode: false })
-                .its("status")
-                .should("be.oneOf", [200, 404]);
+            cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]);
         });
     });
 
