@@ -153,13 +153,23 @@ final class FinanceImportCsv
                     default => throw new InvalidArgumentException(gettext('Use Payment or Pledge as the record type.')),
                 } : $mode;
                 $isPledge = $type === 'Pledge';
+                $cents = self::cents($value($isPledge ? 'pledged' : 'amount'), $decimal);
+                if ($cents <= 0) {
+                    // Refund and zero rows are only listed as skipped, so their other fields are not checked.
+                    $records[$number] = [
+                        'type' => $type, 'date' => null, 'end' => null, 'cents' => $cents, 'check' => null,
+                        'method' => null, 'deductible' => true, 'schedule' => null,
+                        'fund' => $value('fund'), 'family' => $value('family'), 'note' => '',
+                        'skip' => $cents < 0 ? 'refund' : 'zero',
+                    ];
+                    continue;
+                }
                 $date = self::date($value($isPledge ? 'start' : 'date'), $dateOrder);
                 $end = $isPledge && $value('end') !== '' ? self::date($value('end'), $dateOrder) : null;
                 if ($end !== null && $end < $date) {
                     throw new InvalidArgumentException(gettext('The pledge end date must be on or after its start date.'));
                 }
-                $cents = self::cents($value($isPledge ? 'pledged' : 'amount'), $decimal);
-                $check = $isPledge || $value('check') === '' ? null : filter_var(ltrim($value('check'), '0') ?: '0', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+                $check =$isPledge || $value('check') === '' ? null : filter_var(ltrim($value('check'), '0') ?: '0', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
                 if ($check === false) {
                     throw new InvalidArgumentException(gettext('Enter a valid check number.'));
                 }
@@ -183,7 +193,7 @@ final class FinanceImportCsv
                     'type' => $type, 'date' => $date, 'end' => $end, 'cents' => $cents, 'check' => $check,
                     'method' => $method, 'deductible' => $deductible, 'schedule' => $schedule,
                     'fund' => $fund, 'family' => $family, 'note' => InputUtils::sanitizeText($note),
-                    'skip' => $cents < 0 ? 'refund' : ($cents === 0 ? 'zero' : null),
+                    'skip' => null,
                 ];
             } catch (InvalidArgumentException $error) {
                 throw self::rowError($number, $error->getMessage());

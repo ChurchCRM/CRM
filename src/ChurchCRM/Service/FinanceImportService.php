@@ -135,7 +135,7 @@ final class FinanceImportService
             $query = PledgeQuery::create()
                 ->filterByFamId($familyIds)
                 ->filterByFundId($fundIds)
-                ->filterByDate(array_values(array_unique(array_column($records, 'date'))));
+                ->filterByDate(array_values(array_unique(array_filter(array_column($records, 'date')))));
             if ($connection !== null) {
                 $query->lockForUpdate();
             }

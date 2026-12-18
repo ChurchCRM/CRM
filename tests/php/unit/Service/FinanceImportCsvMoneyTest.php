@@ -38,3 +38,6 @@ Assert::exception(fn () => $cents('25', ';'), InvalidArgumentException::class, '
 $records = $map([['Hart', '2024-01-07', '10', 'Online'], ['Hart', '2024-01-07', '10', 'PayPal', '42'], ['Hart', '2024-01-07', '10', 'Cheque'], ['Hart', '2024-01-07', '-5'], ['Hart', '2024-01-07', '0']], '.');
 Assert::same([null, 'CHECK', 'CHECK', null, null], array_column($records, 'method'), 'Unknown methods are blank unless a check number says check');
 Assert::same([null, null, null, 'refund', 'zero'], array_column($records, 'skip'), 'Refunds and zero amounts are flagged to skip');
+
+$records = $map([['Hart', 'not a date', '-5', '', 'x'], ['Hart', '', '0', '', '-1']], '.');
+Assert::same(['refund', 'zero'], array_column($records, 'skip'), 'A refund or zero row with a bad date or check number is still only skipped');
