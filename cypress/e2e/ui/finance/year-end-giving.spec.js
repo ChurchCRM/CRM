@@ -109,3 +109,26 @@ describe("Year-End Giving keeps one year and saves the wording as it changes", (
         cy.location("pathname").should("include", yearEndPath);
     });
 });
+
+describe("Year-End Giving counts payments saved with no deposit", () => {
+    let groupKey;
+
+    before(() => {
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+            type: "Payment", iMethod: "CASH", Date: "1994-06-05", FamilyID: "1", FYID: 29,
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: 40, NonDeductible: 0, Comment: "" }]),
+        }, 200).then(({ body }) => {
+            groupKey = body.groupKey;
+        });
+    });
+    after(() => {
+        cy.then(() => groupKey && cy.makePrivateAdminAPICall("DELETE", `/api/payments/${groupKey}`, null, [200, 404]));
+    });
+    beforeEach(() => cy.setupAdminSession());
+
+    it("a payment saved without a deposit turns the Payments step to a warning", () => {
+        cy.visit(`${yearEndPath}?year=1994`);
+        cy.get("#year option:selected").should("have.value", "1994");
+        cy.get("#yearChecklist").should("contain", "1 payments are not on any deposit yet.").and("not.contain", "Every payment in this year is on a deposit.");
+    });
+});

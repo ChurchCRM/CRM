@@ -143,7 +143,7 @@ function portalCalendarBadRequest(Request $request, Response $response, string $
  *     path="/portal/calendar/subscription",
  *     operationId="getPortalCalendarSubscription",
  *     summary="The signed-in member's calendar subscription",
- *     description="Returns the calendars the church shares with members, which of them this member has subscribed to, and the address their calendar app should use. `url` and `webcalUrl` are null until the member saves a selection for the first time — the token is minted then. Session only; API keys are refused.",
+ *     description="Returns the calendars the church shares with members, which of them this member has subscribed to, and whether they have a feed. `url` and `webcalUrl` are always null here: only the hash of the feed token is stored, so the address is returned once, by the save that mints it and by a reset. Session only; API keys are refused.",
  *     tags={"Member Portal"},
  *     @OA\Response(response=200, description="The member's subscription", @OA\JsonContent(ref="#/components/schemas/PortalCalendarSubscription")),
  *     @OA\Response(response=403, description="Not a signed-in member, or an API key was used")
@@ -159,7 +159,7 @@ function getPortalCalendarSubscriptionAPI(Request $request, Response $response):
  *     path="/portal/calendar/subscription",
  *     operationId="putPortalCalendarSubscription",
  *     summary="Choose which shared calendars the member's feed carries",
- *     description="Stores the member's selection and mints their feed token the first time. Every id must name a calendar the administrator currently shares with members; anything else is a 400, with the same message whether the calendar does not exist or is simply not shared. At least one calendar is required — a feed of nothing is not a useful thing to hand a calendar app.",
+ *     description="Stores the member's selection. The first save mints the feed token and returns its address in `url`, the only time it is shown; later saves return a null `url` and keep the same address working. Every id must name a calendar the administrator currently shares with members; anything else is a 400, with the same message whether the calendar does not exist or is simply not shared. At least one calendar is required — a feed of nothing is not a useful thing to hand a calendar app.",
  *     tags={"Member Portal"},
  *     @OA\RequestBody(required=true, @OA\JsonContent(
  *         @OA\Property(property="calendars", type="array", description="Calendar ids, as GET returns them", @OA\Items(type="string", example="calendar:3"))
@@ -188,12 +188,12 @@ function putPortalCalendarSubscriptionAPI(Request $request, Response $response):
     );
 
     try {
-        PortalCalendarSubscription::save($state, $calendars);
+        $token = PortalCalendarSubscription::save($state, $calendars);
     } catch (PortalSelfServiceException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], $e->getStatus(), null, $request);
     }
 
-    return SlimUtils::renderJSON($response, portalCalendarSubscriptionPayload($request));
+    return SlimUtils::renderJSON($response, portalCalendarSubscriptionPayload($request, $token));
 }
 
 /**
@@ -201,7 +201,7 @@ function putPortalCalendarSubscriptionAPI(Request $request, Response $response):
  *     path="/portal/calendar/subscription/reset",
  *     operationId="resetPortalCalendarSubscription",
  *     summary="Issue the member a new feed address",
- *     description="Rotates the member's feed token, keeping their calendar selection. The previous address stops answering immediately — this is what a member does when they have shared the old one by accident.",
+ *     description="Rotates the member's feed token, keeping their calendar selection, and returns the new address in `url`, the only time it is shown. The previous address stops answering immediately — this is what a member does when they have shared the old one by accident.",
  *     tags={"Member Portal"},
  *     @OA\Response(response=200, description="The subscription, at its new address", @OA\JsonContent(ref="#/components/schemas/PortalCalendarSubscription")),
  *     @OA\Response(response=403, description="Not a signed-in member, an API key was used, or the CSRF token was missing")
@@ -209,9 +209,9 @@ function putPortalCalendarSubscriptionAPI(Request $request, Response $response):
  */
 function resetPortalCalendarSubscriptionAPI(Request $request, Response $response): Response
 {
-    PortalCalendarSubscription::reset(portalCalendarSubscriptionState($request));
+    $token = PortalCalendarSubscription::reset(portalCalendarSubscriptionState($request));
 
-    return SlimUtils::renderJSON($response, portalCalendarSubscriptionPayload($request));
+    return SlimUtils::renderJSON($response, portalCalendarSubscriptionPayload($request, $token));
 }
 
 /**
@@ -219,7 +219,8 @@ function resetPortalCalendarSubscriptionAPI(Request $request, Response $response
  *     schema="PortalCalendarSubscription",
  *     type="object",
  *     @OA\Property(property="title", type="string", example="Main St. Cathedral Calendar", description="The name a calendar app shows for the feed"),
- *     @OA\Property(property="url", type="string", nullable=true, example="https://church.example/api/public/portal-calendar/ab12…/calendar.ics"),
+ *     @OA\Property(property="subscribed", type="boolean", description="Whether the member has a feed. Its address is not shown again; a reset issues a new one"),
+ *     @OA\Property(property="url", type="string", nullable=true, description="Set only by the save that mints the token and by a reset", example="https://church.example/api/public/portal-calendar/ab12…/calendar.ics"),
  *     @OA\Property(property="webcalUrl", type="string", nullable=true, example="webcal://church.example/api/public/portal-calendar/ab12…/calendar.ics"),
  *     @OA\Property(property="choices", type="array", @OA\Items(type="object",
  *         @OA\Property(property="id", type="string", example="calendar:3"),
@@ -234,14 +235,14 @@ function resetPortalCalendarSubscriptionAPI(Request $request, Response $response
  *
  * @return array<string, mixed>
  */
-function portalCalendarSubscriptionPayload(Request $request): array
+function portalCalendarSubscriptionPayload(Request $request, ?string $token = null): array
 {
     $state = portalCalendarSubscriptionState($request);
-    $path = PortalCalendarSubscription::feedPath($state);
-    $url = $path === null ? null : portalCalendarAbsoluteUrl($request, $path);
+    $url = $token === null ? null : portalCalendarAbsoluteUrl($request, PortalCalendarSubscription::feedPath($token));
 
     return [
         'title' => PortalCalendarSubscription::title(),
+        'subscribed' => PortalCalendarSubscription::hasFeed($state),
         'url' => $url,
         // webcal:// is what makes "Open in calendar app" a single tap: macOS,
         // iOS, Outlook and Google all register the scheme and open their

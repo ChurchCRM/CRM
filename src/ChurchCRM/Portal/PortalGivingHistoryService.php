@@ -72,9 +72,9 @@ final class PortalGivingHistoryService
                 'date'               => DateTimeUtils::formatDate($row->getDate('Y-m-d')),
                 'givenBy'            => $row->getDonor()?->getFullName() ?? gettext('Household'),
                 'fund'               => $fund,
-                'method'             => self::methodLabel($row),
+                'method'             => self::methodLabel($row->getMethod()),
                 'amount'             => $amount,
-                'refund'             => $amount < 0,
+                'refund'             => self::isRefund($amount),
                 'statementElsewhere' => $elsewhere[(int) $row->getId()] ?? null,
             ];
             $total += $amount;
@@ -183,9 +183,15 @@ final class PortalGivingHistoryService
         return $this->scope->filter(PledgeQuery::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT));
     }
 
-    private static function methodLabel(Pledge $row): string
+    /** A negative payment is a refund or adjustment, on the portal and on printed statements alike. */
+    public static function isRefund(float $amount): bool
     {
-        return match ($row->getMethod()) {
+        return $amount < 0;
+    }
+
+    public static function methodLabel(?string $method): string
+    {
+        return match ($method) {
             'CHECK'      => gettext('Check Payment'),
             'CASH'       => gettext('Cash'),
             'CREDITCARD' => gettext('Credit Card'),

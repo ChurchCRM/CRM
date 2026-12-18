@@ -30,12 +30,22 @@ describe('00 - Setup with an unavailable locale catalog', () => {
         expect(response.headers['content-type'], label).to.include('application/json');
         const text = JSON.stringify(response.body);
         expect(response.body, label).not.to.have.property('error');
-        // SystemIntegrityCheck reports file integrity, so it legitimately names the
-        // catalog by its relative path, locale/locales.json. Allow exactly that one
-        // relative path there; any other mention of locales.json still fails, and the
-        // server-path checks below always run against the full response text.
-        const checkedText = allowCatalogPath ? text.split('locale/locales.json').join('') : text;
+        let checkedBody = response.body;
+        if (allowCatalogPath) {
+            const catalogPath = 'locale/locales.json';
+            expect(response.body.files, label).to.be.an('array').that.includes(catalogPath);
+            expect(response.body.missingFiles, label).to.be.an('array');
+            expect(response.body.changedFiles, label).to.be.an('array');
+            checkedBody = {
+                ...response.body,
+                files: response.body.files.filter((file) => file !== catalogPath),
+                missingFiles: response.body.missingFiles.filter((file) => file !== catalogPath),
+                changedFiles: response.body.changedFiles.filter((file) => file !== catalogPath),
+            };
+        }
+        const checkedText = JSON.stringify(checkedBody);
         expect(checkedText, label).not.to.include('locales.json');
+        expect(text, label).not.to.match(/\b(?:exception|trace|uncaught|fatal error|stack trace)\b/i);
         expect(text, label).not.to.match(/\/(var\/www|home\/ChurchCRM)\b/);
         expect(text, label).not.to.include(`/${root}/`);
     };

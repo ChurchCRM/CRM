@@ -4,7 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
-const { check, render, retrySync } = require('../../scripts/ci/test-run-summary');
+const { check, render, retrySync, parseJUnitFailures, readCypressFailures } = require('../../scripts/ci/test-run-summary');
 
 const groups = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
@@ -19,6 +19,17 @@ test('all required test groups must pass', () => {
             assert.match(check(needs, false).summary, new RegExp(`${name} \\(${result ?? 'missing'}\\)`));
         }
     }
+});
+
+test('the merge queue subset jobs stay removed from the quick workflow', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    // The merge queue was removed on Dec 17, 2026, so its two targeted
+    // Cypress jobs must not reappear anywhere in the workflow, and in
+    // particular not in the test-summary gate's needs list.
+    assert.doesNotMatch(workflow, /test-merge-(ui|admin)-subset/);
+    const summary = workflow.split('\n  test-summary:\n')[1].split('    if:')[0];
+    assert.doesNotMatch(summary, /test-merge-ui-subset/);
+    assert.doesNotMatch(summary, /test-merge-admin-subset/);
 });
 
 test('summary API reads retry transient failures with backoff, then give up', () => {
@@ -105,7 +116,9 @@ test('report links failures, distinguishes skipped jobs, and ranks completed ste
         { name: 'cypress-junit-api', id: 42, size_in_bytes: 1048576, expired: false, expires_at: '2026-11-14T00:00:00Z' },
         { name: 'cypress-artifacts-old', id: 43, size_in_bytes: 0, expired: true },
         { name: 'build-123', id: 44, size_in_bytes: 1, expired: false },
-    ], 'https://example.test/runs/123');
+    ], 'https://example.test/runs/123', [
+        { spec: 'cypress/e2e/new-system/02-demo-import.spec.js', test: 'Demo Data Import › import demo data', error: 'Expected <failed>\nassertion' },
+    ]);
     assert.match(report, /\[API \/ root \/ shard 0\]\(https:\/\/example.test\/jobs\/1\) \| failure \| 4m 5s/);
     assert.match(report, /Cypress &#124; &lt;failed&gt; assertion/);
     assert.match(report, /Staff UI.*skipped \| —/);
@@ -113,8 +126,35 @@ test('report links failures, distinguishes skipped jobs, and ranks completed ste
     assert.match(report, /\[cypress-junit-api\]\(https:\/\/example.test\/runs\/123\/artifacts\/42\) \| 1.0 MiB/);
     assert.match(report, /cypress-artifacts-old \| 0.0 MiB \| Expired/);
     assert.doesNotMatch(report, /artifacts\/43/);
+    assert.match(report, /\| cypress\/e2e\/new-system\/02-demo-import\.spec\.js \| Demo Data Import › import demo data \| Expected &lt;failed&gt; assertion \|/);
     const timing = report.split('### Slowest completed steps')[1];
     assert.ok(timing.indexOf('Build Docker images') < timing.indexOf('Install'));
+});
+
+test('JUnit failures identify the spec, suite, test and message', () => {
+    const xml = `<?xml version="1.0"?>
+<testsuites><testsuite name="Root Suite" file="cypress/e2e/new-system/02-demo-import.spec.js">
+<testsuite name="Demo Data Import"><testcase classname="Demo Data Import" name="passes"/>
+<testcase classname="Demo Data Import" name="imports &amp; verifies demo data"><failure message="Expected &lt;3&gt; families" type="AssertionError">details</failure></testcase>
+<testcase classname="Demo Data Import" name="works"><failure>unspecified message</failure></testcase>
+</testsuite></testsuite></testsuites>`;
+    assert.deepEqual(parseJUnitFailures(xml), [
+        { spec: 'cypress/e2e/new-system/02-demo-import.spec.js', test: 'Demo Data Import › imports & verifies demo data', error: 'Expected <3> families' },
+        { spec: 'cypress/e2e/new-system/02-demo-import.spec.js', test: 'Demo Data Import › works', error: '' },
+    ]);
+});
+
+test('JUnit artifacts are read recursively and failing specs are sorted', t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crm-cypress-results-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const nested = path.join(dir, 'cypress-junit-api', 'cypress', 'reports');
+    fs.mkdirSync(nested, { recursive: true });
+    fs.writeFileSync(path.join(nested, 'second.xml'), '<testsuite file="cypress/e2e/ui/z.spec.js"><testcase classname="Z suite" name="fails late"><failure message="late failure"/></testcase></testsuite>');
+    fs.writeFileSync(path.join(nested, 'first.xml'), '<testsuite file="cypress/e2e/api/a.spec.js"><testcase classname="A suite" name="fails early"><failure message="early failure"/></testcase></testsuite>');
+    assert.deepEqual(readCypressFailures(dir), [
+        { spec: 'cypress/e2e/api/a.spec.js', test: 'A suite › fails early', error: 'early failure' },
+        { spec: 'cypress/e2e/ui/z.spec.js', test: 'Z suite › fails late', error: 'late failure' },
+    ]);
 });
 
 test('summary command writes a failing aggregate and exits nonzero', t => {
@@ -134,9 +174,9 @@ test('root jobs retain separate spec discovery, all shards, and required summary
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     assert.doesNotMatch(workflow, /^  test-root:/m);
     for (const [id, area, config, count] of [
-        ['test-api-root', 'api', 'docker-api', 1],
-        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 2],
-        ['test-staff-ui-root', 'ui', 'docker-ui', 3],
+        ['test-api-root', 'api', 'docker-api', 3],
+        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 4],
+        ['test-staff-ui-root', 'ui', 'docker-ui', 6],
     ]) {
         const job = workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
         assert.match(job, /needs: \[build, changes\]\n/);
@@ -168,9 +208,20 @@ test('the full suite caps its concurrent jobs and keeps every shard', () => {
     assert.match(job('test-suite'), /max-parallel: 6/);
     assert.match(job('upgrade-mysql'), /max-parallel: 1/);
     assert.match(job('upgrade-mariadb'), /needs: \[build, upgrade-mysql\][\s\S]*max-parallel: 1/);
-    for (const [id, previous] of [['test-new-system-subdir', 'test-new-system'], ['test-locale-root', 'test-new-system-subdir'], ['test-locale-subdir', 'test-locale-root']]) {
+    for (const [id, previous] of [
+        ['test-new-system-subdir', 'test-new-system'],
+        ['test-locale-root', 'test-new-system-subdir'],
+        ['test-locale-subdir', 'test-locale-root'],
+        ['tier-journey-mysql', 'upgrade-mariadb'],
+        ['tier-journey-mariadb', 'tier-journey-mysql'],
+    ]) {
         assert.ok(job(id).includes(`needs: [build, ${previous}]`), id);
         assert.match(job(id), /!cancelled\(\) && needs\.build\.result == 'success'/);
+    }
+    const summary = workflow.split('\n  full-summary:\n')[1];
+    for (const tierJob of ['tier-journey-mysql', 'tier-journey-mariadb']) {
+        assert.ok(summary.split('    if:')[0].includes(`- ${tierJob}`), `${tierJob} in test-summary needs`);
+        assert.ok(summary.includes(`needs.${tierJob}.result`), `${tierJob} in test-summary failure condition`);
     }
 });
 

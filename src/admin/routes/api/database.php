@@ -213,6 +213,8 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
         try {
             $droppedCount = SchemaRebuildLock::run(function () use ($connection, $logger): int {
+                $installSource = TelemetryService::installSource();
+
                 // Disable foreign key checks to avoid constraint violations during drop
                 $connection->exec('SET FOREIGN_KEY_CHECKS = 0;');
 
@@ -314,7 +316,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                     $logger->warning('Failed to clear Images directories during DB reset', ['error' => $e->getMessage()]);
                 }
 
-                TelemetryService::markStartFreshPending();
+                TelemetryService::markStartFreshPending($installSource);
 
                 return $droppedCount;
             });
