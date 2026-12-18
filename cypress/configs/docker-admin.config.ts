@@ -1,7 +1,7 @@
 import { defineConfig } from 'cypress'
 import { verifyDownloadTasks } from 'cy-verify-downloads';
 import { registerRowCountGuard } from './row-count-guard';
-import { dbTasks, mailTasks, exposeMailpitUrl, trackCurrentSpec } from './_shared'
+import { dbTasks, mailTasks, telemetryTasks, exposeMailpitUrl, trackCurrentSpec, recordFlakyTests } from './_shared'
 
 import base from './base.config'
 
@@ -64,7 +64,7 @@ export default defineConfig({
     'allbutfinance.username': 'owen.allbutfinance@example.com',
     'allbutfinance.password': 'changeme',
   },
-  retries: 0,
+  retries: { runMode: 1, openMode: 0 },
   numTestsKeptInMemory: 0,
   // before:spec fires in `cypress open` too, so the database tasks know their caller.
   experimentalInteractiveRunEvents: true,
@@ -88,13 +88,14 @@ export default defineConfig({
       });
       // dbTasks adds db:query, the direct-MySQL task specs use to assert what has
       // no HTTP surface (#9705); mailTasks adds the Mailpit reads (#9710).
-      on('task', { ...verifyDownloadTasks, ...dbTasks, ...mailTasks });
+      on('task', { ...verifyDownloadTasks, ...dbTasks, ...mailTasks, ...telemetryTasks });
       exposeMailpitUrl(config);
       // Test-database drift guard (#9769) — read-only row counts, plus the
       // env flag cypress/support/e2e.js checks before arming the guard.
       registerRowCountGuard(on, config);
       // db:query and db:upgradeBlock answer only the files cypress/db-access.json lists (#10377).
       trackCurrentSpec(on);
+      recordFlakyTests(on);
       on('before:browser:launch', (browser, launchOptions) => {
         if (browser.name === 'chrome') {
           launchOptions.args.push('--disable-dev-shm-usage');

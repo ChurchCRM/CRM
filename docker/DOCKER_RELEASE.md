@@ -70,8 +70,8 @@ installer, updater and plugin operations. Non-root execution therefore does not
 prevent a compromised PHP process from changing application code. A read-only
 root filesystem needs an explicit writable-path design and application-level
 setup, upload, plugin and upgrade testing before it can become the default.
-Mount an existing production `Include/Config.php` read-only where possible, keep
-credentials out of images, and provision volume ownership for UID/GID 33.
+The production Compose stack writes `Include/Config.php` from its environment on
+every start. Keep credentials out of images, and provision volume ownership for UID/GID 33.
 Use image replacement for container upgrades; back up the database, configuration
 and uploaded data first.
 
@@ -79,17 +79,59 @@ The persistence and restore behaviour has now been exercised against
 `7.8.0-php8-apache`, and `docker/production/compose.yaml` is the result. What was
 verified: the database and photo volumes survive `--force-recreate` and `down`
 followed by `up`; a `mariadb-dump --single-transaction` round trip restores into
-a fresh volume (all 59 tables are InnoDB); and re-running the setup wizard
+a fresh volume (every table is InnoDB); and re-running the setup wizard
 against a populated database is non-destructive, because the wizard route only
 writes the config file and the schema installer is gated on an empty database —
 a before/after fingerprint of the table list, row counts, person rows, admin
 password hash and schema version came back byte-identical.
+
+The web service writes `Include/Config.php` from `.env` on every start, so a
+replaced or upgraded container serves the app and the setup wizard stays closed.
+`tests/docker/test-production-compose.js` checks this on every Docker change.
+The setup wizard is unauthenticated: an install that has lost its configuration
+is an incident, recovered with the site unreachable from untrusted networks,
+never a routine upgrade step. The root filesystem stays writable because the
+entrypoint writes the configuration.
 
 Two caveats remain. A cross-version upgrade has not been tested, since 7.8.0 is
 the first release with images and there is nothing newer to upgrade to. And
 `read_only: true` silently breaks the setup wizard: the route returns HTTP 200
 without checking whether `file_put_contents` succeeded, so the operator loops
 back to `/setup` with no error shown.
+
+### Upgrade check
+
+`node tests/docker/test-upgrade.js OLD_IMAGE NEW_IMAGE` installs the old image on
+MariaDB, adds a person, photos and an edited `Config.php`, replaces the web
+container with the new image on the same volumes, and checks that the database
+migrated and nothing was lost. Images without persistent-data mode use the
+legacy layout (photo volumes and a read-only `Config.php` bind mount);
+when both images support `CHURCHCRM_PERSISTENT_DATA=1` the check also covers the
+church logo and a community plugin on the data disk. The Docker release check
+runs it from the previous published release to the newest one. Before announcing
+a release to Docker churches, run it against the release's own image and record
+the result here.
+
+| Upgrade | Mode | Result |
+|---------|------|--------|
+| 7.8.7 → 7.8.8 | production Compose volumes | Passed: schema migrated, person row, admin hash, photos and `Config.php` unchanged |
+| 7.8.8 → 7.9.0 | production Compose volumes | Passed: schema reached 7.9.0, person row, admin hash, photos and `Config.php` unchanged |
+
+The production Compose file mounts volumes for photos, community plugins, the
+giving-statement signature and `/var/lib/churchcrm`, where the entrypoint keeps
+the church logo and letterhead. Anything else written into the image layer is
+replaced with the image. Published images through 7.8.8 predate these mounts.
+
+## Release gate
+
+`docker-release.yml` builds the Apache image from the release archive and pushes
+nothing until that image passes, in order: the image check, the app serving
+across container replacement, `tests/docker/test-lifecycle.js` (install, sign-in,
+the updater refused, backup, replacement, a damaged backup refused, restore), the
+upgrade from the previous release image, and a Docker Scout scan that fails on a
+critical or high vulnerability with a fix. The Docker release check runs the same
+lifecycle and upgrade checks on every pull request that touches `docker/`,
+against the newest published release.
 
 ## Publishing
 
@@ -162,4 +204,5 @@ node tests/docker/test-production-image.js churchcrm-check:render apache --root-
 The PR validation workflow repeats these builds on amd64 without registry
 credentials. Smoke tests check non-root startup under dropped capabilities,
 extensions, compiler absence and Apache's first HTTP response. They do not cover
-database setup, FPM request routing, uploads, restoration or application upgrades.
+FPM request routing, uploads or restoration. The upgrade job covers a
+version-to-version upgrade of a populated Apache stack.

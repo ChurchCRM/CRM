@@ -395,13 +395,14 @@
       "/mysql/upgrade/7.9.0-first-walk.sql",
       "/mysql/upgrade/7.9.0-do-not-email.sql",
       "/mysql/upgrade/7.9.0-canadian-receipt-register.sql",
-      "/mysql/upgrade/7.9.0-import-batch-report.sql"
+      "/mysql/upgrade/7.9.0-import-batch-report.sql",
+      "/mysql/upgrade/7.9.0-family-relationships.sql"
     ],
     "dbVersion": "7.9.0"
   },
   "current": {
     "versions": ["7.9.0"],
-    "scripts": [],
+    "scripts": ["/mysql/upgrade/7.9.1-portal-calendar-token-hash.sql"],
     "dbVersion": "7.9.1"
   }
 }

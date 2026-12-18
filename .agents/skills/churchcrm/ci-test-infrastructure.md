@@ -21,9 +21,9 @@ Commands, setup and package layout: [`tests/php/README.md`](../../../tests/php/R
 
 ## Pipeline
 
-`build` runs first: `npm run lint`, the PHP integration tests, then packaging, so a failure stops the run before the app is built. Every test job needs it. It uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The root API, Admin UI and Staff UI jobs call `test-root-suite.yml`. `test-summary` links results and timings and fails when a required group does not pass; locale-only skips follow the workflow's branch policy. A `changes` job (`scripts/ci/quick-changes.js`) classifies each quick run's diff: a PHP-test-only change skips the Cypress groups and Semgrep (the MariaDB integration group runs only when an integration test changed), a change only to files the suite neither runs nor ships skips every test group, and anything unclassified runs full; the build always runs.
+`build` runs first: `npm run lint`, the PHP integration tests, then packaging, so a failure stops the run before the app is built. Every test job needs it. It uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The `cypress` job calls `quick-cypress.yml`, which runs the API, Admin UI and Staff UI groups through `test-root-suite.yml` plus the setup wizard. `test-summary` links results and timings and fails when a required group does not pass. A `changes` job (`scripts/ci/quick-changes.js`) classifies each quick run's diff: a PHP-test-only change skips the Cypress groups and Semgrep (the MariaDB integration group runs only when an integration test changed), a change only to files the suite neither runs nor ships skips the build and every test group, and anything unclassified runs full.
 
-Only files the suite runs or ships start the pipeline: `paths:` in `build-test-package.yml` excludes docs, agent files, Playwright artifacts, tooling config and workflow files outside the test pipeline. A pull request also skips generated translations; a push to `master` builds them because the release ZIP ships them. A new path that is neither tested nor shipped goes in both `paths:` lists.
+Every pull request starts quick CI, so `test-summary` (the required check) always reports. The `changes` job (`scripts/ci/quick-changes.js`) skips the build and test groups a change cannot affect; a change only to files outside the shipped zip and the suites (docs, agent files, hooks, translations) runs neither. A bot-opened terms PR starts no workflows, so `locale-generate-terms.yml` reports `test-summary` on it. On push, `paths:` skips files the suite neither runs nor ships, so a push that changes only those files (a translation-only push, for example) starts no run at all. That cannot block a release: `release-publish.yml` reuses a green build run on the release commit when one exists and dispatches the build and full runs itself when none does, and a dispatch ignores the `paths:` filter. Never flag the push `paths:` exclusions as a release risk. A new path that is neither tested nor shipped goes in that `paths:` list and in `NO_APP`.
 
 Pull requests run the suite at the site root. The full CI workflow runs it at the root and under `/churchcrm`, plus the setup wizard, the locale sweep and the upgrade matrix, twice a day. A scheduled run ends green without testing when every file changed since the last successful run is one `build-test-package.yml` ignores on push; a failed run is never the baseline, and manual and release runs always test. Shard counts and matrix cells live in `.github/workflows/build-test-package.yml` and `build-test-full.yml`; read them there.
 
@@ -33,7 +33,7 @@ The organization runs 20 Actions jobs at once. Under that cap, total job-minutes
 
 | Workflow | Peak jobs | Superseded runs |
 |---|---|---|
-| Quick (`build-test-package.yml`) | 7 | A newer push to a PR cancels the older run. Every branch push runs to the end |
+| Quick (`build-test-package.yml`) | 12 | A new PR head (or marking a draft ready) cancels the older run. `master` finishes the running build and keeps only the newest pending one. The `cypress` job holds one of two lanes (`quick-cypress-lane-0/1`; master has its own), so two pull requests run Cypress at a time and the rest wait in arrival order; `changes`, `build`, integration and Semgrep run unqueued |
 | Full (`build-test-full.yml`) | 8 | A newer dispatch on a branch or push to `release/**` cancels the older run. `master` runs finish |
 
 - A shard runs about 25 minutes of specs on about 2 minutes of setup. Add a shard when the slowest one nears 35 minutes; its timeout is 45.
@@ -61,6 +61,8 @@ npm run test:php                # fast PHP regression suite
 ```
 
 Dev stack: `npm run docker:dev:start`, `docker:dev:stop`, `docker:dev:logs`. Compose profiles: `test` and `ci` in `docker/docker-compose.yaml`; `ci-root`, `ci-subdir` and `ci-new-system` in `docker/docker-compose.parallel.yaml`; the dev stack in `docker/docker-compose.dev.yaml`. CI runs the `docker:ci:*` scripts from `package.json`.
+
+Public image pulls in CI use an empty Docker client config (`scripts/ci/docker-pull.js`, and the CI test image build). The hosted runner's preconfigured Docker Hub login stays out of the request. A pull Docker Hub rejects as unauthorized fails once. Database regressions start MySQL or MariaDB from a job step (`scripts/ci/start-service-database.js`) on port 3306, because a service container is pulled before any step runs.
 
 Artifacts: `cypress-artifacts-{run_id}` (logs, screenshots, videos) and `cypress-reports-{branch}`, under Actions, workflow run, Artifacts. `cypress-terminal-report` writes browser console output to `cypress/logs/`.
 
@@ -110,6 +112,7 @@ The test database is built from two files, mounted in order by `docker/docker-co
 3. `Expected '/people/family/new' to match /\/people\/family\/\d+$/` means the save failed, not the navigation. The PHP log is in the `cypress-artifacts-…` artifact (kept one day, with screenshots, videos and Docker logs) under `cypress/logs/php/`.
 4. A red `test-new-system` that restores a database has a restore file problem: the restore page needs a full backup, so the spec restores one the app made.
 5. A job that fails before any test body ran (checkout, install, runner loss) is the only case for a re-run. A failing test is never a flake until its cause is found.
+6. `unauthorized: incorrect username or password` or `too many failed login attempts` on a public image pull is the runner's Docker Hub login. That response fails the job once; another attempt counts as another failed login.
 
 ## Verify without Docker
 

@@ -1,48 +1,97 @@
 {
-  "A family with this property...": [
-    "src/admin/routes/properties.php:83"
+  "Back up your database and uploaded files.": [
+    "src/admin/views/upgrade.php:19"
   ],
-  "A group with this property...": [
-    "src/admin/routes/properties.php:84"
+  "ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file.": [
+    "src/setup/routes/setup.php:245"
   ],
-  "A person with this property...": [
-    "src/admin/routes/properties.php:82"
+  "Custom Field Values": [
+    "src/admin/views/import-batches.php:151",
+    "src/admin/views/import-batches.php:171"
   ],
-  "Delete what the import of %1$s created? %2$s. This cannot be undone.": [
-    "src/admin/views/import-batches.php:129"
+  "event audiences for these groups": [
+    "src/ChurchCRM/Service/ImportBatchService.php:500"
   ],
-  "Family Property Editor": [
-    "src/admin/routes/properties.php:78"
+  "event types linked to these groups": [
+    "src/ChurchCRM/Service/ImportBatchService.php:505"
   ],
-  "Group Property Editor": [
-    "src/admin/routes/properties.php:79"
+  "events that list these people as a contact": [
+    "src/ChurchCRM/Service/ImportBatchService.php:482"
   ],
-  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": [
-    "src/admin/routes/api/import.php:978",
-    "src/admin/routes/api/import.php:1133",
-    "webpack/csv-import.js:403"
+  "group memberships for these people": [
+    "src/ChurchCRM/Service/ImportBatchService.php:476"
   ],
-  "Person Property Editor": [
-    "src/admin/routes/properties.php:77"
+  "group memberships in these groups": [
+    "src/ChurchCRM/Service/ImportBatchService.php:495"
   ],
-  "Statements are not available yet. Please contact the church office if you need one.": [
-    "src/Include/themes/default/templates/giving/index.html.twig:97"
+  "groups that use these roles": [
+    "src/ChurchCRM/Service/ImportBatchService.php:523"
   ],
-  "Statements cannot be generated until the church name is filled in on Church Information.": [
-    "src/finance/views/reports/giving-statements.php:114",
-    "src/finance/views/reports/year-end.php:146",
-    "src/people/views/family-view.php:132"
+  "Installation Not Finished": [
+    "src/setup/templates/setup-steps.php:242"
   ],
-  "Still missing for the statement letterhead: %s.": [
-    "src/finance/views/reports/year-end.php:32"
+  "Login Accounts": [
+    "src/admin/views/import-batches.php:136",
+    "src/admin/views/import-batches.php:168"
   ],
-  "The church name and address are filled in for the statement letterhead.": [
-    "src/finance/views/reports/year-end.php:31"
+  "payments for these families": [
+    "src/ChurchCRM/Service/ImportBatchService.php:463"
   ],
-  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": [
-    "src/admin/views/csv-import.php:393"
+  "payments in these funds": [
+    "src/ChurchCRM/Service/ImportBatchService.php:536"
   ],
-  "Unrecognized Group Roles": [
-    "src/admin/views/csv-import.php:392"
+  "people in these families": [
+    "src/ChurchCRM/Service/ImportBatchService.php:453"
+  ],
+  "pledges for these families": [
+    "src/ChurchCRM/Service/ImportBatchService.php:458"
+  ],
+  "pledges in these funds": [
+    "src/ChurchCRM/Service/ImportBatchService.php:531"
+  ],
+  "queued emails for these families": [
+    "src/ChurchCRM/Service/ImportBatchService.php:468"
+  ],
+  "queued emails for these people": [
+    "src/ChurchCRM/Service/ImportBatchService.php:487"
+  ],
+  "Removing these people and families also deletes data added after the import.": [
+    "src/admin/views/import-batches.php:133",
+    "src/admin/views/import-batches.php:178"
+  ],
+  "Rewrite rules not saved": [
+    "src/setup/templates/setup-steps.php:244"
+  ],
+  "Run \"docker compose pull\" to get the latest image.": [
+    "src/admin/views/upgrade.php:20"
+  ],
+  "Run \"docker compose up -d\" to replace the container.": [
+    "src/admin/views/upgrade.php:21"
+  ],
+  "Still in use: %s.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:431"
+  ],
+  "That person no longer exists.": [
+    "src/ChurchCRM/Service/CustomFieldService.php:237"
+  ],
+  "This installation runs in a container (installed %s, latest %s). An in-app update would be lost when the container is replaced while the database stays upgraded, locking you out.": [
+    "src/admin/views/upgrade.php:16"
+  ],
+  "This installation runs in a container. Pull the new image instead of upgrading in place.": [
+    "src/ChurchCRM/Utils/ChurchCRMReleaseManager.php:596",
+    "src/admin/routes/api/upgrade.php:78",
+    "src/admin/routes/api/upgrade.php:117"
+  ],
+  "Update by pulling the new image": [
+    "src/admin/views/upgrade.php:14"
+  ],
+  "Version %s is available. Pull the new image to update this container install.": [
+    "src/ChurchCRM/Service/NotificationService.php:107"
+  ],
+  "volunteer schedules for these groups": [
+    "src/ChurchCRM/Service/ImportBatchService.php:510"
+  ],
+  "volunteer teams for these groups": [
+    "src/ChurchCRM/Service/ImportBatchService.php:515"
   ]
 }
