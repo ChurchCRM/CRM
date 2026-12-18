@@ -712,6 +712,19 @@ export const pluginFixtureTasks = {
   }
 };
 
+/**
+ * The install's telemetry milestone record (src/Include/TelemetryMilestones.php),
+ * so a spec can prove a test install records, and so sends, no milestone.
+ */
+export const telemetryTasks = {
+  'telemetry:milestoneRecord'() {
+    const fs = require('fs');
+    const path = require('path');
+    const file = path.resolve(__dirname, '../../src/Include/TelemetryMilestones.php');
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+  },
+};
+
 export const mailTasks = {
   /** Is a Mailpit instance reachable? Never throws — the answer is the point. */
   async 'mail:available'() {

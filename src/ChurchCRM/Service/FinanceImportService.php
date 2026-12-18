@@ -239,6 +239,7 @@ final class FinanceImportService
             $this->saveReceipt($id, $userId, $result, $connection);
             ImportBatchService::finish($batchId, $connection, self::batchReport($result, count($records)));
             $connection->commit();
+            TelemetryService::captureImportCompleted('finance');
 
             return $result;
         } catch (Throwable $error) {
