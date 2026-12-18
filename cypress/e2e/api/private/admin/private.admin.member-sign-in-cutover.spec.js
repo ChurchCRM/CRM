@@ -41,6 +41,8 @@ const restoreLegacyColumn = () => db("ALTER TABLE user_usr ADD COLUMN usr_EditSe
 const dropLegacyColumn = () =>
     cy.task("db:upgradeBlock", { script: "7.8.5-drop-editself.sql", block: "drop retired Edit Self column" }).its("error").should("be.null");
 const runCutover = () => cy.task("db:upgradeBlock", CUTOVER).its("error").should("be.null");
+const HASH_TOKENS = { script: "7.9.1-portal-calendar-token-hash.sql", block: "portal calendar feed tokens stored as hashes" };
+const storedHash = (value) => db("SELECT CONCAT('sha256:', SHA2(?, 256)) AS hash", [value]).its("0.hash");
 const config = (name) => cy.makePrivateAdminAPICall("GET", `${CONFIG_URL}/${name}`, null, 200).its("body.value");
 const setConfig = (name, value) => cy.makePrivateAdminAPICall("POST", `${CONFIG_URL}/${name}`, { value }, 200);
 const feedStatus = (feedToken) => cy.request({ url: feedUrl(feedToken), failOnStatusCode: false }).its("status");
@@ -98,6 +100,8 @@ describe("7.8.3 upgrade: the release-day cutover", () => {
             });
         });
         runCutover();
+        // An upgrade from before 7.8.3 goes on to 7.9.0, which stores the copied tokens as hashes.
+        cy.task("db:upgradeBlock", HASH_TOKENS).its("error").should("be.null");
     });
 
     after(() => {
@@ -122,8 +126,8 @@ describe("7.8.3 upgrade: the release-day cutover", () => {
 
     it("moves every account's feed, selection and last portal activity to the sign-in row", () => {
         Object.keys(ACCOUNTS).forEach((key) => {
+            storedHash(feeds[key]).then((hash) => signInRowOf(key).its("psi_CalendarToken").should("eq", hash));
             signInRowOf(key).then((row) => {
-                expect(row.psi_CalendarToken, key).to.eq(feeds[key]);
                 expect(row.psi_CalendarSelection, key).to.eq('["calendar:1"]');
                 expect(row.psi_LastActivity, key).to.eq("2026-03-04 05:06:07");
             });
@@ -187,7 +191,7 @@ describe("7.8.3 upgrade: the release-day cutover", () => {
         config("iMemberSignInFormerAccounts").then((value) => expect(Number(value)).to.eq(formerBefore + REMOVED));
         accountOf("administrator").should("have.length", 1);
         accountOf("readOnly").should("have.length", 1);
-        signInRowOf("selfService").its("psi_CalendarToken").should("eq", feeds.selfService);
+        storedHash(feeds.selfService).then((hash) => signInRowOf("selfService").its("psi_CalendarToken").should("eq", hash));
         signInRowOf("selfService").its("psi_Language").should("eq", "fr_FR");
         signInRowOf("unconfirmed").its("psi_UnconfirmedEmail").should("eq", `unconfirmed.${tag}@example.com`);
         cy.makePrivateAdminAPICall("GET", `/api/timeline/person/${per.selfService}`, null, 200)
@@ -214,7 +218,7 @@ describe("7.8.3 upgrade: the release-day cutover", () => {
     it("serves the member's subscription from the sign-in row in the portal", () => {
         cy.signInAsMember(per.selfService);
         cy.request("/api/portal/calendar/subscription").then(({ body }) => {
-            expect(body.url).to.include(feedUrl(feeds.selfService));
+            expect(body.subscribed).to.eq(true);
             expect(body.choices.find((choice) => choice.id === "calendar:1").selected).to.eq(true);
         });
     });

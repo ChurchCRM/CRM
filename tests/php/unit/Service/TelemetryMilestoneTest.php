@@ -47,8 +47,8 @@ $events = static fn (): array => array_column($GLOBALS['milestonePayloads'], 'ev
 
 // The first wizard render reports the start once, with the shared property set.
 $newInstall();
-TelemetryService::captureSetupStarted();
-TelemetryService::captureSetupStarted();
+TelemetryService::captureSetupStarted('en_US');
+TelemetryService::captureSetupStarted('en_US');
 Assert::same(['setup_started'], $events());
 Assert::same('church-guid', $GLOBALS['milestonePayloads'][0]['distinct_id']);
 Assert::same('wizard', $GLOBALS['milestonePayloads'][0]['properties']['install_source']);
@@ -103,3 +103,115 @@ $newInstall();
 $path->setValue(null, sys_get_temp_dir() . '/crm-missing-' . bin2hex(random_bytes(6)) . '/milestones.php');
 TelemetryService::captureSchemaInstalled(true);
 Assert::same([], $events());
+
+// First-use milestones: each once per new install, with fixed-value properties only.
+$newInstall();
+TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureFirstLogin();
+TelemetryService::captureFirstLogin();
+TelemetryService::captureImportCompleted('people');
+TelemetryService::captureImportCompleted('finance');
+TelemetryService::captureDataChoice('empty');
+TelemetryService::captureDataChoice('demo');
+Assert::same(['setup_completed', 'first_login', 'import_completed', 'data_choice'], $events());
+Assert::same('people', $GLOBALS['milestonePayloads'][2]['properties']['import_type']);
+Assert::same('import', $GLOBALS['milestonePayloads'][3]['properties']['choice']);
+Assert::same('church-guid', $GLOBALS['milestonePayloads'][3]['distinct_id']);
+Assert::same('wizard', $GLOBALS['milestonePayloads'][3]['properties']['install_source']);
+Assert::notContains('Private Church Name', json_encode($GLOBALS['milestonePayloads'], JSON_THROW_ON_ERROR));
+
+// The first choice wins; a later import still reports its own completion once.
+foreach (['demo', 'empty', 'restore'] as $choice) {
+    $newInstall();
+    TelemetryService::captureSchemaInstalled(false);
+    TelemetryService::captureDataChoice($choice);
+    TelemetryService::captureImportCompleted('roster');
+    Assert::same(['data_choice', 'import_completed'], $events());
+    Assert::same($choice, $GLOBALS['milestonePayloads'][0]['properties']['choice']);
+    Assert::same('roster', $GLOBALS['milestonePayloads'][1]['properties']['import_type']);
+}
+
+// Unknown values are never sent.
+$newInstall();
+TelemetryService::captureSchemaInstalled(false);
+TelemetryService::captureDataChoice('Grace Church members.csv');
+TelemetryService::captureImportCompleted('Grace Church members.csv');
+Assert::same([], $events());
+
+// An install upgraded from before these milestones has no new-install record and reports none of them.
+$newInstall();
+TelemetryService::captureFirstLogin();
+TelemetryService::captureImportCompleted('people');
+TelemetryService::captureDataChoice('empty');
+Assert::same([], $events());
+
+// A new install created before this change still reports them through its setup record.
+$newInstall();
+file_put_contents($path->getValue(), "<?php\n// setup_completed\n");
+TelemetryService::captureFirstLogin();
+Assert::same(['first_login'], $events());
+
+// Test systems send and record no first-use milestones.
+$newInstall('test');
+TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureFirstLogin();
+TelemetryService::captureImportCompleted('people');
+TelemetryService::captureDataChoice('demo');
+Assert::same([], $events());
+Assert::false(is_file($path->getValue()));
+
+// Before config exists, the start reports the wizard's language and the ID that install failures use.
+$path->setValue(null, sys_get_temp_dir() . '/crm-milestones-' . bin2hex(random_bytes(6)) . '.php');
+$configs->setValue(null, null);
+$GLOBALS['milestonePayloads'] = [];
+TelemetryService::captureSetupStarted('fr_FR');
+TelemetryService::captureSetupStarted('fr_FR');
+TelemetryService::captureSetupStarted('de_DE');
+TelemetryService::captureInstallFailure('schema_import_failed');
+Assert::same(['setup_started', 'install_failed'], $events());
+Assert::same('fr_FR', $GLOBALS['milestonePayloads'][0]['properties']['locale']);
+Assert::notSame('', $GLOBALS['milestonePayloads'][0]['distinct_id']);
+Assert::same($GLOBALS['milestonePayloads'][1]['distinct_id'], $GLOBALS['milestonePayloads'][0]['distinct_id']);
+
+// A CI runner is a test install, also before config exists.
+$path->setValue(null, sys_get_temp_dir() . '/crm-milestones-' . bin2hex(random_bytes(6)) . '.php');
+$GLOBALS['milestonePayloads'] = [];
+putenv('CI=true');
+TelemetryService::captureSetupStarted('fr_FR');
+putenv('CI');
+Assert::same([], $events());
+Assert::false(is_file($path->getValue()));
+
+$newInstall();
+$configs->setValue(null, [
+    'sInstallDataProfile' => $value('production'),
+    'sInstallSource' => $value('softaculous'),
+    'sSystemID' => $value('church-guid'),
+    'sLanguage' => $value('en_US'),
+]);
+TelemetryService::markStartFreshPending(TelemetryService::installSource());
+$configs->setValue(null, [
+    'sInstallDataProfile' => $value('production'),
+    'sInstallSource' => $value(''),
+    'sSystemID' => $value('church-guid'),
+    'sLanguage' => $value('en_US'),
+]);
+TelemetryService::restorePreservedInstallSource();
+TelemetryService::stampWizardInstallSource();
+Assert::same('softaculous', SystemConfig::getValue('sInstallSource'));
+TelemetryService::captureSchemaInstalled(true);
+Assert::same(['start_fresh_completed'], $events());
+Assert::same('softaculous', $GLOBALS['milestonePayloads'][0]['properties']['install_source']);
+
+$configs->setValue(null, [
+    'sInstallDataProfile' => $value('production'),
+    'sInstallSource' => $value('docker'),
+    'sSystemID' => $value('church-guid'),
+    'sLanguage' => $value('en_US'),
+]);
+TelemetryService::restorePreservedInstallSource();
+Assert::same('docker', SystemConfig::getValue('sInstallSource'));
+
+$newInstall('test');
+TelemetryService::markStartFreshPending('softaculous');
+Assert::false(is_file($path->getValue()));

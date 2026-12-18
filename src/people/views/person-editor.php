@@ -131,7 +131,7 @@ $gender = (int) $form['gender'];
                         <option value="" disabled>-----------------------</option>
                         <?php foreach ($families as $familyOption) {
                             $optionId = (int) $familyOption->getId(); ?>
-                            <option value="<?= $optionId ?>" <?= $familyId === $optionId ? 'selected' : '' ?>><?= InputUtils::escapeHTML($familyOption->getName()) ?>&nbsp;<?= InputUtils::escapeHTML(MiscUtils::formatAddressLine($familyOption->getAddress1(), $familyOption->getCity(), $familyOption->getState())) ?></option>
+                            <option value="<?= $optionId ?>" <?= $familyId === $optionId ? 'selected' : '' ?>><?= InputUtils::escapeHTML($familyOption->getName()) ?>&nbsp;<?= InputUtils::escapeHTML(MiscUtils::formatAddressLine($familyOption->getAddress1(), $familyOption->getCity(), $familyOption->getState())) ?><?= $familyOption->isActive() ? '' : ' (' . InputUtils::escapeHTML(gettext('Inactive')) . ')' ?></option>
                         <?php } ?>
                     </select>
                 </div>

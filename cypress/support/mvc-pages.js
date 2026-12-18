@@ -11,6 +11,8 @@ export const MVC_PAGES = {
         "/people/dashboard",
         "/people/list",
         "/people/family",
+        "/people/family/new",
+        "/people/family/wizard",
         "/people/verify",
         "/people/email",
         "/people/text",

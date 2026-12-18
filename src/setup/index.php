@@ -25,19 +25,17 @@ if ($rootPath === '/' || $rootPath === '.') {
     $rootPath = '';
 }
 
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '';
+
 // Fallback: SCRIPT_NAME sometimes lacks the subdir prefix on some server configs
 if ($rootPath === '') {
-    $requestUri = $_SERVER['REQUEST_URI'] ?? '';
-    $requestPath = parse_url($requestUri, PHP_URL_PATH) ?? '';
-    if ($requestPath !== '') {
-        $requestPath = rtrim($requestPath, '/');
-        if ($requestPath !== '') {
-            $candidate = preg_replace('#/setup(?:/.*)?$#', '', $requestPath);
-            if ($candidate !== null && $candidate !== $requestPath) {
-                $candidate = rtrim($candidate, '/');
-                if ($candidate !== '') {
-                    $rootPath = $candidate;
-                }
+    $trimmedPath = rtrim($requestPath, '/');
+    if ($trimmedPath !== '') {
+        $candidate = preg_replace('#/setup(?:/.*)?$#', '', $trimmedPath);
+        if ($candidate !== null && $candidate !== $trimmedPath) {
+            $candidate = rtrim($candidate, '/');
+            if ($candidate !== '') {
+                $rootPath = $candidate;
             }
         }
     }
@@ -47,10 +45,17 @@ if ($rootPath !== '' && $rootPath[0] !== '/') {
     $rootPath = '/' . $rootPath;
 }
 
-// If Config.php already exists the app is configured — redirect to the app root.
 // Use __DIR__ so the check resolves against the script path, not the server CWD
 // (CWD-relative paths fail under PHP-FPM where CWD is the document root).
 if (file_exists(__DIR__ . '/../Include/Config.php')) {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
+        && in_array($requestPath, ["{$rootPath}/setup", "{$rootPath}/setup/"], true)
+    ) {
+        http_response_code(403);
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'reason' => 'setup_already_complete']);
+        exit;
+    }
     header("Location: {$rootPath}/");
     exit;
 }

@@ -15,6 +15,7 @@ use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\CalendarWriteRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Service\LocationService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
@@ -297,7 +298,7 @@ function getUserCalendarEvents(Request $request, Response $response, array $args
     return SlimUtils::renderJSON($response, $query->find()->toArray());
 }
 
-function EventsObjectCollectionToFullCalendar(ObjectCollection $events, Calendar $calendar): array
+function EventsObjectCollectionToFullCalendar(ObjectCollection $events, Calendar $calendar, bool $publicFeed = false): array
 {
     // Volunteer v2 staffing for the whole feed in ONE call (#9713, design §3.5). Resolving
     // it per event would turn a month of calendar into one query per row, and the scoping
@@ -306,6 +307,8 @@ function EventsObjectCollectionToFullCalendar(ObjectCollection $events, Calendar
     foreach ($events as $event) {
         $eventIds[] = (int) $event->getId();
     }
+
+    (new LocationService())->preloadPlaces($events);
 
     $staffing = [];
     if (AuthenticationManager::isUserAuthenticated()) {
@@ -320,7 +323,8 @@ function EventsObjectCollectionToFullCalendar(ObjectCollection $events, Calendar
         $fce = FullCalendarEvent::createFromEvent(
             $event,
             $calendar,
-            $staffing[(int) $event->getId()] ?? null
+            $staffing[(int) $event->getId()] ?? null,
+            $publicFeed
         );
         $formattedEvents[] = $fce;
     }

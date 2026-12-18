@@ -9,7 +9,7 @@ info:
   license:
     name: MIT
     url: 'https://opensource.org/licenses/MIT'
-  version: 7.9.0
+  version: 7.9.1
 servers:
   -
     url: '{scheme}://{host}{basePath}'
@@ -70,6 +70,8 @@ paths:
                 type: object
         '401':
           description: 'Invalid username or password. Unknown, locked and throttled accounts get the same answer.'
+        '403':
+          description: 'Credentials are valid, but the account must first change its password or set up two-factor authentication. No key is returned.'
         '202':
           description: 'Password valid but 2FA verification required'
           content:
@@ -171,7 +173,7 @@ paths:
               schema:
                 type: array
                 items:
-                  properties: { Id: { type: integer }, Title: { type: string }, Start: { type: string, format: date-time }, End: { type: string, format: date-time } }
+                  properties: { Id: { type: integer }, Title: { type: string }, Start: { type: string, format: date-time }, End: { type: string, format: date-time }, Location: { description: 'Place, room and address, or a note to contact the leader when the place hides its address', type: string } }
                   type: object
         '404':
           description: 'Invalid or expired access token'

@@ -14,6 +14,8 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 
 /**
  * Service class for Fundraiser module aggregations.
@@ -29,6 +31,56 @@ class FundRaiserService
     public function __construct()
     {
         $this->logger = LoggerUtils::getAppLogger();
+    }
+
+    /**
+     * Deletes a fundraiser that has no donated items or buyer paddle numbers.
+     * Returns 0 once it is gone, otherwise the number of blocking records.
+     *
+     * The fundraiser row is locked while items and paddle numbers are counted,
+     * and every write takes a shared lock on the same row (DonatedItem::preSave,
+     * PaddleNum::preSave), so a record saved at the same moment either lands
+     * before the count or is refused.
+     */
+    public function deleteIfEmpty(int $id, ?ConnectionInterface $con = null): int
+    {
+        $con ??= Propel::getServiceContainer()->getWriteConnection(DonatedItemTableMap::DATABASE_NAME);
+
+        return $con->transaction(function () use ($id, $con): int {
+            $stmt = $con->prepare('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = :id FOR UPDATE');
+            $stmt->execute([':id' => $id]);
+            if ($stmt->fetch() === false) {
+                return 0;
+            }
+
+            $itemCount = DonatedItemQuery::create()->filterByFrId($id)->count($con);
+            if ($itemCount > 0) {
+                return $itemCount;
+            }
+
+            $buyerCount = PaddleNumQuery::create()->filterByPnFrId($id)->count($con);
+            if ($buyerCount > 0) {
+                return $buyerCount;
+            }
+
+            FundRaiserQuery::create()->filterById($id)->delete($con);
+
+            return 0;
+        });
+    }
+
+    /**
+     * Takes a shared lock on the fundraiser row inside the caller's transaction and
+     * refuses the write when the fundraiser is gone. Raw SQL: the ORM has no row lock.
+     */
+    public static function lockForItemWrite(int $fundraiserId, ?ConnectionInterface $con = null): void
+    {
+        $con ??= Propel::getServiceContainer()->getWriteConnection(DonatedItemTableMap::DATABASE_NAME);
+        $stmt = $con->prepare('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = :id LOCK IN SHARE MODE');
+        $stmt->execute([':id' => $fundraiserId]);
+        if ($stmt->fetch() === false) {
+            throw new \RuntimeException(gettext('Fundraiser not found'));
+        }
     }
 
     /**
@@ -359,6 +411,31 @@ class FundRaiserService
     {
         $this->logger->debug('FundRaiserService::getActiveFundraiserCount');
         return count($this->getActiveFundraiserCollection());
+    }
+
+    /**
+     * Why a fundraiser cannot be deleted, or null when it can. Donated items and buyer
+     * paddle numbers must be removed first so deletion never destroys auction records.
+     */
+    public function getDeleteBlocker(int $fundraiserId): ?string
+    {
+        $itemCount = DonatedItemQuery::create()->filterByFrId($fundraiserId)->count();
+        if ($itemCount > 0) {
+            return sprintf(
+                gettext('Cannot delete fundraiser: %d donated items are still associated. Remove the items first.'),
+                $itemCount
+            );
+        }
+
+        $buyerCount = PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->count();
+        if ($buyerCount > 0) {
+            return sprintf(
+                gettext('Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.'),
+                $buyerCount
+            );
+        }
+
+        return null;
     }
 
     /**

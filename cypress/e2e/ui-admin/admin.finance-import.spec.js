@@ -445,4 +445,19 @@ describe("Admin finance CSV import", () => {
         count("skipped", 1);
         submit("cancel");
     });
+
+    it("does not give SimpleChurchCRM instructions on the upload step", () => {
+        cy.visit(path);
+        for (const mode of ["Payment", "Pledge", "both"]) {
+            cy.get(`input[name="mode"][value="${mode}"]`).check();
+            submit();
+            cy.get("#finance-import-file").should("exist");
+            cy.get("#import-source").should("exist");
+            cy.get("body").should("not.contain.text", "SimpleChurchCRM");
+            if (mode === "both") {
+                cy.contains("add a column with Payment or Pledge on each row").should("be.visible");
+            }
+            submit("back");
+        }
+    });
 });

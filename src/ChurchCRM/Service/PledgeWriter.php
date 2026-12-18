@@ -153,7 +153,7 @@ final class PledgeWriter
      * takes the next remaining row of its fund, in id order.
      *
      * @throws \InvalidArgumentException when the group does not exist
-     * @throws \DomainException when a row of the group is on a closed deposit
+     * @throws \DomainException when the group's deposit or the deposit it would move to is closed
      * @throws \UnexpectedValueException when a row id is not a row of this fund in the group
      */
     public function replace(string $groupKey, PledgeGroupInput $input): void
@@ -183,6 +183,9 @@ final class PledgeWriter
                 ->exists($con);
             if ($onClosedDeposit) {
                 throw new \DomainException(gettext('Cannot edit a payment in a closed deposit'));
+            }
+            if ($input->depositId !== null && DepositQuery::create()->filterById($input->depositId)->filterByClosed(true)->exists($con)) {
+                throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
 
             $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($existing));

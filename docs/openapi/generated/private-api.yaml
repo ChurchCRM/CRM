@@ -9,7 +9,7 @@ info:
   license:
     name: MIT
     url: 'https://opensource.org/licenses/MIT'
-  version: 7.9.0
+  version: 7.9.1
 servers:
   -
     url: '{scheme}://{host}{basePath}'
@@ -585,7 +585,7 @@ paths:
         '404':
           description: 'Pledge group not found'
         '409':
-          description: 'Deposit is closed — payment cannot be edited'
+          description: "The payment's deposit or the deposit it would move to is closed"
       security:
         -
           ApiKeyAuth: []
@@ -918,6 +918,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Finance role required'
+        '409':
+          description: 'Deposit is closed'
       security:
         -
           ApiKeyAuth: []
@@ -3116,6 +3118,17 @@ paths:
                   description: "Audience group (the event's non-attendee list is built from it). Without the global AddEvent right: only the event ministry's own pool group or a class linked to one of its teams. Omit the key to leave it unchanged; 0 clears it."
                   type: integer
                   nullable: true
+                LocationId:
+                  description: 'Active place from GET /events/places, or 0 for none. Omit the key to leave it unchanged.'
+                  type: integer
+                Room:
+                  description: 'Room inside the place, up to 100 characters'
+                  type: string
+                  nullable: true
+                URL:
+                  description: 'Link starting with http:// or https://'
+                  type: string
+                  nullable: true
               type: object
       responses:
         '200':
@@ -3128,7 +3141,7 @@ paths:
                   eventId: { description: 'ID of the new event', type: integer, example: 42 }
                 type: object
         '400':
-          description: 'Invalid event type, calendar ID or volunteer ministry'
+          description: 'Invalid event type, calendar ID, volunteer ministry, place, room or link'
         '401':
           description: Unauthorized
         '403':
@@ -3159,6 +3172,28 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  /api/events/places:
+    get:
+      tags:
+        - Calendar
+      summary: 'Active places an event can be held at'
+      operationId: getEventPlaces
+      responses:
+        '200':
+          description: 'Places, most used first'
+          content:
+            application/json:
+              schema:
+                properties:
+                  Places: { type: array, items: { properties: { Id: { type: integer }, Name: { type: string } }, type: object } }
+                type: object
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'AddEvents role or a managed volunteer ministry required'
+      security:
+        -
+          ApiKeyAuth: []
   '/api/events/{id}':
     get:
       tags:
@@ -3184,6 +3219,11 @@ paths:
                   Title: { type: string }
                   Start: { type: string, format: date-time }
                   End: { type: string, format: date-time }
+                  LocationId: { description: 'Place from /api/locations, or 0 for none', type: integer }
+                  Room: { description: 'Room inside the place', type: string, nullable: true }
+                  URL: { description: "The event's link, such as a livestream", type: string, nullable: true }
+                  PlaceName: { description: 'Place name, or empty', type: string }
+                  PlaceLabel: { description: 'Place name and room, or empty', type: string }
                   MinistryId: { description: 'Owning volunteer ministry (Volunteer v2), or null', type: integer, nullable: true }
                   MinistryName: { description: 'Name of the owning volunteer ministry, or null', type: string, nullable: true }
                 type: object
@@ -3239,6 +3279,17 @@ paths:
                   description: "Audience group (the event's non-attendee list is built from it). Without the global AddEvent right: only the event ministry's own pool group or a class linked to one of its teams. Omit the key to leave it unchanged; 0 clears it."
                   type: integer
                   nullable: true
+                LocationId:
+                  description: 'Active place from GET /events/places, or 0 for none. Omit the key to leave it unchanged.'
+                  type: integer
+                Room:
+                  description: 'Room inside the place, up to 100 characters'
+                  type: string
+                  nullable: true
+                URL:
+                  description: 'Link starting with http:// or https://'
+                  type: string
+                  nullable: true
               type: object
       responses:
         '200':
@@ -3250,7 +3301,7 @@ paths:
                   success: { type: boolean, example: true }
                 type: object
         '400':
-          description: 'Unknown volunteer ministry'
+          description: 'Unknown volunteer ministry, or an invalid place, room or link'
         '401':
           description: Unauthorized
         '403':
@@ -3468,6 +3519,17 @@ paths:
                   nullable: true
                 LinkedGroupId:
                   type: integer
+                  nullable: true
+                LocationId:
+                  description: 'Active place from GET /events/places, or 0 for none'
+                  type: integer
+                Room:
+                  description: 'Room inside the place, up to 100 characters'
+                  type: string
+                  nullable: true
+                URL:
+                  description: 'Link starting with http:// or https://'
+                  type: string
                   nullable: true
                 Inactive:
                   type: integer
@@ -4839,6 +4901,62 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  /api/families:
+    post:
+      tags:
+        - Families
+      summary: 'Create a family with its members, groups, properties, custom fields and a first note'
+      description: 'Used by the guided Add Family wizard. Everything is saved in one transaction; nothing is saved when any part is invalid. Group assignments need Manage Groups, a note needs Notes.'
+      operationId: createFamily
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - family
+                - members
+              properties:
+                family:
+                  properties: { name: { type: string, example: Smith }, homePhone: { type: string }, weddingDate: { type: string, format: date }, externalId: { type: string }, sendNewsletter: { type: boolean }, address1: { type: string }, address2: { type: string }, city: { type: string }, state: { type: string }, zip: { type: string }, country: { type: string }, secondAddress: { type: object } }
+                  type: object
+                members:
+                  type: array
+                  items: { properties: { firstName: { type: string }, lastName: { type: string }, roleId: { type: integer }, gender: { type: integer, enum: [0, 1, 2] }, birthDate: { type: string, format: date }, classificationId: { type: integer }, email: { type: string }, cellPhone: { type: string }, groups: { type: array, items: { properties: { groupId: { type: integer }, roleId: { type: integer } }, type: object } } }, type: object }
+                properties:
+                  type: array
+                  items: { properties: { propertyId: { type: integer }, value: { type: string } }, type: object }
+                customFields:
+                  type: object
+                note:
+                  properties: { text: { type: string }, private: { type: boolean } }
+                  type: object
+                addToCart:
+                  type: boolean
+              type: object
+      responses:
+        '201':
+          description: 'Family created'
+          content:
+            application/json:
+              schema:
+                properties:
+                  family: { properties: { id: { type: integer }, url: { type: string } }, type: object }
+                type: object
+        '400':
+          description: 'Validation errors keyed by field path'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message: { type: string }
+                  errors: { type: object }
+                type: object
+        '403':
+          description: 'Add Records permission or CSRF token missing'
+      security:
+        -
+          ApiKeyAuth: []
   '/api/person/{personId}/why-came':
     get:
       tags:
@@ -5482,6 +5600,109 @@ paths:
                   PreFamilyId: { type: integer }
                   NextFamilyId: { type: integer }
                 type: object
+      security:
+        -
+          ApiKeyAuth: []
+  '/api/family/{familyId}/relationships':
+    get:
+      tags:
+        - Families
+      summary: 'List the families related to this family'
+      parameters:
+        -
+          name: familyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'Related families sorted by name. `type` names the related family as seen from this family (`parent`, `child`, `sibling`, `extended`, `previous_household`, `new_household`, `other`).'
+          content:
+            application/json:
+              schema:
+                properties:
+                  relationships: { type: array, items: { properties: { id: { description: 'Relationship ID', type: integer }, familyId: { type: integer }, familyName: { type: string }, type: { type: string }, typeLabel: { type: string }, active: { type: boolean }, uri: { type: string } }, type: object } }
+                type: object
+        '403':
+          description: 'Access denied'
+        '404':
+          description: 'Family not found'
+      security:
+        -
+          ApiKeyAuth: []
+    post:
+      tags:
+        - Families
+      summary: 'Link another family to this family (EditRecords role required)'
+      parameters:
+        -
+          name: familyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - relatedFamilyId
+                - type
+              properties:
+                relatedFamilyId:
+                  type: integer
+                type:
+                  description: 'The related family as seen from this family'
+                  type: string
+                  enum: [parent, child, sibling, extended, previous_household, new_household, other]
+              type: object
+      responses:
+        '201':
+          description: 'Link created'
+          content:
+            application/json:
+              schema:
+                properties:
+                  id: { description: 'Relationship ID', type: integer }
+                type: object
+        '400':
+          description: 'Unknown type, or the family linked to itself'
+        '403':
+          description: 'EditRecords role required'
+        '404':
+          description: 'Family or related family not found'
+        '409':
+          description: 'The two families are already related'
+      security:
+        -
+          ApiKeyAuth: []
+  '/api/family/{familyId}/relationships/{relationshipId}':
+    delete:
+      tags:
+        - Families
+      summary: 'Remove a link between this family and another (EditRecords role required)'
+      parameters:
+        -
+          name: familyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        -
+          name: relationshipId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: 'Link removed'
+        '403':
+          description: 'EditRecords role required'
+        '404':
+          description: 'Family not found, or no such link on this family'
       security:
         -
           ApiKeyAuth: []
@@ -12699,6 +12920,36 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  /admin/api/import/csv/discard:
+    post:
+      tags:
+        - Import
+      summary: "Delete this session's uploaded people file when the import is started over"
+      responses:
+        '200':
+          description: 'Uploaded file deleted'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required'
+      security:
+        -
+          ApiKeyAuth: []
+  /admin/api/import/roster/discard:
+    post:
+      tags:
+        - Import
+      summary: "Delete this session's uploaded roster file when the import is started over"
+      responses:
+        '200':
+          description: 'Uploaded file deleted'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required'
+      security:
+        -
+          ApiKeyAuth: []
   /admin/api/import/csv/preview-groups:
     post:
       tags:
@@ -12725,7 +12976,7 @@ paths:
               type: object
       responses:
         '200':
-          description: 'Possible duplicate people, new groups, unresolved rows, group matches, and new people whose name already exists'
+          description: 'Possible duplicate people, new groups, unresolved rows, group matches, new people whose name already exists, and rows whose group role the group does not have (unknownRoles)'
         '400':
           description: 'Invalid upload token, mapping or group type'
         '401':
@@ -12767,7 +13018,7 @@ paths:
               type: object
       responses:
         '200':
-          description: 'Per-group counts, new groups, unresolved group rows, unmatched people and skipped Teacher rows (blockedTeachers)'
+          description: 'Per-group counts, new groups, unresolved group rows, unmatched people, skipped Teacher rows (blockedTeachers) and rows whose group role the group does not have (unknownRoles)'
         '400':
           description: 'Invalid upload token, mapping, group type or selected person'
         '401':
@@ -13278,6 +13529,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Forbidden — Admin role required, or the CSRF token is missing'
+        '409':
+          description: 'This installation runs in a container; update by replacing the image'
       security:
         -
           ApiKeyAuth: []
@@ -13307,6 +13560,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Forbidden — Admin role required, or the CSRF token is missing'
+        '409':
+          description: 'This installation runs in a container; update by replacing the image'
         '500':
           description: 'Error applying upgrade'
       security:

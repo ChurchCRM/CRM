@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\UserService;
@@ -41,6 +42,7 @@ $app->group('/public/user', function (RouteCollectorProxy $group): void {
  *         )
  *     ),
  *     @OA\Response(response=401, description="Invalid username or password. Unknown, locked and throttled accounts get the same answer."),
+ *     @OA\Response(response=403, description="Credentials are valid, but the account must first change its password or set up two-factor authentication. No key is returned."),
  *     @OA\Response(
  *         response=202,
  *         description="Password valid but 2FA verification required",
@@ -126,6 +128,13 @@ function userLogin(Request $request, Response $response, array $args): Response
     $key = $user->issueApiKey();
     $user->setFailedLogins(0);
     $user->save();
+
+    $forcedStep = LocalAuthentication::forcedStepPath($user);
+    if ($forcedStep !== null) {
+        $logger->warning('API login refused: account must finish a forced step', $logCtx + ['step' => $forcedStep]);
+
+        return SlimUtils::renderErrorJSON($response, LocalAuthentication::forcedStepMessage($forcedStep), [], 403, null, $request);
+    }
 
     return SlimUtils::renderJSON($response, ['apiKey' => $key]);
 }

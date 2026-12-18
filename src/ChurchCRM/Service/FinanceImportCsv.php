@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Utils\CsvDelimiter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use InvalidArgumentException;
@@ -55,15 +56,13 @@ final class FinanceImportCsv
         try {
             fwrite($stream, str_starts_with($csv, "\xEF\xBB\xBF") ? substr($csv, 3) : $csv);
             rewind($stream);
-            $headers = fgetcsv($stream, separator: ',', escape: '');
-            $separator = ',';
-            if (count($headers ?: []) < 2) {
-                rewind($stream);
-                $separator = "\t";
-                $headers = fgetcsv($stream, separator: $separator, escape: '');
-            }
+            $separator = CsvDelimiter::detect($csv);
+            $headers = fgetcsv($stream, separator: $separator, escape: '');
             $columns = count($headers ?: []);
-            if ($columns < 2 || $columns > 80) {
+            if ($columns < 2) {
+                throw new InvalidArgumentException(gettext('The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.'));
+            }
+            if ($columns > 80) {
                 throw new InvalidArgumentException(gettext('The first row must have between 2 and 80 column headings.'));
             }
 

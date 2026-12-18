@@ -87,7 +87,7 @@ $getKioskFromCookie = function () use ($Kiosk): ?KioskDevice {
 };
 
 // Create app (no container needed - Slim 4 works fine without one)
-$app = AppFactory::create();
+$GLOBALS['app'] = $app = AppFactory::create();
 $app->setBasePath($basePath);
 
 $app->addBodyParsingMiddleware();
