@@ -63,6 +63,7 @@ const TEST_WORKFLOWS = [
     '.github/workflows/build-test-package.yml',
     '.github/workflows/build-test-full.yml',
     '.github/workflows/test-root-suite.yml',
+    '.github/workflows/quick-cypress.yml',
 ];
 
 // PHP test files: the build job's fast regressions and the tooling tests in
@@ -78,7 +79,7 @@ const PHP_TEST = [
 ];
 const PHP_INTEGRATION = ['tests/php/integration/**'];
 
-const CYPRESS_GROUPS = ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const CYPRESS_GROUPS = ['cypress'];
 
 function globToRegExp(glob) {
     let source = '';

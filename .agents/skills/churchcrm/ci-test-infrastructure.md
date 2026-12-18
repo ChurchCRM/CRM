@@ -21,7 +21,7 @@ Commands, setup and package layout: [`tests/php/README.md`](../../../tests/php/R
 
 ## Pipeline
 
-`build` runs first: `npm run lint`, the PHP integration tests, then packaging, so a failure stops the run before the app is built. Every test job needs it. It uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The root API, Admin UI and Staff UI jobs call `test-root-suite.yml`. `test-summary` links results and timings and fails when a required group does not pass. A `changes` job (`scripts/ci/quick-changes.js`) classifies each quick run's diff: a PHP-test-only change skips the Cypress groups and Semgrep (the MariaDB integration group runs only when an integration test changed), a change only to files the suite neither runs nor ships skips the build and every test group, and anything unclassified runs full.
+`build` runs first: `npm run lint`, the PHP integration tests, then packaging, so a failure stops the run before the app is built. Every test job needs it. It uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The `cypress` job calls `quick-cypress.yml`, which runs the API, Admin UI and Staff UI groups through `test-root-suite.yml` plus the setup wizard. `test-summary` links results and timings and fails when a required group does not pass. A `changes` job (`scripts/ci/quick-changes.js`) classifies each quick run's diff: a PHP-test-only change skips the Cypress groups and Semgrep (the MariaDB integration group runs only when an integration test changed), a change only to files the suite neither runs nor ships skips the build and every test group, and anything unclassified runs full.
 
 Every pull request starts quick CI, so `test-summary` (the required check) always reports. The `changes` job (`scripts/ci/quick-changes.js`) skips the build and test groups a change cannot affect; a change only to files outside the shipped zip and the suites (docs, agent files, hooks, translations) runs neither. A bot-opened terms PR starts no workflows, so `locale-generate-terms.yml` reports `test-summary` on it. On push, `paths:` skips files the suite neither runs nor ships. A new path that is neither tested nor shipped goes in that `paths:` list and in `NO_APP`.
 
@@ -33,7 +33,7 @@ The organization runs 20 Actions jobs at once. Under that cap, total job-minutes
 
 | Workflow | Peak jobs | Superseded runs |
 |---|---|---|
-| Quick (`build-test-package.yml`) | 12 | A new PR head (or marking a draft ready) cancels the older run. `master` finishes the running build and keeps only the newest pending one |
+| Quick (`build-test-package.yml`) | 12 | A new PR head (or marking a draft ready) cancels the older run. `master` finishes the running build and keeps only the newest pending one. The `cypress` job holds one of two lanes (`quick-cypress-lane-0/1`; master has its own), so two pull requests run Cypress at a time and the rest wait in arrival order; `changes`, `build`, integration and Semgrep run unqueued |
 | Full (`build-test-full.yml`) | 8 | A newer dispatch on a branch or push to `release/**` cancels the older run. `master` runs finish |
 
 - A shard runs about 25 minutes of specs on about 2 minutes of setup. Add a shard when the slowest one nears 35 minutes; its timeout is 45.

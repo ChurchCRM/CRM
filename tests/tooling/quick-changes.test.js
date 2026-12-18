@@ -38,10 +38,7 @@ test('translation, docs and agent changes skip every test group', () => {
     assert.deepEqual(skipGroups(result), [
         'build',
         'php-integration-mariadb',
-        'test-api-root',
-        'test-admin-ui-root',
-        'test-staff-ui-root',
-        'test-new-system',
+        'cypress',
     ]);
 });
 
@@ -76,20 +73,14 @@ test('PHP test changes skip Cypress; integration runs only for integration tests
     assert.equal(unit.runIntegration, false);
     assert.deepEqual(skipGroups(unit), [
         'php-integration-mariadb',
-        'test-api-root',
-        'test-admin-ui-root',
-        'test-staff-ui-root',
-        'test-new-system',
+        'cypress',
     ]);
 
     const integration = classify(['tests/php/integration/Service/DepositTest.php', 'locale/terms/a.po']);
     assert.equal(integration.class, 'php-tests');
     assert.equal(integration.runIntegration, true);
     assert.deepEqual(skipGroups(integration), [
-        'test-api-root',
-        'test-admin-ui-root',
-        'test-staff-ui-root',
-        'test-new-system',
+        'cypress',
     ]);
 });
 

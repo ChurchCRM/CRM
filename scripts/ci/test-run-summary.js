@@ -131,8 +131,8 @@ function readCypressFailures(directory) {
     return failures.sort((a, b) => `${a.spec} ${a.test}`.localeCompare(`${b.spec} ${b.test}`));
 }
 
-const required = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
-const cypressGroups = ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const required = ['build', 'php-integration-mariadb', 'cypress'];
+const cypressGroups = ['cypress'];
 
 function check(needs, skipGroups = [], draftPR = false) {
     const requiredGroups = required;
