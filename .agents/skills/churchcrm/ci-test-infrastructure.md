@@ -27,6 +27,10 @@ Every pull request starts quick CI, so `test-summary` (the required check) alway
 
 Pull requests run the suite at the site root. The full CI workflow runs it at the root and under `/churchcrm`, plus the setup wizard, the locale sweep and the upgrade matrix, twice a day. A scheduled run ends green without testing when every file changed since the last successful run is one `build-test-package.yml` ignores on push; a failed run is never the baseline, and manual and release runs always test. Shard counts and matrix cells live in `.github/workflows/build-test-package.yml` and `build-test-full.yml`; read them there.
 
+## Master runner
+
+While the repository variable `MASTER_CI_RUNNER` is `crm-local`, quick CI for a push to `master` runs on one self-hosted Linux runner; every other event stays GitHub-hosted. One runner takes the jobs one at a time, so a master run takes the sum of its jobs. Delete the variable to use hosted runners again, for example when the machine is off; runs already queued for it need a cancel and re-run. The runner refuses any job except quick CI on a `master` push, so keep jobs for other events off its label.
+
 ## Concurrency budget
 
 The organization runs 20 Actions jobs at once. Under that cap, total job-minutes set the queue.

@@ -71,6 +71,10 @@ on:
     # A manual dispatch always runs the full suite.
 
 jobs:
+  # Every job here and in quick-cypress.yml and test-root-suite.yml is
+  # GitHub-hosted, except on a master push while the repository variable
+  # MASTER_CI_RUNNER names a self-hosted label (crm-local). Delete the variable
+  # to send master back to hosted runners.
   # One run holds at most 12 of the organization's 20 job slots (changes,
   # build, MariaDB integration, 6 Cypress shards, the setup wizard, Semgrep,
   # summary), so two runs fit side by side. Fewer, longer shards spend less
@@ -83,7 +87,7 @@ jobs:
   # Draft PRs run the same jobs except the Cypress groups (the four test-*
   # jobs): those wait for ready_for_review, which starts a fresh full run.
   changes:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.MASTER_CI_RUNNER || 'ubuntu-24.04' }}
     permissions:
       contents: read
       pull-requests: read
@@ -119,7 +123,7 @@ jobs:
     permissions:
       contents: read
       packages: read
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.MASTER_CI_RUNNER || 'ubuntu-24.04' }}
     env:
       CYPRESS_INSTALL_BINARY: '0'
     steps:
@@ -245,7 +249,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.MASTER_CI_RUNNER || 'ubuntu-24.04' }}
     env:
       CYPRESS_INSTALL_BINARY: '0'
     steps:
@@ -310,7 +314,7 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.run_semgrep == 'true' }}
     timeout-minutes: 20
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.MASTER_CI_RUNNER || 'ubuntu-24.04' }}
     permissions:
       contents: read
       security-events: write
@@ -352,7 +356,7 @@ jobs:
     # Draft PRs get a summary too: the check excuses the Cypress groups there
     # (DRAFT_PR below) and requires everything else that ran.
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.MASTER_CI_RUNNER || 'ubuntu-24.04' }}
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
