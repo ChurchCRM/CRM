@@ -182,6 +182,14 @@ describe("Add Family wizard", () => {
                     .and("contain.text", `${smallMoneyName}: 1,23`)
                     .and("contain.text", `${largeMoneyName}: 1.234,56`);
             });
+            for (const theme of ["light", "dark"]) {
+                for (const width of [1440, 820, 390]) {
+                    cy.viewport(width, 1000);
+                    cy.document().then((doc) => doc.documentElement.setAttribute("data-bs-theme", theme));
+                    cy.get("#wizard-review").should("be.visible");
+                    cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(width));
+                }
+            }
 
             cy.get("#wizard-create").click();
             cy.wait("@createCustomFamily").then(({ response }) => {
