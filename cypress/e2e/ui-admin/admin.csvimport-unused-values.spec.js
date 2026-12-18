@@ -61,6 +61,7 @@ describe("People import reports values it could not use", () => {
         cy.wait("@execute").then(({ response }) => {
             expect(response.statusCode).to.eq(200);
             expect(response.body.imported).to.eq(4);
+            expect(response.body.unusedValuesTotal).to.eq(7);
         });
 
         cy.get("#summary-card").should("be.visible");

@@ -1783,7 +1783,6 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 'skipped' => $skips + ($withGroups ? GroupImportService::skipReasons($groupSummary) : []),
                 'notes' => ['updated' => $updated, 'keptSeparate' => $keptSeparate],
                 'unusedValues' => $unused->items,
-            'unusedValuesTotal' => $unused->total,
                 'unusedValuesTotal' => $unused->total,
             ]);
             $con->commit();
@@ -1821,6 +1820,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             'skipped'  => array_sum($skips),
             'families' => count($createdFamilyIds),
             'unusedValues' => $unused->items,
+            'unusedValuesTotal' => $unused->total,
         ] + $groupSummary + ($duplicates === [] ? [] : [
             'duplicatesFound' => count($duplicates),
             'duplicatesUsedExisting' => count(array_filter($decisions, static fn (?int $id): bool => $id !== null)),
