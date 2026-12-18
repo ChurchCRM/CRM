@@ -3,6 +3,7 @@
 namespace ChurchCRM;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -613,14 +614,6 @@ class Bootstrapper
             '/session/begin',
             '/session/end',
             '/session/two-factor',
-            '/account/password',
-            '/account/2fa',
-            '/api/user/current/2fa-status',
-            '/api/user/current/refresh2fasecret',
-            '/api/user/current/refresh2farecoverycodes',
-            '/api/user/current/remove2fasecret',
-            '/api/user/current/2fa/confirm',
-            '/api/user/current/test2FAEnrollmentCode',
             '/login',
         ];
         foreach ($allowed as $suffix) {
@@ -628,8 +621,36 @@ class Bootstrapper
                 return true;
             }
         }
+        if (str_starts_with($path, $root . '/external/system/db-upgrade/download/')) {
+            return true;
+        }
 
-        return str_starts_with($path, $root . '/external/system/db-upgrade/download/');
+        // Credential changes wait until the cutover finishes, so a rollback snapshot stays valid.
+        // An administrator who must change a password or enroll in 2FA before anything else still can.
+        return self::cutoverForcedCredentialStep($path, $root);
+    }
+
+    private static function cutoverForcedCredentialStep(string $path, string $root): bool
+    {
+        try {
+            if (!AuthenticationManager::validateUserSessionIsActive(false)) {
+                return false;
+            }
+            $forced = LocalAuthentication::forcedStepPath(AuthenticationManager::getCurrentUser());
+        } catch (\Throwable) {
+            return false;
+        }
+        if ($forced === null) {
+            return false;
+        }
+        $relative = substr($path, strlen($root));
+        if ($forced === LocalAuthentication::STAFF_PASSWORD_PATH) {
+            return $relative === LocalAuthentication::STAFF_PASSWORD_PATH;
+        }
+
+        return $forced === LocalAuthentication::STAFF_TWO_FACTOR_PATH
+            && ($relative === LocalAuthentication::STAFF_TWO_FACTOR_PATH
+                || str_starts_with($relative, '/api/user/current/'));
     }
 
     /**

@@ -170,6 +170,12 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
             return $redirectToWizard($response);
         }
 
+        // A ChurchInfo move still owes its importer the imported record counts.
+        // The progress page renders that report and then drops the move marker.
+        if (!empty($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY])) {
+            return $redirectToWizard($response);
+        }
+
         return $response
             ->withHeader('Cache-Control', 'no-store')
             ->withHeader('Location', SystemURLs::getRootPath() . '/session/end')

@@ -9,8 +9,8 @@ use ChurchCRM\Backup\BackupJob;
 use ChurchCRM\Backup\BackupType;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Utils\LoggerUtils;
-use Propel\Runtime\Propel;
 
 /**
  * Backup, owner, and cutover for the release that does not upgrade itself.
@@ -120,18 +120,11 @@ final class CutoverWizard
     private function legacyAdmin(User $user): bool
     {
         try {
-            $connection = Propel::getConnection();
-            $count = $connection->query(
-                "SELECT COUNT(*) FROM information_schema.COLUMNS
-                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_usr' AND COLUMN_NAME = 'usr_Admin'"
-            )->fetchColumn();
-            if ((int) $count !== 1) {
-                return false;
-            }
-            $statement = $connection->prepare('SELECT usr_Admin FROM user_usr WHERE usr_per_ID = ?');
-            $statement->execute([(int) $user->getId()]);
-
-            return (int) $statement->fetchColumn() === 1;
+            // usr_Admin is not mapped, so filter through the query helper the frozen script uses.
+            return UserQuery::create()
+                ->filterById((int) $user->getId())
+                ->filterByAdmin(true)
+                ->count() === 1;
         } catch (\Throwable) {
             return false;
         }
