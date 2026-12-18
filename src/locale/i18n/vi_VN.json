@@ -7873,5 +7873,22 @@
   "Same email address: {{value}}": "Cùng địa chỉ email: {{value}}",
   "Same phone number: {{value}}": "Cùng số điện thoại: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Lợi thế là bất cứ thứ gì người tặng nhận lại được cho món quà, chẳng hạn như một bữa tối, vé sự kiện hoặc hàng hóa.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Hãy để trống ô này nếu bất kỳ món quà nào đi kèm một lợi thế như vậy, hoặc là hàng hóa, cổ phần hay dịch vụ thay vì tiền."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Hãy để trống ô này nếu bất kỳ món quà nào đi kèm một lợi thế như vậy, hoặc là hàng hóa, cổ phần hay dịch vụ thay vì tiền.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Biên lai đã hủy sẽ không được cấp lại. Hãy tải xuống bản gốc của nó để lưu hồ sơ, hoặc đưa cho nhà tài trợ bản thay thế.",
+  "A registration can include at most %d family members.": "Một đăng ký có thể bao gồm tối đa %d thành viên gia đình.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Hãy yêu cầu nhà cung cấp lưu trữ của bạn MySQL %1$s+ hoặc MariaDB %2$s+, các phiên bản được khuyến nghị.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Không thể xóa đợt gây quỹ: %d số người mua vẫn đang được chỉ định. Hãy xóa các số người mua trước.",
+  "Copy downloaded.": "Đã tải xuống bản sao.",
+  "Copy this address now. It cannot be shown again.": "Hãy sao chép địa chỉ này ngay bây giờ. Nó không thể được hiển thị lại.",
+  "Download Copy": "Tải xuống bản sao",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Dành cho nhà tài trợ: mọi trang đều được đánh dấu là bản sao, không phải biên lai thứ hai.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Bản gốc này có các trường biểu mẫu hoặc chú thích mà bản sao sẽ bỏ sót. Thay vào đó, hãy đưa cho nhà tài trợ bản in của bản gốc.",
+  "Too many registrations from this IP address": "Quá nhiều đăng ký từ địa chỉ IP này",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Địa chỉ lịch của bạn không thể được hiển thị lại. Để nhận địa chỉ mới, hãy đặt lại liên kết. Địa chỉ cũ sẽ ngừng hoạt động ngay lập tức.",
+  "Related families": "Các gia đình liên quan",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Đối với những người trong một nhóm, hãy mở nhóm đó và xuất danh sách thành viên của nhóm dưới dạng tệp CSV.",
+  "History such as tags and attendance cannot be imported from this screen.": "Không thể nhập lịch sử như thẻ và điểm danh từ màn hình này.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Số tài khoản đã đăng nhập trong 30 ngày qua, dưới dạng khoảng (1, 2-5, 6+)",
+  "Split across %d funds": "Được chia cho %d quỹ",
+  "Understand team size": "Tìm hiểu quy mô đội"
 }

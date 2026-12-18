@@ -8088,5 +8088,22 @@
   "Same email address: {{value}}": "نفس عنوان البريد الإلكتروني: {{value}}",
   "Same phone number: {{value}}": "نفس رقم الهاتف: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "الميزة هي أي شيء حصل عليه المتبرع في مقابل العطية، مثل عشاء أو تذكرة فعالية أو بضائع.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "اترك هذا الخيار دون تحديد إذا كانت أي عطية مصحوبة بواحدة من هذه، أو كانت سلعًا أو أسهمًا أو خدمات بدلاً من المال."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "اترك هذا الخيار دون تحديد إذا كانت أي عطية مصحوبة بواحدة من هذه، أو كانت سلعًا أو أسهمًا أو خدمات بدلاً من المال.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "الإيصال الملغى لا يُسلَّم مرة أخرى. نزّلوا أصله لسجلاتكم، أو أعطوا المتبرع بديله.",
+  "A registration can include at most %d family members.": "يمكن أن يضم التسجيل %d من أعضاء العائلة كحد أقصى.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "اطلبوا من مضيفكم MySQL %1$s+ أو MariaDB %2$s+، وهما الإصداران الموصى بهما.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "لا يمكن حذف جمع التبرعات: ما زال %d من أرقام المشترين مخصصين. امسحوا أرقام المشترين أولاً.",
+  "Copy downloaded.": "تم تنزيل النسخة.",
+  "Copy this address now. It cannot be shown again.": "انسخوا هذا العنوان الآن. لا يمكن إظهاره مرة أخرى.",
+  "Download Copy": "تحميل النسخة",
+  "For the donor: every page is marked as a copy, not a second receipt.": "للمتبرع: كل صفحة موسومة بأنها نسخة، وليست إيصالاً ثانياً.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "يحتوي هذا الأصل على حقول نموذج أو تعليقات قد تحذفها النسخة. أعطوا المتبرع نسخة مطبوعة من الأصل بدلاً من ذلك.",
+  "Too many registrations from this IP address": "عدد كبير جداً من التسجيلات من عنوان IP هذا",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "لا يمكن إظهار عنوان التقويم الخاص بكم مرة أخرى. للحصول على عنوان جديد، أعيدوا تعيين الرابط. يتوقف العنوان القديم عن العمل فوراً.",
+  "Related families": "الأسر ذات الصلة",
+  "For the people in a group, open that group and export its member list as a CSV file.": "للأشخاص في مجموعة، افتحوا تلك المجموعة وصدّروا قائمة أعضائها كملف CSV.",
+  "History such as tags and attendance cannot be imported from this screen.": "لا يمكن استيراد السجل مثل الوسوم والحضور من هذه الشاشة.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "عدد الحسابات التي سجّلت الدخول خلال آخر 30 يومًا، كنطاق (1, 2-5, 6+)",
+  "Split across %d funds": "مقسّم على %d صناديق",
+  "Understand team size": "فهم حجم الفريق"
 }

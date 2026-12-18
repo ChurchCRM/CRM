@@ -7916,5 +7916,22 @@
   "Same email address: {{value}}": "Samma e-postadress: {{value}}",
   "Same phone number: {{value}}": "Samma telefonnummer: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "En förmån är allt som givaren fick tillbaka för gåvan, till exempel en middag, en biljett till ett evenemang eller varor.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lämna detta omarkerat om någon gåva kom med något sådant, eller om det var varor, aktier eller tjänster i stället för pengar."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lämna detta omarkerat om någon gåva kom med något sådant, eller om det var varor, aktier eller tjänster i stället för pengar.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Ett annullerat kvitto ges inte ut igen. Ladda ner originalet för din dokumentation, eller ge donatorn dess ersättningskvitto.",
+  "A registration can include at most %d family members.": "En registrering kan omfatta högst %d familjemedlemmar.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Be din värd om MySQL %1$s+ eller MariaDB %2$s+, de rekommenderade versionerna.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Det går inte att ta bort insamlingen: %d köparnummer är fortfarande tilldelade. Rensa köparnumren först.",
+  "Copy downloaded.": "Kopian nedladdad.",
+  "Copy this address now. It cannot be shown again.": "Kopiera den här adressen nu. Den kan inte visas igen.",
+  "Download Copy": "Ladda ner kopia",
+  "For the donor: every page is marked as a copy, not a second receipt.": "För donatorn: varje sida är märkt som en kopia, inte som ett andra kvitto.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Detta original har formulärfält eller anteckningar som en kopia skulle utelämna. Ge i stället donatorn en utskrift av originalet.",
+  "Too many registrations from this IP address": "För många registreringar från den här IP-adressen",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Din kalenderadress kan inte visas igen. För att få en ny, återställ länken. Den gamla adressen slutar fungera direkt.",
+  "Related families": "Besläktade familjer",
+  "For the people in a group, open that group and export its member list as a CSV file.": "För personerna i en grupp, öppna den gruppen och exportera dess medlemslista som en CSV-fil.",
+  "History such as tags and attendance cannot be imported from this screen.": "Historik som taggar och närvaro kan inte importeras från den här skärmen.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Antal konton som har loggat in under de senaste 30 dagarna, som ett intervall (1, 2-5, 6+)",
+  "Split across %d funds": "Uppdelat på %d fonder",
+  "Understand team size": "Förstå teamstorlek"
 }

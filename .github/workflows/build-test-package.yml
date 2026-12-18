@@ -489,46 +489,6 @@ jobs:
       if: always()
       run: npm run docker:ci:new-system:down
 
-  # The merge queue's targeted Cypress subset. These two jobs are the only
-  # Cypress a queue build runs: the classifier returns run_cypress=false for
-  # merge_group, so the full groups above skip, and test-summary
-  # requires these instead (scripts/ci/test-run-summary.js). Each job runs
-  # a merge config whose specPattern is narrowed to one collision area:
-  # sign-in and session plus the people and family editors
-  # (docker-ui-merge.config.ts), and CSV import
-  # (docker-admin-merge.config.ts). The narrowing lives in the config, not
-  # the spec input: the run-cypress-tests action omits --spec whenever
-  # SPLIT is set, so the config's specPattern is the selection that
-  # applies; the spec input below only documents the same set. One shard
-  # each: this is a smoke gate on the merged result, not a second full
-  # suite — the full groups gate the pull request before it queues and
-  # run again on master after the merge.
-  test-merge-ui-subset:
-    name: Merge queue subset / UI (session, people and family editors)
-    needs: [build, changes]
-    if: ${{ github.event_name == 'merge_group' }}
-    uses: ./.github/workflows/test-root-suite.yml
-    with:
-      php-version: '8.4'
-      test-name: merge-ui-subset
-      config-file: cypress/configs/docker-ui-merge.config.ts
-      spec: cypress/e2e/ui/session/**/*.spec.js,cypress/e2e/ui/people/people.editor-*.spec.js,cypress/e2e/ui/people/person.editor-*.spec.js,cypress/e2e/ui/family/family.editor-*.spec.js
-      shard-total: 1
-      shard-index: '0'
-
-  test-merge-admin-subset:
-    name: Merge queue subset / Admin UI (CSV import)
-    needs: [build, changes]
-    if: ${{ github.event_name == 'merge_group' }}
-    uses: ./.github/workflows/test-root-suite.yml
-    with:
-      php-version: '8.4'
-      test-name: merge-admin-subset
-      config-file: cypress/configs/docker-admin-merge.config.ts
-      spec: cypress/e2e/ui-admin/admin.csvimport*.spec.js,cypress/e2e/ui-admin/admin.import-*.spec.js
-      shard-total: 1
-      shard-index: '0'
-
   # Semgrep lives here instead of its own workflow (Actions audit item 4):
   # security-analysis.yml keeps only the weekly scheduled scan and manual
   # dispatches, so a PR no longer starts a second workflow run for one job.
@@ -574,7 +534,7 @@ jobs:
           wait-for-processing: true
 
   test-summary:
-    needs: [build, changes, php-integration-mariadb, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system, test-merge-ui-subset, test-merge-admin-subset]
+    needs: [build, changes, php-integration-mariadb, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
     # Not always(): a superseded run ends without taking another slot.
     # Draft PRs get a summary too: the check excuses the Cypress groups there
     # (DRAFT_PR below) and requires everything else that ran.

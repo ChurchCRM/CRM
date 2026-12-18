@@ -7916,5 +7916,22 @@
   "Same email address: {{value}}": "Ugyanaz az e-mail cím: {{value}}",
   "Same phone number: {{value}}": "Ugyanaz a telefonszám: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Előny minden, amit az adományozó az ajándékért cserébe kapott, például vacsora, rendezvényjegy vagy áru.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Hagyja ezt jelöletlenül, ha bármelyik ajándékhoz járt ilyen, vagy ha pénz helyett árukról, részvényekről vagy szolgáltatásokról volt szó."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Hagyja ezt jelöletlenül, ha bármelyik ajándékhoz járt ilyen, vagy ha pénz helyett árukról, részvényekről vagy szolgáltatásokról volt szó.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "A törölt nyugta nem állítható ki újra. Töltse le az eredetijét a nyilvántartásához, vagy adja át az adományozónak a pótlását.",
+  "A registration can include at most %d family members.": "Egy regisztráció legfeljebb %d családtagot tartalmazhat.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Kérje a kiszolgálójától az ajánlott verziókat: MySQL %1$s+ vagy MariaDB %2$s+.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Az adománygyűjtés nem törölhető: még %d vevőszám van hozzárendelve. Előbb törölje a vevőszámokat.",
+  "Copy downloaded.": "A másolat letöltve.",
+  "Copy this address now. It cannot be shown again.": "Másolja le ezt a címet most. Nem jeleníthető meg újra.",
+  "Download Copy": "Másolat letöltése",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Az adományozónak: minden oldal másolatként van megjelölve, nem második nyugtaként.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Ez az eredeti olyan űrlapmezőket vagy megjegyzéseket tartalmaz, amelyeket egy másolat kihagyna. Adja át inkább az adományozónak az eredeti nyomtatott példányát.",
+  "Too many registrations from this IP address": "Túl sok regisztráció erről az IP-címről",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "A naptárcíme nem jeleníthető meg újra. Új címhez állítsa vissza a hivatkozást. A régi cím azonnal megszűnik működni.",
+  "Related families": "Kapcsolódó családok",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Egy csoportban lévő személyek esetén nyissa meg azt a csoportot, és exportálja a taglistáját CSV-fájlként.",
+  "History such as tags and attendance cannot be imported from this screen.": "Az olyan előzmények, mint a címkék és a jelenlét, nem importálhatók erről a képernyőről.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Az elmúlt 30 napban bejelentkezett fiókok száma, tartományként megadva (1, 2-5, 6+)",
+  "Split across %d funds": "%d alap között felosztva",
+  "Understand team size": "A csapat méretének megértése"
 }

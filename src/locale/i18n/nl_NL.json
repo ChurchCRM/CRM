@@ -7916,5 +7916,22 @@
   "Same email address: {{value}}": "Zelfde e-mailadres: {{value}}",
   "Same phone number: {{value}}": "Zelfde telefoonnummer: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Een voordeel is alles wat de donateur voor de gift terugkreeg, zoals een diner, een ticket voor een evenement of handelswaar.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Laat dit ongemarkeerd als een gift met zoiets kwam, of als het goederen, aandelen of diensten waren in plaats van geld."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Laat dit ongemarkeerd als een gift met zoiets kwam, of als het goederen, aandelen of diensten waren in plaats van geld.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Een geannuleerde kwitantie wordt niet opnieuw afgegeven. Download het origineel voor uw administratie, of geef de schenker het vervangende exemplaar.",
+  "A registration can include at most %d family members.": "Een registratie kan maximaal %d gezinsleden omvatten.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Vraag uw host om MySQL %1$s+ of MariaDB %2$s+, de aanbevolen versies.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Kan fundraiser niet verwijderen: %d kopersnummers zijn nog toegewezen. Wis eerst de kopersnummers.",
+  "Copy downloaded.": "Kopie gedownload.",
+  "Copy this address now. It cannot be shown again.": "Kopieer dit adres nu. Het kan niet opnieuw worden weergegeven.",
+  "Download Copy": "Kopie downloaden",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Voor de schenker: elke pagina is gemarkeerd als een kopie, niet als een tweede kwitantie.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Dit origineel bevat formuliervelden of aantekeningen die een kopie zou weglaten. Geef de schenker in plaats daarvan een afdruk van het origineel.",
+  "Too many registrations from this IP address": "Te veel registraties vanaf dit IP-adres",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Uw kalenderadres kan niet opnieuw worden weergegeven. Reset de link om een nieuw adres te krijgen. Het oude adres werkt meteen niet meer.",
+  "Related families": "Verwante gezinnen",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Open voor de personen in een groep die groep en exporteer de ledenlijst als CSV-bestand.",
+  "History such as tags and attendance cannot be imported from this screen.": "Geschiedenis zoals tags en opkomst kan niet vanuit dit scherm worden geïmporteerd.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Aantal accounts dat in de afgelopen 30 dagen is ingelogd, als bereik (1, 2-5, 6+)",
+  "Split across %d funds": "Verdeeld over %d fondsen",
+  "Understand team size": "Teamgrootte begrijpen"
 }

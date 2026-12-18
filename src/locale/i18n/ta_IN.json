@@ -7916,5 +7916,22 @@
   "Same email address: {{value}}": "அதே மின்னஞ்சல் முகவரி: {{value}}",
   "Same phone number: {{value}}": "அதே தொலைபேசி எண்: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "ஒரு நன்மை என்பது இரவு உணவு, ஒரு நிகழ்வுக்கான டிக்கெட் அல்லது பொருட்கள் போன்ற, பரிசுக்காக நன்கொடையாளர் திரும்பப் பெற்ற எதுவும் ஆகும்.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "ஏதேனும் பரிசுடன் அத்தகைய ஒன்று வந்திருந்தால், அல்லது அது பணத்திற்குப் பதிலாக பொருட்கள், பங்குகள் அல்லது சேவைகளாக இருந்தால் இதைத் தேர்வு செய்யாமல் விடவும்."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "ஏதேனும் பரிசுடன் அத்தகைய ஒன்று வந்திருந்தால், அல்லது அது பணத்திற்குப் பதிலாக பொருட்கள், பங்குகள் அல்லது சேவைகளாக இருந்தால் இதைத் தேர்வு செய்யாமல் விடவும்.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "ரத்து செய்யப்பட்ட ரசீது மீண்டும் வழங்கப்படாது. உங்கள் பதிவுகளுக்காக அதன் அசலைப் பதிவிறக்கவும், அல்லது நன்கொடையாளருக்கு அதன் மாற்று ரசீதை வழங்கவும்.",
+  "A registration can include at most %d family members.": "ஒரு பதிவில் அதிகபட்சம் %d குடும்ப உறுப்பினர்கள் இருக்கலாம்.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "பரிந்துரைக்கப்பட்ட பதிப்புகளான MySQL %1$s+ அல்லது MariaDB %2$s+ ஐ உங்கள் ஹோஸ்டிடம் கேளுங்கள்.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "நிதி திரட்டலை நீக்க முடியாது: %d வாங்குபவர் எண்கள் இன்னும் ஒதுக்கப்பட்டுள்ளன. முதலில் வாங்குபவர் எண்களை நீக்கவும்.",
+  "Copy downloaded.": "நகல் பதிவிறக்கப்பட்டது.",
+  "Copy this address now. It cannot be shown again.": "இந்த முகவரியை இப்போதே நகலெடுக்கவும். இதை மீண்டும் காட்ட முடியாது.",
+  "Download Copy": "நகலைப் பதிவிறக்கு",
+  "For the donor: every page is marked as a copy, not a second receipt.": "நன்கொடையாளருக்கு: ஒவ்வொரு பக்கமும் நகல் என்று குறிக்கப்பட்டுள்ளது, இரண்டாவது ரசீது அல்ல.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "இந்த அசலில், நகலில் விடுபடக்கூடிய படிவப் புலங்கள் அல்லது குறிப்புகள் உள்ளன. அதற்குப் பதிலாக நன்கொடையாளருக்கு அசலின் அச்சுப் பிரதியை வழங்கவும்.",
+  "Too many registrations from this IP address": "இந்த IP முகவரியிலிருந்து அதிகமான பதிவுகள்",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "உங்கள் நாட்காட்டி முகவரியை மீண்டும் காட்ட முடியாது. புதியதைப் பெற, இணைப்பை மீட்டமைக்கவும். பழைய முகவரி உடனடியாகச் செயலிழக்கும்.",
+  "Related families": "தொடர்புடைய குடும்பங்கள்",
+  "For the people in a group, open that group and export its member list as a CSV file.": "ஒரு குழுவில் உள்ளவர்களுக்கு, அந்தக் குழுவைத் திறந்து அதன் உறுப்பினர் பட்டியலை CSV கோப்பாக ஏற்றுமதி செய்யவும்.",
+  "History such as tags and attendance cannot be imported from this screen.": "குறிச்சொற்கள் மற்றும் வருகை போன்ற வரலாற்றை இந்தத் திரையிலிருந்து இறக்குமதி செய்ய முடியாது.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "கடந்த 30 நாட்களில் உள்நுழைந்த கணக்குகளின் எண்ணிக்கை, ஒரு வரம்பாக (1, 2-5, 6+)",
+  "Split across %d funds": "%d நிதிகளில் பிரிக்கப்பட்டுள்ளது",
+  "Understand team size": "குழு அளவைப் புரிந்துகொள்ளவும்"
 }

@@ -7959,5 +7959,22 @@
   "Same email address: {{value}}": "Aceeași adresă de e-mail: {{value}}",
   "Same phone number: {{value}}": "Același număr de telefon: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Un avantaj este orice a primit donatorul înapoi pentru dar, cum ar fi o cină, un bilet la un eveniment sau mărfuri.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lăsați nebifat dacă orice dar a venit cu așa ceva sau dacă au fost bunuri, acțiuni sau servicii în loc de bani."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lăsați nebifat dacă orice dar a venit cu așa ceva sau dacă au fost bunuri, acțiuni sau servicii în loc de bani.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "O chitanță anulată nu se eliberează din nou. Descărcați originalul pentru evidențele dvs. sau dați donatorului înlocuitorul acesteia.",
+  "A registration can include at most %d family members.": "O înregistrare poate include cel mult %d membri ai familiei.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Solicitați gazdei dvs. MySQL %1$s+ sau MariaDB %2$s+, versiunile recomandate.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Nu se poate șterge fundraiserul: %d numere de cumpărător sunt încă atribuite. Eliminați mai întâi numerele de cumpărător.",
+  "Copy downloaded.": "Copia a fost descărcată.",
+  "Copy this address now. It cannot be shown again.": "Copiați această adresă acum. Nu va mai putea fi afișată.",
+  "Download Copy": "Descarcă copia",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Pentru donator: fiecare pagină este marcată drept copie, nu drept o a doua chitanță.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Acest original are câmpuri de formular sau adnotări pe care o copie le-ar omite. Dați donatorului în schimb un exemplar tipărit al originalului.",
+  "Too many registrations from this IP address": "Prea multe înregistrări de la această adresă IP",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Adresa calendarului dvs. nu mai poate fi afișată. Pentru a obține una nouă, resetați legătura. Adresa veche încetează să funcționeze imediat.",
+  "Related families": "Familii înrudite",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Pentru persoanele dintr-un grup, deschideți acel grup și exportați lista membrilor săi ca fișier CSV.",
+  "History such as tags and attendance cannot be imported from this screen.": "Istoricul, cum ar fi etichetele și participarea, nu poate fi importat din acest ecran.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Numărul de conturi autentificate în ultimele 30 de zile, ca interval (1, 2-5, 6+)",
+  "Split across %d funds": "Împărțit între %d fonduri",
+  "Understand team size": "Înțelegerea dimensiunii echipei"
 }

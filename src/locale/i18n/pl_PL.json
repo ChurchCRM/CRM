@@ -7959,5 +7959,22 @@
   "Same email address: {{value}}": "Ten sam adres e-mail: {{value}}",
   "Same phone number: {{value}}": "Ten sam numer telefonu: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Korzyść to wszystko, co darczyńca otrzymał w zamian za dar, na przykład kolacja, bilet na wydarzenie lub towary.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Pozostaw to pole niezaznaczone, jeśli do któregoś daru dołączono coś takiego lub jeśli były to towary, udziały lub usługi zamiast pieniędzy."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Pozostaw to pole niezaznaczone, jeśli do któregoś daru dołączono coś takiego lub jeśli były to towary, udziały lub usługi zamiast pieniędzy.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Anulowane pokwitowanie nie jest wydawane ponownie. Pobierz jego oryginał do swojej dokumentacji lub przekaż darczyńcy jego zamiennik.",
+  "A registration can include at most %d family members.": "Rejestracja może obejmować co najwyżej %d członków rodziny.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Poproś swojego hosta o MySQL %1$s+ lub MariaDB %2$s+, zalecane wersje.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Nie można usunąć zbiórki funduszy: nadal przypisanych jest %d numerów kupujących. Najpierw usuń numery kupujących.",
+  "Copy downloaded.": "Kopia pobrana.",
+  "Copy this address now. It cannot be shown again.": "Skopiuj ten adres teraz. Nie będzie można go ponownie wyświetlić.",
+  "Download Copy": "Pobierz kopię",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Dla darczyńcy: każda strona jest oznaczona jako kopia, a nie drugie pokwitowanie.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Ten oryginał zawiera pola formularza lub adnotacje, które kopia pominęłaby. Przekaż darczyńcy zamiast tego wydruk oryginału.",
+  "Too many registrations from this IP address": "Zbyt wiele rejestracji z tego adresu IP",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Adresu Twojego kalendarza nie będzie można ponownie wyświetlić. Aby uzyskać nowy, zresetuj link. Stary adres przestaje działać od razu.",
+  "Related families": "Powiązane rodziny",
+  "For the people in a group, open that group and export its member list as a CSV file.": "W przypadku osób należących do grupy otwórz tę grupę i wyeksportuj listę jej członków jako plik CSV.",
+  "History such as tags and attendance cannot be imported from this screen.": "Historii, takiej jak tagi i frekwencja, nie można zaimportować z tego ekranu.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Liczba kont zalogowanych w ciągu ostatnich 30 dni, jako przedział (1, 2-5, 6+)",
+  "Split across %d funds": "Podzielono na %d funduszy",
+  "Understand team size": "Poznaj wielkość zespołu"
 }

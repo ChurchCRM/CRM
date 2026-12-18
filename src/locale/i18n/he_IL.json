@@ -7916,5 +7916,22 @@
   "Same email address: {{value}}": "אותה כתובת דוא\"ל: {{value}}",
   "Same phone number: {{value}}": "אותו מספר טלפון: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "יתרון הוא כל דבר שהתורם קיבל בתמורה למתנה, כגון ארוחת ערב, כרטיס לאירוע או סחורה.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "השאירו זאת ללא סימון אם מתנה כלשהי כללה דבר כזה, או אם מדובר בסחורות, במניות או בשירותים במקום בכסף."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "השאירו זאת ללא סימון אם מתנה כלשהי כללה דבר כזה, או אם מדובר בסחורות, במניות או בשירותים במקום בכסף.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "קבלה שבוטלה אינה ניתנת שוב. הורידו את המקור שלה לרשומותיכם, או תנו לתורם את הקבלה המחליפה שלה.",
+  "A registration can include at most %d family members.": "הרשמה יכולה לכלול לכל היותר %d בני משפחה.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "בקשו מהמארח שלכם MySQL %1$s+ או MariaDB %2$s+, הגרסאות המומלצות.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "לא ניתן למחוק את גיוס התרומות: %d מספרי קונים עדיין מוקצים. נקו תחילה את מספרי הקונים.",
+  "Copy downloaded.": "ההעתק הורד.",
+  "Copy this address now. It cannot be shown again.": "העתיקו כתובת זו כעת. לא ניתן להציג אותה שוב.",
+  "Download Copy": "הורדת העתק",
+  "For the donor: every page is marked as a copy, not a second receipt.": "לתורם: כל עמוד מסומן כהעתק, לא כקבלה שנייה.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "למקור זה יש שדות טופס או הערות שהעתק ישמיט. תנו לתורם תדפיס של המקור במקום זאת.",
+  "Too many registrations from this IP address": "יותר מדי הרשמות מכתובת IP זו",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "לא ניתן להציג שוב את כתובת לוח השנה שלכם. כדי לקבל כתובת חדשה, אפסו את הקישור. הכתובת הישנה מפסיקה לפעול מיד.",
+  "Related families": "משפחות קשורות",
+  "For the people in a group, open that group and export its member list as a CSV file.": "עבור האנשים בקבוצה, פתחו את הקבוצה הזו וייצאו את רשימת החברים שלה כקובץ CSV.",
+  "History such as tags and attendance cannot be imported from this screen.": "לא ניתן לייבא היסטוריה כגון תגיות ונוכחות ממסך זה.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "מספר החשבונות שהתחברו במהלך 30 הימים האחרונים, כטווח (1, 2-5, 6+)",
+  "Split across %d funds": "מפוצל בין %d קרנות",
+  "Understand team size": "הבנת גודל הצוות"
 }

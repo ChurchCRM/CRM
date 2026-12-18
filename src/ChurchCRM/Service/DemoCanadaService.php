@@ -28,7 +28,9 @@ final class DemoCanadaService
 
     private const REGISTRATION = '119000001RR0001';
     private const DEPOSIT_COMMENT = 'Demo Canadian offering';
-    private const FUNDS = ['General Fund', 'Missions & Outreach', 'Building Fund'];
+    // Above every envelope the standard demo generator assigns (1000 + person number).
+    private const ENVELOPE_BASE = 900001;
+    private const FUNDS =['General Fund', 'Missions & Outreach', 'Building Fund'];
     private const REPLACEMENT_REASON = 'A December gift was recorded after the receipt was issued.';
 
     /** [family, head first name, spouse first name, street, city, province, postal code] */
@@ -191,7 +193,7 @@ final class DemoCanadaService
             return [$family, false];
         }
 
-        $envelope = 2001 + $index;
+        $envelope = self::ENVELOPE_BASE + $index;
         $family = (new Family())
             ->setExternalId($externalId)
             ->setName($name)
