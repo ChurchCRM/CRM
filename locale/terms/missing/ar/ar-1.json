@@ -1,13 +1,4 @@
 {
-  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "",
-  "A registration can include at most %d family members.": "",
-  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "",
-  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "",
-  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "",
-  "Copy downloaded.": "",
-  "Download Copy": "",
-  "For the donor: every page is marked as a copy, not a second receipt.": "",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "",
   "No classification with this name": "",
   "No family role with this name": "",
   "No grade with this name": "",
@@ -20,7 +11,6 @@
   "Not a valid day for the birth month": "",
   "Not a valid envelope number, so it was not imported": "",
   "Not a valid value for this custom field": "",
-  "Related families": "",
   "Scouts": "",
   "Showing the first %1$d of %2$d.": "",
   "The person is not in a family": "",
@@ -38,7 +28,5 @@
     "one": "",
     "other": ""
   },
-  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "",
-  "Too many registrations from this IP address": "",
   "Values Not Imported": ""
 }
