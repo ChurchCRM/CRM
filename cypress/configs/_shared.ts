@@ -124,10 +124,20 @@ const SCHEMA_CHANGE = /^\s*(?:CREATE|ALTER|DROP|TRUNCATE|RENAME|GRANT|REVOKE)\b|
 
 let currentSpec: string | null = null;
 
-/** Records which spec is running, so a task knows who called it. */
-export function trackCurrentSpec(on: (event: 'before:spec', handler: (spec: { relative: string }) => void) => void) {
-  on('before:spec', (spec) => {
+/**
+ * Records which spec is running, so a task knows who called it, and ends the
+ * public registration rate-limit window: every spec posts from one address, so
+ * the registrations of earlier specs would otherwise throttle later ones.
+ */
+export function trackCurrentSpec(on: (event: 'before:spec', handler: (spec: { relative: string }) => Promise<void>) => void) {
+  on('before:spec', async (spec) => {
     currentSpec = spec.relative.split('\\').join('/');
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query("DELETE FROM rate_limit_rlm WHERE rlm_Bucket = 'public-register.ip'");
+    } finally {
+      await closeDbConnection(connection);
+    }
   });
 }
 

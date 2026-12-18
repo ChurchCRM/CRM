@@ -1,11 +1,11 @@
 name: "CI: cancel superseded quick runs"
 
-# Quick CI is serialized repo-wide (see build-test-package.yml): one run at a
-# time, the rest wait in line. A queued or running verdict for a stale head is
-# waste, so when a branch or PR gets a new head, this workflow cancels every
-# older quick run for that same branch / PR and keeps only the run on the new
-# head. Runs belonging to other branches and PRs are never touched: they keep
-# their place in the serialized queue.
+# Quick CI runs in two serialized lanes repo-wide (see
+# build-test-package.yml): two runs at a time, the rest wait in line. A queued
+# or running verdict for a stale head is waste, so when a branch or PR gets a
+# new head, this workflow cancels every older quick run for that same branch /
+# PR and keeps only the run on the new head. Runs belonging to other branches
+# and PRs are never touched: they keep their place in the queue.
 #
 # It runs from the default branch, executes no PR code, and checks out nothing.
 

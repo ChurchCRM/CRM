@@ -38,6 +38,8 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
     let calendarId;
     let accessToken;
     const createdEventIds = [];
+    const feedSettings = ["bEnableExternalCalendarAPI", "iCalendarFeedMonthsBack", "iCalendarFeedMonthsAhead", "iCalendarFeedMaxEvents"];
+    const savedSettings = {};
 
     const setConfig = (key, value) =>
         cy.makePrivateAdminAPICall("POST", `/admin/api/system/config/${key}`, { value }, 200);
@@ -63,6 +65,9 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
             });
 
     before(() => {
+        feedSettings.forEach((name) => cy.getSystemConfig(name).then((value) => {
+            savedSettings[name] = value;
+        }));
         cy.makePrivateAdminAPICall(
             "POST",
             "/admin/api/system/config/bEnableExternalCalendarAPI",
@@ -95,28 +100,9 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
     });
 
     after(() => {
-        // Restore the shipped defaults so other specs are unaffected. Every
-        // call is chained so Cypress awaits the full cleanup.
-        setConfig("iCalendarFeedMonthsBack", "1")
-            .then(() => setConfig("iCalendarFeedMonthsAhead", "12"))
-            .then(() => setConfig("iCalendarFeedMaxEvents", "1000"))
-            .then(() => {
-                if (!calendarId) return null;
-                return cy.wrap(createdEventIds).each((id) =>
-                    cy.makePrivateAdminAPICall("DELETE", `/api/events/${id}`, null, 200),
-                );
-            })
-            .then(() => {
-                if (calendarId) {
-                    return cy.makePrivateAdminAPICall(
-                        "DELETE",
-                        `/api/calendars/${calendarId}`,
-                        null,
-                        200,
-                    );
-                }
-                return null;
-            });
+        cy.wrap(createdEventIds).each((id) => cy.makePrivateAdminAPICall("DELETE", `/api/events/${id}`, null, 200));
+        cy.then(() => calendarId && cy.makePrivateAdminAPICall("DELETE", `/api/calendars/${calendarId}`, null, 200));
+        feedSettings.forEach((name) => cy.restoreSystemConfig(name, savedSettings[name]));
     });
 
     it("bounds the parameter-free feed with the shipped defaults", () => {

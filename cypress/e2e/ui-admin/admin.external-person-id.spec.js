@@ -241,6 +241,137 @@ describe("An administrator records the church's own member numbers", () => {
         });
     });
 
+    it("keeps the saved name when a re-imported row leaves the name cells blank", () => {
+        const surname = `${lastName}Blank`;
+        const group = `${surname} Study`;
+        const externalId = `${surname}-1`;
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        uploadCsv("blank-name.csv", `FirstName,LastName,ExternalPersonID\nKept,${surname},${externalId}\n`);
+        cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-imported").should("have.text", "1");
+
+        peopleByFirstName(surname).then(({ Kept }) => {
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            uploadCsv("blank-name-again.csv", [
+                "FirstName,LastName,ExternalPersonID,Email,Group",
+                `,,${externalId},blank-name@example.com,${group}`,
+                `New,,${surname}-2,,${group}`,
+            ].join("\n"));
+            cy.get("#import-group-type").select("Bible Study");
+            cy.get("#preview-import").click();
+            cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", `Kept ${surname}`);
+            cy.get("#accept-duplicate-recommendations").click();
+            cy.get("#execute-group-import").click();
+            cy.wait("@execute").its("response.statusCode").should("eq", 200);
+            cy.get("#summary-imported").should("have.text", "0");
+            cy.get("#summary-updated").should("have.text", "1");
+            cy.get("#summary-skipped").should("have.text", "1");
+
+            cy.request(`/api/person/${Kept.Id}`).its("body").should("include", {
+                FirstName: "Kept",
+                LastName: surname,
+                Email: "blank-name@example.com",
+            });
+            cy.request("/api/groups/").its("body").then((groups) => {
+                const { Id } = groups.find(({ Name }) => Name === group);
+                cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
+                    expect(members.map(({ Person }) => Person.FirstName)).to.deep.eq(["Kept"]);
+                });
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
+            });
+        });
+    });
+
+    it("updates a person saved without a first name when the re-imported first name cell is blank", () => {
+        const surname = `${lastName}NoFirst`;
+        const group = `${surname} Study`;
+        const externalId = `${surname}-1`;
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        // The person editor saves a last name with no first name.
+        cy.visit("/people/person/new");
+        cy.get("#LastName").type(surname);
+        cy.get("#ExternalID").type(externalId);
+        cy.get('button[name="PersonSubmit"]').click();
+        cy.get("#personExternalId").should("contain.text", externalId);
+
+        peopleByFirstName(surname).then((people) => {
+            const [saved] = Object.values(people);
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            uploadCsv("blank-first.csv", [
+                "FirstName,LastName,ExternalPersonID,Email,Group",
+                `,${surname},${externalId},no-first@example.com,${group}`,
+                `,${surname},${surname}-2,,${group}`,
+            ].join("\n"));
+            cy.get("#import-group-type").select("Bible Study");
+            cy.get("#preview-import").click();
+            cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", surname);
+            cy.get("#duplicate-review-rows select option").then((options) => {
+                expect([...options].map((option) => option.value)).to.deep.eq(["", String(saved.Id)]);
+            });
+            cy.get("#accept-duplicate-recommendations").click();
+            cy.get("#execute-group-import").click();
+            cy.wait("@execute").its("response.statusCode").should("eq", 200);
+            // The second row would create a person, which still takes both names.
+            cy.get("#summary-imported").should("have.text", "0");
+            cy.get("#summary-updated").should("have.text", "1");
+            cy.get("#summary-skipped").should("have.text", "1");
+
+            cy.request(`/api/person/${saved.Id}`).its("body").should((person) => {
+                expect(person.FirstName || "").to.eq("");
+                expect(person.LastName).to.eq(surname);
+                expect(person.Email).to.eq("no-first@example.com");
+            });
+            cy.request(`/api/persons/search/${surname}`).its("body").should((matches) => {
+                expect(matches.map(({ objid }) => Number(objid))).to.deep.eq([saved.Id]);
+            });
+            cy.request("/api/groups/").its("body").then((groups) => {
+                const { Id } = groups.find(({ Name }) => Name === group);
+                cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
+                    expect(members.map(({ Person }) => Person.LastName)).to.deep.eq([surname]);
+                });
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
+            });
+        });
+    });
+
+    it("refuses to keep a blank-name row as a separate person", () => {
+        const surname = `${lastName}Solo`;
+        const externalId = `${surname}-1`;
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        uploadCsv("solo.csv", `FirstName,LastName,ExternalPersonID\nSolo,${surname},${externalId}\n`);
+        cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+
+        peopleByFirstName(surname).then(({ Solo }) => {
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            uploadCsv("solo-blank.csv", `FirstName,LastName,ExternalPersonID\n,,${externalId}\n`);
+            cy.get("#execute-import").click();
+            cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", `Solo ${surname}`);
+            cy.get("#duplicate-review-rows select option").then((options) => {
+                expect([...options].map((option) => option.value)).to.deep.eq(["", String(Solo.Id)]);
+            });
+            cy.get("#accept-duplicate-recommendations").click();
+            // The page offers no Keep Both here, so send the decision the server must refuse.
+            cy.intercept("POST", "**/admin/api/import/csv/execute", (req) => {
+                for (const line of Object.keys(req.body.duplicateDecisions)) {
+                    req.body.duplicateDecisions[line] = "both";
+                }
+            }).as("forged");
+            cy.get("#execute-group-import").click();
+            cy.wait("@forged").its("response").should((response) => {
+                expect(response.statusCode).to.eq(400);
+                expect(response.body.message).to.eq("Review the possible duplicates before importing.");
+            });
+            cy.request(`/api/persons/search/${surname}`).its("body").should((matches) => {
+                expect(matches.map(({ objid }) => Number(objid))).to.deep.eq([Solo.Id]);
+            });
+        });
+    });
+
     it("preserves a custom-field mapping and distinguishes both columns in the template", () => {
         cy.visit("/admin/people/custom-fields");
         cy.get("#newFieldType").select("1");
