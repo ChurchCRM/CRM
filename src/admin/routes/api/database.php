@@ -28,17 +28,6 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
     /**
-     * @OA\Get(
-     *     path="/api/database/people/export/chmeetings",
-     *     summary="Export all people as a ChMeetings-compatible CSV file (Admin role required)",
-     *     tags={"Admin"},
-     *     security={{"ApiKeyAuth":{}}},
-     *     @OA\Response(response=200, description="CSV file download with person data in ChMeetings format")
-     * )
-     */
-    $group->get('/people/export/chmeetings', 'exportChMeetings');
-
-    /**
      * @OA\Delete(
      *     path="/api/database/reset",
      *     summary="Drop all database tables and views, clear uploaded images, and destroy the session (Admin role required)",
@@ -354,6 +343,16 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
 });
 
+/**
+ * @OA\Get(
+ *     path="/api/database/people/export/chmeetings",
+ *     summary="Export all people as a ChMeetings-compatible CSV file",
+ *     tags={"Admin"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Response(response=200, description="CSV file download with person data in ChMeetings format"),
+ *     @OA\Response(response=403, description="export.people permission required")
+ * )
+ */
 function exportChMeetings(Request $request, Response $response, array $args): Response
 {
     $header_data = [

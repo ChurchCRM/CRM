@@ -38,9 +38,9 @@ function getPeopleEmailDashboard(Request $request, Response $response, array $ar
         'bEmailEnabled'      => SystemConfig::getBooleanValue('bEnabledEmail'),
         'isAdmin'            => $user->isAdmin(),
         'emailLog'           => [
-            'facets'         => (new EmailLogService())->getLogFacets($user->isAdmin() ? null : (int) $user->getId()),
+            'facets'         => (new EmailLogService())->getLogFacets($user->canReadCommunicationLog() ? null : (int) $user->getId()),
             'pageUrl'        => '/people/email',
-            'showSender'     => $user->isAdmin(),
+            'showSender'     => $user->canReadCommunicationLog(),
             'canDeleteQueue' => false,
         ],
     ];

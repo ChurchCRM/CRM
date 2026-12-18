@@ -57,9 +57,10 @@ Assert::same(
 );
 
 Assert::same(Decision::UNKNOWN_CAPABILITY, $answer($staff(['legacy-administrator']), 'not.a.permission'));
-Assert::same(Decision::GRANTED, $answer($staff(['legacy-administrator']), 'export.people'));
-Assert::same(Decision::NO_GRANT, $answer($staff(['administrator']), 'export.people'));
+foreach (['export.people', 'communication.log.read', 'notes.private.read'] as $permission) {
+    Assert::same(Decision::GRANTED, $answer($staff(['legacy-administrator']), $permission));
+    Assert::same(Decision::NO_GRANT, $answer($staff(['administrator']), $permission));
+}
 Assert::same(Decision::GRANTED, $answer($staff(['administrator']), 'places.manage'));
-Assert::same(Decision::NO_GRANT, $answer($staff(['administrator']), 'notes.private.read'));
 Assert::same(Decision::GRANTED, $answer($staff([BuiltinRoles::PLACES_MANAGER]), 'places.manage'));
 Assert::same(Decision::NO_GRANT, $answer($staff([BuiltinRoles::PLACES_MANAGER]), 'roles.assign'));

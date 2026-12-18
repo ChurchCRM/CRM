@@ -31,11 +31,10 @@ describe("People Reports for staff users (#10570)", () => {
             cy.visit("/people/reports/birthdays?month=7");
             cy.get("#reportResults tbody tr[data-person-id]").should("have.length.greaterThan", 0);
             cy.get("#addAllToCart").should("exist");
-            cy.get("#downloadCsv")
-                .invoke("prop", "href")
-                .then((href) => cy.request(href))
-                .its("headers.content-type")
-                .should("include", "text/csv");
+            cy.get("#downloadCsv").should("not.exist");
+            cy.request({ url: "/people/reports/birthdays/csv?month=7", failOnStatusCode: false })
+                .its("status")
+                .should("eq", 403);
         });
 
         it("offers no edit or delete", () => {

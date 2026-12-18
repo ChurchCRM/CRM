@@ -114,7 +114,7 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
         });
     });
 
-    beforeEach(() => cy.setupStandardSession());
+    beforeEach(() => cy.setupAdminSession());
 
     it("shows each member's percentage, highlights those below the threshold and exports the same rows", () => {
         runReport({ groupId });

@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -7,6 +8,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <div class="row row-cards">
 
+    <?php if (AuthenticationManager::getCurrentUser()->canExportPeople()): ?>
     <!-- CSV Export -->
     <div class="col-md-6 col-xl-4">
         <div class="card h-100">
@@ -55,6 +57,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
 
+    <?php endif; ?>
+
     <!-- Database Backup -->
     <div class="col-md-6 col-xl-4">
         <div class="card h-100">
@@ -81,6 +85,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 </div>
 
+<?php if (AuthenticationManager::getCurrentUser()->canExportPeople()): ?>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
 document.getElementById('exportChMeetingsBtn').addEventListener('click', function () {
     const btn = this;
@@ -119,5 +124,6 @@ document.getElementById('exportChMeetingsBtn').addEventListener('click', functio
         });
 });
 </script>
+<?php endif; ?>
 
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

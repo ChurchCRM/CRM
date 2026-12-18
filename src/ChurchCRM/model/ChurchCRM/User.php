@@ -86,6 +86,16 @@ class User extends BaseUser
         return $this->can('system.admin');
     }
 
+    public function canExportPeople(): bool
+    {
+        return $this->can('export.people');
+    }
+
+    public function canReadCommunicationLog(): bool
+    {
+        return $this->can('communication.log.read');
+    }
+
     public function isAddRecordsEnabled(): bool
     {
         return $this->can('people.create');
@@ -277,8 +287,7 @@ class User extends BaseUser
     /**
      * Returns true if the current user may read private notes authored by other users.
      *
-     * Policy: admins may read any private note (full content visible in timeline,
-     * API). Non-admin users may only read their own private notes;
+     * Users with notes.private.read may read any private note. Other users may read their own;
      * that author-equality check is handled in Note::isVisibleTo(), so this method
      * governs only the "read someone else's private note" case.
      *
@@ -290,7 +299,7 @@ class User extends BaseUser
      */
     public function canReadPrivateNotes(?int $personId = null, ?int $familyId = null): bool
     {
-        return $this->isAdmin();
+        return $this->can('notes.private.read');
     }
 
     /**
