@@ -124,10 +124,41 @@ const SCHEMA_CHANGE = /^\s*(?:CREATE|ALTER|DROP|TRUNCATE|RENAME|GRANT|REVOKE)\b|
 
 let currentSpec: string | null = null;
 
-/** Records which spec is running, so a task knows who called it. */
-export function trackCurrentSpec(on: (event: 'before:spec', handler: (spec: { relative: string }) => void) => void) {
-  on('before:spec', (spec) => {
+/**
+ * Lists the tests that failed and then passed on retry, so test-summary can
+ * show them: the retry keeps the run green, the list keeps the flake visible.
+ * CI only, next to the JUnit reports.
+ */
+export function recordFlakyTests(on: (event: 'after:spec', handler: (spec: { relative: string }, results: any) => void) => void) {
+  on('after:spec', (spec, results) => {
+    const flaky = (results?.tests || [])
+      .filter((test: any) => test.state === 'passed' && (test.attempts || []).some((attempt: any) => attempt.state === 'failed'))
+      .map((test: any) => JSON.stringify({ spec: spec.relative, test: test.title.join(' › ') }));
+    if (!process.env.CI || !flaky.length) {
+      return;
+    }
+    const fs = require('fs');
+    const path = require('path');
+    const dir = path.resolve(__dirname, '../reports');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.appendFileSync(path.join(dir, 'flaky.jsonl'), flaky.join('\n') + '\n');
+  });
+}
+
+/**
+ * Records which spec is running, so a task knows who called it, and ends the
+ * public registration rate-limit window: every spec posts from one address, so
+ * the registrations of earlier specs would otherwise throttle later ones.
+ */
+export function trackCurrentSpec(on: (event: 'before:spec', handler: (spec: { relative: string }) => Promise<void>) => void) {
+  on('before:spec', async (spec) => {
     currentSpec = spec.relative.split('\\').join('/');
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query("DELETE FROM rate_limit_rlm WHERE rlm_Bucket = 'public-register.ip'");
+    } finally {
+      await closeDbConnection(connection);
+    }
   });
 }
 
@@ -679,6 +710,19 @@ export const pluginFixtureTasks = {
     fs.rmSync(path.resolve(__dirname, '../fixtures/plugin-registry'), { recursive: true, force: true });
     return null;
   }
+};
+
+/**
+ * The install's telemetry milestone record (src/Include/TelemetryMilestones.php),
+ * so a spec can prove a test install records, and so sends, no milestone.
+ */
+export const telemetryTasks = {
+  'telemetry:milestoneRecord'() {
+    const fs = require('fs');
+    const path = require('path');
+    const file = path.resolve(__dirname, '../../src/Include/TelemetryMilestones.php');
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+  },
 };
 
 export const mailTasks = {

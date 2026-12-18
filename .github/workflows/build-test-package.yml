@@ -1,24 +1,13 @@
 name: 'CI: build, test and package (quick)'
 
 concurrency:
-  # Two main lanes, repo-wide: the main group splits into two slots by run
-  # number parity (GitHub expressions have no modulo operator, so the slot is
-  # derived from the run number's last digit), and each slot serializes its
-  # own runs, so at most two runs execute at once. queue: max keeps every
-  # waiting run pending in its own lane
-  # (consuming nothing) instead of dropping all but the latest, and nothing in
-  # progress is ever cancelled, so a started run always gets the full lane and
-  # finishes. Lanes never steal work from each other: a queued run waits for
-  # its own slot even if the other slot frees first, and a re-run keeps its
-  # run number, so it keeps its slot. With the org's 20-job cap, two runs can
-  # oversubscribe it; GitHub queues the overflow jobs inside the runs.
-  # A PR labelled ci-priority runs in its own serialized group instead, so it
-  # starts immediately beside the runs in progress and skips the queue. The
-  # label must be on the PR before its run is created to take effect. Pushes
-  # have no labels and always take the main lanes.
-  group: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-priority') && 'churchcrm-quick-ci-priority' || format('churchcrm-quick-ci-{0}', (endsWith(github.run_number, '0') || endsWith(github.run_number, '2') || endsWith(github.run_number, '4') || endsWith(github.run_number, '6') || endsWith(github.run_number, '8')) && '0' || '1') }}
-  cancel-in-progress: false
-  queue: max
+  # One group per pull request: a new head cancels the run on the old head,
+  # including a draft run when the PR is marked ready. Master keeps its
+  # running build and only the newest pending one, so a merge burst costs at
+  # most two runs. Other branch pushes behave like pull requests; dispatches
+  # never wait.
+  group: quick-ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'workflow_dispatch' && format('dispatch-{0}', github.run_id) || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 permissions:
   contents: read
@@ -30,47 +19,13 @@ on:
     # ready_for_review is not a default type: without it, marking a draft ready
     # starts no run. Draft PRs run every job except the Cypress groups, so this
     # is the trigger that starts the full suite the moment a PR is marked ready.
+    # No path filter: every pull request reports test-summary, the required
+    # check, and the changes job skips the groups a change cannot affect.
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - master
       - develop
       - 'hotfix/**'
-    paths:
-      # Files the suite neither runs nor ships do not start it. A pull request also skips generated translations; the master push build below packages them.
-      - '**'
-      - '!**/*.md'
-      - '!.github/PULL_REQUEST_TEMPLATE.md'
-      - '!docs/**'
-      - '!LICENSE'
-      - '!.gitignore'
-      - '!.gitattributes'
-      - '!.githooks/**'
-      - '!.agents/**'
-      - '!.claude/**'
-      - '!.claudecode/**'
-      - '!.cursor/**'
-      - '!.editorconfig'
-      - '!.codespellrc'
-      - '!.devskim.json'
-      - '!CODEOWNERS'
-      - '!.coderabbit.yaml'
-      - '!playwright/**'
-      - '!locale/terms/**'
-      - '!locale/scripts/**'
-      - '!locale/messages.po'
-      - '!locale/messages.json'
-      - '!.github/FUNDING.yml'
-      - '!.github/release.yml'
-      - '!.github/dependabot.yml'
-      - '!.github/ISSUE_TEMPLATE/**'
-      - '!.github/issue-comments/**'
-      - '!.github/workflows/**'
-      - '!src/locale/i18n/**'
-      - '!src/locale/locale-stats.json'
-      # Re-include the test workflows and their shared root suite.
-      - '.github/workflows/build-test-package.yml'
-      - '.github/workflows/build-test-full.yml'
-      - '.github/workflows/test-root-suite.yml'
   push:
     branches:
       - master
@@ -111,22 +66,20 @@ on:
       - '.github/workflows/build-test-package.yml'
       - '.github/workflows/build-test-full.yml'
       - '.github/workflows/test-root-suite.yml'
+      - '.github/workflows/quick-cypress.yml'
   workflow_dispatch:
+    # A manual dispatch always runs the full suite.
 
 jobs:
-  # Concurrency budget: one run holds at most 16 of the organization's 20 job
-  # slots (the build and MariaDB integration jobs, 13 Cypress shards, the setup
-  # wizard and Semgrep). Two main lanes run at once (see the concurrency block
-  # above), and the shards are sized to fill one run's lane and shorten its
-  # wall time; two runs together, or a ci-priority run beside them, can
-  # oversubscribe the cap briefly, and GitHub queues the overflow. The changes
-  # job gates the test groups, so a run whose
-  # change cannot affect them holds fewer slots.
+  # One run holds at most 12 of the organization's 20 job slots (changes,
+  # build, MariaDB integration, 6 Cypress shards, the setup wizard, Semgrep,
+  # summary), so two runs fit side by side. Fewer, longer shards spend less
+  # slot time per run than many short ones, and slots are the scarce resource.
   # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
   #
   # Lint and tests run before the packaging steps, so a failure stops the run early.
-  # Classifies the change (scripts/ci/quick-changes.js) so the test groups
-  # below only run when the change can affect them. The build always runs.
+  # Classifies the change (scripts/ci/quick-changes.js) so the build and the
+  # test groups below only run when the change can affect them.
   # Draft PRs run the same jobs except the Cypress groups (the four test-*
   # jobs): those wait for ready_for_review, which starts a fresh full run.
   changes:
@@ -140,6 +93,7 @@ jobs:
       run_integration: ${{ steps.classify.outputs.run_integration }}
       run_semgrep: ${{ steps.classify.outputs.run_semgrep }}
       skip_groups: ${{ steps.classify.outputs.skip_groups }}
+      lane: ${{ steps.classify.outputs.lane }}
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -156,10 +110,11 @@ jobs:
       run: node scripts/ci/quick-changes.js
 
   build:
-    # Locale PRs only touch translations.
-    # Draft PRs run the build too: lint and the fast regressions are the floor
-    # for every change, draft or ready.
-    if: ${{ !startsWith(github.head_ref, 'locale/') }}
+    # Skipped only when every changed file is outside the shipped zip and the
+    # suites (class none: docs, agent files, hooks, translations); a local
+    # commit runs lint on those. Drafts build too.
+    needs: changes
+    if: ${{ needs.changes.outputs.class != 'none' }}
     timeout-minutes: 40
     permissions:
       contents: read
@@ -167,22 +122,14 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       CYPRESS_INSTALL_BINARY: '0'
-    services:
-      database:
-        image: mysql:8.4
-        env:
-          MYSQL_ROOT_PASSWORD: php-test-password
-          MYSQL_ROOT_HOST: '%'
-        ports:
-          - 3306/tcp
-        options: >-
-          --health-cmd="mysqladmin ping -h127.0.0.1 -uroot -pphp-test-password --silent"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=30
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    # A service container is pulled before any step, and that pull sends the
+    # hosted runner's Docker Hub login. Start the database here instead.
+    - name: Start MySQL
+      run: node scripts/ci/start-service-database.js --image mysql:8.4
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -215,7 +162,7 @@ jobs:
     - name: Database and HTTP regressions
       env:
         PHP_TEST_DISPOSABLE_DB: '1'
-        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=${{ job.services.database.ports[3306] }}
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
         UPGRADE_TEST_USER: root
         UPGRADE_TEST_PASSWORD: php-test-password
       run: npm run test:php:integration -- --junit
@@ -227,6 +174,10 @@ jobs:
         name: php-tests-${{ github.run_id }}
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
+
+    - name: Stop MySQL
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
 
     - name: Build app
       run: npm run package
@@ -290,29 +241,20 @@ jobs:
   php-integration-mariadb:
     name: PHP 8.4 integration (MariaDB 11.8)
     needs: changes
-    if: ${{ !startsWith(github.head_ref, 'locale/') && needs.changes.outputs.run_integration == 'true' }}
+    if: ${{ needs.changes.outputs.run_integration == 'true' }}
     timeout-minutes: 10
     permissions:
       contents: read
     runs-on: ubuntu-24.04
     env:
       CYPRESS_INSTALL_BINARY: '0'
-    services:
-      database:
-        image: mariadb:11.8
-        env:
-          MARIADB_ROOT_PASSWORD: php-test-password
-          MARIADB_ROOT_HOST: '%'
-        ports:
-          - 3306/tcp
-        options: >-
-          --health-cmd="mariadb-admin ping -h127.0.0.1 -uroot -pphp-test-password --silent"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=30
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    # MariaDB 11.8 is pinned for this job (#12746). The supported floor is MySQL above.
+    - name: Start MariaDB
+      run: node scripts/ci/start-service-database.js --image mariadb:11.8
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -324,10 +266,14 @@ jobs:
     - name: Database and HTTP regressions
       env:
         PHP_TEST_DISPOSABLE_DB: '1'
-        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=${{ job.services.database.ports[3306] }}
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
         UPGRADE_TEST_USER: root
         UPGRADE_TEST_PASSWORD: php-test-password
       run: npm run test:php:integration -- --junit
+
+    - name: Stop MariaDB
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
 
     - name: Upload PHP test results
       if: always()
@@ -340,121 +286,21 @@ jobs:
   # The Cypress groups are the only jobs a draft PR skips: they need the PR
   # marked ready (or a push), so a draft's build and integration results are
   # never held against groups that were never started.
-  test-api-root:
-    name: API / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
+  # Two lanes hold this phase, so two pull requests run their Cypress groups
+  # at a time (7 jobs each, 14 of the 20 slots) and the rest wait in arrival
+  # order instead of every run sharing the cap and none finishing. Master has
+  # its own lane. Everything before this job runs unqueued.
+  cypress:
     needs: [build, changes]
     if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    strategy:
-      fail-fast: false
-      matrix:
-        php-version: ['8.4']
-        shard: ['0', '1', '2']
-    uses: ./.github/workflows/test-root-suite.yml
-    with:
-      php-version: ${{ matrix.php-version }}
-      test-name: api-shard-${{ matrix.shard }}
-      config-file: cypress/configs/docker-api.config.ts
-      spec: cypress/e2e/api/**/*.spec.js
-      shard-total: 3
-      shard-index: ${{ matrix.shard }}
-
-  test-admin-ui-root:
-    name: Admin UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: [build, changes]
-    if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    strategy:
-      fail-fast: false
-      matrix:
-        php-version: ['8.4']
-        shard: ['0', '1', '2', '3']
-    uses: ./.github/workflows/test-root-suite.yml
-    with:
-      php-version: ${{ matrix.php-version }}
-      test-name: admin-ui-shard-${{ matrix.shard }}
-      config-file: cypress/configs/docker-admin.config.ts
-      spec: cypress/e2e/ui-admin/**/*.spec.js
-      shard-total: 4
-      shard-index: ${{ matrix.shard }}
-
-  test-staff-ui-root:
-    name: Staff UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: [build, changes]
-    if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    strategy:
-      fail-fast: false
-      matrix:
-        php-version: ['8.4']
-        shard: ['0', '1', '2', '3', '4', '5']
-    uses: ./.github/workflows/test-root-suite.yml
-    with:
-      php-version: ${{ matrix.php-version }}
-      test-name: ui-shard-${{ matrix.shard }}
-      config-file: cypress/configs/docker-ui.config.ts
-      spec: cypress/e2e/ui/**/*.spec.js
-      shard-total: 6
-      shard-index: ${{ matrix.shard }}
-
-  test-new-system:
-    needs: [build, changes]
-    if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    timeout-minutes: 60
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/master' && 'quick-cypress-master' || format('quick-cypress-lane-{0}', needs.changes.outputs.lane) }}
+      cancel-in-progress: false
+      queue: max
     permissions:
       contents: read
       checks: write
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        php-version: ['8.4']
-    steps:
-    - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-    - uses: ./.github/actions/checkout-node-npm
-      with:
-        cache-cypress: 'true'
-
-    - name: Download build artifact
-      uses: ./.github/actions/download-artifact
-      with:
-        name: build-${{ github.run_id }}
-        path: .
-
-    - name: Load Docker image
-      run: |
-        docker load < temp/docker-image-${{ matrix.php-version }}.tar.gz
-        docker tag churchcrm/crm:php${{ matrix.php-version }}-test churchcrm/crm:php8-debian
-
-    - name: Generate file signatures
-      run: node scripts/build/generate-signatures-node.js
-
-    - name: Prepare fresh install (docker-config.js --remove)
-      run: node scripts/ci/docker-config.js --remove
-
-    - name: Start Docker (new system)
-      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system
-
-    - name: Wait for server (new system)
-      uses: ./.github/actions/wait-for-server
-      with:
-        url: 'http://127.0.0.1:8081/'
-        docker-compose-profile: 'ci-new-system'
-
-    - name: Run Cypress tests (setup wizard, PHP ${{ matrix.php-version }})
-      uses: ./.github/actions/run-cypress-tests
-      with:
-        config-file: cypress/configs/new-system.config.ts
-        spec: cypress/e2e/new-system/**/*.spec.js
-        test-name: setup
-        php-version: ${{ matrix.php-version }}
-        deployment: new-system
-        shard-total: 1
-        shard-index: '0'
-        docker-compose-profile: ci-new-system
-
-    - name: Stop Docker
-      if: always()
-      run: npm run docker:ci:new-system:down
+    uses: ./.github/workflows/quick-cypress.yml
 
   # Semgrep lives here instead of its own workflow (Actions audit item 4):
   # security-analysis.yml keeps only the weekly scheduled scan and manual
@@ -462,7 +308,7 @@ jobs:
   semgrep:
     name: 'Semgrep (PHP/JS/Config)'
     needs: changes
-    if: ${{ !startsWith(github.head_ref, 'locale/') && needs.changes.outputs.run_semgrep == 'true' }}
+    if: ${{ needs.changes.outputs.run_semgrep == 'true' }}
     timeout-minutes: 20
     runs-on: ubuntu-24.04
     permissions:
@@ -501,7 +347,7 @@ jobs:
           wait-for-processing: true
 
   test-summary:
-    needs: [build, changes, php-integration-mariadb, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
+    needs: [build, changes, php-integration-mariadb, cypress]
     # Not always(): a superseded run ends without taking another slot.
     # Draft PRs get a summary too: the check excuses the Cypress groups there
     # (DRAFT_PR below) and requires everything else that ran.
@@ -518,7 +364,7 @@ jobs:
       if: always()
       env:
         NEEDS_JSON: ${{ toJSON(needs) }}
-        LOCALE_PR: ${{ startsWith(github.head_ref, 'locale/') }}
         SKIP_GROUPS: ${{ needs.changes.outputs.skip_groups }}
         DRAFT_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
+        EVENT_NAME: ${{ github.event_name }}
       run: node scripts/ci/test-run-summary.js check
