@@ -88,7 +88,7 @@ describe("Admin finance CSV import", () => {
         for (const key of apiGroupKeys) {
             cy.request("DELETE", "/api/payments/" + encodeURIComponent(key));
         }
-        for (const marker of ["Check original", "Check repeat", "File check first", "File check second", "Pledge check gift", "Race original", "Race repeat"]) {
+        for (const marker of ["Check original", "Check repeat", "File check first", "File check second", "Pledge check gift", "Race original", "Race repeat", "Source first", "Source second"]) {
             deleteRecords(2, marker);
         }
         deleteRecords(3, "File check other");
@@ -333,6 +333,31 @@ describe("Admin finance CSV import", () => {
         cy.get("#finance-import-skipped").should("contain.text", "CSV record 2: Likely Duplicate");
         cy.get("#finance-import-overridden").should("not.exist");
         readRecords(2, "Race repeat").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("skips an in-file repeat included for the file when the check is recorded before commit", () => {
+        const check = 400000 + (Date.now() % 100000);
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Check Number,Note",
+            `Hart,2022-11-06,30,General Fund,${check},Source first`,
+            `Hart,2022-11-13,35,General Fund,${check},Source second`,
+        ].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        cy.get("#finance-duplicates tbody tr").should("contain.text", `Check ${check} is also on CSV record 2.`);
+        cy.get('#finance-duplicates input[name="include[3]"]').check();
+        submit("preview");
+        count("imported", 2);
+        postGift("Payment", "2022-11-20", 99, "Source posted", { iMethod: "CHECK", iCheckNo: String(check) });
+        submit("commit");
+        count("imported", 0);
+        cy.get("#finance-import-overridden").should("not.exist");
+        readRecords(2, "Source first").should("be.empty");
+        readRecords(2, "Source second").should("be.empty");
         cy.contains("a", "Close Summary").click();
     });
 

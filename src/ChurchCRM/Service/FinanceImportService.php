@@ -124,8 +124,8 @@ final class FinanceImportService
     }
 
     /**
-     * @param array<int, string> $overrides CSV record number => the duplicate reason the reviewer saw when including it;
-     *                                      a row that matches for another reason at commit is skipped
+     * @param array<int, array{reason: string, record: int}> $overrides CSV record number => the match the reviewer saw when
+     *                                                           including it; a row that matches anything else at commit is skipped
      */
     public function preview(array $records, array $matches, array $funds, array $overrides = [], ?ConnectionInterface $connection = null): array
     {
@@ -177,7 +177,7 @@ final class FinanceImportService
             if ($reason !== null) {
                 $result['duplicates'][] = $number;
                 $result['matches'][$number] = ['reason' => $reason, 'record' => $match];
-                if (($overrides[$number] ?? null) !== $reason) {
+                if (($overrides[$number] ?? null) !== $result['matches'][$number]) {
                     $result['skipped'][$number] = $reason;
                     continue;
                 }

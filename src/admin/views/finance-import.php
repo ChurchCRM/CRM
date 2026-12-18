@@ -385,7 +385,7 @@ $revision = $draft['revision'] ?? '';
                                                 <td class="text-end"><?= $escape(CurrencyFormatter::format($record['cents'] / 100)) ?></td>
                                                 <td><?= $escape($reasonText) ?></td>
                                                 <td><input class="form-check-input" type="checkbox" name="include[<?= $number ?>]" value="1"
-                                                        aria-label="<?= $attr(sprintf(gettext('Include CSV record %d'), $number)) ?>" <?= ($draft['overrides'][$number] ?? null) === $match['reason'] ? 'checked' : '' ?>></td>
+                                                        aria-label="<?= $attr(sprintf(gettext('Include CSV record %d'), $number)) ?>" <?= ($draft['overrides'][$number] ?? null) === $match ? 'checked' : '' ?>></td>
                                             </tr>
                                         <?php endforeach; ?>
                                     </tbody>
