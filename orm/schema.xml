@@ -866,6 +866,29 @@
         </vendor>
     </table>
 
+    <table name="family_relationship_famrel" idMethod="native" phpName="FamilyRelationship" description="A link between two separate family records (a married son's household and his parents' household). Each pair is stored once with the lower family ID in famrel_fam_ID; famrel_type names the related family as seen from famrel_fam_ID.">
+        <column name="famrel_ID" phpName="Id" type="INTEGER" size="10" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="famrel_fam_ID" phpName="FamilyId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="famrel_related_fam_ID" phpName="RelatedFamilyId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="famrel_type" phpName="Type" type="VARCHAR" size="20" required="true"/>
+        <foreign-key foreignTable="family_fam" name="fk_famrel_family" phpName="Family" refPhpName="FamilyRelationship" onDelete="cascade">
+            <reference local="famrel_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="family_fam" name="fk_famrel_related_family" phpName="RelatedFamily" refPhpName="RelatedFamilyRelationship" onDelete="cascade">
+            <reference local="famrel_related_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <unique name="famrel_pair_uidx">
+            <unique-column name="famrel_fam_ID"/>
+            <unique-column name="famrel_related_fam_ID"/>
+        </unique>
+        <index name="famrel_related_fam_idx">
+            <index-column name="famrel_related_fam_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
     <table name="userconfig_ucfg" idMethod="native" phpName="UserConfig">
         <column name="ucfg_per_id" phpName="PeronId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
         <column name="ucfg_id" phpName="Id" type="INTEGER" primaryKey="true" required="true" defaultValue="0"/>
@@ -1827,7 +1850,7 @@
         <column name="psi_LastSignIn" phpName="LastSignIn" type="TIMESTAMP"/>
         <column name="psi_LastMethod" phpName="LastMethod" type="VARCHAR" size="20"/>
         <column name="psi_LastActivity" phpName="LastActivity" type="TIMESTAMP"/>
-        <column name="psi_CalendarToken" phpName="CalendarToken" type="VARCHAR" size="64"/>
+        <column name="psi_CalendarToken" phpName="CalendarToken" type="VARCHAR" size="71"/>
         <column name="psi_CalendarSelection" phpName="CalendarSelection" type="LONGVARCHAR"/>
         <column name="psi_Language" phpName="Language" type="VARCHAR" size="20"
                 description="The language the person chose for the Member Portal and its emails; NULL follows the church's sLanguage"/>

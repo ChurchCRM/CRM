@@ -6,6 +6,7 @@ use ChurchCRM\Bootstrapper;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Family;
@@ -15,6 +16,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Portal\PortalGivingHistoryService;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -516,23 +518,50 @@ class GivingStatementService
             $totals = self::totals($payments);
             $showGivenBy = $recipient['person'] === null && array_filter($payments, static fn (Pledge $pledge): bool => $pledge->getPerId() !== null) !== [];
 
+            // One payment split across funds shares a group key: print it once, with the funds as parts.
             $gifts = [];
+            $giftCents = [];
+            $giftByKey = [];
             $quidProQuo = [];
             foreach ($payments as $pledge) {
                 $date = DateTimeUtils::formatDate($pledge->getDate('Y-m-d'));
                 $fund = $pledge->getDonationFund()?->getName() ?? gettext('Undesignated');
-                $gifts[] = [
-                    'date' => $date,
-                    'fund' => $fund,
-                    'method' => trim($pledge->getMethod() . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : '')),
-                    'amount' => CurrencyFormatter::format($pledge->getAmount()),
-                    'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
-                ];
+                $cents = (int) round((float) $pledge->getAmount() * 100);
+                $part = ['fund' => $fund, 'amount' => CurrencyFormatter::format($cents / 100)];
+                $groupKey = (string) $pledge->getGroupKey();
+                if ($groupKey !== '' && isset($giftByKey[$groupKey])) {
+                    $index = $giftByKey[$groupKey];
+                    $giftCents[$index] += $cents;
+                    $gifts[$index]['parts'][] = $part;
+                } else {
+                    $index = count($gifts);
+                    if ($groupKey !== '') {
+                        $giftByKey[$groupKey] = $index;
+                    }
+                    $giftCents[$index] = $cents;
+                    $gifts[] = [
+                        'date' => $date,
+                        'fund' => $fund,
+                        'method' => PortalGivingHistoryService::methodLabel($pledge->getMethod()) . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : ''),
+                        'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
+                        'parts' => [$part],
+                    ];
+                }
                 $quidProQuoGift = self::quidProQuoGift($pledge, $date, $fund);
                 if ($quidProQuoGift !== null) {
                     $quidProQuo[] = $quidProQuoGift;
                 }
             }
+            foreach ($gifts as $index => &$gift) {
+                $gift['amount'] = CurrencyFormatter::format($giftCents[$index] / 100);
+                $gift['refund'] = PortalGivingHistoryService::isRefund($giftCents[$index] / 100);
+                if (count($gift['parts']) > 1) {
+                    $gift['fund'] = sprintf(gettext('Split across %d funds'), count($gift['parts']));
+                } else {
+                    $gift['parts'] = [];
+                }
+            }
+            unset($gift);
 
             $families[] = [
                 'salutation' => $recipient['salutation'],
@@ -740,21 +769,26 @@ class GivingStatementService
 
     /**
      * Summary the preview page shows before anything is downloaded: how many statements the run
-     * makes (one per family or person, by the statement mode), its gifts and their total.
+     * makes (one per family or person, by the statement mode), how many go to inactive families,
+     * its gifts and their total.
      *
      * @param array<string, Pledge[]> $groups
-     * @return array{statements: int, gifts: int, total: string}
+     * @return array{statements: int, inactive: int, gifts: int, total: string}
      */
     public static function summary(array $groups): array
     {
         $gifts = 0;
         $cents = 0;
+        $inactive = 0;
         foreach ($groups as $payments) {
             $gifts += count($payments);
             $cents += self::totals($payments)['total'];
+            if ($payments[0]->getFamily()?->isActive() === false) {
+                $inactive++;
+            }
         }
 
-        return ['statements' => count($groups), 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
+        return ['statements' => count($groups), 'inactive' => $inactive, 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
     }
 
     public static function canadianSampleDocument(): array
@@ -772,7 +806,8 @@ class GivingStatementService
         unset($gift);
         return array_merge($document, [
             'canadian' => true, 'sample' => true, 'families' => [$family],
-            'title' => gettext('Official Receipt / Reçu officiel'),
+            'title' => CanadianDonationReceipt::LABEL_TITLE,
+            'labels' => ['tax_purposes' => CanadianDonationReceipt::LABEL_TAX_PURPOSES],
             'legal_name' => 'Sample Canadian Charity (fictional)',
             'registered_address' => "456 Sample Street\nOttawa, ON K1A 0A1\nCanada",
             'registration' => '123456789RR0001', 'locality' => 'Ottawa',
@@ -782,6 +817,31 @@ class GivingStatementService
             'signer' => 'Sample Authorized Signer (fictional)',
             'setup_problems' => self::canadianSetupProblems(),
         ]);
+    }
+
+    /**
+     * Church Info a giving statement's letterhead still lacks. The church name names
+     * the organization acknowledging the gift, so statements are refused without it
+     * (statementsBlocked); a missing address is reported but does not block.
+     *
+     * @return string[]
+     */
+    public static function statementSetupProblems(): array
+    {
+        $problems = [];
+        if (self::statementsBlocked()) {
+            $problems[] = gettext('Church Name');
+        }
+        if (trim(ChurchMetaData::getChurchAddress()) === '' || trim(ChurchMetaData::getChurchCity()) === '') {
+            $problems[] = gettext('Church Address');
+        }
+
+        return $problems;
+    }
+
+    public static function statementsBlocked(): bool
+    {
+        return trim(ChurchMetaData::getChurchName()) === '';
     }
 
     /** What a Canadian church still has to fill in before official receipts can be generated. */

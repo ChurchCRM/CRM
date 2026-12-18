@@ -17,9 +17,22 @@ $period = http_build_query([
 ]);
 $statementsUrl = $root . '/finance/reports/giving-statements?' . $period;
 $hasStatements = $overview['statements']['gifts'] > 0;
+$setupProblems = GivingStatementService::statementSetupProblems();
+$statementsBlocked = GivingStatementService::statementsBlocked();
+$isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
 
 // Each step: state is ok / warn / info; the link takes the team to where it is fixed.
 $steps = [
+    [
+        'id' => 'yearChurchInfo',
+        'state' => $setupProblems === [] ? 'ok' : 'warn',
+        'title' => gettext('Church Information'),
+        'text' => $setupProblems === []
+            ? gettext('The church name and address are filled in for the statement letterhead.')
+            : sprintf(gettext('Still missing for the statement letterhead: %s.'), implode(', ', $setupProblems)),
+        'url' => $isAdmin ? $root . '/admin/system/church-info' : '',
+        'label' => gettext('Edit'),
+    ],
     [
         'state' => $overview['openDeposits'] === 0 ? 'ok' : 'warn',
         'title' => gettext('Close All Deposits'),
@@ -96,7 +109,7 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
                 <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-clipboard-check me-2"></i>1. <?= gettext('Check the year') ?></h3></div>
                 <div class="list-group list-group-flush" id="yearChecklist">
                     <?php foreach ($steps as $step) : ?>
-                        <div class="list-group-item d-flex align-items-center">
+                        <div class="list-group-item d-flex align-items-center"<?php if (isset($step['id'])) : ?> id="<?= $step['id'] ?>"<?php endif; ?>>
                             <span class="badge <?= $badge[$step['state']] ?> rounded-circle p-2 me-3"><i class="fa-solid <?= $icon[$step['state']] ?>"></i></span>
                             <div class="flex-grow-1">
                                 <strong><?= InputUtils::escapeHTML($step['title']) ?></strong>
@@ -119,7 +132,7 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
                     <?php if (GivingStatementService::isCanadianChurch()) : ?>
                         <div class="alert alert-info mb-0" role="status" id="canadian-receipts-info"><?= gettext('Your church country is Canada, so Canadian official receipts are also available when you generate statements.') ?> <a href="<?= $root ?>/finance/receipts" id="receiptRegisterLink"><?= gettext('Receipt Register') ?></a></div>
                     <?php endif; ?>
-                    <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) : ?>
+                    <?php if ($isAdmin) : ?>
                     <a href="<?= $root ?>/finance/statements/settings" class="btn btn-outline-primary" id="statementSettingsLink"><i class="fa-solid fa-sliders me-1"></i><?= gettext('Statement Settings') ?></a>
                     <?php endif; ?>
                     <a href="<?= $root ?>/finance/reports/giving-statements/sample" class="btn btn-outline-secondary" id="sampleLetter" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Preview Sample Letter') ?></a>
@@ -129,8 +142,13 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
             <div class="card mb-3">
                 <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar me-2"></i>3. <?= gettext('Generate Tax Statements') ?> <?= InputUtils::escapeHTML($overview['label']) ?></h3></div>
                 <div class="card-body d-grid gap-2">
+                    <?php if ($statementsBlocked) : ?>
+                        <div class="alert alert-danger mb-0" role="alert" id="yearChurchNameMissing"><?= gettext('Statements cannot be generated until the church name is filled in on Church Information.') ?></div>
+                    <?php endif; ?>
                     <?php if ($hasStatements) : ?>
+                        <?php if (!$statementsBlocked) : ?>
                         <a class="btn btn-primary" id="yearPdf" href="<?= InputUtils::escapeAttribute($root . '/finance/reports/giving-statements/download?output=pdf&' . $period) ?>"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?></a>
+                        <?php endif; ?>
                         <a class="btn btn-outline-primary" id="yearCsv" href="<?= InputUtils::escapeAttribute($root . '/finance/reports/giving-statements/download?output=csv&' . $period) ?>"><i class="fa-solid fa-file-csv me-1"></i><?= gettext('Download CSV') ?></a>
                     <?php else : ?>
                         <div class="alert alert-warning mb-0" id="yearEmpty"><strong><?= gettext('No Data Found') ?></strong></div>

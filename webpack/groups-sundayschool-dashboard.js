@@ -5,6 +5,7 @@
 
 import { buildAPIUrl, notifyAPIError } from "./api-utils";
 import { confirmAction } from "./common/confirm-action";
+import { createGroup, getGroupMembers, getGroupRoles } from "./groups/group-api";
 
 document.addEventListener("DOMContentLoaded", () => {
   $(".data-table").DataTable(window.CRM.plugin.dataTable);
@@ -18,23 +19,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!groupName) return;
 
       const fallback = i18next.t("Failed to create class. Please try again.");
-      try {
-        const response = await fetch(buildAPIUrl("groups/"), {
-          method: "POST",
-          headers: { "Content-Type": "application/json; charset=utf-8" },
-          body: JSON.stringify({ groupName, isSundaySchool: true }),
+      createGroup({ groupName, isSundaySchool: true }, { suppressErrorDialog: true })
+        .done((data) => {
+          window.location.href = `${window.CRM.root}/groups/sundayschool/class/${data.Id}`;
+        })
+        .fail((jqXHR) => {
+          notifyAPIError(jqXHR, fallback);
         });
-
-        if (!response.ok) {
-          await notifyAPIError(response, fallback);
-          return;
-        }
-
-        const data = await response.json();
-        window.location.href = `${window.CRM.root}/groups/sundayschool/class/${data.Id}`;
-      } catch (_error) {
-        window.CRM.notify(fallback, { type: "danger", delay: 5000 });
-      }
     });
   }
 
@@ -45,19 +36,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const fallback = i18next.t("Failed to add members to cart. Please try again.");
 
     try {
-      const [rolesRes, membersRes] = await Promise.all([
-        fetch(`${window.CRM.root}/api/groups/${groupId}/roles`),
-        fetch(`${window.CRM.root}/api/groups/${groupId}/members`),
-      ]);
-
-      const failedRes = [rolesRes, membersRes].find((res) => !res.ok);
-      if (failedRes) {
-        await notifyAPIError(failedRes, fallback);
+      const quiet = { suppressErrorDialog: true };
+      let roles;
+      let membersData;
+      try {
+        [roles, membersData] = await Promise.all([getGroupRoles(groupId, quiet), getGroupMembers(groupId, quiet)]);
+      } catch (jqXHR) {
+        await notifyAPIError(jqXHR, fallback);
         return;
       }
-
-      const roles = await rolesRes.json();
-      const membersData = await membersRes.json();
 
       const foundRole = roles.find((r) => r.OptionName === roleName);
       if (!foundRole) {

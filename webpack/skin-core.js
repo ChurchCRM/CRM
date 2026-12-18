@@ -54,7 +54,14 @@ import { showNoInvitationNotice } from "./common/no-invitation-notice";
 // Shared AJAX person-search TomSelect (#9819)
 import { initAllPersonSelects, initPersonSelect } from "./common/person-select";
 import { installPageConfig } from "./crm-bootstrap";
-import { addGroup, addPersonToGroup, getGroupRoles, getGroups, removePersonFromGroup } from "./groups/group-api";
+import {
+  addGroup,
+  addPersonToGroup,
+  createGroup,
+  getGroupRoles,
+  getGroups,
+  removePersonFromGroup,
+} from "./groups/group-api";
 import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 // Row/dropdown menus escape overflow-clipping containers
@@ -119,6 +126,7 @@ if (typeof window !== "undefined") {
     getRoles: getGroupRoles,
     addPerson: addPersonToGroup,
     removePerson: removePersonFromGroup,
+    create: createGroup,
     addGroup,
   };
 
