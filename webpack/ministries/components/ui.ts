@@ -157,13 +157,7 @@ export function actionMenu(items: Array<CRMActionMenuItem | false>): string {
   return build(items);
 }
 
-export function escapeHtml(value: string): string {
-  return window.CRM?.escapeHtml?.(value) ?? value;
-}
-
-export function escapeAttribute(value: string): string {
-  return window.CRM?.escapeAttribute?.(value) ?? "";
-}
+export { escapeAttribute, escapeHtml } from "../../utils/escape-html";
 
 /** Is DataTables actually on this page? The Member Portal does not load it. */
 function hasDataTables(): boolean {

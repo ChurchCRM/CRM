@@ -7928,10 +7928,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Tässä alkuperäisessä on lomakekenttiä tai huomautuksia, jotka kopio jättäisi pois. Anna lahjoittajalle sen sijaan tuloste alkuperäisestä.",
   "Too many registrations from this IP address": "Liian monta rekisteröintiä tästä IP-osoitteesta",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Kalenterisi osoitetta ei voi näyttää uudelleen. Saadaksesi uuden, nollaa linkki. Vanha osoite lakkaa toimimasta heti.",
-  "Related families": "Sukulaisperheet",
   "For the people in a group, open that group and export its member list as a CSV file.": "Ryhmässä olevia henkilöitä varten avaa kyseinen ryhmä ja vie sen jäsenluettelo CSV-tiedostona.",
   "History such as tags and attendance cannot be imported from this screen.": "Historiaa, kuten tunnisteita ja läsnäoloa, ei voi tuoda tältä näytöltä.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Viimeisten 30 päivän aikana kirjautuneiden tilien määrä vaihteluvälinä (1, 2-5, 6+)",
   "Split across %d funds": "Jaettu %d rahaston kesken",
-  "Understand team size": "Ymmärrä tiimin koko"
+  "Understand team size": "Ymmärrä tiimin koko",
+  "See example rows": "Katso esimerkkirivejä",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Malli alkaa tyhjänä. Nämä rivit näyttävät vain, miten se täytetään: Johnilla ja Janella on sama FamilyID, joten heistä tulee yksi perhe, ja Alicella ei ole sellaista, joten hän saa oman perheen."
 }

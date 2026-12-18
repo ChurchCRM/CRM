@@ -7885,10 +7885,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "ต้นฉบับนี้มีฟิลด์แบบฟอร์มหรือหมายเหตุประกอบที่สำเนาจะละไว้ ให้พิมพ์ต้นฉบับมอบให้ผู้บริจาคแทน",
   "Too many registrations from this IP address": "มีการลงทะเบียนมากเกินไปจากที่อยู่ IP นี้",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "ที่อยู่ปฏิทินของคุณจะไม่สามารถแสดงได้อีก หากต้องการที่อยู่ใหม่ ให้รีเซ็ตลิงก์ ที่อยู่เดิมจะหยุดทำงานทันที",
-  "Related families": "ครอบครัวที่เกี่ยวข้อง",
   "For the people in a group, open that group and export its member list as a CSV file.": "สำหรับผู้คนในกลุ่ม ให้เปิดกลุ่มนั้นและส่งออกรายชื่อสมาชิกเป็นไฟล์ CSV",
   "History such as tags and attendance cannot be imported from this screen.": "ไม่สามารถนำเข้าประวัติ เช่น แท็กและการเข้าร่วม จากหน้าจอนี้ได้",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "จำนวนบัญชีที่ลงชื่อเข้าใช้ในช่วง 30 วันที่ผ่านมา ในรูปแบบช่วง (1, 2-5, 6+)",
   "Split across %d funds": "แบ่งออกเป็น %d กองทุน",
-  "Understand team size": "ทำความเข้าใจขนาดทีม"
+  "Understand team size": "ทำความเข้าใจขนาดทีม",
+  "See example rows": "ดูแถวตัวอย่าง",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "เทมเพลตเริ่มต้นว่างเปล่า แถวเหล่านี้แสดงเพียงวิธีกรอกเท่านั้น: John และ Jane ใช้ FamilyID เดียวกัน จึงกลายเป็นครอบครัวเดียวกัน และ Alice ไม่มี FamilyID เลย เธอจึงได้ครอบครัวของตัวเอง"
 }

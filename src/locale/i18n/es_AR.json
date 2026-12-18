@@ -7928,10 +7928,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Este original tiene campos de formulario o anotaciones que una copia omitiría. Entrega al donante una impresión del original en su lugar.",
   "Too many registrations from this IP address": "Demasiados registros desde esta dirección IP",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "La dirección de tu calendario no se podrá mostrar de nuevo. Para obtener una nueva, restablece el enlace. La dirección anterior deja de funcionar de inmediato.",
-  "Related families": "Familias relacionadas",
   "For the people in a group, open that group and export its member list as a CSV file.": "Para las personas de un grupo, abra ese grupo y exporte su lista de miembros como un archivo CSV.",
   "History such as tags and attendance cannot be imported from this screen.": "El historial, como las etiquetas y la asistencia, no se puede importar desde esta pantalla.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Número de cuentas que iniciaron sesión durante los últimos 30 días, como un rango (1, 2-5, 6+)",
   "Split across %d funds": "Dividido entre %d fondos",
-  "Understand team size": "Comprender el tamaño del equipo"
+  "Understand team size": "Comprender el tamaño del equipo",
+  "See example rows": "Ver filas de ejemplo",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "La plantilla comienza vacía. Estas filas solo muestran cómo completarla: John y Jane comparten un FamilyID, así que se convierten en una sola familia, y Alice no tiene ninguno, así que obtiene una familia propia."
 }
