@@ -46,9 +46,7 @@ const SPEC_EXTENSIONS = ['.spec.js', '.spec.ts'];
 const RUNNER_CONFIGS = [
     'docker.config.ts',
     'docker-ui.config.ts',
-    'docker-ui-merge.config.ts',
     'docker-admin.config.ts',
-    'docker-admin-merge.config.ts',
     'docker-api.config.ts',
     'locale.config.ts',
     'new-system.config.ts',

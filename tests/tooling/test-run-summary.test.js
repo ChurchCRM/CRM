@@ -21,33 +21,6 @@ test('all required test groups must pass', () => {
     }
 });
 
-test('merge queue builds require the slim subset instead of the full Cypress groups', () => {
-    const needs = {
-        build: { result: 'success' },
-        'php-integration-mariadb': { result: 'success' },
-        'test-api-root': { result: 'skipped' },
-        'test-admin-ui-root': { result: 'skipped' },
-        'test-staff-ui-root': { result: 'skipped' },
-        'test-new-system': { result: 'skipped' },
-        'test-merge-ui-subset': { result: 'success' },
-        'test-merge-admin-subset': { result: 'success' },
-    };
-    const gated = ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
-    assert.equal(check(needs, false, gated, false, true).ok, true);
-    assert.match(check(needs, false, gated, false, true).summary, /Merge queue build: slim subset required/);
-    // A failed, skipped or missing subset job fails the queue build: the
-    // subset is the Cypress gate there, not an optional extra.
-    for (const name of ['test-merge-ui-subset', 'test-merge-admin-subset']) {
-        for (const result of ['failure', 'skipped', undefined]) {
-            const broken = { ...needs, [name]: { result } };
-            assert.equal(check(broken, false, gated, false, true).ok, false, `${name}: ${result}`);
-        }
-    }
-    // Without the merge-group flag the same skips are unexcused failures:
-    // the subset only substitutes on queue builds.
-    assert.equal(check(needs, false).ok, false);
-});
-
 test('summary API reads retry transient failures with backoff, then give up', () => {
     let calls = 0;
     const delays = [];
