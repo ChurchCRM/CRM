@@ -136,6 +136,14 @@ try {
     );
     SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.8.8-role-tables.sql', $real);
     $real->exec(
+        'CREATE TABLE person_signin_psi (
+            psi_ID int NOT NULL AUTO_INCREMENT,
+            psi_CalendarToken varchar(64) DEFAULT NULL,
+            PRIMARY KEY (psi_ID)
+        ) ENGINE=InnoDB'
+    );
+    $real->exec('ALTER TABLE user_usr ADD COLUMN usr_PortalCalendarToken varchar(64) DEFAULT NULL');
+    $real->exec(
         "INSERT INTO person_per (per_ID, per_FirstName, per_LastName) VALUES
             (1, 'Ada', 'Admin'), (2, 'Bea', 'Editor'), (3, 'Cam', 'Events'), (4, 'Dee', 'None')"
     );
@@ -195,6 +203,23 @@ try {
     );
     $bea->execute();
     Assert::contains('people.add', $bea->fetchAll(PDO::FETCH_COLUMN), 'A non-admin keeps the job their switch granted');
+
+    // Column cleanup failed after the conversion committed: the checkpoint is gone and a column is left.
+    $real->exec('ALTER TABLE user_usr ADD COLUMN usr_Admin tinyint(1) unsigned NOT NULL DEFAULT 0');
+    $real->exec(
+        'DELETE FROM database_upgrade_progress WHERE script_path = ' . $real->quote(RoleCutover::SCRIPT_PATH)
+    );
+    $real->exec("DELETE FROM version_ver WHERE ver_version = '7.9.1'");
+    $real->exec(
+        "INSERT INTO database_upgrade_progress (target_version, script_path, status, started_at) VALUES ('7.9.1', '/mysql/upgrade/7.9.1-portal-calendar-token-hash.sql', 'complete', NOW())"
+        . " ON DUPLICATE KEY UPDATE status = 'complete'"
+    );
+    VersionUtils::resetCache();
+    $_SESSION = [];
+    Assert::true(UpgradeService::upgradeDatabaseVersion(true), 'A committed cutover finishes its cleanup on the automatic path');
+    Assert::true(empty($_SESSION['dbUpgradeHeld']), 'A committed cutover is not held again');
+    Assert::same(0, $columnCount($real), 'The cleanup retry drops the leftover permission column');
+    Assert::same('7.9.1', VersionUtils::getDBVersion());
 } finally {
     Propel::getServiceContainer()->closeConnections();
     foreach ($schemas as $schema) {
