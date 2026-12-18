@@ -172,6 +172,7 @@ class DepositService {
             }
             (new FinanceAuditService())->record('deposit.reopen', FinanceAuditService::ENTITY_DEPOSIT, (string) $depositId, ['closed' => true], ['closed' => false, 'reason' => $reason], null, $connection);
         });
+        FinanceSessionService::selectDeposit($depositId);
     }
 
     public function getDepositTotal($id, $type = null)

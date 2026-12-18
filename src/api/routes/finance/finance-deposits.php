@@ -9,6 +9,7 @@ use ChurchCRM\Service\DepositService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Slim\Middleware\Api\DepositMiddleware;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\RequestParameterValidationMiddleware;
@@ -253,6 +254,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         $deposit->reload();
         return SlimUtils::renderJSON($response, $deposit->toArray());
     })->add(new InputSanitizationMiddleware(['reason' => 'text']))
+      ->add(new CSRFMiddleware())
       ->add(DepositMiddleware::class);
 
     /**

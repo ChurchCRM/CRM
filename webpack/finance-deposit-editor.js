@@ -276,6 +276,7 @@ import { confirmAction, promptAction } from "./common/confirm-action";
           window.CRM.APIRequest({
             method: "POST",
             path: `deposits/${config.depositId}/reopen`,
+            headers: { "X-CSRF-Token": config.csrfToken },
             data: JSON.stringify({ reason }),
           }).done(() => window.location.reload());
         },

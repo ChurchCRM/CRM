@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\InputUtils;
 
@@ -241,6 +242,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       'canDelete' => $canDelete,
       'fundLabels' => array_values($fundLabels),
       'fundData' => array_values($fundData),
+      'csrfToken' => CSRFUtils::generateToken(),
   ]) ?>;
 </script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-deposit-editor.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>

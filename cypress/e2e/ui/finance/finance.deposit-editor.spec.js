@@ -120,6 +120,24 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
         });
     });
 
+    it("needs the page's CSRF token to reopen from a session, and makes the reopened deposit the one payments go to", () => {
+        createDeposit(`Reopen token ${Date.now()}`).then((reopenedId) => {
+            createDeposit(`Selected ${Date.now()}`).then((otherId) => {
+                cy.request("POST", `/api/deposits/${reopenedId}`, { depositType: "Bank", depositComment: "Closed for the token check", depositDate: "2025-10-25", depositClosed: true });
+                cy.visit(`/finance/deposit/${reopenedId}`);
+                cy.window().its("depositEditorConfig.csrfToken").then((token) => {
+                    cy.visit(`/finance/deposit/${otherId}`);
+                    const reopen = (headers) =>
+                        cy.request({ method: "POST", url: `/api/deposits/${reopenedId}/reopen`, body: { reason: "Correcting a payment" }, headers, failOnStatusCode: false });
+                    reopen({}).its("status").should("eq", 403);
+                    reopen({ "X-CSRF-Token": token }).its("status").should("eq", 200);
+                    cy.visit("/finance/");
+                    cy.contains(`Open deposit #${reopenedId}`).should("be.visible");
+                });
+            });
+        });
+    });
+
     it("reopens a closed deposit with a reason, corrects a payment, closes it again, and shows each step in History", () => {
         cy.setSystemConfig("bEnableDepositPostedNotification", "false");
         const reason = "Second envelope was counted twice";
