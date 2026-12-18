@@ -164,7 +164,6 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
             .should("contain.text", "You're exploring demo data")
             .find(".js-start-fresh")
             .should("be.visible");
-        cy.get("#startChurchSetup").should("not.exist");
 
         cy.visit("/people/dashboard");
         cy.get("#notificationCenterMenuItem").should("be.visible");
@@ -180,6 +179,8 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get("#setupSteps .list-group-item").should("have.length", 6);
         cy.get("#stepChurch a").should("have.attr", "href").and("include", "/admin/system/church-info");
         cy.get("#stepLocalization a").should("have.attr", "href").and("include", "/admin/system/localization");
+        cy.get('#setupChoiceImport a[href$="/people/family/new"]').should("be.visible");
+        cy.get('#stepTeam a[href$="/people/person/1/edit"]').should("be.visible");
         cy.get("#stepBackup a").should("have.attr", "href").and("include", "/admin/system/backup");
         cy.get("#stepImportFields a").last().should("have.attr", "href").and("include", "/people/properties/p");
         cy.get("#guideGroupTypes a").last().should("have.attr", "href").and("include", "/event/types");

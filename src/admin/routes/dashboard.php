@@ -57,7 +57,8 @@ $app->get('/setup', function (Request $request, Response $response) {
         'dashboardUrl'        => $dashboardUrl,
         'hasTeam'             => UserQuery::create()->count() > 1,
         'financeEnabled'      => SystemConfig::getBooleanValue('bEnabledFinance'),
-        'adminContactUrl'     => '/PersonEditor.php?PersonID=' . AuthenticationManager::getCurrentUser()->getId(),
+        'eventsEnabled'       => SystemConfig::getBooleanValue('bEnabledEvents'),
+        'adminContactUrl'     => '/people/person/' . AuthenticationManager::getCurrentUser()->getId() . '/edit',
     ]);
 });
 

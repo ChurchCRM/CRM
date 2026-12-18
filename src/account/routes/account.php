@@ -55,7 +55,7 @@ function changeOwnPassword(Request $request, Response $response): Response
         try {
             PortalAccountPages::applyPasswordChange($user, $request->getParsedBody());
             if ($isForced) {
-                return $response->withStatus(302)->withHeader('Location', DashboardLandingService::urlFor($user));
+                return $response->withStatus(302)->withHeader('Location', SystemURLs::getRootPath() . DashboardLandingService::signInPathFor($user));
             }
 
             return $renderer->render($response, 'password-changed.php', $pageArgs);
