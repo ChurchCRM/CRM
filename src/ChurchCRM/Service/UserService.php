@@ -183,6 +183,9 @@ class UserService
         if ($actor !== null && (int) $actor->getId() === (int) $target->getId()) {
             return gettext('You cannot delete your own account.');
         }
+        if ((bool) $target->getIsOwner()) {
+            return gettext('The Owner cannot be deleted.');
+        }
         if ($this->isLastAdmin((int) $target->getPersonId())) {
             return gettext('The last administrator cannot be deleted.');
         }

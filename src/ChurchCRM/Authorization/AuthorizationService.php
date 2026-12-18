@@ -8,6 +8,8 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\RoleQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Portal\Auth\PortalMemberUser;
+use PDO;
+use Propel\Runtime\Propel;
 use ChurchCRM\Utils\VersionUtils;
 use WeakMap;
 
@@ -108,20 +110,93 @@ final class AuthorizationService
     /** @return list<string> */
     private function roleKeysFor(User $user): array
     {
-        if ($user->isNew() || !self::hasRoleSchema()) {
+        if ($user->isNew()) {
             return [];
         }
 
-        self::$assignedRoleKeys ??= new WeakMap();
+        $assigned = [];
+        if (self::hasRoleSchema()) {
+            self::$assignedRoleKeys ??= new WeakMap();
+            $assigned = self::$assignedRoleKeys[$user] ??= RoleQuery::create()
+                ->filterByKind('builtin')
+                ->useUserRoleQuery()
+                    ->filterByUserId($user->getId())
+                ->endUse()
+                ->select(['Key'])
+                ->find()
+                ->toArray();
+            // The Places role can coexist with V1 permissions before role conversion.
+            if (array_diff($assigned, [BuiltinRoles::PLACES_MANAGER]) !== []) {
+                return $assigned;
+            }
+        }
 
-        return self::$assignedRoleKeys[$user] ??= RoleQuery::create()
-            ->filterByKind('builtin')
-            ->useUserRoleQuery()
-                ->filterByUserId($user->getId())
-            ->endUse()
-            ->select(['Key'])
-            ->find()
-            ->toArray();
+        // Upgrade scripts shipped before the role tables (the frozen 7.8.6 volunteer
+        // conversion) run with this code while usr_Admin still exists. Until the
+        // cutover assigns roles, answer from the V1 switches as before.
+        $legacy = self::legacySwitchRoles($user);
+        if ($legacy === null) {
+            return $assigned;
+        }
+
+        return [...$assigned, ...$legacy];
+    }
+
+    /**
+     * Roles the V1 switches give this account, or null once the cutover dropped them.
+     *
+     * @return list<string>|null
+     */
+    private static function legacySwitchRoles(User $user): ?array
+    {
+        $connection = Propel::getConnection();
+        // The SQLite test database has no information_schema and models the post-cutover schema.
+        if ($connection->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+            return null;
+        }
+        $columns = $connection->query(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_usr' AND COLUMN_NAME = 'usr_Admin'"
+        )->fetchColumn();
+        if ((int) $columns !== 1) {
+            return null;
+        }
+        $statement = $connection->prepare(
+            'SELECT usr_Admin, usr_AddRecords, usr_EditRecords, usr_DeleteRecords, usr_ManageGroups,
+                    usr_Finance, usr_ManageFundraisers, usr_ManageMinistries, usr_ManageMyMinistries, usr_Notes
+             FROM user_usr WHERE usr_per_ID = ?'
+        );
+        $statement->execute([(int) $user->getId()]);
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+        $statement->closeCursor();
+        if ($row === false) {
+            return [];
+        }
+        if ((int) $row['usr_Admin'] === 1) {
+            return [BuiltinRoles::LEGACY_ADMINISTRATOR];
+        }
+
+        // Only the account's own userconfig row counts, as in V1; the shared default does not.
+        $config = $connection->prepare(
+            "SELECT ucfg_name FROM userconfig_ucfg
+             WHERE ucfg_per_id = ? AND ucfg_permission = 'TRUE' AND ucfg_name IN ('bAddEvent', 'bEmailMailto')"
+        );
+        $config->execute([(int) $user->getId()]);
+        $granted = $config->fetchAll(PDO::FETCH_COLUMN);
+
+        return array_keys(array_filter([
+            'people.add' => (int) $row['usr_AddRecords'] === 1,
+            'people.edit' => (int) $row['usr_EditRecords'] === 1,
+            'people.delete' => (int) $row['usr_DeleteRecords'] === 1,
+            'groups.manage' => (int) $row['usr_ManageGroups'] === 1,
+            'finance' => (int) $row['usr_Finance'] === 1,
+            'fundraisers.manage' => (int) $row['usr_ManageFundraisers'] === 1,
+            'ministries.manage-all' => (int) $row['usr_ManageMinistries'] === 1,
+            'ministries.manage-mine' => (int) $row['usr_ManageMyMinistries'] === 1,
+            'notes' => (int) $row['usr_Notes'] === 1,
+            'events.add' => in_array('bAddEvent', $granted, true),
+            'email' => in_array('bEmailMailto', $granted, true),
+        ]));
     }
 
     private static function hasRoleSchema(): bool

@@ -166,8 +166,10 @@ try {
     (new RoleCutover())->convert($db, 'session-token', 'session-token', 1);
     Assert::same(0, $columnCount($db));
     Assert::same(0, (int) $db->query("SELECT COUNT(*) FROM userconfig_ucfg WHERE ucfg_name IN ('bAddEvent','bEmailMailto')")->fetchColumn());
-    Assert::same(['email', 'finance', 'legacy-administrator', 'ministries.manage-mine'], $rolesOf($db, 1));
-    Assert::same(['email', 'people.add', 'places-manager'], $rolesOf($db, 2));
+    // User 1 is an administrator with no bEmailMailto row of their own; Legacy Administrator already grants Email.
+    Assert::same(['finance', 'legacy-administrator', 'ministries.manage-mine'], $rolesOf($db, 1));
+    // User 2 has no bEmailMailto row of its own, so the shared TRUE default does not grant Email, as in V1.
+    Assert::same(['people.add', 'places-manager'], $rolesOf($db, 2));
     Assert::same(['events.add'], $rolesOf($db, 3));
     Assert::same([], $rolesOf($db, 4));
     Assert::same(1, (int) $db->query('SELECT COUNT(*) FROM user_role_uro uro JOIN role_rol r ON r.rol_ID = uro.uro_rol_ID WHERE uro.uro_usr_ID = 2 AND r.rol_Key = \'places-manager\'')->fetchColumn());
@@ -181,7 +183,7 @@ try {
     Assert::same(1, $detail['ownerId']);
     Assert::same('Ada Admin', $detail['ownerName']);
     Assert::contains('Transfer ownership', $detail['transfer']);
-    Assert::same(['email', 'finance', 'legacy-administrator', 'ministries.manage-mine'], $detail['users'][0]['roles']);
+    Assert::same(['finance', 'legacy-administrator', 'ministries.manage-mine'], $detail['users'][0]['roles']);
     Assert::same('Bea Editor', $detail['users'][1]['name']);
 
     $beforeSecond = $rolesOf($db, 1);
