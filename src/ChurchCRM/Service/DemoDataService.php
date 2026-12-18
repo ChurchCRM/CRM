@@ -137,7 +137,7 @@ class DemoDataService
         $this->logger = LoggerUtils::getAppLogger();
     }
 
-    public function importDemoData(bool $force = false): array
+    public function importDemoData(bool $force = false, string $profile = ''): array
     {
         $this->importResult['startTime'] = microtime(true);
 
@@ -152,6 +152,8 @@ class DemoDataService
 
             // Load demo system configuration (if present) before importing data
             $this->importSystemConfig();
+            $canada = $profile === DemoCanadaService::PROFILE ? new DemoCanadaService() : null;
+            $canada?->configure();
             SystemConfig::setValue('sInstallDataProfile', 'demo');
 
             VolunteerEventService::addOtherEventType();
@@ -167,6 +169,13 @@ class DemoDataService
             $connection->transaction(fn () => $this->importEvents($calendars, $connection));
             $this->importVolunteers($emailMap);
             $this->importFinancial();
+            if ($canada !== null && !$this->importResult['givingFailed']) {
+                try {
+                    $this->importResult['imported'] = array_replace($this->importResult['imported'], $canada->importDonors($today));
+                } catch (Exception $e) {
+                    $this->addWarning("Canada dataset import failed: {$e->getMessage()}");
+                }
+            }
             $this->spreadDashboardActivity();
             $this->shortenDashboardTables();
             DemoMemberSignIn::seed($isFreshInstall ? $this->personMap : []);

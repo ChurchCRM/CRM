@@ -39,6 +39,14 @@ PHP and Composer come from the image.
 
    If the Ubuntu download stalls, rerun the install command with `--web-download`.
 
+   On images without the Microsoft Store (Windows LTSC, some CI images),
+   `wsl --install` can print nothing and never return. Enable
+   `Microsoft-Windows-Subsystem-Linux` and `VirtualMachinePlatform` first
+   (`dism /online /enable-feature /featurename:<name> /all`), restart, then
+   import the distribution from the
+   [Ubuntu cloud image](https://cloud-images.ubuntu.com/wsl/releases/)
+   with `wsl --import`; that path needs no Store download.
+
 2. Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
    Keep **Settings > General > Use the WSL 2 based engine** on, and turn on your
    distribution under **Settings > Resources > WSL Integration**.

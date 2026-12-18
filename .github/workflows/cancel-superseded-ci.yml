@@ -1,0 +1,86 @@
+name: "CI: cancel superseded quick runs"
+
+# Quick CI runs in two serialized lanes repo-wide (see
+# build-test-package.yml): two runs at a time, the rest wait in line. A queued
+# or running verdict for a stale head is waste, so when a branch or PR gets a
+# new head, this workflow cancels every older quick run for that same branch /
+# PR and keeps only the run on the new head. Runs belonging to other branches
+# and PRs are never touched: they keep their place in the queue.
+#
+# It runs from the default branch, executes no PR code, and checks out nothing.
+#
+# Master is exempt: a push to master never triggers a cancellation and a run
+# on master is never cancelled. Every master head is a distinct merged state
+# that needs its own verdict (master-green standard, release gating,
+# bisection), so a master run is never waste. On Dec 17, 2026 a sweeper run
+# triggered by an older master push cancelled the quick runs of three newer
+# master heads, one of them the then-current head, leaving master with no
+# verdict at all.
+
+on:
+  pull_request:
+    types: [synchronize, reopened]
+  push:
+
+permissions:
+  actions: write
+
+jobs:
+  cancel-superseded:
+    name: Cancel superseded quick runs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Cancel quick runs on older heads
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const quickPath = '.github/workflows/build-test-package.yml';
+            let headSha;
+            let prNumber = null;
+            let branch;
+            let headRepo;
+            if (context.eventName === 'pull_request') {
+              const pr = context.payload.pull_request;
+              headSha = pr.head.sha;
+              prNumber = pr.number;
+              branch = pr.head.ref;
+              headRepo = pr.head.repo && pr.head.repo.full_name;
+            } else {
+              headSha = context.sha;
+              branch = context.ref.replace('refs/heads/', '');
+              headRepo = `${owner}/${repo}`;
+            }
+            if (branch === 'master') {
+              console.log('master is exempt: no superseded runs are cancelled for master');
+              return;
+            }
+            const active = [];
+            for (const status of ['queued', 'in_progress', 'waiting', 'pending', 'requested']) {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+                owner, repo, status, per_page: 100,
+              });
+              active.push(...runs);
+            }
+            let cancelled = 0;
+            for (const run of active) {
+              if (run.id === context.runId) continue;
+              if (run.path !== quickPath) continue;
+              if (run.head_sha === headSha) continue;
+              if (run.head_branch === 'master') continue;
+              const linked = prNumber !== null && (run.pull_requests || []).some(p => p.number === prNumber);
+              const sameBranch = run.head_branch === branch &&
+                run.head_repository &&
+                run.head_repository.full_name === headRepo;
+              if (!linked && !sameBranch) continue;
+              try {
+                await github.rest.actions.cancelWorkflowRun({ owner, repo, run_id: run.id });
+                cancelled++;
+                console.log(`cancelled run ${run.id} (${run.name}, ${run.status}, head ${run.head_sha.slice(0, 8)})`);
+              } catch (e) {
+                console.log(`could not cancel run ${run.id}: ${e.message}`);
+              }
+            }
+            console.log(`done: ${cancelled} superseded quick run(s) cancelled for ${branch} @ ${headSha.slice(0, 8)}`);

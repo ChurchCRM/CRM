@@ -22,6 +22,7 @@ use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
 use ChurchCRM\Service\PlacesRoleService;
+use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserPermissionsService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -355,6 +356,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'latestGitHubVersion'   => $latestGitHubVersion,
             'isUpdateAvailable'     => $isUpdateAvailable,
             'isAheadOfStable'       => $isAheadOfStable,
+            'isContainerInstall'    => UpgradeService::isContainerInstall(),
         ];
 
         return $renderer->render($response, 'upgrade.php', $pageArgs);

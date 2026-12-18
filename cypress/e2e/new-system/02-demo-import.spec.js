@@ -483,6 +483,10 @@ describe('02 - Demo Data Import', () => {
                     attendanceReport(pastWorship[0].Type, from, today).then((counts) => {
                         expect(Math.min(...counts.filter((count) => count > 0)), 'worship check-ins').to.be.greaterThan(50);
                     });
+                    const pastStudy = events.filter((event) => event.Title === 'Adult Bible Study' && eventDay(event) < today);
+                    attendanceReport(pastStudy[0].Type, pastStudy.map(eventDay).sort()[0], today).then((counts) => {
+                        expect(Math.min(...counts.filter((count) => count > 0)), 'adult study check-ins').to.be.greaterThan(0);
+                    });
 
                     calendarEvents(calendars, 'Sunday School').then((events) => {
                         const angels = events.filter((event) => event.Title === 'Sunday School - Angels Class');
