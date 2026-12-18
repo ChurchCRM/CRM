@@ -25,7 +25,7 @@ class ReportPresetService
 
     private const FINANCE_REPORTS = [
         'giving-statements', 'zero-givers', 'family-pledge-summary', 'pledge-comparison',
-        'missing-pledges', 'pledge-reminders', 'voting-members', 'deposits',
+        'missing-pledges', 'pledge-reminders', 'voting-members', 'deposits', 'year-end',
     ];
 
     /**
@@ -185,6 +185,7 @@ class ReportPresetService
                 'remittance' => ['choice', ['yes', 'no']],
             ],
             'zero-givers' => $dates + ['letterhead' => $letterhead],
+            'year-end' => ['year' => ['int']],
             'family-pledge-summary' => ['FYID' => ['int']] + $filters,
             'pledge-comparison' => ['firstFY' => ['int'], 'secondFY' => ['int']],
             'missing-pledges' => ['pledgedFY' => ['int'], 'missingFY' => ['int']],

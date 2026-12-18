@@ -15,7 +15,7 @@ function duration(value) {
     return value === null ? '—' : `${Math.floor(value / 60)}m ${Math.floor(value % 60)}s`;
 }
 
-function render(jobs, artifacts, runUrl, cypressFailures = null) {
+function render(jobs, artifacts, runUrl, cypressFailures = null, flakyTests = []) {
     const visible = jobs.filter(job => !['test-summary', 'full-summary'].includes(job.name));
     const lines = [
         '## Test overview', '',
@@ -50,6 +50,10 @@ function render(jobs, artifacts, runUrl, cypressFailures = null) {
         } else {
             lines.push('No failing Cypress tests were reported.');
         }
+    }
+    if (flakyTests.length) {
+        lines.push('', '### Passed only on retry', '', 'These tests failed once and passed on the retry. Fix them before they fail twice.', '', '| Spec | Test |', '|------|------|');
+        for (const flaky of flakyTests) lines.push(`| ${cell(flaky.spec)} | ${cell(flaky.test)} |`);
     }
     return `${lines.join('\n')}\n`;
 }
@@ -101,6 +105,19 @@ function parseJUnitFailures(xml) {
     return failures;
 }
 
+function readFlakyTests(directory) {
+    const flaky = [];
+    const visit = current => {
+        for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+            const file = path.join(current, entry.name);
+            if (entry.isDirectory()) visit(file);
+            else if (entry.name === 'flaky.jsonl') flaky.push(...fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)));
+        }
+    };
+    visit(directory);
+    return flaky.sort((a, b) => `${a.spec} ${a.test}`.localeCompare(`${b.spec} ${b.test}`));
+}
+
 function readCypressFailures(directory) {
     const failures = [];
     const visit = current => {
@@ -114,10 +131,10 @@ function readCypressFailures(directory) {
     return failures.sort((a, b) => `${a.spec} ${a.test}`.localeCompare(`${b.spec} ${b.test}`));
 }
 
-const required = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
-const cypressGroups = ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const required = ['build', 'php-integration-mariadb', 'cypress'];
+const cypressGroups = ['cypress'];
 
-function check(needs, localePR, skipGroups = [], draftPR = false) {
+function check(needs, skipGroups = [], draftPR = false) {
     const requiredGroups = required;
     const gated = name => needs[name]?.result === 'skipped' && skipGroups.includes(name);
     // A draft PR never starts the Cypress groups, so a skipped Cypress group
@@ -131,9 +148,6 @@ function check(needs, localePR, skipGroups = [], draftPR = false) {
         const note = skipped.length ? ` Groups skipped by the change filter: ${skipped.join(', ')}.` : '';
         const draftNote = requiredGroups.some(draftSkipped) ? ' Cypress groups skipped: draft PR (they run when the PR is marked ready).' : '';
         return { ok: true, summary: `**Overall: ✅ PASSED**${note}${draftNote}\n` };
-    }
-    if (localePR && requiredGroups.every(name => needs[name]?.result === 'skipped')) {
-        return { ok: true, summary: '**Overall: ✅ LOCALE BRANCH SKIP**\nBuild and Cypress groups were skipped by the locale branch policy.\n' };
     }
     return { ok: false, summary: `**Overall: ❌ FAILED**\nRequired groups did not pass: ${bad.map(name => `${name} (${cell(needs[name]?.result ?? 'missing')})`).join(', ')}.\n` };
 }
@@ -161,7 +175,7 @@ function retrySync(fn, attempts = 3, delayMs = 5000, sleepFn = sleep) {
 
 function main() {
     if (process.argv[2] === 'check') {
-        const result = check(JSON.parse(process.env.NEEDS_JSON), process.env.LOCALE_PR === 'true', (process.env.SKIP_GROUPS || '').split(',').filter(Boolean), process.env.DRAFT_PR === 'true');
+        const result = check(JSON.parse(process.env.NEEDS_JSON), (process.env.SKIP_GROUPS || '').split(',').filter(Boolean), process.env.DRAFT_PR === 'true');
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n${result.summary}`);
         process.exitCode = result.ok ? 0 : 1;
         return;
@@ -171,19 +185,21 @@ function main() {
     const jobs = read(`/attempts/${process.env.GITHUB_RUN_ATTEMPT}/jobs?per_page=100`, 'jobs');
     const artifacts = read('/artifacts?per_page=100', 'artifacts');
     const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
-    const junitArtifacts = artifacts.filter(item => item.name.startsWith('cypress-junit-') && !item.expired);
+    const junitArtifacts = artifacts.filter(item => /^cypress-(junit|flaky)-/.test(item.name) && !item.expired);
     let cypressFailures = null;
+    let flakyTests = [];
     if (junitArtifacts.length) {
         const directory = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'churchcrm-cypress-results-'));
         try {
-            execFileSync('gh', ['run', 'download', process.env.GITHUB_RUN_ID, '--pattern', 'cypress-junit-*', '--dir', directory], { encoding: 'utf8' });
+            execFileSync('gh', ['run', 'download', process.env.GITHUB_RUN_ID, '--pattern', 'cypress-junit-*', '--pattern', 'cypress-flaky-*', '--dir', directory], { encoding: 'utf8' });
             cypressFailures = readCypressFailures(directory);
+            flakyTests = readFlakyTests(directory);
         } finally {
             fs.rmSync(directory, { recursive: true, force: true });
         }
     }
-    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, render(jobs, artifacts, runUrl, cypressFailures));
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, render(jobs, artifacts, runUrl, cypressFailures, flakyTests));
 }
 
 if (require.main === module) main();
-module.exports = { render, check, retrySync, parseJUnitFailures, readCypressFailures };
+module.exports = { render, check, retrySync, parseJUnitFailures, readCypressFailures, readFlakyTests };
