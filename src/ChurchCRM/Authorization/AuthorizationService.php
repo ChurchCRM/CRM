@@ -22,6 +22,7 @@ final class AuthorizationService
     private static ?WeakMap $assignedRoleKeys = null;
 
     private static ?bool $roleSchemaAvailable = null;
+    private static ?bool $legacyColumnsPresent = null;
 
     public function can(User $user, string $permission): bool
     {
@@ -154,11 +155,15 @@ final class AuthorizationService
         if ($connection->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
             return null;
         }
-        $columns = $connection->query(
-            "SELECT COUNT(*) FROM information_schema.COLUMNS
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_usr' AND COLUMN_NAME = 'usr_Admin'"
-        )->fetchColumn();
-        if ((int) $columns !== 1) {
+        // The cutover drops usr_Admin for good, so remember an absent column for the request.
+        if (self::$legacyColumnsPresent === null) {
+            $columns = $connection->query(
+                "SELECT COUNT(*) FROM information_schema.COLUMNS
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_usr' AND COLUMN_NAME = 'usr_Admin'"
+            )->fetchColumn();
+            self::$legacyColumnsPresent = (int) $columns === 1;
+        }
+        if (!self::$legacyColumnsPresent) {
             return null;
         }
         $statement = $connection->prepare(
