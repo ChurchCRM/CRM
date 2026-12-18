@@ -76,11 +76,21 @@ describe("Add Family wizard", () => {
 
             cy.get('[data-step="groups"]').should("be.visible");
             cy.get("#wizard-member-groups [data-member-key]").should("have.length", 3);
+            let selectedGroupId;
+            let selectedGroupName;
+            let selectedRoleId;
+            let selectedRoleName;
             cy.get("#wizard-member-groups [data-member-key]")
                 .eq(2)
                 .within(() => {
                     cy.get(".wizard-group-select option").eq(1).then(($option) => {
-                        cy.get(".wizard-group-select").select($option.val());
+                        selectedGroupId = $option.val();
+                        selectedGroupName = $option.text().trim();
+                        cy.get(".wizard-group-select").select(selectedGroupId);
+                    });
+                    cy.get(".wizard-group-role option:selected").then(($role) => {
+                        selectedRoleId = $role.val();
+                        selectedRoleName = $role.text().trim();
                     });
                     cy.get(".wizard-group-add").click();
                     cy.get(".wizard-group-badge").should("have.length", 1);
@@ -93,15 +103,28 @@ describe("Add Family wizard", () => {
 
             cy.get('[data-step="review"]').should("be.visible");
             cy.get("#wizard-review").should("contain.text", familyName).and("contain.text", "42 Wizard Lane").and("contain.text", "7 Mailing Street");
-            cy.get("#wizard-review dd").contains("7 Mailing Street").find(".badge").should("exist");
-            cy.get("#wizard-review-members li").eq(2).should("contain.text", "·");
+            cy.get("#wizard-review dd").contains("7 Mailing Street").find(".badge").should("contain.text", "Mailing");
+            cy.then(() => {
+                cy.get("#wizard-review-members li").eq(2).should("contain.text", `${selectedGroupName} · ${selectedRoleName}`);
+            });
             cy.get("#wizard-review-members li").should("have.length", 3);
             cy.get("#wizard-create").click();
 
             cy.wait("@createFamily").then(({ response }) => {
                 expect(response.statusCode).to.eq(201);
-                createdFamilyIds.push(response.body.family.id);
-                cy.location("pathname").should("match", new RegExp(`/people/family/${response.body.family.id}$`));
+                const familyId = response.body.family.id;
+                createdFamilyIds.push(familyId);
+                cy.location("pathname").should("match", new RegExp(`/people/family/${familyId}$`));
+                cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}`, null, 200).then(({ body }) => {
+                    expect(body.SecondAddress1).to.eq("7 Mailing Street");
+                    expect(body.SecondIsMailing).to.eq(true);
+                    expect(body.MailingAddress.Address1).to.eq("7 Mailing Street");
+                });
+                cy.makePrivateAdminAPICall("GET", `/api/groups/${selectedGroupId}/events`, null, 200).then(({ body }) => {
+                    const membership = (body || []).find((m) => m.Person?.FirstName === "Jordan");
+                    expect(membership, "Jordan's group membership").to.exist;
+                    expect(Number(membership.RoleId)).to.eq(Number(selectedRoleId));
+                });
             });
             cy.get("h2.page-title").should("contain.text", familyName);
             ["Morgan", "Riley", "Jordan"].forEach((name) => cy.contains(name).should("exist"));
