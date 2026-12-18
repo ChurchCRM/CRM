@@ -18,257 +18,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#. plugin:mailchimp:section:1:content
-msgid ""
-"- **Dashboard**: View all your MailChimp lists with subscriber statistics\n"
-"- **List Maintenance**: Identify people in MailChimp but not in CRM, and vice versa\n"
-"- **Contact Integration**: View MailChimp subscription status on Person and Family pages\n"
-"- **Automatic Sync**: Hooks into person/family updates to keep MailChimp in sync"
-msgstr ""
-
-#. plugin:vonage:section:1:content
-msgid ""
-"1. Create a Vonage account at https://dashboard.nexmo.com/sign-up (new accounts include free trial credit)\n"
-"2. Find your API Key and API Secret on the Vonage Dashboard homepage\n"
-"3. Go to Numbers > Buy Numbers and purchase a number with SMS capability\n"
-"4. Note the number in E.164 format (e.g., +14155551234)\n"
-"5. In ChurchCRM, enable the Vonage SMS plugin and enter your credentials"
-msgstr ""
-
-#. plugin:google-analytics:section:0:content
-msgid ""
-"1. Go to Google Analytics (analytics.google.com)\n"
-"2. Create a property or select an existing one\n"
-"3. Go to Admin → Data Streams → Web\n"
-"4. Copy the Measurement ID (starts with G-)"
-msgstr ""
-
-#. plugin:openlp:section:2:content
-msgid ""
-"1. Install OpenLP 3.0 or later on your presentation computer\n"
-"2. Enable the Remote plugin in OpenLP (Settings → Configure OpenLP → Plugins)\n"
-"3. Enable the Alerts plugin in OpenLP for alert display support\n"
-"4. Note the IP address of the OpenLP computer\n"
-"5. Enter the server URL in the format: http://IP_ADDRESS:4316\n"
-"6. If you've configured authentication in OpenLP, enter the username and password"
-msgstr ""
-
-#. plugin:mailchimp:section:2:content
-msgid ""
-"Access the Mailchimp Dashboard from the Email menu. The dashboard shows:\n"
-"\n"
-"- Member count for each list\n"
-"- Campaign statistics\n"
-"- Unsubscribe counts\n"
-"- List maintenance tools"
-msgstr ""
-
-#. plugin:custom-links:section:2:content
-msgid ""
-"All configured links are shown in a table. You can:\n"
-"- View the link name and URL\n"
-"- Click the URL to test it opens correctly\n"
-"- Delete links you no longer need\n"
-"\n"
-"Links appear in the order they were added in the navigation menu."
-msgstr ""
-
-#. plugin:external-backup:section:5:content
-msgid ""
-"Any WebDAV-compatible service works with this plugin:\n"
-"\n"
-"- Nextcloud (recommended)\n"
-"- ownCloud\n"
-"- Synology NAS\n"
-"- QNAP NAS\n"
-"- Box.com (with WebDAV)\n"
-"- Apache mod_dav\n"
-"- nginx with WebDAV module\n"
-"\n"
-"Note: Some services require app-specific passwords for WebDAV access."
-msgstr ""
-
-#. plugin:external-backup:section:4:content
-msgid ""
-"Before relying on external backups, test your connection:\n"
-"1. Go to Plugins > External Backup\n"
-"2. Click 'Test WebDAV Connection'\n"
-"3. Verify you see a success message\n"
-"\n"
-"Common issues:\n"
-"- 401/403 errors: Check username and password\n"
-"- Connection timeout: Verify the endpoint URL is correct\n"
-"- Certificate errors: Ensure the WebDAV server has a valid SSL certificate"
-msgstr ""
-
-#. plugin:gravatar:section:1:content
-msgid ""
-"Choose what appears when no Gravatar exists:\n"
-"• Mystery Person - Gray silhouette outline\n"
-"• Identicon - Geometric pattern based on email\n"
-"• MonsterID - Unique generated monster face\n"
-"• Wavatar - Abstract generated face\n"
-"• Retro - 8-bit arcade-style pixel art\n"
-"• RoboHash - Unique generated robot\n"
-"• Blank - Transparent (falls back to initials)"
-msgstr ""
-
-#. plugin:custom-links:section:4:content
-msgid ""
-"Common uses for custom links:\n"
-"- Church website\n"
-"- Online giving portal\n"
-"- Volunteer signup forms\n"
-"- Denomination resources\n"
-"- Partner organization sites\n"
-"- Cloud storage folders\n"
-"- Event registration pages"
-msgstr ""
-
-#. plugin:custom-links:section:3:content
-msgid ""
-"For security:\n"
-"- Only administrators can add or remove links\n"
-"- The 'Manage Links' option only appears for administrators\n"
-"- Links must use http:// or https:// protocols\n"
-"- HTML tags are not allowed in names or URLs\n"
-"- All input is validated and sanitized"
-msgstr ""
-
-#. plugin:vonage:section:3:content
-msgid ""
-"If SMS messages aren't being sent:\n"
-"1. Verify API Key and Secret are correct (no extra spaces)\n"
-"2. Check that the From Number is a valid Vonage number you own\n"
-"3. Ensure recipient phone numbers include country code\n"
-"4. Check your Vonage account balance\n"
-"5. Review the Vonage Dashboard > SMS > Logs for delivery status"
-msgstr ""
-
-#. plugin:openlp:section:5:content
-msgid ""
-"If alerts aren't appearing:\n"
-"1. Verify OpenLP is running and the Remote plugin is active\n"
-"2. Ensure the Alerts plugin is enabled in OpenLP\n"
-"3. Check that the server URL is correct (try accessing it in a browser)\n"
-"4. Verify firewall settings allow connections on port 4316\n"
-"5. If using authentication, verify credentials are correct"
-msgstr ""
-
-#. plugin:vonage:section:5:content
-msgid ""
-"If messages are sent but not received:\n"
-"1. Check Vonage Dashboard > SMS > Logs for delivery status\n"
-"2. Verify the recipient number is correct and can receive SMS\n"
-"3. Some carriers may block messages from unknown numbers\n"
-"4. Check if the destination country has SMS restrictions"
-msgstr ""
-
-#. plugin:vonage:section:4:content
-msgid ""
-"If you receive invalid sender ID errors:\n"
-"1. Use a phone number you've purchased from Vonage\n"
-"2. Format the number in E.164 format (+14155551234)\n"
-"3. Note: Alphanumeric sender IDs may be restricted in some countries"
-msgstr ""
-
-#. plugin:external-backup:section:6:content
-msgid ""
-"Important security notes:\n"
-"\n"
-"1. Always use HTTPS endpoints to encrypt backups in transit\n"
-"2. Use app-specific passwords when available (Nextcloud, ownCloud)\n"
-"3. Store backups in a folder with restricted access\n"
-"4. Periodically download and verify your backups are valid\n"
-"5. Consider encrypting sensitive backups with external tools before uploading"
-msgstr ""
-
-#. plugin:vonage:section:2:content
-msgid ""
-"Phone numbers should be in E.164 format: country code + number. Examples:\n"
-"- US: +14155551234\n"
-"- UK: +447700900123\n"
-"- Australia: +61412345678\n"
-"\n"
-"Recipient phone numbers in ChurchCRM member profiles should include the country code for SMS to work correctly."
-msgstr ""
-
 #, php-format
-msgid ""
-"Please find your %s giving statement from %s attached to this email.\n"
-"\n"
-"If you have any questions, please contact the church office.\n"
-"\n"
-"Thank you for your generosity."
+msgid "\"%s\" is not a kind of calendar this page knows about."
 msgstr ""
 
-#. plugin:custom-links:section:1:content
-msgid ""
-"To add a new link:\n"
-"1. Go to the Links menu in the sidebar and click 'Manage Links'\n"
-"2. Enter a display name (2-50 characters)\n"
-"3. Enter the full URL (must start with http:// or https://)\n"
-"4. Click 'Add Link'\n"
-"\n"
-"The link will immediately appear in the Links menu."
+msgctxt "one"
+msgid "\"{{name}}\": {{count}} occurrences created"
 msgstr ""
 
-#. plugin:external-backup:section:1:content
-msgid ""
-"To configure external backups:\n"
-"1. Go to Admin > Plugins and find 'External Backup (WebDAV)'\n"
-"2. Click the settings icon to expand the configuration panel\n"
-"3. Enter your WebDAV endpoint URL (e.g., https://cloud.example.com/remote.php/dav/files/username/backups/)\n"
-"4. Enter your username and password\n"
-"5. Optionally set an auto-backup interval in hours\n"
-"6. Save your settings"
-msgstr ""
-
-#. plugin:mailchimp:section:0:content
-msgid ""
-"To use MailChimp Integration, you need a MailChimp account and an API key.\n"
-"\n"
-"1. Log in to your MailChimp account\n"
-"2. Go to Account > Extras > API Keys\n"
-"3. Create a new API key or copy an existing one\n"
-"4. Enter the API key in the plugin settings"
-msgstr ""
-
-#. plugin:mailchimp:section:3:content
-msgid ""
-"When MailChimp is configured, a 'MailChimp' tab appears on Person view pages showing:\n"
-"\n"
-"- Email subscription status across all lists\n"
-"- Which lists the person is subscribed to\n"
-"- Subscription statistics"
-msgstr ""
-
-#. plugin:external-backup:section:2:content
-msgid ""
-"When auto-backup is enabled (interval > 0 hours), ChurchCRM will automatically create and upload a full database backup at the specified interval. The backup runs as part of normal page loads, so the system must have regular user activity to trigger backups.\n"
-"\n"
-"Recommended intervals:\n"
-"- Daily backup: 24 hours\n"
-"- Twice daily: 12 hours\n"
-"- Weekly: 168 hours"
-msgstr ""
-
-#. plugin:external-backup:section:3:content
-msgid ""
-"You can also trigger a manual backup at any time:\n"
-"1. Go to the External Backup settings page (Plugins > External Backup)\n"
-"2. Select backup type (Database Only or Full Backup)\n"
-"3. Click 'Backup to WebDAV Now'\n"
-"\n"
-"Database Only backups are smaller and faster. Full backups include uploaded photos."
-msgstr ""
-
-#. plugin:google-analytics:section:1:content
-msgid ""
-"• Page views and navigation patterns\n"
-"• Session duration and engagement\n"
-"• User demographics (if enabled in GA4)\n"
-"• Device and browser information"
+msgctxt "other"
+msgid "\"{{name}}\": {{count}} occurrences created"
 msgstr ""
 
 msgid "# Payments"
@@ -823,7 +582,42 @@ msgstr ""
 msgid "+{{total}} more"
 msgstr ""
 
+#. plugin:mailchimp:section:1:content
+msgid ""
+"- **Dashboard**: View all your MailChimp lists with subscriber statistics\n"
+"- **List Maintenance**: Identify people in MailChimp but not in CRM, and vice versa\n"
+"- **Contact Integration**: View MailChimp subscription status on Person and Family pages\n"
+"- **Automatic Sync**: Hooks into person/family updates to keep MailChimp in sync"
+msgstr ""
+
+#. plugin:vonage:section:1:content
+msgid ""
+"1. Create a Vonage account at https://dashboard.nexmo.com/sign-up (new accounts include free trial credit)\n"
+"2. Find your API Key and API Secret on the Vonage Dashboard homepage\n"
+"3. Go to Numbers > Buy Numbers and purchase a number with SMS capability\n"
+"4. Note the number in E.164 format (e.g., +14155551234)\n"
+"5. In ChurchCRM, enable the Vonage SMS plugin and enter your credentials"
+msgstr ""
+
 msgid "1. Download the template"
+msgstr ""
+
+#. plugin:google-analytics:section:0:content
+msgid ""
+"1. Go to Google Analytics (analytics.google.com)\n"
+"2. Create a property or select an existing one\n"
+"3. Go to Admin → Data Streams → Web\n"
+"4. Copy the Measurement ID (starts with G-)"
+msgstr ""
+
+#. plugin:openlp:section:2:content
+msgid ""
+"1. Install OpenLP 3.0 or later on your presentation computer\n"
+"2. Enable the Remote plugin in OpenLP (Settings → Configure OpenLP → Plugins)\n"
+"3. Enable the Alerts plugin in OpenLP for alert display support\n"
+"4. Note the IP address of the OpenLP computer\n"
+"5. Enter the server URL in the format: http://IP_ADDRESS:4316\n"
+"6. If you've configured authentication in OpenLP, enter the username and password"
 msgstr ""
 
 msgid "1. Sunday School Class"
@@ -1312,6 +1106,16 @@ msgid "Access Token"
 msgstr ""
 
 msgid "Access level"
+msgstr ""
+
+#. plugin:mailchimp:section:2:content
+msgid ""
+"Access the Mailchimp Dashboard from the Email menu. The dashboard shows:\n"
+"\n"
+"- Member count for each list\n"
+"- Campaign statistics\n"
+"- Unsubscribe counts\n"
+"- List maintenance tools"
 msgstr ""
 
 msgid "Account"
@@ -1964,6 +1768,16 @@ msgstr ""
 msgid "All clear!"
 msgstr ""
 
+#. plugin:custom-links:section:2:content
+msgid ""
+"All configured links are shown in a table. You can:\n"
+"- View the link name and URL\n"
+"- Click the URL to test it opens correctly\n"
+"- Delete links you no longer need\n"
+"\n"
+"Links appear in the order they were added in the navigation menu."
+msgstr ""
+
 msgid "All congregation members included"
 msgstr ""
 
@@ -2289,6 +2103,21 @@ msgstr ""
 
 #. Context: countries
 msgid "Antigua and Barbuda"
+msgstr ""
+
+#. plugin:external-backup:section:5:content
+msgid ""
+"Any WebDAV-compatible service works with this plugin:\n"
+"\n"
+"- Nextcloud (recommended)\n"
+"- ownCloud\n"
+"- Synology NAS\n"
+"- QNAP NAS\n"
+"- Box.com (with WebDAV)\n"
+"- Apache mod_dav\n"
+"- nginx with WebDAV module\n"
+"\n"
+"Note: Some services require app-specific passwords for WebDAV access."
 msgstr ""
 
 msgid "Any event"
@@ -2988,6 +2817,19 @@ msgid "Before You Start"
 msgstr ""
 
 msgid "Before amount (¤ 100.00)"
+msgstr ""
+
+#. plugin:external-backup:section:4:content
+msgid ""
+"Before relying on external backups, test your connection:\n"
+"1. Go to Plugins > External Backup\n"
+"2. Click 'Test WebDAV Connection'\n"
+"3. Verify you see a success message\n"
+"\n"
+"Common issues:\n"
+"- 401/403 errors: Check username and password\n"
+"- Connection timeout: Verify the endpoint URL is correct\n"
+"- Certificate errors: Ensure the WebDAV server has a valid SSL certificate"
 msgstr ""
 
 msgid "Before resetting, we strongly recommend downloading a backup of your current data. This is your only chance to preserve it."
@@ -4175,6 +4017,18 @@ msgstr ""
 msgid "Choose weekly, monthly or yearly"
 msgstr ""
 
+#. plugin:gravatar:section:1:content
+msgid ""
+"Choose what appears when no Gravatar exists:\n"
+"• Mystery Person - Gray silhouette outline\n"
+"• Identicon - Geometric pattern based on email\n"
+"• MonsterID - Unique generated monster face\n"
+"• Wavatar - Abstract generated face\n"
+"• Retro - 8-bit arcade-style pixel art\n"
+"• RoboHash - Unique generated robot\n"
+"• Blank - Transparent (falls back to initials)"
+msgstr ""
+
 msgid "Choose what the permission is for."
 msgstr ""
 
@@ -4485,13 +4339,13 @@ msgstr ""
 msgid "Clear the quarantine only after the underlying issue has been fixed. Enabling a quarantined plugin is refused by the server."
 msgstr ""
 
-msgid "Click Save to apply."
-msgstr ""
-
 msgid "Click \"Browse Approved\" above to install a vetted plugin, or \"Install from URL\" for an unverified build during development."
 msgstr ""
 
 msgid "Click \"Generate Coordinates\" to look up the map location for the address above, or enter latitude/longitude manually. If left blank, coordinates are also auto-detected when you save the form."
+msgstr ""
+
+msgid "Click Save to apply."
 msgstr ""
 
 msgid "Click a bar to filter payments"
@@ -4621,6 +4475,18 @@ msgid "Commitment amount"
 msgstr ""
 
 msgid "Common formatting codes (examples use Friday, 7 March 2025, 3:09 PM)"
+msgstr ""
+
+#. plugin:custom-links:section:4:content
+msgid ""
+"Common uses for custom links:\n"
+"- Church website\n"
+"- Online giving portal\n"
+"- Volunteer signup forms\n"
+"- Denomination resources\n"
+"- Partner organization sites\n"
+"- Cloud storage folders\n"
+"- Event registration pages"
 msgstr ""
 
 msgid "Communication"
@@ -8596,6 +8462,16 @@ msgstr ""
 msgid "For name and contact matches, Use existing record keeps the person’s details unchanged. New people with the same Family ID join that person’s family when there is one clear match."
 msgstr ""
 
+#. plugin:custom-links:section:3:content
+msgid ""
+"For security:\n"
+"- Only administrators can add or remove links\n"
+"- The 'Manage Links' option only appears for administrators\n"
+"- Links must use http:// or https:// protocols\n"
+"- HTML tags are not allowed in names or URLs\n"
+"- All input is validated and sanitized"
+msgstr ""
+
 msgid "For the donor: every page is marked as a copy, not a second receipt."
 msgstr ""
 
@@ -9888,10 +9764,39 @@ msgstr ""
 msgid "If %1$s is your new address, use the button below to confirm it. Until it is confirmed, it cannot be used to sign in. The link works once, until %2$s."
 msgstr ""
 
+#. plugin:vonage:section:3:content
+msgid ""
+"If SMS messages aren't being sent:\n"
+"1. Verify API Key and Secret are correct (no extra spaces)\n"
+"2. Check that the From Number is a valid Vonage number you own\n"
+"3. Ensure recipient phone numbers include country code\n"
+"4. Check your Vonage account balance\n"
+"5. Review the Vonage Dashboard > SMS > Logs for delivery status"
+msgstr ""
+
 msgid "If a deposit is selected, the date criteria are ignored."
 msgstr ""
 
+#. plugin:openlp:section:5:content
+msgid ""
+"If alerts aren't appearing:\n"
+"1. Verify OpenLP is running and the Remote plugin is active\n"
+"2. Ensure the Alerts plugin is enabled in OpenLP\n"
+"3. Check that the server URL is correct (try accessing it in a browser)\n"
+"4. Verify firewall settings allow connections on port 4316\n"
+"5. If using authentication, verify credentials are correct"
+msgstr ""
+
 msgid "If messages are failing, ask an administrator to check Ministry Settings."
+msgstr ""
+
+#. plugin:vonage:section:5:content
+msgid ""
+"If messages are sent but not received:\n"
+"1. Check Vonage Dashboard > SMS > Logs for delivery status\n"
+"2. Verify the recipient number is correct and can receive SMS\n"
+"3. Some carriers may block messages from unknown numbers\n"
+"4. Check if the destination country has SMS restrictions"
 msgstr ""
 
 msgid "If retained originals are lost or damaged, upload a register export here. Each PDF is written back only when it matches the fingerprint the register recorded."
@@ -9928,6 +9833,14 @@ msgid "If you have shared this address by mistake, get a new one. The old addres
 msgstr ""
 
 msgid "If you notice garbled characters, HTML entities appearing as text, or translations that break page layout, please report the issue on GitHub so it can be fixed for everyone."
+msgstr ""
+
+#. plugin:vonage:section:4:content
+msgid ""
+"If you receive invalid sender ID errors:\n"
+"1. Use a phone number you've purchased from Vonage\n"
+"2. Format the number in E.164 format (+14155551234)\n"
+"3. Note: Alphanumeric sender IDs may be restricted in some countries"
 msgstr ""
 
 msgid "If you upload a backup from ChurchInfo or a previous version of ChurchCRM, it will be automatically upgraded to the current database schema."
@@ -10021,6 +9934,17 @@ msgid "Important"
 msgstr ""
 
 msgid "Important Warning"
+msgstr ""
+
+#. plugin:external-backup:section:6:content
+msgid ""
+"Important security notes:\n"
+"\n"
+"1. Always use HTTPS endpoints to encrypt backups in transit\n"
+"2. Use app-specific passwords when available (Nextcloud, ownCloud)\n"
+"3. Store backups in a folder with restricted access\n"
+"4. Periodically download and verify your backups are valid\n"
+"5. Consider encrypting sensitive backups with external tools before uploading"
 msgstr ""
 
 msgid "Imported"
@@ -10304,6 +10228,10 @@ msgstr ""
 msgid "Internationalization (I18n) support"
 msgstr ""
 
+#, php-format
+msgid "Invalid \"From Number\": \"%s\". Include the country code, e.g. +14155551234 (US) or +447911123456 (UK)."
+msgstr ""
+
 msgid "Invalid API credentials. Please verify your API Key and API Secret."
 msgstr ""
 
@@ -10338,10 +10266,6 @@ msgid "Invalid Number"
 msgstr ""
 
 msgid "Invalid Year"
-msgstr ""
-
-#, php-format
-msgid "Invalid \"From Number\": \"%s\". Include the country code, e.g. +14155551234 (US) or +447911123456 (UK)."
 msgstr ""
 
 msgid "Invalid assignment type"
@@ -12807,9 +12731,6 @@ msgstr ""
 msgid "No class"
 msgstr ""
 
-msgid "No classification with this name"
-msgstr ""
-
 msgid "No community plugins installed"
 msgstr ""
 
@@ -12930,9 +12851,6 @@ msgstr ""
 msgid "No family role"
 msgstr ""
 
-msgid "No family role with this name"
-msgstr ""
-
 msgid "No family selected"
 msgstr ""
 
@@ -12961,9 +12879,6 @@ msgid "No goods or services were provided in exchange for these contributions, o
 msgstr ""
 
 msgid "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits."
-msgstr ""
-
-msgid "No grade with this name"
 msgstr ""
 
 msgid "No group assignments yet."
@@ -13399,24 +13314,6 @@ msgstr ""
 msgid "Not Subscribed"
 msgstr ""
 
-msgid "Not a Yes or No value"
-msgstr ""
-
-msgid "Not a day from 1 to 31"
-msgstr ""
-
-msgid "Not a four-digit year"
-msgstr ""
-
-msgid "Not a month from 1 to 12"
-msgstr ""
-
-msgid "Not a readable date"
-msgstr ""
-
-msgid "Not a recognized gender"
-msgstr ""
-
 msgid "Not a valid Friend Date"
 msgstr ""
 
@@ -13432,16 +13329,7 @@ msgstr ""
 msgid "Not a valid date of death"
 msgstr ""
 
-msgid "Not a valid day for the birth month"
-msgstr ""
-
 msgid "Not a valid end date"
-msgstr ""
-
-msgid "Not a valid envelope number, so it was not imported"
-msgstr ""
-
-msgid "Not a valid value for this custom field"
 msgstr ""
 
 msgid "Not allowed to view this email"
@@ -13773,11 +13661,11 @@ msgstr ""
 msgid "Off by default. Helps us improve ChurchCRM. Never includes your church or its people."
 msgstr ""
 
-msgid "Off for everyone: Volunteer Management is not set to V2"
-msgstr ""
-
 #, php-format
 msgid "Off for everyone: \"%s\" is switched off"
+msgstr ""
+
+msgid "Off for everyone: Volunteer Management is not set to V2"
 msgstr ""
 
 msgid "Off for everyone: its feature is switched off"
@@ -14899,6 +14787,16 @@ msgstr ""
 msgid "Phone numbers copied — paste into your messaging app"
 msgstr ""
 
+#. plugin:vonage:section:2:content
+msgid ""
+"Phone numbers should be in E.164 format: country code + number. Examples:\n"
+"- US: +14155551234\n"
+"- UK: +447700900123\n"
+"- Australia: +61412345678\n"
+"\n"
+"Recipient phone numbers in ChurchCRM member profiles should include the country code for SMS to work correctly."
+msgstr ""
+
 msgid "Phone with Extension"
 msgstr ""
 
@@ -15078,6 +14976,15 @@ msgid "Please enter at least two characters."
 msgstr ""
 
 msgid "Please fill in all required fields correctly."
+msgstr ""
+
+#, php-format
+msgid ""
+"Please find your %s giving statement from %s attached to this email.\n"
+"\n"
+"If you have any questions, please contact the church office.\n"
+"\n"
+"Thank you for your generosity."
 msgstr ""
 
 msgid "Please let us know whether you can make it by accepting or declining on your volunteer schedule."
@@ -17166,10 +17073,6 @@ msgstr ""
 msgid "Scotland"
 msgstr ""
 
-#. Context: list_lst
-msgid "Scouts"
-msgstr ""
-
 msgid "Search"
 msgstr ""
 
@@ -17934,6 +17837,13 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
+#, php-format
+msgid "Show \"%s\" in the Member Portal"
+msgstr ""
+
+msgid "Show \"Lost Password\" option on login screen (allows user self-reset)"
+msgstr ""
+
 msgid "Show Family Head of Household Names"
 msgstr ""
 
@@ -17941,13 +17851,6 @@ msgid "Show Given by in pledge and payment entry"
 msgstr ""
 
 msgid "Show Given by when entering a pledge or payment, to credit it to one member of a family or to a person with no family."
-msgstr ""
-
-#, php-format
-msgid "Show \"%s\" in the Member Portal"
-msgstr ""
-
-msgid "Show \"Lost Password\" option on login screen (allows user self-reset)"
 msgstr ""
 
 msgid "Show a breakdown of bill denominations on the deposit slip report"
@@ -18049,10 +17952,6 @@ msgstr ""
 
 #, php-format
 msgid "Showing members of: %s"
-msgstr ""
-
-#, php-format
-msgid "Showing the first %1$d of %2$d."
 msgstr ""
 
 #, php-format
@@ -19074,10 +18973,6 @@ msgstr ""
 msgid "Test"
 msgstr ""
 
-#. Context: family_property
-msgid "Test"
-msgstr ""
-
 msgid "Test Connection"
 msgstr ""
 
@@ -19908,9 +19803,6 @@ msgstr ""
 msgid "The person giving is not in that family."
 msgstr ""
 
-msgid "The person is not in a family"
-msgstr ""
-
 msgid "The person loses this permission in the Member Portal at once."
 msgstr ""
 
@@ -20493,9 +20385,6 @@ msgstr ""
 msgid "These values are the External Family ID of one family and the envelope number or name of another. Check that each gift goes to the intended family."
 msgstr ""
 
-msgid "These values were not imported. Correct them in your file, then import the corrected rows again."
-msgstr ""
-
 msgid "They already said yes. They get a short confirmation instead of a request to respond."
 msgstr ""
 
@@ -20711,23 +20600,6 @@ msgid "This image prints above the signer's name on giving statements and receip
 msgstr ""
 
 msgid "This import changed in another tab. Review the current step before continuing."
-msgstr ""
-
-#, php-format
-msgid "This import could not use %d value from the file. It is listed below."
-msgid_plural "This import could not use %d values from the file. They are listed below."
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "This import could not use 1 value from the file. It is listed below."
-msgstr ""
-
-msgctxt "one"
-msgid "This import could not use {{count}} values from the file. They are listed below."
-msgstr ""
-
-msgctxt "other"
-msgid "This import could not use {{count}} values from the file. They are listed below."
 msgstr ""
 
 msgid "This import will create no groups."
@@ -21195,7 +21067,29 @@ msgstr ""
 msgid "To Group"
 msgstr ""
 
+#. plugin:custom-links:section:1:content
+msgid ""
+"To add a new link:\n"
+"1. Go to the Links menu in the sidebar and click 'Manage Links'\n"
+"2. Enter a display name (2-50 characters)\n"
+"3. Enter the full URL (must start with http:// or https://)\n"
+"4. Click 'Add Link'\n"
+"\n"
+"The link will immediately appear in the Links menu."
+msgstr ""
+
 msgid "To change this email, please contact the church office."
+msgstr ""
+
+#. plugin:external-backup:section:1:content
+msgid ""
+"To configure external backups:\n"
+"1. Go to Admin > Plugins and find 'External Backup (WebDAV)'\n"
+"2. Click the settings icon to expand the configuration panel\n"
+"3. Enter your WebDAV endpoint URL (e.g., https://cloud.example.com/remote.php/dav/files/username/backups/)\n"
+"4. Enter your username and password\n"
+"5. Optionally set an auto-backup interval in hours\n"
+"6. Save your settings"
 msgstr ""
 
 msgid "To correct a receipt, replace it from the register: the replacement gets a new number and the original is cancelled and kept."
@@ -21223,6 +21117,16 @@ msgid "To stop receiving these emails, you can email"
 msgstr ""
 
 msgid "To the parents of"
+msgstr ""
+
+#. plugin:mailchimp:section:0:content
+msgid ""
+"To use MailChimp Integration, you need a MailChimp account and an API key.\n"
+"\n"
+"1. Log in to your MailChimp account\n"
+"2. Go to Account > Extras > API Keys\n"
+"3. Create a new API key or copy an existing one\n"
+"4. Enter the API key in the plugin settings"
 msgstr ""
 
 msgid "Today"
@@ -22285,9 +22189,6 @@ msgstr ""
 msgid "Value is set - leave blank to keep current"
 msgstr ""
 
-msgid "Values Not Imported"
-msgstr ""
-
 #, php-format
 msgid "Values taken from the duplicate family: %s"
 msgstr ""
@@ -22968,6 +22869,15 @@ msgstr ""
 msgid "When"
 msgstr ""
 
+#. plugin:mailchimp:section:3:content
+msgid ""
+"When MailChimp is configured, a 'MailChimp' tab appears on Person view pages showing:\n"
+"\n"
+"- Email subscription status across all lists\n"
+"- Which lists the person is subscribed to\n"
+"- Subscription statistics"
+msgstr ""
+
 #. plugin:gravatar:section:0:content
 msgid "When a member doesn't have an uploaded photo, ChurchCRM checks if they have a Gravatar associated with their email address. If a Gravatar exists, it displays that image. If not, the configured default image style is used."
 msgstr ""
@@ -22976,6 +22886,16 @@ msgid "When a volunteer proposes someone to take their place, it appears here fo
 msgstr ""
 
 msgid "When a volunteer proposes someone to take their place, it appears here for you to approve."
+msgstr ""
+
+#. plugin:external-backup:section:2:content
+msgid ""
+"When auto-backup is enabled (interval > 0 hours), ChurchCRM will automatically create and upload a full database backup at the specified interval. The backup runs as part of normal page loads, so the system must have regular user activity to trigger backups.\n"
+"\n"
+"Recommended intervals:\n"
+"- Daily backup: 24 hours\n"
+"- Twice daily: 12 hours\n"
+"- Weekly: 168 hours"
 msgstr ""
 
 msgid "When checked, this property will be displayed alongside the group in the person's group list on their profile page."
@@ -23261,6 +23181,16 @@ msgid "You are signed out on this device."
 msgstr ""
 
 msgid "You can also sign in with your email address."
+msgstr ""
+
+#. plugin:external-backup:section:3:content
+msgid ""
+"You can also trigger a manual backup at any time:\n"
+"1. Go to the External Backup settings page (Plugins > External Backup)\n"
+"2. Select backup type (Database Only or Full Backup)\n"
+"3. Click 'Backup to WebDAV Now'\n"
+"\n"
+"Database Only backups are smaller and faster. Full backups include uploaded photos."
 msgstr ""
 
 msgid "You can also use backup recovery codes if you lose access to your app"
@@ -23676,18 +23606,6 @@ msgid "ZipArchive extension required for upgrades"
 msgstr ""
 
 msgid "[Family Name]"
-msgstr ""
-
-#, php-format
-msgid "\"%s\" is not a kind of calendar this page knows about."
-msgstr ""
-
-msgctxt "one"
-msgid "\"{{name}}\": {{count}} occurrences created"
-msgstr ""
-
-msgctxt "other"
-msgid "\"{{name}}\": {{count}} occurrences created"
 msgstr ""
 
 msgid "added"
@@ -24493,4 +24411,12 @@ msgstr ""
 
 #. Context: countries
 msgid "Åland Islands (Åland)"
+msgstr ""
+
+#. plugin:google-analytics:section:1:content
+msgid ""
+"• Page views and navigation patterns\n"
+"• Session duration and engagement\n"
+"• User demographics (if enabled in GA4)\n"
+"• Device and browser information"
 msgstr ""
