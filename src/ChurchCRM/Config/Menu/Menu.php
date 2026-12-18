@@ -51,7 +51,7 @@ class Menu
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
             'SundaySchool' => self::getSundaySchoolMenu($isAdmin, $isManageGroups),
             'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin),
-            'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents()),
+            'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents(), $isAdmin),
             'Places'       => new MenuItem(gettext('Places'), 'locations/', $currentUser->isManagePlacesEnabled(), 'fa-location-dot'),
             // No "Volunteer" heading: the member surface lives only in the
             // Member Portal now (#9867, Member Portal design P16). "Ministries"
@@ -310,7 +310,7 @@ class Menu
      *                                gated by AddEventsOrMinistryRoleAuthMiddleware, which asks
      *                                exactly this question.
      */
-    private static function getEventsMenu(bool $isAddEventEnabled, bool $canViewEvents, bool $canWriteEvents): MenuItem
+    private static function getEventsMenu(bool $isAddEventEnabled, bool $canViewEvents, bool $canWriteEvents, bool $isAdmin): MenuItem
     {
         $eventsMenu = new MenuItem(gettext('Events'), '', $canViewEvents, 'fa-ticket');
         $eventsMenu->addSubMenu(new MenuItem(gettext('Events Dashboard'), 'event/dashboard', true, 'fa-gauge'));
@@ -320,6 +320,7 @@ class Menu
         if ($isAddEventEnabled) {
             $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
             $adminMenu->addSubMenu(new MenuItem(gettext('Event Types'), 'event/types', true, 'fa-tags'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Import Attendance CSV'), 'admin/import/attendance', $isAdmin, 'fa-file-csv'));
             $eventsMenu->addSubMenu($adminMenu);
         }
 
