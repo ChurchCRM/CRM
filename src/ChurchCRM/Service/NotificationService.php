@@ -103,6 +103,9 @@ class NotificationService
         $message = $isAdmin
             ? sprintf(gettext('Version %s is available. Please upgrade your installation.'), $version)
             : sprintf(gettext('Version %s is available. Please ask your administrator to upgrade your installation.'), $version);
+        if ($isAdmin && UpgradeService::isContainerInstall()) {
+            $message = sprintf(gettext('Version %s is available. Pull the new image to update this container install.'), $version);
+        }
         $message .= ' ' . gettext('Security updates and support are provided for the latest version only.');
 
         $details = '';

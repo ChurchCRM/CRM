@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Service\UpgradeAPIService;
+use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -67,11 +68,15 @@ $app->group('/api/upgrade', function (RouteCollectorProxy $group): void {
      *     ),
      *     @OA\Response(response=400, description="Error downloading release, the release is older than the installed version, or the archive does not match its published digest"),
      *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Forbidden — Admin role required, or the CSRF token is missing")
+     *     @OA\Response(response=403, description="Forbidden — Admin role required, or the CSRF token is missing"),
+     *     @OA\Response(response=409, description="This installation runs in a container; update by replacing the image")
      * )
      */
     $group->post('/download-latest-release', function (Request $request, Response $response, array $args): Response {
         try {
+            if (UpgradeService::isContainerInstall()) {
+                return SlimUtils::renderErrorJSON($response, gettext('This installation runs in a container. Pull the new image instead of upgrading in place.'), [], 409, null, $request);
+            }
             $queryParams = $request->getQueryParams();
             $version = isset($queryParams['version']) ? trim((string) $queryParams['version']) : null;
             // Basic version format validation to prevent path traversal / injection
@@ -102,11 +107,15 @@ $app->group('/api/upgrade', function (RouteCollectorProxy $group): void {
      *     @OA\Response(response=200, description="Upgrade applied successfully"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Forbidden — Admin role required, or the CSRF token is missing"),
+     *     @OA\Response(response=409, description="This installation runs in a container; update by replacing the image"),
      *     @OA\Response(response=500, description="Error applying upgrade")
      * )
      */
     $group->post('/do-upgrade', function (Request $request, Response $response, array $args): Response {
         try {
+            if (UpgradeService::isContainerInstall()) {
+                return SlimUtils::renderErrorJSON($response, gettext('This installation runs in a container. Pull the new image instead of upgrading in place.'), [], 409, null, $request);
+            }
             $input = $request->getParsedBody();
             $fullPath = $input['fullPath'] ?? null;
             $version = $input['version'] ?? null;
