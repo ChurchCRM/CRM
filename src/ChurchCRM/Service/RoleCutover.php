@@ -137,7 +137,8 @@ class RoleCutover
         );
         foreach (self::PERMISSION_COLUMNS as $column) {
             $statement->execute(['user_usr', $column]);
-            if ($statement->fetchColumn() !== false) {
+            // Propel's StatementWrapper::fetchColumn() casts false to '', so use fetch().
+            if ($statement->fetch(PDO::FETCH_NUM) !== false) {
                 $present[] = $column;
             }
         }
@@ -150,7 +151,8 @@ class RoleCutover
         $statement = $db->prepare('SELECT 1 FROM role_audit_rau WHERE rau_Action = ? LIMIT 1');
         $statement->execute([self::COMMITTED_ACTION]);
 
-        return $statement->fetchColumn() !== false;
+        // Propel's StatementWrapper::fetchColumn() casts false to '', so use fetch().
+        return $statement->fetch(PDO::FETCH_NUM) !== false;
     }
 
     private function seedBuiltinRoles(PDO|ConnectionInterface $db): void
