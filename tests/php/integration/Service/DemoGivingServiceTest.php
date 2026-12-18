@@ -85,7 +85,10 @@ try {
     Assert::same([], $hooks);
 
     // A family's own payment on a Sunday stands in for its demo offering: the reload neither moves its
-    // fiscal year nor files that Sunday's demo offerings in its deposit.
+    // fiscal year nor files that Sunday's demo offerings in its deposit, even when it sits in a demo deposit.
+    $lastSunday = $db->query("SELECT MAX(plg_date) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment'")->fetchColumn();
+    $lastFamily = (int) $db->query("SELECT MIN(plg_FamID) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment' AND plg_date = '$lastSunday'")->fetchColumn();
+    $db->exec("UPDATE pledge_plg SET plg_FYID = 1, plg_GroupKey = 'treasurer-demo-deposit' WHERE plg_FamID = $lastFamily AND plg_date = '$lastSunday' AND plg_PledgeOrPayment = 'Payment'");
     $sunday = $db->query("SELECT MIN(plg_date) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment'")->fetchColumn();
     $family = (int) $db->query("SELECT MIN(plg_FamID) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment' AND plg_date = '$sunday'")->fetchColumn();
     $offered = (int) $db->query("SELECT COUNT(DISTINCT plg_FamID) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment' AND plg_date = '$sunday'")->fetchColumn();
@@ -102,6 +105,7 @@ try {
         [['plg_FYID' => 1, 'plg_depID' => 900, 'plg_GroupKey' => 'treasurer-entry']],
         $db->query("SELECT plg_FYID, plg_depID, plg_GroupKey FROM pledge_plg WHERE plg_FamID = $family AND plg_date = '$sunday' AND plg_PledgeOrPayment = 'Payment'")->fetchAll(PDO::FETCH_ASSOC),
     );
+    Assert::same([1], array_map('intval', $db->query("SELECT DISTINCT plg_FYID FROM pledge_plg WHERE plg_GroupKey = 'treasurer-demo-deposit'")->fetchAll(PDO::FETCH_COLUMN)));
     Assert::same(['1', '0'], [
         (string) $db->query('SELECT COUNT(*) FROM pledge_plg WHERE plg_depID = 900')->fetchColumn(),
         (string) $db->query('SELECT dep_Closed FROM deposit_dep WHERE dep_ID = 900')->fetchColumn(),

@@ -70,10 +70,9 @@ final class DemoGivingService
             $pledged[$row['FamId'] . '|' . $row['FyId']] = true;
         }
 
-        $deposits = $demoDeposits = [];
+        $deposits = [];
         foreach (DepositQuery::create()->filterByComment(self::OFFERING)->find($con) as $deposit) {
             $deposits[$deposit->getDate('Y-m-d')] = $deposit;
-            $demoDeposits[(int) $deposit->getId()] = true;
         }
         $counts = ['pledges' => 0, 'deposits' => 0, 'payments' => 0];
         $latestSunday = $today->modify('Sunday this week');
@@ -143,7 +142,7 @@ final class DemoGivingService
                     }
                 }
 
-                $existingDepositId = $this->removeRecordedOfferings($offerings, $date, $year, $demoDeposits, $con);
+                $existingDepositId = $this->removeRecordedOfferings($offerings, $date, $year, $con);
                 if ($deposit === null && $existingDepositId !== null) {
                     $previous = DepositQuery::create()->findPk($existingDepositId, $con);
                     if ($previous?->getDate('Y-m-d') === $date) {
@@ -153,7 +152,6 @@ final class DemoGivingService
                 if ($deposit === null && $offerings !== []) {
                     $deposit = new Deposit();
                     $deposit->setDate($date)->setComment(self::OFFERING)->setType('Bank')->setClosed($day < $latestSunday)->save($con);
-                    $demoDeposits[(int) $deposit->getId()] = true;
                     $counts['deposits']++;
                 }
                 foreach ($offerings as [$household, $random]) {
@@ -169,12 +167,10 @@ final class DemoGivingService
     }
 
     /**
-     * Any payment by the family on that Sunday replaces its demo offering. Only a demo payment
-     * (on a demo deposit, or under its earlier generated group key) lends its deposit or has its fiscal year corrected.
-     *
-     * @param array<int, true> $demoDeposits
+     * Any payment by the family on that Sunday replaces its demo offering. Only a payment under the group key
+     * the earlier importer generated is known to be demo data, so only it lends its deposit or has its fiscal year corrected.
      */
-    private function removeRecordedOfferings(array &$offerings, string $date, int $year, array $demoDeposits, ConnectionInterface $con): ?int
+    private function removeRecordedOfferings(array &$offerings, string $date, int $year, ConnectionInterface $con): ?int
     {
         if ($offerings === []) {
             return null;
@@ -195,7 +191,7 @@ final class DemoGivingService
             ->find($con);
         foreach ($rows as $row) {
             unset($offerings[(int) $row['FamId']]);
-            if (!isset($demoDeposits[(int) $row['DepId']]) && $row['GroupKey'] !== $generatedKeys[(int) $row['FamId']]) {
+            if ($row['GroupKey'] !== $generatedKeys[(int) $row['FamId']]) {
                 continue;
             }
             if ((int) $row['DepId'] > 0) {
