@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FamilyRelationshipQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
@@ -244,6 +245,7 @@ final class FamilyMergeService
             $this->moveProperties($winnerId, $duplicateId, $taken, $con);
             $this->moveMembers($winnerId, $duplicateId, $actorId, $con);
             $this->moveHistory($winnerId, $duplicateId, $actorId, $con);
+            $this->moveRelationships($winnerId, $duplicateId, $con);
             $this->applyPortalGrants($winnerId, $duplicateId, $plan, $taken, $con);
 
             $this->writeAuditNote($winner, $duplicate, $plan, $taken, $actorId, $con);
@@ -616,6 +618,57 @@ final class FamilyMergeService
     }
 
     /**
+     * Re-point related-family links from the duplicate onto the winner before
+     * ON DELETE CASCADE removes the duplicate family row.
+     */
+    private function moveRelationships(int $winnerId, int $duplicateId, ConnectionInterface $con): void
+    {
+        $rows = FamilyRelationshipQuery::create()
+            ->filterByFamilyId($duplicateId)
+            ->_or()
+            ->filterByRelatedFamilyId($duplicateId)
+            ->find($con);
+
+        foreach ($rows as $row) {
+            $famId = (int) $row->getFamilyId();
+            $relId = (int) $row->getRelatedFamilyId();
+            $type = (string) $row->getType();
+
+            if ($famId === $duplicateId) {
+                $otherId = $relId;
+                $typeFromDuplicate = $type;
+            } else {
+                $otherId = $famId;
+                $typeFromDuplicate = FamilyRelationshipService::reverseType($type);
+            }
+
+            if ($otherId === $winnerId) {
+                $row->delete($con);
+                continue;
+            }
+
+            [$firstId, $secondId, $storedType] = $winnerId < $otherId
+                ? [$winnerId, $otherId, $typeFromDuplicate]
+                : [$otherId, $winnerId, FamilyRelationshipService::reverseType($typeFromDuplicate)];
+
+            $alreadyExists = FamilyRelationshipQuery::create()
+                ->filterByFamilyId($firstId)
+                ->filterByRelatedFamilyId($secondId)
+                ->exists($con);
+
+            if ($alreadyExists) {
+                $row->delete($con);
+                continue;
+            }
+
+            $row->setFamilyId($firstId);
+            $row->setRelatedFamilyId($secondId);
+            $row->setType($storedType);
+            $row->save($con);
+        }
+    }
+
+    /**
      * The data-integrity check before the duplicate family is removed (RFC 0015): anything
      * still keyed to it would be destroyed or orphaned, so the merge rolls back instead.
      */
@@ -640,6 +693,9 @@ final class FamilyMergeService
         }
         if (PortalGrantQuery::create()->filterByScopeType(Scope::FAMILY)->filterByScopeId($duplicateId)->exists($con)) {
             $left[] = gettext('Portal permissions');
+        }
+        if (FamilyRelationshipQuery::create()->filterByFamilyId($duplicateId)->_or()->filterByRelatedFamilyId($duplicateId)->exists($con)) {
+            $left[] = gettext('Related Families');
         }
         if ($left !== []) {
             throw new FamilyMergeBlockedException(sprintf(gettext('The merge stopped because records still point at the duplicate family: %s. Nothing was changed.'), implode(', ', $left)));

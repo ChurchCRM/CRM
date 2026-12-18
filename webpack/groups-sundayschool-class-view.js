@@ -5,6 +5,7 @@
 
 import { notifyAPIError } from "./api-utils";
 import { confirmAction } from "./common/confirm-action";
+import { removePersonFromGroup } from "./groups/group-api";
 
 const HIDDEN_COLUMNS_SETTING = "ui.sundayschool.class.hidden";
 
@@ -56,10 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "",
       i18next.t("Remove {{personName}} from this class?", { personName }),
       () => {
-        $.ajax({
-          method: "DELETE",
-          url: `${window.CRM.root}/api/groups/${groupId}/removeperson/${personId}`,
-        })
+        removePersonFromGroup(groupId, personId, { suppressErrorDialog: true })
           .done(() => {
             window.CRM.notify(i18next.t("Person removed from class."), { type: "success", delay: 3000 });
             dataTable.row($btn.closest("tr")).remove().draw();

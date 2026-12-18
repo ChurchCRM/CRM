@@ -17,6 +17,9 @@ class TaxSignatureService
     /** Default folder, inside the app, relative to the document root. */
     public const DEFAULT_DIRECTORY = 'Images/TaxSignatures';
 
+    /** The image's persistent-data mode links the default folder to this folder on its data disk. */
+    public const CONTAINER_DIRECTORY = '/var/lib/churchcrm/TaxSignatures';
+
     /** Written into the storage folder on demand so it is never served directly. */
     private const GUARD_HTACCESS = <<<'HTACCESS'
 # Deny direct HTTP access to the private giving-statement signature.
@@ -35,7 +38,7 @@ HTACCESS;
 
         $configured = trim((string) SystemConfig::getValue('sTaxSignatureStoragePath'));
         if ($configured === '') {
-            $directory = $root . '/' . self::DEFAULT_DIRECTORY;
+            $directory = self::defaultDirectory($root . '/' . self::DEFAULT_DIRECTORY, self::CONTAINER_DIRECTORY);
         } else {
             $isAbsolute = str_starts_with($configured, '/') || preg_match('#^[A-Za-z]:[\\\\/]#', $configured) === 1;
             if (!$isAbsolute || str_contains($configured, "\0") || preg_match('#(^|[\\\\/])\.\.([\\\\/]|$)#', $configured) === 1) {
@@ -73,6 +76,15 @@ HTACCESS;
         self::writeGuards($directory);
 
         return $directory;
+    }
+
+    /**
+     * Follows the default folder only when it is the exact link the image makes
+     * to its data disk; any other link stays a link and is refused.
+     */
+    private static function defaultDirectory(string $folder, string $dataDisk): string
+    {
+        return is_link($folder) && readlink($folder) === $dataDisk ? $dataDisk : $folder;
     }
 
     /** Deny-all guards: Apache honours .htaccess; index.html stops directory listings. */

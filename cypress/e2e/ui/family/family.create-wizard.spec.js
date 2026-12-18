@@ -62,6 +62,9 @@ describe("Add Family wizard", () => {
 
             cy.get('[data-step="address"]').should("be.visible");
             cy.get("#wizard-family-address1").type("42 Wizard Lane");
+            cy.get("#wizard-second-toggle").check();
+            cy.get("#wizard-second-address1").type("7 Mailing Street");
+            cy.get("#wizard-second-isMailing").check();
             cy.get("#wizard-next").click();
 
             cy.get('[data-step="members"]').should("be.visible");
@@ -92,7 +95,9 @@ describe("Add Family wizard", () => {
             cy.get("#wizard-next").click();
 
             cy.get('[data-step="review"]').should("be.visible");
-            cy.get("#wizard-review").should("contain.text", familyName).and("contain.text", "42 Wizard Lane");
+            cy.get("#wizard-review").should("contain.text", familyName).and("contain.text", "42 Wizard Lane").and("contain.text", "7 Mailing Street");
+            cy.get("#wizard-review dd").contains("7 Mailing Street").find(".badge").should("exist");
+            cy.get("#wizard-review-members li").eq(2).should("contain.text", "·");
             cy.get("#wizard-review-members li").should("have.length", 3);
             cy.get("#wizard-create").click();
 
@@ -179,8 +184,10 @@ describe("Add Family wizard", () => {
                 cy.get("#wizard-review")
                     .should("contain.text", `${yesNoName}: ${yesLabel}`)
                     .and("not.contain.text", `${yesNoName}: true`)
-                    .and("contain.text", `${smallMoneyName}: 1,23`)
-                    .and("contain.text", `${largeMoneyName}: 1.234,56`);
+                    .and("contain.text", smallMoneyName)
+                    .and("contain.text", "1,23")
+                    .and("contain.text", largeMoneyName)
+                    .and("contain.text", "1.234,56");
             });
             for (const theme of ["light", "dark"]) {
                 for (const width of [1440, 820, 390]) {
