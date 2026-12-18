@@ -7928,10 +7928,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "इस मूल प्रति में फ़ॉर्म फ़ील्ड या टिप्पणियाँ हैं जिन्हें एक प्रति छोड़ देगी। इसके बजाय दाता को मूल प्रति की छपी प्रति दें।",
   "Too many registrations from this IP address": "इस IP पते से बहुत अधिक पंजीकरण",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "आपके कैलेंडर का पता फिर से नहीं दिखाया जा सकता। नया पता पाने के लिए लिंक रीसेट करें। पुराना पता तुरंत काम करना बंद कर देता है।",
-  "Related families": "संबंधित परिवार",
   "For the people in a group, open that group and export its member list as a CSV file.": "किसी समूह के लोगों के लिए, वह समूह खोलें और उसकी सदस्य सूची को CSV फ़ाइल के रूप में निर्यात करें।",
   "History such as tags and attendance cannot be imported from this screen.": "टैग और उपस्थिति जैसा इतिहास इस स्क्रीन से आयात नहीं किया जा सकता।",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "पिछले 30 दिनों में साइन इन किए गए खातों की संख्या, एक सीमा के रूप में (1, 2-5, 6+)",
   "Split across %d funds": "%d फंडों में विभाजित",
-  "Understand team size": "टीम का आकार समझें"
+  "Understand team size": "टीम का आकार समझें",
+  "See example rows": "उदाहरण पंक्तियाँ देखें",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "टेम्पलेट खाली शुरू होता है। ये पंक्तियाँ केवल यह दिखाती हैं कि इसे कैसे भरना है: John और Jane का एक ही FamilyID है, इसलिए वे एक परिवार बन जाते हैं, और Alice के पास कोई नहीं है, इसलिए उसे अपना खुद का परिवार मिलता है।"
 }

@@ -7885,10 +7885,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Bản gốc này có các trường biểu mẫu hoặc chú thích mà bản sao sẽ bỏ sót. Thay vào đó, hãy đưa cho nhà tài trợ bản in của bản gốc.",
   "Too many registrations from this IP address": "Quá nhiều đăng ký từ địa chỉ IP này",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Địa chỉ lịch của bạn không thể được hiển thị lại. Để nhận địa chỉ mới, hãy đặt lại liên kết. Địa chỉ cũ sẽ ngừng hoạt động ngay lập tức.",
-  "Related families": "Các gia đình liên quan",
   "For the people in a group, open that group and export its member list as a CSV file.": "Đối với những người trong một nhóm, hãy mở nhóm đó và xuất danh sách thành viên của nhóm dưới dạng tệp CSV.",
   "History such as tags and attendance cannot be imported from this screen.": "Không thể nhập lịch sử như thẻ và điểm danh từ màn hình này.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Số tài khoản đã đăng nhập trong 30 ngày qua, dưới dạng khoảng (1, 2-5, 6+)",
   "Split across %d funds": "Được chia cho %d quỹ",
-  "Understand team size": "Tìm hiểu quy mô đội"
+  "Understand team size": "Tìm hiểu quy mô đội",
+  "See example rows": "Xem các hàng ví dụ",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Mẫu bắt đầu trống. Các hàng này chỉ cho thấy cách điền mẫu: John và Jane dùng chung một FamilyID, nên họ trở thành một gia đình, còn Alice không có FamilyID nào, nên cô ấy có gia đình riêng của mình."
 }

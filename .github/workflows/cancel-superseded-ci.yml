@@ -8,6 +8,14 @@ name: "CI: cancel superseded quick runs"
 # and PRs are never touched: they keep their place in the queue.
 #
 # It runs from the default branch, executes no PR code, and checks out nothing.
+#
+# Master is exempt: a push to master never triggers a cancellation and a run
+# on master is never cancelled. Every master head is a distinct merged state
+# that needs its own verdict (master-green standard, release gating,
+# bisection), so a master run is never waste. On Dec 17, 2026 a sweeper run
+# triggered by an older master push cancelled the quick runs of three newer
+# master heads, one of them the then-current head, leaving master with no
+# verdict at all.
 
 on:
   pull_request:
@@ -45,6 +53,10 @@ jobs:
               branch = context.ref.replace('refs/heads/', '');
               headRepo = `${owner}/${repo}`;
             }
+            if (branch === 'master') {
+              console.log('master is exempt: no superseded runs are cancelled for master');
+              return;
+            }
             const active = [];
             for (const status of ['queued', 'in_progress', 'waiting', 'pending', 'requested']) {
               const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
@@ -57,6 +69,7 @@ jobs:
               if (run.id === context.runId) continue;
               if (run.path !== quickPath) continue;
               if (run.head_sha === headSha) continue;
+              if (run.head_branch === 'master') continue;
               const linked = prNumber !== null && (run.pull_requests || []).some(p => p.number === prNumber);
               const sameBranch = run.head_branch === branch &&
                 run.head_repository &&

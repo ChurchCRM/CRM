@@ -30,6 +30,7 @@ import { wireAuditTab } from "./admin-member-portal/audit-tab";
 import { refreshMemberLists, wireMembersTab } from "./admin-member-portal/members-tab";
 import { loadPermissionsCatalog, wirePermissionsTab } from "./admin-member-portal/permissions-tab";
 import { confirmAction } from "./common/confirm-action";
+import { escapeHtml } from "./utils/escape-html";
 
 interface ThemeFinding {
   file: string;
@@ -102,12 +103,6 @@ function t(key: string, options?: Record<string, unknown>): string {
   }
   const translated = i18next.t(key, options);
   return translated === undefined || translated === "" ? key : String(translated);
-}
-
-function escapeHtml(value: string): string {
-  const div = document.createElement("div");
-  div.textContent = value;
-  return div.innerHTML;
 }
 
 /** Class, icon and label for a validation summary. */

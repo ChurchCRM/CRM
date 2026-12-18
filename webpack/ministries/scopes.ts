@@ -1,3 +1,4 @@
+import { escapeHtml } from "../utils/escape-html";
 /**
  * Ministry coordinators — the screen for #9706's scope API
  * (design §2.15 and §4.4).
@@ -63,10 +64,6 @@ function byId<T extends HTMLElement>(id: string): T | null {
 
 function show(el: Element | null, visible: boolean): void {
   el?.classList.toggle("d-none", !visible);
-}
-
-function escapeHtml(value: string): string {
-  return window.CRM?.escapeHtml?.(value) ?? value;
 }
 
 function root(): string {
