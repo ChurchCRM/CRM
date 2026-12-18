@@ -1,0 +1,25 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+
+test('the Apache image check runs the production stack across container replacement', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/docker-release-check.yml'), 'utf8');
+    const job = workflow.split('\n  production:')[1].split('\n  compose:')[0];
+    const step = job.split('- name: Test the production stack keeps setup closed across container replacement')[1]?.split('\n      - ')[0];
+    assert.ok(step, 'production job runs the compose replacement test');
+    assert.ok(job.indexOf('tags: churchcrm-check:${{ matrix.flavor }}') < job.indexOf('test-production-compose.js'));
+    assert.match(step, /if: matrix\.flavor == 'apache'/);
+    assert.match(step, /run: node tests\/docker\/test-production-compose\.js churchcrm-check:apache$/m);
+});
+
+test('the release check upgrades a populated stack from the previous release image', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/docker-release-check.yml'), 'utf8');
+    const job = workflow.split('\n  upgrade:')[1]?.split('\n  compose:')[0];
+    assert.ok(job, 'the workflow has an upgrade job');
+    assert.match(job, /gh release list --repo ChurchCRM\/CRM --exclude-drafts --exclude-pre-releases --limit 2/);
+    assert.ok(job.indexOf('-t churchcrm-check:upgrade build-context') < job.indexOf('test-upgrade.js'));
+    assert.match(job, /node tests\/docker\/test-upgrade\.js "churchcrm\/crm:\$OLD_TAG-php8-apache" churchcrm-check:upgrade$/m);
+    assert.match(job, /run: node tests\/docker\/test-production-compose\.js churchcrm-check:upgrade 18080 --serves-app$/m);
+    assert.match(job, /run: node tests\/docker\/test-lifecycle\.js churchcrm-check:upgrade$/m);
+});
