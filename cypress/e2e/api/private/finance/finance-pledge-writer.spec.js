@@ -163,6 +163,18 @@ describe("Office pledge entry through PledgeWriter", () => {
         });
     });
 
+    it("refuses a negative amount beside a positive one, on create and on edit, and skips a zero allocation", () => {
+        const refused = ({ body }) => expect(body.message).to.equal("Each amount must be between 0.01 and 999,999.99.");
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", pledge(split(["1", 50], ["2", -10])), 400).then(refused);
+        record(pledge(split(["1", 50], ["2", 0]))).then((key) => {
+            cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(key)}`, pledge(split(["1", 50], ["2", -10])), 400).then(refused);
+            history(key).then((entries) => {
+                expect(entries).to.have.length(1);
+                expect(entries[0].after.map((row) => [row.fundId, row.amount])).to.deep.equal([[1, 50]]);
+            });
+        });
+    });
+
     it("refuses a pledge with no giver, on create and on edit", () => {
         cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", pledge(split(["1", 50]), { FamilyID: 0 }), 400).then(({ body }) => {
             expect(body.message).to.equal("Choose who made this pledge.");

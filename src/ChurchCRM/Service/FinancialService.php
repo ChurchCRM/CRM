@@ -264,7 +264,10 @@ class FinancialService
         if (count($FundSplit) >= 1 && $FundSplit[0]->FundID !== 'None') { // split
             $nonZeroFundAmountEntered = 0;
             foreach ($FundSplit as $fund) {
-                //$fun_active = $fundActive[$fun_id];
+                // Zero marks an unused allocation; a negative amount is refused, not dropped.
+                if ((float) $fund->Amount < 0) {
+                    throw new \UnexpectedValueException(sprintf(gettext('Each amount must be between %s and %s.'), '0.01', number_format(PledgeWriter::MAX_AMOUNT, 2)));
+                }
                 if ($fund->Amount > 0) {
                     $nonZeroFundAmountEntered++;
                 }
