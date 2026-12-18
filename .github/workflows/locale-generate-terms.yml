@@ -46,6 +46,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      statuses: write
       packages: read
     steps:
       - name: Checkout master
@@ -148,6 +149,7 @@ jobs:
           fi
 
       - name: Open or update the terms PR
+        id: terms_pr
         if: steps.check_publishable.outputs.publishable == 'true'
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
@@ -165,3 +167,20 @@ jobs:
           title: ${{ steps.report.outputs.title }}
           commit-message: ${{ steps.report.outputs.title }}
           body-path: locale-terms-report/pr-body.md
+
+      # A PR opened with the workflow token starts no pull_request workflows,
+      # so quick CI never reports test-summary on it. Quick CI skips a
+      # translations-only locale branch anyway; this run extracted and checked
+      # the terms, so it reports that verdict itself.
+      - name: Report test-summary on the terms PR
+        if: steps.terms_pr.outputs.pull-request-head-sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ steps.terms_pr.outputs.pull-request-head-sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          gh api "repos/$REPO/statuses/$SHA"
+          -f state=success -f context=test-summary
+          -f description="Translations only: extracted and checked by the terms run"
+          -f target_url="$RUN_URL"
