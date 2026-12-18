@@ -232,6 +232,8 @@ final class ImportBatchService
             'unavailablePerson' => gettext('Rows for a person who was removed or is deceased'),
             'unmatchedFamily' => gettext('Gifts with no matching family'),
             'duplicateGift' => gettext('Gifts already in ChurchCRM or repeated in the file'),
+            'refundGift' => gettext('Refunds and negative amounts'),
+            'zeroGift' => gettext('Gifts with a zero amount'),
             'unmatchedPerson' => gettext('Rows that matched no person in ChurchCRM'),
             'unresolvedGroup' => gettext('Rows with no group to add the person to'),
             'existingMembership' => gettext('Group memberships already in ChurchCRM'),

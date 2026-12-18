@@ -43,6 +43,9 @@ final class FinanceImportService
 
         $matches = [];
         foreach ($records as $number => $record) {
+            if (($record['skip'] ?? null) !== null) {
+                continue;
+            }
             $value = $record['family'];
             $envelope = ctype_digit($value) ? ltrim($value, '0') : '';
             $found = array_filter([
@@ -145,6 +148,10 @@ final class FinanceImportService
         $overrideRows = array_fill_keys($overrides, true);
         $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'duplicates' => [], 'included' => [], 'byFund' => [], 'byYear' => []];
         foreach ($records as $number => $record) {
+            if (($record['skip'] ?? null) !== null) {
+                $result['skipped'][$number] = $record['skip'];
+                continue;
+            }
             $familyId = $matches[$number];
             if ($familyId === null) {
                 $result['unmatched']++;
@@ -304,6 +311,8 @@ final class FinanceImportService
         $report['skipped'] = [
             'unmatchedFamily' => $reasons['unmatched'] ?? 0,
             'duplicateGift' => $reasons['duplicate'] ?? 0,
+            'refundGift' => $reasons['refund'] ?? 0,
+            'zeroGift' => $reasons['zero'] ?? 0,
         ];
 
         return $report;
