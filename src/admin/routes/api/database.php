@@ -302,3 +302,151 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                             }
                         }
                     }
+
+                    // Recreate only the canonical uppercase directories.
+                    // mkdir() failure is non-fatal but must be logged: a missing
+                    // directory causes subsequent photo uploads to fail silently.
+                    foreach ($canonicalDirs as $dir) {
+                        if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
+                            $logger->warning('DB reset: failed to recreate images directory', ['dir' => $dir]);
+                        }
+                    }
+
+                    $logger->info('Database reset: cleared person and family Images directories', [
+                        'personDir' => $imagesRoot . '/Person',
+                        'familyDir' => $imagesRoot . '/Family',
+                        'dirsCleared' => count($dirsToClean),
+                    ]);
+                } catch (\Throwable $e) {
+                    $logger->warning('Failed to clear Images directories during DB reset', ['error' => $e->getMessage()]);
+                }
+
+                TelemetryService::markStartFreshPending($installSource);
+
+                return $droppedCount;
+            });
+
+            // Destroy the session and clear the session cookie
+            // This ensures the client doesn't send stale session cookies on subsequent requests
+            $sessionName = session_name();
+            $cookieParams = session_get_cookie_params();
+            session_destroy();
+
+            // Build Set-Cookie header to expire the session cookie
+            $expiredCookie = sprintf(
+                '%s=; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; path=%s%s%s',
+                $sessionName,
+                $cookieParams['path'] ?: '/',
+                $cookieParams['domain'] ? '; domain=' . $cookieParams['domain'] : '',
+                $cookieParams['secure'] ? '; secure' : ''
+            );
+
+            return SlimUtils::renderJSON(
+                $response->withHeader('Set-Cookie', $expiredCookie),
+                [
+                    'success' => true,
+                    'msg' => gettext('The database has been cleared.'),
+                    'dropped' => $droppedCount,
+                    // Provide default credentials for post-reset login (matches other UI flows)
+                    'defaultUsername' => 'admin',
+                    'defaultPassword' => 'changeme'
+                ]
+            );
+        } catch (\Throwable $e) {
+            return SlimUtils::renderErrorJSON($response, gettext('Database reset failed'), [], 500, $e, $request);
+        }
+    });
+
+});
+
+function exportChMeetings(Request $request, Response $response, array $args): Response
+{
+    $header_data = [
+        'First Name',
+        'Last Name',
+        'Middle Name',
+        'Gender',
+        'Marital Status',
+        'Anniversary',
+        'Engagement Date',
+        'Birthdate',
+        'Mobile Phone',
+        'Home Phone',
+        'Email',
+        'Facebook',
+        'School',
+        'Grade',
+        'Employer',
+        'Job Title',
+        'Talents And Hobbies',
+        'Address Line',
+        'Address Line 2',
+        'City',
+        'State',
+        'Zip Code',
+        'Notes',
+        'Join Date',
+        'Family Id',
+        'Family Role',
+        'Baptism Date',
+        'Baptism Location',
+        'Nickname',
+    ];
+    // Eager-load families to avoid N+1 queries (getFamily() is called for every person)
+    $people = PersonQuery::create()
+        ->leftJoinWithFamily()
+        ->find();
+    $list = [];
+    foreach ($people as $person) {
+        $family = $person->getFamily();
+        $anniversary = ($family ? $family->getWeddingdate(SystemConfig::getValue('sDateFormatLong')) : '');
+        $familyRole = $person->getFamilyRoleName();
+        if ($familyRole === 'Head of Household') {
+            $familyRole = 'Primary';
+        }
+
+        $chPerson = [
+            $person->getFirstName(),
+            $person->getLastName(),
+            $person->getMiddleName(),
+            $person->getGenderName(),
+            '',
+            $anniversary,
+            '',
+            $person->getFormattedBirthDate(false),
+            $person->getCellPhone(),
+            $person->getHomePhone(),
+            $person->getEmail(),
+            $person->getFacebook(),
+            '',
+            $person->getGradeName() ?? '',
+            '',
+            '',
+            '',
+            $person->getAddress1(),
+            $person->getAddress2(),
+            $person->getCity(),
+            $person->getState(),
+            $person->getZip(),
+            '',
+            $person->getMembershipDate(SystemConfig::getValue('sDateFormatLong')),
+            $family ? $family->getId() : '',
+            $familyRole,
+            '',
+            '',
+            ''
+        ];
+        $list[] = $chPerson;
+    }
+
+    // Use CsvExporter for RFC 4180 compliance and formula injection prevention
+    CsvExporter::create(
+        $header_data,
+        $list,
+        'ChMeetings',
+        'UTF-8',
+        true
+    );
+
+    return $response;
+}
