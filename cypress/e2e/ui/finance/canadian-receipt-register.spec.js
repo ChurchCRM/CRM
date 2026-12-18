@@ -248,6 +248,16 @@ describe("Canadian receipt register", () => {
     it("replaces a receipt with a new number that names the old one, and keeps both originals", () => {
         cy.request(`${register}/${firstReceipt}/replace`).then(({ body: page }) => {
             const html = Cypress.$("<div>").html(page);
+            const help = {
+                signerAuthorized: "authorized to sign official receipts",
+                monetaryOnly: "anything the donor got back for the gift",
+                receivedDatesVerified: "counts from its postmark date",
+            };
+            Object.entries(help).forEach(([name, phrase]) => {
+                const describedBy = html.find(`input[name="${name}"]`).attr("aria-describedby");
+                expect(describedBy, name).to.eq(`${name}Help`);
+                expect(html.find(`#${describedBy}`).text(), name).to.include(phrase);
+            });
             const snapshot = html.find(`[name="snapshot[${familyId}]"]`).val();
             const key = html.find('[name="idempotencyKey"]').val();
             const form = { ...answers([familyId], ["Élodie Marie Tremblay"]), snapshot: { [familyId]: snapshot }, reason: "Gift found after issue", idempotencyKey: key, csrf_token: csrf(page) };
@@ -489,6 +499,39 @@ describe("Canadian receipt register", () => {
                 cy.screenshot(`receipt-register-${theme}-${width}`);
             }
         }
+    });
+
+    it("resolves receipt closing and questions wording in the church locale when staff locale differs", () => {
+        createFamily("LocaleFixture", "Lucie").then((localeFamilyId) => {
+            addPayment(localeFamilyId, `${year}-06-15`, 75);
+            setEnvelope(localeFamilyId, secondEnvelope + 1);
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "fr_CA" }, 200);
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
+                const token = csrf(page);
+                cy.request({
+                    method: "POST",
+                    url: `${statements}?template=canadian`,
+                    body: { ...answers([localeFamilyId], ["Lucie LocaleFixture"]), review: "1", csrf_token: token },
+                }).then(({ body: html }) => {
+                    const snapshot = { [localeFamilyId]: String(html).match(new RegExp(`name="snapshot\\[${localeFamilyId}\\]" value="([a-f0-9]+)"`))[1] };
+                    cy.request({
+                        method: "POST",
+                        url: `${statements}/download`,
+                        encoding: "binary",
+                        body: { ...answers([localeFamilyId], ["Lucie LocaleFixture"]), snapshot, csrf_token: token },
+                    }).then((response) => {
+                        expect(response.status).to.eq(200);
+                        expect(response.headers["content-type"]).to.include("application/pdf");
+                        return pdfText(response.body);
+                    }).then((lines) => {
+                        const text = lines.join(" ");
+                        expect(text).to.include("Thank you for your help in making a difference");
+                    });
+                });
+            });
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+        });
     });
 
     it("keeps receipts and originals from users without Finance access", () => {

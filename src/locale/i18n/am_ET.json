@@ -7928,10 +7928,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "ይህ ዋና ሰነድ ቅጂው የሚተዋቸው የቅጽ መስኮች ወይም ማብራሪያዎች አሉት። በምትኩ ለለጋሹ የዋናውን የታተመ ቅጂ ይስጡ።",
   "Too many registrations from this IP address": "ከዚህ IP አድራሻ በጣም ብዙ ምዝገባዎች",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "የቀን መቁጠሪያ አድራሻዎ እንደገና ሊታይ አይችልም። አዲስ ለማግኘት አገናኙን ዳግም ያስጀምሩ። የድሮው አድራሻ ወዲያውኑ መሥራት ያቆማል።",
-  "Related families": "ተዛማጅ ቤተሰቦች",
   "For the people in a group, open that group and export its member list as a CSV file.": "በቡድን ውስጥ ላሉ ሰዎች፣ ያንን ቡድን ይክፈቱ እና የአባላቱን ዝርዝር እንደ CSV ፋይል ወደ ውጭ ይላኩ።",
   "History such as tags and attendance cannot be imported from this screen.": "እንደ ሌብለቶች እና መገኘት ያሉ ታሪክ ከዚህ ማያ ገጽ ማስመጣት አይቻልም።",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "ባለፉት 30 ቀናት ውስጥ የገቡ መለያዎች ብዛት፣ እንደ ክልል (1, 2-5, 6+)",
   "Split across %d funds": "በ %d ፈንዶች መካከል ተከፍሏል",
-  "Understand team size": "የቡድን መጠንን መረዳት"
+  "Understand team size": "የቡድን መጠንን መረዳት",
+  "See example rows": "የምሳሌ ረድፎችን ይመልከቱ",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "አብነቱ ባዶ ሆኖ ይጀምራል። እነዚህ ረድፎች እንዴት እንደሚሞላ ብቻ ያሳያሉ፦ John እና Jane አንድ FamilyID ይጋራሉ፣ ስለዚህ አንድ ቤተሰብ ይሆናሉ፣ Alice ደግሞ የላትም፣ ስለዚህ የራሷ ቤተሰብ ታገኛለች።"
 }

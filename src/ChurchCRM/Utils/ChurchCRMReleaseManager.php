@@ -592,6 +592,9 @@ class ChurchCRMReleaseManager
      */
     public static function doUpgrade(string $zipFilename, string $chosenVersion): void
     {
+        if (\ChurchCRM\Service\UpgradeService::isContainerInstall()) {
+            throw new \RuntimeException(gettext('This installation runs in a container. Pull the new image instead of upgrading in place.'));
+        }
         self::$isUpgradeInProgress = true;
         // Disable PHP's error display for the entire upgrade (code deploy +
         // database migration + cleanup), not just the code-deploy phase. This

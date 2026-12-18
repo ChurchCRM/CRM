@@ -7928,10 +7928,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Dit origineel bevat formuliervelden of aantekeningen die een kopie zou weglaten. Geef de schenker in plaats daarvan een afdruk van het origineel.",
   "Too many registrations from this IP address": "Te veel registraties vanaf dit IP-adres",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Uw kalenderadres kan niet opnieuw worden weergegeven. Reset de link om een nieuw adres te krijgen. Het oude adres werkt meteen niet meer.",
-  "Related families": "Verwante gezinnen",
   "For the people in a group, open that group and export its member list as a CSV file.": "Open voor de personen in een groep die groep en exporteer de ledenlijst als CSV-bestand.",
   "History such as tags and attendance cannot be imported from this screen.": "Geschiedenis zoals tags en opkomst kan niet vanuit dit scherm worden geïmporteerd.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Aantal accounts dat in de afgelopen 30 dagen is ingelogd, als bereik (1, 2-5, 6+)",
   "Split across %d funds": "Verdeeld over %d fondsen",
-  "Understand team size": "Teamgrootte begrijpen"
+  "Understand team size": "Teamgrootte begrijpen",
+  "See example rows": "Voorbeeldrijen bekijken",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "De sjabloon begint leeg. Deze rijen laten alleen zien hoe u die invult: John en Jane delen een FamilyID, dus worden ze één gezin, en Alice heeft er geen, dus krijgt ze een eigen gezin."
 }

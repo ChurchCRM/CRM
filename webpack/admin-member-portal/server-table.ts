@@ -5,6 +5,8 @@
  * not sortable: each list has one order, chosen on the server.
  */
 
+import { escapeHtml } from "../utils/escape-html";
+
 export interface PageResult<T> {
   total: number;
   filtered: number;
@@ -46,13 +48,7 @@ export function t(key: string, options?: Record<string, unknown>): string {
   return translated === undefined || translated === "" ? key : String(translated);
 }
 
-export function escapeHtml(value: unknown): string {
-  return window.CRM?.escapeHtml ? window.CRM.escapeHtml(String(value ?? "")) : String(value ?? "");
-}
-
-export function escapeAttribute(value: unknown): string {
-  return window.CRM?.escapeAttribute ? window.CRM.escapeAttribute(String(value ?? "")) : String(value ?? "");
-}
+export { escapeAttribute, escapeHtml } from "../utils/escape-html";
 
 export const root = (): string => window.CRM?.root ?? "";
 
