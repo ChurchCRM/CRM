@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "እንደ ሌብለቶች እና መገኘት ያሉ ታሪክ ከዚህ ማያ ገጽ ማስመጣት አይቻልም።",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "ባለፉት 30 ቀናት ውስጥ የገቡ መለያዎች ብዛት፣ እንደ ክልል (1, 2-5, 6+)",
   "Split across %d funds": "በ %d ፈንዶች መካከል ተከፍሏል",
-  "Understand team size": "የቡድን መጠንን መረዳት"
+  "Understand team size": "የቡድን መጠንን መረዳት",
+  "See example rows": "የምሳሌ ረድፎችን ይመልከቱ",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "አብነቱ ባዶ ሆኖ ይጀምራል። እነዚህ ረድፎች እንዴት እንደሚሞላ ብቻ ያሳያሉ፦ John እና Jane አንድ FamilyID ይጋራሉ፣ ስለዚህ አንድ ቤተሰብ ይሆናሉ፣ Alice ደግሞ የላትም፣ ስለዚህ የራሷ ቤተሰብ ታገኛለች።"
 }

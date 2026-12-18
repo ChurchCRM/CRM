@@ -7975,5 +7975,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Historii, takiej jak tagi i frekwencja, nie można zaimportować z tego ekranu.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Liczba kont zalogowanych w ciągu ostatnich 30 dni, jako przedział (1, 2-5, 6+)",
   "Split across %d funds": "Podzielono na %d funduszy",
-  "Understand team size": "Poznaj wielkość zespołu"
+  "Understand team size": "Poznaj wielkość zespołu",
+  "See example rows": "Zobacz przykładowe wiersze",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Szablon zaczyna się pusty. Te wiersze pokazują tylko, jak go wypełnić: John i Jane mają ten sam FamilyID, więc stają się jedną rodziną, a Alice nie ma żadnego, więc otrzymuje własną rodzinę."
 }

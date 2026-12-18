@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "टैग और उपस्थिति जैसा इतिहास इस स्क्रीन से आयात नहीं किया जा सकता।",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "पिछले 30 दिनों में साइन इन किए गए खातों की संख्या, एक सीमा के रूप में (1, 2-5, 6+)",
   "Split across %d funds": "%d फंडों में विभाजित",
-  "Understand team size": "टीम का आकार समझें"
+  "Understand team size": "टीम का आकार समझें",
+  "See example rows": "उदाहरण पंक्तियाँ देखें",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "टेम्पलेट खाली शुरू होता है। ये पंक्तियाँ केवल यह दिखाती हैं कि इसे कैसे भरना है: John और Jane का एक ही FamilyID है, इसलिए वे एक परिवार बन जाते हैं, और Alice के पास कोई नहीं है, इसलिए उसे अपना खुद का परिवार मिलता है।"
 }

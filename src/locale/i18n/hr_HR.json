@@ -7975,5 +7975,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Povijest, poput oznaka i prisutnosti, ne može se uvesti s ovog zaslona.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Broj računa prijavljenih tijekom posljednjih 30 dana, kao raspon (1, 2-5, 6+)",
   "Split across %d funds": "Podijeljeno na %d fondova",
-  "Understand team size": "Razumijevanje veličine tima"
+  "Understand team size": "Razumijevanje veličine tima",
+  "See example rows": "Pogledaj ogledne retke",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Predložak počinje prazan. Ovi reci samo pokazuju kako ga ispuniti: John i Jane dijele FamilyID, pa postaju jedna obitelj, a Alice ga nema, pa dobiva vlastitu obitelj."
 }

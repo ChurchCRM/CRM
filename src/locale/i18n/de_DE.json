@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Verlaufsdaten wie Tags und Anwesenheit können über diesen Bildschirm nicht importiert werden.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Anzahl der Konten, die sich in den letzten 30 Tagen angemeldet haben, als Bereich (1, 2-5, 6+)",
   "Split across %d funds": "Aufgeteilt auf %d Fonds",
-  "Understand team size": "Teamgröße verstehen"
+  "Understand team size": "Teamgröße verstehen",
+  "See example rows": "Beispielzeilen anzeigen",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Die Vorlage beginnt leer. Diese Zeilen zeigen nur, wie sie auszufüllen ist: John und Jane teilen sich eine FamilyID, also werden sie zu einer Familie, und Alice hat keine, also erhält sie eine eigene Familie."
 }

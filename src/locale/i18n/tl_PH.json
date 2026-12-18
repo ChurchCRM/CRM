@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Hindi mai-import mula sa screen na ito ang kasaysayan tulad ng mga tag at presensya.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Bilang ng mga account na naka-sign in sa nakaraang 30 araw, bilang isang saklaw (1, 2-5, 6+)",
   "Split across %d funds": "Hinati sa %d pondo",
-  "Understand team size": "Unawain ang laki ng pangkat"
+  "Understand team size": "Unawain ang laki ng pangkat",
+  "See example rows": "Tingnan ang mga halimbawang hanay",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Walang laman ang template sa simula. Ipinapakita lang ng mga hanay na ito kung paano ito punan: magkasama sina John at Jane sa isang FamilyID, kaya nagiging iisang pamilya sila, at walang FamilyID si Alice, kaya magkakaroon siya ng sarili niyang pamilya."
 }

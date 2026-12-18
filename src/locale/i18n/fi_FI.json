@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Historiaa, kuten tunnisteita ja läsnäoloa, ei voi tuoda tältä näytöltä.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Viimeisten 30 päivän aikana kirjautuneiden tilien määrä vaihteluvälinä (1, 2-5, 6+)",
   "Split across %d funds": "Jaettu %d rahaston kesken",
-  "Understand team size": "Ymmärrä tiimin koko"
+  "Understand team size": "Ymmärrä tiimin koko",
+  "See example rows": "Katso esimerkkirivejä",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Malli alkaa tyhjänä. Nämä rivit näyttävät vain, miten se täytetään: Johnilla ja Janella on sama FamilyID, joten heistä tulee yksi perhe, ja Alicella ei ole sellaista, joten hän saa oman perheen."
 }

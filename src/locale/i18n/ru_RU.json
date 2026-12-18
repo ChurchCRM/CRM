@@ -8018,5 +8018,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Историю, такую как теги и посещаемость, нельзя импортировать с этого экрана.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Количество учётных записей, с которых был выполнен вход за последние 30 дней, в виде диапазона (1, 2-5, 6+)",
   "Split across %d funds": "Распределено по %d фондам",
-  "Understand team size": "Понимание размера команды"
+  "Understand team size": "Понимание размера команды",
+  "See example rows": "Посмотреть примеры строк",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Шаблон начинается пустым. Эти строки только показывают, как его заполнять: у John и Jane общий FamilyID, поэтому они становятся одной семьёй, а у Alice его нет, поэтому она получает собственную семью."
 }

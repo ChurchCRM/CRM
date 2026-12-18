@@ -7889,5 +7889,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Không thể nhập lịch sử như thẻ và điểm danh từ màn hình này.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Số tài khoản đã đăng nhập trong 30 ngày qua, dưới dạng khoảng (1, 2-5, 6+)",
   "Split across %d funds": "Được chia cho %d quỹ",
-  "Understand team size": "Tìm hiểu quy mô đội"
+  "Understand team size": "Tìm hiểu quy mô đội",
+  "See example rows": "Xem các hàng ví dụ",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Mẫu bắt đầu trống. Các hàng này chỉ cho thấy cách điền mẫu: John và Jane dùng chung một FamilyID, nên họ trở thành một gia đình, còn Alice không có FamilyID nào, nên cô ấy có gia đình riêng của mình."
 }

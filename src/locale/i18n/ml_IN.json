@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "ടാഗുകൾ, ഹാജർ തുടങ്ങിയ ചരിത്രം ഈ സ്ക്രീനിൽ നിന്ന് ഇറക്കുമതി ചെയ്യാൻ കഴിയില്ല.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "കഴിഞ്ഞ 30 ദിവസത്തിനിടെ സൈൻ ഇൻ ചെയ്ത അക്കൗണ്ടുകളുടെ എണ്ണം, ഒരു ശ്രേണിയായി (1, 2-5, 6+)",
   "Split across %d funds": "%d ഫണ്ടുകളിലായി വിഭജിച്ചിരിക്കുന്നു",
-  "Understand team size": "ടീമിന്റെ വലുപ്പം മനസ്സിലാക്കുക"
+  "Understand team size": "ടീമിന്റെ വലുപ്പം മനസ്സിലാക്കുക",
+  "See example rows": "ഉദാഹരണ വരികൾ കാണുക",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "ടെംപ്ലേറ്റ് ശൂന്യമായി തുടങ്ങുന്നു. ഇത് എങ്ങനെ പൂരിപ്പിക്കണമെന്ന് മാത്രമാണ് ഈ വരികൾ കാണിക്കുന്നത്: John-നും Jane-നും ഒരേ FamilyID ആണ്, അതിനാൽ അവർ ഒരു കുടുംബമാകുന്നു, Alice-ന് ഒന്നുമില്ല, അതിനാൽ അവൾക്ക് സ്വന്തമായി ഒരു കുടുംബം ലഭിക്കുന്നു."
 }

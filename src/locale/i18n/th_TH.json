@@ -7889,5 +7889,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "ไม่สามารถนำเข้าประวัติ เช่น แท็กและการเข้าร่วม จากหน้าจอนี้ได้",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "จำนวนบัญชีที่ลงชื่อเข้าใช้ในช่วง 30 วันที่ผ่านมา ในรูปแบบช่วง (1, 2-5, 6+)",
   "Split across %d funds": "แบ่งออกเป็น %d กองทุน",
-  "Understand team size": "ทำความเข้าใจขนาดทีม"
+  "Understand team size": "ทำความเข้าใจขนาดทีม",
+  "See example rows": "ดูแถวตัวอย่าง",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "เทมเพลตเริ่มต้นว่างเปล่า แถวเหล่านี้แสดงเพียงวิธีกรอกเท่านั้น: John และ Jane ใช้ FamilyID เดียวกัน จึงกลายเป็นครอบครัวเดียวกัน และ Alice ไม่มี FamilyID เลย เธอจึงได้ครอบครัวของตัวเอง"
 }

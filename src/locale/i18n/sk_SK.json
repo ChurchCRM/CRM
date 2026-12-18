@@ -8018,5 +8018,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Históriu, ako sú štítky a dochádzka, nie je možné z tejto obrazovky importovať.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Počet účtov prihlásených počas posledných 30 dní, ako rozsah (1, 2-5, 6+)",
   "Split across %d funds": "Rozdelené medzi %d fondov",
-  "Understand team size": "Porozumenie veľkosti tímu"
+  "Understand team size": "Porozumenie veľkosti tímu",
+  "See example rows": "Zobraziť ukážkové riadky",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Šablóna začína prázdna. Tieto riadky len ukazujú, ako ju vyplniť: John a Jane zdieľajú FamilyID, takže sa stanú jednou rodinou, a Alice žiadny nemá, takže získa vlastnú rodinu."
 }

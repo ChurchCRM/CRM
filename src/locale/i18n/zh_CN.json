@@ -7889,5 +7889,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "诸如标签和出席等历史记录无法从此屏幕导入。",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "过去 30 天内登录的账户数量，以范围表示（1、2-5、6+）",
   "Split across %d funds": "分摊在 %d 个基金中",
-  "Understand team size": "了解团队规模"
+  "Understand team size": "了解团队规模",
+  "See example rows": "查看示例行",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "模板开始时为空。这些行仅展示如何填写：John 和 Jane 共用一个 FamilyID，因此他们成为一个家庭，而 Alice 没有 FamilyID，因此她拥有自己的家庭。"
 }

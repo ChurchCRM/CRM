@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Historia kama vile lebo na mahudhurio haiwezi kuingizwa kutoka kwenye skrini hii.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Idadi ya akaunti zilizoingia katika siku 30 zilizopita, kama masafa (1, 2-5, 6+)",
   "Split across %d funds": "Imegawanywa katika mifuko %d",
-  "Understand team size": "Kuelewa ukubwa wa timu"
+  "Understand team size": "Kuelewa ukubwa wa timu",
+  "See example rows": "Tazama safu za mfano",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Kiolezo huanza kikiwa tupu. Safu hizi zinaonyesha tu jinsi ya kukijaza: John na Jane wanashiriki FamilyID moja, hivyo wanakuwa familia moja, na Alice hana, hivyo anapata familia yake mwenyewe."
 }

@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "La cronologia, come le etichette e le presenze, non può essere importata da questa schermata.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Numero di account che hanno effettuato l'accesso negli ultimi 30 giorni, come intervallo (1, 2-5, 6+)",
   "Split across %d funds": "Suddiviso tra %d fondi",
-  "Understand team size": "Capire le dimensioni del team"
+  "Understand team size": "Capire le dimensioni del team",
+  "See example rows": "Vedi le righe di esempio",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Il modello inizia vuoto. Queste righe mostrano solo come compilarlo: John e Jane condividono un FamilyID, quindi diventano un'unica famiglia, e Alice non ne ha uno, quindi ottiene una famiglia tutta sua."
 }

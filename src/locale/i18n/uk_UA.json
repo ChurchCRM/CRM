@@ -8018,5 +8018,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Історію, таку як теги та присутність, не можна імпортувати з цього екрана.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Кількість облікових записів, з яких виконано вхід за останні 30 днів, у вигляді діапазону (1, 2-5, 6+)",
   "Split across %d funds": "Розподілено між %d фондами",
-  "Understand team size": "Розуміння розміру команди"
+  "Understand team size": "Розуміння розміру команди",
+  "See example rows": "Переглянути приклади рядків",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Шаблон починається порожнім. Ці рядки лише показують, як його заповнити: John і Jane мають спільний FamilyID, тому стають однією родиною, а Alice не має жодного, тому отримує власну родину."
 }

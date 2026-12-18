@@ -7889,5 +7889,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "태그 및 출석과 같은 기록은 이 화면에서 가져올 수 없습니다.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "지난 30일 동안 로그인한 계정 수, 범위로 표시 (1, 2-5, 6+)",
   "Split across %d funds": "%d개 헌금 항목에 분할됨",
-  "Understand team size": "팀 규모 파악"
+  "Understand team size": "팀 규모 파악",
+  "See example rows": "예시 행 보기",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "템플릿은 빈 상태로 시작합니다. 이 행들은 작성 방법을 보여주기 위한 것입니다: John과 Jane은 FamilyID를 공유하므로 한 가족이 되고, Alice는 FamilyID가 없어서 자신만의 가족을 갖게 됩니다."
 }
