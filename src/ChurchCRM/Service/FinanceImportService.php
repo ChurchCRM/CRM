@@ -127,7 +127,7 @@ final class FinanceImportService
     {
         $familyIds = array_values(array_unique(array_filter($matches)));
         $fundIds = array_values(array_unique(array_filter(array_column($funds, 'id'))));
-        $seen = [];
+        $seen = $seenChecks = [];
         if ($familyIds !== [] && $fundIds !== []) {
             $query = PledgeQuery::create()
                 ->filterByFamId($familyIds)
@@ -138,12 +138,22 @@ final class FinanceImportService
             }
             foreach ($query->select(['PledgeOrPayment', 'FamId', 'Date', 'Amount', 'FundId'])->find($connection) as $existing) {
                 $key = self::duplicateKey($existing['PledgeOrPayment'], (int) $existing['FamId'], (string) $existing['Date'], (int) round((float) $existing['Amount'] * 100), 'id:' . $existing['FundId']);
-                $seen[$key] = true;
+                $seen[$key] = 0;
+            }
+        }
+        $checks = array_values(array_unique(array_filter(array_column($records, 'check'))));
+        if ($familyIds !== [] && $checks !== []) {
+            $query = PledgeQuery::create()->filterByFamId($familyIds)->filterByCheckNo($checks);
+            if ($connection !== null) {
+                $query->lockForUpdate();
+            }
+            foreach ($query->select(['FamId', 'CheckNo'])->find($connection) as $existing) {
+                $seenChecks[self::checkKey((int) $existing['FamId'], (int) $existing['CheckNo'])] = 0;
             }
         }
 
         $overrideRows = array_fill_keys($overrides, true);
-        $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'duplicates' => [], 'included' => [], 'byFund' => [], 'byYear' => []];
+        $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'duplicates' => [], 'matches' => [], 'overridden' => [], 'included' => [], 'byFund' => [], 'byYear' => []];
         foreach ($records as $number => $record) {
             $familyId = $matches[$number];
             if ($familyId === null) {
@@ -155,14 +165,25 @@ final class FinanceImportService
             $fund = $funds[$record['fund']];
             $fundKey = $fund['id'] === null ? 'new:' . mb_strtolower($fund['name']) : 'id:' . $fund['id'];
             $key = self::duplicateKey($record['type'], $familyId, $record['date'], $record['cents'], $fundKey);
-            if (isset($seen[$key])) {
+            $checkKey = $record['type'] === 'Payment' && $record['check'] > 0 ? self::checkKey($familyId, $record['check']) : null;
+            [$reason, $match] = match (true) {
+                isset($seen[$key]) => ['duplicate', $seen[$key]],
+                $checkKey !== null && isset($seenChecks[$checkKey]) => ['duplicateCheck', $seenChecks[$checkKey]],
+                default => [null, null],
+            };
+            if ($reason !== null) {
                 $result['duplicates'][] = $number;
+                $result['matches'][$number] = ['reason' => $reason, 'record' => $match];
                 if (!isset($overrideRows[$number])) {
-                    $result['skipped'][$number] = 'duplicate';
+                    $result['skipped'][$number] = $reason;
                     continue;
                 }
+                $result['overridden'][$number] = $reason;
             }
-            $seen[$key] = true;
+            $seen[$key] ??= $number;
+            if ($checkKey !== null) {
+                $seenChecks[$checkKey] ??= $number;
+            }
             $result['included'][] = $number;
             $result['imported']++;
             $year = substr($record['date'], 0, 4);
@@ -233,7 +254,7 @@ final class FinanceImportService
                     throw new InvalidArgumentException(sprintf(gettext('CSV record %d could not be saved. Check its fund and payment details.'), $number), previous: $error);
                 }
             }
-            unset($result['included'], $result['duplicates']);
+            unset($result['included'], $result['duplicates'], $result['matches']);
             $result['fundsCreated'] = count($created);
             $result['batchId'] = $batchId;
             $this->saveReceipt($id, $userId, $result, $connection);
@@ -304,6 +325,12 @@ final class FinanceImportService
         $report['skipped'] = [
             'unmatchedFamily' => $reasons['unmatched'] ?? 0,
             'duplicateGift' => $reasons['duplicate'] ?? 0,
+            'duplicateCheck' => $reasons['duplicateCheck'] ?? 0,
+        ];
+        $overridden = array_count_values($result['overridden']);
+        $report['notes'] = [
+            'includedDuplicateGift' => $overridden['duplicate'] ?? 0,
+            'includedDuplicateCheck' => $overridden['duplicateCheck'] ?? 0,
         ];
 
         return $report;
@@ -312,6 +339,11 @@ final class FinanceImportService
     private static function duplicateKey(string $type, int $familyId, string $date, int $cents, string $fund): string
     {
         return implode('|', [$type, $familyId, $date, $cents, $fund]);
+    }
+
+    private static function checkKey(int $familyId, int $check): string
+    {
+        return $familyId . '|' . $check;
     }
 
     private static function addTotal(?array &$total, string $label, int $cents): void

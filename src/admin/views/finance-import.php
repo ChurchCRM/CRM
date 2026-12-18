@@ -362,16 +362,28 @@ $revision = $draft['revision'] ?? '';
                         </div>
                         <?php if ($step === 6 && $result['duplicates'] !== []): ?>
                             <h3><?= gettext('Likely Duplicates') ?></h3>
-                            <p><?= gettext('These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.') ?></p>
+                            <p><?= gettext('These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.') ?></p>
                             <div class="table-responsive">
                                 <table class="table table-vcenter" id="finance-duplicates">
-                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Date') ?></th><th class="text-end"><?= gettext('Amount') ?></th><th><?= gettext('Include') ?></th></tr></thead>
+                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th class="d-none d-md-table-cell"><?= gettext('Family') ?></th><th><?= gettext('Date') ?></th><th class="text-end"><?= gettext('Amount') ?></th><th><?= gettext('Reason') ?></th><th><?= gettext('Include') ?></th></tr></thead>
                                     <tbody>
                                         <?php foreach ($result['duplicates'] as $number): ?>
-                                            <tr>
+                                            <?php
+                                            $record = $draft['records'][$number];
+                                            $match = $result['matches'][$number] ?? ['reason' => 'duplicate', 'record' => 0];
+                                            $reasonText = match (true) {
+                                                $match['reason'] === 'duplicateCheck' && $match['record'] > 0 => sprintf(gettext('Check %1$d is also on CSV record %2$d.'), $record['check'], $match['record']),
+                                                $match['reason'] === 'duplicateCheck' => sprintf(gettext('Check %d is already recorded for this family.'), $record['check']),
+                                                $match['record'] > 0 => sprintf(gettext('Same date, amount, and fund as CSV record %d.'), $match['record']),
+                                                default => gettext('Same date, amount, and fund as a record already in ChurchCRM.'),
+                                            };
+                                            ?>
+                                            <tr data-reason="<?= $attr($match['reason']) ?>">
                                                 <th scope="row"><?= $number ?></th>
-                                                <td><?= $escape(DateTimeUtils::formatDate($draft['records'][$number]['date'])) ?></td>
-                                                <td class="text-end"><?= $escape(CurrencyFormatter::format($draft['records'][$number]['cents'] / 100)) ?></td>
+                                                <td class="d-none d-md-table-cell"><?= $escape($record['family']) ?></td>
+                                                <td><?= $escape(DateTimeUtils::formatDate($record['date'])) ?></td>
+                                                <td class="text-end"><?= $escape(CurrencyFormatter::format($record['cents'] / 100)) ?></td>
+                                                <td><?= $escape($reasonText) ?></td>
                                                 <td><input class="form-check-input" type="checkbox" name="include[<?= $number ?>]" value="1"
                                                         aria-label="<?= $attr(sprintf(gettext('Include CSV record %d'), $number)) ?>" <?= in_array($number, $draft['overrides'], true) ? 'checked' : '' ?>></td>
                                             </tr>
@@ -381,6 +393,16 @@ $revision = $draft['revision'] ?? '';
                             </div>
                             <button type="submit" class="btn btn-outline-primary mb-3" name="action" value="preview"><?= gettext('Update Preview') ?></button>
                         <?php endif; ?>
+                        <?php if ($step === 7 && !empty($result['overridden'])): ?>
+                            <details class="mb-3" open>
+                                <summary><?= gettext('Imported Despite a Likely Duplicate') ?></summary>
+                                <ul class="mt-2" id="finance-import-overridden">
+                                    <?php foreach ($result['overridden'] as $number => $reason): ?>
+                                        <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, $reason === 'duplicateCheck' ? gettext('Check number already used by the family') : gettext('Likely Duplicate')) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </details>
+                        <?php endif; ?>
                         <?php if ($result['skipped'] !== []): ?>
                             <details class="mb-3" <?= $step === 7 ? 'open' : '' ?>>
                                 <summary><?= gettext('Skipped Records') ?></summary>
@@ -388,6 +410,7 @@ $revision = $draft['revision'] ?? '';
                                     <?php foreach ($result['skipped'] as $number => $reason): ?>
                                         <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, match ($reason) {
                                             'duplicate' => gettext('Likely Duplicate'),
+                                            'duplicateCheck' => gettext('Check number already used by the family'),
                                             'refused' => gettext('The file was refused'),
                                             default => gettext('No family selected'),
                                         }) ?></li>

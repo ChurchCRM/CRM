@@ -76,6 +76,10 @@ describe("Admin finance CSV import", () => {
         deleteRecords(3, "Rollback Gift");
         deleteRecords(2, envelopeFallbackGift);
         deleteRecords(2, "Overlap changed");
+        for (const marker of ["Check original", "Check repeat", "File check first", "File check second"]) {
+            deleteRecords(2, marker);
+        }
+        deleteRecords(3, "File check other");
         for (const familyId of externalIdFamilies) {
             deleteRecords(familyId, externalIdGift);
         }
@@ -200,6 +204,76 @@ describe("Admin finance CSV import", () => {
                 });
             });
         });
+    });
+
+    it("flags a check number the family already used and imports it only when included", () => {
+        const check = 700000 + (Date.now() % 100000);
+        const giftFile = (date, amount, note) => ["Family Name,Date,Amount,Fund,Check Number,Note", `Hart,${date},${amount},General Fund,${check},${note}`].join("\n");
+        cy.visit(path);
+        upload(giftFile("2022-09-01", "40", "Check original"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 1);
+        cy.get("#finance-duplicates").should("not.exist");
+        submit("commit");
+        count("imported", 1);
+        cy.contains("a", "Close Summary").click();
+
+        upload(giftFile("2022-09-08", "55", "Check repeat"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 0);
+        count("skipped", 1);
+        cy.get("#finance-duplicates tbody tr")
+            .should("have.length", 1)
+            .and("have.attr", "data-reason", "duplicateCheck")
+            .and("contain.text", `Check ${check} is already recorded for this family.`);
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        submit("preview");
+        count("imported", 1);
+        submit("commit");
+        count("imported", 1);
+        cy.get("#finance-import-overridden").should("contain.text", "CSV record 2: Check number already used by the family");
+        readRecords(2, "Check repeat").should("have.length", 1);
+
+        cy.get("#finance-import-check").click();
+        cy.get('#importBatchNotes [data-reason="includedDuplicateCheck"]').should("have.text", "1");
+    });
+
+    it("flags a check number repeated for one family in the same file", () => {
+        const check = 800000 + (Date.now() % 100000);
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Check Number,Note",
+            `Hart,2022-09-10,20,General Fund,${check},File check first`,
+            `Hart,2022-09-11,25,General Fund,${check},File check second`,
+            `Lewis,2022-09-11,25,General Fund,${check},File check other`,
+        ].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 2);
+        count("skipped", 1);
+        cy.get("#finance-duplicates tbody tr")
+            .should("have.length", 1)
+            .and("contain.text", "Hart")
+            .and("contain.text", `Check ${check} is also on CSV record 2.`);
+        submit("commit");
+        count("imported", 2);
+        cy.get("#finance-import-skipped").should("contain.text", "CSV record 3: Check number already used by the family");
+        cy.get("#finance-import-overridden").should("not.exist");
+        readRecords(2, "File check first").should("have.length", 1);
+        readRecords(2, "File check second").should("be.empty");
+        readRecords(3, "File check other").should("have.length", 1);
+
+        cy.get("#finance-import-check").click();
+        cy.get('#importBatchSkipped [data-reason="duplicateCheck"]').should("have.text", "1");
+        cy.get("#importBatchNotes").should("not.exist");
     });
 
     it("rolls back the file and new fund when a row cannot be saved", () => {
