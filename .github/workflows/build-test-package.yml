@@ -93,6 +93,7 @@ jobs:
       run_integration: ${{ steps.classify.outputs.run_integration }}
       run_semgrep: ${{ steps.classify.outputs.run_semgrep }}
       skip_groups: ${{ steps.classify.outputs.skip_groups }}
+      lane: ${{ steps.classify.outputs.lane }}
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -293,7 +294,7 @@ jobs:
     needs: [build, changes]
     if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     concurrency:
-      group: ${{ github.ref == 'refs/heads/master' && 'quick-cypress-master' || format('quick-cypress-lane-{0}', github.run_number % 2) }}
+      group: ${{ github.ref == 'refs/heads/master' && 'quick-cypress-master' || format('quick-cypress-lane-{0}', needs.changes.outputs.lane) }}
       cancel-in-progress: false
       queue: max
     permissions:

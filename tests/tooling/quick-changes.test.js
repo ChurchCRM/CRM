@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { classify, skipGroups } = require('../../scripts/ci/quick-changes');
+const { classify, skipGroups, cypressLane } = require('../../scripts/ci/quick-changes');
 
 test('app, spec and CI machinery changes run everything', () => {
     for (const file of [
@@ -110,4 +110,11 @@ test('the terms PR reports test-summary itself, since bot PRs start no workflows
     assert.match(workflow, /statuses: write/);
     assert.match(workflow, /id: terms_pr/);
     assert.match(workflow, /-f context=test-summary/);
+});
+
+test('runs alternate between the two Cypress lanes', () => {
+    assert.deepEqual(['7', '8', '9'].map(cypressLane), [1, 0, 1]);
+    assert.equal(cypressLane(undefined), 0);
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    assert.match(workflow, /lane: \$\{\{ steps\.classify\.outputs\.lane }}/);
 });

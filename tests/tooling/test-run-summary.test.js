@@ -178,7 +178,7 @@ test('root jobs retain separate spec discovery, all shards, and required summary
     const cypress = workflow.split('\n  cypress:\n')[1].split(/\n  \S/)[0];
     assert.match(cypress, /needs: \[build, changes\]\n/);
     assert.match(cypress, /uses: .\/.github\/workflows\/quick-cypress.yml/);
-    assert.match(cypress, /group: \$\{\{ github.ref == 'refs\/heads\/master' && 'quick-cypress-master' \|\| format\('quick-cypress-lane-\{0\}', github.run_number % 2\) }}/);
+    assert.match(cypress, /group: \$\{\{ github.ref == 'refs\/heads\/master' && 'quick-cypress-master' \|\| format\('quick-cypress-lane-\{0\}', needs.changes.outputs.lane\) }}/);
     assert.match(cypress, /cancel-in-progress: false\n\s+queue: max/);
     for (const [id, area, config, count] of [
         ['test-api-root', 'api', 'docker-api', 1],
