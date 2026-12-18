@@ -66,6 +66,8 @@ test ! -d /usr/include/linux
 test ! -d /usr/local/include/php
 test -f /var/www/html/.htaccess
 test "$CHURCHCRM_INSTALL_SOURCE" = docker
+test "$CHURCHCRM_CONTAINER" = 1
+php -r 'exit((int) ini_get("expose_php"));'
 test -f /var/www/html/vendor/autoload.php
 test ! -e /var/www/html/apache/default.conf
 test ! -e /var/www/html/Include/Config.php

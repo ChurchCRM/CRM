@@ -6,6 +6,29 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 <div id="upgradeSettingsPanel" class="mb-3"></div>
+<?php if ($isContainerInstall ?? false): ?>
+<div class="card" id="container-update-card">
+    <div class="card-body">
+        <div class="empty">
+            <div class="empty-icon"><i class="fa-brands fa-docker text-info"></i></div>
+            <p class="empty-title h3"><?= gettext('Update by pulling the new image') ?></p>
+            <p class="empty-subtitle text-secondary">
+                <?= sprintf(gettext('This installation runs in a container (installed %s, latest %s). An in-app update would be lost when the container is replaced while the database stays upgraded, locking you out.'), InputUtils::escapeHTML($currentVersion), InputUtils::escapeHTML((string) ($latestGitHubVersion ?? gettext('Unknown')))) ?>
+            </p>
+            <ol class="text-start text-secondary">
+                <li><?= gettext('Back up your database and uploaded files.') ?></li>
+                <li><?= gettext('Run "docker compose pull" to get the latest image.') ?></li>
+                <li><?= gettext('Run "docker compose up -d" to replace the container.') ?></li>
+            </ol>
+            <a class="btn btn-primary" href="https://github.com/ChurchCRM/CRM/releases/latest" target="_blank" rel="noopener"><?= gettext('Release Notes') ?></a>
+        </div>
+    </div>
+</div>
+<?php
+require SystemURLs::getDocumentRoot() . '/Include/Footer.php';
+return;
+endif;
+?>
 <?php
 
 // Integrity data — files are plain strings (filenames), not objects

@@ -4,21 +4,32 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
-const { check, render, retrySync, parseJUnitFailures, readCypressFailures } = require('../../scripts/ci/test-run-summary');
+const { check, render, retrySync, parseJUnitFailures, readCypressFailures, readFlakyTests } = require('../../scripts/ci/test-run-summary');
 
-const groups = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const groups = ['build', 'php-integration-mariadb', 'cypress'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
 test('all required test groups must pass', () => {
-    assert.equal(check(successful(), false).ok, true);
+    assert.equal(check(successful()).ok, true);
     for (const name of groups) {
         for (const result of ['failure', 'cancelled', 'skipped', undefined]) {
             const needs = successful();
             needs[name] = { result };
-            assert.equal(check(needs, false).ok, false, `${name}: ${result}`);
-            assert.match(check(needs, false).summary, new RegExp(`${name} \\(${result ?? 'missing'}\\)`));
+            assert.equal(check(needs).ok, false, `${name}: ${result}`);
+            assert.match(check(needs).summary, new RegExp(`${name} \\(${result ?? 'missing'}\\)`));
         }
     }
+});
+
+test('the merge queue subset jobs stay removed from the quick workflow', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    // The merge queue was removed on Dec 17, 2026, so its two targeted
+    // Cypress jobs must not reappear anywhere in the workflow, and in
+    // particular not in the test-summary gate's needs list.
+    assert.doesNotMatch(workflow, /test-merge-(ui|admin)-subset/);
+    const summary = workflow.split('\n  test-summary:\n')[1].split('    if:')[0];
+    assert.doesNotMatch(summary, /test-merge-ui-subset/);
+    assert.doesNotMatch(summary, /test-merge-admin-subset/);
 });
 
 test('summary API reads retry transient failures with backoff, then give up', () => {
@@ -35,46 +46,47 @@ test('summary API reads retry transient failures with backoff, then give up', ()
     assert.throws(() => retrySync(() => { throw new Error('still down'); }, 2, 0, () => {}), /still down/);
 });
 
-test('locale skip requires every test and build group skipped', () => {
+test('a change outside the zip and the suites passes with every group skipped, build included', () => {
     const needs = Object.fromEntries(groups.map(name => [name, { result: 'skipped' }]));
-    assert.equal(check(needs, true).ok, true);
-    assert.equal(check(needs, false).ok, false);
+    assert.equal(check(needs, groups).ok, true);
+    assert.equal(check(needs).ok, false);
+    assert.equal(check(needs, groups.filter(name => name !== 'build')).ok, false);
     for (const result of ['failure', 'cancelled', undefined]) {
         needs.build = { result };
-        assert.equal(check(needs, true).ok, false);
+        assert.equal(check(needs, groups).ok, false);
     }
 });
 
 test('change-filtered groups pass when skipped and listed, fail otherwise', () => {
     const needs = successful();
-    needs['test-api-root'] = { result: 'skipped' };
+    needs['cypress'] = { result: 'skipped' };
     needs['php-integration-mariadb'] = { result: 'skipped' };
-    const gated = ['php-integration-mariadb', 'test-api-root'];
-    assert.equal(check(needs, false, gated).ok, true);
-    assert.match(check(needs, false, gated).summary, /Groups skipped by the change filter: php-integration-mariadb, test-api-root/);
-    assert.equal(check(needs, false).ok, false);
-    assert.equal(check(needs, false, ['test-api-root']).ok, false);
-    needs['test-api-root'] = { result: 'failure' };
-    assert.equal(check(needs, false, gated).ok, false);
+    const gated = ['php-integration-mariadb', 'cypress'];
+    assert.equal(check(needs, gated).ok, true);
+    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration-mariadb, cypress/);
+    assert.equal(check(needs).ok, false);
+    assert.equal(check(needs, ['cypress']).ok, false);
+    needs['cypress'] = { result: 'failure' };
+    assert.equal(check(needs, gated).ok, false);
 });
 
 test('draft PRs pass with the Cypress groups skipped, and only then', () => {
     const needs = successful();
-    for (const name of ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system']) needs[name] = { result: 'skipped' };
-    assert.equal(check(needs, false, [], true).ok, true);
-    assert.match(check(needs, false, [], true).summary, /Cypress groups skipped: draft PR/);
+    for (const name of ['cypress']) needs[name] = { result: 'skipped' };
+    assert.equal(check(needs, [], true).ok, true);
+    assert.match(check(needs, [], true).summary, /Cypress groups skipped: draft PR/);
     // The same results without the draft flag fail: the excuse is the draft
     // state, not the skip itself.
-    assert.equal(check(needs, false).ok, false);
-    assert.equal(check(needs, false, [], false).ok, false);
+    assert.equal(check(needs).ok, false);
+    assert.equal(check(needs, [], false).ok, false);
     // A Cypress group that ran and failed still fails a draft.
-    needs['test-api-root'] = { result: 'failure' };
-    assert.equal(check(needs, false, [], true).ok, false);
+    needs['cypress'] = { result: 'failure' };
+    assert.equal(check(needs, [], true).ok, false);
     // The non-Cypress groups stay required on drafts.
     const noIntegration = successful();
     noIntegration['php-integration-mariadb'] = { result: 'skipped' };
-    for (const name of ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system']) noIntegration[name] = { result: 'skipped' };
-    assert.equal(check(noIntegration, false, [], true).ok, false);
+    for (const name of ['cypress']) noIntegration[name] = { result: 'skipped' };
+    assert.equal(check(noIntegration, [], true).ok, false);
 });
 
 test('draft PRs run every quick job except the Cypress groups', () => {
@@ -84,7 +96,7 @@ test('draft PRs run every quick job except the Cypress groups', () => {
     for (const id of ['changes', 'build', 'php-integration-mariadb', 'semgrep', 'test-summary']) {
         assert.doesNotMatch(jobIf(id), /pull_request\.draft/, id);
     }
-    for (const id of ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system']) {
+    for (const id of ['cypress']) {
         assert.match(jobIf(id), /!github\.event\.pull_request\.draft/, id);
     }
     assert.match(job('test-summary'), /DRAFT_PR: \$\{\{ github\.event_name == 'pull_request' && github\.event\.pull_request\.draft \}\}/);
@@ -151,9 +163,9 @@ test('summary command writes a failing aggregate and exits nonzero', t => {
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const report = path.join(dir, 'summary.md');
     const needs = successful();
-    needs['test-api-root'].result = 'failure';
+    needs['cypress'].result = 'failure';
     const result = spawnSync(process.execPath, [path.join(__dirname, '../../scripts/ci/test-run-summary.js'), 'check'], {
-        encoding: 'utf8', env: { ...process.env, NEEDS_JSON: JSON.stringify(needs), LOCALE_PR: 'false', GITHUB_STEP_SUMMARY: report },
+        encoding: 'utf8', env: { ...process.env, NEEDS_JSON: JSON.stringify(needs), GITHUB_STEP_SUMMARY: report },
     });
     assert.equal(result.status, 1, result.stderr);
     assert.match(fs.readFileSync(report, 'utf8'), /Overall: ❌ FAILED/);
@@ -161,14 +173,20 @@ test('summary command writes a failing aggregate and exits nonzero', t => {
 
 test('root jobs retain separate spec discovery, all shards, and required summary dependencies', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    const groupsWorkflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/quick-cypress.yml'), 'utf8');
     assert.doesNotMatch(workflow, /^  test-root:/m);
+    const cypress = workflow.split('\n  cypress:\n')[1].split(/\n  \S/)[0];
+    assert.match(cypress, /needs: \[build, changes\]\n/);
+    assert.match(cypress, /uses: .\/.github\/workflows\/quick-cypress.yml/);
+    assert.match(cypress, /group: \$\{\{ github.ref == 'refs\/heads\/master' && 'quick-cypress-master' \|\| format\('quick-cypress-lane-\{0\}', needs.changes.outputs.lane\) }}/);
+    assert.match(cypress, /cancel-in-progress: false\n\s+queue: max/);
     for (const [id, area, config, count] of [
-        ['test-api-root', 'api', 'docker-api', 3],
-        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 4],
-        ['test-staff-ui-root', 'ui', 'docker-ui', 6],
+        ['test-api-root', 'api', 'docker-api', 1],
+        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 2],
+        ['test-staff-ui-root', 'ui', 'docker-ui', 3],
     ]) {
-        const job = workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-        assert.match(job, /needs: \[build, changes\]\n/);
+        const job = groupsWorkflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
+        assert.doesNotMatch(job, /needs:/);
         assert.match(job, /fail-fast: false/);
         assert.ok(job.includes(`shard: [${Array.from({ length: count }, (_, index) => `'${index}'`).join(', ')}]`));
         assert.ok(job.includes(`config-file: cypress/configs/${config}.config.ts`));
@@ -177,10 +195,11 @@ test('root jobs retain separate spec discovery, all shards, and required summary
         assert.match(job, /shard-index: \$\{\{ matrix.shard }}/);
         assert.match(job, /uses: .\/.github\/workflows\/test-root-suite.yml/);
     }
+    assert.match(groupsWorkflow, /\n  test-new-system:\n/);
     const summary = workflow.split('\n  test-summary:\n')[1];
     for (const group of groups) assert.ok(summary.split('    if:')[0].includes(group), group);
     assert.match(summary, /if: \$\{\{ !cancelled\(\)[\s\S]*NEEDS_JSON: \$\{\{ toJSON\(needs\) }}/);
-    assert.equal(workflow.match(/      - '.github\/workflows\/test-root-suite.yml'/g).length, 2);
+    assert.equal(workflow.match(/      - '.github\/workflows\/test-root-suite.yml'/g).length, 1);
     const shared = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-root-suite.yml'), 'utf8');
     assert.match(shared, /- name: Stop Docker\n      if: always\(\)/);
     assert.match(shared, /ROW_GUARD_REQUIRED=1/);
@@ -197,9 +216,20 @@ test('the full suite caps its concurrent jobs and keeps every shard', () => {
     assert.match(job('test-suite'), /max-parallel: 6/);
     assert.match(job('upgrade-mysql'), /max-parallel: 1/);
     assert.match(job('upgrade-mariadb'), /needs: \[build, upgrade-mysql\][\s\S]*max-parallel: 1/);
-    for (const [id, previous] of [['test-new-system-subdir', 'test-new-system'], ['test-locale-root', 'test-new-system-subdir'], ['test-locale-subdir', 'test-locale-root']]) {
+    for (const [id, previous] of [
+        ['test-new-system-subdir', 'test-new-system'],
+        ['test-locale-root', 'test-new-system-subdir'],
+        ['test-locale-subdir', 'test-locale-root'],
+        ['tier-journey-mysql', 'upgrade-mariadb'],
+        ['tier-journey-mariadb', 'tier-journey-mysql'],
+    ]) {
         assert.ok(job(id).includes(`needs: [build, ${previous}]`), id);
         assert.match(job(id), /!cancelled\(\) && needs\.build\.result == 'success'/);
+    }
+    const summary = workflow.split('\n  full-summary:\n')[1];
+    for (const tierJob of ['tier-journey-mysql', 'tier-journey-mariadb']) {
+        assert.ok(summary.split('    if:')[0].includes(`- ${tierJob}`), `${tierJob} in test-summary needs`);
+        assert.ok(summary.includes(`needs.${tierJob}.result`), `${tierJob} in test-summary failure condition`);
     }
 });
 
@@ -221,4 +251,16 @@ test('Docker image commands treat the reusable PHP version input as data', { ski
     assert.equal(result.status, 0, result.stderr);
     assert.equal(fs.existsSync(path.join(directory, 'injected')), false);
     assert.equal(fs.readFileSync(log, 'utf8'), `load\ntag\nchurchcrm/crm:php${version}-test\nchurchcrm/crm:php8-debian\n`);
+});
+
+test('tests that passed only on retry are listed in the summary', () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'flaky-'));
+    fs.mkdirSync(path.join(directory, 'cypress-flaky-a'));
+    fs.writeFileSync(path.join(directory, 'cypress-flaky-a', 'flaky.jsonl'), '{"spec":"ui/b.spec.js","test":"b › saves"}\n{"spec":"ui/a.spec.js","test":"a › opens"}\n');
+    const flaky = readFlakyTests(directory);
+    assert.deepEqual(flaky.map(item => item.spec), ['ui/a.spec.js', 'ui/b.spec.js']);
+    const summary = render([], [], 'https://example.test/run', [], flaky);
+    assert.match(summary, /### Passed only on retry/);
+    assert.match(summary, /\| ui\/a\.spec\.js \| a › opens \|/);
+    assert.doesNotMatch(render([], [], 'https://example.test/run', []), /Passed only on retry/);
 });

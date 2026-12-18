@@ -54,14 +54,17 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && \
     sed -i 's/^post_max_size.*$/post_max_size = 2G/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^memory_limit.*$/memory_limit = 256M/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini && \
-    sed -i 's/^display_errors.*$/display_errors = Off/g' $PHP_INI_DIR/php.ini
+    sed -i 's/^display_errors.*$/display_errors = Off/g' $PHP_INI_DIR/php.ini && \
+    sed -i 's/^expose_php.*$/expose_php = Off/g' $PHP_INI_DIR/php.ini
 
 
 # Production stage: minimal runtime with compiled ChurchCRM
 FROM ${PHP_IMAGE} AS prod
 WORKDIR /var/www/html
+ARG CHURCHCRM_VERSION=unknown
 LABEL maintainer="ChurchCRM" \
       org.opencontainers.image.source="https://github.com/ChurchCRM/CRM" \
+      org.opencontainers.image.version="${CHURCHCRM_VERSION}" \
       org.opencontainers.image.description="ChurchCRM with PHP-FPM (includes release code)"
 
 EXPOSE 9000
@@ -69,6 +72,8 @@ EXPOSE 9000
 # Install provenance only: read once at install time and stamped into config
 # as sInstallSource (see TelemetryService). Not application configuration.
 ENV CHURCHCRM_INSTALL_SOURCE=docker
+# The in-app updater is off in a container: the image is the update.
+ENV CHURCHCRM_CONTAINER=1
 
 # Install only runtime libraries (no dev tools)
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -116,6 +121,9 @@ USER www-data
 
 # Dev stage: includes build tools (for developers, not production)
 FROM ${PHP_IMAGE} AS dev
+
+# Non-production image: its installs never send telemetry to the production PostHog project.
+ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
 LABEL maintainer="ChurchCRM"
 
 # Install system dependencies required by PHP extensions

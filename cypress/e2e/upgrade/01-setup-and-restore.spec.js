@@ -151,6 +151,7 @@ describe('Upgrade via Restore', () => {
                 expect(body.message).to.include('MySQL 8.0');
                 expect(body.message).to.include('MariaDB 10.6');
                 expect(body.message).to.include('unchanged');
+                expect(body.message).to.include('Ask your host for MySQL 8.4+ or MariaDB 10.11+');
             });
 
             cy.get('#db-connection-result').should('be.visible').and('contain.text', 'unchanged');

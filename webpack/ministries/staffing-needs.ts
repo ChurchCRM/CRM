@@ -1,3 +1,4 @@
+import { escapeAttribute, escapeHtml } from "../utils/escape-html";
 /**
  * The staffing-needs editor — one position per row, a checkbox, Min and Max (§2.10).
  *
@@ -43,14 +44,6 @@ import { tText } from "./components/ui";
 
 /** Hard ceiling on a count, matching the `number` inputs' own `max`. */
 const MAX_COUNT = 99;
-
-function escapeHtml(value: string): string {
-  return window.CRM?.escapeHtml?.(value) ?? value;
-}
-
-function escapeAttribute(value: string): string {
-  return window.CRM?.escapeAttribute?.(value) ?? value;
-}
 
 /**
  * Draw the editor into `container`.
