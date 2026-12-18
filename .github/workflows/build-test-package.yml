@@ -77,8 +77,8 @@ jobs:
   # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
   #
   # Lint and tests run before the packaging steps, so a failure stops the run early.
-  # Classifies the change (scripts/ci/quick-changes.js) so the test groups
-  # below only run when the change can affect them. The build always runs.
+  # Classifies the change (scripts/ci/quick-changes.js) so the build and the
+  # test groups below only run when the change can affect them.
   # Draft PRs run the same jobs except the Cypress groups (the four test-*
   # jobs): those wait for ready_for_review, which starts a fresh full run.
   changes:
@@ -108,10 +108,11 @@ jobs:
       run: node scripts/ci/quick-changes.js
 
   build:
-    # Locale PRs only touch translations.
-    # Draft PRs run the build too: lint and the fast regressions are the floor
-    # for every change, draft or ready.
-    if: ${{ !startsWith(github.head_ref, 'locale/') }}
+    # Skipped only when every changed file is outside the shipped zip and the
+    # suites (class none: docs, agent files, hooks, translations); a local
+    # commit runs lint on those. Drafts build too.
+    needs: changes
+    if: ${{ needs.changes.outputs.class != 'none' }}
     timeout-minutes: 40
     permissions:
       contents: read
@@ -238,7 +239,7 @@ jobs:
   php-integration-mariadb:
     name: PHP 8.4 integration (MariaDB 11.8)
     needs: changes
-    if: ${{ !startsWith(github.head_ref, 'locale/') && needs.changes.outputs.run_integration == 'true' }}
+    if: ${{ needs.changes.outputs.run_integration == 'true' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -405,7 +406,7 @@ jobs:
   semgrep:
     name: 'Semgrep (PHP/JS/Config)'
     needs: changes
-    if: ${{ !startsWith(github.head_ref, 'locale/') && needs.changes.outputs.run_semgrep == 'true' }}
+    if: ${{ needs.changes.outputs.run_semgrep == 'true' }}
     timeout-minutes: 20
     runs-on: ubuntu-24.04
     permissions:
@@ -461,7 +462,6 @@ jobs:
       if: always()
       env:
         NEEDS_JSON: ${{ toJSON(needs) }}
-        LOCALE_PR: ${{ startsWith(github.head_ref, 'locale/') }}
         SKIP_GROUPS: ${{ needs.changes.outputs.skip_groups }}
         DRAFT_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
         EVENT_NAME: ${{ github.event_name }}

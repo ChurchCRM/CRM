@@ -117,7 +117,7 @@ function readCypressFailures(directory) {
 const required = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 const cypressGroups = ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 
-function check(needs, localePR, skipGroups = [], draftPR = false) {
+function check(needs, skipGroups = [], draftPR = false) {
     const requiredGroups = required;
     const gated = name => needs[name]?.result === 'skipped' && skipGroups.includes(name);
     // A draft PR never starts the Cypress groups, so a skipped Cypress group
@@ -131,9 +131,6 @@ function check(needs, localePR, skipGroups = [], draftPR = false) {
         const note = skipped.length ? ` Groups skipped by the change filter: ${skipped.join(', ')}.` : '';
         const draftNote = requiredGroups.some(draftSkipped) ? ' Cypress groups skipped: draft PR (they run when the PR is marked ready).' : '';
         return { ok: true, summary: `**Overall: ✅ PASSED**${note}${draftNote}\n` };
-    }
-    if (localePR && requiredGroups.every(name => needs[name]?.result === 'skipped')) {
-        return { ok: true, summary: '**Overall: ✅ LOCALE BRANCH SKIP**\nBuild and Cypress groups were skipped by the locale branch policy.\n' };
     }
     return { ok: false, summary: `**Overall: ❌ FAILED**\nRequired groups did not pass: ${bad.map(name => `${name} (${cell(needs[name]?.result ?? 'missing')})`).join(', ')}.\n` };
 }
@@ -161,7 +158,7 @@ function retrySync(fn, attempts = 3, delayMs = 5000, sleepFn = sleep) {
 
 function main() {
     if (process.argv[2] === 'check') {
-        const result = check(JSON.parse(process.env.NEEDS_JSON), process.env.LOCALE_PR === 'true', (process.env.SKIP_GROUPS || '').split(',').filter(Boolean), process.env.DRAFT_PR === 'true');
+        const result = check(JSON.parse(process.env.NEEDS_JSON), (process.env.SKIP_GROUPS || '').split(',').filter(Boolean), process.env.DRAFT_PR === 'true');
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n${result.summary}`);
         process.exitCode = result.ok ? 0 : 1;
         return;

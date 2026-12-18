@@ -10,13 +10,13 @@ const groups = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
 test('all required test groups must pass', () => {
-    assert.equal(check(successful(), false).ok, true);
+    assert.equal(check(successful()).ok, true);
     for (const name of groups) {
         for (const result of ['failure', 'cancelled', 'skipped', undefined]) {
             const needs = successful();
             needs[name] = { result };
-            assert.equal(check(needs, false).ok, false, `${name}: ${result}`);
-            assert.match(check(needs, false).summary, new RegExp(`${name} \\(${result ?? 'missing'}\\)`));
+            assert.equal(check(needs).ok, false, `${name}: ${result}`);
+            assert.match(check(needs).summary, new RegExp(`${name} \\(${result ?? 'missing'}\\)`));
         }
     }
 });
@@ -46,13 +46,14 @@ test('summary API reads retry transient failures with backoff, then give up', ()
     assert.throws(() => retrySync(() => { throw new Error('still down'); }, 2, 0, () => {}), /still down/);
 });
 
-test('locale skip requires every test and build group skipped', () => {
+test('a change outside the zip and the suites passes with every group skipped, build included', () => {
     const needs = Object.fromEntries(groups.map(name => [name, { result: 'skipped' }]));
-    assert.equal(check(needs, true).ok, true);
-    assert.equal(check(needs, false).ok, false);
+    assert.equal(check(needs, groups).ok, true);
+    assert.equal(check(needs).ok, false);
+    assert.equal(check(needs, groups.filter(name => name !== 'build')).ok, false);
     for (const result of ['failure', 'cancelled', undefined]) {
         needs.build = { result };
-        assert.equal(check(needs, true).ok, false);
+        assert.equal(check(needs, groups).ok, false);
     }
 });
 
@@ -61,31 +62,31 @@ test('change-filtered groups pass when skipped and listed, fail otherwise', () =
     needs['test-api-root'] = { result: 'skipped' };
     needs['php-integration-mariadb'] = { result: 'skipped' };
     const gated = ['php-integration-mariadb', 'test-api-root'];
-    assert.equal(check(needs, false, gated).ok, true);
-    assert.match(check(needs, false, gated).summary, /Groups skipped by the change filter: php-integration-mariadb, test-api-root/);
-    assert.equal(check(needs, false).ok, false);
-    assert.equal(check(needs, false, ['test-api-root']).ok, false);
+    assert.equal(check(needs, gated).ok, true);
+    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration-mariadb, test-api-root/);
+    assert.equal(check(needs).ok, false);
+    assert.equal(check(needs, ['test-api-root']).ok, false);
     needs['test-api-root'] = { result: 'failure' };
-    assert.equal(check(needs, false, gated).ok, false);
+    assert.equal(check(needs, gated).ok, false);
 });
 
 test('draft PRs pass with the Cypress groups skipped, and only then', () => {
     const needs = successful();
     for (const name of ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system']) needs[name] = { result: 'skipped' };
-    assert.equal(check(needs, false, [], true).ok, true);
-    assert.match(check(needs, false, [], true).summary, /Cypress groups skipped: draft PR/);
+    assert.equal(check(needs, [], true).ok, true);
+    assert.match(check(needs, [], true).summary, /Cypress groups skipped: draft PR/);
     // The same results without the draft flag fail: the excuse is the draft
     // state, not the skip itself.
-    assert.equal(check(needs, false).ok, false);
-    assert.equal(check(needs, false, [], false).ok, false);
+    assert.equal(check(needs).ok, false);
+    assert.equal(check(needs, [], false).ok, false);
     // A Cypress group that ran and failed still fails a draft.
     needs['test-api-root'] = { result: 'failure' };
-    assert.equal(check(needs, false, [], true).ok, false);
+    assert.equal(check(needs, [], true).ok, false);
     // The non-Cypress groups stay required on drafts.
     const noIntegration = successful();
     noIntegration['php-integration-mariadb'] = { result: 'skipped' };
     for (const name of ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system']) noIntegration[name] = { result: 'skipped' };
-    assert.equal(check(noIntegration, false, [], true).ok, false);
+    assert.equal(check(noIntegration, [], true).ok, false);
 });
 
 test('draft PRs run every quick job except the Cypress groups', () => {
@@ -164,7 +165,7 @@ test('summary command writes a failing aggregate and exits nonzero', t => {
     const needs = successful();
     needs['test-api-root'].result = 'failure';
     const result = spawnSync(process.execPath, [path.join(__dirname, '../../scripts/ci/test-run-summary.js'), 'check'], {
-        encoding: 'utf8', env: { ...process.env, NEEDS_JSON: JSON.stringify(needs), LOCALE_PR: 'false', GITHUB_STEP_SUMMARY: report },
+        encoding: 'utf8', env: { ...process.env, NEEDS_JSON: JSON.stringify(needs), GITHUB_STEP_SUMMARY: report },
     });
     assert.equal(result.status, 1, result.stderr);
     assert.match(fs.readFileSync(report, 'utf8'), /Overall: ❌ FAILED/);

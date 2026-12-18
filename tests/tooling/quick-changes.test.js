@@ -36,6 +36,7 @@ test('translation, docs and agent changes skip every test group', () => {
     assert.equal(result.runIntegration, false);
     assert.equal(result.runSemgrep, false);
     assert.deepEqual(skipGroups(result), [
+        'build',
         'php-integration-mariadb',
         'test-api-root',
         'test-admin-ui-root',
@@ -99,4 +100,23 @@ test('one app file in a test-only change runs full', () => {
 test('an unlistable change runs full', () => {
     assert.equal(classify(null).class, 'full');
     assert.equal(classify([]).class, 'full');
+});
+
+test('the build skips only when nothing changed inside the zip or the suites', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    const build = workflow.split('\n  build:\n')[1].split(/\n  \S/)[0];
+    assert.match(build, /needs: changes/);
+    assert.match(build, /if: \$\{\{ needs\.changes\.outputs\.class != 'none' \}\}/);
+    for (const files of [['README.md'], ['.agents/skills/churchcrm/git-workflow.md', 'CLAUDE.md'], ['.githooks/pre-push'], ['src/locale/i18n/de_DE.json', 'locale/messages.po', 'locale/terms/context.json']]) {
+        assert.equal(classify(files).class, 'none', files.join());
+    }
+    assert.equal(classify(['README.md', 'src/Include/Header.php']).class, 'full');
+    assert.equal(classify(['docs/x.md', 'tests/tooling/quick-changes.test.js']).class, 'php-tests');
+});
+
+test('the terms PR reports test-summary itself, since bot PRs start no workflows', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/locale-generate-terms.yml'), 'utf8');
+    assert.match(workflow, /statuses: write/);
+    assert.match(workflow, /id: terms_pr/);
+    assert.match(workflow, /-f context=test-summary/);
 });

@@ -11,11 +11,10 @@
  *              changed: the Cypress groups and Semgrep skip; the MariaDB
  *              integration group runs only when an integration test changed.
  *   none       only files the suite neither runs nor ships (docs, agent
- *              files, translations, generated locale data) changed: every
- *              test group skips and the build alone carries the run.
+ *              files, hooks, translations, generated locale data) changed:
+ *              the build and every test group skip.
  *
- * The build job always runs: lint, the fast PHP regressions and packaging
- * are the floor for every change. Anything the classifier cannot list or
+ * Anything the classifier cannot list or
  * does not recognise falls back to full — skipping is only ever by proof.
  * Manual dispatches always run full.
  */
@@ -139,7 +138,7 @@ function classify(files) {
 }
 
 function skipGroups(result) {
-    const groups = [];
+    const groups = result.class === 'none' ? ['build'] : [];
     if (!result.runIntegration) groups.push('php-integration-mariadb');
     if (!result.runCypress) groups.push(...CYPRESS_GROUPS);
     return groups;
