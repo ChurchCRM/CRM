@@ -6,6 +6,9 @@ on:
       - 'docker/**'
       - 'tests/docker/**'
       - '.github/workflows/docker-release*.yml'
+      # Markdown-only edits under docker/ or tests/docker/ build nothing:
+      # they start no image build or compose validation.
+      - '!**/*.md'
   workflow_dispatch:
 
 permissions:
