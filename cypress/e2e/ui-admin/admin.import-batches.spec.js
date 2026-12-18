@@ -236,7 +236,7 @@ describe("Admin import batches", () => {
         });
         cy.get("#csvFile").selectFile({
             contents: Cypress.Buffer.from(
-                `FirstName,LastName,Email,FamilyRole,Address1,City,State,Zip\nAda,${lastName},${address},Head of Household,1 Import Lane,Springfield,IL,62701\n`,
+                `FirstName,LastName,Email,FamilyRole,Address1,City,State,Zip,FamilyID\nAda,${lastName},${address},Head of Household,1 Import Lane,Springfield,IL,62701,1\n`,
             ),
             fileName,
             mimeType: "text/csv",
