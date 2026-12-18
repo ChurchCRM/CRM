@@ -898,7 +898,7 @@ class GivingStatementService
         if ($iso === 'CA') {
             return self::TERMS_CANADA;
         }
-        if ($country === '' || $iso === 'US') {
+        if ($country === '' || $iso === 'US' || !array_key_exists($iso, Countries::getAll())) {
             return self::TERMS_US;
         }
 
