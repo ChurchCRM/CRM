@@ -46,10 +46,27 @@ final class FinanceImportCsv
         ];
     }
 
+    /** This importer's cap or the server's upload limit, whichever is smaller. */
+    public static function maxBytes(): int
+    {
+        return (int) min(self::MAX_BYTES, SystemService::getMaxUploadFileSize(false));
+    }
+
+    public static function tooLargeMessage(): string
+    {
+        return sprintf(gettext('File size exceeds the server limit of %s'), SystemService::humanFilesize(self::maxBytes()));
+    }
+
     public static function read(string $csv): array
     {
-        if ($csv === '' || strlen($csv) > self::MAX_BYTES || !mb_check_encoding($csv, 'UTF-8') || str_contains($csv, "\0")) {
-            throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
+        if ($csv === '') {
+            throw new InvalidArgumentException(gettext('Please select a CSV file'));
+        }
+        if (strlen($csv) > self::MAX_BYTES) {
+            throw new InvalidArgumentException(self::tooLargeMessage());
+        }
+        if (!mb_check_encoding($csv, 'UTF-8') || str_contains($csv, "\0")) {
+            throw new InvalidArgumentException(gettext('This file is not a UTF-8 CSV. In Excel, choose File > Save As and pick "CSV UTF-8 (Comma delimited)", then upload it again.'));
         }
 
         $stream = fopen('php://temp', 'w+');

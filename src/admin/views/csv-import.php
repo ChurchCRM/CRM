@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\ImportSourceProfiles;
+use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
@@ -82,7 +83,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <h3 class="card-title"><i class="fa-solid fa-upload me-2"></i><?= gettext('Step 1 — Upload CSV File') ?></h3>
     </div>
     <div class="card-body">
-        <form id="csv-import-form" enctype="multipart/form-data" data-csrf="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-import-mode="<?= $rosterImport ? 'roster' : 'csv' ?>">
+        <form id="csv-import-form" enctype="multipart/form-data" data-csrf="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-import-mode="<?= $rosterImport ? 'roster' : 'csv' ?>" data-max-bytes="<?= (int) SystemService::getMaxUploadFileSize(false) ?>" data-too-large="<?= InputUtils::escapeAttribute(sprintf(gettext('File size exceeds the server limit of %s'), SystemService::getMaxUploadFileSize())) ?>">
             <?php if ($rosterImport): ?>
                 <p><?= gettext('Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.') ?></p>
             <?php else: ?>
@@ -98,6 +99,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <p class="mb-1 fw-bold"><?= gettext('Drag and drop your CSV file here') ?></p>
                     <p class="text-body-secondary mb-0"><?= gettext('or click to browse') ?></p>
                     <small class="text-body-secondary"><?= gettext('Accepted format: .csv') ?></small>
+                    <small class="text-body-secondary d-block" id="upload-limit"><?= gettext('Maximum upload size') ?>: <?= InputUtils::escapeHTML(SystemService::getMaxUploadFileSize()) ?></small>
                 </div>
                 <div id="fileInfo" class="alert alert-success mt-3 d-none">
                     <i class="fa-solid fa-file-csv me-2"></i>
