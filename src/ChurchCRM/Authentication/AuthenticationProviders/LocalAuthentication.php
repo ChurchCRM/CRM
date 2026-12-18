@@ -11,6 +11,7 @@ use ChurchCRM\Authentication\Requests\LocalUsernamePasswordRequest;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\CutoverWizard;
 use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
@@ -391,6 +392,7 @@ class LocalAuthentication implements IAuthenticationProvider
         if (SystemConfig::getIntValue('iSessionTimeout') > 0) {
             if ((time() - $this->tLastOperationTimestamp) > SystemConfig::getIntValue('iSessionTimeout')) {
                 LoggerUtils::getAuthLogger()->debug('User session timed out', $logCtx);
+                CutoverWizard::clearSessionTokens();
                 $authenticationResult->isAuthenticated = false;
 
                 return $authenticationResult;

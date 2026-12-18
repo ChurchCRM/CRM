@@ -46,6 +46,11 @@ final class CutoverWizard
         return $this->legacyAdmin($user);
     }
 
+    public static function clearSessionTokens(): void
+    {
+        unset($_SESSION[RoleCutover::SESSION_ID], $_SESSION[RoleCutover::SESSION_BACKUP], $_SESSION[RoleCutover::SESSION_OWNER]);
+    }
+
     public function sameSessionBackup(): bool
     {
         $session = $_SESSION[RoleCutover::SESSION_ID] ?? null;

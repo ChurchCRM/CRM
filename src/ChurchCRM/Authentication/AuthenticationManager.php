@@ -22,6 +22,7 @@ use ChurchCRM\Portal\Auth\SignInReason;
 use ChurchCRM\Service\NotificationService;
 use ChurchCRM\Service\RememberedDeviceService;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
+use ChurchCRM\Service\CutoverWizard;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\Service\DashboardLandingService;
@@ -273,6 +274,7 @@ class AuthenticationManager
 
         if ($result->isAuthenticated && !$AuthenticationRequest instanceof APITokenAuthenticationRequest) {
             self::replacePortalSession();
+            CutoverWizard::clearSessionTokens();
         }
 
         if (null !== $result->nextStepURL) {
