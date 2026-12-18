@@ -248,6 +248,16 @@ describe("Canadian receipt register", () => {
     it("replaces a receipt with a new number that names the old one, and keeps both originals", () => {
         cy.request(`${register}/${firstReceipt}/replace`).then(({ body: page }) => {
             const html = Cypress.$("<div>").html(page);
+            const help = {
+                signerAuthorized: "authorized to sign official receipts",
+                monetaryOnly: "anything the donor got back for the gift",
+                receivedDatesVerified: "counts from its postmark date",
+            };
+            Object.entries(help).forEach(([name, phrase]) => {
+                const describedBy = html.find(`input[name="${name}"]`).attr("aria-describedby");
+                expect(describedBy, name).to.eq(`${name}Help`);
+                expect(html.find(`#${describedBy}`).text(), name).to.include(phrase);
+            });
             const snapshot = html.find(`[name="snapshot[${familyId}]"]`).val();
             const key = html.find('[name="idempotencyKey"]').val();
             const form = { ...answers([familyId], ["Élodie Marie Tremblay"]), snapshot: { [familyId]: snapshot }, reason: "Gift found after issue", idempotencyKey: key, csrf_token: csrf(page) };
