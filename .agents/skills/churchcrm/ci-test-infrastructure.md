@@ -21,9 +21,9 @@ Commands, setup and package layout: [`tests/php/README.md`](../../../tests/php/R
 
 ## Pipeline
 
-`build` runs first: `npm run lint`, the PHP integration tests, then packaging, so a failure stops the run before the app is built. Every test job needs it. It uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The root API, Admin UI and Staff UI jobs call `test-root-suite.yml`. `test-summary` links results and timings and fails when a required group does not pass; locale-only skips follow the workflow's branch policy. A `changes` job (`scripts/ci/quick-changes.js`) classifies each quick run's diff: a PHP-test-only change skips the Cypress groups and Semgrep (the MariaDB integration group runs only when an integration test changed), a change only to files the suite neither runs nor ships skips every test group, and anything unclassified runs full; the build always runs.
+`build` runs first: `npm run lint`, the PHP integration tests, then packaging, so a failure stops the run before the app is built. Every test job needs it. It uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The root API, Admin UI and Staff UI jobs call `test-root-suite.yml`. `test-summary` links results and timings and fails when a required group does not pass. A `changes` job (`scripts/ci/quick-changes.js`) classifies each quick run's diff: a PHP-test-only change skips the Cypress groups and Semgrep (the MariaDB integration group runs only when an integration test changed), a change only to files the suite neither runs nor ships skips the build and every test group, and anything unclassified runs full.
 
-Only files the suite runs or ships start the pipeline: `paths:` in `build-test-package.yml` excludes docs, agent files, Playwright artifacts, tooling config and workflow files outside the test pipeline. A pull request also skips generated translations; a push to `master` builds them because the release ZIP ships them. A new path that is neither tested nor shipped goes in both `paths:` lists.
+Every pull request starts quick CI, so `test-summary` (the required check) always reports. The `changes` job (`scripts/ci/quick-changes.js`) skips the build and test groups a change cannot affect; a change only to files outside the shipped zip and the suites (docs, agent files, hooks, translations) runs neither. A bot-opened terms PR starts no workflows, so `locale-generate-terms.yml` reports `test-summary` on it. On push, `paths:` skips files the suite neither runs nor ships. A new path that is neither tested nor shipped goes in that `paths:` list and in `NO_APP`.
 
 Pull requests run the suite at the site root. The full CI workflow runs it at the root and under `/churchcrm`, plus the setup wizard, the locale sweep and the upgrade matrix, twice a day. A scheduled run ends green without testing when every file changed since the last successful run is one `build-test-package.yml` ignores on push; a failed run is never the baseline, and manual and release runs always test. Shard counts and matrix cells live in `.github/workflows/build-test-package.yml` and `build-test-full.yml`; read them there.
 
@@ -33,7 +33,7 @@ The organization runs 20 Actions jobs at once. Under that cap, total job-minutes
 
 | Workflow | Peak jobs | Superseded runs |
 |---|---|---|
-| Quick (`build-test-package.yml`) | 7 | A newer push to a PR cancels the older run. Every branch push runs to the end |
+| Quick (`build-test-package.yml`) | 12 | A new PR head (or marking a draft ready) cancels the older run. `master` finishes the running build and keeps only the newest pending one |
 | Full (`build-test-full.yml`) | 8 | A newer dispatch on a branch or push to `release/**` cancels the older run. `master` runs finish |
 
 - A shard runs about 25 minutes of specs on about 2 minutes of setup. Add a shard when the slowest one nears 35 minutes; its timeout is 45.
