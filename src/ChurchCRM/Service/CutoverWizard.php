@@ -27,6 +27,10 @@ final class CutoverWizard
             return false;
         }
         try {
+            $validation = AuthenticationManager::getAuthenticationProvider()->validateUserSessionIsActive(false);
+            if (!$validation->isAuthenticated || !empty($validation->nextStepURL)) {
+                return false;
+            }
             $user = AuthenticationManager::getCurrentUser();
         } catch (\Throwable) {
             return false;

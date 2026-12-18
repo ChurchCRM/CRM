@@ -17,6 +17,8 @@ use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
 use Ramsey\Uuid\Uuid;
+use ChurchCRM\Service\CutoverWizard;
+use ChurchCRM\Service\RoleCutover;
 use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\InputUtils;
@@ -188,11 +190,21 @@ class Bootstrapper
                     }
                     self::$initialized = true;
                     return;
-                } elseif (!empty($_SESSION['dbUpgradeHeld'])) {
+                } elseif (!empty($_SESSION['dbUpgradeHeld']) && !(new RoleCutover())->isCommitted(Propel::getConnection())) {
                     self::stopForCutoverWizard();
 
                     return;
                 } else {
+                    if (!empty($_SESSION['dbUpgradeHeld'])) {
+                        unset(
+                            $_SESSION['dbUpgradeHeld'],
+                            $_SESSION[CutoverWizard::ERROR_KEY],
+                            $_SESSION[CutoverWizard::FILE_KEY],
+                            $_SESSION[RoleCutover::SESSION_ID],
+                            $_SESSION[RoleCutover::SESSION_BACKUP],
+                            $_SESSION[RoleCutover::SESSION_OWNER],
+                        );
+                    }
                     try {
                         self::$bootStrapLogger->info("Auto-upgrading database from $dbVersion to $softwareVersion");
                         if (!UpgradeService::upgradeDatabaseVersion(true)) {
@@ -603,6 +615,12 @@ class Bootstrapper
             '/session/two-factor',
             '/account/password',
             '/account/2fa',
+            '/api/user/current/2fa-status',
+            '/api/user/current/refresh2fasecret',
+            '/api/user/current/refresh2farecoverycodes',
+            '/api/user/current/remove2fasecret',
+            '/api/user/current/2fa/confirm',
+            '/api/user/current/test2FAEnrollmentCode',
             '/login',
         ];
         foreach ($allowed as $suffix) {

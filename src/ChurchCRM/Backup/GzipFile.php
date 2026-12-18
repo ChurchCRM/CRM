@@ -17,9 +17,18 @@ class GzipFile
         $source = fopen($sourcePath, 'rb');
         $destination = gzopen($destinationPath, 'wb6');
         if ($source === false || $destination === false) {
+            if ($source !== false) {
+                fclose($source);
+            }
+            if ($destination !== false) {
+                gzclose($destination);
+                @unlink($destinationPath);
+            }
             throw new GzipException('Unable to open files to compress ' . $sourcePath);
         }
 
+        $destinationClosed = false;
+        $succeeded = false;
         try {
             while (!feof($source)) {
                 $chunk = fread($source, self::WRITE_CHUNK_BYTES);
@@ -27,9 +36,19 @@ class GzipFile
                     throw new GzipException('Failed to compress ' . $sourcePath);
                 }
             }
+            $destinationClosed = true;
+            if (!gzclose($destination)) {
+                throw new GzipException('Failed to finalize compressed file ' . $destinationPath);
+            }
+            $succeeded = true;
         } finally {
             fclose($source);
-            gzclose($destination);
+            if (!$destinationClosed) {
+                gzclose($destination);
+            }
+            if (!$succeeded) {
+                @unlink($destinationPath);
+            }
         }
     }
 

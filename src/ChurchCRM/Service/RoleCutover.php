@@ -147,6 +147,11 @@ class RoleCutover
         return $present;
     }
 
+    public function isCommitted(PDO|ConnectionInterface $db): bool
+    {
+        return $this->hasCommittedMarker($db);
+    }
+
     private function hasCommittedMarker(PDO|ConnectionInterface $db): bool
     {
         $statement = $db->prepare('SELECT 1 FROM role_audit_rau WHERE rau_Action = ? LIMIT 1');
