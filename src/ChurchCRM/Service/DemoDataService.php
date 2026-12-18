@@ -1733,7 +1733,7 @@ class DemoDataService
 
     /**
      * Baptisms, dedications, confirmations and house blessings from important-dates.json.
-     * People are found by their family's contact email and first name; a missing
+     * Families are the named demo households, matched by external id. A missing
      * suggested type is added first.
      */
     private function importImportantDates(): void
@@ -1764,12 +1764,17 @@ class DemoDataService
             'year'   => $entry['year'] ?? null,
             'note'   => $entry['note'] ?? null,
         ];
+        $familyFor = static function (array $entry): ?Family {
+            $externalId = trim((string) ($entry['externalId'] ?? ''));
+
+            return $externalId === '' ? null : FamilyQuery::create()->findOneByExternalId($externalId);
+        };
 
         foreach ($data['people'] ?? [] as $entry) {
-            $familyId = $this->familyEmailToId[strtolower(trim($entry['family'] ?? ''))] ?? null;
-            $people = $familyId === null ? [] : PersonQuery::create()->filterByFamId($familyId)->filterByFirstName($entry['firstName'] ?? '')->find();
+            $family = $familyFor($entry);
+            $people = $family === null ? [] : PersonQuery::create()->filterByFamId($family->getId())->filterByFirstName($entry['firstName'] ?? '')->find();
             if (count($people) !== 1) {
-                $this->addWarning("Important date skipped: {$entry['firstName']} in '{$entry['family']}' not found once");
+                $this->addWarning("Important date skipped: {$entry['firstName']} in '{$entry['externalId']}' not found once");
                 continue;
             }
             try {
@@ -1781,17 +1786,16 @@ class DemoDataService
         }
 
         foreach ($data['families'] ?? [] as $entry) {
-            $familyId = $this->familyEmailToId[strtolower(trim($entry['family'] ?? ''))] ?? null;
-            $family = $familyId === null ? null : FamilyQuery::create()->findPk($familyId);
+            $family = $familyFor($entry);
             if ($family === null) {
-                $this->addWarning("Important date skipped: family '{$entry['family']}' not found");
+                $this->addWarning("Important date skipped: family '{$entry['externalId']}' not found");
                 continue;
             }
             try {
                 $service->addFamilyDate($family, $date($entry, $typeId((string) $entry['type'])), $user);
                 $this->importResult['imported']['important_dates']++;
             } catch (ImportantDateRefusedException $e) {
-                $this->addWarning("Important date skipped for family '{$entry['family']}': {$e->getMessage()}");
+                $this->addWarning("Important date skipped for family '{$entry['externalId']}': {$e->getMessage()}");
             }
         }
     }

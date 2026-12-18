@@ -177,7 +177,7 @@ $sGlobalMessageClass = $sGlobalMessageClass ?? 'success';
         </div>
     </div>
 
-    <!-- Dates: birthdays, anniversaries, and how far ahead to look -->
+    <!-- Dates: February 29 observance -->
     <div class="row">
         <div class="col-12">
             <div class="card admin-scroll-anchor" id="section-annual-dates">
@@ -186,7 +186,7 @@ $sGlobalMessageClass = $sGlobalMessageClass ?? 'success';
                 </div>
                 <div class="card-body">
                     <p class="text-body-secondary mb-3">
-                        <?= gettext('Choose how birthdays, wedding anniversaries, and other yearly dates are observed. Recorded dates never change; these settings only decide which day each one is called out.') ?>
+                        <?= gettext('Choose how a February 29 date is observed in other years. The recorded date never changes.') ?>
                     </p>
                     <div class="row">
                         <div class="mb-3 col-md-4">
@@ -197,7 +197,7 @@ $sGlobalMessageClass = $sGlobalMessageClass ?? 'success';
                                 <option value="leap" <?= ($localeSettings['sFeb29Observance'] === 'leap') ? 'selected' : '' ?>><?= gettext('Leap years only (not observed in other years)') ?></option>
                             </select>
                             <small class="form-text text-body-secondary d-block">
-                                <?= gettext('Affects birthday badges and emails, dashboard lists, kiosk banners, and the birthday, anniversary, and death calendars. Ages are not affected.') ?>
+                                <?= gettext('Affects the Important Dates list, the staff Important Dates calendar, and the dates on a person or family. Ages are not affected.') ?>
                             </small>
                             <small class="form-text text-body-secondary d-block" id="feb29-affected-count">
                                 <?= sprintf(
@@ -205,32 +205,6 @@ $sGlobalMessageClass = $sGlobalMessageClass ?? 'success';
                                     (int) $feb29Counts['people'],
                                     (int) $feb29Counts['families']
                                 ) ?>
-                            </small>
-                        </div>
-                        <div class="mb-3 col-md-4">
-                            <label class="form-label" for="iDashboardAnnualDateWindowDays"><?= gettext('Dashboard look-around (days)') ?></label>
-                            <input type="number"
-                                   class="form-control"
-                                   id="iDashboardAnnualDateWindowDays"
-                                   name="iDashboardAnnualDateWindowDays"
-                                   value="<?= (int) $localeSettings['iDashboardAnnualDateWindowDays'] ?>"
-                                   min="0"
-                                   max="90">
-                            <small class="form-text text-body-secondary">
-                                <?= gettext('Days before and after today that the dashboard lists birthdays and anniversaries. Default: 7') ?>
-                            </small>
-                        </div>
-                        <div class="mb-3 col-md-4">
-                            <label class="form-label" for="iKioskAnnualDateWindowDays"><?= gettext('Kiosk look-around (days)') ?></label>
-                            <input type="number"
-                                   class="form-control"
-                                   id="iKioskAnnualDateWindowDays"
-                                   name="iKioskAnnualDateWindowDays"
-                                   value="<?= (int) $localeSettings['iKioskAnnualDateWindowDays'] ?>"
-                                   min="0"
-                                   max="90">
-                            <small class="form-text text-body-secondary">
-                                <?= gettext('Days before and after today that the kiosk calls out birthdays and anniversaries. Default: 14') ?>
                             </small>
                         </div>
                     </div>

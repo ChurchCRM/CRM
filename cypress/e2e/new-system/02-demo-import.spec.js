@@ -147,7 +147,6 @@ describe('02 - Demo Data Import', () => {
         });
 
         it('prints a directory with addresses from the expanded congregation', () => {
->>>>>>> origin/master
             cy.request({
                 method: 'POST',
                 url: '/people/reports/directory',

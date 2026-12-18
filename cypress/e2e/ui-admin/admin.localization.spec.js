@@ -392,11 +392,9 @@ describe("Admin - Localization server locale warning", () => {
 // ── Dates block — defaults and save round-trip ──────────────────────────────
 const DATE_SETTING_DEFAULTS = [
     ["sFeb29Observance", "mar1"],
-    ["iKioskAnnualDateWindowDays", "14"],
-    ["iDashboardAnnualDateWindowDays", "7"],
 ];
 
-describe("Admin - Dates settings (Feb 29 observance and look-around windows)", () => {
+describe("Admin - Dates settings (February 29 observance)", () => {
     const resetDefaults = () => {
         cy.setupAdminSession();
         for (const [name, value] of DATE_SETTING_DEFAULTS) {
@@ -419,40 +417,21 @@ describe("Admin - Dates settings (Feb 29 observance and look-around windows)", (
         cy.get("#section-annual-dates").should("be.visible");
         cy.contains("label", "In years without February 29, observe February 29 birthdays and anniversaries on:").should("be.visible");
         cy.get("#sFeb29Observance").should("have.value", "mar1");
-        cy.get("#iKioskAnnualDateWindowDays").should("have.value", "14");
-        cy.get("#iDashboardAnnualDateWindowDays").should("have.value", "7");
+        cy.get("#iKioskAnnualDateWindowDays").should("not.exist");
+        cy.get("#iDashboardAnnualDateWindowDays").should("not.exist");
         cy.get("#feb29-affected-count").invoke("text").should("match", /\d+ people and \d+ families/);
     });
 
-    it("persists all three settings after save and reload", () => {
+    it("persists February 29 observance after save and reload", () => {
         cy.setupAdminSession();
         cy.intercept("POST", "**/admin/system/localization").as("saveLocalization");
         cy.visit("/admin/system/localization");
 
         cy.get("#sFeb29Observance").select("leap");
-        cy.get("#iKioskAnnualDateWindowDays").clear().type("21");
-        cy.get("#iDashboardAnnualDateWindowDays").clear().type("3");
         cy.get("#localization-form").submit();
         cy.wait("@saveLocalization").its("response.statusCode").should("be.oneOf", [200, 302, 303]);
 
         cy.visit("/admin/system/localization");
         cy.get("#sFeb29Observance").should("have.value", "leap");
-        cy.get("#iKioskAnnualDateWindowDays").should("have.value", "21");
-        cy.get("#iDashboardAnnualDateWindowDays").should("have.value", "3");
-    });
-
-    it("falls back to the defaults for out-of-range windows", () => {
-        cy.setupAdminSession();
-        cy.intercept("POST", "**/admin/system/localization").as("saveLocalization");
-        cy.visit("/admin/system/localization");
-
-        cy.get("#iKioskAnnualDateWindowDays").invoke("val", "500");
-        cy.get("#iDashboardAnnualDateWindowDays").invoke("val", "-4");
-        cy.get("#localization-form").submit();
-        cy.wait("@saveLocalization");
-
-        cy.visit("/admin/system/localization");
-        cy.get("#iKioskAnnualDateWindowDays").should("have.value", "14");
-        cy.get("#iDashboardAnnualDateWindowDays").should("have.value", "7");
     });
 });

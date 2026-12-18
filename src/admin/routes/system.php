@@ -664,8 +664,6 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'sDistanceUnit'          => SystemConfig::getValue('sDistanceUnit') ?: 'miles',
             // Dates
             'sFeb29Observance'         => AnnualDate::observance(),
-            'iKioskAnnualDateWindowDays'     => SystemConfig::getValue('iKioskAnnualDateWindowDays'),
-            'iDashboardAnnualDateWindowDays' => SystemConfig::getValue('iDashboardAnnualDateWindowDays'),
             // Date & Time Formats — fall back to declared defaults when unset.
             'sDateFormatLong'        => SystemConfig::getValue('sDateFormatLong')        ?: SystemConfig::getConfigItem('sDateFormatLong')->getDefault(),
             'sDateFormatNoYear'      => SystemConfig::getValue('sDateFormatNoYear')      ?: SystemConfig::getConfigItem('sDateFormatNoYear')->getDefault(),
@@ -775,13 +773,9 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $distanceUnit = $body['sDistanceUnit'] ?? 'miles';
         SystemConfig::setValue('sDistanceUnit', in_array($distanceUnit, ['miles', 'kilometers'], true) ? $distanceUnit : 'miles');
 
-        // Dates — an unknown observance falls back to the default; windows are whole days from 0 to 90.
+        // Dates — an unknown observance falls back to the default.
         $feb29 = (string) ($body['sFeb29Observance'] ?? '');
         SystemConfig::setValue('sFeb29Observance', in_array($feb29, [AnnualDate::FEB28, AnnualDate::MAR1, AnnualDate::LEAP], true) ? $feb29 : SystemConfig::getConfigItem('sFeb29Observance')->getDefault());
-        foreach (['iKioskAnnualDateWindowDays', 'iDashboardAnnualDateWindowDays'] as $key) {
-            $days = filter_var($body[$key] ?? null, FILTER_VALIDATE_INT);
-            SystemConfig::setValue($key, ($days === false || $days < 0 || $days > 90) ? SystemConfig::getConfigItem($key)->getDefault() : (string) $days);
-        }
 
         // Date & Time Formats — fall back to each key's declared default when
         // empty/whitespace. An empty string passed to PHP's date() produces
@@ -840,8 +834,6 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         'sTimeZone'       => 'text',
         'sDistanceUnit'   => 'text',
         'sFeb29Observance' => 'text',
-        'iKioskAnnualDateWindowDays' => 'text',
-        'iDashboardAnnualDateWindowDays' => 'text',
         'sDateFormatLong'      => 'text',
         'sDateFormatNoYear'    => 'text',
         'sDateTimeFormat'      => 'text',
