@@ -754,7 +754,7 @@ class GivingStatementService
                     $pledge->getMethod(),
                     $pledge->getComment(),
                     $pledge->getCheckNo() ?? '',
-                    $pledge->getDonationFund()?->getName() ?? 'Undesignated',
+                    $pledge->getDonationFund()?->getName() ?? gettext('Undesignated'),
                     $pledge->getPledgeOrPayment(),
                     $pledge->getNondeductible() ?? 0,
                     $pledge->getPerId(),
