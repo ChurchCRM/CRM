@@ -565,6 +565,10 @@ class PersonService
             && (new UserService())->isLastSignInCapableAdmin((int) $person->getId())) {
             $errors['dateDeceased'] = gettext("Can't mark the only administrator who can sign in as deceased");
         }
+        if ($fields['isDeceased'] && $person !== null && !$person->isNew() && !$person->isDeceased()
+            && UserQuery::create()->filterByPersonId((int) $person->getId())->filterByIsOwner(true)->exists()) {
+            $errors['dateDeceased'] = gettext("The Owner cannot be marked deceased.");
+        }
 
         if ($fields['email'] !== '' && !EmailAddress::isValid($fields['email'])) {
             $errors['email'] = EmailAddress::validationMessage();

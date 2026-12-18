@@ -475,6 +475,9 @@ final class PersonMergeService
             && (new UserService())->isLastSignInCapableAdmin((int) $winner->getId())) {
             $blockers[] = gettext("The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the only administrator who can sign in.");
         }
+        if ($winnerUser !== null && (bool) $winnerUser->getIsOwner() && empty($winner->getDateDeceased()) && !empty($duplicate->getDateDeceased())) {
+            $blockers[] = gettext("The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the Owner.");
+        }
 
         $familyId = (int) $duplicate->getFamId();
         if ($familyId > 0 && $familyId !== (int) $winner->getFamId()

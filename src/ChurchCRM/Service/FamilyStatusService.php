@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -126,7 +127,8 @@ class FamilyStatusService
                 continue;
             }
             $personId = (int) $person->getId();
-            if ($personId === $editorId || $userService->isLastSignInCapableAdmin($personId)) {
+            if ($personId === $editorId || $userService->isLastSignInCapableAdmin($personId)
+                || UserQuery::create()->filterByPersonId($personId)->filterByIsOwner(true)->exists()) {
                 $kept[] = $person->getFullName();
                 continue;
             }

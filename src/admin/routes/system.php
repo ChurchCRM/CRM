@@ -934,6 +934,11 @@ function adminChangeUserPassword(Request $request, Response $response, array $ar
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/account/password');
     }
 
+    if ((bool) $user->getIsOwner()) {
+        // Another administrator must not be able to take over the Owner's login by setting its password.
+        throw new HttpForbiddenException($request, gettext("The Owner's password cannot be changed by another administrator."));
+    }
+
     $pageArgs = [
         'sRootPath' => SystemURLs::getRootPath(),
         'user' => $user,
