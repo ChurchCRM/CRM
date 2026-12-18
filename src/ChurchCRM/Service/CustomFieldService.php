@@ -15,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\PersonCustomMaster;
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\PersonCustomQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\CustomFieldUtils;
 use InvalidArgumentException;
 use PDO;
@@ -230,10 +231,16 @@ class CustomFieldService
             return;
         }
 
-        if (PersonCustomQuery::create()->findOneByPerId($personId) === null) {
-            (new PersonCustom())->setPerId($personId)->save();
-        }
-        $this->updateColumns('person_custom', 'per_ID', $personId, $values);
+        $con = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($personId, $values, $con): void {
+            if (PersonQuery::create()->filterById($personId)->lockForUpdate()->findOne($con) === null) {
+                throw new InvalidArgumentException(gettext('That person no longer exists.'));
+            }
+            if (PersonCustomQuery::create()->filterByPerId($personId)->findOne($con) === null) {
+                (new PersonCustom())->setPerId($personId)->save($con);
+            }
+            $this->updateColumns('person_custom', 'per_ID', $personId, $values, $con);
+        });
     }
 
     /**

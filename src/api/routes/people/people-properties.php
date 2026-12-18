@@ -83,7 +83,7 @@ function addPropertyToPerson(Request $request, Response $response, array $args):
 {
     $person = $request->getAttribute('person');
 
-    return addProperty($request, $response, $person->getId(), $request->getAttribute('property'));
+    return addProperty($request, $response, 'p', $person->getId(), $request->getAttribute('property'));
 }
 
 /**
@@ -103,7 +103,7 @@ function removePropertyFromPerson(Request $request, Response $response, array $a
 {
     $person = $request->getAttribute('person');
 
-    return removeProperty($request, $response, $person->getId(), $request->getAttribute('property'));
+    return removeProperty($request, $response, 'p', $person->getId(), $request->getAttribute('property'));
 }
 
 /**
@@ -225,7 +225,7 @@ function addPropertyToFamily(Request $request, Response $response, array $args):
 {
     $family = $request->getAttribute('family');
 
-    return addProperty($request, $response, $family->getId(), $request->getAttribute('property'));
+    return addProperty($request, $response, 'f', $family->getId(), $request->getAttribute('property'));
 }
 
 /**
@@ -245,7 +245,7 @@ function removePropertyFromFamily(Request $request, Response $response, array $a
 {
     $family = $request->getAttribute('family');
 
-    return removeProperty($request, $response, $family->getId(), $request->getAttribute('property'));
+    return removeProperty($request, $response, 'f', $family->getId(), $request->getAttribute('property'));
 }
 
 function lockPropertyParent(string $class, int $id, ConnectionInterface $connection): bool
@@ -257,7 +257,7 @@ function lockPropertyParent(string $class, int $id, ConnectionInterface $connect
     };
 }
 
-function addProperty(Request $request, Response $response, $id, $property): Response
+function addProperty(Request $request, Response $response, string $targetClass, $id, $property): Response
 {
     $propertyValue = '';
     if (!empty($property->getProPrompt())) {
@@ -269,8 +269,8 @@ function addProperty(Request $request, Response $response, $id, $property): Resp
     }
 
     $connection = Propel::getWriteConnection(RecordPropertyTableMap::DATABASE_NAME);
-    $msg = $connection->transaction(function () use ($request, $id, $property, $propertyValue, $connection): string {
-        if (!lockPropertyParent((string) $property->getProClass(), (int) $id, $connection)) {
+    $msg = $connection->transaction(function () use ($request, $targetClass, $id, $property, $propertyValue, $connection): string {
+        if (!lockPropertyParent($targetClass, (int) $id, $connection)) {
             throw new HttpNotFoundException($request, gettext('The record could not be found.'));
         }
 
@@ -304,11 +304,11 @@ function addProperty(Request $request, Response $response, $id, $property): Resp
     return SlimUtils::renderJSON($response, ['success' => true, 'msg' => $msg]);
 }
 
-function removeProperty($request, $response, $id, $property): Response
+function removeProperty($request, $response, string $targetClass, $id, $property): Response
 {
     $connection = Propel::getWriteConnection(RecordPropertyTableMap::DATABASE_NAME);
-    $connection->transaction(function () use ($request, $id, $property, $connection): void {
-        if (!lockPropertyParent((string) $property->getProClass(), (int) $id, $connection)) {
+    $connection->transaction(function () use ($request, $targetClass, $id, $property, $connection): void {
+        if (!lockPropertyParent($targetClass, (int) $id, $connection)) {
             throw new HttpNotFoundException($request, gettext('The record could not be found.'));
         }
 
