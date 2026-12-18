@@ -20,7 +20,7 @@ $nbsp = "\u{00A0}";
 
 foreach ([
     '1234.56' => 123456, '1,234.56' => 123456, '$25' => 2500, '25.5' => 2550, '£ 10.00' => 1000,
-    "USD{$nbsp}999,999.99" => 99999999, '12.30 EUR' => 1230, '-25.00' => -2500, '$-25.00' => -2500, '-$25.00' => -2500, '0.00' => 0,
+    "US\${$nbsp}999,999.99" => 99999999, '12.30 €' => 1230, '-25.00' => -2500, '$-25.00' => -2500, '-$25.00' => -2500, '0.00' => 0,
 ] as $amount => $expected) {
     Assert::same($expected, $cents((string) $amount, '.'), "Decimal point reads $amount");
 }
@@ -30,7 +30,7 @@ foreach ([
     Assert::same($expected, $cents((string) $amount, ','), "Decimal comma reads $amount");
 }
 
-foreach ([['1.234', '.'], ['1,50', '.'], ['25.00', ','], ['abc12', '.'], ['12 abc', '.'], ['--25', '.'], ['-$-25', '.'], ['1,000,000', '.'], ['(25.00)', '.'], ['25.001', '.']] as [$amount, $decimal]) {
+foreach ([['1.234', '.'], ['1,50', '.'], ['25.00', ','], ['abc12', '.'], ['12 abc', '.'], ['ABC12', '.'], ['ABC$12', '.'], ['REF 12', '.'], ['12.30 EUR', '.'], ['--25', '.'], ['-$-25', '.'], ['1,000,000', '.'], ['(25.00)', '.'], ['25.001', '.']] as [$amount, $decimal]) {
     Assert::exception(fn () => $cents($amount, $decimal), InvalidArgumentException::class, '%a%decimal separator.');
 }
 Assert::exception(fn () => $cents('25', ';'), InvalidArgumentException::class, 'Choose the decimal separator used in your export.');
