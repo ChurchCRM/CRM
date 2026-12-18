@@ -1,9 +1,14 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Map\RecordPropertyTableMap;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Api\FamilyMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
@@ -243,13 +248,17 @@ function removePropertyFromFamily(Request $request, Response $response, array $a
     return removeProperty($request, $response, $family->getId(), $request->getAttribute('property'));
 }
 
+function lockPropertyParent(string $class, int $id, ConnectionInterface $connection): bool
+{
+    return match ($class) {
+        'p' => PersonQuery::create()->filterById($id)->lockForUpdate()->findOne($connection) !== null,
+        'f' => FamilyQuery::create()->filterById($id)->lockForUpdate()->findOne($connection) !== null,
+        default => true,
+    };
+}
+
 function addProperty(Request $request, Response $response, $id, $property): Response
 {
-    $personProperty = RecordPropertyQuery::create()
-        ->filterByRecordId($id)
-        ->filterByPropertyId($property->getProId())
-        ->findOne();
-
     $propertyValue = '';
     if (!empty($property->getProPrompt())) {
         $data = $request->getParsedBody();
@@ -259,44 +268,64 @@ function addProperty(Request $request, Response $response, $id, $property): Resp
         LoggerUtils::getAppLogger()->debug('final value is: ' . $propertyValue);
     }
 
-    if ($personProperty) {
-        if (empty($property->getProPrompt()) || $personProperty->getPropertyValue() == $propertyValue) {
-            return SlimUtils::renderJSON($response, ['success' => true, 'msg' => gettext('The property is already assigned.')]);
+    $connection = Propel::getWriteConnection(RecordPropertyTableMap::DATABASE_NAME);
+    $msg = $connection->transaction(function () use ($request, $id, $property, $propertyValue, $connection): string {
+        if (!lockPropertyParent((string) $property->getProClass(), (int) $id, $connection)) {
+            throw new HttpNotFoundException($request, gettext('The record could not be found.'));
         }
 
-        $personProperty->setPropertyValue($propertyValue);
-        if (!$personProperty->save()) {
-            throw new \Exception(gettext('The property could not be assigned.'));
+        $personProperty = RecordPropertyQuery::create()
+            ->filterByRecordId($id)
+            ->filterByPropertyId($property->getProId())
+            ->findOne($connection);
+
+        if ($personProperty) {
+            if (empty($property->getProPrompt()) || $personProperty->getPropertyValue() == $propertyValue) {
+                return gettext('The property is already assigned.');
+            }
+
+            $personProperty->setPropertyValue($propertyValue);
+            if (!$personProperty->save($connection)) {
+                throw new \Exception(gettext('The property could not be assigned.'));
+            }
+
+            return gettext('The property is successfully assigned.');
         }
 
-        return SlimUtils::renderJSON($response, ['success' => true, 'msg' => gettext('The property is successfully assigned.')]);
-    } else {
         $personProperty = new RecordProperty();
         $personProperty->setPropertyId($property->getProId());
         $personProperty->setRecordId($id);
         $personProperty->setPropertyValue($propertyValue);
-        $personProperty->save();
+        $personProperty->save($connection);
 
-        return SlimUtils::renderJSON($response, ['success' => true, 'msg' => gettext('The property is successfully assigned.')]);
-    }
+        return gettext('The property is successfully assigned.');
+    });
+
+    return SlimUtils::renderJSON($response, ['success' => true, 'msg' => $msg]);
 }
 
 function removeProperty($request, $response, $id, $property): Response
 {
-    $personProperty = RecordPropertyQuery::create()
-        ->filterByRecordId($id)
-        ->filterByPropertyId($property->getProId())
-        ->findOne();
+    $connection = Propel::getWriteConnection(RecordPropertyTableMap::DATABASE_NAME);
+    $connection->transaction(function () use ($request, $id, $property, $connection): void {
+        if (!lockPropertyParent((string) $property->getProClass(), (int) $id, $connection)) {
+            throw new HttpNotFoundException($request, gettext('The record could not be found.'));
+        }
 
-    if ($personProperty === null) {
-        throw new HttpNotFoundException($request, gettext('The record could not be found.'));
-    }
+        $personProperty = RecordPropertyQuery::create()
+            ->filterByRecordId($id)
+            ->filterByPropertyId($property->getProId())
+            ->findOne($connection);
 
-    $personProperty->delete();
-    if (!$personProperty->isDeleted()) {
-        throw new \Exception(gettext('The property could not be unassigned.'));
-    }
+        if ($personProperty === null) {
+            throw new HttpNotFoundException($request, gettext('The record could not be found.'));
+        }
+
+        $personProperty->delete($connection);
+        if (!$personProperty->isDeleted()) {
+            throw new \Exception(gettext('The property could not be unassigned.'));
+        }
+    });
 
     return SlimUtils::renderJSON($response, ['success' => true, 'msg' => gettext('The property is successfully unassigned.')]);
 }
-

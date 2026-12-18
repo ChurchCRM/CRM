@@ -374,9 +374,11 @@ final class ImportBatchService
         }
 
         $customFields = new CustomFieldService();
+        // Parent person_per and family_fam rows are already locked FOR UPDATE in remove(),
+        // and property writes lock the same parent row, so record2property_r2p needs no table-scan lock.
         $laterProperties = array_merge(
-            self::laterPropertyKeys($id, PropertyService::CLASS_PERSON, $personIds, $connection, $lock),
-            self::laterPropertyKeys($id, PropertyService::CLASS_FAMILY, $familyIds, $connection, $lock),
+            self::laterPropertyKeys($id, PropertyService::CLASS_PERSON, $personIds, $connection),
+            self::laterPropertyKeys($id, PropertyService::CLASS_FAMILY, $familyIds, $connection),
         );
 
         return [
@@ -387,7 +389,7 @@ final class ImportBatchService
         ];
     }
 
-    private static function laterPropertyKeys(int $batchId, string $class, array $recordIds, ConnectionInterface $connection, bool $lock = false): array
+    private static function laterPropertyKeys(int $batchId, string $class, array $recordIds, ConnectionInterface $connection): array
     {
         if ($recordIds === []) {
             return [];
@@ -406,9 +408,6 @@ final class ImportBatchService
                 ->orderByRecordId(),
             $batchId,
         );
-        if ($lock) {
-            $query->lockForUpdate();
-        }
         $rows = $query->select(['PropertyId', 'RecordId'])->find($connection);
 
         $keys = [];
