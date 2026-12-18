@@ -5,8 +5,9 @@
  * Apple Calendar, Google Calendar or Outlook. The address is a bearer secret,
  * which shapes three decisions here:
  *
- *   1. it is fetched when the dialog opens, never rendered into the page, so it
- *      is not sitting in the HTML of every calendar page load;
+ *   1. only its hash is stored, so the server hands it out once, in the answer
+ *      to the save that creates it and to a reset, and never renders it into
+ *      the page;
  *   2. it is shown in a read-only input rather than as a link, so a stray click
  *      cannot navigate to it and leave it in browser history;
  *   3. "Reset link" asks first, because it silently breaks whatever the member
@@ -32,6 +33,8 @@ interface SubscriptionChoice {
 /** What all three subscription routes answer with. */
 interface Subscription {
   title: string;
+  subscribed: boolean;
+  /** Set only by the save that creates the feed and by a reset. */
   url: string | null;
   webcalUrl: string | null;
   choices: SubscriptionChoice[];
@@ -134,9 +137,15 @@ function renderChoices(choices: SubscriptionChoice[]): void {
   }
 }
 
-/** Fill in the address half of the dialog, or hide it when there is no feed yet. */
+/**
+ * Fill in the address half of the dialog. The address itself comes only with
+ * the save that creates the feed and with a reset; otherwise a member who has
+ * a feed is told it cannot be shown again and offered Reset link.
+ */
 function renderAddress(subscription: Subscription): void {
   const result = element("portal-calendar-subscribe-result");
+  const address = element("portal-calendar-subscribe-address");
+  const hiddenHint = element("portal-calendar-subscribe-hidden-hint");
   const url = element<HTMLInputElement>("portal-calendar-subscribe-url");
   const open = element<HTMLAnchorElement>("portal-calendar-subscribe-open");
   const openRow = element("portal-calendar-subscribe-open-row");
@@ -145,13 +154,19 @@ function renderAddress(subscription: Subscription): void {
     return;
   }
 
-  if (!subscription.url) {
-    result.hidden = true;
-    return;
+  result.hidden = !subscription.subscribed;
+  if (hiddenHint) {
+    hiddenHint.hidden = subscription.url !== null;
   }
-
+  if (address) {
+    address.hidden = subscription.url === null;
+  }
   if (url) {
-    url.value = subscription.url;
+    url.value = subscription.url ?? "";
+  }
+  if (!subscription.url) {
+    open?.setAttribute("href", "#");
+    return;
   }
 
   // "Open in calendar app" is a webcal:// link, and webcal:// is only a
@@ -172,8 +187,6 @@ function renderAddress(subscription: Subscription): void {
   if (open && secureFeed) {
     open.href = subscription.webcalUrl ?? subscription.url;
   }
-
-  result.hidden = false;
 }
 
 function render(subscription: Subscription): void {
@@ -281,7 +294,12 @@ export function initCalendarSubscription(config: SubscriptionConfig): void {
         setError(failureMessage(result));
         return;
       }
-      render(result.data);
+      // A save after the first returns no address; keep the one this dialog already shows until it closes.
+      if (result.data.url === null && element<HTMLInputElement>("portal-calendar-subscribe-url")?.value) {
+        renderChoices(result.data.choices);
+      } else {
+        render(result.data);
+      }
       setNotice(t("Your calendar subscription was saved."));
     });
   });

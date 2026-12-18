@@ -125,3 +125,37 @@ TelemetryService::captureSetupStarted('fr_FR');
 putenv('CI');
 Assert::same([], $events());
 Assert::false(is_file($path->getValue()));
+
+$newInstall();
+$configs->setValue(null, [
+    'sInstallDataProfile' => $value('production'),
+    'sInstallSource' => $value('softaculous'),
+    'sSystemID' => $value('church-guid'),
+    'sLanguage' => $value('en_US'),
+]);
+TelemetryService::markStartFreshPending(TelemetryService::installSource());
+$configs->setValue(null, [
+    'sInstallDataProfile' => $value('production'),
+    'sInstallSource' => $value(''),
+    'sSystemID' => $value('church-guid'),
+    'sLanguage' => $value('en_US'),
+]);
+TelemetryService::restorePreservedInstallSource();
+TelemetryService::stampWizardInstallSource();
+Assert::same('softaculous', SystemConfig::getValue('sInstallSource'));
+TelemetryService::captureSchemaInstalled(true);
+Assert::same(['start_fresh_completed'], $events());
+Assert::same('softaculous', $GLOBALS['milestonePayloads'][0]['properties']['install_source']);
+
+$configs->setValue(null, [
+    'sInstallDataProfile' => $value('production'),
+    'sInstallSource' => $value('docker'),
+    'sSystemID' => $value('church-guid'),
+    'sLanguage' => $value('en_US'),
+]);
+TelemetryService::restorePreservedInstallSource();
+Assert::same('docker', SystemConfig::getValue('sInstallSource'));
+
+$newInstall('test');
+TelemetryService::markStartFreshPending('softaculous');
+Assert::false(is_file($path->getValue()));

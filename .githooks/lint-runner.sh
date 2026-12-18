@@ -21,7 +21,17 @@ lint_dev_container() {
     printf '%s' "$cid"
 }
 
+# WSL appends the Windows PATH, so a Windows npm shadows the dev container and
+# then fails on a \\wsl.localhost checkout. Only a POSIX npm can lint this tree.
+npm_ok=false
 if command -v npm >/dev/null 2>&1; then
+    case "$(command -v npm)" in
+        /mnt/*) ;;   # Windows npm seen from WSL
+        *) npm_ok=true ;;
+    esac
+fi
+
+if "$npm_ok"; then
     LINT=(npm run --silent lint)
 elif cid=$(lint_dev_container); then
     LINT=(docker exec -u "$(id -u):$(id -g)" -e HOME=/tmp/host-user -e TMPDIR=/tmp/host-user/tmp "$cid"

@@ -157,5 +157,15 @@ describe("Import people and their groups", () => {
         preview();
         cy.get("#duplicate-review-rows li").first().should("contain.text", `${name} (person ID `)
             .and("not.contain.text", "&#39;");
+
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
+            const matches = body.filter(({ text }) => text === name);
+            expect(matches).to.have.length(1);
+            cy.visit("/admin/import/people");
+            upload(["FirstName,LastName,Group", `Sean,O'${lastName},${existingGroup}`].join("\n"));
+            preview();
+            cy.get("#preview-people-review-rows tr").should("have.length", 1)
+                .find("td").eq(2).should("have.text", `${name} (person ID ${matches[0].objid})`);
+        });
     });
 });

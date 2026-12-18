@@ -127,14 +127,18 @@ class PortalTwig
      * of design §3.4 are supplied by PortalExtension.
      *
      * @param array<string, mixed> $model
+     * @param string|null          $telemetryRoute fixed label the page-view include
+     *                                             captures instead of deriving the route;
+     *                                             for pages that match no route
      */
     public static function render(
         ResponseInterface $response,
         string $template,
         array $model = [],
-        ?string $activeNavId = null
+        ?string $activeNavId = null,
+        ?string $telemetryRoute = null
     ): ResponseInterface {
-        return self::renderTemplate($response, $template, $model, $activeNavId, null);
+        return self::renderTemplate($response, $template, $model, $activeNavId, null, $telemetryRoute);
     }
 
     /**
@@ -167,7 +171,8 @@ class PortalTwig
         string $template,
         array $model,
         ?string $activeNavId,
-        ?string $pluginTemplates
+        ?string $pluginTemplates,
+        ?string $telemetryRoute = null
     ): ResponseInterface {
         try {
             $twig = self::create($activeNavId);
@@ -188,6 +193,15 @@ class PortalTwig
             // closing the comment safely.
             $html = '<!-- portal template: ' . str_replace('--', '- -', $template) . " -->\n" . $html;
         }
+
+        // Count the page view only for a page that actually rendered, here where
+        // every portal page passes exactly once - the same include Header.php runs
+        // for legacy pages (#13509). A page that matches no route (the error
+        // pages) takes a fixed label, never the server path PHP_SELF carries.
+        if ($telemetryRoute !== null) {
+            $_telemetryRoute = $telemetryRoute;
+        }
+        require_once __DIR__ . '/../../Include/PageTelemetry.php';
 
         $response->getBody()->write($html);
 
@@ -250,7 +264,9 @@ class PortalTwig
             // 405 has no page of its own; it reads to a member as "not found".
             $template = 'errors/' . ($status === 405 ? 404 : $status) . '.html.twig';
 
-            return self::render(new Psr7Response(), $template)->withStatus($status);
+            // An error page matches no route, so the capture needs the fixed
+            // label the include honors instead of its PHP_SELF fallback.
+            return self::render(new Psr7Response(), $template, [], null, '/portal/error')->withStatus($status);
         };
     }
 
