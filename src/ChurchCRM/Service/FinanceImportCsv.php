@@ -214,7 +214,7 @@ final class FinanceImportCsv
     {
         $thousands = $decimal === '.' ? ',' : '.';
         $currency = '(?:[A-Z]{0,2}\p{Sc})';
-        $number = sprintf('(\d{1,6}|\d{1,3}%s\d{3})(?:%s(\d{1,2}))?', preg_quote($thousands, '/'), preg_quote($decimal, '/'));
+        $number = sprintf('([0-9]{1,6}|[0-9]{1,3}%s[0-9]{3})(?:%s([0-9]{1,2}))?',preg_quote($thousands, '/'), preg_quote($decimal, '/'));
         if (!preg_match("/^(-?)\h*(?:{$currency}\h*)?(-?)\h*{$number}(?:\h*{$currency})?$/Du", $value, $parts) || ($parts[1] !== '' && $parts[2] !== '')) {
             throw new InvalidArgumentException(sprintf(gettext('Enter an amount up to %1$s with up to two decimal places, using %2$s as the decimal separator.'), $decimal === '.' ? '999,999.99' : '999.999,99', $decimal));
         }
