@@ -120,6 +120,10 @@ $(document).ready(() => {
       window.CRM.notify(i18next.t("Please select a CSV file"), { type: "error", delay: 3000 });
       return;
     }
+    if (file.size > Number($form.data("max-bytes"))) {
+      setStatus("error", $form.data("too-large"));
+      return;
+    }
     uppy.cancelAll();
     $("#people-import-source-name").text($source.find(":selected").text());
     uppy.addFile({

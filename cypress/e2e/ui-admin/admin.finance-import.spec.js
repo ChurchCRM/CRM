@@ -460,4 +460,28 @@ describe("Admin finance CSV import", () => {
             submit("back");
         }
     });
+
+    it("states the size limit and names size when a file is too big", () => {
+        cy.visit(path);
+        cy.get('input[name="mode"][value="Payment"]').check();
+        submit();
+        cy.get("#finance-upload-limit").should("contain", "MB or less");
+        cy.get("#finance-import-file").invoke("attr", "data-max-bytes").then((max) => {
+            const oversized = { contents: Cypress.Buffer.alloc(Number(max) + 1, "a"), fileName: "big.csv", mimeType: "text/csv" };
+            cy.get("#finance-import-file").selectFile(oversized, { force: true });
+            cy.get("#finance-file-too-large").should("be.visible").and("contain", "File size exceeds the server limit of");
+            cy.get("#finance-import-file").should("have.value", "");
+            cy.get("#finance-import-file").selectFile({ contents: Cypress.Buffer.from("Family Name,Amount\n"), fileName: "small.csv" }, { action: "drag-drop", force: true });
+            cy.get("#finance-file-too-large").should("not.be.visible");
+            cy.get("#finance-import-file").selectFile(oversized, { action: "drag-drop", force: true });
+            cy.get("#finance-file-too-large").should("be.visible");
+
+            // The server refuses it too when the browser does not check.
+            cy.get("#finance-import-file").invoke("removeAttr", "data-max-bytes").selectFile(oversized, { force: true });
+            submit();
+            cy.get(".alert-danger:not(#finance-file-too-large)").should("contain", "File size exceeds the server limit of");
+        });
+
+        submit("cancel");
+    });
 });

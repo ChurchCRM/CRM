@@ -3,6 +3,7 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinanceImportCsv;
 use ChurchCRM\Service\ImportSourceProfiles;
+use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -107,12 +108,13 @@ $revision = $draft['revision'] ?? '';
                             <p class="text-secondary"><?= gettext('If your system exports separate files, import each file on its own or combine the records into one CSV and add a column with Payment or Pledge on each row.') ?></p>
                         <?php endif; ?>
                         <div id="dropzone" class="dropzone-area text-center p-5 rounded position-relative">
-                            <input type="file" id="finance-import-file" name="csv" class="position-absolute top-0 start-0 w-100 h-100 opacity-0" aria-label="<?= gettext('CSV File') ?>" accept=".csv,.tsv,text/csv,text/tab-separated-values" <?= isset($draft['csv']) ? '' : 'required' ?>>
+                            <input type="file" id="finance-import-file" name="csv" class="position-absolute top-0 start-0 w-100 h-100 opacity-0" aria-label="<?= gettext('CSV File') ?>" accept=".csv,.tsv,text/csv,text/tab-separated-values" data-max-bytes="<?= FinanceImportCsv::maxBytes() ?>" <?= isset($draft['csv']) ? '' : 'required' ?>>
                             <i class="fa-solid fa-file-arrow-up fa-4x text-body-secondary mb-3 d-block"></i>
                             <p class="mb-1 fw-bold" id="finance-file-name"><?= gettext('Drag and drop your CSV file here') ?></p>
                             <p class="text-body-secondary mb-0"><?= gettext('or click to browse') ?></p>
                         </div>
-                        <div class="form-text"><?= gettext('Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.') ?></div>
+                        <div class="form-text" id="finance-upload-limit"><?= $escape(sprintf(gettext('Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.'), SystemService::humanFilesize(FinanceImportCsv::maxBytes()))) ?></div>
+                        <div class="alert alert-danger mt-2 d-none" id="finance-file-too-large" role="alert"><?= $escape(FinanceImportCsv::tooLargeMessage()) ?></div>
                         <?php if (isset($draft['csv'])): ?>
                             <p class="mt-2"><?= gettext('Choose a file to replace the current upload or continue with it.') ?></p>
                         <?php endif; ?>
