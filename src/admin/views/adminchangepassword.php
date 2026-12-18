@@ -32,6 +32,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <form method="post" action="">
                 <?= CSRFUtils::getTokenInputField('admin_change_password') ?>
                 <div class="card-body">
+                    <?php if ($user->getIsOwner()) : ?>
+                    <div class="mb-3">
+                        <label for="CurrentPassword"><?= gettext('Your Current Password') ?>:</label>
+                        <input type="password" name="CurrentPassword" id="CurrentPassword" class="form-control" autocomplete="current-password" data-cy="owner-reauth-password">
+                        <span id="CurrentPasswordError" class="text-danger"><?= $sCurrentPasswordError ?? '' ?></span>
+                        <div class="form-text"><?= gettext('This account is the Owner. Confirm your own password to change it.') ?></div>
+                    </div>
+                    <?php endif; ?>
                     <div class="mb-3">
                         <label for="NewPassword1"><?= gettext('New Password') ?>:</label>
                         <input type="password" name="NewPassword1" id="NewPassword1" class="form-control" value="">

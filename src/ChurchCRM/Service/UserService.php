@@ -112,6 +112,10 @@ class UserService
      */
     public function isLastSignInCapableAdmin(int $personId): bool
     {
+        if ((new OwnerService())->isOwnerPerson($personId)) {
+            return true;
+        }
+
         $isTargetAdmin = false;
         $otherAdmins = 0;
 
@@ -137,7 +141,13 @@ class UserService
     public function isLastAdmin(int $personId): bool
     {
         $target = UserQuery::create()->findPk($personId);
-        if ($target === null || !$target->isAdmin()) {
+        if ($target === null) {
+            return false;
+        }
+        if ($target->getIsOwner()) {
+            return true;
+        }
+        if (!$target->isAdmin()) {
             return false;
         }
 
@@ -156,6 +166,9 @@ class UserService
     {
         if ($actor !== null && (int) $actor->getId() === (int) $target->getId()) {
             return gettext('You cannot delete your own account.');
+        }
+        if ($target->getIsOwner()) {
+            return gettext('The Owner cannot be deleted. Transfer ownership first.');
         }
         if ($this->isLastAdmin((int) $target->getPersonId())) {
             return gettext('The last administrator cannot be deleted.');
@@ -450,6 +463,10 @@ class UserService
         $user = UserQuery::create()->findPk($personId);
         if ($user === null) {
             throw new \RuntimeException(gettext('User not found'));
+        }
+
+        if (!$perms['admin'] && $user->getIsOwner()) {
+            throw new \RuntimeException(gettext("Can't remove administrator access from the Owner. Transfer ownership first."));
         }
 
         if (!$perms['admin'] && $this->isLastSignInCapableAdmin($personId)) {

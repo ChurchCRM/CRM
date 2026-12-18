@@ -34,6 +34,15 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 
+<?php if ($isOwner): ?>
+<div class="alert alert-info d-flex align-items-center mb-3" role="alert" data-cy="owner-badge">
+    <i class="fa-solid fa-crown me-2 flex-shrink-0 fs-3"></i>
+    <div>
+        <strong><?= gettext('Owner') ?></strong>
+        <div class="small"><?= gettext('The Owner cannot be deleted, disabled or demoted. Only the Owner can transfer ownership.') ?></div>
+    </div>
+</div>
+<?php endif; ?>
 <?php $signInBlockedLabel = $user->getSignInBlockedLabel(); ?>
 <?php if ($signInBlockedLabel !== null): ?>
 <div class="alert alert-secondary d-flex align-items-center mb-3" role="alert" data-cy="sign-in-blocked-alert">
@@ -82,10 +91,15 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <?= gettext('Reset Failed Logins') ?>
         </button>
     <?php endif; ?>
-    <?php if ($user->is2FactorAuthEnabled()): ?>
+    <?php if ($user->is2FactorAuthEnabled() && !$isOwner): ?>
         <button type="button" class="btn btn-outline-warning js-disable-2fa" data-user_id="<?= $viewedUserId ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getFullName()) ?>">
             <?= gettext('Disable 2FA') ?>
         </button>
+    <?php endif; ?>
+    <?php if ($canTransferOwnership): ?>
+        <a class="btn btn-outline-danger" href="<?= SystemURLs::getRootPath() ?>/admin/system/users/<?= $viewedUserId ?>/transfer-ownership" data-cy="transfer-ownership">
+            <i class="fa-solid fa-crown me-2" aria-hidden="true"></i><?= gettext('Transfer Ownership') ?>
+        </a>
     <?php endif; ?>
     <?php if ($canDelete): ?>
         <button type="button" class="btn btn-outline-danger js-delete-user" data-user_id="<?= $viewedUserId ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getFullName()) ?>">
