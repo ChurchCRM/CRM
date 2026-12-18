@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { classify, skipGroups } = require('../../scripts/ci/quick-changes');
+const { classify, skipGroups, mergeQueueClassification } = require('../../scripts/ci/quick-changes');
 
 test('app, spec and CI machinery changes run everything', () => {
     for (const file of [
@@ -59,13 +59,23 @@ test('a pull request that changes only the locale catalog starts quick CI', () =
     assert.doesNotMatch(pullRequestPaths, /'!src\/locale\/locales\.json'/);
 });
 
-test('master, priority and ordinary runs each take their own quick CI lane', () => {
+test('master, queue, priority, bypass and ordinary runs each take their own quick CI lane', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const concurrency = workflow.slice(workflow.indexOf('concurrency:'), workflow.indexOf('\npermissions:'));
     // Master runs never wait behind pull request traffic.
     assert.match(concurrency, /github\.ref == 'refs\/heads\/master' && 'churchcrm-quick-ci-master'/);
+    // Merge queue builds take their own lane, never the main lane: a queued
+    // merge must not wait behind ordinary pull request runs.
+    assert.match(concurrency, /github\.event_name == 'merge_group' && 'churchcrm-quick-ci-queue'/);
     // A ci-priority pull request skips the shared queue in its own lane.
     assert.match(concurrency, /contains\(github\.event\.pull_request\.labels\.\*\.name, 'ci-priority'\) && 'churchcrm-quick-ci-priority'/);
+    // A ci-bypass pull request takes a group unique to its run, so it never waits.
+    assert.match(concurrency, /contains\(github\.event\.pull_request\.labels\.\*\.name, 'ci-bypass'\) && format\('churchcrm-quick-ci-bypass-\{0\}', github\.run_id\)/);
+    // A merge queue build bypasses when CI_BYPASS_PR names its lead PR (the
+    // queue ref carries the lead PR number).
+    assert.match(concurrency, /vars\.CI_BYPASS_PR != '' && contains\(github\.ref, format\('pr-\{0\}-', vars\.CI_BYPASS_PR\)\)/);
+    // A manual dispatch bypasses when its bypass_lane input is set.
+    assert.match(concurrency, /github\.event_name == 'workflow_dispatch' && inputs\.bypass_lane && format\('churchcrm-quick-ci-bypass-\{0\}', github\.run_id\)/);
     // Everything else shares the one main lane.
     assert.match(concurrency, /\|\| 'churchcrm-quick-ci' \}\}/);
     // Waiting runs stay pending and a started run is never cancelled.
@@ -73,16 +83,20 @@ test('master, priority and ordinary runs each take their own quick CI lane', () 
     assert.match(concurrency, /queue: max/);
 });
 
-test('master runs wait out a quiet period unless a dispatch overrides it', () => {
+test('master runs start at once: the quiet period is gone, the lane bypass stays', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    // Removed Dec 16, 2026: the sleep-600 quiet period in the changes job
+    // and its skip_quiet_period dispatch input. A master head sat untested
+    // for over 40 minutes behind that wait, so a push to master now starts
+    // work immediately.
+    assert.doesNotMatch(workflow, /skip_quiet_period/);
+    assert.doesNotMatch(workflow, /Master quiet period/);
+    assert.doesNotMatch(workflow, /sleep 600/);
     const dispatch = workflow.slice(workflow.indexOf('  workflow_dispatch:'), workflow.indexOf('  merge_group:'));
-    assert.match(dispatch, /skip_quiet_period:/);
+    // The lane bypass is a dispatch input (see the concurrency block).
+    assert.match(dispatch, /bypass_lane:/);
     assert.match(dispatch, /type: boolean/);
     assert.match(dispatch, /default: false/);
-    const changes = workflow.slice(workflow.indexOf('\n  changes:'), workflow.indexOf('\n  build:'));
-    const quietPeriod = changes.slice(changes.indexOf('- name: Master quiet period'), changes.indexOf('- name: Checkout'));
-    assert.match(quietPeriod, /if: \$\{\{ github\.ref == 'refs\/heads\/master' && !inputs\.skip_quiet_period \}\}/);
-    assert.match(quietPeriod, /run: sleep 600/);
 });
 
 test('merge queue builds trigger quick CI with no path filters', () => {
@@ -124,4 +138,21 @@ test('one app file in a test-only change runs full', () => {
 test('an unlistable change runs full', () => {
     assert.equal(classify(null).class, 'full');
     assert.equal(classify([]).class, 'full');
+});
+
+test('merge queue builds get the slim subset class', () => {
+    const result = mergeQueueClassification();
+    assert.equal(result.class, 'merge-queue');
+    // The full Cypress groups skip (test-summary requires the two targeted
+    // merge-queue jobs instead); the MariaDB integration group still runs;
+    // Semgrep does not.
+    assert.equal(result.runCypress, false);
+    assert.equal(result.runIntegration, true);
+    assert.equal(result.runSemgrep, false);
+    assert.deepEqual(skipGroups(result), [
+        'test-api-root',
+        'test-admin-ui-root',
+        'test-staff-ui-root',
+        'test-new-system',
+    ]);
 });

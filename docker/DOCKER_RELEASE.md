@@ -81,7 +81,7 @@ The persistence and restore behaviour has now been exercised against
 `7.8.0-php8-apache`, and `docker/production/compose.yaml` is the result. What was
 verified: the database and photo volumes survive `--force-recreate` and `down`
 followed by `up`; a `mariadb-dump --single-transaction` round trip restores into
-a fresh volume (all 59 tables are InnoDB); and re-running the setup wizard
+a fresh volume (every table is InnoDB); and re-running the setup wizard
 against a populated database is non-destructive, because the wizard route only
 writes the config file and the schema installer is gated on an empty database —
 a before/after fingerprint of the table list, row counts, person rows, admin

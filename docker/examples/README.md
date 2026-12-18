@@ -1,6 +1,6 @@
 # Docker Compose Reference Templates
 
-This directory contains example Docker Compose configurations for **alternate deployment architectures**. These are **not used by the automated test suite** and are provided as starting points for your own deployments.
+To run a published release, use [`../production/compose.yaml`](../production/compose.yaml) and the [installation guide](https://docs.churchcrm.io/installation/docker). The files here are **unsupported illustrations** of alternate architectures, not working release-image recipes: they build from local Dockerfiles rather than the published tags, the nginx example's build context is wrong for the directory it lives in, and no image or workflow exists for FrankenPHP, so its base image can break unnoticed. The automated test suite does not use them. See [`../DOCKER_RELEASE.md`](../DOCKER_RELEASE.md).
 
 ## Included Templates
 
