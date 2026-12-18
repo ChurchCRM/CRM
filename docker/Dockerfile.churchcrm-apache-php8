@@ -75,8 +75,13 @@ COPY apache/default.conf /etc/apache2/apache2.conf
 # Production stage: minimal runtime, no compilers, dev headers, or git
 FROM ${PHP_IMAGE} AS prod
 WORKDIR /var/www/html
+ARG CHURCHCRM_VERSION=unknown
 LABEL maintainer="ChurchCRM" \
+      org.opencontainers.image.title="ChurchCRM" \
       org.opencontainers.image.source="https://github.com/ChurchCRM/CRM" \
+      org.opencontainers.image.documentation="https://docs.churchcrm.io/installation/docker" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.version="${CHURCHCRM_VERSION}" \
       org.opencontainers.image.description="ChurchCRM with Apache (includes release code)"
 
 EXPOSE 8080
@@ -84,6 +89,8 @@ EXPOSE 8080
 # Install provenance only: read once at install time and stamped into config
 # as sInstallSource (see TelemetryService). Not application configuration.
 ENV CHURCHCRM_INSTALL_SOURCE=docker
+# The in-app updater is off in a container: the image is the update.
+ENV CHURCHCRM_CONTAINER=1
 
 # Install only runtime libraries (no dev headers, no build toolchain)
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -132,6 +139,9 @@ RUN rm -rf apache && \
     mkdir -p /var/lib/churchcrm && chown www-data:www-data /var/lib/churchcrm
 
 USER www-data
+# `GET /` answers a redirect to sign-in or setup; curl without -L counts that as up.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
+    CMD curl -fsS -o /dev/null http://127.0.0.1:8080/ || exit 1
 ENTRYPOINT ["churchcrm-entrypoint"]
 CMD ["apache2-foreground"]
 

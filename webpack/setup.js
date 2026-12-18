@@ -704,6 +704,22 @@ window.moment = moment;
           document.getElementById("db-version-message").textContent = response.databaseWarning;
           document.getElementById("db-version-warning").classList.remove("d-none");
         }
+        if (response?.htaccessWarning) {
+          document.getElementById("htaccess-message").textContent = response.htaccessWarning;
+          document.getElementById("htaccess-files").replaceChildren(
+            ...(response.htaccessFailures ?? []).map((file) => {
+              const item = document.createElement("li");
+              const code = document.createElement("code");
+              code.textContent = file;
+              item.append(code);
+              return item;
+            }),
+          );
+          document.getElementById("htaccess-warning").classList.remove("d-none");
+          document.getElementById("setup-complete-title").classList.add("d-none");
+          document.getElementById("setup-incomplete-title").classList.remove("d-none");
+          document.getElementById("setup-status-icon").className = "fa-solid fa-triangle-exclamation text-warning";
+        }
         $("#continue-to-login")
           .off("click")
           .on("click", () => {

@@ -13529,6 +13529,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Forbidden — Admin role required, or the CSRF token is missing'
+        '409':
+          description: 'This installation runs in a container; update by replacing the image'
       security:
         -
           ApiKeyAuth: []
@@ -13558,6 +13560,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Forbidden — Admin role required, or the CSRF token is missing'
+        '409':
+          description: 'This installation runs in a container; update by replacing the image'
         '500':
           description: 'Error applying upgrade'
       security:

@@ -24,6 +24,17 @@ class UpgradeService
 {
     private const ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
 
+    /** A container updates by replacing the image, never in place. The image sets CHURCHCRM_CONTAINER=1; a database moved to a native host does not have it. */
+    public static function isContainerInstall(): bool
+    {
+        $value = getenv('CHURCHCRM_CONTAINER');
+        if (!is_string($value)) {
+            $value = $_SERVER['CHURCHCRM_CONTAINER'] ?? $_ENV['CHURCHCRM_CONTAINER'] ?? '';
+        }
+
+        return trim((string) $value) === '1';
+    }
+
     public static function upgradeDatabaseVersion(?bool $oneScriptPerRequest = null, bool $runHeldCutover = false): bool
     {
         $logger = LoggerUtils::getAppLogger();
