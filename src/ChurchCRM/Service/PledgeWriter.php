@@ -107,7 +107,7 @@ final class PledgeWriter
 
         /** @var Pledge[] $rows */
         $rows = [];
-        $groupKey = $con->transaction(function () use ($input, $con, $historical, &$rows): string {
+        $groupKey = $con->transaction(function () use ($input, $con, &$rows, $historical): string {
             $this->resolveDonor($input, $con);
             self::requireGiver($input);
             if ($input->type === Pledge::TYPE_PAYMENT && $input->depositId !== null && !$historical) {
