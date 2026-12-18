@@ -32,7 +32,7 @@ describe("An administrator sees what else removing an import batch deletes", () 
             expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
         });
         cy.get("#csvFile").selectFile({
-            contents: Cypress.Buffer.from(`FirstName,LastName\nImported,${lastName}\n`),
+            contents: Cypress.Buffer.from(`FirstName,LastName,FamilyID\nImported,${lastName},1\n`),
             fileName,
             mimeType: "text/csv",
         }, { force: true });
