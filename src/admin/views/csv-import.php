@@ -218,6 +218,27 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
     </div>
+    <?php if (!$rosterImport): ?>
+    <div class="card-body d-none" id="summary-unused-values">
+        <div class="alert alert-warning" role="status" id="summary-unused-notice"></div>
+        <h4><?= gettext('Values Not Imported') ?></h4>
+        <p><?= gettext('These values were not imported. Correct them in your file, then import the corrected rows again.') ?></p>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col"><?= gettext('CSV Row') ?></th>
+                        <th scope="col"><?= gettext('Name') ?></th>
+                        <th scope="col"><?= gettext('Field') ?></th>
+                        <th scope="col"><?= gettext('Value') ?></th>
+                        <th scope="col"><?= gettext('Problem') ?></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    <?php endif; ?>
     <div class="card-footer">
         <a href="#" class="btn btn-primary me-2" id="summary-check-import" data-batch-url="<?= SystemURLs::getRootPath() ?>/admin/import/batches/">
             <i class="fa-solid fa-list-check me-2"></i><?= gettext('Check Import') ?>

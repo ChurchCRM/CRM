@@ -56,7 +56,7 @@ $blocked = $review === [] || $review['problems'] !== [] || $problems !== [];
             ],
             'monetaryOnly' => [
                 'label' => gettext('All included rows are monetary gifts with no advantage.'),
-                'help' => gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.'),
+                'help' => gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.') . ' ' . gettext('Leave this unticked if any gift came with one, or was goods, shares or services rather than money.'),
             ],
             'receivedDatesVerified' => [
                 'label' => gettext('Payment dates reflect gift-received dates, including documented mailed-check postmark treatment.'),
