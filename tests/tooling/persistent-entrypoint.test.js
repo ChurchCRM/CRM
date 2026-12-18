@@ -221,6 +221,26 @@ test('custom portal themes on the disk are linked beside the shipped themes', { 
     assert.equal(run().status, 0);
 });
 
+test('a theme removed from the disk loses its link and other links stay', { skip }, (t) => {
+    const { app, data, run } = fixture(t);
+    fs.mkdirSync(path.join(app, 'Include', 'themes'), { recursive: true });
+    fs.mkdirSync(path.join(data, 'themes', 'parish'), { recursive: true });
+    assert.equal(run().status, 0);
+    fs.symlinkSync(path.join(app, 'missing'), path.join(app, 'Include', 'themes', 'unmanaged'));
+    fs.rmSync(path.join(data, 'themes', 'parish'), { recursive: true });
+    assert.equal(run().status, 0);
+    assert.equal(fs.lstatSync(path.join(app, 'Include', 'themes', 'parish'), { throwIfNoEntry: false }), undefined);
+    assert.ok(fs.lstatSync(path.join(app, 'Include', 'themes', 'unmanaged')).isSymbolicLink());
+});
+
+test('the signature folder links to the folder TaxSignatureService follows', () => {
+    const service = fs.readFileSync(path.join(__dirname, '../../src/ChurchCRM/Service/TaxSignatureService.php'), 'utf8');
+    const script = fs.readFileSync(path.join(__dirname, '../../docker/apache/persistent-entrypoint.sh'), 'utf8');
+    const data = script.match(/^data=(\S+)$/m)[1];
+    assert.match(script, /Images\/TaxSignatures:TaxSignatures/);
+    assert.match(service, new RegExp(`CONTAINER_DIRECTORY = '${data}/TaxSignatures';`));
+});
+
 test('a custom theme named like a shipped theme is refused', { skip }, (t) => {
     const { app, data, run } = fixture(t);
     fs.mkdirSync(path.join(app, 'Include', 'themes', 'default'), { recursive: true });

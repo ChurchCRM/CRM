@@ -240,11 +240,15 @@ The full guide — backup and restore, upgrade paths and the traps worth knowing
 is at <https://docs.churchcrm.io/installation/docker>.
 
 `production/backup.sh` backs up the database, photos, giving-statement signature,
-church logo, letterhead and Canadian receipt archive into one folder with
-checksums. `production/restore.sh FOLDER` checks that whole backup — checksums,
-archives, a trial load into a scratch database, and its version against the web
-image — before it replaces anything. It then stops the web service, saves the
-live data, and restores. It adds receipts and never deletes one.
+Canadian receipt archive, custom Member Portal themes, community plugins, church
+logo and letterhead into one folder with checksums. `production/restore.sh FOLDER`
+checks that whole backup — checksums, archives, a trial load into a scratch
+database, the folders its settings name, and its version against the web image
+Compose will start — before it replaces anything. It then stops the web service,
+saves the live data, restores, and starts the web service, stopping it again
+unless it answers with the sign-in page. It adds receipts and never deletes one; a receipt issued
+after the backup reopens its year in the receipt register until the register
+records it. One restore runs at a time.
 
 [`DOCKER_RELEASE.md`](DOCKER_RELEASE.md) covers the release engineering side:
 how the workflow builds and publishes, and the one-time DockerHub credentials.

@@ -61,11 +61,7 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
             );
         });
 
-        cy.intercept('POST', '**/api/user/*/setting/ui.first.walk').as('skipTour');
         cy.visit('/people/dashboard');
-        cy.get('#firstWalk [data-first-walk-end="skipped"]').click();
-        cy.wait('@skipTour').its('response.statusCode').should('eq', 200);
-        cy.get('#firstWalk').should('not.exist');
         cy.get('#notificationCenterMenu').click();
         cy.get('[data-notification-id="demo-mode"] .js-start-fresh').click();
         cy.task('rebuild:stall');

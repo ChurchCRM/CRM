@@ -69,6 +69,14 @@ elif [ -d "$data" ] && [ -w "$data" ] && [ -w "$app/Images" ]; then
 fi
 
 # Custom Member Portal themes live on the data disk; the shipped ones stay in the image.
+# A theme a restore removed from the disk leaves no link behind.
+for link in "$app"/Include/themes/*; do
+    if [ -L "$link" ] && [ ! -e "$link" ]; then
+        case $(readlink "$link") in
+            "$data"/themes/*) rm -f "$link" ;;
+        esac
+    fi
+done
 for theme in "$data"/themes/*/; do
     [ -d "$theme" ] || continue
     name=$(basename "$theme")

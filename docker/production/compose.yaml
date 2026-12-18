@@ -65,7 +65,9 @@ services:
       # a replaced or upgraded container keeps the install and the setup
       # wizard stays closed. Needs a 7.9.0 or later image; older images ignore
       # these. Keep Include/Config.php unmounted: a read-only bind mount there
-      # stops the container from starting. The values match the db service,
+      # stops the container from starting. An image before 7.9.0 instead needs
+      # the Config.php of the installation it ran, mounted there (restore.sh
+      # checks). The values match the db service,
       # so the database credentials live only in .env.
       CHURCHCRM_DB_HOST: db
       CHURCHCRM_DB_NAME: ${CHURCHCRM_DB_NAME:?set CHURCHCRM_DB_NAME in .env}

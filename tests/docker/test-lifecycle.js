@@ -171,7 +171,7 @@ async function main() {
     check('backup.sh succeeds on the shipped stack', backup.status === 0, backup.stderr);
     const sums = fs.existsSync(path.join(directory, 'backups/gate/SHA256SUMS'))
         ? fs.readFileSync(path.join(directory, 'backups/gate/SHA256SUMS'), 'utf8') : '';
-    for (const file of ['database.sql', 'person-photos.tar.gz', 'family-photos.tar.gz', 'tax-signatures.tar.gz', 'receipts.tar.gz',
+    for (const file of ['database.sql', 'person-photos.tar.gz', 'family-photos.tar.gz', 'tax-signatures.tar.gz', 'receipts.tar.gz', 'themes.tar.gz', 'community-plugins.tar.gz',
         'church-images/church-logo.png', 'church-images/church-letterhead.png']) {
         check(`the backup holds ${file}`, sums.includes(` ${file}`) || sums.includes(`  ${file}`));
     }

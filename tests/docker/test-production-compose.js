@@ -93,6 +93,9 @@ async function assertSetupClosed(label) {
         if (location.includes('/setup') || (page === 'setup/' && response.status === 200)) {
             throw new Error(`${label}: GET /${page} answered ${response.status} ${location}; the setup wizard is open`);
         }
+        if (servesApp && page === '' && response.status >= 500) {
+            throw new Error(`${label}: GET / answered ${response.status}; the app does not serve its root`);
+        }
         console.log(`${label}: GET /${page} answered ${response.status} ${location}`);
     }
     if (servesApp) {
