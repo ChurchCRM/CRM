@@ -1,0 +1,8 @@
+{
+  "queued emails for these families": [
+    "src/ChurchCRM/Service/ImportBatchService.php:356"
+  ],
+  "queued emails for these people": [
+    "src/ChurchCRM/Service/ImportBatchService.php:375"
+  ]
+}

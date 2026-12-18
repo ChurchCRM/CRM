@@ -289,14 +289,16 @@ describe("Admin import batches", () => {
 
                 cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
                 cy.visit(batchPage);
-                batchRow(fileName).contains("Review Batch").click();
+                batchRow(fileName).contains("Check Import").click();
                 cy.contains("button", "Remove Import Batch").click();
+                cy.get(".bootbox-confirm .bootbox-accept").click();
                 cy.get('[role="alert"]').should("contain.text", `${refusedPrefix}pledges for these families.`);
                 cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(pledgeKey)}`, null, 200);
                 cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
                 cy.visit(batchPage);
-                batchRow(fileName).contains("Review Batch").click();
+                batchRow(fileName).contains("Check Import").click();
                 cy.contains("button", "Remove Import Batch").click();
+                cy.get(".bootbox-confirm .bootbox-accept").click();
                 cy.location("pathname", { timeout: 120000 }).should("match", /\/admin\/import\/batches$/);
                 cy.contains('[role="alert"]', "Import batch removed.").should("be.visible");
                 cy.contains("#importBatches tbody th", fileName).should("not.exist");

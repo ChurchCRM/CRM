@@ -332,8 +332,8 @@ final class ImportBatchService
         $roleListIds = array_values(array_unique(array_column($records['group_roles']->getPrimaryKeys(false), 0)));
         $blockers = [];
 
-        // Email history names the person or family the message was sent to and
-        // cascades when that record is deleted. It is not a live dependency.
+        // Sent or failed email history cascades when a person or family is
+        // deleted, but queued/sending composer emails are live work and block removal.
         if ($familyIds !== []) {
             self::recordBlocker(
                 $blockers,
@@ -350,6 +350,11 @@ final class ImportBatchService
                 self::outsideBatch(PledgeQuery::create()->filterByFamId($familyIds)->filterByPledgeOrPayment('Payment'), $id)->exists($connection),
                 gettext('payments for these families')
             );
+            self::recordBlocker(
+                $blockers,
+                EmailLogQuery::create()->filterByFamId($familyIds)->filterByStatus(['queued', 'sending'])->exists($connection),
+                gettext('queued emails for these families')
+            );
         }
 
         if ($personIds !== []) {
@@ -363,6 +368,11 @@ final class ImportBatchService
                 EventQuery::create()->filterByPrimaryContactPersonId($personIds)->exists($connection)
                     || EventQuery::create()->filterBySecondaryContactPersonId($personIds)->exists($connection),
                 gettext('events that list these people as a contact')
+            );
+            self::recordBlocker(
+                $blockers,
+                EmailLogQuery::create()->filterByPerId($personIds)->filterByStatus(['queued', 'sending'])->exists($connection),
+                gettext('queued emails for these people')
             );
         }
 
