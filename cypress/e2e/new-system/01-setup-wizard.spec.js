@@ -227,7 +227,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('.setup-check-confirmation').should('be.visible').and('contain.text', 'Release check');
             cy.get('@setupPost.all').should('have.length', 0);
             cy.get('.setup-check-confirmation .bootbox-accept').click();
-            cy.wait('@setupPost').its('request.body.FAILED_SYSTEM_CHECKS').should('deep.equal', ['Release check']);
+            cy.wait('@setupPost').its('request.body.FAILED_SYSTEM_CHECKS').should('deep.equal', ['release-check']);
         });
 
         it('should show advanced settings collapsed by default on configure step', () => {
@@ -461,7 +461,7 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('stops install when the database is older than the minimum', () => {
-            const message = 'Your database (MySQL 5.7.44) is older than ChurchCRM can install or upgrade. Move it to MySQL 8.0 or newer, or MariaDB 10.6 or newer, first. ChurchCRM left the database unchanged.';
+            const message = 'Your database (MySQL 5.7.44) is older than ChurchCRM can install or upgrade. Move it to MySQL 8.0 or newer, or MariaDB 10.6 or newer, first. ChurchCRM left the database unchanged. Ask your host for MySQL 8.4+ or MariaDB 10.11+, the recommended versions.';
             cy.intercept('POST', /\/setup\/?$/, {
                 valid: true,
                 correct: false,
@@ -497,10 +497,34 @@ describe('01 - Setup Wizard', () => {
             cy.wait('@setupPost');
             cy.get('#setupModal').should('be.visible');
             cy.contains('#setupModal', 'Installation Complete!').should('be.visible');
+            cy.get('#htaccess-warning').should('not.be.visible');
             cy.get('#db-version-warning').should('be.visible');
             cy.get('#db-version-message').should('contain.text', 'MySQL 8.0.36').and('contain.text', 'security risk');
             cy.get('#setupModal input[type="checkbox"]').should('not.exist');
             cy.get('@setupPost.all').should('have.length', 1);
+        });
+
+        it('tells the installer when the .htaccess rewrite rules could not be saved', () => {
+            const htaccessWarning = 'ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file.';
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: true,
+                htaccessFailures: ['.htaccess', 'api/.htaccess'],
+                htaccessWarning,
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#setupModal').should('be.visible');
+            cy.contains('#setupModal', 'Installation Not Finished').should('be.visible');
+            cy.get('#setup-complete-title').should('not.be.visible');
+            cy.get('#htaccess-warning').should('be.visible');
+            cy.get('#htaccess-message').should('have.text', htaccessWarning);
+            cy.get('#htaccess-files li').should('have.length', 2)
+                .first().should('have.text', '.htaccess');
+            cy.get('#htaccess-files li').last().should('have.text', 'api/.htaccess');
         });
 
         it('switches the wizard language and keeps the installer’s entries', () => {
@@ -610,7 +634,7 @@ describe('01 - Setup Wizard', () => {
             cy.intercept('GET', '**/setup/SystemFilesystemCheck*', (request) => {
                 request.continue((response) => {
                     const prerequisite = response.body.find((check) => check.Name === failedCheck);
-                    expect(prerequisite).to.include({ Satisfied: true, Soft: false });
+                    expect(prerequisite).to.include({ Id: 'images-family-writable', Satisfied: true, Soft: false });
                     prerequisite.Satisfied = false;
                     response.send({ body: response.body });
                 });
@@ -629,7 +653,8 @@ describe('01 - Setup Wizard', () => {
             cy.get('.setup-check-confirmation .bootbox-accept').click();
             
             cy.wait('@setupPost').should(({ request, response }) => {
-                expect(request.body.FAILED_SYSTEM_CHECKS).to.deep.equal([failedCheck]);
+                // The modal shows the Spanish name; the server gets the fixed id.
+                expect(request.body.FAILED_SYSTEM_CHECKS).to.deep.equal(['images-family-writable']);
                 expect(response.body.correct).to.eq(true);
             });
 

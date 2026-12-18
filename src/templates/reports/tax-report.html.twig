@@ -92,6 +92,15 @@
               {% if family.show_given_by %}<td>{{ gift.given_by }}</td>{% endif %}
               <td class="right">{{ gift.amount }}</td>
             </tr>
+            {% for part in gift.parts|default([]) %}
+              <tr class="muted">
+                <td></td>
+                <td style="padding-left: 4mm;">{{ part.fund }}</td>
+                <td></td>
+                {% if family.show_given_by %}<td></td>{% endif %}
+                <td class="right">{{ part.amount }}</td>
+              </tr>
+            {% endfor %}
           {% endfor %}
         </tbody>
       </table>

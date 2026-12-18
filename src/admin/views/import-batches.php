@@ -160,7 +160,26 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                 <?php } ?>
             </div>
             <div class="card-footer">
-                <form method="post" class="btn-list"<?php if ($removing !== []) { ?> data-confirm="<?= InputUtils::escapeAttribute(sprintf(gettext('Delete what the import of %1$s created? %2$s. This cannot be undone.'), $batch->getSourceFile(), implode(', ', $removing))) ?>"<?php } ?>>
+                <?php
+                $confirmMessage = '';
+                if ($removing !== []) {
+                    $extraParts = [];
+                    if ($extra['logins'] !== []) {
+                        $extraParts[] = gettext('Login Accounts') . ': ' . count($extra['logins']);
+                    }
+                    if ($extra['customValues'] > 0) {
+                        $extraParts[] = gettext('Custom Field Values') . ': ' . (int) $extra['customValues'];
+                    }
+                    if ($extra['properties'] > 0) {
+                        $extraParts[] = gettext('Property Assignments') . ': ' . (int) $extra['properties'];
+                    }
+                    $confirmMessage = sprintf(gettext('Delete what the import of %1$s created? %2$s. This cannot be undone.'), $batch->getSourceFile(), implode(', ', $removing));
+                    if ($extraParts !== []) {
+                        $confirmMessage .= ' ' . gettext('Removing these people and families also deletes data added after the import.') . ' ' . implode(', ', $extraParts) . '.';
+                    }
+                }
+                ?>
+                <form method="post" class="btn-list"<?php if ($confirmMessage !== '') { ?> data-confirm="<?= InputUtils::escapeAttribute($confirmMessage) ?>"<?php } ?>>
                     <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
                     <input type="hidden" name="confirmation" value="<?= InputUtils::escapeAttribute($verification['confirmation']) ?>">
                     <a class="btn" href="<?= $url ?>"><?= gettext('Back') ?></a>

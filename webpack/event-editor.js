@@ -8,6 +8,7 @@
 import { confirmAction } from "./common/confirm-action";
 import { renderInlineError } from "./common/inline-error";
 import { deleteEvent, renderEventEditor, saveEvent, toWallClockString } from "./event-form.js";
+import { getGroups } from "./groups/group-api";
 import { escapeHtml } from "./utils/escape-html";
 
 const CRMRoot = window.CRM.root;
@@ -38,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const fetches = [
     fetchJSON(`${CRMRoot}/api/calendars`, { Calendars: [] }),
     fetchJSON(`${CRMRoot}/api/events/types`, { EventTypes: [] }),
-    fetchJSON(`${CRMRoot}/api/groups/`, []),
+    Promise.resolve(getGroups({ suppressErrorDialog: true })).catch(() => []),
   ];
   if (cfg.eventId > 0) {
     fetches.unshift(fetchJSON(`${CRMRoot}/api/events/${cfg.eventId}`, null));

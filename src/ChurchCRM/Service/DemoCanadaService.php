@@ -1,0 +1,312 @@
+<?php
+
+namespace ChurchCRM\Service;
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptQuery;
+use ChurchCRM\model\ChurchCRM\Deposit;
+use ChurchCRM\model\ChurchCRM\DepositQuery;
+use ChurchCRM\model\ChurchCRM\DonationFundQuery;
+use ChurchCRM\model\ChurchCRM\Family;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\Pledge;
+use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Utils\FiscalYearUtils;
+use DateTimeImmutable;
+use RuntimeException;
+
+/**
+ * The Canada profile of the demo: a Canadian congregation configured for official
+ * receipts, donor families giving in CAD across the last full calendar year, the
+ * year's receipts issued, and one receipt replaced so the register shows a chain.
+ * It runs after the standard demo import and is safe to run again.
+ */
+final class DemoCanadaService
+{
+    public const PROFILE = 'canada';
+
+    private const REGISTRATION = '119000001RR0001';
+    private const DEPOSIT_COMMENT = 'Demo Canadian offering';
+    // Above every envelope the standard demo generator assigns (1000 + person number).
+    private const ENVELOPE_BASE = 900001;
+    private const FUNDS =['General Fund', 'Missions & Outreach', 'Building Fund'];
+    private const REPLACEMENT_REASON = 'A December gift was recorded after the receipt was issued.';
+
+    /** [family, head first name, spouse first name, street, city, province, postal code] */
+    private const DONORS = [
+        ['Tremblay', 'Marc', 'Sophie', '214 Rideau Street', 'Ottawa', 'ON', 'K1N 5X8'],
+        ['MacDonald', 'Ian', 'Fiona', '58 Bank Street', 'Ottawa', 'ON', 'K1P 5N2'],
+        ['Singh', 'Harpreet', 'Jaspreet', '902 Bloor Street West', 'Toronto', 'ON', 'M6G 1L6'],
+        ['Nguyen', 'Linh', 'Thanh', '77 Queen Street East', 'Toronto', 'ON', 'M5C 1S1'],
+        ['Roy', 'Étienne', 'Camille', '1450 Rue Sainte-Catherine', 'Gatineau', 'QC', 'J8X 2Y5'],
+        ['Campbell', 'Robert', 'Alison', '312 Main Street', 'Winnipeg', 'MB', 'R3B 1B2'],
+        ['Chen', 'Wei', 'Mei', '4821 Granville Street', 'Vancouver', 'BC', 'V6C 1V3'],
+        ['Okafor', 'Chidi', 'Ngozi', '36 King Street North', 'Waterloo', 'ON', 'N2J 2W9'],
+        ['Fraser', 'Duncan', 'Heather', '119 Water Street', 'St. John\'s', 'NL', 'A1C 1A6'],
+        ['Gagnon', 'Luc', 'Isabelle', '640 Boulevard Charest Est', 'Quebec City', 'QC', 'G1K 3J1'],
+    ];
+
+    public function configure(): void
+    {
+        $values = [
+            'sDefaultCity' => 'Ottawa',
+            'sDefaultState' => 'ON',
+            'sDefaultCountry' => 'Canada',
+            'iChurchLatitude' => '45.4215',
+            'iChurchLongitude' => '-75.6972',
+            'sTimeZone' => 'America/Toronto',
+            'sChurchName' => 'Maple Grove Community Church',
+            'sChurchAddress' => '100 Elgin Street',
+            'sChurchCity' => 'Ottawa',
+            'sChurchState' => 'ON',
+            'sChurchZip' => 'K2P 1L4',
+            'sChurchCountry' => 'Canada',
+            'sChurchPhone' => '613 555 0142',
+            'sChurchEmail' => 'demo@churchcrm.io',
+            'sTaxSigner' => 'Treasurer Anne Lavoie',
+            'sCharityLegalName' => 'Maple Grove Community Church (fictional demo charity)',
+            'sCharityRegisteredAddress' => '100 Elgin Street, Ottawa, ON K2P 1L4',
+            'sCharityRegistrationNumber' => self::REGISTRATION,
+            'sReceiptIssueLocality' => 'Ottawa, Ontario',
+            'sCurrencySymbol' => '$',
+            'plugin.holidays.countries' => 'CAN',
+            'sCanadianReceiptArchivePath' => sys_get_temp_dir() . '/churchcrm-demo-receipts',
+        ];
+        foreach ($values as $name => $value) {
+            SystemConfig::setValue($name, $value);
+        }
+        if (!TaxSignatureService::hasUploaded()) {
+            TaxSignatureService::setImageFromBase64('data:image/png;base64,' . base64_encode(self::signaturePng()));
+        }
+    }
+
+    /**
+     * Creates the donor families and their giving for the last full calendar year, then
+     * issues their official receipts and replaces one.
+     *
+     * @return array{canadianFamilies: int, canadianPayments: int, receipts: int, replacements: int}
+     */
+    public function importDonors(DateTimeImmutable $today): array
+    {
+        $year = (int) $today->format('Y') - 1;
+        $funds = $this->funds();
+        $counts = ['canadianFamilies' => 0, 'canadianPayments' => 0, 'receipts' => 0, 'replacements' => 0];
+
+        $families = [];
+        foreach (self::DONORS as $index => $donor) {
+            [$family, $created] = $this->family($donor, $index);
+            $families[$family->getId()] = $family;
+            $counts['canadianFamilies'] += $created ? 1 : 0;
+        }
+
+        $deposits = [];
+        foreach ($families as $familyId => $family) {
+            foreach ($this->gifts((int) $family->getEnvelope()) as $month => $amounts) {
+                $groupKey = hash('sha256', 'demo canada|' . $family->getEnvelope() . '|' . $year . '|' . $month);
+                if (PledgeQuery::create()->filterByGroupKey($groupKey)->count() > 0) {
+                    continue;
+                }
+                $deposits[$month] ??= $this->deposit($year, $month);
+                $counts['canadianPayments'] += $this->pay($family, $deposits[$month], $funds, $amounts, $year, $month, $groupKey);
+            }
+        }
+
+        $ids = array_keys($families);
+        $pending = array_values(array_filter($ids, static fn (int $id): bool => CanadianDonationReceiptQuery::create()->filterByFamId($id)->filterByYear($year)->count() === 0));
+        if ($pending !== []) {
+            if (!CanadianDonationReceiptService::isYearReconciled($year)) {
+                CanadianDonationReceiptService::reconcileYear($year, 'Demo data: no receipts were made outside the register.');
+            }
+            $input = $this->receiptInput($year, $pending);
+            foreach (CanadianDonationReceiptService::issue($input, hash('sha256', "demo canada issue|$year")) as $result) {
+                if (!$result['ok']) {
+                    throw new RuntimeException($result['name'] . ': ' . $result['message']);
+                }
+                $counts['receipts']++;
+            }
+            $counts['replacements'] += $this->replaceOne($year, $ids[0], $families[$ids[0]], $funds, $deposits[12] ?? $this->deposit($year, 12));
+        }
+
+        return $counts;
+    }
+
+    private function replaceOne(int $year, int $familyId, Family $family, array $funds, Deposit $deposit): int
+    {
+        $receipt = CanadianDonationReceiptQuery::create()->filterByFamId($familyId)->filterByYear($year)->findOne();
+        if ($receipt === null) {
+            return 0;
+        }
+        $this->pay($family, $deposit, $funds, [self::FUNDS[0] => 7500], $year, 12, hash('sha256', 'demo canada late|' . $family->getEnvelope() . '|' . $year));
+        $input = $this->receiptInput($year, [$familyId], (int) $receipt->getId()) + ['reason' => self::REPLACEMENT_REASON];
+        $result = CanadianDonationReceiptService::replace((int) $receipt->getId(), $input, hash('sha256', "demo canada replace|$year|$familyId"));
+        if (!$result['ok']) {
+            throw new RuntimeException($result['message']);
+        }
+
+        return 1;
+    }
+
+    /**
+     * The acknowledgements a treasurer ticks in the receipt review, filled in for the demo donors.
+     *
+     * @param int[] $familyIds
+     */
+    private function receiptInput(int $year, array $familyIds, ?int $ignoreReceiptId = null): array
+    {
+        $input = ['calendarYear' => (string) $year, 'family' => array_map('strval', $familyIds),
+            'signerAuthorized' => '1', 'monetaryOnly' => '1', 'receivedDatesVerified' => '1',
+            'donorNames' => [], 'donorVerified' => [], 'mixedDonors' => [], 'snapshot' => []];
+        $review = GivingStatementService::canadianReview(['year' => $year, 'familyIds' => $familyIds], $ignoreReceiptId);
+        foreach ($review as $row) {
+            $input['donorNames'][$row['id']] = $row['suggestedName'];
+            $input['donorVerified'][$row['id']] = '1';
+            $input['mixedDonors'][$row['id']] = 'no';
+            $input['snapshot'][$row['id']] = $row['snapshot'];
+        }
+
+        return $input;
+    }
+
+    /** @return array<string, int> fund name → fund ID */
+    private function funds(): array
+    {
+        $funds = [];
+        foreach (DonationFundQuery::create()->filterByName(self::FUNDS)->find() as $fund) {
+            $funds[$fund->getName()] = (int) $fund->getId();
+        }
+        $missing = array_diff(self::FUNDS, array_keys($funds));
+        if ($missing !== []) {
+            throw new RuntimeException('Missing demo donation funds: ' . implode(', ', $missing));
+        }
+
+        return $funds;
+    }
+
+    /** @return array{0: Family, 1: bool} the family and whether this call created it */
+    private function family(array $donor, int $index): array
+    {
+        [$name, $head, $spouse, $street, $city, $province, $postal] = $donor;
+        $externalId = sprintf('CA-F-%03d', $index + 1);
+        $family = FamilyQuery::create()->filterByExternalId($externalId)->findOne();
+        if ($family !== null) {
+            return [$family, false];
+        }
+
+        $envelope = self::ENVELOPE_BASE + $index;
+        $family = (new Family())
+            ->setExternalId($externalId)
+            ->setName($name)
+            ->setAddress1($street)
+            ->setCity($city)
+            ->setState($province)
+            ->setZip($postal)
+            ->setCountry('Canada')
+            ->setEnvelope($envelope)
+            ->setDateEntered(new DateTimeImmutable('-3 years'));
+        $family->save();
+
+        foreach ([[$head, 1, 1], [$spouse, 2, 2]] as $slot => [$first, $role, $gender]) {
+            $person = (new Person())
+                ->setExternalId(sprintf('CA-P-%03d-%d', $index + 1, $slot + 1))
+                ->setFamId($family->getId())
+                ->setFirstName($first)
+                ->setLastName($name)
+                ->setFmrId($role)
+                ->setGender($gender)
+                ->setEmail(strtolower(sprintf('%s.%s.%d@example.org', iconv('UTF-8', 'ASCII//TRANSLIT', $first), iconv('UTF-8', 'ASCII//TRANSLIT', $name), $index + 1)))
+                ->setDateEntered(new DateTimeImmutable('-3 years'));
+            $person->save();
+        }
+
+        return [$family, true];
+    }
+
+    /**
+     * One donor's gifts by month: fund name → cents. Weekly-style givers give monthly here so a
+     * receipt lists twelve dated gifts; a few donors also give to a second fund.
+     *
+     * @return array<int, array<string, int>>
+     */
+    private function gifts(int $envelope): array
+    {
+        $base = 4000 + (($envelope * 37) % 11) * 2500;
+        $gifts = [];
+        foreach (range(1, 12) as $month) {
+            $amounts = [self::FUNDS[0] => $base + ($month % 3) * 500];
+            if ($envelope % 3 === 0 && $month % 2 === 0) {
+                $amounts[self::FUNDS[1]] = 2500;
+            }
+            if ($envelope % 4 === 0 && $month === 6) {
+                $amounts[self::FUNDS[2]] = 15000;
+            }
+            $gifts[$month] = $amounts;
+        }
+
+        return $gifts;
+    }
+
+    private function deposit(int $year, int $month): Deposit
+    {
+        $date = $this->giftDate($year, $month);
+        $deposit = DepositQuery::create()->filterByComment(self::DEPOSIT_COMMENT)->filterByDate($date)->findOne();
+        if ($deposit === null) {
+            $deposit = new Deposit();
+            $deposit->setDate($date)->setComment(self::DEPOSIT_COMMENT)->setType('Bank')->setClosed(true)->save();
+        }
+
+        return $deposit;
+    }
+
+    private function giftDate(int $year, int $month): string
+    {
+        return sprintf('%04d-%02d-%02d', $year, $month, 10);
+    }
+
+    /** @param array<string, int> $amounts fund name → cents */
+    private function pay(Family $family, Deposit $deposit, array $funds, array $amounts, int $year, int $month, string $groupKey): int
+    {
+        $date = $this->giftDate($year, $month);
+        $saved = 0;
+        foreach ($amounts as $fund => $cents) {
+            (new Pledge())
+                ->setFamId($family->getId())
+                ->setFundId($funds[$fund])
+                ->setFyId(FiscalYearUtils::getFiscalYearIdForDate($date))
+                ->setDate($date)
+                ->setPledgeOrPayment('Payment')
+                ->setGroupKey($groupKey)
+                ->setMethod('CHECK')
+                ->setDepId($deposit->getId())
+                ->setAmount($cents / 100)
+                ->setNondeductible(0)
+                ->save();
+            $saved++;
+        }
+
+        return $saved;
+    }
+
+    /** A small handwritten-looking stroke: the receipts need a signature image, not a real one. */
+    private static function signaturePng(): string
+    {
+        $image = imagecreatetruecolor(400, 120);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagefill($image, 0, 0, imagecolorallocatealpha($image, 255, 255, 255, 127));
+        $ink = imagecolorallocate($image, 20, 40, 120);
+        imagesetthickness($image, 3);
+        $previous = [20, 80];
+        for ($x = 20; $x <= 380; $x += 4) {
+            $y = (int) round(70 + 28 * sin($x / 14) * cos($x / 53) - ($x / 40));
+            imageline($image, $previous[0], $previous[1], $x, $y, $ink);
+            $previous = [$x, $y];
+        }
+        ob_start();
+        imagepng($image);
+        $bytes = (string) ob_get_clean();
+        imagedestroy($image);
+
+        return $bytes;
+    }
+}
