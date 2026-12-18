@@ -84,7 +84,30 @@ try {
     Assert::same($first, $rows());
     Assert::same([], $hooks);
 
-    // The same households, funds and day give the same gifts.
+    // A family's own payment on a Sunday stands in for its demo offering: the reload neither moves its
+    // fiscal year nor files that Sunday's demo offerings in its deposit.
+    $sunday = $db->query("SELECT MIN(plg_date) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment'")->fetchColumn();
+    $family = (int) $db->query("SELECT MIN(plg_FamID) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment' AND plg_date = '$sunday'")->fetchColumn();
+    $offered = (int) $db->query("SELECT COUNT(DISTINCT plg_FamID) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment' AND plg_date = '$sunday'")->fetchColumn();
+    Assert::true($offered > 1);
+    $db->exec("DELETE FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment' AND plg_date = '$sunday'");
+    $db->exec("DELETE FROM deposit_dep WHERE dep_Date = '$sunday'");
+    $db->exec("INSERT INTO deposit_dep (dep_ID, dep_Date, dep_Comment, dep_Closed, dep_Type) VALUES (900, '$sunday', 'Counted by the treasurer', 0, 'Bank')");
+    $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_FYID, plg_date, plg_amount, plg_method, plg_PledgeOrPayment, plg_fundID, plg_depID, plg_NonDeductible, plg_GroupKey)
+        VALUES ($family, 1, '$sunday', 75.00, 'CASH', 'Payment', 1, 900, 0, 'treasurer-entry')");
+    $reload = $import();
+    Assert::same([0, 1], [$reload['pledges'], $reload['deposits']]);
+    Assert::true($reload['payments'] > 0);
+    Assert::same(
+        [['plg_FYID' => 1, 'plg_depID' => 900, 'plg_GroupKey' => 'treasurer-entry']],
+        $db->query("SELECT plg_FYID, plg_depID, plg_GroupKey FROM pledge_plg WHERE plg_FamID = $family AND plg_date = '$sunday' AND plg_PledgeOrPayment = 'Payment'")->fetchAll(PDO::FETCH_ASSOC),
+    );
+    Assert::same(['1', '0'], [
+        (string) $db->query('SELECT COUNT(*) FROM pledge_plg WHERE plg_depID = 900')->fetchColumn(),
+        (string) $db->query('SELECT dep_Closed FROM deposit_dep WHERE dep_ID = 900')->fetchColumn(),
+    ]);
+
+
     $db->exec('DELETE FROM pledge_plg');
     $db->exec('DELETE FROM deposit_dep');
     $db->exec('DELETE FROM finance_audit_faud');
