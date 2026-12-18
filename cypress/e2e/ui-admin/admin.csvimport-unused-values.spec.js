@@ -48,6 +48,7 @@ describe("People import reports values it could not use", () => {
             `7001,Clara,${lastName},Space Captain,not-a-date,Female,Head of Household,101,2020-01-15`,
             `7001,David,${lastName},Member,1980-05-12,Unknownish,Leader,7B,soon`,
             `7002,Eve,${lastName},Member,1990-01-01,Female,Spouse,55,2019-06-01`,
+            `7004,Grace,${lastName},Member,1990-01-01,Female,Head of Household,8388608,2019-06-01`,
         ].join("\n");
 
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
@@ -59,13 +60,13 @@ describe("People import reports values it could not use", () => {
         cy.get("#execute-import").click();
         cy.wait("@execute").then(({ response }) => {
             expect(response.statusCode).to.eq(200);
-            expect(response.body.imported).to.eq(3);
+            expect(response.body.imported).to.eq(4);
         });
 
         cy.get("#summary-card").should("be.visible");
-        cy.get("#summary-imported").should("have.text", "3");
+        cy.get("#summary-imported").should("have.text", "4");
         cy.get("#summary-unused-values").should("be.visible");
-        cy.get("#summary-unused-notice").should("contain.text", "could not use 6 values");
+        cy.get("#summary-unused-notice").should("contain.text", "could not use 7 values");
         unusedRows("#summary-unused-values").then((rows) => {
             // Columns are read in mapping order, so compare the entries regardless of order.
             const fields = rows.map(([line, name, field, value]) => [line, name, field, value]).sort();
@@ -76,6 +77,7 @@ describe("People import reports values it could not use", () => {
                 ["3", `David ${lastName}`, "Envelope", "7B"],
                 ["3", `David ${lastName}`, "Family Role", "Leader"],
                 ["3", `David ${lastName}`, "Tithe Start Date", "soon"],
+                ["5", `Grace ${lastName}`, "Envelope", "8388608"],
             ].sort());
         });
 
@@ -98,7 +100,7 @@ describe("People import reports values it could not use", () => {
 
         cy.get("#summary-check-import").click();
         cy.location("pathname").should("match", /\/admin\/import\/batches\/\d+$/);
-        cy.get("#importBatchUnusedNotice").should("be.visible").and("contain.text", "could not use 6 values");
+        cy.get("#importBatchUnusedNotice").should("be.visible").and("contain.text", "could not use 7 values");
         cy.get("#importBatchMatches").should("not.exist");
         unusedRows("#importBatchUnusedValues").then((rows) => {
             expect(rows.map(([line, , field, value]) => [line, field, value]).sort()).to.deep.eq([
@@ -108,6 +110,7 @@ describe("People import reports values it could not use", () => {
                 ["3", "Envelope", "7B"],
                 ["3", "Family Role", "Leader"],
                 ["3", "Tithe Start Date", "soon"],
+                ["5", "Envelope", "8388608"],
             ].sort());
         });
     });

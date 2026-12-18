@@ -18,6 +18,7 @@ use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
+use ChurchCRM\Service\EnvelopeService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupImportService;
 use ChurchCRM\Service\GroupRosterImportService;
@@ -515,7 +516,6 @@ function csvEnvelopeNumber(mixed $raw, int $max): ?int
 }
 
 const CSV_PERSON_ENVELOPE_MAX = 65535;
-const CSV_FAMILY_ENVELOPE_MAX = 16777215;
 
 // import_batch.report is a TEXT column (64 KB), so only this many unused values are kept with the batch.
 const CSV_UNUSED_VALUES_STORED = 200;
@@ -1506,7 +1506,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         }
                         if (!empty($data['HomePhone'])) $family->setHomePhone($data['HomePhone']);
                         if (!empty($data['Envelope'])) {
-                            $familyEnvelope = csvEnvelopeNumber($data['Envelope'], CSV_FAMILY_ENVELOPE_MAX);
+                            $familyEnvelope = csvEnvelopeNumber($data['Envelope'], EnvelopeService::MAX_ENVELOPE);
                             if ($familyEnvelope !== null) {
                                 $family->setEnvelope($familyEnvelope);
                             }
