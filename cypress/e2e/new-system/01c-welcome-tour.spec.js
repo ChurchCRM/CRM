@@ -17,6 +17,11 @@ describe("01c - Welcome tour on an empty install", () => {
 
         cy.visit("/people/dashboard");
         cy.get("#firstWalk").should("have.attr", "data-step", "0").and("have.class", "show");
+        // The footer documentation link is a plain link to the user guide,
+        // with no button styling and no tracking parameters.
+        cy.get("#firstWalk a[href='https://docs.churchcrm.io/user-guide']")
+            .should("have.attr", "href", "https://docs.churchcrm.io/user-guide")
+            .and("not.have.class", "btn");
         cy.get("#firstWalk").then(($panel) => {
             const topbar = $panel[0].ownerDocument.getElementById("topbar");
             expect($panel[0].getBoundingClientRect().top).to.be.at.least(topbar.getBoundingClientRect().bottom - 1);
