@@ -76,19 +76,13 @@ export function buildActionMenu(
 }
 
 /**
- * Fill in missing escaping and action-menu helpers for shared volunteer components (#9868).
+ * Fill in the missing action-menu helper for shared volunteer components (#9868).
  */
 
 export function ensureCrmHelpers(): void {
   window.CRM = window.CRM || {};
   const crm = window.CRM;
 
-  if (typeof crm.escapeHtml !== "function") {
-    crm.escapeHtml = escapeHtml;
-  }
-  if (typeof crm.escapeAttribute !== "function") {
-    crm.escapeAttribute = escapeAttribute;
-  }
   if (typeof crm.buildActionMenu !== "function") {
     crm.buildActionMenu = buildActionMenu;
   }
