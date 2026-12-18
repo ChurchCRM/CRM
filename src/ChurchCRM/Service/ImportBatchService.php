@@ -309,31 +309,133 @@ final class ImportBatchService
 
     private static function assertIndependent(array $records, int $id, ConnectionInterface $connection): void
     {
+        $blockers = self::blockers($records, $id, $connection);
+        if ($blockers === []) {
+            return;
+        }
+
+        throw new DomainException(
+            gettext('Other records still use data from this import. Remove the dependent import batches or reassign those records first.')
+            . ' '
+            . sprintf(gettext('Still in use: %s.'), implode(', ', $blockers))
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function blockers(array $records, int $id, ConnectionInterface $connection): array
+    {
         $familyIds = $records['families']->getPrimaryKeys(false);
         $personIds = $records['people']->getPrimaryKeys(false);
         $groupIds = $records['groups']->getPrimaryKeys(false);
         $fundIds = $records['funds']->getPrimaryKeys(false);
-        $roleListIds = array_unique(array_column($records['group_roles']->getPrimaryKeys(false), 0));
+        $roleListIds = array_values(array_unique(array_column($records['group_roles']->getPrimaryKeys(false), 0)));
+        $blockers = [];
 
-        // The normal delete hooks may cascade. Refuse when an independent row still relies on an imported parent.
-        if (($familyIds !== [] && (
-            self::outsideBatch(PersonQuery::create()->filterByFamId($familyIds), $id)->exists($connection)
-            || self::outsideBatch(PledgeQuery::create()->filterByFamId($familyIds), $id)->exists($connection)
-            || EmailLogQuery::create()->filterByFamId($familyIds)->exists($connection)
-        )) || ($personIds !== [] && (
-            self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByPersonId($personIds), $id)->exists($connection)
-            || EmailLogQuery::create()->filterByPerId($personIds)->exists($connection)
-            || EventQuery::create()->filterByPrimaryContactPersonId($personIds)->exists($connection)
-            || EventQuery::create()->filterBySecondaryContactPersonId($personIds)->exists($connection)
-        )) || ($groupIds !== [] && (
-            self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByGroupId($groupIds), $id)->exists($connection)
-            || EventAudienceQuery::create()->filterByGroupId($groupIds)->exists($connection)
-            || EventTypeQuery::create()->filterByGroupId($groupIds)->exists($connection)
-            || VolunteerScheduleQuery::create()->filterByGroupId($groupIds)->exists($connection)
-            || VolunteerTeamQuery::create()->filterByClassGroupId($groupIds)->exists($connection)
-        )) || ($roleListIds !== [] && self::outsideBatch(GroupQuery::create()->filterByRoleListId($roleListIds), $id)->exists($connection))
-            || ($fundIds !== [] && self::outsideBatch(PledgeQuery::create()->filterByFundId($fundIds), $id)->exists($connection))) {
-            throw new DomainException(gettext('Other records still use data from this import. Remove the dependent import batches or reassign those records first.'));
+        // Sent or failed email history cascades when a person or family is
+        // deleted, but queued/sending composer emails are live work and block removal.
+        if ($familyIds !== []) {
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(PersonQuery::create()->filterByFamId($familyIds), $id)->exists($connection),
+                gettext('people in these families')
+            );
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(PledgeQuery::create()->filterByFamId($familyIds)->filterByPledgeOrPayment('Pledge'), $id)->exists($connection),
+                gettext('pledges for these families')
+            );
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(PledgeQuery::create()->filterByFamId($familyIds)->filterByPledgeOrPayment('Payment'), $id)->exists($connection),
+                gettext('payments for these families')
+            );
+            self::recordBlocker(
+                $blockers,
+                EmailLogQuery::create()->filterByFamId($familyIds)->filterByStatus(['queued', 'sending'])->exists($connection),
+                gettext('queued emails for these families')
+            );
+        }
+
+        if ($personIds !== []) {
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByPersonId($personIds), $id)->exists($connection),
+                gettext('group memberships for these people')
+            );
+            self::recordBlocker(
+                $blockers,
+                EventQuery::create()->filterByPrimaryContactPersonId($personIds)->exists($connection)
+                    || EventQuery::create()->filterBySecondaryContactPersonId($personIds)->exists($connection),
+                gettext('events that list these people as a contact')
+            );
+            self::recordBlocker(
+                $blockers,
+                EmailLogQuery::create()->filterByPerId($personIds)->filterByStatus(['queued', 'sending'])->exists($connection),
+                gettext('queued emails for these people')
+            );
+        }
+
+        if ($groupIds !== []) {
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByGroupId($groupIds), $id)->exists($connection),
+                gettext('group memberships in these groups')
+            );
+            self::recordBlocker(
+                $blockers,
+                EventAudienceQuery::create()->filterByGroupId($groupIds)->exists($connection),
+                gettext('event audiences for these groups')
+            );
+            self::recordBlocker(
+                $blockers,
+                EventTypeQuery::create()->filterByGroupId($groupIds)->exists($connection),
+                gettext('event types linked to these groups')
+            );
+            self::recordBlocker(
+                $blockers,
+                VolunteerScheduleQuery::create()->filterByGroupId($groupIds)->exists($connection),
+                gettext('volunteer schedules for these groups')
+            );
+            self::recordBlocker(
+                $blockers,
+                VolunteerTeamQuery::create()->filterByClassGroupId($groupIds)->exists($connection),
+                gettext('volunteer teams for these groups')
+            );
+        }
+
+        if ($roleListIds !== []) {
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(GroupQuery::create()->filterByRoleListId($roleListIds), $id)->exists($connection),
+                gettext('groups that use these roles')
+            );
+        }
+
+        if ($fundIds !== []) {
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(PledgeQuery::create()->filterByFundId($fundIds)->filterByPledgeOrPayment('Pledge'), $id)->exists($connection),
+                gettext('pledges in these funds')
+            );
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(PledgeQuery::create()->filterByFundId($fundIds)->filterByPledgeOrPayment('Payment'), $id)->exists($connection),
+                gettext('payments in these funds')
+            );
+        }
+
+        return $blockers;
+    }
+
+    /**
+     * @param list<string> $blockers
+     */
+    private static function recordBlocker(array &$blockers, bool $blocked, string $label): void
+    {
+        if ($blocked) {
+            $blockers[] = $label;
         }
     }
 
