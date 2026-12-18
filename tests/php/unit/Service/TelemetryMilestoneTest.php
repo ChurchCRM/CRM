@@ -179,7 +179,6 @@ $GLOBALS['milestonePayloads'] = [];
 putenv('CI=true');
 TelemetryService::captureSetupStarted('fr_FR');
 putenv('CI');
->>>>>>> origin/master
 Assert::same([], $events());
 Assert::false(is_file($path->getValue()));
 
