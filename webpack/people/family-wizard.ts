@@ -479,10 +479,21 @@ class FamilyWizard {
     const properties = this.selectedProperties()
       .map((p) => (p.value ? `${p.name}: ${p.value}` : p.name))
       .join(", ");
+    const values = this.customFieldValues();
     const customFields = Array.from(this.form.querySelectorAll<HTMLElement>("[data-custom-field]"))
       .map((wrapper) => {
-        const value = this.customFieldValues()[wrapper.dataset.customField ?? ""];
-        return value ? `${wrapper.dataset.customLabel}: ${value}` : "";
+        const id = wrapper.dataset.customField ?? "";
+        const value = values[id];
+        if (!value) {
+          return "";
+        }
+        const radio = wrapper.querySelector<HTMLInputElement>(`input[type=radio][name="${id}"]:checked`);
+        const select = wrapper.querySelector<HTMLSelectElement>(`select[name="${id}"]`);
+        const display =
+          (radio && wrapper.querySelector(`label[for="${radio.id}"]`)?.textContent?.trim()) ||
+          select?.selectedOptions[0]?.textContent?.trim() ||
+          value;
+        return `${wrapper.dataset.customLabel}: ${display}`;
       })
       .filter(Boolean)
       .join(", ");
