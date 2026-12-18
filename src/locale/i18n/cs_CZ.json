@@ -7971,10 +7971,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Tento originál obsahuje pole formuláře nebo poznámky, které by kopie vynechala. Dejte dárci místo toho výtisk originálu.",
   "Too many registrations from this IP address": "Příliš mnoho registrací z této IP adresy",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Adresu vašeho kalendáře nebude možné znovu zobrazit. Chcete-li získat novou, resetujte odkaz. Stará adresa přestane okamžitě fungovat.",
-  "Related families": "Příbuzné rodiny",
   "For the people in a group, open that group and export its member list as a CSV file.": "Pro osoby ve skupině otevřete danou skupinu a exportujte seznam jejích členů jako soubor CSV.",
   "History such as tags and attendance cannot be imported from this screen.": "Historii, jako jsou štítky a docházka, nelze z této obrazovky importovat.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Počet účtů přihlášených během posledních 30 dnů, jako rozsah (1, 2-5, 6+)",
   "Split across %d funds": "Rozděleno mezi %d fondů",
-  "Understand team size": "Porozumění velikosti týmu"
+  "Understand team size": "Porozumění velikosti týmu",
+  "See example rows": "Zobrazit ukázkové řádky",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Šablona začíná prázdná. Tyto řádky pouze ukazují, jak ji vyplnit: John a Jane sdílejí FamilyID, takže se stanou jednou rodinou, a Alice žádný nemá, takže získá vlastní rodinu."
 }

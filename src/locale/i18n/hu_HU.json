@@ -7928,10 +7928,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Ez az eredeti olyan űrlapmezőket vagy megjegyzéseket tartalmaz, amelyeket egy másolat kihagyna. Adja át inkább az adományozónak az eredeti nyomtatott példányát.",
   "Too many registrations from this IP address": "Túl sok regisztráció erről az IP-címről",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "A naptárcíme nem jeleníthető meg újra. Új címhez állítsa vissza a hivatkozást. A régi cím azonnal megszűnik működni.",
-  "Related families": "Kapcsolódó családok",
   "For the people in a group, open that group and export its member list as a CSV file.": "Egy csoportban lévő személyek esetén nyissa meg azt a csoportot, és exportálja a taglistáját CSV-fájlként.",
   "History such as tags and attendance cannot be imported from this screen.": "Az olyan előzmények, mint a címkék és a jelenlét, nem importálhatók erről a képernyőről.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Az elmúlt 30 napban bejelentkezett fiókok száma, tartományként megadva (1, 2-5, 6+)",
   "Split across %d funds": "%d alap között felosztva",
-  "Understand team size": "A csapat méretének megértése"
+  "Understand team size": "A csapat méretének megértése",
+  "See example rows": "Példasorok megtekintése",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "A sablon üresen indul. Ezek a sorok csak azt mutatják meg, hogyan kell kitölteni: John és Jane közös FamilyID-val rendelkezik, így egy családdá válnak, Alice-nek pedig nincs ilyenje, így saját családot kap."
 }

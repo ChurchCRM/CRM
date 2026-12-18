@@ -712,30 +712,11 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $headers[]  = $header;
         }
 
-        // Sample rows keyed by the core field name (FirstName, Address1, …).
-        // We render the full catalog header row but only emit sample values
-        // for core columns — custom-field and property values depend on each
-        // church's configuration, so those cells stay blank as a prompt.
-        $sampleRows = [
-            ['FamilyID' => '1001', 'Title' => 'Mr',   'FirstName' => 'John',  'LastName' => 'Smith',   'Gender' => 'Male',   'Address1' => '123 Church St', 'City' => 'Springfield',  'State' => 'IL', 'Zip' => '62704', 'Country' => 'USA', 'HomePhone' => '555-1234', 'Email' => 'john.smith@example.com',  'BirthDate' => '1980-05-12', 'MembershipDate' => '2020-01-01', 'WeddingDate' => '2010-06-15', 'Classification' => 'Member', 'FamilyRole' => 'Head of Household'],
-            ['FamilyID' => '1001', 'Title' => 'Mrs',  'FirstName' => 'Jane',  'LastName' => 'Smith',   'Gender' => 'Female', 'Address1' => '123 Church St', 'City' => 'Springfield',  'State' => 'IL', 'Zip' => '62704', 'Country' => 'USA', 'HomePhone' => '555-4321', 'Email' => 'jane.smith@example.com',  'BirthDate' => '1982-08-20', 'MembershipDate' => '2020-01-01', 'WeddingDate' => '2010-06-15', 'Classification' => 'Member', 'FamilyRole' => 'Spouse'],
-            ['FamilyID' => '1001', 'Title' => 'Miss', 'FirstName' => 'Emily', 'LastName' => 'Smith',   'Gender' => 'Female', 'Address1' => '123 Church St', 'City' => 'Springfield',  'State' => 'IL', 'Zip' => '62704', 'Country' => 'USA', 'HomePhone' => '555-0000', 'Email' => 'emily.smith@example.com', 'BirthDate' => '2010-03-05', 'MembershipDate' => '2020-01-01',                                     'Classification' => 'Member', 'FamilyRole' => 'Child'],
-            ['FamilyID' => '1002', 'Title' => 'Mr',   'FirstName' => 'Peter', 'LastName' => 'Johnson', 'Gender' => 'Male',   'Address1' => '456 Grace Ave', 'City' => 'Capital City', 'State' => 'IL', 'Zip' => '62999', 'Country' => 'USA', 'SecondAddress1' => 'PO Box 88', 'SecondCity' => 'Capital City', 'SecondState' => 'IL', 'SecondZip' => '62998', 'SecondCountry' => 'USA', 'MailingAddress' => 'Yes', 'HomePhone' => '555-7777', 'Email' => 'peter.johnson@example.com', 'BirthDate' => '1975-11-03', 'MembershipDate' => '2019-03-15', 'WeddingDate' => '2005-09-20', 'Classification' => 'Member', 'FamilyRole' => 'Head of Household'],
-            ['FamilyID' => '',     'Title' => 'Ms',   'FirstName' => 'Alice', 'LastName' => 'Walker',  'Gender' => 'Female', 'Address1' => '789 Solo Ave',  'City' => 'Capital City', 'State' => 'IL', 'Zip' => '62999', 'Country' => 'USA', 'HomePhone' => '555-8888', 'Email' => 'alice.walker@example.com', 'BirthDate' => '1990-02-02', 'MembershipDate' => '2021-05-01',                                     'Classification' => 'Member'],
-        ];
-
+        // Header row only: example people in the file were imported by accident
+        // when staff appended their own rows (#13431). The import page shows
+        // an example instead.
         $exporter = new \ChurchCRM\Utils\CsvExporter();
         $exporter->insertHeaders($headers);
-        foreach ($sampleRows as $sample) {
-            $row = [];
-            foreach ($catalog as $field) {
-                // Core columns are keyed by the CRM field name; extension
-                // fields have no sample value (users fill them per-site).
-                $coreKey = empty($field['groupTag']) ? $field['key'] : null;
-                $row[]   = ($coreKey !== null && isset($sample[$coreKey])) ? $sample[$coreKey] : '';
-            }
-            $exporter->insertRow($row);
-        }
 
         $response = $response->withHeader('Content-Type', 'text/csv');
         $response = $response->withHeader('Content-Disposition', 'attachment; filename="csv-families-template.csv"');
