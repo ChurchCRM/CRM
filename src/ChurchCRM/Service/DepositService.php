@@ -88,7 +88,7 @@ class DepositService {
         }
         return $payments;
     }
-    public function setDeposit(string $depositType, string $depositComment, string $depositDate, $iDepositSlipID = null, $depositClosed = false): void
+    public function setDeposit(string $depositType, string $depositComment, string $depositDate, $iDepositSlipID = null, ?bool $depositClosed = false): void
     {
         AuthService::requireUserGroupMembership('bFinance');
         if ($iDepositSlipID) {
@@ -98,7 +98,7 @@ class DepositService {
                 throw new \InvalidArgumentException(gettext('Invalid deposit date.'));
             }
             // Reopening has its own action that records a reason (reopenDeposit).
-            if (!$depositClosed && $deposit->getClosed()) {
+            if ($depositClosed === false && $deposit->getClosed()) {
                 throw new \DomainException(gettext('This deposit is closed. Reopen it with a reason before changing its status.'));
             }
             $connection = Propel::getWriteConnection(DepositTableMap::DATABASE_NAME);
@@ -113,8 +113,11 @@ class DepositService {
                     ->setType($depositType)
                     ->setDate($depositDate)
                     ->setComment($depositComment)
-                    ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
-                    ->setClosed(intval($depositClosed));
+                    ->setEnteredby(AuthenticationManager::getCurrentUser()->getId());
+                // A null status leaves the column out of the write, so a reopen saved meanwhile stands.
+                if ($depositClosed !== null) {
+                    $deposit->setClosed(intval($depositClosed));
+                }
                 $deposit->save($connection);
                 if ($closing) {
                     (new FinanceAuditService())->record('deposit.close', FinanceAuditService::ENTITY_DEPOSIT, (string) $iDepositSlipID, ['closed' => false], ['closed' => true], null, $connection);
