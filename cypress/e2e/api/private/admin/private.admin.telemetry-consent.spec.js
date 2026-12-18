@@ -222,7 +222,7 @@ describe("Admin chooses whether to share page usage", () => {
                         route_pattern: "/api/groups/{id}",
                         required_role: "Admin",
                     });
-                    expect(roleDenial.properties.role_flags).to.include({ isAdmin: false, isFinance: false, isEditRecords: true });
+                    expect(roleDenial.properties.role_flags).to.include({ isAdmin: false, isFinance: false, isEditRecords: false });
                     Object.values(roleDenial.properties.role_flags).forEach((flag) => expect(flag).to.be.a("boolean"));
                     expect(roleDenial.properties).not.to.have.any.keys("path", "user", "username", "user_id");
                     expect(JSON.stringify(roleDenial)).not.to.match(/92837465|telemetry-private-user/);

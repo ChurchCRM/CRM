@@ -23,6 +23,7 @@ use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\RoleCutover;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 
 $app->group('/api/database', function (RouteCollectorProxy $group): void {
@@ -155,6 +156,10 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                     // The setup account must never carry over to the restored database.
                     $wipeSession();
                     $_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY] = true;
+                    // The uploaded ChurchInfo backup file is the administrator's backup for the RBAC cutover.
+                    $cutoverToken = bin2hex(random_bytes(16));
+                    $_SESSION[RoleCutover::SESSION_ID] = $cutoverToken;
+                    $_SESSION[RoleCutover::SESSION_BACKUP] = $cutoverToken;
                 }
 
                 return $job;

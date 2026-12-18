@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\CutoverWizard;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\RoleCutover;
 use ChurchCRM\Service\RoleCutoverException;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -69,7 +70,7 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
 
         if (empty($errorMessage) && $softwareVersion === $dbVersion && !empty($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY])) {
             $counts = InstallSetupService::getChurchInfoMoveCounts();
-            unset($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY], $_SESSION['dbUpgradePending']);
+            unset($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY], $_SESSION['dbUpgradePending'], $_SESSION[RoleCutover::SESSION_ID], $_SESSION[RoleCutover::SESSION_BACKUP]);
             return $renderer->render($response, 'churchinfo-move-complete.php', ['counts' => $counts]);
         }
 
