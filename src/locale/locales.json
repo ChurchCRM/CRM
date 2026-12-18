@@ -499,7 +499,7 @@
     "countryCode": "BR",
     "nativeName": "Português (Brasil)",
     "region": "Americas",
-    "dataTables": "pt-PT",
+    "dataTables": "pt-BR",
     "fullCalendar": true,
     "datePicker": true,
     "momentLocale": "pt-br",

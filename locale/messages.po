@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 03:54+0000\n"
+"POT-Creation-Date: 2026-12-18 15:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1988,9 +1988,6 @@ msgstr ""
 msgid "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise."
 msgstr ""
 
-msgid "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money."
-msgstr ""
-
 msgid "An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator."
 msgstr ""
 
@@ -2680,6 +2677,9 @@ msgid "Back to your profile"
 msgstr ""
 
 msgid "Back up modified files before upgrading if you want to keep your changes."
+msgstr ""
+
+msgid "Back up your database and uploaded files."
 msgstr ""
 
 msgid "Background Color"
@@ -4218,6 +4218,9 @@ msgstr ""
 msgid "ChurchCRM could not save Include/Config.php. Ask your web host to make the Include folder writable."
 msgstr ""
 
+msgid "ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file."
+msgstr ""
+
 msgid "ChurchCRM could not start"
 msgstr ""
 
@@ -5187,6 +5190,9 @@ msgid "Custom Family Fields Editor"
 msgstr ""
 
 msgid "Custom Field Selection"
+msgstr ""
+
+msgid "Custom Field Values"
 msgstr ""
 
 msgid "Custom Fields"
@@ -10146,6 +10152,9 @@ msgstr ""
 msgid "Installation ID"
 msgstr ""
 
+msgid "Installation Not Finished"
+msgstr ""
+
 msgid "Installation UUID"
 msgstr ""
 
@@ -11214,6 +11223,9 @@ msgid "Log settings saved"
 msgstr ""
 
 msgid "Login"
+msgstr ""
+
+msgid "Login Accounts"
 msgstr ""
 
 msgid "Login Name"
@@ -16225,6 +16237,9 @@ msgstr ""
 msgid "Removing an import batch deletes the records it created. Changes to existing records stay in place."
 msgstr ""
 
+msgid "Removing these people and families also deletes data added after the import."
+msgstr ""
+
 msgid "Rename"
 msgstr ""
 
@@ -16598,6 +16613,9 @@ msgstr ""
 msgid "Review what we are considering"
 msgstr ""
 
+msgid "Rewrite rules not saved"
+msgstr ""
+
 msgid "Role"
 msgstr ""
 
@@ -16707,6 +16725,12 @@ msgid "Rows with unresolved groups: {{rows}}"
 msgstr ""
 
 msgid "Run"
+msgstr ""
+
+msgid "Run \"docker compose pull\" to get the latest image."
+msgstr ""
+
+msgid "Run \"docker compose up -d\" to replace the container."
 msgstr ""
 
 msgid "Run Report"
@@ -18561,6 +18585,10 @@ msgid "Still active, because you cannot set yourself or the only administrator w
 msgstr ""
 
 #, php-format
+msgid "Still in use: %s."
+msgstr ""
+
+#, php-format
 msgid "Still inactive, because only an administrator can set people with a staff account or portal permissions active: %s."
 msgstr ""
 
@@ -19145,6 +19173,9 @@ msgid "That person is not in this volunteer pool"
 msgstr ""
 
 msgid "That person is not qualified for this position"
+msgstr ""
+
+msgid "That person no longer exists."
 msgstr ""
 
 msgid "That photo could not be saved."
@@ -20614,6 +20645,13 @@ msgstr ""
 msgid "This installation has no calendars yet."
 msgstr ""
 
+#, php-format
+msgid "This installation runs in a container (installed %s, latest %s). An in-app update would be lost when the container is replaced while the database stays upgraded, locking you out."
+msgstr ""
+
+msgid "This installation runs in a container. Pull the new image instead of upgrading in place."
+msgstr ""
+
 msgid "This is a ChurchCRM test email."
 msgstr ""
 
@@ -21785,6 +21823,9 @@ msgstr ""
 msgid "Update Settings"
 msgstr ""
 
+msgid "Update by pulling the new image"
+msgstr ""
+
 msgid "Update church address in Settings."
 msgstr ""
 
@@ -22286,6 +22327,10 @@ msgstr ""
 
 #, php-format
 msgid "Version %s is available. Please upgrade your installation."
+msgstr ""
+
+#, php-format
+msgid "Version %s is available. Pull the new image to update this container install."
 msgstr ""
 
 msgid "Version Mismatch"
@@ -23746,6 +23791,12 @@ msgstr ""
 msgid "event"
 msgstr ""
 
+msgid "event audiences for these groups"
+msgstr ""
+
+msgid "event types linked to these groups"
+msgstr ""
+
 msgid "event(s). Deactivate the type instead, or reassign the events first."
 msgstr ""
 
@@ -23756,6 +23807,9 @@ msgid "eventIds must be a non-empty array"
 msgstr ""
 
 msgid "events"
+msgstr ""
+
+msgid "events that list these people as a contact"
 msgstr ""
 
 msgid "events?"
@@ -23815,7 +23869,16 @@ msgstr ""
 msgid "goalAmount must be non-negative"
 msgstr ""
 
+msgid "group memberships for these people"
+msgstr ""
+
+msgid "group memberships in these groups"
+msgstr ""
+
 msgid "groups"
+msgstr ""
+
+msgid "groups that use these roles"
 msgstr ""
 
 msgid "has not served yet"
@@ -23984,6 +24047,12 @@ msgstr ""
 msgid "payment(s)?"
 msgstr ""
 
+msgid "payments for these families"
+msgstr ""
+
+msgid "payments in these funds"
+msgstr ""
+
 msgid "people"
 msgstr ""
 
@@ -24000,6 +24069,9 @@ msgid "people from cart"
 msgstr ""
 
 msgid "people from cart?"
+msgstr ""
+
+msgid "people in these families"
 msgstr ""
 
 msgid "people removed from cart"
@@ -24019,10 +24091,22 @@ msgstr ""
 msgid "pick"
 msgstr ""
 
+msgid "pledges for these families"
+msgstr ""
+
+msgid "pledges in these funds"
+msgstr ""
+
 msgid "positionIds must be a list of position IDs"
 msgstr ""
 
 msgid "properties"
+msgstr ""
+
+msgid "queued emails for these families"
+msgstr ""
+
+msgid "queued emails for these people"
 msgstr ""
 
 msgid "recipient"
@@ -24165,7 +24249,13 @@ msgstr ""
 msgid "view families missing an email"
 msgstr ""
 
+msgid "volunteer schedules for these groups"
+msgstr ""
+
 msgid "volunteer service history"
+msgstr ""
+
+msgid "volunteer teams for these groups"
 msgstr ""
 
 msgid "window end"
