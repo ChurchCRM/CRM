@@ -33,7 +33,7 @@ final class ImportPersonMatcher
             if ($withContacts && trim((string) $person['HomePhone']) === '') {
                 $person['HomePhone'] = $person['FamilyHomePhone'];
             }
-            $name = trim((string) $person['FirstName']) . ' ' . trim((string) $person['LastName']);
+            $name = trim(trim((string) $person['FirstName']) . ' ' . trim((string) $person['LastName']));
             $living = $person['DateDeceased'] === null;
             $this->savedNameParts[$person['Id']] = [trim((string) $person['FirstName']), trim((string) $person['LastName'])];
             $this->remember($person['Id'], (string) $person['ExternalId'], $name, $living, (string) $person['MiddleName']);
@@ -152,6 +152,14 @@ final class ImportPersonMatcher
         $row['FirstName'] = empty($row['FirstName']) ? $first : $row['FirstName'];
         $row['LastName'] = empty($row['LastName']) ? $last : $row['LastName'];
         return $row;
+    }
+
+    // A new person needs both names. A row that names a saved person by External Person ID may leave a name cell
+    // blank even when the saved record's cell is blank too: that person keeps the name they have.
+    public function lacksName(array $row): bool
+    {
+        return (empty($row['FirstName']) || empty($row['LastName']))
+            && !isset($this->savedNameParts[$this->byExternalId($row['ExternalPersonID'] ?? '')]);
     }
 
     // A null match is missing. A zero match is ambiguous and requires a specific person.
