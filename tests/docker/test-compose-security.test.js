@@ -84,6 +84,7 @@ describe('compose development boundaries', () => {
             CHURCHCRM_DB_USER: 'churchcrm',
             CHURCHCRM_DB_PASSWORD: 'test-app',
             CHURCHCRM_DB_ROOT_PASSWORD: 'test-root',
+            CHURCHCRM_URL: 'https://crm.example.org/',
         };
         assert.notEqual(render(['production/compose.yaml']).status, 0);
         for (const omitted of Object.keys(required)) {
@@ -98,6 +99,26 @@ describe('compose development boundaries', () => {
             for (const port of service.ports || []) {
                 assert.equal(port.host_ip, '127.0.0.1');
             }
+        }
+    });
+
+    it('writes the web configuration from the database settings', () => {
+        const rendered = services(render(['production/compose.yaml'], undefined, {
+            CHURCHCRM_DB_NAME: 'churchcrm',
+            CHURCHCRM_DB_USER: 'churchcrm',
+            CHURCHCRM_DB_PASSWORD: 'test-app',
+            CHURCHCRM_DB_ROOT_PASSWORD: 'test-root',
+            CHURCHCRM_URL: 'https://crm.example.org/',
+        }), 'production');
+        const { web, db } = rendered;
+        assert.equal(web.environment.CHURCHCRM_DB_HOST, 'db');
+        assert.equal(web.environment.CHURCHCRM_DB_NAME, db.environment.MARIADB_DATABASE);
+        assert.equal(web.environment.CHURCHCRM_DB_USER, db.environment.MARIADB_USER);
+        assert.equal(web.environment.CHURCHCRM_DB_PASSWORD, db.environment.MARIADB_PASSWORD);
+        assert.equal(web.environment.CHURCHCRM_URL, 'https://crm.example.org/');
+        assert.equal(web.read_only ?? false, false);
+        for (const volume of web.volumes || []) {
+            assert.equal(volume.target.startsWith('/var/www/html/Include'), false, volume.target);
         }
     });
 
