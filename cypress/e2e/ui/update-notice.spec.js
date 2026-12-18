@@ -1,24 +1,8 @@
 /// <reference types="cypress" />
 
-const CACHE = "src/Include/cache/releases.ser";
-
-function inApp(shell) {
-    return cy.exec(`if [ "$GITHUB_ACTIONS" = "true" ]; then
-        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml exec -T -w /home/ChurchCRM "webserver-$DEPLOYMENT" sh -c '${shell}'
-    else
-        sh -c '${shell}'
-    fi`);
-}
-
-function seedRelease() {
-    const php = "require \"src/vendor/autoload.php\"; file_put_contents(\"" + CACHE
-        + "\", serialize([new ChurchCRM\\dto\\ChurchCRMRelease([\"name\" => \"99.0.0\"])]));";
-    return inApp(`[ -f ${CACHE} ] && cp ${CACHE} ${CACHE}.bak; php -r '${php}'`);
-}
-
-function restoreReleases() {
-    return inApp(`if [ -f ${CACHE}.bak ]; then mv ${CACHE}.bak ${CACHE}; else rm -f ${CACHE}; fi`);
-}
+// Seed a newer release through the shared fixture: it backs up the real release
+// caches, writes a 99.0.1 release, and restores the caches afterwards.
+const releaseFixture = (mode) => cy.exec(`php cypress/support/release-summary-fixture.php ${mode}`);
 
 function expectClick(target, selector) {
     cy.intercept("POST", "**/api/update-notice/click", { body: { success: true } }).as("noticeClick");
@@ -30,8 +14,8 @@ function expectClick(target, selector) {
 }
 
 describe("Header update notice telemetry", () => {
-    before(seedRelease);
-    after(restoreReleases);
+    before(() => releaseFixture("plain"));
+    after(() => releaseFixture("restore"));
 
     it("reports the upgrade click from an admin", () => {
         cy.setupAdminSession();
@@ -53,8 +37,8 @@ describe("Header update notice telemetry", () => {
 });
 
 describe("Update notice click API", () => {
-    before(seedRelease);
-    after(restoreReleases);
+    before(() => releaseFixture("plain"));
+    after(() => releaseFixture("restore"));
 
     it("accepts a known target and rejects an unknown one", () => {
         cy.makePrivateAdminAPICall("POST", "/api/update-notice/click", { target: "release_notes" }, 200);
