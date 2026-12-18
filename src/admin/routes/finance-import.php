@@ -168,7 +168,7 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             return $response->withStatus(303)->withHeader('Location', $url . '/summary/' . $summaryId);
                         }
                         $requested = financeImportChoices($body, 'include');
-                        $draft['overrides'] = array_values(array_intersect($draft['preview']['duplicates'], array_keys($requested)));
+                        $draft['overrides'] = array_intersect_key(array_map(static fn (array $match): string => $match['reason'], $draft['preview']['matches']), $requested);
                         $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides']);
                         break;
                 }

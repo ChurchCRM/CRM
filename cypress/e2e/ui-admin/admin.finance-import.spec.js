@@ -5,6 +5,7 @@ describe("Admin finance CSV import", () => {
     const externalIdGift = "External ID import";
     const envelopeFallbackGift = "Envelope fallback import";
     const externalIdFamilies = [];
+    const apiGroupKeys = [];
     const payments = [
         headers,
         "200,Hart,Demo,03/15/2022,General Fund,,In Person,B1,,Envelope import,9152,125.05,Yes,,09600",
@@ -46,6 +47,14 @@ describe("Admin finance CSV import", () => {
         });
     }
 
+    function postGift(type, date, amount, comment, extra = {}) {
+        cy.request("POST", "/api/payments/pledges", {
+            type, iMethod: "CASH", FamilyID: "2", Date: date, FYID: 27,
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: amount, NonDeductible: 0, Comment: comment }]),
+            ...extra,
+        }).then(({ body }) => apiGroupKeys.push(body.groupKey));
+    }
+
     function createFamily(name, externalId) {
         cy.visit("/people/family/new");
         cy.get("#FamilyName").type(name);
@@ -76,7 +85,10 @@ describe("Admin finance CSV import", () => {
         deleteRecords(3, "Rollback Gift");
         deleteRecords(2, envelopeFallbackGift);
         deleteRecords(2, "Overlap changed");
-        for (const marker of ["Check original", "Check repeat", "File check first", "File check second"]) {
+        for (const key of apiGroupKeys) {
+            cy.request("DELETE", "/api/payments/" + encodeURIComponent(key));
+        }
+        for (const marker of ["Check original", "Check repeat", "File check first", "File check second", "Pledge check gift", "Race original", "Race repeat"]) {
             deleteRecords(2, marker);
         }
         deleteRecords(3, "File check other");
@@ -274,6 +286,54 @@ describe("Admin finance CSV import", () => {
         cy.get("#finance-import-check").click();
         cy.get('#importBatchSkipped [data-reason="duplicateCheck"]').should("have.text", "1");
         cy.get("#importBatchNotes").should("not.exist");
+    });
+
+    it("compares a check number only with the family's payments, not its pledges", () => {
+        const check = 600000 + (Date.now() % 100000);
+        postGift("Pledge", "2022-10-01", 300, "Pledge with check", { iCheckNo: String(check) });
+        cy.visit(path);
+        upload(["Family Name,Date,Amount,Fund,Check Number,Note", `Hart,2022-10-02,30,General Fund,${check},Pledge check gift`].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 1);
+        cy.get("#finance-duplicates").should("not.exist");
+        submit("commit");
+        count("imported", 1);
+        readRecords(2, "Pledge check gift").should("have.length", 1);
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("skips an included repeated check when the same gift is posted before commit", () => {
+        const check = 500000 + (Date.now() % 100000);
+        const giftFile = (date, note) => ["Family Name,Date,Amount,Fund,Check Number,Note", `Hart,${date},45,General Fund,${check},${note}`].join("\n");
+        cy.visit(path);
+        upload(giftFile("2022-10-05", "Race original"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        submit("commit");
+        count("imported", 1);
+        cy.contains("a", "Close Summary").click();
+
+        upload(giftFile("2022-10-12", "Race repeat"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        cy.get("#finance-duplicates tbody tr").should("have.attr", "data-reason", "duplicateCheck");
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        submit("preview");
+        count("imported", 1);
+        postGift("Payment", "2022-10-12", 45, "Race posted");
+        submit("commit");
+        count("imported", 0);
+        cy.get("#finance-import-skipped").should("contain.text", "CSV record 2: Likely Duplicate");
+        cy.get("#finance-import-overridden").should("not.exist");
+        readRecords(2, "Race repeat").should("be.empty");
+        cy.contains("a", "Close Summary").click();
     });
 
     it("rolls back the file and new fund when a row cannot be saved", () => {

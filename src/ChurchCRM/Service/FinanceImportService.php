@@ -123,6 +123,10 @@ final class FinanceImportService
         return $mapped;
     }
 
+    /**
+     * @param array<int, string> $overrides CSV record number => the duplicate reason the reviewer saw when including it;
+     *                                      a row that matches for another reason at commit is skipped
+     */
     public function preview(array $records, array $matches, array $funds, array $overrides = [], ?ConnectionInterface $connection = null): array
     {
         $familyIds = array_values(array_unique(array_filter($matches)));
@@ -143,7 +147,7 @@ final class FinanceImportService
         }
         $checks = array_values(array_unique(array_filter(array_column($records, 'check'))));
         if ($familyIds !== [] && $checks !== []) {
-            $query = PledgeQuery::create()->filterByFamId($familyIds)->filterByCheckNo($checks);
+            $query = PledgeQuery::create()->filterByFamId($familyIds)->filterByPledgeOrPayment('Payment')->filterByCheckNo($checks);
             if ($connection !== null) {
                 $query->lockForUpdate();
             }
@@ -152,7 +156,6 @@ final class FinanceImportService
             }
         }
 
-        $overrideRows = array_fill_keys($overrides, true);
         $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'duplicates' => [], 'matches' => [], 'overridden' => [], 'included' => [], 'byFund' => [], 'byYear' => []];
         foreach ($records as $number => $record) {
             $familyId = $matches[$number];
@@ -174,7 +177,7 @@ final class FinanceImportService
             if ($reason !== null) {
                 $result['duplicates'][] = $number;
                 $result['matches'][$number] = ['reason' => $reason, 'record' => $match];
-                if (!isset($overrideRows[$number])) {
+                if (($overrides[$number] ?? null) !== $reason) {
                     $result['skipped'][$number] = $reason;
                     continue;
                 }
