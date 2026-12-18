@@ -19,7 +19,9 @@ use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
 use ChurchCRM\Utils\CurrencyFormatter;
@@ -74,7 +76,7 @@ final class ImportBatchService
         }
 
         $records = self::records($id, $connection);
-        $summary = self::summary($id, $records);
+        $summary = self::summary($id, $records, $connection);
         $report = json_decode($batch->getReport() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
         $expected = ($report['expected'] ?? []) + json_decode($batch->getRecordCounts() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
         $labels = self::labels();
@@ -145,6 +147,7 @@ final class ImportBatchService
             'skipped' => self::explain($report['skipped'] ?? []),
             'notes' => self::explain($report['notes'] ?? []),
             'families' => self::sampleFamilies($records, $connection),
+            'attached' => $summary['attached'],
         ];
     }
 
@@ -158,7 +161,7 @@ final class ImportBatchService
             }
 
             $records = self::records($id, $connection, lock: true);
-            if (!hash_equals(self::summary($id, $records)['confirmation'], $confirmation)) {
+            if (!hash_equals(self::summary($id, $records, $connection, lock: true)['confirmation'], $confirmation)) {
                 throw new DomainException(gettext('The records in this import batch changed. Review the updated counts before removing it.'));
             }
 
@@ -295,7 +298,7 @@ final class ImportBatchService
         return $records;
     }
 
-    private static function summary(int $id, array $records): array
+    private static function summary(int $id, array $records, ConnectionInterface $connection, bool $lock = false): array
     {
         $counts = [];
         $keys = [];
@@ -304,7 +307,115 @@ final class ImportBatchService
             $keys[$kind] = $rows->getPrimaryKeys(false);
         }
 
-        return ['counts' => $counts, 'confirmation' => hash('sha256', json_encode([$id, $keys], JSON_THROW_ON_ERROR))];
+        $attached = self::attached($id, $records, $connection, $lock);
+        $keys['logins'] = array_map(
+            static fn (array $login): array => [$login['personId'], $login['userName']],
+            $attached['logins'],
+        );
+        $keys['custom_people'] = $attached['customPeople'];
+        $keys['custom_families'] = $attached['customFamilies'];
+        $keys['later_properties'] = $attached['laterProperties'];
+
+        return [
+            'counts' => $counts,
+            'confirmation' => hash('sha256', json_encode([$id, $keys], JSON_THROW_ON_ERROR)),
+            'attached' => [
+                'logins' => array_map(
+                    static fn (array $login): array => [
+                        'userName' => $login['userName'],
+                        'personName' => $login['personName'],
+                    ],
+                    $attached['logins'],
+                ),
+                'customValues' => count($attached['customPeople']) + count($attached['customFamilies']),
+                'properties' => count($attached['laterProperties']),
+            ],
+        ];
+    }
+
+    /**
+     * Rows that deleting these people and families removes, other than rows this batch created.
+     *
+     * A login is never part of an import. Custom field values have no batch id.
+     * Person and family properties assigned outside the batch are deleted with their records.
+     *
+     * @return array{
+     *     logins: list<array{personId: int, userName: string, personName: string}>,
+     *     customPeople: list<array{0: int, 1: string}>,
+     *     customFamilies: list<array{0: int, 1: string}>,
+     *     laterProperties: list<array{0: int, 1: int}>
+     * }
+     */
+    private static function attached(int $id, array $records, ConnectionInterface $connection, bool $lock = false): array
+    {
+        $personIds = array_map(static fn ($personId): int => (int) $personId, $records['people']->getPrimaryKeys(false));
+        $familyIds = array_map(static fn ($familyId): int => (int) $familyId, $records['families']->getPrimaryKeys(false));
+        $names = [];
+        foreach ($records['people'] as $person) {
+            $names[(int) $person->getId()] = $person->getFullName();
+        }
+
+        $logins = [];
+        if ($personIds !== []) {
+            $userQuery = UserQuery::create()
+                ->filterByPersonId($personIds, Criteria::IN)
+                ->orderByUserName();
+            if ($lock) {
+                $userQuery->lockForUpdate();
+            }
+            foreach ($userQuery->select(['PersonId', 'UserName'])->find($connection) as $user) {
+                $personId = (int) $user['PersonId'];
+                $logins[] = [
+                    'personId' => $personId,
+                    'userName' => (string) $user['UserName'],
+                    'personName' => $names[$personId] ?? '',
+                ];
+            }
+        }
+
+        $customFields = new CustomFieldService();
+        // Parent person_per and family_fam rows are already locked FOR UPDATE in remove(),
+        // and property writes lock the same parent row, so record2property_r2p needs no table-scan lock.
+        $laterProperties = array_merge(
+            self::laterPropertyKeys($id, PropertyService::CLASS_PERSON, $personIds, $connection),
+            self::laterPropertyKeys($id, PropertyService::CLASS_FAMILY, $familyIds, $connection),
+        );
+
+        return [
+            'logins' => $logins,
+            'customPeople' => $customFields->storedPersonValueKeys($personIds, $connection, $lock),
+            'customFamilies' => $customFields->storedFamilyValueKeys($familyIds, $connection, $lock),
+            'laterProperties' => $laterProperties,
+        ];
+    }
+
+    private static function laterPropertyKeys(int $batchId, string $class, array $recordIds, ConnectionInterface $connection): array
+    {
+        if ($recordIds === []) {
+            return [];
+        }
+
+        $propertyIds = PropertyQuery::create()->filterByProClass($class)->select('ProId')->find($connection)->toArray();
+        if ($propertyIds === []) {
+            return [];
+        }
+
+        $query = self::outsideBatch(
+            RecordPropertyQuery::create()
+                ->filterByRecordId($recordIds, Criteria::IN)
+                ->filterByPropertyId($propertyIds, Criteria::IN)
+                ->orderByPropertyId()
+                ->orderByRecordId(),
+            $batchId,
+        );
+        $rows = $query->select(['PropertyId', 'RecordId'])->find($connection);
+
+        $keys = [];
+        foreach ($rows as $row) {
+            $keys[] = [(int) $row['PropertyId'], (int) $row['RecordId']];
+        }
+
+        return $keys;
     }
 
     private static function assertIndependent(array $records, int $id, ConnectionInterface $connection): void

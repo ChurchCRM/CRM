@@ -5326,6 +5326,9 @@ msgstr ""
 msgid "Custom Field Selection"
 msgstr ""
 
+msgid "Custom Field Values"
+msgstr ""
+
 msgid "Custom Fields"
 msgstr ""
 
@@ -11298,6 +11301,9 @@ msgstr ""
 msgid "Login"
 msgstr ""
 
+msgid "Login Accounts"
+msgstr ""
+
 msgid "Login Name"
 msgstr ""
 
@@ -16286,6 +16292,9 @@ msgid "Removed. {{qualifications}} qualifications, {{assignments}} upcoming assi
 msgstr ""
 
 msgid "Removing an import batch deletes the records it created. Changes to existing records stay in place."
+msgstr ""
+
+msgid "Removing these people and families also deletes data added after the import."
 msgstr ""
 
 msgid "Rename"
