@@ -1840,7 +1840,7 @@
         <column name="psi_LastSignIn" phpName="LastSignIn" type="TIMESTAMP"/>
         <column name="psi_LastMethod" phpName="LastMethod" type="VARCHAR" size="20"/>
         <column name="psi_LastActivity" phpName="LastActivity" type="TIMESTAMP"/>
-        <column name="psi_CalendarToken" phpName="CalendarToken" type="VARCHAR" size="64"/>
+        <column name="psi_CalendarToken" phpName="CalendarToken" type="VARCHAR" size="71"/>
         <column name="psi_CalendarSelection" phpName="CalendarSelection" type="LONGVARCHAR"/>
         <column name="psi_Language" phpName="Language" type="VARCHAR" size="20"
                 description="The language the person chose for the Member Portal and its emails; NULL follows the church's sLanguage"/>

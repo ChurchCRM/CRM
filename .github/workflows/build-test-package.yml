@@ -29,8 +29,9 @@ concurrency:
   #   set the variable to that number to send one queued PR straight
   #   through, then clear it);
   # - a manual dispatch with the bypass_lane input set.
-  # A bypass removes only the lane wait: the run still executes the full
-  # suite and still reports test-summary, and the merge queue's
+  # A bypass removes only the lane wait: the run still executes the suite
+  # its trigger calls for (the full suite, or the merge queue subset for a
+  # queue build) and still reports test-summary, and the merge queue's
   # combined-head testing is unchanged.
   group: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-bypass') && format('churchcrm-quick-ci-bypass-{0}', github.run_id) || github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-priority') && 'churchcrm-quick-ci-priority' || github.event_name == 'merge_group' && vars.CI_BYPASS_PR != '' && contains(github.ref, format('pr-{0}-', vars.CI_BYPASS_PR)) && format('churchcrm-quick-ci-bypass-{0}', github.run_id) || github.event_name == 'merge_group' && 'churchcrm-quick-ci-queue' || github.event_name == 'workflow_dispatch' && inputs.bypass_lane && format('churchcrm-quick-ci-bypass-{0}', github.run_id) || github.ref == 'refs/heads/master' && 'churchcrm-quick-ci-master' || 'churchcrm-quick-ci' }}
   cancel-in-progress: false
@@ -139,10 +140,14 @@ on:
   merge_group:
     # Merge queue builds. Deliberately no path filters: a run skipped by
     # paths never reports its checks, which would stall the queue waiting
-    # for a verdict that never comes. The changes classifier runs the full
-    # suite for queue builds (scripts/ci/quick-changes.js). They take the
-    # dedicated queue lane (see the concurrency block), never the main
-    # lane, so a queued merge never waits behind pull request traffic.
+    # for a verdict that never comes. The changes classifier answers queue
+    # builds with the slim subset (scripts/ci/quick-changes.js): the build,
+    # the MariaDB integration group and the two targeted merge-queue
+    # Cypress jobs below, not the four full Cypress groups — the full suite
+    # has already passed on the pull request before it queued, and runs
+    # again on master after the merge. They take the dedicated queue lane
+    # (see the concurrency block), never the main lane, so a queued merge
+    # never waits behind pull request traffic.
 
 jobs:
   # Concurrency budget: one run holds at most 16 of the organization's 20 job
@@ -549,4 +554,5 @@ jobs:
         LOCALE_PR: ${{ startsWith(github.head_ref, 'locale/') }}
         SKIP_GROUPS: ${{ needs.changes.outputs.skip_groups }}
         DRAFT_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
+        EVENT_NAME: ${{ github.event_name }}
       run: node scripts/ci/test-run-summary.js check

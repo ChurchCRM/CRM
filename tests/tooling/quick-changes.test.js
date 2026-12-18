@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { classify, skipGroups } = require('../../scripts/ci/quick-changes');
+const { classify, skipGroups, mergeQueueClassification } = require('../../scripts/ci/quick-changes');
 
 test('app, spec and CI machinery changes run everything', () => {
     for (const file of [
@@ -138,4 +138,21 @@ test('one app file in a test-only change runs full', () => {
 test('an unlistable change runs full', () => {
     assert.equal(classify(null).class, 'full');
     assert.equal(classify([]).class, 'full');
+});
+
+test('merge queue builds get the slim subset class', () => {
+    const result = mergeQueueClassification();
+    assert.equal(result.class, 'merge-queue');
+    // The full Cypress groups skip (test-summary requires the two targeted
+    // merge-queue jobs instead); the MariaDB integration group still runs;
+    // Semgrep does not.
+    assert.equal(result.runCypress, false);
+    assert.equal(result.runIntegration, true);
+    assert.equal(result.runSemgrep, false);
+    assert.deepEqual(skipGroups(result), [
+        'test-api-root',
+        'test-admin-ui-root',
+        'test-staff-ui-root',
+        'test-new-system',
+    ]);
 });
