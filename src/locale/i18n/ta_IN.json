@@ -7928,10 +7928,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "இந்த அசலில், நகலில் விடுபடக்கூடிய படிவப் புலங்கள் அல்லது குறிப்புகள் உள்ளன. அதற்குப் பதிலாக நன்கொடையாளருக்கு அசலின் அச்சுப் பிரதியை வழங்கவும்.",
   "Too many registrations from this IP address": "இந்த IP முகவரியிலிருந்து அதிகமான பதிவுகள்",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "உங்கள் நாட்காட்டி முகவரியை மீண்டும் காட்ட முடியாது. புதியதைப் பெற, இணைப்பை மீட்டமைக்கவும். பழைய முகவரி உடனடியாகச் செயலிழக்கும்.",
-  "Related families": "தொடர்புடைய குடும்பங்கள்",
   "For the people in a group, open that group and export its member list as a CSV file.": "ஒரு குழுவில் உள்ளவர்களுக்கு, அந்தக் குழுவைத் திறந்து அதன் உறுப்பினர் பட்டியலை CSV கோப்பாக ஏற்றுமதி செய்யவும்.",
   "History such as tags and attendance cannot be imported from this screen.": "குறிச்சொற்கள் மற்றும் வருகை போன்ற வரலாற்றை இந்தத் திரையிலிருந்து இறக்குமதி செய்ய முடியாது.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "கடந்த 30 நாட்களில் உள்நுழைந்த கணக்குகளின் எண்ணிக்கை, ஒரு வரம்பாக (1, 2-5, 6+)",
   "Split across %d funds": "%d நிதிகளில் பிரிக்கப்பட்டுள்ளது",
-  "Understand team size": "குழு அளவைப் புரிந்துகொள்ளவும்"
+  "Understand team size": "குழு அளவைப் புரிந்துகொள்ளவும்",
+  "See example rows": "எடுத்துக்காட்டு வரிசைகளைக் காண்க",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "வார்ப்புரு காலியாகத் தொடங்குகிறது. இந்த வரிசைகள் அதை எப்படி நிரப்புவது என்பதை மட்டுமே காட்டுகின்றன: John மற்றும் Jane ஒரே FamilyID-ஐப் பகிர்கிறார்கள், எனவே அவர்கள் ஒரே குடும்பமாகிறார்கள், Alice-க்கு எதுவும் இல்லை, எனவே அவளுக்கு சொந்தமாக ஒரு குடும்பம் கிடைக்கிறது."
 }

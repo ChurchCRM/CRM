@@ -7928,10 +7928,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Αυτό το πρωτότυπο έχει πεδία φόρμας ή σημειώσεις που ένα αντίγραφο θα παρέλειπε. Δώστε στον δότη ένα εκτυπωμένο αντίτυπο του πρωτοτύπου.",
   "Too many registrations from this IP address": "Πάρα πολλές εγγραφές από αυτήν τη διεύθυνση IP",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Η διεύθυνση του ημερολογίου σας δεν μπορεί να εμφανιστεί ξανά. Για να λάβετε μια νέα, επαναφέρετε τον σύνδεσμο. Η παλιά διεύθυνση σταματά να λειτουργεί αμέσως.",
-  "Related families": "Σχετιζόμενες οικογένειες",
   "For the people in a group, open that group and export its member list as a CSV file.": "Για τα άτομα μιας ομάδας, ανοίξτε αυτή την ομάδα και εξαγάγετε τη λίστα μελών της ως αρχείο CSV.",
   "History such as tags and attendance cannot be imported from this screen.": "Ιστορικό όπως ετικέτες και συμμετοχή δεν μπορεί να εισαχθεί από αυτή την οθόνη.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Αριθμός λογαριασμών που συνδέθηκαν τις τελευταίες 30 ημέρες, ως εύρος (1, 2-5, 6+)",
   "Split across %d funds": "Κατανεμημένο σε %d ταμεία",
-  "Understand team size": "Κατανόηση του μεγέθους της ομάδας"
+  "Understand team size": "Κατανόηση του μεγέθους της ομάδας",
+  "See example rows": "Δείτε τις σειρές παραδείγματος",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Το πρότυπο ξεκινά κενό. Αυτές οι σειρές δείχνουν μόνο πώς να το συμπληρώσετε: ο John και η Jane μοιράζονται ένα FamilyID, οπότε γίνονται μία οικογένεια, και η Alice δεν έχει κανένα, οπότε αποκτά τη δική της οικογένεια."
 }

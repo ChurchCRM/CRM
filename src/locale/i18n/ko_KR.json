@@ -7885,10 +7885,11 @@
   "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "이 원본에는 사본에서 누락될 수 있는 양식 필드나 주석이 포함되어 있습니다. 대신 원본의 인쇄본을 기증자에게 제공하세요.",
   "Too many registrations from this IP address": "이 IP 주소에서 등록이 너무 많습니다",
   "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "달력 주소는 다시 표시할 수 없습니다. 새 주소를 받으려면 링크를 재설정하세요. 이전 주소는 즉시 작동을 멈춥니다.",
-  "Related families": "관련 가족",
   "For the people in a group, open that group and export its member list as a CSV file.": "그룹에 속한 사람들의 경우, 해당 그룹을 열고 교인 목록을 CSV 파일로 내보내세요.",
   "History such as tags and attendance cannot be imported from this screen.": "태그 및 출석과 같은 기록은 이 화면에서 가져올 수 없습니다.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "지난 30일 동안 로그인한 계정 수, 범위로 표시 (1, 2-5, 6+)",
   "Split across %d funds": "%d개 헌금 항목에 분할됨",
-  "Understand team size": "팀 규모 파악"
+  "Understand team size": "팀 규모 파악",
+  "See example rows": "예시 행 보기",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "템플릿은 빈 상태로 시작합니다. 이 행들은 작성 방법을 보여주기 위한 것입니다: John과 Jane은 FamilyID를 공유하므로 한 가족이 되고, Alice는 FamilyID가 없어서 자신만의 가족을 갖게 됩니다."
 }
