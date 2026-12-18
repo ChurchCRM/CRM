@@ -346,6 +346,64 @@ jobs:
         shard-index: '0'
         docker-compose-profile: ci-new-system
 
+    - name: Prepare Portuguese installation (pt_BR)
+      run: |
+        npm run docker:ci:new-system:down
+        node scripts/build/generate-signatures-node.js
+        node scripts/ci/docker-config.js --remove
+        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system
+
+    - name: Wait for Portuguese setup (pt_BR)
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Run Portuguese installation tests (pt_BR)
+      uses: ./.github/actions/run-cypress-tests
+      env:
+        SETUP_LOCALE: pt_BR
+      with:
+        config-file: cypress/configs/new-system-portuguese.config.ts
+        spec: cypress/e2e/new-system-portuguese/*.spec.js
+        test-name: setup-pt-br
+        php-version: '8.5'
+        deployment: new-system
+        shard-total: '1'
+        shard-index: '0'
+        docker-compose-profile: ci-new-system
+
+    - name: Prepare Portuguese installation (pt_PT)
+      run: |
+        npm run docker:ci:new-system:down
+        node scripts/build/generate-signatures-node.js
+        node scripts/ci/docker-config.js --remove
+        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system
+
+    - name: Wait for Portuguese setup (pt_PT)
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Run Portuguese installation tests (pt_PT)
+      uses: ./.github/actions/run-cypress-tests
+      env:
+        SETUP_LOCALE: pt_PT
+      with:
+        config-file: cypress/configs/new-system-portuguese.config.ts
+        spec: cypress/e2e/new-system-portuguese/*.spec.js
+        test-name: setup-pt-pt
+        php-version: '8.5'
+        deployment: new-system
+        shard-total: '1'
+        shard-index: '0'
+        docker-compose-profile: ci-new-system
+
     - name: Stop Docker
       if: always()
       run: npm run docker:ci:new-system:down
