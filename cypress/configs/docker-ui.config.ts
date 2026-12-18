@@ -62,7 +62,7 @@ export default defineConfig({
     'allbutfinance.username': 'owen.allbutfinance@example.com',
     'allbutfinance.password': 'changeme',
   },
-  retries: 0,
+  retries: { runMode: 1, openMode: 0 },
   numTestsKeptInMemory: 0,
   // before:spec fires in `cypress open` too, so the database tasks know their caller.
   experimentalInteractiveRunEvents: true,

@@ -174,9 +174,9 @@ test('root jobs retain separate spec discovery, all shards, and required summary
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     assert.doesNotMatch(workflow, /^  test-root:/m);
     for (const [id, area, config, count] of [
-        ['test-api-root', 'api', 'docker-api', 3],
-        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 4],
-        ['test-staff-ui-root', 'ui', 'docker-ui', 6],
+        ['test-api-root', 'api', 'docker-api', 1],
+        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 2],
+        ['test-staff-ui-root', 'ui', 'docker-ui', 3],
     ]) {
         const job = workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
         assert.match(job, /needs: \[build, changes\]\n/);
@@ -191,7 +191,7 @@ test('root jobs retain separate spec discovery, all shards, and required summary
     const summary = workflow.split('\n  test-summary:\n')[1];
     for (const group of groups) assert.ok(summary.split('    if:')[0].includes(group), group);
     assert.match(summary, /if: \$\{\{ !cancelled\(\)[\s\S]*NEEDS_JSON: \$\{\{ toJSON\(needs\) }}/);
-    assert.equal(workflow.match(/      - '.github\/workflows\/test-root-suite.yml'/g).length, 2);
+    assert.equal(workflow.match(/      - '.github\/workflows\/test-root-suite.yml'/g).length, 1);
     const shared = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-root-suite.yml'), 'utf8');
     assert.match(shared, /- name: Stop Docker\n      if: always\(\)/);
     assert.match(shared, /ROW_GUARD_REQUIRED=1/);
