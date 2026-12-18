@@ -1159,13 +1159,19 @@ class GivingStatementService
             $families[$id] = ['family' => $family, 'name' => $name, 'address' => $review['address'], 'envelope' => (int) $family->getEnvelope(), 'payments' => $payments];
         }
 
+        [$closing, $questions, $sincerely] = Bootstrapper::inChurchLocale(static fn (): array => [
+            SystemConfig::getValue('sGivingStatementClosing'),
+            SystemConfig::getValue('sGivingStatementQuestions'),
+            SystemConfig::getValue('sReceiptClosing'),
+        ]);
+
         return [
             'year' => $year,
             'issueDate' => $issueDate,
             'legal' => $legal,
-            'closing' => SystemConfig::getValue('sGivingStatementClosing'),
-            'questions' => SystemConfig::getValue('sGivingStatementQuestions'),
-            'sincerely' => SystemConfig::getValue('sReceiptClosing'),
+            'closing' => $closing,
+            'questions' => $questions,
+            'sincerely' => $sincerely,
             'signature' => $image,
             'includeMemo' => ($input['includeMemo'] ?? '') === '1',
             'families' => $families,
