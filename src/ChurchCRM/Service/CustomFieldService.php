@@ -147,17 +147,22 @@ class CustomFieldService
      *
      * @return list<array{0: int, 1: string}>
      */
-    public function storedPersonValueKeys(array $personIds, ?ConnectionInterface $connection = null): array
+    public function storedPersonValueKeys(array $personIds, ?ConnectionInterface $connection = null, bool $lock = false): array
     {
         $personIds = self::positiveIds($personIds);
         if ($personIds === []) {
             return [];
         }
 
+        $query = PersonCustomQuery::create()->filterByPerId($personIds, Criteria::IN);
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
         return $this->storedValueKeys(
             PersonCustomMasterQuery::create(),
             static fn (PersonCustomMaster $field): string => $field->getId(),
-            PersonCustomQuery::create()->filterByPerId($personIds, Criteria::IN),
+            $query,
             'getPerId',
             $connection,
         );
@@ -173,17 +178,22 @@ class CustomFieldService
      *
      * @return list<array{0: int, 1: string}>
      */
-    public function storedFamilyValueKeys(array $familyIds, ?ConnectionInterface $connection = null): array
+    public function storedFamilyValueKeys(array $familyIds, ?ConnectionInterface $connection = null, bool $lock = false): array
     {
         $familyIds = self::positiveIds($familyIds);
         if ($familyIds === []) {
             return [];
         }
 
+        $query = FamilyCustomQuery::create()->filterByFamId($familyIds, Criteria::IN);
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
         return $this->storedValueKeys(
             FamilyCustomMasterQuery::create(),
             static fn (FamilyCustomMaster $field): string => $field->getField(),
-            FamilyCustomQuery::create()->filterByFamId($familyIds, Criteria::IN),
+            $query,
             'getFamId',
             $connection,
         );

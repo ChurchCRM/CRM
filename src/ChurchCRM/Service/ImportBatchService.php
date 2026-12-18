@@ -161,7 +161,7 @@ final class ImportBatchService
             }
 
             $records = self::records($id, $connection, lock: true);
-            if (!hash_equals(self::summary($id, $records, $connection)['confirmation'], $confirmation)) {
+            if (!hash_equals(self::summary($id, $records, $connection, lock: true)['confirmation'], $confirmation)) {
                 throw new DomainException(gettext('The records in this import batch changed. Review the updated counts before removing it.'));
             }
 
@@ -298,7 +298,7 @@ final class ImportBatchService
         return $records;
     }
 
-    private static function summary(int $id, array $records, ConnectionInterface $connection): array
+    private static function summary(int $id, array $records, ConnectionInterface $connection, bool $lock = false): array
     {
         $counts = [];
         $keys = [];
@@ -307,7 +307,7 @@ final class ImportBatchService
             $keys[$kind] = $rows->getPrimaryKeys(false);
         }
 
-        $attached = self::attached($id, $records, $connection);
+        $attached = self::attached($id, $records, $connection, $lock);
         $keys['logins'] = array_map(
             static fn (array $login): array => [$login['personId'], $login['userName']],
             $attached['logins'],
@@ -346,7 +346,7 @@ final class ImportBatchService
      *     laterProperties: list<array{0: int, 1: int}>
      * }
      */
-    private static function attached(int $id, array $records, ConnectionInterface $connection): array
+    private static function attached(int $id, array $records, ConnectionInterface $connection, bool $lock = false): array
     {
         $personIds = array_map(static fn ($personId): int => (int) $personId, $records['people']->getPrimaryKeys(false));
         $familyIds = array_map(static fn ($familyId): int => (int) $familyId, $records['families']->getPrimaryKeys(false));
@@ -357,13 +357,13 @@ final class ImportBatchService
 
         $logins = [];
         if ($personIds !== []) {
-            foreach (
-                UserQuery::create()
-                    ->filterByPersonId($personIds, Criteria::IN)
-                    ->orderByUserName()
-                    ->select(['PersonId', 'UserName'])
-                    ->find($connection) as $user
-            ) {
+            $userQuery = UserQuery::create()
+                ->filterByPersonId($personIds, Criteria::IN)
+                ->orderByUserName();
+            if ($lock) {
+                $userQuery->lockForUpdate();
+            }
+            foreach ($userQuery->select(['PersonId', 'UserName'])->find($connection) as $user) {
                 $personId = (int) $user['PersonId'];
                 $logins[] = [
                     'personId' => $personId,
@@ -375,19 +375,19 @@ final class ImportBatchService
 
         $customFields = new CustomFieldService();
         $laterProperties = array_merge(
-            self::laterPropertyKeys($id, PropertyService::CLASS_PERSON, $personIds, $connection),
-            self::laterPropertyKeys($id, PropertyService::CLASS_FAMILY, $familyIds, $connection),
+            self::laterPropertyKeys($id, PropertyService::CLASS_PERSON, $personIds, $connection, $lock),
+            self::laterPropertyKeys($id, PropertyService::CLASS_FAMILY, $familyIds, $connection, $lock),
         );
 
         return [
             'logins' => $logins,
-            'customPeople' => $customFields->storedPersonValueKeys($personIds, $connection),
-            'customFamilies' => $customFields->storedFamilyValueKeys($familyIds, $connection),
+            'customPeople' => $customFields->storedPersonValueKeys($personIds, $connection, $lock),
+            'customFamilies' => $customFields->storedFamilyValueKeys($familyIds, $connection, $lock),
             'laterProperties' => $laterProperties,
         ];
     }
 
-    private static function laterPropertyKeys(int $batchId, string $class, array $recordIds, ConnectionInterface $connection): array
+    private static function laterPropertyKeys(int $batchId, string $class, array $recordIds, ConnectionInterface $connection, bool $lock = false): array
     {
         if ($recordIds === []) {
             return [];
@@ -398,14 +398,18 @@ final class ImportBatchService
             return [];
         }
 
-        $rows = self::outsideBatch(
+        $query = self::outsideBatch(
             RecordPropertyQuery::create()
                 ->filterByRecordId($recordIds, Criteria::IN)
                 ->filterByPropertyId($propertyIds, Criteria::IN)
                 ->orderByPropertyId()
                 ->orderByRecordId(),
             $batchId,
-        )->select(['PropertyId', 'RecordId'])->find($connection);
+        );
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+        $rows = $query->select(['PropertyId', 'RecordId'])->find($connection);
 
         $keys = [];
         foreach ($rows as $row) {
