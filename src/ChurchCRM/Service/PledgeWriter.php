@@ -39,6 +39,8 @@ final class PledgeWriter
 {
     public const MAX_AMOUNT = 999999.99;
 
+    private const DEADLOCK_ATTEMPTS = 5;
+
     private FinanceAuditService $audit;
 
     /** @var list<\Closure(): void> */
@@ -107,7 +109,8 @@ final class PledgeWriter
 
         /** @var Pledge[] $rows */
         $rows = [];
-        $groupKey = $con->transaction(function () use ($input, $con, &$rows): string {
+        $groupKey = self::transactionRetryingDeadlock($con, function () use ($input, $con, &$rows): string {
+            $rows = [];
             $this->resolveDonor($input, $con);
             self::requireGiver($input);
             if ($input->type === Pledge::TYPE_PAYMENT && $input->depositId !== null && !$historical) {
@@ -474,6 +477,43 @@ final class PledgeWriter
         );
 
         return $groupKey;
+    }
+
+    /**
+     * Runs the work in a transaction, and again when the database ends it as a deadlock
+     * victim: entries on different funds can lock the same group-key gap. Inside a
+     * caller's transaction the caller's work is lost too, so the error goes to the caller.
+     *
+     * @template T
+     *
+     * @param \Closure(): T $work
+     *
+     * @return T
+     */
+    private static function transactionRetryingDeadlock(ConnectionInterface $con, \Closure $work): mixed
+    {
+        $attempts = $con->inTransaction() ? 1 : self::DEADLOCK_ATTEMPTS;
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return $con->transaction($work);
+            } catch (\Throwable $e) {
+                if ($attempt >= $attempts || !self::isDeadlock($e)) {
+                    throw $e;
+                }
+                usleep(random_int(10, 50) * 1000 * $attempt);
+            }
+        }
+    }
+
+    private static function isDeadlock(\Throwable $e): bool
+    {
+        for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
+            if ($cause instanceof \PDOException && (int) ($cause->errorInfo[1] ?? 0) === 1213) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

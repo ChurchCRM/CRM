@@ -68,7 +68,15 @@ describe("Admin finance CSV import", () => {
         });
     }
 
-    before(() => cy.setFamilyEnvelope(2, 9600));
+    let decimalSeparator;
+
+    before(() => {
+        cy.setFamilyEnvelope(2, 9600);
+        cy.setupAdminSession();
+        cy.getSystemConfig("sDecimalSeparator").then((value) => {
+            decimalSeparator = value;
+        });
+    });
 
     beforeEach(() => {
         cy.setupAdminSession();
@@ -81,6 +89,7 @@ describe("Admin finance CSV import", () => {
         deleteRecords(4, "Name import");
         deleteRecords(2, "Mixed Pledge");
         deleteRecords(2, "Mixed Gift");
+        deleteRecords(2, "Money Format Gift");
         deleteRecords(2, "Rollback Gift");
         deleteRecords(3, "Rollback Gift");
         deleteRecords(2, envelopeFallbackGift);
@@ -101,6 +110,7 @@ describe("Admin finance CSV import", () => {
             }
         });
         cy.setFamilyEnvelope(2, 0);
+        cy.restoreSystemConfig("sDecimalSeparator", decimalSeparator);
         cy.cleanupFamilies(externalIdFamilies);
     });
 
@@ -359,6 +369,51 @@ describe("Admin finance CSV import", () => {
         readRecords(2, "Source first").should("be.empty");
         readRecords(2, "Source second").should("be.empty");
         cy.contains("a", "Close Summary").click();
+    });
+
+    it("reads decimal commas and currency symbols, blanks unknown methods, and skips refunds and zero amounts", () => {
+        cy.setSystemConfig("sDecimalSeparator", ",");
+        cy.visit(path);
+        upload([
+            "Family Name;Date;Amount;Fund;Method;Note",
+            "Hart;2022-07-03;R$ 1.234,56;General Fund;Cash;Money Format Gift",
+            "Hart;2022-07-04;25,00 €;General Fund;PayPal;Money Format Gift",
+            "Hart;2022-07-05;£7,5;General Fund;Online;Money Format Gift",
+            "Hart;2022-07-06;-25,00;General Fund;Cash;Money Format Refund",
+            "Hart;2022-07-07;0,00;General Fund;Cash;Money Format Zero",
+        ].join("\n"));
+        cy.get("#finance-decimal").should("have.value", ",").select(".");
+        submit();
+        cy.get('[role="alert"]').should("contain.text", "CSV record 2").and("contain.text", "using . as the decimal separator");
+        cy.get("#finance-decimal").select(",");
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 3);
+        count("skipped", 2);
+        cy.get("#finance-import-skipped")
+            .should("contain.text", "CSV record 5: Refund or negative amount")
+            .and("contain.text", "CSV record 6: Zero amount");
+        submit("commit");
+        count("imported", 3);
+        cy.get("#finance-import-skipped")
+            .should("contain.text", "CSV record 5: Refund or negative amount")
+            .and("contain.text", "CSV record 6: Zero amount");
+        cy.get("#finance-import-check").click();
+        cy.get('#importBatchSkipped [data-reason="refundGift"]').should("have.text", "1").prev().should("have.text", "Refunds and negative amounts");
+        cy.get('#importBatchSkipped [data-reason="zeroGift"]').should("have.text", "1").prev().should("have.text", "Gifts with a zero amount");
+
+        readRecords(2, "Money Format Gift").then((records) => {
+            const byDate = Object.fromEntries(records.map((record) => [record.Date, [Number(record.Amount), record.Method]]));
+            expect(byDate).to.deep.equal({
+                "2022-07-03": [1234.56, "CASH"],
+                "2022-07-04": [25, null],
+                "2022-07-05": [7.5, null],
+            });
+        });
+        readRecords(2, "Money Format Refund").should("have.length", 0);
+        cy.restoreSystemConfig("sDecimalSeparator", decimalSeparator);
     });
 
     it("rolls back the file and new fund when a row cannot be saved", () => {

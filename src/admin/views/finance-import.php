@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinanceImportCsv;
 use ChurchCRM\Service\ImportSourceProfiles;
@@ -129,6 +130,18 @@ $revision = $draft['revision'] ?? '';
                                     <?php endforeach; ?>
                                 </select>
                                 <div class="form-text" id="finance-date-order-help"><?= gettext('Select the date order used in the export. Dates beginning with a four-digit year are always read as year, month, day.') ?></div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="finance-decimal" class="col-md-4 col-form-label"><?= gettext('Decimal Separator') ?></label>
+                            <div class="col-md-8">
+                                <?php $decimal = $draft['decimal'] ?? (SystemConfig::getValue('sDecimalSeparator') === ',' ? ',' : '.'); ?>
+                                <select id="finance-decimal" name="decimal" class="form-select" aria-describedby="finance-decimal-help">
+                                    <?php foreach (FinanceImportCsv::decimalSeparators() as $value => $label): ?>
+                                        <option value="<?= $attr($value) ?>" <?= $decimal === $value ? 'selected' : '' ?>><?= $label ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <div class="form-text" id="finance-decimal-help"><?= gettext('Select how the export writes cents. Refunds, negative amounts and zero amounts are listed as skipped in the preview.') ?></div>
                             </div>
                         </div>
                         <?php $suggested = FinanceImportCsv::suggestMapping($draft['csv']['headers'], $draft['mode'], $importSource); ?>
@@ -411,6 +424,8 @@ $revision = $draft['revision'] ?? '';
                                         <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, match ($reason) {
                                             'duplicate' => gettext('Likely Duplicate'),
                                             'duplicateCheck' => gettext('Check number already used by the family'),
+                                            'refund' => gettext('Refund or negative amount'),
+                                            'zero' => gettext('Zero amount'),
                                             'refused' => gettext('The file was refused'),
                                             default => gettext('No family selected'),
                                         }) ?></li>

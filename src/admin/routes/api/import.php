@@ -18,6 +18,7 @@ use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
+use ChurchCRM\Service\EnvelopeService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupImportService;
 use ChurchCRM\Service\GroupRosterImportService;
@@ -25,6 +26,7 @@ use ChurchCRM\Service\ImportBatchService;
 use ChurchCRM\Service\ImportPersonMatcher;
 use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Service\PeopleGroupImportService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CsvDelimiter;
 use ChurchCRM\Utils\CsvEncoding;
@@ -465,6 +467,59 @@ function formatCustomFieldValue(int $typeId, string $raw)
             return $raw;
     }
 }
+
+/**
+ * Values the people import could not use (#13187). Each entry names the CSV
+ * row, the person on it, the field and the value as the file gave it.
+ */
+final class CsvUnusedValues
+{
+    /** @var list<array{line: int, name: string, field: string, value: string, problem: string}> */
+    public array $items = [];
+    public int $total = 0;
+
+    public int $line = 0;
+    public string $name = '';
+
+    public function add(string $field, string $value, string $problem): void
+    {
+        $this->total++;
+        if (count($this->items) >= CSV_UNUSED_VALUES_STORED) {
+            return;
+        }
+        $this->items[] = ['line' => $this->line, 'name' => $this->name, 'field' => $field, 'value' => mb_strimwidth($value, 0, 120, '…'), 'problem' => $problem];
+    }
+
+    /** An envelope number is a whole number that fits the column; anything else is not imported. */
+    public function checkEnvelope(string $field, mixed $raw, int $max): void
+    {
+        $raw = trim((string) $raw);
+        if ($raw !== '' && csvEnvelopeNumber($raw, $max) === null) {
+            $this->add($field, $raw, gettext('Not a valid envelope number, so it was not imported'));
+        }
+    }
+}
+
+/** The stored envelope number, or null when the value is not a whole number that fits the column. */
+function csvEnvelopeNumber(mixed $raw, int $max): ?int
+{
+    $raw = trim((string) $raw);
+    if (!preg_match('/^\d+(?:\.0+)?$/', $raw)) {
+        return null;
+    }
+    $intPart = strstr($raw, '.', true);
+    $digits = ltrim($intPart === false ? $raw : $intPart, '0');
+    if (strlen($digits) > 10) {
+        return null;
+    }
+    $num = $digits === '' ? 0 : (int) $digits;
+    return $num <= $max ? $num : null;
+}
+
+const CSV_PERSON_ENVELOPE_MAX = 65535;
+
+// import_batch.report is a TEXT column (64 KB), so only this many unused values are kept with the batch.
+const CSV_UNUSED_VALUES_STORED = 200;
 
 function csvGroupType(array $body): ?int
 {
@@ -1052,6 +1107,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
+            TelemetryService::captureImportCompleted('roster');
             return SlimUtils::renderJSON($response, ['batchId' => $batchId] + $summary);
         } catch (DomainException | VolunteerException $e) {
             if ($transaction) {
@@ -1178,6 +1234,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $skips = array_fill_keys(['noName', 'ambiguousPerson', 'usedExisting', 'existingPerson', 'unavailablePerson'], 0);
         $createdFamilyIds = [];
         $claimedFamilyIds = [];
+        $unused = new CsvUnusedValues();
 
         // List IDs are stable schema constants: 1 = Classifications, 2 = Family Roles
         $classificationListId = 1;
@@ -1200,6 +1257,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $familyRoleMap[strtolower($role->getOptionName())] = $role->getOptionId();
         }
 
+        $personCustomNames = [];
         // Load custom-field type_ID maps once so we can cast values on write.
         // Keys are the raw column names in `person_custom` / `family_custom` (e.g. "c1", "c2").
         $personCustomTypes = [];
@@ -1208,10 +1266,13 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             // prepend 'c'. The writer's isset($personCustomTypes[$col])
             // check must match on "c3", not "cc3".
             $personCustomTypes[$cf->getId()] = (int) $cf->getTypeId();
+            $personCustomNames[$cf->getId()] = (string) $cf->getName();
         }
         $familyCustomTypes = [];
+        $familyCustomNames = [];
         foreach (FamilyCustomMasterQuery::create()->find() as $cf) {
             $familyCustomTypes[$cf->getField()] = (int) $cf->getTypeId();
+            $familyCustomNames[$cf->getField()] = (string) $cf->getName();
         }
 
         // Build allow-lists of property IDs per class (so a spoofed mapping
@@ -1318,6 +1379,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
 
                 $line = $offset + 1;
+                $unused->line = $line;
+                $unused->name = trim(($data['FirstName'] ?? '') . ' ' . ($data['LastName'] ?? ''));
                 $placements = $withGroups ? ($plan['rows'][$line] ?? []) : [];
                 $externalId = $data['ExternalPersonID'] ?? '';
                 $personId = $externalId !== ''
@@ -1420,15 +1483,24 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                             };
                             if ($isMailing !== null) {
                                 $family->setSecondIsMailing($isMailing);
+                            } else {
+                                $unused->add(csvCoreFieldLabels()['MailingAddress'], (string) $data['MailingAddress'], gettext('Not a Yes or No value'));
                             }
                         }
                         if (!empty($data['HomePhone'])) $family->setHomePhone($data['HomePhone']);
-                        if (!empty($data['Envelope'])) $family->setEnvelope((int) $data['Envelope']);
+                        if (!empty($data['Envelope'])) {
+                            $familyEnvelope = csvEnvelopeNumber($data['Envelope'], EnvelopeService::MAX_ENVELOPE);
+                            if ($familyEnvelope !== null) {
+                                $family->setEnvelope($familyEnvelope);
+                            }
+                        }
                         if (!empty($data['WeddingDate'])) {
                             // WeddingDate is a SQL DATE column — partial dates are not storable.
                             $wedding = DateTimeUtils::parseFullDate((string) $data['WeddingDate']);
                             if ($wedding !== null) {
                                 $family->setWeddingdate($wedding);
+                            } else {
+                                $unused->add(csvCoreFieldLabels()['WeddingDate'], (string) $data['WeddingDate'], gettext('Not a readable date'));
                             }
                         }
                         // A string, so "0" and leading zeros survive.
@@ -1464,6 +1536,11 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         $familyCustoms = $familyProps = [];
                     }
                     if (!empty($familyCustoms)) {
+                        foreach ($familyCustoms as $col => $raw) {
+                            if (trim((string) $raw) !== '' && formatCustomFieldValue($familyCustomTypes[$col], (string) $raw) === null) {
+                                $unused->add($familyCustomNames[$col] ?? $col, (string) $raw, gettext('Not a valid value for this custom field'));
+                            }
+                        }
                         writeCustomFields($con, 'family_custom', 'fam_ID', $family->getId(), $familyCustoms, $familyCustomTypes);
                     }
                     if (!empty($familyProps)) {
@@ -1500,7 +1577,13 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!empty($data['MobilePhone'])) $person->setCellPhone($data['MobilePhone']);
                 if (!empty($data['Email']))      $person->setEmail($data['Email']);
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
-                if (!empty($data['Envelope']) && ($isNew || (int) $data['Envelope'] !== 0))   $person->setEnvelope((int) $data['Envelope']);
+                if (!empty($data['Envelope'])) {
+                    $personEnvelope = csvEnvelopeNumber($data['Envelope'], CSV_PERSON_ENVELOPE_MAX);
+                    $unused->checkEnvelope(csvCoreFieldLabels()['Envelope'], $data['Envelope'], CSV_PERSON_ENVELOPE_MAX);
+                    if ($personEnvelope !== null && ($isNew || $personEnvelope !== 0)) {
+                        $person->setEnvelope($personEnvelope);
+                    }
+                }
                 // A string, so "0" and leading zeros survive.
                 if ($externalId !== '') $person->setExternalId($externalId);
 
@@ -1514,6 +1597,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     if ($isNew || $gender !== 0) {
                         $person->setGender($gender);
                     }
+                    if ($gender === 0) {
+                        $unused->add(csvCoreFieldLabels()['Gender'], (string) $data['Gender'], gettext('Not a recognized gender'));
+                    }
                 }
 
                 // Birth date — see DateTimeUtils::parsePartialDate() for accepted formats.
@@ -1522,6 +1608,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 // write BirthYear alone even when month and day are absent.
                 if (!empty($data['BirthDate'])) {
                     $parsed = DateTimeUtils::parsePartialDate((string) $data['BirthDate']);
+                    if ($parsed === null) {
+                        $unused->add(csvCoreFieldLabels()['BirthDate'], (string) $data['BirthDate'], gettext('Not a readable date'));
+                    }
                     if ($parsed !== null) {
                         if ($parsed['month'] > 0 && $parsed['day'] > 0) {
                             $person->setBirthMonth($parsed['month']);
@@ -1537,12 +1626,16 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (isset($data['BirthYear']) && $data['BirthYear'] !== '') {
                     if (ctype_digit($data['BirthYear']) && strlen($data['BirthYear']) === 4) {
                         $person->setBirthYear((int) $data['BirthYear']);
+                    } else {
+                        $unused->add(csvCoreFieldLabels()['BirthYear'], (string) $data['BirthYear'], gettext('Not a four-digit year'));
                     }
                 }
                 if (isset($data['BirthMonth']) && $data['BirthMonth'] !== '') {
                     $bm = (int) $data['BirthMonth'];
                     if ($bm >= 1 && $bm <= 12) {
                         $person->setBirthMonth($bm);
+                    } else {
+                        $unused->add(csvCoreFieldLabels()['BirthMonth'], (string) $data['BirthMonth'], gettext('Not a month from 1 to 12'));
                     }
                 }
                 if (isset($data['BirthDay']) && $data['BirthDay'] !== '') {
@@ -1556,7 +1649,11 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         $effectiveBirthMonth = $person->getBirthMonth() ?? 0;
                         if ($effectiveBirthMonth <= 0 || checkdate($effectiveBirthMonth, $bd, 2000)) {
                             $person->setBirthDay($bd);
+                        } else {
+                            $unused->add(csvCoreFieldLabels()['BirthDay'], (string) $data['BirthDay'], gettext('Not a valid day for the birth month'));
                         }
+                    } else {
+                        $unused->add(csvCoreFieldLabels()['BirthDay'], (string) $data['BirthDay'], gettext('Not a day from 1 to 31'));
                     }
                 }
 
@@ -1565,6 +1662,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $member = DateTimeUtils::parseFullDate((string) $data['MembershipDate']);
                     if ($member !== null) {
                         $person->setMembershipDate($member);
+                    } else {
+                        $unused->add(csvCoreFieldLabels()['MembershipDate'], (string) $data['MembershipDate'], gettext('Not a readable date'));
                     }
                 }
 
@@ -1573,6 +1672,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $clsKey = strtolower($data['Classification']);
                     if (isset($classificationMap[$clsKey])) {
                         $person->setClsId($classificationMap[$clsKey]);
+                    } else {
+                        $unused->add(csvCoreFieldLabels()['Classification'], (string) $data['Classification'], gettext('No classification with this name'));
                     }
                 }
 
@@ -1581,16 +1682,23 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     if ($isNew || $gradeId !== null) {
                         $person->setGradeId($gradeId);
                     }
+                    if ($gradeId === null) {
+                        $unused->add(csvCoreFieldLabels()['Grade'], (string) $data['Grade'], gettext('No grade with this name'));
+                    }
                 }
 
                 if ($family !== null) {
                     $person->setFamId($family->getId());
                 }
 
-                if ($person->getFamId() > 0 && !empty($data['FamilyRole'])) {
+                if (!empty($data['FamilyRole'])) {
                     $roleKey = strtolower($data['FamilyRole']);
-                    if (isset($familyRoleMap[$roleKey])) {
+                    if (!($person->getFamId() > 0)) {
+                        $unused->add(csvCoreFieldLabels()['FamilyRole'], (string) $data['FamilyRole'], gettext('The person is not in a family'));
+                    } elseif (isset($familyRoleMap[$roleKey])) {
                         $person->setFmrId($familyRoleMap[$roleKey]);
+                    } else {
+                        $unused->add(csvCoreFieldLabels()['FamilyRole'], (string) $data['FamilyRole'], gettext('No family role with this name'));
                     }
                 }
 
@@ -1615,6 +1723,11 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::IMPORT, $actor);
 
+                foreach ($personCustoms as $col => $raw) {
+                    if (trim((string) $raw) !== '' && isset($personCustomTypes[$col]) && formatCustomFieldValue($personCustomTypes[$col], (string) $raw) === null) {
+                        $unused->add($personCustomNames[$col] ?? $col, (string) $raw, gettext('Not a valid value for this custom field'));
+                    }
+                }
                 if (!$isNew) {
                     // A blank or unreadable cell keeps the saved value.
                     $personCustoms = array_filter(
@@ -1652,10 +1765,13 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 ] : []),
                 'skipped' => $skips + ($withGroups ? GroupImportService::skipReasons($groupSummary) : []),
                 'notes' => ['updated' => $updated, 'keptSeparate' => $keptSeparate],
+                'unusedValues' => $unused->items,
+                'unusedValuesTotal' => $unused->total,
             ]);
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
+            TelemetryService::captureImportCompleted('people');
         } catch (DomainException $e) {
             if ($transaction) {
                 $con->rollBack();
@@ -1687,6 +1803,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             'updated'  => $updated,
             'skipped'  => array_sum($skips),
             'families' => count($createdFamilyIds),
+            'unusedValues' => $unused->items,
+            'unusedValuesTotal' => $unused->total,
         ] + $groupSummary + ($duplicates === [] ? [] : [
             'duplicatesFound' => count($duplicates),
             'duplicatesUsedExisting' => count(array_filter($decisions, static fn (?int $id): bool => $id !== null)),
