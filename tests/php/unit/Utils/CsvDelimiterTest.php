@@ -85,3 +85,25 @@ try {
 } finally {
     unlink($path);
 }
+
+// Multi-chunk streaming check: UTF-8 BOM + CRLF spanning an 8 KiB boundary + >256 rows.
+$large = Writer::fromString();
+$large->setEscape('')->setQuoting(Quoting::Minimal);
+$large->insertOne(['LastName', 'Note']);
+for ($i = 0; $i < 300; ++$i) {
+    $large->insertOne(['Row' . $i, str_repeat('a', 30)]);
+}
+$large->insertOne([$surname, $note]);
+$path = tempnam(sys_get_temp_dir(), 'csv-delimiter-test-');
+try {
+    file_put_contents($path, "\xEF\xBB\xBF" . str_replace("\n", "\r\n", $large->toString()));
+    $reader = CsvDelimiter::reader($path)->setHeaderOffset(0);
+    $last = null;
+    foreach ($reader->getRecords() as $record) {
+        $last = $record;
+    }
+    Assert::same(['LastName' => $surname, 'Note' => $note], $last);
+    unset($reader);
+} finally {
+    unlink($path);
+}

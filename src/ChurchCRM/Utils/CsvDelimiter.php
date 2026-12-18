@@ -11,6 +11,8 @@ class CsvDelimiter
 {
     // Excel saves "CSV" with semicolons in locales that use a decimal comma (pt, es, fr, de and others).
     private const CANDIDATES = [',', ';', "\t"];
+    private const READ_CHUNK_SIZE = 8192;
+    private const ENCODE_BATCH_SIZE = 256;
 
     /**
      * Picks the delimiter that splits the header row into the most columns.
@@ -55,64 +57,169 @@ class CsvDelimiter
     public static function reader(string $path): Reader
     {
         $reader = Reader::fromPath($path);
-        $contents = $reader->toString();
-        $delimiter = self::detect($contents);
+        $delimiter = self::detectFromPath($path);
 
-        return $reader->setDelimiter($delimiter)->setEscape(self::escapeCharacter($contents, $delimiter));
+        return $reader->setDelimiter($delimiter)->setEscape(self::escapeCharacter($path, $delimiter));
     }
 
     /**
      * The skipped-row download writes RFC 4180 quotes, and some exports quote every field.
      * Older files escape a quote with a backslash. When those readings differ, keep the one that rewrites to this file.
      */
-    private static function escapeCharacter(string $csv, string $delimiter): string
+    private static function escapeCharacter(string $path, string $delimiter): string
     {
-        $csv = self::comparable($csv);
-        if ($csv === '') {
-            return '\\';
-        }
         try {
-            $backslash = self::records($csv, $delimiter, '\\');
-            $rfc = self::records($csv, $delimiter, '');
+            if (!self::readingsDiffer($path, $delimiter)) {
+                return '\\';
+            }
+            foreach ([Quoting::Minimal, Quoting::All] as $quoting) {
+                if (self::matchesRfcEncoding($path, $delimiter, $quoting)) {
+                    return '';
+                }
+            }
         } catch (Throwable) {
             return '\\';
-        }
-        if ($backslash === $rfc) {
-            return '\\';
-        }
-
-        $target = rtrim($csv, "\n");
-        foreach ([Quoting::Minimal, Quoting::All] as $quoting) {
-            if (rtrim(self::encode($rfc, $delimiter, '', $quoting), "\n") === $target) {
-                return '';
-            }
         }
 
         return '\\';
     }
 
-    private static function records(string $csv, string $delimiter, string $escape): array
+    /**
+     * Streams the legacy backslash and RFC 4180 parses side-by-side without holding all records in memory.
+     */
+    private static function readingsDiffer(string $path, string $delimiter): bool
     {
-        $reader = Reader::fromString($csv)->setDelimiter($delimiter)->setEscape($escape);
+        $backslash = Reader::fromPath($path)->setDelimiter($delimiter)->setEscape('\\')->getRecords();
+        $rfc = Reader::fromPath($path)->setDelimiter($delimiter)->setEscape('')->getRecords();
 
-        return iterator_to_array($reader->getRecords(), false);
-    }
-
-    private static function encode(array $records, string $delimiter, string $escape, Quoting $quoting): string
-    {
-        $writer = Writer::fromString();
-        $writer->setDelimiter($delimiter)->setEscape($escape)->setQuoting($quoting)->insertAll($records);
-
-        return $writer->toString();
-    }
-
-    /** The rewrite check treats CRLF as LF and leaves a bare CR in place. */
-    private static function comparable(string $csv): string
-    {
-        if (str_starts_with($csv, "\xEF\xBB\xBF")) {
-            $csv = substr($csv, 3);
+        $backslash->rewind();
+        $rfc->rewind();
+        while ($backslash->valid() && $rfc->valid()) {
+            if ($backslash->current() !== $rfc->current()) {
+                return true;
+            }
+            $backslash->next();
+            $rfc->next();
         }
 
-        return str_replace("\r\n", "\n", $csv);
+        return $backslash->valid() || $rfc->valid();
+    }
+
+    /**
+     * Checks in streaming mode whether re-encoding the RFC 4180 parse matches the file
+     * (ignoring an optional UTF-8 BOM, CRLF vs LF line endings, and trailing newlines).
+     */
+    private static function matchesRfcEncoding(string $path, string $delimiter, Quoting $quoting): bool
+    {
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+
+        try {
+            $bom = fread($handle, 3);
+            $buf = ($bom === false || $bom === "\xEF\xBB\xBF") ? '' : $bom;
+            $carryCr = false;
+            if (str_ends_with($buf, "\r")) {
+                $carryCr = true;
+                $buf = substr($buf, 0, -1);
+            }
+            $buf = str_replace("\r\n", "\n", $buf);
+            $fileEof = feof($handle);
+
+            $fillBuffer = static function (int $needed) use ($handle, &$buf, &$carryCr, &$fileEof): void {
+                while (strlen($buf) < $needed && !$fileEof) {
+                    $chunk = fread($handle, self::READ_CHUNK_SIZE);
+                    if ($chunk === false || $chunk === '') {
+                        $fileEof = true;
+                        break;
+                    }
+                    if ($carryCr) {
+                        $chunk = "\r" . $chunk;
+                        $carryCr = false;
+                    }
+                    if (str_ends_with($chunk, "\r")) {
+                        $carryCr = true;
+                        $chunk = substr($chunk, 0, -1);
+                    }
+                    $buf .= str_replace("\r\n", "\n", $chunk);
+                    if (feof($handle)) {
+                        $fileEof = true;
+                    }
+                }
+                if ($fileEof && $carryCr) {
+                    $buf .= "\r";
+                    $carryCr = false;
+                }
+            };
+
+            $encodedOnlyTrailingNewlines = false;
+            $compareChunk = static function (string $encoded) use (&$buf, &$encodedOnlyTrailingNewlines, $fillBuffer): bool {
+                if ($encoded === '') {
+                    return true;
+                }
+                if ($encodedOnlyTrailingNewlines) {
+                    return trim($encoded, "\n") === '';
+                }
+                $len = strlen($encoded);
+                $fillBuffer($len);
+                $avail = strlen($buf);
+                $common = min($len, $avail);
+                if (substr($buf, 0, $common) !== substr($encoded, 0, $common)) {
+                    return false;
+                }
+                $buf = substr($buf, $common);
+                if ($common < $len) {
+                    if (trim(substr($encoded, $common), "\n") !== '') {
+                        return false;
+                    }
+                    $encodedOnlyTrailingNewlines = true;
+                }
+
+                return true;
+            };
+
+            $reader = Reader::fromPath($path)->setDelimiter($delimiter)->setEscape('');
+            $batch = [];
+            foreach ($reader->getRecords() as $record) {
+                $batch[] = $record;
+                if (count($batch) >= self::ENCODE_BATCH_SIZE) {
+                    if (!$compareChunk(self::encodeRecords($batch, $delimiter, $quoting))) {
+                        return false;
+                    }
+                    $batch = [];
+                }
+            }
+            if ($batch !== [] && !$compareChunk(self::encodeRecords($batch, $delimiter, $quoting))) {
+                return false;
+            }
+
+            if (trim($buf, "\n") !== '') {
+                return false;
+            }
+            $buf = '';
+            while (!$fileEof) {
+                $fillBuffer(self::READ_CHUNK_SIZE);
+                if (trim($buf, "\n") !== '') {
+                    return false;
+                }
+                $buf = '';
+            }
+
+            return true;
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    /**
+     * @param list<array<int|string, ?string>> $records
+     */
+    private static function encodeRecords(array $records, string $delimiter, Quoting $quoting): string
+    {
+        $writer = Writer::fromString();
+        $writer->setDelimiter($delimiter)->setEscape('')->setQuoting($quoting)->insertAll($records);
+
+        return str_replace("\r\n", "\n", $writer->toString());
     }
 }
