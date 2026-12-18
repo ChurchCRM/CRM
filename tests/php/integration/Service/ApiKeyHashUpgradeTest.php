@@ -16,7 +16,7 @@ $admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCE
 $schema = 'api_key_hash_test_' . bin2hex(random_bytes(6));
 $admin->exec("CREATE DATABASE `$schema` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 
-$upgradePath = '/mysql/upgrade/7.9.0-api-key-hash.sql';
+$upgradePath = '/mysql/upgrade/7.9.1-api-key-hash.sql';
 $plainKey = 'abcdefgh1234567890PlainKeyFromBefore7.9.0';
 
 try {
@@ -25,9 +25,9 @@ try {
     SQLUtils::sqlImport(dirname(__DIR__) . '/fixtures/Install-7.8.8.sql', $connection);
 
     $manifest = json_decode(file_get_contents(APP_ROOT . '/mysql/upgrade.json'), true, flags: JSON_THROW_ON_ERROR);
-    $from788 = array_values(array_filter($manifest, static fn (array $block): bool => in_array('7.8.8', $block['versions'], true)));
-    Assert::count(1, $from788);
-    Assert::contains($upgradePath, $from788[0]['scripts']);
+    $from790 = array_values(array_filter($manifest, static fn (array $block): bool => in_array('7.9.0', $block['versions'], true)));
+    Assert::count(1, $from790);
+    Assert::contains($upgradePath, $from790[0]['scripts']);
 
     Assert::same(0, (int) $connection->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_usr' AND COLUMN_NAME = 'usr_apiKeyPrefix'")->fetchColumn(), '7.8.8 has no prefix column');
 

@@ -508,6 +508,22 @@ class User extends BaseUser
         return $key;
     }
 
+    /**
+     * Issues a key only while the stored password is the one this login verified,
+     * so a login checked before a password reset cannot issue a key after it.
+     * Returns null when the password changed since this user was loaded.
+     */
+    public function issueApiKeyForVerifiedPassword(): ?string
+    {
+        $key = self::randomApiKey();
+        $issued = UserQuery::create()
+            ->filterByPersonId($this->getPersonId())
+            ->filterByPassword($this->getPassword())
+            ->update(['ApiKey' => self::hashApiKey($key), 'ApiKeyPrefix' => substr($key, 0, 8)]);
+
+        return $issued === 1 ? $key : null;
+    }
+
     public function postInsert(?ConnectionInterface $con = null): void
     {
         $this->createTimeLineNote('created');

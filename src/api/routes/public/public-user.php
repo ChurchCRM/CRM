@@ -125,15 +125,21 @@ function userLogin(Request $request, Response $response, array $args): Response
     }
 
     // Full authentication complete — reset failed login counter
-    $key = $user->issueApiKey();
     $user->setFailedLogins(0);
     $user->save();
 
+    // A refused login keeps the key other clients of the account already hold.
     $forcedStep = LocalAuthentication::forcedStepPath($user);
     if ($forcedStep !== null) {
         $logger->warning('API login refused: account must finish a forced step', $logCtx + ['step' => $forcedStep]);
 
         return SlimUtils::renderErrorJSON($response, LocalAuthentication::forcedStepMessage($forcedStep), [], 403, null, $request);
+    }
+
+    $key = $user->issueApiKeyForVerifiedPassword();
+    if ($key === null) {
+        $logger->warning('API login refused: password changed during sign-in', $logCtx);
+        throw new HttpUnauthorizedException($request, $genericError);
     }
 
     return SlimUtils::renderJSON($response, ['apiKey' => $key]);
