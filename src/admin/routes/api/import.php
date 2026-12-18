@@ -474,12 +474,17 @@ final class CsvUnusedValues
 {
     /** @var list<array{line: int, name: string, field: string, value: string, problem: string}> */
     public array $items = [];
+    public int $total = 0;
 
     public int $line = 0;
     public string $name = '';
 
     public function add(string $field, string $value, string $problem): void
     {
+        $this->total++;
+        if (count($this->items) >= CSV_UNUSED_VALUES_STORED) {
+            return;
+        }
         $this->items[] = ['line' => $this->line, 'name' => $this->name, 'field' => $field, 'value' => mb_strimwidth($value, 0, 120, '…'), 'problem' => $problem];
     }
 
@@ -487,7 +492,7 @@ final class CsvUnusedValues
     public function checkEnvelope(string $field, mixed $raw, int $max): void
     {
         $raw = trim((string) $raw);
-        if ($raw !== '' && (!ctype_digit($raw) || (int) $raw > $max)) {
+        if ($raw !== '' && csvEnvelopeNumber($raw, $max) === null) {
             $this->add($field, $raw, gettext('Not a valid envelope number, so it was not imported'));
         }
     }
@@ -497,7 +502,16 @@ final class CsvUnusedValues
 function csvEnvelopeNumber(mixed $raw, int $max): ?int
 {
     $raw = trim((string) $raw);
-    return ctype_digit($raw) && (int) $raw <= $max ? (int) $raw : null;
+    if (!preg_match('/^\d+(?:\.0+)?$/', $raw)) {
+        return null;
+    }
+    $intPart = strstr($raw, '.', true);
+    $digits = ltrim($intPart === false ? $raw : $intPart, '0');
+    if (strlen($digits) > 10) {
+        return null;
+    }
+    $num = $digits === '' ? 0 : (int) $digits;
+    return $num <= $max ? $num : null;
 }
 
 const CSV_PERSON_ENVELOPE_MAX = 65535;
@@ -1383,7 +1397,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
                 $line = $offset + 1;
                 $unused->line = $line;
-                $unused->name = trim(($named['FirstName'] ?? '') . ' ' . ($named['LastName'] ?? ''));
+                $unused->name = trim(($data['FirstName'] ?? '') . ' ' . ($data['LastName'] ?? ''));
                 $placements = $withGroups ? ($plan['rows'][$line] ?? []) : [];
                 $externalId = $data['ExternalPersonID'] ?? '';
                 $personId = $externalId !== ''
@@ -1768,8 +1782,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 ] : []),
                 'skipped' => $skips + ($withGroups ? GroupImportService::skipReasons($groupSummary) : []),
                 'notes' => ['updated' => $updated, 'keptSeparate' => $keptSeparate],
-                'unusedValues' => array_slice($unused->items, 0, CSV_UNUSED_VALUES_STORED),
-                'unusedValuesTotal' => count($unused->items),
+                'unusedValues' => $unused->items,
+            'unusedValuesTotal' => $unused->total,
+                'unusedValuesTotal' => $unused->total,
             ]);
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);

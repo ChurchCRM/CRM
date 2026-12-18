@@ -457,12 +457,13 @@ $(document).ready(() => {
         $("#summary-duplicates-existing").text(data.duplicatesUsedExisting);
         $("#summary-duplicates-kept").text(data.duplicatesKeptBoth);
         const unusedValues = data.unusedValues ?? [];
+        const unusedTotal = Number(data.unusedValuesTotal ?? unusedValues.length);
         if ($("#summary-unused-values").length) {
           $("#summary-unused-notice").text(
-            unusedValues.length === 1
+            unusedTotal === 1
               ? i18next.t("This import could not use 1 value from the file. It is listed below.")
               : i18next.t("This import could not use {{count}} values from the file. They are listed below.", {
-                  count: unusedValues.length,
+                  count: unusedTotal,
                 }),
           );
           showRowTable("#summary-unused-values", unusedValues, ["line", "name", "field", "value", "problem"]);
