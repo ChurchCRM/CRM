@@ -62,6 +62,8 @@ npm run test:php                # fast PHP regression suite
 
 Dev stack: `npm run docker:dev:start`, `docker:dev:stop`, `docker:dev:logs`. Compose profiles: `test` and `ci` in `docker/docker-compose.yaml`; `ci-root`, `ci-subdir` and `ci-new-system` in `docker/docker-compose.parallel.yaml`; the dev stack in `docker/docker-compose.dev.yaml`. CI runs the `docker:ci:*` scripts from `package.json`.
 
+Public image pulls in CI use an empty Docker client config (`scripts/ci/docker-pull.js`, and the CI test image build). The hosted runner's preconfigured Docker Hub login stays out of the request. A pull Docker Hub rejects as unauthorized fails once. Database regressions start MySQL or MariaDB from a job step (`scripts/ci/start-service-database.js`) on port 3306, because a service container is pulled before any step runs.
+
 Artifacts: `cypress-artifacts-{run_id}` (logs, screenshots, videos) and `cypress-reports-{branch}`, under Actions, workflow run, Artifacts. `cypress-terminal-report` writes browser console output to `cypress/logs/`.
 
 A check that runs locally belongs in the commit and pre-push checkpoint first (`git-workflow.md`). Exhaustive suites too expensive for every push, such as the full locale matrix, run in `build-test-full.yml`.
@@ -110,6 +112,7 @@ The test database is built from two files, mounted in order by `docker/docker-co
 3. `Expected '/people/family/new' to match /\/people\/family\/\d+$/` means the save failed, not the navigation. The PHP log is in the `cypress-artifacts-…` artifact (kept one day, with screenshots, videos and Docker logs) under `cypress/logs/php/`.
 4. A red `test-new-system` that restores a database has a restore file problem: the restore page needs a full backup, so the spec restores one the app made.
 5. A job that fails before any test body ran (checkout, install, runner loss) is the only case for a re-run. A failing test is never a flake until its cause is found.
+6. `unauthorized: incorrect username or password` or `too many failed login attempts` on a public image pull is the runner's Docker Hub login. That response fails the job once; another attempt counts as another failed login.
 
 ## Verify without Docker
 

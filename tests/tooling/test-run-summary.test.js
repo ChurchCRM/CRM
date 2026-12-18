@@ -21,6 +21,17 @@ test('all required test groups must pass', () => {
     }
 });
 
+test('the merge queue subset jobs stay removed from the quick workflow', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    // The merge queue was removed on Dec 17, 2026, so its two targeted
+    // Cypress jobs must not reappear anywhere in the workflow, and in
+    // particular not in the test-summary gate's needs list.
+    assert.doesNotMatch(workflow, /test-merge-(ui|admin)-subset/);
+    const summary = workflow.split('\n  test-summary:\n')[1].split('    if:')[0];
+    assert.doesNotMatch(summary, /test-merge-ui-subset/);
+    assert.doesNotMatch(summary, /test-merge-admin-subset/);
+});
+
 test('summary API reads retry transient failures with backoff, then give up', () => {
     let calls = 0;
     const delays = [];
@@ -197,9 +208,20 @@ test('the full suite caps its concurrent jobs and keeps every shard', () => {
     assert.match(job('test-suite'), /max-parallel: 6/);
     assert.match(job('upgrade-mysql'), /max-parallel: 1/);
     assert.match(job('upgrade-mariadb'), /needs: \[build, upgrade-mysql\][\s\S]*max-parallel: 1/);
-    for (const [id, previous] of [['test-new-system-subdir', 'test-new-system'], ['test-locale-root', 'test-new-system-subdir'], ['test-locale-subdir', 'test-locale-root']]) {
+    for (const [id, previous] of [
+        ['test-new-system-subdir', 'test-new-system'],
+        ['test-locale-root', 'test-new-system-subdir'],
+        ['test-locale-subdir', 'test-locale-root'],
+        ['tier-journey-mysql', 'upgrade-mariadb'],
+        ['tier-journey-mariadb', 'tier-journey-mysql'],
+    ]) {
         assert.ok(job(id).includes(`needs: [build, ${previous}]`), id);
         assert.match(job(id), /!cancelled\(\) && needs\.build\.result == 'success'/);
+    }
+    const summary = workflow.split('\n  full-summary:\n')[1];
+    for (const tierJob of ['tier-journey-mysql', 'tier-journey-mariadb']) {
+        assert.ok(summary.split('    if:')[0].includes(`- ${tierJob}`), `${tierJob} in test-summary needs`);
+        assert.ok(summary.includes(`needs.${tierJob}.result`), `${tierJob} in test-summary failure condition`);
     }
 });
 

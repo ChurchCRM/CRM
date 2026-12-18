@@ -228,6 +228,39 @@ describe("API Private Fundraisers", () => {
             });
         });
 
+        it("refuses to delete a fundraiser that has buyer numbers and no donated items", () => {
+            cy.setupAdminSession();
+            cy.makePrivateAdminAPICall("POST", "/api/fundraisers", { title: `Cypress FR BUYERS ${Date.now()}` }, 201).then(
+                (createResp) => {
+                    const id = createResp.body.fundraiser.id;
+                    const editor = `/fundraiser/${id}/paddle-numbers/editor`;
+                    cy.request(editor).then((page) => {
+                        const token = page.body.match(/name="csrf_token"\s+value="([a-f0-9]+)"/i)[1];
+                        cy.request({
+                            method: "POST",
+                            url: editor,
+                            form: true,
+                            followRedirect: false,
+                            body: { csrf_token: token, Num: "1", PerID: "2", PaddleNumSubmit: "Save" },
+                        }).then((post) => {
+                            const paddleId = post.headers.location.match(/\/editor\/(\d+)$/)[1];
+                            cy.makePrivateAdminAPICall("DELETE", `/api/fundraisers/${id}`, null, 409).then((resp) => {
+                                expect(resp.body.message).to.include("1 buyer numbers");
+                            });
+                            cy.makePrivateAdminAPICall("GET", `/api/fundraisers/${id}`, null, 200);
+                            cy.request({
+                                method: "POST",
+                                url: `/fundraiser/${id}/paddle-numbers/${paddleId}/delete`,
+                                form: true,
+                                body: { csrf_token: token },
+                            });
+                            cy.makePrivateAdminAPICall("DELETE", `/api/fundraisers/${id}`, null, 200);
+                        });
+                    });
+                },
+            );
+        });
+
         it("Returns 404 for non-existent fundraiser", () => {
             cy.makePrivateAdminAPICall(
                 "DELETE",

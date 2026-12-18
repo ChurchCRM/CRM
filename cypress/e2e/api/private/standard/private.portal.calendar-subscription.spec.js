@@ -84,6 +84,16 @@ const resetSubscription = (token) =>
         headers: { "content-type": "application/json", "X-CSRF-Token": token },
     });
 
+/**
+ * Save a selection and yield a working feed address. Only the save that creates
+ * the feed returns it; a member who already has one gets a new one by a reset.
+ */
+const subscribeWithAddress = (calendars, token) =>
+    putSubscription(calendars, token).then((saved) => {
+        expect(saved.status).to.eq(200);
+        return saved.body.url ?? resetSubscription(token).its("body.url");
+    });
+
 /** Fetch the feed the way a calendar app does: no cookies, no headers. */
 const fetchFeed = (url) => {
     cy.clearCookies();
@@ -219,21 +229,28 @@ describe("Member Portal calendar subscription", () => {
             });
         });
 
-        it("saves a selection, mints a token and answers with the feed address", () => {
+        it("saves a selection and shows the feed address only when it is issued", () => {
             setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
             loginAsMember();
             withCsrfToken((token) => {
+                subscribeWithAddress([`calendar:${CHURCH_CALENDAR_ID}`], token).then((url) => {
+                    expect(url).to.match(/\/api\/public\/portal-calendar\/[0-9a-f]{64}\/calendar\.ics$/);
+                });
                 putSubscription([`calendar:${CHURCH_CALENDAR_ID}`], token).then((response) => {
                     expect(response.status).to.eq(200);
-                    expect(response.body.url).to.include("/api/public/portal-calendar/");
-                    expect(response.body.url).to.match(/\/calendar\.ics$/);
-                    expect(response.body.webcalUrl).to.match(/^webcal:\/\//);
+                    expect(response.body.subscribed).to.eq(true);
+                    expect(response.body.url, "a later save does not show the address again").to.be.null;
+                    expect(response.body.webcalUrl).to.be.null;
                     expect(response.body.title).to.eq(`${churchName} Calendar`);
 
                     const selected = response.body.choices
                         .filter((choice) => choice.selected)
                         .map((choice) => choice.id);
                     expect(selected).to.deep.eq([`calendar:${CHURCH_CALENDAR_ID}`]);
+                });
+                getSubscription().then((response) => {
+                    expect(response.body.subscribed).to.eq(true);
+                    expect(response.body.url).to.be.null;
                 });
             });
         });
@@ -254,9 +271,7 @@ describe("Member Portal calendar subscription", () => {
 
             loginAsMember();
             withCsrfToken((token) => {
-                putSubscription([`calendar:${CHURCH_CALENDAR_ID}`], token).then((saved) => {
-                    const feedUrl = saved.body.url;
-
+                subscribeWithAddress([`calendar:${CHURCH_CALENDAR_ID}`], token).then((feedUrl) => {
                     fetchFeed(feedUrl).then((response) => {
                         expect(response.status).to.eq(200);
                         expect(response.headers["content-type"]).to.include("text/calendar");
@@ -286,7 +301,7 @@ describe("Member Portal calendar subscription", () => {
                             [`calendar:${CHURCH_CALENDAR_ID}`, `calendar:${PRIVATE_CALENDAR_ID}`],
                             freshToken
                         ).then((changed) => {
-                            expect(changed.body.url, "the address is stable across saves").to.eq(feedUrl);
+                            expect(changed.body.url, "the address is not shown again").to.be.null;
 
                             fetchFeed(feedUrl).then((response) => {
                                 const ics = unfold(response.body);
@@ -330,8 +345,8 @@ describe("Member Portal calendar subscription", () => {
                 setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
                 loginAsMember();
                 withCsrfToken((token) => {
-                    putSubscription([`calendar:${CHURCH_CALENDAR_ID}`], token).then((saved) => {
-                        fetchFeed(saved.body.url).then((response) => {
+                    subscribeWithAddress([`calendar:${CHURCH_CALENDAR_ID}`], token).then((url) => {
+                        fetchFeed(url).then((response) => {
                             const ics = unfold(response.body);
                             expect(ics).to.include(`SUMMARY:${title}`);
                             expect(ics).to.include("LOCATION:Contact the leader for more info");
@@ -356,12 +371,10 @@ describe("Member Portal calendar subscription", () => {
 
             loginAsMember();
             withCsrfToken((token) => {
-                putSubscription(
+                subscribeWithAddress(
                     [`calendar:${CHURCH_CALENDAR_ID}`, `calendar:${PRIVATE_CALENDAR_ID}`],
                     token
-                ).then((saved) => {
-                    const feedUrl = saved.body.url;
-
+                ).then((feedUrl) => {
                     fetchFeed(feedUrl).then((response) => {
                         expect(unfold(response.body)).to.include(`SUMMARY:${privateEvent}`);
                     });
@@ -385,8 +398,8 @@ describe("Member Portal calendar subscription", () => {
 
             loginAsMember();
             withCsrfToken((token) => {
-                putSubscription([`calendar:${CHURCH_CALENDAR_ID}`], token).then((saved) => {
-                    fetchFeed(saved.body.url).then((response) => {
+                subscribeWithAddress([`calendar:${CHURCH_CALENDAR_ID}`], token).then((feedUrl) => {
+                    fetchFeed(feedUrl).then((response) => {
                         const raw = response.body;
 
                         // Every content line fits in 75 octets before folding.
@@ -420,8 +433,8 @@ describe("Member Portal calendar subscription", () => {
             setVisibleCalendars([{ type: "system", id: BIRTHDAYS_CALENDAR_ID }]);
             loginAsMember();
             withCsrfToken((token) => {
-                putSubscription([`system:${BIRTHDAYS_CALENDAR_ID}`], token).then((saved) => {
-                    fetchFeed(saved.body.url).then((response) => {
+                subscribeWithAddress([`system:${BIRTHDAYS_CALENDAR_ID}`], token).then((feedUrl) => {
+                    fetchFeed(feedUrl).then((response) => {
                         expect(response.status).to.eq(200);
                         const ics = unfold(response.body);
                         expect(ics).to.include("DTSTART;VALUE=DATE:");
@@ -449,9 +462,7 @@ describe("Member Portal calendar subscription", () => {
             setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
             loginAsMember();
             withCsrfToken((token) => {
-                putSubscription([`calendar:${CHURCH_CALENDAR_ID}`], token).then((saved) => {
-                    const oldUrl = saved.body.url;
-
+                subscribeWithAddress([`calendar:${CHURCH_CALENDAR_ID}`], token).then((oldUrl) => {
                     loginAsMember();
                     withCsrfToken((freshToken) => {
                         resetSubscription(freshToken).then((reset) => {

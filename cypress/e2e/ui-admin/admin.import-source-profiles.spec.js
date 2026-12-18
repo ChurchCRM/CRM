@@ -83,28 +83,35 @@ describe("Import source profiles", () => {
             .should("contain.text", "Generate and send CSV")
             .and("contain.text", "By Donation")
             .and("contain.text", "member list")
+            .and("contain.text", "Add people to groups from a CSV with one membership per row.")
             .and("contain.text", "before you cancel")
-            .and("contain.text", "set up recurring gifts again");
+            .and("contain.text", "set up recurring gifts again")
+            .and("contain.text", "History such as tags and attendance cannot be imported from this screen.");
 
         cy.get("#import-source").select("breeze");
         visibleGuide()
             .should("contain.text", "Manage Account")
             .and("contain.text", "export one year at a time")
-            .and("contain.text", "choose Tags")
+            .and("contain.text", "Add people to groups from a CSV with one membership per row.")
             .and("contain.text", "Save As");
 
         cy.get("#import-source").select("churchtrac");
-        visibleGuide().should("contain.text", "Export to CSV").and("contain.text", "Category Detail by Date");
-        visibleGuide().contains("a", "Ask us for help with group rosters on Discord.").should("have.attr", "href");
+        visibleGuide()
+            .should("contain.text", "Export to CSV")
+            .and("contain.text", "Category Detail by Date")
+            .and("contain.text", "Import Group Rosters");
+        visibleGuide().contains("a", "Import Group Rosters").should("have.attr", "href").and("match", /\/admin\/import\/rosters$/);
 
         cy.get("#import-source").select("church-community-builder");
         visibleGuide()
             .should("contain.text", "Export Individuals")
             .and("contain.text", "Transaction Detail")
-            .and("contain.text", "Export All Groups");
+            .and("contain.text", "Add people to groups from a CSV with one membership per row.");
 
         cy.get("#import-source").select("spreadsheet");
-        visibleGuide().should("contain.text", "For a different church system, ask us for help");
+        visibleGuide()
+            .should("contain.text", "For a different church system, ask us for help")
+            .and("contain.text", "History such as tags and attendance cannot be imported from this screen.");
 
         cy.visit("/admin/import/finance");
         submitFinance();

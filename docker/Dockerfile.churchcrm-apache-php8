@@ -65,7 +65,8 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" 2>/dev/null || t
     sed -i 's/^post_max_size.*$/post_max_size = 2G/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^memory_limit.*$/memory_limit = 256M/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini && \
-    sed -i 's/^display_errors.*$/display_errors = Off/g' $PHP_INI_DIR/php.ini
+    sed -i 's/^display_errors.*$/display_errors = Off/g' $PHP_INI_DIR/php.ini && \
+    sed -i 's/^expose_php.*$/expose_php = Off/g' $PHP_INI_DIR/php.ini
 
 # Copy Apache configuration
 COPY apache/default.conf /etc/apache2/apache2.conf

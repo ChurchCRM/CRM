@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { clearPaymentFund } from "../../../support/receipt-fixtures";
 
 const statements = "/finance/reports/giving-statements";
 const issueUrl = `${statements}/issue`;
@@ -14,6 +15,30 @@ const sha256 = (binary) =>
 const newKey = () => `cypress-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
 const csrf = (html) => html.match(/name="csrf_token" value="([^"]+)"/)[1];
 const original = (id) => cy.request({ url: `${register}/${id}/original`, encoding: "binary", failOnStatusCode: false });
+const copy = (id) => cy.request({ url: `${register}/${id}/copy`, encoding: "binary", failOnStatusCode: false });
+// One page whose donor name sits in an annotation, as some earlier systems export receipts.
+const pdfWithAnnotation = (annotation, { form = false } = {}) => {
+    const content = "BT /F1 12 Tf 72 720 Td (Official receipt) Tj ET";
+    const appearance = "0 0 1 rg 0 0 328 20 re f";
+    const objects = [
+        `<< /Type /Catalog /Pages 2 0 R${form ? " /AcroForm << /Fields [4 0 R] >>" : ""} >>`,
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> /Annots [4 0 R] >>",
+        annotation,
+        `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        `<< /Type /XObject /Subtype /Form /BBox [0 0 328 20] /Length ${appearance.length} >>\nstream\n${appearance}\nendstream`,
+    ];
+    let pdf = "%PDF-1.4\n";
+    const offsets = objects.map((body, index) => {
+        const offset = pdf.length;
+        pdf += `${index + 1} 0 obj\n${body}\nendobj\n`;
+        return offset;
+    });
+    const xref = pdf.length;
+    const rows = offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
+    return `${pdf}xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${rows}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+};
 
 describe("Canadian receipt register", () => {
     const settings = {
@@ -40,6 +65,9 @@ describe("Canadian receipt register", () => {
     let familyId;
     let secondFamilyId;
     let firstReceipt;
+    // The administrator's own UI language, put back after a test that changed it.
+    let staffBefore;
+    const staffLocale = (value) => cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value }, 200);
     const firstKey = newKey();
 
     const createFamily = (name, head) =>
@@ -116,6 +144,13 @@ describe("Canadian receipt register", () => {
         registerPost("/reconcile", { year: String(year), acknowledge: "1" });
     });
     beforeEach(() => cy.freshAdminFormLogin({ enabled: true }));
+    afterEach(() => {
+        if (staffBefore !== undefined) {
+            staffLocale(staffBefore);
+            staffBefore = undefined;
+        }
+        if ("sLanguage" in saved) cy.restoreSystemConfig("sLanguage", saved.sLanguage);
+    });
     after(() => {
         cy.freshAdminFormLogin({ enabled: true });
         paymentKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));
@@ -151,6 +186,36 @@ describe("Canadian receipt register", () => {
             detail(firstReceipt).then(($page) => expect($page.find("[data-review-flag]").text()).to.include("after the receipt was issued"));
             cy.setSystemConfig("sTaxSigner", settings.sTaxSigner);
             setEnvelope(familyId, envelope);
+        });
+    });
+
+    it("gives the donor a copy marked on every page and leaves the original untouched", () => {
+        detail(firstReceipt).then(($page) => {
+            expect($page.find("#downloadCopy").attr("href")).to.match(new RegExp(`/finance/receipts/${firstReceipt}/copy$`));
+            expect($page.find("#downloadCopy").hasClass("btn-primary")).to.eq(true);
+            expect($page.find("#downloadOriginal").hasClass("btn-outline-secondary")).to.eq(true);
+            const fingerprint = $page.find("#originalSha").text().trim();
+            copy(firstReceipt).then((response) => {
+                expect(response.status).to.eq(200);
+                expect(response.headers["content-type"]).to.include("application/pdf");
+                expect(response.headers["content-disposition"]).to.include("-COPY");
+                expect((response.body.match(/\/Type\s*\/Page\b/g) || []).length).to.eq(1);
+                pdfText(response.body).then((lines) => {
+                    const text = lines.join(" ");
+                    ["COPY — not a second receipt / COPIE — pas un second reçu", `${year}-${envelope}`, "Élodie Marie Tremblay", "Reçu officiel"].forEach((value) =>
+                        expect(text).to.include(value),
+                    );
+                });
+                cy.wrap(sha256(response.body)).should("not.eq", fingerprint);
+            });
+            original(firstReceipt).then((response) => {
+                cy.wrap(sha256(response.body)).should("eq", fingerprint);
+                pdfText(response.body).then((lines) => expect(lines.join(" ")).to.not.include("COPIE"));
+            });
+            detail(firstReceipt).then(($after) => {
+                expect($after.find("#originalSha").text().trim()).to.eq(fingerprint);
+                expect($after.text()).to.include("Copy downloaded.");
+            });
         });
     });
 
@@ -206,6 +271,11 @@ describe("Canadian receipt register", () => {
             original(firstReceipt).then((response) => {
                 expect(response.status).to.eq(200);
                 expect(response.headers["content-disposition"]).to.include("CANCELLED");
+            });
+            copy(firstReceipt).its("status").should("eq", 409);
+            detail(firstReceipt).then(($page) => {
+                expect($page.find("#downloadCopy").length).to.eq(0);
+                expect($page.find("#downloadOriginal").hasClass("btn-primary")).to.eq(true);
             });
             registerPost(`/${replacement}/cancel`, { reason: "", idempotencyKey: newKey() }).then(({ body }) => {
                 expect(Cypress.$("<div>").html(body).find("#receiptFlash").text()).to.include("reason");
@@ -278,6 +348,38 @@ describe("Canadian receipt register", () => {
         });
     });
 
+    it("offers no copy of an imported original whose form fields or drawn links a copy would leave out", () => {
+        const originals = {
+            FLD: pdfWithAnnotation("<< /Type /Annot /Subtype /Widget /FT /Tx /T (donor) /V (Fields RegisterFields) /Rect [72 680 400 700] /P 3 0 R >>", { form: true }),
+            LNK: pdfWithAnnotation("<< /Type /Annot /Subtype /Link /Rect [72 680 400 700] /A << /S /URI /URI (https://example.com) >> /AP << /N 7 0 R >> >>"),
+        };
+        createFamily("RegisterFields", "Fields").then((id) => Object.entries(originals).forEach(([prefix, pdf]) => {
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${register}/import?familyId=${id}&year=${year}`).then(({ body: page }) => {
+                const boundary = "ChurchCRMReceiptImportBoundary";
+                const fields = {
+                    csrf_token: csrf(page), idempotencyKey: Cypress.$("<div>").html(page).find('[name="idempotencyKey"]').val(),
+                    familyId: String(id), year: String(year), serial: `${prefix}-${envelope}`, issueDate: `${year}-05-01`, donorName: "Fields RegisterFields",
+                    kind: "individual", state: "active", evidence: "Fillable PDF from the earlier system", giftsOutsideLedger: "1",
+                };
+                const parts = Object.entries(fields).map(([name, value]) => `--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`);
+                const file = `--${boundary}\r\nContent-Disposition: form-data; name="original"; filename="receipt.pdf"\r\nContent-Type: application/pdf\r\n\r\n${pdf}\r\n--${boundary}--\r\n`;
+                return cy.request({ method: "POST", url: `${register}/import`, headers: { "Content-Type": `multipart/form-data; boundary=${boundary}` }, body: parts.join("") + file });
+            }).then((response) => {
+                const imported = Number(response.redirects[0].match(/\/finance\/receipts\/(\d+)/)[1]);
+                detail(imported).then(($page) => {
+                    expect($page.find("#downloadCopy").length).to.eq(0);
+                    expect($page.find("#downloadOriginal").hasClass("btn-primary")).to.eq(true);
+                });
+                original(imported).its("status").should("eq", 200);
+                copy(imported).then(({ status, body }) => {
+                    expect(status).to.eq(409);
+                    expect(JSON.stringify(body)).to.include("form fields or annotations");
+                });
+            });
+        }));
+    });
+
     it("marks inactive families where a receipt is imported", () => {
         createFamily("RegisterInactive", "Inactive").then((id) => {
             cy.makePrivateAdminAPICall("POST", `/api/family/${id}/activate/false`, null, 200);
@@ -306,6 +408,52 @@ describe("Canadian receipt register", () => {
             });
             // With no envelope the number falls back to the family ID.
             issue([id], ["Draft RegisterDraft"]).then(({ body }) => expect(body).to.include(`${year}-F${id}`));
+        });
+    });
+
+    it("prints the DRAFT marker and the fund fallback in the church language, not the staff language", () => {
+        // German church, Spanish and then French staff: the receipt says ENTWURF and Nicht zugewiesen.
+        cy.getSystemConfig("sLanguage").then((old) => { saved.sLanguage = old; });
+        cy.makePrivateAdminAPICall("GET", "/api/user/1/setting/ui.locale", null, 200).then(({ body }) => { staffBefore = body.value; });
+        cy.setSystemConfig("sLanguage", "de_DE");
+        staffLocale("es_ES");
+        createFamily("RegisterLocale", "Locale").then((id) => {
+            // A gift with no fund, so the schedule prints the fallback label.
+            addPayment(id, `${year}-07-01`, 15).then(() => clearPaymentFund(paymentKeys.at(-1)));
+            const names = ["Locale RegisterLocale"];
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
+                const token = csrf(page);
+                cy.request({ method: "POST", url: `${statements}?template=canadian`, body: { ...answers([id], names), review: "1", csrf_token: token } }).then(({ body: html }) => {
+                    const snapshot = { [id]: String(html).match(new RegExp(`name="snapshot\\[${id}\\]" value="([a-f0-9]+)"`))[1] };
+                    cy.request({ method: "POST", url: `${statements}/download`, encoding: "binary",
+                        body: { ...answers([id], names), snapshot, csrf_token: token } }).then(({ body }) => pdfText(body)).then((lines) => {
+                        const text = lines.join(" ");
+                        // The bilingual CRA banner ("DRAFT — NOT AN OFFICIAL RECEIPT / ÉBAUCHE") is fixed text, so DRAFT itself stays.
+                        expect(text).to.include("ENTWURF").and.include("Nicht zugewiesen");
+                        ["BORRADOR", "No designado", "Undesignated"].forEach((value) => expect(text).to.not.include(value));
+                    });
+                });
+            });
+            issue([id], names).then(({ body }) => {
+                const receipt = issuedId(body);
+                original(receipt).then((issued) => {
+                    staffLocale("fr_FR");
+                    cy.freshAdminFormLogin({ enabled: true });
+                    original(receipt).then((kept) => {
+                        expect(kept.status).to.eq(200);
+                        expect(kept.body === issued.body, "the original is the document that was issued").to.eq(true);
+                        cy.wrap(sha256(kept.body)).then((hash) => {
+                            detail(receipt).then(($page) => expect($page.find("#originalSha").text().trim()).to.eq(hash));
+                        });
+                        pdfText(kept.body).then((lines) => {
+                            const text = lines.join(" ");
+                            expect(text).to.include("Nicht zugewiesen").and.include(`${year}-F${id}`);
+                            ["Non désigné", "No designado", "Undesignated", "ENTWURF", "DRAFT"].forEach((value) => expect(text).to.not.include(value));
+                        });
+                    });
+                });
+            });
         });
     });
 
@@ -347,9 +495,11 @@ describe("Canadian receipt register", () => {
         cy.setupNoFinanceSession();
         cy.visit(register, { failOnStatusCode: false });
         cy.url().should("not.include", "/finance/receipts");
-        cy.request({ url: `${register}/${firstReceipt}/original`, failOnStatusCode: false, followRedirect: false }).then((response) => {
-            expect(response.status).to.not.eq(200);
-            expect(String(response.headers["content-type"] || "")).to.not.include("application/pdf");
-        });
+        ["original", "copy"].forEach((kind) =>
+            cy.request({ url: `${register}/${firstReceipt}/${kind}`, failOnStatusCode: false, followRedirect: false }).then((response) => {
+                expect(response.status).to.not.eq(200);
+                expect(String(response.headers["content-type"] || "")).to.not.include("application/pdf");
+            }),
+        );
     });
 });
