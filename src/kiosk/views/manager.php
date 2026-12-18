@@ -126,14 +126,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
   window.CRM.events = window.CRM.events || {};
   window.CRM.events.futureEvents = [];
 
-  // Escape HTML to prevent XSS
-  window.CRM.escapeHtml = window.CRM.escapeHtml || function(text) {
-    if (text === null || text === undefined) return '';
-    var div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-  };
-
   // Kiosk API helper for the new /kiosk/api endpoints
   window.CRM.kioskAPI = {
     request: function(path, method, data) {
