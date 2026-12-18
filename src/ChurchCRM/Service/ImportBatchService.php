@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ImportBatch;
 use ChurchCRM\model\ChurchCRM\ImportBatchQuery;
@@ -582,6 +583,12 @@ final class ImportBatchService
                 $blockers,
                 self::outsideBatch(PledgeQuery::create()->filterByFundId($fundIds)->filterByPledgeOrPayment('Payment'), $id)->exists($connection),
                 gettext('payments in these funds')
+            );
+            $fundraisers = FundRaiserQuery::create()->filterByFundId($fundIds)->orderByTitle()->find($connection)->getColumnValues('Title');
+            self::recordBlocker(
+                $blockers,
+                $fundraisers !== [],
+                sprintf(gettext('fundraisers that use these funds (%s)'), implode(', ', $fundraisers))
             );
         }
 
