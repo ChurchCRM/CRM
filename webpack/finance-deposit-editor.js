@@ -308,8 +308,9 @@ import { confirmAction, promptAction } from "./common/confirm-action";
         data: JSON.stringify({
           depositDate: date,
           depositComment: $("#Comment").val(),
-          depositClosed: $("#Closed").is(":checked"),
           depositType: config.depositType,
+          // Status goes out only to close an open deposit, so a reopen saved meanwhile stands.
+          ...($("#Closed").is(":checked:enabled") ? { depositClosed: true } : {}),
         }),
         dataType: "json",
         contentType: "application/json; charset=utf-8",

@@ -138,6 +138,7 @@ describe("Payments on a closed deposit cannot be added or deleted", () => {
 
             saveDeposit(depositId, false, 409).its("body.message").should("contain", "Reopen it with a reason");
             cy.makePrivateAdminAPICall("POST", reopenUrl, { reason: "   " }, 400);
+            cy.makePrivateAdminAPICall("POST", reopenUrl, { reason: "\u00A0\u3000\uFEFF" }, 400);
             cy.makePrivateAdminAPICall("POST", reopenUrl, {}, 400);
             cy.makePrivateNoFinanceAPICall("POST", reopenUrl, { reason: "No finance access" }, 403);
             cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}`, null, 200).its("body.Closed").should("be.oneOf", [true, 1, "1"]);

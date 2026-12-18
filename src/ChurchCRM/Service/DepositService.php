@@ -159,7 +159,8 @@ class DepositService {
     public function reopenDeposit(int $depositId, string $reason): void
     {
         AuthService::requireUserGroupMembership('bFinance');
-        $reason = trim($reason);
+        // Trims Unicode spaces too, matching the editor's JavaScript trim().
+        $reason = preg_replace('/^[\s\p{Z}\x{FEFF}]+|[\s\p{Z}\x{FEFF}]+$/u', '', $reason) ?? '';
         if ($reason === '') {
             throw new \InvalidArgumentException(gettext('Enter a reason for reopening this deposit.'));
         }

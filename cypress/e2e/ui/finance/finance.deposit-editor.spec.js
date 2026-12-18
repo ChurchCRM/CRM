@@ -118,6 +118,23 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
         });
     });
 
+    it("keeps a reopen made elsewhere when a page opened on the closed deposit saves", () => {
+        createDeposit(`Stale page ${Date.now()}`).then((id) => {
+            cy.request("POST", `/api/deposits/${id}`, { depositType: "Bank", depositComment: "Closed before the page opened", depositDate: "2025-10-25", depositClosed: true });
+            cy.visit(`/finance/deposit/${id}`);
+            cy.get("#Closed").should("be.checked").and("be.disabled");
+            cy.reopenDeposit(id);
+            cy.intercept("POST", `**/api/deposits/${id}`).as("saveDeposit");
+            cy.get("#Comment").clear().type("Saved from the stale page");
+            cy.get("#saveDeposit").click();
+            cy.wait("@saveDeposit").its("response.statusCode").should("eq", 200);
+            cy.request(`/api/deposits/${id}`).its("body").should((body) => {
+                expect(body.Closed).to.be.oneOf([false, 0, "0"]);
+                expect(body.Comment).to.eq("Saved from the stale page");
+            });
+        });
+    });
+
     it("needs the page's CSRF token to reopen from a session, and makes the reopened deposit the one payments go to", () => {
         createDeposit(`Reopen token ${Date.now()}`).then((reopenedId) => {
             createDeposit(`Selected ${Date.now()}`).then((otherId) => {
