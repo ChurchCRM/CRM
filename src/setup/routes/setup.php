@@ -238,7 +238,16 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             }
         }
 
-        return SlimUtils::renderJSON($response, ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning]);
+        $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
+        $hasConfiguredAdminPassword = $configuredAdminPassword !== false && trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
+
+        return SlimUtils::renderJSON($response, [
+            'valid'                    => true,
+            'correct'                  => true,
+            'databaseWarning'          => $databaseWarning,
+            'isFreshInstall'           => $connection['databaseEmpty'],
+            'passwordConfiguredByHost' => $connection['databaseEmpty'] && $hasConfiguredAdminPassword,
+        ]);
     };
 
     $group->post('', $postHandler);
@@ -311,10 +320,13 @@ function connect_to_database(string $host, string $port, string $name, string $u
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
         );
 
+        $hasTables = $pdo->query('SHOW TABLES')->fetchColumn() !== false;
+
         return [
-            'version' => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
-            'reason'  => null,
-            'message' => null,
+            'version'       => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
+            'databaseEmpty' => !$hasTables,
+            'reason'        => null,
+            'message'       => null,
         ];
     } catch (\Throwable $e) {
         $code = TelemetryService::databaseErrorCode($e);
