@@ -4,7 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
-const { check, render, retrySync, parseJUnitFailures, readCypressFailures } = require('../../scripts/ci/test-run-summary');
+const { check, render, retrySync, parseJUnitFailures, readCypressFailures, readFlakyTests } = require('../../scripts/ci/test-run-summary');
 
 const groups = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
@@ -244,4 +244,16 @@ test('Docker image commands treat the reusable PHP version input as data', { ski
     assert.equal(result.status, 0, result.stderr);
     assert.equal(fs.existsSync(path.join(directory, 'injected')), false);
     assert.equal(fs.readFileSync(log, 'utf8'), `load\ntag\nchurchcrm/crm:php${version}-test\nchurchcrm/crm:php8-debian\n`);
+});
+
+test('tests that passed only on retry are listed in the summary', () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'flaky-'));
+    fs.mkdirSync(path.join(directory, 'cypress-flaky-a'));
+    fs.writeFileSync(path.join(directory, 'cypress-flaky-a', 'flaky.jsonl'), '{"spec":"ui/b.spec.js","test":"b › saves"}\n{"spec":"ui/a.spec.js","test":"a › opens"}\n');
+    const flaky = readFlakyTests(directory);
+    assert.deepEqual(flaky.map(item => item.spec), ['ui/a.spec.js', 'ui/b.spec.js']);
+    const summary = render([], [], 'https://example.test/run', [], flaky);
+    assert.match(summary, /### Passed only on retry/);
+    assert.match(summary, /\| ui\/a\.spec\.js \| a › opens \|/);
+    assert.doesNotMatch(render([], [], 'https://example.test/run', []), /Passed only on retry/);
 });

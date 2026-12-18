@@ -1,7 +1,7 @@
 import { defineConfig } from 'cypress'
 import { verifyDownloadTasks } from 'cy-verify-downloads';
 import { registerRowCountGuard } from './row-count-guard';
-import { dbTasks, mailTasks, pluginFixtureTasks, exposeMailpitUrl, trackCurrentSpec } from './_shared'
+import { dbTasks, mailTasks, pluginFixtureTasks, exposeMailpitUrl, trackCurrentSpec, recordFlakyTests } from './_shared'
 
 import base from './base.config'
 
@@ -93,6 +93,7 @@ export default defineConfig({
       registerRowCountGuard(on, config);
       // db:query and db:upgradeBlock answer only the files cypress/db-access.json lists (#10377).
       trackCurrentSpec(on);
+      recordFlakyTests(on);
       on('before:browser:launch', (browser, launchOptions) => {
         if (browser.name === 'chrome') {
           launchOptions.args.push('--disable-dev-shm-usage');
