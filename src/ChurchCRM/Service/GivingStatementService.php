@@ -718,6 +718,16 @@ class GivingStatementService
      */
     public static function csv(array $groups, array $anonymous = []): array
     {
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildCsv($groups, $anonymous));
+    }
+
+    /**
+     * @param array<string, Pledge[]> $groups
+     * @param Pledge[] $anonymous
+     * @return array{0: string[], 1: array<int, array<int, string|int|float|null>>}
+     */
+    private static function buildCsv(array $groups, array $anonymous): array
+    {
         $headers = [
             'fam_ID', 'fam_Name', 'fam_Address1', 'fam_Address2', 'fam_City', 'fam_State', 'fam_Zip', 'fam_Country', 'fam_envelope',
             'plg_date', 'plg_amount', 'plg_method', 'plg_comment', 'plg_CheckNo', 'fun_Name', 'plg_PledgeOrPayment', 'plg_NonDeductible',

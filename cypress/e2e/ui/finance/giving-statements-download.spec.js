@@ -17,10 +17,13 @@ describe("Giving statements download", () => {
     const groupKeys = [];
     const staffLocale = (value) => cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value }, 200);
     let staffBefore;
+    let churchBefore;
     beforeEach(() => cy.setupAdminSession());
     afterEach(() => {
         if (staffBefore !== undefined) staffLocale(staffBefore);
+        if (churchBefore !== undefined) cy.restoreSystemConfig("sLanguage", churchBefore);
         staffBefore = undefined;
+        churchBefore = undefined;
     });
     after(() => groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, 200)));
 
@@ -82,7 +85,7 @@ describe("Giving statements download", () => {
         });
     });
 
-    it("the CSV names a gift with no fund in the staff language", () => {
+    it("the CSV names a gift with no fund in the church language, whatever the staff language", () => {
         cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
             type: "Payment", iMethod: "CASH", Date: "2025-10-11", FamilyID: 1, FYID: 29,
             FundSplit: JSON.stringify([{ FundID: "1", Amount: 12, NonDeductible: 0, Comment: "" }]),
@@ -91,7 +94,9 @@ describe("Giving statements download", () => {
             clearPaymentFund(created.groupKey);
         });
         cy.makePrivateAdminAPICall("GET", "/api/user/1/setting/ui.locale", null, 200).then(({ body }) => { staffBefore = body.value; });
-        staffLocale("es_ES");
+        cy.getSystemConfig("sLanguage").then((old) => { churchBefore = old; });
+        staffLocale("en_US");
+        cy.setSystemConfig("sLanguage", "es_ES");
         cy.freshAdminFormLogin({ enabled: true });
         cy.request(`${download}?familyId=1&DateStart=2025-10-11&DateEnd=2025-10-11&output=csv`).then((response) => {
             expect(response.body).to.include("No designado").and.not.include("Undesignated");
