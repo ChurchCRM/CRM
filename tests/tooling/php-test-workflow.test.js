@@ -27,7 +27,7 @@ test('database regressions publish a fixed port instead of a service container',
         assert.equal(job.includes('job.services'), false);
         assert.match(job, /start-service-database\.js --image /);
         assert.match(job, /port=3306/);
-        assert.match(job, /start-service-database\.js --stop/);
+        assert.match(job, /if: always\(\)\n\s+run: node scripts\/ci\/start-service-database\.js --stop/, 'stop the database when an earlier step fails');
     }
     assert.match(quickBuild, /--image mysql:8\.4/);
     assert.match(quickMaria, /--image mariadb:11\.8/);

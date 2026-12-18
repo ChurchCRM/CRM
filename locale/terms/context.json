@@ -1,8 +1,8 @@
 {
-  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": [
-    "src/finance/views/reports/giving-statements.php:96"
+  "See example rows": [
+    "src/admin/views/csv-import.php:46"
   ],
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": [
-    "src/finance/views/reports/giving-statements.php:96"
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": [
+    "src/admin/views/csv-import.php:47"
   ]
 }

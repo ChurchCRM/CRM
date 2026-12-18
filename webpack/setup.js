@@ -184,10 +184,10 @@ window.moment = moment;
           ? statusConfig.false
           : statusConfig.pending;
 
-    const sanitizedName = prerequisite.Name ? prerequisite.Name.replace(/[^A-Za-z0-9]/g, "") : "Prerequisite";
-    const rowId = `${group}-${sanitizedName}`;
+    // The name is translated, so rows and the failed-check report are keyed by the fixed id.
+    const rowId = `${group}-${prerequisite.Id}`;
 
-    state.prerequisites[rowId] = { name: prerequisite.Name, status: storedValue };
+    state.prerequisites[rowId] = { id: prerequisite.Id, name: prerequisite.Name, status: storedValue };
 
     const statusCell = isSoftMiss
       ? buildStatusCell(td, prerequisite.WarningMessage).prepend($("<span>", { text: `${i18next.t("Warning")} ` }))
@@ -390,7 +390,7 @@ window.moment = moment;
       .append($("<td>", statusConfig.pending));
     $(`#${rowId}`).remove();
     $(config.table).append(pendingRow);
-    const check = { name: i18next.t("Release check"), status: "pending" };
+    const check = { id: "release-check", name: i18next.t("Release check"), status: "pending" };
     state.prerequisites[rowId] = check;
     updateGroupStatus(groupKey);
 
@@ -471,6 +471,7 @@ window.moment = moment;
       .fail(() => {
         renderPrerequisite(
           {
+            Id: "check-unavailable",
             Name: i18next.t("ChurchCRM could not check the server software"),
             Satisfied: false,
           },
@@ -495,6 +496,7 @@ window.moment = moment;
       .fail(() => {
         renderPrerequisite(
           {
+            Id: "check-unavailable",
             Name: i18next.t("ChurchCRM could not check folder permissions"),
             Satisfied: false,
           },
@@ -510,6 +512,7 @@ window.moment = moment;
     const reportUnavailable = () => {
       renderPrerequisite(
         {
+          Id: "selected-language",
           Name: name,
           Satisfied: false,
           WarningMessage: i18next.t(
@@ -532,6 +535,7 @@ window.moment = moment;
         }
         renderPrerequisite(
           {
+            Id: "selected-language",
             Name: name,
             Satisfied: data.supportedLocales.some(
               (locale) => locale.locale === language.value && locale.systemAvailable === true,
@@ -668,6 +672,7 @@ window.moment = moment;
           if (response.reason === "database_below_minimum") {
             showSetupProblem(response.message);
             renderPrerequisite({
+              Id: "database-version",
               Name: i18next.t("Database version"),
               Satisfied: false,
               WarningMessage: response.message,
@@ -768,16 +773,15 @@ window.moment = moment;
         showFieldErrors(Object.fromEntries(invalid.map((id) => [id, fieldMessages[id]])));
         return;
       }
-      const failedChecks = Object.values(state.prerequisites)
-        .filter(({ status }) => status !== true && status !== "warning")
-        .map(({ name }) => name);
+      const failed = Object.values(state.prerequisites).filter(({ status }) => status !== true && status !== "warning");
+      const failedChecks = failed.map(({ id }) => id);
       if (failedChecks.length === 0) {
         submitSetupData(failedChecks);
         return;
       }
 
       const failedList = $("<ul>", { class: "mb-0" });
-      for (const name of failedChecks) {
+      for (const { name } of failed) {
         failedList.append($("<li>", { text: name }));
       }
       const message = $("<div>")

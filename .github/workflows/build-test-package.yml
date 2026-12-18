@@ -29,8 +29,9 @@ concurrency:
   #   set the variable to that number to send one queued PR straight
   #   through, then clear it);
   # - a manual dispatch with the bypass_lane input set.
-  # A bypass removes only the lane wait: the run still executes the full
-  # suite and still reports test-summary, and the merge queue's
+  # A bypass removes only the lane wait: the run still executes the suite
+  # its trigger calls for (the full suite, or the merge queue subset for a
+  # queue build) and still reports test-summary, and the merge queue's
   # combined-head testing is unchanged.
   group: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-bypass') && format('churchcrm-quick-ci-bypass-{0}', github.run_id) || github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-priority') && 'churchcrm-quick-ci-priority' || github.event_name == 'merge_group' && vars.CI_BYPASS_PR != '' && contains(github.ref, format('pr-{0}-', vars.CI_BYPASS_PR)) && format('churchcrm-quick-ci-bypass-{0}', github.run_id) || github.event_name == 'merge_group' && 'churchcrm-quick-ci-queue' || github.event_name == 'workflow_dispatch' && inputs.bypass_lane && format('churchcrm-quick-ci-bypass-{0}', github.run_id) || github.ref == 'refs/heads/master' && 'churchcrm-quick-ci-master' || 'churchcrm-quick-ci' }}
   cancel-in-progress: false
@@ -129,14 +130,9 @@ on:
       - '.github/workflows/test-root-suite.yml'
   workflow_dispatch:
     # A manual dispatch always runs the full suite: the changes classifier
-    # runs everything for dispatches. The inputs below are overrides, and
-    # they skip only the waits (the master quiet period, the lane queue),
-    # never the suite.
+    # runs everything for dispatches. The input below is an override, and
+    # it skips only the lane wait, never the suite.
     inputs:
-      skip_quiet_period:
-        description: 'Release override: start a master run immediately, without the quiet period'
-        type: boolean
-        default: false
       bypass_lane:
         description: 'Bypass: run in a concurrency group of its own, skipping the lane wait entirely'
         type: boolean
@@ -144,12 +140,14 @@ on:
   merge_group:
     # Merge queue builds. Deliberately no path filters: a run skipped by
     # paths never reports its checks, which would stall the queue waiting
-    # for a verdict that never comes. The changes classifier runs the full
-    # suite for queue builds (scripts/ci/quick-changes.js), and the queue
-    # ref is not master, so queue builds never wait out the master quiet
-    # period. They take the dedicated queue lane (see the concurrency
-    # block), never the main lane, so a queued merge never waits behind
-    # pull request traffic.
+    # for a verdict that never comes. The changes classifier answers queue
+    # builds with the slim subset (scripts/ci/quick-changes.js): the build,
+    # the MariaDB integration group and the two targeted merge-queue
+    # Cypress jobs below, not the four full Cypress groups — the full suite
+    # has already passed on the pull request before it queued, and runs
+    # again on master after the merge. They take the dedicated queue lane
+    # (see the concurrency block), never the main lane, so a queued merge
+    # never waits behind pull request traffic.
 
 jobs:
   # Concurrency budget: one run holds at most 16 of the organization's 20 job
@@ -180,16 +178,11 @@ jobs:
       run_semgrep: ${{ steps.classify.outputs.run_semgrep }}
       skip_groups: ${{ steps.classify.outputs.skip_groups }}
     steps:
-    # Master runs wait out a quiet period before any real work starts. A
-    # merge spree pushes master several times in a few minutes, and the
-    # cancel-superseded workflow cancels each older master run while it is
-    # still waiting here, so the suite only ever runs on the head that
-    # settled. A release dispatches manually with skip_quiet_period set and
-    # starts at once.
-    - name: Master quiet period
-      if: ${{ github.ref == 'refs/heads/master' && !inputs.skip_quiet_period }}
-      run: sleep 600
-
+    # Master runs start work immediately on push: there is deliberately no
+    # quiet period here (a sleep-600 debounce in this job was removed on
+    # Dec 16, 2026, after a master head sat untested for over 40 minutes).
+    # The cancel-superseded workflow still cancels a master run when a
+    # newer push lands on top of it.
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -216,22 +209,14 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       CYPRESS_INSTALL_BINARY: '0'
-    services:
-      database:
-        image: mysql:8.4
-        env:
-          MYSQL_ROOT_PASSWORD: php-test-password
-          MYSQL_ROOT_HOST: '%'
-        ports:
-          - 3306/tcp
-        options: >-
-          --health-cmd="mysqladmin ping -h127.0.0.1 -uroot -pphp-test-password --silent"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=30
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    # A service container is pulled before any step, and that pull sends the
+    # hosted runner's Docker Hub login. Start the database here instead.
+    - name: Start MySQL
+      run: node scripts/ci/start-service-database.js --image mysql:8.4
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -264,7 +249,7 @@ jobs:
     - name: Database and HTTP regressions
       env:
         PHP_TEST_DISPOSABLE_DB: '1'
-        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=${{ job.services.database.ports[3306] }}
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
         UPGRADE_TEST_USER: root
         UPGRADE_TEST_PASSWORD: php-test-password
       run: npm run test:php:integration -- --junit
@@ -276,6 +261,10 @@ jobs:
         name: php-tests-${{ github.run_id }}
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
+
+    - name: Stop MySQL
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
 
     - name: Build app
       run: npm run package
@@ -346,22 +335,13 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       CYPRESS_INSTALL_BINARY: '0'
-    services:
-      database:
-        image: mariadb:11.8
-        env:
-          MARIADB_ROOT_PASSWORD: php-test-password
-          MARIADB_ROOT_HOST: '%'
-        ports:
-          - 3306/tcp
-        options: >-
-          --health-cmd="mariadb-admin ping -h127.0.0.1 -uroot -pphp-test-password --silent"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=30
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    # MariaDB 11.8 is pinned for this job (#12746). The supported floor is MySQL above.
+    - name: Start MariaDB
+      run: node scripts/ci/start-service-database.js --image mariadb:11.8
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -373,10 +353,14 @@ jobs:
     - name: Database and HTTP regressions
       env:
         PHP_TEST_DISPOSABLE_DB: '1'
-        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=${{ job.services.database.ports[3306] }}
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
         UPGRADE_TEST_USER: root
         UPGRADE_TEST_PASSWORD: php-test-password
       run: npm run test:php:integration -- --junit
+
+    - name: Stop MariaDB
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
 
     - name: Upload PHP test results
       if: always()
@@ -570,4 +554,5 @@ jobs:
         LOCALE_PR: ${{ startsWith(github.head_ref, 'locale/') }}
         SKIP_GROUPS: ${{ needs.changes.outputs.skip_groups }}
         DRAFT_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
+        EVENT_NAME: ${{ github.event_name }}
       run: node scripts/ci/test-run-summary.js check
