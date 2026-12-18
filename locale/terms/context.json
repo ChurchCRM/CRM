@@ -1,36 +1,6 @@
 {
-  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": [
-    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:500"
-  ],
-  "A registration can include at most %d family members.": [
-    "src/api/routes/public/public-register.php:125"
-  ],
-  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": [
-    "src/finance/views/reports/giving-statements.php:96"
-  ],
-  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": [
-    "src/ChurchCRM/Service/DatabaseVersionService.php:112"
-  ],
-  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": [
-    "src/ChurchCRM/Service/FundRaiserService.php:427"
-  ],
-  "Copy downloaded.": [
-    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1376"
-  ],
-  "Download Copy": [
-    "src/finance/views/receipts/detail.php:51"
-  ],
-  "For the donor: every page is marked as a copy, not a second receipt.": [
-    "src/finance/views/receipts/detail.php:51"
-  ],
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": [
-    "src/finance/views/reports/giving-statements.php:96"
-  ],
   "Printed under the totals on every giving statement. Blank uses the default wording.": [
     "src/finance/routes/statements.php:59"
-  ],
-  "Related families": [
-    "src/ChurchCRM/Service/FamilyMergeService.php:698"
   ],
   "Scouts": [
     "src/admin/demo/events.csv:9",
@@ -48,16 +18,10 @@
     "src/ChurchCRM/dto/SystemConfig.php:205"
   ],
   "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:887"
+    "src/ChurchCRM/Service/GivingStatementService.php:913"
   ],
   "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:892"
-  ],
-  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": [
-    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:504"
-  ],
-  "Too many registrations from this IP address": [
-    "src/api/routes/public/public-register.php:44"
+    "src/ChurchCRM/Service/GivingStatementService.php:918"
   ],
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": [
     "src/finance/views/statements.php:46"

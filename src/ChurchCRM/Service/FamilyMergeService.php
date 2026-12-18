@@ -695,7 +695,7 @@ final class FamilyMergeService
             $left[] = gettext('Portal permissions');
         }
         if (FamilyRelationshipQuery::create()->filterByFamilyId($duplicateId)->_or()->filterByRelatedFamilyId($duplicateId)->exists($con)) {
-            $left[] = gettext('Related families');
+            $left[] = gettext('Related Families');
         }
         if ($left !== []) {
             throw new FamilyMergeBlockedException(sprintf(gettext('The merge stopped because records still point at the duplicate family: %s. Nothing was changed.'), implode(', ', $left)));

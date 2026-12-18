@@ -519,24 +519,50 @@ class GivingStatementService
             $totals = self::totals($payments);
             $showGivenBy = $recipient['person'] === null && array_filter($payments, static fn (Pledge $pledge): bool => $pledge->getPerId() !== null) !== [];
 
+            // One payment split across funds shares a group key: print it once, with the funds as parts.
             $gifts = [];
+            $giftCents = [];
+            $giftByKey = [];
             $quidProQuo = [];
             foreach ($payments as $pledge) {
                 $date = DateTimeUtils::formatDate($pledge->getDate('Y-m-d'));
                 $fund = $pledge->getDonationFund()?->getName() ?? gettext('Undesignated');
-                $gifts[] = [
-                    'date' => $date,
-                    'fund' => $fund,
-                    'method' => PortalGivingHistoryService::methodLabel($pledge->getMethod()) . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : ''),
-                    'amount' => CurrencyFormatter::format($pledge->getAmount()),
-                    'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
-                    'refund' => PortalGivingHistoryService::isRefund((float) $pledge->getAmount()),
-                ];
+                $cents = (int) round((float) $pledge->getAmount() * 100);
+                $part = ['fund' => $fund, 'amount' => CurrencyFormatter::format($cents / 100)];
+                $groupKey = (string) $pledge->getGroupKey();
+                if ($groupKey !== '' && isset($giftByKey[$groupKey])) {
+                    $index = $giftByKey[$groupKey];
+                    $giftCents[$index] += $cents;
+                    $gifts[$index]['parts'][] = $part;
+                } else {
+                    $index = count($gifts);
+                    if ($groupKey !== '') {
+                        $giftByKey[$groupKey] = $index;
+                    }
+                    $giftCents[$index] = $cents;
+                    $gifts[] = [
+                        'date' => $date,
+                        'fund' => $fund,
+                        'method' => PortalGivingHistoryService::methodLabel($pledge->getMethod()) . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : ''),
+                        'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
+                        'parts' => [$part],
+                    ];
+                }
                 $quidProQuoGift = self::quidProQuoGift($pledge, $date, $fund);
                 if ($quidProQuoGift !== null) {
                     $quidProQuo[] = $quidProQuoGift;
                 }
             }
+            foreach ($gifts as $index => &$gift) {
+                $gift['amount'] = CurrencyFormatter::format($giftCents[$index] / 100);
+                $gift['refund'] = PortalGivingHistoryService::isRefund($giftCents[$index] / 100);
+                if (count($gift['parts']) > 1) {
+                    $gift['fund'] = sprintf(gettext('Split across %d funds'), count($gift['parts']));
+                } else {
+                    $gift['parts'] = [];
+                }
+            }
+            unset($gift);
 
             $termsSet = self::statementTermsSet();
             $usTerms = $termsSet === self::TERMS_US;

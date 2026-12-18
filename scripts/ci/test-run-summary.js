@@ -118,20 +118,21 @@ const required = ['build', 'php-integration-mariadb', 'test-api-root', 'test-adm
 const cypressGroups = ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 
 function check(needs, localePR, skipGroups = [], draftPR = false) {
+    const requiredGroups = required;
     const gated = name => needs[name]?.result === 'skipped' && skipGroups.includes(name);
     // A draft PR never starts the Cypress groups, so a skipped Cypress group
     // is the expected state there, not a failure. Marking the PR ready starts
     // a fresh full run where the groups are required again. Only 'skipped' is
     // excused: a Cypress group that ran and failed still fails a draft.
     const draftSkipped = name => draftPR && cypressGroups.includes(name) && needs[name]?.result === 'skipped';
-    const bad = required.filter(name => needs[name]?.result !== 'success' && !gated(name) && !draftSkipped(name));
+    const bad = requiredGroups.filter(name => needs[name]?.result !== 'success' && !gated(name) && !draftSkipped(name));
     if (!bad.length) {
-        const skipped = required.filter(gated);
+        const skipped = requiredGroups.filter(gated);
         const note = skipped.length ? ` Groups skipped by the change filter: ${skipped.join(', ')}.` : '';
-        const draftNote = required.some(draftSkipped) ? ' Cypress groups skipped: draft PR (they run when the PR is marked ready).' : '';
+        const draftNote = requiredGroups.some(draftSkipped) ? ' Cypress groups skipped: draft PR (they run when the PR is marked ready).' : '';
         return { ok: true, summary: `**Overall: ✅ PASSED**${note}${draftNote}\n` };
     }
-    if (localePR && required.every(name => needs[name]?.result === 'skipped')) {
+    if (localePR && requiredGroups.every(name => needs[name]?.result === 'skipped')) {
         return { ok: true, summary: '**Overall: ✅ LOCALE BRANCH SKIP**\nBuild and Cypress groups were skipped by the locale branch policy.\n' };
     }
     return { ok: false, summary: `**Overall: ❌ FAILED**\nRequired groups did not pass: ${bad.map(name => `${name} (${cell(needs[name]?.result ?? 'missing')})`).join(', ')}.\n` };
