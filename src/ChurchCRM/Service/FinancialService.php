@@ -471,8 +471,12 @@ class FinancialService
         try {
             return $this->getPledgeorPayment($groupKey);
         } catch (\Throwable $e) {
-            // The group key carries the family, fund, date and check number; a fingerprint keeps them out of shareable logs.
-            LoggerUtils::getAppLogger()->error('Saved pledge group could not be read back', ['groupKeyHash' => substr(hash('sha256', $groupKey), 0, 16), 'exception' => $e]);
+            try {
+                // The group key, also in the edit URL, carries the family, fund, date and check number.
+                LoggerUtils::getAppLogger()->error('Saved pledge group could not be read back', ['exception' => $e, LoggerUtils::OMIT_URL => true]);
+            } catch (\Throwable) {
+                // The gift is committed: a failed log write must not report it as failed, or the caller saves it again.
+            }
 
             return json_encode(['GroupKey' => $groupKey]);
         }

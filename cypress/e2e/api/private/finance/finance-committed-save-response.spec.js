@@ -9,7 +9,7 @@ describe("Treasurer saves a gift and the database drops after the commit: the sa
 
     const split = (...funds) => JSON.stringify(funds.map((fund) => ({ NonDeductible: 0, Comment: "", ...fund })));
     const gift = (fundSplit) => ({ type: "Payment", iMethod: "CASH", FamilyID: 1, Date: DATE, FYID: fyId, FundSplit: fundSplit });
-    const armReadFailure = () => cy.request("POST", `/plugins/${ID}/arm`);
+    const armReadFailure = (logFails = false) => cy.request("POST", `/plugins/${ID}/arm`, { logFails });
     const savedFunds = (key) =>
         cy.request(`/api/payments/pledges/${encodeURIComponent(key)}`).its("body.funds").then((funds) => funds.map((fund) => [fund.fundId, fund.amount]));
 
@@ -50,6 +50,17 @@ describe("Treasurer saves a gift and the database drops after the commit: the sa
                 [1, 40],
                 [2, 15],
             ]);
+        });
+    });
+
+    it("a new payment still answers 200 with its group key when the error log cannot be written either", () => {
+        armReadFailure(true);
+        cy.request("POST", "/api/payments/pledges", gift(split({ FundID: 1, Amount: 33 }))).then(({ status, body }) => {
+            expect(status).to.equal(200);
+            expect(body.payment).to.deep.equal({ GroupKey: body.groupKey });
+            createdKeys.push(body.groupKey);
+
+            savedFunds(body.groupKey).should("deep.equal", [[1, 33]]);
         });
     });
 
