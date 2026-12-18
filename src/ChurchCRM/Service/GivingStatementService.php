@@ -40,6 +40,14 @@ class GivingStatementService
 
     private const FIRST_YEAR = 1990;
 
+    /**
+     * Families on one page of a Canadian receipt review. A page posts five fields
+     * per family, so even the largest page stays under PHP's default
+     * max_input_vars of 1000, and one issue request renders at most this many receipts.
+     */
+    public const CANADIAN_PAGE_SIZE = 50;
+    public const CANADIAN_PAGE_MAX = 100;
+
     private const CAD_SYMBOLS = ['$', 'CAD', 'CAD $', 'CAD$', '$ CAD', '$CAD', 'CA$', 'C$'];
 
     /** Sample data stays independent of the donor/payment query and model paths. */
@@ -918,9 +926,34 @@ class GivingStatementService
     }
 
     /**
+     * One page of the families chosen for Canadian receipts. The whole selection
+     * travels as one comma-separated value and keeps its order, so each page
+     * always holds the same families.
+     *
+     * @return array{selection: int[], page: int, pages: int, size: int, familyIds: int[]}
+     */
+    public static function canadianPage(array $input): array
+    {
+        $selection = self::intList($input['selection'] ?? []) ?: self::intList($input['family'] ?? []);
+        $configured = InputUtils::filterInt(SystemConfig::getValue('iCanadianReceiptPageSize'));
+        $size = $configured > 0 ? min($configured, self::CANADIAN_PAGE_MAX) : self::CANADIAN_PAGE_SIZE;
+        $pages = max(1, (int) ceil(count($selection) / $size));
+        $page = min($pages, max(1, InputUtils::filterInt(self::scalar($input['page'] ?? '1'))));
+
+        return [
+            'selection' => $selection,
+            'page' => $page,
+            'pages' => $pages,
+            'size' => $size,
+            'familyIds' => array_slice($selection, ($page - 1) * $size, $size),
+        ];
+    }
+
+    /**
      * The selected families with everything the review step shows: the address,
      * a suggested donor name, the gift count and total, and any problem that
-     * would stop that family's receipt, receipts already in the register included.
+     * would stop that family's receipt, receipts already in the register included,
+     * and the family's issued annual receipt for the year, if it has one.
      * The date check waits for issuance.
      */
     public static function canadianReview(array $options, ?int $ignoreReceiptId = null): array
@@ -928,6 +961,7 @@ class GivingStatementService
         $groups = self::canadianPayments($options['year'], $options['familyIds']);
         $found = self::canadianFamilies($options['familyIds']);
         $holders = self::envelopeHolders($found);
+        $issued = CanadianDonationReceiptService::issuedAnnualReceipts($options['familyIds'], $options['year'], $ignoreReceiptId);
         $families = [];
         foreach ($options['familyIds'] as $id) {
             $family = $found[$id] ?? null;
@@ -955,6 +989,7 @@ class GivingStatementService
                 'total' => CurrencyFormatter::format($cents / 100),
                 'problems' => array_values(array_unique(array_merge(self::canadianFamilyProblems($family, $payments, null, $holders), $register))),
                 'registerProblems' => $register,
+                'issued' => $issued[$id] ?? null,
             ];
         }
         return $families;
