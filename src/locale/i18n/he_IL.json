@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "לא ניתן לייבא היסטוריה כגון תגיות ונוכחות ממסך זה.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "מספר החשבונות שהתחברו במהלך 30 הימים האחרונים, כטווח (1, 2-5, 6+)",
   "Split across %d funds": "מפוצל בין %d קרנות",
-  "Understand team size": "הבנת גודל הצוות"
+  "Understand team size": "הבנת גודל הצוות",
+  "See example rows": "הצג שורות לדוגמה",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "התבנית מתחילה ריקה. שורות אלה רק מראות כיצד למלא אותה: ל-John ול-Jane יש FamilyID משותף, כך שהם הופכים למשפחה אחת, ול-Alice אין כזה, כך שהיא מקבלת משפחה משלה."
 }

@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Etiketler ve katılım gibi geçmiş bilgileri bu ekrandan içe aktarılamaz.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Son 30 gün içinde oturum açan hesap sayısı, aralık olarak (1, 2-5, 6+)",
   "Split across %d funds": "%d fona bölünmüş",
-  "Understand team size": "Ekip büyüklüğünü anlama"
+  "Understand team size": "Ekip büyüklüğünü anlama",
+  "See example rows": "Örnek satırları gör",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Şablon boş olarak başlar. Bu satırlar yalnızca nasıl doldurulacağını gösterir: John ve Jane bir FamilyID paylaşır, bu yüzden tek bir aile olurlar, Alice'in ise yoktur, bu yüzden kendisine ait bir ailesi olur."
 }

@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Historikk som merkelapper og oppmøte kan ikke importeres fra denne skjermen.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Antall kontoer som har logget inn i løpet av de siste 30 dagene, som et intervall (1, 2-5, 6+)",
   "Split across %d funds": "Fordelt på %d fond",
-  "Understand team size": "Forstå teamstørrelse"
+  "Understand team size": "Forstå teamstørrelse",
+  "See example rows": "Se eksempelrader",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Malen starter tom. Disse radene viser bare hvordan den fylles ut: John og Jane deler et FamilyID, så de blir én familie, og Alice har ikke noe, så hun får sin egen familie."
 }

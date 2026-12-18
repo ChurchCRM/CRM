@@ -8104,5 +8104,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "لا يمكن استيراد السجل مثل الوسوم والحضور من هذه الشاشة.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "عدد الحسابات التي سجّلت الدخول خلال آخر 30 يومًا، كنطاق (1, 2-5, 6+)",
   "Split across %d funds": "مقسّم على %d صناديق",
-  "Understand team size": "فهم حجم الفريق"
+  "Understand team size": "فهم حجم الفريق",
+  "See example rows": "عرض صفوف الأمثلة",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "يبدأ القالب فارغًا. هذه الصفوف توضح فقط كيفية تعبئته: يتشارك John وJane في FamilyID واحد، فيصبحان عائلة واحدة، وليس لدى Alice أي FamilyID، فتحصل على عائلة خاصة بها."
 }

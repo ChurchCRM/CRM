@@ -7889,5 +7889,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "タグや出席などの履歴は、この画面からはインポートできません。",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "過去30日間にサインインしたアカウント数、範囲として（1、2-5、6+）",
   "Split across %d funds": "%d 件の基金に分割",
-  "Understand team size": "チーム規模を把握する"
+  "Understand team size": "チーム規模を把握する",
+  "See example rows": "サンプル行を表示",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "テンプレートは空の状態で始まります。これらの行は入力方法を示すためだけのものです: John と Jane は同じ FamilyID を共有しているため1つの家族になり、Alice には FamilyID がないため、彼女自身の家族ができます。"
 }

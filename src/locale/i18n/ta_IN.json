@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "குறிச்சொற்கள் மற்றும் வருகை போன்ற வரலாற்றை இந்தத் திரையிலிருந்து இறக்குமதி செய்ய முடியாது.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "கடந்த 30 நாட்களில் உள்நுழைந்த கணக்குகளின் எண்ணிக்கை, ஒரு வரம்பாக (1, 2-5, 6+)",
   "Split across %d funds": "%d நிதிகளில் பிரிக்கப்பட்டுள்ளது",
-  "Understand team size": "குழு அளவைப் புரிந்துகொள்ளவும்"
+  "Understand team size": "குழு அளவைப் புரிந்துகொள்ளவும்",
+  "See example rows": "எடுத்துக்காட்டு வரிசைகளைக் காண்க",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "வார்ப்புரு காலியாகத் தொடங்குகிறது. இந்த வரிசைகள் அதை எப்படி நிரப்புவது என்பதை மட்டுமே காட்டுகின்றன: John மற்றும் Jane ஒரே FamilyID-ஐப் பகிர்கிறார்கள், எனவே அவர்கள் ஒரே குடும்பமாகிறார்கள், Alice-க்கு எதுவும் இல்லை, எனவே அவளுக்கு சொந்தமாக ஒரு குடும்பம் கிடைக்கிறது."
 }

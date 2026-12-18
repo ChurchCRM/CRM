@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Geschiedenis zoals tags en opkomst kan niet vanuit dit scherm worden geïmporteerd.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Aantal accounts dat in de afgelopen 30 dagen is ingelogd, als bereik (1, 2-5, 6+)",
   "Split across %d funds": "Verdeeld over %d fondsen",
-  "Understand team size": "Teamgrootte begrijpen"
+  "Understand team size": "Teamgrootte begrijpen",
+  "See example rows": "Voorbeeldrijen bekijken",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "De sjabloon begint leeg. Deze rijen laten alleen zien hoe u die invult: John en Jane delen een FamilyID, dus worden ze één gezin, en Alice heeft er geen, dus krijgt ze een eigen gezin."
 }

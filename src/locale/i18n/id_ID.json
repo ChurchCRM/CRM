@@ -7889,5 +7889,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Riwayat seperti tag dan kehadiran tidak dapat diimpor dari layar ini.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Jumlah akun yang masuk selama 30 hari terakhir, sebagai rentang (1, 2-5, 6+)",
   "Split across %d funds": "Dibagi ke %d dana",
-  "Understand team size": "Memahami ukuran tim"
+  "Understand team size": "Memahami ukuran tim",
+  "See example rows": "Lihat baris contoh",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Templat dimulai dalam keadaan kosong. Baris-baris ini hanya menunjukkan cara mengisinya: John dan Jane berbagi satu FamilyID, jadi mereka menjadi satu keluarga, dan Alice tidak memilikinya, jadi dia mendapatkan keluarganya sendiri."
 }

@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Ajalugu, nagu silte ja kohalolekut, ei saa sellelt ekraanilt importida.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Viimase 30 päeva jooksul sisse logitud kontode arv vahemikuna (1, 2-5, 6+)",
   "Split across %d funds": "Jaotatud %d fondi vahel",
-  "Understand team size": "Meeskonna suuruse mõistmine"
+  "Understand team size": "Meeskonna suuruse mõistmine",
+  "See example rows": "Vaata näidisridu",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Mall algab tühjana. Need read näitavad ainult, kuidas seda täita: Johnil ja Jane'il on sama FamilyID, nii et neist saab üks pere, ja Alice'il pole seda, nii et ta saab oma pere."
 }

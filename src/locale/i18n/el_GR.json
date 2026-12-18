@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "Ιστορικό όπως ετικέτες και συμμετοχή δεν μπορεί να εισαχθεί από αυτή την οθόνη.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Αριθμός λογαριασμών που συνδέθηκαν τις τελευταίες 30 ημέρες, ως εύρος (1, 2-5, 6+)",
   "Split across %d funds": "Κατανεμημένο σε %d ταμεία",
-  "Understand team size": "Κατανόηση του μεγέθους της ομάδας"
+  "Understand team size": "Κατανόηση του μεγέθους της ομάδας",
+  "See example rows": "Δείτε τις σειρές παραδείγματος",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "Το πρότυπο ξεκινά κενό. Αυτές οι σειρές δείχνουν μόνο πώς να το συμπληρώσετε: ο John και η Jane μοιράζονται ένα FamilyID, οπότε γίνονται μία οικογένεια, και η Alice δεν έχει κανένα, οπότε αποκτά τη δική της οικογένεια."
 }

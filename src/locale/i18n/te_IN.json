@@ -7932,5 +7932,7 @@
   "History such as tags and attendance cannot be imported from this screen.": "ట్యాగ్‌లు మరియు హాజరు వంటి చరిత్రను ఈ స్క్రీన్ నుండి దిగుమతి చేయలేరు.",
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "గత 30 రోజుల్లో సైన్ ఇన్ చేసిన ఖాతాల సంఖ్య, ఒక పరిధిగా (1, 2-5, 6+)",
   "Split across %d funds": "%d నిధులలో విభజించబడింది",
-  "Understand team size": "బృంద పరిమాణాన్ని అర్థం చేసుకోండి"
+  "Understand team size": "బృంద పరిమాణాన్ని అర్థం చేసుకోండి",
+  "See example rows": "ఉదాహరణ వరుసలను చూడండి",
+  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": "టెంప్లేట్ ఖాళీగా ప్రారంభమవుతుంది. దీన్ని ఎలా నింపాలో ఈ వరుసలు మాత్రమే చూపిస్తాయి: John మరియు Jane ఒకే FamilyIDని పంచుకుంటారు, కాబట్టి వారు ఒకే కుటుంబంగా మారతారు, మరియు Aliceకు ఏదీ లేదు, కాబట్టి ఆమెకు స్వంత కుటుంబం లభిస్తుంది."
 }
