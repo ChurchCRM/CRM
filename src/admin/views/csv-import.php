@@ -42,6 +42,20 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </div>
             </div>
         </div>
+        <details class="mt-3" id="csv-template-example">
+            <summary class="fw-bold"><?= gettext('See example rows') ?></summary>
+            <p class="text-secondary mt-2 mb-2"><?= gettext('The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.') ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead><tr><th>FamilyID</th><th>FirstName</th><th>LastName</th><th>FamilyRole</th><th>Email</th><th>BirthDate</th></tr></thead>
+                    <tbody>
+                        <tr><td>1001</td><td>John</td><td>Smith</td><td>Head of Household</td><td>john.smith@example.com</td><td>1980-05-12</td></tr>
+                        <tr><td>1001</td><td>Jane</td><td>Smith</td><td>Spouse</td><td>jane.smith@example.com</td><td>1982-08-20</td></tr>
+                        <tr><td></td><td>Alice</td><td>Walker</td><td></td><td>alice.walker@example.com</td><td>1990-02-02</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
         <div class="alert alert-info mt-3 mb-0">
             <div class="d-flex">
                 <div><i class="fa-solid fa-lightbulb fs-3 me-2"></i></div>

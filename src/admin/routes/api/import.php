@@ -579,9 +579,12 @@ function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $pe
         foreach (csvMappedCells($row, $mapping) as ['field' => $field, 'value' => $value]) {
             $data[$field] = InputUtils::sanitizeText($value);
         }
-        if (empty($data['FirstName']) || empty($data['LastName'])) {
+        // A row with a blank name cell only stands for the saved person it names by ID, so it cannot be kept separate.
+        $nameFromSaved = empty($data['FirstName']) || empty($data['LastName']);
+        if ($people->lacksName($data)) {
             continue;
         }
+        $data = $people->withSavedName($data);
         $matches = $people->duplicateCandidates($data);
         if ($matches === []) {
             continue;
@@ -590,12 +593,13 @@ function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $pe
         $exact = $externalId !== '' && $people->byExternalId($externalId) !== null;
         $candidates = [];
         foreach ($matches as $id => $evidence) {
-            $candidates[] = ['id' => $id, 'name' => $people->nameFor($id), 'evidence' => $evidence];
+            $candidates[] = ['id' => $id, 'name' => $people->nameFor($id), 'evidence' => $evidence['value'], 'matchedOn' => $evidence['kind']];
         }
         $duplicates[$offset + 1] = [
             'line' => $offset + 1,
-            'name' => $data['FirstName'] . ' ' . $data['LastName'],
+            'name' => trim($data['FirstName'] . ' ' . $data['LastName']),
             'exact' => $exact,
+            'nameFromSaved' => $nameFromSaved,
             'csvFamilyId' => $data['FamilyID'] ?? '',
             'candidates' => $candidates,
         ];
@@ -611,7 +615,7 @@ function csvDuplicateDecisions(array $duplicates, mixed $decisions): array
     $matches = [];
     foreach ($duplicates as $line => $duplicate) {
         $choice = $decisions[$line] ?? null;
-        if ($choice === 'both') {
+        if ($choice === 'both' && empty($duplicate['nameFromSaved'])) {
             $matches[$line] = null;
             continue;
         }
@@ -753,30 +757,11 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $headers[]  = $header;
         }
 
-        // Sample rows keyed by the core field name (FirstName, Address1, …).
-        // We render the full catalog header row but only emit sample values
-        // for core columns — custom-field and property values depend on each
-        // church's configuration, so those cells stay blank as a prompt.
-        $sampleRows = [
-            ['FamilyID' => '1001', 'Title' => 'Mr',   'FirstName' => 'John',  'LastName' => 'Smith',   'Gender' => 'Male',   'Address1' => '123 Church St', 'City' => 'Springfield',  'State' => 'IL', 'Zip' => '62704', 'Country' => 'USA', 'HomePhone' => '555-1234', 'Email' => 'john.smith@example.com',  'BirthDate' => '1980-05-12', 'MembershipDate' => '2020-01-01', 'WeddingDate' => '2010-06-15', 'Classification' => 'Member', 'FamilyRole' => 'Head of Household'],
-            ['FamilyID' => '1001', 'Title' => 'Mrs',  'FirstName' => 'Jane',  'LastName' => 'Smith',   'Gender' => 'Female', 'Address1' => '123 Church St', 'City' => 'Springfield',  'State' => 'IL', 'Zip' => '62704', 'Country' => 'USA', 'HomePhone' => '555-4321', 'Email' => 'jane.smith@example.com',  'BirthDate' => '1982-08-20', 'MembershipDate' => '2020-01-01', 'WeddingDate' => '2010-06-15', 'Classification' => 'Member', 'FamilyRole' => 'Spouse'],
-            ['FamilyID' => '1001', 'Title' => 'Miss', 'FirstName' => 'Emily', 'LastName' => 'Smith',   'Gender' => 'Female', 'Address1' => '123 Church St', 'City' => 'Springfield',  'State' => 'IL', 'Zip' => '62704', 'Country' => 'USA', 'HomePhone' => '555-0000', 'Email' => 'emily.smith@example.com', 'BirthDate' => '2010-03-05', 'MembershipDate' => '2020-01-01',                                     'Classification' => 'Member', 'FamilyRole' => 'Child'],
-            ['FamilyID' => '1002', 'Title' => 'Mr',   'FirstName' => 'Peter', 'LastName' => 'Johnson', 'Gender' => 'Male',   'Address1' => '456 Grace Ave', 'City' => 'Capital City', 'State' => 'IL', 'Zip' => '62999', 'Country' => 'USA', 'SecondAddress1' => 'PO Box 88', 'SecondCity' => 'Capital City', 'SecondState' => 'IL', 'SecondZip' => '62998', 'SecondCountry' => 'USA', 'MailingAddress' => 'Yes', 'HomePhone' => '555-7777', 'Email' => 'peter.johnson@example.com', 'BirthDate' => '1975-11-03', 'MembershipDate' => '2019-03-15', 'WeddingDate' => '2005-09-20', 'Classification' => 'Member', 'FamilyRole' => 'Head of Household'],
-            ['FamilyID' => '',     'Title' => 'Ms',   'FirstName' => 'Alice', 'LastName' => 'Walker',  'Gender' => 'Female', 'Address1' => '789 Solo Ave',  'City' => 'Capital City', 'State' => 'IL', 'Zip' => '62999', 'Country' => 'USA', 'HomePhone' => '555-8888', 'Email' => 'alice.walker@example.com', 'BirthDate' => '1990-02-02', 'MembershipDate' => '2021-05-01',                                     'Classification' => 'Member'],
-        ];
-
+        // Header row only: example people in the file were imported by accident
+        // when staff appended their own rows (#13431). The import page shows
+        // an example instead.
         $exporter = new \ChurchCRM\Utils\CsvExporter();
         $exporter->insertHeaders($headers);
-        foreach ($sampleRows as $sample) {
-            $row = [];
-            foreach ($catalog as $field) {
-                // Core columns are keyed by the CRM field name; extension
-                // fields have no sample value (users fill them per-site).
-                $coreKey = empty($field['groupTag']) ? $field['key'] : null;
-                $row[]   = ($coreKey !== null && isset($sample[$coreKey])) ? $sample[$coreKey] : '';
-            }
-            $exporter->insertRow($row);
-        }
 
         $response = $response->withHeader('Content-Type', 'text/csv');
         $response = $response->withHeader('Content-Disposition', 'attachment; filename="csv-families-template.csv"');
@@ -918,10 +903,26 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $csv->setHeaderOffset(0);
             $headers = $csv->getHeader();
 
+            // First row as before, plus up to three non-blank values per column
+            // so similar columns can be told apart (#13435). The scan stops at
+            // 200 rows so a large file does not slow the upload.
             $sample = null;
-            foreach ($csv->getRecords() as $record) {
-                $sample = $record;
-                break;
+            $samples = array_fill_keys($headers, []);
+            $missing = count($headers);
+            foreach ($csv->getRecords() as $offset => $record) {
+                $sample ??= $record;
+                foreach ($headers as $header) {
+                    $value = trim((string) ($record[$header] ?? ''));
+                    if ($value !== '' && count($samples[$header]) < 3) {
+                        $samples[$header][] = $value;
+                        if (count($samples[$header]) === 3) {
+                            $missing--;
+                        }
+                    }
+                }
+                if ($missing === 0 || $offset >= 200) {
+                    break;
+                }
             }
         } catch (\League\Csv\SyntaxError $e) {
             @unlink($tmpPath);
@@ -990,6 +991,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             'mappings' => $mappings,
             'fields'   => $fieldCatalog,
             'sample'   => $sample,
+            'samples'  => $samples,
             'groupTypes' => GroupImportService::groupTypes(),
         ]);
     };
@@ -1425,7 +1427,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     }
                 }
 
-                if (empty($data['FirstName']) || empty($data['LastName'])) {
+                // A saved person lets the row through without a name cell; the name setters below get what the CSV supplied.
+                if ($people->lacksName($data)) {
                     $skips['noName']++;
                     continue;
                 }
@@ -1476,6 +1479,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $isNew = $person->isNew();
                 $oldEmail = $isNew ? null : (string) $person->getEmail();
 
+                // The row's own Country, before the default fills a blank one in.
+                $rowCountry = trim((string) ($data['Country'] ?? ''));
                 if ($isNew && empty($data['Country']) && $defaultCountry !== '') {
                     $data['Country'] = $defaultCountry;
                 }
@@ -1587,13 +1592,26 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!empty($data['MiddleName'])) $person->setMiddleName($data['MiddleName']);
                 if (!empty($data['LastName']))   $person->setLastName($data['LastName']);
                 if (!empty($data['Suffix']))     $person->setSuffix($data['Suffix']);
-                if (!empty($data['Address1']))   $person->setAddress1($data['Address1']);
-                if (!empty($data['Address2']))   $person->setAddress2($data['Address2']);
-                if (!empty($data['City']))       $person->setCity($data['City']);
-                if (!empty($data['State']))      $person->setState($data['State']);
-                if (!empty($data['Zip']))        $person->setZip($data['Zip']);
-                if (!empty($data['Country']))    $person->setCountry($data['Country']);
-                if (!empty($data['HomePhone']))  $person->setHomePhone($data['HomePhone']);
+                // A member's own address and home phone override the family's, so a member
+                // keeps a copy only when the row gives a different one; otherwise a later
+                // change to the family address would not reach them (#13421).
+                $sharesFamilyAddress = $family !== null && array_reduce(
+                    ['Address1', 'Address2', 'City', 'State', 'Zip', 'Country'],
+                    static fn (bool $same, string $field): bool => $same
+                        && in_array($field === 'Country' ? $rowCountry : trim((string) ($data[$field] ?? '')), ['', trim((string) $family->{'get' . $field}())], true),
+                    true
+                );
+                if (!$sharesFamilyAddress) {
+                    if (!empty($data['Address1']))   $person->setAddress1($data['Address1']);
+                    if (!empty($data['Address2']))   $person->setAddress2($data['Address2']);
+                    if (!empty($data['City']))       $person->setCity($data['City']);
+                    if (!empty($data['State']))      $person->setState($data['State']);
+                    if (!empty($data['Zip']))        $person->setZip($data['Zip']);
+                    if (!empty($data['Country']))    $person->setCountry($data['Country']);
+                }
+                if (!empty($data['HomePhone']) && trim((string) $data['HomePhone']) !== trim((string) $family?->getHomePhone())) {
+                    $person->setHomePhone($data['HomePhone']);
+                }
                 if (!empty($data['WorkPhone']))  $person->setWorkPhone($data['WorkPhone']);
                 if (!empty($data['MobilePhone'])) $person->setCellPhone($data['MobilePhone']);
                 if (!empty($data['Email']))      $person->setEmail($data['Email']);
