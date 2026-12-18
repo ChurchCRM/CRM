@@ -28,6 +28,7 @@ class RoleCutover
     public const TARGET_VERSION = '7.9.1';
     public const REPORT_ACTION = 'cutover.report';
     public const COMMITTED_ACTION = 'cutover.committed';
+    private const REPORT_PART_BYTES = 60000;
 
     /** @var list<string> */
     public const PERMISSION_COLUMNS = [
@@ -188,8 +189,8 @@ class RoleCutover
     }
 
     /**
-     * Per-user permission, falling back to the ucfg_per_id = 0 default.
-     * A copied row keeps its own value, including FALSE.
+     * Per-user permission rows, including the ucfg_per_id = 0 defaults.
+     * Only an account's own row grants; a missing row is denied, as in V1.
      *
      * @return array<int, array<string, string>>
      */
@@ -240,7 +241,8 @@ class RoleCutover
                 $on[$storage] = (int) $user[$storage] === 1;
                 continue;
             }
-            $permission = $config[$userId][$storage] ?? $config[0][$storage] ?? 'FALSE';
+            // V1 read only the account's own row and denied a missing one; the shared default never applied.
+            $permission = $config[$userId][$storage] ?? 'FALSE';
             $on[$storage] = $permission === 'TRUE';
         }
 
@@ -369,12 +371,32 @@ class RoleCutover
                 'roles' => $roles,
             ];
         }
-        $detail = json_encode([
+        $header = [
             'ownerId' => $ownerId,
             'ownerName' => $ownerId === null ? null : ($names[$ownerId] ?? (string) ($users[$ownerId]['usr_UserName'] ?? '')),
             'transfer' => gettext('The Owner opens their user account, chooses Transfer ownership, picks an active account, and signs in again. The Owner cannot be deleted or demoted.'),
-            'users' => $listed,
-        ], JSON_THROW_ON_ERROR);
+        ];
+        // rau_Detail is TEXT (65,535 bytes), so split the account list into parts that fit.
+        $parts = [];
+        $current = [];
+        foreach ($listed as $entry) {
+            $candidate = [...$current, $entry];
+            if ($current !== [] && strlen(json_encode(['users' => $candidate], JSON_THROW_ON_ERROR)) > self::REPORT_PART_BYTES) {
+                $parts[] = $current;
+                $current = [$entry];
+            } else {
+                $current = $candidate;
+            }
+        }
+        $parts[] = $current;
+        $details = [];
+        foreach ($parts as $index => $part) {
+            $details[] = json_encode($header + [
+                'part' => $index + 1,
+                'parts' => count($parts),
+                'users' => $part,
+            ], JSON_THROW_ON_ERROR);
+        }
 
         $insert = $db->prepare(
             'INSERT INTO role_audit_rau (rau_Actor_usr_ID, rau_Subject_usr_ID, rau_Action, rau_Detail, rau_Time)
@@ -388,12 +410,12 @@ class RoleCutover
             }
         }
         if ($admins === []) {
-            $insert->execute([$ownerId, null, self::REPORT_ACTION, $detail, $now]);
-
-            return;
+            $admins = [null];
         }
         foreach ($admins as $adminId) {
-            $insert->execute([$ownerId, $adminId, self::REPORT_ACTION, $detail, $now]);
+            foreach ($details as $detail) {
+                $insert->execute([$ownerId, $adminId, self::REPORT_ACTION, $detail, $now]);
+            }
         }
     }
 
