@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Portal\Auth\MemberSignInRule;
 use ChurchCRM\Portal\Auth\SignInAudit;
 use ChurchCRM\Portal\Auth\SignInAuditEvent;
@@ -60,6 +61,10 @@ final class PersonSignInService
         }
         if ((new UserService())->isLastSignInCapableAdmin($personId)) {
             throw new DomainException(gettext("Can't disable sign-in for the only administrator who can sign in."), 403);
+        }
+        $targetUser = UserQuery::create()->findPk($personId);
+        if ($targetUser !== null && (bool) $targetUser->getIsOwner()) {
+            throw new DomainException(gettext("The Owner's sign-in cannot be disabled."), 403);
         }
 
         $state = $this->stateFor($personId);
