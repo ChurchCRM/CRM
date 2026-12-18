@@ -34,6 +34,8 @@ use Propel\Runtime\Propel;
 
 final class ImportBatchService
 {
+    public const MAX_REPORT_BYTES = 60000;
+
     public static function start(string $filename, ConnectionInterface $connection): int
     {
         $filename = basename(str_replace('\\', '/', mb_scrub($filename, 'UTF-8')));
@@ -63,8 +65,52 @@ final class ImportBatchService
         }
         ImportBatchQuery::create()->findPk($id, $connection)
             ->setRecordCounts(json_encode($counts, JSON_THROW_ON_ERROR))
-            ->setReport($report === [] ? null : json_encode($report, JSON_THROW_ON_ERROR))
+            ->setReport($report === [] ? null : self::encodeReport($report))
             ->save($connection);
+    }
+
+
+    /**
+     * Encode the batch report JSON while keeping the payload within the
+     * import_batch.report TEXT column capacity (65,535 bytes). Trims stored
+     * unusedValues entries if needed without changing unusedValuesTotal.
+     *
+     * @param array<string, mixed> $report
+     */
+    public static function encodeReport(array $report, int $maxBytes = self::MAX_REPORT_BYTES): string
+    {
+        $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE;
+        $encoded = json_encode($report, $flags);
+        if (
+            strlen($encoded) <= $maxBytes
+            || !isset($report['unusedValues'])
+            || !is_array($report['unusedValues'])
+            || $report['unusedValues'] === []
+        ) {
+            return $encoded;
+        }
+
+        $items = array_values($report['unusedValues']);
+        $low = 0;
+        $high = count($items);
+        $candidate = $report;
+        $candidate['unusedValues'] = [];
+        $best = json_encode($candidate, $flags);
+
+        while ($low < $high) {
+            $mid = intdiv($low + $high + 1, 2);
+            $candidate = $report;
+            $candidate['unusedValues'] = array_slice($items, 0, $mid);
+            $json = json_encode($candidate, $flags);
+            if (strlen($json) <= $maxBytes) {
+                $low = $mid;
+                $best = $json;
+            } else {
+                $high = $mid - 1;
+            }
+        }
+
+        return $best;
     }
 
     public function verification(int $id): ?array
@@ -146,6 +192,8 @@ final class ImportBatchService
             'differences' => $differences,
             'skipped' => self::explain($report['skipped'] ?? []),
             'notes' => self::explain($report['notes'] ?? []),
+            'unusedValues' => array_values(array_filter((array) ($report['unusedValues'] ?? []), 'is_array')),
+            'unusedValuesTotal' => (int) ($report['unusedValuesTotal'] ?? count((array) ($report['unusedValues'] ?? []))),
             'families' => self::sampleFamilies($records, $connection),
             'attached' => $summary['attached'],
         ];
