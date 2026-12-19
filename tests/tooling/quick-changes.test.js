@@ -97,7 +97,7 @@ test('the build skips only when nothing changed inside the zip or the suites', (
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const build = workflow.split('\n  build:\n')[1].split(/\n  \S/)[0];
     assert.match(build, /needs: changes/);
-    assert.match(build, /if: \$\{\{ needs\.changes\.outputs\.class != 'none' \}\}/);
+    assert.match(build, /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.class != 'none' \}\}/);
     for (const files of [['README.md'], ['.agents/skills/churchcrm/git-workflow.md', 'CLAUDE.md'], ['.githooks/pre-push'], ['src/locale/i18n/de_DE.json', 'locale/messages.po', 'locale/terms/context.json']]) {
         assert.equal(classify(files).class, 'none', files.join());
     }

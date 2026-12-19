@@ -110,11 +110,15 @@ jobs:
       run: node scripts/ci/quick-changes.js
 
   build:
-    # Skipped only when every changed file is outside the shipped zip and the
-    # suites (class none: docs, agent files, hooks, translations); a local
-    # commit runs lint on those. Drafts build too.
+    # Once a run starts, a push always builds: releases take the zip from the
+    # build run on the release commit, and translations ship in it. A push that
+    # changes only paths-filtered files (translations, for example) starts no
+    # run at all; that is safe, because release-publish.yml dispatches this
+    # workflow itself when the release commit has no run. A pull request or
+    # dispatch skips the build only when the class is none (docs, agent files,
+    # hooks, translations).
     needs: changes
-    if: ${{ needs.changes.outputs.class != 'none' }}
+    if: ${{ github.event_name == 'push' || needs.changes.outputs.class != 'none' }}
     timeout-minutes: 40
     permissions:
       contents: read
