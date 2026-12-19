@@ -368,6 +368,35 @@ describe("Admin finance CSV import", () => {
         cy.contains("a", "Close Summary").click();
     });
 
+    it("skips an included repeated check when the recorded check is deleted before commit", () => {
+        const check = 600000 + (Date.now() % 100000);
+        const giftFile = (date, note) => ["Family Name,Date,Amount,Fund,Check Number,Note", `Hart,${date},45,General Fund,${check},${note}`].join("\n");
+        cy.visit(path);
+        upload(giftFile("2022-11-02", "Removed original"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        submit("commit");
+        count("imported", 1);
+        cy.contains("a", "Close Summary").click();
+
+        upload(giftFile("2022-11-09", "Removed repeat"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        submit("preview");
+        count("imported", 1);
+        deleteRecords(2, "Removed original");
+        submit("commit");
+        count("imported", 0);
+        cy.get("#finance-import-skipped").should("contain.text", "CSV record 2: Check number already used by the family");
+        readRecords(2, "Removed repeat").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
     it("skips an in-file repeat included for the file when the check is recorded before commit", () => {
         const check = 400000 + (Date.now() % 100000);
         cy.visit(path);

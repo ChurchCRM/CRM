@@ -190,7 +190,11 @@ final class FinanceImportService
                 $checkMatch !== null => ['reason' => 'duplicateCheck', ...$checkMatch, 'check' => null],
                 default => null,
             };
-            if ($match === null && isset($reviewed[$number]) && !isset($overrides[$number])) {
+            if ($match === null && isset($overrides[$number])) {
+                $result['skipped'][$number] = $overrides[$number]['reason'];
+                continue;
+            }
+            if ($match === null && isset($reviewed[$number])) {
                 $result['skipped'][$number] = $reviewed[$number]['reason'];
                 continue;
             }

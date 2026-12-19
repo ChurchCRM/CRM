@@ -172,7 +172,7 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $overrides = array_intersect_key($draft['preview']['matches'] ?? [], $requested);
                         $preview = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $overrides, reviewed: $draft['reviewed'] ?? []);
                         $draft['preview'] = $preview;
-                        $draft['overrides'] = array_intersect_key($overrides, array_flip($preview['included']));
+                        $draft['overrides'] = array_filter($overrides, static fn (array $match, int $number): bool => ($preview['matches'][$number] ?? null) === $match && in_array($number, $preview['included'], true), ARRAY_FILTER_USE_BOTH);
                         $draft['reviewed'] = $preview['matches'] + ($draft['reviewed'] ?? []);
                         break;
                 }
