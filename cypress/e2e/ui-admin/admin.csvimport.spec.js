@@ -495,7 +495,7 @@ describe(
             //  - FamilyID 300 → both rows have blank Country (the Family falls back to default)
             //  - FamilyID 301 → first row explicit "Canada" (the Family keeps Canada);
             //                   second row blank (the Family stays Canada)
-            //  - soloBlank → no FamilyID and a blank Country (the Person gets the default)
+            //  - soloBlank → no FamilyID and a blank Country (its own family gets the default)
             // Every family row repeats its household's address, so the members keep no address
             // of their own and show the family's (#13421).
             visitPeopleImport();
@@ -531,7 +531,11 @@ describe(
                         });
                     });
                     cy.makePrivateAdminAPICall("GET", `/api/person/${idByName.soloBlank}`, null, 200).then((resp) => {
-                        expect(resp.body.Country, "Person without a family Country").to.eq(defaultCountry);
+                        expect(resp.body.Country || "", "soloBlank keeps no Country of their own").to.eq("");
+                        expect(resp.body.FamId, "soloBlank attached to a family of their own").to.be.greaterThan(0);
+                        cy.makePrivateAdminAPICall("GET", `/api/family/${resp.body.FamId}`, null, 200).then((famResp) => {
+                            expect(famResp.body.Country, "soloBlank's family Country").to.eq(defaultCountry);
+                        });
                     });
 
                     // Family-level: FamilyID 300 had no explicit Country on its creation row → default.

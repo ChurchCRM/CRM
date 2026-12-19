@@ -1440,7 +1440,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $externalFamilyId = $scan['externalIds'][$csvFamilyId] ?? '';
                     $familyKey = 'id:' . $csvFamilyId;
                 } else {
-                    $familyKey = $externalFamilyId !== '' ? 'external:' . $externalFamilyId : null;
+                    // A new person with no family key gets a family of their own, so finance can attach their gifts later.
+                    $familyKey = $externalFamilyId !== '' ? 'external:' . $externalFamilyId : 'row:' . $line;
                 }
                 $family = null;
 

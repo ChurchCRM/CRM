@@ -42,7 +42,7 @@ describe("Import people and their groups", () => {
             });
         });
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
-            cy.cleanupPeople(body.map(({ objid }) => objid));
+            cy.cleanupImportedPeople(body.map(({ objid }) => objid));
         });
     });
 
