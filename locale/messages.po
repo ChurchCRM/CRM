@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 03:56+0000\n"
+"POT-Creation-Date: 2026-12-19 05:26+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -68,6 +68,10 @@ msgid "%1$d payment (%2$s) recorded in this period is on a deposit dated outside
 msgid_plural "%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement."
 msgstr[0] ""
 msgstr[1] ""
+
+#, php-format
+msgid "%1$s Payment on Deposit %2$s"
+msgstr ""
 
 #, php-format
 msgid "%1$s added %2$s to the %3$s volunteer pool."
@@ -429,6 +433,10 @@ msgstr ""
 
 #, php-format
 msgid "%s Giving Statement"
+msgstr ""
+
+#, php-format
+msgid "%s Payment"
 msgstr ""
 
 #, php-format
@@ -3582,6 +3590,14 @@ msgid "Check"
 msgstr ""
 
 msgid "Check #"
+msgstr ""
+
+#, php-format
+msgid "Check %1$s on Deposit %2$s"
+msgstr ""
+
+#, php-format
+msgid "Check %s"
 msgstr ""
 
 msgid "Check Again"
@@ -23979,6 +23995,10 @@ msgid "full group view"
 msgstr ""
 
 msgid "full only"
+msgstr ""
+
+#, php-format
+msgid "fundraisers that use these funds (%s)"
 msgstr ""
 
 msgid "funds"
