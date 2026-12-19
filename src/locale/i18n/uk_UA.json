@@ -8113,5 +8113,15 @@
   "Totals by Fiscal Year": "Підсумки за фінансовим роком",
   "Use the admin password configured by your host.": "Використовуйте пароль адміністратора, налаштований вашим хостом.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Країна вашої церкви — Канада, тому виписки про пожертви друкують ці фіксовані умови Canada Revenue Agency. Їх не можна редагувати.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Країна вашої церкви — Сполучені Штати, тому виписки про пожертви друкують ці фіксовані умови IRS. Їх не можна редагувати."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Країна вашої церкви — Сполучені Штати, тому виписки про пожертви друкують ці фіксовані умови IRS. Їх не можна редагувати.",
+  "Check %1$d is also on CSV record %2$d.": "Чек %1$d також є у записі CSV %2$d.",
+  "Check %d is already recorded for this family.": "Чек %d уже записано для цієї сім'ї.",
+  "Check number already used by the family": "Номер чека, який сім'я вже використовувала",
+  "Imported Despite a Likely Duplicate": "Імпортовано, незважаючи на ймовірний дублікат",
+  "Likely duplicate gifts you chose to import": "Ймовірно дублікатні пожертви, які ви вибрали імпортувати",
+  "Payments whose check number the family already used": "Платежі, номер чека яких сім'я вже використовувала",
+  "Payments you chose to import with a check number the family already used": "Платежі, які ви вибрали імпортувати з номером чека, який сім'я вже використовувала",
+  "Same date, amount, and fund as CSV record %d.": "Та сама дата, сума і фонд, що й у запису CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Та сама дата, сума і фонд, що й у запису, який уже є в ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Ці записи відповідають наявному або ранішому запису за типом, сім'єю, датою, сумою і фондом або повторюють номер чека, який сім'я вже використовувала. Вони пропускаються, якщо ви не виберете їх і не оновите попередній перегляд."
 }

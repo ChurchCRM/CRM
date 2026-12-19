@@ -7981,5 +7981,15 @@
   "Totals by Fiscal Year": "按財政年度彙總",
   "Use the admin password configured by your host.": "使用您的主機設定的管理員密碼。",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "您教會的國家是加拿大，因此奉獻報表會列印這些固定的 Canada Revenue Agency 條款。它們無法編輯。",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "您教會的國家是美國，因此奉獻報表會列印這些固定的 IRS 條款。它們無法編輯。"
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "您教會的國家是美國，因此奉獻報表會列印這些固定的 IRS 條款。它們無法編輯。",
+  "Check %1$d is also on CSV record %2$d.": "支票 %1$d 也在 CSV 記錄 %2$d 中。",
+  "Check %d is already recorded for this family.": "支票 %d 已為這個家庭記錄。",
+  "Check number already used by the family": "家庭已經使用過的支票號碼",
+  "Imported Despite a Likely Duplicate": "儘管可能重複仍已匯入",
+  "Likely duplicate gifts you chose to import": "您選擇匯入的可能重複的奉獻",
+  "Payments whose check number the family already used": "支票號碼已被該家庭使用過的付款",
+  "Payments you chose to import with a check number the family already used": "您選擇使用該家庭已用過的支票號碼匯入的付款",
+  "Same date, amount, and fund as CSV record %d.": "與 CSV 記錄 %d 相同的日期、金額和基金。",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "與 ChurchCRM 中已有記錄相同的日期、金額和基金。",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "這些記錄按類型、家庭、日期、金額和基金與現有或先前的記錄相符，或重複了該家庭已經使用過的支票號碼。 除非您選擇它們並更新預覽，否則它們會被略過。"
 }

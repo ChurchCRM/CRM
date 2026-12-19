@@ -7981,5 +7981,15 @@
   "Totals by Fiscal Year": "Total menurut Tahun Fiskal",
   "Use the admin password configured by your host.": "Gunakan kata sandi admin yang dikonfigurasi oleh host Anda.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Negara gereja Anda adalah Kanada, jadi laporan pemberian mencetak ketentuan tetap Canada Revenue Agency ini. Ketentuan ini tidak dapat diubah.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Negara gereja Anda adalah Amerika Serikat, jadi laporan pemberian mencetak ketentuan tetap IRS ini. Ketentuan ini tidak dapat diubah."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Negara gereja Anda adalah Amerika Serikat, jadi laporan pemberian mencetak ketentuan tetap IRS ini. Ketentuan ini tidak dapat diubah.",
+  "Check %1$d is also on CSV record %2$d.": "Cek %1$d juga ada pada catatan CSV %2$d.",
+  "Check %d is already recorded for this family.": "Cek %d sudah tercatat untuk keluarga ini.",
+  "Check number already used by the family": "Nomor cek yang sudah digunakan keluarga",
+  "Imported Despite a Likely Duplicate": "Diimpor Meskipun Kemungkinan Duplikat",
+  "Likely duplicate gifts you chose to import": "Sumbangan yang kemungkinan duplikat yang Anda pilih untuk diimpor",
+  "Payments whose check number the family already used": "Pembayaran yang nomor ceknya sudah digunakan keluarga",
+  "Payments you chose to import with a check number the family already used": "Pembayaran yang Anda pilih untuk diimpor dengan nomor cek yang sudah digunakan keluarga",
+  "Same date, amount, and fund as CSV record %d.": "Tanggal, jumlah, dan dana yang sama dengan catatan CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Tanggal, jumlah, dan dana yang sama dengan catatan yang sudah ada di ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Catatan-catatan ini cocok dengan catatan yang sudah ada atau sebelumnya berdasarkan jenis, keluarga, tanggal, jumlah, dan dana, atau mengulangi nomor cek yang sudah digunakan keluarga. Catatan-catatan ini dilewati kecuali Anda memilihnya dan memperbarui pratinjau."
 }

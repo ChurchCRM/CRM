@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "ድምሮች በበጀት ዓመት",
   "Use the admin password configured by your host.": "በአስተናጋጅዎ የተዋቀረውን የአስተዳዳሪ የይለፍ ቃል ይጠቀሙ።",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "የቤተ ክርስቲያንዎ አገር ካናዳ ናት፣ ስለዚህ የስጦታ መግለጫዎች እነዚህን ቋሚ የCanada Revenue Agency ውሎች ያትማሉ። ሊስተካከሉ አይችሉም።",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "የቤተ ክርስቲያንዎ አገር አሜሪካ ናት፣ ስለዚህ የስጦታ መግለጫዎች እነዚህን ቋሚ የIRS ውሎች ያትማሉ። ሊስተካከሉ አይችሉም።"
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "የቤተ ክርስቲያንዎ አገር አሜሪካ ናት፣ ስለዚህ የስጦታ መግለጫዎች እነዚህን ቋሚ የIRS ውሎች ያትማሉ። ሊስተካከሉ አይችሉም።",
+  "Check %1$d is also on CSV record %2$d.": "ቼክ %1$d በCSV መዝገብ %2$d ላይም አለ።",
+  "Check %d is already recorded for this family.": "ቼክ %d ለዚህ ቤተሰብ አስቀድሞ ተመዝግቧል።",
+  "Check number already used by the family": "በቤተሰቡ አስቀድሞ ጥቅም ላይ የዋለ የቼክ ቁጥር",
+  "Imported Despite a Likely Duplicate": "ምናልባት የተባዛ ቢሆንም ገብቷል",
+  "Likely duplicate gifts you chose to import": "ለማስገባት የመረጧቸው ምናልባት የተባዙ ስጦታዎች",
+  "Payments whose check number the family already used": "ቤተሰቡ አስቀድሞ የተጠቀመበት የቼክ ቁጥር ያላቸው ክፍያዎች",
+  "Same date, amount, and fund as CSV record %d.": "ከCSV መዝገብ %d ጋር ተመሳሳይ ቀን፣ መጠን እና ፈንድ።",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "አስቀድሞ በChurchCRM ውስጥ ካለ መዝገብ ጋር ተመሳሳይ ቀን፣ መጠን እና ፈንድ።",
+  "Payments you chose to import with a check number the family already used": "ቤተሰቡ አስቀድሞ የተጠቀመበትን የቼክ ቁጥር በመጠቀም ለማስገባት የመረጧቸው ክፍያዎች",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "እነዚህ መዝገቦች በዓይነት፣ ቤተሰብ፣ ቀን፣ መጠን እና ፈንድ ከነባር ወይም ከቀድሞ መዝገብ ጋር ይዛመዳሉ፣ ወይም ቤተሰቡ አስቀድሞ የተጠቀመበትን የቼክ ቁጥር ይደግማሉ። እነሱን መርጠው ቅድመ እይታውን ካላዘመኑ ይዘለላሉ።"
 }

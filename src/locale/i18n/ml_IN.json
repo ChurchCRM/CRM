@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "സാമ്പത്തിക വർഷം അനുസരിച്ച് ആകെ",
   "Use the admin password configured by your host.": "നിങ്ങളുടെ ഹോസ്റ്റ് ക്രമീകരിച്ച അഡ്മിൻ പാസ്‌വേഡ് ഉപയോഗിക്കുക.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "നിങ്ങളുടെ പള്ളിയുടെ രാജ്യം കാനഡയാണ്, അതിനാൽ നൽകൽ സ്റ്റേറ്റ്‌മെന്റുകൾ ഈ നിശ്ചിത Canada Revenue Agency നിബന്ധനകൾ അച്ചടിക്കുന്നു. അവ എഡിറ്റ് ചെയ്യാൻ കഴിയില്ല.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "നിങ്ങളുടെ പള്ളിയുടെ രാജ്യം അമേരിക്കയാണ്, അതിനാൽ നൽകൽ സ്റ്റേറ്റ്‌മെന്റുകൾ ഈ നിശ്ചിത IRS നിബന്ധനകൾ അച്ചടിക്കുന്നു. അവ എഡിറ്റ് ചെയ്യാൻ കഴിയില്ല."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "നിങ്ങളുടെ പള്ളിയുടെ രാജ്യം അമേരിക്കയാണ്, അതിനാൽ നൽകൽ സ്റ്റേറ്റ്‌മെന്റുകൾ ഈ നിശ്ചിത IRS നിബന്ധനകൾ അച്ചടിക്കുന്നു. അവ എഡിറ്റ് ചെയ്യാൻ കഴിയില്ല.",
+  "Check %1$d is also on CSV record %2$d.": "ചെക്ക് %1$d CSV റെക്കോർഡ് %2$d-ലും ഉണ്ട്.",
+  "Check %d is already recorded for this family.": "ചെക്ക് %d ഈ കുടുംബത്തിനായി ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.",
+  "Check number already used by the family": "കുടുംബം ഇതിനകം ഉപയോഗിച്ച ചെക്ക് നമ്പർ",
+  "Imported Despite a Likely Duplicate": "ആവർത്തന സാധ്യതയുണ്ടായിട്ടും ഇറക്കുമതി ചെയ്തു",
+  "Likely duplicate gifts you chose to import": "ഇറക്കുമതി ചെയ്യാൻ നിങ്ങൾ തിരഞ്ഞെടുത്ത ആവർത്തന സാധ്യതയുള്ള സംഭാവനകൾ",
+  "Payments whose check number the family already used": "കുടുംബം ഇതിനകം ഉപയോഗിച്ച ചെക്ക് നമ്പറുള്ള പേയ്‌മെന്റുകൾ",
+  "Payments you chose to import with a check number the family already used": "കുടുംബം ഇതിനകം ഉപയോഗിച്ച ചെക്ക് നമ്പറോടെ ഇറക്കുമതി ചെയ്യാൻ നിങ്ങൾ തിരഞ്ഞെടുത്ത പേയ്‌മെന്റുകൾ",
+  "Same date, amount, and fund as CSV record %d.": "CSV റെക്കോർഡ് %d-ന്റെ അതേ തീയതി, തുക, ഫണ്ട്.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "ChurchCRM-ൽ ഇതിനകം ഉള്ള ഒരു റെക്കോർഡിന്റെ അതേ തീയതി, തുക, ഫണ്ട്.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "ഈ റെക്കോർഡുകൾ തരം, കുടുംബം, തീയതി, തുക, ഫണ്ട് എന്നിവ പ്രകാരം നിലവിലുള്ളതോ മുമ്പത്തെതോ ആയ ഒരു റെക്കോർഡുമായി പൊരുത്തപ്പെടുന്നു, അല്ലെങ്കിൽ കുടുംബം ഇതിനകം ഉപയോഗിച്ച ഒരു ചെക്ക് നമ്പർ ആവർത്തിക്കുന്നു. നിങ്ങൾ അവ തിരഞ്ഞെടുത്ത് പ്രിവ്യൂ അപ്‌ഡേറ്റ് ചെയ്തില്ലെങ്കിൽ അവ ഒഴിവാക്കപ്പെടും."
 }

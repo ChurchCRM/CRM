@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "Yhteensä tilivuoden mukaan",
   "Use the admin password configured by your host.": "Käytä isännöitsijäsi määrittämää järjestelmänvalvojan salasanaa.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Kirkkosi maa on Kanada, joten lahjoitustiliotteet tulostavat nämä kiinteät Canada Revenue Agency -ehdot. Niitä ei voi muokata.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Kirkkosi maa on Yhdysvallat, joten lahjoitustiliotteet tulostavat nämä kiinteät IRS-ehdot. Niitä ei voi muokata."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Kirkkosi maa on Yhdysvallat, joten lahjoitustiliotteet tulostavat nämä kiinteät IRS-ehdot. Niitä ei voi muokata.",
+  "Check %1$d is also on CSV record %2$d.": "Sekki %1$d on myös CSV-tietueessa %2$d.",
+  "Check %d is already recorded for this family.": "Sekki %d on jo kirjattu tälle perheelle.",
+  "Check number already used by the family": "Sekin numero, jonka perhe on jo käyttänyt",
+  "Imported Despite a Likely Duplicate": "Tuotu todennäköisestä kaksoiskappaleesta huolimatta",
+  "Likely duplicate gifts you chose to import": "Todennäköisesti päällekkäiset lahjat, jotka valitsit tuotaviksi",
+  "Payments whose check number the family already used": "Maksut, joiden sekin numeron perhe on jo käyttänyt",
+  "Payments you chose to import with a check number the family already used": "Maksut, jotka valitsit tuotaviksi sekin numerolla, jonka perhe on jo käyttänyt",
+  "Same date, amount, and fund as CSV record %d.": "Sama päivämäärä, summa ja rahasto kuin CSV-tietueessa %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Sama päivämäärä, summa ja rahasto kuin tietueessa, joka on jo ChurchCRM:ssä.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Nämä tietueet vastaavat olemassa olevaa tai aiempaa tietuetta tyypin, perheen, päivämäärän, summan ja rahaston perusteella, tai toistavat sekin numeron, jonka perhe on jo käyttänyt. Ne ohitetaan, ellet valitse niitä ja päivitä esikatselua."
 }

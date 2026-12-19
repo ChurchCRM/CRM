@@ -8069,5 +8069,15 @@
   "Totals by Fiscal Year": "Součty podle fiskálního roku",
   "Use the admin password configured by your host.": "Použijte heslo správce nastavené vaším hostitelem.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Zemí vaší církve je Kanada, takže výpisy darů tisknou tyto pevné podmínky Canada Revenue Agency. Nelze je upravovat.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Zemí vaší církve jsou Spojené státy, takže výpisy darů tisknou tyto pevné podmínky IRS. Nelze je upravovat."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Zemí vaší církve jsou Spojené státy, takže výpisy darů tisknou tyto pevné podmínky IRS. Nelze je upravovat.",
+  "Check %1$d is also on CSV record %2$d.": "Šek %1$d je také u záznamu CSV %2$d.",
+  "Check %d is already recorded for this family.": "Šek %d je pro tuto rodinu již zaznamenán.",
+  "Check number already used by the family": "Číslo šeku již rodina použila",
+  "Imported Despite a Likely Duplicate": "Importováno navzdory pravděpodobnému duplikátu",
+  "Likely duplicate gifts you chose to import": "Pravděpodobně duplicitní dary, které jste se rozhodli importovat",
+  "Payments whose check number the family already used": "Platby, jejichž číslo šeku rodina již použila",
+  "Payments you chose to import with a check number the family already used": "Platby, které jste se rozhodli importovat s číslem šeku, které rodina již použila",
+  "Same date, amount, and fund as CSV record %d.": "Stejné datum, částka a fond jako záznam CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Stejné datum, částka a fond jako záznam, který již v ChurchCRM je.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Tyto záznamy odpovídají existujícímu nebo dřívějšímu záznamu podle typu, rodiny, data, částky a fondu, nebo opakují číslo šeku, které rodina již použila. Budou přeskočeny, pokud je nevyberete a neaktualizujete náhled."
 }

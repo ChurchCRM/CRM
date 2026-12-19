@@ -7981,5 +7981,15 @@
   "Totals by Fiscal Year": "ยอดรวมตามปีงบประมาณ",
   "Use the admin password configured by your host.": "ใช้รหัสผ่านผู้ดูแลระบบที่โฮสต์ของคุณกำหนดค่าไว้",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "ประเทศของคริสตจักรของคุณคือแคนาดา ดังนั้นใบแจ้งการถวายจึงพิมพ์เงื่อนไขตายตัวของ Canada Revenue Agency เหล่านี้ ไม่สามารถแก้ไขได้",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "ประเทศของคริสตจักรของคุณคือสหรัฐอเมริกา ดังนั้นใบแจ้งการถวายจึงพิมพ์เงื่อนไขตายตัวของ IRS เหล่านี้ ไม่สามารถแก้ไขได้"
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "ประเทศของคริสตจักรของคุณคือสหรัฐอเมริกา ดังนั้นใบแจ้งการถวายจึงพิมพ์เงื่อนไขตายตัวของ IRS เหล่านี้ ไม่สามารถแก้ไขได้",
+  "Check %1$d is also on CSV record %2$d.": "เช็ค %1$d อยู่ในระเบียน CSV %2$d ด้วย",
+  "Check %d is already recorded for this family.": "เช็ค %d ถูกบันทึกไว้สำหรับครอบครัวนี้แล้ว",
+  "Check number already used by the family": "หมายเลขเช็คที่ครอบครัวใช้ไปแล้ว",
+  "Imported Despite a Likely Duplicate": "นำเข้าแม้ว่าน่าจะซ้ำกัน",
+  "Likely duplicate gifts you chose to import": "ของถวายที่อาจซ้ำกันซึ่งคุณเลือกที่จะนำเข้า",
+  "Payments whose check number the family already used": "การชำระเงินที่หมายเลขเช็คของครอบครัวได้ใช้ไปแล้ว",
+  "Payments you chose to import with a check number the family already used": "การชำระเงินที่คุณเลือกนำเข้าด้วยหมายเลขเช็คที่ครอบครัวใช้ไปแล้ว",
+  "Same date, amount, and fund as CSV record %d.": "วันที่ จำนวนเงิน และกองทุนเดียวกันกับระเบียน CSV %d",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "วันที่ จำนวนเงิน และกองทุนเดียวกันกับระเบียนที่มีอยู่แล้วใน ChurchCRM",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "ระเบียนเหล่านี้ตรงกับระเบียนที่มีอยู่หรือก่อนหน้าตามประเภท ครอบครัว วันที่ จำนวนเงิน และกองทุน หรือใช้หมายเลขเช็คซ้ำกับที่ครอบครัวใช้ไปแล้ว ระเบียนเหล่านี้จะถูกข้ามไป เว้นแต่คุณจะเลือกและอัปเดตตัวอย่างก่อนนำเข้า"
 }

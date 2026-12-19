@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "Totalet sipas vitit fiskal",
   "Use the admin password configured by your host.": "Përdorni fjalëkalimin e administratorit të konfiguruar nga hosti juaj.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Vendi i kishës suaj është Kanadaja, prandaj deklaratat e dhurimeve printojnë këto kushte fikse të Canada Revenue Agency. Ato nuk mund të redaktohen.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Vendi i kishës suaj është Shtetet e Bashkuara, prandaj deklaratat e dhurimeve printojnë këto kushte fikse të IRS. Ato nuk mund të redaktohen."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Vendi i kishës suaj është Shtetet e Bashkuara, prandaj deklaratat e dhurimeve printojnë këto kushte fikse të IRS. Ato nuk mund të redaktohen.",
+  "Check %1$d is also on CSV record %2$d.": "Çeku %1$d është gjithashtu në regjistrimin CSV %2$d.",
+  "Check %d is already recorded for this family.": "Çeku %d është regjistruar tashmë për këtë familje.",
+  "Check number already used by the family": "Numër çeku i përdorur tashmë nga familja",
+  "Imported Despite a Likely Duplicate": "U importua pavarësisht një dublikimi të mundshëm",
+  "Likely duplicate gifts you chose to import": "Dhurata ndoshta të dublikuara që zgjodhët t'i importoni",
+  "Payments whose check number the family already used": "Pagesa, numrin e çekut të të cilave familja e ka përdorur tashmë",
+  "Payments you chose to import with a check number the family already used": "Pagesa që zgjodhët t'i importoni me një numër çeku që familja e ka përdorur tashmë",
+  "Same date, amount, and fund as CSV record %d.": "E njëjta datë, shumë dhe fond si regjistrimi CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "E njëjta datë, shumë dhe fond si një regjistrim që është tashmë në ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Këto regjistrime përputhen me një regjistrim ekzistues ose të mëparshëm sipas llojit, familjes, datës, shumës dhe fondit, ose përsërisin një numër çeku që familja e ka përdorur tashmë. Anashkalohen, përveç nëse i zgjidhni dhe përditësoni pamjen paraprake."
 }

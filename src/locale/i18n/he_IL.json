@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "סיכומים לפי שנת כספים",
   "Use the admin password configured by your host.": "השתמש בסיסמת המנהל שהוגדרה על ידי המארח שלך.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "מדינת הכנסייה שלך היא קנדה, ולכן דוחות התרומות מדפיסים את התנאים הקבועים האלה של Canada Revenue Agency. לא ניתן לערוך אותם.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "מדינת הכנסייה שלך היא ארצות הברית, ולכן דוחות התרומות מדפיסים את התנאים הקבועים האלה של IRS. לא ניתן לערוך אותם."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "מדינת הכנסייה שלך היא ארצות הברית, ולכן דוחות התרומות מדפיסים את התנאים הקבועים האלה של IRS. לא ניתן לערוך אותם.",
+  "Check %1$d is also on CSV record %2$d.": "הצ'ק %1$d מופיע גם ברשומת CSV %2$d.",
+  "Check %d is already recorded for this family.": "הצ'ק %d כבר נרשם עבור משפחה זו.",
+  "Check number already used by the family": "מספר צ'ק שהמשפחה כבר השתמשה בו",
+  "Imported Despite a Likely Duplicate": "יובא למרות כפילות סבירה",
+  "Likely duplicate gifts you chose to import": "תרומות שסביר שהן כפולות שבחרת לייבא",
+  "Payments whose check number the family already used": "תשלומים שמספר הצ'ק שלהם כבר שימש את המשפחה",
+  "Payments you chose to import with a check number the family already used": "תשלומים שבחרת לייבא עם מספר צ'ק שהמשפחה כבר השתמשה בו",
+  "Same date, amount, and fund as CSV record %d.": "אותו תאריך, סכום וקרן כמו רשומת CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "אותו תאריך, סכום וקרן כמו רשומה שכבר קיימת ב-ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "רשומות אלו תואמות רשומה קיימת או קודמת לפי סוג, משפחה, תאריך, סכום וקרן, או חוזרות על מספר צ'ק שהמשפחה כבר השתמשה בו. הן מדולגות אלא אם תבחר אותן ותעדכן את התצוגה המקדימה."
 }
