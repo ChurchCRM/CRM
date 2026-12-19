@@ -94,3 +94,29 @@ test('the shadow tests the published commit, or the selected ref, with a strict 
     assert.match(workflow, /ci-test-image\.sh pull "\$\{\{ matrix\.php \}\}"/);
     assert.equal(workflow.includes('ci-test-image.sh ensure'), false);
 });
+
+test('the shadow follows a successful master publish and covers both database images', () => {
+    const workflow = read('.github/workflows/ci-image-shadow.yml');
+    const versions = JSON.parse(read('supported-databases.json'));
+
+    // Runs after the publish on master, and still on a schedule or by hand.
+    assert.match(
+        workflow,
+        /workflow_run:\n {4}workflows: \["CI: publish prebuilt test image"\]\n {4}branches: \[master\]\n {4}types: \[completed\]/,
+    );
+    assert.match(workflow, /schedule:\n {4}- cron: "0 12 \* \* \*"/);
+    assert.match(workflow, /workflow_dispatch:/);
+
+    // Only a successful publish starts it; the schedule and dispatch runs are exempt.
+    assert.match(workflow, /github\.event_name != 'workflow_run' \|\|/);
+    assert.match(workflow, /github\.event\.workflow_run\.conclusion == 'success'/);
+
+    // Both PHP versions, against the MySQL LTS and the MariaDB floor the Compose files pin.
+    assert.match(workflow, /php: \["8\.4", "8\.5"\]/);
+    assert.ok(workflow.includes(`mysql-image: "mysql:${versions.mysql}"`));
+    const matrix = workflow.split('matrix:')[1].split('steps:')[0];
+    assert.equal(matrix.match(/- name: /g).length, 2);
+    assert.match(matrix, /- name: MariaDB\n {12}files:/);
+    assert.equal(matrix.split('- name: MariaDB')[1].includes('mysql-image'), false);
+    assert.ok(read('docker/docker-compose.yaml').includes(`image: mariadb:${versions.mariadb}`));
+});
