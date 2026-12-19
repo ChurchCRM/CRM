@@ -135,9 +135,9 @@ INSERT INTO `calendar_events` (`calendar_id`, `event_id`) VALUES (2,1),
 
 INSERT INTO `calendars` (`calendar_id`, `name`, `accesstoken`, `foregroundColor`, `backgroundColor`, `ministry_id`) VALUES (1,'Public Calendar',NULL,'FFFFFF','00AA00',NULL),
 (2,'Private Calendar',NULL,'FFFFFF','0000AA',NULL),
-(3,'C',NULL,'FA8072','212F3D',NULL),
-(4,'Ca',NULL,'FA8072','212F3D',NULL),
-(5,'Ca',NULL,'FA8072','212F3D',NULL),
+(3,'Choir Rehearsals',NULL,'FA8072','212F3D',NULL),
+(4,'Community Outreach',NULL,'FA8072','212F3D',NULL),
+(5,'Facility Bookings',NULL,'FA8072','212F3D',NULL),
 (6,'Youth Ministry',NULL,'FFFFFF','795548',NULL);
 
 INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgrade',''),
@@ -199,26 +199,26 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('sTimeZone','America/Detroit'),
 ('sTwoFASecretKey','ChangeThisToASecureRandomStringBeforeUse');
 
-INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_EnteredBy`, `dep_Closed`, `dep_Type`) VALUES (1,'2025-12-13','Updated Test Deposit',NULL,0,'Bank'),
-(2,'2018-02-18','',NULL,0,'Bank'),
-(3,'2018-02-25','',NULL,0,'Bank'),
-(4,'2018-03-04','',NULL,0,'Bank'),
-(5,'2018-03-11','',NULL,0,'Bank'),
-(6,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(7,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(8,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(9,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(10,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(11,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(12,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(13,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(14,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(15,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(16,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(17,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(18,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(20,'2025-12-13','Test Deposit',NULL,0,'Bank'),
-(21,'2025-12-13','Test Deposit',NULL,0,'Bank');
+INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_EnteredBy`, `dep_Closed`, `dep_Type`) VALUES (1,'2025-12-13','Sunday offering',NULL,0,'Bank'),
+(2,'2018-02-18','Sunday offering',NULL,0,'Bank'),
+(3,'2018-02-25','Sunday offering',NULL,0,'Bank'),
+(4,'2018-03-04','Sunday offering',NULL,0,'Bank'),
+(5,'2018-03-11','Sunday offering',NULL,0,'Bank'),
+(6,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(7,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(8,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(9,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(10,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(11,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(12,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(13,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(14,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(15,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(16,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(17,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(18,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(20,'2025-12-13','Sunday offering',NULL,0,'Bank'),
+(21,'2025-12-13','Sunday offering',NULL,0,'Bank');
 
 
 INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`, `fun_Category`) VALUES (1,'true','General Fund','General income for the operating budget',1,NULL),
@@ -263,7 +263,7 @@ INSERT INTO `eventcounts_evtcnt` (`evtcnt_eventid`, `evtcnt_countid`, `evtcnt_co
 (3,6,'Visitors',0,'');
 
 INSERT INTO `events_event` (`event_id`, `event_type`, `event_title`, `event_desc`, `event_text`, `event_start`, `event_end`, `inactive`, `location_id`, `secondary_contact_person_id`, `event_ministry_id`, `primary_contact_person_id`, `event_url`) VALUES (1,2,'Sunday School Class Changes','This is when the students move to new classes','','2016-11-20 12:30:00','2016-11-20 13:30:00',0,NULL,NULL,NULL,NULL,NULL),
-(2,1,'Christmas Service','christmas service','','2016-12-24 22:30:00','2016-12-25 01:30:00',0,NULL,NULL,NULL,NULL,NULL),
+(2,1,'Christmas Service','Candlelight Christmas service','','2016-12-24 22:30:00','2016-12-25 01:30:00',0,NULL,NULL,NULL,NULL,NULL),
 (3,2,'Summer Camp','Summer Camp','','2017-06-06 09:30:00','2017-06-11 09:30:00',0,NULL,2,NULL,1,NULL);
 
 INSERT INTO `family_custom` (`fam_ID`, `c1`, `c2`, `c3`, `c4`) VALUES (4,NULL,NULL,NULL,NULL),
@@ -286,7 +286,7 @@ INSERT INTO `family_custom` (`fam_ID`, `c1`, `c2`, `c3`, `c4`) VALUES (4,NULL,NU
 (43,NULL,NULL,NULL,NULL),
 (44,NULL,NULL,NULL,NULL);
 
-INSERT INTO `family_custom_master` (`fam_custom_Order`, `fam_custom_Field`, `fam_custom_Name`, `fam_custom_Special`, `fam_custom_FieldSec`, `type_ID`) VALUES (1,'c1','Sponser',9,1,9),
+INSERT INTO `family_custom_master` (`fam_custom_Order`, `fam_custom_Field`, `fam_custom_Name`, `fam_custom_Special`, `fam_custom_FieldSec`, `type_ID`) VALUES (1,'c1','Sponsor',9,1,9),
 (2,'c2','Emergency Phone',NULL,1,11),
 (3,'c3','Vacation Season',NULL,1,7),
 (4,'c4','Family Custom Drop Down List',25,1,12);
@@ -325,7 +325,7 @@ INSERT INTO `family_fam` (`fam_ID`, `fam_Name`, `fam_Address1`, `fam_Address2`, 
 (20,'Black','4307 Avondale Ave','','Shiloh','CT','','United States',NULL,NULL,NULL,NULL,NULL,NULL,0,'(828) 463-5829',NULL,'2014-05-10 06:07:19','2016-11-19 15:50:25',1,1,NULL,NULL,'FALSE',NULL,33.4250486,-112.3982715,0,0),
 (21,'Smith','123 Main St.','','Seattle','WA','98121','US',NULL,NULL,NULL,NULL,NULL,NULL,0,'(206) 555-5555',NULL,'2017-04-15 17:19:26','2021-04-25 09:45:44',-1,1,NULL,NULL,'FALSE',NULL,NULL,NULL,0,1),
 (23,'Turner','4590 Maple Ave',NULL,'Austin','TX','78701','US',NULL,NULL,NULL,NULL,NULL,NULL,0,'(512) 555-0148',NULL,'2021-04-25 10:50:11',NULL,-1,0,NULL,NULL,'FALSE',NULL,NULL,NULL,0,1),
-(42,'Master','123 Main St.',NULL,'Kansas City','MO','98001','US',NULL,NULL,NULL,NULL,NULL,NULL,0,'',NULL,'2021-04-25 21:52:35','2025-01-01 00:00:00',-1,0,NULL,NULL,'FALSE',NULL,NULL,NULL,0,1);
+(42,'Morris','123 Main St.',NULL,'Kansas City','MO','64106','US',NULL,NULL,NULL,NULL,NULL,NULL,0,'',NULL,'2021-04-25 21:52:35','2025-01-01 00:00:00',-1,0,NULL,NULL,'FALSE',NULL,NULL,NULL,0,1);
 
 INSERT INTO `fundraiser_fr` (`fr_ID`, `fr_date`, `fr_title`, `fr_description`, `fr_EnteredBy`, `fr_EnteredDate`, `fr_EndDate`, `fr_Status`, `fr_GoalAmount`, `fr_Type`, `fr_fund_ID`) VALUES (1,'2016-11-19','2016 Car Wash','Youth Car Wash',1,'2016-11-19',NULL,'Active',NULL,'Auction',NULL),
 (2,'2026-02-01','Souper Bowl Sunday Raffle','Canned-food drive raffle held during the Souper Bowl Sunday collection.',1,'2026-02-01',NULL,'Closed',500.00,'Raffle',NULL),
@@ -371,18 +371,18 @@ INSERT INTO `group_grp` (`grp_ID`, `grp_Type`, `grp_RoleListID`, `grp_DefaultRol
 (9,0,21,1,'Church Board',NULL,0,1,0,NULL),
 (10,1,22,1,'Worship Service','',0,1,1,NULL),
 (11,0,23,1,'Clergy',NULL,0,1,1,NULL),
-(12,0,26,1,'New Test Group',NULL,0,1,1,NULL),
-(13,0,27,1,'New Test Group',NULL,0,1,1,NULL),
-(14,0,28,1,'New Test Group',NULL,0,1,1,NULL),
-(15,0,29,1,'New Test Group',NULL,0,1,1,NULL),
-(16,0,30,1,'New Test Group',NULL,0,1,1,NULL),
-(17,0,31,1,'New Test Group',NULL,0,1,1,NULL),
-(18,0,32,1,'New Test Group',NULL,0,1,1,NULL),
-(19,0,33,1,'New Test Group',NULL,0,1,1,NULL),
-(20,0,34,1,'New Test Group',NULL,0,1,1,NULL),
-(21,0,35,1,'New Test Group',NULL,0,1,1,NULL),
-(22,0,36,1,'New Test Group',NULL,0,1,1,NULL),
-(23,0,37,1,'sdfsdfsdf',NULL,1,1,1,NULL);
+(12,0,26,1,'Choir',NULL,0,1,1,NULL),
+(13,0,27,1,'Ushers',NULL,0,1,1,NULL),
+(14,0,28,1,'Greeters',NULL,0,1,1,NULL),
+(15,0,29,1,'Prayer Team',NULL,0,1,1,NULL),
+(16,0,30,1,'Men''s Fellowship',NULL,0,1,1,NULL),
+(17,0,31,1,'Women''s Fellowship',NULL,0,1,1,NULL),
+(18,0,32,1,'Young Adults',NULL,0,1,1,NULL),
+(19,0,33,1,'Food Pantry',NULL,0,1,1,NULL),
+(20,0,34,1,'Media Team',NULL,0,1,1,NULL),
+(21,0,35,1,'Nursery Helpers',NULL,0,1,1,NULL),
+(22,0,36,1,'Missions Committee',NULL,0,1,1,NULL),
+(23,0,37,1,'Small Group Leaders',NULL,1,1,1,NULL);
 
 
 INSERT INTO `groupprop_11` (`per_ID`, `c1`) VALUES (26,NULL),
@@ -652,7 +652,7 @@ INSERT INTO `groupprop_9` (`per_ID`, `c1`, `c2`) VALUES (47,NULL,NULL),
 (586,2,NULL),
 (669,NULL,NULL);
 
-INSERT INTO `groupprop_master` (`grp_ID`, `prop_ID`, `prop_Field`, `prop_Name`, `prop_Description`, `type_ID`, `prop_Special`, `prop_PersonDisplay`) VALUES (23,1,'c1','sdfsaf','',6,NULL,'false');
+INSERT INTO `groupprop_master` (`grp_ID`, `prop_ID`, `prop_Field`, `prop_Name`, `prop_Description`, `type_ID`, `prop_Special`, `prop_PersonDisplay`) VALUES (23,1,'c1','Year Joined','',6,NULL,'false');
 
 
 
@@ -743,11 +743,11 @@ INSERT INTO `list_lst` (`lst_ID`, `lst_OptionID`, `lst_OptionSequence`, `lst_Opt
 (35,1,1,'Member'),
 (36,1,1,'Member'),
 (37,1,2,'Member'),
-(37,2,1,'sdfsdf');
+(37,2,1,'Leader');
 
 
-INSERT INTO `menu_links` (`linkId`, `linkName`, `linkUri`, `linkOrder`) VALUES (1,'CNN','https://www.cnn.com',0),
-(2,'Google','https://www.google.com',0);
+INSERT INTO `menu_links` (`linkId`, `linkName`, `linkUri`, `linkOrder`) VALUES (1,'ChurchCRM Docs','https://docs.churchcrm.io',0),
+(2,'ChurchCRM Website','https://churchcrm.io',0);
 
 
 INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nte_Text`, `nte_DateEntered`, `nte_DateLastEdited`, `nte_EnteredBy`, `nte_EditedBy`, `nte_Type`) VALUES (1,0,1,0,'Created','2016-01-01 00:00:00','2009-12-25 07:19:06',1,0,'create'),
@@ -1066,13 +1066,6 @@ INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nt
 (323,0,3,0,'Deactivated the Family','2021-04-25 10:21:17',NULL,3,0,'edit'),
 (324,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (325,0,3,0,'Activated the Family','2021-04-25 10:21:56',NULL,3,0,'edit'),
-(326,108,0,0,'Created via Family','2021-04-25 10:24:12',NULL,3,0,'create'),
-(327,109,0,0,'Created via Family','2021-04-25 10:24:12',NULL,3,0,'create'),
-(328,110,0,0,'Created via Family','2021-04-25 10:24:12',NULL,3,0,'create'),
-(329,111,0,0,'Created via Family','2021-04-25 10:24:12',NULL,3,0,'create'),
-(330,112,0,0,'Created via Family','2021-04-25 10:24:12',NULL,3,0,'create'),
-(331,113,0,0,'Created via Family','2021-04-25 10:24:12',NULL,3,0,'create'),
-(332,0,22,0,'Created','2021-04-25 10:24:12',NULL,3,0,'create'),
 (333,114,0,0,'Created','2021-04-25 10:32:31',NULL,3,0,'create'),
 (334,3,0,0,'system user changed password','2021-04-25 10:36:28',NULL,3,0,'user'),
 (335,3,0,0,'system user changed password','2021-04-25 10:37:04',NULL,3,0,'user'),
@@ -1088,47 +1081,19 @@ INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nt
 (345,116,0,0,'Created','2021-04-25 10:50:12',NULL,-1,0,'create'),
 (346,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (347,0,3,0,'Deactivated the Family','2021-04-25 10:53:35',NULL,3,0,'edit'),
-(348,117,0,0,'Created via Family','2021-04-25 10:54:55',NULL,3,0,'create'),
-(349,118,0,0,'Created via Family','2021-04-25 10:54:55',NULL,3,0,'create'),
-(350,119,0,0,'Created via Family','2021-04-25 10:54:56',NULL,3,0,'create'),
-(351,120,0,0,'Created via Family','2021-04-25 10:54:56',NULL,3,0,'create'),
-(352,121,0,0,'Created via Family','2021-04-25 10:54:56',NULL,3,0,'create'),
-(353,122,0,0,'Created via Family','2021-04-25 10:54:56',NULL,3,0,'create'),
-(354,0,24,0,'Created','2021-04-25 10:54:55',NULL,3,0,'create'),
 (355,123,0,0,'Created','2021-04-25 10:56:50',NULL,3,0,'create'),
 (356,3,0,0,'system user changed password','2021-04-25 10:58:36',NULL,3,0,'user'),
 (357,3,0,0,'system user changed password','2021-04-25 10:58:53',NULL,3,0,'user'),
-(358,124,0,0,'Created via Family','2021-04-25 12:35:39',NULL,3,0,'create'),
-(359,125,0,0,'Created via Family','2021-04-25 12:35:39',NULL,3,0,'create'),
-(360,126,0,0,'Created via Family','2021-04-25 12:35:39',NULL,3,0,'create'),
-(361,127,0,0,'Created via Family','2021-04-25 12:35:39',NULL,3,0,'create'),
-(362,128,0,0,'Created via Family','2021-04-25 12:35:39',NULL,3,0,'create'),
-(363,129,0,0,'Created via Family','2021-04-25 12:35:39',NULL,3,0,'create'),
-(364,0,25,0,'Created','2021-04-25 12:35:39',NULL,3,0,'create'),
 (365,0,6,0,'Updated','2016-11-19 15:52:44',NULL,1,0,'edit'),
 (366,0,6,0,'Deactivated the Family','2021-04-25 12:37:28',NULL,1,0,'edit'),
 (367,0,6,0,'Updated','2016-11-19 15:52:44',NULL,1,0,'edit'),
 (368,0,6,0,'Activated the Family','2021-04-25 12:38:17',NULL,1,0,'edit'),
-(369,130,0,0,'Created via Family','2021-04-25 12:41:04',NULL,3,0,'create'),
-(370,131,0,0,'Created via Family','2021-04-25 12:41:04',NULL,3,0,'create'),
-(371,132,0,0,'Created via Family','2021-04-25 12:41:04',NULL,3,0,'create'),
-(372,133,0,0,'Created via Family','2021-04-25 12:41:04',NULL,3,0,'create'),
-(373,134,0,0,'Created via Family','2021-04-25 12:41:04',NULL,3,0,'create'),
-(374,135,0,0,'Created via Family','2021-04-25 12:41:04',NULL,3,0,'create'),
-(375,0,26,0,'Created','2021-04-25 12:41:04',NULL,3,0,'create'),
 (376,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (377,0,3,0,'Activated the Family','2021-04-25 12:43:11',NULL,3,0,'edit'),
 (378,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (379,0,3,0,'Deactivated the Family','2021-04-25 12:44:14',NULL,3,0,'edit'),
 (380,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (381,0,3,0,'Activated the Family','2021-04-25 12:44:28',NULL,3,0,'edit'),
-(382,136,0,0,'Created via Family','2021-04-25 12:45:41',NULL,3,0,'create'),
-(383,137,0,0,'Created via Family','2021-04-25 12:45:41',NULL,3,0,'create'),
-(384,138,0,0,'Created via Family','2021-04-25 12:45:41',NULL,3,0,'create'),
-(385,139,0,0,'Created via Family','2021-04-25 12:45:41',NULL,3,0,'create'),
-(386,140,0,0,'Created via Family','2021-04-25 12:45:41',NULL,3,0,'create'),
-(387,141,0,0,'Created via Family','2021-04-25 12:45:41',NULL,3,0,'create'),
-(388,0,27,0,'Created','2021-04-25 12:45:41',NULL,3,0,'create'),
 (389,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (390,0,3,0,'Deactivated the Family','2021-04-25 12:46:20',NULL,3,0,'edit'),
 (391,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
@@ -1137,42 +1102,18 @@ INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nt
 (394,0,3,0,'Deactivated the Family','2021-04-25 12:47:11',NULL,3,0,'edit'),
 (395,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (396,0,3,0,'Activated the Family','2021-04-25 12:47:22',NULL,3,0,'edit'),
-(397,142,0,0,'Created via Family','2021-04-25 12:47:38',NULL,3,0,'create'),
-(398,143,0,0,'Created via Family','2021-04-25 12:47:38',NULL,3,0,'create'),
-(399,144,0,0,'Created via Family','2021-04-25 12:47:38',NULL,3,0,'create'),
-(400,145,0,0,'Created via Family','2021-04-25 12:47:38',NULL,3,0,'create'),
-(401,146,0,0,'Created via Family','2021-04-25 12:47:38',NULL,3,0,'create'),
-(402,147,0,0,'Created via Family','2021-04-25 12:47:38',NULL,3,0,'create'),
-(403,0,28,0,'Created','2021-04-25 12:47:38',NULL,3,0,'create'),
 (404,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (405,0,3,0,'Deactivated the Family','2021-04-25 12:48:01',NULL,3,0,'edit'),
 (406,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (407,0,3,0,'Activated the Family','2021-04-25 12:48:12',NULL,3,0,'edit'),
-(408,148,0,0,'Created via Family','2021-04-25 12:48:31',NULL,3,0,'create'),
-(409,149,0,0,'Created via Family','2021-04-25 12:48:31',NULL,3,0,'create'),
-(410,150,0,0,'Created via Family','2021-04-25 12:48:31',NULL,3,0,'create'),
-(411,151,0,0,'Created via Family','2021-04-25 12:48:31',NULL,3,0,'create'),
-(412,152,0,0,'Created via Family','2021-04-25 12:48:31',NULL,3,0,'create'),
-(413,153,0,0,'Created via Family','2021-04-25 12:48:31',NULL,3,0,'create'),
-(414,0,29,0,'Created','2021-04-25 12:48:31',NULL,3,0,'create'),
 (415,95,0,0,'system user login reset','2021-04-25 13:09:08',NULL,1,0,'user'),
 (416,95,0,0,'system user password reset','2021-04-25 13:09:10',NULL,1,0,'user'),
 (417,0,2,0,'Verification email sent','2021-04-25 13:09:15',NULL,3,0,'verify-link'),
 (418,76,0,0,'system user password changed by admin','2021-04-25 13:11:31',NULL,1,0,'user'),
-(419,0,30,0,'Created','2021-04-25 13:13:24',NULL,-1,0,'create'),
-(420,154,0,0,'Created','2021-04-25 13:13:24',NULL,-1,0,'create'),
-(421,155,0,0,'Created','2021-04-25 13:13:24',NULL,-1,0,'create'),
 (422,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (423,0,3,0,'Deactivated the Family','2021-04-25 13:15:16',NULL,3,0,'edit'),
 (424,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (425,0,3,0,'Activated the Family','2021-04-25 13:15:29',NULL,3,0,'edit'),
-(426,156,0,0,'Created via Family','2021-04-25 13:15:57',NULL,3,0,'create'),
-(427,157,0,0,'Created via Family','2021-04-25 13:15:57',NULL,3,0,'create'),
-(428,158,0,0,'Created via Family','2021-04-25 13:15:57',NULL,3,0,'create'),
-(429,159,0,0,'Created via Family','2021-04-25 13:15:57',NULL,3,0,'create'),
-(430,160,0,0,'Created via Family','2021-04-25 13:15:57',NULL,3,0,'create'),
-(431,161,0,0,'Created via Family','2021-04-25 13:15:57',NULL,3,0,'create'),
-(432,0,31,0,'Created','2021-04-25 13:15:57',NULL,3,0,'create'),
 (433,162,0,0,'Created','2021-04-25 13:17:35',NULL,3,0,'create'),
 (434,3,0,0,'system user changed password','2021-04-25 13:18:40',NULL,3,0,'user'),
 (435,3,0,0,'system user changed password','2021-04-25 13:18:50',NULL,3,0,'user'),
@@ -1184,13 +1125,6 @@ INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nt
 (441,0,3,0,'Deactivated the Family','2021-04-25 16:23:48',NULL,3,0,'edit'),
 (442,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (443,0,3,0,'Activated the Family','2021-04-25 16:24:03',NULL,3,0,'edit'),
-(444,163,0,0,'Created via Family','2021-04-25 16:24:32',NULL,3,0,'create'),
-(445,164,0,0,'Created via Family','2021-04-25 16:24:32',NULL,3,0,'create'),
-(446,165,0,0,'Created via Family','2021-04-25 16:24:32',NULL,3,0,'create'),
-(447,166,0,0,'Created via Family','2021-04-25 16:24:32',NULL,3,0,'create'),
-(448,167,0,0,'Created via Family','2021-04-25 16:24:32',NULL,3,0,'create'),
-(449,168,0,0,'Created via Family','2021-04-25 16:24:32',NULL,3,0,'create'),
-(450,0,32,0,'Created','2021-04-25 16:24:31',NULL,3,0,'create'),
 (451,169,0,0,'Created','2021-04-25 16:26:33',NULL,3,0,'create'),
 (452,3,0,0,'system user changed password','2021-04-25 16:27:52',NULL,3,0,'user'),
 (453,3,0,0,'system user changed password','2021-04-25 16:28:03',NULL,3,0,'user'),
@@ -1205,20 +1139,10 @@ INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nt
 (462,95,0,0,'system user password reset','2021-04-25 16:48:47',NULL,1,0,'user'),
 (463,0,2,0,'Verification email sent','2021-04-25 16:48:54',NULL,3,0,'verify-link'),
 (464,76,0,0,'system user password changed by admin','2021-04-25 16:53:24',NULL,1,0,'user'),
-(465,0,33,0,'Created','2021-04-25 16:55:43',NULL,-1,0,'create'),
-(466,170,0,0,'Created','2021-04-25 16:55:43',NULL,-1,0,'create'),
-(467,171,0,0,'Created','2021-04-25 16:55:43',NULL,-1,0,'create'),
 (468,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (469,0,3,0,'Deactivated the Family','2021-04-25 16:57:34',NULL,3,0,'edit'),
 (470,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (471,0,3,0,'Activated the Family','2021-04-25 16:57:51',NULL,3,0,'edit'),
-(472,172,0,0,'Created via Family','2021-04-25 16:58:11',NULL,3,0,'create'),
-(473,173,0,0,'Created via Family','2021-04-25 16:58:11',NULL,3,0,'create'),
-(474,174,0,0,'Created via Family','2021-04-25 16:58:11',NULL,3,0,'create'),
-(475,175,0,0,'Created via Family','2021-04-25 16:58:11',NULL,3,0,'create'),
-(476,176,0,0,'Created via Family','2021-04-25 16:58:11',NULL,3,0,'create'),
-(477,177,0,0,'Created via Family','2021-04-25 16:58:11',NULL,3,0,'create'),
-(478,0,34,0,'Created','2021-04-25 16:58:11',NULL,3,0,'create'),
 (479,178,0,0,'Created','2021-04-25 16:59:38',NULL,3,0,'create'),
 (480,3,0,0,'system user changed password','2021-04-25 17:00:41',NULL,3,0,'user'),
 (481,3,0,0,'system user changed password','2021-04-25 17:00:51',NULL,3,0,'user'),
@@ -1230,20 +1154,10 @@ INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nt
 (487,95,0,0,'system user password reset','2021-04-25 17:18:56',NULL,1,0,'user'),
 (488,0,2,0,'Verification email sent','2021-04-25 17:19:01',NULL,3,0,'verify-link'),
 (489,76,0,0,'system user password changed by admin','2021-04-25 17:21:52',NULL,1,0,'user'),
-(490,0,35,0,'Created','2021-04-25 17:24:16',NULL,-1,0,'create'),
-(491,179,0,0,'Created','2021-04-25 17:24:16',NULL,-1,0,'create'),
-(492,180,0,0,'Created','2021-04-25 17:24:16',NULL,-1,0,'create'),
 (493,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (494,0,3,0,'Deactivated the Family','2021-04-25 17:28:05',NULL,3,0,'edit'),
 (495,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (496,0,3,0,'Activated the Family','2021-04-25 17:28:47',NULL,3,0,'edit'),
-(497,181,0,0,'Created via Family','2021-04-25 17:29:15',NULL,3,0,'create'),
-(498,182,0,0,'Created via Family','2021-04-25 17:29:15',NULL,3,0,'create'),
-(499,183,0,0,'Created via Family','2021-04-25 17:29:15',NULL,3,0,'create'),
-(500,184,0,0,'Created via Family','2021-04-25 17:29:15',NULL,3,0,'create'),
-(501,185,0,0,'Created via Family','2021-04-25 17:29:15',NULL,3,0,'create'),
-(502,186,0,0,'Created via Family','2021-04-25 17:29:15',NULL,3,0,'create'),
-(503,0,36,0,'Created','2021-04-25 17:29:15',NULL,3,0,'create'),
 (504,187,0,0,'Created','2021-04-25 17:30:35',NULL,3,0,'create'),
 (505,3,0,0,'system user changed password','2021-04-25 17:31:49',NULL,3,0,'user'),
 (506,3,0,0,'system user changed password','2021-04-25 17:32:01',NULL,3,0,'user'),
@@ -1251,20 +1165,10 @@ INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nt
 (508,95,0,0,'system user password reset','2021-04-25 17:34:21',NULL,1,0,'user'),
 (509,0,2,0,'Verification email sent','2021-04-25 17:34:27',NULL,3,0,'verify-link'),
 (510,76,0,0,'system user password changed by admin','2021-04-25 17:36:33',NULL,1,0,'user'),
-(511,0,37,0,'Created','2021-04-25 17:37:18',NULL,-1,0,'create'),
-(512,188,0,0,'Created','2021-04-25 17:37:19',NULL,-1,0,'create'),
-(513,189,0,0,'Created','2021-04-25 17:37:19',NULL,-1,0,'create'),
 (514,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (515,0,3,0,'Deactivated the Family','2021-04-25 17:38:50',NULL,3,0,'edit'),
 (516,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (517,0,3,0,'Activated the Family','2021-04-25 17:39:02',NULL,3,0,'edit'),
-(518,190,0,0,'Created via Family','2021-04-25 17:39:21',NULL,3,0,'create'),
-(519,191,0,0,'Created via Family','2021-04-25 17:39:21',NULL,3,0,'create'),
-(520,192,0,0,'Created via Family','2021-04-25 17:39:21',NULL,3,0,'create'),
-(521,193,0,0,'Created via Family','2021-04-25 17:39:21',NULL,3,0,'create'),
-(522,194,0,0,'Created via Family','2021-04-25 17:39:21',NULL,3,0,'create'),
-(523,195,0,0,'Created via Family','2021-04-25 17:39:21',NULL,3,0,'create'),
-(524,0,38,0,'Created','2021-04-25 17:39:21',NULL,3,0,'create'),
 (525,196,0,0,'Created','2021-04-25 17:40:34',NULL,3,0,'create'),
 (526,3,0,0,'system user changed password','2021-04-25 17:41:28',NULL,3,0,'user'),
 (527,3,0,0,'system user changed password','2021-04-25 17:41:37',NULL,3,0,'user'),
@@ -1272,20 +1176,10 @@ INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nt
 (529,95,0,0,'system user password reset','2021-04-25 20:00:11',NULL,1,0,'user'),
 (530,0,2,0,'Verification email sent','2021-04-25 20:00:18',NULL,3,0,'verify-link'),
 (531,76,0,0,'system user password changed by admin','2021-04-25 20:03:06',NULL,1,0,'user'),
-(532,0,39,0,'Created','2021-04-25 20:05:48',NULL,-1,0,'create'),
-(533,197,0,0,'Created','2021-04-25 20:05:48',NULL,-1,0,'create'),
-(534,198,0,0,'Created','2021-04-25 20:05:48',NULL,-1,0,'create'),
 (535,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (536,0,3,0,'Deactivated the Family','2021-04-25 20:07:22',NULL,3,0,'edit'),
 (537,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (538,0,3,0,'Activated the Family','2021-04-25 20:07:35',NULL,3,0,'edit'),
-(539,199,0,0,'Created via Family','2021-04-25 20:07:53',NULL,3,0,'create'),
-(540,200,0,0,'Created via Family','2021-04-25 20:07:53',NULL,3,0,'create'),
-(541,201,0,0,'Created via Family','2021-04-25 20:07:53',NULL,3,0,'create'),
-(542,202,0,0,'Created via Family','2021-04-25 20:07:53',NULL,3,0,'create'),
-(543,203,0,0,'Created via Family','2021-04-25 20:07:53',NULL,3,0,'create'),
-(544,204,0,0,'Created via Family','2021-04-25 20:07:53',NULL,3,0,'create'),
-(545,0,40,0,'Created','2021-04-25 20:07:53',NULL,3,0,'create'),
 (546,205,0,0,'Created','2021-04-25 20:09:02',NULL,3,0,'create'),
 (547,3,0,0,'system user changed password','2021-04-25 20:09:55',NULL,3,0,'user'),
 (548,3,0,0,'system user changed password','2021-04-25 20:10:04',NULL,3,0,'user'),
@@ -1307,13 +1201,6 @@ INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nt
 (564,0,3,0,'Deactivated the Family','2021-04-25 21:40:39',NULL,3,0,'edit'),
 (565,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (566,0,3,0,'Activated the Family','2021-04-25 21:40:56',NULL,3,0,'edit'),
-(567,206,0,0,'Created via Family','2021-04-25 21:41:31',NULL,3,0,'create'),
-(568,207,0,0,'Created via Family','2021-04-25 21:41:31',NULL,3,0,'create'),
-(569,208,0,0,'Created via Family','2021-04-25 21:41:31',NULL,3,0,'create'),
-(570,209,0,0,'Created via Family','2021-04-25 21:41:31',NULL,3,0,'create'),
-(571,210,0,0,'Created via Family','2021-04-25 21:41:31',NULL,3,0,'create'),
-(572,211,0,0,'Created via Family','2021-04-25 21:41:31',NULL,3,0,'create'),
-(573,0,41,0,'Created','2021-04-25 21:41:31',NULL,3,0,'create'),
 (574,212,0,0,'Created','2021-04-25 21:43:48',NULL,3,0,'create'),
 (575,3,0,0,'system user changed password','2021-04-25 21:45:00',NULL,3,0,'user'),
 (576,3,0,0,'system user changed password','2021-04-25 21:45:10',NULL,3,0,'user'),
@@ -1328,13 +1215,6 @@ INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nt
 (585,0,3,0,'Deactivated the Family','2021-04-25 21:54:26',NULL,3,0,'edit'),
 (586,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (587,0,3,0,'Activated the Family','2021-04-25 21:54:47',NULL,3,0,'edit'),
-(588,215,0,0,'Created via Family','2021-04-25 21:55:18',NULL,3,0,'create'),
-(589,216,0,0,'Created via Family','2021-04-25 21:55:18',NULL,3,0,'create'),
-(590,217,0,0,'Created via Family','2021-04-25 21:55:18',NULL,3,0,'create'),
-(591,218,0,0,'Created via Family','2021-04-25 21:55:18',NULL,3,0,'create'),
-(592,219,0,0,'Created via Family','2021-04-25 21:55:18',NULL,3,0,'create'),
-(593,220,0,0,'Created via Family','2021-04-25 21:55:18',NULL,3,0,'create'),
-(594,0,43,0,'Created','2021-04-25 21:55:18',NULL,3,0,'create'),
 (595,221,0,0,'Created','2021-04-25 21:57:16',NULL,3,0,'create'),
 (596,3,0,0,'system user changed password','2021-04-25 21:58:46',NULL,3,0,'user'),
 (597,3,0,0,'system user changed password','2021-04-25 21:58:58',NULL,3,0,'user'),
@@ -1346,13 +1226,6 @@ INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nt
 (603,0,3,0,'Deactivated the Family','2021-04-25 22:48:03',NULL,3,0,'edit'),
 (604,0,3,0,'Updated','2017-04-15 17:21:40',NULL,1,0,'edit'),
 (605,0,3,0,'Activated the Family','2021-04-25 22:48:22',NULL,3,0,'edit'),
-(606,222,0,0,'Created via Family','2021-04-25 22:48:59',NULL,3,0,'create'),
-(607,223,0,0,'Created via Family','2021-04-25 22:48:59',NULL,3,0,'create'),
-(608,224,0,0,'Created via Family','2021-04-25 22:48:59',NULL,3,0,'create'),
-(609,225,0,0,'Created via Family','2021-04-25 22:48:59',NULL,3,0,'create'),
-(610,226,0,0,'Created via Family','2021-04-25 22:48:59',NULL,3,0,'create'),
-(611,227,0,0,'Created via Family','2021-04-25 22:48:59',NULL,3,0,'create'),
-(612,0,44,0,'Created','2021-04-25 22:48:59',NULL,3,0,'create'),
 (613,228,0,0,'Created','2021-04-25 22:50:53',NULL,3,0,'create'),
 (614,3,0,0,'system user changed password','2021-04-25 22:52:22',NULL,3,0,'user'),
 (615,3,0,0,'system user changed password','2021-04-25 22:52:34',NULL,3,0,'user'),
@@ -1424,13 +1297,7 @@ INSERT INTO `person2group2role_p2g2r` (`p2g2r_per_ID`, `p2g2r_grp_ID`, `p2g2r_rl
 (93,6,1),
 (95,8,1),
 (96,5,2),
-(100,4,1),
-(222,23,2),
-(223,23,2),
-(224,23,2),
-(225,23,2),
-(226,23,2),
-(227,23,2);
+(100,4,1);
 
 
 INSERT INTO `person_custom` (`per_ID`, `c1`, `c2`, `c3`, `c4`) VALUES (19,NULL,NULL,NULL,NULL),
@@ -1686,8 +1553,8 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 (196,'','Boby','','Hall','','','','Kansas City','MO','','United States','','','','boby@example.com','',12,21,1950,NULL,NULL,1,0,1,0,0,NULL,'2021-04-25 17:40:34',3,0,'2021-04-25',0,'','','',NULL,0,NULL),
 (205,'','Boby','','Hall','','','','Kansas City','MO','','United States','','','','boby@example.com','',12,21,1950,NULL,NULL,1,0,1,0,0,NULL,'2021-04-25 20:09:02',3,0,'2021-04-25',0,'','','',NULL,0,NULL),
 (212,'','Boby','','Hall','','','','Kansas City','MO','','United States','','','','boby@example.com','',12,21,1950,NULL,NULL,1,0,1,0,0,NULL,'2021-04-25 21:43:48',3,0,'2021-04-25',0,'','','',NULL,0,NULL),
-(213,NULL,'Sr.',NULL,'Master',NULL,'123 Main St.',NULL,'Kansas City','MO','98001','US','',NULL,NULL,'sr@mater.cmo',NULL,8,7,1990,NULL,NULL,1,1,0,42,NULL,NULL,'2025-01-01 00:00:00',-1,0,NULL,0,NULL,NULL,NULL,NULL,1,NULL),
-(214,NULL,'lady',NULL,'Master',NULL,'123 Main St.',NULL,'Kansas City','MO','98001','US','',NULL,NULL,'lady@nower.com',NULL,8,7,2000,NULL,NULL,1,2,0,42,NULL,NULL,'2025-01-01 00:00:00',-1,0,NULL,1,NULL,NULL,NULL,NULL,1,NULL),
+(213,NULL,'Samuel',NULL,'Morris',NULL,'123 Main St.',NULL,'Kansas City','MO','64106','US','',NULL,NULL,'samuel.morris@example.com',NULL,8,7,1990,NULL,NULL,1,1,0,42,NULL,NULL,'2025-01-01 00:00:00',-1,0,NULL,0,NULL,NULL,NULL,NULL,1,NULL),
+(214,NULL,'Laura',NULL,'Morris',NULL,'123 Main St.',NULL,'Kansas City','MO','64106','US','',NULL,NULL,'laura.morris@example.com',NULL,8,7,2000,NULL,NULL,1,2,0,42,NULL,NULL,'2025-01-01 00:00:00',-1,0,NULL,1,NULL,NULL,NULL,NULL,1,NULL),
 (221,'','Boby','','Hall','','','','Kansas City','MO','','United States','','','','boby@example.com','',12,21,1950,NULL,NULL,1,0,1,0,0,NULL,'2021-04-25 21:57:16',3,0,'2021-04-25',0,'','','',NULL,0,NULL),
 (228,'','Boby','','Hall','','','','Kansas City','MO','','United States','','','','boby@example.com','',12,21,1950,NULL,NULL,1,0,1,0,0,NULL,'2021-04-25 22:50:53',3,0,'2021-04-25',0,'','','',NULL,0,NULL),
 (229,'Ms','Jordan',NULL,'Casey',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'jordan.casey@example.com',NULL,3,15,1994,NULL,NULL,2,0,0,0,NULL,NULL,'2026-07-20 09:15:00',-1,0,NULL,0,NULL,NULL,NULL,NULL,1,NULL),
@@ -1728,8 +1595,8 @@ INSERT INTO `pledge_plg` (`plg_plgID`, `plg_FamID`, `plg_FYID`, `plg_date`, `plg
 (17,10,22,'2018-03-04',90.00,'Once','CASH','','2018-03-04',1,'Payment',1,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
 (18,10,22,'2018-03-04',140.00,'Once','CASH','','2018-03-04',1,'Payment',2,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
 (19,10,22,'2018-03-04',95.00,'Once','CASH','','2018-03-04',1,'Payment',3,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
-(20,9,23,'2019-09-19',11.00,'Quarterly','CASH','1fasdfasd','2019-09-09',1,'Pledge',1,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
-(21,9,23,'2019-09-19',333.00,'Quarterly','CASH','3333','2019-09-09',1,'Pledge',2,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
+(20,9,23,'2019-09-19',11.00,'Quarterly','CASH','','2019-09-09',1,'Pledge',1,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
+(21,9,23,'2019-09-19',333.00,'Quarterly','CASH','','2019-09-09',1,'Pledge',2,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
 (22,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|0|0|1|2021-04-25'),
 (23,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|1|0|1|2021-04-25'),
 (24,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|2|0|1|2021-04-25'),
@@ -1749,32 +1616,8 @@ INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pr
 (2,'f',2,'Single Parent','is a single-parent household.',''),
 (3,'g',3,'Youth','is youth-oriented.',''),
 (4,'g',3,'Scouts','',''),
-(5,'f',2,'Test','Who','What do you want'),
-(6,'p',1,'Test','Who','What do you want'),
-(7,'f',2,'Test','Who','What do you want'),
-(8,'p',1,'Test','Who','What do you want'),
-(9,'f',2,'Test','Who','What do you want'),
-(10,'p',1,'Test','Who','What do you want'),
-(11,'f',2,'Test','Who','What do you want'),
-(12,'p',1,'Test','Who','What do you want'),
-(13,'f',2,'Test','Who','What do you want'),
-(14,'p',1,'Test','Who','What do you want'),
-(15,'f',2,'Test','Who','What do you want'),
-(16,'p',1,'Test','Who','What do you want'),
-(17,'f',2,'Test','Who','What do you want'),
-(18,'p',1,'Test','Who','What do you want'),
-(19,'f',2,'Test','Who','What do you want'),
-(20,'p',1,'Test','Who','What do you want'),
-(21,'f',2,'Test','Who','What do you want'),
-(22,'p',1,'Test','Who','What do you want'),
-(23,'f',2,'Test','Who','What do you want'),
-(24,'p',1,'Test','Who','What do you want'),
-(25,'f',2,'Test','Who','What do you want'),
-(26,'p',1,'Test','Who','What do you want'),
-(27,'f',2,'Test','Who','What do you want'),
-(28,'p',1,'Test','Who','What do you want'),
-(29,'f',2,'Test','Who','What do you want'),
-(30,'p',1,'Test','Who','What do you want'),
+(6,'p',1,'Dietary Needs','has a dietary need.','What should the kitchen know?'),
+(8,'p',1,'Dietary Needs','has a dietary need.','What should the kitchen know?'),
 (31,'p',1,'Do Not Email','does not receive email.','');
 
 INSERT INTO `propertytype_prt` (`prt_ID`, `prt_Class`, `prt_Name`, `prt_Description`) VALUES (1,'p','General','General Person Properties'),
@@ -2024,7 +1867,7 @@ ON DUPLICATE KEY UPDATE
     `fam_GeocodeTriedAt` = VALUES(`fam_GeocodeTriedAt`);
 
 INSERT INTO `person_per` (`per_ID`, `per_FirstName`, `per_LastName`, `per_Gender`, `per_fam_ID`, `per_DateEntered`, `per_EnteredBy`, `per_EditedBy`, `per_NeedsReview`) VALUES
-(902, 'Geocode', 'Test Member', 1, 45, '2026-11-08 00:00:00', 1, 1, 0)
+(908, 'Geocode', 'Test Member', 1, 45, '2026-11-08 00:00:00', 1, 1, 0)
 ON DUPLICATE KEY UPDATE
     `per_FirstName` = VALUES(`per_FirstName`),
     `per_LastName` = VALUES(`per_LastName`),
@@ -2073,6 +1916,49 @@ INSERT INTO `volunteer_occurrence_vocc` (`vocc_ID`, `vocc_vsch_ID`, `vocc_event_
 
 INSERT INTO `volunteer_assignment_vasg` (`vasg_ID`, `vasg_vocc_ID`, `vasg_vpos_ID`, `vasg_per_ID`, `vasg_vreq_ID`, `vasg_Status`, `vasg_Source`, `vasg_AssignedDate`, `vasg_AssignedBy_per_ID`, `vasg_RespondedDate`, `vasg_Replaces_vasg_ID`, `vasg_Notes`) VALUES
 (1,1,1,2,NULL,'accepted','coordinator','2026-01-01 00:00:00',NULL,NULL,NULL,'Seeded assignment');
+
+SET @sunday = CURDATE() - INTERVAL (DAYOFWEEK(CURDATE()) - 1) DAY;
+SET @fy = YEAR(CURDATE()) - 1996;
+
+-- Recent and upcoming activity, dated relative to today so it never goes stale.
+-- Services: 8 past Sundays, the latest one, and 6 ahead.
+INSERT INTO `events_event` (`event_type`, `event_title`, `event_desc`, `event_start`, `event_end`)
+SELECT 1, 'Sunday Service', 'Weekly worship', TIMESTAMP(@sunday + INTERVAL (CAST(seq AS SIGNED) - 8) WEEK, '10:30:00'), TIMESTAMP(@sunday + INTERVAL (CAST(seq AS SIGNED) - 8) WEEK, '12:00:00')
+FROM seq_0_to_14;
+
+INSERT INTO `events_event` (`event_type`, `event_title`, `event_desc`, `event_start`, `event_end`)
+VALUES (2, 'Youth Night', 'Games and dinner', TIMESTAMP(@sunday + INTERVAL 5 DAY, '18:30:00'), TIMESTAMP(@sunday + INTERVAL 5 DAY, '20:30:00'));
+
+INSERT INTO `calendar_events` (`calendar_id`, `event_id`)
+SELECT 1, `event_id` FROM `events_event` WHERE `event_title` IN ('Sunday Service', 'Youth Night');
+
+-- Attendance for past services; the mix changes week to week.
+INSERT INTO `event_attend` (`event_id`, `person_id`, `checkin_date`, `checkout_date`)
+SELECT e.`event_id`, p.`per_ID`, e.`event_start`, e.`event_end`
+FROM `events_event` e
+JOIN `person_per` p ON p.`per_fam_ID` > 0 AND (p.`per_ID` + e.`event_id`) % 3 <> 0
+WHERE e.`event_title` = 'Sunday Service' AND e.`event_start` < NOW();
+
+-- A deposit per past Sunday, ten family gifts each. The newest one stays open.
+INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_Closed`, `dep_Type`)
+SELECT 101 + seq, @sunday - INTERVAL seq WEEK, 'Sunday offering', seq > 0, 'Bank'
+FROM seq_0_to_11;
+
+INSERT INTO `pledge_plg` (`plg_FamID`, `plg_FYID`, `plg_date`, `plg_amount`, `plg_schedule`, `plg_method`, `plg_comment`, `plg_DateLastEdited`, `plg_EditedBy`, `plg_PledgeOrPayment`, `plg_fundID`, `plg_depID`, `plg_NonDeductible`, `plg_GroupKey`)
+SELECT f.`fam_ID`, YEAR(d.`dep_Date`) - 1996, d.`dep_Date`, 25 + (f.`fam_ID` * 7 + d.`dep_ID`) % 10 * 10, 'Once', 'CASH', '', d.`dep_Date`, 1, 'Payment', 1, d.`dep_ID`, 0, CONCAT('cash|manual|', f.`fam_ID`, '|', d.`dep_ID`)
+FROM `deposit_dep` d
+JOIN `family_fam` f ON f.`fam_ID` <= 11
+WHERE d.`dep_ID` >= 101;
+
+-- This fiscal year's pledges, so pledge reports have something to compare against.
+INSERT INTO `pledge_plg` (`plg_FamID`, `plg_FYID`, `plg_date`, `plg_amount`, `plg_schedule`, `plg_method`, `plg_comment`, `plg_DateLastEdited`, `plg_EditedBy`, `plg_PledgeOrPayment`, `plg_fundID`, `plg_NonDeductible`, `plg_GroupKey`)
+SELECT `fam_ID`, @fy, MAKEDATE(YEAR(CURDATE()), 1), 2400, 'Monthly', 'CHECK', '', CURDATE(), 1, 'Pledge', 1, 0, CONCAT('pledge|manual|', `fam_ID`)
+FROM `family_fam` WHERE `fam_ID` <= 11;
+
+-- Upcoming volunteer dates for the seeded schedule.
+INSERT INTO `volunteer_occurrence_vocc` (`vocc_vsch_ID`, `vocc_event_id`, `vocc_OccurrenceDate`, `vocc_GeneratedDate`)
+SELECT 1, `event_id`, DATE(`event_start`), NOW() FROM `events_event`
+WHERE `event_title` = 'Sunday Service' AND `event_start` > NOW();
 
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
