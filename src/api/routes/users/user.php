@@ -30,11 +30,11 @@ $app->group('/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): void
 function genAPIKey(Request $request, Response $response, array $args): Response
 {
     $user = $request->getAttribute('user');
-    $user->setApiKey(User::randomApiKey());
+    $key = $user->issueApiKey();
     $user->save();
     $user->createTimeLineNote('api-key-regen');
 
-    return SlimUtils::renderJSON($response, ['apiKey' => $user->getApiKey()]);
+    return SlimUtils::renderJSON($response, ['apiKey' => $key]);
 }
 
 /**

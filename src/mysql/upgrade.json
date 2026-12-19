@@ -402,7 +402,7 @@
   },
   "current": {
     "versions": ["7.9.0"],
-    "scripts": ["/mysql/upgrade/7.9.1-portal-calendar-token-hash.sql"],
+    "scripts": ["/mysql/upgrade/7.9.1-portal-calendar-token-hash.sql", "/mysql/upgrade/7.9.1-api-key-hash.sql"],
     "dbVersion": "7.9.1"
   }
 }
