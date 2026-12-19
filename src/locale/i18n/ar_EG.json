@@ -8210,5 +8210,7 @@
   "Payments whose check number the family already used": "مدفوعات رقم شيكها استخدمته العائلة بالفعل",
   "Payments you chose to import with a check number the family already used": "مدفوعات اخترت استيرادها برقم شيك استخدمته العائلة بالفعل",
   "Same date, amount, and fund as CSV record %d.": "نفس التاريخ والمبلغ والصندوق مثل سجل CSV رقم %d.",
-  "Same date, amount, and fund as a record already in ChurchCRM.": "نفس التاريخ والمبلغ والصندوق مثل سجل موجود بالفعل في ChurchCRM."
+  "Same date, amount, and fund as a record already in ChurchCRM.": "نفس التاريخ والمبلغ والصندوق مثل سجل موجود بالفعل في ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "تطابق هذه السجلات سجلًا موجودًا أو سابقًا من حيث النوع والعائلة والتاريخ والمبلغ والصندوق، أو تكرر رقم شيك استخدمته العائلة بالفعل.",
+  "They are skipped unless you select them and update the preview.": "يتم تخطيها ما لم تحددها وتحدّث المعاينة."
 }

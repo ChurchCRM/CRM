@@ -8034,5 +8034,7 @@
   "Payments whose check number the family already used": "Betalings waarvan die tjeknommer die familie reeds gebruik het",
   "Payments you chose to import with a check number the family already used": "Betalings wat jy gekies het om in te voer met 'n tjeknommer wat die familie reeds gebruik het",
   "Same date, amount, and fund as CSV record %d.": "Dieselfde datum, bedrag en fonds as CSV-rekord %d.",
-  "Same date, amount, and fund as a record already in ChurchCRM.": "Dieselfde datum, bedrag en fonds as 'n rekord wat reeds in ChurchCRM is."
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Dieselfde datum, bedrag en fonds as 'n rekord wat reeds in ChurchCRM is.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Hierdie rekords stem ooreen met 'n bestaande of vroeëre rekord volgens tipe, familie, datum, bedrag en fonds, of herhaal 'n tjeknommer wat die familie reeds gebruik het.",
+  "They are skipped unless you select them and update the preview.": "Hulle word oorgeslaan tensy jy hulle kies en die voorskou bywerk."
 }
