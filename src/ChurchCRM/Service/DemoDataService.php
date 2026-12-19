@@ -424,7 +424,14 @@ class DemoDataService
                         $person->setHomePhone($m['phone'] ?? null);
                         $person->setCellPhone($m['cellPhone'] ?? null);
                         $person->setMembershipDate($m['membershipDate'] ?? null);
-                        $person->setEnvelope($m['envelope'] ?? null);
+                        $personEnvelope = $m['envelope'] ?? null;
+                        $familyHoldsNumber = (int) $personEnvelope > 0
+                            && FamilyQuery::create()->filterByEnvelope((int) $personEnvelope)->exists();
+                        $person->setEnvelope(EnvelopeService::demoPersonEnvelope(
+                            $personEnvelope === null ? null : (int) $personEnvelope,
+                            $familyHoldsNumber,
+                            EnvelopeService::personEnvelopesEnabled(),
+                        ));
                         if (!empty($m['hideAge'])) {
                             $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                         }
@@ -669,7 +676,20 @@ class DemoDataService
         $contact = $famData['contact'] ?? [];
         $phone = $contact['phone'] ?? [];
         $family->setHomePhone($phone['home'] ?? null);
-        $family->setEnvelope($famData['envelope'] ?? 0);
+        $memberEnvelopes = [];
+        foreach ($famData['members'] ?? [] as $member) {
+            $memberEnvelopes[] = $member['envelope'] ?? null;
+        }
+        if (EnvelopeService::personEnvelopesEnabled()) {
+            foreach (PersonQuery::create()->select('Envelope')->find() as $number) {
+                $memberEnvelopes[] = $number;
+            }
+        }
+        $family->setEnvelope(EnvelopeService::demoFamilyEnvelope(
+            (int) ($famData['envelope'] ?? 0),
+            $memberEnvelopes,
+            EnvelopeService::personEnvelopesEnabled(),
+        ));
 
         // Override first family's wedding date to today, otherwise use JSON data
         if ($firstFamily) {

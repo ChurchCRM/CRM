@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -194,6 +195,16 @@ final class DemoCanadaService
         }
 
         $envelope = self::ENVELOPE_BASE + $index;
+        if (EnvelopeService::personEnvelopesEnabled()) {
+            $used = EnvelopeService::reservedEnvelopeNumbers(
+                FamilyQuery::create()->select('Envelope')->distinct()->find()->getData(),
+                PersonQuery::create()->select('Envelope')->distinct()->find()->getData(),
+                true,
+            );
+            while (isset($used[$envelope])) {
+                $envelope++;
+            }
+        }
         $family = (new Family())
             ->setExternalId($externalId)
             ->setName($name)

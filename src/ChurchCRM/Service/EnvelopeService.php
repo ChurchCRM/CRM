@@ -149,6 +149,32 @@ class EnvelopeService
         return $used;
     }
 
+    /**
+     * @param list<int|string|null> $heldByPeople
+     */
+    public static function demoFamilyEnvelope(int $wanted, array $heldByPeople, bool $personEnvelopesEnabled): int
+    {
+        if (!$personEnvelopesEnabled || $wanted <= 0) {
+            return $wanted;
+        }
+        foreach ($heldByPeople as $number) {
+            if ((int) $number === $wanted) {
+                return 0;
+            }
+        }
+
+        return $wanted;
+    }
+
+    public static function demoPersonEnvelope(?int $wanted, bool $familyHoldsNumber, bool $personEnvelopesEnabled): ?int
+    {
+        if (!$personEnvelopesEnabled || $wanted === null || $wanted <= 0 || !$familyHoldsNumber) {
+            return $wanted;
+        }
+
+        return null;
+    }
+
     /** A missing holder is never the same as envelope 0. */
     public static function lockedHolderIsCurrent(bool $exists, ?int $stored, ?int $original): bool
     {
