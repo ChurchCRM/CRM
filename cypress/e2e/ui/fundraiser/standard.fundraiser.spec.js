@@ -463,7 +463,7 @@ describe("Fund Raiser", () => {
             const paddleId = match[1];
             expectInvalidBuyer(`${editor}/${paddleId}`, "8104", "-2");
             expectInvalidBuyer(`${editor}/${paddleId}`, "8104", "99999999");
-            cy.request(`${editor}/${paddleId}`).its("body").should("match", /<option value="2"\\s+selected>/);
+            cy.request(`${editor}/${paddleId}`).its("body").should("match", /<option value="2"\s+selected>/);
         });
 
     });
