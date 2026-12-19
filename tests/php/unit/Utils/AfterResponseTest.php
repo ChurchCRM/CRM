@@ -53,7 +53,7 @@ file_put_contents($dir . '/page.php', <<<'PHP'
     }
     session_start();
     AfterResponse::defer(static function () use ($log): void {
-        file_put_contents($log, 'first headers_sent=' . var_export(headers_sent(), true) . ' session=' . session_status() . "\n", FILE_APPEND);
+        file_put_contents($log, 'first early=' . var_export(AfterResponse::didFinishEarly(), true) . ' headers_sent=' . var_export(headers_sent(), true) . ' session=' . session_status() . "\n", FILE_APPEND);
     });
     AfterResponse::defer(static function (): void {
         throw new RuntimeException('deferred work failed on purpose');
@@ -87,7 +87,7 @@ $page = function (string $outputBuffering, bool $filter) use ($phpCgi, $dir, $lo
 };
 
 try {
-    $workRanAfter = 'first headers_sent=true session=' . PHP_SESSION_NONE . "\nsecond\n";
+    $workRanAfter = 'first early=true headers_sent=true session=' . PHP_SESSION_NONE . "\nsecond\n";
     foreach (['0', '4096'] as $outputBuffering) {
         [$headers, $body, $work] = $page($outputBuffering, false);
         $label = "web, output_buffering={$outputBuffering}";
@@ -100,7 +100,7 @@ try {
     [$headers, $body, $work] = $page('0', true);
     Assert::same(0, preg_match('/^Content-Length:/mi', $headers), 'web, output filter: the length is left to the server');
     Assert::same('the response', $body, 'web, output filter: the body is sent whole');
-    Assert::true(str_ends_with($work, "second\n") && substr_count($work, "\n") === 2, 'web, output filter: the work still runs, in order');
+    Assert::true(str_starts_with($work, 'first early=false ') && str_ends_with($work, "second\n") && substr_count($work, "\n") === 2, 'web, output filter: the work runs without early finish, in order');
 } finally {
     array_map('unlink', glob($dir . '/*') ?: []);
     rmdir($dir);
