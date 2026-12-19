@@ -32,6 +32,15 @@ test('the gate verifies the release archive before it builds from it', () => {
     assert.ok(gate.indexOf('sha256sum --check') < gate.indexOf('prepare-release-context.js'));
 });
 
+test('the Docker Hub readme checkout uses a directory accepted by cone mode', () => {
+    const readmeCheckout = workflow
+        .split('      - name: Checkout the readme')[1]
+        ?.split('      # An older release republished by hand')[0] || '';
+
+    assert.match(readmeCheckout, /^\s+ sparse-checkout: docker$/m);
+    assert.doesNotMatch(readmeCheckout, /sparse-checkout:\s*docker\/DOCKERHUB-README\.md/);
+});
+
 test('the Docker Hub readme is published after the images, for the latest release only', () => {
     const readme = workflow.split('\n  publish-readme:')[1] || '';
     assert.match(readme, /^    needs: build-and-push$/m);
