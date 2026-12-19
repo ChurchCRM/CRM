@@ -160,7 +160,7 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         if ($action === 'commit') {
                             $summaryId = $draft['id'];
                             try {
-                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], $draft['filename'] ?? '');
+                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], $draft['preview']['matches'] ?? [], $draft['filename'] ?? '');
                                 unset($_SESSION['financeImportDraft'][$userId]);
                             } catch (InvalidArgumentException $error) {
                                 $summaryId = $service->recordRefusal($draft['preview'], $error->getMessage());
