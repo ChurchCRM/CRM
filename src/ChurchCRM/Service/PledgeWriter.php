@@ -110,7 +110,7 @@ final class PledgeWriter
 
         /** @var Pledge[] $rows */
         $rows = [];
-        $groupKey = self::transactionRetryingDeadlock($con, function () use ($input, $con, &$rows): string {
+        $groupKey = self::transactionRetryingDeadlock($con, function () use ($input, $con, &$rows, $historical): string {
             $rows = [];
             $this->resolveDonor($input, $con);
             self::requireGiver($input);

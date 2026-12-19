@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\view\PageHeader;
@@ -52,6 +53,14 @@ $app->get('/statements/settings', function (Request $request, Response $response
         'iCanadianReceiptPageSize' => gettext('Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.'),
     ];
 
+    // Statement terms follow the church country (#13312). Only a church outside the US and Canada can edit them.
+    $termsSet = GivingStatementService::statementTermsSet();
+    if ($termsSet === GivingStatementService::TERMS_OTHER) {
+        $sectionDefinitions['statementWording'][2][] = 'sGivingStatementTerms';
+        $labels['sGivingStatementTerms'] = gettext('Statement Terms');
+        $help['sGivingStatementTerms'] = gettext('Printed under the totals on every giving statement. Blank uses the default wording.');
+    }
+
     $sections = [];
     foreach ($sectionDefinitions as $id => [$title, $icon, $keys]) {
         $settings = array_map(function (array $setting) use ($labels, $help): array {
@@ -61,7 +70,7 @@ $app->get('/statements/settings', function (Request $request, Response $response
                 unset($setting['tooltip']);
             }
 
-            if (in_array($setting['name'], ['sGivingStatementOpening', 'sGivingStatementClosing', 'sGivingStatementQuestions', 'sCharityRegisteredAddress'], true)) {
+            if (in_array($setting['name'], ['sGivingStatementOpening', 'sGivingStatementClosing', 'sGivingStatementQuestions', 'sGivingStatementTerms', 'sCharityRegisteredAddress'], true)) {
                 $setting['type'] = 'textarea';
             }
 
@@ -84,6 +93,10 @@ $app->get('/statements/settings', function (Request $request, Response $response
             ['label' => gettext('Report Settings'), 'url' => '/admin/system/report-settings', 'icon' => 'fa-signature'],
         ]),
         'sections'     => $sections,
+        'termsSet'     => $termsSet,
+        'fixedTerms'   => $termsSet === GivingStatementService::TERMS_CANADA
+            ? GivingStatementService::canadaStatementTerms()
+            : gettext('No goods or services were provided in exchange for these contributions, other than intangible religious benefits.'),
     ];
 
     return $renderer->render($response, 'statements.php', $pageArgs);

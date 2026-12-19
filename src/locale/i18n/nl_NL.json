@@ -335,7 +335,6 @@
   "Change Role": "Verander de rol",
   "Update Properties": "Wijzig de kenmerken",
   "Assign New Group": "Koppel een nieuwe groep",
-  "NonDeductible amount can't be greater than total amount.": "Niet Aftrekbaar bedrag kan niet groter zijn dan het totale bedrag.",
   "At least one fund must have a non-zero amount.": "Ten minste een fonds moet een niet-nul waarde.",
   "Must specify non-zero check number": "Er moet een chequenummer anders dan nul worden opgegeven",
   "Check number not valid for 'CASH' payment": "Chequenummer is niet geldig voor contante betaling",

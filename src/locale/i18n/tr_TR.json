@@ -335,7 +335,6 @@
   "Change Role": "Rolü Değiştir",
   "Update Properties": "Özellikleri Güncelle",
   "Assign New Group": "Yeni Grup atayın",
-  "NonDeductible amount can't be greater than total amount.": "Azaltılamaz miktar toplam tutardan daha fazla olamaz.",
   "At least one fund must have a non-zero amount.": "En az bir fonun sıfır olmayan bir miktara sahip olması gerekir.",
   "Must specify non-zero check number": "Sıfır olmayan çek numarasını belirtmeli",
   "Check number not valid for 'CASH' payment": "Nakit ödemesi için çek numarası geçerli değil",

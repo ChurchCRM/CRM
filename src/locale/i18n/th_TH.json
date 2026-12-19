@@ -335,7 +335,6 @@
   "Change Role": "เปลี่ยนบทบาท",
   "Update Properties": "อัปเดตคุณสมบัติ",
   "Assign New Group": "กำหนดกลุ่มใหม่",
-  "NonDeductible amount can't be greater than total amount.": "จำนวนที่ไม่สามารถหักลดหย่อนได้ไม่สามารถมากกว่าจำนวนรวมได้",
   "At least one fund must have a non-zero amount.": "อย่างน้อยหนึ่งกองทุนต้องมีจำนวนที่ไม่ใช่ศูนย์",
   "Must specify non-zero check number": "ต้องระบุหมายเลขเช็คที่ไม่ใช่ศูนย์",
   "Check number not valid for 'CASH' payment": "หมายเลขเช็คไม่ถูกต้องสำหรับการชำระเงินแบบ 'เงินสด'",

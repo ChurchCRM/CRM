@@ -335,7 +335,6 @@
   "Change Role": "Ändra roll",
   "Update Properties": "Uppdatera egenskaper",
   "Assign New Group": "Tilldela ny grupp",
-  "NonDeductible amount can't be greater than total amount.": "Ej avdragsgiltig summa kan inte vara störer än slutsumman",
   "At least one fund must have a non-zero amount.": "Minst en fond måste ha en icke-noll värde.",
   "Must specify non-zero check number": "Du måste ange ett checknummer som inte är noll",
   "Check number not valid for 'CASH' payment": "Checknumret är inte giltigt för kontant betalning",

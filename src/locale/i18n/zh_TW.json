@@ -335,7 +335,6 @@
   "Change Role": "變更角色",
   "Update Properties": "更新屬性",
   "Assign New Group": "指派新群組",
-  "NonDeductible amount can't be greater than total amount.": "不可扣除的金額不能大於總金額。",
   "At least one fund must have a non-zero amount.": "的至少一個基金必須有一個非零的量。",
   "Must specify non-zero check number": "必須指定非零的支票號碼",
   "Check number not valid for 'CASH' payment": "支票號碼不適用於「現金」付款",

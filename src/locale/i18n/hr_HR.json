@@ -335,7 +335,6 @@
   "Change Role": "Promijeni ulogu",
   "Update Properties": "Ažuriraj svojstva",
   "Assign New Group": "Dodijeli novu skupinu",
-  "NonDeductible amount can't be greater than total amount.": "Neodbatljivi iznos ne može biti veći od ukupnog iznosa.",
   "At least one fund must have a non-zero amount.": "Barem jedan fond mora imati nenulti iznos.",
   "Must specify non-zero check number": "Mora se navesti nenulti broj čeka",
   "Check number not valid for 'CASH' payment": "Broj čeka nije valjan za plaćanje 'GOTOVINOM'",

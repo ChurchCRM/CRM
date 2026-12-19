@@ -335,7 +335,6 @@
   "Change Role": "Baguhin ang Papel",
   "Update Properties": "I-update ang mga Katangian",
   "Assign New Group": "Italaga ang Bagong Grupo",
-  "NonDeductible amount can't be greater than total amount.": "Ang halagang Hindi Mababawas ay hindi maaaring mas malaki kaysa sa kabuuang halaga.",
   "At least one fund must have a non-zero amount.": "Ang kahit isang pondo ay dapat may halagang hindi zero.",
   "Must specify non-zero check number": "Kailangan tukuyin ang hindi zero na numero ng tseke",
   "Check number not valid for 'CASH' payment": "Ang numero ng tseke ay hindi wasto para sa pagbabayad na 'CASH'",

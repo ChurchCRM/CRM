@@ -335,7 +335,6 @@
   "Change Role": "Zmień Rolę",
   "Update Properties": "Aktualizuj Właściwości",
   "Assign New Group": "Przypisz Nową Grupę",
-  "NonDeductible amount can't be greater than total amount.": "Nie Odliczalna Wartość nie może przekraczać całości Kwoty",
   "At least one fund must have a non-zero amount.": "Przynajmniej jeden cel musisz mieć wartość większą niż zero.",
   "Must specify non-zero check number": "Musisz podać nie zerowy numer czeku",
   "Check number not valid for 'CASH' payment": "Pole 'Numer Czeku' nie jest potrzebne dla płatności Gotówką",

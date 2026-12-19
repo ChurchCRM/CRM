@@ -335,7 +335,6 @@
   "Change Role": "Ubah Peran",
   "Update Properties": "Perbarui Properti",
   "Assign New Group": "Tetapkan Grup Baru",
-  "NonDeductible amount can't be greater than total amount.": "Jumlah yang tidak dapat dikurangi tidak boleh lebih besar dari jumlah total.",
   "At least one fund must have a non-zero amount.": "Setidaknya satu dana harus memiliki jumlah yang tidak nol.",
   "Must specify non-zero check number": "Harus menentukan nomor cek bukan nol",
   "Check number not valid for 'CASH' payment": "Nomor cek tidak valid untuk pembayaran 'CASH'",

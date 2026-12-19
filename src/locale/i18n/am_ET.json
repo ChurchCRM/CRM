@@ -335,7 +335,6 @@
   "Change Role": "ሚና መቀየር",
   "Update Properties": "መረጃዎችን አሻሽል",
   "Assign New Group": "አዲስ ቡድን መድብ",
-  "NonDeductible amount can't be greater than total amount.": "ተቀናሽ ያልሆነ መጠን ከጠቅላላ መጠን መብለጥ አይችልም.",
   "At least one fund must have a non-zero amount.": "ቢያንስ አንድ የገንዘብ ዜሮ ያልሆነ መጠን ሊኖረው ይገባል.",
   "Must specify non-zero check number": "ዜሮ ያልሆነ የቼክ ቁጥር መግለጽ አለበት",
   "Check number not valid for 'CASH' payment": "የቼክ ቁጥር ለ'እጅ በእጅ' ክፍያ አይሰራም",

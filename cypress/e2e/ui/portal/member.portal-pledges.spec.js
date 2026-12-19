@@ -137,7 +137,7 @@ describe("Member records and follows a pledge in the Member Portal", () => {
         card().should("contain", fundB.name).find('[data-field="pledged"]').should("contain", "20.00");
         card().find('[data-cy="pledge-dates"]').should("contain", "Once").and("contain", "Start Date");
         card().find('[data-cy="pledge-end"]').should("not.exist");
-        card().find('[data-pledge-action="end"]').should("exist");
+        card().find('[data-pledge-action="end"]').should("not.exist");
         card().find('[data-pledge-action="delete"]').click();
         cy.get("#portal-pledge-delete-confirm").click();
         card().should("not.exist");
