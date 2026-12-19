@@ -107,6 +107,29 @@ class CanadianDonationReceiptService
     }
 
     /**
+     * The issued annual receipt of each family that has one for the year.
+     *
+     * @param int[] $familyIds
+     *
+     * @return array<int, array{id: int, serial: string, grossCents: int}> by family ID
+     */
+    public static function issuedAnnualReceipts(array $familyIds, int $year, ?int $ignoreReceiptId = null): array
+    {
+        $receipts = [];
+        if ($familyIds === []) {
+            return $receipts;
+        }
+        $keys = array_map(static fn (int $familyId): string => self::annualKey($familyId, $year), $familyIds);
+        foreach (CanadianDonationReceiptQuery::create()->filterByActiveAnnualKey($keys, Criteria::IN)->filterByState(CanadianDonationReceipt::STATE_ISSUED)->find() as $receipt) {
+            if ($receipt->getId() !== $ignoreReceiptId) {
+                $receipts[(int) $receipt->getFamId()] = ['id' => (int) $receipt->getId(), 'serial' => (string) $receipt->getSerial(), 'grossCents' => (int) $receipt->getGrossCents()];
+            }
+        }
+
+        return $receipts;
+    }
+
+    /**
      * An imported receipt whose gifts were not in ChurchCRM, and that Finance has
      * not yet matched to payments entered since. Until then any payment of that
      * family-year could be one of its gifts.

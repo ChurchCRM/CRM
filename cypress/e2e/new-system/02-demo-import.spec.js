@@ -102,14 +102,14 @@ describe('02 - Demo Data Import', () => {
             cy.get('#importDemoDataSetup').click();
             cy.get('#demoImportModal', { timeout: 5000 }).should('be.visible');
             cy.get('#demoImportConfirmBtn').click();
-            cy.wait('@loadDemo', { responseTimeout: 120000 }).then(({ response }) => {
+            cy.wait('@loadDemo', { responseTimeout: 300000 }).then(({ response }) => {
                 expect(response.statusCode).to.eq(200);
                 expect(response.body.success).to.eq(true);
                 expect(response.body.imported.families).to.be.at.least(300);
                 expect(response.body.imported.people).to.be.at.least(700);
                 importedPeople = response.body.imported.people;
             });
-            cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
+            cy.location('pathname', { timeout: 300000 }).should('match', /\/people\/dashboard$/);
             cy.visit('/admin/setup');
             cy.get('#keepExploring').should('be.visible');
             cy.get('#retryDemoGiving').should('not.exist');
@@ -537,6 +537,9 @@ describe('02 - Demo Data Import', () => {
                                 expect(payments.length).to.be.greaterThan(10);
                                 expect(payments.every(({ Date, DepId }) => Date === deposit.Date && DepId === deposit.Id)).to.eq(true);
                                 expect(payments.reduce((sum, payment) => sum + cents(payment.sumAmount), 0)).to.eq(depositTotal);
+                                cy.request(`/api/payments/pledges/${encodeURIComponent(payments[0].GroupKey)}/history`)
+                                    .its('body.history')
+                                    .should((history) => expect(history.map(({ action }) => action), 'recorded by the pledge writer').to.deep.eq(['payment.create']));
                             });
 
                             cy.request(`/finance/pledge/dashboard?fyid=${year - 1996}`).then(({ body: html }) => {

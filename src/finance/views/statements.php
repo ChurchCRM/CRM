@@ -35,6 +35,21 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <a href="<?= SystemURLs::getRootPath() ?>/admin/system/church-info" id="statement-tax-id-link"><?= gettext('Church Information') ?></a>
         <?php endif; ?>
     </p>
+    <?php if ($termsSet !== \ChurchCRM\Service\GivingStatementService::TERMS_OTHER) : ?>
+        <div class="card mb-3" id="statement-terms-fixed">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fa-solid fa-scale-balanced me-2"></i><?= gettext('Statement Terms') ?></h3>
+            </div>
+            <div class="card-body">
+                <p class="text-body-secondary">
+                    <?= $termsSet === \ChurchCRM\Service\GivingStatementService::TERMS_CANADA
+                        ? gettext('Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.')
+                        : gettext('Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.') ?>
+                </p>
+                <textarea class="form-control" id="statement-terms-fixed-text" rows="2" readonly disabled><?= InputUtils::escapeHTML($fixedTerms) ?></textarea>
+            </div>
+        </div>
+    <?php endif; ?>
     <?php foreach ($sections as $section) : ?>
         <div id="<?= InputUtils::escapeAttribute($section['id']) ?>" class="mb-3"></div>
     <?php endforeach; ?>

@@ -5,6 +5,7 @@
  * popup instead of reloading; the popup's own form posts the same filters to download the PDF or CSV, so a long
  * family selection never lands in a URL. The selected families travel as one comma-separated `family` value, so
  * PHP's `max_input_vars` cannot cut a large selection. If the request fails the form submits normally.
+ * A `<select data-compact-selection>` posts its chosen values the same way, as one comma-separated `selection`.
  */
 
 interface PreviewSummary {
@@ -117,7 +118,28 @@ function wirePreview(form: HTMLFormElement): void {
   });
 }
 
+function compactSelection(select: HTMLSelectElement): void {
+  const form = select.form;
+  const name = select.name;
+  if (!form || !name) {
+    return;
+  }
+  const field = document.createElement("input");
+  field.type = "hidden";
+  field.name = "selection";
+  form.addEventListener("submit", () => {
+    field.value = Array.from(select.selectedOptions, (option) => option.value).join(",");
+    select.removeAttribute("name");
+    form.append(field);
+  });
+  window.addEventListener("pageshow", () => {
+    select.name = name;
+    field.remove();
+  });
+}
+
 function wire(): void {
+  document.querySelectorAll<HTMLSelectElement>("select[data-compact-selection]").forEach(compactSelection);
   document.querySelectorAll<HTMLSelectElement>("select[data-report-select]").forEach(enhance);
   document.querySelectorAll<HTMLFormElement>("form[data-preview-url]").forEach(wirePreview);
 }
