@@ -6896,7 +6896,6 @@
   "The number of columns differs from the header.": "列数がヘッダーと異なります。",
   "The pledge end date must be on or after its start date.": "誓約の終了日は開始日以降でなければなりません。",
   "There are no matched records to assign to a fund.": "基金に割り当てる一致したレコードがありません。",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "これらのレコードは、種類、家族、日付、金額、基金によって既存または以前のレコードと一致します。インポートするものを選択し、プレビューを更新してください。",
   "This import changed in another tab. Review the current step before continuing.": "このインポートは別のタブで変更されました。続行する前に現在のステップを確認してください。",
   "Too many devices are waiting. Accept or delete some before registering another.": "待機中のデバイスが多すぎます。別のデバイスを登録する前に、いくつかを受け入れるか削除してください。",
   "Totals by Calendar Year": "暦年別の合計",

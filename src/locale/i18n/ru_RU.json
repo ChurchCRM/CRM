@@ -7001,7 +7001,6 @@
   "The number of columns differs from the header.": "Количество столбцов отличается от заголовка.",
   "The pledge end date must be on or after its start date.": "Дата окончания обещания должна быть такой же, как дата его начала, или более поздней.",
   "There are no matched records to assign to a fund.": "Нет сопоставленных записей для назначения фонду.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Эти записи совпадают с существующей или более ранней записью по типу, семье, дате, сумме и фонду. Выберите те, которые вы намерены импортировать, и обновите предпросмотр.",
   "This import changed in another tab. Review the current step before continuing.": "Этот импорт изменился в другой вкладке. Перед продолжением просмотрите текущий шаг.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Слишком много устройств ожидают. Примите или удалите некоторые, прежде чем регистрировать ещё одно.",
   "Totals by Calendar Year": "Итоги по календарному году",

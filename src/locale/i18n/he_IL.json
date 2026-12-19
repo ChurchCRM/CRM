@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "מספר העמודות שונה מהכותרת.",
   "The pledge end date must be on or after its start date.": "תאריך סיום ההתחייבות חייב להיות בתאריך ההתחלה או לאחריו.",
   "There are no matched records to assign to a fund.": "אין רשומות שהותאמו להקצאה לקרן.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "רשומות אלה תואמות רשומה קיימת או קודמת לפי סוג, משפחה, תאריך, סכום וקרן. בחרו את אלה שבכוונתכם לייבא ועדכנו את התצוגה המקדימה.",
   "This import changed in another tab. Review the current step before continuing.": "ייבוא זה השתנה בכרטיסייה אחרת. בדקו את השלב הנוכחי לפני שתמשיכו.",
   "Too many devices are waiting. Accept or delete some before registering another.": "ממתינים יותר מדי מכשירים. קבלו או מחקו חלק מהם לפני רישום מכשיר נוסף.",
   "Totals by Calendar Year": "סיכומים לפי שנה קלנדרית",

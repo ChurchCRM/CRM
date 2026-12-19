@@ -6896,7 +6896,6 @@
   "The number of columns differs from the header.": "欄數與標題不同。",
   "The pledge end date must be on or after its start date.": "承諾結束日期必須在開始日期當天或之後。",
   "There are no matched records to assign to a fund.": "沒有已配對的記錄可分配給基金。",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "這些記錄按類型、家庭、日期、金額和基金與現有或較早的記錄相符。請選擇您打算匯入的記錄並更新預覽。",
   "This import changed in another tab. Review the current step before continuing.": "此匯入已在另一個分頁中變更。繼續前請審核目前步驟。",
   "Too many devices are waiting. Accept or delete some before registering another.": "等待的裝置太多。在註冊另一台裝置前，請接受或刪除一些裝置。",
   "Totals by Calendar Year": "按曆年彙總",

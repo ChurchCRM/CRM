@@ -6896,7 +6896,6 @@
   "The number of columns differs from the header.": "Jumlah kolom berbeda dari header.",
   "The pledge end date must be on or after its start date.": "Tanggal akhir janji harus pada atau setelah tanggal mulainya.",
   "There are no matched records to assign to a fund.": "Tidak ada catatan yang cocok untuk ditetapkan ke dana.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Catatan ini cocok dengan catatan yang ada atau sebelumnya berdasarkan jenis, keluarga, tanggal, jumlah, dan dana. Pilih yang ingin Anda impor dan perbarui pratinjau.",
   "This import changed in another tab. Review the current step before continuing.": "Impor ini berubah di tab lain. Tinjau langkah saat ini sebelum melanjutkan.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Terlalu banyak perangkat yang menunggu. Terima atau hapus beberapa sebelum mendaftarkan yang lain.",
   "Totals by Calendar Year": "Total menurut Tahun Kalender",

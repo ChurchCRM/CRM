@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "Het aantal kolommen wijkt af van de kopregel.",
   "The pledge end date must be on or after its start date.": "De einddatum van de toezegging moet op of na de startdatum liggen.",
   "There are no matched records to assign to a fund.": "Er zijn geen gekoppelde records om aan een fonds toe te wijzen.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Deze records komen overeen met een bestaand of eerder record op type, gezin, datum, bedrag en fonds. Selecteer de records die u wilt importeren en werk het voorbeeld bij.",
   "This import changed in another tab. Review the current step before continuing.": "Deze import is in een ander tabblad gewijzigd. Controleer de huidige stap voordat u verdergaat.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Er wachten te veel apparaten. Accepteer of verwijder er enkele voordat u een ander registreert.",
   "Totals by Calendar Year": "Totalen per kalenderjaar",
