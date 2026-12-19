@@ -8011,5 +8011,20 @@
   "%s Payment": "Πληρωμή %s",
   "Check %1$s on Deposit %2$s": "Επιταγή %1$s στην κατάθεση %2$s",
   "Check %s": "Επιταγή %s",
-  "fundraisers that use these funds (%s)": "έρανους που χρησιμοποιούν αυτά τα κεφάλαια (%s)"
+  "fundraisers that use these funds (%s)": "έρανους που χρησιμοποιούν αυτά τα κεφάλαια (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Το μη εκπεστέο ποσό πρέπει να είναι μεταξύ 0 και του ποσού του ταμείου.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} για το {{year}}: μία δωρεά στις {{from}}",
+  "Default admin username": "Προεπιλεγμένο όνομα χρήστη διαχειριστή",
+  "Please select a valid buyer.": "Επιλέξτε έναν έγκυρο αγοραστή.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Εκτυπώνεται κάτω από τα σύνολα σε κάθε δήλωση δωρεών. Αν είναι κενό, χρησιμοποιείται η προεπιλεγμένη διατύπωση.",
+  "Statement Terms": "Όροι δήλωσης",
+  "Statement terms are fixed for churches in the United States and Canada.": "Οι όροι δήλωσης είναι σταθεροί για εκκλησίες στις Ηνωμένες Πολιτείες και τον Καναδά.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Όροι δήλωσης που εκτυπώνονται σε δηλώσεις δωρεών μιας εκκλησίας εκτός των Ηνωμένων Πολιτειών και του Καναδά. Αν είναι κενό, χρησιμοποιείται η προεπιλεγμένη διατύπωση.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Σας ευχαριστούμε για τις γενναιόδωρες δωρεές σας. Αυτή η δήλωση παραθέτει τις δωρεές που καταγράφηκαν για την περίοδο που εμφανίζεται.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Ο αγοραστής δεν έχει αριθμό αγοραστή σε αυτή τη συγκέντρωση χρημάτων. Προσθέστε τον στη λίστα αγοραστών και, στη συνέχεια, καταγράψτε την πώληση.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Αυτό δεν είναι επίσημη απόδειξη για σκοπούς φόρου εισοδήματος. Οι επίσημες αποδείξεις δωρεών εκδίδονται ξεχωριστά.",
+  "Totals by Fiscal Year": "Σύνολα ανά οικονομικό έτος",
+  "Use the admin password configured by your host.": "Χρησιμοποιήστε τον κωδικό πρόσβασης διαχειριστή που έχει ρυθμίσει ο πάροχός σας.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Η χώρα της εκκλησίας σας είναι ο Καναδάς, επομένως οι δηλώσεις δωρεών εκτυπώνουν αυτούς τους σταθερούς όρους της Canada Revenue Agency. Δεν μπορούν να τροποποιηθούν.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Η χώρα της εκκλησίας σας είναι οι Ηνωμένες Πολιτείες, επομένως οι δηλώσεις δωρεών εκτυπώνουν αυτούς τους σταθερούς όρους του IRS. Δεν μπορούν να τροποποιηθούν."
 }

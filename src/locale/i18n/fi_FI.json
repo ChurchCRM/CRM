@@ -8011,5 +8011,20 @@
   "%s Payment": "Maksu %s",
   "Check %1$s on Deposit %2$s": "Shekki %1$s talletuksella %2$s",
   "Check %s": "Shekki %s",
-  "fundraisers that use these funds (%s)": "varainkeruut, jotka käyttävät näitä varoja (%s)"
+  "fundraisers that use these funds (%s)": "varainkeruut, jotka käyttävät näitä varoja (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Ei-vähennyskelpoisen summan on oltava välillä 0 ja rahaston summa.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} vuodelle {{year}}: yksi lahja {{from}}",
+  "Default admin username": "Järjestelmänvalvojan oletuskäyttäjätunnus",
+  "Please select a valid buyer.": "Valitse kelvollinen ostaja.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Tulostetaan jokaisen lahjoitustiliotteen kokonaissummien alle. Tyhjä käyttää oletussanamuotoa.",
+  "Statement Terms": "Tiliotteen ehdot",
+  "Statement terms are fixed for churches in the United States and Canada.": "Tiliotteen ehdot ovat kiinteät Yhdysvaltojen ja Kanadan kirkoille.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Tiliotteen ehdot, jotka tulostetaan Yhdysvaltojen ja Kanadan ulkopuolella olevan kirkon lahjoitustiliotteisiin. Tyhjä käyttää oletussanamuotoa.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Kiitos avokätisistä lahjoistasi. Tämä tiliote luettelee näytetylle jaksolle kirjatut lahjat.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Ostajalla ei ole ostajanumeroa tässä varainkeruussa. Lisää hänet ostajaluetteloon ja kirjaa sitten myynti.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Tämä ei ole virallinen kuitti tuloverotusta varten. Viralliset lahjoituskuitit annetaan erikseen.",
+  "Totals by Fiscal Year": "Yhteensä tilivuoden mukaan",
+  "Use the admin password configured by your host.": "Käytä isännöitsijäsi määrittämää järjestelmänvalvojan salasanaa.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Kirkkosi maa on Kanada, joten lahjoitustiliotteet tulostavat nämä kiinteät Canada Revenue Agency -ehdot. Niitä ei voi muokata.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Kirkkosi maa on Yhdysvallat, joten lahjoitustiliotteet tulostavat nämä kiinteät IRS-ehdot. Niitä ei voi muokata."
 }

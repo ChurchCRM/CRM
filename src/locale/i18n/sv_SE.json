@@ -8011,5 +8011,20 @@
   "%s Payment": "Betalning på %s",
   "Check %1$s on Deposit %2$s": "Check %1$s på insättning %2$s",
   "Check %s": "Check %s",
-  "fundraisers that use these funds (%s)": "insamlingar som använder dessa medel (%s)"
+  "fundraisers that use these funds (%s)": "insamlingar som använder dessa medel (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Det ej avdragsgilla beloppet måste vara mellan 0 och fondbeloppet.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} för {{year}}: en gåva den {{from}}",
+  "Default admin username": "Standardanvändarnamn för administratör",
+  "Please select a valid buyer.": "Välj en giltig köpare.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Skrivs ut under totalerna på varje gåvoutdrag. Tomt använder standardformuleringen.",
+  "Statement Terms": "Villkor för utdraget",
+  "Statement terms are fixed for churches in the United States and Canada.": "Villkoren för utdraget är fasta för kyrkor i USA och Kanada.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Villkor för utdraget som skrivs ut på gåvoutdrag för en kyrka utanför USA och Kanada. Tomt använder standardformuleringen.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Tack för dina generösa gåvor. Detta utdrag listar de gåvor som registrerats för den visade perioden.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Köparen har inget köparnummer i denna insamling. Lägg till dem i köparlistan och registrera sedan försäljningen.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Detta är inte ett officiellt kvitto för inkomstskatteändamål. Officiella donationskvitton utfärdas separat.",
+  "Totals by Fiscal Year": "Totaler per räkenskapsår",
+  "Use the admin password configured by your host.": "Använd administratörslösenordet som konfigurerats av din värd.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Din kyrkas land är Kanada, så gåvoutdrag skriver ut dessa fasta villkor från Canada Revenue Agency. De kan inte redigeras.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Din kyrkas land är USA, så gåvoutdrag skriver ut dessa fasta IRS-villkor. De kan inte redigeras."
 }

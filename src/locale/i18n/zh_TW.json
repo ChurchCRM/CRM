@@ -7967,5 +7967,20 @@
   "%s Payment": "付款 %s",
   "Check %1$s on Deposit %2$s": "存款 %2$s 上的支票 %1$s",
   "Check %s": "支票 %s",
-  "fundraisers that use these funds (%s)": "使用這些基金的籌款活動 (%s)"
+  "fundraisers that use these funds (%s)": "使用這些基金的籌款活動 (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "不可扣稅金額必須介於 0 和基金金額之間。",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} 年 {{total}}：{{from}} 的一筆奉獻",
+  "Default admin username": "預設管理員使用者名稱",
+  "Please select a valid buyer.": "請選擇有效的買家。",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "列印在每份奉獻報表總額下方。留空則使用預設措辭。",
+  "Statement Terms": "報表條款",
+  "Statement terms are fixed for churches in the United States and Canada.": "報表條款對美國和加拿大的教會是固定的。",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "列印在美國和加拿大以外的教會奉獻報表上的報表條款。留空則使用預設措辭。",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "感謝您慷慨的奉獻。本報表列出了所示期間記錄的奉獻。",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "該買家在此次募款中沒有買家編號。將他們新增至買家清單，然後記錄銷售。",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "這不是用於所得稅目的的正式收據。正式捐贈收據另行開立。",
+  "Totals by Fiscal Year": "按財政年度彙總",
+  "Use the admin password configured by your host.": "使用您的主機設定的管理員密碼。",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "您教會的國家是加拿大，因此奉獻報表會列印這些固定的 Canada Revenue Agency 條款。它們無法編輯。",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "您教會的國家是美國，因此奉獻報表會列印這些固定的 IRS 條款。它們無法編輯。"
 }

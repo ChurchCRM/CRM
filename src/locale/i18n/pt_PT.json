@@ -8011,5 +8011,20 @@
   "%s Payment": "Pagamento de %s",
   "Check %1$s on Deposit %2$s": "Cheque %1$s no depósito %2$s",
   "Check %s": "Cheque %s",
-  "fundraisers that use these funds (%s)": "campanhas de arrecadação que usam estes fundos (%s)"
+  "fundraisers that use these funds (%s)": "campanhas de arrecadação que usam estes fundos (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "O valor não dedutível deve estar entre 0 e o valor do fundo.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} para {{year}}: uma doação em {{from}}",
+  "Default admin username": "Nome de utilizador de administrador predefinido",
+  "Please select a valid buyer.": "Selecione um comprador válido.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Impresso abaixo dos totais em cada extrato de donativos. Em branco usa o texto predefinido.",
+  "Statement Terms": "Termos do extrato",
+  "Statement terms are fixed for churches in the United States and Canada.": "Os termos do extrato são fixos para igrejas nos Estados Unidos e no Canadá.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Termos do extrato impressos nos extratos de donativos de uma igreja fora dos Estados Unidos e do Canadá. Em branco usa o texto predefinido.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Obrigado pelas suas generosas ofertas. Este extrato lista as ofertas registadas para o período mostrado.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "O comprador não tem número de comprador nesta angariação de fundos. Adicione-o à lista de compradores e, em seguida, registe a venda.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Isto não é um recibo oficial para efeitos de imposto sobre o rendimento. Os recibos oficiais de donativo são emitidos separadamente.",
+  "Totals by Fiscal Year": "Totais por ano fiscal",
+  "Use the admin password configured by your host.": "Use a palavra-passe de administrador configurada pelo seu anfitrião.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "O país da sua igreja é o Canadá, pelo que os extratos de donativos imprimem estes termos fixos da Canada Revenue Agency. Não podem ser editados.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "O país da sua igreja são os Estados Unidos, pelo que os extratos de donativos imprimem estes termos fixos do IRS. Não podem ser editados."
 }

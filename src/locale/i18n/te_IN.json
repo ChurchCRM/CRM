@@ -8011,5 +8011,20 @@
   "%s Payment": "%s చెల్లింపు",
   "Check %1$s on Deposit %2$s": "డిపాజిట్ %2$s పై చెక్ %1$s",
   "Check %s": "చెక్ %s",
-  "fundraisers that use these funds (%s)": "ఈ నిధులను ఉపయోగించే నిధుల సేకరణలు (%s)"
+  "fundraisers that use these funds (%s)": "ఈ నిధులను ఉపయోగించే నిధుల సేకరణలు (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "తీసివేయబడని మొత్తం 0 మరియు నిధి మొత్తం మధ్య ఉండాలి.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} కోసం {{total}}: {{from}} నాడు ఒక కానుక",
+  "Default admin username": "డిఫాల్ట్ నిర్వాహక వినియోగదారు పేరు",
+  "Please select a valid buyer.": "దయచేసి చెల్లుబాటు అయ్యే కొనుగోలుదారుని ఎంచుకోండి.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "ప్రతి విరాళ ప్రకటనలో మొత్తాల క్రింద ముద్రించబడుతుంది. ఖాళీగా ఉంటే డిఫాల్ట్ పదజాలం ఉపయోగించబడుతుంది.",
+  "Statement Terms": "ప్రకటన నిబంధనలు",
+  "Statement terms are fixed for churches in the United States and Canada.": "అమెరికా మరియు కెనడాలోని చర్చిల కోసం ప్రకటన నిబంధనలు స్థిరంగా ఉంటాయి.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "అమెరికా మరియు కెనడా వెలుపల ఉన్న చర్చి విరాళ ప్రకటనలపై ముద్రించబడే ప్రకటన నిబంధనలు. ఖాళీగా ఉంటే డిఫాల్ట్ పదజాలం ఉపయోగించబడుతుంది.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "మీ ఉదారమైన బహుమతులకు ధన్యవాదాలు. ఈ ప్రకటన చూపిన కాలానికి నమోదు చేయబడిన బహుమతులను జాబితా చేస్తుంది.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "ఈ నిధుల సేకరణలో కొనుగోలుదారునికి కొనుగోలుదారు సంఖ్య లేదు. వారిని కొనుగోలుదారుల జాబితాలో చేర్చి, ఆపై అమ్మకాన్ని నమోదు చేయండి.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "ఇది ఆదాయపు పన్ను ప్రయోజనాల కోసం అధికారిక రసీదు కాదు. అధికారిక విరాళ రసీదులు విడిగా జారీ చేయబడతాయి.",
+  "Totals by Fiscal Year": "ఆర్థిక సంవత్సరం వారీగా మొత్తాలు",
+  "Use the admin password configured by your host.": "మీ హోస్ట్ కాన్ఫిగర్ చేసిన నిర్వాహక పాస్‌వర్డ్‌ను ఉపయోగించండి.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "మీ చర్చి దేశం కెనడా, కాబట్టి విరాళ ప్రకటనలు ఈ స్థిర Canada Revenue Agency నిబంధనలను ముద్రిస్తాయి. వాటిని సవరించలేరు.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "మీ చర్చి దేశం అమెరికా, కాబట్టి విరాళ ప్రకటనలు ఈ స్థిర IRS నిబంధనలను ముద్రిస్తాయి. వాటిని సవరించలేరు."
 }

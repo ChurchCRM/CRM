@@ -8011,5 +8011,20 @@
   "%s Payment": "Makse %s",
   "Check %1$s on Deposit %2$s": "Tšekk %1$s sissemaksel %2$s",
   "Check %s": "Tšekk %s",
-  "fundraisers that use these funds (%s)": "korjandused, mis kasutavad neid vahendeid (%s)"
+  "fundraisers that use these funds (%s)": "korjandused, mis kasutavad neid vahendeid (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Mitte-mahaarvatav summa peab olema vahemikus 0 kuni fondi summa.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} aastaks {{year}}: üks annetus kuupäeval {{from}}",
+  "Default admin username": "Vaikimisi administraatori kasutajanimi",
+  "Please select a valid buyer.": "Valige kehtiv ostja.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Prinditakse iga annetusväljavõtte kogusummade alla. Tühi kasutab vaike sõnastust.",
+  "Statement Terms": "Väljavõtte tingimused",
+  "Statement terms are fixed for churches in the United States and Canada.": "Väljavõtte tingimused on Ameerika Ühendriikide ja Kanada kirikute jaoks fikseeritud.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Väljavõtte tingimused, mis prinditakse väljaspool Ameerika Ühendriike ja Kanadat asuva kiriku annetusväljavõtetele. Tühi kasutab vaike sõnastust.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Täname teid heldete annetuste eest. See väljavõte loetleb näidatud perioodil registreeritud annetused.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Ostjal ei ole selles korjanduses ostja numbrit. Lisage ta ostjate nimekirja ja seejärel registreerige müük.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "See ei ole ametlik kviitung tulumaksu eesmärkidel. Ametlikud annetuskviitungid väljastatakse eraldi.",
+  "Totals by Fiscal Year": "Kokku eelarveaasta järgi",
+  "Use the admin password configured by your host.": "Kasutage oma hosti seadistatud administraatori parooli.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Teie kiriku riik on Kanada, seega prindivad annetusväljavõtted need fikseeritud Canada Revenue Agency tingimused. Neid ei saa muuta.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Teie kiriku riik on Ameerika Ühendriigid, seega prindivad annetusväljavõtted need fikseeritud IRS-i tingimused. Neid ei saa muuta."
 }

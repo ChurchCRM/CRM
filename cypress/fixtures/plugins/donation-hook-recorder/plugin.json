@@ -1,0 +1,15 @@
+{
+  "id": "donation-hook-recorder",
+  "name": "Donation Hook Recorder",
+  "description": "Cypress fixture plugin: records each donation.received and gift.recorded action and lists the calls.",
+  "version": "1.0.0",
+  "author": "ChurchCRM Team",
+  "type": "community",
+  "minimumCRMVersion": "7.0.0",
+  "mainClass": "ChurchCRM\\Plugins\\DonationHookRecorder\\DonationHookRecorderPlugin",
+  "dependencies": [],
+  "routesFile": "routes/routes.php",
+  "settings": [],
+  "menuItems": [],
+  "hooks": ["donation.received", "gift.recorded"]
+}

@@ -5,6 +5,7 @@ describe("Admin finance CSV import", () => {
     const externalIdGift = "External ID import";
     const envelopeFallbackGift = "Envelope fallback import";
     const externalIdFamilies = [];
+    const apiGroupKeys = [];
     const payments = [
         headers,
         "200,Hart,Demo,03/15/2022,General Fund,,In Person,B1,,Envelope import,9152,125.05,Yes,,09600",
@@ -46,6 +47,31 @@ describe("Admin finance CSV import", () => {
         });
     }
 
+    function postGift(type, date, amount, comment, extra = {}) {
+        return cy.request("POST", "/api/payments/pledges", {
+            type, iMethod: "CASH", FamilyID: "2", Date: date, FYID: 27,
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: amount, NonDeductible: 0, Comment: comment }]),
+            ...extra,
+        }).then(({ body }) => {
+            apiGroupKeys.push(body.groupKey);
+            return body.groupKey;
+        });
+    }
+
+    function deleteGift(groupKey) {
+        cy.request("DELETE", "/api/payments/" + encodeURIComponent(groupKey));
+        apiGroupKeys.splice(apiGroupKeys.indexOf(groupKey), 1);
+    }
+
+    function reviewOneRow(row, check, giftDate = "2022-12-08", amount = 60) {
+        cy.visit(path);
+        upload(["Family Name,Date,Amount,Fund,Check Number,Note", `Hart,${giftDate},${amount},General Fund,${check},${row}`].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+    }
+
     function createFamily(name, externalId) {
         cy.visit("/people/family/new");
         cy.get("#FamilyName").type(name);
@@ -78,6 +104,7 @@ describe("Admin finance CSV import", () => {
         cy.setupAdminSession();
         deleteRecords(2, "Envelope import");
         deleteRecords(4, "Name import");
+        deleteRecords(2, "Fiscal year split");
         deleteRecords(2, "Mixed Pledge");
         deleteRecords(2, "Mixed Gift");
         deleteRecords(2, "Money Format Gift");
@@ -85,6 +112,13 @@ describe("Admin finance CSV import", () => {
         deleteRecords(3, "Rollback Gift");
         deleteRecords(2, envelopeFallbackGift);
         deleteRecords(2, "Overlap changed");
+        for (const key of apiGroupKeys) {
+            cy.request("DELETE", "/api/payments/" + encodeURIComponent(key));
+        }
+        for (const marker of ["Check original", "Check repeat", "File check first", "File check second", "Pledge check gift", "Race original", "Race repeat", "Source first", "Source second", "Identity repeat", "Gift check repeat", "Keep first", "Keep second", "Revive repeat", "Refresh first", "Refresh second", "Added repeat", "Both repeat"]) {
+            deleteRecords(2, marker);
+        }
+        deleteRecords(3, "File check other");
         for (const familyId of externalIdFamilies) {
             deleteRecords(familyId, externalIdGift);
         }
@@ -126,6 +160,7 @@ describe("Admin finance CSV import", () => {
         cy.get('[data-totals="byFund"]').should("contain.text", newFund).and("contain.text", "125.05").and("contain.text", "50.25");
         cy.get('[data-totals="byYear"]').contains("tr", "2022").should("contain.text", "125.05");
         cy.get('[data-totals="byYear"]').contains("tr", "2023").should("contain.text", "50.25");
+        cy.get('[data-totals="byFiscalYear"]').should("contain.text", "125.05").and("contain.text", "50.25");
         submit("commit");
         count("imported", 2);
         count("fundsCreated", 1);
@@ -158,6 +193,7 @@ describe("Admin finance CSV import", () => {
         count("skipped", 3);
         count("imported", 0);
         cy.get("#finance-duplicates tbody tr").should("have.length", 2);
+        cy.get("#finance-duplicates tbody tr").eq(0).find("td").first().should("contain.text", "Hart").find(".text-secondary").should("have.text", "Family match value: 09600");
         cy.get('#finance-duplicates input[name="include[2]"]').check();
         cy.get('button[value="commit"]').should("be.disabled");
         submit("preview");
@@ -185,6 +221,7 @@ describe("Admin finance CSV import", () => {
         submit();
         count("imported", 2);
         cy.get('[data-totals="byYear"]').should("contain.text", "20.50").and("contain.text", "275.50");
+        cy.get('[data-totals="byFiscalYear"]').should("contain.text", "20.50").and("contain.text", "275.50");
         submit("commit");
 
         readRecords(2, "Mixed Pledge").then(([pledge]) => {
@@ -210,6 +247,310 @@ describe("Admin finance CSV import", () => {
                 });
             });
         });
+    });
+
+    it("flags a check number the family already used and imports it only when included", () => {
+        const check = 700000 + (Date.now() % 100000);
+        const giftFile = (date, amount, note) => ["Family Name,Date,Amount,Fund,Check Number,Note", `Hart,${date},${amount},General Fund,${check},${note}`].join("\n");
+        cy.visit(path);
+        upload(giftFile("2022-09-01", "40", "Check original"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 1);
+        cy.get("#finance-duplicates").should("not.exist");
+        submit("commit");
+        count("imported", 1);
+        cy.contains("a", "Close Summary").click();
+
+        upload(giftFile("2022-09-08", "55", "Check repeat"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 0);
+        count("skipped", 1);
+        cy.get("#finance-duplicates tbody tr")
+            .should("have.length", 1)
+            .and("have.attr", "data-reason", "duplicateCheck")
+            .and("contain.text", `Check ${check} is already recorded for this family.`);
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        submit("preview");
+        count("imported", 1);
+        submit("commit");
+        count("imported", 1);
+        cy.get("#finance-import-overridden").should("contain.text", "CSV record 2: Check number already used by the family");
+        readRecords(2, "Check repeat").should("have.length", 1);
+
+        cy.get("#finance-import-check").click();
+        cy.get('#importBatchNotes [data-reason="includedDuplicateCheck"]').should("have.text", "1");
+    });
+
+    it("flags a check number repeated for one family in the same file", () => {
+        const check = 800000 + (Date.now() % 100000);
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Check Number,Note",
+            `Hart,2022-09-10,20,General Fund,${check},File check first`,
+            `Hart,2022-09-11,25,General Fund,${check},File check second`,
+            `Lewis,2022-09-11,25,General Fund,${check},File check other`,
+        ].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 2);
+        count("skipped", 1);
+        cy.get("#finance-duplicates tbody tr")
+            .should("have.length", 1)
+            .and("contain.text", "Hart")
+            .and("contain.text", `Check ${check} is also on CSV record 2.`);
+        submit("commit");
+        count("imported", 2);
+        cy.get("#finance-import-skipped").should("contain.text", "CSV record 3: Check number already used by the family");
+        cy.get("#finance-import-overridden").should("not.exist");
+        readRecords(2, "File check first").should("have.length", 1);
+        readRecords(2, "File check second").should("be.empty");
+        readRecords(3, "File check other").should("have.length", 1);
+
+        cy.get("#finance-import-check").click();
+        cy.get('#importBatchSkipped [data-reason="duplicateCheck"]').should("have.text", "1");
+        cy.get("#importBatchNotes").should("not.exist");
+    });
+
+    it("compares a check number only with the family's payments, not its pledges", () => {
+        const check = 600000 + (Date.now() % 100000);
+        postGift("Pledge", "2022-10-01", 300, "Pledge with check", { iCheckNo: String(check) });
+        cy.visit(path);
+        upload(["Family Name,Date,Amount,Fund,Check Number,Note", `Hart,2022-10-02,30,General Fund,${check},Pledge check gift`].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 1);
+        cy.get("#finance-duplicates").should("not.exist");
+        submit("commit");
+        count("imported", 1);
+        readRecords(2, "Pledge check gift").should("have.length", 1);
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("skips an included repeated check when the same gift is posted before commit", () => {
+        const check = 500000 + (Date.now() % 100000);
+        const giftFile = (date, note) => ["Family Name,Date,Amount,Fund,Check Number,Note", `Hart,${date},45,General Fund,${check},${note}`].join("\n");
+        cy.visit(path);
+        upload(giftFile("2022-10-05", "Race original"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        submit("commit");
+        count("imported", 1);
+        cy.contains("a", "Close Summary").click();
+
+        upload(giftFile("2022-10-12", "Race repeat"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        cy.get("#finance-duplicates tbody tr").should("have.attr", "data-reason", "duplicateCheck");
+        cy.get("#finance-duplicates tbody td").first().should("contain.text", "Hart").find(".text-secondary").should("not.exist");
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        submit("preview");
+        count("imported", 1);
+        postGift("Payment", "2022-10-12", 45, "Race posted");
+        submit("commit");
+        count("imported", 0);
+        cy.get("#finance-import-skipped").should("contain.text", "CSV record 2: Likely Duplicate");
+        cy.get("#finance-import-overridden").should("not.exist");
+        readRecords(2, "Race repeat").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("skips an included repeated check when the recorded check is deleted before commit", () => {
+        const check = 600000 + (Date.now() % 100000);
+        const giftFile = (date, note) => ["Family Name,Date,Amount,Fund,Check Number,Note", `Hart,${date},45,General Fund,${check},${note}`].join("\n");
+        cy.visit(path);
+        upload(giftFile("2022-11-02", "Removed original"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        submit("commit");
+        count("imported", 1);
+        cy.contains("a", "Close Summary").click();
+
+        upload(giftFile("2022-11-09", "Removed repeat"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        submit("preview");
+        count("imported", 1);
+        deleteRecords(2, "Removed original");
+        submit("commit");
+        count("imported", 0);
+        cy.get("#finance-import-skipped").should("contain.text", "CSV record 2: Check number already used by the family");
+        readRecords(2, "Removed repeat").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("skips an in-file repeat included for the file when the check is recorded before commit", () => {
+        const check = 400000 + (Date.now() % 100000);
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Check Number,Note",
+            `Hart,2022-11-06,30,General Fund,${check},Source first`,
+            `Hart,2022-11-13,35,General Fund,${check},Source second`,
+        ].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        cy.get("#finance-duplicates tbody tr").should("contain.text", `Check ${check} is also on CSV record 2.`);
+        cy.get('#finance-duplicates input[name="include[3]"]').check();
+        submit("preview");
+        count("imported", 2);
+        postGift("Payment", "2022-11-20", 99, "Source posted", { iMethod: "CHECK", iCheckNo: String(check) });
+        submit("commit");
+        count("imported", 0);
+        cy.get("#finance-import-overridden").should("not.exist");
+        readRecords(2, "Source first").should("be.empty");
+        readRecords(2, "Source second").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("skips an included repeated check when the recorded payment it matched is replaced before commit", () => {
+        const check = 300000 + (Date.now() % 100000);
+        postGift("Payment", "2022-12-01", 50, "Identity first", { iMethod: "CHECK", iCheckNo: String(check) }).then((firstKey) => {
+            reviewOneRow("Identity repeat", check);
+            cy.get("#finance-duplicates tbody tr").should("have.attr", "data-reason", "duplicateCheck");
+            cy.get('#finance-duplicates input[name="include[2]"]').check();
+            submit("preview");
+            count("imported", 1);
+            deleteGift(firstKey);
+            postGift("Payment", "2022-12-02", 70, "Identity second", { iMethod: "CHECK", iCheckNo: String(check) });
+        });
+        submit("commit");
+        count("imported", 0);
+        cy.get("#finance-import-overridden").should("not.exist");
+        readRecords(2, "Identity repeat").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("skips an included exact gift when its check number is recorded on another payment before commit", () => {
+        const check = 200000 + (Date.now() % 100000);
+        postGift("Payment", "2022-12-15", 40, "Gift twin");
+        reviewOneRow("Gift check repeat", check, "2022-12-15", 40);
+        cy.get("#finance-duplicates tbody tr").should("have.attr", "data-reason", "duplicate");
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        submit("preview");
+        count("imported", 1);
+        postGift("Payment", "2022-12-16", 80, "Gift check posted", { iMethod: "CHECK", iCheckNo: String(check) });
+        submit("commit");
+        count("imported", 0);
+        cy.get("#finance-import-overridden").should("not.exist");
+        readRecords(2, "Gift check repeat").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("keeps an unchecked in-file repeat skipped when the row it repeats is recorded before commit", () => {
+        const check = 100000 + (Date.now() % 100000);
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Check Number,Note",
+            `Hart,2022-12-20,30,General Fund,${check},Keep first`,
+            `Hart,2022-12-27,35,General Fund,${check},Keep second`,
+        ].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        cy.get("#finance-duplicates tbody tr").should("contain.text", `Check ${check} is also on CSV record 2.`);
+        count("imported", 1);
+        postGift("Payment", "2022-12-20", 30, "Keep twin");
+        submit("commit");
+        count("imported", 0);
+        readRecords(2, "Keep first").should("be.empty");
+        readRecords(2, "Keep second").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("drops an Include choice the refreshed preview rejected, even when its match returns before commit", () => {
+        const check = 310000 + (Date.now() % 90000);
+        postGift("Payment", "2022-12-03", 55, "Revive first", { iMethod: "CHECK", iCheckNo: String(check) });
+        reviewOneRow("Revive repeat", check, "2022-12-05", 65);
+        cy.get("#finance-duplicates tbody tr").should("have.attr", "data-reason", "duplicateCheck");
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        postGift("Payment", "2022-12-05", 65, "Revive twin").then((twinKey) => {
+            submit("preview");
+            count("imported", 0);
+            cy.get('#finance-duplicates input[name="include[2]"]').should("not.be.checked");
+            deleteGift(twinKey);
+        });
+        submit("commit");
+        count("imported", 0);
+        readRecords(2, "Revive repeat").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("keeps an unchecked in-file repeat skipped through Update Preview when the row it repeats is recorded", () => {
+        const check = 120000 + (Date.now() % 80000);
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Check Number,Note",
+            `Hart,2022-12-21,31,General Fund,${check},Refresh first`,
+            `Hart,2022-12-28,36,General Fund,${check},Refresh second`,
+        ].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 1);
+        postGift("Payment", "2022-12-21", 31, "Refresh twin");
+        submit("preview");
+        count("imported", 0);
+        submit("commit");
+        count("imported", 0);
+        readRecords(2, "Refresh first").should("be.empty");
+        readRecords(2, "Refresh second").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("skips an included exact gift when another identical gift is recorded before commit", () => {
+        postGift("Payment", "2022-12-09", 47, "Added first");
+        reviewOneRow("Added repeat", "", "2022-12-09", 47);
+        cy.get("#finance-duplicates tbody tr").should("have.attr", "data-reason", "duplicate");
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        submit("preview");
+        count("imported", 1);
+        postGift("Payment", "2022-12-09", 47, "Added second");
+        submit("commit");
+        count("imported", 0);
+        readRecords(2, "Added repeat").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("names both reasons when an identical gift also repeats the check number", () => {
+        const check = 210000 + (Date.now() % 90000);
+        postGift("Payment", "2022-12-11", 52, "Both first", { iMethod: "CHECK", iCheckNo: String(check) });
+        reviewOneRow("Both repeat", check, "2022-12-11", 52);
+        cy.get("#finance-duplicates tbody tr")
+            .should("have.attr", "data-reason", "duplicate")
+            .and("contain.text", "Same date, amount, and fund as a record already in ChurchCRM.")
+            .and("contain.text", `Check ${check} is already recorded for this family.`);
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        submit("preview");
+        submit("commit");
+        count("imported", 1);
+        cy.get("#finance-import-overridden")
+            .should("contain.text", "CSV record 2: Likely Duplicate")
+            .and("contain.text", "CSV record 2: Check number already used by the family");
+        cy.get("#finance-import-check").click();
+        cy.get('#importBatchNotes [data-reason="includedDuplicateGift"]').should("have.text", "1");
+        cy.get('#importBatchNotes [data-reason="includedDuplicateCheck"]').should("have.text", "1");
     });
 
     it("reads decimal commas and currency symbols, blanks unknown methods, and skips refunds and zero amounts", () => {
@@ -514,5 +855,58 @@ describe("Admin finance CSV import", () => {
             }
             submit("back");
         }
+    });
+
+    describe("fiscal year totals", () => {
+        let originalMonth;
+
+        before(() => {
+            cy.setupAdminSession();
+            cy.getSystemConfig("iFYMonth").then((value) => {
+                originalMonth = value;
+            });
+            cy.setSystemConfig("iFYMonth", 7);
+        });
+
+        after(() => {
+            cy.setupAdminSession();
+            cy.restoreSystemConfig("iFYMonth", originalMonth);
+        });
+
+        it("shows July fiscal-year totals beside the calendar-year totals", () => {
+            // July fiscal year: 2022-03-15 is 2021/22; 2022-08-01 and 2023-01-15 are 2022/23.
+            const note = "Fiscal year split";
+            cy.visit(path);
+            upload([
+                "Family Name,Date,Amount,Fund,Method,Note",
+                `Hart,2022-03-15,100.10,General Fund,Cash,${note}`,
+                `Hart,2022-08-01,40.20,General Fund,Cash,${note}`,
+                `Hart,2023-01-15,25.30,General Fund,Cash,${note}`,
+                `Nobody Fiscal,2024-02-01,999.99,General Fund,Cash,${note}`,
+            ].join("\n"));
+            submit();
+            submit("skip-unmatched");
+            cy.get("#finance-fund-0").select("1");
+            submit();
+
+            count("matched", 3);
+            count("unmatched", 1);
+            count("imported", 3);
+            cy.contains("h3", "Totals by Fiscal Year").should("be.visible");
+            cy.contains("h3", "Totals by Calendar Year").should("be.visible");
+            cy.get('[data-totals="byYear"]').contains("tr", "2022").should("contain.text", "140.30");
+            cy.get('[data-totals="byYear"]').contains("tr", "2023").should("contain.text", "25.30");
+            cy.get('[data-totals="byFiscalYear"]').contains("tr", "2021/22").should("contain.text", "100.10").and("contain.text", "Giving History");
+            cy.get('[data-totals="byFiscalYear"]').contains("tr", "2022/23").should("contain.text", "65.50").and("contain.text", "Giving History");
+            cy.get('[data-totals="byYear"]').should("not.contain.text", "999.99");
+            cy.get('[data-totals="byFiscalYear"]').should("not.contain.text", "999.99");
+
+            submit("commit");
+            count("imported", 3);
+            cy.get('[data-totals="byYear"]').contains("tr", "2022").should("contain.text", "140.30");
+            cy.get('[data-totals="byFiscalYear"]').contains("tr", "2021/22").should("contain.text", "100.10");
+            cy.get('[data-totals="byFiscalYear"]').contains("tr", "2022/23").should("contain.text", "65.50");
+            readRecords(2, note).should("have.length", 3);
+        });
     });
 });

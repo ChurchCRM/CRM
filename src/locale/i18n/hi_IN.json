@@ -8011,5 +8011,20 @@
   "%s Payment": "%s भुगतान",
   "Check %1$s on Deposit %2$s": "%2$s जमा पर चेक %1$s",
   "Check %s": "चेक %s",
-  "fundraisers that use these funds (%s)": "धन-संग्रह जो इन निधियों का उपयोग करते हैं (%s)"
+  "fundraisers that use these funds (%s)": "धन-संग्रह जो इन निधियों का उपयोग करते हैं (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "गैर-कटौती योग्य राशि 0 और निधि राशि के बीच होनी चाहिए।",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} के लिए {{total}}: {{from}} को एक दान",
+  "Default admin username": "डिफ़ॉल्ट व्यवस्थापक उपयोगकर्ता नाम",
+  "Please select a valid buyer.": "कृपया एक मान्य खरीदार चुनें।",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "हर दान विवरण के योग के नीचे मुद्रित होता है। खाली रहने पर डिफ़ॉल्ट शब्दावली का उपयोग होता है।",
+  "Statement Terms": "विवरण की शर्तें",
+  "Statement terms are fixed for churches in the United States and Canada.": "विवरण की शर्तें संयुक्त राज्य अमेरिका और कनाडा के चर्चों के लिए निश्चित हैं।",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "संयुक्त राज्य अमेरिका और कनाडा के बाहर के चर्च के दान विवरणों पर मुद्रित विवरण की शर्तें। खाली रहने पर डिफ़ॉल्ट शब्दावली का उपयोग होता है।",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "आपके उदार उपहारों के लिए धन्यवाद। यह विवरण दिखाई गई अवधि के लिए दर्ज उपहारों को सूचीबद्ध करता है।",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "इस धन-संग्रह में खरीदार के पास खरीदार संख्या नहीं है। उन्हें खरीदार सूची में जोड़ें, फिर बिक्री दर्ज करें।",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "यह आयकर प्रयोजनों के लिए आधिकारिक रसीद नहीं है। आधिकारिक दान रसीदें अलग से जारी की जाती हैं।",
+  "Totals by Fiscal Year": "वित्तीय वर्ष के अनुसार योग",
+  "Use the admin password configured by your host.": "अपने होस्ट द्वारा कॉन्फ़िगर किया गया व्यवस्थापक पासवर्ड उपयोग करें।",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "आपके चर्च का देश कनाडा है, इसलिए दान विवरण ये निश्चित Canada Revenue Agency शर्तें मुद्रित करते हैं। इन्हें संपादित नहीं किया जा सकता।",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "आपके चर्च का देश संयुक्त राज्य अमेरिका है, इसलिए दान विवरण ये निश्चित IRS शर्तें मुद्रित करते हैं। इन्हें संपादित नहीं किया जा सकता।"
 }
