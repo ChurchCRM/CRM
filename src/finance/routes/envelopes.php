@@ -30,6 +30,7 @@ function financeEnvelopeManager(Request $request, Response $response): Response
     $action = $isPost ? (string) ($input['action'] ?? '') : '';
     $assignStartNumber = (string) ($input['assignStartNumber'] ?? '1');
     $showPeople = EnvelopeService::personEnvelopesEnabled();
+    $postedShow = $isPost ? (string) ($input['show'] ?? '') : '';
     $show = 'families';
     if ($showPeople) {
         $requested = (string) ($input['show'] ?? 'families');
@@ -80,7 +81,18 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         $personSave = [];
         $familyOriginals = [];
         $personOriginals = [];
+        $payloadError = envelopeManagerSaveInput($input);
+        if ($payloadError !== null) {
+            $errorMessage = $payloadError;
+            $isUnsaved = true;
+        } elseif (($postedShow === 'people' || $postedShow === 'everyone') && !$showPeople) {
+            $errorMessage = gettext('Person envelope numbers were turned off. Reload the page. Nothing was saved.');
+            $isUnsaved = true;
+        }
         foreach ($slots as &$slot) {
+            if ($errorMessage !== '') {
+                break;
+            }
             $field = $slot['kind'] === 'person' ? 'personEnvelopes' : 'envelopes';
             $originalField = $slot['kind'] === 'person' ? 'originalPersonEnvelopes' : 'originalEnvelopes';
             $bag = $input[$field] ?? [];
@@ -115,7 +127,9 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         }
         unset($slot);
 
-        if ($includePeople && !$includeFamilies && !$canEditPersonEnvelopes) {
+        if ($errorMessage !== '') {
+            $isUnsaved = true;
+        } elseif ($includePeople && !$includeFamilies && !$canEditPersonEnvelopes) {
             $errorMessage = gettext('You need Edit Records permission to change a person\'s envelope number.');
             $isUnsaved = true;
         } elseif ($invalid) {
@@ -277,4 +291,61 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         'emptyMessage' => $emptyMessage,
         'canEditPersonEnvelopes' => $canEditPersonEnvelopes,
     ]);
+}
+
+/**
+ * Turns a packed save back into the per-row fields. A manager form that arrives
+ * without every row is rejected so a truncated POST cannot save a partial page.
+ *
+ * @param array<string, mixed> $input
+ */
+function envelopeManagerSaveInput(array &$input): ?string
+{
+    $incomplete = gettext('The envelope form was incomplete. Nothing was saved.');
+    $payload = $input['envelopePayload'] ?? '';
+    if (is_string($payload) && $payload !== '') {
+        $decoded = json_decode($payload, true);
+        if (!is_array($decoded) || ($decoded['complete'] ?? false) !== true || !isset($decoded['rows']) || !is_array($decoded['rows'])) {
+            return $incomplete;
+        }
+        $input['envelopes'] = [];
+        $input['personEnvelopes'] = [];
+        $input['originalEnvelopes'] = [];
+        $input['originalPersonEnvelopes'] = [];
+        foreach ($decoded['rows'] as $row) {
+            if (!is_array($row) || !isset($row['kind'], $row['id'], $row['original'], $row['value'])) {
+                return $incomplete;
+            }
+            $id = (int) $row['id'];
+            $value = (string) $row['value'];
+            $original = (string) $row['original'];
+            if ($row['kind'] === 'person') {
+                $input['personEnvelopes'][$id] = $value;
+                $input['originalPersonEnvelopes'][$id] = $original;
+            } elseif ($row['kind'] === 'family') {
+                $input['envelopes'][$id] = $value;
+                $input['originalEnvelopes'][$id] = $original;
+            } else {
+                return $incomplete;
+            }
+        }
+        $expected = InputUtils::filterInt($input['envelopeRowCount'] ?? -1);
+        if ($expected < 0 || count($decoded['rows']) !== $expected) {
+            return $incomplete;
+        }
+
+        return null;
+    }
+
+    if (($input['envelopeForm'] ?? '') !== '1') {
+        return null;
+    }
+    $expected = InputUtils::filterInt($input['envelopeRowCount'] ?? -1);
+    $families = is_array($input['envelopes'] ?? null) ? count($input['envelopes']) : 0;
+    $people = is_array($input['personEnvelopes'] ?? null) ? count($input['personEnvelopes']) : 0;
+    if ($expected < 0 || $families + $people !== $expected) {
+        return $incomplete;
+    }
+
+    return null;
 }

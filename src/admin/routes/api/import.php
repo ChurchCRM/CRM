@@ -530,13 +530,6 @@ function csvEnvelopeRejected(CsvUnusedValues $unused, string $raw, string $probl
         $unused->add(csvCoreFieldLabels()['Envelope'], $raw, $problem);
 
         return true;
-    } catch (\Throwable $error) {
-        if (!EnvelopeService::recordChangedSinceRead($error)) {
-            throw $error;
-        }
-        $unused->add(csvCoreFieldLabels()['Envelope'], $raw, $problem);
-
-        return true;
     }
 }
 

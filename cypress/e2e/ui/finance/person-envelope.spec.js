@@ -177,6 +177,15 @@ describe("Treasurer uses a person's envelope number", () => {
         });
     });
 
+    it("hides a person's envelope number from staff without finance access", () => {
+        cy.setupPersonaSession("staff-all-but-finance");
+        cy.visit(`/people/person/${personId}`);
+        cy.contains(`Envelope #${PERSON_ENVELOPE}`).should("not.exist");
+        cy.visit(`/people/person/${personId}/edit`);
+        cy.get("#EnvID").should("not.exist");
+        cy.get("#envelope-info").should("not.exist");
+    });
+
     it("leaves Given by and the Envelope Manager unchanged while person envelopes are off", () => {
         cy.setSystemConfig("bPersonEnvelopeNumbers", "0");
         cy.visit("/finance/envelopes");

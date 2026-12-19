@@ -440,23 +440,6 @@ class EnvelopeService
      *
      * @return array{updated: int, conflicts: array{people: array<int, string>, families: array<int, string>}}
      */
-    /**
-     * True when MariaDB reports that a locked row changed after this transaction first read it.
-     */
-    public static function recordChangedSinceRead(\Throwable $error): bool
-    {
-        for ($current = $error; $current !== null; $current = $current->getPrevious()) {
-            if ((int) $current->getCode() === 1020) {
-                return true;
-            }
-            if ($current instanceof \PDOException && (int) ($current->errorInfo[1] ?? 0) === 1020) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     public static function commitAssignments(array $personEnvelopes, ?array $familyEnvelopes, bool $check, array $personOriginals = [], array $familyOriginals = []): array
     {
         $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);

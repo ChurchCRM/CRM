@@ -62,6 +62,7 @@ function personEditorStoredForm(?Person $person): array
             'membershipDate' => '', 'friendDate' => date('Y-m-d'), 'isDeceased' => false, 'dateDeceased' => '',
             'facebook' => '', 'twitter' => '', 'linkedIn' => '', 'externalId' => '',
             'envelope' => '',
+            'envelopeOriginal' => '0',
         ];
     }
 
@@ -107,6 +108,7 @@ function personEditorStoredForm(?Person $person): array
         'linkedIn' => $person->getLinkedIn() ?? '',
         'externalId' => $person->getExternalId() ?? '',
         'envelope' => ((int) ($person->getEnvelope() ?? 0)) > 0 ? (string) (int) $person->getEnvelope() : '',
+        'envelopeOriginal' => (string) (int) ($person->getEnvelope() ?? 0),
     ];
 }
 
@@ -171,6 +173,9 @@ function personEditorPostedForm(array $body, ?Person $person, array &$errors): a
         'envelope' => EnvelopeService::personEnvelopesEnabled() && array_key_exists('EnvID', $body)
             ? InputUtils::filterInt($body['EnvID'])
             : (int) ($person?->getEnvelope() ?? 0),
+        'envelopeOriginal' => array_key_exists('originalEnvID', $body)
+            ? (string) $body['originalEnvID']
+            : (string) (int) ($person?->getEnvelope() ?? 0),
     ];
 
     $dates = [
@@ -249,7 +254,16 @@ function personEditor(Request $request, Response $response, array $args): Respon
             } else {
                 $form['envelope'] = $parsed;
                 $current = (int) ($person?->getEnvelope() ?? 0);
-                if ($parsed !== $current) {
+                $original = EnvelopeService::parseEnvelope((string) ($form['envelopeOriginal'] ?? ''));
+                if ($original === null) {
+                    $errors['envelope'] = gettext('An envelope number on this page changed since it was loaded. Nothing was saved.');
+                } elseif ($parsed === $original) {
+                    // Another save changed the number after this form loaded. Keep that newer value.
+                    $form['envelope'] = $current;
+                } elseif ($current !== $original) {
+                    $errors['envelope'] = gettext('An envelope number on this page changed since it was loaded. Nothing was saved.');
+                    $form['envelope'] = (string) $body['EnvID'];
+                } elseif ($parsed !== $current) {
                     $conflict = EnvelopeService::crossConflicts([$isNew ? 0 : $personId => $parsed], null)['people'][$isNew ? 0 : $personId] ?? null;
                     if ($conflict !== null) {
                         $errors['envelope'] = $conflict;

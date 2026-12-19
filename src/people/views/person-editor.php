@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\EnvelopeService;
@@ -426,7 +427,7 @@ $gender = (int) $form['gender'];
             </div>
         </div>
     <?php } ?>
-    <?php if (EnvelopeService::personEnvelopesEnabled()) { ?>
+    <?php if (EnvelopeService::personEnvelopesEnabled() && AuthenticationManager::getCurrentUser()->isFinanceEnabled()) { ?>
     <div class="card clearfix" id="envelope-info">
         <div class="card-header d-flex align-items-center">
             <h3 class="card-title"><?= gettext('Envelope Info') ?></h3>
@@ -438,6 +439,7 @@ $gender = (int) $form['gender'];
                     <div class="input-group">
                         <span class="input-group-text"><i class="fa-solid fa-envelope-open-text"></i></span>
                         <input type="text" id="EnvID" name="EnvID" class="form-control" value="<?= InputUtils::escapeAttribute((string) $form['envelope']) ?>" inputmode="numeric" maxlength="7">
+                        <input type="hidden" name="originalEnvID" value="<?= InputUtils::escapeAttribute((string) ($form['envelopeOriginal'] ?? $form['envelope'])) ?>">
                     </div>
                     <?php if (($errors['envelope'] ?? '') !== '') { ?>
                         <span class="text-danger small" id="EnvIDError"><?= InputUtils::escapeHTML($errors['envelope']) ?></span>

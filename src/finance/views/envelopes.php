@@ -98,6 +98,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <form method="post" action="<?= $sRootPath ?>/finance/envelopes" id="envelope-form">
     <?= CSRFUtils::getTokenInputField('envelope_manager') ?>
+    <input type="hidden" name="envelopeForm" value="1">
+    <input type="hidden" name="envelopeRowCount" value="<?= count(array_filter($rows, static fn (array $row): bool => $row['kind'] !== 'person' || $canEditPersonEnvelopes)) ?>">
+    <input type="hidden" name="envelopePayload" id="envelope-payload" value="">
     <input type="hidden" name="classification" value="<?= $classificationId ?>">
     <input type="hidden" name="sortBy" value="<?= InputUtils::escapeAttribute($sortBy) ?>">
     <?php if ($showPeople): ?>
@@ -140,7 +143,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <tbody>
                     <?php foreach ($rows as $row): ?>
                     <?php $fieldName = ($row['kind'] === 'person' ? 'personEnvelopes' : 'envelopes') . '[' . (int) $row['id'] . ']'; ?>
-                    <?php $originalName = ($row['kind'] === 'person' ? 'originalPersonEnvelopes' : 'originalEnvelopes') . '[' . (int) $row['id'] . ']'; ?>
                     <?php $personFieldLocked = $row['kind'] === 'person' && !$canEditPersonEnvelopes; ?>
                     <tr>
                         <td><?= InputUtils::escapeHTML($row['label']) ?></td>
@@ -151,11 +153,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                    value="<?= InputUtils::escapeAttribute($row['envelope']) ?>"
                                    inputmode="numeric"
                                    maxlength="7"
+                                   data-envelope-row
+                                   data-kind="<?= InputUtils::escapeAttribute($row['kind']) ?>"
+                                   data-id="<?= (int) $row['id'] ?>"
+                                   data-original="<?= InputUtils::escapeAttribute($row['original']) ?>"
                                    <?= $personFieldLocked ? 'disabled' : '' ?>
                                    aria-label="<?= InputUtils::escapeAttribute($row['label']) ?>">
-                            <?php if (!$personFieldLocked): ?>
-                            <input type="hidden" name="<?= InputUtils::escapeAttribute($originalName) ?>" value="<?= InputUtils::escapeAttribute($row['original']) ?>">
-                            <?php endif; ?>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -184,5 +187,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </form>
 
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-envelope-manager.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';
