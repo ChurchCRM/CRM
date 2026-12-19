@@ -171,6 +171,9 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
             'nextDeposit'   => Deposit::getNextDeposit($depositId),
             'fundLabels'    => array_column($fundTotals, 'Name'),
             'fundData'      => array_map(static fn ($fund): float => (float) $fund['Total'], $fundTotals),
+            'history'       => (new FinanceHistoryPresenter())->presentDeposit(
+                (new FinanceAuditService())->history(FinanceAuditService::ENTITY_DEPOSIT, (string) $depositId)
+            ),
         ]);
     });
 
