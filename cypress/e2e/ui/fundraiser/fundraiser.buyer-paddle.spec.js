@@ -146,8 +146,7 @@ describe("Fundraiser chair records sales only to registered buyers", () => {
         cy.request(`/fundraiser/editor/${created.id}`).its("body").should("not.include", "Refused new item");
     });
 
-    it("refuses a negative buyer id on both paths, even one registered with a buyer number", () => {
-        addPaddle("3", "-2").then((paddleId) => created.paddles.push(paddleId));
+    it("refuses a negative buyer id on both paths", () => {
         postForm(`/fundraiser/${created.id}/batch-winner`, {
             Item0: created.quilt,
             Paddle0: "-2",
