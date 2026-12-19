@@ -1319,6 +1319,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $con->beginTransaction();
             $transaction = true;
             EnvelopeService::lockEnvelopeSettings($con);
+            $writesEnvelopes = EnvelopeService::financeMayAssignEnvelope(
+                AuthenticationManager::getCurrentUser()->isFinanceEnabled(),
+            );
 
             $people = new ImportPersonMatcher($con, withContacts: true);
             $duplicates = csvDuplicateReview($csv, $mapping, $people);
@@ -1506,20 +1509,24 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         }
                         if (!empty($data['HomePhone'])) $family->setHomePhone($data['HomePhone']);
                         if (!empty($data['Envelope'])) {
-                            $familyEnvelope = csvEnvelopeNumber($data['Envelope'], EnvelopeService::MAX_ENVELOPE);
-                            if ($familyEnvelope !== null) {
-                                $rejected = EnvelopeService::personEnvelopesEnabled()
-                                    && $familyEnvelope > 0
-                                    && csvEnvelopeRejected(
-                                        $unused,
-                                        (string) $data['Envelope'],
-                                        gettext('Already assigned to a person, so it was not imported'),
-                                        fn () => EnvelopeService::guardFamily(0, $familyEnvelope, $con),
-                                    );
-                                if ($rejected) {
-                                    $familyEnvelopeRejected = true;
-                                } else {
-                                    $family->setEnvelope($familyEnvelope);
+                            if (!$writesEnvelopes) {
+                                $familyEnvelopeRejected = true;
+                            } else {
+                                $familyEnvelope = csvEnvelopeNumber($data['Envelope'], EnvelopeService::MAX_ENVELOPE);
+                                if ($familyEnvelope !== null) {
+                                    $rejected = EnvelopeService::personEnvelopesEnabled()
+                                        && $familyEnvelope > 0
+                                        && csvEnvelopeRejected(
+                                            $unused,
+                                            (string) $data['Envelope'],
+                                            gettext('Already assigned to a person, so it was not imported'),
+                                            fn () => EnvelopeService::guardFamily(0, $familyEnvelope, $con),
+                                        );
+                                    if ($rejected) {
+                                        $familyEnvelopeRejected = true;
+                                    } else {
+                                        $family->setEnvelope($familyEnvelope);
+                                    }
                                 }
                             }
                         }
@@ -1611,54 +1618,58 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     // The person column now holds the same range as the family column.
                     $newHousehold = $family !== null && isset($createdFamilyIds[$family->getId()]);
                     $envelope = csvEnvelopeNumber($data['Envelope'], EnvelopeService::MAX_ENVELOPE);
-                    $unused->checkEnvelope(csvCoreFieldLabels()['Envelope'], $data['Envelope'], EnvelopeService::MAX_ENVELOPE);
                     $rawEnvelope = (string) $data['Envelope'];
-                    if ($newHousehold && !$familyEnvelopeRejected && $envelope !== null && $envelope > 0) {
-                        $familyNumber = (int) $family->getEnvelope();
-                        if ($familyNumber === 0) {
-                            $rejected = EnvelopeService::personEnvelopesEnabled()
-                                && csvEnvelopeRejected(
-                                    $unused,
-                                    $rawEnvelope,
-                                    gettext('Already assigned to a person, so it was not imported'),
-                                    fn () => EnvelopeService::guardFamily((int) $family->getId(), $envelope, $con),
-                                );
-                            if (!$rejected) {
-                                $family->setEnvelope($envelope);
-                                $family->save($con);
+                    if (!$writesEnvelopes) {
+                        $unused->add(csvCoreFieldLabels()['Envelope'], $rawEnvelope, gettext('Finance permission required'));
+                    } else {
+                        $unused->checkEnvelope(csvCoreFieldLabels()['Envelope'], $data['Envelope'], EnvelopeService::MAX_ENVELOPE);
+                        if ($newHousehold && !$familyEnvelopeRejected && $envelope !== null && $envelope > 0) {
+                            $familyNumber = (int) $family->getEnvelope();
+                            if ($familyNumber === 0) {
+                                $rejected = EnvelopeService::personEnvelopesEnabled()
+                                    && csvEnvelopeRejected(
+                                        $unused,
+                                        $rawEnvelope,
+                                        gettext('Already assigned to a person, so it was not imported'),
+                                        fn () => EnvelopeService::guardFamily((int) $family->getId(), $envelope, $con),
+                                    );
+                                if (!$rejected) {
+                                    $family->setEnvelope($envelope);
+                                    $family->save($con);
+                                }
+                            } elseif ($envelope !== $familyNumber) {
+                                if (!EnvelopeService::personEnvelopesEnabled()) {
+                                    $unused->add(
+                                        csvCoreFieldLabels()['Envelope'],
+                                        $rawEnvelope,
+                                        gettext('This household already has a different envelope number, so it was not imported'),
+                                    );
+                                } else {
+                                    $personId = $isNew ? 0 : (int) $person->getId();
+                                    $rejected = csvEnvelopeRejected(
+                                        $unused,
+                                        $rawEnvelope,
+                                        gettext('Already assigned to a family or another person, so it was not imported'),
+                                        fn () => EnvelopeService::guardPerson($personId, $envelope, $con),
+                                    );
+                                    if (!$rejected) {
+                                        $person->setEnvelope($envelope);
+                                    }
+                                }
                             }
-                        } elseif ($envelope !== $familyNumber) {
-                            if (!EnvelopeService::personEnvelopesEnabled()) {
-                                $unused->add(
-                                    csvCoreFieldLabels()['Envelope'],
-                                    $rawEnvelope,
-                                    gettext('This household already has a different envelope number, so it was not imported'),
-                                );
-                            } else {
-                                $personId = $isNew ? 0 : (int) $person->getId();
-                                $rejected = csvEnvelopeRejected(
+                        } elseif (!$newHousehold && $envelope !== null && ($isNew || $envelope !== 0)) {
+                            $personId = $isNew ? 0 : (int) $person->getId();
+                            $rejected = EnvelopeService::personEnvelopesEnabled()
+                                && $envelope > 0
+                                && csvEnvelopeRejected(
                                     $unused,
                                     $rawEnvelope,
                                     gettext('Already assigned to a family or another person, so it was not imported'),
                                     fn () => EnvelopeService::guardPerson($personId, $envelope, $con),
                                 );
-                                if (!$rejected) {
-                                    $person->setEnvelope($envelope);
-                                }
+                            if (!$rejected) {
+                                $person->setEnvelope($envelope);
                             }
-                        }
-                    } elseif (!$newHousehold && $envelope !== null && ($isNew || $envelope !== 0)) {
-                        $personId = $isNew ? 0 : (int) $person->getId();
-                        $rejected = EnvelopeService::personEnvelopesEnabled()
-                            && $envelope > 0
-                            && csvEnvelopeRejected(
-                                $unused,
-                                $rawEnvelope,
-                                gettext('Already assigned to a family or another person, so it was not imported'),
-                                fn () => EnvelopeService::guardPerson($personId, $envelope, $con),
-                            );
-                        if (!$rejected) {
-                            $person->setEnvelope($envelope);
                         }
                     }
                 }

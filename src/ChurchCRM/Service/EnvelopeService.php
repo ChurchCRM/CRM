@@ -124,6 +124,20 @@ class EnvelopeService
         return $writesEnvelope && $enabled && $envelope > 0;
     }
 
+    public static function financeMayAssignEnvelope(bool $financeEnabled): bool
+    {
+        return $financeEnabled;
+    }
+
+    public static function demoPersonEnvelopeAfterConflict(?int $wanted, bool $conflict): ?int
+    {
+        if ($wanted === null || $wanted <= 0 || !$conflict) {
+            return $wanted;
+        }
+
+        return 0;
+    }
+
     /**
      * @param list<int|string|null> $familyNumbers
      * @param list<int|string|null> $personNumbers

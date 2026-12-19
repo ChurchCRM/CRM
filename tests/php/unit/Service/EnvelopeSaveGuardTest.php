@@ -61,6 +61,9 @@ Assert::false(EnvelopeService::shouldGuardPersonEnvelope(false, true, 8801), 'an
 Assert::true(EnvelopeService::shouldGuardPersonEnvelope(true, true, 8801));
 Assert::false(EnvelopeService::shouldGuardPersonEnvelope(true, false, 8801));
 
+Assert::true(EnvelopeService::financeMayAssignEnvelope(true));
+Assert::false(EnvelopeService::financeMayAssignEnvelope(false), 'envelope assignment requires Finance permission');
+
 $reserved = EnvelopeService::reservedEnvelopeNumbers([100, 0, 102], [101, null, 0], true);
 Assert::true(isset($reserved[100]) && isset($reserved[101]) && isset($reserved[102]));
 Assert::false(isset($reserved[103]));
@@ -76,3 +79,6 @@ Assert::null(EnvelopeService::demoPersonEnvelope(1010, [1010, null], true), 'a d
 Assert::same(1010, EnvelopeService::demoPersonEnvelope(1010, [1010], false));
 Assert::same(1010, EnvelopeService::demoPersonEnvelope(1010, [2020], true));
 Assert::same(1010, EnvelopeService::demoPersonEnvelope(1010, [], true));
+Assert::same(0, EnvelopeService::demoPersonEnvelopeAfterConflict(1010, true), 'a demo person stays unnumbered when the locked check finds a collision');
+Assert::same(1010, EnvelopeService::demoPersonEnvelopeAfterConflict(1010, false));
+Assert::null(EnvelopeService::demoPersonEnvelopeAfterConflict(null, true));

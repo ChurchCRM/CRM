@@ -48,6 +48,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerTeam;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\FundRaiserTableMap;
 use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Map\VolunteerMinistryTableMap;
 use ChurchCRM\Portal\Auth\DemoMemberSignIn;
 use ChurchCRM\Portal\PortalCalendarService;
@@ -424,21 +425,7 @@ class DemoDataService
                         $person->setHomePhone($m['phone'] ?? null);
                         $person->setCellPhone($m['cellPhone'] ?? null);
                         $person->setMembershipDate($m['membershipDate'] ?? null);
-                        $personEnvelope = $m['envelope'] ?? null;
-                        $heldNumbers = [];
-                        if (EnvelopeService::personEnvelopesEnabled() && (int) $personEnvelope > 0) {
-                            if (FamilyQuery::create()->filterByEnvelope((int) $personEnvelope)->exists()) {
-                                $heldNumbers[] = (int) $personEnvelope;
-                            }
-                            if (PersonQuery::create()->filterByEnvelope((int) $personEnvelope)->exists()) {
-                                $heldNumbers[] = (int) $personEnvelope;
-                            }
-                        }
-                        $person->setEnvelope(EnvelopeService::demoPersonEnvelope(
-                            $personEnvelope === null ? null : (int) $personEnvelope,
-                            $heldNumbers,
-                            EnvelopeService::personEnvelopesEnabled(),
-                        ));
+                        $wantedEnvelope = ($m['envelope'] ?? null) === null ? null : (int) $m['envelope'];
                         if (!empty($m['hideAge'])) {
                             $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                         }
@@ -451,7 +438,7 @@ class DemoDataService
                         }
                         $this->applyDemoPersonStatus($person, $m, $today);
                         $this->applyDemoGrade($person, $schoolYearStart);
-                        $person->save();
+                        $this->saveDemoPerson($person, $wantedEnvelope);
                         $this->personMap[$person->getId()] = $person;
                         $this->importResult['imported']['people']++;
 
@@ -631,6 +618,33 @@ class DemoDataService
             $record->setExternalId($externalId);
             $record->save();
         }
+    }
+
+    private function saveDemoPerson(Person $person, ?int $wantedEnvelope): void
+    {
+        if ($wantedEnvelope === null || $wantedEnvelope <= 0) {
+            $person->setEnvelope($wantedEnvelope);
+            $person->save();
+
+            return;
+        }
+
+        $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($person, $wantedEnvelope, $con): void {
+            $assigned = $wantedEnvelope;
+            EnvelopeService::lockEnvelopeSettings($con);
+            if (EnvelopeService::personEnvelopesEnabled()) {
+                $conflict = false;
+                try {
+                    EnvelopeService::guardPerson(0, $wantedEnvelope, $con);
+                } catch (\InvalidArgumentException) {
+                    $conflict = true;
+                }
+                $assigned = EnvelopeService::demoPersonEnvelopeAfterConflict($wantedEnvelope, $conflict);
+            }
+            $person->setEnvelope($assigned);
+            $person->save($con);
+        });
     }
 
     private function importDemoFamily(array $famData, DateTimeImmutable $today, bool $firstFamily): Family
