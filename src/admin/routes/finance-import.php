@@ -169,10 +169,11 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             return $response->withStatus(303)->withHeader('Location', $url . '/summary/' . $summaryId);
                         }
                         $requested = financeImportChoices($body, 'include');
-                        $draft['overrides'] = array_intersect_key($draft['preview']['matches'] ?? [], $requested);
-                        $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], reviewed: $draft['reviewed'] ?? []);
-                        $draft['overrides'] = array_intersect_key($draft['overrides'], array_flip($draft['preview']['included']));
-                        $draft['reviewed'] = $draft['preview']['matches'] + ($draft['reviewed'] ?? []);
+                        $overrides = array_intersect_key($draft['preview']['matches'] ?? [], $requested);
+                        $preview = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $overrides, reviewed: $draft['reviewed'] ?? []);
+                        $draft['preview'] = $preview;
+                        $draft['overrides'] = array_intersect_key($overrides, array_flip($preview['included']));
+                        $draft['reviewed'] = $preview['matches'] + ($draft['reviewed'] ?? []);
                         break;
                 }
             }
@@ -214,7 +215,7 @@ function renderFinanceImport(Response $response, array $args): Response
         'sPageSubtitle' => gettext('Bring in pledges or giving history after your families are in ChurchCRM.'),
         'aBreadcrumbs' => importFlowBreadcrumbs(gettext('Import Finance Records')),
         'step' => $step,
-        'families' => $step === 4 ? array_column($service->families(), null, 'Id') : [],
+        'families' => in_array($step, [4, 6], true) ? array_column($service->families(), null, 'Id') : [],
         'fundOptions' => $step === 5 ? DonationFundQuery::create()->orderByName()->select(['Id', 'Name'])->find()->getData() : [],
         ...$args,
     ]);

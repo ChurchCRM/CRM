@@ -392,11 +392,12 @@ $revision = $draft['revision'] ?? '';
                             <p><?= gettext('These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.') ?></p>
                             <div class="table-responsive">
                                 <table class="table table-vcenter" id="finance-duplicates">
-                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th class="d-none d-md-table-cell"><?= gettext('Family') ?></th><th><?= gettext('Date') ?></th><th class="text-end"><?= gettext('Amount') ?></th><th><?= gettext('Reason') ?></th><th><?= gettext('Include') ?></th></tr></thead>
+                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th class="d-none d-md-table-cell"><?= gettext('Matched Family') ?></th><th><?= gettext('Date') ?></th><th class="text-end"><?= gettext('Amount') ?></th><th><?= gettext('Reason') ?></th><th><?= gettext('Include') ?></th></tr></thead>
                                     <tbody>
                                         <?php foreach ($result['duplicates'] as $number): ?>
                                             <?php
                                             $record = $draft['records'][$number];
+                                            $familyName = (string) ($families[$draft['resolved'][$number]]['Name'] ?? '');
                                             $match = $result['matches'][$number] ?? ['reason' => 'duplicate', 'record' => 0];
                                             $checkText = static fn (array $check): string => $check['record'] > 0
                                                 ? sprintf(gettext('Check %1$d is also on CSV record %2$d.'), $record['check'], $check['record'])
@@ -412,7 +413,11 @@ $revision = $draft['revision'] ?? '';
                                             ?>
                                             <tr data-reason="<?= $attr($match['reason']) ?>">
                                                 <th scope="row"><?= $number ?></th>
-                                                <td class="d-none d-md-table-cell"><?= $escape($record['family']) ?></td>
+                                                <td class="d-none d-md-table-cell"><?= $escape($familyName) ?>
+                                                    <?php if (mb_strtolower(trim((string) $record['family'])) !== mb_strtolower($familyName)): ?>
+                                                        <div class="text-secondary small"><?= $escape(gettext('Family match value') . ': ' . $record['family']) ?></div>
+                                                    <?php endif; ?>
+                                                </td>
                                                 <td><?= $escape(DateTimeUtils::formatDate($record['date'])) ?></td>
                                                 <td class="text-end"><?= $escape(CurrencyFormatter::format($record['cents'] / 100)) ?></td>
                                                 <td><?= $escape($reasonText) ?></td>

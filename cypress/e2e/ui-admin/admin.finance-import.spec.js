@@ -354,6 +354,7 @@ describe("Admin finance CSV import", () => {
         cy.get("#finance-fund-0").select("1");
         submit();
         cy.get("#finance-duplicates tbody tr").should("have.attr", "data-reason", "duplicateCheck");
+        cy.get("#finance-duplicates tbody td").first().should("contain.text", "Hart").find(".text-secondary").should("not.exist");
         cy.get('#finance-duplicates input[name="include[2]"]').check();
         submit("preview");
         count("imported", 1);
