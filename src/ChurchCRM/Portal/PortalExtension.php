@@ -258,8 +258,8 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
         );
         // A demo install ends on the two ways to a real one.
         $exits = InstallSetupService::isDemoDataLoaded() ? [
-            ['label' => gettext('Start your own install'), 'url' => SystemURLs::attributed('https://docs.churchcrm.io/installation', 'first_walk')],
-            ['label' => gettext('Bring your data over'), 'url' => SystemURLs::attributed('https://docs.churchcrm.io/user-guide/data-import', 'first_walk')],
+            ['label' => gettext('Start your own install'), 'url' => 'https://docs.churchcrm.io/installation'],
+            ['label' => gettext('Bring your data over'), 'url' => 'https://docs.churchcrm.io/user-guide/data-import'],
         ] : null;
         $total = count($steps) + ($exits === null ? 0 : 1);
         $current = FirstWalkService::currentStep(FirstWalkService::stateForPerson(PortalContext::principal()->personId), $total);

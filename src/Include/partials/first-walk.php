@@ -61,14 +61,14 @@ $firstWalkTotal = count($firstWalk['steps']) + ($firstWalkDemo ? 1 : 0);
       <div class="text-secondary small mb-1"><?= InputUtils::escapeHTML(sprintf(gettext('Step %1$d of %2$d'), $firstWalkIndex + 1, $firstWalkTotal)) ?></div>
       <h4 class="mb-1"><?= gettext('Ready for your church') ?></h4>
       <div class="btn-list">
-        <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/installation', 'first_walk')) ?>"><?= gettext('Start your own install') ?></a>
-        <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/user-guide/data-import', 'first_walk')) ?>"><?= gettext('Bring your data over') ?></a>
+        <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute('https://docs.churchcrm.io/installation') ?>"><?= gettext('Start your own install') ?></a>
+        <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute('https://docs.churchcrm.io/user-guide/data-import') ?>"><?= gettext('Bring your data over') ?></a>
       </div>
     </div>
     <?php endif; ?>
   </div>
   <div class="offcanvas-body flex-grow-0 border-top text-secondary small">
-    <i class="fa-solid fa-book me-1" aria-hidden="true"></i><a href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/user-guide', 'first_walk')) ?>" target="_blank" rel="noopener"><?= gettext('Read the user guide') ?></a>
+    <i class="fa-solid fa-book me-1" aria-hidden="true"></i><a href="<?= InputUtils::escapeAttribute('https://docs.churchcrm.io/user-guide') ?>" target="_blank" rel="noopener"><?= gettext('Read the user guide') ?></a>
     <span class="d-block mt-1"><?= gettext('Reopen this tour any time from the Help menu.') ?></span>
   </div>
   <div class="p-3 border-top d-flex justify-content-between gap-2">
