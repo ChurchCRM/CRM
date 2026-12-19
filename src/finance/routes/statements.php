@@ -17,7 +17,7 @@ $app->get('/statements/settings', function (Request $request, Response $response
         ]],
         'statementTax' => [gettext('Charity on receipts'), 'fa-solid fa-building-columns', [
             'sCharityLegalName', 'sCharityRegisteredAddress', 'sCharityRegistrationNumber',
-            'sReceiptIssueLocality', 'sReceiptClosing',
+            'sReceiptIssueLocality', 'sReceiptClosing', 'iCanadianReceiptPageSize',
         ]],
         'statementOutput' => [gettext('PDF Output'), 'fa-solid fa-file-pdf', [
             'iPDFOutputType',
@@ -36,6 +36,7 @@ $app->get('/statements/settings', function (Request $request, Response $response
         'sCharityRegistrationNumber' => gettext('Charity Registration Number'),
         'sReceiptIssueLocality' => gettext('Receipt Issue Locality'),
         'sReceiptClosing' => gettext('Receipt Closing'),
+        'iCanadianReceiptPageSize' => gettext('Families per Receipt Page'),
         'iPDFOutputType' => gettext('PDF Handling'),
     ];
     $help = [
@@ -48,6 +49,7 @@ $app->get('/statements/settings', function (Request $request, Response $response
         'sCharityRegistrationNumber' => gettext('The charity registration number printed on official receipts. Blank uses the Tax ID on Church Info.'),
         'sReceiptIssueLocality' => gettext('The place where receipts are issued. Blank uses the city on Church Info.'),
         'sReceiptClosing' => gettext('The closing phrase above the signer, for example Sincerely.'),
+        'iCanadianReceiptPageSize' => gettext('Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.'),
     ];
 
     $sections = [];
