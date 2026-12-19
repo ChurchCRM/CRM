@@ -218,7 +218,7 @@ jobs:
       - name: Checkout the readme
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: docker/DOCKERHUB-README.md
+          sparse-checkout: docker
           persist-credentials: false
 
       # An older release republished by hand must not overwrite the
