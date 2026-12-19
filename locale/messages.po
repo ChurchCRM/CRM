@@ -24750,3 +24750,6 @@ msgstr ""
 
 msgid "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank."
 msgstr ""
+
+msgid "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared."
+msgstr ""

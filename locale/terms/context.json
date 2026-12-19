@@ -1,4 +1,7 @@
 {
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:1171"
+  ],
   "Bank Transfer": [
     "src/ChurchCRM/Portal/PortalGivingHistoryService.php:199",
     "src/ChurchCRM/Service/AdvancedDepositService.php:280",
@@ -12,11 +15,12 @@
     "webpack/finance-deposit-editor.js:64"
   ],
   "Transfer Reference": [
-    "src/ChurchCRM/view/FinanceHistoryPresenter.php:156",
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:161",
     "src/finance/views/pledges/detail.php:122",
     "src/finance/views/pledges/editor.php:157"
   ],
   "Transfer reference must be 255 characters or fewer.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:175",
     "src/ChurchCRM/Service/PledgeWriter.php:321"
   ]
 }
