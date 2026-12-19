@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "चूँकि यह एक नया इंस्टॉलेशन है, पुनर्स्थापना बस आपका बैकअप डेटा लोड करेगी।",
   "Start Fresh": "नए सिरे से शुरू करें",
   "Start Over": "फिर से शुरू करें",
-  "Step 1 — Upload CSV File": "चरण 1 — CSV फ़ाइल अपलोड करें",
-  "Step 2 — Map Columns": "चरण 2 — कॉलम मैप करें",
   "Supports backups from ChurchCRM and ChurchInfo.": "ChurchCRM और ChurchInfo से बैकअप का समर्थन करता है।",
   "System diagnostic information and configuration": "सिस्टम निदान जानकारी और कॉन्फ़िगरेशन",
   "Tags": "टैग",

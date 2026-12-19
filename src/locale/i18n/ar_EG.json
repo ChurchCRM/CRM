@@ -2076,8 +2076,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "نظرا لأن هذا تثبيت جديد، فإن الاستعادة ستحمل ببساطة بيانات النسخة الاحتياطية الخاصة بك.",
   "Start Fresh": "ابدأ من جديد",
   "Start Over": "ابدأ من جديد",
-  "Step 1 — Upload CSV File": "الخطوة 1 — تحميل ملف CSV",
-  "Step 2 — Map Columns": "الخطوة 2 — عمود الخريطة",
   "Supports backups from ChurchCRM and ChurchInfo.": "يدعم النسخ الاحتياطية من ChurchCRM و ChurchInfo.",
   "System diagnostic information and configuration": "معلومات التشخيص النظامي والتكوين",
   "Tags": "الوسوم",

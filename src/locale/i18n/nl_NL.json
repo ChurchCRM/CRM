@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Aangezien dit een nieuwe installatie is, worden uw back-upgegevens eenvoudig geladen.",
   "Start Fresh": "Opnieuw beginnen",
   "Start Over": "Opnieuw starten",
-  "Step 1 — Upload CSV File": "Stap 1 — CSV-bestand uploaden",
-  "Step 2 — Map Columns": "Stap 2 — Kolommen koppelen",
   "Supports backups from ChurchCRM and ChurchInfo.": "Ondersteunt back-ups van ChurchCRM en ChurchInfo.",
   "System diagnostic information and configuration": "Systeemdiagnostische informatie en configuratie",
   "Tags": "Labels",

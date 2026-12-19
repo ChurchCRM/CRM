@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "מכיוון שזו התקנה חדשה, השחזור פשוט יטען את נתוני הגיבוי שלכם.",
   "Start Fresh": "התחלה מחדש",
   "Start Over": "התחלה מחדש",
-  "Step 1 — Upload CSV File": "שלב 1 — העלאת קובץ CSV",
-  "Step 2 — Map Columns": "שלב 2 — מיפוי עמודות",
   "Supports backups from ChurchCRM and ChurchInfo.": "תומך בגיבויים מ-ChurchCRM ו-ChurchInfo.",
   "System diagnostic information and configuration": "מידע אבחוני ותצורת מערכת",
   "Tags": "תגיות",

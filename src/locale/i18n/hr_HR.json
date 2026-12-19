@@ -2049,8 +2049,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Budući da je ovo svježa instalacija, obnavljanje će jednostavno učitati vaše podatke iz sigurnosne kopije.",
   "Start Fresh": "Počnite ispočetka",
   "Start Over": "Počnite iznova",
-  "Step 1 — Upload CSV File": "Korak 1 — Učitajte CSV datoteku",
-  "Step 2 — Map Columns": "Korak 2 — Mapirajte stupce",
   "Supports backups from ChurchCRM and ChurchInfo.": "Podržava sigurnosne kopije iz ChurchCRM-a i ChurchInfo-a.",
   "System diagnostic information and configuration": "Sistemske dijagnostičke informacije i konfiguracija",
   "Tags": "Oznake",

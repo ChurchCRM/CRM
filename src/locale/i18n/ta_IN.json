@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "இது ஒரு புதிய நிறுவல் என்பதால், மீட்டெடுப்பது உங்கள் காப்புப் பிரதி தரவை ஏற்றும்.",
   "Start Fresh": "புதிதாகத் தொடங்கு",
   "Start Over": "மீண்டும் தொடங்கு",
-  "Step 1 — Upload CSV File": "படி 1 — CSV கோப்பைப் பதிவேற்று",
-  "Step 2 — Map Columns": "படி 2 — நெடுவரிசைகளை வரைபடமிடு",
   "Supports backups from ChurchCRM and ChurchInfo.": "ChurchCRM மற்றும் ChurchInfo இலிருந்து காப்புப் பிரதிகளை ஆதரிக்கிறது.",
   "System diagnostic information and configuration": "கணினி கண்டறிதல் தகவல் மற்றும் கட்டமைப்பு",
   "Tags": "குறிச்சொற்கள்",

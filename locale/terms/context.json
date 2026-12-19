@@ -1,4 +1,17 @@
 {
+  "Add Many": [
+    "src/people/views/property-list.php:44",
+    "src/people/views/property-list.php:136"
+  ],
+  "Add Properties": [
+    "src/people/views/property-list.php:156"
+  ],
+  "Blank lines and names already on this list are skipped.": [
+    "src/people/views/property-list.php:151"
+  ],
+  "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": [
+    "src/finance/routes/statements.php:52"
+  ],
   "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": [
     "src/ChurchCRM/Service/FinanceImportCsv.php:35"
   ],
@@ -14,8 +27,23 @@
   "Enter an amount up to %1$s with up to two decimal places, using %2$s as the decimal separator.": [
     "src/ChurchCRM/Service/FinanceImportCsv.php:229"
   ],
+  "Families are reviewed and issued %d per page. Issue this page before you change pages: answers on this page are not kept.": [
+    "src/finance/views/reports/giving-statements.php:77"
+  ],
+  "Families per Receipt Page": [
+    "src/finance/routes/statements.php:39"
+  ],
+  "Gifts now total %1$s, but receipt No. %2$s covers %3$s. To add or correct gifts, replace that receipt from the receipt register.": [
+    "src/finance/views/reports/giving-statements.php:86"
+  ],
   "Gifts with a zero amount": [
     "src/ChurchCRM/Service/ImportBatchService.php:287"
+  ],
+  "How many families one page of the Canadian receipt review holds, from 1 to 100.": [
+    "src/ChurchCRM/dto/SystemConfig.php:215"
+  ],
+  "If you have any questions or corrections for this statement, please contact the church office.": [
+    "src/ChurchCRM/dto/SystemConfig.php:550"
   ],
   "No classification with this name": [
     "src/admin/routes/api/import.php:1676"
@@ -56,23 +84,35 @@
   "Not a Yes or No value": [
     "src/admin/routes/api/import.php:1487"
   ],
+  "Properties created: %1$d. Lines skipped: %2$d": [
+    "src/admin/routes/api/system/property-definitions.php:52"
+  ],
+  "Property names, one per line": [
+    "src/people/views/property-list.php:149"
+  ],
   "Refund or negative amount": [
-    "src/admin/views/finance-import.php:404"
+    "src/admin/views/finance-import.php:412"
   ],
   "Refunds and negative amounts": [
     "src/ChurchCRM/Service/ImportBatchService.php:286"
   ],
+  "Review Next Families": [
+    "src/finance/views/receipts/issued.php:51"
+  ],
   "Select how the export writes cents. Refunds, negative amounts and zero amounts are listed as skipped in the preview.": [
-    "src/admin/views/finance-import.php:144"
+    "src/admin/views/finance-import.php:152"
   ],
   "Showing the first %1$d of %2$d.": [
     "src/admin/views/import-batches.php:98"
+  ],
+  "Thank you for your help in making a difference. We greatly appreciate your gift!": [
+    "src/ChurchCRM/dto/SystemConfig.php:549"
   ],
   "The person is not in a family": [
     "src/admin/routes/api/import.php:1697"
   ],
   "These values were not imported. Correct them in your file, then import the corrected rows again.": [
-    "src/admin/views/csv-import.php:225",
+    "src/admin/views/csv-import.php:233",
     "src/admin/views/import-batches.php:96"
   ],
   "This import could not use {{count}} values from the file. They are listed below.": [
@@ -85,14 +125,20 @@
   "This import could not use 1 value from the file. It is listed below.": [
     "webpack/csv-import.js:464"
   ],
+  "This letter shows our record of your contributions for": [
+    "src/ChurchCRM/dto/SystemConfig.php:548"
+  ],
+  "Unknown record type": [
+    "src/admin/routes/api/system/property-definitions.php:42"
+  ],
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": [
     "src/ChurchCRM/Service/FinanceImportCsv.php:34"
   ],
   "Values Not Imported": [
-    "src/admin/views/csv-import.php:224",
+    "src/admin/views/csv-import.php:232",
     "src/admin/views/import-batches.php:93"
   ],
   "Zero amount": [
-    "src/admin/views/finance-import.php:405"
+    "src/admin/views/finance-import.php:413"
   ]
 }

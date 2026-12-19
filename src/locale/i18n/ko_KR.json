@@ -2031,8 +2031,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "새로 설치된 상태이므로, 복원 시 백업 데이터가 단순히 로드됩니다.",
   "Start Fresh": "새로 시작",
   "Start Over": "처음부터 다시",
-  "Step 1 — Upload CSV File": "1단계 — CSV 파일 업로드",
-  "Step 2 — Map Columns": "2단계 — 열 매핑",
   "Supports backups from ChurchCRM and ChurchInfo.": "ChurchCRM 및 ChurchInfo 백업을 지원합니다.",
   "System diagnostic information and configuration": "시스템 진단 정보 및 구성",
   "Tags": "태그",

@@ -2031,8 +2031,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "由於這是全新安裝，還原操作將直接載入您的備份資料。",
   "Start Fresh": "全新開始",
   "Start Over": "重新開始",
-  "Step 1 — Upload CSV File": "步驟 1 ——上傳 CSV 檔案",
-  "Step 2 — Map Columns": "步驟 2 ——對應欄位",
   "Supports backups from ChurchCRM and ChurchInfo.": "支援來自 ChurchCRM 和 ChurchInfo 的備份。",
   "System diagnostic information and configuration": "系統診斷資訊和設定",
   "Tags": "標籤",

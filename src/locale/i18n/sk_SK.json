@@ -2058,8 +2058,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Keďže ide o novú inštaláciu, obnova jednoducho načíta vaše záložné dáta.",
   "Start Fresh": "Začať odznova",
   "Start Over": "Začať znova",
-  "Step 1 — Upload CSV File": "Krok 1 — Nahrať súbor CSV",
-  "Step 2 — Map Columns": "Krok 2 — Mapovať stĺpce",
   "Supports backups from ChurchCRM and ChurchInfo.": "Podporuje zálohy z ChurchCRM a ChurchInfo.",
   "System diagnostic information and configuration": "Diagnostické informácie a konfigurácia systému",
   "Tags": "Štítky",

@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Kwa kuwa hii ni usakinishaji mpya, kurejesha kutapakia tu data yako ya nakala.",
   "Start Fresh": "Anza Upya",
   "Start Over": "Anza Tena",
-  "Step 1 — Upload CSV File": "Hatua ya 1 — Pakia Faili ya CSV",
-  "Step 2 — Map Columns": "Hatua ya 2 — Oanisha Safu",
   "Supports backups from ChurchCRM and ChurchInfo.": "Inasaidia nakala kutoka ChurchCRM na ChurchInfo.",
   "System diagnostic information and configuration": "Taarifa za uchunguzi wa mfumo na usanidi",
   "Tags": "Lebo",

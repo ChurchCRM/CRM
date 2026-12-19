@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Δεδομένου ότι αυτή είναι νέα εγκατάσταση, η επαναφορά θα φορτώσει απλώς τα δεδομένα του αντιγράφου ασφαλείας.",
   "Start Fresh": "Νέα αρχή",
   "Start Over": "Ξανά από την αρχή",
-  "Step 1 — Upload CSV File": "Βήμα 1 — Μεταφόρτωση αρχείου CSV",
-  "Step 2 — Map Columns": "Βήμα 2 — Αντιστοίχιση στηλών",
   "Supports backups from ChurchCRM and ChurchInfo.": "Υποστηρίζει αντίγραφα ασφαλείας από ChurchCRM και ChurchInfo.",
   "System diagnostic information and configuration": "Διαγνωστικές πληροφορίες και ρυθμίσεις συστήματος",
   "Tags": "Ετικέτες",

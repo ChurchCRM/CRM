@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Dahil ito ay isang bagong installation, ang pag-restore ay mag-lo-load lamang ng iyong backup na datos.",
   "Start Fresh": "Magsimulang Muli",
   "Start Over": "Magsimulang Muli",
-  "Step 1 — Upload CSV File": "Hakbang 1 — Mag-upload ng CSV File",
-  "Step 2 — Map Columns": "Hakbang 2 — I-mapa ang mga Kolumna",
   "Supports backups from ChurchCRM and ChurchInfo.": "Sinusuportahan ang mga backup mula sa ChurchCRM at ChurchInfo.",
   "System diagnostic information and configuration": "Impormasyon ng diagnostic ng sistema at konfigurasyong",
   "Tags": "Mga Tag",
