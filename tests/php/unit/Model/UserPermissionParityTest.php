@@ -6,12 +6,12 @@ declare(strict_types=1);
  * Compares RBAC predicates with the recorded V1 answers.
  */
 
+use ChurchCRM\Authorization\BuiltinRoles;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Map\RoleTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserRoleTableMap;
 use ChurchCRM\model\ChurchCRM\Map\VolunteerScopeTableMap;
 use ChurchCRM\model\ChurchCRM\User;
-use ChurchCRM\model\ChurchCRM\UserConfig;
 use ChurchCRM\Portal\Auth\PortalMemberUser;
 use Propel\Runtime\Adapter\Pdo\SqliteAdapter;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
@@ -53,6 +53,20 @@ const SECURITY_NAMES = [
 
 const OTHER_PERSON_ID = 1;
 
+const SWITCH_ROLES = [
+    'AddRecords' => 'people.add',
+    'EditRecords' => 'people.edit',
+    'DeleteRecords' => 'people.delete',
+    'ManageGroups' => 'groups.manage',
+    'Finance' => 'finance',
+    'ManageFundraisers' => 'fundraisers.manage',
+    'ManageMinistries' => 'ministries.manage-all',
+    'ManageMyMinistries' => 'ministries.manage-mine',
+    'Notes' => 'notes',
+    'AddEvent' => 'events.add',
+    'Email' => 'email',
+];
+
 $snapshotPath = __DIR__ . '/fixtures/v1-permission-answers.json';
 $actual = recordFixtures();
 
@@ -88,14 +102,9 @@ foreach ($actual as $index => $fixture) {
 
 applyModules(['bEnabledFinance' => true]);
 $connection = Propel::getConnection('default');
-$connection->exec("CREATE TABLE version_ver (ver_ID INTEGER, ver_version TEXT)");
-$connection->exec("INSERT INTO version_ver VALUES (1, '7.8.8')");
-$connection->exec("CREATE TABLE role_rol (rol_ID INTEGER, rol_Key TEXT, rol_Kind TEXT)");
-$connection->exec("INSERT INTO role_rol VALUES (1, 'administrator', 'builtin'), (2, 'people.edit', 'builtin')");
-$connection->exec("CREATE TABLE user_role_uro (uro_usr_ID INTEGER, uro_rol_ID INTEGER)");
-$connection->exec("INSERT INTO user_role_uro VALUES (100, 1), (101, 1), (101, 2)");
+$connection->exec('INSERT INTO user_role_uro VALUES (100, ' . roleId('administrator') . '), (101, ' . roleId('administrator') . '), (101, ' . roleId('people.edit') . ')');
 
-$coreAdmin = (new User())->setPersonId(100)->setAdmin(true)->setIsOwner(false)->setFinance(true);
+$coreAdmin = (new User())->setPersonId(100)->setIsOwner(false);
 $coreAdmin->setNew(false);
 Assert::true($coreAdmin->isAdmin());
 Assert::false($coreAdmin->isFinanceEnabled());
@@ -215,19 +224,20 @@ function record(array $spec, int $personId): array
         ? PortalMemberUser::forPerson($personId)
         : (new User())->setPersonId($personId);
 
-    $user->setAdmin($spec['admin']);
-    $on = array_flip($spec['switches']);
-    $user->setAddRecords(isset($on['AddRecords']));
-    $user->setEditRecords(isset($on['EditRecords']));
-    $user->setDeleteRecords(isset($on['DeleteRecords']));
-    $user->setManageGroups(isset($on['ManageGroups']));
-    $user->setFinance(isset($on['Finance']));
-    $user->setManageFundraisers(isset($on['ManageFundraisers']));
-    $user->setManageMinistries(isset($on['ManageMinistries']));
-    $user->setManageMyMinistries(isset($on['ManageMyMinistries']));
-    $user->setNotes(isset($on['Notes']));
-    $user->addUserConfig(permissionRow('bAddEvent', isset($on['AddEvent'])));
-    $user->addUserConfig(permissionRow('bEmailMailto', isset($on['Email'])));
+    if ($spec['principal'] !== 'portal') {
+        $connection = Propel::getConnection('default');
+        $connection->prepare('DELETE FROM user_role_uro WHERE uro_usr_ID = ?')->execute([$personId]);
+        $insert = $connection->prepare('INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID) VALUES (?, ?)');
+        if ($spec['admin']) {
+            $insert->execute([$personId, roleId(BuiltinRoles::LEGACY_ADMINISTRATOR)]);
+        }
+        foreach ($spec['switches'] as $switch) {
+            $insert->execute([$personId, roleId(SWITCH_ROLES[$switch])]);
+        }
+        // IsOwner is lazy. Setting it keeps getIsOwner() off the database.
+        $user->setIsOwner(false);
+        $user->setNew(false);
+    }
 
     $security = [];
     foreach (SECURITY_NAMES as $name) {
@@ -268,13 +278,18 @@ function record(array $spec, int $personId): array
     return $spec;
 }
 
-function permissionRow(string $name, bool $granted): UserConfig
+function roleId(string $key): int
 {
-    $row = new UserConfig();
-    $row->setName($name);
-    $row->setPermission($granted ? 'TRUE' : 'FALSE');
+    static $ids = null;
+    if ($ids === null) {
+        $ids = [];
+        $n = 1;
+        foreach (array_keys(BuiltinRoles::all()) as $role) {
+            $ids[$role] = $n++;
+        }
+    }
 
-    return $row;
+    return $ids[$key];
 }
 
 /**
@@ -322,7 +337,29 @@ function prepareScopeStore(): void
         'default' => [RoleTableMap::class, UserRoleTableMap::class, VolunteerScopeTableMap::class],
     ]);
 
-    Propel::getConnection('default')->exec(
+    $connection = Propel::getConnection('default');
+    $connection->exec('CREATE TABLE version_ver (ver_ID INTEGER, ver_version TEXT)');
+    $connection->exec("INSERT INTO version_ver VALUES (1, '7.9.1')");
+    $connection->exec('CREATE TABLE role_rol (rol_ID INTEGER, rol_Key TEXT, rol_Kind TEXT)');
+    $connection->exec('CREATE TABLE user_role_uro (uro_usr_ID INTEGER, uro_rol_ID INTEGER)');
+    $connection->exec(
+        'CREATE TABLE userconfig_ucfg (
+            ucfg_per_id INTEGER,
+            ucfg_id INTEGER,
+            ucfg_name TEXT,
+            ucfg_value TEXT,
+            ucfg_type TEXT,
+            ucfg_tooltip TEXT,
+            ucfg_permission TEXT,
+            ucfg_cat TEXT
+        )',
+    );
+    $insertRole = $connection->prepare('INSERT INTO role_rol (rol_ID, rol_Key, rol_Kind) VALUES (?, ?, \'builtin\')');
+    foreach (array_keys(BuiltinRoles::all()) as $role) {
+        $insertRole->execute([roleId($role), $role]);
+    }
+
+    $connection->exec(
         'CREATE TABLE volunteer_scope_vscp (
             vscp_ID INTEGER PRIMARY KEY AUTOINCREMENT,
             vscp_per_ID INTEGER NOT NULL,

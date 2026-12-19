@@ -16,6 +16,7 @@ use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\UserService;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Slim\Middleware\Request\Auth\DeleteRecordRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
@@ -314,6 +315,10 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         if ($currentStatus && $newStatus === false && (new UserService())->isLastSignInCapableAdmin((int) $person->getId())) {
             return SlimUtils::renderErrorJSON($response, gettext("Can't set the only administrator who can sign in inactive"), [], 403);
+        }
+        if ($currentStatus && $newStatus === false
+            && UserQuery::create()->filterByPersonId((int) $person->getId())->filterByIsOwner(true)->exists()) {
+            return SlimUtils::renderErrorJSON($response, gettext("The Owner cannot be set inactive."), [], 403);
         }
 
         // Update only if the value is different

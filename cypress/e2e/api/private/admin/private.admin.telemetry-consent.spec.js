@@ -47,7 +47,7 @@ foreach (['/people/person/123?personId=456', '/api/person/%31%32%33/photo/456?to
         context: ['route_pattern' => $url, 'role_name' => 'Admin', 'role_flags' => ['isAdmin' => false]], extra: ['url' => $url]));
 }
 if ('${level}' === 'default') {
-    $user = (new \ChurchCRM\model\ChurchCRM\User())->setPersonId(92837465)->setUserName('telemetry-private-user')->setAdmin(false)->setEditRecords(true);
+    $user = (new \ChurchCRM\model\ChurchCRM\User())->setPersonId(92837465)->setUserName('telemetry-private-user');
     $provider = new \ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication();
     $provider->__unserialize(['currentUserId' => $user->getId()]);
     (new \ReflectionProperty($provider, 'currentUser'))->setValue($provider, $user);
@@ -222,7 +222,7 @@ describe("Admin chooses whether to share page usage", () => {
                         route_pattern: "/api/groups/{id}",
                         required_role: "Admin",
                     });
-                    expect(roleDenial.properties.role_flags).to.include({ isAdmin: false, isFinance: false, isEditRecords: true });
+                    expect(roleDenial.properties.role_flags).to.include({ isAdmin: false, isFinance: false, isEditRecords: false });
                     Object.values(roleDenial.properties.role_flags).forEach((flag) => expect(flag).to.be.a("boolean"));
                     expect(roleDenial.properties).not.to.have.any.keys("path", "user", "username", "user_id");
                     expect(JSON.stringify(roleDenial)).not.to.match(/92837465|telemetry-private-user/);

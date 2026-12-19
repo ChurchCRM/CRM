@@ -216,13 +216,21 @@ describe("Volunteer v2 ministry-owned pool Group and Help wanted (D19)", () => {
         // The premise of every "coordinator without Manage Groups" test below. If a
         // seed change ever grants the flag, these tests would pass for the wrong
         // reason — so the premise is asserted rather than assumed.
-        dbOk(`SELECT usr_ManageGroups, usr_Admin FROM user_usr WHERE usr_per_ID = ?`, [
-            PERSON_COORDINATOR_NO_GROUPS,
-        ]).then((rows) => {
-            expect(rows, "the fixture user must exist").to.have.length(1);
+        dbOk(
+            `SELECT
+                (SELECT COUNT(*) FROM user_usr WHERE usr_per_ID = ?) AS present,
+                (SELECT COUNT(*) FROM user_role_uro uro
+                    INNER JOIN role_rol r ON r.rol_ID = uro.uro_rol_ID
+                  WHERE uro.uro_usr_ID = ? AND r.rol_Key = 'groups.manage') AS usr_ManageGroups,
+                (SELECT COUNT(*) FROM user_role_uro uro
+                    INNER JOIN role_rol r ON r.rol_ID = uro.uro_rol_ID
+                  WHERE uro.uro_usr_ID = ? AND r.rol_Key = 'legacy-administrator') AS usr_Admin`,
+            [PERSON_COORDINATOR_NO_GROUPS, PERSON_COORDINATOR_NO_GROUPS, PERSON_COORDINATOR_NO_GROUPS],
+        ).then((rows) => {
+            expect(Number(rows[0].present), "the fixture user must exist").to.eq(1);
             expect(
                 Number(rows[0].usr_ManageGroups),
-                "person 95 must NOT hold bManageGroups, or this spec proves nothing",
+                "person 95 must NOT hold groups.manage, or this spec proves nothing",
             ).to.eq(0);
             expect(Number(rows[0].usr_Admin)).to.eq(0);
         });

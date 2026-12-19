@@ -2,8 +2,8 @@
 
 namespace ChurchCRM\Volunteer\Service;
 
+use ChurchCRM\Authorization\BuiltinRoles;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
-use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
@@ -550,13 +550,19 @@ class VolunteerAuthorizationService
         $personIds = [];
 
         $users = UserQuery::create()
-            ->condition('isManager', UserTableMap::COL_USR_MANAGEMINISTRIES . ' = ?', true)
-            ->condition('isAdmin', UserTableMap::COL_USR_ADMIN . ' = ?', true)
-            ->where(['isManager', 'isAdmin'], Criteria::LOGICAL_OR)
+            ->useUserRoleQuery()
+                ->useRoleQuery()
+                    ->filterByKind('builtin')
+                    ->filterByKey(['ministries.manage-all', BuiltinRoles::LEGACY_ADMINISTRATOR])
+                ->endUse()
+            ->endUse()
             ->find();
 
         foreach ($users as $user) {
             $personIds[] = (int) $user->getId();
+        }
+        foreach (UserQuery::create()->filterByIsOwner(true)->find() as $owner) {
+            $personIds[] = (int) $owner->getId();
         }
 
         return array_values(array_unique($personIds));

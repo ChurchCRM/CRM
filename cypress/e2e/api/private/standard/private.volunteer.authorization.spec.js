@@ -65,6 +65,14 @@ function dbOk(sql, params = []) {
     });
 }
 
+/** Grant or remove Ministries: Manage Mine. The seed does not give person 900 this role. */
+function setManageMyMinistries(personId, enabled) {
+    const sql = enabled
+        ? "INSERT IGNORE INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT ?, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'ministries.manage-mine' AND rol_Kind = 'builtin'"
+        : "DELETE uro FROM user_role_uro AS uro INNER JOIN role_rol AS r ON r.rol_ID = uro.uro_rol_ID WHERE uro.uro_usr_ID = ? AND r.rol_Key = 'ministries.manage-mine'";
+    return dbOk(sql, [personId]);
+}
+
 /**
  * Delete every row this spec could have created, children first so the FKs
  * never block. Scope rows carry no FK to ministry/team (the column is
@@ -192,7 +200,7 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
     after(() => {
         cleanupFixtures();
         restoreManagerUser();
-        cy.dbQuery("UPDATE user_usr SET usr_ManageMyMinistries = 0 WHERE usr_per_ID = ?", [PERSON_MANAGER]);
+        setManageMyMinistries(PERSON_MANAGER, false);
     });
 
     // ---------------------------------------------------------------------
@@ -308,8 +316,12 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
                 Notes: "1",
             });
             cy.dbQuery(
-                "SELECT usr_Admin AS admin, usr_Notes AS notes FROM user_usr WHERE usr_per_ID = ?",
-                [PERSON_MANAGER],
+                `SELECT
+                    (SELECT COUNT(*) FROM user_role_uro uro INNER JOIN role_rol r ON r.rol_ID = uro.uro_rol_ID
+                      WHERE uro.uro_usr_ID = ? AND r.rol_Key = 'legacy-administrator') AS admin,
+                    (SELECT COUNT(*) FROM user_role_uro uro INNER JOIN role_rol r ON r.rol_ID = uro.uro_rol_ID
+                      WHERE uro.uro_usr_ID = ? AND r.rol_Key = 'notes') AS notes`,
+                [PERSON_MANAGER, PERSON_MANAGER],
             ).then((result) => {
                 expect(result.error).to.eq(null);
                 expect(Number(result.rows[0].admin)).to.eq(0);
@@ -745,7 +757,7 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
                 { personId: PERSON_MANAGER, scopeType: "team", scopeId: teamB1 },
                 201,
             );
-            dbOk("UPDATE user_usr SET usr_ManageMyMinistries = 1 WHERE usr_per_ID = ?", [PERSON_MANAGER]);
+            setManageMyMinistries(PERSON_MANAGER, true);
 
             cy.makePrivatePlainAuthAPICall(
                 "POST",
@@ -754,7 +766,7 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
                 403,
             );
 
-            dbOk("UPDATE user_usr SET usr_ManageMyMinistries = 0 WHERE usr_per_ID = ?", [PERSON_MANAGER]);
+            setManageMyMinistries(PERSON_MANAGER, false);
         });
 
         it("refuses a member a team grant even in a ministry they hold a scope on", () => {
@@ -881,11 +893,11 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
                 },
                 201,
             );
-            cy.dbQuery("UPDATE user_usr SET usr_ManageMyMinistries = 1 WHERE usr_per_ID = ?", [PERSON_MANAGER]);
+            setManageMyMinistries(PERSON_MANAGER, true);
             pageRequest(DASHBOARD_URL, Cypress.testEnv("plainauth.api.key")).then((resp) => {
                 expect(resp.status).to.eq(200);
             });
-            cy.dbQuery("UPDATE user_usr SET usr_ManageMyMinistries = 0 WHERE usr_per_ID = ?", [PERSON_MANAGER]);
+            setManageMyMinistries(PERSON_MANAGER, false);
         });
     });
 

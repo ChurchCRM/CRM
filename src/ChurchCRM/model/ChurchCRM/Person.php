@@ -830,6 +830,10 @@ class Person extends BasePerson implements PhotoInterface
             return gettext('Only an administrator can delete a person who has a login.');
         }
 
+        if ((bool) $targetUser->getIsOwner()) {
+            return gettext('The Owner cannot be deleted.');
+        }
+
         if ((new UserService())->isLastAdmin((int) $this->getId())) {
             return gettext('The last administrator cannot be deleted.');
         }

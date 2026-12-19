@@ -23,7 +23,8 @@ export function clearPlaceEventReferences() {
 }
 
 export function setPlacesTestEventPermission(enabled) {
-    return db("UPDATE userconfig_ucfg SET ucfg_permission = ? WHERE ucfg_per_id = 95 AND ucfg_name = 'bAddEvent'", [
-        enabled ? "TRUE" : "FALSE",
-    ]);
+    const sql = enabled
+        ? "INSERT IGNORE INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 95, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'events.add' AND rol_Kind = 'builtin'"
+        : "DELETE uro FROM user_role_uro AS uro INNER JOIN role_rol AS r ON r.rol_ID = uro.uro_rol_ID WHERE uro.uro_usr_ID = 95 AND r.rol_Key = 'events.add'";
+    return db(sql);
 }
