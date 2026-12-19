@@ -81,7 +81,7 @@ use Slim\Routing\RouteCollectorProxy;
  * @OA\Get(
  *     path="/email/batches/{batch}",
  *     summary="Progress of a queued composer send",
- *     description="Counts of the batch's messages by email history status. Only the user who queued the batch, or an administrator, may read it.",
+ *     description="Counts of the batch's messages by email history status. The sender with Email permission or a user with communication.log.read may read it.",
  *     tags={"Email"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="batch", in="path", required=true, @OA\Schema(type="string", pattern="^[0-9a-f]{32}$")),
@@ -94,7 +94,7 @@ use Slim\Routing\RouteCollectorProxy;
  * @OA\Post(
  *     path="/email/batches/{batch}/send",
  *     summary="Send the due messages of a queued composer send now",
- *     description="Sends the batch's due messages for up to 15 seconds or 100 messages, then returns its progress. The composer calls it until nothing is due; messages waiting for a retry, and anything left when the composer closes, go out with the timer jobs. Concurrent calls and timer-job runs never send the same message twice. Only the user who queued the batch, or an administrator, may call it.",
+ *     description="Sends the batch's due messages for up to 15 seconds or 100 messages, then returns its progress. The composer calls it until nothing is due; messages waiting for a retry, and anything left when the composer closes, go out with the timer jobs. Concurrent calls and timer-job runs never send the same message twice. The sender with Email permission or an administrator with communication.log.read and Email permission may call it.",
  *     tags={"Email"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="batch", in="path", required=true, @OA\Schema(type="string", pattern="^[0-9a-f]{32}$")),
@@ -199,15 +199,6 @@ $app->group('/email', function (RouteCollectorProxy $group): void {
         }
     })->add(new InputSanitizationMiddleware(['subject' => 'text', 'body' => 'text']));
 
-    $group->get('/batches/{batch:[0-9a-f]{32}}', function (Request $request, Response $response, array $args): Response {
-        $denied = emailBatchAccessError($request, $response, $args['batch']);
-        if ($denied !== null) {
-            return $denied;
-        }
-
-        return SlimUtils::renderJSON($response, (new EmailQueueService())->getBatchProgress($args['batch']));
-    });
-
     $group->post('/batches/{batch:[0-9a-f]{32}}/send', function (Request $request, Response $response, array $args): Response {
         $denied = emailBatchAccessError($request, $response, $args['batch']);
         if ($denied !== null) {
@@ -295,15 +286,29 @@ $app->group('/email', function (RouteCollectorProxy $group): void {
     })->add(new InputSanitizationMiddleware(['subject' => 'text', 'body' => 'text']));
 })->add(EmailRoleAuthMiddleware::class);
 
-/** 404 for an unknown batch, 403 for someone else's (administrators may follow any batch), null when allowed. */
-function emailBatchAccessError(Request $request, Response $response, string $batch): ?Response
+$app->get('/email/batches/{batch:[0-9a-f]{32}}', function (Request $request, Response $response, array $args): Response {
+    $denied = emailBatchAccessError($request, $response, $args['batch'], false);
+    if ($denied !== null) {
+        return $denied;
+    }
+
+    return SlimUtils::renderJSON($response, (new EmailQueueService())->getBatchProgress($args['batch']));
+});
+
+/** A sender may follow their own batch. Reading others requires communication.log.read; sending others also requires administration. */
+function emailBatchAccessError(Request $request, Response $response, string $batch, bool $sending = true): ?Response
 {
+    $user = AuthenticationManager::getCurrentUser();
+    $mayReadAll = $user->canReadCommunicationLog();
+    if (!$mayReadAll && !$user->isEmailEnabled()) {
+        return SlimUtils::renderErrorJSON($response, gettext('User must have Email permission'), [], 403, null, $request);
+    }
     $first = (new EmailQueueService())->findBatch($batch);
     if ($first === null) {
         return SlimUtils::renderErrorJSON($response, gettext('Email batch not found. If it was still queued, an administrator deleted the queue and it will not be sent.'), [], 404, null, $request);
     }
-    $user = AuthenticationManager::getCurrentUser();
-    if (!$user->isAdmin() && (int) $first->getUsrId() !== (int) $user->getId()) {
+    $mayAccessOthers = $mayReadAll && (!$sending || $user->isAdmin());
+    if (!$mayAccessOthers && (!$user->isEmailEnabled() || (int) $first->getUsrId() !== (int) $user->getId())) {
         return SlimUtils::renderErrorJSON($response, gettext('This email batch was queued by another user'), [], 403, null, $request);
     }
 

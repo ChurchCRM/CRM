@@ -22,12 +22,12 @@ use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
+use Slim\Exception\HttpForbiddenException;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
 // Reports -> People Reports: the people queries of the frozen Query View
-// (issue #9995) rebuilt as an MVC page on Propel. Open to every staff user, who can
-// already read and export the person list (#9003).
+// (issue #9995) rebuilt as an MVC page on Propel. Staff can read reports. CSV downloads require export.people.
 $app->group('/reports', function (RouteCollectorProxy $group): void {
     $group->get('', 'getPeopleReportsIndex');
     $group->get('/', 'getPeopleReportsIndex');
@@ -375,6 +375,10 @@ function getPeopleReport(Request $request, Response $response, array $args): Res
 function getPeopleReportCsv(Request $request, Response $response, array $args): Response
 {
     ['service' => $service, 'slug' => $slug, 'report' => $report, 'values' => $values, 'missing' => $missing] = resolvePeopleReport($request, $args);
+
+    if (!AuthenticationManager::getCurrentUser()->canExportPeople()) {
+        throw new HttpForbiddenException($request, gettext('Access Denied'));
+    }
 
     $rows = $missing === [] ? $service->run($slug, $values) : [];
 

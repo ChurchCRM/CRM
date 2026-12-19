@@ -224,34 +224,21 @@ class TimelineService
     }
 
     /**
-     * Convert a Note ORM object to a timeline item array, applying the
-     * visibility policy from #9036 (as corrected: canReadPrivateNotes() → isAdmin()):
-     *
-     * - Public notes: visible to all authenticated users with Notes access.
-     * - Private notes (author == current user): full content, edit link shown.
-     * - Private notes (admin viewing another user's note): full content and edit
-     *   link shown (admin sees everything via canReadPrivateNotes() → isAdmin()).
-     * - Private notes (Notes=1 non-admin non-author): omitted entirely (return null).
-     *   No placeholder is returned — the item is completely absent from the timeline.
-     * - Private notes (plain-auth, no Notes flag): omitted entirely (return null) —
-     *   note-type items are already stripped upstream before this method is reached.
-     *
-     * The private badge ($item['isPrivate']) is preserved so the UI can still render
-     * the "Private" chip for notes the current user can see.
+     * Convert a visible note into a timeline item.
      *
      * @return mixed|null
      */
     public function noteToTimelineItem(Note $dbNote)
     {
-        // isVisibleTo() handles: public→true, private-own→true, else→false.
-        // Notes=1 non-admin non-authors get nothing, not a redacted placeholder (Issue #9039).
         if (!$dbNote->isVisibleTo($this->currentUser)) {
             return null;
         }
 
         $displayEditedBy = $this->resolveAuthorName($dbNote);
-        $editLink   = $dbNote->getEditLink();
-        $deleteLink = 'api-delete-note-' . $dbNote->getId();
+        $canModify = $dbNote->getType() === 'note'
+            && ($this->currentUser->isAdmin() || $dbNote->getEnteredBy() === $this->currentUser->getId());
+        $editLink = $canModify ? $dbNote->getEditLink() : '';
+        $deleteLink = $canModify ? 'api-delete-note-' . $dbNote->getId() : '';
 
         $item = $this->createTimeLineItem(
             $dbNote->getId(),

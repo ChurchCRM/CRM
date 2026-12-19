@@ -15,14 +15,14 @@ use Slim\Routing\RouteCollectorProxy;
  * @OA\Get(
  *     path="/email/log",
  *     summary="Page through the email history",
- *     description="Newest first. With personId or familyId the caller must be allowed to view that record. Without either it is the email log: an administrator sees everyone's mail, a user with the Email permission only the mail they queued, filtered by status, kind, sentBy and q.",
+ *     description="Newest first. With personId or familyId the caller must be allowed to view that record. Without either it is the email log: a user with communication.log.read sees everyone's mail, a user with the Email permission only the mail they queued, filtered by status, kind, sentBy and q.",
  *     tags={"Email"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="personId", in="query", @OA\Schema(type="integer")),
  *     @OA\Parameter(name="familyId", in="query", @OA\Schema(type="integer"), description="Rows for the family address and its current members"),
  *     @OA\Parameter(name="status", in="query", @OA\Schema(type="string", enum={"sent","failed","skipped","queued","sending"}), description="Email log only"),
  *     @OA\Parameter(name="kind", in="query", @OA\Schema(type="string", maxLength=50), description="Email log only: one email type, e.g. composer or birthday"),
- *     @OA\Parameter(name="sentBy", in="query", @OA\Schema(type="string"), description="Email log only: a user id, or automatic for mail no user queued. A user without admin rights may pass only their own id."),
+ *     @OA\Parameter(name="sentBy", in="query", @OA\Schema(type="string"), description="Email log only: a user id, or automatic for mail no user queued. A user without communication.log.read may pass only their own id."),
  *     @OA\Parameter(name="q", in="query", @OA\Schema(type="string", maxLength=100), description="Email log only: every word must appear in the subject, the address or the recipient's name"),
  *     @OA\Parameter(name="page", in="query", @OA\Schema(type="integer", default=1)),
  *     @OA\Parameter(name="limit", in="query", @OA\Schema(type="integer", default=25, maximum=100)),
@@ -41,7 +41,7 @@ use Slim\Routing\RouteCollectorProxy;
  *                 @OA\Property(property="status", type="string", enum={"sent","failed","skipped","queued","sending"}, description="queued: waiting to be sent (a retry keeps the last error); sending: a run is sending it now"),
  *                 @OA\Property(property="statusLabel", type="string"),
  *                 @OA\Property(property="attempts", type="integer", description="Delivery attempts so far"),
- *                 @OA\Property(property="error", type="string", nullable=true, description="The mail server's error; null for callers without admin rights"),
+ *                 @OA\Property(property="error", type="string", nullable=true, description="The mail server's error; null for callers without communication.log.read"),
  *                 @OA\Property(property="dateSent", type="string"),
  *                 @OA\Property(property="hasBody", type="boolean"),
  *                 @OA\Property(property="recipientName", type="string", nullable=true, description="Email log only: the person, or else the family, the address belonged to"),
@@ -54,12 +54,12 @@ use Slim\Routing\RouteCollectorProxy;
  *     ),
  *     @OA\Response(response=400, description="Invalid status, kind, sentBy or q"),
  *     @OA\Response(response=401, description="Unauthorized"),
- *     @OA\Response(response=403, description="Not allowed to view this record's history, the Email permission is missing, or sentBy names another sender without admin rights")
+ *     @OA\Response(response=403, description="Not allowed to view this record's history, the Email permission is missing, or sentBy names another sender without communication.log.read")
  * )
  * @OA\Get(
  *     path="/email/log/{id}",
  *     summary="One email history row with its stored body",
- *     description="An administrator may open any row. A user with the Email permission may open only the mail they queued.",
+ *     description="A user with communication.log.read may open any row. A user with the Email permission may open only the mail they queued.",
  *     tags={"Email"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
@@ -79,8 +79,9 @@ $app->group('/email/log', function (RouteCollectorProxy $group): void {
             $page = (int) ($q['page'] ?? 1);
             $limit = (int) ($q['limit'] ?? EmailLogService::DEFAULT_PAGE_SIZE);
             $service = new EmailLogService();
+            $canReadCommunicationLog = $user->canReadCommunicationLog();
             $forViewer = static fn (array $log): array => array_replace($log, [
-                'rows' => array_map(static fn (array $row): array => $service->forViewer($row, $user->isAdmin()), $log['rows']),
+                'rows' => array_map(static fn (array $row): array => $service->forViewer($row, $canReadCommunicationLog), $log['rows']),
             ]);
 
             if ($personId > 0) {
@@ -104,7 +105,7 @@ $app->group('/email/log', function (RouteCollectorProxy $group): void {
 
                 return SlimUtils::renderJSON($response, $forViewer($service->getForFamily($familyId, $memberIds, $page, $limit)));
             }
-            if (!$user->isEmailEnabled()) {
+            if (!$canReadCommunicationLog && !$user->isEmailEnabled()) {
                 return SlimUtils::renderErrorJSON($response, gettext('User must have Email permission'), [], 403, null, $request);
             }
             $text = static fn (string $name): string => is_scalar($q[$name] ?? null) ? (string) $q[$name] : '';
@@ -125,9 +126,9 @@ $app->group('/email/log', function (RouteCollectorProxy $group): void {
                 return SlimUtils::renderErrorJSON($response, gettext('Invalid request data'), [], 400, null, $request);
             }
             $sentBy = ctype_digit($sentBy) ? (int) $sentBy : ($sentBy !== '' ? $sentBy : null);
-            $senderUserId = $user->isAdmin() ? null : (int) $user->getId();
+            $senderUserId = $canReadCommunicationLog ? null : (int) $user->getId();
             if ($senderUserId !== null && $sentBy !== null && $sentBy !== $senderUserId) {
-                return SlimUtils::renderErrorJSON($response, gettext('Administrator permission required'), [], 403, null, $request);
+                return SlimUtils::renderErrorJSON($response, gettext('Access Denied'), [], 403, null, $request);
             }
 
             return SlimUtils::renderJSON($response, $forViewer($service->getLog(
@@ -149,7 +150,7 @@ $app->group('/email/log', function (RouteCollectorProxy $group): void {
             if ($row === null) {
                 return SlimUtils::renderErrorJSON($response, gettext('Email not found'), [], 404, null, $request);
             }
-            if (!$user->isAdmin()) {
+            if (!$user->canReadCommunicationLog()) {
                 if (!$user->isEmailEnabled()) {
                     return SlimUtils::renderErrorJSON($response, gettext('User must have Email permission'), [], 403, null, $request);
                 }
@@ -158,7 +159,7 @@ $app->group('/email/log', function (RouteCollectorProxy $group): void {
                 }
             }
 
-            return SlimUtils::renderJSON($response, $service->forViewer($service->toArray($row, true), $user->isAdmin()));
+            return SlimUtils::renderJSON($response, $service->forViewer($service->toArray($row, true), $user->canReadCommunicationLog()));
         } catch (\Throwable $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Failed to load email'), [], 500, $e, $request);
         }

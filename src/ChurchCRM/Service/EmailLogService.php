@@ -316,15 +316,15 @@ class EmailLogService
 
     /**
      * The mail server's error can name its host or the account that failed to sign in,
-     * so only administrators see it; others still see the failed status.
+     * so communication.log.read controls whether the viewer sees it.
      *
      * @param array<string, mixed> $row from toArray()
      *
      * @return array<string, mixed>
      */
-    public function forViewer(array $row, bool $isAdmin): array
+    public function forViewer(array $row, bool $canReadCommunicationLog): array
     {
-        if (!$isAdmin) {
+        if (!$canReadCommunicationLog) {
             $row['error'] = null;
         }
 

@@ -47,10 +47,10 @@ class Menu
         $menus = [
             'Dashboard'    => new MenuItem(gettext('Dashboard'), DashboardLandingService::ENTRY_PATH, true, 'fa-gauge'),
             'Calendar'     => self::getCalendarMenu($canViewEvents),
-            'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
+            'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled(), $currentUser->canExportPeople()),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
             'SundaySchool' => self::getSundaySchoolMenu($isAdmin, $isManageGroups),
-            'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin),
+            'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin, $currentUser->canReadCommunicationLog()),
             'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents()),
             'Places'       => new MenuItem(gettext('Places'), 'locations/', $currentUser->isManagePlacesEnabled(), 'fa-location-dot'),
             // No "Volunteer" heading: the member surface lives only in the
@@ -106,7 +106,7 @@ class Menu
         return $calendarMenu;
     }
 
-    private static function getPeopleMenu(bool $isAdmin, bool $isAddRecordsEnabled): MenuItem
+    private static function getPeopleMenu(bool $isAdmin, bool $isAddRecordsEnabled, bool $canExportPeople): MenuItem
     {
         $peopleMenu = new MenuItem(gettext('People'), '', true, 'fa-people-group');
         $peopleMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'people/dashboard', true, 'fa-gauge'));
@@ -120,6 +120,9 @@ class Menu
         // Count loads from the API after page load in Footer.js so the menu adds no query.
         $selfRegisterItem->addCounter(new MenuCounter('selfRegisterPending', 'bg-warning text-dark d-none', 0, gettext('Pending review')));
         $peopleMenu->addSubMenu($selfRegisterItem);
+        if (!$isAdmin && $canExportPeople) {
+            $peopleMenu->addSubMenu(new MenuItem(gettext('CSV Export'), 'admin/export/csv', true, 'fa-file-export'));
+        }
 
         if ($isAdmin) {
             $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
@@ -227,18 +230,22 @@ class Menu
         return $sundaySchoolMenu;
     }
 
-    private static function getCommunicationMenu(bool $isEmailEnabled, bool $isAdmin): MenuItem
+    private static function getCommunicationMenu(bool $isEmailEnabled, bool $isAdmin, bool $canReadCommunicationLog): MenuItem
     {
-        $commMenu = new MenuItem(gettext('Communication'), '', $isEmailEnabled, 'fa-comments');
+        $commMenu = new MenuItem(gettext('Communication'), '', $isEmailEnabled || $canReadCommunicationLog || $isAdmin, 'fa-comments');
         $commMenu->addSubMenu(new MenuItem(gettext('Email'), 'people/email', $isEmailEnabled, 'fa-envelope'));
         $commMenu->addSubMenu(new MenuItem(gettext('Text'), 'people/text', $isEmailEnabled, 'fa-comment-sms'));
 
         if ($isAdmin) {
             $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
             $adminMenu->addSubMenu(new MenuItem(gettext('Email Settings'), 'admin/email', true, 'fa-sliders'));
-            $adminMenu->addSubMenu(new MenuItem(gettext('Email Log'), 'admin/email/log', true, 'fa-envelope-open-text'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Email Log'), 'admin/email/log', $canReadCommunicationLog, 'fa-envelope-open-text'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Email Debug'), 'admin/email/debug', true, 'fa-stethoscope'));
             $commMenu->addSubMenu($adminMenu);
+        }
+
+        if (!$isAdmin) {
+            $commMenu->addSubMenu(new MenuItem(gettext('Email Log'), 'admin/email/log', $canReadCommunicationLog, 'fa-envelope-open-text'));
         }
 
         return $commMenu;
