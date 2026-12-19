@@ -108,6 +108,8 @@ function familyEditorPostedForm(array $body, ?Family $family): array
 
         return is_numeric(trim((string) $body[$key])) ? InputUtils::filterFloat((string) $body[$key]) : null;
     };
+    // The country lists are filled by script; a select it never filled posts nothing.
+    $country = static fn (string $key, ?string $stored): string => array_key_exists($key, $body) || $family === null ? $text($key) : ($stored ?? '');
 
     $form = [
         'name' => $text('Name'),
@@ -117,13 +119,13 @@ function familyEditorPostedForm(array $body, ?Family $family): array
         'city' => $text('City'),
         'state' => $text(($body['stateType'] ?? '') === 'dropDown' ? 'State' : 'StateTextbox'),
         'zip' => $uppercaseZip ? strtoupper($text('Zip')) : $text('Zip'),
-        'country' => $text('Country'),
+        'country' => $country('Country', $family?->getCountry()),
         'secondAddress1' => $street('SecondAddress1'),
         'secondAddress2' => $street('SecondAddress2'),
         'secondCity' => $text('SecondCity'),
         'secondState' => $text(($body['secondStateType'] ?? '') === 'dropDown' ? 'SecondState' : 'SecondStateTextbox'),
         'secondZip' => $uppercaseZip ? strtoupper($text('SecondZip')) : $text('SecondZip'),
-        'secondCountry' => $text('SecondCountry'),
+        'secondCountry' => $country('SecondCountry', $family?->getSecondCountry()),
         'secondIsMailing' => isset($body['SecondIsMailing']),
         'homePhone' => $text('HomePhone'),
         'noFormatHomePhone' => isset($body['NoFormat_HomePhone']),
