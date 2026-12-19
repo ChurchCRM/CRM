@@ -8013,5 +8013,18 @@
   "Check %s": "Sjekk %s",
   "fundraisers that use these funds (%s)": "innsamlinger som bruker disse midlene (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "Ikke-fradragsberettiget beløp må være mellom 0 og fondsbeløpet.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} for {{year}}: én gave den {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} for {{year}}: én gave den {{from}}",
+  "Default admin username": "Standard brukernavn for administrator",
+  "Please select a valid buyer.": "Velg en gyldig kjøper.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Skrives ut under totalene på hver givertilordning. Tomt bruker standardformuleringen.",
+  "Statement Terms": "Vilkår for tilordning",
+  "Statement terms are fixed for churches in the United States and Canada.": "Vilkårene for tilordning er faste for kirker i USA og Canada.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Vilkår for tilordning som skrives ut på givertilordninger for en kirke utenfor USA og Canada. Tomt bruker standardformuleringen.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Takk for dine rause gaver. Denne tilordningen lister opp gavene som er registrert for perioden som vises.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Kjøperen har ikke noe kjøpernummer i denne innsamlingen. Legg dem til kjøperlisten, og registrer deretter salget.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Dette er ikke en offisiell kvittering for inntektsskatteformål. Offisielle gavekvitteringer utstedes separat.",
+  "Totals by Fiscal Year": "Totaler etter regnskapsår",
+  "Use the admin password configured by your host.": "Bruk administratorpassordet som er konfigurert av verten din.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Kirkens land er Canada, så givertilordninger skriver ut disse faste vilkårene fra Canada Revenue Agency. De kan ikke redigeres.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Kirkens land er USA, så givertilordninger skriver ut disse faste IRS-vilkårene. De kan ikke redigeres."
 }

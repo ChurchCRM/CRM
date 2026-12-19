@@ -8013,5 +8013,18 @@
   "Check %s": "Tjek %s",
   "fundraisers that use these funds (%s)": "fondsinsamelings wat hierdie fondse gebruik (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "Die nie-aftrekbare bedrag moet tussen 0 en die fondsbedrag wees.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} vir {{year}}: een gawe op {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} vir {{year}}: een gawe op {{from}}",
+  "Default admin username": "Standaard admin-gebruikersnaam",
+  "Please select a valid buyer.": "Kies asseblief 'n geldige koper.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Word onder die totale op elke gifteverklaring gedruk. As dit leeg is, word die standaardbewoording gebruik.",
+  "Statement Terms": "Verklaringvoorwaardes",
+  "Statement terms are fixed for churches in the United States and Canada.": "Verklaringvoorwaardes is vasgestel vir kerke in die Verenigde State en Kanada.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Verklaringvoorwaardes wat op gifteverklarings van 'n kerk buite die Verenigde State en Kanada gedruk word. As dit leeg is, word die standaardbewoording gebruik.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Dankie vir u ruim gifte. Hierdie verklaring lys die gifte wat vir die getoonde tydperk aangeteken is.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Die koper het geen kopernommer in hierdie fondsinsameling nie. Voeg hulle by die koperlys en teken dan die verkoop aan.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Dit is nie 'n amptelike kwitansie vir inkomstebelastingdoeleindes nie. Amptelike skenkingskwitansies word afsonderlik uitgereik.",
+  "Totals by Fiscal Year": "Totale per fiskale jaar",
+  "Use the admin password configured by your host.": "Gebruik die admin-wagwoord wat deur u gasheer opgestel is.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "U kerk se land is Kanada, dus druk gifteverklarings hierdie vaste Canada Revenue Agency-voorwaardes. Hulle kan nie geredigeer word nie.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "U kerk se land is die Verenigde State, dus druk gifteverklarings hierdie vaste IRS-voorwaardes. Hulle kan nie geredigeer word nie."
 }

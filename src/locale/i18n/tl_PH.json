@@ -8013,5 +8013,18 @@
   "Check %s": "Tseke %s",
   "fundraisers that use these funds (%s)": "mga fundraiser na gumagamit ng mga pondong ito (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "Ang halagang hindi mababawas ay dapat nasa pagitan ng 0 at ng halaga ng pondo.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} para sa {{year}}: isang regalo noong {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} para sa {{year}}: isang regalo noong {{from}}",
+  "Default admin username": "Default na username ng admin",
+  "Please select a valid buyer.": "Mangyaring pumili ng wastong mamimili.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Naka-print sa ilalim ng mga kabuuan sa bawat giving statement. Kapag blangko, gagamitin ang default na salita.",
+  "Statement Terms": "Mga Tuntunin ng Statement",
+  "Statement terms are fixed for churches in the United States and Canada.": "Ang mga tuntunin ng statement ay nakapirmi para sa mga simbahan sa Estados Unidos at Canada.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Mga tuntunin ng statement na naka-print sa mga giving statement ng simbahang nasa labas ng Estados Unidos at Canada. Kapag blangko, gagamitin ang default na salita.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Salamat sa inyong mapagbigay na mga regalo. Inililista ng statement na ito ang mga regalong naitala para sa panahong ipinapakita.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Walang buyer number ang mamimili sa fundraiser na ito. Idagdag sila sa listahan ng mga mamimili, pagkatapos ay itala ang benta.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Hindi ito opisyal na resibo para sa layunin ng income tax. Hiwalay na ibinibigay ang mga opisyal na resibo ng donasyon.",
+  "Totals by Fiscal Year": "Mga Kabuuan ayon sa Fiscal Year",
+  "Use the admin password configured by your host.": "Gamitin ang admin password na itinakda ng iyong host.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Ang bansa ng inyong simbahan ay Canada, kaya nagpi-print ang mga giving statement ng mga nakapirming tuntuning ito ng Canada Revenue Agency. Hindi sila maaaring i-edit.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Ang bansa ng inyong simbahan ay Estados Unidos, kaya nagpi-print ang mga giving statement ng mga nakapirming tuntuning ito ng IRS. Hindi sila maaaring i-edit."
 }

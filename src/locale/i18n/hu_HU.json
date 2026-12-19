@@ -8013,5 +8013,18 @@
   "Check %s": "Csekk %s",
   "fundraisers that use these funds (%s)": "adománygyűjtések, amelyek ezeket az alapokat használják (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "A nem levonható összegnek 0 és az alap összege között kell lennie.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} a {{year}} évre: egy adomány {{from}} napján"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} a {{year}} évre: egy adomány {{from}} napján",
+  "Default admin username": "Alapértelmezett adminisztrátori felhasználónév",
+  "Please select a valid buyer.": "Válasszon érvényes vásárlót.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Minden adományozási kimutatás összesítései alá nyomtatódik. Ha üres, az alapértelmezett szöveg jelenik meg.",
+  "Statement Terms": "Kimutatási feltételek",
+  "Statement terms are fixed for churches in the United States and Canada.": "A kimutatási feltételek rögzítettek az Egyesült Államokban és Kanadában lévő egyházak számára.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Kimutatási feltételek, amelyek az Egyesült Államokon és Kanadán kívüli egyház adományozási kimutatásaira nyomtatódnak. Ha üres, az alapértelmezett szöveg jelenik meg.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Köszönjük nagylelkű adományait. Ez a kimutatás a megjelenített időszakra rögzített adományokat sorolja fel.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "A vásárlónak nincs vásárlói száma ebben az adománygyűjtésben. Vegye fel a vásárlói listára, majd rögzítse az eladást.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Ez nem hivatalos nyugta jövedelemadó céljára. A hivatalos adományozási nyugtákat külön adják ki.",
+  "Totals by Fiscal Year": "Összesen pénzügyi év szerint",
+  "Use the admin password configured by your host.": "Használja a tárhelyszolgáltatója által beállított adminisztrátori jelszót.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Egyháza országa Kanada, ezért az adományozási kimutatások ezeket a rögzített Canada Revenue Agency feltételeket nyomtatják. Nem szerkeszthetők.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Egyháza országa az Egyesült Államok, ezért az adományozási kimutatások ezeket a rögzített IRS-feltételeket nyomtatják. Nem szerkeszthetők."
 }

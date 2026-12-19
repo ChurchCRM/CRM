@@ -8013,5 +8013,18 @@
   "Check %s": "ചെക്ക് %s",
   "fundraisers that use these funds (%s)": "ഈ ഫണ്ടുകൾ ഉപയോഗിക്കുന്ന ഫണ്ട്‌റൈസറുകൾ (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "കിഴിവ് ബാധകമല്ലാത്ത തുക 0-നും ഫണ്ട് തുകയ്ക്കും ഇടയിലായിരിക്കണം.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{year}}-ലേക്ക് {{total}}: {{from}}-ന് ഒരു സമ്മാനം"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}}-ലേക്ക് {{total}}: {{from}}-ന് ഒരു സമ്മാനം",
+  "Default admin username": "ഡിഫോൾട്ട് അഡ്മിൻ ഉപയോക്തൃനാമം",
+  "Please select a valid buyer.": "ദയവായി സാധുവായ ഒരു വാങ്ങുന്നയാളെ തിരഞ്ഞെടുക്കുക.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "ഓരോ നൽകൽ സ്റ്റേറ്റ്‌മെന്റിലെയും ആകെത്തുകകൾക്ക് താഴെ അച്ചടിക്കുന്നു. ശൂന്യമാണെങ്കിൽ ഡിഫോൾട്ട് വാക്കുകൾ ഉപയോഗിക്കുന്നു.",
+  "Statement Terms": "സ്റ്റേറ്റ്‌മെന്റ് നിബന്ധനകൾ",
+  "Statement terms are fixed for churches in the United States and Canada.": "അമേരിക്കയിലെയും കാനഡയിലെയും പള്ളികൾക്ക് സ്റ്റേറ്റ്‌മെന്റ് നിബന്ധനകൾ നിശ്ചയിച്ചിരിക്കുന്നു.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "അമേരിക്കയ്ക്കും കാനഡയ്ക്കും പുറത്തുള്ള ഒരു പള്ളിയുടെ നൽകൽ സ്റ്റേറ്റ്‌മെന്റുകളിൽ അച്ചടിക്കുന്ന സ്റ്റേറ്റ്‌മെന്റ് നിബന്ധനകൾ. ശൂന്യമാണെങ്കിൽ ഡിഫോൾട്ട് വാക്കുകൾ ഉപയോഗിക്കുന്നു.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "നിങ്ങളുടെ ഉദാരമായ സമ്മാനങ്ങൾക്ക് നന്ദി. കാണിച്ചിരിക്കുന്ന കാലയളവിൽ രേഖപ്പെടുത്തിയ സമ്മാനങ്ങൾ ഈ സ്റ്റേറ്റ്‌മെന്റ് പട്ടികപ്പെടുത്തുന്നു.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "ഈ ഫണ്ട്‌റൈസറിൽ വാങ്ങുന്നയാൾക്ക് വാങ്ങുന്നയാളുടെ നമ്പർ ഇല്ല. അവരെ വാങ്ങുന്നവരുടെ പട്ടികയിലേക്ക് ചേർക്കുക, തുടർന്ന് വിൽപ്പന രേഖപ്പെടുത്തുക.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "ഇത് ആദായനികുതി ആവശ്യങ്ങൾക്കുള്ള ഔദ്യോഗിക രസീത് അല്ല. ഔദ്യോഗിക സംഭാവന രസീതുകൾ പ്രത്യേകം നൽകുന്നു.",
+  "Totals by Fiscal Year": "സാമ്പത്തിക വർഷം അനുസരിച്ച് ആകെ",
+  "Use the admin password configured by your host.": "നിങ്ങളുടെ ഹോസ്റ്റ് ക്രമീകരിച്ച അഡ്മിൻ പാസ്‌വേഡ് ഉപയോഗിക്കുക.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "നിങ്ങളുടെ പള്ളിയുടെ രാജ്യം കാനഡയാണ്, അതിനാൽ നൽകൽ സ്റ്റേറ്റ്‌മെന്റുകൾ ഈ നിശ്ചിത Canada Revenue Agency നിബന്ധനകൾ അച്ചടിക്കുന്നു. അവ എഡിറ്റ് ചെയ്യാൻ കഴിയില്ല.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "നിങ്ങളുടെ പള്ളിയുടെ രാജ്യം അമേരിക്കയാണ്, അതിനാൽ നൽകൽ സ്റ്റേറ്റ്‌മെന്റുകൾ ഈ നിശ്ചിത IRS നിബന്ധനകൾ അച്ചടിക്കുന്നു. അവ എഡിറ്റ് ചെയ്യാൻ കഴിയില്ല."
 }

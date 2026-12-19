@@ -8189,5 +8189,18 @@
   "Check %s": "شيك %s",
   "fundraisers that use these funds (%s)": "حملات جمع التبرعات التي تستخدم هذه الأموال (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "يجب أن يكون المبلغ غير القابل للخصم بين 0 ومبلغ الصندوق.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} لعام {{year}}: عطية واحدة في {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} لعام {{year}}: عطية واحدة في {{from}}",
+  "Default admin username": "اسم مستخدم المسؤول الافتراضي",
+  "Please select a valid buyer.": "يرجى اختيار مشترٍ صالح.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "يُطبع تحت الإجماليات في كل كشف عطاء. إذا كان فارغًا، تُستخدم الصياغة الافتراضية.",
+  "Statement Terms": "شروط الكشف",
+  "Statement terms are fixed for churches in the United States and Canada.": "شروط الكشف ثابتة للكنائس في الولايات المتحدة وكندا.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "شروط الكشف المطبوعة على كشوف عطاء كنيسة خارج الولايات المتحدة وكندا. إذا كان فارغًا، تُستخدم الصياغة الافتراضية.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "شكرًا لكم على عطاياكم السخية. يدرج هذا الكشف العطايا المسجلة للفترة الموضحة.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "ليس لدى المشتري رقم مشترٍ في حملة جمع التبرعات هذه. أضفه إلى قائمة المشترين، ثم سجّل عملية البيع.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "هذا ليس إيصالًا رسميًا لأغراض ضريبة الدخل. تُصدر إيصالات التبرع الرسمية بشكل منفصل.",
+  "Totals by Fiscal Year": "الإجماليات حسب السنة المالية",
+  "Use the admin password configured by your host.": "استخدم كلمة مرور المسؤول التي قام مضيفك بتكوينها.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "بلد كنيستك هو كندا، لذا تطبع كشوف العطاء شروط Canada Revenue Agency الثابتة هذه. لا يمكن تعديلها.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "بلد كنيستك هو الولايات المتحدة، لذا تطبع كشوف العطاء شروط IRS الثابتة هذه. لا يمكن تعديلها."
 }

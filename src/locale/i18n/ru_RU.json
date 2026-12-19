@@ -8101,5 +8101,18 @@
   "Check %s": "Чек %s",
   "fundraisers that use these funds (%s)": "сборы средств, которые используют эти средства (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "Не вычитаемая сумма должна быть в пределах от 0 до суммы фонда.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} за {{year}}: одно пожертвование от {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} за {{year}}: одно пожертвование от {{from}}",
+  "Default admin username": "Имя пользователя администратора по умолчанию",
+  "Please select a valid buyer.": "Выберите действительного покупателя.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Печатается под итогами в каждой выписке о пожертвованиях. Если поле пустое, используется текст по умолчанию.",
+  "Statement Terms": "Условия выписки",
+  "Statement terms are fixed for churches in the United States and Canada.": "Условия выписки фиксированы для церквей в Соединённых Штатах и Канаде.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Условия выписки, печатаемые в выписках о пожертвованиях церкви за пределами Соединённых Штатов и Канады. Если поле пустое, используется текст по умолчанию.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Спасибо за ваши щедрые дары. В этой выписке перечислены дары, зарегистрированные за указанный период.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "У покупателя нет номера покупателя в этом сборе средств. Добавьте его в список покупателей, а затем запишите продажу.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Это не официальная квитанция для целей подоходного налога. Официальные квитанции о пожертвованиях выдаются отдельно.",
+  "Totals by Fiscal Year": "Итоги по финансовому году",
+  "Use the admin password configured by your host.": "Используйте пароль администратора, настроенный вашим хостом.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Страна вашей церкви — Канада, поэтому выписки о пожертвованиях печатают эти фиксированные условия Canada Revenue Agency. Их нельзя редактировать.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Страна вашей церкви — Соединённые Штаты, поэтому выписки о пожертвованиях печатают эти фиксированные условия IRS. Их нельзя редактировать."
 }

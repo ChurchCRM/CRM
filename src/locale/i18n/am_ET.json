@@ -8013,5 +8013,18 @@
   "Check %s": "ቼክ %s",
   "fundraisers that use these funds (%s)": "እነዚህን ፈንዶች የሚጠቀሙ የገቢ ማሰባሰቢያዎች (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "ተቀናሽ-የማይደረገው መጠን በ0 እና በፈንዱ መጠን መካከል መሆን አለበት።",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} ለ {{total}}: በ{{from}} አንድ ስጦታ"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} ለ {{total}}: በ{{from}} አንድ ስጦታ",
+  "Default admin username": "ነባሪ የአስተዳዳሪ ተጠቃሚ ስም",
+  "Please select a valid buyer.": "እባክዎ ትክክለኛ ገዢ ይምረጡ።",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "በእያንዳንዱ የስጦታ መግለጫ ላይ ከጠቅላላዎቹ በታች ይታተማል። ባዶ ከሆነ ነባሪው ቃላት ይጠቀማል።",
+  "Statement Terms": "የመግለጫ ውሎች",
+  "Statement terms are fixed for churches in the United States and Canada.": "የመግለጫ ውሎች በአሜሪካ እና በካናዳ ላሉ አብያተ ክርስቲያናት ቋሚ ናቸው።",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "ከአሜሪካ እና ከካናዳ ውጭ ላለ ቤተ ክርስቲያን በስጦታ መግለጫዎች ላይ የሚታተሙ የመግለጫ ውሎች። ባዶ ከሆነ ነባሪው ቃላት ይጠቀማል።",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "ስለ ለጋስ ስጦታዎችዎ እናመሰግናለን። ይህ መግለጫ ለሚታየው ጊዜ የተመዘገቡትን ስጦታዎች ይዘረዝራል።",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "ገዢው በዚህ የገንዘብ ማሰባሰቢያ ውስጥ የገዢ ቁጥር የለውም። ወደ ገዢዎች ዝርዝር ያክሏቸው፣ ከዚያ ሽያጩን ይመዝግቡ።",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "ይህ ለገቢ ግብር ዓላማዎች ኦፊሴላዊ ደረሰኝ አይደለም። ኦፊሴላዊ የልገሳ ደረሰኞች ለብቻ ይሰጣሉ።",
+  "Totals by Fiscal Year": "ድምሮች በበጀት ዓመት",
+  "Use the admin password configured by your host.": "በአስተናጋጅዎ የተዋቀረውን የአስተዳዳሪ የይለፍ ቃል ይጠቀሙ።",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "የቤተ ክርስቲያንዎ አገር ካናዳ ናት፣ ስለዚህ የስጦታ መግለጫዎች እነዚህን ቋሚ የCanada Revenue Agency ውሎች ያትማሉ። ሊስተካከሉ አይችሉም።",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "የቤተ ክርስቲያንዎ አገር አሜሪካ ናት፣ ስለዚህ የስጦታ መግለጫዎች እነዚህን ቋሚ የIRS ውሎች ያትማሉ። ሊስተካከሉ አይችሉም።"
 }
