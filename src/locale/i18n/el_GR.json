@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "Ο αριθμός των στηλών διαφέρει από την επικεφαλίδα.",
   "The pledge end date must be on or after its start date.": "Η ημερομηνία λήξης της υπόσχεσης πρέπει να είναι την ίδια ημέρα με την ημερομηνία έναρξης ή μεταγενέστερη.",
   "There are no matched records to assign to a fund.": "Δεν υπάρχουν αντιστοιχισμένες εγγραφές για ανάθεση σε κεφάλαιο.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Αυτές οι εγγραφές αντιστοιχούν σε μια υπάρχουσα ή προηγούμενη εγγραφή κατά τύπο, οικογένεια, ημερομηνία, ποσό και κεφάλαιο. Επιλέξτε όσες σκοπεύετε να εισαγάγετε και ενημερώστε την προεπισκόπηση.",
   "This import changed in another tab. Review the current step before continuing.": "Αυτή η εισαγωγή άλλαξε σε άλλη καρτέλα. Ελέγξτε το τρέχον βήμα πριν συνεχίσετε.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Περιμένουν πάρα πολλές συσκευές. Αποδεχτείτε ή διαγράψτε μερικές πριν καταχωρίσετε άλλη.",
   "Totals by Calendar Year": "Σύνολα ανά ημερολογιακό έτος",

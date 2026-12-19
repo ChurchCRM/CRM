@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "कॉलम की संख्या शीर्षक से भिन्न है।",
   "The pledge end date must be on or after its start date.": "प्रतिज्ञा की समाप्ति तिथि उसकी प्रारंभ तिथि पर या उसके बाद होनी चाहिए।",
   "There are no matched records to assign to a fund.": "किसी निधि को सौंपने के लिए कोई मिलान किए गए रिकॉर्ड नहीं हैं।",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "ये रिकॉर्ड प्रकार, परिवार, तिथि, राशि और निधि के आधार पर किसी मौजूदा या पहले के रिकॉर्ड से मिलते हैं। जिन्हें आप आयात करना चाहते हैं उन्हें चुनें और पूर्वावलोकन अपडेट करें।",
   "This import changed in another tab. Review the current step before continuing.": "यह आयात किसी अन्य टैब में बदल गया। जारी रखने से पहले मौजूदा चरण की समीक्षा करें।",
   "Too many devices are waiting. Accept or delete some before registering another.": "बहुत सारे डिवाइस प्रतीक्षा कर रहे हैं। दूसरा पंजीकृत करने से पहले कुछ स्वीकार या हटाएँ।",
   "Totals by Calendar Year": "कैलेंडर वर्ष के अनुसार कुल",
