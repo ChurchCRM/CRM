@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "കോളങ്ങളുടെ എണ്ണം തലക്കെട്ടിൽ നിന്ന് വ്യത്യസ്തമാണ്.",
   "The pledge end date must be on or after its start date.": "സംഭാവന പ്രതിജ്ഞ അവസാന തീയതി അതിന്റെ ആരംഭ തീയതിയിലോ അതിനുശേഷമോ ആയിരിക്കണം.",
   "There are no matched records to assign to a fund.": "ഒരു ഫണ്ടിലേക്ക് നിയോഗിക്കാൻ പൊരുത്തപ്പെട്ട റെക്കോർഡുകളില്ല.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "ഈ റെക്കോർഡുകൾ തരം, കുടുംബം, തീയതി, തുക, ഫണ്ട് എന്നിവ പ്രകാരം നിലവിലുള്ളതോ മുമ്പത്തെതോ ആയ ഒരു റെക്കോർഡുമായി പൊരുത്തപ്പെടുന്നു. ഇറക്കുമതി ചെയ്യാൻ ഉദ്ദേശിക്കുന്നവ തിരഞ്ഞെടുത്ത് പ്രിവ്യൂ അപ്‌ഡേറ്റ് ചെയ്യുക.",
   "This import changed in another tab. Review the current step before continuing.": "ഈ ഇറക്കുമതി മറ്റൊരു ടാബിൽ മാറി. തുടരുന്നതിന് മുമ്പ് നിലവിലെ ഘട്ടം അവലോകനം ചെയ്യുക.",
   "Too many devices are waiting. Accept or delete some before registering another.": "വളരെയധികം ഉപകരണങ്ങൾ കാത്തിരിക്കുന്നു. മറ്റൊന്ന് രജിസ്റ്റർ ചെയ്യുന്നതിന് മുമ്പ് ചിലത് സ്വീകരിക്കുക അല്ലെങ്കിൽ ഇല്ലാതാക്കുക.",
   "Totals by Calendar Year": "കലണ്ടർ വർഷം പ്രകാരമുള്ള ആകെത്തുകകൾ",

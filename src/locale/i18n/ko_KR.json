@@ -6896,7 +6896,6 @@
   "The number of columns differs from the header.": "열 수가 헤더와 다릅니다.",
   "The pledge end date must be on or after its start date.": "서약 종료일은 시작일과 같거나 그 이후여야 합니다.",
   "There are no matched records to assign to a fund.": "헌금 항목에 할당할 일치한 기록이 없습니다.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "이 기록들은 유형, 가족, 날짜, 금액, 헌금 항목으로 기존 또는 이전 기록과 일치합니다. 가져오려는 기록을 선택하고 미리보기를 업데이트하세요.",
   "This import changed in another tab. Review the current step before continuing.": "이 가져오기가 다른 탭에서 변경되었습니다. 계속하기 전에 현재 단계를 검토하세요.",
   "Too many devices are waiting. Accept or delete some before registering another.": "대기 중인 기기가 너무 많습니다. 다른 기기를 등록하기 전에 일부를 수락하거나 삭제하세요.",
   "Totals by Calendar Year": "역년별 합계",

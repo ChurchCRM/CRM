@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:19+0000\n"
+"POT-Creation-Date: 2026-12-19 19:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3593,7 +3593,15 @@ msgid "Check #"
 msgstr ""
 
 #, php-format
+msgid "Check %1$d is also on CSV record %2$d."
+msgstr ""
+
+#, php-format
 msgid "Check %1$s on Deposit %2$s"
+msgstr ""
+
+#, php-format
+msgid "Check %d is already recorded for this family."
 msgstr ""
 
 #, php-format
@@ -3656,6 +3664,9 @@ msgid "Check in attendees for church events and activities"
 msgstr ""
 
 msgid "Check in to an event"
+msgstr ""
+
+msgid "Check number already used by the family"
 msgstr ""
 
 msgid "Check number not valid for 'CASH' payment"
@@ -10023,6 +10034,9 @@ msgstr ""
 msgid "Imported"
 msgstr ""
 
+msgid "Imported Despite a Likely Duplicate"
+msgstr ""
+
 msgid "Imported Records"
 msgstr ""
 
@@ -11103,6 +11117,9 @@ msgid "Likely Duplicate"
 msgstr ""
 
 msgid "Likely Duplicates"
+msgstr ""
+
+msgid "Likely duplicate gifts you chose to import"
 msgstr ""
 
 msgid "Lime"
@@ -14603,6 +14620,12 @@ msgstr ""
 msgid "Payments removed when their deposit was deleted"
 msgstr ""
 
+msgid "Payments whose check number the family already used"
+msgstr ""
+
+msgid "Payments you chose to import with a check number the family already used"
+msgstr ""
+
 msgid "Pending"
 msgstr ""
 
@@ -16998,6 +17021,13 @@ msgid "Salutation Utility"
 msgstr ""
 
 msgid "Same External Person ID: {{value}}"
+msgstr ""
+
+#, php-format
+msgid "Same date, amount, and fund as CSV record %d."
+msgstr ""
+
+msgid "Same date, amount, and fund as a record already in ChurchCRM."
 msgstr ""
 
 msgid "Same email address: {{value}}"
@@ -20544,7 +20574,7 @@ msgstr ""
 msgid "These records can't be merged"
 msgstr ""
 
-msgid "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview."
+msgid "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview."
 msgstr ""
 
 msgid "These scheduled positions still need someone."

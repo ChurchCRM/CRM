@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "Az oszlopok száma eltér a fejléctől.",
   "The pledge end date must be on or after its start date.": "A vállalás befejezési dátumának a kezdési dátumon vagy azután kell lennie.",
   "There are no matched records to assign to a fund.": "Nincsenek párosított rekordok, amelyeket alaphoz lehetne rendelni.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Ezek a rekordok típus, család, dátum, összeg és alap alapján egyeznek egy meglévő vagy korábbi rekorddal. Válassza ki az importálni kívántakat, és frissítse az előnézetet.",
   "This import changed in another tab. Review the current step before continuing.": "Ez az importálás egy másik lapon megváltozott. A folytatás előtt tekintse át az aktuális lépést.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Túl sok eszköz várakozik. Egy másik regisztrálása előtt fogadjon el vagy töröljön néhányat.",
   "Totals by Calendar Year": "Összesítések naptári év szerint",

@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "El número de columnas difiere del encabezado.",
   "The pledge end date must be on or after its start date.": "La fecha de fin de la promesa debe ser igual o posterior a su fecha de inicio.",
   "There are no matched records to assign to a fund.": "No hay registros coincidentes para asignar a un fondo.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Estos registros coinciden con un registro existente o anterior por tipo, familia, fecha, importe y fondo. Seleccione los que desee importar y actualice la vista previa.",
   "This import changed in another tab. Review the current step before continuing.": "Esta importación cambió en otra pestaña. Revise el paso actual antes de continuar.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Hay demasiados dispositivos en espera. Acepte o elimine algunos antes de registrar otro.",
   "Totals by Calendar Year": "Totales por año natural",

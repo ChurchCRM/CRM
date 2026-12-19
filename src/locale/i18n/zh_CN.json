@@ -6896,7 +6896,6 @@
   "The number of columns differs from the header.": "列数与标题不同。",
   "The pledge end date must be on or after its start date.": "认捐结束日期必须在开始日期当天或之后。",
   "There are no matched records to assign to a fund.": "没有已匹配的记录可分配给基金。",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "这些记录按类型、家庭、日期、金额和基金与现有或较早的记录匹配。请选择您打算导入的记录并更新预览。",
   "This import changed in another tab. Review the current step before continuing.": "此导入已在另一个标签页中更改。继续前请审核当前步骤。",
   "Too many devices are waiting. Accept or delete some before registering another.": "等待的设备太多。在注册另一台设备前，请接受或删除一些设备。",
   "Totals by Calendar Year": "按日历年汇总",

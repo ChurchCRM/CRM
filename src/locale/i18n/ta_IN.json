@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "நெடுவரிசைகளின் எண்ணிக்கை தலைப்பிலிருந்து வேறுபடுகிறது.",
   "The pledge end date must be on or after its start date.": "உறுதிமொழி முடிவு தேதி அதன் தொடக்க தேதியன்று அல்லது அதற்குப் பிறகு இருக்க வேண்டும்.",
   "There are no matched records to assign to a fund.": "நிதிக்கு ஒதுக்க பொருந்திய பதிவுகள் இல்லை.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "இந்தப் பதிவுகள் வகை, குடும்பம், தேதி, தொகை மற்றும் நிதி ஆகியவற்றால் ஏற்கனவே உள்ள அல்லது முந்தைய பதிவுடன் பொருந்துகின்றன. நீங்கள் இறக்குமதி செய்ய விரும்பும் எதையும் தேர்ந்தெடுத்து முன்னோட்டத்தைப் புதுப்பிக்கவும்.",
   "This import changed in another tab. Review the current step before continuing.": "இந்த இறக்குமதி மற்றொரு தாவலில் மாறியது. தொடர்வதற்கு முன் தற்போதைய படியை மதிப்பாய்வு செய்யவும்.",
   "Too many devices are waiting. Accept or delete some before registering another.": "அதிகமான சாதனங்கள் காத்திருக்கின்றன. மற்றொன்றைப் பதிவு செய்வதற்கு முன் சிலவற்றை ஏற்கவும் அல்லது நீக்கவும்.",
   "Totals by Calendar Year": "நாட்காட்டி ஆண்டு வாரியான மொத்தங்கள்",

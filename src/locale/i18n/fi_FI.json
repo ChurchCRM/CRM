@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "Sarakkeiden määrä eroaa otsikosta.",
   "The pledge end date must be on or after its start date.": "Sitoumuksen päättymispäivän on oltava alkamispäivänä tai sen jälkeen.",
   "There are no matched records to assign to a fund.": "Ei ole yhdistettyjä tietueita rahaston määrittämiseksi.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Nämä tietueet vastaavat olemassa olevaa tai aiempaa tietuetta tyypin, perheen, päivämäärän, summan ja rahaston perusteella. Valitse ne, jotka aiot tuoda, ja päivitä esikatselu.",
   "This import changed in another tab. Review the current step before continuing.": "Tämä tuonti muuttui toisessa välilehdessä. Tarkista nykyinen vaihe ennen jatkamista.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Liian monta laitetta odottaa. Hyväksy tai poista joitakin ennen uuden rekisteröimistä.",
   "Totals by Calendar Year": "Yhteensä kalenterivuoden mukaan",
