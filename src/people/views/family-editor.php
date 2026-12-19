@@ -343,6 +343,7 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                             <span class="input-group-text"><i class="fa-solid fa-envelope-open-text"></i></span>
                             <input type="text" id="Envelope" name="Envelope" class="form-control" value="<?= InputUtils::escapeAttribute((string) $form['envelope']) ?>" maxlength="50">
                         </div>
+                        <?php $fieldError($errors['envelope'] ?? null); ?>
                     </div>
                 </div>
             </div>

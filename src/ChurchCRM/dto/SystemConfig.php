@@ -171,6 +171,7 @@ class   SystemConfig
             'bHideLatLon'                          => new ConfigItem('bHideLatLon', 'boolean', '0', gettext('When enabled, hides the latitude/longitude fields in the Family Editor. Geocoding still runs in the background.')),
             'sGeocoderProviders'                   => new ConfigItem('sGeocoderProviders', 'text', 'Nominatim', gettext('Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used.')),
             'bUseDonationEnvelopes'                => new ConfigItem('bUseDonationEnvelopes', 'boolean', '0', gettext('Enable the use of numbered donation envelopes for tracking contributions')),
+            'bPersonEnvelopeNumbers'               => new ConfigItem('bPersonEnvelopeNumbers', 'boolean', '0', gettext('Give each person their own donation envelope number, separate from the family envelope. A person\'s number cannot match another person\'s, or a family\'s.')),
             'bUseScannedChecks'                    => new ConfigItem('bUseScannedChecks', 'boolean', '0', gettext('Allow scanned check images to be attached to deposit records')),
             'bRequireCheckNumber'                  => new ConfigItem('bRequireCheckNumber', 'boolean', '1', gettext('Require a check number when recording check payments on deposit entries. When off, a check can be saved with a blank or 0 check number, and those are not checked for duplicates.')),
 

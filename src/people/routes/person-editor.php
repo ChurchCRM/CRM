@@ -15,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\DashboardLandingService;
+use ChurchCRM\Service\EnvelopeService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\PersonService;
@@ -60,6 +61,8 @@ function personEditorStoredForm(?Person $person): array
             'familyId' => 0, 'familyRoleId' => 0, 'classificationId' => 0, 'gradeId' => null,
             'membershipDate' => '', 'friendDate' => date('Y-m-d'), 'isDeceased' => false, 'dateDeceased' => '',
             'facebook' => '', 'twitter' => '', 'linkedIn' => '', 'externalId' => '',
+            'envelope' => '',
+            'envelopeOriginal' => '0',
         ];
     }
 
@@ -104,6 +107,8 @@ function personEditorStoredForm(?Person $person): array
         'twitter' => $person->getTwitter() ?? '',
         'linkedIn' => $person->getLinkedIn() ?? '',
         'externalId' => $person->getExternalId() ?? '',
+        'envelope' => ((int) ($person->getEnvelope() ?? 0)) > 0 ? (string) (int) $person->getEnvelope() : '',
+        'envelopeOriginal' => (string) (int) ($person->getEnvelope() ?? 0),
     ];
 }
 
@@ -164,8 +169,13 @@ function personEditorPostedForm(array $body, ?Person $person, array &$errors): a
         'twitter' => $text('Twitter'),
         'linkedIn' => $text('LinkedIn'),
         'externalId' => $text('ExternalID'),
-        // Only applied for finance-enabled editors; an absent field keeps the stored envelope.
-        'envelope' => array_key_exists('EnvID', $body) ? InputUtils::filterInt($body['EnvID']) : (int) ($person?->getEnvelope() ?? 0),
+        // A form opened before person envelopes were turned off can still post EnvID. Keep the stored number.
+        'envelope' => EnvelopeService::personEnvelopesEnabled() && array_key_exists('EnvID', $body)
+            ? InputUtils::filterInt($body['EnvID'])
+            : (int) ($person?->getEnvelope() ?? 0),
+        'envelopeOriginal' => array_key_exists('originalEnvID', $body)
+            ? (int) $body['originalEnvID']
+            : (int) ($person?->getEnvelope() ?? 0),
     ];
 
     $dates = [
@@ -235,6 +245,32 @@ function personEditor(Request $request, Response $response, array $args): Respon
 
         $personService = new PersonService();
         $errors += $personService->validateRecord($person, $form, $user);
+
+        if ($user->isFinanceEnabled() && EnvelopeService::personEnvelopesEnabled() && array_key_exists('EnvID', $body)) {
+            $parsed = EnvelopeService::parseEnvelope((string) $body['EnvID']);
+            if ($parsed === null) {
+                $errors['envelope'] = sprintf(gettext('Envelope numbers must be whole numbers from 0 to %d. Nothing was saved.'), EnvelopeService::MAX_ENVELOPE);
+                $form['envelope'] = (string) $body['EnvID'];
+            } else {
+                $form['envelope'] = $parsed;
+                $current = (int) ($person?->getEnvelope() ?? 0);
+                $original = EnvelopeService::parseEnvelope((string) ($form['envelopeOriginal'] ?? ''));
+                if ($original === null) {
+                    $errors['envelope'] = gettext('An envelope number on this page changed since it was loaded. Nothing was saved.');
+                } elseif ($parsed === $original) {
+                    // The clerk left the field alone. The write keeps whatever the database holds now.
+                    $form['envelope'] = $original;
+                } elseif ($current !== $original) {
+                    $errors['envelope'] = gettext('An envelope number on this page changed since it was loaded. Nothing was saved.');
+                    $form['envelope'] = (string) $body['EnvID'];
+                } elseif ($parsed !== $current) {
+                    $conflict = EnvelopeService::crossConflicts([$isNew ? 0 : $personId => $parsed], null)['people'][$isNew ? 0 : $personId] ?? null;
+                    if ($conflict !== null) {
+                        $errors['envelope'] = $conflict;
+                    }
+                }
+            }
+        }
 
         $customData = [];
         $customValid = true;

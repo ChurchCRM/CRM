@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\Service\EnvelopeService;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/bootstrap.php';
+
+Assert::false(EnvelopeService::lockedHolderIsCurrent(false, null, 0), 'a deleted holder is not envelope 0');
+Assert::false(EnvelopeService::lockedHolderIsCurrent(false, 0, 0));
+Assert::true(EnvelopeService::lockedHolderIsCurrent(true, 0, 0));
+Assert::true(EnvelopeService::lockedHolderIsCurrent(true, null, 0));
+Assert::false(EnvelopeService::lockedHolderIsCurrent(true, 8801, 0));
+Assert::true(EnvelopeService::lockedHolderIsCurrent(true, 12, null), 'a direct save with no original still requires the holder');
+
+Assert::false(EnvelopeService::envelopeEditIsStale(8801, 8801, 8801), 'an unchanged field keeps a newer assignment');
+Assert::false(EnvelopeService::envelopeEditIsStale(8801, 8801, 8802));
+Assert::true(EnvelopeService::envelopeEditIsStale(8803, 8801, 8802), 'an intentional edit loses when the stored number moved');
+Assert::true(EnvelopeService::envelopeEditIsStale(0, 8801, 0), 'clearing loses when the stored number moved');
+
+Assert::true(EnvelopeService::unpackedEnvelopeForm(['envelopeForm' => '1', 'envelopePayload' => '']));
+Assert::true(EnvelopeService::unpackedEnvelopeForm(['envelopeForm' => '1']));
+Assert::false(EnvelopeService::unpackedEnvelopeForm(['envelopeForm' => '1', 'envelopePayload' => '{"complete":true,"rows":[]}']));
+Assert::false(EnvelopeService::unpackedEnvelopeForm(['envelopes' => ['1' => '12']]), 'a direct save is not the manager form');
+
+$configs = new ReflectionProperty(\ChurchCRM\dto\SystemConfig::class, 'configs');
+$configs->setValue(null, [
+    'bPersonEnvelopeNumbers' => new class {
+        public function getDefault(): string
+        {
+            return '0';
+        }
+
+        public function getValue(): string
+        {
+            return '1';
+        }
+    },
+]);
+Assert::same('0', EnvelopeService::valueForMissingSetting('bPersonEnvelopeNumbers'), 'a deleted setting comes back as its default, not the cached on value');
+
+Assert::true(EnvelopeService::personChangeWithoutEditRecords(false, ['4' => '8802'], ['4' => '8801']));
+Assert::false(EnvelopeService::personChangeWithoutEditRecords(false, ['4' => '8801'], ['4' => '8801']));
+Assert::false(EnvelopeService::personChangeWithoutEditRecords(true, ['4' => '8802'], ['4' => '8801']));
+
+Assert::same(8803, EnvelopeService::personEnvelopeWrite(8803, 8801, 8801), 'an untouched field keeps the newer stored number');
+Assert::same(8802, EnvelopeService::personEnvelopeWrite(8801, 8801, 8802));
+Assert::null(EnvelopeService::personEnvelopeWrite(8803, 8801, 8802));
+Assert::null(EnvelopeService::personEnvelopeWrite(8803, 8801, 0), 'a clear is stale when the stored number moved');
+
+Assert::false(EnvelopeService::personEnvelopeWriteAllowed(false, [4 => 8801]));
+Assert::true(EnvelopeService::personEnvelopeWriteAllowed(false, []));
+Assert::true(EnvelopeService::personEnvelopeWriteAllowed(true, [4 => 8801]));

@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\DashboardLandingService;
+use ChurchCRM\Service\EnvelopeService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\GradeService;
@@ -227,6 +228,18 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         }
 
         $errors = $familyService->validateRecord($isNew, $form, $members);
+
+        if ($user->isFinanceEnabled() && EnvelopeService::personEnvelopesEnabled()) {
+            $envelope = (int) $form['envelope'];
+            $current = (int) ($family?->getEnvelope() ?? 0);
+            if ($envelope > 0 && $envelope !== $current) {
+                $familyKey = $isNew ? 0 : $familyId;
+                $conflict = EnvelopeService::crossConflicts([], [$familyKey => $envelope])['families'][$familyKey] ?? null;
+                if ($conflict !== null) {
+                    $errors['envelope'] = $conflict;
+                }
+            }
+        }
 
         if ($form['weddingDate'] !== '') {
             $weddingDate = DateTimeUtils::parseAndValidate($form['weddingDate'], 'past');
