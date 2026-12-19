@@ -155,7 +155,7 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
 
                 <div class="col-lg-3 d-none" id="transferReferenceGroup">
                     <label class="form-label" for="TransferReference"><?= gettext('Transfer Reference') ?></label>
-                    <input class="form-control" type="text" maxlength="255" id="TransferReference" name="TransferReference" value="<?= InputUtils::escapeAttribute($pledge['transferReference'] ?? '') ?>">
+                    <input class="form-control" type="text" maxlength="255" id="TransferReference" name="TransferReference" value="<?= htmlspecialchars($pledge['transferReference'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                 </div>
 
                 <!-- Deposit -->

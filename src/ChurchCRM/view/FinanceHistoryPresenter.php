@@ -132,8 +132,13 @@ final class FinanceHistoryPresenter
                 continue;
             }
             foreach (self::FIELDS as $field) {
-                if (($old[$field] ?? null) != ($new[$field] ?? null)) {
-                    $lines[] = sprintf('%s, %s: %s → %s', $fund, $this->fieldLabel($field), $this->value($field, $old[$field] ?? null), $this->value($field, $new[$field] ?? null));
+                $oldValue = $old[$field] ?? null;
+                $newValue = $new[$field] ?? null;
+                $changed = $field === 'transferReference'
+                    ? (string) $oldValue !== (string) $newValue
+                    : $oldValue != $newValue;
+                if ($changed) {
+                    $lines[] = sprintf('%s, %s: %s → %s', $fund, $this->fieldLabel($field), $this->value($field, $oldValue), $this->value($field, $newValue));
                 }
             }
         }

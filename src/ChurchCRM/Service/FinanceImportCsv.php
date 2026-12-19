@@ -169,11 +169,16 @@ final class FinanceImportCsv
                 if ($end !== null && $end < $date) {
                     throw new InvalidArgumentException(gettext('The pledge end date must be on or after its start date.'));
                 }
-                $check =$isPledge || $value('check') === '' ? null : filter_var(ltrim($value('check'), '0') ?: '0', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+                $method = $isPledge ? null : self::method($value('method'), null);
+                $transferReference = $method === 'TRANSFER' ? $value('check') : null;
+                if (mb_strlen($transferReference ?? '') > 255) {
+                    throw new InvalidArgumentException(gettext('Transfer reference must be 255 characters or fewer.'));
+                }
+                $check = $isPledge || $method === 'TRANSFER' || $value('check') === '' ? null : filter_var(ltrim($value('check'), '0') ?: '0', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
                 if ($check === false) {
                     throw new InvalidArgumentException(gettext('Enter a valid check number.'));
                 }
-                $method = $isPledge ? null : self::method($value('method'), $check);
+                $method ??= $isPledge ? null : self::method($value('method'), $check);
                 $deductible = $isPledge || self::deductible($value('deductible'));
                 $frequency = $isPledge ? $value('frequency') : '';
                 $schedule = $isPledge ? match (strtolower($frequency)) {
@@ -192,6 +197,7 @@ final class FinanceImportCsv
                 $records[$number] = [
                     'type' => $type, 'date' => $date, 'end' => $end, 'cents' => $cents, 'check' => $check,
                     'method' => $method, 'deductible' => $deductible, 'schedule' => $schedule,
+                    'transferReference' => $transferReference,
                     'fund' => $fund, 'family' => $family, 'note' => InputUtils::sanitizeText($note),
                     'skip' => null,
                 ];

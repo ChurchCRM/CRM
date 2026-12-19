@@ -120,7 +120,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                 <?php if ($pledge['method'] === 'TRANSFER' && ($pledge['transferReference'] ?? '') !== ''): ?>
                 <div class="col-sm-6 col-lg-3">
                     <div class="text-muted small mb-1"><?= gettext('Transfer Reference') ?></div>
-                    <div class="fw-bold"><?= InputUtils::escapeHTML($pledge['transferReference'] ?? '') ?></div>
+                    <div class="fw-bold"><?= htmlspecialchars($pledge['transferReference'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div>
                 </div>
                 <?php endif; ?>
 
@@ -233,7 +233,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                 <?php if ($entry['lines'] !== []): ?>
                 <ul class="list-unstyled small mb-0 mt-1">
                     <?php foreach ($entry['lines'] as $line): ?>
-                    <li><?= InputUtils::escapeHTML($line) ?></li>
+                    <li><?= htmlspecialchars($line, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></li>
                     <?php endforeach; ?>
                 </ul>
                 <?php endif; ?>
