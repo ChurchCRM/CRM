@@ -335,7 +335,6 @@
   "Change Role": "역할 변경",
   "Update Properties": "속성 업데이트",
   "Assign New Group": "새 그룹 배정",
-  "NonDeductible amount can't be greater than total amount.": "공제 불가 금액은 총액보다 클 수 없습니다.",
   "At least one fund must have a non-zero amount.": "최소 한 개의 헌금 항목 금액이 0이 아니어야 합니다.",
   "Must specify non-zero check number": "0이 아닌 수표 번호를 입력해야 합니다.",
   "Check number not valid for 'CASH' payment": "'현금' 헌금에는 수표 번호를 입력할 수 없습니다.",
@@ -7968,5 +7967,7 @@
   "%s Payment": "%s 결제",
   "Check %1$s on Deposit %2$s": "입금 %2$s에 대한 수표 %1$s",
   "Check %s": "수표 %s",
-  "fundraisers that use these funds (%s)": "이 기금을 사용하는 모금 활동 (%s)"
+  "fundraisers that use these funds (%s)": "이 기금을 사용하는 모금 활동 (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "비공제 금액은 0과 헌금 항목 금액 사이여야 합니다.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}}년 {{total}}: {{from}}에 헌금 한 건"
 }

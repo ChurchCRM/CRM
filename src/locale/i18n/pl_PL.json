@@ -335,7 +335,6 @@
   "Change Role": "Zmień Rolę",
   "Update Properties": "Aktualizuj Właściwości",
   "Assign New Group": "Przypisz Nową Grupę",
-  "NonDeductible amount can't be greater than total amount.": "Nie Odliczalna Wartość nie może przekraczać całości Kwoty",
   "At least one fund must have a non-zero amount.": "Przynajmniej jeden cel musisz mieć wartość większą niż zero.",
   "Must specify non-zero check number": "Musisz podać nie zerowy numer czeku",
   "Check number not valid for 'CASH' payment": "Pole 'Numer Czeku' nie jest potrzebne dla płatności Gotówką",
@@ -8056,5 +8055,7 @@
   "%s Payment": "Płatność %s",
   "Check %1$s on Deposit %2$s": "Czek %1$s na depozycie %2$s",
   "Check %s": "Czek %s",
-  "fundraisers that use these funds (%s)": "zbiórki, które korzystają z tych środków (%s)"
+  "fundraisers that use these funds (%s)": "zbiórki, które korzystają z tych środków (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Kwota nieodliczana musi mieścić się w przedziale od 0 do kwoty funduszu.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} na {{year}}: jeden dar z dnia {{from}}"
 }

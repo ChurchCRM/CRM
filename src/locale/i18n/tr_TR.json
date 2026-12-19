@@ -335,7 +335,6 @@
   "Change Role": "Rolü Değiştir",
   "Update Properties": "Özellikleri Güncelle",
   "Assign New Group": "Yeni Grup atayın",
-  "NonDeductible amount can't be greater than total amount.": "Azaltılamaz miktar toplam tutardan daha fazla olamaz.",
   "At least one fund must have a non-zero amount.": "En az bir fonun sıfır olmayan bir miktara sahip olması gerekir.",
   "Must specify non-zero check number": "Sıfır olmayan çek numarasını belirtmeli",
   "Check number not valid for 'CASH' payment": "Nakit ödemesi için çek numarası geçerli değil",
@@ -8012,5 +8011,7 @@
   "%s Payment": "%s Ödeme",
   "Check %1$s on Deposit %2$s": "Depozito %2$s üzerinde Çek %1$s",
   "Check %s": "Çek %s",
-  "fundraisers that use these funds (%s)": "bu fonları kullanan bağış kampanyaları (%s)"
+  "fundraisers that use these funds (%s)": "bu fonları kullanan bağış kampanyaları (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "İndirilemez tutar, 0 ile fon tutarı arasında olmalıdır.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} için {{total}}: {{from}} tarihinde bir bağış"
 }

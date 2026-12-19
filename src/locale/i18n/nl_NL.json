@@ -335,7 +335,6 @@
   "Change Role": "Verander de rol",
   "Update Properties": "Wijzig de kenmerken",
   "Assign New Group": "Koppel een nieuwe groep",
-  "NonDeductible amount can't be greater than total amount.": "Niet Aftrekbaar bedrag kan niet groter zijn dan het totale bedrag.",
   "At least one fund must have a non-zero amount.": "Ten minste een fonds moet een niet-nul waarde.",
   "Must specify non-zero check number": "Er moet een chequenummer anders dan nul worden opgegeven",
   "Check number not valid for 'CASH' payment": "Chequenummer is niet geldig voor contante betaling",
@@ -8012,5 +8011,7 @@
   "%s Payment": "Betaling van %s",
   "Check %1$s on Deposit %2$s": "Cheque %1$s op storting %2$s",
   "Check %s": "Cheque %s",
-  "fundraisers that use these funds (%s)": "inzamelacties die deze fondsen gebruiken (%s)"
+  "fundraisers that use these funds (%s)": "inzamelacties die deze fondsen gebruiken (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Het niet-aftrekbare bedrag moet tussen 0 en het fondsbedrag liggen.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} voor {{year}}: één gift op {{from}}"
 }

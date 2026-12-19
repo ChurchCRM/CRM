@@ -335,7 +335,6 @@
   "Change Role": "Cambiar rol",
   "Update Properties": "Actualizar propiedades",
   "Assign New Group": "Asignar nuevo grupo",
-  "NonDeductible amount can't be greater than total amount.": "El monto no deducible no puede ser mayor que el monto total",
   "At least one fund must have a non-zero amount.": "Al menos un fondo debe tener una cantidad diferente de cero.",
   "Must specify non-zero check number": "Debe especificar un número de cheque distinto de cero",
   "Check number not valid for 'CASH' payment": "El número de cheque no es válido para pagos en 'EFECTIVO'",
@@ -8012,5 +8011,7 @@
   "%s Payment": "Pago de %s",
   "Check %1$s on Deposit %2$s": "Cheque %1$s en el depósito %2$s",
   "Check %s": "Cheque %s",
-  "fundraisers that use these funds (%s)": "recaudaciones de fondos que usan estos fondos (%s)"
+  "fundraisers that use these funds (%s)": "recaudaciones de fondos que usan estos fondos (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "El monto no deducible debe estar entre 0 y el monto del fondo.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} para {{year}}: una donación el {{from}}"
 }

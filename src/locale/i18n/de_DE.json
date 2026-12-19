@@ -335,7 +335,6 @@
   "Change Role": "Rolle ändern",
   "Update Properties": "Eigenschaften aktualisieren",
   "Assign New Group": "Neue Gruppe zuweisen",
-  "NonDeductible amount can't be greater than total amount.": "Nicht abzugsfähiger Betrag kann nicht größer als der Gesamtbetrag sein.",
   "At least one fund must have a non-zero amount.": "Mindestens ein Betrag in einem der Gelder darf nicht Null sein. ",
   "Must specify non-zero check number": "Sie müssen eine Schecknummer ungleich null angeben",
   "Check number not valid for 'CASH' payment": "Schecknummer ist bei Barzahlung nicht gültig",
@@ -8012,5 +8011,7 @@
   "%s Payment": "Zahlung von %s",
   "Check %1$s on Deposit %2$s": "Scheck %1$s auf Einzahlung %2$s",
   "Check %s": "Scheck %s",
-  "fundraisers that use these funds (%s)": "Spendenaktionen, die diese Mittel verwenden (%s)"
+  "fundraisers that use these funds (%s)": "Spendenaktionen, die diese Mittel verwenden (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Der nicht abzugsfähige Betrag muss zwischen 0 und dem Fondsbetrag liegen.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} für {{year}}: eine Gabe am {{from}}"
 }
