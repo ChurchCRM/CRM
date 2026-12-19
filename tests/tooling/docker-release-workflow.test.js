@@ -31,3 +31,10 @@ test('the gate runs what a church does with the image, on the candidate', () => 
 test('the gate verifies the release archive before it builds from it', () => {
     assert.ok(gate.indexOf('sha256sum --check') < gate.indexOf('prepare-release-context.js'));
 });
+
+test('the Docker Hub readme is published after the images, for the latest release only', () => {
+    const readme = workflow.split('\n  publish-readme:')[1] || '';
+    assert.match(readme, /^    needs: build-and-push$/m);
+    assert.match(readme, /readme-filepath: docker\/DOCKERHUB-README\.md/);
+    assert.match(readme, /if: steps\.latest\.outputs\.publish == 'true'/);
+});

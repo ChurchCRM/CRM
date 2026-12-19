@@ -9,7 +9,6 @@ use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Utils\LoggerUtils;
-use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
@@ -83,7 +82,8 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                     case 3:
                         $draft['mapping'] = (array) ($body['mapping'] ?? []);
                         $draft['dateOrder'] = is_string($body['dateOrder'] ?? null) ? $body['dateOrder'] : '';
-                        $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder']);
+                        $draft['decimal'] = is_string($body['decimal'] ?? null) ? $body['decimal'] : '';
+                        $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal']);
                         $draft['matchDetails'] = $service->matchFamilies($draft['records'], $service->families());
                         $draft['matches'] = array_map(static fn (array $match): ?int => $match['id'], $draft['matchDetails']);
                         unset($draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
@@ -209,11 +209,7 @@ function renderFinanceImport(Response $response, array $args): Response
     return $renderer->render($response->withHeader('Cache-Control', 'no-store'), 'finance-import.php', [
         'sPageTitle' => gettext('Import Finance Records'),
         'sPageSubtitle' => gettext('Bring in pledges or giving history after your families are in ChurchCRM.'),
-        'aBreadcrumbs' => PageHeader::breadcrumbs([
-            [gettext('Admin'), '/admin/'],
-            [gettext('Import Data'), '/admin/import'],
-            [gettext('Import Finance Records')],
-        ]),
+        'aBreadcrumbs' => importFlowBreadcrumbs(gettext('Import Finance Records')),
         'step' => $step,
         'families' => $step === 4 ? array_column($service->families(), null, 'Id') : [],
         'fundOptions' => $step === 5 ? DonationFundQuery::create()->orderByName()->select(['Id', 'Name'])->find()->getData() : [],

@@ -37,10 +37,21 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                 <?php if ($verification['rows'] !== null) { ?>
                     <p id="importBatchRows"><?= sprintf(gettext('Rows in the file: %d'), (int) $verification['rows']) ?></p>
                 <?php } ?>
+                <?php if ($verification['unusedValuesTotal'] > 0) { ?>
+                    <div class="alert alert-warning" role="status" id="importBatchUnusedNotice">
+                        <?= sprintf(ngettext(
+                            'This import could not use %d value from the file. It is listed below.',
+                            'This import could not use %d values from the file. They are listed below.',
+                            $verification['unusedValuesTotal']
+                        ), $verification['unusedValuesTotal']) ?>
+                    </div>
+                <?php } ?>
                 <?php if ($verification['differences'] === []) { ?>
+                    <?php if ($verification['unusedValuesTotal'] === 0) { ?>
                     <div class="alert alert-success" role="status" id="importBatchMatches">
                         <?= gettext('Everything this import added is in ChurchCRM.') ?>
                     </div>
+                    <?php } ?>
                 <?php } else { ?>
                     <div class="alert alert-warning" role="status">
                         <h3 class="alert-title"><?= gettext('Some records changed after the import') ?></h3>
@@ -75,6 +86,44 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                 </div>
             <?php } ?>
         </div>
+
+        <?php if ($verification['unusedValues'] !== []) { ?>
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h3 class="card-title"><?= gettext('Values Not Imported') ?></h3>
+                </div>
+                <div class="card-body">
+                    <p><?= gettext('These values were not imported. Correct them in your file, then import the corrected rows again.') ?></p>
+                    <?php if ($verification['unusedValuesTotal'] > count($verification['unusedValues'])) { ?>
+                        <p id="importBatchUnusedShown"><?= sprintf(gettext('Showing the first %1$d of %2$d.'), count($verification['unusedValues']), $verification['unusedValuesTotal']) ?></p>
+                    <?php } ?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table" id="importBatchUnusedValues">
+                        <thead>
+                            <tr>
+                                <th scope="col"><?= gettext('CSV Row') ?></th>
+                                <th scope="col"><?= gettext('Name') ?></th>
+                                <th scope="col"><?= gettext('Field') ?></th>
+                                <th scope="col"><?= gettext('Value') ?></th>
+                                <th scope="col"><?= gettext('Problem') ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($verification['unusedValues'] as $item) { ?>
+                                <tr>
+                                    <td><?= (int) ($item['line'] ?? 0) ?></td>
+                                    <td class="text-break"><?= InputUtils::escapeHTML((string) ($item['name'] ?? '')) ?></td>
+                                    <td class="text-break"><?= InputUtils::escapeHTML((string) ($item['field'] ?? '')) ?></td>
+                                    <td class="text-break"><?= InputUtils::escapeHTML((string) ($item['value'] ?? '')) ?></td>
+                                    <td class="text-break"><?= InputUtils::escapeHTML((string) ($item['problem'] ?? '')) ?></td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        <?php } ?>
 
         <?php foreach ([
             'skipped' => [gettext('Rows Not Imported'), 'importBatchSkipped'],

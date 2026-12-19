@@ -1,0 +1,15 @@
+{
+  "id": "historical-payment-writer",
+  "name": "Historical Payment Writer",
+  "description": "Cypress fixture plugin: records a payment as historical through PledgeWriter, as an importer does.",
+  "version": "1.0.0",
+  "author": "ChurchCRM Team",
+  "type": "community",
+  "minimumCRMVersion": "7.0.0",
+  "mainClass": "ChurchCRM\\Plugins\\HistoricalPaymentWriter\\HistoricalPaymentWriterPlugin",
+  "dependencies": [],
+  "routesFile": "routes/routes.php",
+  "settings": [],
+  "menuItems": [],
+  "hooks": []
+}

@@ -40,6 +40,14 @@ class GivingStatementService
 
     private const FIRST_YEAR = 1990;
 
+    /**
+     * Families on one page of a Canadian receipt review. A page posts five fields
+     * per family, so even the largest page stays under PHP's default
+     * max_input_vars of 1000, and one issue request renders at most this many receipts.
+     */
+    public const CANADIAN_PAGE_SIZE = 50;
+    public const CANADIAN_PAGE_MAX = 100;
+
     private const CAD_SYMBOLS = ['$', 'CAD', 'CAD $', 'CAD$', '$ CAD', '$CAD', 'CA$', 'C$'];
 
     /** Sample data stays independent of the donor/payment query and model paths. */
@@ -703,9 +711,9 @@ class GivingStatementService
             'letterhead_image' => $graphic,
             'title' => self::isCanadianChurch() ? gettext('Giving statement — not an official donation receipt') : gettext('Giving Statement'),
             'date_range' => $dateStart === $dateEnd ? $start : sprintf(gettext('%s through %s'), $start, $end),
-            'opening' => trim(SystemConfig::getValue('sGivingStatementOpening') . ' ' . ($dateStart === $dateEnd ? $start : sprintf(gettext('%s through %s'), $start, $end)) . '.'),
-            'closing' => SystemConfig::getValue('sGivingStatementClosing'),
-            'questions' => SystemConfig::getValue('sGivingStatementQuestions'),
+            'opening' => trim(SystemConfig::getStatementWording('sGivingStatementOpening') . ' ' . ($dateStart === $dateEnd ? $start : sprintf(gettext('%s through %s'), $start, $end)) . '.'),
+            'closing' => SystemConfig::getStatementWording('sGivingStatementClosing'),
+            'questions' => SystemConfig::getStatementWording('sGivingStatementQuestions'),
             'sincerely' => SystemConfig::getValue('sConfirmSincerely'),
             'signer' => SystemConfig::getValue('sTaxSigner'),
             'signature' => TaxSignatureService::hasUploaded() && ($image = TaxSignatureService::image()) !== null ? 'data:image/png;base64,' . base64_encode($image) : null,
@@ -725,6 +733,16 @@ class GivingStatementService
      * @return array{0: string[], 1: array<int, array<int, string|int|float|null>>}
      */
     public static function csv(array $groups, array $anonymous = []): array
+    {
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildCsv($groups, $anonymous));
+    }
+
+    /**
+     * @param array<string, Pledge[]> $groups
+     * @param Pledge[] $anonymous
+     * @return array{0: string[], 1: array<int, array<int, string|int|float|null>>}
+     */
+    private static function buildCsv(array $groups, array $anonymous): array
     {
         $headers = [
             'fam_ID', 'fam_Name', 'fam_Address1', 'fam_Address2', 'fam_City', 'fam_State', 'fam_Zip', 'fam_Country', 'fam_envelope',
@@ -762,7 +780,7 @@ class GivingStatementService
                     $pledge->getMethod(),
                     $pledge->getComment(),
                     $pledge->getCheckNo() ?? '',
-                    $pledge->getDonationFund()?->getName() ?? 'Undesignated',
+                    $pledge->getDonationFund()?->getName() ?? gettext('Undesignated'),
                     $pledge->getPledgeOrPayment(),
                     $pledge->getNondeductible() ?? 0,
                     $pledge->getPerId(),
@@ -973,9 +991,36 @@ class GivingStatementService
     }
 
     /**
+     * One page of the families chosen for Canadian receipts. The whole selection
+     * travels as one comma-separated value and keeps its order, and the page size
+     * travels with it, so each page of a run holds the same families even after
+     * the setting changes.
+     *
+     * @return array{selection: int[], page: int, pages: int, size: int, familyIds: int[]}
+     */
+    public static function canadianPage(array $input): array
+    {
+        $selection = self::intList($input['selection'] ?? []) ?: self::intList($input['family'] ?? []);
+        $carried = InputUtils::filterInt(self::scalar($input['pageSize'] ?? '0'));
+        $configured = InputUtils::filterInt(SystemConfig::getValue('iCanadianReceiptPageSize'));
+        $size = min($carried > 0 ? $carried : ($configured > 0 ? $configured : self::CANADIAN_PAGE_SIZE), self::CANADIAN_PAGE_MAX);
+        $pages = max(1, (int) ceil(count($selection) / $size));
+        $page = min($pages, max(1, InputUtils::filterInt(self::scalar($input['page'] ?? '1'))));
+
+        return [
+            'selection' => $selection,
+            'page' => $page,
+            'pages' => $pages,
+            'size' => $size,
+            'familyIds' => array_slice($selection, ($page - 1) * $size, $size),
+        ];
+    }
+
+    /**
      * The selected families with everything the review step shows: the address,
      * a suggested donor name, the gift count and total, and any problem that
-     * would stop that family's receipt, receipts already in the register included.
+     * would stop that family's receipt, receipts already in the register included,
+     * and the family's issued annual receipt for the year, if it has one.
      * The date check waits for issuance.
      */
     public static function canadianReview(array $options, ?int $ignoreReceiptId = null): array
@@ -983,6 +1028,7 @@ class GivingStatementService
         $groups = self::canadianPayments($options['year'], $options['familyIds']);
         $found = self::canadianFamilies($options['familyIds']);
         $holders = self::envelopeHolders($found);
+        $issued = CanadianDonationReceiptService::issuedAnnualReceipts($options['familyIds'], $options['year'], $ignoreReceiptId);
         $families = [];
         foreach ($options['familyIds'] as $id) {
             $family = $found[$id] ?? null;
@@ -1007,9 +1053,11 @@ class GivingStatementService
                 'address' => $family->getMailingAddressLines(),
                 'suggestedName' => self::canadianSuggestedName($family),
                 'gifts' => count($payments),
+                'cents' => $cents,
                 'total' => CurrencyFormatter::format($cents / 100),
                 'problems' => array_values(array_unique(array_merge(self::canadianFamilyProblems($family, $payments, null, $holders), $register))),
                 'registerProblems' => $register,
+                'issued' => $issued[$id] ?? null,
             ];
         }
         return $families;

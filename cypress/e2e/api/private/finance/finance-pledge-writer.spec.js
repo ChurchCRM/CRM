@@ -138,11 +138,62 @@ describe("Office pledge entry through PledgeWriter", () => {
         });
     });
 
+    it("records every gift when two families' gifts to different funds arrive at once", () => {
+        const checkNo = `7${Date.now() % 100000000}`;
+        const gifts = [
+            { FamilyID: 9, fund: "1" },
+            { FamilyID: 10, fund: "2" },
+        ];
+        const keys = gifts.map(({ FamilyID, fund }) => `${checkNo}|0|${FamilyID}|${fund}|${date}`);
+        createdKeys.push(...keys);
+        const bodies = gifts.map(({ FamilyID, fund }) => ({
+            type: "Payment",
+            iMethod: "CHECK",
+            iCheckNo: checkNo,
+            FamilyID,
+            Date: date,
+            FYID: fyId,
+            FundSplit: split([fund, 25]),
+        }));
+
+        cy.readEnv("admin.api.key").then((apiKey) => {
+            cy.task("pledgeGroup:concurrentCreates", {
+                groupKeys: keys,
+                url: absoluteUrl("/api/payments/pledges"),
+                apiKey,
+                bodies,
+            }).then((responses) => {
+                expect(responses.map(({ status }) => status)).to.deep.equal([200, 200]);
+                expect(responses.map(({ body }) => JSON.parse(body).groupKey)).to.deep.equal(keys);
+            });
+        });
+
+        keys.forEach((key) => {
+            history(key).then((entries) => {
+                expect(entries.map((entry) => entry.action)).to.deep.equal(["payment.create"]);
+                expect(entries[0].after).to.have.length(1);
+            });
+        });
+    });
+
     it("puts a pledge sent without a fiscal year in the year its date falls in", () => {
         record(pledge(split(["1", 75]), { FYID: undefined })).then((key) => {
             cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(key)}`, null, 200).then(({ body }) => {
                 expect(body.fyId).to.equal(fyId);
             });
+        });
+    });
+
+    it("counts the installments of a recurring pledge sent without a fiscal year in the year its date falls in", () => {
+        const recurring = { FYID: undefined, amountBasis: "installment", firstInstallment: "2024-08-05", lastInstallment: "2024-12-05" };
+        record(pledge(split(["1", 20]), recurring)).then((key) => {
+            const saved = (each) =>
+                history(key).then((entries) => {
+                    expect(entries[entries.length - 1].after[0]).to.include({ fyId, installmentAmount: each, amount: each * 5 });
+                });
+            saved(20);
+            cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(key)}`, pledge(split(["1", 30]), recurring), 200);
+            saved(30);
         });
     });
 
@@ -160,6 +211,18 @@ describe("Office pledge entry through PledgeWriter", () => {
         });
         cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", pledge(split(["250", 10])), 400).then(({ body }) => {
             expect(body.message).to.equal("Must select a valid fund");
+        });
+    });
+
+    it("refuses a negative amount beside a positive one, on create and on edit, and skips a zero allocation", () => {
+        const refused = ({ body }) => expect(body.message).to.equal("Each amount must be between 0.01 and 999,999.99.");
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", pledge(split(["1", 50], ["2", -10])), 400).then(refused);
+        record(pledge(split(["1", 50], ["2", 0]))).then((key) => {
+            cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(key)}`, pledge(split(["1", 50], ["2", -10])), 400).then(refused);
+            history(key).then((entries) => {
+                expect(entries).to.have.length(1);
+                expect(entries[0].after.map((row) => [row.fundId, row.amount])).to.deep.equal([[1, 50]]);
+            });
         });
     });
 

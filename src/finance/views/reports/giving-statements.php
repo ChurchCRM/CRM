@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
@@ -27,41 +28,67 @@ $base = SystemURLs::getRootPath() . '/finance/reports/giving-statements';
 <p><?= gettext('Mixed-donor family payment sets cannot be split here; handle them outside this feature.') ?></p>
 <?php
 $answer = static fn (string $key, string $default = ''): string => is_scalar($query[$key] ?? null) ? (string) $query[$key] : $default;
-$perFamily = static fn (string $key, int $id): string => is_array($query[$key] ?? null) && is_scalar($query[$key][$id] ?? null) ? (string) $query[$key][$id] : '';
+// A new page starts blank: answers given for other families never carry over.
+$kept = static fn (string $key): string => $canadianFresh ? '' : $answer($key);
+$perFamily = static fn (string $key, int $id): string => !$canadianFresh && is_array($query[$key] ?? null) && is_scalar($query[$key][$id] ?? null) ? (string) $query[$key][$id] : '';
 $checked = static fn (bool $on): string => $on ? 'checked' : '';
 $included = array_map('strval', (array) ($query['family'] ?? []));
-// The first review fills in suggestions; Check Again and a failed download keep the treasurer's answers.
-$freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
+$chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'] : (array) ($query['family'] ?? []));
 ?>
 <form method="post" action="<?= InputUtils::escapeAttribute($base . '?template=canadian') ?>" id="canadianReportForm">
     <?= \ChurchCRM\Utils\CSRFUtils::getTokenInputField() ?>
     <input type="hidden" name="template" value="canadian">
     <?php if ($canadianReview !== []) : ?>
     <input type="hidden" name="calendarYear" value="<?= (int) $query['calendarYear'] ?>">
-    <?php foreach ($canadianReview as $review) : ?><input type="hidden" name="reviewed[]" value="<?= (int) $review['id'] ?>"><?php endforeach; ?>
+    <input type="hidden" name="selection" value="<?= InputUtils::escapeAttribute(implode(',', $canadianPage['selection'])) ?>">
+    <input type="hidden" name="page" value="<?= (int) $canadianPage['page'] ?>">
+    <input type="hidden" name="pageSize" value="<?= (int) $canadianPage['size'] ?>">
+    <input type="hidden" name="reviewed" value="<?= InputUtils::escapeAttribute(implode(',', array_column($canadianReview, 'id'))) ?>">
     <p><a href="<?= InputUtils::escapeAttribute($base . '?template=canadian') ?>"><?= gettext('Change Selection') ?></a></p>
     <?php endif; ?>
     <div class="card mb-3"><div class="card-body">
         <label class="form-label" for="calendarYear"><?= gettext('Gift Calendar Year') ?></label>
         <input class="form-control mb-3" type="number" id="calendarYear" <?= $canadianReview !== [] ? 'disabled' : 'name="calendarYear"' ?> min="1991" max="<?= (int) DateTimeUtils::getToday()->format('Y') ?>" value="<?= InputUtils::escapeAttribute($answer('calendarYear', (string) ((int) DateTimeUtils::getToday()->format('Y') - 1))) ?>" required>
         <label class="form-label" for="canadianFamily"><?= gettext('Filter by Family') ?></label>
-        <select class="form-select mb-3" <?= $canadianReview !== [] ? 'disabled' : 'name="family[]"' ?> id="canadianFamily" multiple size="8" required>
+        <select class="form-select mb-3" <?= $canadianReview !== [] ? 'disabled' : 'name="family[]" data-compact-selection' ?> id="canadianFamily" multiple size="8" required>
             <?php foreach ($families as $family) : ?>
-            <option value="<?= (int) $family['id'] ?>" <?= in_array((string) $family['id'], array_map('strval', (array) ($query['reviewed'] ?? $query['family'] ?? [])), true) ? 'selected' : '' ?>><?= InputUtils::escapeHTML($family['label']) ?></option>
+            <option value="<?= (int) $family['id'] ?>" <?= in_array((string) $family['id'], $chosen, true) ? 'selected' : '' ?>><?= InputUtils::escapeHTML($family['label']) ?></option>
             <?php endforeach; ?>
         </select>
         <button class="btn btn-primary" type="submit" name="review" value="1" formnovalidate id="canadianReview"><?= $canadianReview !== [] ? gettext('Check Again') : gettext('Review Selected Families') ?></button>
         <a class="btn btn-outline-secondary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute($base . '/sample?template=canadian') ?>"><?= gettext('Preview PDF') ?></a>
     </div></div>
     <?php if ($canadianReview !== []) : ?>
-    <?php $blocked = array_filter($canadianReview, static fn (array $review): bool => $review['problems'] !== []); ?>
+    <?php
+    $blocked = array_filter($canadianReview, static fn (array $review): bool => $review['problems'] !== [] && $review['issued'] === null);
+    $open = array_filter($canadianReview, static fn (array $review): bool => $review['problems'] === []);
+    ?>
     <?php if ($blocked !== []) : ?>
     <div class="alert alert-warning" role="status" id="canadianBlocked"><?= InputUtils::escapeHTML(sprintf(ngettext('%d family cannot get a receipt yet and is left out. Fix the problem listed under it, then choose Check Again.', '%d families cannot get a receipt yet and are left out. Fix the problems listed under them, then choose Check Again.', count($blocked)), count($blocked))) ?></div>
     <?php endif; ?>
     <div class="card mb-3"><div class="card-body">
         <p class="mb-3"><?= InputUtils::escapeHTML(sprintf(gettext('Receipts issued now are dated %s.'), DateTimeUtils::formatDate(DateTimeUtils::getTodayDate()))) ?></p>
+        <?php if ($canadianPage['pages'] > 1) : ?>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2" id="canadianPages">
+            <span class="fw-semibold me-auto" id="canadianPageLabel"><?= InputUtils::escapeHTML(sprintf(gettext('Page %1$s of %2$s'), $canadianPage['page'], $canadianPage['pages'])) ?></span>
+            <button class="btn btn-sm btn-outline-secondary" type="submit" name="toPage" value="<?= (int) $canadianPage['page'] - 1 ?>" formnovalidate id="canadianPreviousPage" <?= $canadianPage['page'] > 1 ? '' : 'disabled' ?>><?= gettext('Previous') ?></button>
+            <button class="btn btn-sm btn-outline-secondary" type="submit" name="toPage" value="<?= (int) $canadianPage['page'] + 1 ?>" formnovalidate id="canadianNextPage" <?= $canadianPage['page'] < $canadianPage['pages'] ? '' : 'disabled' ?>><?= gettext('Next') ?></button>
+        </div>
+        <p class="form-text mb-3"><?= InputUtils::escapeHTML(sprintf(gettext('Families are reviewed and issued %d per page. Issue this page before you change pages: answers on this page are not kept.'), $canadianPage['size'])) ?></p>
+        <?php endif; ?>
         <?php foreach ($canadianReview as $review) : ?>
-        <?php $id = (int) $review['id']; $changed = $perFamily('snapshot', $id) !== '' && $perFamily('snapshot', $id) !== $review['snapshot']; $ok = $review['problems'] === []; $include = $ok && ($freshReview || in_array((string) $id, $included, true)); ?>
+        <?php if ($review['issued'] !== null) : ?>
+        <fieldset class="border rounded p-3 mb-3" data-family-id="<?= (int) $review['id'] ?>" data-issued="1">
+            <legend class="float-none w-auto fs-4"><?= InputUtils::escapeHTML($review['name']) ?></legend>
+            <input type="hidden" name="snapshot[<?= (int) $review['id'] ?>]" value="<?= InputUtils::escapeAttribute($review['snapshot']) ?>">
+            <p class="text-success mb-0"><i class="fa-solid fa-circle-check me-1"></i><a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/receipts/' . $review['issued']['id']) ?>"><?= InputUtils::escapeHTML(sprintf(gettext('Receipt No. %s issued.'), $review['issued']['serial'])) ?></a></p>
+            <?php if ($review['issued']['grossCents'] !== $review['cents']) : ?>
+            <p class="text-warning mt-2 mb-0" data-gifts-changed="1"><i class="fa-solid fa-triangle-exclamation me-1"></i><?= InputUtils::escapeHTML(sprintf(gettext('Gifts now total %1$s, but receipt No. %2$s covers %3$s. To add or correct gifts, replace that receipt from the receipt register.'), $review['total'], $review['issued']['serial'], CurrencyFormatter::format($review['issued']['grossCents'] / 100))) ?></p>
+            <?php endif; ?>
+        </fieldset>
+        <?php continue; ?>
+        <?php endif; ?>
+        <?php $id = (int) $review['id']; $changed = $perFamily('snapshot', $id) !== '' && $perFamily('snapshot', $id) !== $review['snapshot']; $ok = $review['problems'] === []; $include = $ok && ($canadianFresh || in_array((string) $id, $included, true)); ?>
         <fieldset class="border rounded p-3 mb-3" data-family-id="<?= $id ?>">
             <legend class="float-none w-auto fs-4"><?= InputUtils::escapeHTML($review['name']) ?><?php if ($review['inactive']) : ?> <span class="badge bg-secondary-lt text-secondary fs-6"><?= gettext('Inactive') ?></span><?php endif; ?></legend>
             <input type="hidden" name="snapshot[<?= $id ?>]" value="<?= InputUtils::escapeAttribute($review['snapshot']) ?>">
@@ -76,7 +103,7 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
             <?php endif; ?>
             <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="family[]" value="<?= $id ?>" <?= $checked($include) ?> <?= $ok ? '' : 'disabled' ?>><span class="form-check-label"><?= gettext('Include this family in the download') ?></span></label>
             <label class="form-label" for="donor-<?= $id ?>"><?= gettext('Verified Full Donor Name(s)') ?></label>
-            <input class="form-control mb-1" id="donor-<?= $id ?>" name="donorNames[<?= $id ?>]" maxlength="300" value="<?= InputUtils::escapeAttribute($freshReview ? $review['suggestedName'] : $perFamily('donorNames', $id)) ?>">
+            <input class="form-control mb-1" id="donor-<?= $id ?>" name="donorNames[<?= $id ?>]" maxlength="300" value="<?= InputUtils::escapeAttribute($canadianFresh ? $review['suggestedName'] : $perFamily('donorNames', $id)) ?>">
             <div class="form-text mb-2"><?= gettext('Filled in from the heads of household and spouses. Edit it to match the donors exactly.') ?></div>
             <label class="form-label" for="mixed-<?= $id ?>"><?= gettext('Do all selected-year gifts belong to the donor(s) named together above?') ?></label>
             <select class="form-select mb-2" id="mixed-<?= $id ?>" name="mixedDonors[<?= $id ?>]">
@@ -101,11 +128,11 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
             ],
         ] as $key => [$label, $help]) : ?>
         <div class="mb-2">
-            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required aria-describedby="<?= InputUtils::escapeAttribute($key) ?>Help" <?= $checked($answer($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
+            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required aria-describedby="<?= InputUtils::escapeAttribute($key) ?>Help" <?= $checked($kept($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
             <div class="form-text ms-4" id="<?= InputUtils::escapeAttribute($key) ?>Help"><?= InputUtils::escapeHTML($help) ?></div>
         </div>
         <?php endforeach; ?>
-        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($answer('includeMemo') === '1') ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
+        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($kept('includeMemo') === '1') ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
         <input type="hidden" name="idempotencyKey" value="<?= InputUtils::escapeAttribute($idempotencyKey) ?>">
         <?php if ($canadianIssueProblems !== []) : ?>
         <div class="alert alert-warning" role="status" id="canadianIssueBlocked">
@@ -114,8 +141,8 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
         </div>
         <?php endif; ?>
         <div class="d-flex flex-wrap gap-2">
-            <button class="btn btn-outline-secondary" type="submit" formaction="<?= InputUtils::escapeAttribute($base . '/download') ?>" formtarget="_blank" id="canadianDownload" <?= count($blocked) === count($canadianReview) ? 'disabled' : '' ?>><i class="fa-solid fa-eye me-1"></i><?= gettext('Preview Draft PDF') ?></button>
-            <button class="btn btn-primary" type="submit" formaction="<?= InputUtils::escapeAttribute($base . '/issue') ?>" id="canadianIssue" <?= count($blocked) === count($canadianReview) || $canadianIssueProblems !== [] ? 'disabled' : '' ?>><i class="fa-solid fa-stamp me-1"></i><?= gettext('Issue Receipts') ?></button>
+            <button class="btn btn-outline-secondary" type="submit" formaction="<?= InputUtils::escapeAttribute($base . '/download') ?>" formtarget="_blank" id="canadianDownload" <?= $open === [] ? 'disabled' : '' ?>><i class="fa-solid fa-eye me-1"></i><?= gettext('Preview Draft PDF') ?></button>
+            <button class="btn btn-primary" type="submit" formaction="<?= InputUtils::escapeAttribute($base . '/issue') ?>" id="canadianIssue" <?= $open === [] || $canadianIssueProblems !== [] ? 'disabled' : '' ?>><i class="fa-solid fa-stamp me-1"></i><?= gettext('Issue Receipts') ?></button>
         </div>
     </div></div>
     <?php endif; ?>

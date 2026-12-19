@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinanceImportCsv;
 use ChurchCRM\Service\ImportSourceProfiles;
@@ -26,6 +27,8 @@ $headings = [
     6 => gettext('Preview import'),
     7 => gettext('Import summary'),
 ];
+// The last heading is the summary screen, which is not a step.
+$importStepTotal = count($headings) - 1;
 $revision = $draft['revision'] ?? '';
 ?>
 
@@ -67,10 +70,16 @@ $revision = $draft['revision'] ?? '';
 
         <div class="card mb-3 border-top border-warning border-3">
             <div class="card-header">
-                <div>
-                    <div class="text-secondary small"><?= sprintf(gettext('Step %1$d of %2$d'), $step, count($headings)) ?></div>
+                <?php if ($step <= $importStepTotal): ?>
+                    <?php
+                    $importStep = $step;
+                    $importStepTitle = $headings[$step];
+                    $importStepIcon = 'fa-file-invoice-dollar';
+                    require __DIR__ . '/import-step-heading.php';
+                    ?>
+                <?php else: ?>
                     <h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar me-2"></i><?= $headings[$step] ?></h3>
-                </div>
+                <?php endif; ?>
             </div>
             <div class="card-body">
                 <?php if (!empty($error)): ?>
@@ -129,6 +138,18 @@ $revision = $draft['revision'] ?? '';
                                     <?php endforeach; ?>
                                 </select>
                                 <div class="form-text" id="finance-date-order-help"><?= gettext('Select the date order used in the export. Dates beginning with a four-digit year are always read as year, month, day.') ?></div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="finance-decimal" class="col-md-4 col-form-label"><?= gettext('Decimal Separator') ?></label>
+                            <div class="col-md-8">
+                                <?php $decimal = $draft['decimal'] ?? (SystemConfig::getValue('sDecimalSeparator') === ',' ? ',' : '.'); ?>
+                                <select id="finance-decimal" name="decimal" class="form-select" aria-describedby="finance-decimal-help">
+                                    <?php foreach (FinanceImportCsv::decimalSeparators() as $value => $label): ?>
+                                        <option value="<?= $attr($value) ?>" <?= $decimal === $value ? 'selected' : '' ?>><?= $label ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <div class="form-text" id="finance-decimal-help"><?= gettext('Select how the export writes cents. Refunds, negative amounts and zero amounts are listed as skipped in the preview.') ?></div>
                             </div>
                         </div>
                         <?php $suggested = FinanceImportCsv::suggestMapping($draft['csv']['headers'], $draft['mode'], $importSource); ?>
@@ -388,6 +409,8 @@ $revision = $draft['revision'] ?? '';
                                     <?php foreach ($result['skipped'] as $number => $reason): ?>
                                         <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, match ($reason) {
                                             'duplicate' => gettext('Likely Duplicate'),
+                                            'refund' => gettext('Refund or negative amount'),
+                                            'zero' => gettext('Zero amount'),
                                             'refused' => gettext('The file was refused'),
                                             default => gettext('No family selected'),
                                         }) ?></li>
