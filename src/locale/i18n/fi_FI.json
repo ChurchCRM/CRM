@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Koska tämä on uusi asennus, palautus lataa vain varmuuskopiotietosi.",
   "Start Fresh": "Aloita alusta",
   "Start Over": "Aloita uudelleen",
-  "Step 1 — Upload CSV File": "Vaihe 1 — Lataa CSV-tiedosto",
-  "Step 2 — Map Columns": "Vaihe 2 — Yhdistä sarakkeet",
   "Supports backups from ChurchCRM and ChurchInfo.": "Tukee varmuuskopioita ChurchCRM:stä ja ChurchInfosta.",
   "System diagnostic information and configuration": "Järjestelmän diagnostiikkatiedot ja asetukset",
   "Tags": "Tunnisteet",

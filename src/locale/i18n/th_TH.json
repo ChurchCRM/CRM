@@ -2031,8 +2031,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "เนื่องจากนี่คือการติดตั้งใหม่ การกู้คืนจะโหลดข้อมูลสำรองของคุณเท่านั้น",
   "Start Fresh": "เริ่มต้นใหม่",
   "Start Over": "เริ่มใหม่",
-  "Step 1 — Upload CSV File": "ขั้นตอนที่ 1 — อัปโหลดไฟล์ CSV",
-  "Step 2 — Map Columns": "ขั้นตอนที่ 2 — จับคู่คอลัมน์",
   "Supports backups from ChurchCRM and ChurchInfo.": "รองรับข้อมูลสำรองจาก ChurchCRM และ ChurchInfo",
   "System diagnostic information and configuration": "ข้อมูลวินิจฉัยระบบและการกำหนดค่า",
   "Tags": "แท็ก",

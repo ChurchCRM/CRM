@@ -2058,8 +2058,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Поскольку это новая установка, восстановление просто загрузит данные резервной копии.",
   "Start Fresh": "Начать заново",
   "Start Over": "Начать сначала",
-  "Step 1 — Upload CSV File": "Шаг 1 — Загрузите файл CSV",
-  "Step 2 — Map Columns": "Шаг 2 — Сопоставьте столбцы",
   "Supports backups from ChurchCRM and ChurchInfo.": "Поддерживает резервные копии из ChurchCRM и ChurchInfo.",
   "System diagnostic information and configuration": "Системная диагностическая информация и конфигурация",
   "Tags": "Теги",

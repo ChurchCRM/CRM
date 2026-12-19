@@ -2049,8 +2049,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Deoarece aceasta este o instalare nouă, restaurarea va încărca pur și simplu datele din copia de siguranță.",
   "Start Fresh": "Începe de la zero",
   "Start Over": "Începe din nou",
-  "Step 1 — Upload CSV File": "Pasul 1 — Încărcați fișierul CSV",
-  "Step 2 — Map Columns": "Pasul 2 — Mapați coloanele",
   "Supports backups from ChurchCRM and ChurchInfo.": "Suportă copii de siguranță din ChurchCRM și ChurchInfo.",
   "System diagnostic information and configuration": "Informații de diagnostic al sistemului și configurare",
   "Tags": "Etichete",

@@ -2031,8 +2031,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Karena ini adalah instalasi baru, pemulihan hanya akan memuat data cadangan Anda.",
   "Start Fresh": "Mulai dari Awal",
   "Start Over": "Mulai Ulang",
-  "Step 1 — Upload CSV File": "Langkah 1 — Unggah File CSV",
-  "Step 2 — Map Columns": "Langkah 2 — Petakan Kolom",
   "Supports backups from ChurchCRM and ChurchInfo.": "Mendukung cadangan dari ChurchCRM dan ChurchInfo.",
   "System diagnostic information and configuration": "Informasi diagnostik sistem dan konfigurasi",
   "Tags": "Tag",

@@ -2049,8 +2049,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Ponieważ to nowa instalacja, przywrócenie po prostu załaduje dane z kopii zapasowej.",
   "Start Fresh": "Zacznij od nowa",
   "Start Over": "Zacznij od początku",
-  "Step 1 — Upload CSV File": "Krok 1 — Prześlij plik CSV",
-  "Step 2 — Map Columns": "Krok 2 — Przypisz kolumny",
   "Supports backups from ChurchCRM and ChurchInfo.": "Obsługuje kopie zapasowe z ChurchCRM i ChurchInfo.",
   "System diagnostic information and configuration": "Informacje diagnostyczne systemu i konfiguracja",
   "Tags": "Tagi",

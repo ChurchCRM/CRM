@@ -2031,8 +2031,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "由于这是全新安装，恢复操作将直接加载您的备份数据。",
   "Start Fresh": "全新开始",
   "Start Over": "重新开始",
-  "Step 1 — Upload CSV File": "步骤 1 ——上传 CSV 文件",
-  "Step 2 — Map Columns": "步骤 2 ——映射列",
   "Supports backups from ChurchCRM and ChurchInfo.": "支持来自 ChurchCRM 和 ChurchInfo 的备份。",
   "System diagnostic information and configuration": "系统诊断信息和配置",
   "Tags": "标签",

@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Kuna tegemist on uue installiga, laadib taastamine lihtsalt teie varukoopia andmed.",
   "Start Fresh": "Alusta puhtalt",
   "Start Over": "Alusta otsast",
-  "Step 1 — Upload CSV File": "Samm 1 — Laadige üles CSV fail",
-  "Step 2 — Map Columns": "Samm 2 — Seostage veerud",
   "Supports backups from ChurchCRM and ChurchInfo.": "Toetab varukoopiaid ChurchCRM-ist ja ChurchInfo-st.",
   "System diagnostic information and configuration": "Süsteemi diagnostiline teave ja konfiguratsioon",
   "Tags": "Sildid",

@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Bu yeni bir kurulum olduğundan, geri yükleme yalnızca yedek verilerinizi yükleyecektir.",
   "Start Fresh": "Sıfırdan Başla",
   "Start Over": "Yeniden Başla",
-  "Step 1 — Upload CSV File": "Adım 1 — CSV Dosyası Yükle",
-  "Step 2 — Map Columns": "Adım 2 — Sütunları Eşle",
   "Supports backups from ChurchCRM and ChurchInfo.": "ChurchCRM ve ChurchInfo yedeklerini destekler.",
   "System diagnostic information and configuration": "Sistem tanı bilgileri ve yapılandırma",
   "Tags": "Etiketler",

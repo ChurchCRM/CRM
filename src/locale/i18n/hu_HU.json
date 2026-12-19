@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Mivel ez egy friss telepítés, a visszaállítás egyszerűen betölti a biztonsági mentés adatait.",
   "Start Fresh": "Újrakezdés",
   "Start Over": "Kezdje elölről",
-  "Step 1 — Upload CSV File": "1. lépés — CSV fájl feltöltése",
-  "Step 2 — Map Columns": "2. lépés — Oszlopok hozzárendelése",
   "Supports backups from ChurchCRM and ChurchInfo.": "Támogatja a ChurchCRM és ChurchInfo biztonsági mentéseit.",
   "System diagnostic information and configuration": "Rendszerdiagnosztikai információk és konfiguráció",
   "Tags": "Címkék",

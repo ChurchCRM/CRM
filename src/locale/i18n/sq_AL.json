@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Meqenëse kjo është një instalim i ri, rikthimi thjesht do të ngarkojë të dhënat tuaja rezervë.",
   "Start Fresh": "Fillo nga e Para",
   "Start Over": "Fillo Përsëri",
-  "Step 1 — Upload CSV File": "Hapi 1 — Ngarko Skedarin CSV",
-  "Step 2 — Map Columns": "Hapi 2 — Harto Kolonat",
   "Supports backups from ChurchCRM and ChurchInfo.": "Mbështet kopje rezervë nga ChurchCRM dhe ChurchInfo.",
   "System diagnostic information and configuration": "Informacion diagnostikues i sistemit dhe konfigurimi",
   "Tags": "Etiketat",

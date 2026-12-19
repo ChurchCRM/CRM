@@ -2040,8 +2040,6 @@
   "Since this is a fresh installation, restoring will simply load your backup data.": "Siden dette er en ny installasjon, vil gjenoppretting bare laste inn sikkerhetskopidataene dine.",
   "Start Fresh": "Start på nytt",
   "Start Over": "Begynn på nytt",
-  "Step 1 — Upload CSV File": "Trinn 1 — Last opp CSV-fil",
-  "Step 2 — Map Columns": "Trinn 2 — Tilordne kolonner",
   "Supports backups from ChurchCRM and ChurchInfo.": "Støtter sikkerhetskopier fra ChurchCRM og ChurchInfo.",
   "System diagnostic information and configuration": "Systemdiagnostisk informasjon og konfigurasjon",
   "Tags": "Merkelapper",
