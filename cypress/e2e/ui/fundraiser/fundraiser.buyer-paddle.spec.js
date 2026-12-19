@@ -39,6 +39,11 @@ describe("Fundraiser chair records sales only to registered buyers", () => {
             `/fundraiser/${created.id}/paddle-numbers`,
         );
 
+    const removeStalePaddle = (paddleId) =>
+        removePaddle(paddleId).then(() => {
+            created.paddles = created.paddles.filter((id) => id !== paddleId);
+        });
+
     const addItem = (item, title) =>
         itemIds(created.id).then((before) =>
             postForm(`/fundraiser/${created.id}/donated-items/editor`, {
@@ -88,6 +93,7 @@ describe("Fundraiser chair records sales only to registered buyers", () => {
 
     it("refuses a batch of winners when one winner's buyer number was removed, and saves none of them", () => {
         addPaddle("2", NON_HOLDER).then((stalePaddle) => {
+            created.paddles.push(stalePaddle);
             cy.visit(`/fundraiser/${created.id}/batch-winner`);
             cy.get('select[name="Item0"]').select(created.quilt);
             cy.get('select[name="Paddle0"]').select(HOLDER);
@@ -96,7 +102,7 @@ describe("Fundraiser chair records sales only to registered buyers", () => {
             cy.get('select[name="Paddle1"]').select(NON_HOLDER);
             cy.get('input[name="SellPrice1"]').type("25");
 
-            removePaddle(stalePaddle);
+            removeStalePaddle(stalePaddle);
             cy.get('input[name="EnterWinners"]').click();
         });
 
@@ -112,11 +118,12 @@ describe("Fundraiser chair records sales only to registered buyers", () => {
         const editor = `/fundraiser/${created.id}/donated-items/editor/${created.basket}`;
 
         addPaddle("2", NON_HOLDER).then((stalePaddle) => {
+            created.paddles.push(stalePaddle);
             cy.visit(editor);
             cy.get('select[name="Buyer"]').select(NON_HOLDER);
             cy.get("#SellPrice").clear().type("25");
 
-            removePaddle(stalePaddle);
+            removeStalePaddle(stalePaddle);
             cy.get('input[name="DonatedItemSubmit"]').click();
         });
 
