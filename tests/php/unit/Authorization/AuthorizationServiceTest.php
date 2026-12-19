@@ -63,3 +63,16 @@ Assert::same(Decision::GRANTED, $answer($staff(['administrator']), 'places.manag
 Assert::same(Decision::NO_GRANT, $answer($staff(['administrator']), 'notes.private.read'));
 Assert::same(Decision::GRANTED, $answer($staff([BuiltinRoles::PLACES_MANAGER]), 'places.manage'));
 Assert::same(Decision::NO_GRANT, $answer($staff([BuiltinRoles::PLACES_MANAGER]), 'roles.assign'));
+
+$financeOff = ['bEnabledFinance' => false, 'bEnabledFundraiser' => true, 'sVolunteerVersion' => 'v2'];
+$fundraiserOff = ['bEnabledFinance' => true, 'bEnabledFundraiser' => false, 'sVolunteerVersion' => 'v2'];
+$coreAdministrator = ['administrator'];
+$legacyAdministrator = ['legacy-administrator'];
+
+foreach (['finance.deposits.manage', 'fundraisers.manage'] as $moduleGrant) {
+    Assert::same(Decision::NO_GRANT, $answer($staff($coreAdministrator), $moduleGrant));
+    Assert::same(Decision::GRANTED, $answer($staff($legacyAdministrator), $moduleGrant));
+}
+Assert::same(Decision::FEATURE_OFF, $answer($staff($legacyAdministrator, false, $financeOff), 'finance.deposits.manage'));
+Assert::same(Decision::FEATURE_OFF, $answer($staff($legacyAdministrator, false, $fundraiserOff), 'fundraisers.manage'));
+Assert::same(Decision::FEATURE_OFF, $answer($staff([], true, $fundraiserOff), 'fundraisers.manage'));
