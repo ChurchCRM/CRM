@@ -167,7 +167,7 @@ final class FinanceImportService
             }
         }
 
-        $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'duplicates' => [], 'matches' => [], 'overridden' => [], 'included' => [], 'byFund' => [], 'byYear' => []];
+        $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'duplicates' => [], 'matches' => [], 'overridden' => [], 'included' => [], 'byFund' => [], 'byFiscalYear' => [], 'byYear' => []];
         foreach ($records as $number => $record) {
             if (($record['skip'] ?? null) !== null) {
                 $result['skipped'][$number] = $record['skip'];
@@ -210,7 +210,13 @@ final class FinanceImportService
             $result['included'][] = $number;
             $result['imported']++;
             $year = substr($record['date'], 0, 4);
+            $fiscalYearId = FiscalYearUtils::getFiscalYearIdForDate($record['date']);
             self::addTotal($result['byFund'][$record['type']][$fundKey], $fund['name'], $record['cents']);
+            self::addTotal(
+                $result['byFiscalYear'][$record['type']][$fiscalYearId],
+                FiscalYearUtils::getFiscalYearDatesById($fiscalYearId)['label'],
+                $record['cents'],
+            );
             self::addTotal($result['byYear'][$record['type']][$year], $year, $record['cents']);
         }
 
@@ -307,6 +313,7 @@ final class FinanceImportService
             'fundsCreated' => 0,
             'skipped' => $skipped,
             'byFund' => [],
+            'byFiscalYear' => [],
             'byYear' => [],
             'refusal' => $reason,
         ]);

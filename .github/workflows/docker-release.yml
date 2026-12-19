@@ -208,3 +208,36 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}-${{ matrix.tag-suffix }}
             ${{ steps.latest.outputs.tag }}
             ${{ steps.latest.outputs.plain_latest }}
+
+  publish-readme:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the readme
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: docker/DOCKERHUB-README.md
+          persist-credentials: false
+
+      # An older release republished by hand must not overwrite the
+      # description of the current one.
+      - name: Check this is the latest release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          LATEST_TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [[ "$RELEASE_TAG" == "$LATEST_TAG" ]] && echo "publish=true" >> "$GITHUB_OUTPUT" || true
+
+      - name: Publish the Docker Hub description
+        if: steps.latest.outputs.publish == 'true'
+        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: churchcrm/crm
+          readme-filepath: docker/DOCKERHUB-README.md
+          short-description: Free, open-source church management software

@@ -28,6 +28,7 @@ use Propel\Runtime\Propel;
  * so one pledge has one history. Rules every caller shares:
  * - a pledge never carries a deposit;
  * - each row's amount is between 0.01 and MAX_AMOUNT (plg_amount is decimal(8,2));
+ * - each row's non-deductible part is between 0 and its amount, so a statement's deductible stays inside the gift;
  * - the fiscal year is the caller's, or the one the date falls in;
  * - a group key is never reused, so its audit history belongs to one group.
  *
@@ -109,7 +110,7 @@ final class PledgeWriter
 
         /** @var Pledge[] $rows */
         $rows = [];
-        $groupKey = self::transactionRetryingDeadlock($con, function () use ($input, $con, &$rows): string {
+        $groupKey = self::transactionRetryingDeadlock($con, function () use ($input, $con, &$rows, $historical): string {
             $rows = [];
             $this->resolveDonor($input, $con);
             self::requireGiver($input);
@@ -329,6 +330,9 @@ final class PledgeWriter
         foreach ($input->funds as $fund) {
             if ($fund['amount'] < 0.01 || $fund['amount'] > self::MAX_AMOUNT) {
                 throw new \UnexpectedValueException(sprintf(gettext('Each amount must be between %s and %s.'), '0.01', number_format(self::MAX_AMOUNT, 2)));
+            }
+            if ($fund['nonDeductible'] < 0 || round($fund['nonDeductible'], 2) > round($fund['amount'], 2)) {
+                throw new \UnexpectedValueException(gettext('The non-deductible amount must be between 0 and the fund amount.'));
             }
         }
     }

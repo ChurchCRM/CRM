@@ -9,7 +9,6 @@ use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Utils\LoggerUtils;
-use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
@@ -213,11 +212,7 @@ function renderFinanceImport(Response $response, array $args): Response
     return $renderer->render($response->withHeader('Cache-Control', 'no-store'), 'finance-import.php', [
         'sPageTitle' => gettext('Import Finance Records'),
         'sPageSubtitle' => gettext('Bring in pledges or giving history after your families are in ChurchCRM.'),
-        'aBreadcrumbs' => PageHeader::breadcrumbs([
-            [gettext('Admin'), '/admin/'],
-            [gettext('Import Data'), '/admin/import'],
-            [gettext('Import Finance Records')],
-        ]),
+        'aBreadcrumbs' => importFlowBreadcrumbs(gettext('Import Finance Records')),
         'step' => $step,
         'families' => $step === 4 ? array_column($service->families(), null, 'Id') : [],
         'fundOptions' => $step === 5 ? DonationFundQuery::create()->orderByName()->select(['Id', 'Name'])->find()->getData() : [],

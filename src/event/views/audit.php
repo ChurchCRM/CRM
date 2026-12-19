@@ -72,8 +72,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     var $empty = $('#auditEmpty');
     var $loading = $('#auditLoading');
 
-    function escapeHtml(s) { return window.CRM.escapeHtml(String(s == null ? '' : s)); }
-
     function loadAudit() {
         $loading.removeClass('d-none');
         $tableWrap.addClass('d-none');
@@ -99,9 +97,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         : '<span class="badge bg-light text-dark">0</span>';
                     var row =
                         '<tr data-event-id="' + e.id + '">' +
-                        '<td><a href="' + window.CRM.root + '/event/view/' + e.id + '">' + escapeHtml(e.title) + '</a></td>' +
-                        '<td><span class="badge bg-azure-lt">' + escapeHtml(e.typeName) + '</span></td>' +
-                        '<td class="text-secondary small">' + escapeHtml(e.end) + '</td>' +
+                        '<td><a href="' + window.CRM.root + '/event/view/' + e.id + '">' + window.CRM.escapeHtml(e.title) + '</a></td>' +
+                        '<td><span class="badge bg-azure-lt">' + window.CRM.escapeHtml(e.typeName) + '</span></td>' +
+                        '<td class="text-secondary small">' + window.CRM.escapeHtml(e.end) + '</td>' +
                         '<td class="text-center">' + checkedInBadge + '</td>' +
                         '<td class="text-end">' +
                         '<button type="button" class="btn btn-sm btn-warning audit-close-one" data-event-id="' + e.id + '">' +
