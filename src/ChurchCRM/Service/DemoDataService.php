@@ -1772,6 +1772,8 @@ class DemoDataService
                     ->filterById(self::OPERATING_FUND_ID)
                     ->lockForUpdate()
                     ->find($con);
+                // Lock the envelope settings before any plain read, so a person save cannot commit a number this import then reuses.
+                EnvelopeService::lockEnvelopeSettings($con);
 
                 $fundMap = $this->importDonationFunds($data['funds'] ?? [], $con);
                 $counts = (new DemoGivingService(PledgeWriter::forCurrentUser()))->import($this->familyMap, $fundMap, $today, $con);
