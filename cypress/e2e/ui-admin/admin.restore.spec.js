@@ -73,6 +73,8 @@ describe('Admin Restore Database', () => {
     });
 
     it('refuses gzip content named .sql before the database changes', () => {
+        cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
+        cy.freshAdminFormLogin();
         cy.visit('/admin/system/restore');
         cy.get('#restoreFile').should(($input) => {
             const win = $input[0].ownerDocument.defaultView;
@@ -82,9 +84,12 @@ describe('Admin Restore Database', () => {
         cy.get('#restoreFile').selectFile({ contents: '@gzipBytes', fileName: 'renamed.sql' }, { force: true });
         cy.get('#submitRestore').click();
         cy.get('#errorMessage', { timeout: 30000 }).should('contain', 'not a SQL backup').and('contain', 'database was not changed');
-        cy.request('/api/system/version').its('status').should('eq', 200);
-        cy.visit('/v2/dashboard');
-        cy.contains('Dashboard').should('exist');
+        cy.get('@depositsBefore').then((depositsBefore) => {
+            cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
+        });
+        cy.freshAdminFormLogin();
+        cy.visit('/dashboard');
+        cy.expectStaffSignedIn();
     });
 
     it('refuses a file that is not a backup type, in words that name the allowed types', () => {
