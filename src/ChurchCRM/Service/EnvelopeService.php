@@ -40,21 +40,78 @@ class EnvelopeService
      */
     public static function lockEnvelopeSettings(ConnectionInterface $connection): void
     {
-        foreach (['bPersonEnvelopeNumbers', 'bUseDonationEnvelopes'] as $name) {
-            $row = ConfigQuery::create()->filterByName($name)->lockForUpdate()->findOne($connection);
-            if ($row === null) {
-                $row = new Config();
-                $row->setName($name);
-                $row->setValue(SystemConfig::getValue($name));
-                $row->save($connection);
-                ConfigQuery::create()->filterByName($name)->lockForUpdate()->findOne($connection);
+        $turnedOff = Propel::disableInstancePooling();
+        try {
+            foreach (['bPersonEnvelopeNumbers', 'bUseDonationEnvelopes'] as $name) {
+                $row = ConfigQuery::create()->filterByName($name)->lockForUpdate()->findOne($connection);
+                if ($row === null) {
+                    // The default is stored as no row. Recreating it from this request's cache can turn the setting back on.
+                    $row = new Config();
+                    $row->setName($name);
+                    $row->setValue(self::valueForMissingSetting($name));
+                    $row->save($connection);
+                    $row = ConfigQuery::create()->filterByName($name)->lockForUpdate()->findOne($connection);
+                }
+                $item = SystemConfig::getConfigItem($name);
+                if ($item !== null && $row !== null) {
+                    $item->setDBConfigObject($row);
+                }
             }
-            $item = SystemConfig::getConfigItem($name);
-            $fresh = ConfigQuery::create()->filterByName($name)->findOne($connection);
-            if ($item !== null && $fresh !== null) {
-                $item->setDBConfigObject($fresh);
+        } finally {
+            if ($turnedOff) {
+                Propel::enableInstancePooling();
             }
         }
+    }
+
+    public static function valueForMissingSetting(string $name): string
+    {
+        $item = SystemConfig::getConfigItem($name);
+
+        return $item !== null ? (string) $item->getDefault() : '0';
+    }
+
+    /**
+     * @param array<int|string, mixed> $submitted
+     * @param array<int|string, mixed> $originals
+     */
+    public static function personChangeWithoutEditRecords(bool $canEdit, array $submitted, array $originals): bool
+    {
+        if ($canEdit) {
+            return false;
+        }
+        foreach ($submitted as $id => $value) {
+            if (!is_string($value) && !is_int($value)) {
+                continue;
+            }
+            $envelope = self::parseEnvelope((string) $value);
+            $originalRaw = $originals[$id] ?? $originals[(int) $id] ?? null;
+            $original = is_string($originalRaw) || is_int($originalRaw) ? self::parseEnvelope((string) $originalRaw) : null;
+            if ($envelope === null || $original === null || $envelope !== $original) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return int|null the number to store, or null when the edit is stale */
+    public static function personEnvelopeWrite(int $stored, int $original, int $submitted): ?int
+    {
+        if ($submitted === $original) {
+            return $stored;
+        }
+        if ($stored !== $original) {
+            return null;
+        }
+
+        return $submitted;
+    }
+
+    /** @param array<int, int> $personEnvelopes */
+    public static function personEnvelopeWriteAllowed(bool $enabled, array $personEnvelopes): bool
+    {
+        return $personEnvelopes === [] || $enabled;
     }
 
     /** A missing holder is never the same as envelope 0. */
@@ -498,6 +555,9 @@ class EnvelopeService
         $connection->beginTransaction();
         try {
             self::lockEnvelopeSettings($connection);
+            if (!self::personEnvelopeWriteAllowed(self::personEnvelopesEnabled(), $personEnvelopes)) {
+                throw new \InvalidArgumentException(gettext('Person envelope numbers were turned off. Reload the page. Nothing was saved.'));
+            }
             $check = $check || self::personEnvelopesEnabled();
             self::lockHolders($personEnvelopes, $familyEnvelopes, $connection);
             self::rejectStaleRows($personEnvelopes, $familyEnvelopes, $personOriginals, $familyOriginals, $connection);

@@ -631,6 +631,7 @@ class FamilyService
             }
         } elseif ($editor->isFinanceEnabled() && $envelope !== $previousEnvelope) {
             $connection = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+            $turnedOff = Propel::disableInstancePooling();
             $connection->beginTransaction();
             try {
                 EnvelopeService::lockEnvelopeSettings($connection);
@@ -645,6 +646,10 @@ class FamilyService
                     $connection->rollBack();
                 }
                 throw $e;
+            } finally {
+                if ($turnedOff) {
+                    Propel::enableInstancePooling();
+                }
             }
         } else {
             $family->save();

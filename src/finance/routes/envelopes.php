@@ -90,6 +90,13 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         } elseif (($postedShow === 'people' || $postedShow === 'everyone') && !$showPeople) {
             $errorMessage = gettext('Person envelope numbers were turned off. Reload the page. Nothing was saved.');
             $isUnsaved = true;
+        } elseif (EnvelopeService::personChangeWithoutEditRecords(
+            $canEditPersonEnvelopes,
+            is_array($input['personEnvelopes'] ?? null) ? $input['personEnvelopes'] : [],
+            is_array($input['originalPersonEnvelopes'] ?? null) ? $input['originalPersonEnvelopes'] : [],
+        )) {
+            $errorMessage = gettext('You need Edit Records permission to change a person\'s envelope number.');
+            $isUnsaved = true;
         }
         foreach ($slots as &$slot) {
             if ($errorMessage !== '') {

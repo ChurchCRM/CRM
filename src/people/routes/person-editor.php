@@ -258,8 +258,8 @@ function personEditor(Request $request, Response $response, array $args): Respon
                 if ($original === null) {
                     $errors['envelope'] = gettext('An envelope number on this page changed since it was loaded. Nothing was saved.');
                 } elseif ($parsed === $original) {
-                    // Another save changed the number after this form loaded. Keep that newer value.
-                    $form['envelope'] = $current;
+                    // The clerk left the field alone. The write keeps whatever the database holds now.
+                    $form['envelope'] = $original;
                 } elseif ($current !== $original) {
                     $errors['envelope'] = gettext('An envelope number on this page changed since it was loaded. Nothing was saved.');
                     $form['envelope'] = (string) $body['EnvID'];

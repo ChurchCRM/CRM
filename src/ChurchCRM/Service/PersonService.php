@@ -677,12 +677,16 @@ class PersonService
         $emailPolicy = new SignInEmailPolicy();
         $commitPerson = function () use ($person, $familyId, $isNew, $emailPolicy, $editor, $lockEnvelope, $envelopeToSave, $currentEnvelope, $createFamily, $fields): void {
             $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
-            $turnedOff = $lockEnvelope && Propel::disableInstancePooling();
+            $envelopeOriginal = array_key_exists('envelopeOriginal', $fields) ? (int) $fields['envelopeOriginal'] : $currentEnvelope;
+            $writesEnvelope = $editor->isFinanceEnabled() && ($isNew ? $envelopeToSave > 0 : $envelopeToSave !== $envelopeOriginal);
+            $turnedOff = ($lockEnvelope || $writesEnvelope) && Propel::disableInstancePooling();
             $connection->beginTransaction();
             try {
-                EnvelopeService::lockEnvelopeSettings($connection);
+                if ($writesEnvelope) {
+                    EnvelopeService::lockEnvelopeSettings($connection);
+                }
                 $envelopeOn = $editor->isFinanceEnabled() && EnvelopeService::personEnvelopesEnabled();
-                if ($envelopeOn) {
+                if ($envelopeOn && $writesEnvelope) {
                     $person->setEnvelope($envelopeToSave);
                 } elseif (!$isNew) {
                     $person->setEnvelope($currentEnvelope);
@@ -717,12 +721,15 @@ class PersonService
                 if (!$isNew && $envelopeOn && array_key_exists('envelopeOriginal', $fields)) {
                     $locked = PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Id', 'Envelope'])->findOne($connection);
                     $stored = (int) ($locked['Envelope'] ?? 0);
-                    $original = (int) $fields['envelopeOriginal'];
-                    if ($locked === null || EnvelopeService::envelopeEditIsStale($stored, $original, $envelopeToSave)) {
+                    $write = $locked === null ? null : EnvelopeService::personEnvelopeWrite($stored, $envelopeOriginal, $envelopeToSave);
+                    if ($write === null) {
                         throw new \InvalidArgumentException(gettext('An envelope number on this page changed since it was loaded. Nothing was saved.'));
                     }
-                    if ($envelopeToSave === $original) {
-                        $person->setEnvelope($stored);
+                    $person->setEnvelope($write);
+                } elseif (!$isNew) {
+                    $locked = PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Id', 'Envelope'])->findOne($connection);
+                    if ($locked !== null) {
+                        $person->setEnvelope((int) ($locked['Envelope'] ?? 0));
                     }
                 }
                 $oldEmail = $isNew
