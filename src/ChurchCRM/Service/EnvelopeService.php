@@ -138,6 +138,11 @@ class EnvelopeService
         return 0;
     }
 
+    public static function demoFamilyEnvelopeAfterConflict(int $wanted, bool $conflict): int
+    {
+        return $conflict && $wanted > 0 ? 0 : $wanted;
+    }
+
     /**
      * @param list<int|string|null> $familyNumbers
      * @param list<int|string|null> $personNumbers

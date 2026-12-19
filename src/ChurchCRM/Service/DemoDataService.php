@@ -46,6 +46,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScope;
 use ChurchCRM\model\ChurchCRM\VolunteerTeam;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
+use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Map\FundRaiserTableMap;
 use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
@@ -620,6 +621,43 @@ class DemoDataService
         }
     }
 
+    /**
+     * @param list<int|string|null> $memberEnvelopes
+     */
+    private function saveDemoFamily(Family $family, int $wantedEnvelope, array $memberEnvelopes): void
+    {
+        if ($wantedEnvelope <= 0) {
+            $family->setEnvelope($wantedEnvelope);
+            $family->save();
+
+            return;
+        }
+
+        $con = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($family, $wantedEnvelope, $memberEnvelopes, $con): void {
+            $assigned = $wantedEnvelope;
+            EnvelopeService::lockEnvelopeSettings($con);
+            if (EnvelopeService::personEnvelopesEnabled()) {
+                $held = $memberEnvelopes;
+                foreach (PersonQuery::create()->select('Envelope')->lockForUpdate()->find($con) as $number) {
+                    $held[] = $number;
+                }
+                $assigned = EnvelopeService::demoFamilyEnvelope($wantedEnvelope, $held, true);
+                if ($assigned > 0) {
+                    $conflict = false;
+                    try {
+                        EnvelopeService::guardFamily(0, $assigned, $con);
+                    } catch (\InvalidArgumentException) {
+                        $conflict = true;
+                    }
+                    $assigned = EnvelopeService::demoFamilyEnvelopeAfterConflict($assigned, $conflict);
+                }
+            }
+            $family->setEnvelope($assigned);
+            $family->save($con);
+        });
+    }
+
     private function saveDemoPerson(Person $person, ?int $wantedEnvelope): void
     {
         if ($wantedEnvelope === null || $wantedEnvelope <= 0) {
@@ -701,16 +739,6 @@ class DemoDataService
         foreach ($famData['members'] ?? [] as $member) {
             $memberEnvelopes[] = $member['envelope'] ?? null;
         }
-        if (EnvelopeService::personEnvelopesEnabled()) {
-            foreach (PersonQuery::create()->select('Envelope')->find() as $number) {
-                $memberEnvelopes[] = $number;
-            }
-        }
-        $family->setEnvelope(EnvelopeService::demoFamilyEnvelope(
-            (int) ($famData['envelope'] ?? 0),
-            $memberEnvelopes,
-            EnvelopeService::personEnvelopesEnabled(),
-        ));
 
         // Override first family's wedding date to today, otherwise use JSON data
         if ($firstFamily) {
@@ -754,7 +782,7 @@ class DemoDataService
         if (($famData['active'] ?? true) === false) {
             $family->setDateDeactivated($today);
         }
-        $family->save();
+        $this->saveDemoFamily($family, (int) ($famData['envelope'] ?? 0), $memberEnvelopes);
 
         $this->importResult['imported']['families']++;
 
