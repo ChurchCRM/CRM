@@ -8034,6 +8034,5 @@
   "Payments whose check number the family already used": "Betalningar vars checknummer familjen redan har använt",
   "Payments you chose to import with a check number the family already used": "Betalningar som du valde att importera med ett checknummer som familjen redan har använt",
   "Same date, amount, and fund as CSV record %d.": "Samma datum, belopp och fond som CSV-post %d.",
-  "Same date, amount, and fund as a record already in ChurchCRM.": "Samma datum, belopp och fond som en post som redan finns i ChurchCRM.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Dessa poster matchar en befintlig eller tidigare post efter typ, familj, datum, belopp och fond, eller upprepar ett checknummer som familjen redan har använt. De hoppas över om du inte väljer dem och uppdaterar förhandsgranskningen."
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Samma datum, belopp och fond som en post som redan finns i ChurchCRM."
 }

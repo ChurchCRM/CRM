@@ -8034,6 +8034,5 @@
   "Payments whose check number the family already used": "वे भुगतान जिनका चेक नंबर परिवार पहले ही उपयोग कर चुका है",
   "Payments you chose to import with a check number the family already used": "वे भुगतान जिन्हें आपने उस चेक नंबर के साथ आयात करना चुना जिसे परिवार पहले ही उपयोग कर चुका है",
   "Same date, amount, and fund as CSV record %d.": "CSV रिकॉर्ड %d जैसी ही तिथि, राशि और निधि।",
-  "Same date, amount, and fund as a record already in ChurchCRM.": "ChurchCRM में पहले से मौजूद रिकॉर्ड जैसी ही तिथि, राशि और निधि।",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "ये रिकॉर्ड प्रकार, परिवार, तिथि, राशि और निधि के आधार पर किसी मौजूदा या पहले के रिकॉर्ड से मेल खाते हैं, या उस चेक नंबर को दोहराते हैं जिसे परिवार पहले ही उपयोग कर चुका है। इन्हें छोड़ दिया जाता है, जब तक आप इन्हें चुनकर पूर्वावलोकन अपडेट न करें।"
+  "Same date, amount, and fund as a record already in ChurchCRM.": "ChurchCRM में पहले से मौजूद रिकॉर्ड जैसी ही तिथि, राशि और निधि।"
 }

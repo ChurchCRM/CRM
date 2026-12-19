@@ -8122,6 +8122,5 @@
   "Payments whose check number the family already used": "Platby, ktorých číslo šeku rodina už použila",
   "Payments you chose to import with a check number the family already used": "Platby, ktoré ste sa rozhodli importovať s číslom šeku, ktoré rodina už použila",
   "Same date, amount, and fund as CSV record %d.": "Rovnaký dátum, suma a fond ako CSV záznam %d.",
-  "Same date, amount, and fund as a record already in ChurchCRM.": "Rovnaký dátum, suma a fond ako záznam, ktorý už v ChurchCRM je.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Tieto záznamy sa zhodujú s existujúcim alebo skorším záznamom podľa typu, rodiny, dátumu, sumy a fondu, alebo opakujú číslo šeku, ktoré rodina už použila. Preskočia sa, pokiaľ ich nevyberiete a neaktualizujete náhľad."
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Rovnaký dátum, suma a fond ako záznam, ktorý už v ChurchCRM je."
 }
