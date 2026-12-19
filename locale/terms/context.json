@@ -27,7 +27,10 @@
   "Same date, amount, and fund as CSV record %d.": [
     "src/admin/views/finance-import.php:407"
   ],
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": [
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": [
+    "src/admin/views/finance-import.php:392"
+  ],
+  "They are skipped unless you select them and update the preview.": [
     "src/admin/views/finance-import.php:392"
   ]
 }
