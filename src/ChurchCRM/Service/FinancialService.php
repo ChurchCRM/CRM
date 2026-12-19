@@ -23,6 +23,7 @@ use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\DonationFundService;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -388,7 +389,7 @@ class FinancialService
 
     public function submitPledgeOrPayment(object $payment): string
     {
-        return $this->getPledgeorPayment($this->recordPledgeOrPayment($payment));
+        return $this->savedGroup($this->recordPledgeOrPayment($payment));
     }
 
     public function recordPledgeOrPayment(object $payment, bool $historical = false, ?int $batchId = null): string
@@ -460,7 +461,28 @@ class FinancialService
         });
         $writer->releaseHooks();
 
-        return $this->getPledgeorPayment($groupKey);
+        return $this->savedGroup($groupKey);
+    }
+
+    /**
+     * The group a save just committed. A failure to read it back answers with the
+     * group key alone: the save stands, and reporting it as failed invites a retry
+     * that records the gift twice.
+     */
+    private function savedGroup(string $groupKey): string
+    {
+        try {
+            return $this->getPledgeorPayment($groupKey);
+        } catch (\Throwable $e) {
+            try {
+                // The group key, also in the edit URL, carries the family, fund, date and check number.
+                LoggerUtils::getAppLogger()->error('Saved pledge group could not be read back', ['exception' => $e, LoggerUtils::OMIT_URL => true]);
+            } catch (\Throwable) {
+                // The gift is committed: a failed log write must not report it as failed, or the caller saves it again.
+            }
+
+            return json_encode(['GroupKey' => $groupKey]);
+        }
     }
 
     public function getPledgeorPayment(string $GroupKey): string
