@@ -7990,5 +7990,7 @@
   "Payments whose check number the family already used": "家族がすでに使用した小切手番号の支払い",
   "Payments you chose to import with a check number the family already used": "家族がすでに使用した小切手番号でインポートすることを選択した支払い",
   "Same date, amount, and fund as CSV record %d.": "CSV レコード %d と同じ日付、金額、基金。",
-  "Same date, amount, and fund as a record already in ChurchCRM.": "すでに ChurchCRM にあるレコードと同じ日付、金額、基金。"
+  "Same date, amount, and fund as a record already in ChurchCRM.": "すでに ChurchCRM にあるレコードと同じ日付、金額、基金。",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "これらのレコードは、種類、家族、日付、金額、基金が既存または以前のレコードと一致するか、家族がすでに使用した小切手番号を繰り返しています。",
+  "They are skipped unless you select them and update the preview.": "選択してプレビューを更新しない限り、これらはスキップされます。"
 }
