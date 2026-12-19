@@ -227,8 +227,8 @@ final class DemoCanadaService
     }
 
     /**
-     * One donor's gifts by month: fund name → cents. Weekly-style givers give monthly here so a
-     * receipt lists twelve dated gifts; a few donors also give to a second fund.
+     * One donor's gifts by month: fund name → cents. Most donors give monthly, with a few
+     * giving to a second fund. The reserved donor gives quarterly.
      *
      * @return array<int, array<string, int>>
      */
@@ -236,7 +236,9 @@ final class DemoCanadaService
     {
         $base = 4000 + (($envelope * 37) % 11) * 2500;
         $gifts = [];
-        foreach (range(1, 12) as $month) {
+        // A quarterly giver has a short official receipt that fits on one page.
+        $months = $envelope === self::UNISSUED_ENVELOPE ? [3, 6, 9, 12] : range(1, 12);
+        foreach ($months as $month) {
             $amounts = [self::FUNDS[0] => $base + ($month % 3) * 500];
             if ($envelope % 3 === 0 && $month % 2 === 0) {
                 $amounts[self::FUNDS[1]] = 2500;
