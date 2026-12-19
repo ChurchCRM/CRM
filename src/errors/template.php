@@ -26,9 +26,43 @@ if (is_file(dirname(__FILE__) . '/../Include/PostHogProject.php')) {
  * TelemetryService this is sent at every level. Fixed reason codes only, once per UTC day, one second at
  * most, and every failure is swallowed: reporting must never change what the page shows.
  */
+function standaloneInstallProfile($root, $distinctId = null, $gitCheckout = null)
+{
+    if (getenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY') === '1' || getenv('PHP_TEST_DISPOSABLE_DB') === '1') {
+        return 'test';
+    }
+    if ($distinctId === 'dev-churchcrm-testing') {
+        return 'test';
+    }
+    $isGit = $gitCheckout !== null ? (bool) $gitCheckout : file_exists(dirname($root) . '/.git');
+    if ($isGit) {
+        return 'test';
+    }
+    foreach (array('CI', 'CONTINUOUS_INTEGRATION') as $name) {
+        $value = getenv($name);
+        if (!is_string($value)) {
+            if (isset($_ENV[$name]) && is_string($_ENV[$name])) {
+                $value = $_ENV[$name];
+            } elseif (isset($_SERVER[$name]) && is_string($_SERVER[$name])) {
+                $value = $_SERVER[$name];
+            }
+        }
+        if (is_string($value) && !in_array(strtolower(trim($value)), array('', '0', 'false'), true)) {
+            return 'test';
+        }
+    }
+    $hostParts = explode(':', isset($_SERVER['HTTP_HOST']) ? (string) $_SERVER['HTTP_HOST'] : '', 2);
+    $host = strtolower($hostParts[0]);
+    if ($host === 'softaculous.com' || (strlen($host) > 16 && substr($host, -16) === '.softaculous.com')) {
+        return 'demo';
+    }
+
+    return 'production';
+}
+
 function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
 {
-    if (!defined('POSTHOG_PROJECT_KEY') || getenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY') === '1' || getenv('PHP_TEST_DISPOSABLE_DB') === '1') {
+    if (!defined('POSTHOG_PROJECT_KEY')) {
         return false;
     }
     try {
@@ -43,8 +77,8 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
             }
             $distinctId = 'install-' . substr(sha1($stat['dev'] . '|' . $stat['ino']), 0, 32);
         }
-        // The shared development system ID is a dev/CI system, never a church install.
-        if ($distinctId === 'dev-churchcrm-testing') {
+        $installProfile = standaloneInstallProfile($root, $distinctId);
+        if ($installProfile === 'test') {
             return false;
         }
         $directory = sys_get_temp_dir() . '/churchcrm-telemetry';
@@ -63,7 +97,7 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
         $properties = array(
             'failure_reason' => $reason,
             'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
-            'install_profile' => 'production',
+            'install_profile' => $installProfile,
             '$lib' => 'churchcrm-php',
             '$geoip_disable' => true,
             '$process_person_profile' => false,
