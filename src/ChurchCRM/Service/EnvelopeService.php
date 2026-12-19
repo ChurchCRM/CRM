@@ -166,13 +166,21 @@ class EnvelopeService
         return $wanted;
     }
 
-    public static function demoPersonEnvelope(?int $wanted, bool $familyHoldsNumber, bool $personEnvelopesEnabled): ?int
+    /**
+     * @param list<int|string|null> $heldNumbers
+     */
+    public static function demoPersonEnvelope(?int $wanted, array $heldNumbers, bool $personEnvelopesEnabled): ?int
     {
-        if (!$personEnvelopesEnabled || $wanted === null || $wanted <= 0 || !$familyHoldsNumber) {
+        if (!$personEnvelopesEnabled || $wanted === null || $wanted <= 0) {
             return $wanted;
         }
+        foreach ($heldNumbers as $number) {
+            if ((int) $number === $wanted) {
+                return null;
+            }
+        }
 
-        return null;
+        return $wanted;
     }
 
     /** A missing holder is never the same as envelope 0. */

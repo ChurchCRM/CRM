@@ -71,6 +71,8 @@ Assert::false(isset($familiesOnly[101]), 'person numbers stay free while person 
 Assert::same(0, EnvelopeService::demoFamilyEnvelope(1010, [1010, null], true), 'a demo family does not keep a member envelope');
 Assert::same(1010, EnvelopeService::demoFamilyEnvelope(1010, [1010], false));
 Assert::same(1010, EnvelopeService::demoFamilyEnvelope(1010, [2020], true));
-Assert::null(EnvelopeService::demoPersonEnvelope(1010, true, true), 'a demo person does not take a family envelope');
-Assert::same(1010, EnvelopeService::demoPersonEnvelope(1010, true, false));
-Assert::same(1010, EnvelopeService::demoPersonEnvelope(1010, false, true));
+Assert::null(EnvelopeService::demoPersonEnvelope(1010, [1010], true), 'a demo person does not take a family envelope');
+Assert::null(EnvelopeService::demoPersonEnvelope(1010, [1010, null], true), 'a demo person skips an envelope another person already holds');
+Assert::same(1010, EnvelopeService::demoPersonEnvelope(1010, [1010], false));
+Assert::same(1010, EnvelopeService::demoPersonEnvelope(1010, [2020], true));
+Assert::same(1010, EnvelopeService::demoPersonEnvelope(1010, [], true));

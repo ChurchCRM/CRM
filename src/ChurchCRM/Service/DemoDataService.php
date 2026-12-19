@@ -425,11 +425,18 @@ class DemoDataService
                         $person->setCellPhone($m['cellPhone'] ?? null);
                         $person->setMembershipDate($m['membershipDate'] ?? null);
                         $personEnvelope = $m['envelope'] ?? null;
-                        $familyHoldsNumber = (int) $personEnvelope > 0
-                            && FamilyQuery::create()->filterByEnvelope((int) $personEnvelope)->exists();
+                        $heldNumbers = [];
+                        if (EnvelopeService::personEnvelopesEnabled() && (int) $personEnvelope > 0) {
+                            if (FamilyQuery::create()->filterByEnvelope((int) $personEnvelope)->exists()) {
+                                $heldNumbers[] = (int) $personEnvelope;
+                            }
+                            if (PersonQuery::create()->filterByEnvelope((int) $personEnvelope)->exists()) {
+                                $heldNumbers[] = (int) $personEnvelope;
+                            }
+                        }
                         $person->setEnvelope(EnvelopeService::demoPersonEnvelope(
                             $personEnvelope === null ? null : (int) $personEnvelope,
-                            $familyHoldsNumber,
+                            $heldNumbers,
                             EnvelopeService::personEnvelopesEnabled(),
                         ));
                         if (!empty($m['hideAge'])) {
