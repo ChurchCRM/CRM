@@ -8011,5 +8011,7 @@
   "%s Payment": "%s பணம் செலுத்துதல்",
   "Check %1$s on Deposit %2$s": "வைப்பு %2$s இல் காசோலை %1$s",
   "Check %s": "காசோலை %s",
-  "fundraisers that use these funds (%s)": "இந்த நிதிகளைப் பயன்படுத்தும் நிதி திரட்டல்கள் (%s)"
+  "fundraisers that use these funds (%s)": "இந்த நிதிகளைப் பயன்படுத்தும் நிதி திரட்டல்கள் (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "கழிக்க இயலாத தொகை 0 மற்றும் நிதி தொகைக்கு இடையில் இருக்க வேண்டும்.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} க்கு {{total}}: {{from}} அன்று ஒரு கொடை"
 }

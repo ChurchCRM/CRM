@@ -8055,5 +8055,7 @@
   "%s Payment": "Plată de %s",
   "Check %1$s on Deposit %2$s": "Cec %1$s la depozitul %2$s",
   "Check %s": "Cec %s",
-  "fundraisers that use these funds (%s)": "strângeri de fonduri care folosesc aceste fonduri (%s)"
+  "fundraisers that use these funds (%s)": "strângeri de fonduri care folosesc aceste fonduri (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Suma nedeductibilă trebuie să fie între 0 și suma fondului.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} pentru {{year}}: o donație la {{from}}"
 }

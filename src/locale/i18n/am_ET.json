@@ -8011,5 +8011,7 @@
   "%s Payment": "%s ክፍያ",
   "Check %1$s on Deposit %2$s": "በተቀማጭ %2$s ላይ ቼክ %1$s",
   "Check %s": "ቼክ %s",
-  "fundraisers that use these funds (%s)": "እነዚህን ፈንዶች የሚጠቀሙ የገቢ ማሰባሰቢያዎች (%s)"
+  "fundraisers that use these funds (%s)": "እነዚህን ፈንዶች የሚጠቀሙ የገቢ ማሰባሰቢያዎች (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "ተቀናሽ-የማይደረገው መጠን በ0 እና በፈንዱ መጠን መካከል መሆን አለበት።",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} ለ {{total}}: በ{{from}} አንድ ስጦታ"
 }

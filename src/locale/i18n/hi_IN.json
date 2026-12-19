@@ -8011,5 +8011,7 @@
   "%s Payment": "%s भुगतान",
   "Check %1$s on Deposit %2$s": "%2$s जमा पर चेक %1$s",
   "Check %s": "चेक %s",
-  "fundraisers that use these funds (%s)": "धन-संग्रह जो इन निधियों का उपयोग करते हैं (%s)"
+  "fundraisers that use these funds (%s)": "धन-संग्रह जो इन निधियों का उपयोग करते हैं (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "गैर-कटौती योग्य राशि 0 और निधि राशि के बीच होनी चाहिए।",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} के लिए {{total}}: {{from}} को एक दान"
 }

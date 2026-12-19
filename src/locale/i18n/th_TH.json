@@ -7967,5 +7967,7 @@
   "%s Payment": "การชำระเงิน %s",
   "Check %1$s on Deposit %2$s": "เช็ค %1$s ในเงินฝาก %2$s",
   "Check %s": "เช็ค %s",
-  "fundraisers that use these funds (%s)": "การระดมทุนที่ใช้เงินทุนเหล่านี้ (%s)"
+  "fundraisers that use these funds (%s)": "การระดมทุนที่ใช้เงินทุนเหล่านี้ (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "จำนวนเงินที่ไม่สามารถหักลดหย่อนได้ต้องอยู่ระหว่าง 0 ถึงจำนวนกองทุน",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} สำหรับ {{year}}: ของถวายหนึ่งรายการเมื่อ {{from}}"
 }

@@ -7967,5 +7967,7 @@
   "%s Payment": "%s 결제",
   "Check %1$s on Deposit %2$s": "입금 %2$s에 대한 수표 %1$s",
   "Check %s": "수표 %s",
-  "fundraisers that use these funds (%s)": "이 기금을 사용하는 모금 활동 (%s)"
+  "fundraisers that use these funds (%s)": "이 기금을 사용하는 모금 활동 (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "비공제 금액은 0과 헌금 항목 금액 사이여야 합니다.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}}년 {{total}}: {{from}}에 헌금 한 건"
 }

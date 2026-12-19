@@ -8011,5 +8011,7 @@
   "%s Payment": "%s fizetés",
   "Check %1$s on Deposit %2$s": "%1$s csekk a %2$s letéten",
   "Check %s": "Csekk %s",
-  "fundraisers that use these funds (%s)": "adománygyűjtések, amelyek ezeket az alapokat használják (%s)"
+  "fundraisers that use these funds (%s)": "adománygyűjtések, amelyek ezeket az alapokat használják (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "A nem levonható összegnek 0 és az alap összege között kell lennie.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} a {{year}} évre: egy adomány {{from}} napján"
 }

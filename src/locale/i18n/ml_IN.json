@@ -8011,5 +8011,7 @@
   "%s Payment": "%s പേമെന്റ്",
   "Check %1$s on Deposit %2$s": "ഡിപ്പോസിറ്റ് %2$s-ൽ ചെക്ക് %1$s",
   "Check %s": "ചെക്ക് %s",
-  "fundraisers that use these funds (%s)": "ഈ ഫണ്ടുകൾ ഉപയോഗിക്കുന്ന ഫണ്ട്‌റൈസറുകൾ (%s)"
+  "fundraisers that use these funds (%s)": "ഈ ഫണ്ടുകൾ ഉപയോഗിക്കുന്ന ഫണ്ട്‌റൈസറുകൾ (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "കിഴിവ് ബാധകമല്ലാത്ത തുക 0-നും ഫണ്ട് തുകയ്ക്കും ഇടയിലായിരിക്കണം.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}}-ലേക്ക് {{total}}: {{from}}-ന് ഒരു സമ്മാനം"
 }

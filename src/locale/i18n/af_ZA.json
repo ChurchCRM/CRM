@@ -8011,5 +8011,7 @@
   "%s Payment": "%s Betaling",
   "Check %1$s on Deposit %2$s": "Tjek %1$s op Deposito %2$s",
   "Check %s": "Tjek %s",
-  "fundraisers that use these funds (%s)": "fondsinsamelings wat hierdie fondse gebruik (%s)"
+  "fundraisers that use these funds (%s)": "fondsinsamelings wat hierdie fondse gebruik (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Die nie-aftrekbare bedrag moet tussen 0 en die fondsbedrag wees.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} vir {{year}}: een gawe op {{from}}"
 }
