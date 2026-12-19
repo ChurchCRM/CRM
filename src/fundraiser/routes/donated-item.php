@@ -7,6 +7,8 @@ use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\FlashService;
+use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
 use ChurchCRM\view\PageHeader;
@@ -107,6 +109,8 @@ $app->get('/{fundraiserId}/donated-items/editor[/{itemId}]', function (Request $
         ];
     }
 
+    $flash = FlashService::take();
+
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     return $renderer->render($response, 'donated-item-editor.php', [
@@ -134,6 +138,8 @@ $app->get('/{fundraiserId}/donated-items/editor[/{itemId}]', function (Request $
         'people'         => $people,
         'buyers'         => $buyers,
         'canAddRecords'  => AuthenticationManager::getCurrentUser()->isAddRecordsEnabled(),
+        'sGlobalMessage'      => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
 });
 
@@ -167,6 +173,15 @@ $app->post('/{fundraiserId}/donated-items/editor[/{itemId}]', function (Request 
 
     if (!$bMultibuy) { $bMultibuy = 0; }
     if (!$iBuyer)    { $iBuyer    = 0; }
+
+    $blocker = (new FundRaiserService())->getBuyerBlocker($fundraiserId, $iBuyer);
+    if ($blocker !== null) {
+        FlashService::set($blocker, 'danger');
+
+        return $response
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/donated-items/editor' . ($itemId > 0 ? '/' . $itemId : ''))
+            ->withStatus(302);
+    }
 
     $currentUser = AuthenticationManager::getCurrentUser();
 

@@ -8,7 +8,6 @@
   "Check": "Check",
   "Check Payment": "Cheque",
   "Generate Catalog": "Generate Catalogue",
-  "NonDeductible amount can't be greater than total amount.": "Non-deductible amount can't be greater than total amount.",
   "Must specify non-zero check number": "Must specify non-zero cheque number",
   "Check number not valid for 'CASH' payment": "Cheque number not valid for 'CASH' payment",
   "Fall": "Autumn",

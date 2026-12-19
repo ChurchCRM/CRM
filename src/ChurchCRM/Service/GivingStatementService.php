@@ -60,7 +60,8 @@ class GivingStatementService
             'total' => CurrencyFormatter::format(150),
             'goods_services' => CurrencyFormatter::format(0),
             'deductible' => CurrencyFormatter::format(150),
-            'disclosure' => gettext('No goods or services were provided in exchange for these contributions, other than intangible religious benefits.'),
+            'disclosure' => self::plainTerms(),
+            'terms_set' => self::statementTermsSet(),
             'gifts' => [
                 [
                     'date' => DateTimeUtils::formatDate('2025-01-12'),
@@ -571,7 +572,11 @@ class GivingStatementService
             }
             unset($gift);
 
+            $termsSet = self::statementTermsSet();
+            $usTerms = $termsSet === self::TERMS_US;
+
             $families[] = [
+                'terms_set' => $termsSet,
                 'salutation' => $recipient['salutation'],
                 'address' => Family::formatAddressBlock($recipient['address']),
                 'envelope' => $withEnvelope ? $recipient['envelope'] : '',
@@ -579,10 +584,12 @@ class GivingStatementService
                 'total' => CurrencyFormatter::format($totals['total'] / 100),
                 'goods_services' => CurrencyFormatter::format($totals['nonDeductible'] / 100),
                 'deductible' => CurrencyFormatter::format(($totals['total'] - $totals['nonDeductible']) / 100),
-                'disclosure' => self::disclosure($totals['nonDeductible'] > 0, count($quidProQuo) < count($payments)),
+                'disclosure' => $usTerms
+                    ? self::disclosure($totals['nonDeductible'] > 0, count($quidProQuo) < count($payments))
+                    : self::plainTerms(),
                 'gifts' => $gifts,
-                'quid_pro_quo' => $quidProQuo,
-                'quid_pro_quo_note' => $quidProQuo === [] ? '' : gettext('Goods or services were provided in exchange for the gifts listed below.') . ' ' . gettext('The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.') . ' ' . gettext('The value shown is our good-faith estimate.'),
+                'quid_pro_quo' => $usTerms ? $quidProQuo : [],
+                'quid_pro_quo_note' => !$usTerms || $quidProQuo === [] ? '' : gettext('Goods or services were provided in exchange for the gifts listed below.') . ' ' . gettext('The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.') . ' ' . gettext('The value shown is our good-faith estimate.'),
             ];
         }
 
@@ -682,7 +689,8 @@ class GivingStatementService
             'total' => CurrencyFormatter::format(0),
             'goods_services' => CurrencyFormatter::format(0),
             'deductible' => CurrencyFormatter::format(0),
-            'disclosure' => gettext('No goods or services were provided in exchange for these contributions, other than intangible religious benefits.'),
+            'disclosure' => self::plainTerms(),
+            'terms_set' => self::statementTermsSet(),
             'gifts' => [],
         ];
     }
@@ -889,6 +897,53 @@ class GivingStatementService
         }
 
         return $problems;
+    }
+
+    public const TERMS_US = 'US';
+    public const TERMS_CANADA = 'CA';
+    public const TERMS_OTHER = 'other';
+
+    /**
+     * Which statement terms the church's country selects (#13312): the fixed IRS wording for the
+     * US, the fixed CRA wording for Canada, and a customizable default for every other country.
+     * Keyed off the church country on Church Info, never the UI language. A church with no
+     * country set keeps the US wording it prints today.
+     */
+    public static function statementTermsSet(): string
+    {
+        $country = trim(ChurchMetaData::getChurchCountry());
+        $iso = Countries::toISO($country);
+        if ($iso === 'CA') {
+            return self::TERMS_CANADA;
+        }
+        if ($country === '' || $iso === 'US' || !array_key_exists($iso, Countries::getAll())) {
+            return self::TERMS_US;
+        }
+
+        return self::TERMS_OTHER;
+    }
+
+    /** The statement terms of a church outside the US and Canada: its own text, or the built-in default. */
+    public static function otherCountryTerms(): string
+    {
+        $custom = trim(SystemConfig::getValue('sGivingStatementTerms'));
+
+        return $custom !== '' ? $custom : gettext('Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.');
+    }
+
+    public static function canadaStatementTerms(): string
+    {
+        return gettext('This is not an official receipt for income tax purposes. Official donation receipts are issued separately.');
+    }
+
+    /** The terms printed on a statement that has no goods or services in return, for the church's country. */
+    private static function plainTerms(): string
+    {
+        return match (self::statementTermsSet()) {
+            self::TERMS_CANADA => self::canadaStatementTerms(),
+            self::TERMS_OTHER => self::otherCountryTerms(),
+            default => gettext('No goods or services were provided in exchange for these contributions, other than intangible religious benefits.'),
+        };
     }
 
     /** Canadian receipts apply when Church Info names Canada as the church country. */

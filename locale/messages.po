@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 05:26+0000\n"
+"POT-Creation-Date: 2026-12-19 19:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3593,7 +3593,15 @@ msgid "Check #"
 msgstr ""
 
 #, php-format
+msgid "Check %1$d is also on CSV record %2$d."
+msgstr ""
+
+#, php-format
 msgid "Check %1$s on Deposit %2$s"
+msgstr ""
+
+#, php-format
+msgid "Check %d is already recorded for this family."
 msgstr ""
 
 #, php-format
@@ -3656,6 +3664,9 @@ msgid "Check in attendees for church events and activities"
 msgstr ""
 
 msgid "Check in to an event"
+msgstr ""
+
+msgid "Check number already used by the family"
 msgstr ""
 
 msgid "Check number not valid for 'CASH' payment"
@@ -5574,6 +5585,9 @@ msgid "Default ZIP Code"
 msgstr ""
 
 msgid "Default admin credentials"
+msgstr ""
+
+msgid "Default admin username"
 msgstr ""
 
 msgid "Default event type for ministry events"
@@ -10020,6 +10034,9 @@ msgstr ""
 msgid "Imported"
 msgstr ""
 
+msgid "Imported Despite a Likely Duplicate"
+msgstr ""
+
 msgid "Imported Records"
 msgstr ""
 
@@ -11100,6 +11117,9 @@ msgid "Likely Duplicate"
 msgstr ""
 
 msgid "Likely Duplicates"
+msgstr ""
+
+msgid "Likely duplicate gifts you chose to import"
 msgstr ""
 
 msgid "Lime"
@@ -13343,9 +13363,6 @@ msgstr ""
 msgid "Non-deductible amount can't exceed fund amount"
 msgstr ""
 
-msgid "NonDeductible amount can't be greater than total amount."
-msgstr ""
-
 msgid "None"
 msgstr ""
 
@@ -14603,6 +14620,12 @@ msgstr ""
 msgid "Payments removed when their deposit was deleted"
 msgstr ""
 
+msgid "Payments whose check number the family already used"
+msgstr ""
+
+msgid "Payments you chose to import with a check number the family already used"
+msgstr ""
+
 msgid "Pending"
 msgstr ""
 
@@ -15146,6 +15169,9 @@ msgstr ""
 msgid "Please select a role."
 msgstr ""
 
+msgid "Please select a valid buyer."
+msgstr ""
+
 msgid "Please select at least one buyer to generate statements."
 msgstr ""
 
@@ -15531,6 +15557,9 @@ msgid "Printed at the top of PDF letters that use a graphic letterhead, such as 
 msgstr ""
 
 msgid "Printed first on the giving statement, followed by the date range."
+msgstr ""
+
+msgid "Printed under the totals on every giving statement. Blank uses the default wording."
 msgstr ""
 
 msgid "Printed when a family has no payments on record."
@@ -16992,6 +17021,13 @@ msgid "Salutation Utility"
 msgstr ""
 
 msgid "Same External Person ID: {{value}}"
+msgstr ""
+
+#, php-format
+msgid "Same date, amount, and fund as CSV record %d."
+msgstr ""
+
+msgid "Same date, amount, and fund as a record already in ChurchCRM."
 msgstr ""
 
 msgid "Same email address: {{value}}"
@@ -18644,10 +18680,19 @@ msgstr ""
 msgid "Statement Template"
 msgstr ""
 
+msgid "Statement Terms"
+msgstr ""
+
 msgid "Statement Wording"
 msgstr ""
 
 msgid "Statement Year"
+msgstr ""
+
+msgid "Statement terms are fixed for churches in the United States and Canada."
+msgstr ""
+
+msgid "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording."
 msgstr ""
 
 msgid "Statements are not available yet. Please contact the church office if you need one."
@@ -19190,6 +19235,9 @@ msgstr ""
 msgid "Thank you for signing up to serve. You are on the schedule."
 msgstr ""
 
+msgid "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown."
+msgstr ""
+
 msgid "Thank you for your help in making a difference. We greatly appreciate your gift!"
 msgstr ""
 
@@ -19480,6 +19528,9 @@ msgid "The attached original must be a PDF file no larger than 20 MB."
 msgstr ""
 
 msgid "The attached original must be a PDF file."
+msgstr ""
+
+msgid "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale."
 msgstr ""
 
 msgid "The calendar address was copied."
@@ -19863,6 +19914,9 @@ msgid "The name of the empty database you created. Copy it exactly as shown; som
 msgstr ""
 
 msgid "The name the charity is registered under. It can differ from the church name."
+msgstr ""
+
+msgid "The non-deductible amount must be between 0 and the fund amount."
 msgstr ""
 
 msgid "The number of columns differs from the header."
@@ -20520,7 +20574,7 @@ msgstr ""
 msgid "These records can't be merged"
 msgstr ""
 
-msgid "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview."
+msgid "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview."
 msgstr ""
 
 msgid "These scheduled positions still need someone."
@@ -20802,6 +20856,9 @@ msgid "This is my own device. Keep me signed in."
 msgstr ""
 
 msgid "This is not a valid theme folder name."
+msgstr ""
+
+msgid "This is not an official receipt for income tax purposes. Official donation receipts are issued separately."
 msgstr ""
 
 msgid "This is the household statement. It includes gifts for your family."
@@ -21464,6 +21521,9 @@ msgid "Totals"
 msgstr ""
 
 msgid "Totals by Calendar Year"
+msgstr ""
+
+msgid "Totals by Fiscal Year"
 msgstr ""
 
 msgid "Totals by Fund"
@@ -22145,6 +22205,9 @@ msgid "Use the Ctrl key to select more than one"
 msgstr ""
 
 msgid "Use the External Family ID, ChurchCRM envelope number, or exact family name."
+msgstr ""
+
+msgid "Use the admin password configured by your host."
 msgstr ""
 
 msgid "Use the button above to create today's event in one click. It will be auto-linked to this class so a Kiosk can pull the roster."
@@ -23635,6 +23698,12 @@ msgstr ""
 msgid "Your church country is Canada, so Canadian official receipts are available on Giving Statements and ordinary statements are marked as not an official donation receipt."
 msgstr ""
 
+msgid "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited."
+msgstr ""
+
+msgid "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited."
+msgstr ""
+
 msgid "Your code"
 msgstr ""
 
@@ -24638,6 +24707,9 @@ msgid "{{title}} ({{count}} upcoming)"
 msgstr ""
 
 msgid "{{title}} on {{date}} created. Staff it now?"
+msgstr ""
+
+msgid "{{total}} for {{year}}: one gift on {{from}}"
 msgstr ""
 
 msgid "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}"

@@ -61,17 +61,10 @@ describe("bEnabledFundraiser feature flag — fundraiser module disabled", () =>
     after(() => {
         // Always restore the flag regardless of test outcome so other specs
         // that visit fundraiser pages are not broken.
-        cy.setupAdminSession();
-        cy.request({
-            method: "POST",
-            url: "/admin/api/system/config/bEnabledFundraiser",
-            body: { value: "1" },
-            headers: { "Content-Type": "application/json" },
-            failOnStatusCode: false,
-        });
+        cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bEnabledFundraiser", { value: "1" }, 200);
     });
 
-    it("blocks admin access to /fundraiser/ and redirects to home when disabled", () => {
+    it("refuses the Legacy Administrator on /fundraiser/ when disabled", () => {
         cy.setupAdminSession();
 
         // Disable the feature flag.
@@ -82,13 +75,8 @@ describe("bEnabledFundraiser feature flag — fundraiser module disabled", () =>
             headers: { "Content-Type": "application/json" },
         });
 
-        // Admin should be redirected away — NOT see the fundraiser page or
-        // the generic role access-denied page, and should land on the home
-        // dashboard (SystemURLs::getRootPath() + '/' resolves to /people/dashboard).
         cy.visit("/fundraiser/", { failOnStatusCode: false });
-        cy.url().should("not.include", "/fundraiser/");
-        cy.url().should("not.include", ACCESS_DENIED);
-        cy.url().should("include", "/people/dashboard");
+        cy.url().should("include", ACCESS_DENIED);
     });
 
     it("blocks API access to /api/fundraisers when disabled (returns 403)", () => {
@@ -122,5 +110,22 @@ describe("bEnabledFundraiser feature flag — fundraiser module disabled", () =>
 
         cy.visit("/finance/", { failOnStatusCode: false });
         cy.contains("a", "Fundraisers").should("not.exist");
+    });
+});
+
+describe("bEnabledFinance feature flag — finance module disabled", () => {
+    // The admin session validates against a finance route, so the flag is toggled with the API key.
+    const setFinanceModule = (value) =>
+        cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bEnabledFinance", { value }, 200);
+
+    after(() => setFinanceModule("1"));
+
+    it("refuses the Legacy Administrator on finance routes while the module is off", () => {
+        cy.setupAdminSession();
+        setFinanceModule("0");
+
+        cy.request({ method: "GET", url: "/api/deposits/open-count", failOnStatusCode: false })
+            .its("status")
+            .should("eq", 403);
     });
 });
