@@ -335,7 +335,6 @@
   "Change Role": "Cambia Ruolo",
   "Update Properties": "Aggiorna proprietà",
   "Assign New Group": "Assegna nuovo gruppo",
-  "NonDeductible amount can't be greater than total amount.": "Importo detraibile non può essere superiore totale.",
   "At least one fund must have a non-zero amount.": "Almeno un fondo deve avere un valore diverso da zero.",
   "Must specify non-zero check number": "Devi specificare un numero di assegno diverso da zero",
   "Check number not valid for 'CASH' payment": "Numero di assegno non valido per il pagamento in 'CONTANTI'",

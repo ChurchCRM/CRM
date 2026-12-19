@@ -335,7 +335,6 @@
   "Change Role": "שנה תפקיד",
   "Update Properties": "עדכן מאפיינים",
   "Assign New Group": "שייך לקבוצה חדשה",
-  "NonDeductible amount can't be greater than total amount.": "סכום שאינו ניתן לניכוי לא יכול להיות גדול מהסכום הכולל.",
   "At least one fund must have a non-zero amount.": "לפחות קרן אחת חייבת להיות עם סכום שאינו אפס.",
   "Must specify non-zero check number": "חייבים לציין מספר צ'ק שאינו אפס",
   "Check number not valid for 'CASH' payment": "מספר צ'ק לא תקף עבור תשלום 'מזומן'",

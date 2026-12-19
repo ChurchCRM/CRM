@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 05:26+0000\n"
+"POT-Creation-Date: 2026-12-19 07:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -13343,9 +13343,6 @@ msgstr ""
 msgid "Non-deductible amount can't exceed fund amount"
 msgstr ""
 
-msgid "NonDeductible amount can't be greater than total amount."
-msgstr ""
-
 msgid "None"
 msgstr ""
 
@@ -19865,6 +19862,9 @@ msgstr ""
 msgid "The name the charity is registered under. It can differ from the church name."
 msgstr ""
 
+msgid "The non-deductible amount must be between 0 and the fund amount."
+msgstr ""
+
 msgid "The number of columns differs from the header."
 msgstr ""
 
@@ -24638,6 +24638,9 @@ msgid "{{title}} ({{count}} upcoming)"
 msgstr ""
 
 msgid "{{title}} on {{date}} created. Staff it now?"
+msgstr ""
+
+msgid "{{total}} for {{year}}: one gift on {{from}}"
 msgstr ""
 
 msgid "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}"

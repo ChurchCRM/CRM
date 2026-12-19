@@ -335,7 +335,6 @@
   "Change Role": "भूमिका बदलें",
   "Update Properties": "गुण अपडेट करें",
   "Assign New Group": "नया समूह सौंपें",
-  "NonDeductible amount can't be greater than total amount.": "गैर-कटौती योग्य राशि कुल राशि से अधिक नहीं हो सकती।",
   "At least one fund must have a non-zero amount.": "कम से कम एक निधि में गैर-शून्य राशि होनी चाहिए।",
   "Must specify non-zero check number": "गैर-शून्य चेक संख्या निर्दिष्ट करना आवश्यक है",
   "Check number not valid for 'CASH' payment": "'नकद' भुगतान के लिए चेक संख्या मान्य नहीं है",

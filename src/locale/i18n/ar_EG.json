@@ -335,7 +335,6 @@
   "Change Role": "تغيير دور",
   "Update Properties": "خصائص التحديث",
   "Assign New Group": "تعيين مجموعة جديدة",
-  "NonDeductible amount can't be greater than total amount.": "كمية NonDeductible لا يمكن أن يكون أكبر من المبلغ الإجمالي.",
   "At least one fund must have a non-zero amount.": "يجب أن يكون صندوق واحد على الأقل كمية غير صفرية.",
   "Must specify non-zero check number": "يجب تحديد رقم شيك غير صفري",
   "Check number not valid for 'CASH' payment": "رقم الشيك غير صالح للدفع 'نقدًا'",

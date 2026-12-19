@@ -335,7 +335,6 @@
   "Change Role": "Thay đổi vai trò",
   "Update Properties": "Cập nhật thuộc tính",
   "Assign New Group": "Thêm thành viên vào Ban/Mục vụ",
-  "NonDeductible amount can't be greater than total amount.": "Số tiền không được khấu trừ không được lớn hơn tổng số tiền.",
   "At least one fund must have a non-zero amount.": "Ít nhất một quỹ phải có số tiền khác không.",
   "Must specify non-zero check number": "Phải nhập số séc khác 0",
   "Check number not valid for 'CASH' payment": "Số séc không hợp lệ để thanh toán bằng 'TIỀN MẶT'",

@@ -335,7 +335,6 @@
   "Change Role": "Změnit roli",
   "Update Properties": "Aktualizovat vlastnosti",
   "Assign New Group": "Přiřadit novou skupinu",
-  "NonDeductible amount can't be greater than total amount.": "Neodečitatelná částka nesmí být vyšší než celková částka.",
   "At least one fund must have a non-zero amount.": "Alespoň jeden fond musí mít nenulovou částku.",
   "Must specify non-zero check number": "Musí být uvedeno nenulové číslo šeku",
   "Check number not valid for 'CASH' payment": "Číslo šeku není platné pro platbu \"CASH\"",

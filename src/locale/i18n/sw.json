@@ -335,7 +335,6 @@
   "Change Role": "Badilisha Wajibu",
   "Update Properties": "Sasisha Sifa",
   "Assign New Group": "Agiza Kikundi Kipya",
-  "NonDeductible amount can't be greater than total amount.": "Kiasi kisichoweza kukatwa hakiwezi kuwa kikubwa kuliko jumla ya kiasi.",
   "At least one fund must have a non-zero amount.": "Angalau mfuko mmoja lazima uwe na kiasi kisicho sifuri.",
   "Must specify non-zero check number": "Lazima ubainishe nambari ya cheki isiyo sifuri",
   "Check number not valid for 'CASH' payment": "Nambari ya hundi si halali kwa malipo ya 'PESA'",

@@ -335,7 +335,6 @@
   "Change Role": "Mudar de função",
   "Update Properties": "Atualizar propriedades",
   "Assign New Group": "Atribuir novo grupo",
-  "NonDeductible amount can't be greater than total amount.": "Quantia não deductivel não pode ser maior que a quantia total.",
   "At least one fund must have a non-zero amount.": "Pelo menos um fundo deve ter uma quantidade diferente de zero.",
   "Must specify non-zero check number": "Deve indicar um número de cheque diferente de zero",
   "Check number not valid for 'CASH' payment": "O número de cheque não é válido para pagamentos em 'NUMERÁRIO'",
