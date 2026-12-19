@@ -47,7 +47,6 @@ import { deletePhoto, showPhotoLightbox } from "./photo-utils";
 import "../src/skin/js/form-utils.js";
 
 import { notifyAPIError } from "./api-utils";
-import { adminApiRequest, apiRequestV1 } from "./common/api-request";
 import { alertAction, confirmAction, promptAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
 import { installActionMenus } from "./common/crm-helpers";
@@ -133,8 +132,6 @@ if (typeof window !== "undefined") {
 
   window.CRM.showNoInvitationNotice = showNoInvitationNotice;
   window.CRM.notifyAPIError = notifyAPIError;
-  window.CRM.APIRequest = apiRequestV1;
-  window.CRM.AdminAPIRequest = adminApiRequest;
   window.CRM.showPhotoLightbox = showPhotoLightbox;
   window.CRM.deletePhoto = deletePhoto;
 

@@ -17,18 +17,17 @@ export function apiRequest(prefix: string, options: ApiRequestOptions): JQuery.j
     return Promise.reject(new Error("jQuery not available - cannot make API request"));
   }
 
-  const { path, suppressErrorDialog, ...rest } = options;
-  const callerBeforeSend = rest.beforeSend;
-  const hasBody = rest.data !== undefined && rest.data !== null;
+  const callerBeforeSend = options.beforeSend;
+  const hasBody = options.data !== undefined && options.data !== null;
 
   const settings: JQuery.AjaxSettings = {
-    ...rest,
-    method: rest.method ?? "GET",
+    ...options,
+    method: options.method || "GET",
     dataType: "json",
-    url: `${crm.root}${prefix}${path}`,
+    url: `${crm.root}${prefix}${options.path}`,
     beforeSend(jqXHR, ajaxSettings) {
       (jqXHR as JQuery.jqXHR & { url?: string }).url = ajaxSettings.url;
-      return callerBeforeSend?.call(this, jqXHR, ajaxSettings as JQuery.AjaxSettings & { path: string });
+      return callerBeforeSend?.call(this, jqXHR, ajaxSettings as ApiRequestOptions);
     },
   };
   if (hasBody) {
@@ -36,7 +35,7 @@ export function apiRequest(prefix: string, options: ApiRequestOptions): JQuery.j
   }
   if (typeof settings.error !== "function") {
     settings.error = (jqXHR, textStatus, errorThrown) => {
-      crm.system.handlejQAJAXError(jqXHR, textStatus, errorThrown, suppressErrorDialog);
+      crm.system.handlejQAJAXError(jqXHR, textStatus, errorThrown, options.suppressErrorDialog);
     };
   }
   return $.ajax(settings);
