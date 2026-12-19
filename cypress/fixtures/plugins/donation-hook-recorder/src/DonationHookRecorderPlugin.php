@@ -13,6 +13,7 @@ use Propel\Runtime\Propel;
  * Records each donation hook with what the listener could see when it ran:
  * whether the write transaction was still open, and the row as another
  * database connection reads it (null when that connection cannot see it).
+ * Calls are saved on that other connection, so a rolled-back save keeps them.
  */
 class DonationHookRecorderPlugin extends AbstractPlugin
 {
@@ -62,9 +63,16 @@ class DonationHookRecorderPlugin extends AbstractPlugin
 
     private function record(array $call): void
     {
-        $calls = $this->getCalls();
+        $connection = $this->otherConnection();
+        $name = $this->getConfigPrefix() . 'calls';
+        $connection->beginTransaction();
+        $statement = $connection->prepare('SELECT cfg_value FROM config_cfg WHERE cfg_name = ? FOR UPDATE');
+        $statement->execute([$name]);
+        $calls = json_decode((string) $statement->fetchColumn(), true) ?: [];
         $calls[] = $call;
-        $this->setConfigValue('calls', json_encode($calls));
+        $connection->prepare('INSERT INTO config_cfg (cfg_name, cfg_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE cfg_value = VALUES(cfg_value)')
+            ->execute([$name, json_encode($calls)]);
+        $connection->commit();
     }
 
     private function inTransaction(): bool
@@ -72,13 +80,19 @@ class DonationHookRecorderPlugin extends AbstractPlugin
         return Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME)->inTransaction();
     }
 
-    private function readCommitted(int $id): ?array
+    private function otherConnection(): \PDO
     {
         if ($this->otherConnection === null) {
             $config = Propel::getServiceContainer()->getConnectionManager(PledgeTableMap::DATABASE_NAME)->getConfiguration();
             $this->otherConnection = new \PDO($config['dsn'], $config['user'], $config['password'], [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]);
         }
-        $statement = $this->otherConnection->prepare('SELECT plg_GroupKey, plg_fundID, plg_amount FROM pledge_plg WHERE plg_plgID = ?');
+
+        return $this->otherConnection;
+    }
+
+    private function readCommitted(int $id): ?array
+    {
+        $statement = $this->otherConnection()->prepare('SELECT plg_GroupKey, plg_fundID, plg_amount FROM pledge_plg WHERE plg_plgID = ?');
         $statement->execute([$id]);
         $row = $statement->fetch(\PDO::FETCH_ASSOC);
 
