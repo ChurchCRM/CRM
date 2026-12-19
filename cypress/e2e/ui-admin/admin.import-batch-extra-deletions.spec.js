@@ -1,12 +1,12 @@
 /// <reference types="cypress" />
 
 import { clearPersonHistory } from "../../support/person-deletion-fixtures";
+import { stripBasePath } from "../../support/urls";
 
 describe("An administrator sees what else removing an import batch deletes", () => {
-    const stamp = Date.now();
-    const lastName = `WarnBatch${stamp}`;
-    const userName = `wb${stamp}`;
-    const fileName = `warn-batch-${stamp}.csv`;
+    let lastName;
+    let userName;
+    let fileName;
     let personId;
     let familyId;
     let staleReviewUrl;
@@ -17,13 +17,31 @@ describe("An administrator sees what else removing an import batch deletes", () 
         cy.location("pathname").should("match", /\/admin\/import\/batches\/\d+$/);
     };
 
-    after(() => {
-        if (personId) {
-            cy.cleanupPeople([personId]);
-        }
-        if (familyId) {
-            cy.cleanupFamilies([familyId]);
-        }
+    beforeEach(() => {
+        const stamp = Date.now();
+        lastName = `WarnBatch${stamp}`;
+        userName = `wb${stamp}`;
+        fileName = `warn-batch-${stamp}.csv`;
+        personId = undefined;
+        familyId = undefined;
+    });
+
+    afterEach(() => {
+        // A failed attempt can stop before the imported IDs have been captured.
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
+            const familyIds = new Set(familyId ? [familyId] : []);
+            const personIds = body.map(({ objid }) => objid);
+            cy.wrap(personIds).each((id) => {
+                cy.makePrivateAdminAPICall("GET", `/api/person/${id}`, null, 200).then(({ body: person }) => {
+                    if (person.FamId > 0) {
+                        familyIds.add(person.FamId);
+                    }
+                });
+            }).then(() => {
+                cy.cleanupPeople(personIds);
+                cy.cleanupFamilies([...familyIds]);
+            });
+        });
     });
 
     it("warns about a login, custom field values, and a later property before it deletes them", () => {
@@ -83,7 +101,7 @@ describe("An administrator sees what else removing an import batch deletes", () 
                         }).then((response) => {
                             expect(response.status).to.eq(303);
                             expect(response.headers.location).to.include(`/admin/import/batches/${batchId}`);
-                            staleReviewUrl = response.headers.location;
+                            staleReviewUrl = stripBasePath(response.headers.location);
                         });
                     });
                 });

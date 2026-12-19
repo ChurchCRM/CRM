@@ -72,7 +72,7 @@ const VIEWPORTS: ViewportConfig[] = [
 // sweep — used as both the capture-mode switch and the artifact device dir.
 const VIDEO_ONLY_PROJECTS = new Set(['setup', 'recordings']);
 
-export async function captureScreen(page: Page, testInfo: TestInfo, opts: CaptureOptions): Promise<void> {
+export async function captureScreen(page: Page, testInfo: TestInfo, opts: CaptureOptions, viewportScale = 1): Promise<void> {
   if (testInfo.title !== opts.name) {
     throw new Error(
       `Test title "${testInfo.title}" must match capture name "${opts.name}" so the post-run video ` +
@@ -96,8 +96,11 @@ export async function captureScreen(page: Page, testInfo: TestInfo, opts: Captur
   // The kiosk goes fullscreen on its first tap, and Chrome refuses to resize a fullscreen window.
   await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
   for (const vp of VIEWPORTS) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    await captureAtViewport(page, testInfo, opts, vp.device);
+    await page.setViewportSize({ width: vp.width * viewportScale, height: vp.height * viewportScale });
+    if (viewportScale > 1) {
+      await page.waitForTimeout(800);
+    }
+    await captureAtViewport(page, testInfo, opts, vp.device, vp);
   }
 }
 
@@ -134,9 +137,10 @@ async function captureAtViewport(
   page: Page,
   testInfo: TestInfo,
   opts: CaptureOptions,
-  device: string
+  device: string,
+  logicalViewport?: ViewportConfig
 ): Promise<void> {
-  const viewport = page.viewportSize();
+  const viewport = logicalViewport ?? page.viewportSize();
   if (!viewport) {
     throw new Error(`No viewport configured for project "${device}"`);
   }

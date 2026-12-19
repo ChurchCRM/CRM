@@ -1,8 +1,8 @@
 {
-  "{{total}} for {{year}}: one gift on {{from}}": [
-    "webpack/portal/portal-giving.ts:196"
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": [
+    "src/admin/views/finance-import.php:392"
   ],
-  "The non-deductible amount must be between 0 and the fund amount.": [
-    "src/ChurchCRM/Service/PledgeWriter.php:335"
+  "They are skipped unless you select them and update the preview.": [
+    "src/admin/views/finance-import.php:392"
   ]
 }
