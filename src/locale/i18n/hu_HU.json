@@ -8034,6 +8034,5 @@
   "Payments whose check number the family already used": "Kifizetések, amelyek csekkszámát a család már használta",
   "Payments you chose to import with a check number the family already used": "Kifizetések, amelyeket olyan csekkszámmal választott importálni, amelyet a család már használt",
   "Same date, amount, and fund as CSV record %d.": "Ugyanaz a dátum, összeg és alap, mint a(z) %d CSV-rekordnál.",
-  "Same date, amount, and fund as a record already in ChurchCRM.": "Ugyanaz a dátum, összeg és alap, mint egy már a ChurchCRM-ben lévő rekordnál.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Ezek a rekordok típus, család, dátum, összeg és alap szerint megegyeznek egy meglévő vagy korábbi rekorddal, vagy megismételnek egy csekkszámot, amelyet a család már használt. Ezek kimaradnak, hacsak ki nem választja őket és frissíti az előnézetet."
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Ugyanaz a dátum, összeg és alap, mint egy már a ChurchCRM-ben lévő rekordnál."
 }

@@ -1,33 +1,8 @@
 {
-  "Check %1$d is also on CSV record %2$d.": [
-    "src/admin/views/finance-import.php:403"
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": [
+    "src/admin/views/finance-import.php:392"
   ],
-  "Check %d is already recorded for this family.": [
-    "src/admin/views/finance-import.php:404"
-  ],
-  "Check number already used by the family": [
-    "src/admin/views/finance-import.php:439",
-    "src/admin/views/finance-import.php:452"
-  ],
-  "Imported Despite a Likely Duplicate": [
-    "src/admin/views/finance-import.php:435"
-  ],
-  "Likely duplicate gifts you chose to import": [
-    "src/ChurchCRM/Service/ImportBatchService.php:288"
-  ],
-  "Payments whose check number the family already used": [
-    "src/ChurchCRM/Service/ImportBatchService.php:287"
-  ],
-  "Payments you chose to import with a check number the family already used": [
-    "src/ChurchCRM/Service/ImportBatchService.php:289"
-  ],
-  "Same date, amount, and fund as a record already in ChurchCRM.": [
-    "src/admin/views/finance-import.php:408"
-  ],
-  "Same date, amount, and fund as CSV record %d.": [
-    "src/admin/views/finance-import.php:407"
-  ],
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": [
+  "They are skipped unless you select them and update the preview.": [
     "src/admin/views/finance-import.php:392"
   ]
 }

@@ -7990,6 +7990,5 @@
   "Payments whose check number the family already used": "支票号码已被该家庭使用过的付款",
   "Payments you chose to import with a check number the family already used": "您选择使用该家庭已用过的支票号码导入的付款",
   "Same date, amount, and fund as CSV record %d.": "与 CSV 记录 %d 相同的日期、金额和基金。",
-  "Same date, amount, and fund as a record already in ChurchCRM.": "与 ChurchCRM 中已有记录相同的日期、金额和基金。",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "这些记录按类型、家庭、日期、金额和基金与现有或先前的记录相符，或重复了该家庭已经使用过的支票号码。 除非您选择它们并更新预览，否则它们会被跳过。"
+  "Same date, amount, and fund as a record already in ChurchCRM.": "与 ChurchCRM 中已有记录相同的日期、金额和基金。"
 }

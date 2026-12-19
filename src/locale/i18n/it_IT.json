@@ -8034,6 +8034,5 @@
   "Payments whose check number the family already used": "Pagamenti il cui numero di assegno la famiglia ha già utilizzato",
   "Payments you chose to import with a check number the family already used": "Pagamenti che hai scelto di importare con un numero di assegno che la famiglia ha già utilizzato",
   "Same date, amount, and fund as CSV record %d.": "Stessa data, importo e fondo del record CSV %d.",
-  "Same date, amount, and fund as a record already in ChurchCRM.": "Stessa data, importo e fondo di un record già presente in ChurchCRM.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Questi record corrispondono a un record esistente o precedente per tipo, famiglia, data, importo e fondo, oppure ripetono un numero di assegno che la famiglia ha già utilizzato. Vengono saltati a meno che tu non li selezioni e aggiorni l'anteprima."
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Stessa data, importo e fondo di un record già presente in ChurchCRM."
 }
