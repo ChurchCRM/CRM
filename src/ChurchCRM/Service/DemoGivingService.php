@@ -181,11 +181,6 @@ final class DemoGivingService
             $generatedKeys[$familyId] = hash('sha256', "demo payment|$key|$date");
         }
 
-        $families = array_flip($generatedKeys);
-        foreach (PledgeQuery::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)->filterByGroupKey(array_values($generatedKeys))->select('GroupKey')->distinct()->find($con) as $groupKey) {
-            unset($offerings[$families[$groupKey]]);
-        }
-
         $existingDepositId = null;
         $otherYear = [];
         $rows = PledgeQuery::create()
@@ -206,6 +201,10 @@ final class DemoGivingService
             if ((int) $row['FyId'] !== $year) {
                 $otherYear[] = $row['GroupKey'];
             }
+        }
+        $families = array_flip($generatedKeys);
+        foreach (PledgeQuery::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)->filterByGroupKey(array_values($generatedKeys))->select('GroupKey')->distinct()->find($con) as $groupKey) {
+            unset($offerings[$families[$groupKey]]);
         }
         if ($otherYear !== []) {
             PledgeQuery::create()->filterByGroupKey($otherYear)->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)->update(['FyId' => $year], $con);
