@@ -29,7 +29,29 @@ const raisedThisYear = () =>
  */
 
 describe("Fund Raiser", () => {
+    const invalidBuyerPaddleIds = [];
+
     beforeEach(() => cy.setupStandardSession());
+
+    after(() => {
+        if (invalidBuyerPaddleIds.length === 0) {
+            return;
+        }
+
+        cy.setupStandardSession();
+        cy.request("/fundraiser/1/paddle-numbers/editor").then((page) => {
+            const token = extractCsrf(page.body);
+            invalidBuyerPaddleIds.forEach((paddleId) => {
+                cy.request({
+                    method: "POST",
+                    url: `/fundraiser/1/paddle-numbers/${paddleId}/delete`,
+                    form: true,
+                    followRedirect: false,
+                    body: { csrf_token: token },
+                });
+            });
+        });
+    });
 
     // -----------------------------------------------------------------------
     // Listing
@@ -400,7 +422,6 @@ describe("Fund Raiser", () => {
 
     it("rejects invalid buyer IDs without changing paddle assignments and accepts valid IDs", () => {
         const editor = "/fundraiser/1/paddle-numbers/editor";
-        const createdPaddles = [];
         const savePaddle = (url, num, perId) =>
             cy.request(url).then((page) =>
                 cy.request({
@@ -431,34 +452,20 @@ describe("Fund Raiser", () => {
         savePaddle(editor, "8103", "0").then((post) => {
             const match = post.headers.location.match(/\/editor\/(\d+)$/);
             expect(match, "unassigned paddle is saved").to.not.be.null;
-            createdPaddles.push(match[1]);
+            invalidBuyerPaddleIds.push(match[1]);
         });
         savePaddle(editor, "8104", "2").then((post) => {
             const match = post.headers.location.match(/\/editor\/(\d+)$/);
             expect(match, "registered buyer paddle is saved").to.not.be.null;
-            createdPaddles.push(match[1]);
+            invalidBuyerPaddleIds.push(match[1]);
 
             // Invalid edits must leave the existing registered buyer assignment intact.
             const paddleId = match[1];
             expectInvalidBuyer(`${editor}/${paddleId}`, "8104", "-2");
             expectInvalidBuyer(`${editor}/${paddleId}`, "8104", "99999999");
-            cy.request(`${editor}/${paddleId}`).its("body").should("match", /<option value="2" selected>/);
+            cy.request(`${editor}/${paddleId}`).its("body").should("match", /<option value="2"\\s+selected>/);
         });
 
-        cy.then(() => {
-            cy.request(editor).then((page) => {
-                const token = extractCsrf(page.body);
-                createdPaddles.forEach((paddleId) => {
-                    cy.request({
-                        method: "POST",
-                        url: `/fundraiser/1/paddle-numbers/${paddleId}/delete`,
-                        form: true,
-                        followRedirect: false,
-                        body: { csrf_token: token },
-                    });
-                });
-            });
-        });
     });
 
     // -----------------------------------------------------------------------
