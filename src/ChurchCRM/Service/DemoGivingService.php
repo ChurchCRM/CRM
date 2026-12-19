@@ -11,6 +11,7 @@ use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\FiscalYearUtils;
 use DateTimeImmutable;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -169,7 +170,8 @@ final class DemoGivingService
     /**
      * Any payment by the family on that Sunday replaces its demo offering. Only a payment under the group key
      * the earlier importer generated is known to be demo data, so only it lends its deposit or has its fiscal year corrected.
-     * That key also identifies the offering after Finance corrects its date.
+     * That key, and the writer's group key, which ends with the family and fund and the Sunday the payment was
+     * recorded for, identify the offering after Finance corrects its date.
      */
     private function removeRecordedOfferings(array &$offerings, string $date, int $year, ConnectionInterface $con): ?int
     {
@@ -203,8 +205,37 @@ final class DemoGivingService
             }
         }
         $families = array_flip($generatedKeys);
-        foreach (PledgeQuery::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)->filterByGroupKey(array_values($generatedKeys))->select('GroupKey')->distinct()->find($con) as $groupKey) {
-            unset($offerings[$families[$groupKey]]);
+        $movedYears = [];
+        $moved = PledgeQuery::create()
+            ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
+            ->filterByGroupKey(array_values($generatedKeys))
+            ->select(['GroupKey', 'Date', 'FyId'])
+            ->distinct()
+            ->find($con);
+        foreach ($moved as $row) {
+            unset($offerings[$families[$row['GroupKey']]]);
+            $fiscalYear = FiscalYearUtils::getFiscalYearIdForDate(substr((string) $row['Date'], 0, 10));
+            if ((int) $row['FyId'] !== $fiscalYear) {
+                $movedYears[$fiscalYear][] = $row['GroupKey'];
+            }
+        }
+        foreach ($movedYears as $fiscalYear => $groupKeys) {
+            PledgeQuery::create()->filterByGroupKey($groupKeys)->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)->update(['FyId' => $fiscalYear], $con);
+        }
+        if ($offerings !== []) {
+            $written = PledgeQuery::create()
+                ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
+                ->filterByFamId(array_keys($offerings))
+                ->filterByGroupKey('%|' . $date, Criteria::LIKE)
+                ->select(['FamId', 'GroupKey'])
+                ->distinct()
+                ->find($con);
+            foreach ($written as $row) {
+                $parts = explode('|', $row['GroupKey']);
+                if (count($parts) >= 5 && $parts[count($parts) - 3] === (string) $row['FamId']) {
+                    unset($offerings[(int) $row['FamId']]);
+                }
+            }
         }
         if ($otherYear !== []) {
             PledgeQuery::create()->filterByGroupKey($otherYear)->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)->update(['FyId' => $year], $con);

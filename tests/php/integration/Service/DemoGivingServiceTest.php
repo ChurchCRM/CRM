@@ -9,7 +9,9 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\DemoGivingService;
 use ChurchCRM\Service\PledgeWriter;
+use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\SQLUtils;
+use DateTimeImmutable;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -118,13 +120,25 @@ try {
         JOIN pledge_plg p ON p.plg_FamID = f.fam_ID WHERE p.plg_PledgeOrPayment = 'Payment' AND p.plg_date = '$legacySunday' ORDER BY f.fam_ID LIMIT 1")->fetch(PDO::FETCH_ASSOC);
     $household = hash('sha256', implode('|', [$legacy['fam_Name'], $legacy['fam_Address1'], $legacy['fam_Address2'], $legacy['fam_Zip']]));
     $legacyKey = hash('sha256', "demo payment|$household|$legacySunday");
-    $db->exec("UPDATE pledge_plg SET plg_GroupKey = '$legacyKey', plg_date = DATE_ADD(plg_date, INTERVAL 1 DAY)
+    $db->exec("UPDATE pledge_plg SET plg_GroupKey = '$legacyKey', plg_FYID = 1, plg_date = DATE_ADD(plg_date, INTERVAL 1 DAY)
         WHERE plg_FamID = {$legacy['fam_ID']} AND plg_date = '$legacySunday' AND plg_PledgeOrPayment = 'Payment'");
     Assert::same(['pledges' => 0, 'deposits' => 0, 'payments' => 0], $import());
     Assert::same('0', (string) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE plg_FamID = {$legacy['fam_ID']} AND plg_date = '$legacySunday' AND plg_PledgeOrPayment = 'Payment'")->fetchColumn());
+    $movedDate = (new DateTimeImmutable($legacySunday))->modify('+1 day')->format('Y-m-d');
+    Assert::same(
+        [FiscalYearUtils::getFiscalYearIdForDate($movedDate)],
+        array_map('intval', $db->query("SELECT DISTINCT plg_FYID FROM pledge_plg WHERE plg_GroupKey = '$legacyKey'")->fetchAll(PDO::FETCH_COLUMN)),
+    );
+
+    // An offering the writer recorded keeps its group key, naming the family and Sunday, when Finance corrects its date.
+    $writerSunday = $db->query("SELECT MIN(plg_date) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment' AND plg_date > '$legacySunday' AND DAYOFWEEK(plg_date) = 1")->fetchColumn();
+    $writerFamily = (int) $db->query("SELECT MIN(plg_FamID) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment' AND plg_date = '$writerSunday'")->fetchColumn();
+    $db->exec("UPDATE pledge_plg SET plg_date = DATE_ADD(plg_date, INTERVAL 1 DAY) WHERE plg_FamID = $writerFamily AND plg_date = '$writerSunday' AND plg_PledgeOrPayment = 'Payment'");
+    Assert::same(['pledges' => 0, 'deposits' => 0, 'payments' => 0], $import());
+    Assert::same('0', (string) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE plg_FamID = $writerFamily AND plg_date = '$writerSunday' AND plg_PledgeOrPayment = 'Payment'")->fetchColumn());
 
     // An earlier offering still on its Sunday has its fiscal year corrected and lends its deposit to that Sunday.
-    $keptSunday = $db->query("SELECT MIN(plg_date) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment' AND plg_date > '$legacySunday' AND DAYOFWEEK(plg_date) = 1")->fetchColumn();
+    $keptSunday = $db->query("SELECT MIN(plg_date) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment' AND plg_date > '$writerSunday' AND DAYOFWEEK(plg_date) = 1")->fetchColumn();
     $kept = $db->query("SELECT f.fam_ID, f.fam_Name, f.fam_Address1, f.fam_Address2, f.fam_Zip, p.plg_FYID, p.plg_depID FROM family_fam f
         JOIN pledge_plg p ON p.plg_FamID = f.fam_ID WHERE p.plg_PledgeOrPayment = 'Payment' AND p.plg_date = '$keptSunday' ORDER BY f.fam_ID LIMIT 1")->fetch(PDO::FETCH_ASSOC);
     $keptKey = hash('sha256', 'demo payment|' . hash('sha256', implode('|', [$kept['fam_Name'], $kept['fam_Address1'], $kept['fam_Address2'], $kept['fam_Zip']])) . "|$keptSunday");
