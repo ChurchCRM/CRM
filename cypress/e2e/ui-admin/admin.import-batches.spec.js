@@ -6,8 +6,12 @@ describe("Admin import batches", () => {
     const refusedPrefix = "Other records still use data from this import. Remove the dependent import batches or reassign those records first. Still in use: ";
     let blockerFamilyId;
     let blockerPledgeKey;
+    let blockerFundraiserId;
 
     after(() => {
+        if (blockerFundraiserId) {
+            cy.makePrivateAdminAPICall("DELETE", `/api/fundraisers/${blockerFundraiserId}`, null, [200, 404]);
+        }
         if (blockerPledgeKey) {
             cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(blockerPledgeKey)}`, null, [200, 404]);
         }
@@ -60,7 +64,7 @@ describe("Admin import batches", () => {
         cy.visit("/admin/import/finance");
         cy.get(`input[name="mode"][value="${mode}"]`).check();
         submitFinance();
-        cy.get("#finance-import-file").selectFile(`${pack}/${file}`, { force: true });
+        cy.get("#finance-import-file").selectFile(typeof file === "string" ? `${pack}/${file}` : file, { force: true });
         submitFinance();
         submitFinance();
         cy.get("#finance-family-counts").should("contain.text", "0 to review");
@@ -220,6 +224,49 @@ describe("Admin import batches", () => {
         });
         cy.get("@beforeGiving").then((before) => {
             cy.request("/api/payments/family/2/list?fyid=0").its("body.data").should("deep.equal", before);
+        });
+    });
+
+    it("names the fundraiser that uses an imported fund, and removes the batch once the fundraiser is gone", () => {
+        const stamp = Date.now();
+        const fundName = `Batch Fund ${stamp}`;
+        const fileName = `batch-fund-${stamp}.csv`;
+        const title = `Batch Fundraiser ${stamp}`;
+
+        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.intercept("POST", "**/admin/import/finance").as("financeImport");
+        cy.makePrivateAdminAPICall("GET", "/api/family/2", null, 200).then(({ body: family }) => {
+            importFinance({
+                contents: Cypress.Buffer.from(
+                    `"Family Name","Date","Category","Amount"\n"${family.Name}","2024-03-10","${fundName}","40.00"\n`,
+                ),
+                fileName,
+                mimeType: "text/csv",
+            }, "Payment");
+        });
+        cy.request("/api/donation-funds").its("body.funds").then((funds) => {
+            const fund = funds.find((candidate) => candidate.name === fundName);
+            expect(fund, "the imported fund").to.exist;
+            cy.makePrivateAdminAPICall("POST", "/api/fundraisers", { title, date: "2024-03-10", fundId: fund.id }, 201).then(({ body }) => {
+                blockerFundraiserId = body.fundraiser.id;
+            });
+        });
+
+        cy.visit(batchPage);
+        batchRow(fileName).contains("Check Import").click();
+        cy.contains("button", "Remove Import Batch").click();
+        cy.get(".bootbox-confirm .bootbox-accept").click();
+        cy.get('[role="alert"]').should("contain.text", `${refusedPrefix}fundraisers that use these funds (${title}).`);
+
+        cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/api/fundraisers/${blockerFundraiserId}`, null, 200));
+        cy.visit(batchPage);
+        batchRow(fileName).contains("Check Import").click();
+        cy.contains("button", "Remove Import Batch").click();
+        cy.get(".bootbox-confirm .bootbox-accept").click();
+        cy.location("pathname", { timeout: 120000 }).should("match", /\/admin\/import\/batches$/);
+        cy.contains('[role="alert"]', "Import batch removed.").should("be.visible");
+        cy.request("/api/donation-funds").its("body.funds").should((funds) => {
+            expect(funds.map((fund) => fund.name)).not.to.include(fundName);
         });
     });
 
