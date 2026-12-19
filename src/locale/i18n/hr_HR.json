@@ -8069,5 +8069,15 @@
   "Totals by Fiscal Year": "Ukupno po fiskalnoj godini",
   "Use the admin password configured by your host.": "Koristite administratorsku lozinku koju je postavio vaš host.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Država vaše crkve je Kanada, pa izvodi davanja ispisuju ove fiksne uvjete Canada Revenue Agency. Ne mogu se uređivati.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Država vaše crkve su Sjedinjene Države, pa izvodi davanja ispisuju ove fiksne uvjete IRS-a. Ne mogu se uređivati."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Država vaše crkve su Sjedinjene Države, pa izvodi davanja ispisuju ove fiksne uvjete IRS-a. Ne mogu se uređivati.",
+  "Check %1$d is also on CSV record %2$d.": "Ček %1$d nalazi se i na CSV zapisu %2$d.",
+  "Check %d is already recorded for this family.": "Ček %d već je zabilježen za ovu obitelj.",
+  "Check number already used by the family": "Broj čeka koji je obitelj već koristila",
+  "Imported Despite a Likely Duplicate": "Uvezeno unatoč vjerojatnom duplikatu",
+  "Likely duplicate gifts you chose to import": "Vjerojatno duplicirani darovi koje ste odabrali uvesti",
+  "Payments whose check number the family already used": "Plaćanja čiji je broj čeka obitelj već koristila",
+  "Payments you chose to import with a check number the family already used": "Plaćanja koja ste odabrali uvesti s brojem čeka koji je obitelj već koristila",
+  "Same date, amount, and fund as CSV record %d.": "Isti datum, iznos i fond kao CSV zapis %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Isti datum, iznos i fond kao zapis koji je već u ChurchCRM-u.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Ovi zapisi podudaraju se s postojećim ili ranijim zapisom po vrsti, obitelji, datumu, iznosu i fondu ili ponavljaju broj čeka koji je obitelj već koristila. Preskaču se ako ih ne odaberete i ne ažurirate pregled."
 }

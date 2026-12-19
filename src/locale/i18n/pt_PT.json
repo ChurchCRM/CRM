@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "Totais por ano fiscal",
   "Use the admin password configured by your host.": "Use a palavra-passe de administrador configurada pelo seu anfitrião.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "O país da sua igreja é o Canadá, pelo que os extratos de donativos imprimem estes termos fixos da Canada Revenue Agency. Não podem ser editados.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "O país da sua igreja são os Estados Unidos, pelo que os extratos de donativos imprimem estes termos fixos do IRS. Não podem ser editados."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "O país da sua igreja são os Estados Unidos, pelo que os extratos de donativos imprimem estes termos fixos do IRS. Não podem ser editados.",
+  "Check %1$d is also on CSV record %2$d.": "O cheque %1$d também está no registo CSV %2$d.",
+  "Check %d is already recorded for this family.": "O cheque %d já está registado para esta família.",
+  "Check number already used by the family": "Número de cheque já utilizado pela família",
+  "Imported Despite a Likely Duplicate": "Importado apesar de uma provável duplicação",
+  "Likely duplicate gifts you chose to import": "Donativos provavelmente duplicados que escolheu importar",
+  "Payments whose check number the family already used": "Pagamentos cujo número de cheque a família já utilizou",
+  "Payments you chose to import with a check number the family already used": "Pagamentos que escolheu importar com um número de cheque que a família já utilizou",
+  "Same date, amount, and fund as CSV record %d.": "A mesma data, montante e fundo que o registo CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "A mesma data, montante e fundo que um registo que já está no ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Estes registos correspondem a um registo existente ou anterior por tipo, família, data, montante e fundo, ou repetem um número de cheque que a família já utilizou. São ignorados, a menos que os selecione e atualize a pré-visualização."
 }

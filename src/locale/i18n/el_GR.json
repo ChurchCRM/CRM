@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "Σύνολα ανά οικονομικό έτος",
   "Use the admin password configured by your host.": "Χρησιμοποιήστε τον κωδικό πρόσβασης διαχειριστή που έχει ρυθμίσει ο πάροχός σας.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Η χώρα της εκκλησίας σας είναι ο Καναδάς, επομένως οι δηλώσεις δωρεών εκτυπώνουν αυτούς τους σταθερούς όρους της Canada Revenue Agency. Δεν μπορούν να τροποποιηθούν.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Η χώρα της εκκλησίας σας είναι οι Ηνωμένες Πολιτείες, επομένως οι δηλώσεις δωρεών εκτυπώνουν αυτούς τους σταθερούς όρους του IRS. Δεν μπορούν να τροποποιηθούν."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Η χώρα της εκκλησίας σας είναι οι Ηνωμένες Πολιτείες, επομένως οι δηλώσεις δωρεών εκτυπώνουν αυτούς τους σταθερούς όρους του IRS. Δεν μπορούν να τροποποιηθούν.",
+  "Check %1$d is also on CSV record %2$d.": "Η επιταγή %1$d υπάρχει επίσης στην εγγραφή CSV %2$d.",
+  "Check %d is already recorded for this family.": "Η επιταγή %d έχει ήδη καταχωριστεί για αυτήν την οικογένεια.",
+  "Check number already used by the family": "Αριθμός επιταγής που έχει ήδη χρησιμοποιήσει η οικογένεια",
+  "Imported Despite a Likely Duplicate": "Εισήχθη παρά την πιθανή διπλοεγγραφή",
+  "Likely duplicate gifts you chose to import": "Πιθανώς διπλές δωρεές που επιλέξατε να εισαγάγετε",
+  "Payments whose check number the family already used": "Πληρωμές των οποίων τον αριθμό επιταγής έχει ήδη χρησιμοποιήσει η οικογένεια",
+  "Payments you chose to import with a check number the family already used": "Πληρωμές που επιλέξατε να εισαγάγετε με αριθμό επιταγής που έχει ήδη χρησιμοποιήσει η οικογένεια",
+  "Same date, amount, and fund as CSV record %d.": "Ίδια ημερομηνία, ποσό και ταμείο με την εγγραφή CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Ίδια ημερομηνία, ποσό και ταμείο με εγγραφή που υπάρχει ήδη στο ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Αυτές οι εγγραφές ταιριάζουν με μια υπάρχουσα ή παλαιότερη εγγραφή κατά τύπο, οικογένεια, ημερομηνία, ποσό και ταμείο, ή επαναλαμβάνουν έναν αριθμό επιταγής που έχει ήδη χρησιμοποιήσει η οικογένεια. Παραλείπονται, εκτός αν τις επιλέξετε και ενημερώσετε την προεπισκόπηση."
 }

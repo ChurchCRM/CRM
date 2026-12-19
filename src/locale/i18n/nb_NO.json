@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "Totaler etter regnskapsår",
   "Use the admin password configured by your host.": "Bruk administratorpassordet som er konfigurert av verten din.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Kirkens land er Canada, så givertilordninger skriver ut disse faste vilkårene fra Canada Revenue Agency. De kan ikke redigeres.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Kirkens land er USA, så givertilordninger skriver ut disse faste IRS-vilkårene. De kan ikke redigeres."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Kirkens land er USA, så givertilordninger skriver ut disse faste IRS-vilkårene. De kan ikke redigeres.",
+  "Check %1$d is also on CSV record %2$d.": "Sjekk %1$d står også på CSV-post %2$d.",
+  "Check %d is already recorded for this family.": "Sjekk %d er allerede registrert for denne familien.",
+  "Check number already used by the family": "Sjekknummer familien allerede har brukt",
+  "Imported Despite a Likely Duplicate": "Importert til tross for sannsynlig duplikat",
+  "Likely duplicate gifts you chose to import": "Sannsynligvis doble gaver du valgte å importere",
+  "Payments whose check number the family already used": "Betalinger der familien allerede har brukt sjekknummeret",
+  "Payments you chose to import with a check number the family already used": "Betalinger du valgte å importere med et sjekknummer familien allerede har brukt",
+  "Same date, amount, and fund as CSV record %d.": "Samme dato, beløp og fond som CSV-post %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Samme dato, beløp og fond som en post som allerede finnes i ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Disse postene samsvarer med en eksisterende eller tidligere post etter type, familie, dato, beløp og fond, eller gjentar et sjekknummer familien allerede har brukt. De hoppes over med mindre du velger dem og oppdaterer forhåndsvisningen."
 }

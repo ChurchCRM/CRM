@@ -8069,5 +8069,15 @@
   "Totals by Fiscal Year": "Sumy według roku fiskalnego",
   "Use the admin password configured by your host.": "Użyj hasła administratora skonfigurowanego przez hosta.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Krajem twojego kościoła jest Kanada, więc wyciągi darowizn drukują te stałe warunki Canada Revenue Agency. Nie można ich edytować.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Krajem twojego kościoła są Stany Zjednoczone, więc wyciągi darowizn drukują te stałe warunki IRS. Nie można ich edytować."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Krajem twojego kościoła są Stany Zjednoczone, więc wyciągi darowizn drukują te stałe warunki IRS. Nie można ich edytować.",
+  "Check %1$d is also on CSV record %2$d.": "Czek %1$d występuje także przy rekordzie CSV %2$d.",
+  "Check %d is already recorded for this family.": "Czek %d jest już zapisany dla tej rodziny.",
+  "Check number already used by the family": "Numer czeku już użyty przez rodzinę",
+  "Imported Despite a Likely Duplicate": "Zaimportowano mimo prawdopodobnego duplikatu",
+  "Likely duplicate gifts you chose to import": "Prawdopodobnie zduplikowane dary, które wybrano do importu",
+  "Payments whose check number the family already used": "Płatności, których numer czeku rodzina już wykorzystała",
+  "Payments you chose to import with a check number the family already used": "Płatności, które wybrano do importu z numerem czeku, który rodzina już wykorzystała",
+  "Same date, amount, and fund as CSV record %d.": "Ta sama data, kwota i fundusz co rekord CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Ta sama data, kwota i fundusz co rekord, który już jest w ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Te rekordy odpowiadają istniejącemu lub wcześniejszemu rekordowi pod względem typu, rodziny, daty, kwoty i funduszu albo powtarzają numer czeku, który rodzina już wykorzystała. Są pomijane, chyba że je wybierzesz i zaktualizujesz podgląd."
 }

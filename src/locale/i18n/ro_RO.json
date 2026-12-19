@@ -8069,5 +8069,15 @@
   "Totals by Fiscal Year": "Totaluri pe an fiscal",
   "Use the admin password configured by your host.": "Folosiți parola de administrator configurată de gazda dvs.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Țara bisericii dvs. este Canada, așa că extrasele de donații tipăresc acești termeni ficși Canada Revenue Agency. Nu pot fi editați.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Țara bisericii dvs. este Statele Unite, așa că extrasele de donații tipăresc acești termeni ficși IRS. Nu pot fi editați."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Țara bisericii dvs. este Statele Unite, așa că extrasele de donații tipăresc acești termeni ficși IRS. Nu pot fi editați.",
+  "Check %1$d is also on CSV record %2$d.": "Cecul %1$d se află și pe înregistrarea CSV %2$d.",
+  "Check %d is already recorded for this family.": "Cecul %d este deja înregistrat pentru această familie.",
+  "Check number already used by the family": "Număr de cec folosit deja de familie",
+  "Imported Despite a Likely Duplicate": "Importat în ciuda unei probabile duplicări",
+  "Likely duplicate gifts you chose to import": "Daruri probabil duplicate pe care ați ales să le importați",
+  "Payments whose check number the family already used": "Plăți al căror număr de cec familia l-a folosit deja",
+  "Payments you chose to import with a check number the family already used": "Plăți pe care ați ales să le importați cu un număr de cec pe care familia l-a folosit deja",
+  "Same date, amount, and fund as CSV record %d.": "Aceeași dată, sumă și fond ca înregistrarea CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Aceeași dată, sumă și fond ca o înregistrare aflată deja în ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Aceste înregistrări corespund unei înregistrări existente sau anterioare după tip, familie, dată, sumă și fond, sau repetă un număr de cec pe care familia l-a folosit deja. Sunt omise dacă nu le selectați și nu actualizați previzualizarea."
 }

@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "ఆర్థిక సంవత్సరం వారీగా మొత్తాలు",
   "Use the admin password configured by your host.": "మీ హోస్ట్ కాన్ఫిగర్ చేసిన నిర్వాహక పాస్‌వర్డ్‌ను ఉపయోగించండి.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "మీ చర్చి దేశం కెనడా, కాబట్టి విరాళ ప్రకటనలు ఈ స్థిర Canada Revenue Agency నిబంధనలను ముద్రిస్తాయి. వాటిని సవరించలేరు.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "మీ చర్చి దేశం అమెరికా, కాబట్టి విరాళ ప్రకటనలు ఈ స్థిర IRS నిబంధనలను ముద్రిస్తాయి. వాటిని సవరించలేరు."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "మీ చర్చి దేశం అమెరికా, కాబట్టి విరాళ ప్రకటనలు ఈ స్థిర IRS నిబంధనలను ముద్రిస్తాయి. వాటిని సవరించలేరు.",
+  "Check %1$d is also on CSV record %2$d.": "చెక్ %1$d, CSV రికార్డు %2$d లో కూడా ఉంది.",
+  "Check %d is already recorded for this family.": "చెక్ %d ఈ కుటుంబం కోసం ఇప్పటికే నమోదు చేయబడింది.",
+  "Check number already used by the family": "కుటుంబం ఇప్పటికే ఉపయోగించిన చెక్ నంబర్",
+  "Imported Despite a Likely Duplicate": "నకలు అయ్యే అవకాశం ఉన్నప్పటికీ దిగుమతి చేయబడింది",
+  "Likely duplicate gifts you chose to import": "మీరు దిగుమతి చేయడానికి ఎంచుకున్న నకలు అయ్యే అవకాశం ఉన్న కానుకలు",
+  "Payments whose check number the family already used": "కుటుంబం ఇప్పటికే ఉపయోగించిన చెక్ నంబర్ ఉన్న చెల్లింపులు",
+  "Payments you chose to import with a check number the family already used": "కుటుంబం ఇప్పటికే ఉపయోగించిన చెక్ నంబర్‌తో మీరు దిగుమతి చేయడానికి ఎంచుకున్న చెల్లింపులు",
+  "Same date, amount, and fund as CSV record %d.": "CSV రికార్డు %d వలె అదే తేదీ, మొత్తం మరియు నిధి.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "ChurchCRM లో ఇప్పటికే ఉన్న రికార్డు వలె అదే తేదీ, మొత్తం మరియు నిధి.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "ఈ రికార్డులు రకం, కుటుంబం, తేదీ, మొత్తం మరియు నిధి ద్వారా ఉన్న లేదా మునుపటి రికార్డుతో సరిపోలుతాయి, లేదా కుటుంబం ఇప్పటికే ఉపయోగించిన చెక్ నంబర్‌ను పునరావృతం చేస్తాయి. మీరు వాటిని ఎంచుకుని ప్రివ్యూను నవీకరించకపోతే అవి దాటవేయబడతాయి."
 }

@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "Jumla kwa Mwaka wa Fedha",
   "Use the admin password configured by your host.": "Tumia nenosiri la msimamizi lililowekwa na mwenyeji wako.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Nchi ya kanisa lako ni Kanada, kwa hivyo taarifa za utoaji huchapisha masharti haya yasiyobadilika ya Canada Revenue Agency. Hayawezi kuhaririwa.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Nchi ya kanisa lako ni Marekani, kwa hivyo taarifa za utoaji huchapisha masharti haya yasiyobadilika ya IRS. Hayawezi kuhaririwa."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Nchi ya kanisa lako ni Marekani, kwa hivyo taarifa za utoaji huchapisha masharti haya yasiyobadilika ya IRS. Hayawezi kuhaririwa.",
+  "Check %1$d is also on CSV record %2$d.": "Hundi %1$d pia iko kwenye rekodi ya CSV %2$d.",
+  "Check %d is already recorded for this family.": "Hundi %d tayari imerekodiwa kwa familia hii.",
+  "Check number already used by the family": "Nambari ya hundi ambayo familia tayari imetumia",
+  "Imported Despite a Likely Duplicate": "Imeingizwa licha ya uwezekano wa kurudiwa",
+  "Likely duplicate gifts you chose to import": "Zawadi zinazoweza kuwa zimerudiwa ambazo ulichagua kuingiza",
+  "Payments whose check number the family already used": "Malipo ambayo nambari yake ya hundi familia tayari imetumia",
+  "Payments you chose to import with a check number the family already used": "Malipo uliyochagua kuingiza kwa nambari ya hundi ambayo familia tayari imetumia",
+  "Same date, amount, and fund as CSV record %d.": "Tarehe, kiasi na mfuko sawa na rekodi ya CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Tarehe, kiasi na mfuko sawa na rekodi ambayo tayari iko katika ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Rekodi hizi zinalingana na rekodi iliyopo au ya awali kwa aina, familia, tarehe, kiasi na mfuko, au zinajirudia nambari ya hundi ambayo familia tayari imetumia. Zinarukwa isipokuwa uzichague na kusasisha onyesho la awali."
 }

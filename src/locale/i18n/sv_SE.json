@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "Totaler per räkenskapsår",
   "Use the admin password configured by your host.": "Använd administratörslösenordet som konfigurerats av din värd.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Din kyrkas land är Kanada, så gåvoutdrag skriver ut dessa fasta villkor från Canada Revenue Agency. De kan inte redigeras.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Din kyrkas land är USA, så gåvoutdrag skriver ut dessa fasta IRS-villkor. De kan inte redigeras."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Din kyrkas land är USA, så gåvoutdrag skriver ut dessa fasta IRS-villkor. De kan inte redigeras.",
+  "Check %1$d is also on CSV record %2$d.": "Check %1$d finns också på CSV-post %2$d.",
+  "Check %d is already recorded for this family.": "Check %d är redan registrerad för den här familjen.",
+  "Check number already used by the family": "Checknummer som familjen redan har använt",
+  "Imported Despite a Likely Duplicate": "Importerades trots en trolig dubblett",
+  "Likely duplicate gifts you chose to import": "Troligen dubbla gåvor som du valde att importera",
+  "Payments whose check number the family already used": "Betalningar vars checknummer familjen redan har använt",
+  "Payments you chose to import with a check number the family already used": "Betalningar som du valde att importera med ett checknummer som familjen redan har använt",
+  "Same date, amount, and fund as CSV record %d.": "Samma datum, belopp och fond som CSV-post %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Samma datum, belopp och fond som en post som redan finns i ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Dessa poster matchar en befintlig eller tidigare post efter typ, familj, datum, belopp och fond, eller upprepar ett checknummer som familjen redan har använt. De hoppas över om du inte väljer dem och uppdaterar förhandsgranskningen."
 }

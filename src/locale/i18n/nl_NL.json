@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "Totalen per boekjaar",
   "Use the admin password configured by your host.": "Gebruik het beheerderswachtwoord dat door uw host is ingesteld.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Het land van uw kerk is Canada, dus giftenoverzichten drukken deze vaste voorwaarden van de Canada Revenue Agency af. Ze kunnen niet worden bewerkt.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Het land van uw kerk is de Verenigde Staten, dus giftenoverzichten drukken deze vaste IRS-voorwaarden af. Ze kunnen niet worden bewerkt."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Het land van uw kerk is de Verenigde Staten, dus giftenoverzichten drukken deze vaste IRS-voorwaarden af. Ze kunnen niet worden bewerkt.",
+  "Check %1$d is also on CSV record %2$d.": "Cheque %1$d staat ook bij CSV-record %2$d.",
+  "Check %d is already recorded for this family.": "Cheque %d is al vastgelegd voor dit gezin.",
+  "Check number already used by the family": "Chequenummer dat het gezin al heeft gebruikt",
+  "Imported Despite a Likely Duplicate": "Geïmporteerd ondanks een waarschijnlijk duplicaat",
+  "Likely duplicate gifts you chose to import": "Waarschijnlijk dubbele giften die u hebt gekozen om te importeren",
+  "Payments whose check number the family already used": "Betalingen waarvan het gezin het chequenummer al heeft gebruikt",
+  "Payments you chose to import with a check number the family already used": "Betalingen die u hebt gekozen om te importeren met een chequenummer dat het gezin al heeft gebruikt",
+  "Same date, amount, and fund as CSV record %d.": "Dezelfde datum, bedrag en fonds als CSV-record %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Dezelfde datum, bedrag en fonds als een record dat al in ChurchCRM staat.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Deze records komen overeen met een bestaand of eerder record op type, gezin, datum, bedrag en fonds, of herhalen een chequenummer dat het gezin al heeft gebruikt. Ze worden overgeslagen, tenzij u ze selecteert en het voorbeeld bijwerkt."
 }

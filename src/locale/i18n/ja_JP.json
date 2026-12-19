@@ -7981,5 +7981,15 @@
   "Totals by Fiscal Year": "会計年度別合計",
   "Use the admin password configured by your host.": "ホストが設定した管理者パスワードを使用してください。",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "あなたの教会の国はカナダであるため、献金明細書にはこれらの固定された Canada Revenue Agency の条件が印刷されます。編集できません。",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "あなたの教会の国は米国であるため、献金明細書にはこれらの固定された IRS の条件が印刷されます。編集できません。"
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "あなたの教会の国は米国であるため、献金明細書にはこれらの固定された IRS の条件が印刷されます。編集できません。",
+  "Check %1$d is also on CSV record %2$d.": "小切手 %1$d は CSV レコード %2$d にもあります。",
+  "Check %d is already recorded for this family.": "小切手 %d はこの家族についてすでに記録されています。",
+  "Check number already used by the family": "家族がすでに使用した小切手番号",
+  "Imported Despite a Likely Duplicate": "重複の可能性があってもインポート済み",
+  "Likely duplicate gifts you chose to import": "インポートすることを選択した、重複の可能性のある献金",
+  "Payments whose check number the family already used": "家族がすでに使用した小切手番号の支払い",
+  "Payments you chose to import with a check number the family already used": "家族がすでに使用した小切手番号でインポートすることを選択した支払い",
+  "Same date, amount, and fund as CSV record %d.": "CSV レコード %d と同じ日付、金額、基金。",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "すでに ChurchCRM にあるレコードと同じ日付、金額、基金。",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "これらのレコードは、種類、家族、日付、金額、基金が既存または以前のレコードと一致するか、家族がすでに使用した小切手番号を繰り返しています。 選択してプレビューを更新しない限り、これらはスキップされます。"
 }

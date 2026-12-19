@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "நிதியாண்டு வாரியாக மொத்தங்கள்",
   "Use the admin password configured by your host.": "உங்கள் ஹோஸ்ட் உள்ளமைத்த நிர்வாகி கடவுச்சொல்லைப் பயன்படுத்தவும்.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "உங்கள் தேவாலயத்தின் நாடு கனடா, எனவே கொடை அறிக்கைகள் இந்த நிலையான Canada Revenue Agency விதிமுறைகளை அச்சிடுகின்றன. அவற்றைத் திருத்த முடியாது.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "உங்கள் தேவாலயத்தின் நாடு அமெரிக்கா, எனவே கொடை அறிக்கைகள் இந்த நிலையான IRS விதிமுறைகளை அச்சிடுகின்றன. அவற்றைத் திருத்த முடியாது."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "உங்கள் தேவாலயத்தின் நாடு அமெரிக்கா, எனவே கொடை அறிக்கைகள் இந்த நிலையான IRS விதிமுறைகளை அச்சிடுகின்றன. அவற்றைத் திருத்த முடியாது.",
+  "Check %1$d is also on CSV record %2$d.": "காசோலை %1$d, CSV பதிவு %2$d இலும் உள்ளது.",
+  "Check %d is already recorded for this family.": "காசோலை %d இந்தக் குடும்பத்திற்கு ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது.",
+  "Check number already used by the family": "குடும்பம் ஏற்கனவே பயன்படுத்திய காசோலை எண்",
+  "Imported Despite a Likely Duplicate": "நகலாக இருக்க வாய்ப்பு இருந்தும் இறக்குமதி செய்யப்பட்டது",
+  "Likely duplicate gifts you chose to import": "நீங்கள் இறக்குமதி செய்யத் தேர்ந்த நகலாக இருக்க வாய்ப்புள்ள கொடைகள்",
+  "Payments whose check number the family already used": "குடும்பம் ஏற்கனவே பயன்படுத்திய காசோலை எண்ணைக் கொண்ட கட்டணங்கள்",
+  "Payments you chose to import with a check number the family already used": "குடும்பம் ஏற்கனவே பயன்படுத்திய காசோலை எண்ணுடன் நீங்கள் இறக்குமதி செய்யத் தேர்ந்த கட்டணங்கள்",
+  "Same date, amount, and fund as CSV record %d.": "CSV பதிவு %d போன்ற அதே தேதி, தொகை மற்றும் நிதி.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "ChurchCRM இல் ஏற்கனவே உள்ள பதிவைப் போன்ற அதே தேதி, தொகை மற்றும் நிதி.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "இந்தப் பதிவுகள் வகை, குடும்பம், தேதி, தொகை மற்றும் நிதி ஆகியவற்றால் உள்ள அல்லது முந்தைய பதிவுடன் பொருந்துகின்றன, அல்லது குடும்பம் ஏற்கனவே பயன்படுத்திய காசோலை எண்ணை மீண்டும் கொண்டுள்ளன. நீங்கள் அவற்றைத் தேர்ந்து முன்னோட்டத்தைப் புதுப்பிக்காவிட்டால் அவை தவிர்க்கப்படும்."
 }

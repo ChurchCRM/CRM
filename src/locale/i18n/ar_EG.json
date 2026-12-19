@@ -8201,5 +8201,15 @@
   "Totals by Fiscal Year": "الإجماليات حسب السنة المالية",
   "Use the admin password configured by your host.": "استخدم كلمة مرور المسؤول التي قام مضيفك بتكوينها.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "بلد كنيستك هو كندا، لذا تطبع كشوف العطاء شروط Canada Revenue Agency الثابتة هذه. لا يمكن تعديلها.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "بلد كنيستك هو الولايات المتحدة، لذا تطبع كشوف العطاء شروط IRS الثابتة هذه. لا يمكن تعديلها."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "بلد كنيستك هو الولايات المتحدة، لذا تطبع كشوف العطاء شروط IRS الثابتة هذه. لا يمكن تعديلها.",
+  "Check %1$d is also on CSV record %2$d.": "الشيك %1$d موجود أيضًا في سجل CSV رقم %2$d.",
+  "Check %d is already recorded for this family.": "الشيك %d مسجل بالفعل لهذه العائلة.",
+  "Check number already used by the family": "رقم شيك استخدمته العائلة بالفعل",
+  "Imported Despite a Likely Duplicate": "تم الاستيراد رغم احتمال التكرار",
+  "Likely duplicate gifts you chose to import": "تبرعات يُحتمل تكرارها اخترت استيرادها",
+  "Payments whose check number the family already used": "مدفوعات رقم شيكها استخدمته العائلة بالفعل",
+  "Payments you chose to import with a check number the family already used": "مدفوعات اخترت استيرادها برقم شيك استخدمته العائلة بالفعل",
+  "Same date, amount, and fund as CSV record %d.": "نفس التاريخ والمبلغ والصندوق مثل سجل CSV رقم %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "نفس التاريخ والمبلغ والصندوق مثل سجل موجود بالفعل في ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "تطابق هذه السجلات سجلًا موجودًا أو سابقًا من حيث النوع والعائلة والتاريخ والمبلغ والصندوق، أو تكرر رقم شيك استخدمته العائلة بالفعل. يتم تخطيها ما لم تحددها وتحدّث المعاينة."
 }

@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "Mali Yıla Göre Toplamlar",
   "Use the admin password configured by your host.": "Barındırıcınız tarafından yapılandırılan yönetici parolasını kullanın.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Kilisenizin ülkesi Kanada'dır, bu nedenle bağış ekstreleri bu sabit Canada Revenue Agency koşullarını yazdırır. Bunlar düzenlenemez.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Kilisenizin ülkesi Amerika Birleşik Devletleri'dir, bu nedenle bağış ekstreleri bu sabit IRS koşullarını yazdırır. Bunlar düzenlenemez."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Kilisenizin ülkesi Amerika Birleşik Devletleri'dir, bu nedenle bağış ekstreleri bu sabit IRS koşullarını yazdırır. Bunlar düzenlenemez.",
+  "Check %1$d is also on CSV record %2$d.": "Çek %1$d, CSV kaydı %2$d içinde de yer alıyor.",
+  "Check %d is already recorded for this family.": "Çek %d bu aile için zaten kaydedilmiş.",
+  "Check number already used by the family": "Ailenin zaten kullandığı çek numarası",
+  "Imported Despite a Likely Duplicate": "Muhtemel bir yinelemeye rağmen içe aktarıldı",
+  "Likely duplicate gifts you chose to import": "İçe aktarmayı seçtiğiniz, muhtemelen yinelenen bağışlar",
+  "Payments whose check number the family already used": "Çek numarasını ailenin zaten kullandığı ödemeler",
+  "Payments you chose to import with a check number the family already used": "Ailenin zaten kullandığı bir çek numarasıyla içe aktarmayı seçtiğiniz ödemeler",
+  "Same date, amount, and fund as CSV record %d.": "CSV kaydı %d ile aynı tarih, tutar ve fon.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "ChurchCRM'de zaten bulunan bir kayıtla aynı tarih, tutar ve fon.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Bu kayıtlar tür, aile, tarih, tutar ve fon bakımından mevcut veya daha önceki bir kayıtla eşleşiyor ya da ailenin zaten kullandığı bir çek numarasını yineliyor. Siz seçip önizlemeyi güncellemezseniz bunlar atlanır."
 }

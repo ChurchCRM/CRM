@@ -8069,5 +8069,15 @@
   "Totals by Fiscal Year": "Totales por año fiscal",
   "Use the admin password configured by your host.": "Use la contraseña de administrador configurada por su proveedor de alojamiento.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "El país de su iglesia es Canadá, por lo que los estados de donaciones imprimen estos términos fijos de la Canada Revenue Agency. No se pueden editar.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "El país de su iglesia es Estados Unidos, por lo que los estados de donaciones imprimen estos términos fijos del IRS. No se pueden editar."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "El país de su iglesia es Estados Unidos, por lo que los estados de donaciones imprimen estos términos fijos del IRS. No se pueden editar.",
+  "Check %1$d is also on CSV record %2$d.": "El cheque %1$d también está en el registro CSV %2$d.",
+  "Check %d is already recorded for this family.": "El cheque %d ya está registrado para esta familia.",
+  "Check number already used by the family": "Número de cheque ya utilizado por la familia",
+  "Imported Despite a Likely Duplicate": "Importado a pesar de un probable duplicado",
+  "Likely duplicate gifts you chose to import": "Donaciones probablemente duplicadas que eligió importar",
+  "Payments whose check number the family already used": "Pagos cuyo número de cheque la familia ya utilizó",
+  "Payments you chose to import with a check number the family already used": "Pagos que eligió importar con un número de cheque que la familia ya utilizó",
+  "Same date, amount, and fund as CSV record %d.": "La misma fecha, importe y fondo que el registro CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "La misma fecha, importe y fondo que un registro que ya está en ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Estos registros coinciden con un registro existente o anterior por tipo, familia, fecha, importe y fondo, o repiten un número de cheque que la familia ya utilizó. Se omiten a menos que los seleccione y actualice la vista previa."
 }

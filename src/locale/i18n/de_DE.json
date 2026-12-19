@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "Summen nach Geschäftsjahr",
   "Use the admin password configured by your host.": "Verwenden Sie das von Ihrem Host konfigurierte Administratorpasswort.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Das Land Ihrer Kirche ist Kanada, daher drucken Spendenausweise diese festen Bedingungen der Canada Revenue Agency. Sie können nicht bearbeitet werden.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Das Land Ihrer Kirche sind die Vereinigten Staaten, daher drucken Spendenausweise diese festen IRS-Bedingungen. Sie können nicht bearbeitet werden."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Das Land Ihrer Kirche sind die Vereinigten Staaten, daher drucken Spendenausweise diese festen IRS-Bedingungen. Sie können nicht bearbeitet werden.",
+  "Check %1$d is also on CSV record %2$d.": "Scheck %1$d steht auch bei CSV-Datensatz %2$d.",
+  "Check %d is already recorded for this family.": "Scheck %d ist für diese Familie bereits erfasst.",
+  "Check number already used by the family": "Schecknummer wurde von der Familie bereits verwendet",
+  "Imported Despite a Likely Duplicate": "Trotz wahrscheinlichem Duplikat importiert",
+  "Likely duplicate gifts you chose to import": "Wahrscheinlich doppelte Gaben, die Sie zum Import ausgewählt haben",
+  "Payments whose check number the family already used": "Zahlungen, deren Schecknummer die Familie bereits verwendet hat",
+  "Payments you chose to import with a check number the family already used": "Zahlungen, die Sie mit einer Schecknummer importieren wollten, die die Familie bereits verwendet hat",
+  "Same date, amount, and fund as CSV record %d.": "Gleiches Datum, gleicher Betrag und gleicher Fonds wie CSV-Datensatz %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Gleiches Datum, gleicher Betrag und gleicher Fonds wie ein Datensatz, der bereits in ChurchCRM vorhanden ist.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Diese Datensätze stimmen nach Typ, Familie, Datum, Betrag und Fonds mit einem vorhandenen oder früheren Datensatz überein oder wiederholen eine Schecknummer, die die Familie bereits verwendet hat. Sie werden übersprungen, es sei denn, Sie wählen sie aus und aktualisieren die Vorschau."
 }

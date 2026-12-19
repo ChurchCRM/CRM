@@ -8025,5 +8025,15 @@
   "Totals by Fiscal Year": "Mga Kabuuan ayon sa Fiscal Year",
   "Use the admin password configured by your host.": "Gamitin ang admin password na itinakda ng iyong host.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Ang bansa ng inyong simbahan ay Canada, kaya nagpi-print ang mga giving statement ng mga nakapirming tuntuning ito ng Canada Revenue Agency. Hindi sila maaaring i-edit.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Ang bansa ng inyong simbahan ay Estados Unidos, kaya nagpi-print ang mga giving statement ng mga nakapirming tuntuning ito ng IRS. Hindi sila maaaring i-edit."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Ang bansa ng inyong simbahan ay Estados Unidos, kaya nagpi-print ang mga giving statement ng mga nakapirming tuntuning ito ng IRS. Hindi sila maaaring i-edit.",
+  "Check %1$d is also on CSV record %2$d.": "Ang tseke %1$d ay nasa CSV record %2$d din.",
+  "Check %d is already recorded for this family.": "Ang tseke %d ay nakatala na para sa pamilyang ito.",
+  "Check number already used by the family": "Numero ng tseke na nagamit na ng pamilya",
+  "Imported Despite a Likely Duplicate": "Na-import sa kabila ng malamang na duplicate",
+  "Likely duplicate gifts you chose to import": "Mga kaloob na malamang na duplicate na pinili mong i-import",
+  "Payments whose check number the family already used": "Mga bayad na ang numero ng tseke ay nagamit na ng pamilya",
+  "Payments you chose to import with a check number the family already used": "Mga bayad na pinili mong i-import gamit ang numero ng tseke na nagamit na ng pamilya",
+  "Same date, amount, and fund as CSV record %d.": "Parehong petsa, halaga, at pondo gaya ng CSV record %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Parehong petsa, halaga, at pondo gaya ng record na nasa ChurchCRM na.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Ang mga record na ito ay tumutugma sa isang umiiral o naunang record ayon sa uri, pamilya, petsa, halaga, at pondo, o inuulit ang numero ng tseke na nagamit na ng pamilya. Nilalaktawan ang mga ito maliban kung pipiliin mo sila at ia-update ang preview."
 }
