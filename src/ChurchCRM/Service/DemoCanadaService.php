@@ -30,6 +30,7 @@ final class DemoCanadaService
     private const DEPOSIT_COMMENT = 'Demo Canadian offering';
     // Above every envelope the standard demo generator assigns (1000 + person number).
     private const ENVELOPE_BASE = 900001;
+    private const UNISSUED_ENVELOPE = 900002;
     private const FUNDS =['General Fund', 'Missions & Outreach', 'Building Fund'];
     private const REPLACEMENT_REASON = 'A December gift was recorded after the receipt was issued.';
 
@@ -113,7 +114,10 @@ final class DemoCanadaService
         }
 
         $ids = array_keys($families);
-        $pending = array_values(array_filter($ids, static fn (int $id): bool => CanadianDonationReceiptQuery::create()->filterByFamId($id)->filterByYear($year)->count() === 0));
+        // Leave one donor available for the treasurer to issue a receipt during a demo.
+        $pending = array_values(array_filter($ids, static fn (int $id): bool =>
+            (int) $families[$id]->getEnvelope() !== self::UNISSUED_ENVELOPE
+            && CanadianDonationReceiptQuery::create()->filterByFamId($id)->filterByYear($year)->count() === 0));
         if ($pending !== []) {
             if (!CanadianDonationReceiptService::isYearReconciled($year)) {
                 CanadianDonationReceiptService::reconcileYear($year, 'Demo data: no receipts were made outside the register.');
