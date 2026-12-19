@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { clearPaymentFund } from "../../../support/receipt-fixtures";
 import { storeRefund } from "../../../support/refund-fixtures";
 
 const download = "/finance/reports/giving-statements/download";
@@ -14,7 +15,16 @@ const expectPdf = (response) => {
 
 describe("Giving statements download", () => {
     const groupKeys = [];
+    const staffLocale = (value) => cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value }, 200);
+    let staffBefore;
+    let churchBefore;
     beforeEach(() => cy.setupAdminSession());
+    afterEach(() => {
+        if (staffBefore !== undefined) staffLocale(staffBefore);
+        if (churchBefore !== undefined) cy.restoreSystemConfig("sLanguage", churchBefore);
+        staffBefore = undefined;
+        churchBefore = undefined;
+    });
     after(() => groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, 200)));
 
     it("Statement Settings previews only fictional gifts, ignoring donor filters", () => {
@@ -99,6 +109,24 @@ describe("Giving statements download", () => {
                 expect(row, "CSV row for the no-family gift").to.be.a("string");
                 expect(row.split(",")[1]).to.eq("Anonymous");
             });
+        });
+    });
+
+    it("the CSV names a gift with no fund in the church language, whatever the staff language", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+            type: "Payment", iMethod: "CASH", Date: "2025-10-11", FamilyID: 1, FYID: 29,
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: 12, NonDeductible: 0, Comment: "" }]),
+        }, 200).then(({ body: created }) => {
+            groupKeys.push(created.groupKey);
+            clearPaymentFund(created.groupKey);
+        });
+        cy.makePrivateAdminAPICall("GET", "/api/user/1/setting/ui.locale", null, 200).then(({ body }) => { staffBefore = body.value; });
+        cy.getSystemConfig("sLanguage").then((old) => { churchBefore = old; });
+        staffLocale("en_US");
+        cy.setSystemConfig("sLanguage", "es_ES");
+        cy.freshAdminFormLogin({ enabled: true });
+        cy.request(`${download}?familyId=1&DateStart=2025-10-11&DateEnd=2025-10-11&output=csv`).then((response) => {
+            expect(response.body).to.include("No designado").and.not.include("Undesignated");
         });
     });
 
