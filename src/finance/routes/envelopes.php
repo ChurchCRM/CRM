@@ -78,22 +78,39 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         $invalid = false;
         $familySave = [];
         $personSave = [];
+        $familyOriginals = [];
+        $personOriginals = [];
         foreach ($slots as &$slot) {
             $field = $slot['kind'] === 'person' ? 'personEnvelopes' : 'envelopes';
+            $originalField = $slot['kind'] === 'person' ? 'originalPersonEnvelopes' : 'originalEnvelopes';
             $bag = $input[$field] ?? [];
+            $originalBag = $input[$originalField] ?? [];
             $submitted = is_array($bag) ? ($bag[$slot['id']] ?? null) : null;
+            $originalRaw = is_array($originalBag) ? ($originalBag[$slot['id']] ?? null) : null;
             if (!is_string($submitted) || ($slot['kind'] === 'person' && !$canEditPersonEnvelopes)) {
                 continue;
             }
             $slot['value'] = $submitted;
+            if (is_string($originalRaw)) {
+                $slot['original'] = $originalRaw;
+            }
             $envelope = EnvelopeService::parseEnvelope($submitted);
+            $original = is_string($originalRaw) ? EnvelopeService::parseEnvelope($originalRaw) : null;
             if ($envelope === null) {
                 $slot['invalid'] = true;
                 $invalid = true;
+            } elseif ($original !== null && $envelope === $original) {
+                continue;
             } elseif ($slot['kind'] === 'person') {
                 $personSave[$slot['id']] = $envelope;
+                if ($original !== null) {
+                    $personOriginals[$slot['id']] = $original;
+                }
             } else {
                 $familySave[$slot['id']] = $envelope;
+                if ($original !== null) {
+                    $familyOriginals[$slot['id']] = $original;
+                }
             }
         }
         unset($slot);
@@ -108,7 +125,7 @@ function financeEnvelopeManager(Request $request, Response $response): Response
             $peopleToSave = $includePeople ? $personSave : [];
             $familiesToSave = $includeFamilies ? $familySave : null;
             try {
-                $saved = EnvelopeService::commitAssignments($peopleToSave, $familiesToSave, $showPeople);
+                $saved = EnvelopeService::commitAssignments($peopleToSave, $familiesToSave, $showPeople, $personOriginals, $familyOriginals);
             } catch (\InvalidArgumentException $e) {
                 $errorMessage = $e->getMessage();
                 $isUnsaved = true;
@@ -153,6 +170,7 @@ function financeEnvelopeManager(Request $request, Response $response): Response
             'id' => $slot['id'],
             'label' => $slot['label'],
             'envelope' => $slot['value'],
+            'original' => $slot['original'] ?? (string) $slot['envelope'],
             'invalid' => $slot['invalid'],
             'duplicate' => false,
         ];

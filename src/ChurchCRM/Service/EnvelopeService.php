@@ -245,8 +245,46 @@ class EnvelopeService
      */
     public static function crossConflicts(array $personEnvelopes, ?array $familyEnvelopes, ?ConnectionInterface $connection = null): array
     {
+        $currentRead = $connection !== null && $connection->inTransaction();
+        $numbers = [];
+        $familyIds = [];
+        $personIds = [];
+        foreach ($personEnvelopes as $id => $envelope) {
+            if ((int) $id > 0) {
+                $personIds[(int) $id] = true;
+            }
+            if ((int) $envelope > 0) {
+                $numbers[(int) $envelope] = true;
+            }
+        }
+        if ($familyEnvelopes !== null) {
+            foreach ($familyEnvelopes as $id => $envelope) {
+                if ((int) $id > 0) {
+                    $familyIds[(int) $id] = true;
+                }
+                if ((int) $envelope > 0) {
+                    $numbers[(int) $envelope] = true;
+                }
+            }
+        }
+        $numberList = array_keys($numbers);
+
         $familyNumbers = [];
-        foreach (FamilyQuery::create()->select(['Id', 'Envelope'])->find($connection) as $row) {
+        $familyQuery = FamilyQuery::create()->select(['Id', 'Envelope']);
+        if ($currentRead) {
+            // A plain read keeps the transaction snapshot. Lock the holders so this check sees a save that committed after the import began.
+            if ($familyIds !== [] && $numberList !== []) {
+                $familyQuery->filterById(array_keys($familyIds))->_or()->filterByEnvelope($numberList);
+            } elseif ($familyIds !== []) {
+                $familyQuery->filterById(array_keys($familyIds));
+            } elseif ($numberList !== []) {
+                $familyQuery->filterByEnvelope($numberList);
+            } else {
+                $familyQuery->filterById(0);
+            }
+            $familyQuery->lockForUpdate();
+        }
+        foreach ($familyQuery->find($connection) as $row) {
             $familyNumbers[(int) $row['Id']] = (int) $row['Envelope'];
         }
         if ($familyEnvelopes !== null) {
@@ -262,7 +300,20 @@ class EnvelopeService
         }
 
         $personNumbers = [];
-        foreach (PersonQuery::create()->select(['Id', 'Envelope'])->find($connection) as $row) {
+        $personQuery = PersonQuery::create()->select(['Id', 'Envelope']);
+        if ($currentRead) {
+            if ($personIds !== [] && $numberList !== []) {
+                $personQuery->filterById(array_keys($personIds))->_or()->filterByEnvelope($numberList);
+            } elseif ($personIds !== []) {
+                $personQuery->filterById(array_keys($personIds));
+            } elseif ($numberList !== []) {
+                $personQuery->filterByEnvelope($numberList);
+            } else {
+                $personQuery->filterById(0);
+            }
+            $personQuery->lockForUpdate();
+        }
+        foreach ($personQuery->find($connection) as $row) {
             $personNumbers[(int) $row['Id']] = (int) ($row['Envelope'] ?? 0);
         }
         foreach ($personEnvelopes as $id => $envelope) {
@@ -389,13 +440,31 @@ class EnvelopeService
      *
      * @return array{updated: int, conflicts: array{people: array<int, string>, families: array<int, string>}}
      */
-    public static function commitAssignments(array $personEnvelopes, ?array $familyEnvelopes, bool $check): array
+    /**
+     * True when MariaDB reports that a locked row changed after this transaction first read it.
+     */
+    public static function recordChangedSinceRead(\Throwable $error): bool
+    {
+        for ($current = $error; $current !== null; $current = $current->getPrevious()) {
+            if ((int) $current->getCode() === 1020) {
+                return true;
+            }
+            if ($current instanceof \PDOException && (int) ($current->errorInfo[1] ?? 0) === 1020) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static function commitAssignments(array $personEnvelopes, ?array $familyEnvelopes, bool $check, array $personOriginals = [], array $familyOriginals = []): array
     {
         $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
         $turnedOff = Propel::disableInstancePooling();
         $connection->beginTransaction();
         try {
             self::lockHolders($personEnvelopes, $familyEnvelopes, $connection);
+            self::rejectStaleRows($personOriginals, $familyOriginals, $connection);
             $conflicts = $check
                 ? self::crossConflicts($personEnvelopes, $familyEnvelopes, $connection)
                 : ['people' => [], 'families' => []];
@@ -417,6 +486,26 @@ class EnvelopeService
         } finally {
             if ($turnedOff) {
                 Propel::enableInstancePooling();
+            }
+        }
+    }
+
+    /**
+     * @param array<int, int> $personOriginals
+     * @param array<int, int> $familyOriginals
+     */
+    private static function rejectStaleRows(array $personOriginals, array $familyOriginals, ConnectionInterface $connection): void
+    {
+        foreach ($familyOriginals as $id => $original) {
+            $stored = FamilyQuery::create()->filterById((int) $id)->lockForUpdate()->select(['Envelope'])->findOne($connection);
+            if ($stored === null || (int) $stored !== (int) $original) {
+                throw new \InvalidArgumentException(gettext('An envelope number on this page changed since it was loaded. Nothing was saved.'));
+            }
+        }
+        foreach ($personOriginals as $id => $original) {
+            $stored = PersonQuery::create()->filterById((int) $id)->lockForUpdate()->select(['Envelope'])->findOne($connection);
+            if ((int) ($stored ?? 0) !== (int) $original) {
+                throw new \InvalidArgumentException(gettext('An envelope number on this page changed since it was loaded. Nothing was saved.'));
             }
         }
     }

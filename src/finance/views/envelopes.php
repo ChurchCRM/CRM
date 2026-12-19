@@ -14,7 +14,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var int    $classificationId 0 for every family
  * @var string $sortBy 'name' or 'envelope'
  * @var string $assignStartNumber
- * @var array  $rows kind, id, label, envelope, invalid, duplicate — in display order
+ * @var array  $rows kind, id, label, envelope, original, invalid, duplicate — in display order
  * @var string $errorMessage
  * @var bool   $isUnsaved the envelope fields hold numbers that are not stored yet
  * @var bool   $showPeople person envelopes are enabled
@@ -140,6 +140,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <tbody>
                     <?php foreach ($rows as $row): ?>
                     <?php $fieldName = ($row['kind'] === 'person' ? 'personEnvelopes' : 'envelopes') . '[' . (int) $row['id'] . ']'; ?>
+                    <?php $originalName = ($row['kind'] === 'person' ? 'originalPersonEnvelopes' : 'originalEnvelopes') . '[' . (int) $row['id'] . ']'; ?>
                     <?php $personFieldLocked = $row['kind'] === 'person' && !$canEditPersonEnvelopes; ?>
                     <tr>
                         <td><?= InputUtils::escapeHTML($row['label']) ?></td>
@@ -152,6 +153,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                    maxlength="7"
                                    <?= $personFieldLocked ? 'disabled' : '' ?>
                                    aria-label="<?= InputUtils::escapeAttribute($row['label']) ?>">
+                            <?php if (!$personFieldLocked): ?>
+                            <input type="hidden" name="<?= InputUtils::escapeAttribute($originalName) ?>" value="<?= InputUtils::escapeAttribute($row['original']) ?>">
+                            <?php endif; ?>
                         </td>
                     </tr>
                     <?php endforeach; ?>

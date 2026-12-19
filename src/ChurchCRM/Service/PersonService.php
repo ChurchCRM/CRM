@@ -663,7 +663,7 @@ class PersonService
 
         $envelopeToSave = (int) ($fields['envelope'] ?? 0);
         $currentEnvelope = $isNew ? 0 : (int) ($person->getEnvelope() ?? 0);
-        if ($editor->isFinanceEnabled()) {
+        if ($editor->isFinanceEnabled() && EnvelopeService::personEnvelopesEnabled()) {
             $person->setEnvelope($envelopeToSave);
         }
         // Recheck under the envelope lock so a second save sees this write.
