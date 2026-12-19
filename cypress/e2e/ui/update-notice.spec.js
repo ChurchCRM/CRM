@@ -6,7 +6,7 @@ const releaseFixture = (mode) => cy.exec(`php cypress/support/release-summary-fi
 
 function expectClick(target, selector) {
     cy.intercept("POST", "**/api/update-notice/click", { body: { success: true } }).as("noticeClick");
-    cy.visit("/v2/dashboard");
+    cy.visit("/people/dashboard");
     cy.get("#upgradeMenu").click();
     cy.get(selector).invoke("removeAttr", "target").invoke("attr", "href", "#");
     cy.get(selector).click();
@@ -29,7 +29,7 @@ describe("Header update notice telemetry", () => {
 
     it("offers a standard user only the release notes and reports that click", () => {
         cy.setupStandardSession();
-        cy.visit("/v2/dashboard");
+        cy.visit("/people/dashboard");
         cy.get("#upgradeMenu").click();
         cy.get('[data-update-notice-target="upgrade"]').should("not.exist");
         expectClick("release_notes", '[data-update-notice-target="release_notes"]');
