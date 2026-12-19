@@ -127,8 +127,8 @@ final class FinanceImportService
     }
 
     /**
-     * A match names what a row repeats: 'record' is the CSV record number, or 0 with 'payment' holding the id of the
-     * recorded payment; 'check' is the check match of a row whose gift also matches.
+     * A match names what a row repeats: 'record' is the CSV record number, or 0 with 'payments' listing the ids of every
+     * recorded payment it matches; 'check' is the check match of a row whose gift also matches.
      *
      * @param array<int, array> $overrides CSV record number => the match the reviewer saw when including it; a row that
      *                                     matches anything else at commit is skipped
@@ -150,7 +150,8 @@ final class FinanceImportService
             }
             foreach ($query->orderById()->select(['Id', 'PledgeOrPayment', 'FamId', 'Date', 'Amount', 'FundId'])->find($connection) as $existing) {
                 $key = self::duplicateKey($existing['PledgeOrPayment'], (int) $existing['FamId'], (string) $existing['Date'], (int) round((float) $existing['Amount'] * 100), 'id:' . $existing['FundId']);
-                $seen[$key] ??= ['record' => 0, 'payment' => (int) $existing['Id']];
+                $seen[$key] ??= ['record' => 0, 'payments' => []];
+                $seen[$key]['payments'][] = (int) $existing['Id'];
             }
         }
         $checks = array_values(array_unique(array_filter(array_column($records, 'check'))));
@@ -160,7 +161,9 @@ final class FinanceImportService
                 $query->lockForUpdate();
             }
             foreach ($query->orderById()->select(['Id', 'FamId', 'CheckNo'])->find($connection) as $existing) {
-                $seenChecks[self::checkKey((int) $existing['FamId'], (int) $existing['CheckNo'])] ??= ['record' => 0, 'payment' => (int) $existing['Id']];
+                $checkKey = self::checkKey((int) $existing['FamId'], (int) $existing['CheckNo']);
+                $seenChecks[$checkKey] ??= ['record' => 0, 'payments' => []];
+                $seenChecks[$checkKey]['payments'][] = (int) $existing['Id'];
             }
         }
 
@@ -198,11 +201,11 @@ final class FinanceImportService
                     $result['skipped'][$number] = $match['reason'];
                     continue;
                 }
-                $result['overridden'][$number] = $match['reason'];
+                $result['overridden'][$number] = $match['check'] === null ? [$match['reason']] : [$match['reason'], 'duplicateCheck'];
             }
-            $seen[$key] ??= ['record' => $number, 'payment' => null];
+            $seen[$key] ??= ['record' => $number, 'payments' => []];
             if ($checkKey !== null) {
-                $seenChecks[$checkKey] ??= ['record' => $number, 'payment' => null];
+                $seenChecks[$checkKey] ??= ['record' => $number, 'payments' => []];
             }
             $result['included'][] = $number;
             $result['imported']++;
@@ -350,7 +353,7 @@ final class FinanceImportService
             'refundGift' => $reasons['refund'] ?? 0,
             'zeroGift' => $reasons['zero'] ?? 0,
         ];
-        $overridden = array_count_values($result['overridden']);
+        $overridden = array_count_values(array_merge([], ...array_values($result['overridden'])));
         $report['notes'] = [
             'includedDuplicateGift' => $overridden['duplicate'] ?? 0,
             'includedDuplicateCheck' => $overridden['duplicateCheck'] ?? 0,

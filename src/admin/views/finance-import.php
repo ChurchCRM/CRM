@@ -384,12 +384,17 @@ $revision = $draft['revision'] ?? '';
                                             <?php
                                             $record = $draft['records'][$number];
                                             $match = $result['matches'][$number] ?? ['reason' => 'duplicate', 'record' => 0];
+                                            $checkText = static fn (array $check): string => $check['record'] > 0
+                                                ? sprintf(gettext('Check %1$d is also on CSV record %2$d.'), $record['check'], $check['record'])
+                                                : sprintf(gettext('Check %d is already recorded for this family.'), $record['check']);
                                             $reasonText = match (true) {
-                                                $match['reason'] === 'duplicateCheck' && $match['record'] > 0 => sprintf(gettext('Check %1$d is also on CSV record %2$d.'), $record['check'], $match['record']),
-                                                $match['reason'] === 'duplicateCheck' => sprintf(gettext('Check %d is already recorded for this family.'), $record['check']),
+                                                $match['reason'] === 'duplicateCheck' => $checkText($match),
                                                 $match['record'] > 0 => sprintf(gettext('Same date, amount, and fund as CSV record %d.'), $match['record']),
                                                 default => gettext('Same date, amount, and fund as a record already in ChurchCRM.'),
                                             };
+                                            if (($match['check'] ?? null) !== null) {
+                                                $reasonText .= ' ' . $checkText($match['check']);
+                                            }
                                             ?>
                                             <tr data-reason="<?= $attr($match['reason']) ?>">
                                                 <th scope="row"><?= $number ?></th>
@@ -410,8 +415,10 @@ $revision = $draft['revision'] ?? '';
                             <details class="mb-3" open>
                                 <summary><?= gettext('Imported Despite a Likely Duplicate') ?></summary>
                                 <ul class="mt-2" id="finance-import-overridden">
-                                    <?php foreach ($result['overridden'] as $number => $reason): ?>
-                                        <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, $reason === 'duplicateCheck' ? gettext('Check number already used by the family') : gettext('Likely Duplicate')) ?></li>
+                                    <?php foreach ($result['overridden'] as $number => $reasons): ?>
+                                        <?php foreach ((array) $reasons as $reason): ?>
+                                            <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, $reason === 'duplicateCheck' ? gettext('Check number already used by the family') : gettext('Likely Duplicate')) ?></li>
+                                        <?php endforeach; ?>
                                     <?php endforeach; ?>
                                 </ul>
                             </details>

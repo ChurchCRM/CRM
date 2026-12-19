@@ -154,13 +154,14 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft['funds'] = $service->mapFunds($draft['sources'], $draft['fundChoices'], $draft['fundNames']);
                         $draft['overrides'] = [];
                         $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);
+                        $draft['reviewed'] = $draft['preview']['matches'];
                         $draft['step'] = 6;
                         break;
                     case 6:
                         if ($action === 'commit') {
                             $summaryId = $draft['id'];
                             try {
-                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], $draft['preview']['matches'] ?? [], $draft['filename'] ?? '');
+                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], $draft['reviewed'] ?? [], $draft['filename'] ?? '');
                                 unset($_SESSION['financeImportDraft'][$userId]);
                             } catch (InvalidArgumentException $error) {
                                 $summaryId = $service->recordRefusal($draft['preview'], $error->getMessage());
@@ -170,7 +171,9 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         }
                         $requested = financeImportChoices($body, 'include');
                         $draft['overrides'] = array_intersect_key($draft['preview']['matches'] ?? [], $requested);
-                        $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides']);
+                        $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], reviewed: $draft['reviewed'] ?? []);
+                        $draft['overrides'] = array_intersect_key($draft['overrides'], array_flip($draft['preview']['included']));
+                        $draft['reviewed'] = $draft['preview']['matches'] + ($draft['reviewed'] ?? []);
                         break;
                 }
             }

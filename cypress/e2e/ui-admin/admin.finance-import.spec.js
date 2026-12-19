@@ -114,7 +114,7 @@ describe("Admin finance CSV import", () => {
         for (const key of apiGroupKeys) {
             cy.request("DELETE", "/api/payments/" + encodeURIComponent(key));
         }
-        for (const marker of ["Check original", "Check repeat", "File check first", "File check second", "Pledge check gift", "Race original", "Race repeat", "Source first", "Source second", "Identity repeat", "Gift check repeat", "Keep first", "Keep second"]) {
+        for (const marker of ["Check original", "Check repeat", "File check first", "File check second", "Pledge check gift", "Race original", "Race repeat", "Source first", "Source second", "Identity repeat", "Gift check repeat", "Keep first", "Keep second", "Revive repeat", "Refresh first", "Refresh second", "Added repeat", "Both repeat"]) {
             deleteRecords(2, marker);
         }
         deleteRecords(3, "File check other");
@@ -442,6 +442,81 @@ describe("Admin finance CSV import", () => {
         readRecords(2, "Keep first").should("be.empty");
         readRecords(2, "Keep second").should("be.empty");
         cy.contains("a", "Close Summary").click();
+    });
+
+    it("drops an Include choice the refreshed preview rejected, even when its match returns before commit", () => {
+        const check = 310000 + (Date.now() % 90000);
+        postGift("Payment", "2022-12-03", 55, "Revive first", { iMethod: "CHECK", iCheckNo: String(check) });
+        reviewOneRow("Revive repeat", check, "2022-12-05", 65);
+        cy.get("#finance-duplicates tbody tr").should("have.attr", "data-reason", "duplicateCheck");
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        postGift("Payment", "2022-12-05", 65, "Revive twin").then((twinKey) => {
+            submit("preview");
+            count("imported", 0);
+            cy.get('#finance-duplicates input[name="include[2]"]').should("not.be.checked");
+            deleteGift(twinKey);
+        });
+        submit("commit");
+        count("imported", 0);
+        readRecords(2, "Revive repeat").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("keeps an unchecked in-file repeat skipped through Update Preview when the row it repeats is recorded", () => {
+        const check = 120000 + (Date.now() % 80000);
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Check Number,Note",
+            `Hart,2022-12-21,31,General Fund,${check},Refresh first`,
+            `Hart,2022-12-28,36,General Fund,${check},Refresh second`,
+        ].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 1);
+        postGift("Payment", "2022-12-21", 31, "Refresh twin");
+        submit("preview");
+        count("imported", 0);
+        submit("commit");
+        count("imported", 0);
+        readRecords(2, "Refresh first").should("be.empty");
+        readRecords(2, "Refresh second").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("skips an included exact gift when another identical gift is recorded before commit", () => {
+        postGift("Payment", "2022-12-09", 47, "Added first");
+        reviewOneRow("Added repeat", "", "2022-12-09", 47);
+        cy.get("#finance-duplicates tbody tr").should("have.attr", "data-reason", "duplicate");
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        submit("preview");
+        count("imported", 1);
+        postGift("Payment", "2022-12-09", 47, "Added second");
+        submit("commit");
+        count("imported", 0);
+        readRecords(2, "Added repeat").should("be.empty");
+        cy.contains("a", "Close Summary").click();
+    });
+
+    it("names both reasons when an identical gift also repeats the check number", () => {
+        const check = 210000 + (Date.now() % 90000);
+        postGift("Payment", "2022-12-11", 52, "Both first", { iMethod: "CHECK", iCheckNo: String(check) });
+        reviewOneRow("Both repeat", check, "2022-12-11", 52);
+        cy.get("#finance-duplicates tbody tr")
+            .should("have.attr", "data-reason", "duplicate")
+            .and("contain.text", "Same date, amount, and fund as a record already in ChurchCRM.")
+            .and("contain.text", `Check ${check} is already recorded for this family.`);
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        submit("preview");
+        submit("commit");
+        count("imported", 1);
+        cy.get("#finance-import-overridden")
+            .should("contain.text", "CSV record 2: Likely Duplicate")
+            .and("contain.text", "CSV record 2: Check number already used by the family");
+        cy.get("#finance-import-check").click();
+        cy.get('#importBatchNotes [data-reason="includedDuplicateGift"]').should("have.text", "1");
+        cy.get('#importBatchNotes [data-reason="includedDuplicateCheck"]').should("have.text", "1");
     });
 
     it("reads decimal commas and currency symbols, blanks unknown methods, and skips refunds and zero amounts", () => {
