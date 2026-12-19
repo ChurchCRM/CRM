@@ -272,12 +272,6 @@ class FinancialService
                 if ($fund->Amount > 0) {
                     $nonZeroFundAmountEntered++;
                 }
-                if (SystemConfig::getBooleanValue('bEnableNonDeductible') && isset($fund->NonDeductible)) {
-                    //Validate the NonDeductible Amount
-                    if ($fund->NonDeductible > $fund->Amount) { //Validate the NonDeductible Amount
-                        throw new \Exception(gettext("NonDeductible amount can't be greater than total amount."));
-                    }
-                }
             } // end foreach
             if (!$nonZeroFundAmountEntered) {
                 throw new \Exception(gettext('At least one fund must have a non-zero amount.'));
