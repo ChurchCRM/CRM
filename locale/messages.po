@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 15:14+0000\n"
+"POT-Creation-Date: 2026-12-19 00:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3394,6 +3394,9 @@ msgstr ""
 msgid "Cash"
 msgstr ""
 
+msgid "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank."
+msgstr ""
+
 msgid "Catalog"
 msgstr ""
 
@@ -3941,6 +3944,9 @@ msgid "Choose the date order used in your export."
 msgstr ""
 
 msgid "Choose the day of the week"
+msgstr ""
+
+msgid "Choose the decimal separator used in your export."
 msgstr ""
 
 msgid "Choose the event this schedule follows"
@@ -5484,6 +5490,12 @@ msgstr ""
 msgid "Decimal Separator"
 msgstr ""
 
+msgid "Decimal comma (1.234,56)"
+msgstr ""
+
+msgid "Decimal point (1,234.56)"
+msgstr ""
+
 msgid "Declined"
 msgstr ""
 
@@ -6839,10 +6851,11 @@ msgstr ""
 msgid "Enter a whole number from %1$d to %2$d."
 msgstr ""
 
-msgid "Enter an amount from 0.01 to 999999.99 with up to two decimal places."
+msgid "Enter an amount per gift between 0.01 and 999,999.99."
 msgstr ""
 
-msgid "Enter an amount per gift between 0.01 and 999,999.99."
+#, php-format
+msgid "Enter an amount up to %1$s with up to two decimal places, using %2$s as the decimal separator."
 msgstr ""
 
 msgid "Enter comma-separated count categories (e.g., Members, Visitors, Children)."
@@ -8928,6 +8941,9 @@ msgid "Gifts the Receipt Covered"
 msgstr ""
 
 msgid "Gifts were recorded for this year after the receipt was issued."
+msgstr ""
+
+msgid "Gifts with a zero amount"
 msgstr ""
 
 msgid "Gifts with no matching family"
@@ -12746,6 +12762,9 @@ msgstr ""
 msgid "No class"
 msgstr ""
 
+msgid "No classification with this name"
+msgstr ""
+
 msgid "No community plugins installed"
 msgstr ""
 
@@ -12866,6 +12885,9 @@ msgstr ""
 msgid "No family role"
 msgstr ""
 
+msgid "No family role with this name"
+msgstr ""
+
 msgid "No family selected"
 msgstr ""
 
@@ -12894,6 +12916,9 @@ msgid "No goods or services were provided in exchange for these contributions, o
 msgstr ""
 
 msgid "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits."
+msgstr ""
+
+msgid "No grade with this name"
 msgstr ""
 
 msgid "No group assignments yet."
@@ -13329,6 +13354,24 @@ msgstr ""
 msgid "Not Subscribed"
 msgstr ""
 
+msgid "Not a Yes or No value"
+msgstr ""
+
+msgid "Not a day from 1 to 31"
+msgstr ""
+
+msgid "Not a four-digit year"
+msgstr ""
+
+msgid "Not a month from 1 to 12"
+msgstr ""
+
+msgid "Not a readable date"
+msgstr ""
+
+msgid "Not a recognized gender"
+msgstr ""
+
 msgid "Not a valid Friend Date"
 msgstr ""
 
@@ -13344,7 +13387,16 @@ msgstr ""
 msgid "Not a valid date of death"
 msgstr ""
 
+msgid "Not a valid day for the birth month"
+msgstr ""
+
 msgid "Not a valid end date"
+msgstr ""
+
+msgid "Not a valid envelope number, so it was not imported"
+msgstr ""
+
+msgid "Not a valid value for this custom field"
 msgstr ""
 
 msgid "Not allowed to view this email"
@@ -15987,6 +16039,12 @@ msgstr ""
 msgid "Refund / adjustment"
 msgstr ""
 
+msgid "Refund or negative amount"
+msgstr ""
+
+msgid "Refunds and negative amounts"
+msgstr ""
+
 msgid "Refused"
 msgstr ""
 
@@ -16977,9 +17035,6 @@ msgstr ""
 msgid "Save failed"
 msgstr ""
 
-msgid "Save role"
-msgstr ""
-
 msgid "Save the file and refresh this page"
 msgstr ""
 
@@ -17418,6 +17473,9 @@ msgid "Select date"
 msgstr ""
 
 msgid "Select event type..."
+msgstr ""
+
+msgid "Select how the export writes cents. Refunds, negative amounts and zero amounts are listed as skipped in the preview."
 msgstr ""
 
 msgid "Select ministries..."
@@ -17979,6 +18037,10 @@ msgstr ""
 
 #, php-format
 msgid "Showing members of: %s"
+msgstr ""
+
+#, php-format
+msgid "Showing the first %1$d of %2$d."
 msgstr ""
 
 #, php-format
@@ -19346,9 +19408,6 @@ msgstr ""
 msgid "The address is selected — copy it with your keyboard."
 msgstr ""
 
-msgid "The amount must be greater than zero."
-msgstr ""
-
 msgid "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided."
 msgstr ""
 
@@ -19835,6 +19894,9 @@ msgid "The permissions could not be loaded."
 msgstr ""
 
 msgid "The person giving is not in that family."
+msgstr ""
+
+msgid "The person is not in a family"
 msgstr ""
 
 msgid "The person loses this permission in the Member Portal at once."
@@ -20422,6 +20484,9 @@ msgstr ""
 msgid "These values are the External Family ID of one family and the envelope number or name of another. Check that each gift goes to the intended family."
 msgstr ""
 
+msgid "These values were not imported. Correct them in your file, then import the corrected rows again."
+msgstr ""
+
 msgid "They already said yes. They get a short confirmation instead of a request to respond."
 msgstr ""
 
@@ -20637,6 +20702,23 @@ msgid "This image prints above the signer's name on giving statements and receip
 msgstr ""
 
 msgid "This import changed in another tab. Review the current step before continuing."
+msgstr ""
+
+#, php-format
+msgid "This import could not use %d value from the file. It is listed below."
+msgid_plural "This import could not use %d values from the file. They are listed below."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This import could not use 1 value from the file. It is listed below."
+msgstr ""
+
+msgctxt "one"
+msgid "This import could not use {{count}} values from the file. They are listed below."
+msgstr ""
+
+msgctxt "other"
+msgid "This import could not use {{count}} values from the file. They are listed below."
 msgstr ""
 
 msgid "This import will create no groups."
@@ -21979,16 +22061,10 @@ msgstr ""
 msgid "Use a recovery code instead"
 msgstr ""
 
-msgid "Use a supported payment method or leave that column unmapped."
-msgstr ""
-
 msgid "Use a valid date with a four-digit year and the selected date order."
 msgstr ""
 
 msgid "Use authenticator app instead"
-msgstr ""
-
-msgid "Use cash, check, credit card, or bank draft. Leave the mapping blank if the export only gives a source such as Online."
 msgstr ""
 
 msgid "Use dates within the selected fiscal year. Monthly and quarterly gifts use the first installment day, or the last day of shorter months."
@@ -22041,7 +22117,7 @@ msgstr ""
 msgid "Use the full editor"
 msgstr ""
 
-msgid "Use the full gift amount, with a decimal point and up to two decimal places."
+msgid "Use the full gift amount with up to two decimal places. A currency symbol is ignored."
 msgstr ""
 
 msgid "Use the schedule's needs"
@@ -22234,6 +22310,9 @@ msgid "Value is configured"
 msgstr ""
 
 msgid "Value is set - leave blank to keep current"
+msgstr ""
+
+msgid "Values Not Imported"
 msgstr ""
 
 #, php-format
@@ -23641,6 +23720,9 @@ msgid "Zero"
 msgstr ""
 
 msgid "Zero Givers"
+msgstr ""
+
+msgid "Zero amount"
 msgstr ""
 
 msgid "Zero disables an optional requirement. Age requires a complete birth date; membership duration requires a membership date. People missing required dates are omitted and counted separately. Deceased people, inactive people and classifications, and inactive or pending-review families and people are always excluded; current classification and status are used, not historical status."
