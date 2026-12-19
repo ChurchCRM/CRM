@@ -139,6 +139,30 @@ describe("Fundraiser chair records sales only to registered buyers", () => {
         cy.request(`/fundraiser/editor/${created.id}`).its("body").should("not.include", "Refused new item");
     });
 
+    it("refuses a negative buyer id on both paths", () => {
+        postForm(`/fundraiser/${created.id}/batch-winner`, {
+            Item0: created.quilt,
+            Paddle0: "-2",
+            SellPrice0: "15",
+            EnterWinners: "Enter Winners",
+        }).then((post) => {
+            expect(post.headers.location).to.match(new RegExp(`/fundraiser/${created.id}/batch-winner$`));
+        });
+        postForm(`/fundraiser/${created.id}/donated-items/editor/${created.basket}`, {
+            Item: "B1",
+            Title: "Gift basket",
+            Buyer: "-2",
+            SellPrice: "15",
+            DonatedItemSubmit: "Save",
+        }).then((post) => {
+            expect(post.headers.location).to.match(new RegExp(`/donated-items/editor/${created.basket}$`));
+        });
+
+        cy.visit(`/fundraiser/view/${created.id}`);
+        cy.contains("tr", "Lap quilt").should("contain.text", "Unsold");
+        cy.contains("tr", "Gift basket").should("contain.text", "Unsold");
+    });
+
     it("records sales to a buyer number holder on both paths, and Raised matches the buyer statement", () => {
         cy.visit(`/fundraiser/${created.id}/batch-winner`);
         cy.get('select[name="Item0"]').select(created.quilt);

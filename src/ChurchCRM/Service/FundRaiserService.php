@@ -458,7 +458,7 @@ class FundRaiserService
      */
     public function getBuyerBlocker(int $fundraiserId, int $buyerId): ?string
     {
-        if ($buyerId <= 0) {
+        if ($buyerId === 0) {
             return null;
         }
 
