@@ -157,7 +157,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                    data-kind="<?= InputUtils::escapeAttribute($row['kind']) ?>"
                                    data-id="<?= (int) $row['id'] ?>"
                                    data-original="<?= InputUtils::escapeAttribute($row['original']) ?>"
-                                   <?= $personFieldLocked ? 'disabled' : '' ?>
+                                   <?= $personFieldLocked ? 'disabled data-envelope-locked' : '' ?>
                                    aria-label="<?= InputUtils::escapeAttribute($row['label']) ?>">
                         </td>
                     </tr>

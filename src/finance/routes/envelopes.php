@@ -3,6 +3,8 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Classification;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\EnvelopeService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -126,6 +128,11 @@ function financeEnvelopeManager(Request $request, Response $response): Response
             }
         }
         unset($slot);
+
+        if ($errorMessage === '' && envelopeChangedHolderLeftScope($slots, $input)) {
+            $errorMessage = gettext('An envelope number on this page changed since it was loaded. Nothing was saved.');
+            $isUnsaved = true;
+        }
 
         if ($errorMessage !== '') {
             $isUnsaved = true;
@@ -348,4 +355,56 @@ function envelopeManagerSaveInput(array &$input): ?string
     }
 
     return null;
+}
+
+/**
+ * True when a submitted change belongs to a holder who is no longer on this list.
+ * Saving the rest would clear one side of a transfer and skip the other.
+ *
+ * @param array<int, array{kind: string, id: int}> $slots
+ * @param array<string, mixed> $input
+ */
+function envelopeChangedHolderLeftScope(array $slots, array $input): bool
+{
+    $inScope = [];
+    foreach ($slots as $slot) {
+        $inScope[$slot['kind'] . ':' . $slot['id']] = true;
+    }
+    foreach (['family' => 'envelopes', 'person' => 'personEnvelopes'] as $kind => $field) {
+        $bag = $input[$field] ?? [];
+        $originalBag = $input[$kind === 'person' ? 'originalPersonEnvelopes' : 'originalEnvelopes'] ?? [];
+        if (!is_array($bag)) {
+            continue;
+        }
+        foreach ($bag as $id => $submitted) {
+            if (!is_string($submitted) || isset($inScope[$kind . ':' . (int) $id])) {
+                continue;
+            }
+            $envelope = EnvelopeService::parseEnvelope($submitted);
+            $originalRaw = is_array($originalBag) ? ($originalBag[$id] ?? $originalBag[(int) $id] ?? null) : null;
+            $original = is_string($originalRaw) ? EnvelopeService::parseEnvelope($originalRaw) : null;
+            if ($original !== null && $envelope !== null && $envelope === $original) {
+                continue;
+            }
+            if ($original === null && $envelope !== null && $envelope === envelopeHolderNumber($kind, (int) $id)) {
+                continue;
+            }
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function envelopeHolderNumber(string $kind, int $id): ?int
+{
+    if ($kind === 'person') {
+        $person = PersonQuery::create()->findOneById($id);
+
+        return $person === null ? null : (int) ($person->getEnvelope() ?? 0);
+    }
+    $family = FamilyQuery::create()->findOneById($id);
+
+    return $family === null ? null : (int) $family->getEnvelope();
 }
