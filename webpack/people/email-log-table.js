@@ -4,6 +4,7 @@
  * server, and kept in the query string so a reload or a badge link opens the same view.
  */
 import { buildAPIUrl } from "../api-utils";
+import { escapeAttribute, escapeHtml } from "../utils/escape-html";
 
 const FILTERS = { status: "email-log-status", kind: "email-log-kind", sentBy: "email-log-sent-by" };
 const PAGE_LENGTHS = [10, 25, 50, 100];
@@ -13,9 +14,6 @@ const STATUS_BADGES = {
   queued: "bg-azure-lt text-azure",
   sending: "bg-azure-lt text-azure",
 };
-
-const esc = (value) => window.CRM.escapeHtml(value ?? "");
-const escAttr = (value) => window.CRM.escapeAttribute(value ?? "");
 
 function filterSelects() {
   return Object.entries(FILTERS)
@@ -72,21 +70,21 @@ function subjectCell(row) {
   const subject = row.subject || i18next.t("(no subject)");
   let html =
     `<a href="#" class="email-history-open fw-semibold" data-email-log-id="${Number(row.id)}"` +
-    ` title="${escAttr(i18next.t("View this email"))}">${esc(subject)}</a>`;
+    ` title="${escapeAttribute(i18next.t("View this email"))}">${escapeHtml(subject)}</a>`;
   if (row.error) {
     const tone = row.status === "failed" ? "text-danger" : "text-body-secondary";
-    html += `<div class="small ${tone} text-break" data-email-failure-error>${esc(row.error)}</div>`;
+    html += `<div class="small ${tone} text-break" data-email-failure-error>${escapeHtml(row.error)}</div>`;
   }
   return html;
 }
 
 function recipientCell(row) {
   if (!row.recipientName || !row.recipientUrl) {
-    return `<span class="text-body-secondary">${esc(row.address)}</span>`;
+    return `<span class="text-body-secondary">${escapeHtml(row.address)}</span>`;
   }
   return (
-    `<a href="${escAttr(row.recipientUrl)}" data-email-recipient-link>${esc(row.recipientName)}</a>` +
-    `<div class="small text-body-secondary">${esc(row.address)}</div>`
+    `<a href="${escapeAttribute(row.recipientUrl)}" data-email-recipient-link>${escapeHtml(row.recipientName)}</a>` +
+    `<div class="small text-body-secondary">${escapeHtml(row.address)}</div>`
   );
 }
 
@@ -96,13 +94,13 @@ const COLUMNS = [
     type: "string",
     className: "text-nowrap text-body-secondary min-tablet-p",
     responsivePriority: 3,
-    render: (value) => esc(String(value ?? "").slice(0, 16)),
+    render: (value) => escapeHtml(String(value ?? "").slice(0, 16)),
   },
   {
     data: "kindLabel",
     className: "text-nowrap",
     responsivePriority: 5,
-    render: (value) => `<span class="badge bg-blue-lt text-blue">${esc(value)}</span>`,
+    render: (value) => `<span class="badge bg-blue-lt text-blue">${escapeHtml(value)}</span>`,
   },
   { data: "subject", responsivePriority: 1, render: (_value, _type, row) => subjectCell(row) },
   { data: "address", responsivePriority: 4, render: (_value, _type, row) => recipientCell(row) },
@@ -111,13 +109,14 @@ const COLUMNS = [
     className: "text-nowrap",
     responsivePriority: 2,
     render: (value, _type, row) =>
-      `<span class="badge ${STATUS_BADGES[value] ?? "bg-secondary-lt text-secondary"}">${esc(row.statusLabel)}</span>`,
+      `<span class="badge ${STATUS_BADGES[value] ?? "bg-secondary-lt text-secondary"}">${escapeHtml(row.statusLabel)}</span>`,
   },
   {
     data: "sentBy",
     className: "text-nowrap text-body-secondary",
     responsivePriority: 6,
-    render: (value) => (value ? esc(value) : `<span class="text-secondary">${esc(i18next.t("Automatic"))}</span>`),
+    render: (value) =>
+      value ? escapeHtml(value) : `<span class="text-secondary">${escapeHtml(i18next.t("Automatic"))}</span>`,
   },
 ];
 

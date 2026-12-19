@@ -43,6 +43,9 @@ final class FinanceImportService
 
         $matches = [];
         foreach ($records as $number => $record) {
+            if (($record['skip'] ?? null) !== null) {
+                continue;
+            }
             $value = $record['family'];
             $envelope = ctype_digit($value) ? ltrim($value, '0') : '';
             $found = array_filter([
@@ -132,7 +135,7 @@ final class FinanceImportService
             $query = PledgeQuery::create()
                 ->filterByFamId($familyIds)
                 ->filterByFundId($fundIds)
-                ->filterByDate(array_values(array_unique(array_column($records, 'date'))));
+                ->filterByDate(array_values(array_unique(array_filter(array_column($records, 'date')))));
             if ($connection !== null) {
                 $query->lockForUpdate();
             }
@@ -143,8 +146,12 @@ final class FinanceImportService
         }
 
         $overrideRows = array_fill_keys($overrides, true);
-        $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'duplicates' => [], 'included' => [], 'byFund' => [], 'byYear' => []];
+        $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'duplicates' => [], 'included' => [], 'byFund' => [], 'byFiscalYear' => [], 'byYear' => []];
         foreach ($records as $number => $record) {
+            if (($record['skip'] ?? null) !== null) {
+                $result['skipped'][$number] = $record['skip'];
+                continue;
+            }
             $familyId = $matches[$number];
             if ($familyId === null) {
                 $result['unmatched']++;
@@ -166,7 +173,13 @@ final class FinanceImportService
             $result['included'][] = $number;
             $result['imported']++;
             $year = substr($record['date'], 0, 4);
+            $fiscalYearId = FiscalYearUtils::getFiscalYearIdForDate($record['date']);
             self::addTotal($result['byFund'][$record['type']][$fundKey], $fund['name'], $record['cents']);
+            self::addTotal(
+                $result['byFiscalYear'][$record['type']][$fiscalYearId],
+                FiscalYearUtils::getFiscalYearDatesById($fiscalYearId)['label'],
+                $record['cents'],
+            );
             self::addTotal($result['byYear'][$record['type']][$year], $year, $record['cents']);
         }
 
@@ -239,6 +252,7 @@ final class FinanceImportService
             $this->saveReceipt($id, $userId, $result, $connection);
             ImportBatchService::finish($batchId, $connection, self::batchReport($result, count($records)));
             $connection->commit();
+            TelemetryService::captureImportCompleted('finance');
 
             return $result;
         } catch (Throwable $error) {
@@ -262,6 +276,7 @@ final class FinanceImportService
             'fundsCreated' => 0,
             'skipped' => $skipped,
             'byFund' => [],
+            'byFiscalYear' => [],
             'byYear' => [],
             'refusal' => $reason,
         ]);
@@ -304,6 +319,8 @@ final class FinanceImportService
         $report['skipped'] = [
             'unmatchedFamily' => $reasons['unmatched'] ?? 0,
             'duplicateGift' => $reasons['duplicate'] ?? 0,
+            'refundGift' => $reasons['refund'] ?? 0,
+            'zeroGift' => $reasons['zero'] ?? 0,
         ];
 
         return $report;

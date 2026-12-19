@@ -21,7 +21,7 @@ require_once __DIR__ . '/../../Include/Header.php';
 
 <div class="container-fluid">
     <div class="card">
-        <div class="card-header">
+        <div class="card-header flex-wrap gap-2">
             <div class="card-title">
                 <div class="btn-group btn-group-sm" role="group" aria-label="<?= gettext('Filter by Type') ?>">
                     <a href="<?= $sRootPath ?>/people/properties/p" class="btn btn-outline-secondary <?= $sType === 'p' ? 'active' : '' ?>">
@@ -35,10 +35,15 @@ require_once __DIR__ . '/../../Include/Header.php';
                     </a>
                 </div>
             </div>
-            <div class="card-options">
-                <a href="<?= $sRootPath ?>/people/properties/types/<?= $sType ?>" class="btn btn-sm btn-outline-secondary me-2">
+            <div class="card-options d-flex flex-wrap gap-2">
+                <a href="<?= $sRootPath ?>/people/properties/types/<?= $sType ?>" class="btn btn-sm btn-outline-secondary">
                     <i class="fa-solid fa-tags me-1"></i><?= gettext('Manage') ?> <?= InputUtils::escapeHTML($sTypeName) ?> <?= gettext('Property Types') ?>
                 </a>
+                <?php if (count($propertyTypes) > 0): ?>
+                <button type="button" id="add-many-properties" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#add-many-properties-modal">
+                    <i class="fa-solid fa-list me-1"></i><?= gettext('Add Many') ?>
+                </button>
+                <?php endif; ?>
                 <a href="<?= $sRootPath ?>/admin/properties/<?= $sRecordType ?>/new" class="btn btn-sm btn-primary">
                     <i class="fa-solid fa-plus me-1"></i><?= gettext('Add New') ?>
                 </a>
@@ -123,8 +128,64 @@ require_once __DIR__ . '/../../Include/Header.php';
     </div>
 </div>
 
+<?php if (count($propertyTypes) > 0): ?>
+<div class="modal fade" id="add-many-properties-modal" tabindex="-1" aria-labelledby="add-many-properties-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="add-many-properties-form" data-class="<?= InputUtils::escapeAttribute($sType) ?>" data-csrf-token="<?= InputUtils::escapeAttribute($csrfToken) ?>">
+            <div class="modal-header">
+                <h5 class="modal-title" id="add-many-properties-title"><?= gettext('Add Many') ?> <?= InputUtils::escapeHTML($sTypeName) ?> <?= gettext('Properties') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= gettext('Close') ?>"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label" for="add-many-type"><?= gettext('Type') ?></label>
+                    <select class="form-select" id="add-many-type" name="propertyTypeId" required>
+                        <?php foreach ($propertyTypes as $propertyType): ?>
+                        <option value="<?= (int) $propertyType->getPrtId() ?>"><?= InputUtils::escapeHTML($propertyType->getPrtName()) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="add-many-names"><?= gettext('Property names, one per line') ?></label>
+                    <textarea class="form-control" id="add-many-names" name="names" rows="10" required></textarea>
+                    <div class="form-text"><?= gettext('Blank lines and names already on this list are skipped.') ?></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+                <button type="submit" class="btn btn-primary" id="add-many-save"><?= gettext('Add Properties') ?></button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
+
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
 document.addEventListener('DOMContentLoaded', function () {
+    var addManyForm = document.getElementById('add-many-properties-form');
+    if (addManyForm) {
+        addManyForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var saveButton = document.getElementById('add-many-save');
+            saveButton.disabled = true;
+            window.CRM.AdminAPIRequest({
+                method: 'POST',
+                path: 'properties/definitions',
+                headers: { 'X-CSRF-Token': addManyForm.dataset.csrfToken },
+                data: JSON.stringify({
+                    class: addManyForm.dataset.class,
+                    propertyTypeId: Number(document.getElementById('add-many-type').value),
+                    names: document.getElementById('add-many-names').value,
+                }),
+            }).done(function (result) {
+                window.CRM.notify(result.msg, 'success');
+                setTimeout(function () { window.location.reload(); }, 1500);
+            }).fail(function () {
+                saveButton.disabled = false;
+            });
+        });
+    }
+
     document.querySelectorAll('.delete-property-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var propertyId = this.dataset.propertyId;

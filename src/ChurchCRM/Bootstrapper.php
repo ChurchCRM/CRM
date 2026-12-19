@@ -3,10 +3,12 @@
 namespace ChurchCRM;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
 use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
@@ -624,10 +626,16 @@ class Bootstrapper
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
             // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
             $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-            if ($adminPassword !== false && mb_trim($adminPassword) !== '' && $adminPassword !== 'changeme') {
+            if ($adminPassword !== false && mb_trim($adminPassword) !== '') {
                 $admin = UserQuery::create()->findPk(1, $connection);
                 $admin->updatePassword($adminPassword);
-                $admin->setNeedPasswordChange(false);
+                if (self::isInstallPasswordStrong($admin, $adminPassword)) {
+                    $admin->setNeedPasswordChange(false);
+                } else {
+                    // The operator's password is set, but it is too weak to be the final one:
+                    // the first sign-in still has to replace it (#12832).
+                    self::$bootStrapLogger->warning('CHURCHCRM_ADMIN_PASSWORD is too weak to clear the forced password change; the Admin must choose a new password at first sign-in');
+                }
                 $admin->save($connection);
             }
             if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
@@ -642,6 +650,28 @@ class Bootstrapper
             $version->save($connection);
         });
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
+    }
+    /**
+     * Only a strong operator password clears the Admin's forced first-sign-in change:
+     * the seeded default never does, and neither does a value the normal password
+     * rules reject (#12832). The rules read SystemConfig, so initialize it from the
+     * just-installed schema first, as the locale setup in installChurchCRMSchema does.
+     */
+    private static function isInstallPasswordStrong(User $admin, string $adminPassword): bool
+    {
+        if ($adminPassword === 'changeme') {
+            return false;
+        }
+        if (!SystemConfig::isInitialized()) {
+            SystemConfig::init(ConfigQuery::create()->find());
+        }
+        try {
+            $admin->validateNewPassword($adminPassword);
+
+            return true;
+        } catch (PasswordChangeException) {
+            return false;
+        }
     }
     /**
      * Initialize PHP session with secure settings
