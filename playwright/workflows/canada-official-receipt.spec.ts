@@ -14,7 +14,7 @@ const register = defineCapture({
   name: 'canada-official-receipt-register',
   title: 'Canadian receipt register',
   category: 'Finance & Giving',
-  purpose: 'Show how a treasurer tracks issued and cancelled receipts, with the linked replacement numbers visible in the desktop register.',
+  purpose: 'Show how a treasurer tracks issued and cancelled receipts, with the linked replacement numbers visible in the desktop and tablet register.',
   usedIn: ['website'],
 });
 
@@ -22,7 +22,7 @@ test.describe.serial('Canadian official receipts', () => {
   let year: string;
   let serial: string;
 
-  test('canada-official-receipt', receipt, async ({ page }, testInfo) => {
+  test('canada-official-receipt', receipt, async ({ page, browser }, testInfo) => {
     const imported = await page.request.post('/admin/api/demo/load', {
       data: { force: true, profile: 'canada' },
       timeout: 180000,
@@ -70,11 +70,18 @@ test.describe.serial('Canadian official receipts', () => {
     expect(pdf.headers()['content-type']).toContain('application/pdf');
     const bytes = await pdf.body();
     expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
-    // Serve the retained original inline for Chromium's PDF viewer.
-    await page.route('**/canada-official-receipt.pdf', (route) => route.fulfill({ body: bytes, contentType: 'application/pdf' }));
-    await page.goto('/canada-official-receipt.pdf#toolbar=0&view=Fit');
-    await page.waitForTimeout(3000);
-    await captureScreen(page, testInfo, receipt);
+    expect(bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+    // Chromium's PDF viewer paints at device scale 1. Use physical-sized viewports for the 2x output.
+    const pdfContext = await browser.newContext({ deviceScaleFactor: 1, viewport: { width: 2880, height: 1800 } });
+    try {
+      const pdfPage = await pdfContext.newPage();
+      await pdfPage.route('**/canada-official-receipt.pdf', (route) => route.fulfill({ body: bytes, contentType: 'application/pdf' }));
+      await pdfPage.goto(new URL('/canada-official-receipt.pdf#toolbar=0&view=Fit', page.url()).href);
+      await pdfPage.waitForTimeout(7000);
+      await captureScreen(pdfPage, testInfo, receipt, 2);
+    } finally {
+      await pdfContext.close();
+    }
   });
 
   test('canada-official-receipt-register', register, async ({ page }, testInfo) => {
@@ -84,6 +91,7 @@ test.describe.serial('Canadian official receipts', () => {
     await expect(table.getByText(/Replaces \d/)).toHaveCount(1);
     await expect(table.getByText(/Replaced by \d/)).toHaveCount(1);
     await expect(page.locator('#archiveProblem')).toHaveCount(0);
+    await expect(page.locator('#fab-container .fab-button:visible')).toHaveCount(0, { timeout: 15000 });
     await captureScreen(page, testInfo, register);
   });
 });
