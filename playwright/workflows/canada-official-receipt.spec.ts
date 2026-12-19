@@ -14,7 +14,7 @@ const register = defineCapture({
   name: 'canada-official-receipt-register',
   title: 'Canadian receipt register',
   category: 'Finance & Giving',
-  purpose: 'Show how a treasurer tracks issued receipts and the original and replacement receipt numbers when correcting a donation receipt.',
+  purpose: 'Show how a treasurer tracks issued and cancelled receipts, with the linked replacement numbers visible in the desktop register.',
   usedIn: ['website'],
 });
 
@@ -32,6 +32,8 @@ test.describe.serial('Canadian official receipts', () => {
     expect(result.success).toBe(true);
     expect(result.givingFailed).toBe(false);
     expect(result.warnings.filter((warning: string) => warning.startsWith('Canada dataset import failed'))).toEqual([]);
+    expect(result.imported.receipts, 'Run on a fresh standard demo before loading the Canada profile').toBe(9);
+    expect(result.imported.replacements).toBe(1);
     const locale = await page.request.post(`/api/user/${ADMIN_PERSON_ID}/setting/ui.locale`, {
       data: { value: 'en_US' },
     });
