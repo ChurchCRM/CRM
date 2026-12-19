@@ -8007,5 +8007,10 @@
   "Unknown record type": "Onbekende rekordtipe",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Gebruik die volle gawe-bedrag met tot twee desimale plekke. 'n Geldeenheid-simbool word geïgnoreer.",
   "Values Not Imported": "Waardes nie ingevoer nie",
-  "Zero amount": "Bedrag nul"
+  "Zero amount": "Bedrag nul",
+  "%1$s Payment on Deposit %2$s": "%1$s Betaling op Deposito %2$s",
+  "%s Payment": "%s Betaling",
+  "Check %1$s on Deposit %2$s": "Tjek %1$s op Deposito %2$s",
+  "Check %s": "Tjek %s",
+  "fundraisers that use these funds (%s)": "fondsinsamelings wat hierdie fondse gebruik (%s)"
 }

@@ -8095,5 +8095,10 @@
   "Unknown record type": "Неизвестный тип записи",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Используйте полную сумму пожертвования с не более чем двумя десятичными знаками. Символ валюты игнорируется.",
   "Values Not Imported": "Значения не импортированы",
-  "Zero amount": "Нулевая сумма"
+  "Zero amount": "Нулевая сумма",
+  "%1$s Payment on Deposit %2$s": "Платеж %1$s по депозиту %2$s",
+  "%s Payment": "Платеж %s",
+  "Check %1$s on Deposit %2$s": "Чек %1$s по депозиту %2$s",
+  "Check %s": "Чек %s",
+  "fundraisers that use these funds (%s)": "сборы средств, которые используют эти средства (%s)"
 }

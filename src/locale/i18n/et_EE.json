@@ -8007,5 +8007,10 @@
   "Unknown record type": "Tundmatu kirje tüüp",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Kasuta annetuse täissummat kuni kahe kümnendkohaga. Valuutasümbolit eiratakse.",
   "Values Not Imported": "Importimata väärtused",
-  "Zero amount": "Nullsumma"
+  "Zero amount": "Nullsumma",
+  "%1$s Payment on Deposit %2$s": "Makse %1$s sissemaksel %2$s",
+  "%s Payment": "Makse %s",
+  "Check %1$s on Deposit %2$s": "Tšekk %1$s sissemaksel %2$s",
+  "Check %s": "Tšekk %s",
+  "fundraisers that use these funds (%s)": "korjandused, mis kasutavad neid vahendeid (%s)"
 }

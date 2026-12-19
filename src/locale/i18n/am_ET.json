@@ -8007,5 +8007,10 @@
   "Unknown record type": "ያልታወቀ መዝገብ አይነት",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "ሙሉውን የስጦታ መጠን እስከ ሁለት የአስርዮሽ ቦታዎች ድረስ ይጠቀሙ። የምንዛሬ ምልክት ችላ ይባላል።",
   "Values Not Imported": "ያልገቡ እሴቶች",
-  "Zero amount": "የዜሮ መጠን"
+  "Zero amount": "የዜሮ መጠን",
+  "%1$s Payment on Deposit %2$s": "በተቀማጭ %2$s ላይ %1$s ክፍያ",
+  "%s Payment": "%s ክፍያ",
+  "Check %1$s on Deposit %2$s": "በተቀማጭ %2$s ላይ ቼክ %1$s",
+  "Check %s": "ቼክ %s",
+  "fundraisers that use these funds (%s)": "እነዚህን ፈንዶች የሚጠቀሙ የገቢ ማሰባሰቢያዎች (%s)"
 }

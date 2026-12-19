@@ -8007,5 +8007,10 @@
   "Unknown record type": "Bilinmeyen kayıt türü",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Bağışın tam tutarını en fazla iki ondalık basamakla kullanın. Para birimi simgesi yok sayılır.",
   "Values Not Imported": "İçe Aktarılmayan Değerler",
-  "Zero amount": "Sıfır tutar"
+  "Zero amount": "Sıfır tutar",
+  "%1$s Payment on Deposit %2$s": "Depozito %2$s üzerinde %1$s Ödeme",
+  "%s Payment": "%s Ödeme",
+  "Check %1$s on Deposit %2$s": "Depozito %2$s üzerinde Çek %1$s",
+  "Check %s": "Çek %s",
+  "fundraisers that use these funds (%s)": "bu fonları kullanan bağış kampanyaları (%s)"
 }

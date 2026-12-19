@@ -8007,5 +8007,10 @@
   "Unknown record type": "अज्ञात रिकॉर्ड प्रकार",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "दो दशमलव स्थानों तक पूरी दान राशि का उपयोग करें। मुद्रा चिह्न को अनदेखा किया जाता है।",
   "Values Not Imported": "मान आयात नहीं किए गए",
-  "Zero amount": "शून्य राशि"
+  "Zero amount": "शून्य राशि",
+  "%1$s Payment on Deposit %2$s": "%2$s जमा पर %1$s भुगतान",
+  "%s Payment": "%s भुगतान",
+  "Check %1$s on Deposit %2$s": "%2$s जमा पर चेक %1$s",
+  "Check %s": "चेक %s",
+  "fundraisers that use these funds (%s)": "धन-संग्रह जो इन निधियों का उपयोग करते हैं (%s)"
 }

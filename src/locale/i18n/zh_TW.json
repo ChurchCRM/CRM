@@ -7963,5 +7963,10 @@
   "Unknown record type": "未知記錄類型",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "使用完整的禮物金額，最多兩位小數。貨幣符號會被忽略。",
   "Values Not Imported": "未匯入的值",
-  "Zero amount": "零金額"
+  "Zero amount": "零金額",
+  "%1$s Payment on Deposit %2$s": "存款 %2$s 上的付款 %1$s",
+  "%s Payment": "付款 %s",
+  "Check %1$s on Deposit %2$s": "存款 %2$s 上的支票 %1$s",
+  "Check %s": "支票 %s",
+  "fundraisers that use these funds (%s)": "使用這些基金的籌款活動 (%s)"
 }

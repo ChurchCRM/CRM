@@ -8007,5 +8007,10 @@
   "Unknown record type": "Άγνωστος τύπος εγγραφής",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Χρησιμοποιήστε το πλήρες ποσό της δωρεάς με έως δύο δεκαδικά ψηφία. Ένα σύμβολο νομίσματος αγνοείται.",
   "Values Not Imported": "Τιμές που δεν εισήχθησαν",
-  "Zero amount": "Μηδενικό ποσό"
+  "Zero amount": "Μηδενικό ποσό",
+  "%1$s Payment on Deposit %2$s": "Πληρωμή %1$s στην κατάθεση %2$s",
+  "%s Payment": "Πληρωμή %s",
+  "Check %1$s on Deposit %2$s": "Επιταγή %1$s στην κατάθεση %2$s",
+  "Check %s": "Επιταγή %s",
+  "fundraisers that use these funds (%s)": "έρανους που χρησιμοποιούν αυτά τα κεφάλαια (%s)"
 }

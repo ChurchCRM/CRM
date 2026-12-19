@@ -8007,5 +8007,10 @@
   "Unknown record type": "Type d'enregistrement inconnu",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Utilisez le montant total du don avec jusqu'à deux décimales. Un symbole de devise est ignoré.",
   "Values Not Imported": "Valeurs non importées",
-  "Zero amount": "Montant zéro"
+  "Zero amount": "Montant zéro",
+  "%1$s Payment on Deposit %2$s": "Paiement de %1$s sur le dépôt %2$s",
+  "%s Payment": "Paiement de %s",
+  "Check %1$s on Deposit %2$s": "Chèque %1$s sur le dépôt %2$s",
+  "Check %s": "Chèque %s",
+  "fundraisers that use these funds (%s)": "collectes de fonds qui utilisent ces fonds (%s)"
 }

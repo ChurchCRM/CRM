@@ -7963,5 +7963,10 @@
   "Unknown record type": "Jenis catatan tidak dikenal",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Gunakan jumlah persembahan penuh dengan hingga dua tempat desimal. Simbol mata uang diabaikan.",
   "Values Not Imported": "Nilai yang Tidak Diimpor",
-  "Zero amount": "Jumlah nol"
+  "Zero amount": "Jumlah nol",
+  "%1$s Payment on Deposit %2$s": "Pembayaran %1$s pada Simpanan %2$s",
+  "%s Payment": "Pembayaran %s",
+  "Check %1$s on Deposit %2$s": "Cek %1$s pada Simpanan %2$s",
+  "Check %s": "Cek %s",
+  "fundraisers that use these funds (%s)": "penggalangan dana yang menggunakan dana ini (%s)"
 }

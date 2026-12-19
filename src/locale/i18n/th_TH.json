@@ -7963,5 +7963,10 @@
   "Unknown record type": "ประเภทระเบียนที่ไม่รู้จัก",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "ใช้จำนวนเงินถวายเต็มจำนวนโดยมีทศนิยมสูงสุดสองตำแหน่ง สัญลักษณ์สกุลเงินจะถูกละเว้น",
   "Values Not Imported": "ค่าที่ไม่ได้นำเข้า",
-  "Zero amount": "จำนวนเงินศูนย์"
+  "Zero amount": "จำนวนเงินศูนย์",
+  "%1$s Payment on Deposit %2$s": "การชำระเงิน %1$s ในเงินฝาก %2$s",
+  "%s Payment": "การชำระเงิน %s",
+  "Check %1$s on Deposit %2$s": "เช็ค %1$s ในเงินฝาก %2$s",
+  "Check %s": "เช็ค %s",
+  "fundraisers that use these funds (%s)": "การระดมทุนที่ใช้เงินทุนเหล่านี้ (%s)"
 }

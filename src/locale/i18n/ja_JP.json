@@ -7963,5 +7963,10 @@
   "Unknown record type": "不明なレコードタイプ",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "小数点以下2桁まででギフトの全額を使用してください。通貨記号は無視されます。",
   "Values Not Imported": "インポートされなかった値",
-  "Zero amount": "金額ゼロ"
+  "Zero amount": "金額ゼロ",
+  "%1$s Payment on Deposit %2$s": "入金 %2$s に対する %1$s の支払い",
+  "%s Payment": "%s の支払い",
+  "Check %1$s on Deposit %2$s": "入金 %2$s に対する小切手 %1$s",
+  "Check %s": "小切手 %s",
+  "fundraisers that use these funds (%s)": "これらの資金を使用する募金活動 (%s)"
 }
