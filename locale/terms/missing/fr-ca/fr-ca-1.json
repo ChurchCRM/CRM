@@ -1,0 +1,15 @@
+{
+  "Default admin username": "",
+  "Please select a valid buyer.": "",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "",
+  "Statement Terms": "",
+  "Statement terms are fixed for churches in the United States and Canada.": "",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "",
+  "Totals by Fiscal Year": "",
+  "Use the admin password configured by your host.": "",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": ""
+}
