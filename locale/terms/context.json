@@ -1,97 +1,98 @@
 {
-  "Back up your database and uploaded files.": [
-    "src/admin/views/upgrade.php:19"
+  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:35"
   ],
-  "ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file.": [
-    "src/setup/routes/setup.php:245"
+  "Choose the decimal separator used in your export.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:132"
   ],
-  "Custom Field Values": [
-    "src/admin/views/import-batches.php:151",
-    "src/admin/views/import-batches.php:171"
+  "Decimal comma (1.234,56)": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:122"
   ],
-  "event audiences for these groups": [
-    "src/ChurchCRM/Service/ImportBatchService.php:500"
+  "Decimal point (1,234.56)": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:121"
   ],
-  "event types linked to these groups": [
-    "src/ChurchCRM/Service/ImportBatchService.php:505"
+  "Enter an amount up to %1$s with up to two decimal places, using %2$s as the decimal separator.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:229"
   ],
-  "events that list these people as a contact": [
-    "src/ChurchCRM/Service/ImportBatchService.php:482"
+  "Gifts with a zero amount": [
+    "src/ChurchCRM/Service/ImportBatchService.php:287"
   ],
-  "group memberships for these people": [
-    "src/ChurchCRM/Service/ImportBatchService.php:476"
+  "No classification with this name": [
+    "src/admin/routes/api/import.php:1676"
   ],
-  "group memberships in these groups": [
-    "src/ChurchCRM/Service/ImportBatchService.php:495"
+  "No family role with this name": [
+    "src/admin/routes/api/import.php:1701"
   ],
-  "groups that use these roles": [
-    "src/ChurchCRM/Service/ImportBatchService.php:523"
+  "No grade with this name": [
+    "src/admin/routes/api/import.php:1686"
   ],
-  "Installation Not Finished": [
-    "src/setup/templates/setup-steps.php:242"
+  "Not a day from 1 to 31": [
+    "src/admin/routes/api/import.php:1656"
   ],
-  "Login Accounts": [
-    "src/admin/views/import-batches.php:136",
-    "src/admin/views/import-batches.php:168"
+  "Not a four-digit year": [
+    "src/admin/routes/api/import.php:1630"
   ],
-  "payments for these families": [
-    "src/ChurchCRM/Service/ImportBatchService.php:463"
+  "Not a month from 1 to 12": [
+    "src/admin/routes/api/import.php:1638"
   ],
-  "payments in these funds": [
-    "src/ChurchCRM/Service/ImportBatchService.php:536"
+  "Not a readable date": [
+    "src/admin/routes/api/import.php:1503",
+    "src/admin/routes/api/import.php:1612",
+    "src/admin/routes/api/import.php:1666"
   ],
-  "people in these families": [
-    "src/ChurchCRM/Service/ImportBatchService.php:453"
+  "Not a recognized gender": [
+    "src/admin/routes/api/import.php:1601"
   ],
-  "pledges for these families": [
-    "src/ChurchCRM/Service/ImportBatchService.php:458"
+  "Not a valid day for the birth month": [
+    "src/admin/routes/api/import.php:1653"
   ],
-  "pledges in these funds": [
-    "src/ChurchCRM/Service/ImportBatchService.php:531"
+  "Not a valid envelope number, so it was not imported": [
+    "src/admin/routes/api/import.php:498"
   ],
-  "queued emails for these families": [
-    "src/ChurchCRM/Service/ImportBatchService.php:468"
+  "Not a valid value for this custom field": [
+    "src/admin/routes/api/import.php:1541",
+    "src/admin/routes/api/import.php:1728"
   ],
-  "queued emails for these people": [
-    "src/ChurchCRM/Service/ImportBatchService.php:487"
+  "Not a Yes or No value": [
+    "src/admin/routes/api/import.php:1487"
   ],
-  "Removing these people and families also deletes data added after the import.": [
-    "src/admin/views/import-batches.php:133",
-    "src/admin/views/import-batches.php:178"
+  "Refund or negative amount": [
+    "src/admin/views/finance-import.php:404"
   ],
-  "Rewrite rules not saved": [
-    "src/setup/templates/setup-steps.php:244"
+  "Refunds and negative amounts": [
+    "src/ChurchCRM/Service/ImportBatchService.php:286"
   ],
-  "Run \"docker compose pull\" to get the latest image.": [
-    "src/admin/views/upgrade.php:20"
+  "Select how the export writes cents. Refunds, negative amounts and zero amounts are listed as skipped in the preview.": [
+    "src/admin/views/finance-import.php:144"
   ],
-  "Run \"docker compose up -d\" to replace the container.": [
-    "src/admin/views/upgrade.php:21"
+  "Showing the first %1$d of %2$d.": [
+    "src/admin/views/import-batches.php:98"
   ],
-  "Still in use: %s.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:431"
+  "The person is not in a family": [
+    "src/admin/routes/api/import.php:1697"
   ],
-  "That person no longer exists.": [
-    "src/ChurchCRM/Service/CustomFieldService.php:237"
+  "These values were not imported. Correct them in your file, then import the corrected rows again.": [
+    "src/admin/views/csv-import.php:225",
+    "src/admin/views/import-batches.php:96"
   ],
-  "This installation runs in a container (installed %s, latest %s). An in-app update would be lost when the container is replaced while the database stays upgraded, locking you out.": [
-    "src/admin/views/upgrade.php:16"
+  "This import could not use {{count}} values from the file. They are listed below.": [
+    "webpack/csv-import.js:465"
   ],
-  "This installation runs in a container. Pull the new image instead of upgrading in place.": [
-    "src/ChurchCRM/Utils/ChurchCRMReleaseManager.php:596",
-    "src/admin/routes/api/upgrade.php:78",
-    "src/admin/routes/api/upgrade.php:117"
+  "This import could not use %d value from the file. It is listed below.": [
+    "src/admin/views/import-batches.php:43",
+    "webpack/csv-import.js:464"
   ],
-  "Update by pulling the new image": [
-    "src/admin/views/upgrade.php:14"
+  "This import could not use 1 value from the file. It is listed below.": [
+    "webpack/csv-import.js:464"
   ],
-  "Version %s is available. Pull the new image to update this container install.": [
-    "src/ChurchCRM/Service/NotificationService.php:107"
+  "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:34"
   ],
-  "volunteer schedules for these groups": [
-    "src/ChurchCRM/Service/ImportBatchService.php:510"
+  "Values Not Imported": [
+    "src/admin/views/csv-import.php:224",
+    "src/admin/views/import-batches.php:93"
   ],
-  "volunteer teams for these groups": [
-    "src/ChurchCRM/Service/ImportBatchService.php:515"
+  "Zero amount": [
+    "src/admin/views/finance-import.php:405"
   ]
 }

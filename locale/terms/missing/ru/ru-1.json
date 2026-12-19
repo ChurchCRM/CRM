@@ -1,0 +1,40 @@
+{
+  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "",
+  "Choose the decimal separator used in your export.": "",
+  "Decimal comma (1.234,56)": "",
+  "Decimal point (1,234.56)": "",
+  "Enter an amount up to %1$s with up to two decimal places, using %2$s as the decimal separator.": "",
+  "Gifts with a zero amount": "",
+  "No classification with this name": "",
+  "No family role with this name": "",
+  "No grade with this name": "",
+  "Not a Yes or No value": "",
+  "Not a day from 1 to 31": "",
+  "Not a four-digit year": "",
+  "Not a month from 1 to 12": "",
+  "Not a readable date": "",
+  "Not a recognized gender": "",
+  "Not a valid day for the birth month": "",
+  "Not a valid envelope number, so it was not imported": "",
+  "Not a valid value for this custom field": "",
+  "Refund or negative amount": "",
+  "Refunds and negative amounts": "",
+  "Select how the export writes cents. Refunds, negative amounts and zero amounts are listed as skipped in the preview.": "",
+  "Showing the first %1$d of %2$d.": "",
+  "The person is not in a family": "",
+  "These values were not imported. Correct them in your file, then import the corrected rows again.": "",
+  "This import could not use %d value from the file. It is listed below.": {
+    "one": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
+  "This import could not use 1 value from the file. It is listed below.": "",
+  "This import could not use {{count}} values from the file. They are listed below.": {
+    "one": "",
+    "other": ""
+  },
+  "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "",
+  "Values Not Imported": "",
+  "Zero amount": ""
+}
