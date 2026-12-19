@@ -688,6 +688,8 @@ class PersonService
                 $envelopeOn = $editor->isFinanceEnabled() && EnvelopeService::personEnvelopesEnabled();
                 if ($envelopeOn && $writesEnvelope) {
                     $person->setEnvelope($envelopeToSave);
+                } elseif ($isNew) {
+                    $person->setEnvelope(EnvelopeService::newPersonEnvelope($envelopeOn, $envelopeToSave));
                 } elseif (!$isNew) {
                     $person->setEnvelope($currentEnvelope);
                 }
@@ -715,7 +717,7 @@ class PersonService
                         throw new \InvalidArgumentException(gettext('That family no longer exists. Choose a family and try again.'));
                     }
                 }
-                if ($envelopeOn && $envelopeToSave > 0 && $envelopeToSave !== $currentEnvelope) {
+                if (EnvelopeService::shouldGuardPersonEnvelope($writesEnvelope, $envelopeOn, $envelopeToSave)) {
                     EnvelopeService::guardPerson($isNew ? 0 : (int) $person->getId(), $envelopeToSave, $connection);
                 }
                 if (!$isNew && $envelopeOn && array_key_exists('envelopeOriginal', $fields)) {

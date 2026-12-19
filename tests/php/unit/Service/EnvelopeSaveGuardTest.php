@@ -52,3 +52,18 @@ Assert::null(EnvelopeService::personEnvelopeWrite(8803, 8801, 0), 'a clear is st
 Assert::false(EnvelopeService::personEnvelopeWriteAllowed(false, [4 => 8801]));
 Assert::true(EnvelopeService::personEnvelopeWriteAllowed(false, []));
 Assert::true(EnvelopeService::personEnvelopeWriteAllowed(true, [4 => 8801]));
+
+Assert::same(0, EnvelopeService::newPersonEnvelope(false, 8801), 'a new person keeps no envelope after the setting is turned off');
+Assert::same(8801, EnvelopeService::newPersonEnvelope(true, 8801));
+Assert::same(0, EnvelopeService::newPersonEnvelope(true, 0));
+
+Assert::false(EnvelopeService::shouldGuardPersonEnvelope(false, true, 8801), 'an unchanged envelope field does not recheck a number someone else now holds');
+Assert::true(EnvelopeService::shouldGuardPersonEnvelope(true, true, 8801));
+Assert::false(EnvelopeService::shouldGuardPersonEnvelope(true, false, 8801));
+
+$reserved = EnvelopeService::reservedEnvelopeNumbers([100, 0, 102], [101, null, 0], true);
+Assert::true(isset($reserved[100]) && isset($reserved[101]) && isset($reserved[102]));
+Assert::false(isset($reserved[103]));
+$familiesOnly = EnvelopeService::reservedEnvelopeNumbers([100], [101], false);
+Assert::true(isset($familiesOnly[100]));
+Assert::false(isset($familiesOnly[101]), 'person numbers stay free while person envelopes are off');
