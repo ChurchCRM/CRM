@@ -193,6 +193,16 @@ $app->post('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reque
     $iNum   = (int) InputUtils::sanitizeText($body['Num'] ?? '0');
     $iPerID = (int) InputUtils::sanitizeText($body['PerID'] ?? '0');
 
+    // Zero is the explicit "Unassigned" option. Every other buyer ID must
+    // be a positive ID for an existing person before any related records change.
+    if ($iPerID < 0 || ($iPerID > 0 && PersonQuery::create()->findPk($iPerID) === null)) {
+        FlashService::set(gettext('Please select a valid buyer.'), 'danger');
+
+        return $response
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : ''))
+            ->withStatus(302);
+    }
+
     if ((new FundRaiserService())->isPaddleNumberTaken($fundraiserId, $iNum, $paddleId)) {
         FlashService::set(sprintf(gettext('Buyer number %d is already taken in this fundraiser.'), $iNum), 'danger');
 
