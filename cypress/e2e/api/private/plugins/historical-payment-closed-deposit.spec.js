@@ -38,9 +38,14 @@ describe("An imported payment can be recorded in a closed deposit; an office pay
     beforeEach(() => cy.setupAdminSession());
 
     after(() => {
+        const pluginStatus = {};
         cy.setupAdminSession();
-        cy.request("DELETE", PLUGIN_URL);
-        cy.request({ url: PLUGIN_URL, failOnStatusCode: false }).its("status").should("eq", 404);
+        cy.request({ method: "DELETE", url: PLUGIN_URL, failOnStatusCode: false }).then(({ status }) => {
+            pluginStatus.uninstall = status;
+        });
+        cy.request({ url: PLUGIN_URL, failOnStatusCode: false }).then(({ status }) => {
+            pluginStatus.lookup = status;
+        });
         cy.task("pluginFixtures:clear");
         cy.request("POST", "/plugins/api/registry/refresh");
         setClosed(false);
@@ -48,6 +53,7 @@ describe("An imported payment can be recorded in a closed deposit; an office pay
             cy.request("DELETE", `/api/payments/${encodeURIComponent(key)}`);
         }
         cy.request("DELETE", `/api/deposits/${depositId}`);
+        cy.wrap(pluginStatus).should("deep.equal", { uninstall: 200, lookup: 404 });
     });
 
     it("refuses the office payment and records the historical one", () => {
