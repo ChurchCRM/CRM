@@ -8007,5 +8007,10 @@
   "Unknown record type": "അജ്ഞാത റെക്കോർഡ് തരം",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "രണ്ട് ദശാംശ സ്ഥാനങ്ങൾ വരെ പൂർണ്ണ സമ്മാന തുക ഉപയോഗിക്കുക. കറൻസി ചിഹ്നം അവഗണിക്കപ്പെടുന്നു.",
   "Values Not Imported": "ഇറക്കുമതി ചെയ്യാത്ത മൂല്യങ്ങൾ",
-  "Zero amount": "പൂജ്യം തുക"
+  "Zero amount": "പൂജ്യം തുക",
+  "%1$s Payment on Deposit %2$s": "ഡിപ്പോസിറ്റ് %2$s-ൽ %1$s പേമെന്റ്",
+  "%s Payment": "%s പേമെന്റ്",
+  "Check %1$s on Deposit %2$s": "ഡിപ്പോസിറ്റ് %2$s-ൽ ചെക്ക് %1$s",
+  "Check %s": "ചെക്ക് %s",
+  "fundraisers that use these funds (%s)": "ഈ ഫണ്ടുകൾ ഉപയോഗിക്കുന്ന ഫണ്ട്‌റൈസറുകൾ (%s)"
 }

@@ -8007,5 +8007,10 @@
   "Unknown record type": "తెలియని రికార్డు రకం",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "రెండు దశాంశ స్థానాల వరకు పూర్తి బహుమతి మొత్తాన్ని ఉపయోగించండి. కరెన్సీ చిహ్నం విస్మరించబడుతుంది.",
   "Values Not Imported": "దిగుమతి చేయని విలువలు",
-  "Zero amount": "సున్నా మొత్తం"
+  "Zero amount": "సున్నా మొత్తం",
+  "%1$s Payment on Deposit %2$s": "డిపాజిట్ %2$s పై %1$s చెల్లింపు",
+  "%s Payment": "%s చెల్లింపు",
+  "Check %1$s on Deposit %2$s": "డిపాజిట్ %2$s పై చెక్ %1$s",
+  "Check %s": "చెక్ %s",
+  "fundraisers that use these funds (%s)": "ఈ నిధులను ఉపయోగించే నిధుల సేకరణలు (%s)"
 }

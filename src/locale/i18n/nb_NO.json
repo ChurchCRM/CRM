@@ -8007,5 +8007,10 @@
   "Unknown record type": "Ukjent posttype",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Bruk hele gavebeløpet med opptil to desimaler. Et valutasymbol ignoreres.",
   "Values Not Imported": "Verdier som ikke ble importert",
-  "Zero amount": "Beløp null"
+  "Zero amount": "Beløp null",
+  "%1$s Payment on Deposit %2$s": "Betaling på %1$s på innskudd %2$s",
+  "%s Payment": "Betaling på %s",
+  "Check %1$s on Deposit %2$s": "Sjekk %1$s på innskudd %2$s",
+  "Check %s": "Sjekk %s",
+  "fundraisers that use these funds (%s)": "innsamlinger som bruker disse midlene (%s)"
 }

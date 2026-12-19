@@ -8183,5 +8183,10 @@
   "Unknown record type": "نوع سجل غير معروف",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "استخدم مبلغ التبرع الكامل بما يصل إلى منزلتين عشريتين. يتم تجاهل رمز العملة.",
   "Values Not Imported": "قيم لم يتم استيرادها",
-  "Zero amount": "مبلغ صفر"
+  "Zero amount": "مبلغ صفر",
+  "%1$s Payment on Deposit %2$s": "دفعة %1$s على الإيداع %2$s",
+  "%s Payment": "دفعة %s",
+  "Check %1$s on Deposit %2$s": "شيك %1$s على الإيداع %2$s",
+  "Check %s": "شيك %s",
+  "fundraisers that use these funds (%s)": "حملات جمع التبرعات التي تستخدم هذه الأموال (%s)"
 }

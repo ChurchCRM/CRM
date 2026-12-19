@@ -8007,5 +8007,10 @@
   "Unknown record type": "סוג רשומה לא ידוע",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "השתמש בסכום התרומה המלא עם עד שתי ספרות עשרוניות. סמל מטבע אינו נלקח בחשבון.",
   "Values Not Imported": "ערכים שלא יובאו",
-  "Zero amount": "סכום אפס"
+  "Zero amount": "סכום אפס",
+  "%1$s Payment on Deposit %2$s": "תשלום של %1$s בהפקדה %2$s",
+  "%s Payment": "תשלום של %s",
+  "Check %1$s on Deposit %2$s": "צ'ק %1$s בהפקדה %2$s",
+  "Check %s": "צ'ק %s",
+  "fundraisers that use these funds (%s)": "גיוסי כספים שמשתמשים בכספים אלה (%s)"
 }

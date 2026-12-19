@@ -8051,5 +8051,10 @@
   "Unknown record type": "Neznámý typ záznamu",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Použijte celou částku daru s nejvýše dvěma desetinnými místy. Symbol měny je ignorován.",
   "Values Not Imported": "Neimportované hodnoty",
-  "Zero amount": "Nulová částka"
+  "Zero amount": "Nulová částka",
+  "%1$s Payment on Deposit %2$s": "Platba %1$s u vkladu %2$s",
+  "%s Payment": "Platba %s",
+  "Check %1$s on Deposit %2$s": "Šek %1$s u vkladu %2$s",
+  "Check %s": "Šek %s",
+  "fundraisers that use these funds (%s)": "sbírky, které používají tyto prostředky (%s)"
 }

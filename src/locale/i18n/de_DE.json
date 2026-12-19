@@ -8007,5 +8007,10 @@
   "Unknown record type": "Unbekannter Datensatztyp",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Verwenden Sie den vollen Gabenbetrag mit bis zu zwei Dezimalstellen. Ein Währungssymbol wird ignoriert.",
   "Values Not Imported": "Nicht importierte Werte",
-  "Zero amount": "Betrag null"
+  "Zero amount": "Betrag null",
+  "%1$s Payment on Deposit %2$s": "Zahlung von %1$s auf Einzahlung %2$s",
+  "%s Payment": "Zahlung von %s",
+  "Check %1$s on Deposit %2$s": "Scheck %1$s auf Einzahlung %2$s",
+  "Check %s": "Scheck %s",
+  "fundraisers that use these funds (%s)": "Spendenaktionen, die diese Mittel verwenden (%s)"
 }

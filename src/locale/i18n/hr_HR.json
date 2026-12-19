@@ -8051,5 +8051,10 @@
   "Unknown record type": "Nepoznata vrsta zapisa",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Upotrijebite puni iznos dara s najviše dvije decimale. Simbol valute se zanemaruje.",
   "Values Not Imported": "Vrijednosti koje nisu uvezene",
-  "Zero amount": "Iznos nula"
+  "Zero amount": "Iznos nula",
+  "%1$s Payment on Deposit %2$s": "Plaćanje od %1$s na uplati %2$s",
+  "%s Payment": "Plaćanje od %s",
+  "Check %1$s on Deposit %2$s": "Ček %1$s na uplati %2$s",
+  "Check %s": "Ček %s",
+  "fundraisers that use these funds (%s)": "akcije prikupljanja sredstava koje koriste ta sredstva (%s)"
 }

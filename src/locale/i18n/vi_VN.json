@@ -7963,5 +7963,10 @@
   "Unknown record type": "Loại bản ghi không xác định",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Dùng toàn bộ số tiền dâng hiến với tối đa hai chữ số thập phân. Ký hiệu tiền tệ sẽ bị bỏ qua.",
   "Values Not Imported": "Giá trị chưa được nhập",
-  "Zero amount": "Số tiền bằng không"
+  "Zero amount": "Số tiền bằng không",
+  "%1$s Payment on Deposit %2$s": "Thanh toán %1$s trên khoản tiền gửi %2$s",
+  "%s Payment": "Thanh toán %s",
+  "Check %1$s on Deposit %2$s": "Séc %1$s trên khoản tiền gửi %2$s",
+  "Check %s": "Séc %s",
+  "fundraisers that use these funds (%s)": "các đợt gây quỹ sử dụng các quỹ này (%s)"
 }

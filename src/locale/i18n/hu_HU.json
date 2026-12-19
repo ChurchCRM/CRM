@@ -8007,5 +8007,10 @@
   "Unknown record type": "Ismeretlen rekordtípus",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Használja a teljes adományösszeget legfeljebb két tizedesjeggyel. A pénznem szimbólumát a rendszer figyelmen kívül hagyja.",
   "Values Not Imported": "Nem importált értékek",
-  "Zero amount": "Nulla összeg"
+  "Zero amount": "Nulla összeg",
+  "%1$s Payment on Deposit %2$s": "%1$s fizetés a %2$s letéten",
+  "%s Payment": "%s fizetés",
+  "Check %1$s on Deposit %2$s": "%1$s csekk a %2$s letéten",
+  "Check %s": "Csekk %s",
+  "fundraisers that use these funds (%s)": "adománygyűjtések, amelyek ezeket az alapokat használják (%s)"
 }

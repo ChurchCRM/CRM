@@ -8007,5 +8007,10 @@
   "Unknown record type": "Lloj regjistri i panjohur",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Përdor shumën e plotë të dhuratës me deri në dy shifra dhjetore. Simboli i monedhës shpërfillet.",
   "Values Not Imported": "Vlera të paimportuara",
-  "Zero amount": "Shumë zero"
+  "Zero amount": "Shumë zero",
+  "%1$s Payment on Deposit %2$s": "Pagesë prej %1$s në depozitën %2$s",
+  "%s Payment": "Pagesë prej %s",
+  "Check %1$s on Deposit %2$s": "Çek %1$s në depozitën %2$s",
+  "Check %s": "Çek %s",
+  "fundraisers that use these funds (%s)": "mbledhje fondesh që përdorin këto fonde (%s)"
 }

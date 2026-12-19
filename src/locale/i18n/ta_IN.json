@@ -8007,5 +8007,10 @@
   "Unknown record type": "தெரியாத பதிவு வகை",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "இரண்டு தசம இடங்கள் வரை முழு பரிசுத் தொகையையும் பயன்படுத்தவும். நாணய சின்னம் புறக்கணிக்கப்படுகிறது.",
   "Values Not Imported": "இறக்குமதி செய்யப்படாத மதிப்புகள்",
-  "Zero amount": "பூஜ்ஜிய தொகை"
+  "Zero amount": "பூஜ்ஜிய தொகை",
+  "%1$s Payment on Deposit %2$s": "வைப்பு %2$s இல் %1$s பணம் செலுத்துதல்",
+  "%s Payment": "%s பணம் செலுத்துதல்",
+  "Check %1$s on Deposit %2$s": "வைப்பு %2$s இல் காசோலை %1$s",
+  "Check %s": "காசோலை %s",
+  "fundraisers that use these funds (%s)": "இந்த நிதிகளைப் பயன்படுத்தும் நிதி திரட்டல்கள் (%s)"
 }

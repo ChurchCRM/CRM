@@ -8007,5 +8007,10 @@
   "Unknown record type": "Aina ya rekodi isiyojulikana",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Tumia kiasi kamili cha zawadi chenye hadi nafasi mbili za desimali. Alama ya sarafu hupuuzwa.",
   "Values Not Imported": "Thamani Hazikuingizwa",
-  "Zero amount": "Kiasi cha sifuri"
+  "Zero amount": "Kiasi cha sifuri",
+  "%1$s Payment on Deposit %2$s": "Malipo ya %1$s kwenye Amana %2$s",
+  "%s Payment": "Malipo ya %s",
+  "Check %1$s on Deposit %2$s": "Hundi %1$s kwenye Amana %2$s",
+  "Check %s": "Hundi %s",
+  "fundraisers that use these funds (%s)": "harambee zinazotumia fedha hizi (%s)"
 }

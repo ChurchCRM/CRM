@@ -8051,5 +8051,10 @@
   "Unknown record type": "Tip de înregistrare necunoscut",
   "Use the full gift amount with up to two decimal places. A currency symbol is ignored.": "Folosește suma completă a donației cu până la două zecimale. Un simbol valutar este ignorat.",
   "Values Not Imported": "Valori neimportate",
-  "Zero amount": "Sumă zero"
+  "Zero amount": "Sumă zero",
+  "%1$s Payment on Deposit %2$s": "Plată de %1$s la depozitul %2$s",
+  "%s Payment": "Plată de %s",
+  "Check %1$s on Deposit %2$s": "Cec %1$s la depozitul %2$s",
+  "Check %s": "Cec %s",
+  "fundraisers that use these funds (%s)": "strângeri de fonduri care folosesc aceste fonduri (%s)"
 }
