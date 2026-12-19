@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "የአምዶች ብዛት ከአርዕስቱ ይለያያል።",
   "The pledge end date must be on or after its start date.": "የቃል መግባት ማብቂያ ቀን ከመጀመሪያ ቀኑ ላይ ወይም በኋላ መሆን አለበት።",
   "There are no matched records to assign to a fund.": "ለፈንድ የሚመደቡ የተዛመዱ መዝገቦች የሉም።",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "እነዚህ መዝገቦች በአይነት፣ በቤተሰብ፣ በቀን፣ በመጠን እና በፈንድ ከነባር ወይም ካለፈ መዝገብ ጋር ይዛመዳሉ። ማስገባት የሚፈልጉትን ማንኛውንም ይምረጡ እና ቅድመ እይታውን ያዘምኑ።",
   "This import changed in another tab. Review the current step before continuing.": "ይህ ማስገባት በሌላ ትር ውስጥ ተቀይሯል። ከመቀጠልዎ በፊት የአሁኑን ደረጃ ይገምግሙ።",
   "Too many devices are waiting. Accept or delete some before registering another.": "በጣም ብዙ መሳሪያዎች በመጠባበቅ ላይ ናቸው። ሌላ ከመመዝገብዎ በፊት አንዳንዶቹን ይቀበሉ ወይም ይሰርዙ።",
   "Totals by Calendar Year": "ድምሮች በቀን መቁጠሪያ ዓመት",

@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "Naiiba ang bilang ng mga column sa header.",
   "The pledge end date must be on or after its start date.": "Ang petsa ng katapusan ng pangako ay dapat nasa o pagkatapos ng petsa ng simula nito.",
   "There are no matched records to assign to a fund.": "Walang mga tumugmang rekord na itatalaga sa isang pondo.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Tumutugma ang mga rekord na ito sa isang umiiral o naunang rekord ayon sa uri, pamilya, petsa, halaga, at pondo. Piliin ang alinmang balak mong i-import at i-update ang preview.",
   "This import changed in another tab. Review the current step before continuing.": "Nagbago ang import na ito sa ibang tab. Suriin ang kasalukuyang hakbang bago magpatuloy.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Masyadong maraming device ang naghihintay. Tanggapin o burahin ang ilan bago magrehistro ng isa pa.",
   "Totals by Calendar Year": "Mga Kabuuan ayon sa Taon ng Kalendaryo",

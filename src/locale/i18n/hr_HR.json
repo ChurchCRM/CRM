@@ -6966,7 +6966,6 @@
   "The number of columns differs from the header.": "Broj stupaca razlikuje se od zaglavlja.",
   "The pledge end date must be on or after its start date.": "Datum kraja zavjeta mora biti na datum njegova početka ili nakon njega.",
   "There are no matched records to assign to a fund.": "Nema uparenih zapisa za dodjelu fondu.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Ti se zapisi podudaraju s postojećim ili ranijim zapisom po vrsti, obitelji, datumu, iznosu i fondu. Odaberite one koje namjeravate uvesti i ažurirajte pregled.",
   "This import changed in another tab. Review the current step before continuing.": "Ovaj se uvoz promijenio u drugoj kartici. Prije nastavka pregledajte trenutni korak.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Previše uređaja čeka. Prihvatite ili izbrišite neke prije registracije novog.",
   "Totals by Calendar Year": "Ukupno po kalendarskoj godini",

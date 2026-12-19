@@ -1,42 +1,33 @@
 {
-  "Default admin username": [
-    "webpack/first-run.js:32"
+  "Check %1$d is also on CSV record %2$d.": [
+    "src/admin/views/finance-import.php:403"
   ],
-  "Please select a valid buyer.": [
-    "src/fundraiser/routes/paddle-num.php:199"
+  "Check %d is already recorded for this family.": [
+    "src/admin/views/finance-import.php:404"
   ],
-  "Printed under the totals on every giving statement. Blank uses the default wording.": [
-    "src/finance/routes/statements.php:61"
+  "Check number already used by the family": [
+    "src/admin/views/finance-import.php:439",
+    "src/admin/views/finance-import.php:452"
   ],
-  "Statement Terms": [
-    "src/finance/routes/statements.php:60",
-    "src/finance/views/statements.php:41"
+  "Imported Despite a Likely Duplicate": [
+    "src/admin/views/finance-import.php:435"
   ],
-  "Statement terms are fixed for churches in the United States and Canada.": [
-    "src/finance/routes/api/statement-config-api.php:76"
+  "Likely duplicate gifts you chose to import": [
+    "src/ChurchCRM/Service/ImportBatchService.php:288"
   ],
-  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": [
-    "src/ChurchCRM/dto/SystemConfig.php:210"
+  "Payments whose check number the family already used": [
+    "src/ChurchCRM/Service/ImportBatchService.php:287"
   ],
-  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:931"
+  "Payments you chose to import with a check number the family already used": [
+    "src/ChurchCRM/Service/ImportBatchService.php:289"
   ],
-  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": [
-    "src/ChurchCRM/Service/FundRaiserService.php:472"
+  "Same date, amount, and fund as a record already in ChurchCRM.": [
+    "src/admin/views/finance-import.php:408"
   ],
-  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:936"
+  "Same date, amount, and fund as CSV record %d.": [
+    "src/admin/views/finance-import.php:407"
   ],
-  "Totals by Fiscal Year": [
-    "src/admin/views/finance-import.php:360"
-  ],
-  "Use the admin password configured by your host.": [
-    "webpack/first-run.js:32"
-  ],
-  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": [
-    "src/finance/views/statements.php:46"
-  ],
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": [
-    "src/finance/views/statements.php:47"
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": [
+    "src/admin/views/finance-import.php:392"
   ]
 }

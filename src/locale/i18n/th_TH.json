@@ -6896,7 +6896,6 @@
   "The number of columns differs from the header.": "จำนวนคอลัมน์แตกต่างจากส่วนหัว",
   "The pledge end date must be on or after its start date.": "วันสิ้นสุดคำมั่นสัญญาต้องเป็นวันเดียวกันหรือหลังจากวันเริ่มต้น",
   "There are no matched records to assign to a fund.": "ไม่มีระเบียนที่จับคู่แล้วที่จะกำหนดให้กับกองทุน",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "ระเบียนเหล่านี้ตรงกับระเบียนที่มีอยู่หรือก่อนหน้าตามประเภท ครอบครัว วันที่ จำนวนเงิน และกองทุน เลือกรายการใด ๆ ที่คุณต้องการนำเข้าและอัปเดตตัวอย่าง",
   "This import changed in another tab. Review the current step before continuing.": "การนำเข้านี้เปลี่ยนแปลงในแท็บอื่น ตรวจสอบขั้นตอนปัจจุบันก่อนดำเนินการต่อ",
   "Too many devices are waiting. Accept or delete some before registering another.": "มีอุปกรณ์รออยู่มากเกินไป ยอมรับหรือลบบางรายการก่อนลงทะเบียนอีกรายการ",
   "Totals by Calendar Year": "ยอดรวมตามปีปฏิทิน",

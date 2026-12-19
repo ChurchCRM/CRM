@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "నిలువు వరుసల సంఖ్య హెడర్ నుండి భిన్నంగా ఉంది.",
   "The pledge end date must be on or after its start date.": "ప్రతిజ్ఞ ముగింపు తేదీ దాని ప్రారంభ తేదీన లేదా ఆ తర్వాత ఉండాలి.",
   "There are no matched records to assign to a fund.": "నిధికి కేటాయించడానికి సరిపోలిన రికార్డ్‌లు లేవు.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "ఈ రికార్డ్‌లు రకం, కుటుంబం, తేదీ, మొత్తం మరియు నిధి ద్వారా ఇప్పటికే ఉన్న లేదా మునుపటి రికార్డ్‌తో సరిపోలుతాయి. మీరు దిగుమతి చేయాలనుకున్న వాటిని ఎంచుకుని ప్రివ్యూను నవీకరించండి.",
   "This import changed in another tab. Review the current step before continuing.": "ఈ దిగుమతి మరొక ట్యాబ్‌లో మారింది. కొనసాగించే ముందు ప్రస్తుత దశను సమీక్షించండి.",
   "Too many devices are waiting. Accept or delete some before registering another.": "చాలా పరికరాలు వేచి ఉన్నాయి. మరొకదాన్ని నమోదు చేయడానికి ముందు కొన్నింటిని అంగీకరించండి లేదా తొలగించండి.",
   "Totals by Calendar Year": "క్యాలెండర్ సంవత్సరం వారీగా మొత్తాలు",

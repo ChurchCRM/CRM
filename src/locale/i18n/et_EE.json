@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "Veergude arv erineb päisest.",
   "The pledge end date must be on or after its start date.": "Lubaduse lõppkuupäev peab olema alguskuupäeval või pärast seda.",
   "There are no matched records to assign to a fund.": "Pole sobitatud kirjeid fondi määramiseks.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Need kirjed sobivad olemasoleva või varasema kirjega tüübi, perekonna, kuupäeva, summa ja fondi järgi. Valige need, mida kavatsete importida, ja värskendage eelvaadet.",
   "This import changed in another tab. Review the current step before continuing.": "See import muutus teises vahekaardis. Vaadake praegune samm enne jätkamist üle.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Liiga palju seadmeid ootab. Nõustuge mõnega või kustutage mõni enne uue registreerimist.",
   "Totals by Calendar Year": "Kogusummad kalendriaasta järgi",

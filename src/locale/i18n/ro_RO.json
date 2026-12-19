@@ -6966,7 +6966,6 @@
   "The number of columns differs from the header.": "Numărul de coloane diferă de antet.",
   "The pledge end date must be on or after its start date.": "Data de sfârșit a angajamentului trebuie să fie în ziua datei de început sau după aceasta.",
   "There are no matched records to assign to a fund.": "Nu există înregistrări potrivite de atribuit unui fond.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Aceste înregistrări corespund unei înregistrări existente sau anterioare după tip, familie, dată, valoare și fond. Selectați-le pe cele pe care intenționați să le importați și actualizați previzualizarea.",
   "This import changed in another tab. Review the current step before continuing.": "Acest import s-a schimbat într-o altă filă. Revizuiți pasul curent înainte de a continua.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Prea multe dispozitive sunt în așteptare. Acceptați sau ștergeți câteva înainte de a înregistra altul.",
   "Totals by Calendar Year": "Totaluri pe an calendaristic",

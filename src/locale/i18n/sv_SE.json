@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "Antalet kolumner skiljer sig från rubriken.",
   "The pledge end date must be on or after its start date.": "Löftets slutdatum måste vara på eller efter dess startdatum.",
   "There are no matched records to assign to a fund.": "Det finns inga matchade poster att tilldela en fond.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Dessa poster matchar en befintlig eller tidigare post efter typ, familj, datum, belopp och fond. Välj dem du avser att importera och uppdatera förhandsgranskningen.",
   "This import changed in another tab. Review the current step before continuing.": "Denna import ändrades i en annan flik. Granska det aktuella steget innan du fortsätter.",
   "Too many devices are waiting. Accept or delete some before registering another.": "För många enheter väntar. Godkänn eller ta bort några innan du registrerar en till.",
   "Totals by Calendar Year": "Totalt per kalenderår",

@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "Idadi ya safu wima inatofautiana na kichwa.",
   "The pledge end date must be on or after its start date.": "Tarehe ya kumalizika kwa ahadi lazima iwe siku hiyo hiyo au baada ya tarehe yake ya kuanza.",
   "There are no matched records to assign to a fund.": "Hakuna rekodi zilizofanana za kugawa kwenye mfuko.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Rekodi hizi zinafanana na rekodi iliyopo au ya awali kwa aina, familia, tarehe, kiasi, na mfuko. Chagua zozote unazokusudia kuingiza na usasishe hakikisho.",
   "This import changed in another tab. Review the current step before continuing.": "Uingizaji huu ulibadilika katika kichupo kingine. Kagua hatua ya sasa kabla ya kuendelea.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Vifaa vingi sana vinangoja. Kubali au futa baadhi kabla ya kusajili kingine.",
   "Totals by Calendar Year": "Jumla kwa Mwaka wa Kalenda",

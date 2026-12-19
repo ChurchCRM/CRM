@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "Die Anzahl der Spalten weicht von der Kopfzeile ab.",
   "The pledge end date must be on or after its start date.": "Das Enddatum des Spendenversprechens muss am oder nach seinem Startdatum liegen.",
   "There are no matched records to assign to a fund.": "Es gibt keine zugeordneten Datensätze, die einem Fonds zugewiesen werden können.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Diese Datensätze stimmen nach Typ, Familie, Datum, Betrag und Fonds mit einem vorhandenen oder früheren Datensatz überein. Wählen Sie die Datensätze aus, die Sie importieren möchten, und aktualisieren Sie die Vorschau.",
   "This import changed in another tab. Review the current step before continuing.": "Dieser Import hat sich in einem anderen Tab geändert. Prüfen Sie den aktuellen Schritt, bevor Sie fortfahren.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Zu viele Geräte warten. Akzeptieren oder löschen Sie einige, bevor Sie ein weiteres registrieren.",
   "Totals by Calendar Year": "Summen nach Kalenderjahr",

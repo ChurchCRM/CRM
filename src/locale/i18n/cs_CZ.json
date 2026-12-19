@@ -6966,7 +6966,6 @@
   "The number of columns differs from the header.": "Počet sloupců se liší od záhlaví.",
   "The pledge end date must be on or after its start date.": "Datum konce příslibu musí být stejné jako datum jeho začátku nebo pozdější.",
   "There are no matched records to assign to a fund.": "Neexistují žádné spárované záznamy k přiřazení k fondu.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Tyto záznamy se shodují s existujícím nebo dřívějším záznamem podle typu, rodiny, data, částky a fondu. Vyberte ty, které chcete importovat, a aktualizujte náhled.",
   "This import changed in another tab. Review the current step before continuing.": "Tento import se změnil v jiné kartě. Před pokračováním zkontrolujte aktuální krok.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Čeká příliš mnoho zařízení. Některá přijměte nebo odstraňte, než zaregistrujete další.",
   "Totals by Calendar Year": "Součty podle kalendářního roku",
