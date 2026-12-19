@@ -389,7 +389,7 @@ $revision = $draft['revision'] ?? '';
                         </div>
                         <?php if ($step === 6 && $result['duplicates'] !== []): ?>
                             <h3><?= gettext('Likely Duplicates') ?></h3>
-                            <p><?= gettext('These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.') ?></p>
+                            <p><?= gettext('These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.') ?> <?= gettext('They are skipped unless you select them and update the preview.') ?></p>
                             <div class="table-responsive">
                                 <table class="table table-vcenter" id="finance-duplicates">
                                     <thead><tr><th><?= gettext('CSV Record') ?></th><th class="d-none d-md-table-cell"><?= gettext('Matched Family') ?></th><th><?= gettext('Date') ?></th><th class="text-end"><?= gettext('Amount') ?></th><th><?= gettext('Reason') ?></th><th><?= gettext('Include') ?></th></tr></thead>
