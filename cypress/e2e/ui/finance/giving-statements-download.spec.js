@@ -34,6 +34,33 @@ describe("Giving statements download", () => {
         });
     });
 
+    it("prints the built-in letter wording until the church writes its own (#13448)", () => {
+        const config = "/admin/api/system/config/sGivingStatementOpening";
+        const builtIn = "This letter shows our record of your contributions for";
+        const written = "Your gifts to our church from";
+        const sampleText = () => cy.request({ url: "/finance/reports/giving-statements/sample?familyId=1&year=2018", encoding: "binary" })
+            .then((response) => {
+                expectPdf(response);
+                return pdfText(response.body).then((lines) => lines.join(" "));
+            });
+
+        // Saving the built-in text stores nothing, so the opening is the default again.
+        cy.makePrivateAdminAPICall("POST", config, { value: builtIn }, 200);
+        sampleText().then((text) => {
+            expect(text).to.include("record of your contributions");
+            expect(text).to.include("please contact the church office");
+            expect(text).to.not.include("payments for");
+            expect(text).to.not.include("9am");
+        });
+
+        cy.makePrivateAdminAPICall("POST", config, { value: written }, 200);
+        sampleText().then((text) => {
+            expect(text).to.include(written);
+            expect(text).to.not.include("record of your contributions");
+        });
+        cy.makePrivateAdminAPICall("POST", config, { value: builtIn }, 200);
+    });
+
     it("a family's statement opens from its profile link, and the CSV has the same rows", () => {
         cy.request({ url: `${download}?familyId=1&year=2018`, encoding: "binary" }).then(expectPdf);
         cy.request(`${download}?${range}&output=csv`).then((response) => {
