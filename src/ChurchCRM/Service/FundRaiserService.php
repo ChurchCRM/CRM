@@ -462,7 +462,7 @@ class FundRaiserService
             return null;
         }
 
-        $holdsPaddle = PaddleNumQuery::create()
+        $holdsPaddle = $buyerId > 0 && PaddleNumQuery::create()
             ->filterByPnFrId($fundraiserId)
             ->filterByPnPerId($buyerId)
             ->exists();
