@@ -125,6 +125,27 @@ const SCHEMA_CHANGE = /^\s*(?:CREATE|ALTER|DROP|TRUNCATE|RENAME|GRANT|REVOKE)\b|
 let currentSpec: string | null = null;
 
 /**
+ * Lists the tests that failed and then passed on retry, so test-summary can
+ * show them: the retry keeps the run green, the list keeps the flake visible.
+ * CI only, next to the JUnit reports.
+ */
+export function recordFlakyTests(on: (event: 'after:spec', handler: (spec: { relative: string }, results: any) => void) => void) {
+  on('after:spec', (spec, results) => {
+    const flaky = (results?.tests || [])
+      .filter((test: any) => test.state === 'passed' && (test.attempts || []).some((attempt: any) => attempt.state === 'failed'))
+      .map((test: any) => JSON.stringify({ spec: spec.relative, test: test.title.join(' › ') }));
+    if (!process.env.CI || !flaky.length) {
+      return;
+    }
+    const fs = require('fs');
+    const path = require('path');
+    const dir = path.resolve(__dirname, '../reports');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.appendFileSync(path.join(dir, 'flaky.jsonl'), flaky.join('\n') + '\n');
+  });
+}
+
+/**
  * Records which spec is running, so a task knows who called it, and ends the
  * public registration rate-limit window: every spec posts from one address, so
  * the registrations of earlier specs would otherwise throttle later ones.
@@ -276,6 +297,27 @@ export const dbTasks = {
         headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       }).then((response) => response.status));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await connection.query('COMMIT');
+      return await Promise.all(responses);
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
+   * Holds the index gap the new group keys fall into while every create is sent,
+   * then lets go, so each create has locked that gap before any of them inserts.
+   */
+  async 'pledgeGroup:concurrentCreates'({ groupKeys, url, apiKey, bodies }: { groupKeys: string[]; url: string; apiKey: string; bodies: object[] }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('START TRANSACTION');
+      await connection.query('SELECT plg_plgID FROM pledge_plg WHERE plg_GroupKey IN (?) FOR UPDATE', [groupKeys]);
+      const responses = bodies.map((body) => fetch(url, {
+        method: 'POST',
+        headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).then(async (response) => ({ status: response.status, body: await response.text() })));
       await new Promise((resolve) => setTimeout(resolve, 2000));
       await connection.query('COMMIT');
       return await Promise.all(responses);
@@ -689,6 +731,19 @@ export const pluginFixtureTasks = {
     fs.rmSync(path.resolve(__dirname, '../fixtures/plugin-registry'), { recursive: true, force: true });
     return null;
   }
+};
+
+/**
+ * The install's telemetry milestone record (src/Include/TelemetryMilestones.php),
+ * so a spec can prove a test install records, and so sends, no milestone.
+ */
+export const telemetryTasks = {
+  'telemetry:milestoneRecord'() {
+    const fs = require('fs');
+    const path = require('path');
+    const file = path.resolve(__dirname, '../../src/Include/TelemetryMilestones.php');
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+  },
 };
 
 export const mailTasks = {

@@ -1,0 +1,17 @@
+{
+  "%1$s Payment on Deposit %2$s": [
+    "src/ChurchCRM/Search/FinancePaymentSearchResultProvider.php:114"
+  ],
+  "%s Payment": [
+    "src/ChurchCRM/Search/FinancePaymentSearchResultProvider.php:115"
+  ],
+  "Check %1$s on Deposit %2$s": [
+    "src/ChurchCRM/Search/FinancePaymentSearchResultProvider.php:105"
+  ],
+  "Check %s": [
+    "src/ChurchCRM/Search/FinancePaymentSearchResultProvider.php:106"
+  ],
+  "fundraisers that use these funds (%s)": [
+    "src/ChurchCRM/Service/ImportBatchService.php:593"
+  ]
+}

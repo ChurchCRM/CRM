@@ -29,6 +29,7 @@ $allowedKeys = [
     'sCharityRegistrationNumber',
     'sReceiptIssueLocality',
     'sReceiptClosing',
+    'iCanadianReceiptPageSize',
     'iPDFOutputType',
 ];
 

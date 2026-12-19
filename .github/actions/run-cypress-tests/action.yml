@@ -134,6 +134,15 @@ runs:
         retention-days: 14
         if-no-files-found: ignore
 
+    - name: Upload tests that passed on retry
+      if: always()
+      uses: ./.github/actions/upload-artifact
+      with:
+        name: cypress-flaky-php${{ inputs.php-version }}-${{ inputs.deployment }}-${{ inputs.test-name }}-${{ github.run_id }}
+        path: cypress/reports/flaky.jsonl
+        retention-days: 1
+        if-no-files-found: ignore
+
     - name: Test Report
       uses: ./.github/actions/test-reporter
       if: always()

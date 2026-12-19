@@ -626,15 +626,15 @@ $(document).ready(function() {
         
         // Summary - translate via i18next
         if (helpData.summary) {
-            contentHtml += '<p class="lead">' + escapeHtml(i18next.t(helpData.summary)) + '</p>';
+            contentHtml += '<p class="lead">' + window.CRM.escapeHtml(i18next.t(helpData.summary)) + '</p>';
         }
         
         // Sections - translate titles and content
         if (helpData.sections && helpData.sections.length > 0) {
             helpData.sections.forEach(function(section) {
                 contentHtml += '<div class="card-secondary mb-3">';
-                contentHtml += '<div class="card-header"><h6 class="mb-0">' + escapeHtml(i18next.t(section.title)) + '</h6></div>';
-                contentHtml += '<div class="card-body"><p class="mb-0 admin-pre-line">' + escapeHtml(i18next.t(section.content)) + '</p></div>';
+                contentHtml += '<div class="card-header"><h6 class="mb-0">' + window.CRM.escapeHtml(i18next.t(section.title)) + '</h6></div>';
+                contentHtml += '<div class="card-body"><p class="mb-0 admin-pre-line">' + window.CRM.escapeHtml(i18next.t(section.content)) + '</p></div>';
                 contentHtml += '</div>';
             });
         }
@@ -643,8 +643,8 @@ $(document).ready(function() {
         if (helpData.links && helpData.links.length > 0) {
             contentHtml += '<div class="mt-3"><strong>' + i18next.t('Helpful Links') + ':</strong><ul class="mb-0">';
             helpData.links.forEach(function(link) {
-                contentHtml += '<li><a href="' + escapeHtml(link.url) + '" target="_blank" rel="noopener noreferrer">';
-                contentHtml += escapeHtml(i18next.t(link.label)) + ' <i class="fa-solid fa-arrow-up-right-from-square fa-xs"></i></a></li>';
+                contentHtml += '<li><a href="' + window.CRM.escapeAttribute(link.url) + '" target="_blank" rel="noopener noreferrer">';
+                contentHtml += window.CRM.escapeHtml(i18next.t(link.label)) + ' <i class="fa-solid fa-arrow-up-right-from-square fa-xs"></i></a></li>';
             });
             contentHtml += '</ul></div>';
         }
@@ -658,14 +658,6 @@ $(document).ready(function() {
         $('#pluginHelpModal').modal('show');
     });
     
-    // Helper function to escape HTML
-    function escapeHtml(text) {
-        if (!text) return '';
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
     // Enable/Disable plugin
     $('.btn-plugin-toggle').on('click', function(e) {
         e.stopPropagation();
@@ -804,7 +796,7 @@ $(document).ready(function() {
         resultDiv
             .removeClass('alert-success alert-danger')
             .addClass('alert ' + alertClass)
-            .html('<i class="fa-solid ' + icon + ' me-1"></i>' + escapeHtml(message))
+            .html('<i class="fa-solid ' + icon + ' me-1"></i>' + window.CRM.escapeHtml(message))
             .show();
     }
 

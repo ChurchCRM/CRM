@@ -34,12 +34,13 @@ class FundRaiserService
     }
 
     /**
-     * Deletes a fundraiser that has no donated items. Returns 0 once it is gone,
-     * otherwise the number of donated items that block the delete.
+     * Deletes a fundraiser that has no donated items or buyer paddle numbers.
+     * Returns 0 once it is gone, otherwise the number of blocking records.
      *
-     * The fundraiser row is locked while the items are counted, and every item
-     * write takes a shared lock on the same row (DonatedItem::preSave), so an
-     * item saved at the same moment either lands before the count or is refused.
+     * The fundraiser row is locked while items and paddle numbers are counted,
+     * and every write takes a shared lock on the same row (DonatedItem::preSave,
+     * PaddleNum::preSave), so a record saved at the same moment either lands
+     * before the count or is refused.
      */
     public function deleteIfEmpty(int $id, ?ConnectionInterface $con = null): int
     {
@@ -55,6 +56,11 @@ class FundRaiserService
             $itemCount = DonatedItemQuery::create()->filterByFrId($id)->count($con);
             if ($itemCount > 0) {
                 return $itemCount;
+            }
+
+            $buyerCount = PaddleNumQuery::create()->filterByPnFrId($id)->count($con);
+            if ($buyerCount > 0) {
+                return $buyerCount;
             }
 
             FundRaiserQuery::create()->filterById($id)->delete($con);
