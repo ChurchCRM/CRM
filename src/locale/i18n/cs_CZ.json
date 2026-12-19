@@ -8057,5 +8057,18 @@
   "Check %s": "Šek %s",
   "fundraisers that use these funds (%s)": "sbírky, které používají tyto prostředky (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "Daňově neodčitatelná částka musí být mezi 0 a částkou fondu.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} za {{year}}: jeden dar dne {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} za {{year}}: jeden dar dne {{from}}",
+  "Default admin username": "Výchozí uživatelské jméno správce",
+  "Please select a valid buyer.": "Vyberte prosím platného kupujícího.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Tiskne se pod součty na každém výpisu darů. Pokud je pole prázdné, použije se výchozí znění.",
+  "Statement Terms": "Podmínky výpisu",
+  "Statement terms are fixed for churches in the United States and Canada.": "Podmínky výpisu jsou pevně dané pro církve ve Spojených státech a Kanadě.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Podmínky výpisu tištěné na výpisech darů církve mimo Spojené státy a Kanadu. Pokud je pole prázdné, použije se výchozí znění.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Děkujeme za vaše štědré dary. Tento výpis uvádí dary zaznamenané za zobrazené období.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Kupující nemá v této sbírce číslo kupujícího. Přidejte ho na seznam kupujících a poté zaznamenejte prodej.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Toto není oficiální potvrzení pro účely daně z příjmu. Oficiální potvrzení o darech se vydávají samostatně.",
+  "Totals by Fiscal Year": "Součty podle fiskálního roku",
+  "Use the admin password configured by your host.": "Použijte heslo správce nastavené vaším hostitelem.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Zemí vaší církve je Kanada, takže výpisy darů tisknou tyto pevné podmínky Canada Revenue Agency. Nelze je upravovat.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Zemí vaší církve jsou Spojené státy, takže výpisy darů tisknou tyto pevné podmínky IRS. Nelze je upravovat."
 }

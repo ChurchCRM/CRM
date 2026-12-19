@@ -8057,5 +8057,18 @@
   "Check %s": "Cec %s",
   "fundraisers that use these funds (%s)": "strângeri de fonduri care folosesc aceste fonduri (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "Suma nedeductibilă trebuie să fie între 0 și suma fondului.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} pentru {{year}}: o donație la {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} pentru {{year}}: o donație la {{from}}",
+  "Default admin username": "Nume de utilizator administrator implicit",
+  "Please select a valid buyer.": "Selectați un cumpărător valid.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Tipărit sub totaluri pe fiecare extras de donații. Dacă este gol, se folosește formularea implicită.",
+  "Statement Terms": "Termenii extrasului",
+  "Statement terms are fixed for churches in the United States and Canada.": "Termenii extrasului sunt ficși pentru bisericile din Statele Unite și Canada.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Termenii extrasului tipăriți pe extrasele de donații ale unei biserici din afara Statelor Unite și Canadei. Dacă este gol, se folosește formularea implicită.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Vă mulțumim pentru donațiile generoase. Acest extras listează donațiile înregistrate pentru perioada afișată.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Cumpărătorul nu are număr de cumpărător în această strângere de fonduri. Adăugați-l în lista cumpărătorilor, apoi înregistrați vânzarea.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Aceasta nu este o chitanță oficială în scopuri de impozit pe venit. Chitanțele oficiale de donație se emit separat.",
+  "Totals by Fiscal Year": "Totaluri pe an fiscal",
+  "Use the admin password configured by your host.": "Folosiți parola de administrator configurată de gazda dvs.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Țara bisericii dvs. este Canada, așa că extrasele de donații tipăresc acești termeni ficși Canada Revenue Agency. Nu pot fi editați.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Țara bisericii dvs. este Statele Unite, așa că extrasele de donații tipăresc acești termeni ficși IRS. Nu pot fi editați."
 }

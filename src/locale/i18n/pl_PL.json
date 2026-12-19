@@ -8057,5 +8057,18 @@
   "Check %s": "Czek %s",
   "fundraisers that use these funds (%s)": "zbiórki, które korzystają z tych środków (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "Kwota nieodliczana musi mieścić się w przedziale od 0 do kwoty funduszu.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} na {{year}}: jeden dar z dnia {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} na {{year}}: jeden dar z dnia {{from}}",
+  "Default admin username": "Domyślna nazwa użytkownika administratora",
+  "Please select a valid buyer.": "Wybierz prawidłowego kupującego.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Drukowane pod sumami na każdym wyciągu darowizn. Puste pole używa domyślnego brzmienia.",
+  "Statement Terms": "Warunki wyciągu",
+  "Statement terms are fixed for churches in the United States and Canada.": "Warunki wyciągu są stałe dla kościołów w Stanach Zjednoczonych i Kanadzie.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Warunki wyciągu drukowane na wyciągach darowizn kościoła poza Stanami Zjednoczonymi i Kanadą. Puste pole używa domyślnego brzmienia.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Dziękujemy za hojne dary. Ten wyciąg wymienia dary zarejestrowane za pokazany okres.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Kupujący nie ma numeru kupującego w tej zbiórce. Dodaj go do listy kupujących, a następnie zarejestruj sprzedaż.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "To nie jest oficjalne pokwitowanie do celów podatku dochodowego. Oficjalne pokwitowania darowizn są wydawane osobno.",
+  "Totals by Fiscal Year": "Sumy według roku fiskalnego",
+  "Use the admin password configured by your host.": "Użyj hasła administratora skonfigurowanego przez hosta.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Krajem twojego kościoła jest Kanada, więc wyciągi darowizn drukują te stałe warunki Canada Revenue Agency. Nie można ich edytować.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Krajem twojego kościoła są Stany Zjednoczone, więc wyciągi darowizn drukują te stałe warunki IRS. Nie można ich edytować."
 }

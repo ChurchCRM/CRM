@@ -8013,5 +8013,18 @@
   "Check %s": "Hundi %s",
   "fundraisers that use these funds (%s)": "harambee zinazotumia fedha hizi (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "Kiasi kisichokatwa lazima kiwe kati ya 0 na kiasi cha mfuko.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} kwa {{year}}: zawadi moja tarehe {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} kwa {{year}}: zawadi moja tarehe {{from}}",
+  "Default admin username": "Jina la mtumiaji chaguo-msingi la msimamizi",
+  "Please select a valid buyer.": "Tafadhali chagua mnunuzi halali.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Huchapishwa chini ya jumla katika kila taarifa ya utoaji. Ikiwa tupu, hutumia maneno chaguo-msingi.",
+  "Statement Terms": "Masharti ya Taarifa",
+  "Statement terms are fixed for churches in the United States and Canada.": "Masharti ya taarifa yamewekwa kwa makanisa nchini Marekani na Kanada.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Masharti ya taarifa yanayochapishwa kwenye taarifa za utoaji za kanisa lililo nje ya Marekani na Kanada. Ikiwa tupu, hutumia maneno chaguo-msingi.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Asante kwa zawadi zako za ukarimu. Taarifa hii inaorodhesha zawadi zilizorekodiwa kwa kipindi kinachoonyeshwa.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Mnunuzi hana nambari ya mnunuzi katika harambee hii. Waongeze kwenye orodha ya wanunuzi, kisha rekodi mauzo.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Hii si risiti rasmi kwa madhumuni ya kodi ya mapato. Risiti rasmi za michango hutolewa kando.",
+  "Totals by Fiscal Year": "Jumla kwa Mwaka wa Fedha",
+  "Use the admin password configured by your host.": "Tumia nenosiri la msimamizi lililowekwa na mwenyeji wako.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Nchi ya kanisa lako ni Kanada, kwa hivyo taarifa za utoaji huchapisha masharti haya yasiyobadilika ya Canada Revenue Agency. Hayawezi kuhaririwa.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Nchi ya kanisa lako ni Marekani, kwa hivyo taarifa za utoaji huchapisha masharti haya yasiyobadilika ya IRS. Hayawezi kuhaririwa."
 }

@@ -8057,5 +8057,18 @@
   "Check %s": "Ček %s",
   "fundraisers that use these funds (%s)": "akcije prikupljanja sredstava koje koriste ta sredstva (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "Neodbitni iznos mora biti između 0 i iznosa fonda.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} za {{year}}: jedan dar dana {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} za {{year}}: jedan dar dana {{from}}",
+  "Default admin username": "Zadano korisničko ime administratora",
+  "Please select a valid buyer.": "Odaberite valjanog kupca.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Ispisuje se ispod ukupnih iznosa na svakom izvodu davanja. Ako je prazno, koristi se zadani tekst.",
+  "Statement Terms": "Uvjeti izvoda",
+  "Statement terms are fixed for churches in the United States and Canada.": "Uvjeti izvoda fiksni su za crkve u Sjedinjenim Državama i Kanadi.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Uvjeti izvoda koji se ispisuju na izvodima davanja crkve izvan Sjedinjenih Država i Kanade. Ako je prazno, koristi se zadani tekst.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Hvala vam na vašim velikodušnim darovima. Ovaj izvod navodi darove zabilježene za prikazano razdoblje.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Kupac nema broj kupca u ovoj akciji prikupljanja sredstava. Dodajte ga na popis kupaca, a zatim evidentirajte prodaju.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Ovo nije službena potvrda za potrebe poreza na dohodak. Službene potvrde o donacijama izdaju se zasebno.",
+  "Totals by Fiscal Year": "Ukupno po fiskalnoj godini",
+  "Use the admin password configured by your host.": "Koristite administratorsku lozinku koju je postavio vaš host.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Država vaše crkve je Kanada, pa izvodi davanja ispisuju ove fiksne uvjete Canada Revenue Agency. Ne mogu se uređivati.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Država vaše crkve su Sjedinjene Države, pa izvodi davanja ispisuju ove fiksne uvjete IRS-a. Ne mogu se uređivati."
 }

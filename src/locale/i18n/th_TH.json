@@ -7969,5 +7969,18 @@
   "Check %s": "เช็ค %s",
   "fundraisers that use these funds (%s)": "การระดมทุนที่ใช้เงินทุนเหล่านี้ (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "จำนวนเงินที่ไม่สามารถหักลดหย่อนได้ต้องอยู่ระหว่าง 0 ถึงจำนวนกองทุน",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} สำหรับ {{year}}: ของถวายหนึ่งรายการเมื่อ {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} สำหรับ {{year}}: ของถวายหนึ่งรายการเมื่อ {{from}}",
+  "Default admin username": "ชื่อผู้ใช้ผู้ดูแลระบบเริ่มต้น",
+  "Please select a valid buyer.": "โปรดเลือกผู้ซื้อที่ถูกต้อง",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "พิมพ์ไว้ใต้ยอดรวมในใบแจ้งการถวายทุกใบ หากเว้นว่างไว้ จะใช้ข้อความเริ่มต้น",
+  "Statement Terms": "เงื่อนไขใบแจ้ง",
+  "Statement terms are fixed for churches in the United States and Canada.": "เงื่อนไขใบแจ้งกำหนดตายตัวสำหรับคริสตจักรในสหรัฐอเมริกาและแคนาดา",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "เงื่อนไขใบแจ้งที่พิมพ์บนใบแจ้งการถวายของคริสตจักรนอกสหรัฐอเมริกาและแคนาดา หากเว้นว่างไว้ จะใช้ข้อความเริ่มต้น",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "ขอบคุณสำหรับของถวายอันใจกว้างของคุณ ใบแจ้งนี้แสดงรายการของถวายที่บันทึกไว้สำหรับช่วงเวลาที่แสดง",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "ผู้ซื้อไม่มีหมายเลขผู้ซื้อในการระดมทุนนี้ เพิ่มพวกเขาในรายชื่อผู้ซื้อ แล้วบันทึกการขาย",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "นี่ไม่ใช่ใบเสร็จอย่างเป็นทางการสำหรับวัตถุประสงค์ด้านภาษีเงินได้ ใบเสร็จการบริจาคอย่างเป็นทางการออกแยกต่างหาก",
+  "Totals by Fiscal Year": "ยอดรวมตามปีงบประมาณ",
+  "Use the admin password configured by your host.": "ใช้รหัสผ่านผู้ดูแลระบบที่โฮสต์ของคุณกำหนดค่าไว้",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "ประเทศของคริสตจักรของคุณคือแคนาดา ดังนั้นใบแจ้งการถวายจึงพิมพ์เงื่อนไขตายตัวของ Canada Revenue Agency เหล่านี้ ไม่สามารถแก้ไขได้",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "ประเทศของคริสตจักรของคุณคือสหรัฐอเมริกา ดังนั้นใบแจ้งการถวายจึงพิมพ์เงื่อนไขตายตัวของ IRS เหล่านี้ ไม่สามารถแก้ไขได้"
 }

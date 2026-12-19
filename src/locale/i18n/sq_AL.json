@@ -8013,5 +8013,18 @@
   "Check %s": "Çek %s",
   "fundraisers that use these funds (%s)": "mbledhje fondesh që përdorin këto fonde (%s)",
   "The non-deductible amount must be between 0 and the fund amount.": "Shuma jo e zbritshme duhet të jetë midis 0 dhe shumës së fondit.",
-  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} për {{year}}: një dhuratë më {{from}}"
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} për {{year}}: një dhuratë më {{from}}",
+  "Default admin username": "Emri i parazgjedhur i përdoruesit administrator",
+  "Please select a valid buyer.": "Zgjidhni një blerës të vlefshëm.",
+  "Printed under the totals on every giving statement. Blank uses the default wording.": "Printohet nën totalet në çdo deklaratë dhurimesh. Bosh përdor formulimin e parazgjedhur.",
+  "Statement Terms": "Kushtet e deklaratës",
+  "Statement terms are fixed for churches in the United States and Canada.": "Kushtet e deklaratës janë fikse për kishat në Shtetet e Bashkuara dhe Kanada.",
+  "Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.": "Kushtet e deklaratës që printohen në deklaratat e dhurimeve të një kishe jashtë Shteteve të Bashkuara dhe Kanadasë. Bosh përdor formulimin e parazgjedhur.",
+  "Thank you for your generous gifts. This statement lists the gifts recorded for the period shown.": "Faleminderit për dhuratat tuaja bujare. Kjo deklaratë rendit dhuratat e regjistruara për periudhën e shfaqur.",
+  "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale.": "Blerësi nuk ka numër blerësi në këtë mbledhje fondesh. Shtojeni në listën e blerësve, pastaj regjistroni shitjen.",
+  "This is not an official receipt for income tax purposes. Official donation receipts are issued separately.": "Kjo nuk është një faturë zyrtare për qëllime të tatimit mbi të ardhurat. Faturat zyrtare të dhurimeve lëshohen veçmas.",
+  "Totals by Fiscal Year": "Totalet sipas vitit fiskal",
+  "Use the admin password configured by your host.": "Përdorni fjalëkalimin e administratorit të konfiguruar nga hosti juaj.",
+  "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Vendi i kishës suaj është Kanadaja, prandaj deklaratat e dhurimeve printojnë këto kushte fikse të Canada Revenue Agency. Ato nuk mund të redaktohen.",
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Vendi i kishës suaj është Shtetet e Bashkuara, prandaj deklaratat e dhurimeve printojnë këto kushte fikse të IRS. Ato nuk mund të redaktohen."
 }
