@@ -9,6 +9,7 @@ describe("An administrator sees what else removing an import batch deletes", () 
     const fileName = `warn-batch-${stamp}.csv`;
     let personId;
     let familyId;
+    let staleReviewUrl;
 
     const openReview = () => {
         cy.visit("/admin/import/batches");
@@ -82,12 +83,15 @@ describe("An administrator sees what else removing an import batch deletes", () 
                         }).then((response) => {
                             expect(response.status).to.eq(303);
                             expect(response.headers.location).to.include(`/admin/import/batches/${batchId}`);
+                            staleReviewUrl = response.headers.location;
                         });
                     });
                 });
             });
 
-            cy.reload();
+            cy.then(() => {
+                cy.visit(staleReviewUrl);
+            });
             cy.contains('[role="alert"]', "The records in this import batch changed.").should("be.visible");
             cy.get("#importBatchExtraDeletions").should("be.visible");
             cy.get(`#importBatchExtraDeletions [data-username="${userName}"]`).should("be.visible");
