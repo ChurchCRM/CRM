@@ -627,7 +627,7 @@
         <column name="plg_first_installment" phpName="FirstInstallment" type="DATE"/>
         <column name="plg_last_installment" phpName="LastInstallment" type="DATE"/>
         <column name="plg_schedule" phpName="Schedule" type="CHAR" sqlType="enum('Weekly','Monthly','Quarterly','Once','Other')"/>
-        <column name="plg_method" phpName="Method" type="CHAR" sqlType="enum('CREDITCARD','CHECK','CASH','BANKDRAFT')"/>
+        <column name="plg_method" phpName="Method" type="CHAR" sqlType="enum('CREDITCARD','CHECK','CASH','BANKDRAFT','TRANSFER')"/>
         <column name="plg_comment" phpName="Comment" type="LONGVARCHAR"/>
         <column name="plg_DateLastEdited" phpName="DateLastEdited" type="DATE" required="true" defaultValue="2016-01-01"/>
         <column name="plg_EditedBy" phpName="EditedBy" type="SMALLINT" size="9" sqlType="mediumint(9)" required="true" defaultValue="0"/>
@@ -635,6 +635,7 @@
         <column name="plg_fundID" phpName="FundId" type="TINYINT" size="3" sqlType="tinyint(3) unsigned"/>
         <column name="plg_depID" phpName="DepId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <column name="plg_CheckNo" phpName="CheckNo" type="BIGINT" size="16" sqlType="bigint(16) unsigned"/>
+        <column name="plg_TransferReference" phpName="TransferReference" type="VARCHAR" size="255"/>
         <column name="plg_Problem" phpName="Problem" type="BOOLEAN" size="1"/>
         <column name="plg_scanString" phpName="ScanString" type="LONGVARCHAR"/>
         <column name="plg_aut_ID" phpName="AutId" type="SMALLINT" size="9" sqlType="mediumint(9)" required="true" defaultValue="0"/>

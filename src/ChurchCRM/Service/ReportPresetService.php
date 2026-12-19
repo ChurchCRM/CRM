@@ -207,7 +207,7 @@ class ReportPresetService
                 'output' => ['choice', ['pdf', 'csv']],
                 'sort' => ['choice', ['deposit', 'fund', 'family']],
                 'detail_level' => ['choice', ['detail', 'medium', 'summary']],
-                'method' => ['choices', ['CHECK', 'CASH', 'CREDITCARD', 'BANKDRAFT']],
+                'method' => ['choices', ['CHECK', 'CASH', 'CREDITCARD', 'BANKDRAFT', 'TRANSFER']],
             ],
             'directory' => $this->directoryFields(),
             'letters-and-labels' => [

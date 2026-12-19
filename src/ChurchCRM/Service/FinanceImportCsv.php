@@ -32,7 +32,7 @@ final class FinanceImportCsv
             ...($type !== 'Pledge' ? [
                 'date' => [gettext('Payment Date'), gettext('Use the date the gift was received, including the year.'), true, ['Date', 'Payment Date']],
                 'amount' => [gettext('Payment Amount'), gettext('Use the full gift amount with up to two decimal places. A currency symbol is ignored.'), true, ['Amount', 'Payment Amount']],
-                'method' => [gettext('Payment Method'), gettext('Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.'), false, ['Payment Method', 'Method']],
+                'method' => [gettext('Payment Method'), gettext('Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.'), false, ['Payment Method', 'Method']],
                 'check' => [gettext('Check Number'), gettext('Use the check number column if the export has one.'), false, ['Check #', 'Check Number']],
                 'deductible' => [gettext('Tax Deductible'), gettext('Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.'), false, ['Tax Deductible']],
             ] : []),
@@ -239,7 +239,8 @@ final class FinanceImportCsv
             'check', 'cheque' => 'CHECK',
             'cash' => 'CASH',
             'card', 'credit card', 'creditcard' => 'CREDITCARD',
-            'ach', 'bank draft', 'bankdraft', 'bank transfer', 'eft' => 'BANKDRAFT',
+            'ach', 'bank draft', 'bankdraft', 'eft' => 'BANKDRAFT',
+            'bank transfer', 'transfer', 'virement' => 'TRANSFER',
             default => $check > 0 ? 'CHECK' : null,
         };
     }

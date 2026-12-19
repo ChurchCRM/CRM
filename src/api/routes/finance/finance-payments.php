@@ -394,6 +394,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *             @OA\Property(property="fyId", type="integer", example=29),
      *             @OA\Property(property="method", type="string", example="CHECK"),
      *             @OA\Property(property="checkNo", type="string", nullable=true, example="1234"),
+     *             @OA\Property(property="transferReference", type="string", nullable=true, maxLength=255),
      *             @OA\Property(property="depositId", type="integer", nullable=true, example=5),
      *             @OA\Property(property="pledgeOrPayment", type="string", enum={"Pledge","Payment"}, example="Payment"),
      *             @OA\Property(property="schedule", type="string", nullable=true, example="Monthly"),
@@ -483,7 +484,8 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *             @OA\Property(property="Date", type="string", format="date", description="Pledge/payment date", example="2025-01-15"),
      *             @OA\Property(property="FYID", type="integer", description="Fiscal year ID", example=29),
      *             @OA\Property(property="type", type="string", enum={"Pledge","Payment"}, description="Record type", example="Payment"),
-     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT"}, description="Payment method", example="CHECK"),
+     *             @OA\Property(property="transferReference", type="string", nullable=true, maxLength=255),
+     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER"}, description="Payment method", example="CHECK"),
      *             @OA\Property(property="iCheckNo", type="string", nullable=true, description="Check number (conditionally required when iMethod=CHECK; see bRequireCheckNumber system setting)", example="1234"),
      *             @OA\Property(property="DepositID", type="integer", nullable=true, description="Deposit slip ID (for Payments)", example=5),
      *             @OA\Property(property="schedule", type="string", nullable=true, description="Payment schedule (for Pledges)", example="Monthly"),
@@ -569,7 +571,8 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *             @OA\Property(property="Date", type="string", format="date", description="Pledge/payment date", example="2025-01-15"),
      *             @OA\Property(property="FYID", type="integer", description="Fiscal year ID", example=29),
      *             @OA\Property(property="type", type="string", enum={"Pledge","Payment"}, description="Record type", example="Payment"),
-     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT"}, description="Payment method", example="CHECK"),
+     *             @OA\Property(property="transferReference", type="string", nullable=true, maxLength=255),
+     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER"}, description="Payment method", example="CHECK"),
      *             @OA\Property(property="FundSplit", type="string", description="JSON-encoded array of fund allocations")
      *         )
      *     ),

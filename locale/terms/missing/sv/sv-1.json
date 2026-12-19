@@ -1,4 +1,9 @@
 {
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "",
-  "They are skipped unless you select them and update the preview.": ""
+  "They are skipped unless you select them and update the preview.": "",
+  "Bank Transfer": "",
+  "Transfer Reference": "",
+  "Transfer reference must be 255 characters or fewer.": "",
+  "Check Number / Transfer Reference": "",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": ""
 }

@@ -65,6 +65,35 @@ describe("Treasurer records checks without check numbers", () => {
         });
     });
 
+    it("records and edits an optional bank transfer reference with check numbers required", () => {
+        cy.setSystemConfig("bRequireCheckNumber", "1");
+        cy.intercept("POST", "**/api/payments/pledges").as("saveTransfer");
+        cy.visit(`/finance/pledge/new?type=Payment&depositId=${depositId}&familyId=${familyId}`);
+        cy.get("#Method").select("TRANSFER");
+        cy.get("#CheckNo").should("not.be.visible");
+        cy.get("#TransferReference").should("be.visible").type("SEPA-ABC-001");
+        cy.get(".fund-select").first().select(1);
+        cy.get(".fund-amount").first().clear().type("31");
+        cy.get("#savePledgeBtn").click();
+        cy.wait("@saveTransfer").its("response.statusCode").should("eq", 200);
+        cy.request(`/api/deposits/${depositId}/payments`).then(({ body }) => {
+            const payment = body.find((row) => row.Method === "TRANSFER");
+            expect(payment.TransferReference).to.eq("SEPA-ABC-001");
+            expect(payment.CheckNo).to.eq(null);
+            cy.request(`/finance/reports/deposits/download?deposit=${depositId}&method[]=TRANSFER&output=csv`)
+                .its("body").should("include", "SEPA-ABC-001");
+            cy.visit(`/finance/pledge/${encodeURIComponent(payment.GroupKey)}/edit`);
+            cy.get("#Method").should("have.value", "TRANSFER");
+            cy.get("#TransferReference").should("have.value", "SEPA-ABC-001").clear();
+            cy.intercept("PUT", "**/api/payments/*").as("editTransfer");
+            cy.get("#savePledgeBtn").click();
+            cy.wait("@editTransfer").its("response.statusCode").should("eq", 200);
+            cy.request(`/api/deposits/${depositId}/payments`).its("body").then((rows) => {
+                expect(rows.find((row) => row.GroupKey === payment.GroupKey).TransferReference).to.eq(null);
+            });
+        });
+    });
+
     it("still rejects a real check number the family already used", () => {
         cy.setSystemConfig("bRequireCheckNumber", "0");
         const checkNumber = String(Math.floor(Math.random() * 90000000) + 10000000);

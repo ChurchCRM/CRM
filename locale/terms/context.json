@@ -1,8 +1,27 @@
 {
+  "Bank Transfer": [
+    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:199",
+    "src/ChurchCRM/Service/AdvancedDepositService.php:280",
+    "src/ChurchCRM/Service/PledgeReminderService.php:252"
+  ],
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:35"
+  ],
+  "Check Number / Transfer Reference": [
+    "webpack/finance-deposit-editor.js:64"
+  ],
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": [
     "src/admin/views/finance-import.php:392"
   ],
   "They are skipped unless you select them and update the preview.": [
     "src/admin/views/finance-import.php:392"
+  ],
+  "Transfer Reference": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:156",
+    "src/finance/views/pledges/detail.php:122",
+    "src/finance/views/pledges/editor.php:157"
+  ],
+  "Transfer reference must be 255 characters or fewer.": [
+    "src/ChurchCRM/Service/PledgeWriter.php:321"
   ]
 }

@@ -79,6 +79,7 @@ class FinanceAuditService
             'lastInstallment'   => $row->getLastInstallment('Y-m-d'),
             'method'        => $row->getMethod(),
             'checkNo'       => $row->getCheckNo(),
+            'transferReference' => $row->getTransferReference(),
             'depositId'     => $row->getDepId() ? (int) $row->getDepId() : null,
             'comment'       => $row->getComment(),
         ];

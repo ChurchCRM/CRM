@@ -17,7 +17,7 @@ final class FinanceHistoryPresenter
 {
     private const FIELDS = [
         'amount', 'date', 'fyId', 'schedule', 'installmentAmount', 'firstInstallment', 'lastInstallment',
-        'method', 'checkNo', 'familyId', 'personId', 'depositId', 'nonDeductible', 'comment',
+        'method', 'checkNo', 'transferReference', 'familyId', 'personId', 'depositId', 'nonDeductible', 'comment',
     ];
 
     /** @var array<int, string> */
@@ -153,6 +153,7 @@ final class FinanceHistoryPresenter
             'lastInstallment'   => gettext('Last installment on or before'),
             'method'            => gettext('Method'),
             'checkNo'           => gettext('Check #'),
+            'transferReference' => gettext('Transfer Reference'),
             'familyId'          => gettext('Family'),
             'personId'          => gettext('Given by'),
             'depositId'         => gettext('Deposit'),
@@ -186,6 +187,7 @@ final class FinanceHistoryPresenter
             'CASH'       => gettext('Cash'),
             'CREDITCARD' => gettext('Credit Card'),
             'BANKDRAFT'  => gettext('Bank Draft'),
+            'TRANSFER'   => gettext('Bank Transfer'),
             default      => $method,
         };
     }
