@@ -335,7 +335,6 @@
   "Change Role": "Ndrysho rolin",
   "Update Properties": "Përditëso karakteristikat",
   "Assign New Group": "Cakto grup të ri",
-  "NonDeductible amount can't be greater than total amount.": "Shuma pazbritshme nuk mund të jetë më i madh se shuma e përgjithshme.",
   "At least one fund must have a non-zero amount.": "Së paku një fond duhet të ketë një sasi jo-zero.",
   "Must specify non-zero check number": "Duhet të specifikoni një numër çeku jo zero",
   "Check number not valid for 'CASH' payment": "Numri i çekut nuk është i vlefshëm për pagesë me 'PARA NË DORË'",

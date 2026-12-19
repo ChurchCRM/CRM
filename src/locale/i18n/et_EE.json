@@ -335,7 +335,6 @@
   "Change Role": "Muuda rolli",
   "Update Properties": "Värskenda atribuute",
   "Assign New Group": "Määra uus rühm",
-  "NonDeductible amount can't be greater than total amount.": "Mahaarvatud summa ei saa olla suurem kui kogusumma.",
   "At least one fund must have a non-zero amount.": "Vähemalt ühel fondil peab olema nullist erinev summa.",
   "Must specify non-zero check number": "Tšeki number peab olema nullist erinev",
   "Check number not valid for 'CASH' payment": "Tšeki number ei kehti 'CASH' makse korral",

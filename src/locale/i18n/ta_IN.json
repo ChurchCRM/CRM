@@ -335,7 +335,6 @@
   "Change Role": "வேலையை/பாத்திரத்தை மாற்றவும்",
   "Update Properties": "பண்புகளை புதுப்பிக்கவும்",
   "Assign New Group": "புதிய குழுவை ஒதுக்கவும்",
-  "NonDeductible amount can't be greater than total amount.": "கழிக்க முடியாத தொகை மொத்த தொகையை விட அதிகமாக இருக்கக்கூடாது.",
   "At least one fund must have a non-zero amount.": "குறைந்தபட்சம் ஒரு நிதியில்/ஃபண்டில் பூஜ்ஜியம் அல்லாத தொகை இருக்க வேண்டும்.",
   "Must specify non-zero check number": "பூஜ்ஜியம் அல்லாத காசோலை எண்ணைக் குறிப்பிட வேண்டும்",
   "Check number not valid for 'CASH' payment": "'பணம்' கட்டணத்திற்கு காசோலை எண் செல்லாது",

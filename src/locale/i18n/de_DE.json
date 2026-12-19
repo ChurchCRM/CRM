@@ -335,7 +335,6 @@
   "Change Role": "Rolle ändern",
   "Update Properties": "Eigenschaften aktualisieren",
   "Assign New Group": "Neue Gruppe zuweisen",
-  "NonDeductible amount can't be greater than total amount.": "Nicht abzugsfähiger Betrag kann nicht größer als der Gesamtbetrag sein.",
   "At least one fund must have a non-zero amount.": "Mindestens ein Betrag in einem der Gelder darf nicht Null sein. ",
   "Must specify non-zero check number": "Sie müssen eine Schecknummer ungleich null angeben",
   "Check number not valid for 'CASH' payment": "Schecknummer ist bei Barzahlung nicht gültig",

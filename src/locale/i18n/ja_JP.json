@@ -335,7 +335,6 @@
   "Change Role": "役割を変更",
   "Update Properties": "プロパティを更新",
   "Assign New Group": "新しいグループを割り当て",
-  "NonDeductible amount can't be greater than total amount.": "控除対象外金額を合計金額より大きくすることはできません。",
   "At least one fund must have a non-zero amount.": "少なくとも1つの基金にゼロ以外の金額を入力する必要があります。",
   "Must specify non-zero check number": "ゼロ以外の小切手番号を指定してください",
   "Check number not valid for 'CASH' payment": "「現金」支払いの場合、小切手番号は無効です",

@@ -335,7 +335,6 @@
   "Change Role": "Vaihda rooli",
   "Update Properties": "Päivitä ominaisuudet",
   "Assign New Group": "Määritä uusi ryhmä",
-  "NonDeductible amount can't be greater than total amount.": "Vähennyskelvoton summa ei voi olla suurempi kuin kokonaissumma.",
   "At least one fund must have a non-zero amount.": "Vähintään yhdellä rahastolla on oltava nollaa suurempi summa.",
   "Must specify non-zero check number": "Shekin numeron on oltava muu kuin nolla",
   "Check number not valid for 'CASH' payment": "Shekin numero ei kelpaa käteismaksuun",

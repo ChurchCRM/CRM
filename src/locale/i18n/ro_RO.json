@@ -335,7 +335,6 @@
   "Change Role": "Schimbă rol",
   "Update Properties": "Actualizează proprietăți",
   "Assign New Group": "Alocă grup nou",
-  "NonDeductible amount can't be greater than total amount.": "Suma nedeductibile nu poate fi mai mare decât suma totală.",
   "At least one fund must have a non-zero amount.": "Cel puțin un fond trebuie să aibă o valoare non-zero.",
   "Must specify non-zero check number": "Trebuie să specificați un număr de cec diferit de zero",
   "Check number not valid for 'CASH' payment": "Numărul cecului nu este valabil pentru plata în numerar",

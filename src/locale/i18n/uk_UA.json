@@ -335,7 +335,6 @@
   "Change Role": "Зміна ролі",
   "Update Properties": "Властивості оновлення",
   "Assign New Group": "Призначити нову групу",
-  "NonDeductible amount can't be greater than total amount.": "Сума, що не підлягає відшкодуванню, не може бути більшою за загальну суму.",
   "At least one fund must have a non-zero amount.": "Принаймні один фонд повинен мати ненульову суму.",
   "Must specify non-zero check number": "Потрібно вказати ненульовий номер чека",
   "Check number not valid for 'CASH' payment": "Номер чека недійсний для оплати \"ГОТОВИМИ\"",
