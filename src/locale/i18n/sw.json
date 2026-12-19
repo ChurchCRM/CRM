@@ -335,7 +335,6 @@
   "Change Role": "Badilisha Wajibu",
   "Update Properties": "Sasisha Sifa",
   "Assign New Group": "Agiza Kikundi Kipya",
-  "NonDeductible amount can't be greater than total amount.": "Kiasi kisichoweza kukatwa hakiwezi kuwa kikubwa kuliko jumla ya kiasi.",
   "At least one fund must have a non-zero amount.": "Angalau mfuko mmoja lazima uwe na kiasi kisicho sifuri.",
   "Must specify non-zero check number": "Lazima ubainishe nambari ya cheki isiyo sifuri",
   "Check number not valid for 'CASH' payment": "Nambari ya hundi si halali kwa malipo ya 'PESA'",
@@ -8012,5 +8011,7 @@
   "%s Payment": "Malipo ya %s",
   "Check %1$s on Deposit %2$s": "Hundi %1$s kwenye Amana %2$s",
   "Check %s": "Hundi %s",
-  "fundraisers that use these funds (%s)": "harambee zinazotumia fedha hizi (%s)"
+  "fundraisers that use these funds (%s)": "harambee zinazotumia fedha hizi (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Kiasi kisichokatwa lazima kiwe kati ya 0 na kiasi cha mfuko.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} kwa {{year}}: zawadi moja tarehe {{from}}"
 }

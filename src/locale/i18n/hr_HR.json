@@ -335,7 +335,6 @@
   "Change Role": "Promijeni ulogu",
   "Update Properties": "Ažuriraj svojstva",
   "Assign New Group": "Dodijeli novu skupinu",
-  "NonDeductible amount can't be greater than total amount.": "Neodbatljivi iznos ne može biti veći od ukupnog iznosa.",
   "At least one fund must have a non-zero amount.": "Barem jedan fond mora imati nenulti iznos.",
   "Must specify non-zero check number": "Mora se navesti nenulti broj čeka",
   "Check number not valid for 'CASH' payment": "Broj čeka nije valjan za plaćanje 'GOTOVINOM'",
@@ -8056,5 +8055,7 @@
   "%s Payment": "Plaćanje od %s",
   "Check %1$s on Deposit %2$s": "Ček %1$s na uplati %2$s",
   "Check %s": "Ček %s",
-  "fundraisers that use these funds (%s)": "akcije prikupljanja sredstava koje koriste ta sredstva (%s)"
+  "fundraisers that use these funds (%s)": "akcije prikupljanja sredstava koje koriste ta sredstva (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Neodbitni iznos mora biti između 0 i iznosa fonda.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} za {{year}}: jedan dar dana {{from}}"
 }

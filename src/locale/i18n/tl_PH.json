@@ -335,7 +335,6 @@
   "Change Role": "Baguhin ang Papel",
   "Update Properties": "I-update ang mga Katangian",
   "Assign New Group": "Italaga ang Bagong Grupo",
-  "NonDeductible amount can't be greater than total amount.": "Ang halagang Hindi Mababawas ay hindi maaaring mas malaki kaysa sa kabuuang halaga.",
   "At least one fund must have a non-zero amount.": "Ang kahit isang pondo ay dapat may halagang hindi zero.",
   "Must specify non-zero check number": "Kailangan tukuyin ang hindi zero na numero ng tseke",
   "Check number not valid for 'CASH' payment": "Ang numero ng tseke ay hindi wasto para sa pagbabayad na 'CASH'",
@@ -8012,5 +8011,7 @@
   "%s Payment": "Bayad na %s",
   "Check %1$s on Deposit %2$s": "Tseke %1$s sa Deposito %2$s",
   "Check %s": "Tseke %s",
-  "fundraisers that use these funds (%s)": "mga fundraiser na gumagamit ng mga pondong ito (%s)"
+  "fundraisers that use these funds (%s)": "mga fundraiser na gumagamit ng mga pondong ito (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Ang halagang hindi mababawas ay dapat nasa pagitan ng 0 at ng halaga ng pondo.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} para sa {{year}}: isang regalo noong {{from}}"
 }

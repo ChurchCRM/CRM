@@ -335,7 +335,6 @@
   "Change Role": "Зміна ролі",
   "Update Properties": "Властивості оновлення",
   "Assign New Group": "Призначити нову групу",
-  "NonDeductible amount can't be greater than total amount.": "Сума, що не підлягає відшкодуванню, не може бути більшою за загальну суму.",
   "At least one fund must have a non-zero amount.": "Принаймні один фонд повинен мати ненульову суму.",
   "Must specify non-zero check number": "Потрібно вказати ненульовий номер чека",
   "Check number not valid for 'CASH' payment": "Номер чека недійсний для оплати \"ГОТОВИМИ\"",
@@ -8100,5 +8099,7 @@
   "%s Payment": "Платіж %s",
   "Check %1$s on Deposit %2$s": "Чек %1$s за депозитом %2$s",
   "Check %s": "Чек %s",
-  "fundraisers that use these funds (%s)": "збори коштів, які використовують ці кошти (%s)"
+  "fundraisers that use these funds (%s)": "збори коштів, які використовують ці кошти (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Сума без відрахування повинна бути в межах від 0 до суми фонду.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} за {{year}}: одне пожертвування від {{from}}"
 }

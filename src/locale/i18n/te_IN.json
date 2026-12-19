@@ -335,7 +335,6 @@
   "Change Role": "పాత్రను మార్చండి",
   "Update Properties": "గుణాలను అప్‌డేట్ చేయండి",
   "Assign New Group": "కొత్త గ్రూప్‌ను కేటాయించండి",
-  "NonDeductible amount can't be greater than total amount.": "తగ్గింపు పొందని మొత్తం మొత్తం మొత్తం కంటే ఎక్కువ ఉండకూడదు.",
   "At least one fund must have a non-zero amount.": "కనీసం ఒక ఫండ్‌కు సున్నా కాని మొత్తం ఉండాలి.",
   "Must specify non-zero check number": "సున్నా కాని చెక్ నంబర్‌ను నిర్దేశించాలి",
   "Check number not valid for 'CASH' payment": "'CASH' చెల్లింపుకు చెక్ నంబర్ చెల్లదు",
@@ -8012,5 +8011,7 @@
   "%s Payment": "%s చెల్లింపు",
   "Check %1$s on Deposit %2$s": "డిపాజిట్ %2$s పై చెక్ %1$s",
   "Check %s": "చెక్ %s",
-  "fundraisers that use these funds (%s)": "ఈ నిధులను ఉపయోగించే నిధుల సేకరణలు (%s)"
+  "fundraisers that use these funds (%s)": "ఈ నిధులను ఉపయోగించే నిధుల సేకరణలు (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "తీసివేయబడని మొత్తం 0 మరియు నిధి మొత్తం మధ్య ఉండాలి.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} కోసం {{total}}: {{from}} నాడు ఒక కానుక"
 }

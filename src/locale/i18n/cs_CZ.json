@@ -335,7 +335,6 @@
   "Change Role": "Změnit roli",
   "Update Properties": "Aktualizovat vlastnosti",
   "Assign New Group": "Přiřadit novou skupinu",
-  "NonDeductible amount can't be greater than total amount.": "Neodečitatelná částka nesmí být vyšší než celková částka.",
   "At least one fund must have a non-zero amount.": "Alespoň jeden fond musí mít nenulovou částku.",
   "Must specify non-zero check number": "Musí být uvedeno nenulové číslo šeku",
   "Check number not valid for 'CASH' payment": "Číslo šeku není platné pro platbu \"CASH\"",
@@ -8056,5 +8055,7 @@
   "%s Payment": "Platba %s",
   "Check %1$s on Deposit %2$s": "Šek %1$s u vkladu %2$s",
   "Check %s": "Šek %s",
-  "fundraisers that use these funds (%s)": "sbírky, které používají tyto prostředky (%s)"
+  "fundraisers that use these funds (%s)": "sbírky, které používají tyto prostředky (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Daňově neodčitatelná částka musí být mezi 0 a částkou fondu.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} za {{year}}: jeden dar dne {{from}}"
 }

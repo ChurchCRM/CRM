@@ -335,7 +335,6 @@
   "Change Role": "تغيير دور",
   "Update Properties": "خصائص التحديث",
   "Assign New Group": "تعيين مجموعة جديدة",
-  "NonDeductible amount can't be greater than total amount.": "كمية NonDeductible لا يمكن أن يكون أكبر من المبلغ الإجمالي.",
   "At least one fund must have a non-zero amount.": "يجب أن يكون صندوق واحد على الأقل كمية غير صفرية.",
   "Must specify non-zero check number": "يجب تحديد رقم شيك غير صفري",
   "Check number not valid for 'CASH' payment": "رقم الشيك غير صالح للدفع 'نقدًا'",
@@ -8188,5 +8187,7 @@
   "%s Payment": "دفعة %s",
   "Check %1$s on Deposit %2$s": "شيك %1$s على الإيداع %2$s",
   "Check %s": "شيك %s",
-  "fundraisers that use these funds (%s)": "حملات جمع التبرعات التي تستخدم هذه الأموال (%s)"
+  "fundraisers that use these funds (%s)": "حملات جمع التبرعات التي تستخدم هذه الأموال (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "يجب أن يكون المبلغ غير القابل للخصم بين 0 ومبلغ الصندوق.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} لعام {{year}}: عطية واحدة في {{from}}"
 }

@@ -335,7 +335,6 @@
   "Change Role": "भूमिका बदलें",
   "Update Properties": "गुण अपडेट करें",
   "Assign New Group": "नया समूह सौंपें",
-  "NonDeductible amount can't be greater than total amount.": "गैर-कटौती योग्य राशि कुल राशि से अधिक नहीं हो सकती।",
   "At least one fund must have a non-zero amount.": "कम से कम एक निधि में गैर-शून्य राशि होनी चाहिए।",
   "Must specify non-zero check number": "गैर-शून्य चेक संख्या निर्दिष्ट करना आवश्यक है",
   "Check number not valid for 'CASH' payment": "'नकद' भुगतान के लिए चेक संख्या मान्य नहीं है",
@@ -8012,5 +8011,7 @@
   "%s Payment": "%s भुगतान",
   "Check %1$s on Deposit %2$s": "%2$s जमा पर चेक %1$s",
   "Check %s": "चेक %s",
-  "fundraisers that use these funds (%s)": "धन-संग्रह जो इन निधियों का उपयोग करते हैं (%s)"
+  "fundraisers that use these funds (%s)": "धन-संग्रह जो इन निधियों का उपयोग करते हैं (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "गैर-कटौती योग्य राशि 0 और निधि राशि के बीच होनी चाहिए।",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} के लिए {{total}}: {{from}} को एक दान"
 }

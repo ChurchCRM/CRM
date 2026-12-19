@@ -335,7 +335,6 @@
   "Change Role": "שנה תפקיד",
   "Update Properties": "עדכן מאפיינים",
   "Assign New Group": "שייך לקבוצה חדשה",
-  "NonDeductible amount can't be greater than total amount.": "סכום שאינו ניתן לניכוי לא יכול להיות גדול מהסכום הכולל.",
   "At least one fund must have a non-zero amount.": "לפחות קרן אחת חייבת להיות עם סכום שאינו אפס.",
   "Must specify non-zero check number": "חייבים לציין מספר צ'ק שאינו אפס",
   "Check number not valid for 'CASH' payment": "מספר צ'ק לא תקף עבור תשלום 'מזומן'",
@@ -8012,5 +8011,7 @@
   "%s Payment": "תשלום של %s",
   "Check %1$s on Deposit %2$s": "צ'ק %1$s בהפקדה %2$s",
   "Check %s": "צ'ק %s",
-  "fundraisers that use these funds (%s)": "גיוסי כספים שמשתמשים בכספים אלה (%s)"
+  "fundraisers that use these funds (%s)": "גיוסי כספים שמשתמשים בכספים אלה (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "הסכום שאינו ניתן לניכוי חייב להיות בין 0 לסכום הקרן.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} לשנת {{year}}: מתנה אחת בתאריך {{from}}"
 }

@@ -208,6 +208,8 @@ class   SystemConfig
             'sGivingStatementOpening'               => new ConfigItem('sGivingStatementOpening', 'text', self::STATEMENT_OPENING, gettext('Printed first on the giving statement, followed by the date range.'), '', '', false),
             'sGivingStatementClosing'               => new ConfigItem('sGivingStatementClosing', 'text', self::STATEMENT_CLOSING, gettext('Thank-you paragraph of the giving statement.'), '', '', false),
             'sGivingStatementQuestions'             => new ConfigItem('sGivingStatementQuestions', 'text', self::STATEMENT_QUESTIONS, gettext('Paragraph inviting questions in the giving statement.'), '', '', false),
+            'sGivingStatementTerms'                 => new ConfigItem('sGivingStatementTerms', 'text', '', gettext('Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.'), '', '', false),
+
             'sCharityLegalName' => new ConfigItem('sCharityLegalName', 'text', '', gettext('Charity Legal Name')),
             'sCharityRegisteredAddress' => new ConfigItem('sCharityRegisteredAddress', 'text', '', gettext('Charity Registered Address')),
             'sCharityRegistrationNumber' => new ConfigItem('sCharityRegistrationNumber', 'text', '', gettext('Charity Registration Number')),

@@ -335,7 +335,6 @@
   "Change Role": "Verander rol",
   "Update Properties": "Eienskappe op te dateer",
   "Assign New Group": "Ken nuwe groep toe",
-  "NonDeductible amount can't be greater than total amount.": "Nie-aftrekbare bedrag mag nie groter wees as die totale bedrag nie.",
   "At least one fund must have a non-zero amount.": "Ten minste een fonds moet 'n nie-nul bedrag hê.",
   "Must specify non-zero check number": "Moet 'n tjeknommer van nie-nul spesifiseer",
   "Check number not valid for 'CASH' payment": "Tjeknommer is nie geldig vir 'CASH'-betaling nie",
@@ -8012,5 +8011,7 @@
   "%s Payment": "%s Betaling",
   "Check %1$s on Deposit %2$s": "Tjek %1$s op Deposito %2$s",
   "Check %s": "Tjek %s",
-  "fundraisers that use these funds (%s)": "fondsinsamelings wat hierdie fondse gebruik (%s)"
+  "fundraisers that use these funds (%s)": "fondsinsamelings wat hierdie fondse gebruik (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Die nie-aftrekbare bedrag moet tussen 0 en die fondsbedrag wees.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} vir {{year}}: een gawe op {{from}}"
 }

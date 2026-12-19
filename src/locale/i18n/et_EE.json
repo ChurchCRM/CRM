@@ -335,7 +335,6 @@
   "Change Role": "Muuda rolli",
   "Update Properties": "Värskenda atribuute",
   "Assign New Group": "Määra uus rühm",
-  "NonDeductible amount can't be greater than total amount.": "Mahaarvatud summa ei saa olla suurem kui kogusumma.",
   "At least one fund must have a non-zero amount.": "Vähemalt ühel fondil peab olema nullist erinev summa.",
   "Must specify non-zero check number": "Tšeki number peab olema nullist erinev",
   "Check number not valid for 'CASH' payment": "Tšeki number ei kehti 'CASH' makse korral",
@@ -8012,5 +8011,7 @@
   "%s Payment": "Makse %s",
   "Check %1$s on Deposit %2$s": "Tšekk %1$s sissemaksel %2$s",
   "Check %s": "Tšekk %s",
-  "fundraisers that use these funds (%s)": "korjandused, mis kasutavad neid vahendeid (%s)"
+  "fundraisers that use these funds (%s)": "korjandused, mis kasutavad neid vahendeid (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Mitte-mahaarvatav summa peab olema vahemikus 0 kuni fondi summa.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} aastaks {{year}}: üks annetus kuupäeval {{from}}"
 }

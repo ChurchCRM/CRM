@@ -335,7 +335,6 @@
   "Change Role": "Thay đổi vai trò",
   "Update Properties": "Cập nhật thuộc tính",
   "Assign New Group": "Thêm thành viên vào Ban/Mục vụ",
-  "NonDeductible amount can't be greater than total amount.": "Số tiền không được khấu trừ không được lớn hơn tổng số tiền.",
   "At least one fund must have a non-zero amount.": "Ít nhất một quỹ phải có số tiền khác không.",
   "Must specify non-zero check number": "Phải nhập số séc khác 0",
   "Check number not valid for 'CASH' payment": "Số séc không hợp lệ để thanh toán bằng 'TIỀN MẶT'",
@@ -7968,5 +7967,7 @@
   "%s Payment": "Thanh toán %s",
   "Check %1$s on Deposit %2$s": "Séc %1$s trên khoản tiền gửi %2$s",
   "Check %s": "Séc %s",
-  "fundraisers that use these funds (%s)": "các đợt gây quỹ sử dụng các quỹ này (%s)"
+  "fundraisers that use these funds (%s)": "các đợt gây quỹ sử dụng các quỹ này (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Số tiền không được khấu trừ phải nằm trong khoảng từ 0 đến số tiền quỹ.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} cho {{year}}: một khoản quyên góp vào {{from}}"
 }

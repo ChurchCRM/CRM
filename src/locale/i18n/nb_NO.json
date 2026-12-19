@@ -335,7 +335,6 @@
   "Change Role": "Bytt rolle",
   "Update Properties": "Oppdater Egenskaper",
   "Assign New Group": "Angi Ny Gruppe",
-  "NonDeductible amount can't be greater than total amount.": "Nondeductible beløpet kan ikke være større enn totalbeløpet.",
   "At least one fund must have a non-zero amount.": "Minst ett fond må ha en ikke-null verdi.",
   "Must specify non-zero check number": "Må angi ikke-null sjekknummer",
   "Check number not valid for 'CASH' payment": "Sjekknummeret er ikke gyldig for kontantbetaling",
@@ -8012,5 +8011,7 @@
   "%s Payment": "Betaling på %s",
   "Check %1$s on Deposit %2$s": "Sjekk %1$s på innskudd %2$s",
   "Check %s": "Sjekk %s",
-  "fundraisers that use these funds (%s)": "innsamlinger som bruker disse midlene (%s)"
+  "fundraisers that use these funds (%s)": "innsamlinger som bruker disse midlene (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Ikke-fradragsberettiget beløp må være mellom 0 og fondsbeløpet.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} for {{year}}: én gave den {{from}}"
 }

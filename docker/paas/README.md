@@ -33,7 +33,7 @@ initializes ownership and Apache runs its workers as `www-data`.
 
 Use this mode for a fresh installation. To migrate an existing installation:
 
-1. Back up the database, configuration, photos, church logo, community plugins and receipt archive. Restore the database backup
+1. Back up the database, configuration, photos, church logo, tax signatures, community plugins and receipt archive. Restore the database backup
    into the destination MariaDB service, which has its own `/var/lib/mysql` disk.
 2. Restore `Config.php`, `Person/`, `Family/`, `church-logo.png`, `church-letterhead.png`, `TaxSignatures/`, `plugins/` and `receipts/` to `/var/lib/churchcrm` on the
    application disk with UID 33 ownership, including the restored contents.

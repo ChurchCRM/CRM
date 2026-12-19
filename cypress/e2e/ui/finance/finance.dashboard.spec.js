@@ -136,6 +136,45 @@ describe("Treasurer continues the open deposit from the dashboard", () => {
     });
 });
 
+describe("Treasurer resumes the selected deposit after signing back in (#12635)", () => {
+    const depositIds = [];
+    const dayOffset = (days) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+
+    after(() => {
+        cy.setupAdminSession();
+        depositIds.forEach((id) => cy.request("DELETE", `/api/deposits/${id}`));
+    });
+
+    it("names the older deposit in the current work card after a fresh sign-in", () => {
+        cy.setupFinanceOnlySession();
+        const create = (comment, date) => cy.request("POST", "/api/deposits", {
+            depositType: "Bank", depositComment: comment, depositDate: date,
+        }).then(({ body }) => {
+            depositIds.push(body.Id);
+            return body.Id;
+        });
+        create("Resume newer deposit", dayOffset(1));
+        create("Resume older deposit", dayOffset(20)).then((olderId) => {
+            cy.visit(`/finance/deposit/${olderId}`);
+
+            cy.visit("/session/end");
+            cy.clearCookies();
+            cy.visit("/session/begin");
+            cy.readEnv("finance.only.username").then((username) => cy.get("input[name=User]").type(username));
+            cy.readEnv("finance.only.password").then((password) => cy.get("input[name=Password]").type(`${password}{enter}`));
+            cy.expectStaffSignedIn();
+
+            cy.visit("/finance/");
+            cy.get("#current-work").within(() => {
+                cy.contains(new RegExp(`Open deposit #${olderId}\\b`));
+                cy.contains(new RegExp(`#${depositIds[0]}\\b`)).should("not.exist");
+                cy.contains("a", "Add Payment").should("have.attr", "href").and("include", `depositId=${olderId}`);
+                cy.contains("a", "Review and Close Deposit").should("have.attr", "href").and("include", `/finance/deposit/${olderId}`);
+            });
+        });
+    });
+});
+
 describe("Deposit chart shows one line per fund (#11471)", () => {
     const funds = [];
     const depositIds = [];

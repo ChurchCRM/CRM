@@ -335,7 +335,6 @@
   "Change Role": "வேலையை/பாத்திரத்தை மாற்றவும்",
   "Update Properties": "பண்புகளை புதுப்பிக்கவும்",
   "Assign New Group": "புதிய குழுவை ஒதுக்கவும்",
-  "NonDeductible amount can't be greater than total amount.": "கழிக்க முடியாத தொகை மொத்த தொகையை விட அதிகமாக இருக்கக்கூடாது.",
   "At least one fund must have a non-zero amount.": "குறைந்தபட்சம் ஒரு நிதியில்/ஃபண்டில் பூஜ்ஜியம் அல்லாத தொகை இருக்க வேண்டும்.",
   "Must specify non-zero check number": "பூஜ்ஜியம் அல்லாத காசோலை எண்ணைக் குறிப்பிட வேண்டும்",
   "Check number not valid for 'CASH' payment": "'பணம்' கட்டணத்திற்கு காசோலை எண் செல்லாது",
@@ -8012,5 +8011,7 @@
   "%s Payment": "%s பணம் செலுத்துதல்",
   "Check %1$s on Deposit %2$s": "வைப்பு %2$s இல் காசோலை %1$s",
   "Check %s": "காசோலை %s",
-  "fundraisers that use these funds (%s)": "இந்த நிதிகளைப் பயன்படுத்தும் நிதி திரட்டல்கள் (%s)"
+  "fundraisers that use these funds (%s)": "இந்த நிதிகளைப் பயன்படுத்தும் நிதி திரட்டல்கள் (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "கழிக்க இயலாத தொகை 0 மற்றும் நிதி தொகைக்கு இடையில் இருக்க வேண்டும்.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} க்கு {{total}}: {{from}} அன்று ஒரு கொடை"
 }

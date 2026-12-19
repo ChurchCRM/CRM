@@ -335,7 +335,6 @@
   "Change Role": "Ndrysho rolin",
   "Update Properties": "Përditëso karakteristikat",
   "Assign New Group": "Cakto grup të ri",
-  "NonDeductible amount can't be greater than total amount.": "Shuma pazbritshme nuk mund të jetë më i madh se shuma e përgjithshme.",
   "At least one fund must have a non-zero amount.": "Së paku një fond duhet të ketë një sasi jo-zero.",
   "Must specify non-zero check number": "Duhet të specifikoni një numër çeku jo zero",
   "Check number not valid for 'CASH' payment": "Numri i çekut nuk është i vlefshëm për pagesë me 'PARA NË DORË'",
@@ -8012,5 +8011,7 @@
   "%s Payment": "Pagesë prej %s",
   "Check %1$s on Deposit %2$s": "Çek %1$s në depozitën %2$s",
   "Check %s": "Çek %s",
-  "fundraisers that use these funds (%s)": "mbledhje fondesh që përdorin këto fonde (%s)"
+  "fundraisers that use these funds (%s)": "mbledhje fondesh që përdorin këto fonde (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Shuma jo e zbritshme duhet të jetë midis 0 dhe shumës së fondit.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} për {{year}}: një dhuratë më {{from}}"
 }
