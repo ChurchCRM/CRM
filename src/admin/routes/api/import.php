@@ -1318,6 +1318,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $locked = true;
             $con->beginTransaction();
             $transaction = true;
+            EnvelopeService::lockEnvelopeSettings($con);
 
             $people = new ImportPersonMatcher($con, withContacts: true);
             $duplicates = csvDuplicateReview($csv, $mapping, $people);

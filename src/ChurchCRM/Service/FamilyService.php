@@ -612,7 +612,10 @@ class FamilyService
             $turnedOff = Propel::disableInstancePooling();
             $connection->beginTransaction();
             try {
-                EnvelopeService::guardFamily($isNew ? 0 : (int) $family->getId(), $envelope, $connection);
+                EnvelopeService::lockEnvelopeSettings($connection);
+                if (EnvelopeService::personEnvelopesEnabled()) {
+                    EnvelopeService::guardFamily($isNew ? 0 : (int) $family->getId(), $envelope, $connection);
+                }
                 $family->save($connection);
                 $connection->commit();
                 $family->reload(false, $connection);
@@ -625,6 +628,23 @@ class FamilyService
                 if ($turnedOff) {
                     Propel::enableInstancePooling();
                 }
+            }
+        } elseif ($editor->isFinanceEnabled() && $envelope !== $previousEnvelope) {
+            $connection = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+            $connection->beginTransaction();
+            try {
+                EnvelopeService::lockEnvelopeSettings($connection);
+                if (EnvelopeService::personEnvelopesEnabled() && $envelope > 0) {
+                    EnvelopeService::guardFamily($isNew ? 0 : (int) $family->getId(), $envelope, $connection);
+                }
+                $family->save($connection);
+                $connection->commit();
+                $family->reload(false, $connection);
+            } catch (\Throwable $e) {
+                if ($connection->inTransaction()) {
+                    $connection->rollBack();
+                }
+                throw $e;
             }
         } else {
             $family->save();

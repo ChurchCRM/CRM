@@ -344,14 +344,8 @@ function envelopeManagerSaveInput(array &$input): ?string
         return null;
     }
 
-    if (($input['envelopeForm'] ?? '') !== '1') {
-        return null;
-    }
-    $expected = InputUtils::filterInt($input['envelopeRowCount'] ?? -1);
-    $families = is_array($input['envelopes'] ?? null) ? count($input['envelopes']) : 0;
-    $people = is_array($input['personEnvelopes'] ?? null) ? count($input['personEnvelopes']) : 0;
-    if ($expected < 0 || $families + $people !== $expected) {
-        return $incomplete;
+    if (EnvelopeService::unpackedEnvelopeForm($input)) {
+        return gettext('Saving envelope numbers needs JavaScript. Reload the page and try again.');
     }
 
     return null;

@@ -3,6 +3,8 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\Config;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -30,6 +32,55 @@ class EnvelopeService
     {
         return SystemConfig::getBooleanValue('bUseDonationEnvelopes')
             && SystemConfig::getBooleanValue('bPersonEnvelopeNumbers');
+    }
+
+    /**
+     * Serializes envelope writes with turning person envelopes on or off.
+     * Lock person envelopes first, then donation envelopes, in every caller.
+     */
+    public static function lockEnvelopeSettings(ConnectionInterface $connection): void
+    {
+        foreach (['bPersonEnvelopeNumbers', 'bUseDonationEnvelopes'] as $name) {
+            $row = ConfigQuery::create()->filterByName($name)->lockForUpdate()->findOne($connection);
+            if ($row === null) {
+                $row = new Config();
+                $row->setName($name);
+                $row->setValue(SystemConfig::getValue($name));
+                $row->save($connection);
+                ConfigQuery::create()->filterByName($name)->lockForUpdate()->findOne($connection);
+            }
+            $item = SystemConfig::getConfigItem($name);
+            $fresh = ConfigQuery::create()->filterByName($name)->findOne($connection);
+            if ($item !== null && $fresh !== null) {
+                $item->setDBConfigObject($fresh);
+            }
+        }
+    }
+
+    /** A missing holder is never the same as envelope 0. */
+    public static function lockedHolderIsCurrent(bool $exists, ?int $stored, ?int $original): bool
+    {
+        if (!$exists) {
+            return false;
+        }
+        if ($original === null) {
+            return true;
+        }
+
+        return (int) ($stored ?? 0) === $original;
+    }
+
+    public static function envelopeEditIsStale(int $stored, int $original, int $submitted): bool
+    {
+        return $submitted !== $original && $stored !== $original;
+    }
+
+    /** @param array<string, mixed> $input */
+    public static function unpackedEnvelopeForm(array $input): bool
+    {
+        $payload = $input['envelopePayload'] ?? '';
+
+        return ($input['envelopeForm'] ?? '') === '1' && (!is_string($payload) || $payload === '');
     }
 
     /**
@@ -446,8 +497,10 @@ class EnvelopeService
         $turnedOff = Propel::disableInstancePooling();
         $connection->beginTransaction();
         try {
+            self::lockEnvelopeSettings($connection);
+            $check = $check || self::personEnvelopesEnabled();
             self::lockHolders($personEnvelopes, $familyEnvelopes, $connection);
-            self::rejectStaleRows($personOriginals, $familyOriginals, $connection);
+            self::rejectStaleRows($personEnvelopes, $familyEnvelopes, $personOriginals, $familyOriginals, $connection);
             $conflicts = $check
                 ? self::crossConflicts($personEnvelopes, $familyEnvelopes, $connection)
                 : ['people' => [], 'families' => []];
@@ -477,18 +530,28 @@ class EnvelopeService
      * @param array<int, int> $personOriginals
      * @param array<int, int> $familyOriginals
      */
-    private static function rejectStaleRows(array $personOriginals, array $familyOriginals, ConnectionInterface $connection): void
+    /**
+     * @param array<int, int>      $personEnvelopes
+     * @param array<int, int>|null $familyEnvelopes
+     * @param array<int, int>      $personOriginals
+     * @param array<int, int>      $familyOriginals
+     */
+    private static function rejectStaleRows(array $personEnvelopes, ?array $familyEnvelopes, array $personOriginals, array $familyOriginals, ConnectionInterface $connection): void
     {
-        foreach ($familyOriginals as $id => $original) {
-            $stored = FamilyQuery::create()->filterById((int) $id)->lockForUpdate()->select(['Envelope'])->findOne($connection);
-            if ($stored === null || (int) $stored !== (int) $original) {
-                throw new \InvalidArgumentException(gettext('An envelope number on this page changed since it was loaded. Nothing was saved.'));
+        $message = gettext('An envelope number on this page changed since it was loaded. Nothing was saved.');
+        foreach ($familyEnvelopes ?? [] as $id => $envelope) {
+            $row = FamilyQuery::create()->filterById((int) $id)->lockForUpdate()->select(['Id', 'Envelope'])->findOne($connection);
+            $original = array_key_exists((int) $id, $familyOriginals) ? (int) $familyOriginals[(int) $id] : null;
+            if (!self::lockedHolderIsCurrent($row !== null, $row === null ? null : (int) $row['Envelope'], $original)) {
+                throw new \InvalidArgumentException($message);
             }
         }
-        foreach ($personOriginals as $id => $original) {
-            $stored = PersonQuery::create()->filterById((int) $id)->lockForUpdate()->select(['Envelope'])->findOne($connection);
-            if ((int) ($stored ?? 0) !== (int) $original) {
-                throw new \InvalidArgumentException(gettext('An envelope number on this page changed since it was loaded. Nothing was saved.'));
+        foreach ($personEnvelopes as $id => $envelope) {
+            $row = PersonQuery::create()->filterById((int) $id)->lockForUpdate()->select(['Id', 'Envelope'])->findOne($connection);
+            $original = array_key_exists((int) $id, $personOriginals) ? (int) $personOriginals[(int) $id] : null;
+            $stored = $row === null ? null : (int) ($row['Envelope'] ?? 0);
+            if (!self::lockedHolderIsCurrent($row !== null, $stored, $original)) {
+                throw new \InvalidArgumentException($message);
             }
         }
     }

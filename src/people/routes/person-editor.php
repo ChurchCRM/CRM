@@ -174,8 +174,8 @@ function personEditorPostedForm(array $body, ?Person $person, array &$errors): a
             ? InputUtils::filterInt($body['EnvID'])
             : (int) ($person?->getEnvelope() ?? 0),
         'envelopeOriginal' => array_key_exists('originalEnvID', $body)
-            ? (string) $body['originalEnvID']
-            : (string) (int) ($person?->getEnvelope() ?? 0),
+            ? (int) $body['originalEnvID']
+            : (int) ($person?->getEnvelope() ?? 0),
     ];
 
     $dates = [
