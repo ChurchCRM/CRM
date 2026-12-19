@@ -6,6 +6,9 @@ on:
       - 'docker/**'
       - 'tests/docker/**'
       - '.github/workflows/docker-release*.yml'
+      # Markdown-only edits under docker/ or tests/docker/ build nothing:
+      # they start no image build or compose validation.
+      - '!**/*.md'
   workflow_dispatch:
 
 permissions:
@@ -45,12 +48,46 @@ jobs:
         env:
           FLAVOR: ${{ matrix.flavor }}
         run: node tests/docker/test-production-image.js "churchcrm-check:$FLAVOR" "$FLAVOR"
+      - name: Test the production stack keeps setup closed across container replacement
+        if: matrix.flavor == 'apache'
+        run: node tests/docker/test-production-compose.js churchcrm-check:apache
       - name: Build Render adapter from the latest release
         if: matrix.flavor == 'apache'
         run: docker build --pull -f docker/paas/render/Dockerfile -t churchcrm-check:render .
       - name: Test Render root-owned disk and container replacement
         if: matrix.flavor == 'apache'
         run: node tests/docker/test-production-image.js churchcrm-check:render apache --root-bootstrap
+
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pick the previous published image and the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tags=$(gh release list --repo ChurchCRM/CRM --exclude-drafts --exclude-pre-releases --limit 2 --json tagName --jq '.[].tagName')
+          echo "NEW_TAG=$(echo "$tags" | sed -n 1p)" >> "$GITHUB_ENV"
+          echo "OLD_TAG=$(echo "$tags" | sed -n 2p)" >> "$GITHUB_ENV"
+      - name: Build the newest release image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$NEW_TAG" --repo ChurchCRM/CRM --pattern "ChurchCRM-$NEW_TAG.zip"
+          node docker/prepare-release-context.js "ChurchCRM-$NEW_TAG.zip" build-context
+          mkdir -p build-context/apache
+          cp docker/apache/* build-context/apache/
+          docker build --target prod -f docker/Dockerfile.churchcrm-apache-php8 -t churchcrm-check:upgrade build-context
+      - name: Test the newest release serves the app across container replacement
+        run: node tests/docker/test-production-compose.js churchcrm-check:upgrade 18080 --serves-app
+      - name: Install, back up, replace and restore on the production stack
+        run: node tests/docker/test-lifecycle.js churchcrm-check:upgrade
+      - name: Upgrade a populated stack from the previous release image
+        run: |
+          docker pull "churchcrm/crm:$OLD_TAG-php8-apache"
+          node tests/docker/test-upgrade.js "churchcrm/crm:$OLD_TAG-php8-apache" churchcrm-check:upgrade
 
   compose:
     runs-on: ubuntu-24.04

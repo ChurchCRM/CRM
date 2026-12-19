@@ -1,5 +1,6 @@
 import { buildAPIUrl, getRootPath, notifyAPIError } from "../api-utils";
 import { confirmAction } from "../common/confirm-action";
+import { escapeHtml } from "../utils/escape-html";
 
 const t = (key: string, values: Record<string, unknown> = {}): string =>
   i18next.t(key, { ...values, interpolation: { escapeValue: false } });
@@ -41,7 +42,7 @@ function initList(table: HTMLTableElement): void {
       confirmAction(
         t("Delete Place"),
         t("Delete {{name}}? This cannot be undone.", {
-          name: window.CRM?.escapeHtml?.(button.dataset.placeName ?? "") ?? "",
+          name: escapeHtml(button.dataset.placeName),
         }),
         () => {
           send("DELETE", id, undefined, t("Delete failed")).then((deleted) => {

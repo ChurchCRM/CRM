@@ -15,6 +15,8 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 
 SystemURLs::init('', [], APP_ROOT);
 SystemConfig::init([]);
+putenv('CHURCHCRM_CONTAINER');
+unset($_ENV['CHURCHCRM_CONTAINER'], $_SERVER['CHURCHCRM_CONTAINER']);
 $installed = VersionUtils::getInstalledVersion();
 
 $documentRoot = sys_get_temp_dir() . '/update-notice-' . bin2hex(random_bytes(4));
@@ -82,6 +84,16 @@ try {
     Assert::same('/crm/v2/releases', $staff['url']);
     Assert::contains('Please ask your administrator to upgrade your installation.', $staff['message']);
     Assert::contains($support, $staff['message']);
+
+    putenv('CHURCHCRM_CONTAINER=1');
+    Assert::contains('Please ask your administrator to upgrade your installation.', $noticeFor([])['message']);
+    $user->admin = true;
+    $container = $noticeFor([]);
+    Assert::same('/crm/admin/system/upgrade', $container['url']);
+    Assert::contains("Version $newer is available. Pull the new image to update this container install.", $container['message']);
+    Assert::contains($support, $container['message']);
+    putenv('CHURCHCRM_CONTAINER');
+    $user->admin = false;
 
     Assert::null($noticeFor(['systemUpdateNoticeDismissed' => true]));
 
