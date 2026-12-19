@@ -8011,5 +8011,7 @@
   "%s Payment": "%s చెల్లింపు",
   "Check %1$s on Deposit %2$s": "డిపాజిట్ %2$s పై చెక్ %1$s",
   "Check %s": "చెక్ %s",
-  "fundraisers that use these funds (%s)": "ఈ నిధులను ఉపయోగించే నిధుల సేకరణలు (%s)"
+  "fundraisers that use these funds (%s)": "ఈ నిధులను ఉపయోగించే నిధుల సేకరణలు (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "తీసివేయబడని మొత్తం 0 మరియు నిధి మొత్తం మధ్య ఉండాలి.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} కోసం {{total}}: {{from}} నాడు ఒక కానుక"
 }

@@ -8011,5 +8011,7 @@
   "%s Payment": "%s Ödeme",
   "Check %1$s on Deposit %2$s": "Depozito %2$s üzerinde Çek %1$s",
   "Check %s": "Çek %s",
-  "fundraisers that use these funds (%s)": "bu fonları kullanan bağış kampanyaları (%s)"
+  "fundraisers that use these funds (%s)": "bu fonları kullanan bağış kampanyaları (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "İndirilemez tutar, 0 ile fon tutarı arasında olmalıdır.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} için {{total}}: {{from}} tarihinde bir bağış"
 }

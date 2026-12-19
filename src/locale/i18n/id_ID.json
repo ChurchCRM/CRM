@@ -7967,5 +7967,7 @@
   "%s Payment": "Pembayaran %s",
   "Check %1$s on Deposit %2$s": "Cek %1$s pada Simpanan %2$s",
   "Check %s": "Cek %s",
-  "fundraisers that use these funds (%s)": "penggalangan dana yang menggunakan dana ini (%s)"
+  "fundraisers that use these funds (%s)": "penggalangan dana yang menggunakan dana ini (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Jumlah yang tidak dapat dikurangkan harus berada di antara 0 dan jumlah dana.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} untuk {{year}}: satu pemberian pada {{from}}"
 }

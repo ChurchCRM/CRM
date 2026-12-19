@@ -8187,5 +8187,7 @@
   "%s Payment": "دفعة %s",
   "Check %1$s on Deposit %2$s": "شيك %1$s على الإيداع %2$s",
   "Check %s": "شيك %s",
-  "fundraisers that use these funds (%s)": "حملات جمع التبرعات التي تستخدم هذه الأموال (%s)"
+  "fundraisers that use these funds (%s)": "حملات جمع التبرعات التي تستخدم هذه الأموال (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "يجب أن يكون المبلغ غير القابل للخصم بين 0 ومبلغ الصندوق.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} لعام {{year}}: عطية واحدة في {{from}}"
 }

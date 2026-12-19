@@ -7967,5 +7967,7 @@
   "%s Payment": "付款 %s",
   "Check %1$s on Deposit %2$s": "存款 %2$s 上的支票 %1$s",
   "Check %s": "支票 %s",
-  "fundraisers that use these funds (%s)": "使用这些基金的筹款活动 (%s)"
+  "fundraisers that use these funds (%s)": "使用这些基金的筹款活动 (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "不可抵税金额必须介于 0 和基金金额之间。",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}} 年 {{total}}：{{from}} 的一笔奉献"
 }

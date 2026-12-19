@@ -8011,5 +8011,7 @@
   "%s Payment": "Maksu %s",
   "Check %1$s on Deposit %2$s": "Shekki %1$s talletuksella %2$s",
   "Check %s": "Shekki %s",
-  "fundraisers that use these funds (%s)": "varainkeruut, jotka käyttävät näitä varoja (%s)"
+  "fundraisers that use these funds (%s)": "varainkeruut, jotka käyttävät näitä varoja (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Ei-vähennyskelpoisen summan on oltava välillä 0 ja rahaston summa.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} vuodelle {{year}}: yksi lahja {{from}}"
 }

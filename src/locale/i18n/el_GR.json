@@ -8011,5 +8011,7 @@
   "%s Payment": "Πληρωμή %s",
   "Check %1$s on Deposit %2$s": "Επιταγή %1$s στην κατάθεση %2$s",
   "Check %s": "Επιταγή %s",
-  "fundraisers that use these funds (%s)": "έρανους που χρησιμοποιούν αυτά τα κεφάλαια (%s)"
+  "fundraisers that use these funds (%s)": "έρανους που χρησιμοποιούν αυτά τα κεφάλαια (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Το μη εκπεστέο ποσό πρέπει να είναι μεταξύ 0 και του ποσού του ταμείου.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} για το {{year}}: μία δωρεά στις {{from}}"
 }

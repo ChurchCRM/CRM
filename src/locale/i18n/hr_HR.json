@@ -8055,5 +8055,7 @@
   "%s Payment": "Plaćanje od %s",
   "Check %1$s on Deposit %2$s": "Ček %1$s na uplati %2$s",
   "Check %s": "Ček %s",
-  "fundraisers that use these funds (%s)": "akcije prikupljanja sredstava koje koriste ta sredstva (%s)"
+  "fundraisers that use these funds (%s)": "akcije prikupljanja sredstava koje koriste ta sredstva (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Neodbitni iznos mora biti između 0 i iznosa fonda.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} za {{year}}: jedan dar dana {{from}}"
 }

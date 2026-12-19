@@ -8011,5 +8011,7 @@
   "%s Payment": "Malipo ya %s",
   "Check %1$s on Deposit %2$s": "Hundi %1$s kwenye Amana %2$s",
   "Check %s": "Hundi %s",
-  "fundraisers that use these funds (%s)": "harambee zinazotumia fedha hizi (%s)"
+  "fundraisers that use these funds (%s)": "harambee zinazotumia fedha hizi (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Kiasi kisichokatwa lazima kiwe kati ya 0 na kiasi cha mfuko.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} kwa {{year}}: zawadi moja tarehe {{from}}"
 }

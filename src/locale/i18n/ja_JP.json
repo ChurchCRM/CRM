@@ -7967,5 +7967,7 @@
   "%s Payment": "%s の支払い",
   "Check %1$s on Deposit %2$s": "入金 %2$s に対する小切手 %1$s",
   "Check %s": "小切手 %s",
-  "fundraisers that use these funds (%s)": "これらの資金を使用する募金活動 (%s)"
+  "fundraisers that use these funds (%s)": "これらの資金を使用する募金活動 (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "非控除額は0からファンド金額の間でなければなりません。",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{year}}年の{{total}}: {{from}}の献金1件"
 }

@@ -8011,5 +8011,7 @@
   "%s Payment": "Pagamento di %s",
   "Check %1$s on Deposit %2$s": "Assegno %1$s sul deposito %2$s",
   "Check %s": "Assegno %s",
-  "fundraisers that use these funds (%s)": "raccolte fondi che utilizzano questi fondi (%s)"
+  "fundraisers that use these funds (%s)": "raccolte fondi che utilizzano questi fondi (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "L'importo non detraibile deve essere compreso tra 0 e l'importo del fondo.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} per il {{year}}: un dono il {{from}}"
 }

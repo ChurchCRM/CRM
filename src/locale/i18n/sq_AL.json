@@ -8011,5 +8011,7 @@
   "%s Payment": "Pagesë prej %s",
   "Check %1$s on Deposit %2$s": "Çek %1$s në depozitën %2$s",
   "Check %s": "Çek %s",
-  "fundraisers that use these funds (%s)": "mbledhje fondesh që përdorin këto fonde (%s)"
+  "fundraisers that use these funds (%s)": "mbledhje fondesh që përdorin këto fonde (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Shuma jo e zbritshme duhet të jetë midis 0 dhe shumës së fondit.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} për {{year}}: një dhuratë më {{from}}"
 }

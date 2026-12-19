@@ -8011,5 +8011,7 @@
   "%s Payment": "Betalning på %s",
   "Check %1$s on Deposit %2$s": "Check %1$s på insättning %2$s",
   "Check %s": "Check %s",
-  "fundraisers that use these funds (%s)": "insamlingar som använder dessa medel (%s)"
+  "fundraisers that use these funds (%s)": "insamlingar som använder dessa medel (%s)",
+  "The non-deductible amount must be between 0 and the fund amount.": "Det ej avdragsgilla beloppet måste vara mellan 0 och fondbeloppet.",
+  "{{total}} for {{year}}: one gift on {{from}}": "{{total}} för {{year}}: en gåva den {{from}}"
 }
