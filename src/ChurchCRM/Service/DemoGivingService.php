@@ -169,6 +169,7 @@ final class DemoGivingService
     /**
      * Any payment by the family on that Sunday replaces its demo offering. Only a payment under the group key
      * the earlier importer generated is known to be demo data, so only it lends its deposit or has its fiscal year corrected.
+     * That key also identifies the offering after Finance corrects its date.
      */
     private function removeRecordedOfferings(array &$offerings, string $date, int $year, ConnectionInterface $con): ?int
     {
@@ -178,6 +179,11 @@ final class DemoGivingService
         $generatedKeys = [];
         foreach ($offerings as $familyId => [, , $key]) {
             $generatedKeys[$familyId] = hash('sha256', "demo payment|$key|$date");
+        }
+
+        $families = array_flip($generatedKeys);
+        foreach (PledgeQuery::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)->filterByGroupKey(array_values($generatedKeys))->select('GroupKey')->distinct()->find($con) as $groupKey) {
+            unset($offerings[$families[$groupKey]]);
         }
 
         $existingDepositId = null;

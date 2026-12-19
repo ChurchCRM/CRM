@@ -111,6 +111,17 @@ try {
         (string) $db->query('SELECT dep_Closed FROM deposit_dep WHERE dep_ID = 900')->fetchColumn(),
     ]);
 
+    // An offering the earlier importer recorded keeps its demo key when Finance corrects its date, and stays the
+    // family's offering for the Sunday it was generated for.
+    $legacySunday = $db->query("SELECT MIN(plg_date) FROM pledge_plg WHERE plg_PledgeOrPayment = 'Payment' AND plg_date > '$sunday'")->fetchColumn();
+    $legacy = $db->query("SELECT f.fam_ID, f.fam_Name, f.fam_Address1, f.fam_Address2, f.fam_Zip FROM family_fam f
+        JOIN pledge_plg p ON p.plg_FamID = f.fam_ID WHERE p.plg_PledgeOrPayment = 'Payment' AND p.plg_date = '$legacySunday' ORDER BY f.fam_ID LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    $household = hash('sha256', implode('|', [$legacy['fam_Name'], $legacy['fam_Address1'], $legacy['fam_Address2'], $legacy['fam_Zip']]));
+    $legacyKey = hash('sha256', "demo payment|$household|$legacySunday");
+    $db->exec("UPDATE pledge_plg SET plg_GroupKey = '$legacyKey', plg_date = DATE_ADD(plg_date, INTERVAL 1 DAY)
+        WHERE plg_FamID = {$legacy['fam_ID']} AND plg_date = '$legacySunday' AND plg_PledgeOrPayment = 'Payment'");
+    Assert::same(['pledges' => 0, 'deposits' => 0, 'payments' => 0], $import());
+    Assert::same('0', (string) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE plg_FamID = {$legacy['fam_ID']} AND plg_date = '$legacySunday' AND plg_PledgeOrPayment = 'Payment'")->fetchColumn());
 
     $db->exec('DELETE FROM pledge_plg');
     $db->exec('DELETE FROM deposit_dep');
