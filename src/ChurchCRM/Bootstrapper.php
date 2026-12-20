@@ -545,7 +545,19 @@ class Bootstrapper
 
     private static function gettingReadyIfRebuilding(): void
     {
-        if (SchemaRebuildLock::isHeld()) {
+        try {
+            $rebuilding = SchemaRebuildLock::isHeld();
+        } catch (\Throwable $lockError) {
+            try {
+                self::$bootStrapLogger?->warning('Could not check schema rebuild lock: ' . $lockError->getMessage());
+            } catch (\Throwable $logError) {
+                error_log('Could not check schema rebuild lock: ' . $lockError->getMessage() . ' (log failed: ' . $logError->getMessage() . ')');
+            }
+
+            return;
+        }
+
+        if ($rebuilding) {
             self::gettingReady();
         }
     }

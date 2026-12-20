@@ -320,9 +320,7 @@ function memberPhotoHtml(member) {
 
 function memberNameHtml(member) {
   // bg-blue-lt with no companion text-blue fails WCAG AA contrast in Tabler.
-  const roleBadge = member.role
-    ? `<span class="badge bg-blue-lt text-blue ms-2">${escapeHtml(member.role)}</span>`
-    : "";
+  const roleBadge = member.role ? `<span class="badge bg-blue-lt text-blue">${escapeHtml(member.role)}</span>` : "";
   const personUrl = `${window.CRM.root}/people/view/${member.personId}`;
   return (
     '<a class="fw-medium text-reset text-decoration-none" href="' +
@@ -368,16 +366,16 @@ function buildMemberCard(member, eventId) {
 
   let timeInfo = "";
   if (isCheckedIn && member.checkinTime) {
-    timeInfo = `<small class="text-secondary ms-2">${escapeHtml(member.checkinTime)}</small>`;
+    timeInfo = `<small class="text-secondary">${escapeHtml(member.checkinTime)}</small>`;
   }
   const checkedOutBadge = isCheckedOut
-    ? `<span class="badge bg-secondary-lt text-secondary ms-2">${i18next.t("Checked out")}</span>`
+    ? `<span class="badge bg-secondary-lt text-secondary">${i18next.t("Checked out")}</span>`
     : "";
 
   let buttons;
   if (isCheckedIn) {
     buttons =
-      '<div class="btn-list flex-nowrap">' +
+      '<div class="btn-list">' +
       actionButtonHtml(member, eventId, "undo", "btn-outline-secondary", "fa-rotate-left", i18next.t("Undo")) +
       actionButtonHtml(
         member,
@@ -396,36 +394,36 @@ function buildMemberCard(member, eventId) {
   const checkMark = isCheckedIn ? '<i class="fa-solid fa-circle-check text-success me-2"></i>' : "";
 
   return (
-    '<div class="d-flex align-items-center justify-content-between p-2 border rounded roster-member' +
+    '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 border rounded roster-member' +
     stateClass +
     '" data-person-id="' +
     member.personId +
     '">' +
-    '<div class="d-flex align-items-center">' +
+    '<div class="roster-member-info d-flex align-items-center">' +
     checkMark +
     memberPhotoHtml(member) +
+    '<div class="roster-member-details d-flex flex-wrap align-items-center gap-1">' +
     memberNameHtml(member) +
     timeInfo +
     checkedOutBadge +
-    "</div>" +
+    "</div></div>" +
     buttons +
     "</div>"
   );
 }
 
 function buildCheckedInCard(member, eventId) {
-  const timeInfo = member.checkinTime
-    ? `<small class="text-secondary ms-2">${escapeHtml(member.checkinTime)}</small>`
-    : "";
+  const timeInfo = member.checkinTime ? `<small class="text-secondary">${escapeHtml(member.checkinTime)}</small>` : "";
   return (
-    '<div class="d-flex align-items-center justify-content-between p-2 border rounded checked-in-member" data-person-id="' +
+    '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 border rounded checked-in-member" data-person-id="' +
     member.personId +
     '">' +
-    '<div class="d-flex align-items-center">' +
+    '<div class="roster-member-info d-flex align-items-center">' +
     memberPhotoHtml(member) +
+    '<div class="roster-member-details d-flex flex-wrap align-items-center gap-1">' +
     memberNameHtml(member) +
     timeInfo +
-    "</div>" +
+    "</div></div>" +
     actionButtonHtml(
       member,
       eventId,

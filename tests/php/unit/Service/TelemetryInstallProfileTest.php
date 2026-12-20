@@ -14,11 +14,14 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 (new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 
 // Intercept the transport before cURL can open a connection.
-function curl_init(string $url): false
+function curl_init(string $url): object
 {
     $GLOBALS['telemetryTransportCalls']++;
-    return false;
+    return new \stdClass();
 }
+function curl_setopt_array(object $handle, array $options): bool { return true; }
+function curl_exec(object $handle): string { return 'Ok'; }
+function curl_getinfo(object $handle, int $option): int { return 200; }
 
 $GLOBALS['telemetryTransportCalls'] = 0;
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
@@ -94,9 +97,8 @@ foreach (['production', 'demo', 'test'] as $profile) {
     Assert::same($profile, TelemetryService::installProfile());
     Assert::same($profile, $baseProperties->invoke(null)['install_profile']);
     $before = $GLOBALS['telemetryTransportCalls'];
-    $suppressed = in_array($profile, ['test'], true);
-    Assert::same($suppressed, $capture->invoke(null, 'install_observed', $baseProperties->invoke(null)));
-    Assert::same($suppressed, $capture->invoke(null, 'upgrade_completed', $baseProperties->invoke(null)));
+    Assert::true($capture->invoke(null, 'install_observed', $baseProperties->invoke(null)));
+    Assert::true($capture->invoke(null, 'upgrade_completed', $baseProperties->invoke(null)));
     TelemetryService::capturePageView('/people/person');
     TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Error'));
     TelemetryService::captureUpgradeSqlDuration('7.8.3', 10, true);
