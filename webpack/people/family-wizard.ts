@@ -31,6 +31,8 @@ interface WizardConfig {
     date: string;
     currencySymbol: string;
     currencyPosition: string;
+    currencyThousandsSeparator: string;
+    currencyDecimalSeparator: string;
     thousandsSeparator: string;
     decimalPoint: string;
   };
@@ -97,12 +99,25 @@ function parseMoney(data: string, thousands: string, decimal: string): string | 
   return match[2] !== undefined ? `${integer}.${match[2]}` : integer;
 }
 
+/** Same grouping as CurrencyFormatter::format(): the configured separators, two fraction digits. */
+function formatConfiguredNumber(amount: number, thousands: string, decimal: string): string {
+  const [integer, fraction] = amount.toFixed(2).split(".");
+  const sign = integer.startsWith("-") ? "-" : "";
+  const digits = sign ? integer.slice(1) : integer;
+  const grouped = thousands === "" ? digits : digits.replace(/\B(?=(\d{3})+(?!\d))/g, () => thousands);
+  return `${sign}${grouped}${decimal}${fraction}`;
+}
+
 function formatMoney(raw: string, formats: WizardConfig["formats"]): string {
   const trimmed = raw.trim();
   if (trimmed === "") {
     return "";
   }
-  const canonical = parseMoney(trimmed, formats.thousandsSeparator, formats.decimalPoint);
+  // Save parses with the locale separators; also accept the configured display
+  // separators so an amount typed as it is shown elsewhere reviews correctly.
+  const canonical =
+    parseMoney(trimmed, formats.thousandsSeparator, formats.decimalPoint) ??
+    parseMoney(trimmed, formats.currencyThousandsSeparator, formats.currencyDecimalSeparator);
   if (canonical === null) {
     return raw;
   }
@@ -110,10 +125,7 @@ function formatMoney(raw: string, formats: WizardConfig["formats"]): string {
   if (!Number.isFinite(amount)) {
     return raw;
   }
-  const number = new Intl.NumberFormat(String(window.CRM?.lang ?? "") || undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
+  const number = formatConfiguredNumber(amount, formats.currencyThousandsSeparator, formats.currencyDecimalSeparator);
   return formats.currencyPosition === "after"
     ? `${number} ${formats.currencySymbol}`
     : `${formats.currencySymbol}${number}`;
