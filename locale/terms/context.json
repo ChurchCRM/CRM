@@ -1,8 +1,0 @@
-{
-  "No API key": [
-    "src/account/views/account.php:442"
-  ],
-  "The full key is shown only once, when it is generated.": [
-    "src/account/views/account.php:447"
-  ]
-}

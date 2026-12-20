@@ -8037,5 +8037,7 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "Samme dato, beløp og fond som en post som allerede finnes i ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Disse postene samsvarer med en eksisterende eller tidligere post etter type, familie, dato, beløp og fond, eller gjentar et sjekknummer familien allerede har brukt.",
   "They are skipped unless you select them and update the preview.": "De hoppes over med mindre du velger dem og oppdaterer forhåndsvisningen.",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "Gjenoppretting mislyktes: filen er ikke en SQL-sikkerhetskopi. Databasen ble ikke endret."
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Gjenoppretting mislyktes: filen er ikke en SQL-sikkerhetskopi. Databasen ble ikke endret.",
+  "No API key": "Ingen API-nøkkel",
+  "The full key is shown only once, when it is generated.": "Den fullstendige nøkkelen vises bare én gang, når den genereres."
 }
