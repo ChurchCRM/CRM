@@ -233,9 +233,22 @@ Every stable GitHub release publishes versioned multi-arch images
 | `<version>-php8-fpm`, `latest-php8-fpm` | PHP-FPM, FastCGI on 9000 | No — needs your own web server |
 
 **To run one:** copy `production/` somewhere of your own, copy `.env.example` to
-`.env`, fill in the two passwords, and `docker compose up -d`. The full guide —
-setup wizard, backup and restore, upgrade paths and the traps worth knowing — is
-at <https://docs.churchcrm.io/installation/docker>.
+`.env`, fill in the two passwords and the site address, and `docker compose up -d`.
+The stack writes `Include/Config.php` from `.env` on every start, so it opens at
+the sign-in page and the setup wizard stays closed across container replacement.
+The full guide — backup and restore, upgrade paths and the traps worth knowing —
+is at <https://docs.churchcrm.io/installation/docker>.
+
+`production/backup.sh` backs up the database, photos, giving-statement signature,
+Canadian receipt archive, custom Member Portal themes, community plugins, church
+logo and letterhead into one folder with checksums. `production/restore.sh FOLDER`
+checks that whole backup — checksums, archives, a trial load into a scratch
+database, the folders its settings name, and its version against the web image
+Compose will start — before it replaces anything. It then stops the web service,
+saves the live data, restores, and starts the web service, stopping it again
+unless it answers with the sign-in page. It adds receipts and never deletes one; a receipt issued
+after the backup reopens its year in the receipt register until the register
+records it. One restore runs at a time.
 
 [`DOCKER_RELEASE.md`](DOCKER_RELEASE.md) covers the release engineering side:
 how the workflow builds and publishes, and the one-time DockerHub credentials.

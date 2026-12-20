@@ -72,6 +72,13 @@ export const PERSONAS = {
         login: { username: "john.plainauth@example.com", password: SEED_PASSWORD },
         flags: "Notes",
     },
+    // Holds only the built-in core Administrator role: system settings, no module grants.
+    "core-administrator": {
+        principal: "staff",
+        apiKey: "coreadmin.api.key",
+        login: { usernameKey: "coreadmin.username", passwordKey: "coreadmin.password" },
+        flags: "none; core Administrator role",
+    },
     // Holds only the built-in Manage places role, no V1 permission flags.
     "places-manager": {
         principal: "staff",

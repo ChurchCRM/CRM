@@ -6,6 +6,9 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
 $rosterImport ??= false;
+// Upload, column matching, and preview. Roster adds person matching before the preview. The summary is not a step.
+$importStepTotal = $rosterImport ? 4 : 3;
+$importPreviewStep = $importStepTotal;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
@@ -76,10 +79,15 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 <?php endif; ?>
 
-<!-- Step 1: Upload Card -->
+<!-- Upload -->
 <div class="card border-top border-warning border-3" id="upload-card">
-    <div class="card-header d-flex align-items-center">
-        <h3 class="card-title"><i class="fa-solid fa-upload me-2"></i><?= gettext('Step 1 — Upload CSV File') ?></h3>
+    <div class="card-header">
+        <?php
+        $importStep = 1;
+        $importStepTitle = gettext('Upload CSV');
+        $importStepIcon = 'fa-upload';
+        require __DIR__ . '/import-step-heading.php';
+        ?>
     </div>
     <div class="card-body">
         <form id="csv-import-form" enctype="multipart/form-data" data-csrf="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-import-mode="<?= $rosterImport ? 'roster' : 'csv' ?>">
@@ -129,7 +137,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 
-<!-- Step 3: Import Summary -->
+<!-- Import summary -->
 <div class="card border-top border-success border-3 d-none" id="summary-card">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-circle-check me-2"></i><?= gettext('Import Complete') ?></h3>
@@ -218,6 +226,27 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
     </div>
+    <?php if (!$rosterImport): ?>
+    <div class="card-body d-none" id="summary-unused-values">
+        <div class="alert alert-warning" role="status" id="summary-unused-notice"></div>
+        <h4><?= gettext('Values Not Imported') ?></h4>
+        <p><?= gettext('These values were not imported. Correct them in your file, then import the corrected rows again.') ?></p>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col"><?= gettext('CSV Row') ?></th>
+                        <th scope="col"><?= gettext('Name') ?></th>
+                        <th scope="col"><?= gettext('Field') ?></th>
+                        <th scope="col"><?= gettext('Value') ?></th>
+                        <th scope="col"><?= gettext('Problem') ?></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    <?php endif; ?>
     <div class="card-footer">
         <a href="#" class="btn btn-primary me-2" id="summary-check-import" data-batch-url="<?= SystemURLs::getRootPath() ?>/admin/import/batches/">
             <i class="fa-solid fa-list-check me-2"></i><?= gettext('Check Import') ?>
@@ -237,10 +266,15 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 
-<!-- Step 2: Column Mapping -->
+<!-- Column matching -->
 <div class="card d-none" id="mapping-card">
-    <div class="card-header d-flex align-items-center">
-        <h3 class="card-title"><i class="fa-solid fa-table-columns me-2"></i><?= $rosterImport ? gettext('Step 2 — Map Columns') : gettext('Check the Column Matches') ?></h3>
+    <div class="card-header">
+        <?php
+        $importStep = 2;
+        $importStepTitle = gettext('Check the Column Matches');
+        $importStepIcon = 'fa-table-columns';
+        require __DIR__ . '/import-step-heading.php';
+        ?>
     </div>
     <div class="card-body">
         <?php if (!$rosterImport): ?>
@@ -293,7 +327,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <?php if ($rosterImport): ?>
 <div class="card d-none" id="roster-match-card">
     <div class="card-header">
-        <h3 class="card-title"><?= gettext('Resolve Unmatched People') ?></h3>
+        <?php
+        $importStep = 3;
+        $importStepTitle = gettext('Resolve Unmatched People');
+        $importStepIcon = '';
+        require __DIR__ . '/import-step-heading.php';
+        ?>
     </div>
     <div class="card-body">
         <p><?= gettext('Choose an existing person for each row you want to include. Leave a selection blank to skip that row.') ?></p>
@@ -320,7 +359,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <div class="card d-none" id="group-preview-card">
     <div class="card-header">
-        <h3 class="card-title"><?= gettext('Preview import') ?></h3>
+        <?php
+        $importStep = $importPreviewStep;
+        $importStepTitle = gettext('Preview import');
+        $importStepIcon = '';
+        require __DIR__ . '/import-step-heading.php';
+        ?>
     </div>
     <div class="card-body">
         <?php if ($rosterImport): ?>

@@ -5,6 +5,7 @@ use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\URLValidator;
 use ChurchCRM\Slim\SlimUtils;
@@ -220,13 +221,21 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             ]);
         }
 
+        // Setup completing against a database that already holds an identity adopts it, the way
+        // restore does. The identity file minted during the first setup attempts must not replace
+        // the install's own ID when bootstrap next mirrors the file into sSystemID.
+        if ($connection['systemId'] !== null) {
+            SystemIdentity::adopt($connection['systemId']);
+        }
+
         // Generate correct RewriteBase in all routing .htaccess files
         // now that $sRootPath is known. See #10563.
+        $htaccessFailures = [];
         try {
-            \ChurchCRM\Utils\HtaccessGenerator::generateAll($rootPath, $docRoot);
+            $htaccessFailures = \ChurchCRM\Utils\HtaccessGenerator::generateAll($rootPath, $docRoot);
         } catch (\Throwable $e) {
-            // Non-fatal during setup
             error_log('HtaccessGenerator failed during setup: ' . $e->getMessage());
+            $htaccessFailures = ['.htaccess'];
         }
 
         $failedChecks = $setupData['FAILED_SYSTEM_CHECKS'] ?? null;
@@ -238,7 +247,13 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             }
         }
 
-        return SlimUtils::renderJSON($response, ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning]);
+        $result = ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning];
+        if ($htaccessFailures !== []) {
+            $result['htaccessFailures'] = $htaccessFailures;
+            $result['htaccessWarning'] = gettext('ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file.');
+        }
+
+        return SlimUtils::renderJSON($response, $result);
     };
 
     $group->post('', $postHandler);
@@ -311,10 +326,21 @@ function connect_to_database(string $host, string $port, string $name, string $u
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
         );
 
+        // A database that already belongs to an install carries that install's identity. A fresh
+        // database has no config table yet, so a failed read simply means there is nothing to adopt.
+        $storedSystemId = null;
+        try {
+            $value = $pdo->query("SELECT cfg_value FROM config_cfg WHERE cfg_name = 'sSystemID'")->fetchColumn();
+            $storedSystemId = is_string($value) && $value !== '' ? $value : null;
+        } catch (\Throwable) {
+            $storedSystemId = null;
+        }
+
         return [
-            'version' => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
-            'reason'  => null,
-            'message' => null,
+            'version'  => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
+            'systemId' => $storedSystemId,
+            'reason'   => null,
+            'message'  => null,
         ];
     } catch (\Throwable $e) {
         $code = TelemetryService::databaseErrorCode($e);

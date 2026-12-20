@@ -37,10 +37,21 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                 <?php if ($verification['rows'] !== null) { ?>
                     <p id="importBatchRows"><?= sprintf(gettext('Rows in the file: %d'), (int) $verification['rows']) ?></p>
                 <?php } ?>
+                <?php if ($verification['unusedValuesTotal'] > 0) { ?>
+                    <div class="alert alert-warning" role="status" id="importBatchUnusedNotice">
+                        <?= sprintf(ngettext(
+                            'This import could not use %d value from the file. It is listed below.',
+                            'This import could not use %d values from the file. They are listed below.',
+                            $verification['unusedValuesTotal']
+                        ), $verification['unusedValuesTotal']) ?>
+                    </div>
+                <?php } ?>
                 <?php if ($verification['differences'] === []) { ?>
+                    <?php if ($verification['unusedValuesTotal'] === 0) { ?>
                     <div class="alert alert-success" role="status" id="importBatchMatches">
                         <?= gettext('Everything this import added is in ChurchCRM.') ?>
                     </div>
+                    <?php } ?>
                 <?php } else { ?>
                     <div class="alert alert-warning" role="status">
                         <h3 class="alert-title"><?= gettext('Some records changed after the import') ?></h3>
@@ -75,6 +86,44 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                 </div>
             <?php } ?>
         </div>
+
+        <?php if ($verification['unusedValues'] !== []) { ?>
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h3 class="card-title"><?= gettext('Values Not Imported') ?></h3>
+                </div>
+                <div class="card-body">
+                    <p><?= gettext('These values were not imported. Correct them in your file, then import the corrected rows again.') ?></p>
+                    <?php if ($verification['unusedValuesTotal'] > count($verification['unusedValues'])) { ?>
+                        <p id="importBatchUnusedShown"><?= sprintf(gettext('Showing the first %1$d of %2$d.'), count($verification['unusedValues']), $verification['unusedValuesTotal']) ?></p>
+                    <?php } ?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table" id="importBatchUnusedValues">
+                        <thead>
+                            <tr>
+                                <th scope="col"><?= gettext('CSV Row') ?></th>
+                                <th scope="col"><?= gettext('Name') ?></th>
+                                <th scope="col"><?= gettext('Field') ?></th>
+                                <th scope="col"><?= gettext('Value') ?></th>
+                                <th scope="col"><?= gettext('Problem') ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($verification['unusedValues'] as $item) { ?>
+                                <tr>
+                                    <td><?= (int) ($item['line'] ?? 0) ?></td>
+                                    <td class="text-break"><?= InputUtils::escapeHTML((string) ($item['name'] ?? '')) ?></td>
+                                    <td class="text-break"><?= InputUtils::escapeHTML((string) ($item['field'] ?? '')) ?></td>
+                                    <td class="text-break"><?= InputUtils::escapeHTML((string) ($item['value'] ?? '')) ?></td>
+                                    <td class="text-break"><?= InputUtils::escapeHTML((string) ($item['problem'] ?? '')) ?></td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        <?php } ?>
 
         <?php foreach ([
             'skipped' => [gettext('Rows Not Imported'), 'importBatchSkipped'],
@@ -124,9 +173,62 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                 <?php if (!$verification['removable']) { ?>
                     <p class="mt-2 mb-0"><?= gettext('There are no records left to delete from this batch.') ?></p>
                 <?php } ?>
+                <?php
+                $extra = $verification['attached'];
+                $showExtra = $extra['logins'] !== [] || $extra['customValues'] > 0 || $extra['properties'] > 0;
+                if ($showExtra) {
+                    ?>
+                    <div class="alert alert-warning mt-3 mb-0" role="alert" id="importBatchExtraDeletions">
+                        <p><?= gettext('Removing these people and families also deletes data added after the import.') ?></p>
+                        <dl class="row mb-0">
+                            <?php if ($extra['logins'] !== []) { ?>
+                                <dt class="col-12"><?= gettext('Login Accounts') ?></dt>
+                                <dd class="col-12">
+                                    <ul class="mb-0" data-kind="logins">
+                                        <?php foreach ($extra['logins'] as $login) {
+                                            $loginLabel = $login['userName'];
+                                            if ($login['personName'] !== '') {
+                                                $loginLabel .= ' (' . $login['personName'] . ')';
+                                            }
+                                            ?>
+                                            <li class="text-break" data-username="<?= InputUtils::escapeAttribute($login['userName']) ?>"><?= InputUtils::escapeHTML($loginLabel) ?></li>
+                                        <?php } ?>
+                                    </ul>
+                                </dd>
+                            <?php } ?>
+                            <?php if ($extra['customValues'] > 0) { ?>
+                                <dt class="col-8 col-sm-6"><?= gettext('Custom Field Values') ?></dt>
+                                <dd class="col-4 col-sm-6" data-kind="custom_values"><?= (int) $extra['customValues'] ?></dd>
+                            <?php } ?>
+                            <?php if ($extra['properties'] > 0) { ?>
+                                <dt class="col-8 col-sm-6"><?= gettext('Property Assignments') ?></dt>
+                                <dd class="col-4 col-sm-6" data-kind="later_properties"><?= (int) $extra['properties'] ?></dd>
+                            <?php } ?>
+                        </dl>
+                    </div>
+                <?php } ?>
             </div>
             <div class="card-footer">
-                <form method="post" class="btn-list"<?php if ($removing !== []) { ?> data-confirm="<?= InputUtils::escapeAttribute(sprintf(gettext('Delete what the import of %1$s created? %2$s. This cannot be undone.'), $batch->getSourceFile(), implode(', ', $removing))) ?>"<?php } ?>>
+                <?php
+                $confirmMessage = '';
+                if ($removing !== []) {
+                    $extraParts = [];
+                    if ($extra['logins'] !== []) {
+                        $extraParts[] = gettext('Login Accounts') . ': ' . count($extra['logins']);
+                    }
+                    if ($extra['customValues'] > 0) {
+                        $extraParts[] = gettext('Custom Field Values') . ': ' . (int) $extra['customValues'];
+                    }
+                    if ($extra['properties'] > 0) {
+                        $extraParts[] = gettext('Property Assignments') . ': ' . (int) $extra['properties'];
+                    }
+                    $confirmMessage = sprintf(gettext('Delete what the import of %1$s created? %2$s. This cannot be undone.'), $batch->getSourceFile(), implode(', ', $removing));
+                    if ($extraParts !== []) {
+                        $confirmMessage .= ' ' . gettext('Removing these people and families also deletes data added after the import.') . ' ' . implode(', ', $extraParts) . '.';
+                    }
+                }
+                ?>
+                <form method="post" class="btn-list"<?php if ($confirmMessage !== '') { ?> data-confirm="<?= InputUtils::escapeAttribute($confirmMessage) ?>"<?php } ?>>
                     <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
                     <input type="hidden" name="confirmation" value="<?= InputUtils::escapeAttribute($verification['confirmation']) ?>">
                     <a class="btn" href="<?= $url ?>"><?= gettext('Back') ?></a>

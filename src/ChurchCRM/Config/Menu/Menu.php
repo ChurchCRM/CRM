@@ -49,7 +49,7 @@ class Menu
             'Calendar'     => self::getCalendarMenu($canViewEvents),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
-            'SundaySchool' => self::getSundaySchoolMenu($isAdmin, $isManageGroups),
+            'SundaySchool' => self::getSundaySchoolMenu($isManageGroups),
             'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin),
             'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents()),
             'Places'       => new MenuItem(gettext('Places'), 'locations/', $currentUser->isManagePlacesEnabled(), 'fa-location-dot'),
@@ -207,9 +207,9 @@ class Menu
         return $groupMenu;
     }
 
-    private static function getSundaySchoolMenu(bool $isAdmin, bool $isManageGroups): MenuItem
+    private static function getSundaySchoolMenu(bool $isManageGroups): MenuItem
     {
-        $isEnabled = SystemConfig::getBooleanValue('bEnabledSundaySchool') && ($isAdmin || $isManageGroups);
+        $isEnabled = SystemConfig::getBooleanValue('bEnabledSundaySchool') && $isManageGroups;
         $sundaySchoolMenu = new MenuItem(gettext('Sunday School'), '', $isEnabled, 'fa-school');
         if (!$isEnabled) {
             // Sunday School pages live under /groups/sundayschool, behind ManageGroupRoleAuthMiddleware.
@@ -441,7 +441,6 @@ class Menu
 
     private static function getDepositsMenu(bool $isAdmin, bool $isFinanceEnabled): MenuItem
     {
-        // $isFinanceEnabled already includes admin bypass and checks bEnabledFinance
         $depositsMenu = new MenuItem(gettext('Finance'), '', $isFinanceEnabled, 'fa-cash-register');
 
         // Footer.js loads the open-deposit count after page load.

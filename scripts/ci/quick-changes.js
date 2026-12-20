@@ -11,25 +11,19 @@
  *              changed: the Cypress groups and Semgrep skip; the MariaDB
  *              integration group runs only when an integration test changed.
  *   none       only files the suite neither runs nor ships (docs, agent
- *              files, translations, generated locale data) changed: every
- *              test group skips and the build alone carries the run.
+ *              files, hooks, translations, generated locale data) changed:
+ *              the build and every test group skip.
  *
- * The build job always runs: lint, the fast PHP regressions and packaging
- * are the floor for every change. Anything the classifier cannot list or
+ * Anything the classifier cannot list or
  * does not recognise falls back to full — skipping is only ever by proof.
- * Manual dispatches always run full. Merge queue builds run the slim
- * subset instead (class merge-queue below): the build, the MariaDB
- * integration group and the workflow's targeted merge-queue Cypress jobs,
- * never the four full Cypress groups or Semgrep — the full suite has
- * already passed on the pull request before it queued, and runs again on
- * master after the merge.
+ * Manual dispatches always run full.
  */
 
 const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 
-// Files quick CI neither runs nor ships, mirroring the pull_request paths:
-// list in build-test-package.yml, plus the generated locale data files.
+// Files quick CI neither runs nor ships, mirroring the push paths: list in
+// build-test-package.yml, plus the generated locale data files.
 const NO_APP = [
     '**/*.md',
     'docs/**',
@@ -69,6 +63,7 @@ const TEST_WORKFLOWS = [
     '.github/workflows/build-test-package.yml',
     '.github/workflows/build-test-full.yml',
     '.github/workflows/test-root-suite.yml',
+    '.github/workflows/quick-cypress.yml',
 ];
 
 // PHP test files: the build job's fast regressions and the tooling tests in
@@ -84,7 +79,7 @@ const PHP_TEST = [
 ];
 const PHP_INTEGRATION = ['tests/php/integration/**'];
 
-const CYPRESS_GROUPS = ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const CYPRESS_GROUPS = ['cypress'];
 
 function globToRegExp(glob) {
     let source = '';
@@ -143,8 +138,13 @@ function classify(files) {
     return { class: 'none', reason: 'only files the suite neither runs nor ships changed', runCypress: false, runIntegration: false, runSemgrep: false };
 }
 
+// Expressions have no modulo, so the Cypress lane is picked here.
+function cypressLane(runNumber) {
+    return (Number(runNumber) || 0) % 2;
+}
+
 function skipGroups(result) {
-    const groups = [];
+    const groups = result.class === 'none' ? ['build'] : [];
     if (!result.runIntegration) groups.push('php-integration-mariadb');
     if (!result.runCypress) groups.push(...CYPRESS_GROUPS);
     return groups;
@@ -154,28 +154,10 @@ function gh(args) {
     return JSON.parse(execFileSync('gh', ['api', ...args], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
 }
 
-// Merge queue builds run the slim subset: the build job (lint, the fast
-// PHP regressions, the MySQL integration suite, packaging), the MariaDB
-// integration group, and the workflow's two targeted merge-queue Cypress
-// jobs (sign-in/session, the people and family editors, CSV import — the
-// areas where pull requests collide on a combined tree). The four full
-// Cypress groups and Semgrep do not run: the full suite gates the pull
-// request before it queues and runs on master after the merge.
-function mergeQueueClassification() {
-    return {
-        class: 'merge-queue',
-        reason: 'merge queue build: slim subset (build, MariaDB integration, targeted Cypress) instead of the full groups',
-        runCypress: false,
-        runIntegration: true,
-        runSemgrep: false,
-    };
-}
-
 function changedFiles({ event, repo, prNumber, before, after }) {
     // Manual dispatches always run the full suite: a dispatch is a
     // deliberate full run. Returning null makes classify() fall back to
-    // full. Merge queue builds never reach this function (main() answers
-    // them with mergeQueueClassification()).
+    // full.
     if (event === 'workflow_dispatch') return null;
     if (event === 'pull_request') {
         const pages = gh([`repos/${repo}/pulls/${prNumber}/files?per_page=100`, '--paginate', '--slurp']);
@@ -194,9 +176,7 @@ function changedFiles({ event, repo, prNumber, before, after }) {
 
 function main() {
     let result;
-    if (process.env.EVENT === 'merge_group') {
-        result = mergeQueueClassification();
-    } else try {
+    try {
         const files = changedFiles({
             event: process.env.EVENT,
             repo: process.env.REPO,
@@ -217,10 +197,11 @@ function main() {
             `run_semgrep=${result.runSemgrep}`,
             `skip_groups=${skipGroups(result).join(',')}`,
             `reason=${result.reason}`,
+            `lane=${cypressLane(process.env.GITHUB_RUN_NUMBER)}`,
         ];
         fs.appendFileSync(process.env.GITHUB_OUTPUT, `${out.join('\n')}\n`);
     }
 }
 
 if (require.main === module) main();
-module.exports = { classify, skipGroups, isNoApp, mergeQueueClassification };
+module.exports = { classify, skipGroups, isNoApp, cypressLane };
