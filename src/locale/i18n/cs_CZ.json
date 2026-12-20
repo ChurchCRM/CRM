@@ -8080,5 +8080,8 @@
   "Same date, amount, and fund as CSV record %d.": "Stejné datum, částka a fond jako záznam CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Stejné datum, částka a fond jako záznam, který již v ChurchCRM je.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Tyto záznamy odpovídají existujícímu nebo dřívějšímu záznamu podle typu, rodiny, data, částky a fondu, nebo opakují číslo šeku, které rodina již použila.",
-  "They are skipped unless you select them and update the preview.": "Budou přeskočeny, pokud je nevyberete a neaktualizujete náhled."
+  "They are skipped unless you select them and update the preview.": "Budou přeskočeny, pokud je nevyberete a neaktualizujete náhled.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Obnovení se nezdařilo: soubor není zálohou SQL. Databáze nebyla změněna.",
+  "No API key": "Žádný klíč API",
+  "The full key is shown only once, when it is generated.": "Úplný klíč se zobrazí pouze jednou, při jeho vygenerování."
 }

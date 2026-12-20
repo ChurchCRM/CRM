@@ -8036,5 +8036,8 @@
   "Same date, amount, and fund as CSV record %d.": "Dieselfde datum, bedrag en fonds as CSV-rekord %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Dieselfde datum, bedrag en fonds as 'n rekord wat reeds in ChurchCRM is.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Hierdie rekords stem ooreen met 'n bestaande of vroeëre rekord volgens tipe, familie, datum, bedrag en fonds, of herhaal 'n tjeknommer wat die familie reeds gebruik het.",
-  "They are skipped unless you select them and update the preview.": "Hulle word oorgeslaan tensy jy hulle kies en die voorskou bywerk."
+  "They are skipped unless you select them and update the preview.": "Hulle word oorgeslaan tensy jy hulle kies en die voorskou bywerk.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Herstel het misluk: die lêer is nie 'n SQL-rugsteun nie. Die databasis is nie verander nie.",
+  "No API key": "Geen API-sleutel nie",
+  "The full key is shown only once, when it is generated.": "Die volledige sleutel word slegs een keer gewys, wanneer dit gegenereer word."
 }

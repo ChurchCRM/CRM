@@ -8036,5 +8036,8 @@
   "Same date, amount, and fund as CSV record %d.": "אותו תאריך, סכום וקרן כמו רשומת CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "אותו תאריך, סכום וקרן כמו רשומה שכבר קיימת ב-ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "רשומות אלו תואמות רשומה קיימת או קודמת לפי סוג, משפחה, תאריך, סכום וקרן, או חוזרות על מספר צ'ק שהמשפחה כבר השתמשה בו.",
-  "They are skipped unless you select them and update the preview.": "הן מדולגות אלא אם תבחר אותן ותעדכן את התצוגה המקדימה."
+  "They are skipped unless you select them and update the preview.": "הן מדולגות אלא אם תבחר אותן ותעדכן את התצוגה המקדימה.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "השחזור נכשל: הקובץ אינו גיבוי SQL. מסד הנתונים לא שונה.",
+  "No API key": "אין מפתח API",
+  "The full key is shown only once, when it is generated.": "המפתח המלא מוצג פעם אחת בלבד, בעת יצירתו."
 }

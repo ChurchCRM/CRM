@@ -8036,5 +8036,8 @@
   "Same date, amount, and fund as CSV record %d.": "Sama päivämäärä, summa ja rahasto kuin CSV-tietueessa %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Sama päivämäärä, summa ja rahasto kuin tietueessa, joka on jo ChurchCRM:ssä.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Nämä tietueet vastaavat olemassa olevaa tai aiempaa tietuetta tyypin, perheen, päivämäärän, summan ja rahaston perusteella, tai toistavat sekin numeron, jonka perhe on jo käyttänyt.",
-  "They are skipped unless you select them and update the preview.": "Ne ohitetaan, ellet valitse niitä ja päivitä esikatselua."
+  "They are skipped unless you select them and update the preview.": "Ne ohitetaan, ellet valitse niitä ja päivitä esikatselua.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Palautus epäonnistui: tiedosto ei ole SQL-varmuuskopio. Tietokantaa ei muutettu.",
+  "No API key": "Ei API-avainta",
+  "The full key is shown only once, when it is generated.": "Koko avain näytetään vain kerran, kun se luodaan."
 }

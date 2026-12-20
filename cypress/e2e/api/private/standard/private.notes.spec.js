@@ -54,7 +54,7 @@ describe("API Private Notes", () => {
                 expect(note).to.have.property("id");
                 expect(note.id).to.be.a("number");
                 expect(note).to.have.property("perId", 1);
-                expect(note).to.have.property("famId", 0);
+                expect(note).to.have.property("famId", null);
                 expect(note).to.have.property("private", false);
                 expect(note).to.have.property("type", "note");
                 expect(note).to.have.property("text");
@@ -133,7 +133,7 @@ describe("API Private Notes", () => {
                 const note = response.body.note;
                 expect(note).to.have.property("id");
                 expect(note.id).to.be.a("number");
-                expect(note).to.have.property("perId", 0);
+                expect(note).to.have.property("perId", null);
                 expect(note).to.have.property("famId", 1);
                 expect(note).to.have.property("private", false);
                 expect(note).to.have.property("type", "note");
@@ -214,8 +214,7 @@ describe("API Private Notes", () => {
                 ).then((updateResp) => {
                     expect(updateResp.body).to.have.property("note");
                     const updated = updateResp.body.note;
-                    expect(updated).to.have.property("id", noteId);
-                    expect(updated).to.have.property("private", true);
+                    expect(updated).to.include({ id: noteId, perId: 1, famId: null, private: true });
                     expect(updated.dateLastEdited).to.not.be.null;
                 });
 

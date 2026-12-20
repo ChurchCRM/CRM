@@ -8036,5 +8036,8 @@
   "Same date, amount, and fund as CSV record %d.": "Samma datum, belopp och fond som CSV-post %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Samma datum, belopp och fond som en post som redan finns i ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Dessa poster matchar en befintlig eller tidigare post efter typ, familj, datum, belopp och fond, eller upprepar ett checknummer som familjen redan har använt.",
-  "They are skipped unless you select them and update the preview.": "De hoppas över om du inte väljer dem och uppdaterar förhandsgranskningen."
+  "They are skipped unless you select them and update the preview.": "De hoppas över om du inte väljer dem och uppdaterar förhandsgranskningen.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Återställningen misslyckades: filen är inte en SQL-säkerhetskopia. Databasen ändrades inte.",
+  "No API key": "Ingen API-nyckel",
+  "The full key is shown only once, when it is generated.": "Den fullständiga nyckeln visas bara en gång, när den genereras."
 }

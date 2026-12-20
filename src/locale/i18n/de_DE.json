@@ -8036,5 +8036,8 @@
   "Same date, amount, and fund as CSV record %d.": "Gleiches Datum, gleicher Betrag und gleicher Fonds wie CSV-Datensatz %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Gleiches Datum, gleicher Betrag und gleicher Fonds wie ein Datensatz, der bereits in ChurchCRM vorhanden ist.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Diese Datensätze stimmen nach Typ, Familie, Datum, Betrag und Fonds mit einem vorhandenen oder früheren Datensatz überein oder wiederholen eine Schecknummer, die die Familie bereits verwendet hat.",
-  "They are skipped unless you select them and update the preview.": "Sie werden übersprungen, es sei denn, Sie wählen sie aus und aktualisieren die Vorschau."
+  "They are skipped unless you select them and update the preview.": "Sie werden übersprungen, es sei denn, Sie wählen sie aus und aktualisieren die Vorschau.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Wiederherstellung fehlgeschlagen: Die Datei ist keine SQL-Sicherung. Die Datenbank wurde nicht geändert.",
+  "No API key": "Kein API-Schlüssel",
+  "The full key is shown only once, when it is generated.": "Der vollständige Schlüssel wird nur einmal angezeigt, wenn er generiert wird."
 }
