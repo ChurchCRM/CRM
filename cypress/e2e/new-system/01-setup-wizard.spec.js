@@ -497,7 +497,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#submit-setup').click();
             cy.wait('@setupPost');
             cy.get('#setupModal').should('be.visible');
-            cy.contains('#setupModal', 'Installation Complete!').should('be.visible');
+            cy.contains('#setupModal', 'Settings saved').should('be.visible');
             cy.get('#htaccess-warning').should('not.be.visible');
             cy.get('#db-version-warning').should('be.visible');
             cy.get('#db-version-message').should('contain.text', 'MySQL 8.0.36').and('contain.text', 'security risk');
@@ -688,10 +688,9 @@ describe('01 - Setup Wizard', () => {
             // Wait for setup modal to appear
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
             
-            // Wait for setup to complete successfully
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
             
-            cy.contains('#setup-success h3', '¡Instalación completada!').should('be.visible');
+            cy.contains('#setup-success h3', 'Configuración guardada').should('be.visible');
             cy.contains('#setup-success code', 'admin').should('be.visible');
             cy.contains('#setup-success code', 'changeme').should('be.visible');
             

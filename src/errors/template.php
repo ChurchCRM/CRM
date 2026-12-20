@@ -281,13 +281,14 @@ function standaloneLoggingDocsUrl()
  * @param string $variant   Tabler colour for the status bar: danger, warning or secondary
  * @param string $content   HTML built by the page, with request values already escaped
  * @param string $issueBody Markdown body for the prefilled GitHub issue
+ * @param int    $refreshSeconds seconds between reloads, 0 disables refresh
  */
-function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBody)
+function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBody, $refreshSeconds = 0)
 {
     $issueUrl = 'https://github.com/ChurchCRM/CRM/issues/new?title=' . rawurlencode('[Error] ' . $title)
         . '&body=' . rawurlencode($issueBody);
 
-    renderStandaloneHeader($rootPath, $title);
+    renderStandaloneHeader($rootPath, $title, '', $refreshSeconds);
     ?>
     <main id="main-content" class="page page-center">
         <div class="container container-tight py-4">

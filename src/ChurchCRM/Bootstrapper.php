@@ -174,7 +174,11 @@ class Bootstrapper
             if ($dbVersion === '') {
                 self::gettingReadyIfRebuilding();
                 // Tables without a version row and nobody rebuilding: an install that never finished.
-                self::systemFailure(gettext('ChurchCRM is still being installed. Reload this page in a minute.'), gettext('Installation in progress'));
+                self::systemFailure(
+                    InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.')),
+                    gettext('Installation in progress'),
+                    refreshSeconds: self::REBUILD_RETRY_SECONDS
+                );
             }
 
             if (version_compare($softwareVersion, $dbVersion, '>')) {
@@ -810,7 +814,7 @@ class Bootstrapper
      * @param string|null $reportReason fixed reason code for standaloneReportInstallFailure(); never the message
      * @param int|null    $reportErrorCode MySQL error number for a database failure
      */
-    public static function systemFailure(string $message, string $header = '', ?string $reportReason = null, ?int $reportErrorCode = null): void
+    public static function systemFailure(string $message, string $header = '', ?string $reportReason = null, ?int $reportErrorCode = null, int $refreshSeconds = 0): void
     {
         while (ob_get_level() > 0) {
             ob_end_clean();
@@ -836,7 +840,7 @@ class Bootstrapper
             // Added after buildGitHubIssueBody(), which replaces every URL in the body.
             $issueBody = buildGitHubIssueBody($header, '### ' . $header . "\n\nThe message is left out because it can name this server and database.")
                 . "\n### Log\n\nThe ChurchCRM log records the specific reason. Paste the matching lines here, with names removed: " . standaloneLoggingDocsUrl() . "\n";
-            renderErrorPage($rootPath, $title, '❌', 'danger', $content, $issueBody);
+            renderErrorPage($rootPath, $title, '❌', 'danger', $content, $issueBody, $refreshSeconds);
         } catch (\Throwable) {
             echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . gettext('ChurchCRM Error') . '</title></head><body><h1>' . gettext('ChurchCRM Error') . '</h1><p>' . $message . '</p></body></html>';
         }

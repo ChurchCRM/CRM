@@ -238,7 +238,7 @@ require_once __DIR__ . '/header.php';
                     <div class="success-checkmark mb-4">
                         <i class="fa-solid fa-circle-check text-success" id="setup-status-icon" style="font-size: 4rem;"></i>
                     </div>
-                    <h3 class="mb-4" id="setup-complete-title"><?= gettext('Installation Complete!') ?></h3>
+                    <h3 class="mb-4" id="setup-complete-title"><?= gettext('Settings saved') ?></h3>
                     <h3 class="mb-4 d-none" id="setup-incomplete-title"><?= gettext('Installation Not Finished') ?></h3>
                     <div class="alert alert-danger text-start d-none" id="htaccess-warning" role="alert">
                         <h4 class="alert-title"><?= gettext('Rewrite rules not saved') ?></h4>
@@ -275,7 +275,7 @@ require_once __DIR__ . '/header.php';
             </div>
             <div class="modal-footer justify-content-center border-0" id="setup-footer">
                 <button type="button" class="btn btn-lg btn-primary px-5" id="continue-to-login">
-                    <?= gettext('Go to Login') ?> <i class="fa-solid fa-arrow-right ms-2"></i>
+                    <?= gettext('Finish setup') ?> <i class="fa-solid fa-arrow-right ms-2"></i>
                 </button>
             </div>
         </div>
