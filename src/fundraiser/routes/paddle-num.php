@@ -14,6 +14,7 @@ use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\PageHeader;
+use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
@@ -35,7 +36,9 @@ $app->get('/{fundraiserId}/paddle-numbers', function (Request $request, Response
     $buyerIds     = [];
     foreach (PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->orderByPnNum()->find() as $paddle) {
         $paddleModels[] = $paddle;
-        $buyerIds[]     = $paddle->getPnPerId();
+        if ($paddle->getPnPerId() !== null) {
+            $buyerIds[] = $paddle->getPnPerId();
+        }
     }
     $buyers = [];
     foreach (PersonQuery::create()->filterById($buyerIds)->find() as $buyer) {
@@ -57,6 +60,7 @@ $app->get('/{fundraiserId}/paddle-numbers', function (Request $request, Response
     $params = $request->getQueryParams();
     $selectAll = isset($params['selectAll']);
 
+    $flash = FlashService::take();
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     return $renderer->render($response, 'paddle-num-list.php', [
@@ -72,6 +76,8 @@ $app->get('/{fundraiserId}/paddle-numbers', function (Request $request, Response
         'fundraiser'   => $fundraiser,
         'paddleNums'   => $paddleNums,
         'selectAll'    => $selectAll,
+        'sGlobalMessage' => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
 });
 
@@ -90,7 +96,7 @@ $app->get('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reques
     $_SESSION['iCurrentFundraiser'] = $fundraiserId;
 
     $iNum  = 0;
-    $iPerID = 0;
+    $iPerID = null;
 
     if ($paddleId > 0) {
         // Scope to fundraiserId to prevent cross-fundraiser editing
@@ -190,109 +196,133 @@ $app->post('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reque
 
     $_SESSION['iCurrentFundraiser'] = $fundraiserId;
 
-    $iNum   = (int) InputUtils::sanitizeText($body['Num'] ?? '0');
-    $iPerID = (int) InputUtils::sanitizeText($body['PerID'] ?? '0');
+    $con = Propel::getWriteConnection('default');
+    return $con->transaction(function () use ($fundraiserId, $body, $response, $con, $paddleId): Response {
+        if (!FundRaiserService::lockForPaddleChange($fundraiserId, $con)) {
+            return $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/')->withStatus(302);
+        }
+        $iNum   = (int) InputUtils::sanitizeText($body['Num'] ?? '0');
+        $iPerID = (int) InputUtils::sanitizeText($body['PerID'] ?? '0');
 
-    // Zero is the explicit "Unassigned" option. Every other buyer ID must
-    // be a positive ID for an existing person before any related records change.
-    if ($iPerID < 0 || ($iPerID > 0 && PersonQuery::create()->findPk($iPerID) === null)) {
-        FlashService::set(gettext('Please select a valid buyer.'), 'danger');
+        // An unassigned paddle can be reserved before its buyer is known.
+        if ($iPerID < 0 || ($iPerID > 0 && PersonQuery::create()->findPk($iPerID) === null)) {
+            FlashService::set(gettext('Please select a valid buyer.'), 'danger');
 
-        return $response
-            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : ''))
-            ->withStatus(302);
-    }
+            return $response
+                ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : ''))
+                ->withStatus(302);
+        }
 
-    if ((new FundRaiserService())->isPaddleNumberTaken($fundraiserId, $iNum, $paddleId)) {
-        FlashService::set(sprintf(gettext('Buyer number %d is already taken in this fundraiser.'), $iNum), 'danger');
+        $iPerID = $iPerID === 0 ? null : $iPerID;
 
-        return $response
-            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : ''))
-            ->withStatus(302);
-    }
+        if ((new FundRaiserService())->isPaddleNumberTaken($fundraiserId, $iNum, $paddleId)) {
+            FlashService::set(sprintf(gettext('Buyer number %d is already taken in this fundraiser.'), $iNum), 'danger');
 
-    // On reassignment: delete the old owner's multibuy rows so their statement
-    // no longer shows items from a paddle they no longer hold.
-    if ($paddleId > 0) {
-        $currentPaddle = PaddleNumQuery::create()
-            ->filterByPnId($paddleId)
-            ->filterByPnFrId($fundraiserId)
-            ->findOne();
-        $iOldPerID = $currentPaddle !== null ? (int) $currentPaddle->getPnPerId() : 0;
-        if ($iOldPerID > 0 && $iOldPerID !== $iPerID) {
-            $multibuyItemIds = DonatedItemQuery::create()
-                ->filterByFrId($fundraiserId)
-                ->filterByMultibuy(1)
-                ->select(['Id'])
-                ->find()
-                ->toArray();
-            if (!empty($multibuyItemIds)) {
-                MultibuyQuery::create()
-                    ->filterByMbItemId($multibuyItemIds)
-                    ->filterByMbPerId($iOldPerID)
-                    ->delete();
+            return $response
+                ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : ''))
+                ->withStatus(302);
+        }
+
+        $existingPaddle = null;
+        if ($paddleId > 0) {
+            $existingPaddle = PaddleNumQuery::create()
+                ->filterByPnId($paddleId)
+                ->filterByPnFrId($fundraiserId)
+                ->findOne($con);
+            if ($existingPaddle === null) {
+                return $response
+                    ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers')
+                    ->withStatus(302);
+            }
+            $oldPerson = $existingPaddle->getPnPerId();
+            if ($oldPerson !== null && $oldPerson !== $iPerID
+                && (new FundRaiserService())->hasPaddleMultibuyPurchases($fundraiserId, $oldPerson, $paddleId, $con)) {
+                FlashService::set(sprintf(gettext('Recorded history: %s.'), gettext('Purchased Items')), 'danger');
+
+                return $response
+                    ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor/' . $paddleId)
+                    ->withStatus(302);
             }
         }
-    }
 
-    // Handle multibuy items
-    foreach (DonatedItemQuery::create()->filterByFrId($fundraiserId)->filterByMultibuy(1)->find() as $multibuyItem) {
-        $diId     = $multibuyItem->getId();
-        $mbName   = 'MBItem' . $diId;
-        $iMBCount = (int) InputUtils::legacyFilterInput($body[$mbName] ?? '0', 'int');
+        // A purchase requires an assigned person.
+        if ($iPerID === null) {
+            foreach ($body as $field => $value) {
+                if (str_starts_with($field, 'MBItem') && (int) $value > 0) {
+                    FlashService::set(gettext('Please select a valid buyer.'), 'danger');
 
-        $numBought = MultibuyQuery::create()
-            ->filterByMbPerId($iPerID)
-            ->filterByMbItemId($diId)
-            ->findOne();
-
-        if ($iMBCount > 0) {
-            $numBought ??= (new Multibuy())->setMbPerId($iPerID)->setMbItemId($diId);
-            $numBought->setMbCount($iMBCount);
-            $numBought->save();
-        } elseif ($numBought !== null) {
-            $numBought->delete();
+                    return $response
+                        ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : ''))
+                        ->withStatus(302);
+                }
+            }
         }
-    }
 
-    if ($paddleId <= 0) {
-        // New paddle number
-        $newPaddle = (new PaddleNum())
-            ->setPnFrId($fundraiserId)
-            ->setPnNum($iNum)
-            ->setPnPerId($iPerID);
-        $newPaddle->save();
-        $paddleId = $newPaddle->getPnId();
-    } else {
-        // Scope update to fundraiserId to prevent cross-fundraiser writes
-        $existingPaddle = PaddleNumQuery::create()
-            ->filterByPnId($paddleId)
-            ->filterByPnFrId($fundraiserId)
-            ->findOne();
-        if ($existingPaddle !== null) {
-            $existingPaddle
+        // Quantities on a reassigned paddle belong to the previous owner.
+        $sameOwner = $existingPaddle !== null && $existingPaddle->getPnPerId() === $iPerID;
+        $alreadyAssigned = $iPerID !== null && PaddleNumQuery::create()
+            ->filterByPnFrId($fundraiserId)->filterByPnPerId($iPerID)->exists($con);
+        $firstAssignment = $existingPaddle?->getPnPerId() === null && !$alreadyAssigned;
+        if ($iPerID !== null && ($sameOwner || $firstAssignment)) {
+            foreach (DonatedItemQuery::create()->filterByFrId($fundraiserId)->filterByMultibuy(1)->find() as $multibuyItem) {
+                $diId     = $multibuyItem->getId();
+                $mbName   = 'MBItem' . $diId;
+                if (!array_key_exists($mbName, $body)) {
+                    continue;
+                }
+                $iMBCount = (int) InputUtils::legacyFilterInput($body[$mbName], 'int');
+
+                $numBought = MultibuyQuery::create()
+                    ->filterByMbPerId($iPerID)
+                    ->filterByMbItemId($diId)
+                    ->findOne();
+
+                // A new assignment may restore a historical buyer. Their saved
+                // quantities can be edited after loading their own paddle.
+                if (!$sameOwner && $numBought !== null) {
+                    continue;
+                }
+                if ($iMBCount > 0) {
+                    $numBought ??= (new Multibuy())->setMbPerId($iPerID)->setMbItemId($diId);
+                    $numBought->setMbCount($iMBCount);
+                    $numBought->save($con);
+                } elseif ($numBought !== null) {
+                    $numBought->delete($con);
+                }
+            }
+        }
+
+        if ($paddleId <= 0) {
+            // New paddle number
+            $newPaddle = (new PaddleNum())
                 ->setPnFrId($fundraiserId)
                 ->setPnNum($iNum)
+                ->setPnPerId($iPerID);
+            $newPaddle->save($con);
+            $paddleId = $newPaddle->getPnId();
+        } else {
+            $existingPaddle
+                ->setPnNum($iNum)
                 ->setPnPerId($iPerID)
-                ->save();
+                ->save($con);
         }
-    }
 
-    $action = '';
-    if (isset($body['PaddleNumSubmit'])) {
-        $action = 'save';
-    } elseif (isset($body['PaddleNumSubmitAndAdd'])) {
-        $action = 'add';
-    } elseif (isset($body['GenerateStatement'])) {
-        $action = 'statement';
-    }
+        $action = '';
+        if (isset($body['PaddleNumSubmit'])) {
+            $action = 'save';
+        } elseif (isset($body['PaddleNumSubmitAndAdd'])) {
+            $action = 'add';
+        } elseif (isset($body['GenerateStatement'])) {
+            $action = 'statement';
+        }
 
-    return match ($action) {
-        'save'      => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor/' . $paddleId)->withStatus(302),
-        'add'       => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor')->withStatus(302),
-        'statement' => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/reports/statement?paddleId=' . $paddleId)->withStatus(302),
-        default     => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers')->withStatus(302),
-    };
+        return match ($action) {
+            'save'      => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor/' . $paddleId)->withStatus(302),
+            'add'       => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor')->withStatus(302),
+            'statement' => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/reports/statement?paddleId=' . $paddleId)->withStatus(302),
+            default     => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers')->withStatus(302),
+        };
+    });
 });
 
 // POST /fundraiser/{fundraiserId}/paddle-numbers/{paddleId}/delete — delete a paddle number
@@ -303,10 +333,22 @@ $app->post('/{fundraiserId}/paddle-numbers/{paddleId}/delete', function (Request
     $paddleId     = (int) $args['paddleId'];
 
     if ($paddleId > 0 && $fundraiserId > 0) {
-        PaddleNumQuery::create()
-            ->filterByPnId($paddleId)
-            ->filterByPnFrId($fundraiserId)
-            ->delete();
+        $con = Propel::getWriteConnection('default');
+        $con->transaction(function () use ($fundraiserId, $paddleId, $con): void {
+            if (!FundRaiserService::lockForPaddleChange($fundraiserId, $con)) {
+                return;
+            }
+            $paddle = PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->findOneByPnId($paddleId, $con);
+            if ($paddle === null) {
+                return;
+            }
+            $personId = $paddle->getPnPerId();
+            if ($personId !== null && (new FundRaiserService())->hasPaddleMultibuyPurchases($fundraiserId, $personId, $paddleId, $con)) {
+                FlashService::set(sprintf(gettext('Recorded history: %s.'), gettext('Purchased Items')), 'danger');
+                return;
+            }
+            $paddle->delete($con);
+        });
     }
 
     return $response

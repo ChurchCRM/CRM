@@ -301,6 +301,17 @@ describe("Fund Raiser", () => {
                         });
                     });
 
+                    cy.then(() => {
+                        const paddleId = created.paddleUrl.match(/editor\/(\d+)$/)[1];
+                        const itemId = created.field.replace("MBItem", "");
+                        postForm(created.paddleUrl, { Num: "1", PerID: "4", PaddleNumSubmit: "Save" });
+                        cy.request(created.paddleUrl).its("body").should("include", "Recorded history");
+                        postForm(`/fundraiser/${id}/paddle-numbers/${paddleId}/delete`, {}, `/fundraiser/${id}/paddle-numbers`);
+                        cy.request(`/fundraiser/${id}/paddle-numbers`).its("body").should("include", `/editor/${paddleId}`);
+                        postForm(`/fundraiser/${id}/donated-items/${itemId}/delete`, {}, `/fundraiser/editor/${id}`);
+                        cy.request(`/fundraiser/editor/${id}`).its("body").should("include", "Multibuy ornaments");
+                    });
+
                     cy.visit(`/fundraiser/view/${id}`);
                     cy.contains(".card", "Fundraising").should("contain.text", "24.00");
                     cy.contains("tr", "Multibuy ornaments")
