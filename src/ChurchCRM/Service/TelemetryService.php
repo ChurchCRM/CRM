@@ -40,6 +40,7 @@ class TelemetryService
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
     private static ?string $milestonePath = null;
+    private static ?bool $gitCheckoutOverride = null;
     /** @var list<callable(): void> */
     private static array $deferredQueue = [];
     private static bool $shutdownRegistered = false;
@@ -54,10 +55,10 @@ class TelemetryService
         return $host === 'softaculous.com' || str_ends_with($host, '.softaculous.com');
     }
 
-    public static function resolveInstallProfile(string $storedProfile, bool $testOverride, bool $demoHost = false, bool $devSystemId = false): string
+    public static function resolveInstallProfile(string $storedProfile, bool $testOverride, bool $demoHost = false, bool $devSystemId = false, bool $gitCheckout = false): string
     {
-        // CI sets CI or CONTINUOUS_INTEGRATION. A church server does not, so that process is a test install.
-        if ($testOverride || $devSystemId || self::isContinuousIntegration()) {
+        // CI sets CI or CONTINUOUS_INTEGRATION, and local checkouts carry .git; a shipped release has neither.
+        if ($testOverride || $devSystemId || $gitCheckout || self::isContinuousIntegration()) {
             return 'test';
         }
         if ($demoHost && $storedProfile !== 'test') {
@@ -80,9 +81,15 @@ class TelemetryService
         // Config can initialize during setup or change during a demo import in this request.
         $demoHost = self::isKnownDemoHost((string) ($_SERVER['HTTP_HOST'] ?? ''));
         $devSystemId = SystemIdentity::read() === self::DEV_SYSTEM_ID;
+        $gitCheckout = self::isGitCheckout();
         $continuousIntegration = self::isContinuousIntegration();
-        $key = ($testOverride ? 'test:' : 'stored:') . $storedProfile . ($demoHost ? ':host' : '') . ($devSystemId ? ':devid' : '') . ($continuousIntegration ? ':ci' : '');
-        return self::$installProfileCache[$key] ??= self::resolveInstallProfile($storedProfile, $testOverride, $demoHost, $devSystemId);
+        $key = ($testOverride ? 'test:' : 'stored:') . $storedProfile . ($demoHost ? ':host' : '') . ($devSystemId ? ':devid' : '') . ($gitCheckout ? ':git' : '') . ($continuousIntegration ? ':ci' : '');
+        return self::$installProfileCache[$key] ??= self::resolveInstallProfile($storedProfile, $testOverride, $demoHost, $devSystemId, $gitCheckout);
+    }
+
+    private static function isGitCheckout(): bool
+    {
+        return self::$gitCheckoutOverride ?? file_exists(dirname(__DIR__, 3) . '/.git');
     }
 
     /** True when this process is a CI runner. Empty, 0, and false are not. */

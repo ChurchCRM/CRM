@@ -15,6 +15,7 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 SystemURLs::init('', [], APP_ROOT);
 
 foreach ([
