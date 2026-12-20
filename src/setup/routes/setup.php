@@ -33,6 +33,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         $view = ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? ''];
         if ($renderPage === 'setup-steps.php') {
             $formValues = (array) $request->getParsedBody();
+            unset($formValues['DB_PASSWORD']);
             $view['formValues'] = $formValues;
             $view['locales'] = setup_locale_catalog();
             $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;

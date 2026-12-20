@@ -6596,7 +6596,6 @@
   "How the congregation is made up": "Состав общины",
   "Insights": "Аналитика",
   "Install ChurchCRM": "Установить ChurchCRM",
-  "Installation Complete!": "Установка завершена!",
   "Installation guide": "Руководство по установке",
   "Integrity check failed": "Проверка целостности не пройдена",
   "Integrity check passed": "Проверка целостности пройдена",
@@ -7008,7 +7007,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Введите название семьи, чтобы найти её ID, или введите ID напрямую. Введите «skip», чтобы пропустить запись.",
   "Unmatched Records": "Несопоставленные записи",
   "Update Preview": "Обновить предпросмотр",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Загрузите файл CSV в кодировке UTF-8 размером до 4 МБ.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Загрузите экспорт с заголовками столбцов. На следующем шаге вы выберете, какие столбцы использовать.",
   "Use Payment or Pledge as the record type.": "Используйте Платёж или Обещание в качестве типа записи.",
   "Use Yes or No for tax deductibility.": "Для налогового вычета используйте Да или Нет.",
@@ -7815,7 +7813,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM не смог прочитать базу данных. Проверьте имя базы данных и права пользователя у своего хостинг-провайдера.",
   "ChurchCRM could not start": "ChurchCRM не смог запуститься",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM не смог запуститься. Подробности есть в журнале ChurchCRM.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM всё ещё устанавливается. Перезагрузите эту страницу через минуту.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Чистые веб-адреса (перезапись URL: mod_rewrite, nginx или LiteSpeed)",
   "Coming from ChurchInfo?": "Вы пришли из ChurchInfo?",
   "Configuration Error": "Ошибка конфигурации",
@@ -7921,7 +7918,6 @@
   "Cannot delete a closed deposit": "Нельзя удалить закрытый депозит",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "В первой строке только один заголовок столбца. Разделите столбцы запятыми, точками с запятой или табуляцией, а затем загрузите файл снова.",
   "Undeposited payments left out": "Платежи без депозита пропущены",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Используйте файл UTF-8 с количеством записей до 5 000 и размером 4 МБ или меньше. В качестве разделителей поддерживаются запятые, точки с запятой и табуляция.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "few": "Расширьте даты отчёта, чтобы включить депозит, или примените даты отчёта к дате платежа, чтобы включить его.",
     "many": "Расширьте даты отчёта, чтобы включить депозит, или примените даты отчёта к дате платежа, чтобы включить его.",
@@ -8127,5 +8123,19 @@
   "They are skipped unless you select them and update the preview.": "Они пропускаются, если вы не выберете их и не обновите предварительный просмотр.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Восстановление не удалось: файл не является резервной копией SQL. База данных не была изменена.",
   "No API key": "Нет API-ключа",
-  "The full key is shown only once, when it is generated.": "Полный ключ показывается только один раз, при его создании."
+  "The full key is shown only once, when it is generated.": "Полный ключ показывается только один раз, при его создании.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Используйте файл UTF-8, содержащий не более 5 000 записей и имеющий размер %s или меньше. В качестве разделителей поддерживаются запятая, точка с запятой и табуляция.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d запись не может быть прочитана. Исправьте её в файле и загрузите его снова или пропустите её и продолжите.",
+    "few": "%d записи не могут быть прочитаны. Исправьте их в файле и загрузите его снова или пропустите их и продолжите.",
+    "many": "%d записей не могут быть прочитаны. Исправьте их в файле и загрузите его снова или пропустите их и продолжите.",
+    "other": "%d записей не могут быть прочитаны. Исправьте их в файле и загрузите его снова или пропустите их и продолжите."
+  },
+  "Could not be read: %s": "Не удалось прочитать: %s",
+  "Rows that could not be read": "Строки, которые не удалось прочитать",
+  "Save the buyer number before entering purchases.": "Сохраните номер покупателя перед вводом покупок.",
+  "Skip Unreadable Records": "Пропустить нечитаемые записи",
+  "These records cannot be read:": "Эти записи не могут быть прочитаны:",
+  "This can take up to a minute.": "Это может занять до минуты.",
+  "Finish setup creates the database tables. It may take a moment.": "Завершение установки создаёт таблицы базы данных. Это может занять некоторое время."
 }

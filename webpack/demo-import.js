@@ -5,6 +5,7 @@
 (($) => {
   var importing = false;
   var forceImportMode = false;
+  var elapsedTimer = null;
 
   function ensureModal() {
     if ($("#demoImportModal").length) {
@@ -44,7 +45,9 @@
                 <span class="visually-hidden">${i18next.t("Loading...")}</span>
               </div>
               <h3>${i18next.t("Importing demo data...")}</h3>
-              <p class="text-secondary mb-0">${i18next.t("Please do not refresh or navigate away")}</p>
+              <p class="text-secondary mb-1">${i18next.t("This can take up to a minute.")}</p>
+              <p class="text-secondary mb-3">${i18next.t("Please do not refresh or navigate away")}</p>
+              <div class="h2 mb-0 font-monospace" id="demoImportElapsed" aria-live="off">0:00</div>
             </div>
             <div class="modal-footer" id="demoImportFooter">
               <button type="button" class="btn btn-link link-secondary me-auto" id="demoImportCancelBtn" data-bs-dismiss="modal">${i18next.t("Cancel")}</button>
@@ -81,10 +84,17 @@
     importing = true;
     $("#demoImportConfirm, #demoImportFooter").addClass("d-none");
     $("#demoImportProgress").removeClass("d-none");
+    var started = Date.now();
+    $("#demoImportElapsed").text("0:00");
+    elapsedTimer = setInterval(() => {
+      var seconds = Math.floor((Date.now() - started) / 1000);
+      $("#demoImportElapsed").text(Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"));
+    }, 1000);
   }
 
   function finishImport() {
     importing = false;
+    clearInterval(elapsedTimer);
     showConfirmState();
   }
 

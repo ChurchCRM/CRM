@@ -55,7 +55,7 @@ document.addEventListener("click", (e) => {
 });
 
 // The church's language, and the signed-in administrator's own.
-function applyLanguage(select) {
+function applyLanguage(select, updateChurchLanguage = true) {
   const save = (url) =>
     fetch(url, {
       method: "POST",
@@ -65,10 +65,11 @@ function applyLanguage(select) {
       if (!response.ok) throw new Error(String(response.status));
     });
   select.disabled = true;
-  Promise.all([
-    save(buildAdminAPIUrl("system/config/sLanguage")),
-    save(buildAPIUrl(`user/${window.CRM.userId}/setting/ui.locale`)),
-  ])
+  const requests = [save(buildAPIUrl(`user/${window.CRM.userId}/setting/ui.locale`))];
+  if (updateChurchLanguage) {
+    requests.push(save(buildAdminAPIUrl("system/config/sLanguage")));
+  }
+  Promise.all(requests)
     .then(() => window.location.assign(window.location.pathname))
     .catch(() => {
       select.disabled = false;
@@ -107,6 +108,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const locale = browserLocale([...select.options].map((option) => option.value));
   if (locale && locale !== select.value) {
     select.value = locale;
-    applyLanguage(select);
+    applyLanguage(select, false);
   }
 });

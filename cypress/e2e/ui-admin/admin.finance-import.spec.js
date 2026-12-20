@@ -108,6 +108,7 @@ describe("Admin finance CSV import", () => {
         deleteRecords(2, "Mixed Pledge");
         deleteRecords(2, "Mixed Gift");
         deleteRecords(2, "Money Format Gift");
+        deleteRecords(2, "Unreadable Kept");
         deleteRecords(2, "Rollback Gift");
         deleteRecords(3, "Rollback Gift");
         deleteRecords(2, envelopeFallbackGift);
@@ -138,7 +139,8 @@ describe("Admin finance CSV import", () => {
         upload(payments);
         cy.get("#finance-map-family").select("14");
         submit();
-        cy.get('[role="alert"]').should("contain.text", "the selected date order");
+        cy.get('[role="alert"]').should("contain.text", "1 record cannot be read");
+        cy.get("#finance-row-errors").should("contain.text", "CSV record 2").and("contain.text", "the selected date order");
         cy.get("#finance-date-order").select("mdy");
         submit();
 
@@ -566,7 +568,8 @@ describe("Admin finance CSV import", () => {
         ].join("\n"));
         cy.get("#finance-decimal").should("have.value", ",").select(".");
         submit();
-        cy.get('[role="alert"]').should("contain.text", "CSV record 2").and("contain.text", "using . as the decimal separator");
+        cy.get('[role="alert"]').should("contain.text", "records cannot be read");
+        cy.get("#finance-row-errors").should("contain.text", "CSV record 2").and("contain.text", "using . as the decimal separator");
         cy.get("#finance-decimal").select(",");
         submit();
         submit();
@@ -596,6 +599,36 @@ describe("Admin finance CSV import", () => {
         });
         readRecords(2, "Money Format Refund").should("have.length", 0);
         cy.restoreSystemConfig("sDecimalSeparator", decimalSeparator);
+    });
+
+    it("lists every unreadable record at once and imports the rest when they are skipped", () => {
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Method,Note",
+            "Hart,2022-08-01,15,General Fund,Cash,Unreadable Kept",
+            "Hart,2022-13-45,20,General Fund,Cash,Unreadable Date",
+            "Hart,2022-08-03,12abc,General Fund,Cash,Unreadable Amount",
+            "Hart,2022-08-04,30,General Fund,Cash,Unreadable Kept",
+        ].join("\n"));
+        submit();
+        cy.get('[role="alert"]').should("contain.text", "2 records cannot be read");
+        cy.get("#finance-row-errors li").should("have.length", 2);
+        cy.get("#finance-row-errors").should("contain.text", "CSV record 3: ").and("contain.text", "CSV record 4: ");
+        submit("skip-invalid");
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 2);
+        count("skipped", 2);
+        cy.get("#finance-import-skipped")
+            .should("contain.text", "CSV record 3: Could not be read: ")
+            .and("contain.text", "CSV record 4: Could not be read: ");
+        submit("commit");
+        count("imported", 2);
+        cy.get("#finance-import-skipped").should("contain.text", "CSV record 4: Could not be read: ");
+        cy.get("#finance-import-check").click();
+        cy.get('#importBatchSkipped [data-reason="invalidRow"]').should("have.text", "2").prev().should("have.text", "Rows that could not be read");
+        readRecords(2, "Unreadable Kept").should("have.length", 2);
     });
 
     it("rolls back the file and new fund when a row cannot be saved", () => {
@@ -855,6 +888,47 @@ describe("Admin finance CSV import", () => {
             }
             submit("back");
         }
+    });
+
+    it("states the size limit and names size when a file is too big", () => {
+        cy.visit(path);
+        cy.get('input[name="mode"][value="Payment"]').check();
+        submit();
+        cy.get("#finance-upload-limit").should("contain", "MB or less");
+        cy.get("#finance-import-file").invoke("attr", "data-max-bytes").then((max) => {
+            const oversized = { contents: Cypress.Buffer.alloc(Number(max) + 1, "a"), fileName: "big.csv", mimeType: "text/csv" };
+            cy.get("#finance-import-file").selectFile(oversized, { force: true });
+            cy.get("#finance-file-too-large").should("be.visible").and("contain", "File size exceeds the server limit of");
+            cy.get("#finance-import-file").should("have.value", "");
+            cy.get("#finance-import-file").selectFile({ contents: Cypress.Buffer.from("Family Name,Amount\n"), fileName: "small.csv" }, { action: "drag-drop", force: true });
+            cy.get("#finance-file-too-large").should("not.be.visible");
+            cy.get("#finance-import-file").selectFile(oversized, { action: "drag-drop", force: true });
+            cy.get("#finance-file-too-large").should("be.visible");
+
+            // The server refuses it too when the browser does not check.
+            cy.get("#finance-import-file").invoke("removeAttr", "data-max-bytes").selectFile(oversized, { force: true });
+            submit();
+            cy.get(".alert-danger:not(#finance-file-too-large)").should("contain", "File size exceeds the server limit of");
+        });
+
+        submit("cancel");
+    });
+
+    it("keeps the upload step when a replacement file is too big", () => {
+        cy.visit(path);
+        upload("Family Name,Date,Amount\nHart,2022-07-03,10\n");
+        submit("back");
+        cy.get("#finance-import-file").should("not.have.attr", "required");
+        cy.get("#finance-import-file").invoke("attr", "data-max-bytes").then((max) => {
+            cy.get("#finance-import-file").selectFile({ contents: Cypress.Buffer.alloc(Number(max) + 1, "a"), fileName: "big.csv" }, { force: true });
+        });
+        cy.get('button[name="action"][value="next"]').click();
+        cy.get("#finance-import-file").should("match", ":invalid");
+        cy.get("#finance-file-too-large").should("be.visible");
+        cy.get("#finance-import-file").selectFile({ contents: Cypress.Buffer.from("Family Name,Date,Amount\nHart,2022-07-04,12\n"), fileName: "small.csv" }, { force: true });
+        cy.get("#finance-import-file").should("match", ":valid");
+
+        submit("cancel");
     });
 
     describe("fiscal year totals", () => {

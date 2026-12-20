@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "సంఘం ఎలా ఏర్పడింది",
   "Insights": "అంతర్దృష్టులు",
   "Install ChurchCRM": "ChurchCRMను ఇన్‌స్టాల్ చేయండి",
-  "Installation Complete!": "ఇన్‌స్టాలేషన్ పూర్తయింది!",
   "Installation guide": "ఇన్‌స్టాలేషన్ మార్గదర్శి",
   "Integrity check failed": "సమగ్రత తనిఖీ విఫలమైంది",
   "Integrity check passed": "సమగ్రత తనిఖీ విజయవంతమైంది",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "కుటుంబ పేరును టైప్ చేసి దాని IDని కనుగొనండి, లేదా IDని నేరుగా నమోదు చేయండి. రికార్డ్‌ను వదిలివేయడానికి “skip” అని నమోదు చేయండి.",
   "Unmatched Records": "సరిపోలని రికార్డ్‌లు",
   "Update Preview": "ప్రివ్యూను నవీకరించండి",
-  "Upload a UTF-8 CSV file up to 4 MB.": "4 MB వరకు UTF-8 CSV ఫైల్‌ను అప్‌లోడ్ చేయండి.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "నిలువు వరుస శీర్షికలతో ఎగుమతిని అప్‌లోడ్ చేయండి. తదుపరి దశలో ఏ నిలువు వరుసలను ఉపయోగించాలో మీరు ఎంచుకుంటారు.",
   "Use Payment or Pledge as the record type.": "రికార్డ్ రకంగా చెల్లింపు లేదా ప్రతిజ్ఞను ఉపయోగించండి.",
   "Use Yes or No for tax deductibility.": "పన్ను మినహాయింపు కోసం అవును లేదా కాదు ఉపయోగించండి.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM డేటాబేస్‌ను చదవలేకపోయింది. డేటాబేస్ పేరు మరియు వినియోగదారు అనుమతులను మీ వెబ్ హోస్ట్‌తో తనిఖీ చేయండి.",
   "ChurchCRM could not start": "ChurchCRM ప్రారంభించలేకపోయింది",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM ప్రారంభించలేకపోయింది. వివరాలు ChurchCRM లాగ్‌లో ఉన్నాయి.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM ఇంకా ఇన్‌స్టాల్ అవుతోంది. ఒక నిమిషంలో ఈ పేజీని మళ్లీ లోడ్ చేయండి.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "శుభ్రమైన వెబ్ చిరునామాలు (URL పునఃవ్రాత: mod_rewrite, nginx లేదా LiteSpeed)",
   "Coming from ChurchInfo?": "మీరు ChurchInfo నుండి వస్తున్నారా?",
   "Configuration Error": "కాన్ఫిగరేషన్ లోపం",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "మూసివేసిన డిపాజిట్‌ను తొలగించలేరు",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "మొదటి వరుసలో ఒకే ఒక నిలువు వరుస శీర్షిక ఉంది. నిలువు వరుసలను కామాలు, సెమికోలన్‌లు లేదా ట్యాబ్‌లతో వేరు చేసి, ఆపై ఫైల్‌ను మళ్లీ అప్‌లోడ్ చేయండి.",
   "Undeposited payments left out": "డిపాజిట్ చేయని చెల్లింపులు వదిలివేయబడ్డాయి",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "5,000 వరకు రికార్డులు మరియు 4 MB లేదా అంతకంటే తక్కువ పరిమాణం ఉన్న UTF-8 ఫైల్‌ను ఉపయోగించండి. కామాలు, సెమికోలన్‌లు మరియు ట్యాబ్‌లు డీలిమిటర్‌లుగా మద్దతు ఇవ్వబడతాయి.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "డిపాజిట్‌ను చేర్చడానికి నివేదిక తేదీలను విస్తరించండి, లేదా దానిని చేర్చడానికి నివేదిక తేదీలను చెల్లింపు తేదీకి వర్తింపజేయండి.",
     "other": "డిపాజిట్‌ను చేర్చడానికి నివేదిక తేదీలను విస్తరించండి, లేదా దానిని చేర్చడానికి నివేదిక తేదీలను చెల్లింపు తేదీకి వర్తింపజేయండి."
@@ -8039,5 +8035,17 @@
   "They are skipped unless you select them and update the preview.": "మీరు వాటిని ఎంచుకుని ప్రివ్యూను నవీకరించకపోతే అవి దాటవేయబడతాయి.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "పునరుద్ధరణ విఫలమైంది: ఫైల్ SQL బ్యాకప్ కాదు. డేటాబేస్ మార్చబడలేదు.",
   "No API key": "API కీ లేదు",
-  "The full key is shown only once, when it is generated.": "పూర్తి కీ అది రూపొందించబడినప్పుడు ఒక్కసారి మాత్రమే చూపబడుతుంది."
+  "The full key is shown only once, when it is generated.": "పూర్తి కీ అది రూపొందించబడినప్పుడు ఒక్కసారి మాత్రమే చూపబడుతుంది.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "గరిష్ఠంగా 5,000 రికార్డులు మరియు %s లేదా అంతకంటే తక్కువ పరిమాణం ఉన్న UTF-8 ఫైల్‌ను ఉపయోగించండి. కామా, సెమికోలన్ మరియు ట్యాబ్ డీలిమిటర్‌లుగా మద్దతు ఇవ్వబడతాయి.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d రికార్డును చదవలేరు. దానిని ఫైల్‌లో సరిచేసి మళ్లీ అప్‌లోడ్ చేయండి, లేదా దానిని దాటవేసి కొనసాగండి.",
+    "other": "%d రికార్డులను చదవలేరు. వాటిని ఫైల్‌లో సరిచేసి మళ్లీ అప్‌లోడ్ చేయండి, లేదా వాటిని దాటవేసి కొనసాగండి."
+  },
+  "Could not be read: %s": "చదవలేకపోయారు: %s",
+  "Rows that could not be read": "చదవలేని వరుసలు",
+  "Save the buyer number before entering purchases.": "కొనుగోళ్లను నమోదు చేయడానికి ముందు కొనుగోలుదారు సంఖ్యను సేవ్ చేయండి.",
+  "Skip Unreadable Records": "చదవలేని రికార్డులను దాటవేయండి",
+  "These records cannot be read:": "ఈ రికార్డులను చదవలేరు:",
+  "This can take up to a minute.": "దీనికి ఒక నిమిషం వరకు పట్టవచ్చు.",
+  "Finish setup creates the database tables. It may take a moment.": "సెటప్‌ను పూర్తి చేయడం డేటాబేస్ పట్టికలను సృష్టిస్తుంది. దీనికి కొంత సమయం పట్టవచ్చు."
 }

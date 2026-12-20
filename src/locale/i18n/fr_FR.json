@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Composition de la congrégation",
   "Insights": "Aperçus",
   "Install ChurchCRM": "Installer ChurchCRM",
-  "Installation Complete!": "Installation terminée !",
   "Installation guide": "Guide d'installation",
   "Integrity check failed": "Échec de la vérification d'intégrité",
   "Integrity check passed": "Vérification d'intégrité réussie",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Saisissez un nom de famille pour trouver son identifiant, ou saisissez directement l'identifiant. Saisissez « skip » pour laisser un enregistrement de côté.",
   "Unmatched Records": "Enregistrements sans correspondance",
   "Update Preview": "Mettre à jour l'aperçu",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Téléversez un fichier CSV UTF-8 de 4 Mo maximum.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Téléversez une exportation avec des en-têtes de colonnes. Vous choisirez les colonnes à utiliser à l'étape suivante.",
   "Use Payment or Pledge as the record type.": "Utilisez Payment ou Pledge comme type d'enregistrement.",
   "Use Yes or No for tax deductibility.": "Utilisez Yes ou No pour la déductibilité fiscale.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM n'a pas pu lire la base de données. Vérifiez le nom de la base de données et les autorisations de l'utilisateur auprès de votre hébergeur.",
   "ChurchCRM could not start": "ChurchCRM n'a pas pu démarrer",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM n'a pas pu démarrer. Le journal ChurchCRM contient les détails.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM est toujours en cours d'installation. Rechargez cette page dans une minute.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Adresses web propres (réécriture d'URL : mod_rewrite, nginx ou LiteSpeed)",
   "Coming from ChurchInfo?": "Vous venez de ChurchInfo ?",
   "Configuration Error": "Erreur de configuration",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Impossible de supprimer un dépôt clôturé",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "La première ligne ne comporte qu'un seul en-tête de colonne. Séparez les colonnes par des virgules, des points-virgules ou des tabulations, puis téléversez à nouveau le fichier.",
   "Undeposited payments left out": "Paiements non déposés laissés de côté",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Utilisez un fichier UTF-8 comportant jusqu'à 5 000 enregistrements et une taille de 4 Mo ou moins. Les virgules, les points-virgules et les tabulations sont pris en charge comme délimiteurs.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Élargissez les dates du rapport pour inclure le dépôt, ou appliquez les dates du rapport à la date de paiement pour l'inclure.",
     "other": "Élargissez les dates du rapport pour inclure le dépôt, ou appliquez les dates du rapport à la date de paiement pour l'inclure."
@@ -8039,5 +8035,17 @@
   "They are skipped unless you select them and update the preview.": "Ils sont ignorés, sauf si vous les sélectionnez et mettez à jour l'aperçu.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Échec de la restauration : le fichier n'est pas une sauvegarde SQL. La base de données n'a pas été modifiée.",
   "No API key": "Aucune clé API",
-  "The full key is shown only once, when it is generated.": "La clé complète n'est affichée qu'une seule fois, lors de sa génération."
+  "The full key is shown only once, when it is generated.": "La clé complète n'est affichée qu'une seule fois, lors de sa génération.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Utilisez un fichier UTF-8 avec au maximum 5 000 enregistrements et une taille de %s ou moins. La virgule, le point-virgule et la tabulation sont pris en charge comme délimiteurs.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d enregistrement ne peut pas être lu. Corrigez-le dans le fichier et téléversez-le à nouveau, ou ignorez-le et continuez.",
+    "other": "%d enregistrements ne peuvent pas être lus. Corrigez-les dans le fichier et téléversez-le à nouveau, ou ignorez-les et continuez."
+  },
+  "Could not be read: %s": "Impossible à lire : %s",
+  "Rows that could not be read": "Lignes qui n'ont pas pu être lues",
+  "Save the buyer number before entering purchases.": "Enregistrez le numéro d'acheteur avant de saisir les achats.",
+  "Skip Unreadable Records": "Ignorer les enregistrements illisibles",
+  "These records cannot be read:": "Ces enregistrements ne peuvent pas être lus :",
+  "This can take up to a minute.": "Cela peut prendre jusqu'à une minute.",
+  "Finish setup creates the database tables. It may take a moment.": "La fin de l'installation crée les tables de la base de données. Cela peut prendre un moment."
 }
