@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "நீங்கள் அவற்றைத் தேர்ந்து முன்னோட்டத்தைப் புதுப்பிக்காவிட்டால் அவை தவிர்க்கப்படும்.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "மீட்டெடுப்பு தோல்வியடைந்தது: கோப்பு SQL காப்புப்பிரதி அல்ல. தரவுத்தளம் மாற்றப்படவில்லை.",
   "No API key": "API விசை இல்லை",
-  "The full key is shown only once, when it is generated.": "முழு விசையும் அது உருவாக்கப்படும் போது ஒருமுறை மட்டுமே காட்டப்படும்."
+  "The full key is shown only once, when it is generated.": "முழு விசையும் அது உருவாக்கப்படும் போது ஒருமுறை மட்டுமே காட்டப்படும்.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "அதிகபட்சம் 5,000 பதிவுகள் மற்றும் %s அல்லது அதற்குக் குறைவான அளவு கொண்ட UTF-8 கோப்பைப் பயன்படுத்தவும். காற்புள்ளி, அரைப்புள்ளி மற்றும் தத்தல் பிரிப்பான்களாக ஆதரிக்கப்படுகின்றன."
 }

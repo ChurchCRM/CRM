@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "Ezek kimaradnak, hacsak ki nem választja őket és frissíti az előnézetet.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "A visszaállítás sikertelen: a fájl nem SQL biztonsági mentés. Az adatbázis nem változott.",
   "No API key": "Nincs API-kulcs",
-  "The full key is shown only once, when it is generated.": "A teljes kulcs csak egyszer jelenik meg, a létrehozásakor."
+  "The full key is shown only once, when it is generated.": "A teljes kulcs csak egyszer jelenik meg, a létrehozásakor.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Használjon legfeljebb 5 000 rekordot tartalmazó, %s vagy kisebb méretű UTF-8 fájlt. Elválasztóként a vessző, a pontosvessző és a tabulátor támogatott."
 }

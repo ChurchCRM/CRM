@@ -8079,5 +8079,6 @@
   "They are skipped unless you select them and update the preview.": "Budou přeskočeny, pokud je nevyberete a neaktualizujete náhled.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Obnovení se nezdařilo: soubor není zálohou SQL. Databáze nebyla změněna.",
   "No API key": "Žádný klíč API",
-  "The full key is shown only once, when it is generated.": "Úplný klíč se zobrazí pouze jednou, při jeho vygenerování."
+  "The full key is shown only once, when it is generated.": "Úplný klíč se zobrazí pouze jednou, při jeho vygenerování.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Použijte soubor UTF-8 s nejvýše 5 000 záznamy a velikostí %s nebo menší. Jako oddělovače jsou podporovány čárka, středník a tabulátor."
 }

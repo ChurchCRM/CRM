@@ -7991,5 +7991,6 @@
   "They are skipped unless you select them and update the preview.": "Catatan-catatan ini dilewati kecuali Anda memilihnya dan memperbarui pratinjau.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Pemulihan gagal: file tersebut bukan cadangan SQL. Database tidak diubah.",
   "No API key": "Tidak ada kunci API",
-  "The full key is shown only once, when it is generated.": "Kunci lengkap ditampilkan hanya sekali, saat dibuat."
+  "The full key is shown only once, when it is generated.": "Kunci lengkap ditampilkan hanya sekali, saat dibuat.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gunakan file UTF-8 dengan paling banyak 5.000 catatan dan ukuran %s atau kurang. Koma, titik koma, dan tab didukung sebagai pemisah."
 }

@@ -7991,5 +7991,6 @@
   "They are skipped unless you select them and update the preview.": "選択してプレビューを更新しない限り、これらはスキップされます。",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "復元に失敗しました：ファイルはSQLバックアップではありません。データベースは変更されていません。",
   "No API key": "APIキーがありません",
-  "The full key is shown only once, when it is generated.": "完全なキーは、生成時に一度だけ表示されます。"
+  "The full key is shown only once, when it is generated.": "完全なキーは、生成時に一度だけ表示されます。",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "最大5,000件のレコードを含み、サイズが %s 以下の UTF-8 ファイルを使用してください。区切り文字としてカンマ、セミコロン、タブがサポートされています。"
 }

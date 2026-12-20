@@ -7991,5 +7991,6 @@
   "They are skipped unless you select them and update the preview.": "선택하고 미리보기를 업데이트하지 않으면 건너뜁니다.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "복원 실패: 파일이 SQL 백업이 아닙니다. 데이터베이스는 변경되지 않았습니다.",
   "No API key": "API 키 없음",
-  "The full key is shown only once, when it is generated.": "전체 키는 생성될 때 한 번만 표시됩니다."
+  "The full key is shown only once, when it is generated.": "전체 키는 생성될 때 한 번만 표시됩니다.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "최대 5,000개의 레코드와 %s 이하의 크기를 가진 UTF-8 파일을 사용하세요. 구분 기호로 쉼표, 세미콜론, 탭이 지원됩니다."
 }

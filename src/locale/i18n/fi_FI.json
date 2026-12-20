@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "Ne ohitetaan, ellet valitse niitä ja päivitä esikatselua.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Palautus epäonnistui: tiedosto ei ole SQL-varmuuskopio. Tietokantaa ei muutettu.",
   "No API key": "Ei API-avainta",
-  "The full key is shown only once, when it is generated.": "Koko avain näytetään vain kerran, kun se luodaan."
+  "The full key is shown only once, when it is generated.": "Koko avain näytetään vain kerran, kun se luodaan.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Käytä UTF-8-tiedostoa, jossa on enintään 5 000 tietuetta ja jonka koko on %s tai pienempi. Erottimina tuetaan pilkkua, puolipistettä ja sarkainta."
 }

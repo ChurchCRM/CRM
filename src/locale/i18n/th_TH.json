@@ -7991,5 +7991,6 @@
   "They are skipped unless you select them and update the preview.": "ระเบียนเหล่านี้จะถูกข้ามไป เว้นแต่คุณจะเลือกและอัปเดตตัวอย่างก่อนนำเข้า",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "การกู้คืนล้มเหลว: ไฟล์ไม่ใช่ไฟล์สำรอง SQL ฐานข้อมูลไม่ถูกเปลี่ยนแปลง",
   "No API key": "ไม่มีคีย์ API",
-  "The full key is shown only once, when it is generated.": "คีย์แบบเต็มจะแสดงเพียงครั้งเดียวเมื่อสร้างขึ้น"
+  "The full key is shown only once, when it is generated.": "คีย์แบบเต็มจะแสดงเพียงครั้งเดียวเมื่อสร้างขึ้น",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "ใช้ไฟล์ UTF-8 ที่มีระเบียนสูงสุด 5,000 รายการและขนาด %s หรือน้อยกว่า รองรับเครื่องหมายจุลภาค อัฒภาค และแท็บเป็นตัวคั่น"
 }

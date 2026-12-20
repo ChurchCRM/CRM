@@ -8079,5 +8079,6 @@
   "They are skipped unless you select them and update the preview.": "Preskaču se ako ih ne odaberete i ne ažurirate pregled.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Obnavljanje nije uspjelo: datoteka nije SQL sigurnosna kopija. Baza podataka nije promijenjena.",
   "No API key": "Nema API ključa",
-  "The full key is shown only once, when it is generated.": "Puni ključ prikazuje se samo jednom, prilikom generiranja."
+  "The full key is shown only once, when it is generated.": "Puni ključ prikazuje se samo jednom, prilikom generiranja.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Koristite UTF-8 datoteku s najviše 5.000 zapisa i veličinom od %s ili manjom. Zarez, točka-zarez i tabulator podržani su kao razdjelnici."
 }

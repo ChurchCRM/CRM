@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "እነሱን መርጠው ቅድመ እይታውን ካላዘመኑ ይዘለላሉ።",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "መመለስ አልተሳካም፦ ፋይሉ SQL ምትኬ አይደለም። ዳታቤዙ አልተለወጠም።",
   "No API key": "ምንም API ቁልፍ የለም",
-  "The full key is shown only once, when it is generated.": "ሙሉው ቁልፍ የሚታየው አንድ ጊዜ ብቻ ነው፣ ሲፈጠር።"
+  "The full key is shown only once, when it is generated.": "ሙሉው ቁልፍ የሚታየው አንድ ጊዜ ብቻ ነው፣ ሲፈጠር።",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "እስከ 5,000 መዝገቦች እና መጠኑ %s ወይም ያነሰ የሆነ UTF-8 ፋይል ይጠቀሙ። ኮማ፣ ሰሚኮሎን እና ታብ መለያዎች ይደገፋሉ።"
 }

@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "మీరు వాటిని ఎంచుకుని ప్రివ్యూను నవీకరించకపోతే అవి దాటవేయబడతాయి.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "పునరుద్ధరణ విఫలమైంది: ఫైల్ SQL బ్యాకప్ కాదు. డేటాబేస్ మార్చబడలేదు.",
   "No API key": "API కీ లేదు",
-  "The full key is shown only once, when it is generated.": "పూర్తి కీ అది రూపొందించబడినప్పుడు ఒక్కసారి మాత్రమే చూపబడుతుంది."
+  "The full key is shown only once, when it is generated.": "పూర్తి కీ అది రూపొందించబడినప్పుడు ఒక్కసారి మాత్రమే చూపబడుతుంది.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "గరిష్ఠంగా 5,000 రికార్డులు మరియు %s లేదా అంతకంటే తక్కువ పరిమాణం ఉన్న UTF-8 ఫైల్‌ను ఉపయోగించండి. కామా, సెమికోలన్ మరియు ట్యాబ్ డీలిమిటర్‌లుగా మద్దతు ఇవ్వబడతాయి."
 }

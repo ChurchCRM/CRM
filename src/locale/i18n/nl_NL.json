@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "Ze worden overgeslagen, tenzij u ze selecteert en het voorbeeld bijwerkt.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Herstel mislukt: het bestand is geen SQL-back-up. De database is niet gewijzigd.",
   "No API key": "Geen API-sleutel",
-  "The full key is shown only once, when it is generated.": "De volledige sleutel wordt slechts één keer getoond, wanneer deze wordt gegenereerd."
+  "The full key is shown only once, when it is generated.": "De volledige sleutel wordt slechts één keer getoond, wanneer deze wordt gegenereerd.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gebruik een UTF-8-bestand met maximaal 5.000 records en een grootte van %s of minder. Komma, puntkomma en tab worden ondersteund als scheidingstekens."
 }

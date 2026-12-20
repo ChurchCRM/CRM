@@ -7991,5 +7991,6 @@
   "They are skipped unless you select them and update the preview.": "Chúng sẽ bị bỏ qua trừ khi bạn chọn chúng và cập nhật bản xem trước.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Khôi phục thất bại: tệp không phải là bản sao lưu SQL. Cơ sở dữ liệu không bị thay đổi.",
   "No API key": "Không có khóa API",
-  "The full key is shown only once, when it is generated.": "Khóa đầy đủ chỉ được hiển thị một lần, khi nó được tạo."
+  "The full key is shown only once, when it is generated.": "Khóa đầy đủ chỉ được hiển thị một lần, khi nó được tạo.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Sử dụng tệp UTF-8 có tối đa 5.000 bản ghi và kích thước %s trở xuống. Dấu phẩy, dấu chấm phẩy và tab được hỗ trợ làm dấu phân cách."
 }

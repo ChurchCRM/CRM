@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "De hoppes over med mindre du velger dem og oppdaterer forhåndsvisningen.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Gjenoppretting mislyktes: filen er ikke en SQL-sikkerhetskopi. Databasen ble ikke endret.",
   "No API key": "Ingen API-nøkkel",
-  "The full key is shown only once, when it is generated.": "Den fullstendige nøkkelen vises bare én gang, når den genereres."
+  "The full key is shown only once, when it is generated.": "Den fullstendige nøkkelen vises bare én gang, når den genereres.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Bruk en UTF-8-fil med opptil 5 000 poster og en størrelse på %s eller mindre. Komma, semikolon og tabulator støttes som skilletegn."
 }

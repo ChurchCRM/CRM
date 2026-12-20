@@ -7991,5 +7991,6 @@
   "They are skipped unless you select them and update the preview.": "除非您选择它们并更新预览，否则它们会被跳过。",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "还原失败：该文件不是 SQL 备份。数据库未被更改。",
   "No API key": "无 API 密钥",
-  "The full key is shown only once, when it is generated.": "完整密钥仅在生成时显示一次。"
+  "The full key is shown only once, when it is generated.": "完整密钥仅在生成时显示一次。",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "使用最多包含 5,000 条记录且大小为 %s 或更小的 UTF-8 文件。支持逗号、分号和制表符作为分隔符。"
 }

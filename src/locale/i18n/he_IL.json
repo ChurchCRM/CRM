@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "הן מדולגות אלא אם תבחר אותן ותעדכן את התצוגה המקדימה.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "השחזור נכשל: הקובץ אינו גיבוי SQL. מסד הנתונים לא שונה.",
   "No API key": "אין מפתח API",
-  "The full key is shown only once, when it is generated.": "המפתח המלא מוצג פעם אחת בלבד, בעת יצירתו."
+  "The full key is shown only once, when it is generated.": "המפתח המלא מוצג פעם אחת בלבד, בעת יצירתו.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "השתמשו בקובץ UTF-8 עם עד 5,000 רשומות ובגודל של %s או פחות. פסיק, נקודה ופסיק וטאב נתמכים כמפרידים."
 }
