@@ -8123,5 +8123,6 @@
   "Payments you chose to import with a check number the family already used": "Платежи, которые вы выбрали для импорта с номером чека, который семья уже использовала",
   "Same date, amount, and fund as CSV record %d.": "Та же дата, сумма и фонд, что и у записи CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Та же дата, сумма и фонд, что и у записи, уже имеющейся в ChurchCRM.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Эти записи соответствуют существующей или более ранней записи по типу, семье, дате, сумме и фонду или повторяют номер чека, который семья уже использовала. Они пропускаются, если вы не выберете их и не обновите предварительный просмотр."
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Эти записи соответствуют существующей или более ранней записи по типу, семье, дате, сумме и фонду или повторяют номер чека, который семья уже использовала.",
+  "They are skipped unless you select them and update the preview.": "Они пропускаются, если вы не выберете их и не обновите предварительный просмотр."
 }

@@ -8035,5 +8035,6 @@
   "Payments you chose to import with a check number the family already used": "Pagamentos que escolheu importar com um número de cheque que a família já utilizou",
   "Same date, amount, and fund as CSV record %d.": "A mesma data, montante e fundo que o registo CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "A mesma data, montante e fundo que um registo que já está no ChurchCRM.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Estes registos correspondem a um registo existente ou anterior por tipo, família, data, montante e fundo, ou repetem um número de cheque que a família já utilizou. São ignorados, a menos que os selecione e atualize a pré-visualização."
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Estes registos correspondem a um registo existente ou anterior por tipo, família, data, montante e fundo, ou repetem um número de cheque que a família já utilizou.",
+  "They are skipped unless you select them and update the preview.": "São ignorados, a menos que os selecione e atualize a pré-visualização."
 }

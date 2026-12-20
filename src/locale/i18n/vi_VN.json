@@ -7991,5 +7991,6 @@
   "Payments you chose to import with a check number the family already used": "Các khoản thanh toán bạn đã chọn nhập với số séc mà gia đình đã sử dụng",
   "Same date, amount, and fund as CSV record %d.": "Cùng ngày, số tiền và quỹ như bản ghi CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Cùng ngày, số tiền và quỹ như một bản ghi đã có trong ChurchCRM.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Các bản ghi này khớp với một bản ghi hiện có hoặc trước đó theo loại, gia đình, ngày, số tiền và quỹ, hoặc lặp lại số séc mà gia đình đã sử dụng. Chúng sẽ bị bỏ qua trừ khi bạn chọn chúng và cập nhật bản xem trước."
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Các bản ghi này khớp với một bản ghi hiện có hoặc trước đó theo loại, gia đình, ngày, số tiền và quỹ, hoặc lặp lại số séc mà gia đình đã sử dụng.",
+  "They are skipped unless you select them and update the preview.": "Chúng sẽ bị bỏ qua trừ khi bạn chọn chúng và cập nhật bản xem trước."
 }

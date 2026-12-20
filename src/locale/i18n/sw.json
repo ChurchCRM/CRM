@@ -8035,5 +8035,6 @@
   "Payments you chose to import with a check number the family already used": "Malipo uliyochagua kuingiza kwa nambari ya hundi ambayo familia tayari imetumia",
   "Same date, amount, and fund as CSV record %d.": "Tarehe, kiasi na mfuko sawa na rekodi ya CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Tarehe, kiasi na mfuko sawa na rekodi ambayo tayari iko katika ChurchCRM.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Rekodi hizi zinalingana na rekodi iliyopo au ya awali kwa aina, familia, tarehe, kiasi na mfuko, au zinajirudia nambari ya hundi ambayo familia tayari imetumia. Zinarukwa isipokuwa uzichague na kusasisha onyesho la awali."
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Rekodi hizi zinalingana na rekodi iliyopo au ya awali kwa aina, familia, tarehe, kiasi na mfuko, au zinajirudia nambari ya hundi ambayo familia tayari imetumia.",
+  "They are skipped unless you select them and update the preview.": "Zinarukwa isipokuwa uzichague na kusasisha onyesho la awali."
 }

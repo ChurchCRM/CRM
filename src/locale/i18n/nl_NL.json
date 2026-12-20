@@ -8035,5 +8035,6 @@
   "Payments you chose to import with a check number the family already used": "Betalingen die u hebt gekozen om te importeren met een chequenummer dat het gezin al heeft gebruikt",
   "Same date, amount, and fund as CSV record %d.": "Dezelfde datum, bedrag en fonds als CSV-record %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Dezelfde datum, bedrag en fonds als een record dat al in ChurchCRM staat.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Deze records komen overeen met een bestaand of eerder record op type, gezin, datum, bedrag en fonds, of herhalen een chequenummer dat het gezin al heeft gebruikt. Ze worden overgeslagen, tenzij u ze selecteert en het voorbeeld bijwerkt."
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Deze records komen overeen met een bestaand of eerder record op type, gezin, datum, bedrag en fonds, of herhalen een chequenummer dat het gezin al heeft gebruikt.",
+  "They are skipped unless you select them and update the preview.": "Ze worden overgeslagen, tenzij u ze selecteert en het voorbeeld bijwerkt."
 }

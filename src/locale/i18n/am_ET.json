@@ -8035,5 +8035,6 @@
   "Same date, amount, and fund as CSV record %d.": "ከCSV መዝገብ %d ጋር ተመሳሳይ ቀን፣ መጠን እና ፈንድ።",
   "Same date, amount, and fund as a record already in ChurchCRM.": "አስቀድሞ በChurchCRM ውስጥ ካለ መዝገብ ጋር ተመሳሳይ ቀን፣ መጠን እና ፈንድ።",
   "Payments you chose to import with a check number the family already used": "ቤተሰቡ አስቀድሞ የተጠቀመበትን የቼክ ቁጥር በመጠቀም ለማስገባት የመረጧቸው ክፍያዎች",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "እነዚህ መዝገቦች በዓይነት፣ ቤተሰብ፣ ቀን፣ መጠን እና ፈንድ ከነባር ወይም ከቀድሞ መዝገብ ጋር ይዛመዳሉ፣ ወይም ቤተሰቡ አስቀድሞ የተጠቀመበትን የቼክ ቁጥር ይደግማሉ። እነሱን መርጠው ቅድመ እይታውን ካላዘመኑ ይዘለላሉ።"
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "እነዚህ መዝገቦች በዓይነት፣ ቤተሰብ፣ ቀን፣ መጠን እና ፈንድ ከነባር ወይም ከቀድሞ መዝገብ ጋር ይዛመዳሉ፣ ወይም ቤተሰቡ አስቀድሞ የተጠቀመበትን የቼክ ቁጥር ይደግማሉ።",
+  "They are skipped unless you select them and update the preview.": "እነሱን መርጠው ቅድመ እይታውን ካላዘመኑ ይዘለላሉ።"
 }

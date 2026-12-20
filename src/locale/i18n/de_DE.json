@@ -8035,5 +8035,6 @@
   "Payments you chose to import with a check number the family already used": "Zahlungen, die Sie mit einer Schecknummer importieren wollten, die die Familie bereits verwendet hat",
   "Same date, amount, and fund as CSV record %d.": "Gleiches Datum, gleicher Betrag und gleicher Fonds wie CSV-Datensatz %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Gleiches Datum, gleicher Betrag und gleicher Fonds wie ein Datensatz, der bereits in ChurchCRM vorhanden ist.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Diese Datensätze stimmen nach Typ, Familie, Datum, Betrag und Fonds mit einem vorhandenen oder früheren Datensatz überein oder wiederholen eine Schecknummer, die die Familie bereits verwendet hat. Sie werden übersprungen, es sei denn, Sie wählen sie aus und aktualisieren die Vorschau."
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Diese Datensätze stimmen nach Typ, Familie, Datum, Betrag und Fonds mit einem vorhandenen oder früheren Datensatz überein oder wiederholen eine Schecknummer, die die Familie bereits verwendet hat.",
+  "They are skipped unless you select them and update the preview.": "Sie werden übersprungen, es sei denn, Sie wählen sie aus und aktualisieren die Vorschau."
 }

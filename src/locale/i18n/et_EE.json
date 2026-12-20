@@ -8035,5 +8035,6 @@
   "Payments you chose to import with a check number the family already used": "Maksed, mille valisite importida tšeki numbriga, mida pere on juba kasutanud",
   "Same date, amount, and fund as CSV record %d.": "Sama kuupäev, summa ja fond nagu CSV-kirjel %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Sama kuupäev, summa ja fond nagu kirjel, mis on juba ChurchCRM-is.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Need kirjed vastavad olemasolevale või varasemale kirjele tüübi, pere, kuupäeva, summa ja fondi poolest või kordavad tšeki numbrit, mida pere on juba kasutanud. Need jäetakse vahele, kui te neid ei vali ega värskenda eelvaadet."
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Need kirjed vastavad olemasolevale või varasemale kirjele tüübi, pere, kuupäeva, summa ja fondi poolest või kordavad tšeki numbrit, mida pere on juba kasutanud.",
+  "They are skipped unless you select them and update the preview.": "Need jäetakse vahele, kui te neid ei vali ega värskenda eelvaadet."
 }

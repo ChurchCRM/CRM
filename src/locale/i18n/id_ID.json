@@ -7991,5 +7991,6 @@
   "Payments you chose to import with a check number the family already used": "Pembayaran yang Anda pilih untuk diimpor dengan nomor cek yang sudah digunakan keluarga",
   "Same date, amount, and fund as CSV record %d.": "Tanggal, jumlah, dan dana yang sama dengan catatan CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Tanggal, jumlah, dan dana yang sama dengan catatan yang sudah ada di ChurchCRM.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used. They are skipped unless you select them and update the preview.": "Catatan-catatan ini cocok dengan catatan yang sudah ada atau sebelumnya berdasarkan jenis, keluarga, tanggal, jumlah, dan dana, atau mengulangi nomor cek yang sudah digunakan keluarga. Catatan-catatan ini dilewati kecuali Anda memilihnya dan memperbarui pratinjau."
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Catatan-catatan ini cocok dengan catatan yang sudah ada atau sebelumnya berdasarkan jenis, keluarga, tanggal, jumlah, dan dana, atau mengulangi nomor cek yang sudah digunakan keluarga.",
+  "They are skipped unless you select them and update the preview.": "Catatan-catatan ini dilewati kecuali Anda memilihnya dan memperbarui pratinjau."
 }
