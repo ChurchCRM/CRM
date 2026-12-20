@@ -360,6 +360,10 @@ class SystemService
         $max_upload = SystemService::parseSize(ini_get('upload_max_filesize'));
         //select post limit
         $max_post = SystemService::parseSize(ini_get('post_max_size'));
+        // post_max_size = 0 turns the POST size limit off.
+        if ($max_post <= 0) {
+            $max_post = (float) PHP_INT_MAX;
+        }
         //select memory limit
         $memory_limit = SystemService::parseSize(ini_get('memory_limit'));
         // return the smallest of them, this defines the real limit
@@ -399,7 +403,7 @@ class SystemService
         }
     }
 
-    private static function humanFilesize(float $bytes, $decimals = 2): string
+    public static function humanFilesize(float $bytes, $decimals = 2): string
     {
         $size = ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
         $factor = floor((strlen($bytes) - 1) / 3);

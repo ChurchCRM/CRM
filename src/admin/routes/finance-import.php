@@ -67,8 +67,14 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $file = $request->getUploadedFiles()['csv'] ?? null;
                         $reuseFile = ($file === null || $file->getError() === UPLOAD_ERR_NO_FILE) && isset($draft['csv']);
                         if (!$reuseFile) {
-                            if ($file === null || $file->getError() !== UPLOAD_ERR_OK || $file->getSize() > FinanceImportCsv::MAX_BYTES) {
-                                throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
+                            if ($file !== null && (in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $file->getSize() > FinanceImportCsv::MAX_BYTES)) {
+                                throw new InvalidArgumentException(FinanceImportCsv::tooLargeMessage());
+                            }
+                            if ($file === null || $file->getError() === UPLOAD_ERR_NO_FILE) {
+                                throw new InvalidArgumentException(gettext('Please select a CSV file'));
+                            }
+                            if ($file->getError() !== UPLOAD_ERR_OK) {
+                                throw new InvalidArgumentException(gettext('File upload error'));
                             }
                             $draft['csv'] = FinanceImportCsv::read($file->getStream()->getContents());
                             $draft['filename'] = (string) $file->getClientFilename();
