@@ -1616,6 +1616,7 @@ INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pr
 (2,'f',2,'Single Parent','is a single-parent household.',''),
 (3,'g',3,'Youth','is youth-oriented.',''),
 (4,'g',3,'Scouts','',''),
+(5,'f',2,'Home Visit','would like a home visit.','When is a good time?'),
 (6,'p',1,'Dietary Needs','has a dietary need.','What should the kitchen know?'),
 (8,'p',1,'Dietary Needs','has a dietary need.','What should the kitchen know?'),
 (31,'p',1,'Do Not Email','does not receive email.','');
@@ -1947,13 +1948,13 @@ FROM seq_0_to_11;
 INSERT INTO `pledge_plg` (`plg_FamID`, `plg_FYID`, `plg_date`, `plg_amount`, `plg_schedule`, `plg_method`, `plg_comment`, `plg_DateLastEdited`, `plg_EditedBy`, `plg_PledgeOrPayment`, `plg_fundID`, `plg_depID`, `plg_NonDeductible`, `plg_GroupKey`)
 SELECT f.`fam_ID`, YEAR(d.`dep_Date`) - 1996, d.`dep_Date`, 25 + (f.`fam_ID` * 7 + d.`dep_ID`) % 10 * 10, 'Once', 'CASH', '', d.`dep_Date`, 1, 'Payment', 1, d.`dep_ID`, 0, CONCAT('cash|manual|', f.`fam_ID`, '|', d.`dep_ID`)
 FROM `deposit_dep` d
-JOIN `family_fam` f ON f.`fam_ID` <= 11
+JOIN `family_fam` f ON f.`fam_ID` IN (11, 12, 13, 14, 16, 17, 18, 19)
 WHERE d.`dep_ID` >= 101;
 
 -- This fiscal year's pledges, so pledge reports have something to compare against.
 INSERT INTO `pledge_plg` (`plg_FamID`, `plg_FYID`, `plg_date`, `plg_amount`, `plg_schedule`, `plg_method`, `plg_comment`, `plg_DateLastEdited`, `plg_EditedBy`, `plg_PledgeOrPayment`, `plg_fundID`, `plg_NonDeductible`, `plg_GroupKey`)
 SELECT `fam_ID`, @fy, MAKEDATE(YEAR(CURDATE()), 1), 2400, 'Monthly', 'CHECK', '', CURDATE(), 1, 'Pledge', 1, 0, CONCAT('pledge|manual|', `fam_ID`)
-FROM `family_fam` WHERE `fam_ID` <= 11;
+FROM `family_fam` WHERE `fam_ID` IN (11, 12, 13, 14, 16, 17, 18, 19);
 
 -- Upcoming volunteer dates for the seeded schedule.
 INSERT INTO `volunteer_occurrence_vocc` (`vocc_vsch_ID`, `vocc_event_id`, `vocc_OccurrenceDate`, `vocc_GeneratedDate`)
