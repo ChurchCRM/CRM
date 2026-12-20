@@ -1,3 +1,5 @@
 {
-  "Restore failed: the file is not a SQL backup. The database was not changed.": ""
+  "No API key": "",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "",
+  "The full key is shown only once, when it is generated.": ""
 }

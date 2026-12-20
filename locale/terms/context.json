@@ -1,5 +1,11 @@
 {
+  "No API key": [
+    "src/account/views/account.php:442"
+  ],
   "Restore failed: the file is not a SQL backup. The database was not changed.": [
     "src/ChurchCRM/Backup/RestoreJob.php:373"
+  ],
+  "The full key is shown only once, when it is generated.": [
+    "src/account/views/account.php:447"
   ]
 }

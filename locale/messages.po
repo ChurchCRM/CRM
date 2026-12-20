@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 01:49+0000\n"
+"POT-Creation-Date: 2026-12-20 02:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -12709,6 +12709,9 @@ msgstr ""
 msgid "No %s fundraisers found."
 msgstr ""
 
+msgid "No API key"
+msgstr ""
+
 msgid "No Anniversaries"
 msgstr ""
 
@@ -19785,6 +19788,9 @@ msgid "The first row must have between 2 and 80 column headings."
 msgstr ""
 
 msgid "The full commitment must not exceed 999999.99 per fund and amounts must use at most two decimal places."
+msgstr ""
+
+msgid "The full key is shown only once, when it is generated."
 msgstr ""
 
 msgid "The geocoding service did not answer — try again later"
