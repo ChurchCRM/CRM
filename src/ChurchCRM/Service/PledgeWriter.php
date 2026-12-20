@@ -140,7 +140,8 @@ final class PledgeWriter
     }
 
     /**
-     * Imported family gifts, written together: recorded and audited, but they fire no hooks.
+     * Imported family gifts without check or authorization numbers, written together:
+     * recorded and audited, but they fire no hooks.
      * The family, fund and group-key checks run once for the whole list.
      *
      * @param list<PledgeGroupInput> $inputs
@@ -157,8 +158,9 @@ final class PledgeWriter
         return self::transactionRetryingDeadlock($con, function () use ($inputs, $con): int {
             $familyIds = [];
             foreach ($inputs as $input) {
-                if ($input->familyId === null || $input->personGiven) {
-                    throw new \InvalidArgumentException('A historical batch holds family gifts only');
+                // Typed numbers would need the database's collation to tell two keys of one batch apart.
+                if ($input->familyId === null || $input->personGiven || $input->checkNo !== null || $input->autId !== null) {
+                    throw new \InvalidArgumentException('A historical batch holds unnumbered family gifts only');
                 }
                 $familyIds[$input->familyId] = true;
             }
@@ -543,7 +545,8 @@ final class PledgeWriter
             ]);
             $pending = [];
             foreach ($candidates as $groupKey => $i) {
-                if (isset($used[$groupKey])) {
+                // For one candidate any match is that key: the database ignores case in a check number.
+                if (isset($used[$groupKey]) || ($used !== [] && count($candidates) === 1)) {
                     $pending[] = $i;
                 } else {
                     $keys[$i] = $groupKey;
