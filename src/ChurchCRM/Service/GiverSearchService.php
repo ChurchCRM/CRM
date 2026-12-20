@@ -15,7 +15,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class GiverSearchService
 {
-    private const LIMIT = 15;
+    public const LIMIT = 15;
 
     /**
      * @return array<int, array{type: string, familyId: ?int, personId: ?int, text: string}>
@@ -84,20 +84,10 @@ final class GiverSearchService
             }
         }
 
-        if (mb_strlen($query) >= 2 && count($matched) < self::LIMIT) {
-            $like = '%' . $query . '%';
-            $people = PersonQuery::create()->filterByLiving()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
-            if (!str_contains($query, ' ')) {
-                $people->filterByFirstName($like, Criteria::LIKE)->_or()->filterByLastName($like, Criteria::LIKE);
-            }
-            foreach ($people->find() as $person) {
-                $id = (int) $person->getId();
-                if (!isset($matched[$id]) && self::personNameMatches((string) $person->getFirstName(), (string) $person->getLastName(), $query)) {
-                    $matched[$id] = $person;
-                }
-                if (count($matched) >= self::LIMIT) {
-                    break;
-                }
+        $remaining = self::remainingPeopleLimit(count($matched));
+        if (mb_strlen($query) >= 2 && $remaining > 0) {
+            foreach (self::peopleNameQuery($query, array_keys($matched), $remaining)->find() as $person) {
+                $matched[(int) $person->getId()] = $person;
             }
         }
 
@@ -121,26 +111,51 @@ final class GiverSearchService
         return $results;
     }
 
-    public static function personNameMatches(string $firstName, string $lastName, string $query): bool
+    /** @return list<string> */
+    public static function nameSearchTokens(string $query): array
     {
-        return self::likeContains($firstName, $query)
-            || self::likeContains($lastName, $query)
-            || self::likeContains($firstName . ' ' . $lastName, $query);
+        return preg_split('/\s+/u', trim($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
     }
 
-    private static function likeContains(string $haystack, string $needle): bool
+    public static function remainingPeopleLimit(int $envelopeMatches): int
     {
-        $pattern = '';
-        $length = mb_strlen($needle);
-        for ($i = 0; $i < $length; $i++) {
-            $char = mb_substr($needle, $i, 1);
-            $pattern .= match ($char) {
-                '%' => '.*',
-                '_' => '.',
-                default => preg_quote($char, '/'),
-            };
+        return max(0, self::LIMIT - $envelopeMatches);
+    }
+
+    /**
+     * @param list<int> $excludeIds
+     */
+    public static function peopleNameQuery(string $query, array $excludeIds, int $limit): PersonQuery
+    {
+        $people = PersonQuery::create()
+            ->filterByLiving()
+            ->leftJoinWithFamily()
+            ->orderByLastName()
+            ->orderByFirstName()
+            ->limit($limit);
+        if ($excludeIds !== []) {
+            $people->filterById($excludeIds, Criteria::NOT_IN);
         }
 
-        return preg_match('/' . $pattern . '/iu', $haystack) === 1;
+        $tokens = self::nameSearchTokens($query);
+        if (count($tokens) === 1) {
+            $like = '%' . $tokens[0] . '%';
+            $people->filterByFirstName($like, Criteria::LIKE)->_or()->filterByLastName($like, Criteria::LIKE);
+        } else {
+            $groups = [];
+            foreach ($tokens as $index => $token) {
+                $like = '%' . $token . '%';
+                $people->addCond('first' . $index, 'Person.FirstName', $like, Criteria::LIKE);
+                $people->addCond('last' . $index, 'Person.LastName', $like, Criteria::LIKE);
+                $people->combine(['first' . $index, 'last' . $index], Criteria::LOGICAL_OR, 'word' . $index);
+                $groups[] = 'word' . $index;
+            }
+            if ($groups !== []) {
+                $people->combine($groups, Criteria::LOGICAL_AND, 'name');
+                $people->where(['name']);
+            }
+        }
+
+        return $people;
     }
 }
