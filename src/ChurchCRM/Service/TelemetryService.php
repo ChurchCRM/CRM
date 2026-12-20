@@ -896,10 +896,13 @@ class TelemetryService
         if ($stat === false) {
             return null;
         }
-        $host = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''), 2)[0]);
+        $rawHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+        $host = str_starts_with($rawHost, '[')
+            ? (preg_replace('/\]:\d+$/', ']', $rawHost) ?? $rawHost)
+            : (preg_replace('/:\d+$/', '', $rawHost) ?? $rawHost);
         $rootPath = rtrim((string) SystemURLs::getRootPath(), '/');
 
-        return 'install-' . substr(sha1($stat['dev'] . '|' . $stat['ino'] . '|' . $host . '|' . $rootPath), 0, 32);
+        return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $host . '|' . $rootPath), 0, 32);
     }
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */

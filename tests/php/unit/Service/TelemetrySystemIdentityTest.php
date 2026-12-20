@@ -117,6 +117,20 @@ Assert::match('install-%h%', $hopeId);
 Assert::notSame($graceId, $hopeId);
 Assert::notContains('hope.example.org', json_encode($GLOBALS['identityPayloads'], JSON_THROW_ON_ERROR));
 
+// Bracketed IPv6 hosts keep the full address and strip only a trailing port.
+$_SERVER['HTTP_HOST'] = '[2001:db8::1]:8080';
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureInstallFailure('schema_import_failed');
+$ipv6First = $GLOBALS['identityPayloads'][0]['distinct_id'];
+$_SERVER['HTTP_HOST'] = '[2001:db8::1]';
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureInstallFailure('schema_import_failed');
+Assert::same($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
+$_SERVER['HTTP_HOST'] = '[2001:db8::2]:8080';
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureInstallFailure('schema_import_failed');
+Assert::notSame($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
+
 // Same host with a different install subdirectory produces a distinct fallback ID.
 SystemURLs::init('/churchcrm', [], APP_ROOT);
 $GLOBALS['identityPayloads'] = [];

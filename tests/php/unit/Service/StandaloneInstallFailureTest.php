@@ -45,3 +45,20 @@ unset($_SERVER['HTTP_HOST']);
 putenv('CI=true');
 Assert::same('test', \standaloneInstallProfile(APP_ROOT, 'install-1', false));
 putenv('CI');
+
+// Standalone and TelemetryService produce the exact same fallback install ID.
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
+$fallbackId = new \ReflectionMethod(TelemetryService::class, 'unconfiguredInstallId');
+$previousScript = $_SERVER['SCRIPT_NAME'] ?? null;
+$_SERVER['SCRIPT_NAME'] = '/churchcrm/errors/index.php';
+\ChurchCRM\dto\SystemURLs::init('/churchcrm', [], APP_ROOT);
+foreach (['grace.example.org', 'grace.example.org:8443', '[2001:db8::1]:8080', '[2001:db8::1]'] as $host) {
+    $_SERVER['HTTP_HOST'] = $host;
+    Assert::same($fallbackId->invoke(null), \standaloneUnconfiguredInstallId(APP_ROOT));
+}
+unset($_SERVER['HTTP_HOST']);
+if ($previousScript === null) {
+    unset($_SERVER['SCRIPT_NAME']);
+} else {
+    $_SERVER['SCRIPT_NAME'] = $previousScript;
+}

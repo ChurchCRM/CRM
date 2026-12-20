@@ -60,6 +60,26 @@ function standaloneInstallProfile($root, $distinctId = null, $gitCheckout = null
     return 'production';
 }
 
+function standaloneUnconfiguredInstallId($root)
+{
+    $stat = @stat($root);
+    if ($stat === false) {
+        return null;
+    }
+    $rawHost = strtolower(isset($_SERVER['HTTP_HOST']) ? (string) $_SERVER['HTTP_HOST'] : (isset($_SERVER['SERVER_NAME']) ? (string) $_SERVER['SERVER_NAME'] : ''));
+    if (substr($rawHost, 0, 1) === '[') {
+        $host = preg_replace('/\]:\d+$/', ']', $rawHost);
+    } else {
+        $host = preg_replace('/:\d+$/', '', $rawHost);
+    }
+    if ($host === null) {
+        $host = $rawHost;
+    }
+    $rootPath = rtrim((string) standaloneRootPath(), '/');
+
+    return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $host . '|' . $rootPath), 0, 32);
+}
+
 function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
 {
     if (!defined('POSTHOG_PROJECT_KEY')) {
@@ -71,11 +91,10 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
         if (is_string($identity) && preg_match("/'([A-Za-z0-9-]{1,64})'/", $identity, $match) === 1) {
             $distinctId = $match[1];
         } else {
-            $stat = @stat($root);
-            if ($stat === false) {
+            $distinctId = standaloneUnconfiguredInstallId($root);
+            if ($distinctId === null) {
                 return false;
             }
-            $distinctId = 'install-' . substr(sha1($stat['dev'] . '|' . $stat['ino']), 0, 32);
         }
         $installProfile = standaloneInstallProfile($root, $distinctId);
         if ($installProfile === 'test') {
