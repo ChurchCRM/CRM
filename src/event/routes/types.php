@@ -298,8 +298,12 @@ $app->post('/types/{id}', function (Request $request, Response $response, array 
         case 'SAVE':
             $active = isset($body['type_active']) ? 1 : 0;
             $groupId = (int) ($body['type_grpid'] ?? 0);
+            if ($groupId !== 0 && !GroupQuery::create()->filterById($groupId)->exists()) {
+                FlashService::set(gettext('Group not found'), 'danger');
+                break;
+            }
             $eventType->setActive($active);
-            $eventType->setGroupId($groupId);
+            $eventType->setGroupId($groupId ?: null);
             $eventType->save();
             break;
     }
