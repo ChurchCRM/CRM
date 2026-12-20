@@ -6491,7 +6491,6 @@
   "How the congregation is made up": "会衆の構成",
   "Insights": "インサイト",
   "Install ChurchCRM": "ChurchCRMをインストール",
-  "Installation Complete!": "インストール完了！",
   "Installation guide": "インストールガイド",
   "Integrity check failed": "整合性チェックに失敗しました",
   "Integrity check passed": "整合性チェックに合格しました",
@@ -7695,7 +7694,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM はデータベースを読み取ることができませんでした。データベース名とユーザー権限をウェブホストに確認してください。",
   "ChurchCRM could not start": "ChurchCRM を開始できませんでした",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM を開始できませんでした。詳細は ChurchCRM ログにあります。",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM はまだインストール中です。1分後にこのページを再読み込みしてください。",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "クリーンなウェブアドレス (URL リライト: mod_rewrite、nginx または LiteSpeed)",
   "Coming from ChurchInfo?": "ChurchInfo からお越しですか？",
   "Configuration Error": "設定エラー",
@@ -7995,5 +7993,7 @@
   "They are skipped unless you select them and update the preview.": "選択してプレビューを更新しない限り、これらはスキップされます。",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "復元に失敗しました：ファイルはSQLバックアップではありません。データベースは変更されていません。",
   "No API key": "APIキーがありません",
-  "The full key is shown only once, when it is generated.": "完全なキーは、生成時に一度だけ表示されます。"
+  "The full key is shown only once, when it is generated.": "完全なキーは、生成時に一度だけ表示されます。",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "データベースの設定はまだ完了していません。このページは自動的に更新されます。1 分経ってもログインページが表示されない場合は、ホスティング事業者に ChurchCRM のログとデータベースの権限の確認を依頼してください。",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "「続行」を選択してデータベースの設定を完了します。少し時間がかかる場合があります。ログインページが表示されたら、以下の管理者アカウントを使用してください。"
 }

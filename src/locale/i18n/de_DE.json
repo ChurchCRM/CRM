@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Wie sich die Gemeinde zusammensetzt",
   "Insights": "Einblicke",
   "Install ChurchCRM": "ChurchCRM installieren",
-  "Installation Complete!": "Installation abgeschlossen!",
   "Installation guide": "Installationsanleitung",
   "Integrity check failed": "Integritätsprüfung fehlgeschlagen",
   "Integrity check passed": "Integritätsprüfung bestanden",
@@ -7735,7 +7734,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM konnte die Datenbank nicht lesen. Prüfen Sie den Datenbanknamen und die Benutzerberechtigungen bei Ihrem Webhoster.",
   "ChurchCRM could not start": "ChurchCRM konnte nicht starten",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM konnte nicht starten. Das ChurchCRM-Protokoll enthält die Details.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM wird noch installiert. Laden Sie diese Seite in einer Minute neu.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Saubere Webadressen (URL-Umschreibung: mod_rewrite, nginx oder LiteSpeed)",
   "Coming from ChurchInfo?": "Kommen Sie von ChurchInfo?",
   "Configuration Error": "Konfigurationsfehler",
@@ -8039,5 +8037,7 @@
   "They are skipped unless you select them and update the preview.": "Sie werden übersprungen, es sei denn, Sie wählen sie aus und aktualisieren die Vorschau.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Wiederherstellung fehlgeschlagen: Die Datei ist keine SQL-Sicherung. Die Datenbank wurde nicht geändert.",
   "No API key": "Kein API-Schlüssel",
-  "The full key is shown only once, when it is generated.": "Der vollständige Schlüssel wird nur einmal angezeigt, wenn er generiert wird."
+  "The full key is shown only once, when it is generated.": "Der vollständige Schlüssel wird nur einmal angezeigt, wenn er generiert wird.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Die Einrichtung der Datenbank ist noch nicht abgeschlossen. Diese Seite wird automatisch aktualisiert. Wenn die Anmeldeseite nach einer Minute nicht erscheint, bitten Sie Ihren Webhoster, das ChurchCRM-Protokoll und die Datenbankberechtigungen zu prüfen.",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Wählen Sie „Weiter“, um die Datenbankeinrichtung abzuschließen. Dies kann einen Moment dauern. Warten Sie auf die Anmeldeseite und verwenden Sie dann das unten angegebene Administratorkonto."
 }

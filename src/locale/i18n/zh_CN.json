@@ -6491,7 +6491,6 @@
   "How the congregation is made up": "会众的构成情况",
   "Insights": "洞察",
   "Install ChurchCRM": "安装 ChurchCRM",
-  "Installation Complete!": "安装完成！",
   "Installation guide": "安装指南",
   "Integrity check failed": "完整性检查失败",
   "Integrity check passed": "完整性检查通过",
@@ -7695,7 +7694,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM 无法读取数据库。请向您的网络主机确认数据库名称和用户权限。",
   "ChurchCRM could not start": "ChurchCRM 无法启动",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM 无法启动。详情请查看 ChurchCRM 日志。",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM 仍在安装中。请在一分钟后重新加载此页面。",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "简洁的网址 (URL 重写：mod_rewrite、nginx 或 LiteSpeed)",
   "Coming from ChurchInfo?": "您来自 ChurchInfo 吗？",
   "Configuration Error": "配置错误",
@@ -7995,5 +7993,7 @@
   "They are skipped unless you select them and update the preview.": "除非您选择它们并更新预览，否则它们会被跳过。",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "还原失败：该文件不是 SQL 备份。数据库未被更改。",
   "No API key": "无 API 密钥",
-  "The full key is shown only once, when it is generated.": "完整密钥仅在生成时显示一次。"
+  "The full key is shown only once, when it is generated.": "完整密钥仅在生成时显示一次。",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "数据库尚未设置完成。此页面将自动刷新。如果一分钟后仍未出现登录页面，请联系主机服务商检查 ChurchCRM 日志和数据库权限。",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "选择“继续”以完成数据库设置。这可能需要一点时间。请等待登录页面出现，然后使用下方的管理员账户登录。"
 }

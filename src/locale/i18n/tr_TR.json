@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Cemaatin yapısı nasıldır",
   "Insights": "İçgörüler",
   "Install ChurchCRM": "ChurchCRM'i Kur",
-  "Installation Complete!": "Kurulum Tamamlandı!",
   "Installation guide": "Kurulum kılavuzu",
   "Integrity check failed": "Bütünlük denetimi başarısız oldu",
   "Integrity check passed": "Bütünlük denetimi başarılı oldu",
@@ -7735,7 +7734,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM veritabanını okuyamadı. Veritabanı adını ve kullanıcı izinlerini web barındırıcınızla kontrol edin.",
   "ChurchCRM could not start": "ChurchCRM başlatılamadı",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM başlatılamadı. Ayrıntılar ChurchCRM günlüğünde yer alıyor.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM hâlâ kuruluyor. Bu sayfayı bir dakika içinde yeniden yükleyin.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Temiz web adresleri (URL yeniden yazma: mod_rewrite, nginx veya LiteSpeed)",
   "Coming from ChurchInfo?": "ChurchInfo'dan mı geliyorsunuz?",
   "Configuration Error": "Yapılandırma Hatası",
@@ -8039,5 +8037,7 @@
   "They are skipped unless you select them and update the preview.": "Siz seçip önizlemeyi güncellemezseniz bunlar atlanır.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Geri yükleme başarısız oldu: dosya bir SQL yedeği değil. Veritabanı değiştirilmedi.",
   "No API key": "API anahtarı yok",
-  "The full key is shown only once, when it is generated.": "Anahtarın tamamı yalnızca oluşturulduğunda bir kez gösterilir."
+  "The full key is shown only once, when it is generated.": "Anahtarın tamamı yalnızca oluşturulduğunda bir kez gösterilir.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Veritabanı kurulumu tamamlanmadı. Bu sayfa otomatik olarak yenilenecek. Bir dakika sonra giriş sayfası görünmezse barındırma sağlayıcınızdan ChurchCRM günlüğünü ve veritabanı izinlerini kontrol etmesini isteyin.",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Veritabanı kurulumunu tamamlamak için Devam Et seçeneğini seçin. Bu işlem biraz zaman alabilir. Giriş sayfası açılınca aşağıdaki yönetici hesabını kullanın."
 }

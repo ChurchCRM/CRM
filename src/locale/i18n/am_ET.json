@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "ምእመናኑ እንዴት እንደተዋቀሩ",
   "Insights": "ግንዛቤዎች",
   "Install ChurchCRM": "ChurchCRMን ይጫኑ",
-  "Installation Complete!": "መጫኑ ተጠናቋል!",
   "Installation guide": "የመጫኛ መመሪያ",
   "Integrity check failed": "የታማኝነት ፍተሻ አልተሳካም",
   "Integrity check passed": "የታማኝነት ፍተሻ አልፏል",
@@ -7735,7 +7734,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM የዳታቤዙን ማንበብ አልቻለም። የዳታቤዙን ስም እና የተጠቃሚ ፈቃዶችን ከድር አስተናጋጅዎ ጋር ያረጋግጡ።",
   "ChurchCRM could not start": "ChurchCRM መጀመር አልቻለም",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM መጀመር አልቻለም። የChurchCRM ምዝገባ ዝርዝሮቹን ይዟል።",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM አሁንም በመጫን ላይ ነው። ይህን ገጽ ከአንድ ደቂቃ በኋላ እንደገና ይጫኑ።",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "ንጹህ የድር አድራሻዎች (የURL ዳግም ጽሑፍ፦ mod_rewrite, nginx ወይም LiteSpeed)",
   "Coming from ChurchInfo?": "ከChurchInfo ነው የመጡት?",
   "Configuration Error": "የውቅረት ስህተት",
@@ -8039,5 +8037,7 @@
   "They are skipped unless you select them and update the preview.": "እነሱን መርጠው ቅድመ እይታውን ካላዘመኑ ይዘለላሉ።",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "መመለስ አልተሳካም፦ ፋይሉ SQL ምትኬ አይደለም። ዳታቤዙ አልተለወጠም።",
   "No API key": "ምንም API ቁልፍ የለም",
-  "The full key is shown only once, when it is generated.": "ሙሉው ቁልፍ የሚታየው አንድ ጊዜ ብቻ ነው፣ ሲፈጠር።"
+  "The full key is shown only once, when it is generated.": "ሙሉው ቁልፍ የሚታየው አንድ ጊዜ ብቻ ነው፣ ሲፈጠር።",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "የውሂብ ጎታው ቅንብር አልተጠናቀቀም። ይህ ገጽ በራሱ ይታደሳል። ከአንድ ደቂቃ በኋላ የመግቢያ ገጹ ካልታየ፣ የድር አስተናጋጅዎ የChurchCRM መዝገብን እና የውሂብ ጎታውን ፈቃዶች እንዲያረጋግጥ ይጠይቁ።",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "የውሂብ ጎታውን ቅንብር ለማጠናቀቅ «ተቀጥል» ይምረጡ። ይህ ትንሽ ጊዜ ሊወስድ ይችላል። የመግቢያ ገጹ እስኪታይ ይጠብቁ፣ ከዚያ ከታች ያለውን የአስተዳዳሪ መለያ ይጠቀሙ።"
 }

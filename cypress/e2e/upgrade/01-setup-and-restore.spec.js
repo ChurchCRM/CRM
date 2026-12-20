@@ -191,10 +191,12 @@ describe('Upgrade via Restore', () => {
             cy.get('#submit-setup').click();
             cy.wait('@setupPost').its('response.body.correct').should('eq', true);
 
-            // Wait for setup to complete
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
-            cy.contains('Installation Complete!').should('be.visible');
+            cy.contains('#setup-success h3', 'Settings saved').should('be.visible');
+            cy.contains('#setup-success p', 'Select Continue to finish setting up the database').should('be.visible')
+                .and('contain.text', 'Wait for the sign-in page');
+            cy.get('#continue-to-login').should('contain.text', 'Continue');
 
             // Database tier assertion (#12746): a below-floor database must surface the
             // security-risk warning on the completion screen; a supported one must not.
@@ -211,6 +213,39 @@ describe('Upgrade via Restore', () => {
             cy.location('pathname', { timeout: 10000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
             cy.get('.login-form-title h1').should('contain.text', 'Log in to your account');
+        });
+
+        describe('Unfinished database setup', () => {
+            let version;
+
+            const restoreVersion = () => {
+                if (version) {
+                    cy.dbQuery('UPDATE version_ver SET ver_version = ? WHERE ver_ID = ?', [version.ver_version, version.ver_ID])
+                        .then(({ error }) => {
+                            expect(error).to.be.null;
+                            version = null;
+                        });
+                }
+            };
+
+            afterEach(restoreVersion);
+
+            it('refreshes the sign-in page until the installation has a version', () => {
+                cy.dbQuery('SELECT ver_ID, ver_version FROM version_ver ORDER BY ver_ID DESC LIMIT 1').then(({ rows, error }) => {
+                    expect(error).to.be.null;
+                    version = rows[0];
+                    cy.dbQuery("UPDATE version_ver SET ver_version = '' WHERE ver_ID = ?", [version.ver_ID])
+                        .its('error').should('be.null');
+                });
+
+                cy.visit('/session/begin', { failOnStatusCode: false });
+                cy.contains('h1', 'Installation in progress').should('be.visible');
+                cy.get('[role="alert"]').should('contain.text', 'refresh automatically')
+                    .and('contain.text', 'check the ChurchCRM log and database permissions');
+                cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
+                cy.then(restoreVersion);
+                cy.get('input[name=User]', { timeout: 15000 }).should('be.visible');
+            });
         });
 
         it('should complete forced password change', () => {

@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "मण्डली की संरचना कैसी है",
   "Insights": "अंतर्दृष्टि",
   "Install ChurchCRM": "ChurchCRM इंस्टॉल करें",
-  "Installation Complete!": "इंस्टॉल पूर्ण!",
   "Installation guide": "इंस्टॉल गाइड",
   "Integrity check failed": "अखंडता जाँच विफल",
   "Integrity check passed": "अखंडता जाँच सफल",
@@ -7735,7 +7734,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM डेटाबेस नहीं पढ़ सका। अपने वेब होस्ट के साथ डेटाबेस का नाम और उपयोगकर्ता अनुमतियाँ जाँचें।",
   "ChurchCRM could not start": "ChurchCRM शुरू नहीं हो सका",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM शुरू नहीं हो सका। विवरण ChurchCRM लॉग में हैं।",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM अभी भी इंस्टॉल हो रहा है। एक मिनट में इस पृष्ठ को फिर से लोड करें।",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "साफ़ वेब पते (URL पुनर्लेखन: mod_rewrite, nginx या LiteSpeed)",
   "Coming from ChurchInfo?": "क्या आप ChurchInfo से आ रहे हैं?",
   "Configuration Error": "कॉन्फ़िगरेशन त्रुटि",
@@ -8039,5 +8037,7 @@
   "They are skipped unless you select them and update the preview.": "इन्हें छोड़ दिया जाता है, जब तक आप इन्हें चुनकर पूर्वावलोकन अपडेट न करें।",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "पुनर्स्थापना विफल रही: फ़ाइल SQL बैकअप नहीं है। डेटाबेस में कोई परिवर्तन नहीं किया गया।",
   "No API key": "कोई API कुंजी नहीं",
-  "The full key is shown only once, when it is generated.": "पूरी कुंजी केवल एक बार दिखाई जाती है, जब वह बनाई जाती है।"
+  "The full key is shown only once, when it is generated.": "पूरी कुंजी केवल एक बार दिखाई जाती है, जब वह बनाई जाती है।",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "डेटाबेस सेटअप अभी पूरा नहीं हुआ है। यह पेज अपने आप रीफ़्रेश होगा। अगर एक मिनट बाद भी साइन इन पेज नहीं दिखता है, तो अपने वेब होस्ट से ChurchCRM लॉग और डेटाबेस की अनुमतियाँ जाँचने को कहें।",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "डेटाबेस सेटअप पूरा करने के लिए “जारी रखें” चुनें। इसमें थोड़ा समय लग सकता है। साइन इन पेज आने तक प्रतीक्षा करें, फिर नीचे दिए गए एडमिन खाते का उपयोग करें।"
 }

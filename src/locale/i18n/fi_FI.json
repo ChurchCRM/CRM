@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Miten seurakunta koostuu",
   "Insights": "Näkemykset",
   "Install ChurchCRM": "Asenna ChurchCRM",
-  "Installation Complete!": "Asennus valmis!",
   "Installation guide": "Asennusopas",
   "Integrity check failed": "Eheystarkistus epäonnistui",
   "Integrity check passed": "Eheystarkistus onnistui",
@@ -7735,7 +7734,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM ei voinut lukea tietokantaa. Tarkista tietokannan nimi ja käyttöoikeudet verkkopalveluntarjoajaltasi.",
   "ChurchCRM could not start": "ChurchCRM ei voinut käynnistyä",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM ei voinut käynnistyä. Tiedot löytyvät ChurchCRM-lokista.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRMia asennetaan edelleen. Lataa tämä sivu uudelleen minuutin kuluttua.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Siistit verkko-osoitteet (URL-uudelleenkirjoitus: mod_rewrite, nginx tai LiteSpeed)",
   "Coming from ChurchInfo?": "Tuletko ChurchInfo-palvelusta?",
   "Configuration Error": "Määritysvirhe",
@@ -8039,5 +8037,7 @@
   "They are skipped unless you select them and update the preview.": "Ne ohitetaan, ellet valitse niitä ja päivitä esikatselua.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Palautus epäonnistui: tiedosto ei ole SQL-varmuuskopio. Tietokantaa ei muutettu.",
   "No API key": "Ei API-avainta",
-  "The full key is shown only once, when it is generated.": "Koko avain näytetään vain kerran, kun se luodaan."
+  "The full key is shown only once, when it is generated.": "Koko avain näytetään vain kerran, kun se luodaan.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Tietokannan asetusten määritys on kesken. Sivu päivittyy automaattisesti. Jos kirjautumissivu ei avaudu minuutissa, pyydä palveluntarjoajaa tarkistamaan ChurchCRM:n loki ja tietokannan käyttöoikeudet.",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Viimeistele tietokannan määritys valitsemalla Jatka. Tämä voi kestää hetken. Odota kirjautumissivun avautumista ja käytä alla olevaa ylläpitäjän tiliä."
 }
