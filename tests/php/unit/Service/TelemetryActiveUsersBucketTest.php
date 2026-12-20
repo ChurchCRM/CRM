@@ -62,6 +62,7 @@ $configs->setValue(null, [
     'sInstallDataProfile' => $configItem('production'),
     'sSystemID' => $configItem('church-guid'),
     'sTelemetryLifecycleVersion' => $configItem($currentVersion),
+    'sTelemetryUpgradeFromVersion' => $configItem(''),
     'sTelemetryHeartbeatDate' => $configItem('2000-01-01'),
 ]);
 

@@ -226,13 +226,19 @@ class TelemetryService
             $coveredVersion = $send === null
                 ? (ConfigQuery::create()->findOneByName('sTelemetryLifecycleVersion')?->getValue() ?? '')
                 : SystemConfig::getValue('sTelemetryLifecycleVersion');
-            $lifecycleEvent = self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion);
+            $dbFromVersion = $send === null
+                ? (ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion')?->getValue() ?? '')
+                : SystemConfig::getValue('sTelemetryUpgradeFromVersion');
+            $lifecycleEvent = self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion, $dbFromVersion);
             if ($lifecycleEvent !== null) {
                 $acknowledged = ($send ?? self::capture(...))($lifecycleEvent['event'], $lifecycleEvent['properties']);
                 if ($acknowledged === false) {
                     return;
                 }
                 SystemConfig::setValue('sTelemetryLifecycleVersion', $currentVersion);
+                if ($dbFromVersion !== '') {
+                    SystemConfig::setValue('sTelemetryUpgradeFromVersion', '');
+                }
             }
 
             // One heartbeat per UTC day lets PostHog count active installs (seen in the last 28 days).
@@ -257,7 +263,7 @@ class TelemetryService
     }
 
     /** Build a lifecycle event for an installation with uncovered version state. */
-    public static function buildLifecycleEvent(string $level, string $systemId, string $coveredVersion, string $currentVersion): ?array
+    public static function buildLifecycleEvent(string $level, string $systemId, string $coveredVersion, string $currentVersion, string $dbFromVersion = ''): ?array
     {
         if (self::installProfile() === 'test' || $systemId === '' || $coveredVersion === $currentVersion) {
             return null;
@@ -268,10 +274,14 @@ class TelemetryService
             return ['event' => 'install_observed', 'properties' => $properties];
         }
 
+        $fromVersion = ($dbFromVersion !== '' && $dbFromVersion !== $currentVersion)
+            ? $dbFromVersion
+            : $coveredVersion;
+
         return [
             'event' => 'upgrade_completed',
             'properties' => array_merge($properties, [
-                'from_version' => $coveredVersion,
+                'from_version' => $fromVersion,
             ]),
         ];
     }
