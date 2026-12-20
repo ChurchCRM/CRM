@@ -8036,5 +8036,6 @@
   "Same date, amount, and fund as CSV record %d.": "Ίδια ημερομηνία, ποσό και ταμείο με την εγγραφή CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Ίδια ημερομηνία, ποσό και ταμείο με εγγραφή που υπάρχει ήδη στο ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Αυτές οι εγγραφές ταιριάζουν με μια υπάρχουσα ή παλαιότερη εγγραφή κατά τύπο, οικογένεια, ημερομηνία, ποσό και ταμείο, ή επαναλαμβάνουν έναν αριθμό επιταγής που έχει ήδη χρησιμοποιήσει η οικογένεια.",
-  "They are skipped unless you select them and update the preview.": "Παραλείπονται, εκτός αν τις επιλέξετε και ενημερώσετε την προεπισκόπηση."
+  "They are skipped unless you select them and update the preview.": "Παραλείπονται, εκτός αν τις επιλέξετε και ενημερώσετε την προεπισκόπηση.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Η επαναφορά απέτυχε: το αρχείο δεν είναι αντίγραφο ασφαλείας SQL. Η βάση δεδομένων δεν άλλαξε."
 }

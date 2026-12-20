@@ -7992,5 +7992,6 @@
   "Same date, amount, and fund as CSV record %d.": "CSV レコード %d と同じ日付、金額、基金。",
   "Same date, amount, and fund as a record already in ChurchCRM.": "すでに ChurchCRM にあるレコードと同じ日付、金額、基金。",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "これらのレコードは、種類、家族、日付、金額、基金が既存または以前のレコードと一致するか、家族がすでに使用した小切手番号を繰り返しています。",
-  "They are skipped unless you select them and update the preview.": "選択してプレビューを更新しない限り、これらはスキップされます。"
+  "They are skipped unless you select them and update the preview.": "選択してプレビューを更新しない限り、これらはスキップされます。",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "復元に失敗しました：ファイルはSQLバックアップではありません。データベースは変更されていません。"
 }

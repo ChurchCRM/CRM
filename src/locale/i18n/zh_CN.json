@@ -7992,5 +7992,6 @@
   "Same date, amount, and fund as CSV record %d.": "与 CSV 记录 %d 相同的日期、金额和基金。",
   "Same date, amount, and fund as a record already in ChurchCRM.": "与 ChurchCRM 中已有记录相同的日期、金额和基金。",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "这些记录按类型、家庭、日期、金额和基金与现有或先前的记录相符，或重复了该家庭已经使用过的支票号码。",
-  "They are skipped unless you select them and update the preview.": "除非您选择它们并更新预览，否则它们会被跳过。"
+  "They are skipped unless you select them and update the preview.": "除非您选择它们并更新预览，否则它们会被跳过。",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "还原失败：该文件不是 SQL 备份。数据库未被更改。"
 }
