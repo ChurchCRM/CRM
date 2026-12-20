@@ -6491,7 +6491,6 @@
   "How the congregation is made up": "회중 구성",
   "Insights": "인사이트",
   "Install ChurchCRM": "ChurchCRM 설치",
-  "Installation Complete!": "설치 완료!",
   "Installation guide": "설치 안내",
   "Integrity check failed": "무결성 검사 실패",
   "Integrity check passed": "무결성 검사 통과",
@@ -6903,7 +6902,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "가족 이름을 입력하여 ID를 찾거나 ID를 직접 입력하세요. 기록을 제외하려면 “skip”이라고 입력하세요.",
   "Unmatched Records": "일치하지 않은 기록",
   "Update Preview": "미리보기 업데이트",
-  "Upload a UTF-8 CSV file up to 4 MB.": "최대 4 MB의 UTF-8 CSV 파일을 업로드하세요.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "열 제목이 있는 내보내기를 업로드하세요. 다음 단계에서 사용할 열을 선택합니다.",
   "Use Payment or Pledge as the record type.": "기록 유형으로 결제 또는 서약을 사용하세요.",
   "Use Yes or No for tax deductibility.": "세금 공제 가능 여부에는 예 또는 아니요를 사용하세요.",
@@ -7695,7 +7693,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM이 데이터베이스를 읽을 수 없습니다. 웹 호스트에게 데이터베이스 이름과 사용자 권한을 확인하세요.",
   "ChurchCRM could not start": "ChurchCRM을 시작할 수 없습니다",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM을 시작할 수 없습니다. 자세한 내용은 ChurchCRM 로그에 있습니다.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM이 아직 설치 중입니다. 1분 후에 이 페이지를 새로 고치세요.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "깔끔한 웹 주소 (URL 재작성: mod_rewrite, nginx 또는 LiteSpeed)",
   "Coming from ChurchInfo?": "ChurchInfo에서 오셨습니까?",
   "Configuration Error": "구성 오류",
@@ -7795,7 +7792,6 @@
   "Cannot delete a closed deposit": "마감된 입금은 삭제할 수 없습니다",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "첫 번째 행에 열 제목이 하나만 있습니다. 열을 쉼표, 세미콜론 또는 탭으로 구분한 다음 파일을 다시 업로드하세요.",
   "Undeposited payments left out": "입금되지 않은 결제가 제외됨",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "최대 5,000개의 레코드와 4MB 이하 크기의 UTF-8 파일을 사용하세요. 구분 기호로 쉼표, 세미콜론, 탭이 지원됩니다.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "other": "입금을 포함하도록 보고서 날짜를 넓히거나, 보고서 날짜를 결제 날짜에 적용하여 포함하세요."
   },
@@ -7995,5 +7991,16 @@
   "They are skipped unless you select them and update the preview.": "선택하고 미리보기를 업데이트하지 않으면 건너뜁니다.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "복원 실패: 파일이 SQL 백업이 아닙니다. 데이터베이스는 변경되지 않았습니다.",
   "No API key": "API 키 없음",
-  "The full key is shown only once, when it is generated.": "전체 키는 생성될 때 한 번만 표시됩니다."
+  "The full key is shown only once, when it is generated.": "전체 키는 생성될 때 한 번만 표시됩니다.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "최대 5,000개의 레코드와 %s 이하의 크기를 가진 UTF-8 파일을 사용하세요. 구분 기호로 쉼표, 세미콜론, 탭이 지원됩니다.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "other": "%d개의 레코드를 읽을 수 없습니다. 파일에서 수정한 뒤 다시 업로드하거나, 건너뛰고 계속하세요."
+  },
+  "Could not be read: %s": "읽을 수 없음: %s",
+  "Rows that could not be read": "읽을 수 없는 행",
+  "Save the buyer number before entering purchases.": "구매를 입력하기 전에 구매자 번호를 저장하세요.",
+  "Skip Unreadable Records": "읽을 수 없는 레코드 건너뛰기",
+  "These records cannot be read:": "다음 레코드는 읽을 수 없습니다:",
+  "This can take up to a minute.": "최대 1분까지 걸릴 수 있습니다.",
+  "Finish setup creates the database tables. It may take a moment.": "설정을 완료하면 데이터베이스 테이블이 생성됩니다. 잠시 시간이 걸릴 수 있습니다."
 }

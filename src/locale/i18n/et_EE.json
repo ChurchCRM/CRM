@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Koguduse koosseis",
   "Insights": "Ülevaade",
   "Install ChurchCRM": "Installi ChurchCRM",
-  "Installation Complete!": "Installimine on lõpetatud!",
   "Installation guide": "Installimisjuhend",
   "Integrity check failed": "Tervikluse kontroll ebaõnnestus",
   "Integrity check passed": "Tervikluse kontroll õnnestus",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Selle ID leidmiseks sisestage perekonnanimi või sisestage ID otse. Kirje väljajätmiseks sisestage “skip”.",
   "Unmatched Records": "Sobitamata kirjed",
   "Update Preview": "Värskenda eelvaadet",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Laadige üles UTF-8 CSV-fail suurusega kuni 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Laadige üles eksport veerupäistega. Järgmises sammus valite, milliseid veerge kasutada.",
   "Use Payment or Pledge as the record type.": "Kasutage kirje tüübina Makse või Lubadus.",
   "Use Yes or No for tax deductibility.": "Maksust mahaarvatavuse jaoks kasutage Jah või Ei.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM ei suutnud andmebaasi lugeda. Kontrollige oma veebihostilt andmebaasi nime ja kasutaja õigusi.",
   "ChurchCRM could not start": "ChurchCRM ei suutnud käivituda",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM ei suutnud käivituda. Üksikasjad leiate ChurchCRM-i logist.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM-i installimine on veel käimas. Laadige see leht minuti pärast uuesti.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Puhtad veebiaadressid (URL-i ümberkirjutamine: mod_rewrite, nginx või LiteSpeed)",
   "Coming from ChurchInfo?": "Kas tulete ChurchInfo-st?",
   "Configuration Error": "Konfiguratsiooniviga",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Suletud hoiust ei saa kustutada",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Esimesel real on ainult üks veerupäis. Eraldage veerud komade, semikoolonite või tabeldusmärkidega ja laadige fail uuesti üles.",
   "Undeposited payments left out": "Hoiustamata maksed välja jäetud",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Kasutage UTF-8 faili kuni 5 000 kirje ja suurusega kuni 4 MB. Eraldajatena toetatakse komasid, semikooloneid ja tabeldusmärke.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Laiendage aruande kuupäevi, et hoius kaasata, või rakendage aruande kuupäevad maksekuupäevale, et see kaasata.",
     "other": "Laiendage aruande kuupäevi, et hoius kaasata, või rakendage aruande kuupäevad maksekuupäevale, et see kaasata."
@@ -8039,5 +8035,17 @@
   "They are skipped unless you select them and update the preview.": "Need jäetakse vahele, kui te neid ei vali ega värskenda eelvaadet.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Taastamine ebaõnnestus: fail ei ole SQL-varukoopia. Andmebaasi ei muudetud.",
   "No API key": "API-võti puudub",
-  "The full key is shown only once, when it is generated.": "Täielik võti kuvatakse ainult üks kord, selle loomisel."
+  "The full key is shown only once, when it is generated.": "Täielik võti kuvatakse ainult üks kord, selle loomisel.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Kasutage UTF-8 faili kuni 5 000 kirje ja suurusega %s või vähem. Eraldajatena toetatakse koma, semikoolonit ja tabeldusmärki.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d kirjet ei saa lugeda. Parandage see failis ja laadige fail uuesti üles või jätke see vahele ja jätkake.",
+    "other": "%d kirjet ei saa lugeda. Parandage need failis ja laadige fail uuesti üles või jätke need vahele ja jätkake."
+  },
+  "Could not be read: %s": "Ei saanud lugeda: %s",
+  "Rows that could not be read": "Read, mida ei saanud lugeda",
+  "Save the buyer number before entering purchases.": "Salvestage ostja number enne ostude sisestamist.",
+  "Skip Unreadable Records": "Jäta loetamatud kirjed vahele",
+  "These records cannot be read:": "Neid kirjeid ei saa lugeda:",
+  "This can take up to a minute.": "See võib võtta kuni minuti.",
+  "Finish setup creates the database tables. It may take a moment.": "Seadistuse lõpetamine loob andmebaasi tabelid. See võib võtta hetke."
 }

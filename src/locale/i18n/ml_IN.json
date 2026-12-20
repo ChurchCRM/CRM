@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "സഭ എങ്ങനെ രൂപപ്പെട്ടിരിക്കുന്നു",
   "Insights": "ഉൾക്കാഴ്ചകൾ",
   "Install ChurchCRM": "ChurchCRM ഇൻസ്റ്റാൾ ചെയ്യുക",
-  "Installation Complete!": "ഇൻസ്റ്റാളേഷൻ പൂർത്തിയായി!",
   "Installation guide": "ഇൻസ്റ്റാളേഷൻ ഗൈഡ്",
   "Integrity check failed": "സമഗ്രതാ പരിശോധന പരാജയപ്പെട്ടു",
   "Integrity check passed": "സമഗ്രതാ പരിശോധന വിജയിച്ചു",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "ഒരു കുടുംബപ്പേര് ടൈപ്പ് ചെയ്ത് അതിന്റെ ID കണ്ടെത്തുക, അല്ലെങ്കിൽ ID നേരിട്ട് നൽകുക. ഒരു റെക്കോർഡ് ഒഴിവാക്കാൻ “skip” എന്ന് നൽകുക.",
   "Unmatched Records": "പൊരുത്തപ്പെടാത്ത റെക്കോർഡുകൾ",
   "Update Preview": "പ്രിവ്യൂ അപ്‌ഡേറ്റ് ചെയ്യുക",
-  "Upload a UTF-8 CSV file up to 4 MB.": "4 MB വരെയുള്ള ഒരു UTF-8 CSV ഫയൽ അപ്‌ലോഡ് ചെയ്യുക.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "കോളം തലക്കെട്ടുകളുള്ള ഒരു കയറ്റുമതി അപ്‌ലോഡ് ചെയ്യുക. അടുത്ത ഘട്ടത്തിൽ ഏതൊക്കെ കോളങ്ങൾ ഉപയോഗിക്കണമെന്ന് നിങ്ങൾ തിരഞ്ഞെടുക്കും.",
   "Use Payment or Pledge as the record type.": "റെക്കോർഡ് തരമായി പേമെന്റ് അല്ലെങ്കിൽ സംഭാവന പ്രതിജ്ഞ ഉപയോഗിക്കുക.",
   "Use Yes or No for tax deductibility.": "നികുതി കിഴിവിന് അതെ അല്ലെങ്കിൽ അല്ല എന്ന് ഉപയോഗിക്കുക.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM-ന് ഡാറ്റാബേസ് വായിക്കാൻ കഴിഞ്ഞില്ല. ഡാറ്റാബേസ് പേരും ഉപയോക്തൃ അനുമതികളും നിങ്ങളുടെ വെബ് ഹോസ്റ്റുമായി പരിശോധിക്കുക.",
   "ChurchCRM could not start": "ChurchCRM ആരംഭിക്കാൻ കഴിഞ്ഞില്ല",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM ആരംഭിക്കാൻ കഴിഞ്ഞില്ല. വിശദാംശങ്ങൾ ChurchCRM ലോഗിൽ ഉണ്ട്.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM ഇപ്പോഴും ഇൻസ്റ്റാൾ ചെയ്യുകയാണ്. ഒരു മിനിറ്റിനുള്ളിൽ ഈ പേജ് വീണ്ടും ലോഡ് ചെയ്യുക.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "വൃത്തിയുള്ള വെബ് വിലാസങ്ങൾ (URL പുനരാലേഖനം: mod_rewrite, nginx അല്ലെങ്കിൽ LiteSpeed)",
   "Coming from ChurchInfo?": "നിങ്ങൾ ChurchInfo-യിൽ നിന്നാണോ വരുന്നത്?",
   "Configuration Error": "കോൺഫിഗറേഷൻ പിശക്",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "അടച്ച നിക്ഷേപം ഇല്ലാതാക്കാൻ കഴിയില്ല",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "ആദ്യ വരിയിൽ ഒരു കോളം തലക്കെട്ട് മാത്രമേയുള്ളൂ. കോളങ്ങൾ കോമ, അർദ്ധവിരാമം അല്ലെങ്കിൽ ടാബ് ഉപയോഗിച്ച് വേർതിരിച്ച് ഫയൽ വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക.",
   "Undeposited payments left out": "നിക്ഷേപിക്കാത്ത പേയ്‌മെന്റുകൾ ഒഴിവാക്കി",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "5,000 വരെ രേഖകളും 4 MB അല്ലെങ്കിൽ അതിൽ കുറഞ്ഞ വലുപ്പവുമുള്ള ഒരു UTF-8 ഫയൽ ഉപയോഗിക്കുക. കോമ, അർദ്ധവിരാമം, ടാബ് എന്നിവ ഡെലിമിറ്ററുകളായി പിന്തുണയ്ക്കുന്നു.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "നിക്ഷേപം ഉൾപ്പെടുത്താൻ റിപ്പോർട്ട് തീയതികൾ വികസിപ്പിക്കുക, അല്ലെങ്കിൽ ഉൾപ്പെടുത്താൻ റിപ്പോർട്ട് തീയതികൾ പേയ്‌മെന്റ് തീയതിയിൽ പ്രയോഗിക്കുക.",
     "other": "നിക്ഷേപം ഉൾപ്പെടുത്താൻ റിപ്പോർട്ട് തീയതികൾ വികസിപ്പിക്കുക, അല്ലെങ്കിൽ ഉൾപ്പെടുത്താൻ റിപ്പോർട്ട് തീയതികൾ പേയ്‌മെന്റ് തീയതിയിൽ പ്രയോഗിക്കുക."
@@ -8039,5 +8035,17 @@
   "They are skipped unless you select them and update the preview.": "നിങ്ങൾ അവ തിരഞ്ഞെടുത്ത് പ്രിവ്യൂ അപ്‌ഡേറ്റ് ചെയ്തില്ലെങ്കിൽ അവ ഒഴിവാക്കപ്പെടും.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "പുനഃസ്ഥാപിക്കൽ പരാജയപ്പെട്ടു: ഫയൽ ഒരു SQL ബാക്കപ്പ് അല്ല. ഡേറ്റാബേസ് മാറ്റിയിട്ടില്ല.",
   "No API key": "API കീ ഇല്ല",
-  "The full key is shown only once, when it is generated.": "പൂർണ്ണ കീ അത് സൃഷ്ടിക്കുമ്പോൾ ഒരു തവണ മാത്രമേ കാണിക്കൂ."
+  "The full key is shown only once, when it is generated.": "പൂർണ്ണ കീ അത് സൃഷ്ടിക്കുമ്പോൾ ഒരു തവണ മാത്രമേ കാണിക്കൂ.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "പരമാവധി 5,000 റെക്കോർഡുകളും %s അല്ലെങ്കിൽ അതിൽ കുറഞ്ഞ വലുപ്പവുമുള്ള ഒരു UTF-8 ഫയൽ ഉപയോഗിക്കുക. കോമ, അർദ്ധവിരാമം, ടാബ് എന്നിവ ഡിലിമിറ്ററുകളായി പിന്തുണയ്ക്കുന്നു.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d റെക്കോർഡ് വായിക്കാൻ കഴിയില്ല. ഫയലിൽ അത് തിരുത്തി വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക, അല്ലെങ്കിൽ അത് ഒഴിവാക്കി തുടരുക.",
+    "other": "%d റെക്കോർഡുകൾ വായിക്കാൻ കഴിയില്ല. ഫയലിൽ അവ തിരുത്തി വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക, അല്ലെങ്കിൽ അവ ഒഴിവാക്കി തുടരുക."
+  },
+  "Could not be read: %s": "വായിക്കാൻ കഴിഞ്ഞില്ല: %s",
+  "Rows that could not be read": "വായിക്കാൻ കഴിയാത്ത വരികൾ",
+  "Save the buyer number before entering purchases.": "വാങ്ങലുകൾ നൽകുന്നതിന് മുമ്പ് വാങ്ങുന്നയാളുടെ നമ്പർ സംരക്ഷിക്കുക.",
+  "Skip Unreadable Records": "വായിക്കാൻ കഴിയാത്ത റെക്കോർഡുകൾ ഒഴിവാക്കുക",
+  "These records cannot be read:": "ഈ റെക്കോർഡുകൾ വായിക്കാൻ കഴിയില്ല:",
+  "This can take up to a minute.": "ഇതിന് ഒരു മിനിറ്റ് വരെ എടുത്തേക്കാം.",
+  "Finish setup creates the database tables. It may take a moment.": "സജ്ജീകരണം പൂർത്തിയാക്കുന്നത് ഡാറ്റാബേസ് പട്ടികകൾ സൃഷ്ടിക്കുന്നു. ഇതിന് ഒരു നിമിഷം എടുത്തേക്കാം."
 }

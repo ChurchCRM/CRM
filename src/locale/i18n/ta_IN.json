@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "சபை எவ்வாறு அமைந்துள்ளது",
   "Insights": "நுண்ணறிவுகள்",
   "Install ChurchCRM": "ChurchCRM ஐ நிறுவவும்",
-  "Installation Complete!": "நிறுவல் முடிந்தது!",
   "Installation guide": "நிறுவல் வழிகாட்டி",
   "Integrity check failed": "ஒருமைப்பாட்டுச் சரிபார்ப்பு தோல்வியடைந்தது",
   "Integrity check passed": "ஒருமைப்பாட்டுச் சரிபார்ப்பு வெற்றி பெற்றது",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "குடும்பப் பெயரைத் தட்டச்சு செய்து அதன் ID ஐக் கண்டறியவும், அல்லது ID ஐ நேரடியாக உள்ளிடவும். ஒரு பதிவை விட்டுவிட “skip” என உள்ளிடவும்.",
   "Unmatched Records": "பொருந்தாத பதிவுகள்",
   "Update Preview": "முன்னோட்டத்தைப் புதுப்பிக்கவும்",
-  "Upload a UTF-8 CSV file up to 4 MB.": "4 MB வரையிலான UTF-8 CSV கோப்பைப் பதிவேற்றவும்.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "நெடுவரிசைத் தலைப்புகளுடன் ஒரு ஏற்றுமதியைப் பதிவேற்றவும். அடுத்த படியில் எந்த நெடுவரிசைகளைப் பயன்படுத்துவது என்பதைத் தேர்ந்தெடுப்பீர்கள்.",
   "Use Payment or Pledge as the record type.": "பதிவு வகையாக பணம் செலுத்துதல் அல்லது உறுதிமொழியைப் பயன்படுத்தவும்.",
   "Use Yes or No for tax deductibility.": "வரி விலக்குக்கு ஆம் அல்லது இல்லை என்பதைப் பயன்படுத்தவும்.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM தரவுத்தளத்தைப் படிக்க முடியவில்லை. தரவுத்தளப் பெயர் மற்றும் பயனர் அனுமதிகளை உங்கள் வலை ஹோஸ்டிடம் சரிபார்க்கவும்.",
   "ChurchCRM could not start": "ChurchCRM தொடங்க முடியவில்லை",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM தொடங்க முடியவில்லை. விவரங்கள் ChurchCRM பதிவில் உள்ளன.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM இன்னும் நிறுவப்பட்டுக் கொண்டிருக்கிறது. ஒரு நிமிடத்தில் இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "சுத்தமான வலை முகவரிகள் (URL மீள்எழுத்து: mod_rewrite, nginx அல்லது LiteSpeed)",
   "Coming from ChurchInfo?": "நீங்கள் ChurchInfo இலிருந்து வருகிறீர்களா?",
   "Configuration Error": "உள்ளமைவுப் பிழை",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "மூடப்பட்ட வைப்பை நீக்க முடியாது",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "முதல் வரிசையில் ஒரே ஒரு நெடுவரிசைத் தலைப்பு மட்டுமே உள்ளது. நெடுவரிசைகளை காற்புள்ளிகள், அரைப்புள்ளிகள் அல்லது தாவல்களால் பிரித்து, பின்னர் கோப்பை மீண்டும் பதிவேற்றவும்.",
   "Undeposited payments left out": "வைப்பு செய்யப்படாத கட்டணங்கள் விட்டுவிடப்பட்டன",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "5,000 வரை பதிவுகள் மற்றும் 4 MB அல்லது அதற்கும் குறைவான அளவு கொண்ட UTF-8 கோப்பைப் பயன்படுத்தவும். காற்புள்ளிகள், அரைப்புள்ளிகள் மற்றும் தாவல்கள் பிரிப்பான்களாக ஆதரிக்கப்படுகின்றன.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "வைப்பைச் சேர்க்க அறிக்கைத் தேதிகளை விரிவாக்கவும், அல்லது அதைச் சேர்க்க அறிக்கைத் தேதிகளைக் கட்டணத் தேதியில் பயன்படுத்தவும்.",
     "other": "வைப்பைச் சேர்க்க அறிக்கைத் தேதிகளை விரிவாக்கவும், அல்லது அதைச் சேர்க்க அறிக்கைத் தேதிகளைக் கட்டணத் தேதியில் பயன்படுத்தவும்."
@@ -8039,5 +8035,17 @@
   "They are skipped unless you select them and update the preview.": "நீங்கள் அவற்றைத் தேர்ந்து முன்னோட்டத்தைப் புதுப்பிக்காவிட்டால் அவை தவிர்க்கப்படும்.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "மீட்டெடுப்பு தோல்வியடைந்தது: கோப்பு SQL காப்புப்பிரதி அல்ல. தரவுத்தளம் மாற்றப்படவில்லை.",
   "No API key": "API விசை இல்லை",
-  "The full key is shown only once, when it is generated.": "முழு விசையும் அது உருவாக்கப்படும் போது ஒருமுறை மட்டுமே காட்டப்படும்."
+  "The full key is shown only once, when it is generated.": "முழு விசையும் அது உருவாக்கப்படும் போது ஒருமுறை மட்டுமே காட்டப்படும்.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "அதிகபட்சம் 5,000 பதிவுகள் மற்றும் %s அல்லது அதற்குக் குறைவான அளவு கொண்ட UTF-8 கோப்பைப் பயன்படுத்தவும். காற்புள்ளி, அரைப்புள்ளி மற்றும் தத்தல் பிரிப்பான்களாக ஆதரிக்கப்படுகின்றன.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d பதிவைப் படிக்க முடியாது. அதைக் கோப்பில் சரிசெய்து மீண்டும் பதிவேற்றவும், அல்லது அதைத் தவிர்த்துத் தொடரவும்.",
+    "other": "%d பதிவுகளைப் படிக்க முடியாது. அவற்றைக் கோப்பில் சரிசெய்து மீண்டும் பதிவேற்றவும், அல்லது அவற்றைத் தவிர்த்துத் தொடரவும்."
+  },
+  "Could not be read: %s": "படிக்க முடியவில்லை: %s",
+  "Rows that could not be read": "படிக்க முடியாத வரிசைகள்",
+  "Save the buyer number before entering purchases.": "கொள்வனவுகளை உள்ளிடுவதற்கு முன் வாங்குபவர் எண்ணைச் சேமிக்கவும்.",
+  "Skip Unreadable Records": "படிக்க முடியாத பதிவுகளைத் தவிர்க்கவும்",
+  "These records cannot be read:": "இந்தப் பதிவுகளைப் படிக்க முடியாது:",
+  "This can take up to a minute.": "இதற்கு ஒரு நிமிடம் வரை ஆகலாம்.",
+  "Finish setup creates the database tables. It may take a moment.": "அமைப்பை முடிப்பது தரவுத்தள அட்டவணைகளை உருவாக்குகிறது. இதற்கு சிறிது நேரம் ஆகலாம்."
 }

@@ -26,6 +26,7 @@ use ChurchCRM\Service\ImportBatchService;
 use ChurchCRM\Service\ImportPersonMatcher;
 use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Service\PeopleGroupImportService;
+use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CsvDelimiter;
@@ -785,12 +786,19 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $source = ImportSourceProfiles::resolve(((array) $request->getParsedBody())['source'] ?? null);
         $uploadedFiles = $request->getUploadedFiles();
 
+        $tooLarge = static fn (): Response => SlimUtils::renderErrorJSON($response, sprintf(gettext('File size exceeds the server limit of %s'), SystemService::getMaxUploadFileSize()), [], 413, null, $request);
+
         if (empty($uploadedFiles['csvFile'])) {
-            return SlimUtils::renderErrorJSON($response, gettext('No file uploaded'), [], 400, null, $request);
+            return SlimUtils::isBodyDiscardedForSize($request)
+                ? $tooLarge()
+                : SlimUtils::renderErrorJSON($response, gettext('No file uploaded'), [], 400, null, $request);
         }
 
         $upload = $uploadedFiles['csvFile'];
 
+        if (in_array($upload->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            return $tooLarge();
+        }
         if ($upload->getError() !== UPLOAD_ERR_OK) {
             return SlimUtils::renderErrorJSON($response, gettext('File upload error'), [], 400, null, $request);
         }

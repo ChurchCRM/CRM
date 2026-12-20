@@ -909,10 +909,12 @@ CREATE TABLE `whycame_why` (
 
 CREATE TABLE `paddlenum_pn` (
   `pn_ID` mediumint(9) unsigned NOT NULL auto_increment,
-  `pn_fr_ID` mediumint(9) unsigned,
+  `pn_fr_ID` mediumint(9) unsigned NOT NULL,
   `pn_Num` mediumint(9) unsigned,
-  `pn_per_ID` mediumint(9) NOT NULL default '0',
-  PRIMARY KEY  (`pn_ID`)
+  `pn_per_ID` mediumint(9) unsigned DEFAULT NULL,
+  PRIMARY KEY  (`pn_ID`),
+  KEY `paddlenum_pn_pn_fr_ID_idx` (`pn_fr_ID`),
+  KEY `paddlenum_pn_pn_per_ID_idx` (`pn_per_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci AUTO_INCREMENT=1 ;
 
 CREATE TABLE `fundraiser_fr` (
@@ -926,17 +928,18 @@ CREATE TABLE `fundraiser_fr` (
   `fr_Status` varchar(15) default 'Active',
   `fr_GoalAmount` decimal(10,2) NULL,
   `fr_Type` varchar(20) default 'Auction',
-  `fr_fund_ID` mediumint(8) unsigned NULL,
+  `fr_fund_ID` tinyint(3) DEFAULT NULL,
   PRIMARY KEY  (`fr_ID`),
-  UNIQUE KEY `fr_ID` (`fr_ID`)
+  UNIQUE KEY `fr_ID` (`fr_ID`),
+  KEY `fundraiser_fr_fr_fund_ID_idx` (`fr_fund_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 CREATE TABLE `donateditem_di` (
   `di_ID` mediumint(9) unsigned NOT NULL auto_increment,
   `di_item` varchar(32) NOT NULL,
   `di_FR_ID` mediumint(9) unsigned NOT NULL,
-  `di_donor_ID` mediumint(9) NOT NULL default '0',
-  `di_buyer_ID` mediumint(9) NOT NULL default '0',
+  `di_donor_ID` mediumint(9) unsigned DEFAULT NULL,
+  `di_buyer_ID` mediumint(9) unsigned DEFAULT NULL,
   `di_multibuy` smallint(1) NOT NULL default '0',
   `di_title` varchar(128) NOT NULL,
   `di_description` text,
@@ -947,16 +950,30 @@ CREATE TABLE `donateditem_di` (
   `di_EnteredBy` smallint(5) unsigned NOT NULL default '0',
   `di_EnteredDate` date NOT NULL,
   `di_picture` text,
-  PRIMARY KEY  (`di_ID`)
+  PRIMARY KEY  (`di_ID`),
+  KEY `donateditem_di_di_FR_ID_idx` (`di_FR_ID`),
+  KEY `donateditem_di_di_donor_ID_idx` (`di_donor_ID`),
+  KEY `donateditem_di_di_buyer_ID_idx` (`di_buyer_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 CREATE TABLE `multibuy_mb` (
   `mb_ID` mediumint(9) unsigned NOT NULL auto_increment,
-  `mb_per_ID` mediumint(9) NOT NULL default '0',
-  `mb_item_ID` mediumint(9) NOT NULL default '0',
+  `mb_per_ID` mediumint(9) unsigned NOT NULL,
+  `mb_item_ID` mediumint(9) unsigned NOT NULL,
   `mb_count` decimal(8,0) default NULL,
-  PRIMARY KEY  (`mb_ID`)
+  PRIMARY KEY  (`mb_ID`),
+  KEY `multibuy_mb_mb_per_ID_idx` (`mb_per_ID`),
+  KEY `multibuy_mb_mb_item_ID_idx` (`mb_item_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci AUTO_INCREMENT=1 ;
+
+ALTER TABLE `fundraiser_fr` ADD CONSTRAINT `fk_fr_fund` FOREIGN KEY (`fr_fund_ID`) REFERENCES `donationfund_fun` (`fun_ID`) ON DELETE RESTRICT;
+ALTER TABLE `donateditem_di` ADD CONSTRAINT `fk_di_fundraiser` FOREIGN KEY (`di_FR_ID`) REFERENCES `fundraiser_fr` (`fr_ID`) ON DELETE RESTRICT;
+ALTER TABLE `donateditem_di` ADD CONSTRAINT `fk_di_donor` FOREIGN KEY (`di_donor_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT;
+ALTER TABLE `donateditem_di` ADD CONSTRAINT `fk_di_buyer` FOREIGN KEY (`di_buyer_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT;
+ALTER TABLE `paddlenum_pn` ADD CONSTRAINT `fk_pn_fundraiser` FOREIGN KEY (`pn_fr_ID`) REFERENCES `fundraiser_fr` (`fr_ID`) ON DELETE RESTRICT;
+ALTER TABLE `paddlenum_pn` ADD CONSTRAINT `fk_pn_person` FOREIGN KEY (`pn_per_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT;
+ALTER TABLE `multibuy_mb` ADD CONSTRAINT `fk_mb_person` FOREIGN KEY (`mb_per_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT;
+ALTER TABLE `multibuy_mb` ADD CONSTRAINT `fk_mb_item` FOREIGN KEY (`mb_item_ID`) REFERENCES `donateditem_di` (`di_ID`) ON DELETE RESTRICT;
 
 CREATE TABLE `kioskdevice_kdev` (
   `kdev_ID` mediumint(9) unsigned NOT NULL AUTO_INCREMENT,

@@ -6491,7 +6491,6 @@
   "How the congregation is made up": "Bagaimana susunan jemaat",
   "Insights": "Wawasan",
   "Install ChurchCRM": "Instal ChurchCRM",
-  "Installation Complete!": "Instalasi Selesai!",
   "Installation guide": "Panduan instalasi",
   "Integrity check failed": "Pemeriksaan integritas gagal",
   "Integrity check passed": "Pemeriksaan integritas berhasil",
@@ -6903,7 +6902,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Ketik nama keluarga untuk menemukan ID-nya, atau masukkan ID secara langsung. Masukkan “skip” untuk melewatkan catatan.",
   "Unmatched Records": "Catatan yang Tidak Cocok",
   "Update Preview": "Perbarui Pratinjau",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Unggah berkas CSV UTF-8 hingga 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Unggah ekspor dengan judul kolom. Anda akan memilih kolom mana yang akan digunakan pada langkah berikutnya.",
   "Use Payment or Pledge as the record type.": "Gunakan Pembayaran atau Janji sebagai jenis catatan.",
   "Use Yes or No for tax deductibility.": "Gunakan Ya atau Tidak untuk pengurangan pajak.",
@@ -7695,7 +7693,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM tidak dapat membaca basis data. Periksa nama basis data dan izin pengguna dengan penyedia hosting web Anda.",
   "ChurchCRM could not start": "ChurchCRM tidak dapat dimulai",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM tidak dapat dimulai. Log ChurchCRM berisi detailnya.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM masih dalam proses instalasi. Muat ulang halaman ini dalam satu menit.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Alamat web bersih (penulisan ulang URL: mod_rewrite, nginx atau LiteSpeed)",
   "Coming from ChurchInfo?": "Apakah Anda berasal dari ChurchInfo?",
   "Configuration Error": "Kesalahan Konfigurasi",
@@ -7795,7 +7792,6 @@
   "Cannot delete a closed deposit": "Tidak dapat menghapus setoran yang ditutup",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Baris pertama hanya memiliki satu judul kolom. Pisahkan kolom dengan koma, titik koma, atau tab, lalu unggah file lagi.",
   "Undeposited payments left out": "Pembayaran yang belum disetor ditinggalkan",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Gunakan file UTF-8 dengan hingga 5.000 catatan dan ukuran 4 MB atau kurang. Koma, titik koma, dan tab didukung sebagai pemisah.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "other": "Perluas tanggal laporan untuk menyertakan setoran, atau terapkan tanggal laporan ke tanggal pembayaran untuk menyertakannya."
   },
@@ -7995,5 +7991,16 @@
   "They are skipped unless you select them and update the preview.": "Catatan-catatan ini dilewati kecuali Anda memilihnya dan memperbarui pratinjau.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Pemulihan gagal: file tersebut bukan cadangan SQL. Database tidak diubah.",
   "No API key": "Tidak ada kunci API",
-  "The full key is shown only once, when it is generated.": "Kunci lengkap ditampilkan hanya sekali, saat dibuat."
+  "The full key is shown only once, when it is generated.": "Kunci lengkap ditampilkan hanya sekali, saat dibuat.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gunakan file UTF-8 dengan paling banyak 5.000 catatan dan ukuran %s atau kurang. Koma, titik koma, dan tab didukung sebagai pemisah.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "other": "%d catatan tidak dapat dibaca. Perbaiki di dalam file dan unggah lagi, atau lewati dan lanjutkan."
+  },
+  "Could not be read: %s": "Tidak dapat dibaca: %s",
+  "Rows that could not be read": "Baris yang tidak dapat dibaca",
+  "Save the buyer number before entering purchases.": "Simpan nomor pembeli sebelum memasukkan pembelian.",
+  "Skip Unreadable Records": "Lewati Catatan yang Tidak Dapat Dibaca",
+  "These records cannot be read:": "Catatan ini tidak dapat dibaca:",
+  "This can take up to a minute.": "Ini dapat memakan waktu hingga satu menit.",
+  "Finish setup creates the database tables. It may take a moment.": "Menyelesaikan penyiapan akan membuat tabel database. Ini mungkin memerlukan waktu sejenak."
 }

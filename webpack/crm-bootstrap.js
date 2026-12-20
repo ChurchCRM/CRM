@@ -3,6 +3,8 @@
  * skin-core.js installs applyPageConfig. Header calls it after moment.js loads.
  */
 
+import { adminApiRequest, apiRequestV1 } from "./common/api-request";
+
 function formatCurrency(amount, decimals) {
   if (decimals === undefined) {
     decimals = 2;
@@ -61,6 +63,11 @@ export function installPageConfig() {
     delete config.localeConfig;
 
     Object.assign(window.CRM, config);
+
+    if (config.userId) {
+      window.CRM.APIRequest = apiRequestV1;
+      window.CRM.AdminAPIRequest = adminApiRequest;
+    }
 
     if (config.currency) {
       window.CRM.currency.format = formatCurrency;

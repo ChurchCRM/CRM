@@ -57,6 +57,27 @@ try {
     // An imported (historical) payment is exempt from the closed-deposit guard.
     $writer->create($payment(), true);
     Assert::same(1, $count());
+
+    // A batch writes each gift under its own key, after the keys already used.
+    Assert::same(2, $writer->createHistorical([$payment(), $payment()]));
+    Assert::same(
+        ['cash|0|10|1|2024-05-05', 'cash|1|10|1|2024-05-05', 'cash|2|10|1|2024-05-05'],
+        $db->query('SELECT plg_GroupKey FROM pledge_plg ORDER BY plg_GroupKey')->fetchAll(PDO::FETCH_COLUMN),
+    );
+    Assert::same(3, (int) $db->query("SELECT COUNT(*) FROM finance_audit_faud WHERE faud_EntityType = 'pledge_group'")->fetchColumn());
+
+    // A check number that differs only in case is the same key to the database.
+    $check = static fn (string $number): PledgeGroupInput => new PledgeGroupInput(
+        type: Pledge::TYPE_PAYMENT,
+        familyId: 10,
+        date: '2024-05-12',
+        funds: [['fundId' => 1, 'amount' => 25.0, 'nonDeductible' => 0.0, 'comment' => '']],
+        method: 'CHECK',
+        checkNo: $number,
+    );
+    Assert::same('A1|0|10|1|2024-05-12', $writer->create($check('A1'), true));
+    Assert::same('a1|1|10|1|2024-05-12', $writer->create($check('a1'), true));
+    Assert::exception(static fn () => $writer->createHistorical([$check('B2')]), InvalidArgumentException::class);
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

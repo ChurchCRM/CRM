@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Miten seurakunta koostuu",
   "Insights": "Näkemykset",
   "Install ChurchCRM": "Asenna ChurchCRM",
-  "Installation Complete!": "Asennus valmis!",
   "Installation guide": "Asennusopas",
   "Integrity check failed": "Eheystarkistus epäonnistui",
   "Integrity check passed": "Eheystarkistus onnistui",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Kirjoita perheen nimi löytääksesi sen tunnuksen tai anna tunnus suoraan. Kirjoita “skip”, jos haluat jättää tietueen pois.",
   "Unmatched Records": "Yhdistämättömät tietueet",
   "Update Preview": "Päivitä esikatselu",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Lataa UTF-8 CSV-tiedosto, enintään 4 Mt.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Lataa vienti, jossa on sarakeotsikot. Valitset käytettävät sarakkeet seuraavassa vaiheessa.",
   "Use Payment or Pledge as the record type.": "Käytä tietuetyyppinä Maksu tai Sitoumus.",
   "Use Yes or No for tax deductibility.": "Käytä verovähennyskelpoisuuteen Kyllä tai Ei.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM ei voinut lukea tietokantaa. Tarkista tietokannan nimi ja käyttöoikeudet verkkopalveluntarjoajaltasi.",
   "ChurchCRM could not start": "ChurchCRM ei voinut käynnistyä",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM ei voinut käynnistyä. Tiedot löytyvät ChurchCRM-lokista.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRMia asennetaan edelleen. Lataa tämä sivu uudelleen minuutin kuluttua.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Siistit verkko-osoitteet (URL-uudelleenkirjoitus: mod_rewrite, nginx tai LiteSpeed)",
   "Coming from ChurchInfo?": "Tuletko ChurchInfo-palvelusta?",
   "Configuration Error": "Määritysvirhe",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Suljettua talletusta ei voi poistaa",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Ensimmäisellä rivillä on vain yksi sarakeotsikko. Erottele sarakkeet pilkuilla, puolipisteillä tai sarkaimilla ja lataa tiedosto sitten uudelleen.",
   "Undeposited payments left out": "Tallettamattomat maksut jätetty pois",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Käytä UTF-8-tiedostoa, jossa on enintään 5 000 tietuetta ja jonka koko on enintään 4 MB. Erottimina tuetaan pilkkuja, puolipisteitä ja sarkaimia.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Laajenna raportin päivämääriä niin, että talletus sisältyy, tai käytä raportin päivämääriä maksupäivämäärään sisällyttääksesi sen.",
     "other": "Laajenna raportin päivämääriä niin, että talletus sisältyy, tai käytä raportin päivämääriä maksupäivämäärään sisällyttääksesi sen."
@@ -8039,5 +8035,17 @@
   "They are skipped unless you select them and update the preview.": "Ne ohitetaan, ellet valitse niitä ja päivitä esikatselua.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Palautus epäonnistui: tiedosto ei ole SQL-varmuuskopio. Tietokantaa ei muutettu.",
   "No API key": "Ei API-avainta",
-  "The full key is shown only once, when it is generated.": "Koko avain näytetään vain kerran, kun se luodaan."
+  "The full key is shown only once, when it is generated.": "Koko avain näytetään vain kerran, kun se luodaan.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Käytä UTF-8-tiedostoa, jossa on enintään 5 000 tietuetta ja jonka koko on %s tai pienempi. Erottimina tuetaan pilkkua, puolipistettä ja sarkainta.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d tietuetta ei voi lukea. Korjaa se tiedostossa ja lataa tiedosto uudelleen, tai ohita se ja jatka.",
+    "other": "%d tietuetta ei voi lukea. Korjaa ne tiedostossa ja lataa tiedosto uudelleen, tai ohita ne ja jatka."
+  },
+  "Could not be read: %s": "Ei voitu lukea: %s",
+  "Rows that could not be read": "Rivit, joita ei voitu lukea",
+  "Save the buyer number before entering purchases.": "Tallenna ostajan numero ennen ostojen syöttämistä.",
+  "Skip Unreadable Records": "Ohita lukukelvottomat tietueet",
+  "These records cannot be read:": "Näitä tietueita ei voi lukea:",
+  "This can take up to a minute.": "Tämä voi kestää jopa minuutin.",
+  "Finish setup creates the database tables. It may take a moment.": "Asennuksen viimeistely luo tietokannan taulukot. Tämä voi kestää hetken."
 }

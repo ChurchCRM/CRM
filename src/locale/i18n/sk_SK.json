@@ -6596,7 +6596,6 @@
   "How the congregation is made up": "Zloženie zboru",
   "Insights": "Prehľady",
   "Install ChurchCRM": "Inštalovať ChurchCRM",
-  "Installation Complete!": "Inštalácia dokončená!",
   "Installation guide": "Sprievodca inštaláciou",
   "Integrity check failed": "Kontrola integrity zlyhala",
   "Integrity check passed": "Kontrola integrity prebehla úspešne",
@@ -7008,7 +7007,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Zadajte názov rodiny na vyhľadanie jej ID alebo ID zadajte priamo. Zadaním „skip” záznam vynecháte.",
   "Unmatched Records": "Nespárované záznamy",
   "Update Preview": "Aktualizovať náhľad",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Nahrajte súbor CSV v kódovaní UTF-8 s veľkosťou do 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Nahrajte export s hlavičkami stĺpcov. V ďalšom kroku vyberiete, ktoré stĺpce použiť.",
   "Use Payment or Pledge as the record type.": "Ako typ záznamu použite Platba alebo Záväzok.",
   "Use Yes or No for tax deductibility.": "Pre daňovú odpočítateľnosť použite Áno alebo Nie.",
@@ -7815,7 +7813,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM nemohol prečítať databázu. Skontrolujte názov databázy a používateľské oprávnenia u svojho poskytovateľa hostingu.",
   "ChurchCRM could not start": "ChurchCRM sa nepodarilo spustiť",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM sa nepodarilo spustiť. Podrobnosti nájdete v protokole ChurchCRM.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM sa stále inštaluje. Obnovte túto stránku o minútu.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Čisté webové adresy (prepisovanie adries URL: mod_rewrite, nginx alebo LiteSpeed)",
   "Coming from ChurchInfo?": "Prichádzate z ChurchInfo?",
   "Configuration Error": "Chyba konfigurácie",
@@ -7921,7 +7918,6 @@
   "Cannot delete a closed deposit": "Uzavretý vklad nie je možné odstrániť",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Prvý riadok má iba jeden nadpis stĺpca. Oddeľte stĺpce čiarkami, bodkočiarkami alebo tabulátormi a potom súbor znova nahrajte.",
   "Undeposited payments left out": "Platby bez vkladu vynechané",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Použite súbor UTF-8 s až 5 000 záznamami a veľkosťou 4 MB alebo menej. Ako oddeľovače sú podporované čiarky, bodkočiarky a tabulátory.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "few": "Rozšírte dátumy zostavy tak, aby zahŕňali vklad, alebo použite dátumy zostavy na dátum platby, aby bol zahrnutý.",
     "many": "Rozšírte dátumy zostavy tak, aby zahŕňali vklad, alebo použite dátumy zostavy na dátum platby, aby bol zahrnutý.",
@@ -8127,5 +8123,19 @@
   "They are skipped unless you select them and update the preview.": "Preskočia sa, pokiaľ ich nevyberiete a neaktualizujete náhľad.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Obnovenie zlyhalo: súbor nie je zálohou SQL. Databáza nebola zmenená.",
   "No API key": "Žiadny kľúč API",
-  "The full key is shown only once, when it is generated.": "Úplný kľúč sa zobrazí iba raz, pri jeho vygenerovaní."
+  "The full key is shown only once, when it is generated.": "Úplný kľúč sa zobrazí iba raz, pri jeho vygenerovaní.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Použite súbor UTF-8 s najviac 5 000 záznamami a veľkosťou %s alebo menšou. Ako oddeľovače sú podporované čiarka, bodkočiarka a tabulátor.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d záznam nie je možné prečítať. Opravte ho v súbore a súbor znova nahrajte, alebo ho preskočte a pokračujte.",
+    "few": "%d záznamy nie je možné prečítať. Opravte ich v súbore a súbor znova nahrajte, alebo ich preskočte a pokračujte.",
+    "many": "%d záznamov nie je možné prečítať. Opravte ich v súbore a súbor znova nahrajte, alebo ich preskočte a pokračujte.",
+    "other": "%d záznamov nie je možné prečítať. Opravte ich v súbore a súbor znova nahrajte, alebo ich preskočte a pokračujte."
+  },
+  "Could not be read: %s": "Nepodarilo sa prečítať: %s",
+  "Rows that could not be read": "Riadky, ktoré sa nepodarilo prečítať",
+  "Save the buyer number before entering purchases.": "Pred zadaním nákupov uložte číslo kupujúceho.",
+  "Skip Unreadable Records": "Preskočiť nečitateľné záznamy",
+  "These records cannot be read:": "Tieto záznamy nie je možné prečítať:",
+  "This can take up to a minute.": "Môže to trvať až minútu.",
+  "Finish setup creates the database tables. It may take a moment.": "Dokončenie nastavenia vytvorí tabuľky databázy. Môže to chvíľu trvať."
 }

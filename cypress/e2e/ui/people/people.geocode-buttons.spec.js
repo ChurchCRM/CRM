@@ -1,10 +1,10 @@
 /// <reference types="cypress" />
 
-// Geocode Test Family has an address and no coordinates; person 902 belongs to it.
+// Geocode Test Family has an address and no coordinates; person 908 belongs to it.
 // "Refresh Coordinates" calls POST /api/family/{id}/geocode, which needs Edit Records.
 describe("Refresh Coordinates button permissions", () => {
     const GEOCODE_TEST_FAMILY_ID = 45;
-    const GEOCODE_TEST_PERSON_ID = 902;
+    const GEOCODE_TEST_PERSON_ID = 908;
     const pages = [
         ["family page", `/people/family/${GEOCODE_TEST_FAMILY_ID}`],
         ["person page", `/people/view/${GEOCODE_TEST_PERSON_ID}`],

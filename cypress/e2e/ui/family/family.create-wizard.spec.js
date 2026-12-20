@@ -171,6 +171,19 @@ describe("Add Family wizard", () => {
             addFamilyCustomField(smallMoneyName, "10");
             addFamilyCustomField(largeMoneyName, "10");
 
+            let thousandsSeparator;
+            let decimalSeparator;
+            cy.getSystemConfig("sThousandsSeparator").then((value) => {
+                thousandsSeparator = value;
+            });
+            cy.getSystemConfig("sDecimalSeparator").then((value) => {
+                decimalSeparator = value;
+            });
+            // The review formats money with the configured currency separators,
+            // which here match the German locale the amounts are typed in.
+            cy.setSystemConfig("sThousandsSeparator", ".");
+            cy.setSystemConfig("sDecimalSeparator", ",");
+
             cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "de_DE" }, 200);
             cy.freshAdminFormLogin({ enabled: true });
 
@@ -231,6 +244,82 @@ describe("Add Family wizard", () => {
             cy.contains("1.23").should("exist");
             cy.contains("1234.56").should("exist");
             cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+            cy.then(() => {
+                cy.restoreSystemConfig("sThousandsSeparator", thousandsSeparator);
+                cy.restoreSystemConfig("sDecimalSeparator", decimalSeparator);
+            });
+        });
+
+        it("reviews money with the configured separators on an English UI, including a comma-decimal amount", () => {
+            const suffix = Cypress._.random(0, 1e6);
+            const smallMoneyName = `WizardMoneyEnSmall${suffix}`;
+            const largeMoneyName = `WizardMoneyEnLarge${suffix}`;
+            const fieldIds = {};
+            let thousandsSeparator;
+            let decimalSeparator;
+
+            const addFamilyCustomField = (name, typeId) => {
+                cy.get("select#newFieldType").select(typeId);
+                cy.get("input#newFieldName").type(name);
+                cy.get('button[name="addField"]').click();
+                return cy
+                    .get(`input[value="${name}"]`)
+                    .closest("tr")
+                    .find(".js-delete-field")
+                    .invoke("attr", "data-field-id")
+                    .then((fieldId) => {
+                        createdCustomFieldIds.push(fieldId);
+                        fieldIds[name] = fieldId;
+                    });
+            };
+
+            cy.getSystemConfig("sThousandsSeparator").then((value) => {
+                thousandsSeparator = value;
+            });
+            cy.getSystemConfig("sDecimalSeparator").then((value) => {
+                decimalSeparator = value;
+            });
+            cy.setSystemConfig("sThousandsSeparator", ".");
+            cy.setSystemConfig("sDecimalSeparator", ",");
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+
+            cy.visit("/admin/people/family-custom-fields");
+            addFamilyCustomField(smallMoneyName, "10");
+            addFamilyCustomField(largeMoneyName, "10");
+
+            cy.visit("/people/family/wizard");
+            cy.get("#wizard-family-name").type(`WizardCurrency${suffix}`);
+            cy.get("#wizard-next").click();
+            // Address step
+            cy.get("#wizard-next").click();
+            // Members step
+            cy.get(".wizard-member").eq(0).find("[data-member-field=firstName]").type("Alex");
+            cy.get("#wizard-next").click();
+            // Optional Groups step if groups exist
+            cy.get("body").then(($body) => {
+                if ($body.find('[data-step="groups"]:not(.d-none)').length > 0) {
+                    cy.get("#wizard-next").click();
+                }
+            });
+
+            cy.get('[data-step="extras"]').should("be.visible");
+            cy.then(() => {
+                cy.get(`#${fieldIds[smallMoneyName]}`).type("1,23");
+                cy.get(`#${fieldIds[largeMoneyName]}`).type("1.234,56");
+            });
+            cy.get("#wizard-next").click();
+
+            // Review only: save still parses amounts with the UI locale, so this
+            // family is not created.
+            cy.get('[data-step="review"]').should("be.visible");
+            cy.get("#wizard-review")
+                .should("contain.text", `${smallMoneyName}: $1,23`)
+                .and("contain.text", `${largeMoneyName}: $1.234,56`);
+
+            cy.then(() => {
+                cy.restoreSystemConfig("sThousandsSeparator", thousandsSeparator);
+                cy.restoreSystemConfig("sDecimalSeparator", decimalSeparator);
+            });
         });
     });
 
