@@ -40,7 +40,8 @@ $containerKey = $container === null ? [] : ['container'];
 $firstSync = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, 'install-id', '', '7.8.3');
 Assert::same('install_observed', $firstSync['event']);
 Assert::same('production', $firstSync['properties']['install_profile']);
-Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', ...$containerKey], array_keys($firstSync['properties']));
+Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', ...$containerKey, 'unconfigured_id'], array_keys($firstSync['properties']));
+Assert::match('install-%h%', $firstSync['properties']['unconfigured_id']);
 Assert::same($container, $firstSync['properties']['container'] ?? null);
 $configs->setValue(null, array_merge($configs->getValue(), [
     'sSetupLocale' => new ConfigItem('sSetupLocale', 'text', 'es_MX'),

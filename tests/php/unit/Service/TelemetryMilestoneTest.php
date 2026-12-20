@@ -65,6 +65,7 @@ Assert::same(['setup_completed'], $events());
 $properties = $GLOBALS['milestonePayloads'][0]['properties'];
 Assert::same('wizard', $properties['install_source']);
 Assert::true(isset($properties['crm_version']));
+Assert::match('install-%h%', $properties['unconfigured_id']);
 Assert::notContains('Private Church Name', json_encode($GLOBALS['milestonePayloads'], JSON_THROW_ON_ERROR));
 
 // Start fresh then reports once, across both rebuild paths.
