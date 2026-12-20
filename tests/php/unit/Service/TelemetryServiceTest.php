@@ -88,6 +88,7 @@ $configs->setValue(null, [
     'sTelemetryLevel' => $configValue(TelemetryService::LEVEL_DEFAULT),
     'sSystemID' => $configValue('install-id'),
     'sTelemetryLifecycleVersion' => $configValue(''),
+    'sTelemetryUpgradeFromVersion' => $configValue(''),
     'sTelemetryHeartbeatDate' => $configValue(gmdate('Y-m-d')),
 ]);
 $currentVersion = VersionUtils::getInstalledVersion();
