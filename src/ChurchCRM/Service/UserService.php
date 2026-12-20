@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\SignInThrottle;
+use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\NewAccountEmail;
 use ChurchCRM\Emails\users\ResetPasswordTokenEmail;
@@ -112,21 +113,18 @@ class UserService
      */
     public function isLastSignInCapableAdmin(int $personId): bool
     {
-        $isTargetAdmin = false;
-        $otherAdmins = 0;
+        $target = UserQuery::create()->findPk($personId);
+        if ($target === null || !$target->isAdmin() || !$target->canSignIn()) {
+            return false;
+        }
 
-        foreach (UserQuery::create()->filterByAdmin(true)->find() as $admin) {
-            if (!$admin->canSignIn()) {
-                continue;
-            }
-            if ($admin->getPersonId() === $personId) {
-                $isTargetAdmin = true;
-            } else {
-                $otherAdmins++;
+        foreach (UserQuery::create()->filterByPersonId($personId, Criteria::NOT_EQUAL)->find() as $other) {
+            if ($other->isAdmin() && $other->canSignIn()) {
+                return false;
             }
         }
 
-        return $isTargetAdmin && $otherAdmins === 0;
+        return true;
     }
 
     /**
@@ -141,12 +139,14 @@ class UserService
             return false;
         }
 
-        $otherAdmins = UserQuery::create()
-            ->filterByAdmin(true)
-            ->filterByPersonId($personId, Criteria::NOT_EQUAL)
-            ->count();
+        $canSignIn = $target->canSignIn();
+        foreach (UserQuery::create()->filterByPersonId($personId, Criteria::NOT_EQUAL)->find() as $other) {
+            if ($other->isAdmin() && (!$canSignIn || $other->canSignIn())) {
+                return false;
+            }
+        }
 
-        return $otherAdmins === 0 || $this->isLastSignInCapableAdmin($personId);
+        return true;
     }
 
     /**
@@ -453,7 +453,9 @@ class UserService
             throw new \RuntimeException(gettext('User not found'));
         }
 
-        if (!$perms['admin'] && $this->isLastSignInCapableAdmin($personId)) {
+        if (!$perms['admin'] && !(new AuthorizationService())->can($user, 'system.admin', false)
+            && $this->isLastSignInCapableAdmin($personId)
+        ) {
             throw new \RuntimeException(gettext("Can't remove administrator access from the only administrator who can sign in"));
         }
 

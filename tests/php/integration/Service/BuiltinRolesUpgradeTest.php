@@ -3,7 +3,13 @@
 declare(strict_types=1);
 
 use ChurchCRM\Authorization\BuiltinRoles;
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\SQLUtils;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Propel;
 use Tester\Assert;
 
 require dirname(__DIR__) . '/bootstrap.php';
@@ -62,7 +68,35 @@ try {
         Assert::same($switches, $legacy->query('SELECT * FROM user_usr')->fetchAll(PDO::FETCH_ASSOC));
         Assert::same($userConfigs, $legacy->query('SELECT * FROM userconfig_ucfg')->fetchAll(PDO::FETCH_ASSOC));
     }
+
+    // A role administrator must remain protected when the other administrator
+    // holds only the legacy switch and roles-only mode is active.
+    $db['fresh']->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Legacy', 'Admin', NOW())");
+    $db['fresh']->exec("INSERT INTO user_usr (usr_per_ID, usr_UserName, usr_Admin) VALUES (2, 'legacy.admin', 1)");
+    $container = Propel::getServiceContainer();
+    $container->closeConnections();
+    $container->setAdapterClass('default', 'mysql');
+    $manager = new ConnectionManagerSingle('default');
+    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $schemas['fresh'], 'user' => $user, 'password' => $password]);
+    $container->setConnectionManager($manager);
+    $container->setDefaultDatasource('default');
+    Propel::disableInstancePooling();
+    require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
+    SystemURLs::init('', ['http://localhost/'], APP_ROOT);
+    SystemConfig::init(ConfigQuery::create()->find());
+
+    $users = new UserService();
+    Assert::false($users->isLastSignInCapableAdmin(1));
+    Assert::false($users->isLastSignInCapableAdmin(2));
+    Assert::false($users->isLastAdmin(1));
+
+    SystemConfig::setValue('sAuthorizationMode', 'roles-only');
+    Assert::true($users->isLastSignInCapableAdmin(1));
+    Assert::true($users->isLastAdmin(1));
+    Assert::false($users->isLastSignInCapableAdmin(2));
+    Assert::false($users->isLastAdmin(2));
 } finally {
+    Propel::getServiceContainer()->closeConnections();
     foreach ($schemas as $schema) {
         $admin->exec("DROP DATABASE IF EXISTS `$schema`");
     }
