@@ -1,23 +1,5 @@
 {
-  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": [
-    "src/admin/routes/finance-import.php:98"
-  ],
-  "Could not be read: %s": [
-    "src/admin/views/finance-import.php:467"
-  ],
-  "Rows that could not be read": [
-    "src/ChurchCRM/Service/ImportBatchService.php:292"
-  ],
-  "Save the buyer number before entering purchases.": [
-    "src/fundraiser/routes/paddle-num.php:285"
-  ],
-  "Skip Unreadable Records": [
-    "src/admin/views/finance-import.php:488"
-  ],
-  "These records cannot be read:": [
-    "src/admin/views/finance-import.php:134"
-  ],
-  "This can take up to a minute.": [
-    "webpack/demo-import.js:48"
+  "Finish setup creates the database tables. It may take a moment.": [
+    "src/setup/templates/setup-steps.php:274"
   ]
 }
