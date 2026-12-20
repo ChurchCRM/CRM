@@ -8037,5 +8037,7 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "Stessa data, importo e fondo di un record già presente in ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Questi record corrispondono a un record esistente o precedente per tipo, famiglia, data, importo e fondo, oppure ripetono un numero di assegno che la famiglia ha già utilizzato.",
   "They are skipped unless you select them and update the preview.": "Vengono saltati a meno che tu non li selezioni e aggiorni l'anteprima.",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "Ripristino non riuscito: il file non è un backup SQL. Il database non è stato modificato."
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Ripristino non riuscito: il file non è un backup SQL. Il database non è stato modificato.",
+  "No API key": "Nessuna chiave API",
+  "The full key is shown only once, when it is generated.": "La chiave completa viene mostrata una sola volta, al momento della generazione."
 }

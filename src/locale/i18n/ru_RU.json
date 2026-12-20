@@ -8125,5 +8125,7 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "Та же дата, сумма и фонд, что и у записи, уже имеющейся в ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Эти записи соответствуют существующей или более ранней записи по типу, семье, дате, сумме и фонду или повторяют номер чека, который семья уже использовала.",
   "They are skipped unless you select them and update the preview.": "Они пропускаются, если вы не выберете их и не обновите предварительный просмотр.",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "Восстановление не удалось: файл не является резервной копией SQL. База данных не была изменена."
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Восстановление не удалось: файл не является резервной копией SQL. База данных не была изменена.",
+  "No API key": "Нет API-ключа",
+  "The full key is shown only once, when it is generated.": "Полный ключ показывается только один раз, при его создании."
 }

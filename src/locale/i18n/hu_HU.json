@@ -8037,5 +8037,7 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "Ugyanaz a dátum, összeg és alap, mint egy már a ChurchCRM-ben lévő rekordnál.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Ezek a rekordok típus, család, dátum, összeg és alap szerint megegyeznek egy meglévő vagy korábbi rekorddal, vagy megismételnek egy csekkszámot, amelyet a család már használt.",
   "They are skipped unless you select them and update the preview.": "Ezek kimaradnak, hacsak ki nem választja őket és frissíti az előnézetet.",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "A visszaállítás sikertelen: a fájl nem SQL biztonsági mentés. Az adatbázis nem változott."
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "A visszaállítás sikertelen: a fájl nem SQL biztonsági mentés. Az adatbázis nem változott.",
+  "No API key": "Nincs API-kulcs",
+  "The full key is shown only once, when it is generated.": "A teljes kulcs csak egyszer jelenik meg, a létrehozásakor."
 }
