@@ -16,8 +16,13 @@ describe("Add a class from the Sunday School dashboard", () => {
     it("creates a Sunday School group and opens its class page", () => {
         cy.intercept("POST", "**/api/groups/").as("createGroup");
         cy.visit("groups/sundayschool/dashboard");
+        // CI once sent only part of the name, so type after the dialog has opened and check the value.
+        let shown = false;
+        cy.get("#add-class").then(($modal) => $modal[0].addEventListener("shown.bs.modal", () => (shown = true), { once: true }));
         cy.get('[data-bs-target="#add-class"]').click();
-        cy.get("#new-class-name").should("be.visible").type(className);
+        cy.wrap(null).should(() => expect(shown, "add-class dialog finished opening").to.be.true);
+        cy.get("#new-class-name").type(className);
+        cy.get("#new-class-name").should("have.value", className);
         cy.get("#addNewClassBtn").click();
 
         cy.wait("@createGroup").then(({ request, response }) => {
