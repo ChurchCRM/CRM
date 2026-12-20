@@ -452,6 +452,7 @@ describe('01 - Setup Wizard', () => {
             }).as('setupPost');
             openConfigureStep();
             fillDatabase();
+            cy.get('#submit-setup').should('be.enabled');
             cy.get('#DB_PASSWORD').type('{enter}');
             cy.wait('@setupPost').its('request.body.DB_PASSWORD').should('eq', dbConfig.password);
             cy.get('#db-connection-result').should('be.visible');
@@ -525,6 +526,27 @@ describe('01 - Setup Wizard', () => {
             cy.get('#htaccess-files li').should('have.length', 2)
                 .first().should('have.text', '.htaccess');
             cy.get('#htaccess-files li').last().should('have.text', 'api/.htaccess');
+        });
+
+        it('restores the database password field when language navigation does not complete', () => {
+            cy.visit('/setup', { headers: { 'Accept-Language': 'en-US' } });
+            cy.get('#DB_PASSWORD').type('test-password', { log: false });
+
+            cy.get('#setup-form').then(($form) => {
+                const form = $form[0];
+                cy.stub(form, 'submit').callsFake(() => {
+                    expect(form.querySelector('#DB_PASSWORD').disabled).to.eq(true);
+                    expect(new FormData(form).has('DB_PASSWORD')).to.eq(false);
+                }).as('languageSubmit');
+            });
+
+            cy.get('#LOCALE').select('pt_BR');
+            cy.get('@languageSubmit').should('have.been.calledOnce');
+            cy.get('#DB_PASSWORD').should('be.enabled').and('have.value', 'test-password');
+
+            cy.get('#setup-form').then(($form) => {
+                expect(new FormData($form[0]).get('DB_PASSWORD')).to.eq('test-password');
+            });
         });
 
         it('switches the wizard language and keeps the installer’s entries', () => {

@@ -754,8 +754,17 @@ window.moment = moment;
     if (!form) return;
 
     document.getElementById("LOCALE").addEventListener("change", () => {
-      document.getElementById("DB_PASSWORD").disabled = true;
-      form.submit();
+      const password = document.getElementById("DB_PASSWORD");
+      password.disabled = true;
+      try {
+        form.submit();
+      } finally {
+        password.disabled = false;
+      }
+    });
+
+    window.addEventListener("pageshow", () => {
+      document.getElementById("DB_PASSWORD").disabled = false;
     });
 
     for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {
