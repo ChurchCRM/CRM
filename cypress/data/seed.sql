@@ -1728,8 +1728,8 @@ INSERT INTO `pledge_plg` (`plg_plgID`, `plg_FamID`, `plg_FYID`, `plg_date`, `plg
 (17,10,22,'2018-03-04',90.00,'Once','CASH','','2018-03-04',1,'Payment',1,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
 (18,10,22,'2018-03-04',140.00,'Once','CASH','','2018-03-04',1,'Payment',2,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
 (19,10,22,'2018-03-04',95.00,'Once','CASH','','2018-03-04',1,'Payment',3,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
-(20,9,23,'2019-09-19',11.00,'Quarterly','CASH','1fasdfasd','2019-09-09',1,'Pledge',1,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
-(21,9,23,'2019-09-19',333.00,'Quarterly','CASH','3333','2019-09-09',1,'Pledge',2,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
+(20,9,23,'2019-09-19',11.00,'Quarterly','CASH','1fasdfasd','2019-09-09',1,'Pledge',1,NULL,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
+(21,9,23,'2019-09-19',333.00,'Quarterly','CASH','3333','2019-09-09',1,'Pledge',2,NULL,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
 (22,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|0|0|1|2021-04-25'),
 (23,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|1|0|1|2021-04-25'),
 (24,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|2|0|1|2021-04-25'),
@@ -1881,7 +1881,7 @@ INSERT INTO `user_usr` (`usr_per_ID`, `usr_Password`, `usr_NeedPasswordChange`, 
 (914,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,1,1,1,1,0,0,1,1,1,0,10,'skin-blue',0,0,'2016-01-01',26,0,'owen.allbutfinance@example.com','581a558d1e87e537bdf58cbc0523b82f93c9039a2316f1147aec5bf92a4e1ff5','allButFi',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
 (915,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,0,10,'skin-blue',0,0,'2016-01-01',26,0,'email.cleanup@example.com',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
 (916,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,0,10,'skin-blue',0,0,'2016-01-01',26,0,'paige.placesmanager@example.com',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
-(917,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,0,10,'skin-blue',0,0,'2016-01-01',26,0,'cory.coreadmin@example.com','coreAdministratorApiKeyForTesting12345678',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+(917,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,0,10,'skin-blue',0,0,'2016-01-01',26,0,'cory.coreadmin@example.com','b4d02dc8389a6ef0c28994765402833ffcabbdedfd24a8668ee5e9f67623c11a','coreAdmi',NULL,NULL,NULL,NULL,NULL,NULL,NULL);
 
 INSERT INTO `user_role_uro` (`uro_usr_ID`, `uro_rol_ID`, `uro_AssignedBy_usr_ID`, `uro_AssignedAt`)
 SELECT 916, `rol_ID`, 1, '2024-01-01 00:00:00' FROM `role_rol` WHERE `rol_Key` = 'places-manager';

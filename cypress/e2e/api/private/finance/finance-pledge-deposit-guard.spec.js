@@ -140,4 +140,17 @@ describe("A pledge is never money on a deposit", () => {
             });
         });
     });
+    it("cleans up legacy denomination counts when deleting an open deposit", () => {
+        openDeposit("Pledge guard: cash counts").then((depositId) => {
+            record("Payment", 40, depositId).then((paymentKey) => {
+                cy.dbQuery(
+                    "INSERT INTO pledge_denominations_pdem (pdem_plg_GroupKey, plg_depID, pdem_denominationID, pdem_denominationQuantity) VALUES (?, ?, 1, 2)",
+                    [paymentKey, depositId],
+                ).its("error").should("be.null");
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, 200);
+                cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(paymentKey)}`, null, 404);
+            });
+        });
+    });
+
 });

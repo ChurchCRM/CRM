@@ -631,7 +631,7 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 
 CREATE TABLE `pledge_plg` (
   `plg_plgID` mediumint(9) NOT NULL auto_increment,
-  `plg_FamID` mediumint(9) default NULL,
+  `plg_FamID` mediumint(9) unsigned default NULL,
   `plg_PerID` mediumint(9) unsigned default NULL,
   `plg_FYID` mediumint(9) default NULL,
   `plg_date` date default NULL,
@@ -645,7 +645,7 @@ CREATE TABLE `pledge_plg` (
   `plg_DateLastEdited` date NOT NULL default '2016-01-01',
   `plg_EditedBy` mediumint(9) NOT NULL default '0',
   `plg_PledgeOrPayment` enum('Pledge','Payment') NOT NULL default 'Pledge',
-  `plg_fundID` tinyint(3) unsigned default NULL,
+  `plg_fundID` tinyint(3) default NULL,
   `plg_depID` mediumint(9) unsigned default NULL,
   `plg_CheckNo` bigint(16) unsigned default NULL,
   `plg_Problem` tinyint(1) default NULL,
@@ -663,7 +663,11 @@ CREATE TABLE `pledge_plg` (
   INDEX `idx_plg_depID` (`plg_depID`),
   INDEX `idx_plg_PerID` (`plg_PerID`),
   INDEX `idx_plg_GroupKey` (`plg_GroupKey`),
-  KEY `pledge_plg_import_batch_idx` (`import_batch_id`)
+  KEY `pledge_plg_import_batch_idx` (`import_batch_id`),
+  CONSTRAINT `fk_plg_family` FOREIGN KEY (`plg_FamID`) REFERENCES `family_fam` (`fam_ID`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_plg_donor` FOREIGN KEY (`plg_PerID`) REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_plg_fund` FOREIGN KEY (`plg_fundID`) REFERENCES `donationfund_fun` (`fun_ID`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_plg_deposit` FOREIGN KEY (`plg_depID`) REFERENCES `deposit_dep` (`dep_ID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -1040,7 +1044,8 @@ CREATE TABLE `pledge_denominations_pdem` (
   PRIMARY KEY (`pdem_id`),
   KEY `pdem_groupkey_idx`           (`pdem_plg_GroupKey`),
   KEY `pdem_deposit_denom_idx`      (`plg_depID`, `pdem_denominationID`),
-  UNIQUE KEY `pdem_groupkey_denom_uidx` (`pdem_plg_GroupKey`, `pdem_denominationID`)
+  UNIQUE KEY `pdem_groupkey_denom_uidx` (`pdem_plg_GroupKey`, `pdem_denominationID`),
+  CONSTRAINT `fk_pdem_deposit` FOREIGN KEY (`plg_depID`) REFERENCES `deposit_dep` (`dep_ID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
