@@ -160,7 +160,7 @@ class DepositService {
     {
         AuthService::requireUserGroupMembership('bFinance');
         // A reason made only of Unicode spaces (NBSP, BOM) is blank too.
-        $reason = preg_replace('/^[\s\p{Z}\x{FEFF}]+|[\s\p{Z}\x{FEFF}]+$/u', '', $reason) ?? '';
+        $reason = mb_trim(str_replace("\u{FEFF}", '', $reason));
         if ($reason === '') {
             throw new \InvalidArgumentException(gettext('Enter a reason for reopening this deposit.'));
         }
