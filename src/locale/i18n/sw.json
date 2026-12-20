@@ -8037,5 +8037,7 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "Tarehe, kiasi na mfuko sawa na rekodi ambayo tayari iko katika ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Rekodi hizi zinalingana na rekodi iliyopo au ya awali kwa aina, familia, tarehe, kiasi na mfuko, au zinajirudia nambari ya hundi ambayo familia tayari imetumia.",
   "They are skipped unless you select them and update the preview.": "Zinarukwa isipokuwa uzichague na kusasisha onyesho la awali.",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "Kurejesha kumeshindikana: faili si nakala rudufu ya SQL. Hifadhidata haikubadilishwa."
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Kurejesha kumeshindikana: faili si nakala rudufu ya SQL. Hifadhidata haikubadilishwa.",
+  "No API key": "Hakuna ufunguo wa API",
+  "The full key is shown only once, when it is generated.": "Ufunguo kamili huonyeshwa mara moja tu, unapotengenezwa."
 }

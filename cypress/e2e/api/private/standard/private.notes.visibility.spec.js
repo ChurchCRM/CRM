@@ -169,6 +169,16 @@ describe("Notes Visibility Policy (#9036)", () => {
         it("noperm.user (Notes=0) CANNOT GET any note → 403", () => {
             cy.makePrivateNoPermAPICall("GET", `/api/note/${fixtures.adminPublicPersonNote}`, null, 403);
         });
+
+        it("A family note has no person, and its private copy stays with admins", () => {
+            cy.makePrivateAdminAPICall("GET", `/api/note/${fixtures.adminPrivateFamilyNote}`, null, 200)
+                .its("body.note")
+                .should("include", { perId: null, famId: 2, private: true });
+            cy.makePrivateUserAPICall("GET", `/api/note/${fixtures.adminPrivateFamilyNote}`, null, 404);
+            cy.makePrivateUserAPICall("GET", `/api/note/${fixtures.adminPublicFamilyNote}`, null, 200)
+                .its("body.note")
+                .should("include", { perId: null, famId: 2, private: false });
+        });
     });
 
     // -----------------------------------------------------------------------

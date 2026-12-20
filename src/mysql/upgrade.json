@@ -405,6 +405,8 @@
     "scripts": [
       "/mysql/upgrade/7.9.1-portal-calendar-token-hash.sql",
       "/mysql/upgrade/7.9.1-api-key-hash.sql",
+      "/mysql/upgrade/7.9.1-membership-note-foreign-keys-report.php",
+      "/mysql/upgrade/7.9.1-membership-note-foreign-keys.sql",
       "/mysql/upgrade/7.9.1-giving-foreign-keys.php"
     ],
     "dbVersion": "7.9.1"

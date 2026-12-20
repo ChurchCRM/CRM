@@ -8213,5 +8213,7 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "نفس التاريخ والمبلغ والصندوق مثل سجل موجود بالفعل في ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "تطابق هذه السجلات سجلًا موجودًا أو سابقًا من حيث النوع والعائلة والتاريخ والمبلغ والصندوق، أو تكرر رقم شيك استخدمته العائلة بالفعل.",
   "They are skipped unless you select them and update the preview.": "يتم تخطيها ما لم تحددها وتحدّث المعاينة.",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "فشلت الاستعادة: الملف ليس نسخة احتياطية SQL. لم يتم تغيير قاعدة البيانات."
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "فشلت الاستعادة: الملف ليس نسخة احتياطية SQL. لم يتم تغيير قاعدة البيانات.",
+  "No API key": "لا يوجد مفتاح API",
+  "The full key is shown only once, when it is generated.": "يُعرض المفتاح الكامل مرة واحدة فقط، عند إنشائه."
 }
