@@ -104,6 +104,23 @@ class FundRaiserService
         return $itemIds !== [] && MultibuyQuery::create()->filterByMbItemId($itemIds)->filterByMbPerId($personId)->exists($con);
     }
 
+    public function getMultibuyItemsForBuyer(int $fundraiserId, ?int $buyerId, ?ConnectionInterface $con = null): iterable
+    {
+        $query = DonatedItemQuery::create()->filterByFrId($fundraiserId);
+        $purchasedIds = $buyerId === null ? [] : MultibuyQuery::create()
+            ->filterByMbPerId($buyerId)->select(['MbItemId'])->find($con)->toArray();
+
+        if ($purchasedIds === []) {
+            return $query->filterByMultibuy(1)->find($con);
+        }
+
+        // A historical purchase remains editable after its item type changes.
+        return $query->condition('multibuy', 'DonatedItem.Multibuy = ?', 1)
+            ->condition('purchased', 'DonatedItem.Id IN ?', $purchasedIds)
+            ->where(['multibuy', 'purchased'], Criteria::LOGICAL_OR)
+            ->find($con);
+    }
+
     /**
      * Returns an associative array keyed by fundraiser ID, with per-fundraiser
      * aggregates needed by the landing-page DataTable.

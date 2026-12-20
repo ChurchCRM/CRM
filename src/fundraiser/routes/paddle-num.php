@@ -2,7 +2,6 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\Multibuy;
 use ChurchCRM\model\ChurchCRM\MultibuyQuery;
@@ -117,7 +116,7 @@ $app->get('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reques
 
     // Get multibuy counts for this person
     $multibuyItems = [];
-    foreach (DonatedItemQuery::create()->filterByFrId($fundraiserId)->filterByMultibuy(1)->find() as $multibuyItem) {
+    foreach ((new FundRaiserService())->getMultibuyItemsForBuyer($fundraiserId, $iPerID) as $multibuyItem) {
         $diId    = $multibuyItem->getId();
         $mbCount = 0;
         if ($iPerID > 0) {
@@ -261,7 +260,7 @@ $app->post('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reque
         $editorLocation = SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : '');
 
         $changes = [];
-        foreach (DonatedItemQuery::create()->filterByFrId($fundraiserId)->filterByMultibuy(1)->find($con) as $multibuyItem) {
+        foreach ((new FundRaiserService())->getMultibuyItemsForBuyer($fundraiserId, $iPerID, $con) as $multibuyItem) {
             $diId = $multibuyItem->getId();
             $mbName = 'MBItem' . $diId;
             if (!array_key_exists($mbName, $body)) {
@@ -290,6 +289,12 @@ $app->post('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reque
                     return $response->withHeader('Location', $editorLocation)->withStatus(302);
                 }
                 continue;
+            }
+            if ($sameOwner && (!array_key_exists('Original' . $mbName, $body)
+                || (int) $body['Original' . $mbName] !== (int) ($purchase?->getMbCount() ?? 0))) {
+                FlashService::set(gettext('This form expired. Reload the page and try again.'), 'danger');
+
+                return $response->withHeader('Location', $editorLocation)->withStatus(302);
             }
             $changes[] = [$diId, $purchase, $count];
         }

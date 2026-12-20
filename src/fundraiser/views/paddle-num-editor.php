@@ -44,6 +44,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <label class="form-label" for="MBItem<?= (int) $mbItem['di_ID'] ?>">
                 <?= InputUtils::escapeHTML($mbItem['di_title']) ?>
               </label>
+              <input type="hidden" name="OriginalMBItem<?= (int) $mbItem['di_ID'] ?>" value="<?= (int) $mbItem['mb_count'] ?>">
               <input type="text" class="form-control"
                      name="MBItem<?= (int) $mbItem['di_ID'] ?>"
                      id="MBItem<?= (int) $mbItem['di_ID'] ?>"
