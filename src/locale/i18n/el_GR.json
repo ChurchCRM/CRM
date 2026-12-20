@@ -6526,6 +6526,7 @@
   "How the congregation is made up": "Πώς αποτελείται το εκκλησίασμα",
   "Insights": "Στατιστικά",
   "Install ChurchCRM": "Εγκατάσταση του ChurchCRM",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Επιλέξτε «Συνέχεια» για να ολοκληρωθεί η ρύθμιση της βάσης δεδομένων. Μπορεί να χρειαστεί λίγος χρόνος. Περιμένετε να εμφανιστεί η σελίδα σύνδεσης και χρησιμοποιήστε τον παρακάτω λογαριασμό διαχειριστή.",
   "Installation guide": "Οδηγός εγκατάστασης",
   "Integrity check failed": "Ο έλεγχος ακεραιότητας απέτυχε",
   "Integrity check passed": "Ο έλεγχος ακεραιότητας πέτυχε",
@@ -7734,6 +7735,7 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "Το ChurchCRM δεν μπόρεσε να διαβάσει τη βάση δεδομένων. Ελέγξτε το όνομα της βάσης δεδομένων και τα δικαιώματα χρήστη με τον πάροχο φιλοξενίας σας.",
   "ChurchCRM could not start": "Το ChurchCRM δεν μπόρεσε να ξεκινήσει",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "Το ChurchCRM δεν μπόρεσε να ξεκινήσει. Το αρχείο καταγραφής του ChurchCRM περιέχει τις λεπτομέρειες.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Η ρύθμιση της βάσης δεδομένων δεν έχει ολοκληρωθεί. Η σελίδα θα ανανεωθεί αυτόματα. Αν η σελίδα σύνδεσης δεν εμφανιστεί σε ένα λεπτό, ζητήστε από τον πάροχο φιλοξενίας να ελέγξει το αρχείο καταγραφής του ChurchCRM και τα δικαιώματα της βάσης δεδομένων.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Καθαρές διευθύνσεις ιστού (επανεγγραφή URL: mod_rewrite, nginx ή LiteSpeed)",
   "Coming from ChurchInfo?": "Έρχεστε από το ChurchInfo;",
   "Configuration Error": "Σφάλμα ρυθμίσεων",
@@ -8037,7 +8039,5 @@
   "They are skipped unless you select them and update the preview.": "Παραλείπονται, εκτός αν τις επιλέξετε και ενημερώσετε την προεπισκόπηση.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Η επαναφορά απέτυχε: το αρχείο δεν είναι αντίγραφο ασφαλείας SQL. Η βάση δεδομένων δεν άλλαξε.",
   "No API key": "Δεν υπάρχει κλειδί API",
-  "The full key is shown only once, when it is generated.": "Το πλήρες κλειδί εμφανίζεται μόνο μία φορά, κατά τη δημιουργία του.",
-  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Η ρύθμιση της βάσης δεδομένων δεν έχει ολοκληρωθεί. Η σελίδα θα ανανεωθεί αυτόματα. Αν η σελίδα σύνδεσης δεν εμφανιστεί σε ένα λεπτό, ζητήστε από τον πάροχο φιλοξενίας να ελέγξει το αρχείο καταγραφής του ChurchCRM και τα δικαιώματα της βάσης δεδομένων.",
-  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Επιλέξτε «Συνέχεια» για να ολοκληρωθεί η ρύθμιση της βάσης δεδομένων. Μπορεί να χρειαστεί λίγος χρόνος. Περιμένετε να εμφανιστεί η σελίδα σύνδεσης και χρησιμοποιήστε τον παρακάτω λογαριασμό διαχειριστή."
+  "The full key is shown only once, when it is generated.": "Το πλήρες κλειδί εμφανίζεται μόνο μία φορά, κατά τη δημιουργία του."
 }

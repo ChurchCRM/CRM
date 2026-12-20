@@ -6526,6 +6526,7 @@
   "How the congregation is made up": "Hur församlingen är sammansatt",
   "Insights": "Insikter",
   "Install ChurchCRM": "Installera ChurchCRM",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Välj Fortsätt för att slutföra konfigurationen av databasen. Det kan ta en stund. Vänta på inloggningssidan och använd sedan administratörskontot nedan.",
   "Installation guide": "Installationsguide",
   "Integrity check failed": "Integritetskontrollen misslyckades",
   "Integrity check passed": "Integritetskontrollen godkändes",
@@ -7734,6 +7735,7 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM kunde inte läsa databasen. Kontrollera databasnamnet och användarbehörigheterna med ditt webbhotell.",
   "ChurchCRM could not start": "ChurchCRM kunde inte starta",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM kunde inte starta. ChurchCRM-loggen innehåller detaljerna.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Databasen är inte färdigkonfigurerad. Sidan uppdateras automatiskt. Om inloggningssidan inte visas efter en minut ber du ditt webbhotell kontrollera ChurchCRM-loggen och databasbehörigheterna.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Rena webbadresser (URL-omskrivning: mod_rewrite, nginx eller LiteSpeed)",
   "Coming from ChurchInfo?": "Kommer du från ChurchInfo?",
   "Configuration Error": "Konfigurationsfel",
@@ -8037,7 +8039,5 @@
   "They are skipped unless you select them and update the preview.": "De hoppas över om du inte väljer dem och uppdaterar förhandsgranskningen.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Återställningen misslyckades: filen är inte en SQL-säkerhetskopia. Databasen ändrades inte.",
   "No API key": "Ingen API-nyckel",
-  "The full key is shown only once, when it is generated.": "Den fullständiga nyckeln visas bara en gång, när den genereras.",
-  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Databasen är inte färdigkonfigurerad. Sidan uppdateras automatiskt. Om inloggningssidan inte visas efter en minut ber du ditt webbhotell kontrollera ChurchCRM-loggen och databasbehörigheterna.",
-  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Välj Fortsätt för att slutföra konfigurationen av databasen. Det kan ta en stund. Vänta på inloggningssidan och använd sedan administratörskontot nedan."
+  "The full key is shown only once, when it is generated.": "Den fullständiga nyckeln visas bara en gång, när den genereras."
 }

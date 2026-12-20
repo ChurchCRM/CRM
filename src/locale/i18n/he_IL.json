@@ -6526,6 +6526,7 @@
   "How the congregation is made up": "כיצד מורכבת הקהילה",
   "Insights": "תובנות",
   "Install ChurchCRM": "התקינו את ChurchCRM",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "יש לבחור באפשרות ״המשך״ כדי להשלים את הגדרת מסד הנתונים. הפעולה עשויה להימשך זמן קצר. יש להמתין לדף הכניסה ואז להשתמש בחשבון המנהל שלהלן.",
   "Installation guide": "מדריך התקנה",
   "Integrity check failed": "בדיקת השלמות נכשלה",
   "Integrity check passed": "בדיקת השלמות עברה",
@@ -7734,6 +7735,7 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM לא הצליח לקרוא את מסד הנתונים. בדקו את שם מסד הנתונים ואת הרשאות המשתמש מול ספק האחסון שלכם.",
   "ChurchCRM could not start": "ChurchCRM לא הצליח להתחיל",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM לא הצליח להתחיל. הפרטים נמצאים ביומן של ChurchCRM.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "הגדרת מסד הנתונים טרם הושלמה. הדף יתרענן אוטומטית. אם דף הכניסה לא מופיע כעבור דקה, יש לבקש מספק האחסון לבדוק את יומן ChurchCRM ואת ההרשאות למסד הנתונים.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "כתובות אינטרנט נקיות (שכתוב URL: mod_rewrite, nginx או LiteSpeed)",
   "Coming from ChurchInfo?": "האם אתם מגיעים מ-ChurchInfo?",
   "Configuration Error": "שגיאת תצורה",
@@ -8037,7 +8039,5 @@
   "They are skipped unless you select them and update the preview.": "הן מדולגות אלא אם תבחר אותן ותעדכן את התצוגה המקדימה.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "השחזור נכשל: הקובץ אינו גיבוי SQL. מסד הנתונים לא שונה.",
   "No API key": "אין מפתח API",
-  "The full key is shown only once, when it is generated.": "המפתח המלא מוצג פעם אחת בלבד, בעת יצירתו.",
-  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "הגדרת מסד הנתונים טרם הושלמה. הדף יתרענן אוטומטית. אם דף הכניסה לא מופיע כעבור דקה, יש לבקש מספק האחסון לבדוק את יומן ChurchCRM ואת ההרשאות למסד הנתונים.",
-  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "יש לבחור באפשרות ״המשך״ כדי להשלים את הגדרת מסד הנתונים. הפעולה עשויה להימשך זמן קצר. יש להמתין לדף הכניסה ואז להשתמש בחשבון המנהל שלהלן."
+  "The full key is shown only once, when it is generated.": "המפתח המלא מוצג פעם אחת בלבד, בעת יצירתו."
 }

@@ -6526,6 +6526,7 @@
   "How the congregation is made up": "Koguduse koosseis",
   "Insights": "Ülevaade",
   "Install ChurchCRM": "Installi ChurchCRM",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Andmebaasi seadistamise lõpetamiseks valige „Jätka“. See võib veidi aega võtta. Oodake sisselogimislehe ilmumist ja kasutage allolevat administraatorikontot.",
   "Installation guide": "Installimisjuhend",
   "Integrity check failed": "Tervikluse kontroll ebaõnnestus",
   "Integrity check passed": "Tervikluse kontroll õnnestus",
@@ -7734,6 +7735,7 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM ei suutnud andmebaasi lugeda. Kontrollige oma veebihostilt andmebaasi nime ja kasutaja õigusi.",
   "ChurchCRM could not start": "ChurchCRM ei suutnud käivituda",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM ei suutnud käivituda. Üksikasjad leiate ChurchCRM-i logist.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Andmebaasi seadistamine pole lõppenud. Leht värskendatakse automaatselt. Kui sisselogimisleht ei ilmu minuti jooksul, paluge veebimajutajal kontrollida ChurchCRM-i logi ja andmebaasi õigusi.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Puhtad veebiaadressid (URL-i ümberkirjutamine: mod_rewrite, nginx või LiteSpeed)",
   "Coming from ChurchInfo?": "Kas tulete ChurchInfo-st?",
   "Configuration Error": "Konfiguratsiooniviga",
@@ -8037,7 +8039,5 @@
   "They are skipped unless you select them and update the preview.": "Need jäetakse vahele, kui te neid ei vali ega värskenda eelvaadet.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Taastamine ebaõnnestus: fail ei ole SQL-varukoopia. Andmebaasi ei muudetud.",
   "No API key": "API-võti puudub",
-  "The full key is shown only once, when it is generated.": "Täielik võti kuvatakse ainult üks kord, selle loomisel.",
-  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Andmebaasi seadistamine pole lõppenud. Leht värskendatakse automaatselt. Kui sisselogimisleht ei ilmu minuti jooksul, paluge veebimajutajal kontrollida ChurchCRM-i logi ja andmebaasi õigusi.",
-  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Andmebaasi seadistamise lõpetamiseks valige „Jätka“. See võib veidi aega võtta. Oodake sisselogimislehe ilmumist ja kasutage allolevat administraatorikontot."
+  "The full key is shown only once, when it is generated.": "Täielik võti kuvatakse ainult üks kord, selle loomisel."
 }

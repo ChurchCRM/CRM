@@ -6526,6 +6526,7 @@
   "How the congregation is made up": "Si përbëhet kongregacioni",
   "Insights": "Vështrime",
   "Install ChurchCRM": "Instalo ChurchCRM",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Zgjidhni Vazhdoje për të përfunduar konfigurimin e bazës së të dhënave. Kjo mund të marrë pak kohë. Prisni faqen e hyrjes dhe përdorni llogarinë e administratorit më poshtë.",
   "Installation guide": "Udhëzuesi i instalimit",
   "Integrity check failed": "Kontrolli i integritetit dështoi",
   "Integrity check passed": "Kontrolli i integritetit kaloi",
@@ -7734,6 +7735,7 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM nuk mundi të lexonte bazën e të dhënave. Kontrolloni emrin e bazës së të dhënave dhe lejet e përdoruesit me hostin tuaj të uebit.",
   "ChurchCRM could not start": "ChurchCRM nuk mundi të niste",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM nuk mundi të niste. Detajet janë në regjistrin e ChurchCRM.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Konfigurimi i bazës së të dhënave nuk ka përfunduar. Faqja do të rifreskohet automatikisht. Nëse faqja e hyrjes nuk shfaqet pas një minute, kërkojini ofruesit të hostimit të kontrollojë regjistrin e ChurchCRM dhe lejet e bazës së të dhënave.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Adresa uebi të pastra (rishkrimi i URL-së: mod_rewrite, nginx ose LiteSpeed)",
   "Coming from ChurchInfo?": "A vini nga ChurchInfo?",
   "Configuration Error": "Gabim konfigurimi",
@@ -8037,7 +8039,5 @@
   "They are skipped unless you select them and update the preview.": "Anashkalohen, përveç nëse i zgjidhni dhe përditësoni pamjen paraprake.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Rikthimi dështoi: skedari nuk është një kopje rezervë SQL. Baza e të dhënave nuk u ndryshua.",
   "No API key": "Asnjë çelës API",
-  "The full key is shown only once, when it is generated.": "Çelësi i plotë shfaqet vetëm një herë, kur krijohet.",
-  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Konfigurimi i bazës së të dhënave nuk ka përfunduar. Faqja do të rifreskohet automatikisht. Nëse faqja e hyrjes nuk shfaqet pas një minute, kërkojini ofruesit të hostimit të kontrollojë regjistrin e ChurchCRM dhe lejet e bazës së të dhënave.",
-  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Zgjidhni Vazhdoje për të përfunduar konfigurimin e bazës së të dhënave. Kjo mund të marrë pak kohë. Prisni faqen e hyrjes dhe përdorni llogarinë e administratorit më poshtë."
+  "The full key is shown only once, when it is generated.": "Çelësi i plotë shfaqet vetëm një herë, kur krijohet."
 }

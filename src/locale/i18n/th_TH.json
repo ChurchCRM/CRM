@@ -6491,6 +6491,7 @@
   "How the congregation is made up": "องค์ประกอบของสมาชิกคริสตจักร",
   "Insights": "ข้อมูลเชิงลึก",
   "Install ChurchCRM": "ติดตั้ง ChurchCRM",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "เลือก “ดำเนินการต่อ” เพื่อตั้งค่าฐานข้อมูลให้เสร็จสิ้น อาจใช้เวลาสักครู่ รอจนหน้าเข้าสู่ระบบปรากฏแล้วใช้บัญชีผู้ดูแลระบบด้านล่าง",
   "Installation guide": "คู่มือการติดตั้ง",
   "Integrity check failed": "การตรวจสอบความสมบูรณ์ล้มเหลว",
   "Integrity check passed": "การตรวจสอบความสมบูรณ์ผ่าน",
@@ -7694,6 +7695,7 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM ไม่สามารถอ่านฐานข้อมูลได้ ตรวจสอบชื่อฐานข้อมูลและสิทธิ์ผู้ใช้กับผู้ให้บริการเว็บโฮสต์ของคุณ",
   "ChurchCRM could not start": "ChurchCRM ไม่สามารถเริ่มทำงานได้",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM ไม่สามารถเริ่มทำงานได้ บันทึกของ ChurchCRM มีรายละเอียด",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "การตั้งค่าฐานข้อมูลยังไม่เสร็จสิ้น หน้านี้จะรีเฟรชโดยอัตโนมัติ หากผ่านไปหนึ่งนาทีแล้วยังไม่พบหน้าเข้าสู่ระบบ โปรดขอให้ผู้ให้บริการโฮสติ้งตรวจสอบบันทึกของ ChurchCRM และสิทธิ์การเข้าถึงฐานข้อมูล",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "ที่อยู่เว็บที่สะอาด (การเขียน URL ใหม่: mod_rewrite, nginx หรือ LiteSpeed)",
   "Coming from ChurchInfo?": "คุณมาจาก ChurchInfo หรือไม่?",
   "Configuration Error": "ข้อผิดพลาดในการกำหนดค่า",
@@ -7993,7 +7995,5 @@
   "They are skipped unless you select them and update the preview.": "ระเบียนเหล่านี้จะถูกข้ามไป เว้นแต่คุณจะเลือกและอัปเดตตัวอย่างก่อนนำเข้า",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "การกู้คืนล้มเหลว: ไฟล์ไม่ใช่ไฟล์สำรอง SQL ฐานข้อมูลไม่ถูกเปลี่ยนแปลง",
   "No API key": "ไม่มีคีย์ API",
-  "The full key is shown only once, when it is generated.": "คีย์แบบเต็มจะแสดงเพียงครั้งเดียวเมื่อสร้างขึ้น",
-  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "การตั้งค่าฐานข้อมูลยังไม่เสร็จสิ้น หน้านี้จะรีเฟรชโดยอัตโนมัติ หากผ่านไปหนึ่งนาทีแล้วยังไม่พบหน้าเข้าสู่ระบบ โปรดขอให้ผู้ให้บริการโฮสติ้งตรวจสอบบันทึกของ ChurchCRM และสิทธิ์การเข้าถึงฐานข้อมูล",
-  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "เลือก “ดำเนินการต่อ” เพื่อตั้งค่าฐานข้อมูลให้เสร็จสิ้น อาจใช้เวลาสักครู่ รอจนหน้าเข้าสู่ระบบปรากฏแล้วใช้บัญชีผู้ดูแลระบบด้านล่าง"
+  "The full key is shown only once, when it is generated.": "คีย์แบบเต็มจะแสดงเพียงครั้งเดียวเมื่อสร้างขึ้น"
 }

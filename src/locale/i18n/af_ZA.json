@@ -6526,6 +6526,7 @@
   "How the congregation is made up": "Hoe die gemeente saamgestel is",
   "Insights": "Insigte",
   "Install ChurchCRM": "Installeer ChurchCRM",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Kies Gaan Voort om die databasis klaar op te stel. Dit kan ’n rukkie neem. Wag vir die aanmeldbladsy en gebruik dan die administrateurrekening hieronder.",
   "Installation guide": "Installasiegids",
   "Integrity check failed": "Integriteitskontrole het misluk",
   "Integrity check passed": "Integriteitskontrole geslaag",
@@ -7734,6 +7735,7 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM kon nie die databasis lees nie. Gaan die databasisnaam en gebruikersregte met jou webgasheer na.",
   "ChurchCRM could not start": "ChurchCRM kon nie begin nie",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM kon nie begin nie. Die ChurchCRM-logboek het die besonderhede.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Die databasis is nog nie klaar opgestel nie. Hierdie bladsy sal outomaties herlaai. As die aanmeldbladsy nie ná ’n minuut verskyn nie, vra jou webgasheer om die ChurchCRM-logboek en databasistoestemmings na te gaan.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Netjiese webadresse (URL-herskrywing: mod_rewrite, nginx of LiteSpeed)",
   "Coming from ChurchInfo?": "Kom jy van ChurchInfo af?",
   "Configuration Error": "Konfigurasiefout",
@@ -8037,7 +8039,5 @@
   "They are skipped unless you select them and update the preview.": "Hulle word oorgeslaan tensy jy hulle kies en die voorskou bywerk.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Herstel het misluk: die lêer is nie 'n SQL-rugsteun nie. Die databasis is nie verander nie.",
   "No API key": "Geen API-sleutel nie",
-  "The full key is shown only once, when it is generated.": "Die volledige sleutel word slegs een keer gewys, wanneer dit gegenereer word.",
-  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Die databasis is nog nie klaar opgestel nie. Hierdie bladsy sal outomaties herlaai. As die aanmeldbladsy nie ná ’n minuut verskyn nie, vra jou webgasheer om die ChurchCRM-logboek en databasistoestemmings na te gaan.",
-  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Kies Gaan Voort om die databasis klaar op te stel. Dit kan ’n rukkie neem. Wag vir die aanmeldbladsy en gebruik dan die administrateurrekening hieronder."
+  "The full key is shown only once, when it is generated.": "Die volledige sleutel word slegs een keer gewys, wanneer dit gegenereer word."
 }

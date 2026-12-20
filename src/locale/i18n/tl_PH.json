@@ -6526,6 +6526,7 @@
   "How the congregation is made up": "Paano binubuo ang kongregasyon",
   "Insights": "Mga Insight",
   "Install ChurchCRM": "I-install ang ChurchCRM",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Piliin ang Magpatuloy para matapos ang pag-set up ng database. Maaaring tumagal ito nang kaunti. Hintayin ang pahina ng pag-sign in at gamitin ang admin account sa ibaba.",
   "Installation guide": "Gabay sa pag-install",
   "Integrity check failed": "Nabigo ang integrity check",
   "Integrity check passed": "Pumasa ang integrity check",
@@ -7734,6 +7735,7 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "Hindi mabasa ng ChurchCRM ang database. Suriin ang pangalan ng database at mga pahintulot ng user sa iyong web host.",
   "ChurchCRM could not start": "Hindi makapagsimula ang ChurchCRM",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "Hindi makapagsimula ang ChurchCRM. Nasa log ng ChurchCRM ang mga detalye.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Hindi pa tapos ang pag-set up ng database. Awtomatikong magre-refresh ang pahinang ito. Kung hindi lumabas ang pahina ng pag-sign in pagkalipas ng isang minuto, hilingin sa iyong web host na suriin ang log ng ChurchCRM at mga pahintulot ng database.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Malinis na web address (pag-rewrite ng URL: mod_rewrite, nginx o LiteSpeed)",
   "Coming from ChurchInfo?": "Galing ka ba sa ChurchInfo?",
   "Configuration Error": "Error sa Configuration",
@@ -8037,7 +8039,5 @@
   "They are skipped unless you select them and update the preview.": "Nilalaktawan ang mga ito maliban kung pipiliin mo sila at ia-update ang preview.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Nabigo ang pag-restore: ang file ay hindi isang SQL backup. Hindi nabago ang database.",
   "No API key": "Walang API key",
-  "The full key is shown only once, when it is generated.": "Ang buong key ay ipinapakita nang isang beses lamang, kapag ito ay nabuo.",
-  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Hindi pa tapos ang pag-set up ng database. Awtomatikong magre-refresh ang pahinang ito. Kung hindi lumabas ang pahina ng pag-sign in pagkalipas ng isang minuto, hilingin sa iyong web host na suriin ang log ng ChurchCRM at mga pahintulot ng database.",
-  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Piliin ang Magpatuloy para matapos ang pag-set up ng database. Maaaring tumagal ito nang kaunti. Hintayin ang pahina ng pag-sign in at gamitin ang admin account sa ibaba."
+  "The full key is shown only once, when it is generated.": "Ang buong key ay ipinapakita nang isang beses lamang, kapag ito ay nabuo."
 }

@@ -6596,6 +6596,7 @@
   "How the congregation is made up": "Склад громади",
   "Insights": "Аналітика",
   "Install ChurchCRM": "Встановити ChurchCRM",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Натисніть «Продовжити», щоб завершити налаштування бази даних. Це може зайняти деякий час. Дочекайтеся сторінки входу й скористайтеся наведеним нижче обліковим записом адміністратора.",
   "Installation guide": "Посібник із встановлення",
   "Integrity check failed": "Перевірка цілісності не вдалася",
   "Integrity check passed": "Перевірка цілісності пройдена",
@@ -7814,6 +7815,7 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM не зміг прочитати базу даних. Перевірте назву бази даних і дозволи користувача у свого хостинг-провайдера.",
   "ChurchCRM could not start": "ChurchCRM не зміг запуститися",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM не зміг запуститися. Подробиці є в журналі ChurchCRM.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Налаштування бази даних ще не завершено. Сторінка оновиться автоматично. Якщо за хвилину сторінка входу не з’явиться, попросіть хостинг-провайдера перевірити журнал ChurchCRM і права доступу до бази даних.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Чисті веб-адреси (перезапис URL: mod_rewrite, nginx або LiteSpeed)",
   "Coming from ChurchInfo?": "Ви прийшли з ChurchInfo?",
   "Configuration Error": "Помилка конфігурації",
@@ -8125,7 +8127,5 @@
   "They are skipped unless you select them and update the preview.": "Вони пропускаються, якщо ви не виберете їх і не оновите попередній перегляд.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Відновлення не вдалося: файл не є резервною копією SQL. Базу даних не було змінено.",
   "No API key": "Немає ключа API",
-  "The full key is shown only once, when it is generated.": "Повний ключ показується лише один раз, під час його створення.",
-  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Налаштування бази даних ще не завершено. Сторінка оновиться автоматично. Якщо за хвилину сторінка входу не з’явиться, попросіть хостинг-провайдера перевірити журнал ChurchCRM і права доступу до бази даних.",
-  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Натисніть «Продовжити», щоб завершити налаштування бази даних. Це може зайняти деякий час. Дочекайтеся сторінки входу й скористайтеся наведеним нижче обліковим записом адміністратора."
+  "The full key is shown only once, when it is generated.": "Повний ключ показується лише один раз, під час його створення."
 }

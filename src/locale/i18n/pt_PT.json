@@ -6526,6 +6526,7 @@
   "How the congregation is made up": "Como é composta a congregação",
   "Insights": "Estatísticas",
   "Install ChurchCRM": "Instalar o ChurchCRM",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Selecione Continuar para concluir a configuração da base de dados. Pode demorar alguns instantes. Aguarde a página de início de sessão e utilize a conta de administrador abaixo.",
   "Installation guide": "Guia de instalação",
   "Integrity check failed": "A verificação de integridade falhou",
   "Integrity check passed": "A verificação de integridade foi aprovada",
@@ -7734,6 +7735,7 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "O ChurchCRM não conseguiu ler a base de dados. Verifique o nome da base de dados e as permissões do utilizador junto do seu fornecedor de alojamento web.",
   "ChurchCRM could not start": "O ChurchCRM não conseguiu iniciar",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "O ChurchCRM não conseguiu iniciar. O registo do ChurchCRM contém os detalhes.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "A configuração da base de dados ainda não terminou. Esta página será atualizada automaticamente. Se a página de início de sessão não aparecer dentro de um minuto, peça ao fornecedor de alojamento que verifique o registo do ChurchCRM e as permissões da base de dados.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Endereços web limpos (reescrita de URL: mod_rewrite, nginx ou LiteSpeed)",
   "Coming from ChurchInfo?": "Vem do ChurchInfo?",
   "Configuration Error": "Erro de configuração",
@@ -8037,7 +8039,5 @@
   "They are skipped unless you select them and update the preview.": "São ignorados, a menos que os selecione e atualize a pré-visualização.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Falha no restauro: o ficheiro não é uma cópia de segurança SQL. A base de dados não foi alterada.",
   "No API key": "Sem chave de API",
-  "The full key is shown only once, when it is generated.": "A chave completa é mostrada apenas uma vez, quando é gerada.",
-  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "A configuração da base de dados ainda não terminou. Esta página será atualizada automaticamente. Se a página de início de sessão não aparecer dentro de um minuto, peça ao fornecedor de alojamento que verifique o registo do ChurchCRM e as permissões da base de dados.",
-  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Selecione Continuar para concluir a configuração da base de dados. Pode demorar alguns instantes. Aguarde a página de início de sessão e utilize a conta de administrador abaixo."
+  "The full key is shown only once, when it is generated.": "A chave completa é mostrada apenas uma vez, quando é gerada."
 }

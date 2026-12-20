@@ -6561,6 +6561,7 @@
   "How the congregation is made up": "Složení sboru",
   "Insights": "Přehledy",
   "Install ChurchCRM": "Instalovat ChurchCRM",
+  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Vyberte Pokračovat a dokončete nastavení databáze. Může to chvíli trvat. Počkejte na přihlašovací stránku a použijte níže uvedený účet správce.",
   "Installation guide": "Průvodce instalací",
   "Integrity check failed": "Kontrola integrity selhala",
   "Integrity check passed": "Kontrola integrity proběhla úspěšně",
@@ -7774,6 +7775,7 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM nemohl přečíst databázi. Zkontrolujte název databáze a uživatelská oprávnění u svého poskytovatele hostingu.",
   "ChurchCRM could not start": "ChurchCRM se nepodařilo spustit",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM se nepodařilo spustit. Podrobnosti najdete v protokolu ChurchCRM.",
+  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Nastavení databáze není dokončeno. Tato stránka se automaticky obnoví. Pokud se přihlašovací stránka do minuty nezobrazí, požádejte poskytovatele hostingu o kontrolu protokolu ChurchCRM a oprávnění k databázi.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Čisté webové adresy (přepisování adres URL: mod_rewrite, nginx nebo LiteSpeed)",
   "Coming from ChurchInfo?": "Přicházíte z ChurchInfo?",
   "Configuration Error": "Chyba konfigurace",
@@ -8081,7 +8083,5 @@
   "They are skipped unless you select them and update the preview.": "Budou přeskočeny, pokud je nevyberete a neaktualizujete náhled.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Obnovení se nezdařilo: soubor není zálohou SQL. Databáze nebyla změněna.",
   "No API key": "Žádný klíč API",
-  "The full key is shown only once, when it is generated.": "Úplný klíč se zobrazí pouze jednou, při jeho vygenerování.",
-  "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.": "Nastavení databáze není dokončeno. Tato stránka se automaticky obnoví. Pokud se přihlašovací stránka do minuty nezobrazí, požádejte poskytovatele hostingu o kontrolu protokolu ChurchCRM a oprávnění k databázi.",
-  "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below.": "Vyberte Pokračovat a dokončete nastavení databáze. Může to chvíli trvat. Počkejte na přihlašovací stránku a použijte níže uvedený účet správce."
+  "The full key is shown only once, when it is generated.": "Úplný klíč se zobrazí pouze jednou, při jeho vygenerování."
 }
