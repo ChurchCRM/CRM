@@ -8036,5 +8036,6 @@
   "Same date, amount, and fund as CSV record %d.": "E njëjta datë, shumë dhe fond si regjistrimi CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "E njëjta datë, shumë dhe fond si një regjistrim që është tashmë në ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Këto regjistrime përputhen me një regjistrim ekzistues ose të mëparshëm sipas llojit, familjes, datës, shumës dhe fondit, ose përsërisin një numër çeku që familja e ka përdorur tashmë.",
-  "They are skipped unless you select them and update the preview.": "Anashkalohen, përveç nëse i zgjidhni dhe përditësoni pamjen paraprake."
+  "They are skipped unless you select them and update the preview.": "Anashkalohen, përveç nëse i zgjidhni dhe përditësoni pamjen paraprake.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Rikthimi dështoi: skedari nuk është një kopje rezervë SQL. Baza e të dhënave nuk u ndryshua."
 }

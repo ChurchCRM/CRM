@@ -829,6 +829,7 @@ CREATE TABLE `user_usr` (
   `usr_currentDeposit` mediumint(9) NOT NULL default '0',
   `usr_UserName` varchar(50) default NULL,
   `usr_apiKey` VARCHAR(255) default NULL,
+  `usr_apiKeyPrefix` VARCHAR(16) DEFAULT NULL,
   `usr_SearchFamily` tinyint(3) default NULL,
   `usr_TwoFactorAuthSecret` VARCHAR(255) NULL,
   `usr_TwoFactorAuthLastKeyTimestamp` INT NULL,

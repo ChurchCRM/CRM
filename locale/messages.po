@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:29+0000\n"
+"POT-Creation-Date: 2026-12-20 01:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16608,6 +16608,9 @@ msgid "Restore failed: the backup file appears to be incomplete or is not a vali
 msgstr ""
 
 msgid "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed."
+msgstr ""
+
+msgid "Restore failed: the file is not a SQL backup. The database was not changed."
 msgstr ""
 
 msgid "Restore from a backup file. Erases existing data."

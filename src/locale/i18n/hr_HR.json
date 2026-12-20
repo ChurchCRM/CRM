@@ -8080,5 +8080,6 @@
   "Same date, amount, and fund as CSV record %d.": "Isti datum, iznos i fond kao CSV zapis %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Isti datum, iznos i fond kao zapis koji je već u ChurchCRM-u.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Ovi zapisi podudaraju se s postojećim ili ranijim zapisom po vrsti, obitelji, datumu, iznosu i fondu ili ponavljaju broj čeka koji je obitelj već koristila.",
-  "They are skipped unless you select them and update the preview.": "Preskaču se ako ih ne odaberete i ne ažurirate pregled."
+  "They are skipped unless you select them and update the preview.": "Preskaču se ako ih ne odaberete i ne ažurirate pregled.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Obnavljanje nije uspjelo: datoteka nije SQL sigurnosna kopija. Baza podataka nije promijenjena."
 }

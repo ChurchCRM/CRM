@@ -8080,5 +8080,6 @@
   "Same date, amount, and fund as CSV record %d.": "Aceeași dată, sumă și fond ca înregistrarea CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Aceeași dată, sumă și fond ca o înregistrare aflată deja în ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Aceste înregistrări corespund unei înregistrări existente sau anterioare după tip, familie, dată, sumă și fond, sau repetă un număr de cec pe care familia l-a folosit deja.",
-  "They are skipped unless you select them and update the preview.": "Sunt omise dacă nu le selectați și nu actualizați previzualizarea."
+  "They are skipped unless you select them and update the preview.": "Sunt omise dacă nu le selectați și nu actualizați previzualizarea.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Restaurarea a eșuat: fișierul nu este o copie de rezervă SQL. Baza de date nu a fost modificată."
 }

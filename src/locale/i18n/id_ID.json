@@ -7992,5 +7992,6 @@
   "Same date, amount, and fund as CSV record %d.": "Tanggal, jumlah, dan dana yang sama dengan catatan CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Tanggal, jumlah, dan dana yang sama dengan catatan yang sudah ada di ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Catatan-catatan ini cocok dengan catatan yang sudah ada atau sebelumnya berdasarkan jenis, keluarga, tanggal, jumlah, dan dana, atau mengulangi nomor cek yang sudah digunakan keluarga.",
-  "They are skipped unless you select them and update the preview.": "Catatan-catatan ini dilewati kecuali Anda memilihnya dan memperbarui pratinjau."
+  "They are skipped unless you select them and update the preview.": "Catatan-catatan ini dilewati kecuali Anda memilihnya dan memperbarui pratinjau.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Pemulihan gagal: file tersebut bukan cadangan SQL. Database tidak diubah."
 }
