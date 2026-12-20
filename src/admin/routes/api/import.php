@@ -154,6 +154,10 @@ const CSV_FIELD_ALIASES = [
     'GroupRole'      => ['grouprole', 'group role', 'group_role'],
 ];
 
+// Headers that name the person ID column itself; the generic and External Person ID
+// headers live in ATTENDANCE_ID_HEADERS.
+const ATTENDANCE_PERSON_ID_HEADERS = ['person_id', 'person id', 'personid', 'per_id'];
+
 const ATTENDANCE_ID_HEADERS = ['id', 'member_id', 'member id', 'memberid', 'person_id', 'person id', 'personid', 'per_id', ...CSV_FIELD_ALIASES['ExternalPersonID']];
 
 function autoMapHeader(string $header, array $extensionFields, array $headers): ?string
@@ -490,24 +494,35 @@ function csvUploadError(?UploadedFileInterface $upload): ?string
 }
 
 /**
- * The values of the ID column, or null when no header names one.
+ * The values of the ID column and the namespace its header names, or null when no
+ * header names one. An explicit External Person ID or person ID header constrains
+ * the lookup to that namespace, so a numeric value from one can never resolve as
+ * the other; a generic ID header allows either.
  *
- * @return string[]|null
+ * @return array{namespace: string, ids: string[]}|null
  */
 function readAttendanceCsvIds(string $contents): ?array
 {
     $csv = Reader::fromString($contents);
+    $csv->setDelimiter(CsvDelimiter::detect($contents));
     $csv->setHeaderOffset(0);
 
     foreach ($csv->getHeader() as $header) {
-        if (in_array(strtolower(trim($header)), ATTENDANCE_ID_HEADERS, true)) {
-            $ids = [];
-            foreach ($csv->getRecords() as $record) {
-                $ids[] = mb_scrub((string) ($record[$header] ?? ''));
-            }
-
-            return $ids;
+        $normalized = strtolower(trim($header));
+        if (!in_array($normalized, ATTENDANCE_ID_HEADERS, true)) {
+            continue;
         }
+        $namespace = match (true) {
+            in_array($normalized, CSV_FIELD_ALIASES['ExternalPersonID'], true) => AttendanceImportService::ID_NAMESPACE_EXTERNAL,
+            in_array($normalized, ATTENDANCE_PERSON_ID_HEADERS, true) => AttendanceImportService::ID_NAMESPACE_PERSON,
+            default => AttendanceImportService::ID_NAMESPACE_GENERIC,
+        };
+        $ids = [];
+        foreach ($csv->getRecords() as $record) {
+            $ids[] = mb_scrub((string) ($record[$header] ?? ''));
+        }
+
+        return ['namespace' => $namespace, 'ids' => $ids];
     }
 
     return null;
@@ -870,7 +885,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         }
 
         try {
-            $ids = readAttendanceCsvIds((string) $upload->getStream());
+            $attendanceIds = readAttendanceCsvIds((string) $upload->getStream());
         } catch (\League\Csv\Exception $e) {
             return SlimUtils::renderErrorJSON(
                 $response,
@@ -881,7 +896,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $request,
             );
         }
-        if ($ids === null) {
+        if ($attendanceIds === null) {
             return SlimUtils::renderErrorJSON(
                 $response,
                 sprintf(gettext('The CSV file needs an ID column. Name its header one of: %s'), implode(', ', ATTENDANCE_ID_HEADERS)),
@@ -892,7 +907,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             );
         }
 
-        return SlimUtils::renderJSON($response, (new AttendanceImportService())->checkIn($event, $ids));
+        return SlimUtils::renderJSON($response, (new AttendanceImportService())->checkIn($event, $attendanceIds['ids'], $attendanceIds['namespace']));
     })->add(new CSRFMiddleware());
 
 
