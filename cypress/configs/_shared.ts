@@ -305,6 +305,27 @@ export const dbTasks = {
     }
   },
   /**
+   * Holds the index gap the new group keys fall into while every create is sent,
+   * then lets go, so each create has locked that gap before any of them inserts.
+   */
+  async 'pledgeGroup:concurrentCreates'({ groupKeys, url, apiKey, bodies }: { groupKeys: string[]; url: string; apiKey: string; bodies: object[] }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('START TRANSACTION');
+      await connection.query('SELECT plg_plgID FROM pledge_plg WHERE plg_GroupKey IN (?) FOR UPDATE', [groupKeys]);
+      const responses = bodies.map((body) => fetch(url, {
+        method: 'POST',
+        headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).then(async (response) => ({ status: response.status, body: await response.text() })));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await connection.query('COMMIT');
+      return await Promise.all(responses);
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
    * Inserts a family, holds its row, and deletes that row once the request is
    * waiting on the lock, so the write sees the family disappear under it.
    * `url` and `body` contain the token FAMILY_ID, replaced with the new id.
@@ -710,6 +731,19 @@ export const pluginFixtureTasks = {
     fs.rmSync(path.resolve(__dirname, '../fixtures/plugin-registry'), { recursive: true, force: true });
     return null;
   }
+};
+
+/**
+ * The install's telemetry milestone record (src/Include/TelemetryMilestones.php),
+ * so a spec can prove a test install records, and so sends, no milestone.
+ */
+export const telemetryTasks = {
+  'telemetry:milestoneRecord'() {
+    const fs = require('fs');
+    const path = require('path');
+    const file = path.resolve(__dirname, '../../src/Include/TelemetryMilestones.php');
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+  },
 };
 
 export const mailTasks = {

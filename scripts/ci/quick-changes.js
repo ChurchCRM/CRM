@@ -63,6 +63,7 @@ const TEST_WORKFLOWS = [
     '.github/workflows/build-test-package.yml',
     '.github/workflows/build-test-full.yml',
     '.github/workflows/test-root-suite.yml',
+    '.github/workflows/quick-cypress.yml',
 ];
 
 // PHP test files: the build job's fast regressions and the tooling tests in
@@ -78,7 +79,7 @@ const PHP_TEST = [
 ];
 const PHP_INTEGRATION = ['tests/php/integration/**'];
 
-const CYPRESS_GROUPS = ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const CYPRESS_GROUPS = ['cypress'];
 
 function globToRegExp(glob) {
     let source = '';
@@ -137,6 +138,11 @@ function classify(files) {
     return { class: 'none', reason: 'only files the suite neither runs nor ships changed', runCypress: false, runIntegration: false, runSemgrep: false };
 }
 
+// Expressions have no modulo, so the Cypress lane is picked here.
+function cypressLane(runNumber) {
+    return (Number(runNumber) || 0) % 2;
+}
+
 function skipGroups(result) {
     const groups = result.class === 'none' ? ['build'] : [];
     if (!result.runIntegration) groups.push('php-integration-mariadb');
@@ -191,10 +197,11 @@ function main() {
             `run_semgrep=${result.runSemgrep}`,
             `skip_groups=${skipGroups(result).join(',')}`,
             `reason=${result.reason}`,
+            `lane=${cypressLane(process.env.GITHUB_RUN_NUMBER)}`,
         ];
         fs.appendFileSync(process.env.GITHUB_OUTPUT, `${out.join('\n')}\n`);
     }
 }
 
 if (require.main === module) main();
-module.exports = { classify, skipGroups, isNoApp };
+module.exports = { classify, skipGroups, isNoApp, cypressLane };

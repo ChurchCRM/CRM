@@ -595,7 +595,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                 PersonDeletionService::lockFamily((int) $familyId, $con);
                 // Lock target members before the first nonlocking history read.
                 // This serializes concurrent person-note writers even when
-                // their notes carry FamId=0 and take no family-row lock.
+                // their notes have no family and take no family-row lock.
                 $membersToDelete = [];
                 if ($deleteMembers) {
                     $membersToDelete = \ChurchCRM\model\ChurchCRM\PersonQuery::create()

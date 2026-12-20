@@ -1,0 +1,20 @@
+{
+  "name": "ChurchCRM",
+  "dockerComposeFile": ["../docker/docker-compose.dev.yaml"],
+  "service": "webserver",
+  "workspaceFolder": "/home/ChurchCRM",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "username": "vscode",
+      "installZsh": false,
+      "installOhMyZsh": false,
+      "installOhMyZshConfig": false,
+      "upgradePackages": false
+    }
+  },
+  "remoteUser": "vscode",
+  "remoteEnv": {
+    "TMPDIR": "/tmp/vscode"
+  },
+  "postCreateCommand": "mkdir -p /tmp/vscode && sudo git config --system --add safe.directory /home/ChurchCRM && node scripts/ci/docker-config.js docker/Config.php && bash scripts/dev/setup-dev.sh"
+}

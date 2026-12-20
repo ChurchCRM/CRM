@@ -48,7 +48,17 @@ const addPerson = (key, familyKey, role, email, { year = null, deceased = null, 
             per[key] = id;
         });
 
-const runMove = () => cy.task("db:upgradeBlock", MOVE).its("error").should("be.null");
+// The 7.8.3 and 7.9.0 blocks store a missing note owner as 0, as installs did before
+// 7.9.1 added the note keys. The 7.9.1 block then sets it to NULL and adds the keys again.
+const NOTE_OWNERS = { script: "7.9.1-membership-note-foreign-keys.sql", block: "note owners exist" };
+const restoreNoteKeys = () => cy.task("db:upgradeBlock", NOTE_OWNERS).its("error").should("be.null");
+const beforeNoteKeys = (run) => {
+    cy.dbQuery("ALTER TABLE note_nte DROP FOREIGN KEY fk_nte_person, DROP FOREIGN KEY fk_nte_family").its("error").should("be.null");
+    run();
+    restoreNoteKeys();
+};
+const move = () => cy.task("db:upgradeBlock", MOVE).its("error").should("be.null");
+const runMove = () => beforeNoteKeys(move);
 
 const DROP = {
     script: "7.9.0-drop-fam-email.sql",
@@ -144,6 +154,7 @@ describe("7.8.3 upgrade: family email moves to people", () => {
     });
 
     after(() => {
+        restoreNoteKeys();
         cy.dbQuery(`DELETE FROM family_email_move_fem WHERE fem_fam_ID IN (${familyIds.map(Number).join(",")})`);
         cy.cleanupFamilies(familyIds);
         familyEmailColumn().then((n) => {
@@ -272,8 +283,10 @@ describe("7.8.3 upgrade: family email moves to people", () => {
                     .its("rows.0.n");
 
             fixtureMoves().then((before) => {
-                runMove();
-                runMove();
+                beforeNoteKeys(() => {
+                    move();
+                    move();
+                });
                 fixtureMoves().should("eq", before + 1);
             });
             moveOf("Twice").should("have.length", 1).its("0").should("include", { outcome: "noted", reason: "both_have_email" });
@@ -383,7 +396,7 @@ describe("7.8.3 upgrade: family email moves to people", () => {
             cy.dbQuery("UPDATE family_fam SET fam_Email = ? WHERE fam_ID = ?", [later, fam.NoAdult]);
             // A 7.8.3 run stopped after the copy left the head's address with no unconfirmed row.
             cy.then(() => cy.dbQuery("DELETE FROM person_signin_psi WHERE psi_per_ID = ?", [per.headOlder]));
-            cy.task("db:upgradeBlock", DROP).its("error").should("be.null");
+            beforeNoteKeys(() => cy.task("db:upgradeBlock", DROP).its("error").should("be.null"));
             cy.then(() =>
                 cy.dbQuery("SELECT psi_UnconfirmedEmail AS email, psi_UnconfirmedSource AS source FROM person_signin_psi WHERE psi_per_ID = ?", [
                     per.headOlder,
@@ -409,7 +422,7 @@ describe("7.8.3 upgrade: family email moves to people", () => {
             });
             familyEmailColumn().should((n) => expect(Number(n)).to.eq(0));
             cy.makePrivateAdminAPICall("GET", `/api/family/${fam.Head}`).its("body").should("not.have.property", "Email");
-            cy.task("db:upgradeBlock", DROP).its("error").should("be.null");
+            beforeNoteKeys(() => cy.task("db:upgradeBlock", DROP).its("error").should("be.null"));
             familyEmailColumn().should((n) => expect(Number(n)).to.eq(0));
         });
     });

@@ -15,8 +15,12 @@ const joined = args.join(' ');
 const env = process.env;
 const stdin = () => { try { return fs.readFileSync(0); } catch { return Buffer.alloc(0); } };
 let input = Buffer.alloc(0);
-if (/ (exec|run) /.test(' ' + joined + ' ') && (/ mariadb (?!.* -e )/.test(joined + ' ') || joined.includes('xzf') || joined.includes('cat > "/var/lib'))) {
+if (/ (exec|run) /.test(' ' + joined + ' ') && (/ mariadb (?!.* -e )/.test(joined + ' ') || joined.includes('xzf') || joined.includes('cat > "/var/lib') || joined.includes('cat > /tmp/churchcrm-'))) {
     input = stdin();
+    if (env.FAKE_CNF_DIR && joined.includes('cat > /tmp/churchcrm-')) {
+        const match = joined.match(/(\\/tmp\\/churchcrm-[^'"\\s]+)/);
+        if (match) fs.writeFileSync(require('path').join(env.FAKE_CNF_DIR, require('path').basename(match[1])), input);
+    }
 }
 fs.appendFileSync(env.FAKE_LOG, JSON.stringify({ args: joined, input: input.length }) + '\\n');
 const setting = (live, backup) => (joined.includes('_restore_check') ? env[backup] : env[live]) || '';
@@ -451,4 +455,24 @@ test('a restore that comes up at the setup wizard stops the web service again', 
     assert.match(result.stderr, /did not answer with its sign-in page/);
     assert.match(result.stderr, /the web service is stopped/);
     assert.ok(result.calls.findLastIndex((call) => /^compose stop web$/.test(call.args)) > index(result.calls, /^compose up -d --wait$/));
+});
+
+test('backup and restore quote and escape passwords containing # and backslashes in MariaDB option files', { skip }, (t) => {
+    const cnfDir = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-cnf-'));
+    t.after(() => fs.rmSync(cnfDir, { recursive: true, force: true }));
+    const { stack, run } = fixture(t, { FAKE_CNF_DIR: cnfDir });
+    fs.writeFileSync(
+        path.join(stack, '.env'),
+        "CHURCHCRM_DB_NAME=churchcrm\nCHURCHCRM_DB_USER=churchcrm\nCHURCHCRM_DB_PASSWORD='app#pass\\word\"1'\nCHURCHCRM_DB_ROOT_PASSWORD='root#pass\\word\"2'\n",
+    );
+    const out = path.join(stack, 'backups', 'hash-pw');
+    const backed = run('backup.sh', out);
+    assert.equal(backed.status, 0, backed.stderr);
+    const backupCnf = fs.readFileSync(path.join(cnfDir, 'churchcrm-backup.cnf'), 'utf8');
+    assert.equal(backupCnf, '[client]\nuser="churchcrm"\npassword="app#pass\\\\word\\"1"\n');
+
+    const restored = run('restore.sh', out);
+    assert.equal(restored.status, 0, restored.stderr);
+    const restoreCnf = fs.readFileSync(path.join(cnfDir, 'churchcrm-restore.cnf'), 'utf8');
+    assert.equal(restoreCnf, '[client]\nuser=root\npassword="root#pass\\\\word\\"2"\n');
 });

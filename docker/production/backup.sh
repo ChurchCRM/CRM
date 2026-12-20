@@ -60,7 +60,10 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 1' INT TERM
-printf '[client]\nuser=%s\npassword=%s\n' "$CHURCHCRM_DB_USER" "$CHURCHCRM_DB_PASSWORD" > "$cnf"
+quote_cnf() {
+    printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+}
+printf '[client]\nuser="%s"\npassword="%s"\n' "$(quote_cnf "$CHURCHCRM_DB_USER")" "$(quote_cnf "$CHURCHCRM_DB_PASSWORD")" > "$cnf"
 # Written as the mysql user: the db service drops the capabilities root would
 # need to chmod or remove a file copied in under another owner.
 docker compose exec -T -u mysql db sh -c 'umask 077; cat > /tmp/churchcrm-backup.cnf' < "$cnf"

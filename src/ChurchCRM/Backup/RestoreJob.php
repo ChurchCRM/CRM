@@ -124,8 +124,36 @@ class RestoreJob extends JobBase
         }
     }
 
+    /**
+     * The schema is dropped before the import reads a statement, so content that is not
+     * SQL (gzip bytes behind a .sql name, binary, prose) must fail while the tables still exist.
+     */
+    private function assertLooksLikeSql(string $path): void
+    {
+        $handle = fopen($path, 'rb');
+        $head = $handle === false ? '' : (string) fread($handle, 65536);
+        if ($handle !== false) {
+            fclose($handle);
+        }
+
+        $head = preg_replace('/^\xEF\xBB\xBF/', '', $head);
+        $withoutComments = preg_replace('/^\s*(?:--[^\n]*|#[^\n]*|\/\*(?!!).*?\*\/)\s*/s', '', $head);
+        while ($withoutComments !== null && $withoutComments !== $head) {
+            $head = $withoutComments;
+            $withoutComments = preg_replace('/^\s*(?:--[^\n]*|#[^\n]*|\/\*(?!!).*?\*\/)\s*/s', '', $head);
+        }
+
+        $statement = '/^\s*(?:\/\*!\d*\s*)?(?:SET|DROP|CREATE|INSERT|REPLACE|USE|LOCK|UNLOCK|START|BEGIN|COMMIT|ALTER|DELIMITER|SELECT|TRUNCATE|UPDATE|DELETE|RENAME|GRANT|CALL)\b/i';
+        if (str_contains($head, "\0") || !preg_match($statement, $head)) {
+            LoggerUtils::getAppLogger()->warning('Restore refused: file content is not SQL: ' . $path);
+
+            throw new NotSqlException();
+        }
+    }
+
     private function restoreSQLBackup(string $SQLFileInfo): void
     {
+        $this->assertLooksLikeSql($SQLFileInfo);
         $connection = Propel::getConnection();
         $this->databaseReplaced = true;
 
@@ -341,6 +369,10 @@ class RestoreJob extends JobBase
             return gettext('Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.');
         }
 
+        if ($ex instanceof NotSqlException) {
+            return gettext('Restore failed: the file is not a SQL backup. The database was not changed.');
+        }
+
         $message = $ex->getMessage();
 
         // MySQL 1064 (syntax) / 1146 (missing table): the dump is not valid SQL, or is truncated.
@@ -378,6 +410,7 @@ class RestoreJob extends JobBase
             $this->postRestoreCleanup();
             if ($intoFreshInstall) {
                 TelemetryService::captureStartFreshCompleted();
+                TelemetryService::captureDataChoice('restore');
             }
             LoggerUtils::getAppLogger()->info('Finished executing restore job.');
         } catch (\Throwable $ex) {

@@ -147,7 +147,10 @@ in_web sh -c 'grep -q " /var/lib/churchcrm " /proc/self/mountinfo' \
 
 docker compose up -d --wait db
 
-printf '[client]\nuser=root\npassword=%s\n' "$CHURCHCRM_DB_ROOT_PASSWORD" > "$work/cnf"
+quote_cnf() {
+    printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+}
+printf '[client]\nuser=root\npassword="%s"\n' "$(quote_cnf "$CHURCHCRM_DB_ROOT_PASSWORD")" > "$work/cnf"
 # Written as the mysql user: the db service drops the capabilities root would
 # need to chmod or remove a file copied in under another owner.
 docker compose exec -T -u mysql db sh -c 'umask 077; cat > /tmp/churchcrm-restore.cnf' < "$work/cnf"

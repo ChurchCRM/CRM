@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { classify, skipGroups } = require('../../scripts/ci/quick-changes');
+const { classify, skipGroups, cypressLane } = require('../../scripts/ci/quick-changes');
 
 test('app, spec and CI machinery changes run everything', () => {
     for (const file of [
@@ -38,10 +38,7 @@ test('translation, docs and agent changes skip every test group', () => {
     assert.deepEqual(skipGroups(result), [
         'build',
         'php-integration-mariadb',
-        'test-api-root',
-        'test-admin-ui-root',
-        'test-staff-ui-root',
-        'test-new-system',
+        'cypress',
     ]);
 });
 
@@ -76,20 +73,14 @@ test('PHP test changes skip Cypress; integration runs only for integration tests
     assert.equal(unit.runIntegration, false);
     assert.deepEqual(skipGroups(unit), [
         'php-integration-mariadb',
-        'test-api-root',
-        'test-admin-ui-root',
-        'test-staff-ui-root',
-        'test-new-system',
+        'cypress',
     ]);
 
     const integration = classify(['tests/php/integration/Service/DepositTest.php', 'locale/terms/a.po']);
     assert.equal(integration.class, 'php-tests');
     assert.equal(integration.runIntegration, true);
     assert.deepEqual(skipGroups(integration), [
-        'test-api-root',
-        'test-admin-ui-root',
-        'test-staff-ui-root',
-        'test-new-system',
+        'cypress',
     ]);
 });
 
@@ -106,7 +97,7 @@ test('the build skips only when nothing changed inside the zip or the suites', (
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const build = workflow.split('\n  build:\n')[1].split(/\n  \S/)[0];
     assert.match(build, /needs: changes/);
-    assert.match(build, /if: \$\{\{ needs\.changes\.outputs\.class != 'none' \}\}/);
+    assert.match(build, /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.class != 'none' \}\}/);
     for (const files of [['README.md'], ['.agents/skills/churchcrm/git-workflow.md', 'CLAUDE.md'], ['.githooks/pre-push'], ['src/locale/i18n/de_DE.json', 'locale/messages.po', 'locale/terms/context.json']]) {
         assert.equal(classify(files).class, 'none', files.join());
     }
@@ -119,4 +110,11 @@ test('the terms PR reports test-summary itself, since bot PRs start no workflows
     assert.match(workflow, /statuses: write/);
     assert.match(workflow, /id: terms_pr/);
     assert.match(workflow, /-f context=test-summary/);
+});
+
+test('runs alternate between the two Cypress lanes', () => {
+    assert.deepEqual(['7', '8', '9'].map(cypressLane), [1, 0, 1]);
+    assert.equal(cypressLane(undefined), 0);
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    assert.match(workflow, /lane: \$\{\{ steps\.classify\.outputs\.lane }}/);
 });
