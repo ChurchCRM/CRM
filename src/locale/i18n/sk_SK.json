@@ -8124,5 +8124,6 @@
   "Same date, amount, and fund as CSV record %d.": "Rovnaký dátum, suma a fond ako CSV záznam %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Rovnaký dátum, suma a fond ako záznam, ktorý už v ChurchCRM je.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Tieto záznamy sa zhodujú s existujúcim alebo skorším záznamom podľa typu, rodiny, dátumu, sumy a fondu, alebo opakujú číslo šeku, ktoré rodina už použila.",
-  "They are skipped unless you select them and update the preview.": "Preskočia sa, pokiaľ ich nevyberiete a neaktualizujete náhľad."
+  "They are skipped unless you select them and update the preview.": "Preskočia sa, pokiaľ ich nevyberiete a neaktualizujete náhľad.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Obnovenie zlyhalo: súbor nie je zálohou SQL. Databáza nebola zmenená."
 }

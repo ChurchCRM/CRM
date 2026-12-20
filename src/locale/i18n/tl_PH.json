@@ -8036,5 +8036,6 @@
   "Same date, amount, and fund as CSV record %d.": "Parehong petsa, halaga, at pondo gaya ng CSV record %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Parehong petsa, halaga, at pondo gaya ng record na nasa ChurchCRM na.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Ang mga record na ito ay tumutugma sa isang umiiral o naunang record ayon sa uri, pamilya, petsa, halaga, at pondo, o inuulit ang numero ng tseke na nagamit na ng pamilya.",
-  "They are skipped unless you select them and update the preview.": "Nilalaktawan ang mga ito maliban kung pipiliin mo sila at ia-update ang preview."
+  "They are skipped unless you select them and update the preview.": "Nilalaktawan ang mga ito maliban kung pipiliin mo sila at ia-update ang preview.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Nabigo ang pag-restore: ang file ay hindi isang SQL backup. Hindi nabago ang database."
 }

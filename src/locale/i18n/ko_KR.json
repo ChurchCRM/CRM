@@ -7992,5 +7992,6 @@
   "Same date, amount, and fund as CSV record %d.": "CSV 기록 %d와 같은 날짜, 금액, 기금입니다.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "이미 ChurchCRM에 있는 기록과 같은 날짜, 금액, 기금입니다.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "이 기록들은 유형, 가정, 날짜, 금액, 기금 기준으로 기존 또는 이전 기록과 일치하거나, 가정이 이미 사용한 수표 번호를 반복합니다.",
-  "They are skipped unless you select them and update the preview.": "선택하고 미리보기를 업데이트하지 않으면 건너뜁니다."
+  "They are skipped unless you select them and update the preview.": "선택하고 미리보기를 업데이트하지 않으면 건너뜁니다.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "복원 실패: 파일이 SQL 백업이 아닙니다. 데이터베이스는 변경되지 않았습니다."
 }

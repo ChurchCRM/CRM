@@ -52,6 +52,17 @@ describe("A new member is walked through the portal menu", () => {
 
     it("starts at first sign-in, resumes at the next one and stays away once finished", () => {
         signIn();
+        // The progress track is a thin strip at the top of the card; it must
+        // never stretch over the card and cover its heading or steps (#13852).
+        cy.get("#firstWalk .progress").then(($progress) => {
+            expect($progress.height(), "progress track height").to.be.lessThan(10);
+        });
+        cy.get("#firstWalk .card-title").then(($title) => {
+            const card = $title.closest(".card")[0].getBoundingClientRect();
+            const title = $title[0].getBoundingClientRect();
+            expect(title.left, "card title starts inside the card").to.be.at.least(card.left);
+            expect(title.width, "card title is not clipped").to.be.greaterThan(0);
+        });
         currentStep().should("contain.text", "Home");
         // Without a family there is no My Family page to walk to.
         cy.get("#firstWalk h3").should("not.contain.text", "My Family");
