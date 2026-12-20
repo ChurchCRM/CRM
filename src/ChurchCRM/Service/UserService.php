@@ -200,6 +200,7 @@ class UserService
     {
         $groups = [
             gettext('Accounts & Sign-in') => [
+                'sAuthorizationMode' => gettext('Permission Model'),
                 'iSessionTimeout' => gettext('Session Timeout (seconds)'),
                 'iMaxFailedLogins' => gettext('Failed Sign-ins Before Lockout'),
                 'iLoginLockoutMinutes' => gettext('Lockout Period (minutes)'),

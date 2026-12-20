@@ -10442,6 +10442,9 @@ msgstr ""
 msgid "Invalid payment data"
 msgstr ""
 
+msgid "Invalid permission model."
+msgstr ""
+
 msgid "Invalid person ID"
 msgstr ""
 
@@ -14764,6 +14767,9 @@ msgstr ""
 msgid "Permission"
 msgstr ""
 
+msgid "Permission Model"
+msgstr ""
+
 msgid "Permission Required"
 msgstr ""
 
@@ -16798,6 +16804,12 @@ msgstr ""
 msgid "Roles & permissions"
 msgstr ""
 
+msgid "Roles Only"
+msgstr ""
+
+msgid "Roles and Legacy Permissions"
+msgstr ""
+
 msgid "Roles to include"
 msgstr ""
 
@@ -18183,6 +18195,9 @@ msgid "Sign in with a passkey"
 msgstr ""
 
 msgid "Sign in with a user name and password from the old system."
+msgstr ""
+
+msgid "Sign in with an administrator role or as the Owner before switching to roles only."
 msgstr ""
 
 msgid "Sign in with your admin account"
@@ -22198,6 +22213,9 @@ msgid "Use authenticator app instead"
 msgstr ""
 
 msgid "Use dates within the selected fiscal year. Monthly and quarterly gifts use the first installment day, or the last day of shorter months."
+msgstr ""
+
+msgid "Use existing permission switches alongside roles, or require role assignments alone. Switch to roles only after users have the roles they need."
 msgstr ""
 
 msgid "Use existing record (person ID {{id}})"

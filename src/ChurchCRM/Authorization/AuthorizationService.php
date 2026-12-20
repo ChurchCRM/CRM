@@ -21,7 +21,7 @@ final class AuthorizationService
 
     private static ?bool $roleSchemaAvailable = null;
 
-    public function can(User $user, string $permission): bool
+    public function can(User $user, string $permission, bool $allowLegacy = true): bool
     {
         $definition = PermissionRegistry::get($permission);
         if ($user instanceof PortalMemberUser || $definition === null) {
@@ -43,7 +43,20 @@ final class AuthorizationService
             $modules,
         );
 
-        return $this->decide($principal, $permission)->allowed;
+        $decision = $this->decide($principal, $permission);
+        if ($decision->allowed || !$allowLegacy || !$this->legacyFallbackEnabled()
+            || !in_array($decision->reason, [Decision::NO_GRANT, Decision::SCOPE_REQUIRED], true)
+        ) {
+            return $decision->allowed;
+        }
+
+        return $this->decide(new AccessPrincipal(
+            false,
+            false,
+            $this->legacyRoleKeysFor($user, $permission),
+            [],
+            $modules,
+        ), $permission)->allowed;
     }
 
     public function canUseSecuritySetting(User $user, string $name): bool
@@ -70,7 +83,8 @@ final class AuthorizationService
         return !$user instanceof PortalMemberUser
             && ($this->isOwner($user)
                 || in_array('legacy-administrator', $this->roleKeysFor($user), true)
-                || $this->hasUserConfigGrant($user, $name));
+                || ($this->legacyFallbackEnabled()
+                    && ($user->getAdmin() || $this->hasUserConfigGrant($user, $name))));
     }
 
     public function decide(AccessPrincipal $principal, string $permission): Decision
@@ -119,18 +133,24 @@ final class AuthorizationService
                 ->select(['Key'])
                 ->find()
                 ->toArray();
-            // The Places role can coexist with V1 permissions before role conversion.
-            if (array_diff($assigned, [BuiltinRoles::PLACES_MANAGER]) !== []) {
-                return $assigned;
-            }
         }
 
-        // Until conversion assigns roles, the current staff editor still writes V1 switches.
+        return $assigned;
+    }
+
+    private function legacyFallbackEnabled(): bool
+    {
+        return SystemConfig::getConfigItem('sAuthorizationMode')?->getValue() !== 'roles-only';
+    }
+
+    /** @return list<string> */
+    private function legacyRoleKeysFor(User $user, string $permission): array
+    {
         if ($user->getAdmin()) {
-            return [...$assigned, 'legacy-administrator'];
+            return ['legacy-administrator'];
         }
 
-        return [...$assigned, ...array_keys(array_filter([
+        return array_keys(array_filter([
             'people.add' => $user->isAddRecords(),
             'people.edit' => $user->isEditRecords(),
             'people.delete' => $user->isDeleteRecords(),
@@ -140,9 +160,9 @@ final class AuthorizationService
             'ministries.manage-all' => $user->isManageMinistries(),
             'ministries.manage-mine' => $user->isManageMyMinistries(),
             'notes' => $user->isNotes(),
-            'events.add' => $this->hasUserConfigGrant($user, 'bAddEvent'),
-            'email' => $this->hasUserConfigGrant($user, 'bEmailMailto'),
-        ]))];
+            'events.add' => in_array($permission, ['events.create', 'calendars.manage'], true) && $this->hasUserConfigGrant($user, 'bAddEvent'),
+            'email' => $permission === 'email.mailto' && $this->hasUserConfigGrant($user, 'bEmailMailto'),
+        ]));
     }
 
     private static function hasRoleSchema(): bool

@@ -1,0 +1,20 @@
+{
+  "Invalid permission model.": [
+    "src/admin/routes/api/system/system-config.php:118"
+  ],
+  "Permission Model": [
+    "src/ChurchCRM/Service/UserService.php:203"
+  ],
+  "Roles and Legacy Permissions": [
+    "src/ChurchCRM/dto/SystemConfig.php:142"
+  ],
+  "Roles Only": [
+    "src/ChurchCRM/dto/SystemConfig.php:142"
+  ],
+  "Sign in with an administrator role or as the Owner before switching to roles only.": [
+    "src/admin/routes/api/system/system-config.php:121"
+  ],
+  "Use existing permission switches alongside roles, or require role assignments alone. Switch to roles only after users have the roles they need.": [
+    "src/ChurchCRM/dto/SystemConfig.php:142"
+  ]
+}

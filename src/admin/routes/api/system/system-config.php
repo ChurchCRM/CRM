@@ -1,5 +1,7 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\GradePromotionService;
 use ChurchCRM\Service\InstallSetupService;
@@ -108,6 +110,15 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
             $value = (new MemberSignInSettingsService())->normalize($configName, $value);
         } catch (\InvalidArgumentException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
+        }
+    }
+
+    if ($configName === 'sAuthorizationMode') {
+        if (!in_array($value, ['both', 'roles-only'], true)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid permission model.'), [], 400, null, $request);
+        }
+        if ($value === 'roles-only' && !(new AuthorizationService())->can(AuthenticationManager::getCurrentUser(), 'system.admin', false)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Sign in with an administrator role or as the Owner before switching to roles only.'), [], 400, null, $request);
         }
     }
 
