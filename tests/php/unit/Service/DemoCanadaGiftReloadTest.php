@@ -18,13 +18,16 @@ Assert::notSame($current, $successor, 'a successor family gets its own monthly g
 Assert::same($current, DemoCanadaService::giftGroupKey('CA-F-001', 12, 2025, 4));
 
 Assert::true(
-    DemoCanadaService::canadaMonthAlreadyLoaded(false, false, true),
+    DemoCanadaService::canadaMonthAlreadyLoaded([false, false, true, false]),
     'a legacy envelope-number group owned by this family counts as already loaded without rewriting it',
 );
-Assert::true(DemoCanadaService::canadaMonthAlreadyLoaded(false, true, false));
-Assert::true(DemoCanadaService::canadaMonthAlreadyLoaded(true, false, false));
+Assert::true(DemoCanadaService::canadaMonthAlreadyLoaded([false, true, false, false]));
+Assert::true(
+    DemoCanadaService::canadaMonthAlreadyLoaded([true, false, false, false]),
+    'a family-scoped key written earlier still counts when the next write switches back to the envelope key',
+);
 Assert::false(
-    DemoCanadaService::canadaMonthAlreadyLoaded(false, false, false),
+    DemoCanadaService::canadaMonthAlreadyLoaded([false, false, false, false]),
     'a new family still receives its gifts when only a former family owns the old key',
 );
 
@@ -80,4 +83,19 @@ Assert::false(
         0,
     ),
     'a reused External ID on a non-demo family does not receive synthetic gifts',
+);
+
+$warning = DemoCanadaService::skippedDonorWarning('CA-F-001', 12, 'Other');
+Assert::true(str_contains($warning, 'CA-F-001'));
+Assert::true(str_contains($warning, 'family #12'));
+Assert::true(str_contains($warning, 'do not match the demo fixture'));
+
+$tremblay = new ChurchCRM\model\ChurchCRM\Family();
+$tremblay->setExternalId('CA-F-001');
+$macdonald = new ChurchCRM\model\ChurchCRM\Family();
+$macdonald->setExternalId('CA-F-002');
+Assert::same(21, DemoCanadaService::canadaReplacementFamilyId([21 => $tremblay, 22 => $macdonald]));
+Assert::null(
+    DemoCanadaService::canadaReplacementFamilyId([22 => $macdonald]),
+    'skipping the fixture replacement donor does not move the replacement to the next remaining family',
 );

@@ -169,7 +169,12 @@ class DemoDataService
             $this->importFinancial();
             if ($canada !== null && !$this->importResult['givingFailed']) {
                 try {
-                    $this->importResult['imported'] = array_replace($this->importResult['imported'], $canada->importDonors($today));
+                    $canadaResult = $canada->importDonors($today);
+                    foreach ($canadaResult['warnings'] as $warning) {
+                        $this->addWarning($warning);
+                    }
+                    unset($canadaResult['warnings']);
+                    $this->importResult['imported'] = array_replace($this->importResult['imported'], $canadaResult);
                 } catch (Exception $e) {
                     $this->addWarning("Canada dataset import failed: {$e->getMessage()}");
                 }

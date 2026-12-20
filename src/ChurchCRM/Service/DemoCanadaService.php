@@ -35,6 +35,7 @@ final class DemoCanadaService
     // Above every envelope the standard demo generator assigns (1000 + person number).
     private const ENVELOPE_BASE = 900001;
     private const UNISSUED_EXTERNAL_ID = 'CA-F-002';
+    private const REPLACEMENT_EXTERNAL_ID = 'CA-F-001';
     private const FUNDS =['General Fund', 'Missions & Outreach', 'Building Fund'];
     private const REPLACEMENT_REASON = 'A December gift was recorded after the receipt was issued.';
 
@@ -90,19 +91,24 @@ final class DemoCanadaService
      * Creates the donor families and their giving for the last full calendar year, then
      * issues their official receipts and replaces one.
      *
-     * @return array{canadianFamilies: int, canadianPayments: int, receipts: int, replacements: int}
+     * @return array{canadianFamilies: int, canadianPayments: int, receipts: int, replacements: int, warnings: list<string>}
      */
     public function importDonors(DateTimeImmutable $today): array
     {
         $year = (int) $today->format('Y') - 1;
         $funds = $this->funds();
-        $counts = ['canadianFamilies' => 0, 'canadianPayments' => 0, 'receipts' => 0, 'replacements' => 0];
+        $counts = ['canadianFamilies' => 0, 'canadianPayments' => 0, 'receipts' => 0, 'replacements' => 0, 'warnings' => []];
 
         $families = [];
         $donorIndex = [];
         foreach (self::DONORS as $index => $donor) {
             [$family, $created] = $this->family($donor, $index);
             if (!$created && !$this->familyMatchesFixture($family, $donor, $index)) {
+                $counts['warnings'][] = self::skippedDonorWarning(
+                    sprintf('CA-F-%03d', $index + 1),
+                    (int) $family->getId(),
+                    (string) $family->getName(),
+                );
                 continue;
             }
             $families[$family->getId()] = $family;
@@ -114,7 +120,7 @@ final class DemoCanadaService
         foreach ($families as $familyId => $family) {
             foreach ($this->gifts($family) as $month => $amounts) {
                 $groupKey = $this->writeGiftGroupKey($family, $donorIndex[$familyId], $year, $month);
-                if ($this->monthAlreadyPaid($family, $year, $month, $groupKey)) {
+                if ($this->monthAlreadyPaid($family, $donorIndex[$familyId], $year, $month)) {
                     continue;
                 }
                 $deposits[$month] ??= $this->deposit($year, $month);
@@ -138,8 +144,9 @@ final class DemoCanadaService
                 }
                 $counts['receipts']++;
             }
-            if ($ids !== []) {
-                $counts['replacements'] += $this->replaceOne($year, $ids[0], $families[$ids[0]], $donorIndex[$ids[0]], $funds, $deposits[12] ?? $this->deposit($year, 12));
+            $replacementId = self::canadaReplacementFamilyId($families);
+            if ($replacementId !== null) {
+                $counts['replacements'] += $this->replaceOne($year, $replacementId, $families[$replacementId], $donorIndex[$replacementId], $funds, $deposits[12] ?? $this->deposit($year, 12));
             }
         }
 
@@ -153,7 +160,7 @@ final class DemoCanadaService
             return 0;
         }
         $lateKey = $this->writeLateGiftGroupKey($family, $donorIndex, $year);
-        if (!$this->lateGiftAlreadyPaid($family, $year, $lateKey)) {
+        if (!$this->lateGiftAlreadyPaid($family, $donorIndex, $year)) {
             $this->pay($family, $deposit, $funds, [self::FUNDS[0] => 7500], $year, 12, $lateKey);
         }
         $input = $this->receiptInput($year, [$familyId], (int) $receipt->getId()) + ['reason' => self::REPLACEMENT_REASON];
@@ -231,9 +238,34 @@ final class DemoCanadaService
         return hash('sha256', 'demo canada late|' . $envelope . '|' . $year);
     }
 
-    public static function canadaMonthAlreadyLoaded(bool $currentKeyOwned, bool $previousKeyOwned, bool $legacyKeyOwned): bool
+    /** @param list<bool> $ownedKeys */
+    public static function canadaMonthAlreadyLoaded(array $ownedKeys): bool
     {
-        return $currentKeyOwned || $previousKeyOwned || $legacyKeyOwned;
+        return in_array(true, $ownedKeys, true);
+    }
+
+    public static function skippedDonorWarning(string $externalId, int $familyId, string $familyName): string
+    {
+        return sprintf(
+            'Canada demo skipped synthetic gifts and receipts for family #%d (%s) matched by %s because its name, address, or member emails do not match the demo fixture',
+            $familyId,
+            $familyName,
+            $externalId,
+        );
+    }
+
+    /**
+     * @param array<int, Family> $families
+     */
+    public static function canadaReplacementFamilyId(array $families): ?int
+    {
+        foreach ($families as $familyId => $family) {
+            if ((string) $family->getExternalId() === self::REPLACEMENT_EXTERNAL_ID) {
+                return (int) $familyId;
+            }
+        }
+
+        return null;
     }
 
     public static function canadaWriteGiftGroupKey(
@@ -366,26 +398,34 @@ final class DemoCanadaService
             ->count() > 0;
     }
 
-    private function monthAlreadyPaid(Family $family, int $year, int $month, string $groupKey): bool
+    private function monthAlreadyPaid(Family $family, int $index, int $year, int $month): bool
     {
         $familyId = (int) $family->getId();
+        $externalId = (string) $family->getExternalId();
+        $envelope = (int) $family->getEnvelope();
+        $standardEnvelope = self::ENVELOPE_BASE + $index;
 
-        return self::canadaMonthAlreadyLoaded(
-            $this->groupOwnedByFamily($groupKey, $familyId, $year),
-            $this->groupOwnedByFamily(self::previousGiftGroupKey((string) $family->getExternalId(), $year, $month), $familyId, $year),
-            $this->groupOwnedByFamily(self::legacyGiftGroupKey((int) $family->getEnvelope(), $year, $month), $familyId, $year),
-        );
+        return self::canadaMonthAlreadyLoaded([
+            $this->groupOwnedByFamily(self::giftGroupKey($externalId, $familyId, $year, $month), $familyId, $year),
+            $this->groupOwnedByFamily(self::previousGiftGroupKey($externalId, $year, $month), $familyId, $year),
+            $this->groupOwnedByFamily(self::legacyGiftGroupKey($envelope, $year, $month), $familyId, $year),
+            $this->groupOwnedByFamily(self::legacyGiftGroupKey($standardEnvelope, $year, $month), $familyId, $year),
+        ]);
     }
 
-    private function lateGiftAlreadyPaid(Family $family, int $year, string $groupKey): bool
+    private function lateGiftAlreadyPaid(Family $family, int $index, int $year): bool
     {
         $familyId = (int) $family->getId();
+        $externalId = (string) $family->getExternalId();
+        $envelope = (int) $family->getEnvelope();
+        $standardEnvelope = self::ENVELOPE_BASE + $index;
 
-        return self::canadaMonthAlreadyLoaded(
-            $this->groupOwnedByFamily($groupKey, $familyId, $year),
-            $this->groupOwnedByFamily(self::previousLateGiftGroupKey((string) $family->getExternalId(), $year), $familyId, $year),
-            $this->groupOwnedByFamily(self::legacyLateGiftGroupKey((int) $family->getEnvelope(), $year), $familyId, $year),
-        );
+        return self::canadaMonthAlreadyLoaded([
+            $this->groupOwnedByFamily(self::lateGiftGroupKey($externalId, $familyId, $year), $familyId, $year),
+            $this->groupOwnedByFamily(self::previousLateGiftGroupKey($externalId, $year), $familyId, $year),
+            $this->groupOwnedByFamily(self::legacyLateGiftGroupKey($envelope, $year), $familyId, $year),
+            $this->groupOwnedByFamily(self::legacyLateGiftGroupKey($standardEnvelope, $year), $familyId, $year),
+        ]);
     }
 
     private function groupOwnedByFamily(string $groupKey, int $familyId, int $year): bool
