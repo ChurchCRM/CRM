@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 19:14+0000\n"
+"POT-Creation-Date: 2026-12-20 22:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -378,6 +378,12 @@ msgstr ""
 #, php-format
 msgid "%d receipt"
 msgid_plural "%d receipts"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue."
+msgid_plural "%d records cannot be read. Fix them in the file and upload it again, or skip them and continue."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -4875,6 +4881,10 @@ msgid "Could not approve the selected registrations"
 msgstr ""
 
 msgid "Could not approve this family"
+msgstr ""
+
+#, php-format
+msgid "Could not be read: %s"
 msgstr ""
 
 msgid "Could not build the preview."
@@ -16839,6 +16849,9 @@ msgstr ""
 msgid "Rows shown per page in every table and dashboard card. Takes effect on next page load."
 msgstr ""
 
+msgid "Rows that could not be read"
+msgstr ""
+
 msgid "Rows that matched more than one person in ChurchCRM"
 msgstr ""
 
@@ -17124,6 +17137,9 @@ msgid "Save changes to this category name"
 msgstr ""
 
 msgid "Save failed"
+msgstr ""
+
+msgid "Save the buyer number before entering purchases."
 msgstr ""
 
 msgid "Save the file and refresh this page"
@@ -18342,6 +18358,9 @@ msgid "Skip"
 msgstr ""
 
 msgid "Skip & Check Out"
+msgstr ""
+
+msgid "Skip Unreadable Records"
 msgstr ""
 
 msgid "Skip records with incomplete mail address"
@@ -20577,6 +20596,9 @@ msgstr ""
 msgid "These records can't be merged"
 msgstr ""
 
+msgid "These records cannot be read:"
+msgstr ""
+
 msgid "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used."
 msgstr ""
 
@@ -20705,6 +20727,9 @@ msgid "This browser cannot make passkeys."
 msgstr ""
 
 msgid "This calendar link is invalid or has been revoked. Ask the church for a current link."
+msgstr ""
+
+msgid "This can take up to a minute."
 msgstr ""
 
 msgid "This copy of ChurchCRM does not include the release file check. You can continue."
