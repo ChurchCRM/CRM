@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "כיצד מורכבת הקהילה",
   "Insights": "תובנות",
   "Install ChurchCRM": "התקינו את ChurchCRM",
-  "Installation Complete!": "ההתקנה הושלמה!",
   "Installation guide": "מדריך התקנה",
   "Integrity check failed": "בדיקת השלמות נכשלה",
   "Integrity check passed": "בדיקת השלמות עברה",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "הקלידו שם משפחה כדי למצוא את המזהה שלה, או הזינו את המזהה ישירות. הזינו “skip” כדי להשאיר רשומה בחוץ.",
   "Unmatched Records": "רשומות שלא הותאמו",
   "Update Preview": "עדכן תצוגה מקדימה",
-  "Upload a UTF-8 CSV file up to 4 MB.": "העלו קובץ CSV בקידוד UTF-8 בגודל של עד 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "העלו ייצוא עם כותרות עמודות. בשלב הבא תבחרו באילו עמודות להשתמש.",
   "Use Payment or Pledge as the record type.": "השתמשו ב-Payment או ב-Pledge כסוג הרשומה.",
   "Use Yes or No for tax deductibility.": "השתמשו ב-Yes או ב-No לניכוי מס.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM לא הצליח לקרוא את מסד הנתונים. בדקו את שם מסד הנתונים ואת הרשאות המשתמש מול ספק האחסון שלכם.",
   "ChurchCRM could not start": "ChurchCRM לא הצליח להתחיל",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM לא הצליח להתחיל. הפרטים נמצאים ביומן של ChurchCRM.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM עדיין מותקן. טענו מחדש דף זה בעוד דקה.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "כתובות אינטרנט נקיות (שכתוב URL: mod_rewrite, nginx או LiteSpeed)",
   "Coming from ChurchInfo?": "האם אתם מגיעים מ-ChurchInfo?",
   "Configuration Error": "שגיאת תצורה",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "לא ניתן למחוק הפקדה סגורה",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "בשורה הראשונה יש כותרת עמודה אחת בלבד. הפרידו את העמודות בפסיקים, בנקודה-פסיק או בטאבים, ולאחר מכן העלו את הקובץ שוב.",
   "Undeposited payments left out": "תשלומים שלא הופקדו הושארו בחוץ",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "השתמשו בקובץ UTF-8 עם עד 5,000 רשומות ובגודל של 4 MB או פחות. פסיקים, נקודה-פסיק וטאבים נתמכים כמפרידים.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "הרחיבו את תאריכי הדוח כדי לכלול את ההפקדה, או החילו את תאריכי הדוח על תאריך התשלום כדי לכלול אותה.",
     "other": "הרחיבו את תאריכי הדוח כדי לכלול את ההפקדה, או החילו את תאריכי הדוח על תאריך התשלום כדי לכלול אותה."
@@ -8039,5 +8035,16 @@
   "They are skipped unless you select them and update the preview.": "הן מדולגות אלא אם תבחר אותן ותעדכן את התצוגה המקדימה.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "השחזור נכשל: הקובץ אינו גיבוי SQL. מסד הנתונים לא שונה.",
   "No API key": "אין מפתח API",
-  "The full key is shown only once, when it is generated.": "המפתח המלא מוצג פעם אחת בלבד, בעת יצירתו."
+  "The full key is shown only once, when it is generated.": "המפתח המלא מוצג פעם אחת בלבד, בעת יצירתו.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "השתמשו בקובץ UTF-8 עם עד 5,000 רשומות ובגודל של %s או פחות. פסיק, נקודה ופסיק וטאב נתמכים כמפרידים.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "לא ניתן לקרוא %d רשומה. תקנו אותה בקובץ והעלו אותו שוב, או דלגו עליה והמשיכו.",
+    "other": "לא ניתן לקרוא %d רשומות. תקנו אותן בקובץ והעלו אותו שוב, או דלגו עליהן והמשיכו."
+  },
+  "Could not be read: %s": "לא ניתן היה לקרוא: %s",
+  "Rows that could not be read": "שורות שלא ניתן היה לקרוא",
+  "Save the buyer number before entering purchases.": "שמרו את מספר הקונה לפני הזנת רכישות.",
+  "Skip Unreadable Records": "דלג על רשומות שאינן קריאות",
+  "These records cannot be read:": "לא ניתן לקרוא רשומות אלה:",
+  "This can take up to a minute.": "פעולה זו עשויה להימשך עד דקה."
 }

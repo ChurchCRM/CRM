@@ -1882,8 +1882,8 @@ class DemoDataService
                         continue;
                     }
                     $buyerEmail = (string) ($item['buyer'] ?? '');
-                    $buyerId = $buyerEmail === '' ? 0 : $this->demoPersonId($buyerEmail);
-                    if ($buyerId === null) {
+                    $buyerId = $buyerEmail === '' ? null : $this->demoPersonId($buyerEmail);
+                    if ($buyerEmail !== '' && $buyerId === null) {
                         continue;
                     }
                     $donated = new DonatedItem();

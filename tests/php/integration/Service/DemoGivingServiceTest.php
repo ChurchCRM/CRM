@@ -43,7 +43,8 @@ try {
     $db->exec("INSERT INTO donationfund_fun (fun_ID, fun_Active, fun_Name, fun_Description, fun_Order) VALUES
         (2, 'true', 'Missions & Outreach', '', 2), (3, 'true', 'Building Fund', '', 3), (4, 'true', 'Benevolence', '', 4), (5, 'true', 'Youth Ministry', '', 5)");
     $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_Address1, fam_Zip, fam_DateEntered) VALUES
-        (10, 'Smith', '1 Oak St', '64101', NOW()), (20, 'Jones', '2 Elm St', '64102', NOW()), (30, 'Brown', '3 Ash St', '64103', NOW())");
+        (10, 'Smith', '1 Oak St', '64101', NOW()), (20, 'Jones', '2 Elm St', '64102', NOW()), (30, 'Brown', '3 Ash St', '64103', NOW()),
+        (40, 'Davis', '4 Pine St', '64104', NOW()), (50, 'Moore', '5 Cedar St', '64105', NOW()), (60, 'Clark', '6 Birch St', '64106', NOW())");
     $funds = ['General Fund' => 1, 'Missions & Outreach' => 2, 'Building Fund' => 3, 'Benevolence' => 4, 'Youth Ministry' => 5];
     $today = new DateTimeImmutable('2026-02-18');
     $con = Propel::getWriteConnection('default');

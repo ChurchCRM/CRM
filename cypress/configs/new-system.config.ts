@@ -140,6 +140,7 @@ export default defineConfig({
     'db.name': 'churchcrm',
     'db.user': 'churchcrm',
     'db.password': 'changeme',
+    'admin.api.key': 'ajGwpy8Pdai22XDUpqjC5Ob04v0eG7EGgb4vz2bD2juT8YDmfM',
     'admin.username': 'admin',
     'admin.password': 'changeme',
     'demo.giving.email': 'nancy.hernandez@demo.churchcrm.io',
