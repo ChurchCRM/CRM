@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 22:05+0000\n"
+"POT-Creation-Date: 2026-12-20 22:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8411,6 +8411,9 @@ msgid "Finish issuing it from the details it was prepared with, or cancel it bel
 msgstr ""
 
 msgid "Finish setup"
+msgstr ""
+
+msgid "Finish setup creates the database tables. It may take a moment."
 msgstr ""
 
 #, php-format
