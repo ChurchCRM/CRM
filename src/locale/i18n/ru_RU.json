@@ -8136,5 +8136,6 @@
   "Save the buyer number before entering purchases.": "Сохраните номер покупателя перед вводом покупок.",
   "Skip Unreadable Records": "Пропустить нечитаемые записи",
   "These records cannot be read:": "Эти записи не могут быть прочитаны:",
-  "This can take up to a minute.": "Это может занять до минуты."
+  "This can take up to a minute.": "Это может занять до минуты.",
+  "Finish setup creates the database tables. It may take a moment.": "Завершение установки создаёт таблицы базы данных. Это может занять некоторое время."
 }

@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "Satın alımları girmeden önce alıcı numarasını kaydedin.",
   "Skip Unreadable Records": "Okunamayan Kayıtları Atla",
   "These records cannot be read:": "Bu kayıtlar okunamıyor:",
-  "This can take up to a minute.": "Bu işlem bir dakika kadar sürebilir."
+  "This can take up to a minute.": "Bu işlem bir dakika kadar sürebilir.",
+  "Finish setup creates the database tables. It may take a moment.": "Kurulumu bitirmek veritabanı tablolarını oluşturur. Bu biraz zaman alabilir."
 }

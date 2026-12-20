@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "ግዢዎችን ከማስገባትዎ በፊት የገዢውን ቁጥር ያስቀምጡ።",
   "Skip Unreadable Records": "ሊነበቡ የማይችሉ መዝገቦችን ዝለል",
   "These records cannot be read:": "እነዚህ መዝገቦች ሊነበቡ አይችሉም:",
-  "This can take up to a minute.": "ይህ እስከ አንድ ደቂቃ ሊወስድ ይችላል።"
+  "This can take up to a minute.": "ይህ እስከ አንድ ደቂቃ ሊወስድ ይችላል።",
+  "Finish setup creates the database tables. It may take a moment.": "ማዋቀሩን መጨረስ የውሂብ ጎታ ሰንጠረዦችን ይፈጥራል። ትንሽ ጊዜ ሊወስድ ይችላል።"
 }

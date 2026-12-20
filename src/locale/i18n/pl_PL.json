@@ -8091,5 +8091,6 @@
   "Save the buyer number before entering purchases.": "Zapisz numer nabywcy przed wprowadzeniem zakupów.",
   "Skip Unreadable Records": "Pomiń nieczytelne rekordy",
   "These records cannot be read:": "Tych rekordów nie można odczytać:",
-  "This can take up to a minute.": "Może to potrwać do minuty."
+  "This can take up to a minute.": "Może to potrwać do minuty.",
+  "Finish setup creates the database tables. It may take a moment.": "Zakończenie konfiguracji tworzy tabele bazy danych. Może to potrwać chwilę."
 }

@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "Speichern Sie die Käufernummer, bevor Sie Käufe eingeben.",
   "Skip Unreadable Records": "Unlesbare Datensätze überspringen",
   "These records cannot be read:": "Diese Datensätze können nicht gelesen werden:",
-  "This can take up to a minute.": "Dies kann bis zu einer Minute dauern."
+  "This can take up to a minute.": "Dies kann bis zu einer Minute dauern.",
+  "Finish setup creates the database tables. It may take a moment.": "Beim Abschließen der Einrichtung werden die Datenbanktabellen erstellt. Dies kann einen Moment dauern."
 }

@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "שמרו את מספר הקונה לפני הזנת רכישות.",
   "Skip Unreadable Records": "דלג על רשומות שאינן קריאות",
   "These records cannot be read:": "לא ניתן לקרוא רשומות אלה:",
-  "This can take up to a minute.": "פעולה זו עשויה להימשך עד דקה."
+  "This can take up to a minute.": "פעולה זו עשויה להימשך עד דקה.",
+  "Finish setup creates the database tables. It may take a moment.": "סיום ההתקנה יוצר את טבלאות מסד הנתונים. זה עשוי לקחת רגע."
 }

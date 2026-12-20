@@ -8091,5 +8091,6 @@
   "Save the buyer number before entering purchases.": "Salvați numărul cumpărătorului înainte de a introduce achiziții.",
   "Skip Unreadable Records": "Omite înregistrările ilizibile",
   "These records cannot be read:": "Aceste înregistrări nu pot fi citite:",
-  "This can take up to a minute.": "Acest lucru poate dura până la un minut."
+  "This can take up to a minute.": "Acest lucru poate dura până la un minut.",
+  "Finish setup creates the database tables. It may take a moment.": "Finalizarea configurării creează tabelele bazei de date. Acest lucru poate dura un moment."
 }

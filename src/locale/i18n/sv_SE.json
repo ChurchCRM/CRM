@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "Spara köparnumret innan du anger köp.",
   "Skip Unreadable Records": "Hoppa över oläsbara poster",
   "These records cannot be read:": "Dessa poster kan inte läsas:",
-  "This can take up to a minute.": "Detta kan ta upp till en minut."
+  "This can take up to a minute.": "Detta kan ta upp till en minut.",
+  "Finish setup creates the database tables. It may take a moment.": "När installationen slutförs skapas databastabellerna. Detta kan ta en stund."
 }

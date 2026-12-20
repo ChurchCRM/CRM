@@ -8001,5 +8001,6 @@
   "Save the buyer number before entering purchases.": "Lưu số người mua trước khi nhập các giao dịch mua.",
   "Skip Unreadable Records": "Bỏ qua bản ghi không đọc được",
   "These records cannot be read:": "Các bản ghi này không thể đọc được:",
-  "This can take up to a minute.": "Việc này có thể mất tới một phút."
+  "This can take up to a minute.": "Việc này có thể mất tới một phút.",
+  "Finish setup creates the database tables. It may take a moment.": "Hoàn tất cài đặt sẽ tạo các bảng cơ sở dữ liệu. Việc này có thể mất một lúc."
 }

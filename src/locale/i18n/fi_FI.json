@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "Tallenna ostajan numero ennen ostojen syöttämistä.",
   "Skip Unreadable Records": "Ohita lukukelvottomat tietueet",
   "These records cannot be read:": "Näitä tietueita ei voi lukea:",
-  "This can take up to a minute.": "Tämä voi kestää jopa minuutin."
+  "This can take up to a minute.": "Tämä voi kestää jopa minuutin.",
+  "Finish setup creates the database tables. It may take a moment.": "Asennuksen viimeistely luo tietokannan taulukot. Tämä voi kestää hetken."
 }

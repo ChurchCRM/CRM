@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "खरीद दर्ज करने से पहले खरीदार नंबर सहेजें।",
   "Skip Unreadable Records": "अपठनीय रिकॉर्ड छोड़ें",
   "These records cannot be read:": "ये रिकॉर्ड पढ़े नहीं जा सकते:",
-  "This can take up to a minute.": "इसमें एक मिनट तक का समय लग सकता है।"
+  "This can take up to a minute.": "इसमें एक मिनट तक का समय लग सकता है।",
+  "Finish setup creates the database tables. It may take a moment.": "सेटअप पूरा करने से डेटाबेस तालिकाएँ बन जाती हैं। इसमें कुछ समय लग सकता है।"
 }

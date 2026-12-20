@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "Ruani numrin e blerësit para se të futni blerjet.",
   "Skip Unreadable Records": "Kapërce regjistrimet e palexueshme",
   "These records cannot be read:": "Këto regjistrime nuk mund të lexohen:",
-  "This can take up to a minute.": "Kjo mund të zgjasë deri në një minutë."
+  "This can take up to a minute.": "Kjo mund të zgjasë deri në një minutë.",
+  "Finish setup creates the database tables. It may take a moment.": "Përfundimi i konfigurimit krijon tabelat e bazës së të dhënave. Kjo mund të zgjasë një moment."
 }
