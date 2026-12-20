@@ -194,9 +194,7 @@ describe('Upgrade via Restore', () => {
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
             cy.contains('#setup-success h3', 'Settings saved').should('be.visible');
-            cy.contains('#setup-success p', 'Select Continue to finish setting up the database').should('be.visible')
-                .and('contain.text', 'Wait for the sign-in page');
-            cy.get('#continue-to-login').should('contain.text', 'Continue');
+            cy.get('#continue-to-login').should('contain.text', 'Finish setup');
 
             // Database tier assertion (#12746): a below-floor database must surface the
             // security-risk warning on the completion screen; a supported one must not.
@@ -240,8 +238,7 @@ describe('Upgrade via Restore', () => {
 
                 cy.visit('/session/begin', { failOnStatusCode: false });
                 cy.contains('h1', 'Installation in progress').should('be.visible');
-                cy.get('[role="alert"]').should('contain.text', 'refresh automatically')
-                    .and('contain.text', 'check the ChurchCRM log and database permissions');
+                cy.get('[role="alert"]').should('contain.text', 'This page will continue on its own.');
                 cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
                 cy.then(restoreVersion);
                 cy.get('input[name=User]', { timeout: 15000 }).should('be.visible');

@@ -175,7 +175,7 @@ class Bootstrapper
                 self::gettingReadyIfRebuilding();
                 // Tables without a version row and nobody rebuilding: an install that never finished.
                 self::systemFailure(
-                    InputUtils::escapeHTML(gettext('Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions.')),
+                    InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.')),
                     gettext('Installation in progress'),
                     refreshSeconds: self::REBUILD_RETRY_SECONDS
                 );

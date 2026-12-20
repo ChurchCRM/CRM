@@ -4278,6 +4278,9 @@ msgstr ""
 msgid "ChurchCRM is getting ready"
 msgstr ""
 
+msgid "ChurchCRM is still being installed. Reload this page in a minute."
+msgstr ""
+
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
 msgstr ""
 
@@ -5381,9 +5384,6 @@ msgid "Database security risk"
 msgstr ""
 
 msgid "Database server address"
-msgstr ""
-
-msgid "Database setup is not complete. This page will refresh automatically. If the sign-in page does not appear after a minute, ask your web host to check the ChurchCRM log and database permissions."
 msgstr ""
 
 msgid "Database user"
@@ -10222,6 +10222,9 @@ msgid "Install source and container engine"
 msgstr ""
 
 msgid "Install stable {{version}}"
+msgstr ""
+
+msgid "Installation Complete!"
 msgstr ""
 
 msgid "Installation ID"
@@ -17459,9 +17462,6 @@ msgid "Select All"
 msgstr ""
 
 msgid "Select Backup File"
-msgstr ""
-
-msgid "Select Continue to finish setting up the database. This may take a moment. Wait for the sign-in page, then use the admin account below."
 msgstr ""
 
 msgid "Select Country"
