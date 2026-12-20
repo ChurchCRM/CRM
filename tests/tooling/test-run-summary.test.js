@@ -171,6 +171,40 @@ test('summary command writes a failing aggregate and exits nonzero', t => {
     assert.match(fs.readFileSync(report, 'utf8'), /Overall: ❌ FAILED/);
 });
 
+test('the local JUnit report is diagnostic and selects only the current test group', t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crm-local-junit-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const summary = path.join(dir, 'summary.md');
+    fs.writeFileSync(path.join(dir, 'ui-1.xml'), '<testsuite file="ui.spec.js"><testcase name="fails"><failure message="expected &lt;3&gt;"/></testcase></testsuite>');
+    fs.writeFileSync(path.join(dir, 'api-1.xml'), '<testsuite file="api.spec.js"><testcase name="passes"/></testsuite>');
+    const report = pattern => {
+        fs.writeFileSync(summary, '');
+        const result = spawnSync(process.execPath, [path.join(__dirname, '../../scripts/ci/test-run-summary.js'), 'junit', pattern, 'Test group'], {
+            cwd: dir, encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: summary },
+        });
+        assert.equal(result.status, 0, result.stderr);
+        return fs.readFileSync(summary, 'utf8');
+    };
+    assert.match(report('ui-*.xml'), /\| ui\.spec\.js \| fails \| expected &lt;3&gt; \|/);
+    assert.match(report('api-*.xml'), /No failing Cypress tests were reported/);
+    assert.match(report('missing-*.xml'), /No Cypress JUnit report files were found/);
+});
+
+test('the shared Cypress action gates on the test command and generates reports locally', () => {
+    const { parse } = require('yaml');
+    const readAction = name => parse(fs.readFileSync(path.join(__dirname, `../../.github/actions/${name}/action.yml`), 'utf8'));
+    const cypress = readAction('run-cypress-tests').runs.steps;
+    const testStep = cypress.find(step => step.id === 'cypress');
+    assert.match(testStep.run, /npx cypress run/);
+    assert.equal(testStep['continue-on-error'], undefined);
+    assert.equal(cypress.find(step => step.uses === './.github/actions/test-reporter').if, 'always()');
+    const reporting = readAction('test-reporter').runs.steps;
+    assert.deepEqual(reporting.filter(step => step.uses).map(step => step.uses), ['./.github/actions/upload-artifact']);
+    const report = reporting.find(step => step.name === 'Write test report');
+    assert.equal(report.if, 'always()');
+    assert.equal(report['continue-on-error'], true);
+});
+
 test('root jobs retain separate spec discovery, all shards, and required summary dependencies', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const groupsWorkflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/quick-cypress.yml'), 'utf8');
