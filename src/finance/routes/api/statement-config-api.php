@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -29,7 +30,9 @@ $allowedKeys = [
     'sCharityRegistrationNumber',
     'sReceiptIssueLocality',
     'sReceiptClosing',
+    'iCanadianReceiptPageSize',
     'iPDFOutputType',
+    'sGivingStatementTerms',
 ];
 
 $app->group('/api/config/{configName}', function (RouteCollectorProxy $group) use ($allowedKeys): void {
@@ -67,6 +70,10 @@ $app->group('/api/config/{configName}', function (RouteCollectorProxy $group) us
         $blankAllowed = $value === '' && $configItem->getDefault() === '';
         if ($configItem->getType() === 'number' && !is_numeric($value) && !$blankAllowed) {
             return SlimUtils::renderErrorJSON($response, gettext('This setting must be a number'), [], 400, null, $request);
+        }
+
+        if ($configName === 'sGivingStatementTerms' && GivingStatementService::statementTermsSet() !== GivingStatementService::TERMS_OTHER) {
+            return SlimUtils::renderErrorJSON($response, gettext('Statement terms are fixed for churches in the United States and Canada.'), [], 400, null, $request);
         }
 
         SystemConfig::setValue($configName, $value);

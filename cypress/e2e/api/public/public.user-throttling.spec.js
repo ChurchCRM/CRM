@@ -12,6 +12,8 @@ const GENERIC_ERROR = "Invalid login or password";
 const LOCKOUT_USER = "login_lockout_user";
 const LOCKOUT_USER_ID = 907;
 const LOCKOUT_EMAIL = "login.lockout@example.com";
+// email-only-staff: a successful login rotates its key, which no config depends on.
+const KEYLESS_STAFF = "email.cleanup@example.com";
 
 const login = (userName, password) =>
     cy.apiRequest({ method: "POST", url: "/api/public/user/login", headers: JSON_HEADERS, body: { userName, password } });
@@ -153,7 +155,7 @@ describe("API sign-in throttling (#10197)", () => {
             login("admin", PASSWORD).then(expectRefused);
 
             cy.expireSignInThrottle("signin.ip");
-            login("admin", PASSWORD).its("status").should("eq", 200);
+            login(KEYLESS_STAFF, PASSWORD).its("status").should("eq", 200);
         });
 
         it("counts password reset requests and still answers success", () => {

@@ -2,12 +2,21 @@
 
 describe("Finance Family", () => {
     const createdKeys = [];
+    const createdDeposits = [];
+    const setDepositClosed = (depositId, closed) =>
+        cy.makePrivateAdminAPICall(
+            "POST",
+            `/api/deposits/${depositId}`,
+            { depositType: "Bank", depositComment: "Family giving delete", depositDate: "2019-07-01", depositClosed: closed },
+            200,
+        );
 
     beforeEach(() => {
         cy.setupAdminSession();
     });
 
     after(() => {
+        createdDeposits.forEach((id) => setDepositClosed(id, false));
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
     });
 
@@ -103,5 +112,44 @@ describe("Finance Family", () => {
                 expect(dates).to.include.members(["2019-05-01", "2019-06-01"]);
                 expect(dates).to.deep.equal([...dates].sort().reverse());
             });
+    });
+
+    it("says why a payment on a closed deposit cannot be deleted", () => {
+        cy.makePrivateAdminAPICall("GET", "/api/fiscalyear?date=2019-07-01", null, 200).then(({ body: { fyId } }) =>
+            cy
+                .makePrivateAdminAPICall(
+                    "POST",
+                    "/api/deposits",
+                    { depositType: "Bank", depositComment: "Family giving delete", depositDate: "2019-07-01" },
+                    200,
+                )
+                .then(({ body: deposit }) => {
+                    createdDeposits.push(deposit.Id);
+                    cy.makePrivateAdminAPICall(
+                        "POST",
+                        "/api/payments/pledges",
+                        {
+                            type: "Payment",
+                            iMethod: "CASH",
+                            FamilyID: 9,
+                            Date: "2019-07-01",
+                            FYID: fyId,
+                            DepositID: deposit.Id,
+                            FundSplit: JSON.stringify([{ FundID: "1", Amount: 13, NonDeductible: 0, Comment: "" }]),
+                        },
+                        200,
+                    ).then(({ body }) => createdKeys.push(body.groupKey));
+                    setDepositClosed(deposit.Id, true);
+                }),
+        );
+
+        cy.intercept("GET", "**/api/payments/family/9/list*fyid=0*").as("pledgeAllTime");
+        cy.visit("/people/family/9?fyid=0#giving-history");
+        cy.wait("@pledgeAllTime");
+        cy.then(() => {
+            cy.get(`.pledge-delete-btn[data-group-key="${createdKeys.at(-1)}"]`).click({ force: true });
+        });
+        cy.get(".bootbox-confirm").should("be.visible").find(".bootbox-accept").click();
+        cy.contains("Cannot delete a payment from a closed deposit").should("be.visible");
     });
 });

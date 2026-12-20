@@ -53,7 +53,7 @@ class PledgeCommitmentService
         if (($payment->type ?? '') !== 'Pledge') {
             throw new \UnexpectedValueException(gettext('Installment amounts can only be used for pledges.'));
         }
-        $count = self::installmentCount((string) ($payment->schedule ?? ''), $payment->firstInstallment ?? null, $payment->lastInstallment ?? null, (int) ($payment->FYID ?? 0));
+        $count = self::installmentCount((string) ($payment->schedule ?? ''), $payment->firstInstallment ?? null, $payment->lastInstallment ?? null, self::fiscalYearId($payment));
         $result = [];
         foreach ($funds as $fund) {
             $amount = filter_var($fund->Amount ?? null, FILTER_VALIDATE_FLOAT);
@@ -74,5 +74,13 @@ class PledgeCommitmentService
         }
 
         return $result;
+    }
+
+    /** The year the pledge is saved in: the one sent, or the one its date falls in. */
+    private static function fiscalYearId(object $payment): int
+    {
+        return ($payment->FYID ?? '') === ''
+            ? FiscalYearUtils::getFiscalYearIdForDate((string) ($payment->Date ?? ''))
+            : (int) $payment->FYID;
     }
 }

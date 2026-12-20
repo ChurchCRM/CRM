@@ -342,7 +342,7 @@ final class PortalPledgeService
         }
         foreach ($plan['funds'] as $line) {
             $office = isset($savedByFund[$line['fundId']]) ? (float) $savedByFund[$line['fundId']]->getNondeductible() : 0.0;
-            if ($office > round($line['amount'] * $plan['gifts'], 2)) {
+            if ($office < 0 || $office > round($line['amount'] * $plan['gifts'], 2)) {
                 throw new PortalSelfServiceException(gettext('Contact the church office to change this pledge'), [], 409);
             }
         }

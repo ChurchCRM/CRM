@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Exceptions\ImportRowsInvalidException;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\Service\FinanceImportCsv;
 use ChurchCRM\Service\FinanceImportService;
@@ -9,7 +10,6 @@ use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Utils\LoggerUtils;
-use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
@@ -68,14 +68,20 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $file = $request->getUploadedFiles()['csv'] ?? null;
                         $reuseFile = ($file === null || $file->getError() === UPLOAD_ERR_NO_FILE) && isset($draft['csv']);
                         if (!$reuseFile) {
-                            if ($file === null || $file->getError() !== UPLOAD_ERR_OK || $file->getSize() > FinanceImportCsv::MAX_BYTES) {
-                                throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
+                            if ($file !== null && (in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $file->getSize() > FinanceImportCsv::MAX_BYTES)) {
+                                throw new InvalidArgumentException(FinanceImportCsv::tooLargeMessage());
+                            }
+                            if ($file === null || $file->getError() === UPLOAD_ERR_NO_FILE) {
+                                throw new InvalidArgumentException(gettext('Please select a CSV file'));
+                            }
+                            if ($file->getError() !== UPLOAD_ERR_OK) {
+                                throw new InvalidArgumentException(gettext('File upload error'));
                             }
                             $draft['csv'] = FinanceImportCsv::read($file->getStream()->getContents());
                             $draft['filename'] = (string) $file->getClientFilename();
                         }
                         if (!$reuseFile || $source !== $previousSource) {
-                            unset($draft['mapping'], $draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
+                            unset($draft['mapping'], $draft['rowErrors'], $draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
                         }
                         $draft['source'] = $source;
                         $draft['step'] = 3;
@@ -83,7 +89,14 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                     case 3:
                         $draft['mapping'] = (array) ($body['mapping'] ?? []);
                         $draft['dateOrder'] = is_string($body['dateOrder'] ?? null) ? $body['dateOrder'] : '';
-                        $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder']);
+                        $draft['decimal'] = is_string($body['decimal'] ?? null) ? $body['decimal'] : '';
+                        unset($draft['rowErrors']);
+                        try {
+                            $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $action === 'skip-invalid');
+                        } catch (ImportRowsInvalidException $error) {
+                            $draft['rowErrors'] = $error->errors;
+                            throw new InvalidArgumentException(sprintf(ngettext('%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.', '%d records cannot be read. Fix them in the file and upload it again, or skip them and continue.', count($error->errors)), count($error->errors)));
+                        }
                         $draft['matchDetails'] = $service->matchFamilies($draft['records'], $service->families());
                         $draft['matches'] = array_map(static fn (array $match): ?int => $match['id'], $draft['matchDetails']);
                         unset($draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
@@ -153,13 +166,14 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft['funds'] = $service->mapFunds($draft['sources'], $draft['fundChoices'], $draft['fundNames']);
                         $draft['overrides'] = [];
                         $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);
+                        $draft['reviewed'] = $draft['preview']['matches'];
                         $draft['step'] = 6;
                         break;
                     case 6:
                         if ($action === 'commit') {
                             $summaryId = $draft['id'];
                             try {
-                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], $draft['filename'] ?? '');
+                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], $draft['reviewed'] ?? [], $draft['filename'] ?? '');
                                 unset($_SESSION['financeImportDraft'][$userId]);
                             } catch (InvalidArgumentException $error) {
                                 $summaryId = $service->recordRefusal($draft['preview'], $error->getMessage());
@@ -168,8 +182,11 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             return $response->withStatus(303)->withHeader('Location', $url . '/summary/' . $summaryId);
                         }
                         $requested = financeImportChoices($body, 'include');
-                        $draft['overrides'] = array_values(array_intersect($draft['preview']['duplicates'], array_keys($requested)));
-                        $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides']);
+                        $overrides = array_intersect_key($draft['preview']['matches'] ?? [], $requested);
+                        $preview = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $overrides, reviewed: $draft['reviewed'] ?? []);
+                        $draft['preview'] = $preview;
+                        $draft['overrides'] = array_filter($overrides, static fn (array $match, int $number): bool => ($preview['matches'][$number] ?? null) === $match && in_array($number, $preview['included'], true), ARRAY_FILTER_USE_BOTH);
+                        $draft['reviewed'] = $preview['matches'] + ($draft['reviewed'] ?? []);
                         break;
                 }
             }
@@ -209,13 +226,9 @@ function renderFinanceImport(Response $response, array $args): Response
     return $renderer->render($response->withHeader('Cache-Control', 'no-store'), 'finance-import.php', [
         'sPageTitle' => gettext('Import Finance Records'),
         'sPageSubtitle' => gettext('Bring in pledges or giving history after your families are in ChurchCRM.'),
-        'aBreadcrumbs' => PageHeader::breadcrumbs([
-            [gettext('Admin'), '/admin/'],
-            [gettext('Import Data'), '/admin/import'],
-            [gettext('Import Finance Records')],
-        ]),
+        'aBreadcrumbs' => importFlowBreadcrumbs(gettext('Import Finance Records')),
         'step' => $step,
-        'families' => $step === 4 ? array_column($service->families(), null, 'Id') : [],
+        'families' => in_array($step, [4, 6], true) ? array_column($service->families(), null, 'Id') : [],
         'fundOptions' => $step === 5 ? DonationFundQuery::create()->orderByName()->select(['Id', 'Name'])->find()->getData() : [],
         ...$args,
     ]);

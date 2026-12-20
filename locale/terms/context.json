@@ -1,0 +1,5 @@
+{
+  "Finish setup creates the database tables. It may take a moment.": [
+    "src/setup/templates/setup-steps.php:274"
+  ]
+}

@@ -23,7 +23,7 @@ $app->group('/public/user', function (RouteCollectorProxy $group): void {
  *     path="/public/user/login",
  *     operationId="userLogin",
  *     summary="Log in and retrieve an API key",
- *     description="Authenticates a user by username and password and returns their API key for use in subsequent authenticated requests.",
+ *     description="Authenticates a user by username and password and returns a newly issued API key for use in subsequent authenticated requests. Each successful login issues a new key and revokes the previous one.",
  *     tags={"Auth"},
  *     @OA\RequestBody(
  *         required=true,
@@ -128,6 +128,7 @@ function userLogin(Request $request, Response $response, array $args): Response
     $user->setFailedLogins(0);
     $user->save();
 
+    // A refused login keeps the key other clients of the account already hold.
     $forcedStep = LocalAuthentication::forcedStepPath($user);
     if ($forcedStep !== null) {
         $logger->warning('API login refused: account must finish a forced step', $logCtx + ['step' => $forcedStep]);
@@ -135,7 +136,13 @@ function userLogin(Request $request, Response $response, array $args): Response
         return SlimUtils::renderErrorJSON($response, LocalAuthentication::forcedStepMessage($forcedStep), [], 403, null, $request);
     }
 
-    return SlimUtils::renderJSON($response, ['apiKey' => $user->getApiKey()]);
+    $key = $user->issueApiKeyForVerifiedPassword();
+    if ($key === null) {
+        $logger->warning('API login refused: password changed during sign-in', $logCtx);
+        throw new HttpUnauthorizedException($request, $genericError);
+    }
+
+    return SlimUtils::renderJSON($response, ['apiKey' => $key]);
 }
 
 /**

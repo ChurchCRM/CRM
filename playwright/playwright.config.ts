@@ -134,6 +134,7 @@ export default defineConfig({
       name: 'screenshots',
       grep: LOCALE === 'en' ? undefined : /@all-locales/,
       testMatch: /workflows\/.*\.spec\.ts/,
+      testIgnore: /canada-official-receipt\.spec\.ts/,
       dependencies: ['setup'],
       use: {
         ...devices['Desktop Chrome'],
@@ -158,6 +159,21 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         channel: browserChannel,
         viewport: { width: 1440, height: 900 },
+        storageState: STORAGE_STATE_PATH,
+      },
+    },
+    {
+      // The Canada profile changes shared demo data. Capture it after the standard locale passes.
+      name: 'canada-screenshots',
+      testMatch: /workflows\/canada-official-receipt\.spec\.ts/,
+      grep: LOCALE === 'en' ? undefined : /@all-locales/,
+      dependencies: ['setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: browserChannel || 'chromium',
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor: 2,
+        timezoneId: 'America/Toronto',
         storageState: STORAGE_STATE_PATH,
       },
     },
