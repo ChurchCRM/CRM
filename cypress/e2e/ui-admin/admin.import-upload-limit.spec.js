@@ -23,4 +23,29 @@ describe("Import upload limit", () => {
         cy.get("#errorMessage").should("contain", "File size exceeds the server limit of");
         cy.get("#mapping-card").should("not.be.visible");
     });
+
+    it("drops a pending upload when a too-big replacement is refused", () => {
+        cy.intercept("POST", "**/api/import/csv/upload", (req) => {
+            req.on("response", (res) => res.setDelay(1500));
+        }).as("upload");
+        visitPeopleImport();
+        cy.get("#csv-import-form").invoke("attr", "data-max-bytes", "40");
+        cy.get("#csvFile").selectFile({
+            contents: Cypress.Buffer.from("FirstName,LastName\nAnn,Pending\n"),
+            fileName: "first.csv",
+            mimeType: "text/csv",
+        }, { force: true });
+        cy.get("#csv-import-form").submit();
+        cy.get("#csvFile").selectFile({
+            contents: Cypress.Buffer.from("FirstName,LastName\nAnn,Pending\nBen,Replacement\n"),
+            fileName: "second.csv",
+            mimeType: "text/csv",
+        }, { force: true });
+        cy.get("#csv-import-form").submit();
+        cy.get("#errorMessage").should("contain", "File size exceeds the server limit of");
+        // Outlast the delayed response of the first upload.
+        cy.wait(2500);
+        cy.get("#statusError").should("be.visible");
+        cy.get("#mapping-card").should("not.be.visible");
+    });
 });
