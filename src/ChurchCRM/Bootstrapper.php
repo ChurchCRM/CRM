@@ -548,7 +548,11 @@ class Bootstrapper
         try {
             $rebuilding = SchemaRebuildLock::isHeld();
         } catch (\Throwable $lockError) {
-            self::$bootStrapLogger?->warning('Could not check schema rebuild lock: ' . $lockError->getMessage());
+            try {
+                self::$bootStrapLogger?->warning('Could not check schema rebuild lock: ' . $lockError->getMessage());
+            } catch (\Throwable $logError) {
+                error_log('Could not check schema rebuild lock: ' . $lockError->getMessage() . ' (log failed: ' . $logError->getMessage() . ')');
+            }
 
             return;
         }

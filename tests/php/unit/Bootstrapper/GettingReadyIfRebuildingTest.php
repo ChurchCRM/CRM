@@ -7,7 +7,7 @@ use Tester\Assert;
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
 $autoload = APP_ROOT . '/vendor/autoload.php';
-$bootstrapperFile = APP_ROOT . '/src/ChurchCRM/Bootstrapper.php';
+$bootstrapperFile = APP_ROOT . '/ChurchCRM/Bootstrapper.php';
 $run = static function (string $script): array {
     $process = proc_open(
         [PHP_BINARY, '-d', 'display_errors=0', '-r', $script],
@@ -100,3 +100,24 @@ $scriptNotHeld = $stubs . ' namespace { require ' . var_export($autoload, true) 
 [$exitClear, $stdoutClear, $stderrClear] = $run($scriptNotHeld);
 Assert::same(0, $exitClear, $stderrClear);
 Assert::same('original lookup failed|warn=no', $stdoutClear, 'normal failure with no rebuild preserves original exception with no lock warning');
+
+// 4. Original lookup fails, lock check fails, AND logger throws:
+//    falls back to error_log() and still propagates the original bootstrap exception.
+$scriptLoggerThrows = $stubs . ' namespace { require ' . var_export($autoload, true) . ';'
+    . 'require ' . var_export($bootstrapperFile, true) . ';'
+    . '$handler = new class extends \Monolog\Handler\AbstractProcessingHandler { protected function write(\Monolog\LogRecord $record): void { throw new \RuntimeException("logger broken"); } };'
+    . '$logger = new \Monolog\Logger("test", [$handler]);'
+    . '(new \ReflectionProperty(\ChurchCRM\Bootstrapper::class, "bootStrapLogger"))->setValue(null, $logger);'
+    . '\ChurchCRM\Utils\VersionUtils::$error = new \RuntimeException("original lookup failed");'
+    . '\ChurchCRM\Utils\SchemaRebuildLock::$error = new \RuntimeException("lock check failed");'
+    . 'try {'
+    . '    \ChurchCRM\Bootstrapper::isDBCurrent();'
+    . '    echo "NO_EXCEPTION";'
+    . '} catch (\Throwable $e) {'
+    . '    echo $e->getMessage();'
+    . '} }';
+[$exitLogErr, $stdoutLogErr, $stderrLogErr] = $run($scriptLoggerThrows);
+Assert::same(0, $exitLogErr, $stderrLogErr);
+Assert::same('original lookup failed', $stdoutLogErr, 'logger failure must not mask the original bootstrap exception');
+Assert::contains('Could not check schema rebuild lock: lock check failed', $stderrLogErr);
+Assert::contains('log failed: logger broken', $stderrLogErr);
