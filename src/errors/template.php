@@ -60,6 +60,33 @@ function standaloneInstallProfile($root, $distinctId = null, $gitCheckout = null
     return 'production';
 }
 
+function standaloneFallbackRootPath($root)
+{
+    $scriptName = str_replace('\\', '/', isset($_SERVER['SCRIPT_NAME']) ? (string) $_SERVER['SCRIPT_NAME'] : '');
+    $scriptFile = isset($_SERVER['SCRIPT_FILENAME']) ? realpath((string) $_SERVER['SCRIPT_FILENAME']) : false;
+    $realRoot = realpath($root);
+    if ($scriptName !== '' && $scriptFile !== false && $realRoot !== false) {
+        $scriptFile = str_replace('\\', '/', $scriptFile);
+        $realRoot = rtrim(str_replace('\\', '/', $realRoot), '/');
+        if (strpos($scriptFile, $realRoot . '/') === 0) {
+            $relative = substr($scriptFile, strlen($realRoot));
+            if (strlen($relative) > 0) {
+                $requestPath = (string) parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH);
+                foreach (array($scriptName, $requestPath) as $candidate) {
+                    if (substr($candidate, -strlen($relative)) === $relative) {
+                        $prefix = rtrim(substr($candidate, 0, -strlen($relative)), '/');
+                        if ($prefix !== '') {
+                            return $prefix;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return rtrim((string) standaloneRootPath(), '/');
+}
+
 function standaloneUnconfiguredInstallId($root)
 {
     $stat = @stat($root);
@@ -75,7 +102,7 @@ function standaloneUnconfiguredInstallId($root)
     if ($host === null) {
         $host = $rawHost;
     }
-    $rootPath = rtrim((string) standaloneRootPath(), '/');
+    $rootPath = standaloneFallbackRootPath($root);
 
     return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $host . '|' . $rootPath), 0, 32);
 }

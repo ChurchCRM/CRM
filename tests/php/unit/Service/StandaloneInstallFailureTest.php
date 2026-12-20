@@ -50,15 +50,36 @@ putenv('CI');
 (new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 $fallbackId = new \ReflectionMethod(TelemetryService::class, 'unconfiguredInstallId');
 $previousScript = $_SERVER['SCRIPT_NAME'] ?? null;
-$_SERVER['SCRIPT_NAME'] = '/churchcrm/errors/index.php';
+$previousScriptFile = $_SERVER['SCRIPT_FILENAME'] ?? null;
+$previousRequestUri = $_SERVER['REQUEST_URI'] ?? null;
 \ChurchCRM\dto\SystemURLs::init('/churchcrm', [], APP_ROOT);
-foreach (['grace.example.org', 'grace.example.org:8443', '[2001:db8::1]:8080', '[2001:db8::1]'] as $host) {
-    $_SERVER['HTTP_HOST'] = $host;
-    Assert::same($fallbackId->invoke(null), \standaloneUnconfiguredInstallId(APP_ROOT));
+foreach ([
+    ['/churchcrm/errors/index.php', APP_ROOT . '/errors/index.php', '/churchcrm/errors/index.php'],
+    ['/churchcrm/index.php', APP_ROOT . '/index.php', '/churchcrm/index.php'],
+    ['/errors/index.php', APP_ROOT . '/errors/index.php', '/churchcrm/errors/index.php'],
+    ['/index.php', APP_ROOT . '/index.php', '/churchcrm/index.php'],
+] as [$scriptName, $scriptFile, $requestUri]) {
+    $_SERVER['SCRIPT_NAME'] = $scriptName;
+    $_SERVER['SCRIPT_FILENAME'] = $scriptFile;
+    $_SERVER['REQUEST_URI'] = $requestUri;
+    foreach (['grace.example.org', 'grace.example.org:8443', '[2001:db8::1]:8080', '[2001:db8::1]'] as $host) {
+        $_SERVER['HTTP_HOST'] = $host;
+        Assert::same($fallbackId->invoke(null), \standaloneUnconfiguredInstallId(APP_ROOT));
+    }
 }
 unset($_SERVER['HTTP_HOST']);
 if ($previousScript === null) {
     unset($_SERVER['SCRIPT_NAME']);
 } else {
     $_SERVER['SCRIPT_NAME'] = $previousScript;
+}
+if ($previousScriptFile === null) {
+    unset($_SERVER['SCRIPT_FILENAME']);
+} else {
+    $_SERVER['SCRIPT_FILENAME'] = $previousScriptFile;
+}
+if ($previousRequestUri === null) {
+    unset($_SERVER['REQUEST_URI']);
+} else {
+    $_SERVER['REQUEST_URI'] = $previousRequestUri;
 }
