@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Cemaatin yapısı nasıldır",
   "Insights": "İçgörüler",
   "Install ChurchCRM": "ChurchCRM'i Kur",
-  "Installation Complete!": "Kurulum Tamamlandı!",
   "Installation guide": "Kurulum kılavuzu",
   "Integrity check failed": "Bütünlük denetimi başarısız oldu",
   "Integrity check passed": "Bütünlük denetimi başarılı oldu",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Kimliğini bulmak için bir aile adı yazın veya kimliği doğrudan girin. Bir kaydı dışarıda bırakmak için “skip” girin.",
   "Unmatched Records": "Eşleşmeyen Kayıtlar",
   "Update Preview": "Önizlemeyi Güncelle",
-  "Upload a UTF-8 CSV file up to 4 MB.": "4 MB'a kadar UTF-8 CSV dosyası yükleyin.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Sütun başlıkları olan bir dışa aktarım yükleyin. Sonraki adımda hangi sütunları kullanacağınızı seçeceksiniz.",
   "Use Payment or Pledge as the record type.": "Kayıt türü olarak Payment veya Pledge kullanın.",
   "Use Yes or No for tax deductibility.": "Vergiden düşülebilirlik için Yes veya No kullanın.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM veritabanını okuyamadı. Veritabanı adını ve kullanıcı izinlerini web barındırıcınızla kontrol edin.",
   "ChurchCRM could not start": "ChurchCRM başlatılamadı",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM başlatılamadı. Ayrıntılar ChurchCRM günlüğünde yer alıyor.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM hâlâ kuruluyor. Bu sayfayı bir dakika içinde yeniden yükleyin.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Temiz web adresleri (URL yeniden yazma: mod_rewrite, nginx veya LiteSpeed)",
   "Coming from ChurchInfo?": "ChurchInfo'dan mı geliyorsunuz?",
   "Configuration Error": "Yapılandırma Hatası",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Kapatılmış bir depozito silinemez",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "İlk satırda yalnızca bir sütun başlığı var. Sütunları virgüller, noktalı virgüller veya sekmelerle ayırın, ardından dosyayı yeniden yükleyin.",
   "Undeposited payments left out": "Depozitoya yatırılmamış ödemeler dışarıda bırakıldı",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "En fazla 5.000 kayıt içeren ve boyutu 4 MB veya daha küçük olan bir UTF-8 dosyası kullanın. Virgüller, noktalı virgüller ve sekmeler sınırlayıcı olarak desteklenir.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Depozitoyu dahil etmek için rapor tarihlerini genişletin veya dahil etmek için rapor tarihlerini ödeme tarihine uygulayın.",
     "other": "Depozitoyu dahil etmek için rapor tarihlerini genişletin veya dahil etmek için rapor tarihlerini ödeme tarihine uygulayın."
@@ -8037,5 +8033,18 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "ChurchCRM'de zaten bulunan bir kayıtla aynı tarih, tutar ve fon.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Bu kayıtlar tür, aile, tarih, tutar ve fon bakımından mevcut veya daha önceki bir kayıtla eşleşiyor ya da ailenin zaten kullandığı bir çek numarasını yineliyor.",
   "They are skipped unless you select them and update the preview.": "Siz seçip önizlemeyi güncellemezseniz bunlar atlanır.",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "Geri yükleme başarısız oldu: dosya bir SQL yedeği değil. Veritabanı değiştirilmedi."
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Geri yükleme başarısız oldu: dosya bir SQL yedeği değil. Veritabanı değiştirilmedi.",
+  "No API key": "API anahtarı yok",
+  "The full key is shown only once, when it is generated.": "Anahtarın tamamı yalnızca oluşturulduğunda bir kez gösterilir.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "En fazla 5.000 kayıt içeren ve boyutu %s veya daha küçük olan bir UTF-8 dosyası kullanın. Virgül, noktalı virgül ve sekme ayırıcı olarak desteklenir.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d kayıt okunamıyor. Dosyada düzeltip yeniden yükleyin ya da atlayıp devam edin.",
+    "other": "%d kayıt okunamıyor. Dosyada düzeltip yeniden yükleyin ya da atlayıp devam edin."
+  },
+  "Could not be read: %s": "Okunamadı: %s",
+  "Rows that could not be read": "Okunamayan satırlar",
+  "Save the buyer number before entering purchases.": "Satın alımları girmeden önce alıcı numarasını kaydedin.",
+  "Skip Unreadable Records": "Okunamayan Kayıtları Atla",
+  "These records cannot be read:": "Bu kayıtlar okunamıyor:",
+  "This can take up to a minute.": "Bu işlem bir dakika kadar sürebilir."
 }

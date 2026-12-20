@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Slik er menigheten sammensatt",
   "Insights": "Innsikt",
   "Install ChurchCRM": "Installer ChurchCRM",
-  "Installation Complete!": "Installasjonen er fullført!",
   "Installation guide": "Installasjonsveiledning",
   "Integrity check failed": "Integritetskontrollen mislyktes",
   "Integrity check passed": "Integritetskontroll bestått",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Skriv et familienavn for å finne ID-en, eller skriv inn ID-en direkte. Skriv “skip” for å utelate en post.",
   "Unmatched Records": "Umatchede poster",
   "Update Preview": "Oppdater forhåndsvisning",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Last opp en UTF-8 CSV-fil på opptil 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Last opp en eksport med kolonneoverskrifter. Du velger hvilke kolonner som skal brukes i neste trinn.",
   "Use Payment or Pledge as the record type.": "Bruk Betaling eller Giverløfte som posttype.",
   "Use Yes or No for tax deductibility.": "Bruk Ja eller Nei for fradragsberettigelse.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM kunne ikke lese databasen. Kontroller databasenavnet og brukertillatelsene med webverten din.",
   "ChurchCRM could not start": "ChurchCRM kunne ikke starte",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM kunne ikke starte. ChurchCRM-loggen har detaljene.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM installeres fortsatt. Last inn denne siden på nytt om et minutt.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Ryddige nettadresser (URL-omskriving: mod_rewrite, nginx eller LiteSpeed)",
   "Coming from ChurchInfo?": "Kommer du fra ChurchInfo?",
   "Configuration Error": "Konfigurasjonsfeil",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Kan ikke slette et lukket innskudd",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Den første raden har bare én kolonneoverskrift. Skill kolonnene med komma, semikolon eller tabulatorer, og last deretter opp filen på nytt.",
   "Undeposited payments left out": "Ikke-innskutte betalinger utelatt",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Bruk en UTF-8-fil med opptil 5 000 poster og en størrelse på 4 MB eller mindre. Komma, semikolon og tabulatorer støttes som skilletegn.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Utvid rapportdatoene for å inkludere innskuddet, eller bruk rapportdatoene på betalingsdatoen for å inkludere det.",
     "other": "Utvid rapportdatoene for å inkludere innskuddet, eller bruk rapportdatoene på betalingsdatoen for å inkludere det."
@@ -8037,5 +8033,18 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "Samme dato, beløp og fond som en post som allerede finnes i ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Disse postene samsvarer med en eksisterende eller tidligere post etter type, familie, dato, beløp og fond, eller gjentar et sjekknummer familien allerede har brukt.",
   "They are skipped unless you select them and update the preview.": "De hoppes over med mindre du velger dem og oppdaterer forhåndsvisningen.",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "Gjenoppretting mislyktes: filen er ikke en SQL-sikkerhetskopi. Databasen ble ikke endret."
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Gjenoppretting mislyktes: filen er ikke en SQL-sikkerhetskopi. Databasen ble ikke endret.",
+  "No API key": "Ingen API-nøkkel",
+  "The full key is shown only once, when it is generated.": "Den fullstendige nøkkelen vises bare én gang, når den genereres.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Bruk en UTF-8-fil med opptil 5 000 poster og en størrelse på %s eller mindre. Komma, semikolon og tabulator støttes som skilletegn.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d post kan ikke leses. Rett den i filen og last den opp igjen, eller hopp over den og fortsett.",
+    "other": "%d poster kan ikke leses. Rett dem i filen og last den opp igjen, eller hopp over dem og fortsett."
+  },
+  "Could not be read: %s": "Kunne ikke leses: %s",
+  "Rows that could not be read": "Rader som ikke kunne leses",
+  "Save the buyer number before entering purchases.": "Lagre kjøpernummeret før du legger inn kjøp.",
+  "Skip Unreadable Records": "Hopp over uleselige poster",
+  "These records cannot be read:": "Disse postene kan ikke leses:",
+  "This can take up to a minute.": "Dette kan ta opptil ett minutt."
 }

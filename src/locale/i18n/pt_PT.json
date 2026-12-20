@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Como é composta a congregação",
   "Insights": "Estatísticas",
   "Install ChurchCRM": "Instalar o ChurchCRM",
-  "Installation Complete!": "Instalação concluída!",
   "Installation guide": "Guia de instalação",
   "Integrity check failed": "A verificação de integridade falhou",
   "Integrity check passed": "A verificação de integridade foi aprovada",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Escreva um nome de família para encontrar o seu ID, ou introduza o ID diretamente. Escreva “skip” para deixar um registo de fora.",
   "Unmatched Records": "Registos sem correspondência",
   "Update Preview": "Atualizar pré-visualização",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Carregue um ficheiro CSV em UTF-8 até 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Carregue uma exportação com títulos de coluna. No passo seguinte, escolherá as colunas a utilizar.",
   "Use Payment or Pledge as the record type.": "Utilize Pagamento ou Promessa como tipo de registo.",
   "Use Yes or No for tax deductibility.": "Utilize Sim ou Não para a dedutibilidade fiscal.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "O ChurchCRM não conseguiu ler a base de dados. Verifique o nome da base de dados e as permissões do utilizador junto do seu fornecedor de alojamento web.",
   "ChurchCRM could not start": "O ChurchCRM não conseguiu iniciar",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "O ChurchCRM não conseguiu iniciar. O registo do ChurchCRM contém os detalhes.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "O ChurchCRM ainda está a ser instalado. Recarregue esta página dentro de um minuto.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Endereços web limpos (reescrita de URL: mod_rewrite, nginx ou LiteSpeed)",
   "Coming from ChurchInfo?": "Vem do ChurchInfo?",
   "Configuration Error": "Erro de configuração",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Não é possível eliminar um depósito fechado",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "A primeira linha tem apenas um cabeçalho de coluna. Separe as colunas com vírgulas, pontos e vírgulas ou tabulações e, em seguida, carregue o ficheiro novamente.",
   "Undeposited payments left out": "Pagamentos não depositados deixados de fora",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Utilize um ficheiro UTF-8 com até 5.000 registos e um tamanho de 4 MB ou menos. Vírgulas, pontos e vírgulas e tabulações são suportados como delimitadores.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Alargue as datas do relatório para incluir o depósito ou aplique as datas do relatório à data de pagamento para o incluir.",
     "other": "Alargue as datas do relatório para incluir o depósito ou aplique as datas do relatório à data de pagamento para o incluir."
@@ -8037,5 +8033,18 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "A mesma data, montante e fundo que um registo que já está no ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Estes registos correspondem a um registo existente ou anterior por tipo, família, data, montante e fundo, ou repetem um número de cheque que a família já utilizou.",
   "They are skipped unless you select them and update the preview.": "São ignorados, a menos que os selecione e atualize a pré-visualização.",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "Falha no restauro: o ficheiro não é uma cópia de segurança SQL. A base de dados não foi alterada."
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Falha no restauro: o ficheiro não é uma cópia de segurança SQL. A base de dados não foi alterada.",
+  "No API key": "Sem chave de API",
+  "The full key is shown only once, when it is generated.": "A chave completa é mostrada apenas uma vez, quando é gerada.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Utilize um ficheiro UTF-8 com até 5.000 registos e um tamanho de %s ou inferior. Vírgula, ponto e vírgula e tabulação são suportados como delimitadores.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d registo não pode ser lido. Corrija-o no ficheiro e carregue-o novamente, ou ignore-o e continue.",
+    "other": "%d registos não podem ser lidos. Corrija-os no ficheiro e carregue-o novamente, ou ignore-os e continue."
+  },
+  "Could not be read: %s": "Não foi possível ler: %s",
+  "Rows that could not be read": "Linhas que não puderam ser lidas",
+  "Save the buyer number before entering purchases.": "Guarde o número do comprador antes de introduzir compras.",
+  "Skip Unreadable Records": "Ignorar registos ilegíveis",
+  "These records cannot be read:": "Estes registos não podem ser lidos:",
+  "This can take up to a minute.": "Isto pode demorar até um minuto."
 }

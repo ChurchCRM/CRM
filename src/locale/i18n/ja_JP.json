@@ -6491,7 +6491,6 @@
   "How the congregation is made up": "会衆の構成",
   "Insights": "インサイト",
   "Install ChurchCRM": "ChurchCRMをインストール",
-  "Installation Complete!": "インストール完了！",
   "Installation guide": "インストールガイド",
   "Integrity check failed": "整合性チェックに失敗しました",
   "Integrity check passed": "整合性チェックに合格しました",
@@ -6903,7 +6902,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "家族名を入力してその ID を検索するか、ID を直接入力してください。レコードを除外するには「skip」と入力してください。",
   "Unmatched Records": "一致しないレコード",
   "Update Preview": "プレビューを更新",
-  "Upload a UTF-8 CSV file up to 4 MB.": "最大 4 MB の UTF-8 CSV ファイルをアップロードしてください。",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "列見出しのあるエクスポートをアップロードしてください。次のステップで使用する列を選択します。",
   "Use Payment or Pledge as the record type.": "レコードの種類として支払いまたは誓約を使用してください。",
   "Use Yes or No for tax deductibility.": "税控除対象かどうかには「はい」または「いいえ」を使用してください。",
@@ -7695,7 +7693,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM はデータベースを読み取ることができませんでした。データベース名とユーザー権限をウェブホストに確認してください。",
   "ChurchCRM could not start": "ChurchCRM を開始できませんでした",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM を開始できませんでした。詳細は ChurchCRM ログにあります。",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM はまだインストール中です。1分後にこのページを再読み込みしてください。",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "クリーンなウェブアドレス (URL リライト: mod_rewrite、nginx または LiteSpeed)",
   "Coming from ChurchInfo?": "ChurchInfo からお越しですか？",
   "Configuration Error": "設定エラー",
@@ -7795,7 +7792,6 @@
   "Cannot delete a closed deposit": "閉じられた入金は削除できません",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "最初の行には列見出しが1つしかありません。列をカンマ、セミコロン、タブで区切ってから、ファイルをもう一度アップロードしてください。",
   "Undeposited payments left out": "未入金の支払いが除外されました",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "最大5,000件のレコード、サイズ4 MB以下のUTF-8ファイルを使用してください。区切り文字としてカンマ、セミコロン、タブがサポートされています。",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "other": "入金を含めるためにレポートの日付範囲を広げるか、レポートの日付を支払日に適用して含めてください。"
   },
@@ -7993,5 +7989,17 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "すでに ChurchCRM にあるレコードと同じ日付、金額、基金。",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "これらのレコードは、種類、家族、日付、金額、基金が既存または以前のレコードと一致するか、家族がすでに使用した小切手番号を繰り返しています。",
   "They are skipped unless you select them and update the preview.": "選択してプレビューを更新しない限り、これらはスキップされます。",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "復元に失敗しました：ファイルはSQLバックアップではありません。データベースは変更されていません。"
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "復元に失敗しました：ファイルはSQLバックアップではありません。データベースは変更されていません。",
+  "No API key": "APIキーがありません",
+  "The full key is shown only once, when it is generated.": "完全なキーは、生成時に一度だけ表示されます。",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "最大5,000件のレコードを含み、サイズが %s 以下の UTF-8 ファイルを使用してください。区切り文字としてカンマ、セミコロン、タブがサポートされています。",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "other": "%d 件のレコードを読み取れません。ファイルで修正して再度アップロードするか、スキップして続行してください。"
+  },
+  "Could not be read: %s": "読み取れませんでした: %s",
+  "Rows that could not be read": "読み取れなかった行",
+  "Save the buyer number before entering purchases.": "購入を入力する前に購入者番号を保存してください。",
+  "Skip Unreadable Records": "読み取れないレコードをスキップ",
+  "These records cannot be read:": "これらのレコードは読み取れません:",
+  "This can take up to a minute.": "最大で1分ほどかかる場合があります。"
 }

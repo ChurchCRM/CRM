@@ -6596,7 +6596,6 @@
   "How the congregation is made up": "Склад громади",
   "Insights": "Аналітика",
   "Install ChurchCRM": "Встановити ChurchCRM",
-  "Installation Complete!": "Встановлення завершено!",
   "Installation guide": "Посібник із встановлення",
   "Integrity check failed": "Перевірка цілісності не вдалася",
   "Integrity check passed": "Перевірка цілісності пройдена",
@@ -7008,7 +7007,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Введіть назву сім'ї, щоб знайти її ID, або введіть ID безпосередньо. Введіть «skip», щоб пропустити запис.",
   "Unmatched Records": "Незіставлені записи",
   "Update Preview": "Оновити попередній перегляд",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Завантажте файл CSV у кодуванні UTF-8 розміром до 4 МБ.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Завантажте експорт із заголовками стовпців. На наступному кроці ви виберете, які стовпці використовувати.",
   "Use Payment or Pledge as the record type.": "Використовуйте Платіж або Обіцянка як тип запису.",
   "Use Yes or No for tax deductibility.": "Для податкового вирахування використовуйте Так або Ні.",
@@ -7815,7 +7813,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM не зміг прочитати базу даних. Перевірте назву бази даних і дозволи користувача у свого хостинг-провайдера.",
   "ChurchCRM could not start": "ChurchCRM не зміг запуститися",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM не зміг запуститися. Подробиці є в журналі ChurchCRM.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM усе ще встановлюється. Перезавантажте цю сторінку за хвилину.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Чисті веб-адреси (перезапис URL: mod_rewrite, nginx або LiteSpeed)",
   "Coming from ChurchInfo?": "Ви прийшли з ChurchInfo?",
   "Configuration Error": "Помилка конфігурації",
@@ -7921,7 +7918,6 @@
   "Cannot delete a closed deposit": "Не можна видалити закритий депозит",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Перший рядок має лише один заголовок стовпця. Розділіть стовпці комами, крапками з комою або табуляцією, а потім завантажте файл знову.",
   "Undeposited payments left out": "Платежі без депозиту пропущено",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Використовуйте файл UTF-8 із кількістю записів до 5 000 і розміром 4 МБ або менше. Як роздільники підтримуються коми, крапки з комою і табуляція.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "few": "Розширте дати звіту, щоб включити депозит, або застосуйте дати звіту до дати платежу, щоб включити його.",
     "many": "Розширте дати звіту, щоб включити депозит, або застосуйте дати звіту до дати платежу, щоб включити його.",
@@ -8125,5 +8121,20 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "Та сама дата, сума і фонд, що й у запису, який уже є в ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Ці записи відповідають наявному або ранішому запису за типом, сім'єю, датою, сумою і фондом або повторюють номер чека, який сім'я вже використовувала.",
   "They are skipped unless you select them and update the preview.": "Вони пропускаються, якщо ви не виберете їх і не оновите попередній перегляд.",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "Відновлення не вдалося: файл не є резервною копією SQL. Базу даних не було змінено."
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Відновлення не вдалося: файл не є резервною копією SQL. Базу даних не було змінено.",
+  "No API key": "Немає ключа API",
+  "The full key is shown only once, when it is generated.": "Повний ключ показується лише один раз, під час його створення.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Використовуйте файл UTF-8, що містить не більше 5 000 записів і має розмір %s або менше. Як роздільники підтримуються кома, крапка з комою та табуляція.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d запис неможливо прочитати. Виправте його у файлі та завантажте файл знову або пропустіть його й продовжте.",
+    "few": "%d записи неможливо прочитати. Виправте їх у файлі та завантажте файл знову або пропустіть їх і продовжте.",
+    "many": "%d записів неможливо прочитати. Виправте їх у файлі та завантажте файл знову або пропустіть їх і продовжте.",
+    "other": "%d записів неможливо прочитати. Виправте їх у файлі та завантажте файл знову або пропустіть їх і продовжте."
+  },
+  "Could not be read: %s": "Не вдалося прочитати: %s",
+  "Rows that could not be read": "Рядки, які не вдалося прочитати",
+  "Save the buyer number before entering purchases.": "Збережіть номер покупця перед введенням покупок.",
+  "Skip Unreadable Records": "Пропустити нечитабельні записи",
+  "These records cannot be read:": "Ці записи неможливо прочитати:",
+  "This can take up to a minute.": "Це може зайняти до хвилини."
 }

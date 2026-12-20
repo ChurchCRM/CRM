@@ -1,26 +1,23 @@
 {
-  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:1171"
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": [
+    "src/admin/routes/finance-import.php:98"
   ],
-  "Bank Transfer": [
-    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:199",
-    "src/ChurchCRM/Service/AdvancedDepositService.php:280",
-    "src/ChurchCRM/Service/DepositReportService.php:85"
+  "Could not be read: %s": [
+    "src/admin/views/finance-import.php:467"
   ],
-  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": [
-    "src/ChurchCRM/Service/FinanceImportCsv.php:35"
+  "Rows that could not be read": [
+    "src/ChurchCRM/Service/ImportBatchService.php:292"
   ],
-  "Check Number / Transfer Reference": [
-    "src/templates/reports/deposit.html.twig:66",
-    "webpack/finance-deposit-editor.js:64"
+  "Save the buyer number before entering purchases.": [
+    "src/fundraiser/routes/paddle-num.php:285"
   ],
-  "Transfer Reference": [
-    "src/ChurchCRM/view/FinanceHistoryPresenter.php:161",
-    "src/finance/views/pledges/detail.php:122",
-    "src/finance/views/pledges/editor.php:157"
+  "Skip Unreadable Records": [
+    "src/admin/views/finance-import.php:488"
   ],
-  "Transfer reference must be 255 characters or fewer.": [
-    "src/ChurchCRM/Service/FinanceImportCsv.php:175",
-    "src/ChurchCRM/Service/PledgeWriter.php:321"
+  "These records cannot be read:": [
+    "src/admin/views/finance-import.php:134"
+  ],
+  "This can take up to a minute.": [
+    "webpack/demo-import.js:48"
   ]
 }

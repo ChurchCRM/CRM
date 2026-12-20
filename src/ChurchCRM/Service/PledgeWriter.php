@@ -120,19 +120,8 @@ final class PledgeWriter
                     throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
                 }
             }
-            $groupKey = $this->generateGroupKey($input, $con);
-            foreach ($input->funds as $fund) {
-                $rows[] = $this->insertRow($input, $fund, $groupKey, $con);
-            }
-            $this->audit->record(
-                self::auditAction($input->type, 'create'),
-                FinanceAuditService::ENTITY_PLEDGE_GROUP,
-                $groupKey,
-                null,
-                array_map([FinanceAuditService::class, 'snapshotRow'], $rows),
-                $this->actorPersonId,
-                $con
-            );
+            $groupKey = $this->generateGroupKeys([$input], $con)[0];
+            $rows = $this->insertGroup($input, $groupKey, $con);
 
             return $groupKey;
         });
@@ -148,6 +137,45 @@ final class PledgeWriter
         }
 
         return $groupKey;
+    }
+
+    /**
+     * Imported family gifts without check or authorization numbers, written together:
+     * recorded and audited, but they fire no hooks.
+     * The family, fund and group-key checks run once for the whole list.
+     *
+     * @param list<PledgeGroupInput> $inputs
+     * @return int the rows written
+     */
+    public function createHistorical(array $inputs): int
+    {
+        if ($inputs === []) {
+            return 0;
+        }
+        $this->validate(...$inputs);
+        $con = $this->connection();
+
+        return self::transactionRetryingDeadlock($con, function () use ($inputs, $con): int {
+            $familyIds = [];
+            foreach ($inputs as $input) {
+                // Typed numbers would need the database's collation to tell two keys of one batch apart.
+                if ($input->familyId === null || $input->personGiven || $input->checkNo !== null || $input->autId !== null) {
+                    throw new \InvalidArgumentException('A historical batch holds unnumbered family gifts only');
+                }
+                $familyIds[$input->familyId] = true;
+            }
+            $familyIds = array_keys($familyIds);
+            sort($familyIds);
+            if (FamilyQuery::create()->filterById($familyIds)->orderById()->lockForUpdate()->select(['Id'])->find($con)->count() !== count($familyIds)) {
+                throw new \UnexpectedValueException(gettext('Family not found'));
+            }
+            $rows = 0;
+            foreach ($this->generateGroupKeys($inputs, $con) as $i => $groupKey) {
+                $rows += count($this->insertGroup($inputs[$i], $groupKey, $con));
+            }
+
+            return $rows;
+        });
     }
 
     /**
@@ -309,33 +337,40 @@ final class PledgeWriter
     /**
      * @throws \UnexpectedValueException with a message for the user
      */
-    private function validate(PledgeGroupInput $input): void
+    private function validate(PledgeGroupInput ...$inputs): void
     {
-        if (!in_array($input->type, [Pledge::TYPE_PLEDGE, Pledge::TYPE_PAYMENT], true)) {
-            throw new \UnexpectedValueException(gettext("Type must be 'Pledge' or 'Payment'"));
+        $fundIds = [];
+        foreach ($inputs as $input) {
+            if (!in_array($input->type, [Pledge::TYPE_PLEDGE, Pledge::TYPE_PAYMENT], true)) {
+                throw new \UnexpectedValueException(gettext("Type must be 'Pledge' or 'Payment'"));
+            }
+            if ($input->type === Pledge::TYPE_PLEDGE && $input->depositId !== null) {
+                throw new \UnexpectedValueException(gettext('A pledge cannot be added to a deposit.'));
+            }
+            if ($input->method === 'TRANSFER' && mb_strlen($input->transferReference ?? '') > 255) {
+                throw new \UnexpectedValueException(gettext('Transfer reference must be 255 characters or fewer.'));
+            }
+            if (DateTimeUtils::parseIsoDate($input->date, 1) === '') {
+                throw new \UnexpectedValueException(gettext('Invalid Date'));
+            }
+            if ($input->funds === []) {
+                throw new \UnexpectedValueException(gettext('At least one fund must have a non-zero amount.'));
+            }
+            foreach ($input->funds as $fund) {
+                $fundIds[$fund['fundId']] = true;
+            }
         }
-        if ($input->type === Pledge::TYPE_PLEDGE && $input->depositId !== null) {
-            throw new \UnexpectedValueException(gettext('A pledge cannot be added to a deposit.'));
-        }
-        if ($input->method === 'TRANSFER' && mb_strlen($input->transferReference ?? '') > 255) {
-            throw new \UnexpectedValueException(gettext('Transfer reference must be 255 characters or fewer.'));
-        }
-        if (DateTimeUtils::parseIsoDate($input->date, 1) === '') {
-            throw new \UnexpectedValueException(gettext('Invalid Date'));
-        }
-        if ($input->funds === []) {
-            throw new \UnexpectedValueException(gettext('At least one fund must have a non-zero amount.'));
-        }
-        $fundIds = array_unique(array_column($input->funds, 'fundId'));
-        if (DonationFundQuery::create()->filterById($fundIds)->count() !== count($fundIds)) {
+        if (DonationFundQuery::create()->filterById(array_keys($fundIds))->count() !== count($fundIds)) {
             throw new \UnexpectedValueException(gettext('Must select a valid fund'));
         }
-        foreach ($input->funds as $fund) {
-            if ($fund['amount'] < 0.01 || $fund['amount'] > self::MAX_AMOUNT) {
-                throw new \UnexpectedValueException(sprintf(gettext('Each amount must be between %s and %s.'), '0.01', number_format(self::MAX_AMOUNT, 2)));
-            }
-            if ($fund['nonDeductible'] < 0 || round($fund['nonDeductible'], 2) > round($fund['amount'], 2)) {
-                throw new \UnexpectedValueException(gettext('The non-deductible amount must be between 0 and the fund amount.'));
+        foreach ($inputs as $input) {
+            foreach ($input->funds as $fund) {
+                if ($fund['amount'] < 0.01 || $fund['amount'] > self::MAX_AMOUNT) {
+                    throw new \UnexpectedValueException(sprintf(gettext('Each amount must be between %s and %s.'), '0.01', number_format(self::MAX_AMOUNT, 2)));
+                }
+                if ($fund['nonDeductible'] < 0 || round($fund['nonDeductible'], 2) > round($fund['amount'], 2)) {
+                    throw new \UnexpectedValueException(gettext('The non-deductible amount must be between 0 and the fund amount.'));
+                }
             }
         }
     }
@@ -454,11 +489,80 @@ final class PledgeWriter
             ->setImportBatchId($input->importBatchId);
     }
 
+    /** @return Pledge[] */
+    private function insertGroup(PledgeGroupInput $input, string $groupKey, ConnectionInterface $con): array
+    {
+        $rows = [];
+        foreach ($input->funds as $fund) {
+            $rows[] = $this->insertRow($input, $fund, $groupKey, $con);
+        }
+        $this->audit->record(
+            self::auditAction($input->type, 'create'),
+            FinanceAuditService::ENTITY_PLEDGE_GROUP,
+            $groupKey,
+            null,
+            array_map([FinanceAuditService::class, 'snapshotRow'], $rows),
+            $this->actorPersonId,
+            $con
+        );
+
+        return $rows;
+    }
+
     /**
-     * method|n|family|fund|date with the lowest n that no row and no audit entry uses:
-     * delete and edit act on every row with the key, and its history must belong to one group.
+     * method|n|family|fund|date with the lowest n that no row, no audit entry and no other
+     * input uses: delete and edit act on every row with the key, and its history must belong to one group.
+     *
+     * @param array<int, PledgeGroupInput> $inputs
+     * @return array<int, string> keyed like $inputs
      */
-    private function generateGroupKey(PledgeGroupInput $input, ConnectionInterface $con): string
+    private function generateGroupKeys(array $inputs, ConnectionInterface $con): array
+    {
+        $funds = array_values(array_unique(array_map(static fn (PledgeGroupInput $input): int => (int) $input->funds[0]['fundId'], $inputs)));
+        sort($funds);
+        // Concurrent creations for one fund queue on its row, and the locking reads
+        // below see what the one before committed, so no two groups share a key.
+        DonationFundQuery::create()->filterById($funds)->orderById()->lockForUpdate()->find($con);
+
+        $keys = [];
+        $taken = [];
+        $next = array_fill_keys(array_keys($inputs), 0);
+        $pending = array_keys($inputs);
+        while ($pending !== []) {
+            $candidates = [];
+            foreach ($pending as $i) {
+                do {
+                    $groupKey = self::groupKey($inputs[$i], $next[$i]++);
+                } while (isset($taken[$groupKey]));
+                $taken[$groupKey] = true;
+                $candidates[$groupKey] = $i;
+            }
+            $used = array_flip([
+                ...PledgeQuery::create()->filterByGroupKey(array_keys($candidates))->lockForUpdate()->select('GroupKey')->find($con)->getData(),
+                ...FinanceAuditQuery::create()
+                    ->filterByEntityType(FinanceAuditService::ENTITY_PLEDGE_GROUP)
+                    ->filterByEntityId(array_keys($candidates))
+                    ->lockForUpdate()
+                    ->select('EntityId')
+                    ->find($con)
+                    ->getData(),
+            ]);
+            $pending = [];
+            foreach ($candidates as $groupKey => $i) {
+                // For one candidate any match is that key: the database ignores case in a check number.
+                if (isset($used[$groupKey]) || ($used !== [] && count($candidates) === 1)) {
+                    $pending[] = $i;
+                } else {
+                    $keys[$i] = $groupKey;
+                }
+            }
+        }
+        ksort($keys);
+
+        return $keys;
+    }
+
+    private static function groupKey(PledgeGroupInput $input, int $n): string
     {
         $prefix = match ($input->method) {
             'TRANSFER'   => 'transfer',
@@ -467,25 +571,8 @@ final class PledgeWriter
             'CREDITCARD' => $input->autId !== null ? (string) $input->autId : 'credit',
             default      => 'cash',
         };
-        $family = $input->familyId === null ? '' : (string) $input->familyId;
-        $fund = (string) $input->funds[0]['fundId'];
 
-        // Concurrent creations for one fund queue on its row, and the locking reads
-        // below see what the one before committed, so no two groups share a key.
-        DonationFundQuery::create()->filterById((int) $fund)->lockForUpdate()->findOne($con);
-        $n = 0;
-        do {
-            $groupKey = implode('|', [$prefix, $n++, $family, $fund, $input->date]);
-        } while (
-            PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->exists($con)
-            || FinanceAuditQuery::create()
-                ->filterByEntityType(FinanceAuditService::ENTITY_PLEDGE_GROUP)
-                ->filterByEntityId($groupKey)
-                ->lockForUpdate()
-                ->exists($con)
-        );
-
-        return $groupKey;
+        return implode('|', [$prefix, $n, $input->familyId ?? '', $input->funds[0]['fundId'], $input->date]);
     }
 
     /**

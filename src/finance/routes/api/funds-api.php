@@ -250,10 +250,10 @@ $app->group('/api/funds', function (RouteCollectorProxy $group) use ($fundToArra
             return SlimUtils::renderSuccessJSON($response);
         } catch (DonationFundNotFoundException $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Donation fund not found'), [], 404);
-        } catch (\RuntimeException $e) {
+        } catch (\DomainException $e) {
             return SlimUtils::renderErrorJSON(
                 $response,
-                gettext('Cannot delete donation fund: it is still referenced by one or more pledges.'),
+                $e->getMessage(),
                 [],
                 409,
                 $e,

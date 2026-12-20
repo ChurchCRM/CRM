@@ -5,6 +5,7 @@ namespace ChurchCRM\Service;
 use ChurchCRM\Exceptions\DonationFundNotFoundException;
 use ChurchCRM\model\ChurchCRM\DonationFund;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
+use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Utils\InputUtils;
@@ -164,7 +165,7 @@ class DonationFundService
      *
      * @param int $id Fund ID
      * @throws \InvalidArgumentException if fund not found
-     * @throws \RuntimeException if fund has associated pledges
+     * @throws \DomainException if fund has associated pledges or fundraisers
      */
     public function deleteFund(int $id): void
     {
@@ -175,7 +176,11 @@ class DonationFundService
 
         $pledgeCount = PledgeQuery::create()->filterByFundId($id)->count();
         if ($pledgeCount > 0) {
-            throw new \RuntimeException("Cannot delete fund '{$fund->getName()}': it has {$pledgeCount} associated pledge(s).");
+            throw new \DomainException(gettext('Cannot delete donation fund: it is still referenced by one or more pledges.'));
+        }
+
+        if (FundRaiserQuery::create()->filterByFundId($id)->exists()) {
+            throw new \DomainException(sprintf(gettext('Still in use: %s.'), gettext('Fundraisers')));
         }
 
         $fund->delete();

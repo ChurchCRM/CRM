@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "मण्डली की संरचना कैसी है",
   "Insights": "अंतर्दृष्टि",
   "Install ChurchCRM": "ChurchCRM इंस्टॉल करें",
-  "Installation Complete!": "इंस्टॉल पूर्ण!",
   "Installation guide": "इंस्टॉल गाइड",
   "Integrity check failed": "अखंडता जाँच विफल",
   "Integrity check passed": "अखंडता जाँच सफल",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "किसी परिवार का आईडी खोजने के लिए उसका नाम टाइप करें, या आईडी सीधे दर्ज करें। किसी रिकॉर्ड को छोड़ने के लिए “skip” दर्ज करें।",
   "Unmatched Records": "बिना मिलान वाले रिकॉर्ड",
   "Update Preview": "पूर्वावलोकन अपडेट करें",
-  "Upload a UTF-8 CSV file up to 4 MB.": "4 MB तक की UTF-8 CSV फ़ाइल अपलोड करें।",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "कॉलम शीर्षकों वाला एक निर्यात अपलोड करें। अगले चरण में आप चुनेंगे कि किन कॉलम का उपयोग करना है।",
   "Use Payment or Pledge as the record type.": "रिकॉर्ड प्रकार के रूप में Payment या Pledge का उपयोग करें।",
   "Use Yes or No for tax deductibility.": "कर कटौती योग्यता के लिए Yes या No का उपयोग करें।",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM डेटाबेस नहीं पढ़ सका। अपने वेब होस्ट के साथ डेटाबेस का नाम और उपयोगकर्ता अनुमतियाँ जाँचें।",
   "ChurchCRM could not start": "ChurchCRM शुरू नहीं हो सका",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM शुरू नहीं हो सका। विवरण ChurchCRM लॉग में हैं।",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM अभी भी इंस्टॉल हो रहा है। एक मिनट में इस पृष्ठ को फिर से लोड करें।",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "साफ़ वेब पते (URL पुनर्लेखन: mod_rewrite, nginx या LiteSpeed)",
   "Coming from ChurchInfo?": "क्या आप ChurchInfo से आ रहे हैं?",
   "Configuration Error": "कॉन्फ़िगरेशन त्रुटि",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "बंद जमा को हटाया नहीं जा सकता",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "पहली पंक्ति में केवल एक स्तंभ शीर्षक है। स्तंभों को अल्पविराम, अर्धविराम या टैब से अलग करें, फिर फ़ाइल फिर से अपलोड करें।",
   "Undeposited payments left out": "जमा न किए गए भुगतान छोड़ दिए गए",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "UTF-8 फ़ाइल का उपयोग करें जिसमें अधिकतम 5,000 रिकॉर्ड हों और आकार 4 MB या उससे कम हो। अल्पविराम, अर्धविराम और टैब सीमांकक के रूप में समर्थित हैं।",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "जमा को शामिल करने के लिए रिपोर्ट की तिथियाँ बढ़ाएँ, या इसे शामिल करने के लिए रिपोर्ट की तिथियाँ भुगतान तिथि पर लागू करें।",
     "other": "जमा को शामिल करने के लिए रिपोर्ट की तिथियाँ बढ़ाएँ, या इसे शामिल करने के लिए रिपोर्ट की तिथियाँ भुगतान तिथि पर लागू करें।"
@@ -8037,5 +8033,18 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "ChurchCRM में पहले से मौजूद रिकॉर्ड जैसी ही तिथि, राशि और निधि।",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "ये रिकॉर्ड प्रकार, परिवार, तिथि, राशि और निधि के आधार पर किसी मौजूदा या पहले के रिकॉर्ड से मेल खाते हैं, या उस चेक नंबर को दोहराते हैं जिसे परिवार पहले ही उपयोग कर चुका है।",
   "They are skipped unless you select them and update the preview.": "इन्हें छोड़ दिया जाता है, जब तक आप इन्हें चुनकर पूर्वावलोकन अपडेट न करें।",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "पुनर्स्थापना विफल रही: फ़ाइल SQL बैकअप नहीं है। डेटाबेस में कोई परिवर्तन नहीं किया गया।"
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "पुनर्स्थापना विफल रही: फ़ाइल SQL बैकअप नहीं है। डेटाबेस में कोई परिवर्तन नहीं किया गया।",
+  "No API key": "कोई API कुंजी नहीं",
+  "The full key is shown only once, when it is generated.": "पूरी कुंजी केवल एक बार दिखाई जाती है, जब वह बनाई जाती है।",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "अधिकतम 5,000 रिकॉर्ड और %s या उससे कम आकार वाली UTF-8 फ़ाइल का उपयोग करें। अल्पविराम, अर्धविराम और टैब सीमांकक के रूप में समर्थित हैं।",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d रिकॉर्ड पढ़ा नहीं जा सकता। इसे फ़ाइल में ठीक करें और फिर से अपलोड करें, या इसे छोड़कर जारी रखें।",
+    "other": "%d रिकॉर्ड पढ़े नहीं जा सकते। इन्हें फ़ाइल में ठीक करें और फिर से अपलोड करें, या इन्हें छोड़कर जारी रखें।"
+  },
+  "Could not be read: %s": "पढ़ा नहीं जा सका: %s",
+  "Rows that could not be read": "पंक्तियाँ जो पढ़ी नहीं जा सकीं",
+  "Save the buyer number before entering purchases.": "खरीद दर्ज करने से पहले खरीदार नंबर सहेजें।",
+  "Skip Unreadable Records": "अपठनीय रिकॉर्ड छोड़ें",
+  "These records cannot be read:": "ये रिकॉर्ड पढ़े नहीं जा सकते:",
+  "This can take up to a minute.": "इसमें एक मिनट तक का समय लग सकता है।"
 }
