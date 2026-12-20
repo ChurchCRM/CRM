@@ -8037,5 +8037,7 @@
   "Payments you chose to import with a check number the family already used": "ቤተሰቡ አስቀድሞ የተጠቀመበትን የቼክ ቁጥር በመጠቀም ለማስገባት የመረጧቸው ክፍያዎች",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "እነዚህ መዝገቦች በዓይነት፣ ቤተሰብ፣ ቀን፣ መጠን እና ፈንድ ከነባር ወይም ከቀድሞ መዝገብ ጋር ይዛመዳሉ፣ ወይም ቤተሰቡ አስቀድሞ የተጠቀመበትን የቼክ ቁጥር ይደግማሉ።",
   "They are skipped unless you select them and update the preview.": "እነሱን መርጠው ቅድመ እይታውን ካላዘመኑ ይዘለላሉ።",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "መመለስ አልተሳካም፦ ፋይሉ SQL ምትኬ አይደለም። ዳታቤዙ አልተለወጠም።"
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "መመለስ አልተሳካም፦ ፋይሉ SQL ምትኬ አይደለም። ዳታቤዙ አልተለወጠም።",
+  "No API key": "ምንም API ቁልፍ የለም",
+  "The full key is shown only once, when it is generated.": "ሙሉው ቁልፍ የሚታየው አንድ ጊዜ ብቻ ነው፣ ሲፈጠር።"
 }
