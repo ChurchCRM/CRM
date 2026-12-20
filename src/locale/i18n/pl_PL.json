@@ -8080,5 +8080,16 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Przywracanie nie powiodło się: plik nie jest kopią zapasową SQL. Baza danych nie została zmieniona.",
   "No API key": "Brak klucza API",
   "The full key is shown only once, when it is generated.": "Pełny klucz jest wyświetlany tylko raz, w momencie jego wygenerowania.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Użyj pliku UTF-8 z maksymalnie 5 000 rekordami i rozmiarem %s lub mniejszym. Jako separatory obsługiwane są przecinek, średnik i tabulator."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Użyj pliku UTF-8 z maksymalnie 5 000 rekordami i rozmiarem %s lub mniejszym. Jako separatory obsługiwane są przecinek, średnik i tabulator.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d rekord nie może zostać odczytany. Popraw go w pliku i prześlij plik ponownie albo pomiń go i kontynuuj.",
+    "few": "%d rekordy nie mogą zostać odczytane. Popraw je w pliku i prześlij plik ponownie albo pomiń je i kontynuuj.",
+    "other": "%d rekordów nie może zostać odczytanych. Popraw je w pliku i prześlij plik ponownie albo pomiń je i kontynuuj."
+  },
+  "Could not be read: %s": "Nie można odczytać: %s",
+  "Rows that could not be read": "Wiersze, których nie można było odczytać",
+  "Save the buyer number before entering purchases.": "Zapisz numer nabywcy przed wprowadzeniem zakupów.",
+  "Skip Unreadable Records": "Pomiń nieczytelne rekordy",
+  "These records cannot be read:": "Tych rekordów nie można odczytać:",
+  "This can take up to a minute.": "Może to potrwać do minuty."
 }

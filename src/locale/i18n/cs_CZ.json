@@ -8080,5 +8080,16 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Obnovení se nezdařilo: soubor není zálohou SQL. Databáze nebyla změněna.",
   "No API key": "Žádný klíč API",
   "The full key is shown only once, when it is generated.": "Úplný klíč se zobrazí pouze jednou, při jeho vygenerování.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Použijte soubor UTF-8 s nejvýše 5 000 záznamy a velikostí %s nebo menší. Jako oddělovače jsou podporovány čárka, středník a tabulátor."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Použijte soubor UTF-8 s nejvýše 5 000 záznamy a velikostí %s nebo menší. Jako oddělovače jsou podporovány čárka, středník a tabulátor.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d záznam nelze přečíst. Opravte jej v souboru a nahrajte soubor znovu, nebo jej přeskočte a pokračujte.",
+    "few": "%d záznamy nelze přečíst. Opravte je v souboru a nahrajte soubor znovu, nebo je přeskočte a pokračujte.",
+    "other": "%d záznamů nelze přečíst. Opravte je v souboru a nahrajte soubor znovu, nebo je přeskočte a pokračujte."
+  },
+  "Could not be read: %s": "Nelze přečíst: %s",
+  "Rows that could not be read": "Řádky, které nelze přečíst",
+  "Save the buyer number before entering purchases.": "Před zadáním nákupů uložte číslo kupujícího.",
+  "Skip Unreadable Records": "Přeskočit nečitelné záznamy",
+  "These records cannot be read:": "Tyto záznamy nelze přečíst:",
+  "This can take up to a minute.": "Může to trvat až minutu."
 }

@@ -8080,5 +8080,16 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Obnavljanje nije uspjelo: datoteka nije SQL sigurnosna kopija. Baza podataka nije promijenjena.",
   "No API key": "Nema API ključa",
   "The full key is shown only once, when it is generated.": "Puni ključ prikazuje se samo jednom, prilikom generiranja.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Koristite UTF-8 datoteku s najviše 5.000 zapisa i veličinom od %s ili manjom. Zarez, točka-zarez i tabulator podržani su kao razdjelnici."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Koristite UTF-8 datoteku s najviše 5.000 zapisa i veličinom od %s ili manjom. Zarez, točka-zarez i tabulator podržani su kao razdjelnici.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d zapis nije moguće pročitati. Ispravite ga u datoteci i ponovno je prenesite, ili ga preskočite i nastavite.",
+    "few": "%d zapisa nije moguće pročitati. Ispravite ih u datoteci i ponovno je prenesite, ili ih preskočite i nastavite.",
+    "other": "%d zapisa nije moguće pročitati. Ispravite ih u datoteci i ponovno je prenesite, ili ih preskočite i nastavite."
+  },
+  "Could not be read: %s": "Nije moguće pročitati: %s",
+  "Rows that could not be read": "Retci koji se nisu mogli pročitati",
+  "Save the buyer number before entering purchases.": "Spremite broj kupca prije unosa kupnji.",
+  "Skip Unreadable Records": "Preskoči nečitljive zapise",
+  "These records cannot be read:": "Ove zapise nije moguće pročitati:",
+  "This can take up to a minute.": "To može potrajati do minute."
 }

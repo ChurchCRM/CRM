@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Geri yükleme başarısız oldu: dosya bir SQL yedeği değil. Veritabanı değiştirilmedi.",
   "No API key": "API anahtarı yok",
   "The full key is shown only once, when it is generated.": "Anahtarın tamamı yalnızca oluşturulduğunda bir kez gösterilir.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "En fazla 5.000 kayıt içeren ve boyutu %s veya daha küçük olan bir UTF-8 dosyası kullanın. Virgül, noktalı virgül ve sekme ayırıcı olarak desteklenir."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "En fazla 5.000 kayıt içeren ve boyutu %s veya daha küçük olan bir UTF-8 dosyası kullanın. Virgül, noktalı virgül ve sekme ayırıcı olarak desteklenir.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d kayıt okunamıyor. Dosyada düzeltip yeniden yükleyin ya da atlayıp devam edin.",
+    "other": "%d kayıt okunamıyor. Dosyada düzeltip yeniden yükleyin ya da atlayıp devam edin."
+  },
+  "Could not be read: %s": "Okunamadı: %s",
+  "Rows that could not be read": "Okunamayan satırlar",
+  "Save the buyer number before entering purchases.": "Satın alımları girmeden önce alıcı numarasını kaydedin.",
+  "Skip Unreadable Records": "Okunamayan Kayıtları Atla",
+  "These records cannot be read:": "Bu kayıtlar okunamıyor:",
+  "This can take up to a minute.": "Bu işlem bir dakika kadar sürebilir."
 }

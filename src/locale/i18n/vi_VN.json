@@ -7992,5 +7992,14 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Khôi phục thất bại: tệp không phải là bản sao lưu SQL. Cơ sở dữ liệu không bị thay đổi.",
   "No API key": "Không có khóa API",
   "The full key is shown only once, when it is generated.": "Khóa đầy đủ chỉ được hiển thị một lần, khi nó được tạo.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Sử dụng tệp UTF-8 có tối đa 5.000 bản ghi và kích thước %s trở xuống. Dấu phẩy, dấu chấm phẩy và tab được hỗ trợ làm dấu phân cách."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Sử dụng tệp UTF-8 có tối đa 5.000 bản ghi và kích thước %s trở xuống. Dấu phẩy, dấu chấm phẩy và tab được hỗ trợ làm dấu phân cách.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "other": "%d bản ghi không thể đọc được. Hãy sửa trong tệp và tải lên lại, hoặc bỏ qua và tiếp tục."
+  },
+  "Could not be read: %s": "Không thể đọc: %s",
+  "Rows that could not be read": "Các hàng không thể đọc được",
+  "Save the buyer number before entering purchases.": "Lưu số người mua trước khi nhập các giao dịch mua.",
+  "Skip Unreadable Records": "Bỏ qua bản ghi không đọc được",
+  "These records cannot be read:": "Các bản ghi này không thể đọc được:",
+  "This can take up to a minute.": "Việc này có thể mất tới một phút."
 }

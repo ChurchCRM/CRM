@@ -7992,5 +7992,14 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "還原失敗：該檔案不是 SQL 備份。資料庫未被更改。",
   "No API key": "無 API 金鑰",
   "The full key is shown only once, when it is generated.": "完整金鑰僅在產生時顯示一次。",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "使用最多包含 5,000 筆記錄且大小為 %s 或更小的 UTF-8 檔案。支援逗號、分號和定位字元作為分隔符。"
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "使用最多包含 5,000 筆記錄且大小為 %s 或更小的 UTF-8 檔案。支援逗號、分號和定位字元作為分隔符。",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "other": "無法讀取 %d 筆記錄。請在檔案中修正後重新上傳，或略過並繼續。"
+  },
+  "Could not be read: %s": "無法讀取：%s",
+  "Rows that could not be read": "無法讀取的列",
+  "Save the buyer number before entering purchases.": "在輸入購買記錄之前，請儲存買家編號。",
+  "Skip Unreadable Records": "略過無法讀取的記錄",
+  "These records cannot be read:": "以下記錄無法讀取：",
+  "This can take up to a minute.": "這可能需要最多一分鐘。"
 }

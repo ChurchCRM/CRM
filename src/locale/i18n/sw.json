@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Kurejesha kumeshindikana: faili si nakala rudufu ya SQL. Hifadhidata haikubadilishwa.",
   "No API key": "Hakuna ufunguo wa API",
   "The full key is shown only once, when it is generated.": "Ufunguo kamili huonyeshwa mara moja tu, unapotengenezwa.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Tumia faili ya UTF-8 yenye rekodi zisizozidi 5,000 na ukubwa wa %s au chini ya hapo. Koma, nukta mkato na tab zinakubalika kama vitenganishi."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Tumia faili ya UTF-8 yenye rekodi zisizozidi 5,000 na ukubwa wa %s au chini ya hapo. Koma, nukta mkato na tab zinakubalika kama vitenganishi.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "Rekodi %d haiwezi kusomwa. Irekebishe kwenye faili na uipakie tena, au iruke na uendelee.",
+    "other": "Rekodi %d haziwezi kusomwa. Zirekebishe kwenye faili na uipakie tena, au ziruke na uendelee."
+  },
+  "Could not be read: %s": "Haikuweza kusomwa: %s",
+  "Rows that could not be read": "Safu ambazo hazikuweza kusomwa",
+  "Save the buyer number before entering purchases.": "Hifadhi nambari ya mnunuzi kabla ya kuingiza manunuzi.",
+  "Skip Unreadable Records": "Ruka Rekodi Zisizosomwa",
+  "These records cannot be read:": "Rekodi hizi haziwezi kusomwa:",
+  "This can take up to a minute.": "Hii inaweza kuchukua hadi dakika moja."
 }

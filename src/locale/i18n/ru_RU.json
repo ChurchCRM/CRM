@@ -8124,5 +8124,17 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Восстановление не удалось: файл не является резервной копией SQL. База данных не была изменена.",
   "No API key": "Нет API-ключа",
   "The full key is shown only once, when it is generated.": "Полный ключ показывается только один раз, при его создании.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Используйте файл UTF-8, содержащий не более 5 000 записей и имеющий размер %s или меньше. В качестве разделителей поддерживаются запятая, точка с запятой и табуляция."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Используйте файл UTF-8, содержащий не более 5 000 записей и имеющий размер %s или меньше. В качестве разделителей поддерживаются запятая, точка с запятой и табуляция.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d запись не может быть прочитана. Исправьте её в файле и загрузите его снова или пропустите её и продолжите.",
+    "few": "%d записи не могут быть прочитаны. Исправьте их в файле и загрузите его снова или пропустите их и продолжите.",
+    "many": "%d записей не могут быть прочитаны. Исправьте их в файле и загрузите его снова или пропустите их и продолжите.",
+    "other": "%d записей не могут быть прочитаны. Исправьте их в файле и загрузите его снова или пропустите их и продолжите."
+  },
+  "Could not be read: %s": "Не удалось прочитать: %s",
+  "Rows that could not be read": "Строки, которые не удалось прочитать",
+  "Save the buyer number before entering purchases.": "Сохраните номер покупателя перед вводом покупок.",
+  "Skip Unreadable Records": "Пропустить нечитаемые записи",
+  "These records cannot be read:": "Эти записи не могут быть прочитаны:",
+  "This can take up to a minute.": "Это может занять до минуты."
 }

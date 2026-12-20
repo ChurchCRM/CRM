@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Gjenoppretting mislyktes: filen er ikke en SQL-sikkerhetskopi. Databasen ble ikke endret.",
   "No API key": "Ingen API-nøkkel",
   "The full key is shown only once, when it is generated.": "Den fullstendige nøkkelen vises bare én gang, når den genereres.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Bruk en UTF-8-fil med opptil 5 000 poster og en størrelse på %s eller mindre. Komma, semikolon og tabulator støttes som skilletegn."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Bruk en UTF-8-fil med opptil 5 000 poster og en størrelse på %s eller mindre. Komma, semikolon og tabulator støttes som skilletegn.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d post kan ikke leses. Rett den i filen og last den opp igjen, eller hopp over den og fortsett.",
+    "other": "%d poster kan ikke leses. Rett dem i filen og last den opp igjen, eller hopp over dem og fortsett."
+  },
+  "Could not be read: %s": "Kunne ikke leses: %s",
+  "Rows that could not be read": "Rader som ikke kunne leses",
+  "Save the buyer number before entering purchases.": "Lagre kjøpernummeret før du legger inn kjøp.",
+  "Skip Unreadable Records": "Hopp over uleselige poster",
+  "These records cannot be read:": "Disse postene kan ikke leses:",
+  "This can take up to a minute.": "Dette kan ta opptil ett minutt."
 }

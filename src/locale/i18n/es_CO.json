@@ -8080,5 +8080,16 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Error en la restauración: el archivo no es un respaldo SQL. La base de datos no se modificó.",
   "No API key": "Sin clave API",
   "The full key is shown only once, when it is generated.": "La clave completa se muestra solo una vez, cuando se genera.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Utilice un archivo UTF-8 con hasta 5.000 registros y un tamaño de %s o menos. Se admiten como delimitadores la coma, el punto y coma y el tabulador."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Utilice un archivo UTF-8 con hasta 5.000 registros y un tamaño de %s o menos. Se admiten como delimitadores la coma, el punto y coma y el tabulador.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d registro no se puede leer. Corríjalo en el archivo y vuelva a subirlo, u omítalo y continúe.",
+    "many": "%d registros no se pueden leer. Corríjalos en el archivo y vuelva a subirlo, u omítalos y continúe.",
+    "other": "%d registros no se pueden leer. Corríjalos en el archivo y vuelva a subirlo, u omítalos y continúe."
+  },
+  "Could not be read: %s": "No se pudo leer: %s",
+  "Rows that could not be read": "Filas que no se pudieron leer",
+  "Save the buyer number before entering purchases.": "Guarde el número de comprador antes de introducir las compras.",
+  "Skip Unreadable Records": "Omitir registros ilegibles",
+  "These records cannot be read:": "Estos registros no se pueden leer:",
+  "This can take up to a minute.": "Esto puede tardar hasta un minuto."
 }

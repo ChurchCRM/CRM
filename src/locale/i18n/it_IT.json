@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Ripristino non riuscito: il file non è un backup SQL. Il database non è stato modificato.",
   "No API key": "Nessuna chiave API",
   "The full key is shown only once, when it is generated.": "La chiave completa viene mostrata una sola volta, al momento della generazione.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Utilizzare un file UTF-8 con al massimo 5.000 record e una dimensione di %s o inferiore. Come delimitatori sono supportati virgola, punto e virgola e tabulazione."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Utilizzare un file UTF-8 con al massimo 5.000 record e una dimensione di %s o inferiore. Come delimitatori sono supportati virgola, punto e virgola e tabulazione.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d record non può essere letto. Correggerlo nel file e caricarlo di nuovo, oppure saltarlo e continuare.",
+    "other": "%d record non possono essere letti. Correggerli nel file e caricarlo di nuovo, oppure saltarli e continuare."
+  },
+  "Could not be read: %s": "Impossibile leggere: %s",
+  "Rows that could not be read": "Righe che non è stato possibile leggere",
+  "Save the buyer number before entering purchases.": "Salvare il numero dell'acquirente prima di inserire gli acquisti.",
+  "Skip Unreadable Records": "Salta record illeggibili",
+  "These records cannot be read:": "Questi record non possono essere letti:",
+  "This can take up to a minute.": "L'operazione può richiedere fino a un minuto."
 }

@@ -7992,5 +7992,14 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "การกู้คืนล้มเหลว: ไฟล์ไม่ใช่ไฟล์สำรอง SQL ฐานข้อมูลไม่ถูกเปลี่ยนแปลง",
   "No API key": "ไม่มีคีย์ API",
   "The full key is shown only once, when it is generated.": "คีย์แบบเต็มจะแสดงเพียงครั้งเดียวเมื่อสร้างขึ้น",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "ใช้ไฟล์ UTF-8 ที่มีระเบียนสูงสุด 5,000 รายการและขนาด %s หรือน้อยกว่า รองรับเครื่องหมายจุลภาค อัฒภาค และแท็บเป็นตัวคั่น"
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "ใช้ไฟล์ UTF-8 ที่มีระเบียนสูงสุด 5,000 รายการและขนาด %s หรือน้อยกว่า รองรับเครื่องหมายจุลภาค อัฒภาค และแท็บเป็นตัวคั่น",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "other": "ไม่สามารถอ่าน %d รายการได้ แก้ไขในไฟล์แล้วอัปโหลดอีกครั้ง หรือข้ามไปและดำเนินการต่อ"
+  },
+  "Could not be read: %s": "ไม่สามารถอ่านได้: %s",
+  "Rows that could not be read": "แถวที่ไม่สามารถอ่านได้",
+  "Save the buyer number before entering purchases.": "บันทึกหมายเลขผู้ซื้อก่อนป้อนรายการซื้อ",
+  "Skip Unreadable Records": "ข้ามรายการที่อ่านไม่ได้",
+  "These records cannot be read:": "รายการเหล่านี้ไม่สามารถอ่านได้:",
+  "This can take up to a minute.": "อาจใช้เวลาถึงหนึ่งนาที"
 }

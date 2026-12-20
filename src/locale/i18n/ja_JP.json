@@ -7992,5 +7992,14 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "復元に失敗しました：ファイルはSQLバックアップではありません。データベースは変更されていません。",
   "No API key": "APIキーがありません",
   "The full key is shown only once, when it is generated.": "完全なキーは、生成時に一度だけ表示されます。",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "最大5,000件のレコードを含み、サイズが %s 以下の UTF-8 ファイルを使用してください。区切り文字としてカンマ、セミコロン、タブがサポートされています。"
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "最大5,000件のレコードを含み、サイズが %s 以下の UTF-8 ファイルを使用してください。区切り文字としてカンマ、セミコロン、タブがサポートされています。",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "other": "%d 件のレコードを読み取れません。ファイルで修正して再度アップロードするか、スキップして続行してください。"
+  },
+  "Could not be read: %s": "読み取れませんでした: %s",
+  "Rows that could not be read": "読み取れなかった行",
+  "Save the buyer number before entering purchases.": "購入を入力する前に購入者番号を保存してください。",
+  "Skip Unreadable Records": "読み取れないレコードをスキップ",
+  "These records cannot be read:": "これらのレコードは読み取れません:",
+  "This can take up to a minute.": "最大で1分ほどかかる場合があります。"
 }

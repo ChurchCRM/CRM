@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "पुनर्स्थापना विफल रही: फ़ाइल SQL बैकअप नहीं है। डेटाबेस में कोई परिवर्तन नहीं किया गया।",
   "No API key": "कोई API कुंजी नहीं",
   "The full key is shown only once, when it is generated.": "पूरी कुंजी केवल एक बार दिखाई जाती है, जब वह बनाई जाती है।",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "अधिकतम 5,000 रिकॉर्ड और %s या उससे कम आकार वाली UTF-8 फ़ाइल का उपयोग करें। अल्पविराम, अर्धविराम और टैब सीमांकक के रूप में समर्थित हैं।"
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "अधिकतम 5,000 रिकॉर्ड और %s या उससे कम आकार वाली UTF-8 फ़ाइल का उपयोग करें। अल्पविराम, अर्धविराम और टैब सीमांकक के रूप में समर्थित हैं।",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d रिकॉर्ड पढ़ा नहीं जा सकता। इसे फ़ाइल में ठीक करें और फिर से अपलोड करें, या इसे छोड़कर जारी रखें।",
+    "other": "%d रिकॉर्ड पढ़े नहीं जा सकते। इन्हें फ़ाइल में ठीक करें और फिर से अपलोड करें, या इन्हें छोड़कर जारी रखें।"
+  },
+  "Could not be read: %s": "पढ़ा नहीं जा सका: %s",
+  "Rows that could not be read": "पंक्तियाँ जो पढ़ी नहीं जा सकीं",
+  "Save the buyer number before entering purchases.": "खरीद दर्ज करने से पहले खरीदार नंबर सहेजें।",
+  "Skip Unreadable Records": "अपठनीय रिकॉर्ड छोड़ें",
+  "These records cannot be read:": "ये रिकॉर्ड पढ़े नहीं जा सकते:",
+  "This can take up to a minute.": "इसमें एक मिनट तक का समय लग सकता है।"
 }
