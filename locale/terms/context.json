@@ -1,8 +1,5 @@
 {
-  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": [
-    "src/admin/views/finance-import.php:392"
-  ],
-  "They are skipped unless you select them and update the preview.": [
-    "src/admin/views/finance-import.php:392"
+  "Restore failed: the file is not a SQL backup. The database was not changed.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:373"
   ]
 }
