@@ -164,6 +164,7 @@ final class PledgeWriter
                 if ($input->familyId === null || $input->personGiven || $input->checkNo !== null || $input->autId !== null) {
                     throw new \InvalidArgumentException('A historical batch holds unnumbered family gifts only');
                 }
+                $input->personId = null;
                 $familyIds[$input->familyId] = true;
             }
             $familyIds = array_keys($familyIds);
