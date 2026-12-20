@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Exceptions\ImportRowsInvalidException;
 use ChurchCRM\Utils\CsvDelimiter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -123,7 +124,7 @@ final class FinanceImportCsv
         ];
     }
 
-    public static function map(array $csv, string $mode, array $mapping, string $dateOrder = 'iso', string $decimal = '.'): array
+    public static function map(array $csv, string $mode, array $mapping, string $dateOrder = 'iso', string $decimal = '.', bool $skipInvalid = false): array
     {
         if (!isset(self::dateOrders()[$dateOrder])) {
             throw new InvalidArgumentException(gettext('Choose the date order used in your export.'));
@@ -144,6 +145,7 @@ final class FinanceImportCsv
         }
 
         $records = [];
+        $errors = [];
         foreach ($csv['rows'] as $number => $row) {
             $value = static fn (string $key): string => isset($mapping[$key]) ? $row[$mapping[$key]] : '';
             try {
@@ -196,8 +198,17 @@ final class FinanceImportCsv
                     'skip' => null,
                 ];
             } catch (InvalidArgumentException $error) {
-                throw self::rowError($number, $error->getMessage());
+                $errors[$number] = self::rowError($number, $error->getMessage())->getMessage();
+                $records[$number] = [
+                    'type' => $mode === 'both' ? '' : $mode, 'date' => null, 'end' => null, 'cents' => 0, 'check' => null,
+                    'method' => null, 'deductible' => true, 'schedule' => null,
+                    'fund' => $value('fund'), 'family' => $value('family'), 'note' => '',
+                    'skip' => 'invalid', 'error' => $error->getMessage(),
+                ];
             }
+        }
+        if ($errors !== [] && !$skipInvalid) {
+            throw new ImportRowsInvalidException($errors);
         }
 
         return $records;

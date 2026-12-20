@@ -289,6 +289,7 @@ final class ImportBatchService
             'includedDuplicateCheck' => gettext('Payments you chose to import with a check number the family already used'),
             'refundGift' => gettext('Refunds and negative amounts'),
             'zeroGift' => gettext('Gifts with a zero amount'),
+            'invalidRow' => gettext('Rows that could not be read'),
             'unmatchedPerson' => gettext('Rows that matched no person in ChurchCRM'),
             'unresolvedGroup' => gettext('Rows with no group to add the person to'),
             'existingMembership' => gettext('Group memberships already in ChurchCRM'),

@@ -127,6 +127,16 @@ $revision = $draft['revision'] ?? '';
                         <?php endif; ?>
                         <?php break;
                     case 3: ?>
+                        <?php if (!empty($draft['rowErrors'])): ?>
+                            <div class="alert alert-warning" id="finance-row-errors">
+                                <p class="mb-2"><?= gettext('These records cannot be read:') ?></p>
+                                <ul class="mb-0">
+                                    <?php foreach ($draft['rowErrors'] as $rowError): ?>
+                                        <li><?= $escape($rowError) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
                         <p><strong id="finance-import-source-name"><?= $escape(ImportSourceProfiles::options()[$importSource]) ?></strong></p>
                         <p><?= gettext('Check where each column will go in ChurchCRM. You can change any match for this import.') ?></p>
                         <div class="row mb-3">
@@ -452,6 +462,7 @@ $revision = $draft['revision'] ?? '';
                                             'duplicateCheck' => gettext('Check number already used by the family'),
                                             'refund' => gettext('Refund or negative amount'),
                                             'zero' => gettext('Zero amount'),
+                                            'invalid' => sprintf(gettext('Could not be read: %s'), $escape($result['invalidReasons'][$number] ?? '')),
                                             'refused' => gettext('The file was refused'),
                                             default => gettext('No family selected'),
                                         }) ?></li>
@@ -471,8 +482,11 @@ $revision = $draft['revision'] ?? '';
                             <button type="submit" name="action" value="back" class="btn btn-outline-secondary" formnovalidate><?= gettext('Back') ?></button>
                             <button type="submit" name="action" value="cancel" class="btn btn-ghost-secondary" formnovalidate><?= gettext('Cancel') ?></button>
                         <?php endif; ?>
+                        <?php if ($step === 3 && !empty($draft['rowErrors'])): ?>
+                            <button type="submit" name="action" value="skip-invalid" class="btn btn-outline-warning ms-auto"><?= gettext('Skip Unreadable Records') ?></button>
+                        <?php endif; ?>
                         <?php if ($step < 6): ?>
-                            <button type="submit" name="action" value="next" class="btn btn-primary ms-auto"><?= gettext('Continue') ?></button>
+                            <button type="submit" name="action" value="next" class="btn btn-primary <?= $step === 3 && !empty($draft['rowErrors']) ? '' : 'ms-auto' ?>"><?= gettext('Continue') ?></button>
                         <?php endif; ?>
                     </div>
                     </form>

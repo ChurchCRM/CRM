@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Exceptions\ImportRowsInvalidException;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\Service\FinanceImportCsv;
 use ChurchCRM\Service\FinanceImportService;
@@ -74,7 +75,7 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             $draft['filename'] = (string) $file->getClientFilename();
                         }
                         if (!$reuseFile || $source !== $previousSource) {
-                            unset($draft['mapping'], $draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
+                            unset($draft['mapping'], $draft['rowErrors'], $draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
                         }
                         $draft['source'] = $source;
                         $draft['step'] = 3;
@@ -83,7 +84,13 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft['mapping'] = (array) ($body['mapping'] ?? []);
                         $draft['dateOrder'] = is_string($body['dateOrder'] ?? null) ? $body['dateOrder'] : '';
                         $draft['decimal'] = is_string($body['decimal'] ?? null) ? $body['decimal'] : '';
-                        $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal']);
+                        unset($draft['rowErrors']);
+                        try {
+                            $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $action === 'skip-invalid');
+                        } catch (ImportRowsInvalidException $error) {
+                            $draft['rowErrors'] = $error->errors;
+                            throw new InvalidArgumentException(sprintf(ngettext('%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.', '%d records cannot be read. Fix them in the file and upload it again, or skip them and continue.', count($error->errors)), count($error->errors)));
+                        }
                         $draft['matchDetails'] = $service->matchFamilies($draft['records'], $service->families());
                         $draft['matches'] = array_map(static fn (array $match): ?int => $match['id'], $draft['matchDetails']);
                         unset($draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
