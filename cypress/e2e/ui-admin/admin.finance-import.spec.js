@@ -139,7 +139,8 @@ describe("Admin finance CSV import", () => {
         upload(payments);
         cy.get("#finance-map-family").select("14");
         submit();
-        cy.get('[role="alert"]').should("contain.text", "the selected date order");
+        cy.get('[role="alert"]').should("contain.text", "1 record cannot be read");
+        cy.get("#finance-row-errors").should("contain.text", "CSV record 2").and("contain.text", "the selected date order");
         cy.get("#finance-date-order").select("mdy");
         submit();
 
