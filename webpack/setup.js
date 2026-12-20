@@ -754,6 +754,7 @@ window.moment = moment;
     if (!form) return;
 
     document.getElementById("LOCALE").addEventListener("change", () => {
+      document.getElementById("DB_PASSWORD").disabled = true;
       form.submit();
     });
 

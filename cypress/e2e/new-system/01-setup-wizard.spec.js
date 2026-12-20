@@ -540,7 +540,11 @@ describe('01 - Setup Wizard', () => {
             cy.get('#ROOT_PATH').clear().type('/crm');
 
             cy.get('#LOCALE').should('have.value', 'en_US').select('pt_BR');
-            cy.wait('@setupLanguage').its('response.headers.cache-control').should('include', 'no-store');
+            cy.wait('@setupLanguage').then(({ request, response }) => {
+                expect(request.body).not.to.include('DB_PASSWORD');
+                expect(response.headers['cache-control']).to.include('no-store');
+                expect(response.body).not.to.include(typedPassword);
+            });
             cy.title().should('include', 'Configuração');
             cy.contains('h1', 'Instalar o ChurchCRM').should('be.visible');
             cy.contains('#submit-setup', 'Instalar o ChurchCRM').should('be.visible');
@@ -549,7 +553,8 @@ describe('01 - Setup Wizard', () => {
             cy.get('#DB_SERVER_PORT').should('have.value', '3307');
             cy.get('#DB_NAME').should('have.value', dbConfig.name);
             cy.get('#DB_USER').should('have.value', dbConfig.user);
-            cy.get('#DB_PASSWORD').should('have.value', typedPassword);
+            cy.get('#DB_PASSWORD').should('have.value', '');
+            cy.get('#DB_PASSWORD').type(typedPassword, { log: false, parseSpecialCharSequences: false });
             cy.get('#URL').should('be.visible').and('have.value', 'https://example.org/crm/');
             cy.get('#ROOT_PATH').should('have.value', '/crm');
             cy.get('#setup-url-display').should('have.text', 'https://example.org/crm/');
