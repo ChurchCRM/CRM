@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Si përbëhet kongregacioni",
   "Insights": "Vështrime",
   "Install ChurchCRM": "Instalo ChurchCRM",
-  "Installation Complete!": "Instalimi u plotësua!",
   "Installation guide": "Udhëzuesi i instalimit",
   "Integrity check failed": "Kontrolli i integritetit dështoi",
   "Integrity check passed": "Kontrolli i integritetit kaloi",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Shkruani një emër familjeje për të gjetur ID-në e saj, ose futni ID-në drejtpërdrejt. Futni “skip” për të lënë jashtë një regjistrim.",
   "Unmatched Records": "Regjistrimet e papërputhura",
   "Update Preview": "Përditëso parapamjen",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Ngarkoni një skedar CSV UTF-8 deri në 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Ngarkoni një eksport me tituj kolonash. Në hapin tjetër do të zgjidhni cilat kolona të përdorni.",
   "Use Payment or Pledge as the record type.": "Përdorni Pagesë ose Zotim si lloj regjistrimi.",
   "Use Yes or No for tax deductibility.": "Përdorni Po ose Jo për zbritshmërinë nga taksat.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM nuk mundi të lexonte bazën e të dhënave. Kontrolloni emrin e bazës së të dhënave dhe lejet e përdoruesit me hostin tuaj të uebit.",
   "ChurchCRM could not start": "ChurchCRM nuk mundi të niste",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM nuk mundi të niste. Detajet janë në regjistrin e ChurchCRM.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM ende po instalohet. Ringarkoni këtë faqe pas një minute.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Adresa uebi të pastra (rishkrimi i URL-së: mod_rewrite, nginx ose LiteSpeed)",
   "Coming from ChurchInfo?": "A vini nga ChurchInfo?",
   "Configuration Error": "Gabim konfigurimi",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Një depozitë e mbyllur nuk mund të fshihet",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Rreshti i parë ka vetëm një titull kolone. Ndani kolonat me presje, pikëpresje ose tabulatorë, pastaj ngarkoni skedarin përsëri.",
   "Undeposited payments left out": "Pagesat e padepozituara u lanë jashtë",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Përdorni një skedar UTF-8 me deri në 5,000 regjistrime dhe madhësi 4 MB ose më pak. Presjet, pikëpresjet dhe tabulatorët mbështeten si ndarës.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Zgjero datat e raportit për të përfshirë depozitën, ose zbato datat e raportit te data e pagesës për ta përfshirë.",
     "other": "Zgjero datat e raportit për të përfshirë depozitën, ose zbato datat e raportit te data e pagesës për ta përfshirë."

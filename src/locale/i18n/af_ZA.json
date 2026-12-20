@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Hoe die gemeente saamgestel is",
   "Insights": "Insigte",
   "Install ChurchCRM": "Installeer ChurchCRM",
-  "Installation Complete!": "Installasie voltooi!",
   "Installation guide": "Installasiegids",
   "Integrity check failed": "Integriteitskontrole het misluk",
   "Integrity check passed": "Integriteitskontrole geslaag",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Tik 'n gesinsnaam om sy ID te vind, of voer die ID direk in. Voer “skip” in om 'n rekord uit te laat.",
   "Unmatched Records": "Ongepaste rekords",
   "Update Preview": "Werk voorskou by",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Laai 'n UTF-8 CSV-lêer van tot 4 MB op.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Laai 'n uitvoer met kolomopskrifte op. Jy sal in die volgende stap kies watter kolomme om te gebruik.",
   "Use Payment or Pledge as the record type.": "Gebruik Betaling of Belofte as die rekordtipe.",
   "Use Yes or No for tax deductibility.": "Gebruik Ja of Nee vir belastingaftrekbaarheid.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM kon nie die databasis lees nie. Gaan die databasisnaam en gebruikersregte met jou webgasheer na.",
   "ChurchCRM could not start": "ChurchCRM kon nie begin nie",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM kon nie begin nie. Die ChurchCRM-logboek het die besonderhede.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM word nog geïnstalleer. Herlaai hierdie bladsy oor 'n minuut.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Netjiese webadresse (URL-herskrywing: mod_rewrite, nginx of LiteSpeed)",
   "Coming from ChurchInfo?": "Kom jy van ChurchInfo af?",
   "Configuration Error": "Konfigurasiefout",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "'n Geslote deposito kan nie uitgevee word nie",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Die eerste ry het net een kolomopskrif. Skei die kolomme met kommas, kommapunte of tabelleerders, en laai die lêer dan weer op.",
   "Undeposited payments left out": "Ongedeponeerde betalings uitgelaat",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Gebruik 'n UTF-8-lêer met tot 5 000 rekords en 'n grootte van 4 MB of minder. Kommas, kommapunte en tabelleerders word as skeidingstekens ondersteun.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Verbreed die verslagdatums om die deposito in te sluit, of pas die verslagdatums op die betalingsdatum toe om dit in te sluit.",
     "other": "Verbreed die verslagdatums om die deposito in te sluit, of pas die verslagdatums op die betalingsdatum toe om dit in te sluit."
