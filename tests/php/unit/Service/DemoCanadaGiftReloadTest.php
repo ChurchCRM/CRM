@@ -34,3 +34,50 @@ Assert::false(
     'gifts stored for a former family do not complete a newly created fixture family',
 );
 Assert::false(DemoCanadaService::canadaGiftAlreadyRecorded([], 12));
+
+$donor = ['Tremblay', 'Marc', 'Sophie', '214 Rideau Street', 'Ottawa', 'ON', 'K1N 5X8'];
+Assert::same(
+    DemoCanadaService::legacyGiftGroupKey(900001, 2025, 4),
+    DemoCanadaService::canadaWriteGiftGroupKey('CA-F-001', 12, 900001, 900001, 2025, 4, false),
+    'an unshifted fixture envelope keeps the rollback-compatible envelope key',
+);
+Assert::same(
+    DemoCanadaService::giftGroupKey('CA-F-001', 12, 2025, 4),
+    DemoCanadaService::canadaWriteGiftGroupKey('CA-F-001', 12, 900010, 900001, 2025, 4, false),
+    'a shifted envelope uses the family-scoped key',
+);
+Assert::same(
+    DemoCanadaService::giftGroupKey('CA-F-001', 44, 2025, 4),
+    DemoCanadaService::canadaWriteGiftGroupKey('CA-F-001', 44, 900001, 900001, 2025, 4, true),
+    'a successor family does not reuse an envelope key another family already owns',
+);
+Assert::notSame(
+    DemoCanadaService::canadaWriteGiftGroupKey('CA-F-001', 12, 900001, 900001, 2025, 4, true),
+    DemoCanadaService::canadaWriteGiftGroupKey('CA-F-001', 44, 900001, 900001, 2025, 4, true),
+);
+
+Assert::true(DemoCanadaService::canadaFamilyMatchesFixture(
+    'Tremblay',
+    '214 Rideau Street',
+    'Ottawa',
+    'ON',
+    'K1N 5X8',
+    'Canada',
+    ['marc.tremblay.1@example.org', 'sophie.tremblay.1@example.org'],
+    $donor,
+    0,
+));
+Assert::false(
+    DemoCanadaService::canadaFamilyMatchesFixture(
+        'Other',
+        '214 Rideau Street',
+        'Ottawa',
+        'ON',
+        'K1N 5X8',
+        'Canada',
+        ['marc.tremblay.1@example.org', 'sophie.tremblay.1@example.org'],
+        $donor,
+        0,
+    ),
+    'a reused External ID on a non-demo family does not receive synthetic gifts',
+);

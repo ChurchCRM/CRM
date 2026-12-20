@@ -85,7 +85,7 @@ final class GiverSearchService
         }
 
         $remaining = self::remainingPeopleLimit(count($matched));
-        if (mb_strlen($query) >= 2 && $remaining > 0) {
+        if (mb_strlen($query) >= 2 && $remaining > 0 && self::nameSearchTokens($query) !== []) {
             foreach (self::peopleNameQuery($query, array_keys($matched), $remaining)->find() as $person) {
                 $matched[(int) $person->getId()] = $person;
             }
@@ -138,6 +138,11 @@ final class GiverSearchService
         }
 
         $tokens = self::nameSearchTokens($query);
+        if ($tokens === []) {
+            $people->filterById(0);
+
+            return $people;
+        }
         if (count($tokens) === 1) {
             $like = '%' . $tokens[0] . '%';
             $people->filterByFirstName($like, Criteria::LIKE)->_or()->filterByLastName($like, Criteria::LIKE);

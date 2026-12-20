@@ -16,6 +16,7 @@ use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\Utils\FiscalYearUtils;
 use DateTimeImmutable;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use RuntimeException;
 
@@ -98,16 +99,21 @@ final class DemoCanadaService
         $counts = ['canadianFamilies' => 0, 'canadianPayments' => 0, 'receipts' => 0, 'replacements' => 0];
 
         $families = [];
+        $donorIndex = [];
         foreach (self::DONORS as $index => $donor) {
             [$family, $created] = $this->family($donor, $index);
+            if (!$created && !$this->familyMatchesFixture($family, $donor, $index)) {
+                continue;
+            }
             $families[$family->getId()] = $family;
+            $donorIndex[$family->getId()] = $index;
             $counts['canadianFamilies'] += $created ? 1 : 0;
         }
 
         $deposits = [];
         foreach ($families as $familyId => $family) {
             foreach ($this->gifts($family) as $month => $amounts) {
-                $groupKey = self::giftGroupKey((string) $family->getExternalId(), (int) $family->getId(), $year, $month);
+                $groupKey = $this->writeGiftGroupKey($family, $donorIndex[$familyId], $year, $month);
                 if ($this->monthAlreadyPaid($family, $year, $month, $groupKey)) {
                     continue;
                 }
@@ -132,19 +138,21 @@ final class DemoCanadaService
                 }
                 $counts['receipts']++;
             }
-            $counts['replacements'] += $this->replaceOne($year, $ids[0], $families[$ids[0]], $funds, $deposits[12] ?? $this->deposit($year, 12));
+            if ($ids !== []) {
+                $counts['replacements'] += $this->replaceOne($year, $ids[0], $families[$ids[0]], $donorIndex[$ids[0]], $funds, $deposits[12] ?? $this->deposit($year, 12));
+            }
         }
 
         return $counts;
     }
 
-    private function replaceOne(int $year, int $familyId, Family $family, array $funds, Deposit $deposit): int
+    private function replaceOne(int $year, int $familyId, Family $family, int $donorIndex, array $funds, Deposit $deposit): int
     {
         $receipt = CanadianDonationReceiptQuery::create()->filterByFamId($familyId)->filterByYear($year)->findOne();
         if ($receipt === null) {
             return 0;
         }
-        $lateKey = self::lateGiftGroupKey((string) $family->getExternalId(), (int) $family->getId(), $year);
+        $lateKey = $this->writeLateGiftGroupKey($family, $donorIndex, $year);
         if (!$this->lateGiftAlreadyPaid($family, $year, $lateKey)) {
             $this->pay($family, $deposit, $funds, [self::FUNDS[0] => 7500], $year, 12, $lateKey);
         }
@@ -228,10 +236,134 @@ final class DemoCanadaService
         return $currentKeyOwned || $previousKeyOwned || $legacyKeyOwned;
     }
 
+    public static function canadaWriteGiftGroupKey(
+        string $externalId,
+        int $familyId,
+        int $envelope,
+        int $standardEnvelope,
+        int $year,
+        int $month,
+        bool $legacyKeyTakenByOtherFamily,
+    ): string {
+        if ($envelope === $standardEnvelope && $envelope > 0 && !$legacyKeyTakenByOtherFamily) {
+            return self::legacyGiftGroupKey($envelope, $year, $month);
+        }
+
+        return self::giftGroupKey($externalId, $familyId, $year, $month);
+    }
+
+    public static function canadaWriteLateGiftGroupKey(
+        string $externalId,
+        int $familyId,
+        int $envelope,
+        int $standardEnvelope,
+        int $year,
+        bool $legacyKeyTakenByOtherFamily,
+    ): string {
+        if ($envelope === $standardEnvelope && $envelope > 0 && !$legacyKeyTakenByOtherFamily) {
+            return self::legacyLateGiftGroupKey($envelope, $year);
+        }
+
+        return self::lateGiftGroupKey($externalId, $familyId, $year);
+    }
+
+    /**
+     * @param list<string> $emails
+     * @param array{0: string, 1: string, 2: string, 3: string, 4: string, 5: string, 6: string} $donor
+     */
+    public static function canadaFamilyMatchesFixture(
+        string $name,
+        string $address,
+        string $city,
+        string $province,
+        string $postal,
+        string $country,
+        array $emails,
+        array $donor,
+        int $index,
+    ): bool {
+        [$fixtureName, $head, $spouse, $street, $fixtureCity, $fixtureProvince, $fixturePostal] = $donor;
+        $expected = [
+            strtolower(sprintf('%s.%s.%d@example.org', iconv('UTF-8', 'ASCII//TRANSLIT', $head), iconv('UTF-8', 'ASCII//TRANSLIT', $fixtureName), $index + 1)),
+            strtolower(sprintf('%s.%s.%d@example.org', iconv('UTF-8', 'ASCII//TRANSLIT', $spouse), iconv('UTF-8', 'ASCII//TRANSLIT', $fixtureName), $index + 1)),
+        ];
+        $have = array_map('strtolower', $emails);
+
+        return $name === $fixtureName
+            && $address === $street
+            && $city === $fixtureCity
+            && $province === $fixtureProvince
+            && $postal === $fixturePostal
+            && $country === 'Canada'
+            && array_diff($expected, $have) === [];
+    }
+
     /** @param list<int> $familyIds */
     public static function canadaGiftAlreadyRecorded(array $familyIds, int $familyId): bool
     {
         return in_array($familyId, $familyIds, true);
+    }
+
+    private function writeGiftGroupKey(Family $family, int $index, int $year, int $month): string
+    {
+        $envelope = (int) $family->getEnvelope();
+        $legacyKey = self::legacyGiftGroupKey($envelope, $year, $month);
+
+        return self::canadaWriteGiftGroupKey(
+            (string) $family->getExternalId(),
+            (int) $family->getId(),
+            $envelope,
+            self::ENVELOPE_BASE + $index,
+            $year,
+            $month,
+            $this->groupOwnedByOtherFamily($legacyKey, (int) $family->getId(), $year),
+        );
+    }
+
+    private function writeLateGiftGroupKey(Family $family, int $index, int $year): string
+    {
+        $envelope = (int) $family->getEnvelope();
+        $legacyKey = self::legacyLateGiftGroupKey($envelope, $year);
+
+        return self::canadaWriteLateGiftGroupKey(
+            (string) $family->getExternalId(),
+            (int) $family->getId(),
+            $envelope,
+            self::ENVELOPE_BASE + $index,
+            $year,
+            $this->groupOwnedByOtherFamily($legacyKey, (int) $family->getId(), $year),
+        );
+    }
+
+    private function familyMatchesFixture(Family $family, array $donor, int $index): bool
+    {
+        $emails = [];
+        foreach (PersonQuery::create()->filterByFamId((int) $family->getId())->select('Email')->find() as $email) {
+            if (is_string($email) && $email !== '') {
+                $emails[] = $email;
+            }
+        }
+
+        return self::canadaFamilyMatchesFixture(
+            (string) $family->getName(),
+            (string) $family->getAddress1(),
+            (string) $family->getCity(),
+            (string) $family->getState(),
+            (string) $family->getZip(),
+            (string) $family->getCountry(),
+            $emails,
+            $donor,
+            $index,
+        );
+    }
+
+    private function groupOwnedByOtherFamily(string $groupKey, int $familyId, int $year): bool
+    {
+        return PledgeQuery::create()
+            ->filterByGroupKey($groupKey)
+            ->filterByFamId($familyId, Criteria::NOT_EQUAL)
+            ->filterByDate(['min' => $year . '-01-01', 'max' => $year . '-12-31'])
+            ->count() > 0;
     }
 
     private function monthAlreadyPaid(Family $family, int $year, int $month, string $groupKey): bool
