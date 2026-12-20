@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Palautus epäonnistui: tiedosto ei ole SQL-varmuuskopio. Tietokantaa ei muutettu.",
   "No API key": "Ei API-avainta",
   "The full key is shown only once, when it is generated.": "Koko avain näytetään vain kerran, kun se luodaan.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Käytä UTF-8-tiedostoa, jossa on enintään 5 000 tietuetta ja jonka koko on %s tai pienempi. Erottimina tuetaan pilkkua, puolipistettä ja sarkainta."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Käytä UTF-8-tiedostoa, jossa on enintään 5 000 tietuetta ja jonka koko on %s tai pienempi. Erottimina tuetaan pilkkua, puolipistettä ja sarkainta.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d tietuetta ei voi lukea. Korjaa se tiedostossa ja lataa tiedosto uudelleen, tai ohita se ja jatka.",
+    "other": "%d tietuetta ei voi lukea. Korjaa ne tiedostossa ja lataa tiedosto uudelleen, tai ohita ne ja jatka."
+  },
+  "Could not be read: %s": "Ei voitu lukea: %s",
+  "Rows that could not be read": "Rivit, joita ei voitu lukea",
+  "Save the buyer number before entering purchases.": "Tallenna ostajan numero ennen ostojen syöttämistä.",
+  "Skip Unreadable Records": "Ohita lukukelvottomat tietueet",
+  "These records cannot be read:": "Näitä tietueita ei voi lukea:",
+  "This can take up to a minute.": "Tämä voi kestää jopa minuutin."
 }

@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Herstel mislukt: het bestand is geen SQL-back-up. De database is niet gewijzigd.",
   "No API key": "Geen API-sleutel",
   "The full key is shown only once, when it is generated.": "De volledige sleutel wordt slechts één keer getoond, wanneer deze wordt gegenereerd.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gebruik een UTF-8-bestand met maximaal 5.000 records en een grootte van %s of minder. Komma, puntkomma en tab worden ondersteund als scheidingstekens."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gebruik een UTF-8-bestand met maximaal 5.000 records en een grootte van %s of minder. Komma, puntkomma en tab worden ondersteund als scheidingstekens.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d record kan niet worden gelezen. Corrigeer het in het bestand en upload het opnieuw, of sla het over en ga verder.",
+    "other": "%d records kunnen niet worden gelezen. Corrigeer ze in het bestand en upload het opnieuw, of sla ze over en ga verder."
+  },
+  "Could not be read: %s": "Kon niet worden gelezen: %s",
+  "Rows that could not be read": "Rijen die niet konden worden gelezen",
+  "Save the buyer number before entering purchases.": "Sla het kopersnummer op voordat u aankopen invoert.",
+  "Skip Unreadable Records": "Onleesbare records overslaan",
+  "These records cannot be read:": "Deze records kunnen niet worden gelezen:",
+  "This can take up to a minute.": "Dit kan tot een minuut duren."
 }

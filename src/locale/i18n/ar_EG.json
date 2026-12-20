@@ -8212,5 +8212,19 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "فشلت الاستعادة: الملف ليس نسخة احتياطية SQL. لم يتم تغيير قاعدة البيانات.",
   "No API key": "لا يوجد مفتاح API",
   "The full key is shown only once, when it is generated.": "يُعرض المفتاح الكامل مرة واحدة فقط، عند إنشائه.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "استخدم ملف UTF-8 يحتوي على ما يصل إلى 5,000 سجل وحجمه %s أو أقل. الفاصلة والفاصلة المنقوطة وعلامة الجدولة مدعومة كمحددات."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "استخدم ملف UTF-8 يحتوي على ما يصل إلى 5,000 سجل وحجمه %s أو أقل. الفاصلة والفاصلة المنقوطة وعلامة الجدولة مدعومة كمحددات.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "zero": "%d سجل لا يمكن قراءته. أصلحه في الملف وحمّله مرة أخرى، أو تخطَّه وتابع.",
+    "one": "%d سجل لا يمكن قراءته. أصلحه في الملف وحمّله مرة أخرى، أو تخطَّه وتابع.",
+    "two": "%d سجل لا يمكن قراءته. أصلحه في الملف وحمّله مرة أخرى، أو تخطَّه وتابع.",
+    "few": "%d سجلات لا يمكن قراءتها. أصلحها في الملف وحمّلها مرة أخرى، أو تخطَّها وتابع.",
+    "many": "%d سجلًا لا يمكن قراءته. أصلحه في الملف وحمّله مرة أخرى، أو تخطَّه وتابع.",
+    "other": "%d سجل لا يمكن قراءتها. أصلحها في الملف وحمّلها مرة أخرى، أو تخطَّها وتابع."
+  },
+  "Could not be read: %s": "تعذرت القراءة: %s",
+  "Rows that could not be read": "الصفوف التي تعذرت قراءتها",
+  "Save the buyer number before entering purchases.": "احفظ رقم المشتري قبل إدخال المشتريات.",
+  "Skip Unreadable Records": "تخطي السجلات غير القابلة للقراءة",
+  "These records cannot be read:": "لا يمكن قراءة هذه السجلات:",
+  "This can take up to a minute.": "قد يستغرق هذا ما يصل إلى دقيقة."
 }

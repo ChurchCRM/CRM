@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Herstel het misluk: die lêer is nie 'n SQL-rugsteun nie. Die databasis is nie verander nie.",
   "No API key": "Geen API-sleutel nie",
   "The full key is shown only once, when it is generated.": "Die volledige sleutel word slegs een keer gewys, wanneer dit gegenereer word.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gebruik 'n UTF-8-lêer met tot 5 000 rekords en 'n grootte van %s of minder. Komma-, kommapunt- en tabafbakenings word ondersteun."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gebruik 'n UTF-8-lêer met tot 5 000 rekords en 'n grootte van %s of minder. Komma-, kommapunt- en tabafbakenings word ondersteun.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d rekord kan nie gelees word nie. Maak dit in die lêer reg en laai dit weer op, of slaan dit oor en gaan voort.",
+    "other": "%d rekords kan nie gelees word nie. Maak dit in die lêer reg en laai dit weer op, of slaan dit oor en gaan voort."
+  },
+  "Could not be read: %s": "Kon nie gelees word nie: %s",
+  "Rows that could not be read": "Rye wat nie gelees kon word nie",
+  "Save the buyer number before entering purchases.": "Stoor die koper se nommer voordat aankope ingevoer word.",
+  "Skip Unreadable Records": "Slaan ongeleesbare rekords oor",
+  "These records cannot be read:": "Hierdie rekords kan nie gelees word nie:",
+  "This can take up to a minute.": "Dit kan tot 'n minuut duur."
 }

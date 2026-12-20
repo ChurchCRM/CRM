@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Η επαναφορά απέτυχε: το αρχείο δεν είναι αντίγραφο ασφαλείας SQL. Η βάση δεδομένων δεν άλλαξε.",
   "No API key": "Δεν υπάρχει κλειδί API",
   "The full key is shown only once, when it is generated.": "Το πλήρες κλειδί εμφανίζεται μόνο μία φορά, κατά τη δημιουργία του.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Χρησιμοποιήστε ένα αρχείο UTF-8 με έως 5.000 εγγραφές και μέγεθος %s ή μικρότερο. Υποστηρίζονται ως διαχωριστικά το κόμμα, το ερωτηματικό και ο στηλοθέτης."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Χρησιμοποιήστε ένα αρχείο UTF-8 με έως 5.000 εγγραφές και μέγεθος %s ή μικρότερο. Υποστηρίζονται ως διαχωριστικά το κόμμα, το ερωτηματικό και ο στηλοθέτης.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d εγγραφή δεν μπορεί να διαβαστεί. Διορθώστε την στο αρχείο και ανεβάστε το ξανά, ή παραλείψτε την και συνεχίστε.",
+    "other": "%d εγγραφές δεν μπορούν να διαβαστούν. Διορθώστε τις στο αρχείο και ανεβάστε το ξανά, ή παραλείψτε τις και συνεχίστε."
+  },
+  "Could not be read: %s": "Δεν ήταν δυνατή η ανάγνωση: %s",
+  "Rows that could not be read": "Γραμμές που δεν ήταν δυνατό να διαβαστούν",
+  "Save the buyer number before entering purchases.": "Αποθηκεύστε τον αριθμό αγοραστή πριν εισαγάγετε αγορές.",
+  "Skip Unreadable Records": "Παράλειψη μη αναγνώσιμων εγγραφών",
+  "These records cannot be read:": "Αυτές οι εγγραφές δεν μπορούν να διαβαστούν:",
+  "This can take up to a minute.": "Αυτό μπορεί να διαρκέσει έως ένα λεπτό."
 }

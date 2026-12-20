@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "പുനഃസ്ഥാപിക്കൽ പരാജയപ്പെട്ടു: ഫയൽ ഒരു SQL ബാക്കപ്പ് അല്ല. ഡേറ്റാബേസ് മാറ്റിയിട്ടില്ല.",
   "No API key": "API കീ ഇല്ല",
   "The full key is shown only once, when it is generated.": "പൂർണ്ണ കീ അത് സൃഷ്ടിക്കുമ്പോൾ ഒരു തവണ മാത്രമേ കാണിക്കൂ.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "പരമാവധി 5,000 റെക്കോർഡുകളും %s അല്ലെങ്കിൽ അതിൽ കുറഞ്ഞ വലുപ്പവുമുള്ള ഒരു UTF-8 ഫയൽ ഉപയോഗിക്കുക. കോമ, അർദ്ധവിരാമം, ടാബ് എന്നിവ ഡിലിമിറ്ററുകളായി പിന്തുണയ്ക്കുന്നു."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "പരമാവധി 5,000 റെക്കോർഡുകളും %s അല്ലെങ്കിൽ അതിൽ കുറഞ്ഞ വലുപ്പവുമുള്ള ഒരു UTF-8 ഫയൽ ഉപയോഗിക്കുക. കോമ, അർദ്ധവിരാമം, ടാബ് എന്നിവ ഡിലിമിറ്ററുകളായി പിന്തുണയ്ക്കുന്നു.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d റെക്കോർഡ് വായിക്കാൻ കഴിയില്ല. ഫയലിൽ അത് തിരുത്തി വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക, അല്ലെങ്കിൽ അത് ഒഴിവാക്കി തുടരുക.",
+    "other": "%d റെക്കോർഡുകൾ വായിക്കാൻ കഴിയില്ല. ഫയലിൽ അവ തിരുത്തി വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക, അല്ലെങ്കിൽ അവ ഒഴിവാക്കി തുടരുക."
+  },
+  "Could not be read: %s": "വായിക്കാൻ കഴിഞ്ഞില്ല: %s",
+  "Rows that could not be read": "വായിക്കാൻ കഴിയാത്ത വരികൾ",
+  "Save the buyer number before entering purchases.": "വാങ്ങലുകൾ നൽകുന്നതിന് മുമ്പ് വാങ്ങുന്നയാളുടെ നമ്പർ സംരക്ഷിക്കുക.",
+  "Skip Unreadable Records": "വായിക്കാൻ കഴിയാത്ത റെക്കോർഡുകൾ ഒഴിവാക്കുക",
+  "These records cannot be read:": "ഈ റെക്കോർഡുകൾ വായിക്കാൻ കഴിയില്ല:",
+  "This can take up to a minute.": "ഇതിന് ഒരു മിനിറ്റ് വരെ എടുത്തേക്കാം."
 }

@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Wiederherstellung fehlgeschlagen: Die Datei ist keine SQL-Sicherung. Die Datenbank wurde nicht geändert.",
   "No API key": "Kein API-Schlüssel",
   "The full key is shown only once, when it is generated.": "Der vollständige Schlüssel wird nur einmal angezeigt, wenn er generiert wird.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Verwenden Sie eine UTF-8-Datei mit höchstens 5.000 Datensätzen und einer Größe von %s oder weniger. Komma, Semikolon und Tabulator werden als Trennzeichen unterstützt."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Verwenden Sie eine UTF-8-Datei mit höchstens 5.000 Datensätzen und einer Größe von %s oder weniger. Komma, Semikolon und Tabulator werden als Trennzeichen unterstützt.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d Datensatz kann nicht gelesen werden. Korrigieren Sie ihn in der Datei und laden Sie sie erneut hoch, oder überspringen Sie ihn und fahren Sie fort.",
+    "other": "%d Datensätze können nicht gelesen werden. Korrigieren Sie sie in der Datei und laden Sie sie erneut hoch, oder überspringen Sie sie und fahren Sie fort."
+  },
+  "Could not be read: %s": "Konnte nicht gelesen werden: %s",
+  "Rows that could not be read": "Zeilen, die nicht gelesen werden konnten",
+  "Save the buyer number before entering purchases.": "Speichern Sie die Käufernummer, bevor Sie Käufe eingeben.",
+  "Skip Unreadable Records": "Unlesbare Datensätze überspringen",
+  "These records cannot be read:": "Diese Datensätze können nicht gelesen werden:",
+  "This can take up to a minute.": "Dies kann bis zu einer Minute dauern."
 }

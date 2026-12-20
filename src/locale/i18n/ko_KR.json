@@ -7992,5 +7992,14 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "복원 실패: 파일이 SQL 백업이 아닙니다. 데이터베이스는 변경되지 않았습니다.",
   "No API key": "API 키 없음",
   "The full key is shown only once, when it is generated.": "전체 키는 생성될 때 한 번만 표시됩니다.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "최대 5,000개의 레코드와 %s 이하의 크기를 가진 UTF-8 파일을 사용하세요. 구분 기호로 쉼표, 세미콜론, 탭이 지원됩니다."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "최대 5,000개의 레코드와 %s 이하의 크기를 가진 UTF-8 파일을 사용하세요. 구분 기호로 쉼표, 세미콜론, 탭이 지원됩니다.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "other": "%d개의 레코드를 읽을 수 없습니다. 파일에서 수정한 뒤 다시 업로드하거나, 건너뛰고 계속하세요."
+  },
+  "Could not be read: %s": "읽을 수 없음: %s",
+  "Rows that could not be read": "읽을 수 없는 행",
+  "Save the buyer number before entering purchases.": "구매를 입력하기 전에 구매자 번호를 저장하세요.",
+  "Skip Unreadable Records": "읽을 수 없는 레코드 건너뛰기",
+  "These records cannot be read:": "다음 레코드는 읽을 수 없습니다:",
+  "This can take up to a minute.": "최대 1분까지 걸릴 수 있습니다."
 }

@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "השחזור נכשל: הקובץ אינו גיבוי SQL. מסד הנתונים לא שונה.",
   "No API key": "אין מפתח API",
   "The full key is shown only once, when it is generated.": "המפתח המלא מוצג פעם אחת בלבד, בעת יצירתו.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "השתמשו בקובץ UTF-8 עם עד 5,000 רשומות ובגודל של %s או פחות. פסיק, נקודה ופסיק וטאב נתמכים כמפרידים."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "השתמשו בקובץ UTF-8 עם עד 5,000 רשומות ובגודל של %s או פחות. פסיק, נקודה ופסיק וטאב נתמכים כמפרידים.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "לא ניתן לקרוא %d רשומה. תקנו אותה בקובץ והעלו אותו שוב, או דלגו עליה והמשיכו.",
+    "other": "לא ניתן לקרוא %d רשומות. תקנו אותן בקובץ והעלו אותו שוב, או דלגו עליהן והמשיכו."
+  },
+  "Could not be read: %s": "לא ניתן היה לקרוא: %s",
+  "Rows that could not be read": "שורות שלא ניתן היה לקרוא",
+  "Save the buyer number before entering purchases.": "שמרו את מספר הקונה לפני הזנת רכישות.",
+  "Skip Unreadable Records": "דלג על רשומות שאינן קריאות",
+  "These records cannot be read:": "לא ניתן לקרוא רשומות אלה:",
+  "This can take up to a minute.": "פעולה זו עשויה להימשך עד דקה."
 }

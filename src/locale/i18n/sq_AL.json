@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Rikthimi dështoi: skedari nuk është një kopje rezervë SQL. Baza e të dhënave nuk u ndryshua.",
   "No API key": "Asnjë çelës API",
   "The full key is shown only once, when it is generated.": "Çelësi i plotë shfaqet vetëm një herë, kur krijohet.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Përdorni një skedar UTF-8 me deri në 5.000 regjistrime dhe madhësi %s ose më të vogël. Si ndarës mbështeten presja, pikëpresja dhe tabulatori."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Përdorni një skedar UTF-8 me deri në 5.000 regjistrime dhe madhësi %s ose më të vogël. Si ndarës mbështeten presja, pikëpresja dhe tabulatori.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d regjistrim nuk mund të lexohet. Korrigjojeni në skedar dhe ngarkojeni përsëri, ose kapërcejeni dhe vazhdoni.",
+    "other": "%d regjistrime nuk mund të lexohen. Korrigjojini në skedar dhe ngarkojeni përsëri, ose kapërcejini dhe vazhdoni."
+  },
+  "Could not be read: %s": "Nuk mund të lexohej: %s",
+  "Rows that could not be read": "Rreshta që nuk mund të lexoheshin",
+  "Save the buyer number before entering purchases.": "Ruani numrin e blerësit para se të futni blerjet.",
+  "Skip Unreadable Records": "Kapërce regjistrimet e palexueshme",
+  "These records cannot be read:": "Këto regjistrime nuk mund të lexohen:",
+  "This can take up to a minute.": "Kjo mund të zgjasë deri në një minutë."
 }

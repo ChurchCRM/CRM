@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Nabigo ang pag-restore: ang file ay hindi isang SQL backup. Hindi nabago ang database.",
   "No API key": "Walang API key",
   "The full key is shown only once, when it is generated.": "Ang buong key ay ipinapakita nang isang beses lamang, kapag ito ay nabuo.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gumamit ng UTF-8 na file na may hanggang 5,000 tala at laki na %s o mas maliit. Sinusuportahan ang kuwit, tuldok-kuwit at tab bilang mga delimiter."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gumamit ng UTF-8 na file na may hanggang 5,000 tala at laki na %s o mas maliit. Sinusuportahan ang kuwit, tuldok-kuwit at tab bilang mga delimiter.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "Hindi mabasa ang %d tala. Ayusin ito sa file at i-upload itong muli, o laktawan ito at magpatuloy.",
+    "other": "Hindi mabasa ang %d tala. Ayusin ang mga ito sa file at i-upload itong muli, o laktawan ang mga ito at magpatuloy."
+  },
+  "Could not be read: %s": "Hindi mabasa: %s",
+  "Rows that could not be read": "Mga row na hindi mabasa",
+  "Save the buyer number before entering purchases.": "I-save ang numero ng mamimili bago maglagay ng mga binili.",
+  "Skip Unreadable Records": "Laktawan ang mga Hindi Mabasang Tala",
+  "These records cannot be read:": "Hindi mabasa ang mga talang ito:",
+  "This can take up to a minute.": "Maaaring tumagal ito ng hanggang isang minuto."
 }

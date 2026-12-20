@@ -7992,5 +7992,14 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Pemulihan gagal: file tersebut bukan cadangan SQL. Database tidak diubah.",
   "No API key": "Tidak ada kunci API",
   "The full key is shown only once, when it is generated.": "Kunci lengkap ditampilkan hanya sekali, saat dibuat.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gunakan file UTF-8 dengan paling banyak 5.000 catatan dan ukuran %s atau kurang. Koma, titik koma, dan tab didukung sebagai pemisah."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gunakan file UTF-8 dengan paling banyak 5.000 catatan dan ukuran %s atau kurang. Koma, titik koma, dan tab didukung sebagai pemisah.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "other": "%d catatan tidak dapat dibaca. Perbaiki di dalam file dan unggah lagi, atau lewati dan lanjutkan."
+  },
+  "Could not be read: %s": "Tidak dapat dibaca: %s",
+  "Rows that could not be read": "Baris yang tidak dapat dibaca",
+  "Save the buyer number before entering purchases.": "Simpan nomor pembeli sebelum memasukkan pembelian.",
+  "Skip Unreadable Records": "Lewati Catatan yang Tidak Dapat Dibaca",
+  "These records cannot be read:": "Catatan ini tidak dapat dibaca:",
+  "This can take up to a minute.": "Ini dapat memakan waktu hingga satu menit."
 }

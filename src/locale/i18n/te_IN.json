@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "పునరుద్ధరణ విఫలమైంది: ఫైల్ SQL బ్యాకప్ కాదు. డేటాబేస్ మార్చబడలేదు.",
   "No API key": "API కీ లేదు",
   "The full key is shown only once, when it is generated.": "పూర్తి కీ అది రూపొందించబడినప్పుడు ఒక్కసారి మాత్రమే చూపబడుతుంది.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "గరిష్ఠంగా 5,000 రికార్డులు మరియు %s లేదా అంతకంటే తక్కువ పరిమాణం ఉన్న UTF-8 ఫైల్‌ను ఉపయోగించండి. కామా, సెమికోలన్ మరియు ట్యాబ్ డీలిమిటర్‌లుగా మద్దతు ఇవ్వబడతాయి."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "గరిష్ఠంగా 5,000 రికార్డులు మరియు %s లేదా అంతకంటే తక్కువ పరిమాణం ఉన్న UTF-8 ఫైల్‌ను ఉపయోగించండి. కామా, సెమికోలన్ మరియు ట్యాబ్ డీలిమిటర్‌లుగా మద్దతు ఇవ్వబడతాయి.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d రికార్డును చదవలేరు. దానిని ఫైల్‌లో సరిచేసి మళ్లీ అప్‌లోడ్ చేయండి, లేదా దానిని దాటవేసి కొనసాగండి.",
+    "other": "%d రికార్డులను చదవలేరు. వాటిని ఫైల్‌లో సరిచేసి మళ్లీ అప్‌లోడ్ చేయండి, లేదా వాటిని దాటవేసి కొనసాగండి."
+  },
+  "Could not be read: %s": "చదవలేకపోయారు: %s",
+  "Rows that could not be read": "చదవలేని వరుసలు",
+  "Save the buyer number before entering purchases.": "కొనుగోళ్లను నమోదు చేయడానికి ముందు కొనుగోలుదారు సంఖ్యను సేవ్ చేయండి.",
+  "Skip Unreadable Records": "చదవలేని రికార్డులను దాటవేయండి",
+  "These records cannot be read:": "ఈ రికార్డులను చదవలేరు:",
+  "This can take up to a minute.": "దీనికి ఒక నిమిషం వరకు పట్టవచ్చు."
 }

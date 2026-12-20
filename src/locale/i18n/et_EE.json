@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Taastamine ebaõnnestus: fail ei ole SQL-varukoopia. Andmebaasi ei muudetud.",
   "No API key": "API-võti puudub",
   "The full key is shown only once, when it is generated.": "Täielik võti kuvatakse ainult üks kord, selle loomisel.",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Kasutage UTF-8 faili kuni 5 000 kirje ja suurusega %s või vähem. Eraldajatena toetatakse koma, semikoolonit ja tabeldusmärki."
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Kasutage UTF-8 faili kuni 5 000 kirje ja suurusega %s või vähem. Eraldajatena toetatakse koma, semikoolonit ja tabeldusmärki.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d kirjet ei saa lugeda. Parandage see failis ja laadige fail uuesti üles või jätke see vahele ja jätkake.",
+    "other": "%d kirjet ei saa lugeda. Parandage need failis ja laadige fail uuesti üles või jätke need vahele ja jätkake."
+  },
+  "Could not be read: %s": "Ei saanud lugeda: %s",
+  "Rows that could not be read": "Read, mida ei saanud lugeda",
+  "Save the buyer number before entering purchases.": "Salvestage ostja number enne ostude sisestamist.",
+  "Skip Unreadable Records": "Jäta loetamatud kirjed vahele",
+  "These records cannot be read:": "Neid kirjeid ei saa lugeda:",
+  "This can take up to a minute.": "See võib võtta kuni minuti."
 }

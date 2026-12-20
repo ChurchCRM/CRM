@@ -8036,5 +8036,15 @@
   "Restore failed: the file is not a SQL backup. The database was not changed.": "መመለስ አልተሳካም፦ ፋይሉ SQL ምትኬ አይደለም። ዳታቤዙ አልተለወጠም።",
   "No API key": "ምንም API ቁልፍ የለም",
   "The full key is shown only once, when it is generated.": "ሙሉው ቁልፍ የሚታየው አንድ ጊዜ ብቻ ነው፣ ሲፈጠር።",
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "እስከ 5,000 መዝገቦች እና መጠኑ %s ወይም ያነሰ የሆነ UTF-8 ፋይል ይጠቀሙ። ኮማ፣ ሰሚኮሎን እና ታብ መለያዎች ይደገፋሉ።"
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "እስከ 5,000 መዝገቦች እና መጠኑ %s ወይም ያነሰ የሆነ UTF-8 ፋይል ይጠቀሙ። ኮማ፣ ሰሚኮሎን እና ታብ መለያዎች ይደገፋሉ።",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d መዝገብ ሊነበብ አይችልም። በፋይሉ ውስጥ ያስተካክሉትና እንደገና ይስቀሉት፣ ወይም ይዝለሉትና ይቀጥሉ።",
+    "other": "%d መዝገቦች ሊነበቡ አይችሉም። በፋይሉ ውስጥ ያስተካክሏቸውና እንደገና ይስቅሏቸው፣ ወይም ይዝለሏቸውና ይቀጥሉ።"
+  },
+  "Could not be read: %s": "ሊነበብ አልተቻለም: %s",
+  "Rows that could not be read": "ሊነበቡ ያልቻሉ ረድፎች",
+  "Save the buyer number before entering purchases.": "ግዢዎችን ከማስገባትዎ በፊት የገዢውን ቁጥር ያስቀምጡ።",
+  "Skip Unreadable Records": "ሊነበቡ የማይችሉ መዝገቦችን ዝለል",
+  "These records cannot be read:": "እነዚህ መዝገቦች ሊነበቡ አይችሉም:",
+  "This can take up to a minute.": "ይህ እስከ አንድ ደቂቃ ሊወስድ ይችላል።"
 }
