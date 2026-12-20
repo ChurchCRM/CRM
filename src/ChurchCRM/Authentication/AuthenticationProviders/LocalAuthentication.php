@@ -17,6 +17,7 @@ use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\LocaleService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -163,6 +164,8 @@ class LocalAuthentication implements IAuthenticationProvider
         $this->rememberPassword($this->currentUser);
 
         FinanceSessionService::selectDeposit($this->currentUser->getCurrentDeposit());
+
+        TelemetryService::captureFirstLogin();
     }
 
     public function authenticate(AuthenticationRequest $AuthenticationRequest): AuthenticationResult

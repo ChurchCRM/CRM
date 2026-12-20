@@ -1,5 +1,6 @@
 const allow = ["church-admin", "staff-all-but-admin"];
 const deny = [
+    "core-administrator",
     "finance-no-fundraisers",
     "finance-only",
     "office-staff",

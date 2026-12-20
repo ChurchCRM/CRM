@@ -116,10 +116,16 @@ function packageVersion(name) {
     return JSON.parse(fs.readFileSync(file, 'utf8')).version;
 }
 
+// The database settings cypress/configs/row-count-guard.ts reads from the
+// environment. `-e NAME` passes the host's value, and nothing when it is unset,
+// so the default port is unaffected and no value is written into the command.
+const CYPRESS_DB_ENV = ['ROW_GUARD_DB_HOST', 'ROW_GUARD_DB_PORT', 'DATABASE_PORT', 'MYSQL_USER', 'MYSQL_PASSWORD', 'MYSQL_DATABASE'];
+
 function cypressCommand(specs, version, baseUrl, config = 'cypress/configs/docker.config.ts') {
     return {
         cmd: 'docker',
         args: ['run', '--rm', '--network', 'host', ...userArgs(), '-e', 'HOME=/tmp', '-e', `CYPRESS_BASE_URL=${baseUrl}`,
+            ...CYPRESS_DB_ENV.flatMap((name) => ['-e', name]),
             '-v', `${ROOT}:/e2e`, '-w', '/e2e', `cypress/included:${version}`,
             'run', '--config-file', config, '--spec', specs.join(',')],
     };

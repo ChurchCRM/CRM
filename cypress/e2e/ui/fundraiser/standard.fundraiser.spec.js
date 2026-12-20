@@ -29,7 +29,29 @@ const raisedThisYear = () =>
  */
 
 describe("Fund Raiser", () => {
+    const invalidBuyerPaddleIds = [];
+
     beforeEach(() => cy.setupStandardSession());
+
+    after(() => {
+        if (invalidBuyerPaddleIds.length === 0) {
+            return;
+        }
+
+        cy.setupStandardSession();
+        cy.request("/fundraiser/1/paddle-numbers/editor").then((page) => {
+            const token = extractCsrf(page.body);
+            invalidBuyerPaddleIds.forEach((paddleId) => {
+                cy.request({
+                    method: "POST",
+                    url: `/fundraiser/1/paddle-numbers/${paddleId}/delete`,
+                    form: true,
+                    followRedirect: false,
+                    body: { csrf_token: token },
+                });
+            });
+        });
+    });
 
     // -----------------------------------------------------------------------
     // Listing
@@ -363,6 +385,87 @@ describe("Fund Raiser", () => {
                 });
             });
         });
+
+        it("blocks deleting a fundraiser while a buyer paddle number exists, and allows delete after removing it", () => {
+            cy.request("POST", "/api/fundraisers", { title: `Paddle guard ${Date.now()}`, goalAmount: 100 }).then((res) => {
+                const id = res.body.fundraiser.id;
+                created.id = id;
+
+                postForm(`/fundraiser/${id}/paddle-numbers/editor`, {
+                    Num: "1",
+                    PerID: "2",
+                    PaddleNumSubmit: "Save",
+                }).then((saved) => {
+                    const paddleId = saved.headers.location.match(/\/editor\/(\d+)$/)[1];
+
+                    cy.request({
+                        method: "DELETE",
+                        url: `/api/fundraisers/${id}`,
+                        failOnStatusCode: false,
+                    }).then((delBlocked) => {
+                        expect(delBlocked.status).to.eq(409);
+                    });
+
+                    postForm(`/fundraiser/${id}/paddle-numbers/${paddleId}/delete`, {}, `/fundraiser/${id}/paddle-numbers`);
+
+                    cy.request({
+                        method: "DELETE",
+                        url: `/api/fundraisers/${id}`,
+                    }).then((delAllowed) => {
+                        expect(delAllowed.status).to.eq(200);
+                        created.id = null;
+                    });
+                });
+            });
+        });
+    });
+
+    it("rejects invalid buyer IDs without changing paddle assignments and accepts valid IDs", () => {
+        const editor = "/fundraiser/1/paddle-numbers/editor";
+        const savePaddle = (url, num, perId) =>
+            cy.request(url).then((page) =>
+                cy.request({
+                    method: "POST",
+                    url,
+                    form: true,
+                    followRedirect: false,
+                    body: {
+                        csrf_token: extractCsrf(page.body),
+                        Num: num,
+                        PerID: perId,
+                        PaddleNumSubmit: "Save",
+                    },
+                }),
+            );
+        const expectInvalidBuyer = (url, num, perId) =>
+            savePaddle(url, num, perId).then((post) => {
+                expect(post.status).to.eq(302);
+                expect(post.headers.location).to.include("/paddle-numbers/editor");
+                cy.request(url).its("body").should("include", "Please select a valid buyer.");
+            });
+
+        // A negative ID and a positive ID that does not exist must be rejected.
+        expectInvalidBuyer(editor, "8101", "-1");
+        expectInvalidBuyer(editor, "8102", "99999999");
+
+        // Zero remains the valid Unassigned option; a registered person is valid too.
+        savePaddle(editor, "8103", "0").then((post) => {
+            const match = post.headers.location.match(/\/editor\/(\d+)$/);
+            expect(match, "unassigned paddle is saved").to.not.be.null;
+            invalidBuyerPaddleIds.push(match[1]);
+        });
+        savePaddle(editor, "8104", "2").then((post) => {
+            const match = post.headers.location.match(/\/editor\/(\d+)$/);
+            expect(match, "registered buyer paddle is saved").to.not.be.null;
+            invalidBuyerPaddleIds.push(match[1]);
+
+            // Invalid edits must leave the existing registered buyer assignment intact.
+            const paddleId = match[1];
+            expectInvalidBuyer(`${editor}/${paddleId}`, "8104", "-2");
+            expectInvalidBuyer(`${editor}/${paddleId}`, "8104", "99999999");
+            cy.request(`${editor}/${paddleId}`).its("body").should("match", /<option value="2"\s+selected>/);
+        });
+
     });
 
     // -----------------------------------------------------------------------

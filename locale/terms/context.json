@@ -1,8 +1,0 @@
-{
-  "See example rows": [
-    "src/admin/views/csv-import.php:46"
-  ],
-  "The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.": [
-    "src/admin/views/csv-import.php:47"
-  ]
-}

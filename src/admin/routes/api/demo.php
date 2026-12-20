@@ -3,6 +3,7 @@
 use ChurchCRM\Service\DemoCanadaService;
 use ChurchCRM\Service\DemoDataService;
 use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -82,6 +83,10 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
 
             // Log final counts for visibility (groups + sunday_schools plus other counters)
             $logger->info('Admin demo data import completed', ['imported' => $result['imported']]);
+
+            if ($result['success']) {
+                TelemetryService::captureDataChoice('demo');
+            }
 
             // Return 500 status code if the import failed
             $statusCode = $result['success'] ? 200 : 500;

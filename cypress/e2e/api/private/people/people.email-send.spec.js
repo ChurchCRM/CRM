@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { createPersonInEditor } from "../../../../support/person-editor";
+
 /**
  * POST /api/email/send — server-side composer send (#9876).
  *
@@ -160,6 +162,92 @@ describe("API POST /api/email/send", () => {
                 expect(messages.map((m) => m.To[0].Address).sort()).to.deep.equal(
                     ["constance.hart@example.com", `sara.${tag}@example.com`].sort(),
                 );
+            });
+        });
+    });
+
+    describe("exclusions", () => {
+        const tag = `crm-12773-${Date.now()}`;
+        const people = [];
+        const families = [];
+
+        /** Creates a person in a family of their own (or in `familyId`), with an address of their own. */
+        const person = (name, familyId = -1) =>
+            createPersonInEditor({
+                FirstName: name,
+                LastName: tag,
+                Gender: 1,
+                Family: familyId,
+                FamilyRole: 1,
+                Classification: 1,
+                Email: `${name.toLowerCase()}.${tag}@example.org`,
+            }).then((id) => {
+                people.push(id);
+                return id;
+            });
+
+        /** The family a created person belongs to, tracked for cleanup. */
+        const familyOf = (personId) =>
+            cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`).then((resp) => {
+                families.push(resp.body.FamId);
+                return resp.body.FamId;
+            });
+
+        after(() => {
+            cy.cleanupFamilies(families);
+            cy.cleanupPeople(people);
+        });
+
+        it("skips a deactivated person and an active person in a deactivated family", () => {
+            person("Away")
+                .then((id) => familyOf(id).then(() => id))
+                .then((id) => cy.makePrivateAdminAPICall("POST", `/api/person/${id}/activate/false`, null, 200).then(() => id))
+                .then((id) =>
+                    send({ personIds: [id], subject: `inactive person ${tag}`, body: "Hello" }).then((resp) => {
+                        expect(resp.body.skipped[0]).to.include({ personId: id, reason: "inactive" });
+                    }),
+                );
+
+            person("Head")
+                .then((id) => familyOf(id))
+                .then((familyId) => {
+                    cy.makePrivateAdminAPICall("POST", `/api/family/${familyId}/activate/false`, null, 200);
+                    // A new person saved into the inactive family stays active.
+                    return person("Latecomer", familyId);
+                })
+                .then((id) =>
+                    send({ personIds: [id], subject: `inactive family ${tag}`, body: "Hello" }).then((resp) => {
+                        expect(resp.body.skipped[0]).to.include({ personId: id, reason: "inactive" });
+                    }),
+                );
+
+            send({ personIds: [2], subject: `active person ${tag}`, body: "Hello" }).then((resp) => {
+                expect(resp.body.counts).to.include({ queued: 1 });
+            });
+        });
+
+        it("skips a family whose head of household is marked Do Not Email", () => {
+            let householdId;
+            let familyId;
+            person("OptOut")
+                .then((id) => {
+                    householdId = id;
+                    return familyOf(id);
+                })
+                .then((id) => {
+                    familyId = id;
+                    return cy.getSystemConfig("iDoNotEmailPropertyId");
+                })
+                .then((propertyId) => {
+                    cy.makePrivateAdminAPICall("POST", `/api/people/properties/person/${householdId}/${propertyId}`, {});
+                    send({ familyIds: [familyId], subject: `do not email ${tag}`, body: "Hello" }).then((resp) => {
+                        expect(resp.body.skipped[0]).to.include({ familyId, reason: "do-not-email" });
+                    });
+                    cy.makePrivateAdminAPICall("DELETE", `/api/people/properties/person/${householdId}/${propertyId}`, null, [200, 404]);
+                });
+
+            send({ familyIds: [2], subject: `active family ${tag}`, body: "Hello" }).then((resp) => {
+                expect(resp.body.counts).to.include({ queued: 1 });
             });
         });
     });

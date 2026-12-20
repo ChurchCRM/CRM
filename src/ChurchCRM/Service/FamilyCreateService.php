@@ -87,7 +87,6 @@ final class FamilyCreateService
 
             if ($data['note'] !== null) {
                 $note = (new Note())
-                    ->setPerId(0)
                     ->setFamId($family->getId())
                     ->setText($data['note']['text'])
                     ->setPrivate($data['note']['private'] ? 1 : 0)

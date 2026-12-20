@@ -145,14 +145,22 @@ describe("An administrator records the church's own household numbers", () => {
     it("rejects an External Family ID over 50 characters in the editor and the import", () => {
         const fifty = "名".repeat(50);
         const tooLong = `${fifty}名`;
+        // 50 characters, but 100 UTF-16 code units: an HTML maxlength would cut it short.
+        const astralFifty = "😀".repeat(50);
 
         createFamily("Limited", `09${run}`).then((familyId) => {
             cy.visit(`/people/family/${familyId}/edit`);
-            // Types past the input's maxlength so the server check is what stops it.
-            cy.get("#ExternalID").invoke("removeAttr", "maxlength").invoke("val", tooLong);
+            cy.get("#ExternalID").should("not.have.attr", "maxlength");
+            cy.get("#ExternalID").invoke("val", astralFifty);
+            cy.get('button[name="FamilySubmit"]').click();
+            cy.get("#family-profile-header").should("be.visible");
+            family(familyId).its("ExternalId").should("eq", astralFifty);
+
+            cy.visit(`/people/family/${familyId}/edit`);
+            cy.get("#ExternalID").invoke("val", tooLong);
             cy.get('button[name="FamilySubmit"]').click();
             cy.get("#ExternalIDError").should("contain.text", "at most 50 characters").and("contain.text", "51");
-            family(familyId).its("ExternalId").should("eq", `09${run}`);
+            family(familyId).its("ExternalId").should("eq", astralFifty);
         });
 
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");

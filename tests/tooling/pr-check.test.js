@@ -1,5 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const check = require('../../scripts/dev/pr-check.js');
 
 test('parses repeatable specs and pages', () => {
@@ -50,6 +52,19 @@ test('runs specs and screenshots from images that match node_modules', () => {
     const pw = check.screenshotCommand(['/people/dashboard'], '1.65.2', 'http://localhost/');
     assert.ok(pw.args.includes('mcr.microsoft.com/playwright:v1.65.2-noble'));
     assert.deepEqual(pw.args.slice(-4), ['scripts/dev/pr-screenshots.mjs', 'http://localhost/', 'pr-screenshots', '/people/dashboard']);
+});
+
+test('forwards the database settings the row-count guard reads to the Cypress container', () => {
+    const guard = fs.readFileSync(path.join(__dirname, '../../cypress/configs/row-count-guard.ts'), 'utf8');
+    const read = [...guard.matchAll(/process\.env\.((?:ROW_GUARD_DB|DATABASE|MYSQL)_\w+)/g)].map((m) => m[1]);
+    assert.ok(read.includes('DATABASE_PORT'));
+
+    const cy = check.cypressCommand(['cypress/e2e/a.spec.js'], '15.21.2', 'http://localhost/');
+    const beforeImage = cy.args.slice(0, cy.args.indexOf('cypress/included:15.21.2'));
+    const passed = beforeImage.filter((arg, i) => beforeImage[i - 1] === '-e');
+    for (const name of new Set(read)) assert.ok(passed.includes(name), `${name} is not passed to the container`);
+    // By name only: docker copies the host's value, so a password never appears in the command.
+    assert.ok(!passed.some((arg) => /^(?:ROW_GUARD_DB|DATABASE|MYSQL)_\w+=/.test(arg)));
 });
 
 test('summarizes results for the PR body without overstating them', () => {
