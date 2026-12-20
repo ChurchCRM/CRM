@@ -57,6 +57,14 @@ try {
     // An imported (historical) payment is exempt from the closed-deposit guard.
     $writer->create($payment(), true);
     Assert::same(1, $count());
+
+    // A batch writes each gift under its own key, after the keys already used.
+    Assert::same(2, $writer->createHistorical([$payment(), $payment()]));
+    Assert::same(
+        ['cash|0|10|1|2024-05-05', 'cash|1|10|1|2024-05-05', 'cash|2|10|1|2024-05-05'],
+        $db->query('SELECT plg_GroupKey FROM pledge_plg ORDER BY plg_GroupKey')->fetchAll(PDO::FETCH_COLUMN),
+    );
+    Assert::same(3, (int) $db->query("SELECT COUNT(*) FROM finance_audit_faud WHERE faud_EntityType = 'pledge_group'")->fetchColumn());
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
