@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 02:59+0000\n"
+"POT-Creation-Date: 2026-12-20 19:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4276,9 +4276,6 @@ msgid "ChurchCRM files match the release"
 msgstr ""
 
 msgid "ChurchCRM is getting ready"
-msgstr ""
-
-msgid "ChurchCRM is still being installed. Reload this page in a minute."
 msgstr ""
 
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
@@ -10222,9 +10219,6 @@ msgid "Install source and container engine"
 msgstr ""
 
 msgid "Install stable {{version}}"
-msgstr ""
-
-msgid "Installation Complete!"
 msgstr ""
 
 msgid "Installation ID"
@@ -22098,9 +22092,6 @@ msgstr ""
 msgid "Upload a PNG or JPEG signature image."
 msgstr ""
 
-msgid "Upload a UTF-8 CSV file up to 4 MB."
-msgstr ""
-
 msgid "Upload a receipt register export (.zip)."
 msgstr ""
 
@@ -22173,7 +22164,8 @@ msgstr ""
 msgid "Use a CSV with at most 5,000 records per import."
 msgstr ""
 
-msgid "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported."
+#, php-format
+msgid "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported."
 msgstr ""
 
 msgid "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file."

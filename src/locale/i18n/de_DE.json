@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Wie sich die Gemeinde zusammensetzt",
   "Insights": "Einblicke",
   "Install ChurchCRM": "ChurchCRM installieren",
-  "Installation Complete!": "Installation abgeschlossen!",
   "Installation guide": "Installationsanleitung",
   "Integrity check failed": "Integritätsprüfung fehlgeschlagen",
   "Integrity check passed": "Integritätsprüfung bestanden",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Geben Sie einen Familiennamen ein, um seine ID zu finden, oder geben Sie die ID direkt ein. Geben Sie „skip“ ein, um einen Datensatz auszulassen.",
   "Unmatched Records": "Nicht zugeordnete Datensätze",
   "Update Preview": "Vorschau aktualisieren",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Laden Sie eine UTF-8-CSV-Datei mit bis zu 4 MB hoch.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Laden Sie einen Export mit Spaltenüberschriften hoch. Im nächsten Schritt wählen Sie, welche Spalten verwendet werden sollen.",
   "Use Payment or Pledge as the record type.": "Verwenden Sie Payment oder Pledge als Datensatztyp.",
   "Use Yes or No for tax deductibility.": "Verwenden Sie Yes oder No für die steuerliche Absetzbarkeit.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM konnte die Datenbank nicht lesen. Prüfen Sie den Datenbanknamen und die Benutzerberechtigungen bei Ihrem Webhoster.",
   "ChurchCRM could not start": "ChurchCRM konnte nicht starten",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM konnte nicht starten. Das ChurchCRM-Protokoll enthält die Details.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM wird noch installiert. Laden Sie diese Seite in einer Minute neu.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Saubere Webadressen (URL-Umschreibung: mod_rewrite, nginx oder LiteSpeed)",
   "Coming from ChurchInfo?": "Kommen Sie von ChurchInfo?",
   "Configuration Error": "Konfigurationsfehler",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Eine abgeschlossene Einzahlung kann nicht gelöscht werden",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Die erste Zeile enthält nur eine Spaltenüberschrift. Trennen Sie die Spalten mit Kommas, Semikolons oder Tabulatoren und laden Sie die Datei dann erneut hoch.",
   "Undeposited payments left out": "Nicht eingezahlte Zahlungen ausgelassen",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Verwenden Sie eine UTF-8-Datei mit bis zu 5.000 Datensätzen und einer Größe von höchstens 4 MB. Kommas, Semikolons und Tabulatoren werden als Trennzeichen unterstützt.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Erweitern Sie die Berichtszeiträume, um die Einzahlung einzubeziehen, oder wenden Sie die Berichtszeiträume auf das Zahlungsdatum an, um sie einzubeziehen.",
     "other": "Erweitern Sie die Berichtszeiträume, um die Einzahlung einzubeziehen, oder wenden Sie die Berichtszeiträume auf das Zahlungsdatum an, um sie einzubeziehen."

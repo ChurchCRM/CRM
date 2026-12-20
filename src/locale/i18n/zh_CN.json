@@ -6491,7 +6491,6 @@
   "How the congregation is made up": "会众的构成情况",
   "Insights": "洞察",
   "Install ChurchCRM": "安装 ChurchCRM",
-  "Installation Complete!": "安装完成！",
   "Installation guide": "安装指南",
   "Integrity check failed": "完整性检查失败",
   "Integrity check passed": "完整性检查通过",
@@ -6903,7 +6902,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "输入家庭名称以查找其 ID，或直接输入 ID。输入“skip”以排除一条记录。",
   "Unmatched Records": "未匹配的记录",
   "Update Preview": "更新预览",
-  "Upload a UTF-8 CSV file up to 4 MB.": "上传一个最大 4 MB 的 UTF-8 CSV 文件。",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "上传一个带列标题的导出文件。您将在下一步选择要使用的列。",
   "Use Payment or Pledge as the record type.": "使用付款或认捐承诺作为记录类型。",
   "Use Yes or No for tax deductibility.": "使用“是”或“否”表示是否可抵税。",
@@ -7695,7 +7693,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM 无法读取数据库。请向您的网络主机确认数据库名称和用户权限。",
   "ChurchCRM could not start": "ChurchCRM 无法启动",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM 无法启动。详情请查看 ChurchCRM 日志。",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM 仍在安装中。请在一分钟后重新加载此页面。",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "简洁的网址 (URL 重写：mod_rewrite、nginx 或 LiteSpeed)",
   "Coming from ChurchInfo?": "您来自 ChurchInfo 吗？",
   "Configuration Error": "配置错误",
@@ -7795,7 +7792,6 @@
   "Cannot delete a closed deposit": "无法删除已关闭的存款",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "第一行只有一个列标题。用逗号、分号或制表符分隔各列，然后重新上传文件。",
   "Undeposited payments left out": "未存款的付款被遗漏",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "使用最多包含 5,000 条记录且大小不超过 4 MB 的 UTF-8 文件。支持逗号、分号和制表符作为分隔符。",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "other": "扩大报表日期范围以包括该存款，或将报表日期应用于付款日期以将其包括在内。"
   },

@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Hur församlingen är sammansatt",
   "Insights": "Insikter",
   "Install ChurchCRM": "Installera ChurchCRM",
-  "Installation Complete!": "Installationen är klar!",
   "Installation guide": "Installationsguide",
   "Integrity check failed": "Integritetskontrollen misslyckades",
   "Integrity check passed": "Integritetskontrollen godkändes",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Skriv ett familjenamn för att hitta dess ID, eller ange ID:t direkt. Skriv “skip” för att lämna en post ute.",
   "Unmatched Records": "Omatchade poster",
   "Update Preview": "Uppdatera förhandsgranskning",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Ladda upp en UTF-8 CSV-fil på upp till 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Ladda upp en export med kolumnrubriker. Du väljer vilka kolumner som ska användas i nästa steg.",
   "Use Payment or Pledge as the record type.": "Använd Betalning eller Löfte som posttyp.",
   "Use Yes or No for tax deductibility.": "Använd Ja eller Nej för skatteavdragsgillhet.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM kunde inte läsa databasen. Kontrollera databasnamnet och användarbehörigheterna med ditt webbhotell.",
   "ChurchCRM could not start": "ChurchCRM kunde inte starta",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM kunde inte starta. ChurchCRM-loggen innehåller detaljerna.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM installeras fortfarande. Ladda om den här sidan om en minut.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Rena webbadresser (URL-omskrivning: mod_rewrite, nginx eller LiteSpeed)",
   "Coming from ChurchInfo?": "Kommer du från ChurchInfo?",
   "Configuration Error": "Konfigurationsfel",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Det går inte att ta bort en stängd insättning",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Den första raden har bara en kolumnrubrik. Separera kolumnerna med kommatecken, semikolon eller tabbar och ladda sedan upp filen igen.",
   "Undeposited payments left out": "Ej insatta betalningar utelämnade",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Använd en UTF-8-fil med upp till 5 000 poster och en storlek på högst 4 MB. Kommatecken, semikolon och tabbar stöds som avgränsare.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Vidga rapportdatumen för att inkludera insättningen, eller tillämpa rapportdatumen på betalningsdatumet för att inkludera den.",
     "other": "Vidga rapportdatumen för att inkludera insättningen, eller tillämpa rapportdatumen på betalningsdatumet för att inkludera den."
