@@ -91,4 +91,42 @@ describe("Quick roster check-in", () => {
             cy.get(`#checkedinTable tbody tr[data-person-id="${personId}"]`, { timeout: 10000 }).should("exist");
         });
     });
+
+    it("keeps roster details and actions within the card on a phone", () => {
+        cy.viewport(390, 844);
+        cy.get("#fab-container").should("not.be.visible");
+        waitingRow().then(($row) => {
+            const personId = $row.attr("data-person-id");
+            const member = `[data-person-id="${personId}"]`;
+            cy.intercept("POST", `**/api/events/${eventId}/checkin`).as("checkin");
+            cy.wrap($row).find('[data-action="checkin"]').click();
+            cy.wait("@checkin").its("response.statusCode").should("eq", 200);
+
+            for (const selector of [`#notCheckedInList .roster-member${member}`, `#checkedInList .checked-in-member${member}`]) {
+                cy.get(selector).should(($member) => {
+                    const row = $member[0];
+                    const bounds = row.getBoundingClientRect();
+                    const card = row.closest(".card").getBoundingClientRect();
+                    expect(bounds.left, "row left").to.be.at.least(card.left);
+                    expect(bounds.right, "row right").to.be.at.most(card.right);
+                    expect(card.right, "card right").to.be.at.most(row.ownerDocument.documentElement.clientWidth);
+                    expect(row.scrollWidth, "row content width").to.be.at.most(row.clientWidth + 1);
+                    expect(row.querySelector("small").textContent, "check-in time").not.to.be.empty;
+                    expect(row.querySelector(".badge").textContent, "role").not.to.be.empty;
+                    for (const element of row.querySelectorAll("a, .badge, small, button")) {
+                        const rect = element.getBoundingClientRect();
+                        expect(rect.left, element.textContent).to.be.at.least(bounds.left);
+                        expect(rect.right, element.textContent).to.be.at.most(bounds.right);
+                        expect(element.scrollWidth, element.textContent).to.be.at.most(element.clientWidth + 1);
+                    }
+                });
+            }
+
+            cy.get(`#notCheckedInList .roster-member${member} [data-action="undo"]`).should("be.enabled");
+            cy.intercept("POST", `**/api/events/${eventId}/checkout`).as("checkout");
+            cy.get(`#notCheckedInList .roster-member${member} [data-action="checkout"]`).click();
+            cy.wait("@checkout").its("response.statusCode").should("eq", 200);
+            cy.get(`#notCheckedInList .roster-member${member}`).should("contain.text", "Checked out");
+        });
+    });
 });

@@ -363,7 +363,8 @@ CREATE TABLE `groupprop_master` (
   `prop_Description` varchar(60) default NULL,
   `type_ID` smallint(5) unsigned NOT NULL default '0',
   `prop_Special` mediumint(9) unsigned default NULL,
-  `prop_PersonDisplay` enum('false','true') NOT NULL default 'false'
+  `prop_PersonDisplay` enum('false','true') NOT NULL default 'false',
+  KEY `groupprop_master_grp_idx` (`grp_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT='Group-specific properties order, name, description, type';
 
 --
@@ -481,8 +482,8 @@ INSERT INTO `list_lst` (`lst_ID`, `lst_OptionID`, `lst_OptionSequence`, `lst_Opt
 
 CREATE TABLE `note_nte` (
   `nte_ID` mediumint(8) unsigned NOT NULL auto_increment,
-  `nte_per_ID` mediumint(8) unsigned NOT NULL default '0',
-  `nte_fam_ID` mediumint(8) unsigned NOT NULL default '0',
+  `nte_per_ID` mediumint(8) unsigned default NULL,
+  `nte_fam_ID` mediumint(8) unsigned default NULL,
   `nte_Private` mediumint(8) unsigned NOT NULL default '0',
   `nte_Text` text,
   `nte_DateEntered` datetime NOT NULL,
@@ -512,6 +513,7 @@ CREATE TABLE `person2group2role_p2g2r` (
   `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`p2g2r_per_ID`,`p2g2r_grp_ID`),
   KEY `p2g2r_per_ID` (`p2g2r_per_ID`,`p2g2r_grp_ID`,`p2g2r_rle_ID`),
+  KEY `person2group2role_p2g2r_grp_idx` (`p2g2r_grp_ID`),
   KEY `person2group2role_p2g2r_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
@@ -829,6 +831,7 @@ CREATE TABLE `user_usr` (
   `usr_currentDeposit` mediumint(9) NOT NULL default '0',
   `usr_UserName` varchar(50) default NULL,
   `usr_apiKey` VARCHAR(255) default NULL,
+  `usr_apiKeyPrefix` VARCHAR(16) DEFAULT NULL,
   `usr_SearchFamily` tinyint(3) default NULL,
   `usr_TwoFactorAuthSecret` VARCHAR(255) NULL,
   `usr_TwoFactorAuthLastKeyTimestamp` INT NULL,
@@ -1443,6 +1446,31 @@ ALTER TABLE `group_grp`
 ALTER TABLE `calendars`
     ADD CONSTRAINT `calendars_ministry_fk` FOREIGN KEY (`ministry_id`)
     REFERENCES `volunteer_ministry_vmin` (`vmin_ID`) ON DELETE SET NULL;
+
+--
+-- Group memberships, group property definitions and note owners point at rows that exist.
+--
+-- Declared here because these tables are created before person_per and group_grp.
+-- A membership or a property definition goes with its person or group. A note owner
+-- is never deleted or detached by the database: the application removes the
+-- automatic create and edit notes before it deletes a person or family, and refuses
+-- the deletion when other notes remain.
+--
+ALTER TABLE `person2group2role_p2g2r`
+    ADD CONSTRAINT `fk_p2g2r_person` FOREIGN KEY (`p2g2r_per_ID`)
+    REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE,
+    ADD CONSTRAINT `fk_p2g2r_group` FOREIGN KEY (`p2g2r_grp_ID`)
+    REFERENCES `group_grp` (`grp_ID`) ON DELETE CASCADE;
+
+ALTER TABLE `groupprop_master`
+    ADD CONSTRAINT `fk_groupprop_master_group` FOREIGN KEY (`grp_ID`)
+    REFERENCES `group_grp` (`grp_ID`) ON DELETE CASCADE;
+
+ALTER TABLE `note_nte`
+    ADD CONSTRAINT `fk_nte_person` FOREIGN KEY (`nte_per_ID`)
+    REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT,
+    ADD CONSTRAINT `fk_nte_family` FOREIGN KEY (`nte_fam_ID`)
+    REFERENCES `family_fam` (`fam_ID`) ON DELETE RESTRICT;
 
 --
 -- Table structure for table `volunteer_calendar_vcal`

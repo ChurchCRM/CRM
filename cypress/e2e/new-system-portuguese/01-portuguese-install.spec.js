@@ -4,11 +4,13 @@ const locale = Cypress.expose('SETUP_LOCALE') || 'pt_BR';
 
 const translations = {
     pt_BR: {
+        settingsSaved: 'Configurações salvas',
         loginTitle: "Entre na sua conta",
         passwordRequired: 'Alteração de senha necessária',
         churchSaved: 'Informações da igreja salvas com sucesso',
     },
     pt_PT: {
+        settingsSaved: 'Definições guardadas',
         loginTitle: "Iniciar sessão na sua conta",
         passwordRequired: 'Alteração de palavra-passe necessária',
         churchSaved: 'Informações da igreja guardadas com sucesso',
@@ -76,7 +78,7 @@ describe(`Real Portuguese installation (${locale})`, () => {
         });
 
         cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
-        cy.contains('#setup-success h3', /instalação/i).should('be.visible');
+        cy.contains('#setup-success h3', expected.settingsSaved).should('be.visible');
         cy.get('#continue-to-login').should('be.visible').click();
 
         // First sign-in

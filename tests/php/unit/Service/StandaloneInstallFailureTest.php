@@ -34,3 +34,14 @@ foreach ([APP_ROOT . '/', 'church.example.org', '10.0.0.5', php_uname('n') . ' '
     Assert::notContains($private, $body);
 }
 Assert::contains('[path]/Include/Config.php', $body);
+
+// Standalone error reporting shares the test/demo/production classification.
+Assert::same('test', \standaloneInstallProfile(APP_ROOT, 'install-1', true));
+Assert::same('production', \standaloneInstallProfile(APP_ROOT, 'install-1', false));
+Assert::same('test', \standaloneInstallProfile(APP_ROOT, 'dev-churchcrm-testing', false));
+$_SERVER['HTTP_HOST'] = 'demos6.softaculous.com';
+Assert::same('demo', \standaloneInstallProfile(APP_ROOT, 'install-1', false));
+unset($_SERVER['HTTP_HOST']);
+putenv('CI=true');
+Assert::same('test', \standaloneInstallProfile(APP_ROOT, 'install-1', false));
+putenv('CI');

@@ -284,10 +284,8 @@
     <table name="note_nte" idMethod="native" phpName="Note" description="Contains all person and family notes, including the date, time, and person who entered the note">
         <column name="nte_ID" phpName="Id" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" primaryKey="true"
                 autoIncrement="true" required="true"/>
-        <column name="nte_per_ID" phpName="PerId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
-                required="true" defaultValue="0"/>
-        <column name="nte_fam_ID" phpName="FamId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
-                required="true" defaultValue="0"/>
+        <column name="nte_per_ID" phpName="PerId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"/>
+        <column name="nte_fam_ID" phpName="FamId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"/>
         <column name="nte_Private" phpName="Private" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
                 required="true" defaultValue="0"/>
         <column name="nte_Text" phpName="Text" type="LONGVARCHAR"/>
@@ -304,10 +302,10 @@
         <index name="idx_nte_fam_ID">
             <index-column name="nte_fam_ID"/>
         </index>
-        <foreign-key foreignTable="person_per">
+        <foreign-key foreignTable="person_per" onDelete="restrict">
             <reference local="nte_per_ID" foreign="per_ID"/>
         </foreign-key>
-        <foreign-key foreignTable="family_fam">
+        <foreign-key foreignTable="family_fam" onDelete="restrict">
             <reference local="nte_fam_ID" foreign="fam_ID"/>
         </foreign-key>
         <vendor type="mysql">
@@ -380,6 +378,12 @@
         <column name="prop_Special" phpName="Special" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <column name="prop_PersonDisplay" phpName="PersonDisplay" type="CHAR" sqlType="enum('false','true')"
                 required="true" defaultValue="false"/>
+        <index name="groupprop_master_grp_idx">
+            <index-column name="grp_ID"/>
+        </index>
+        <foreign-key foreignTable="group_grp" onDelete="cascade">
+            <reference local="grp_ID" foreign="grp_ID"/>
+        </foreign-key>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -401,10 +405,13 @@
             <index-column name="p2g2r_grp_ID"/>
             <index-column name="p2g2r_rle_ID"/>
         </index>
-        <foreign-key foreignTable="person_per">
+        <index name="person2group2role_p2g2r_grp_idx">
+            <index-column name="p2g2r_grp_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" onDelete="cascade">
             <reference local="p2g2r_per_ID" foreign="per_ID"/>
         </foreign-key>
-        <foreign-key foreignTable="group_grp">
+        <foreign-key foreignTable="group_grp" onDelete="cascade">
             <reference local="p2g2r_grp_ID" foreign="grp_ID"/>
         </foreign-key>
 
@@ -791,6 +798,7 @@
         <column name="usr_UserName" phpName="UserName" type="VARCHAR" size="50" required="true"/>
         <column name="usr_Style" phpName="UserStyle" type="VARCHAR" size="50" />
         <column name="usr_ApiKey" phpName="ApiKey" type="VARCHAR" size="255" />
+        <column name="usr_ApiKeyPrefix" phpName="ApiKeyPrefix" type="VARCHAR" size="16" />
         <column name="usr_TwoFactorAuthSecret" phpName="TwoFactorAuthSecret" type="VARCHAR" size="255" />
         <column name="usr_TwoFactorAuthLastKeyTimestamp" phpName="TwoFactorAuthLastKeyTimestamp" type="SMALLINT" size="9" />
         <column name="usr_TwoFactorAuthRecoveryCodes" phpName="TwoFactorAuthRecoveryCodes" type="LONGVARCHAR"/>
