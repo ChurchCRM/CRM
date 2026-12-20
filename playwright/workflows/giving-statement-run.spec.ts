@@ -19,8 +19,14 @@ const dateEnd = `${taxYear}-12-31`;
 async function openStatements(page: Page): Promise<void> {
   await page.goto(statementsPath);
   await expect(page.locator('#givingReportForm')).toBeVisible({ timeout: 15000 });
-  // The date and family filters live in the "Narrow the list" collapse.
-  await humanClick(page.locator('#narrowListToggle'));
+  // The date and family filters live in the "Narrow the list" collapse. The
+  // toggle is only rendered when the page opens with a preview summary
+  // (preview=1), which starts the filters collapsed; on a plain open the
+  // filters start expanded and there is no toggle to click. Expand the
+  // section only when the date field is not already visible.
+  if (!(await page.locator('#DateStart').isVisible())) {
+    await humanClick(page.locator('#narrowListToggle'));
+  }
   await page.locator('#DateStart').fill(dateStart);
   await expect(page.locator('#DateStart')).toHaveValue(dateStart);
   await page.locator('#DateEnd').fill(dateEnd);
