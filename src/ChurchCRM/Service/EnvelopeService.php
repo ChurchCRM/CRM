@@ -143,6 +143,32 @@ class EnvelopeService
         return $conflict && $wanted > 0 ? 0 : $wanted;
     }
 
+    public static function demoMayApplyEnvelopeSetting(bool $activating, ?string $conflicts): bool
+    {
+        return !$activating || $conflicts === null;
+    }
+
+    /**
+     * @param list<int|string|null> $familyNumbers
+     * @param list<int|string|null> $personNumbers
+     */
+    public static function nextDemoFamilyEnvelope(int $wanted, array $familyNumbers, array $personNumbers, bool $personEnvelopesEnabled): int
+    {
+        if ($wanted <= 0) {
+            return 0;
+        }
+        $used = self::reservedEnvelopeNumbers($familyNumbers, $personNumbers, $personEnvelopesEnabled);
+        $next = $wanted;
+        while (isset($used[$next])) {
+            $next++;
+            if ($next > self::MAX_ENVELOPE) {
+                return 0;
+            }
+        }
+
+        return $next;
+    }
+
     /**
      * @param list<int|string|null> $familyNumbers
      * @param list<int|string|null> $personNumbers

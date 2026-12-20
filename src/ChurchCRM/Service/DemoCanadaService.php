@@ -13,8 +13,10 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\Utils\FiscalYearUtils;
 use DateTimeImmutable;
+use Propel\Runtime\Propel;
 use RuntimeException;
 
 /**
@@ -31,7 +33,7 @@ final class DemoCanadaService
     private const DEPOSIT_COMMENT = 'Demo Canadian offering';
     // Above every envelope the standard demo generator assigns (1000 + person number).
     private const ENVELOPE_BASE = 900001;
-    private const UNISSUED_ENVELOPE = 900002;
+    private const UNISSUED_EXTERNAL_ID = 'CA-F-002';
     private const FUNDS =['General Fund', 'Missions & Outreach', 'Building Fund'];
     private const REPLACEMENT_REASON = 'A December gift was recorded after the receipt was issued.';
 
@@ -104,8 +106,8 @@ final class DemoCanadaService
 
         $deposits = [];
         foreach ($families as $familyId => $family) {
-            foreach ($this->gifts((int) $family->getEnvelope()) as $month => $amounts) {
-                $groupKey = hash('sha256', 'demo canada|' . $family->getEnvelope() . '|' . $year . '|' . $month);
+            foreach ($this->gifts($family) as $month => $amounts) {
+                $groupKey = hash('sha256', 'demo canada|' . $family->getExternalId() . '|' . $year . '|' . $month);
                 if (PledgeQuery::create()->filterByGroupKey($groupKey)->count() > 0) {
                     continue;
                 }
@@ -117,7 +119,7 @@ final class DemoCanadaService
         $ids = array_keys($families);
         // Leave one donor available for the treasurer to issue a receipt during a demo.
         $pending = array_values(array_filter($ids, static fn (int $id): bool =>
-            (int) $families[$id]->getEnvelope() !== self::UNISSUED_ENVELOPE
+            (string) $families[$id]->getExternalId() !== self::UNISSUED_EXTERNAL_ID
             && CanadianDonationReceiptQuery::create()->filterByFamId($id)->filterByYear($year)->count() === 0));
         if ($pending !== []) {
             if (!CanadianDonationReceiptService::isYearReconciled($year)) {
@@ -142,7 +144,7 @@ final class DemoCanadaService
         if ($receipt === null) {
             return 0;
         }
-        $this->pay($family, $deposit, $funds, [self::FUNDS[0] => 7500], $year, 12, hash('sha256', 'demo canada late|' . $family->getEnvelope() . '|' . $year));
+        $this->pay($family, $deposit, $funds, [self::FUNDS[0] => 7500], $year, 12, hash('sha256', 'demo canada late|' . $family->getExternalId() . '|' . $year));
         $input = $this->receiptInput($year, [$familyId], (int) $receipt->getId()) + ['reason' => self::REPLACEMENT_REASON];
         $result = CanadianDonationReceiptService::replace((int) $receipt->getId(), $input, hash('sha256', "demo canada replace|$year|$familyId"));
         if (!$result['ok']) {
@@ -198,41 +200,43 @@ final class DemoCanadaService
             return [$family, false];
         }
 
-        $envelope = self::ENVELOPE_BASE + $index;
-        if (EnvelopeService::personEnvelopesEnabled()) {
-            $used = EnvelopeService::reservedEnvelopeNumbers(
-                FamilyQuery::create()->select('Envelope')->distinct()->find()->getData(),
-                PersonQuery::create()->select('Envelope')->distinct()->find()->getData(),
-                true,
+        $con = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+        $family = $con->transaction(function () use ($donor, $index, $externalId, $con): Family {
+            [$name, $head, $spouse, $street, $city, $province, $postal] = $donor;
+            EnvelopeService::lockEnvelopeSettings($con);
+            $envelope = EnvelopeService::nextDemoFamilyEnvelope(
+                self::ENVELOPE_BASE + $index,
+                FamilyQuery::create()->select('Envelope')->lockForUpdate()->find($con)->getData(),
+                PersonQuery::create()->select('Envelope')->lockForUpdate()->find($con)->getData(),
+                EnvelopeService::personEnvelopesEnabled(),
             );
-            while (isset($used[$envelope])) {
-                $envelope++;
-            }
-        }
-        $family = (new Family())
-            ->setExternalId($externalId)
-            ->setName($name)
-            ->setAddress1($street)
-            ->setCity($city)
-            ->setState($province)
-            ->setZip($postal)
-            ->setCountry('Canada')
-            ->setEnvelope($envelope)
-            ->setDateEntered(new DateTimeImmutable('-3 years'));
-        $family->save();
-
-        foreach ([[$head, 1, 1], [$spouse, 2, 2]] as $slot => [$first, $role, $gender]) {
-            $person = (new Person())
-                ->setExternalId(sprintf('CA-P-%03d-%d', $index + 1, $slot + 1))
-                ->setFamId($family->getId())
-                ->setFirstName($first)
-                ->setLastName($name)
-                ->setFmrId($role)
-                ->setGender($gender)
-                ->setEmail(strtolower(sprintf('%s.%s.%d@example.org', iconv('UTF-8', 'ASCII//TRANSLIT', $first), iconv('UTF-8', 'ASCII//TRANSLIT', $name), $index + 1)))
+            $family = (new Family())
+                ->setExternalId($externalId)
+                ->setName($name)
+                ->setAddress1($street)
+                ->setCity($city)
+                ->setState($province)
+                ->setZip($postal)
+                ->setCountry('Canada')
+                ->setEnvelope($envelope)
                 ->setDateEntered(new DateTimeImmutable('-3 years'));
-            $person->save();
-        }
+            $family->save($con);
+
+            foreach ([[$head, 1, 1], [$spouse, 2, 2]] as $slot => [$first, $role, $gender]) {
+                $person = (new Person())
+                    ->setExternalId(sprintf('CA-P-%03d-%d', $index + 1, $slot + 1))
+                    ->setFamId($family->getId())
+                    ->setFirstName($first)
+                    ->setLastName($name)
+                    ->setFmrId($role)
+                    ->setGender($gender)
+                    ->setEmail(strtolower(sprintf('%s.%s.%d@example.org', iconv('UTF-8', 'ASCII//TRANSLIT', $first), iconv('UTF-8', 'ASCII//TRANSLIT', $name), $index + 1)))
+                    ->setDateEntered(new DateTimeImmutable('-3 years'));
+                $person->save($con);
+            }
+
+            return $family;
+        });
 
         return [$family, true];
     }
@@ -243,12 +247,13 @@ final class DemoCanadaService
      *
      * @return array<int, array<string, int>>
      */
-    private function gifts(int $envelope): array
+    private function gifts(Family $family): array
     {
+        $envelope = (int) $family->getEnvelope();
         $base = 4000 + (($envelope * 37) % 11) * 2500;
         $gifts = [];
         // A quarterly giver has a short official receipt that fits on one page.
-        $months = $envelope === self::UNISSUED_ENVELOPE ? [3, 6, 9, 12] : range(1, 12);
+        $months = (string) $family->getExternalId() === self::UNISSUED_EXTERNAL_ID ? [3, 6, 9, 12] : range(1, 12);
         foreach ($months as $month) {
             $amounts = [self::FUNDS[0] => $base + ($month % 3) * 500];
             if ($envelope % 3 === 0 && $month % 2 === 0) {

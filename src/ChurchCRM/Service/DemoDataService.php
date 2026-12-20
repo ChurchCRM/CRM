@@ -253,7 +253,11 @@ class DemoDataService
             }
 
             try {
-                SystemConfig::setValue($key, $value);
+                if ($key === 'bUseDonationEnvelopes' || $key === 'bPersonEnvelopeNumbers') {
+                    $this->applyDemoEnvelopeSetting($key, $value);
+                } else {
+                    SystemConfig::setValue($key, $value);
+                }
             } catch (Exception $e) {
                 $this->addWarning("Failed to set SystemConfig '{$key}' from demo config: {$e->getMessage()}", ['key' => $key, 'error' => $e->getMessage()]);
                 $logger->warning('Failed to set SystemConfig from demo config', ['key' => $key, 'error' => $e->getMessage()]);
@@ -270,6 +274,22 @@ class DemoDataService
         }
 
         $logger->info('Demo system config import complete', ['file' => $filePath]);
+    }
+
+    private function applyDemoEnvelopeSetting(string $key, mixed $value): void
+    {
+        $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($key, $value, $con): void {
+            EnvelopeService::lockEnvelopeSettings($con);
+            $activating = EnvelopeService::activatingPersonEnvelopes($key, $value);
+            $conflicts = $activating ? EnvelopeService::sharedGiverConflicts() : null;
+            if (!EnvelopeService::demoMayApplyEnvelopeSetting($activating, $conflicts)) {
+                $this->addWarning('Demo settings left donation envelopes off because stored envelope numbers conflict');
+
+                return;
+            }
+            SystemConfig::setValue($key, $value);
+        });
     }
 
     /**
