@@ -8036,5 +8036,6 @@
   "Same date, amount, and fund as CSV record %d.": "CSV റെക്കോർഡ് %d-ന്റെ അതേ തീയതി, തുക, ഫണ്ട്.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "ChurchCRM-ൽ ഇതിനകം ഉള്ള ഒരു റെക്കോർഡിന്റെ അതേ തീയതി, തുക, ഫണ്ട്.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "ഈ റെക്കോർഡുകൾ തരം, കുടുംബം, തീയതി, തുക, ഫണ്ട് എന്നിവ പ്രകാരം നിലവിലുള്ളതോ മുമ്പത്തെതോ ആയ ഒരു റെക്കോർഡുമായി പൊരുത്തപ്പെടുന്നു, അല്ലെങ്കിൽ കുടുംബം ഇതിനകം ഉപയോഗിച്ച ഒരു ചെക്ക് നമ്പർ ആവർത്തിക്കുന്നു.",
-  "They are skipped unless you select them and update the preview.": "നിങ്ങൾ അവ തിരഞ്ഞെടുത്ത് പ്രിവ്യൂ അപ്‌ഡേറ്റ് ചെയ്തില്ലെങ്കിൽ അവ ഒഴിവാക്കപ്പെടും."
+  "They are skipped unless you select them and update the preview.": "നിങ്ങൾ അവ തിരഞ്ഞെടുത്ത് പ്രിവ്യൂ അപ്‌ഡേറ്റ് ചെയ്തില്ലെങ്കിൽ അവ ഒഴിവാക്കപ്പെടും.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "പുനഃസ്ഥാപിക്കൽ പരാജയപ്പെട്ടു: ഫയൽ ഒരു SQL ബാക്കപ്പ് അല്ല. ഡേറ്റാബേസ് മാറ്റിയിട്ടില്ല."
 }

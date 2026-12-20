@@ -7992,5 +7992,6 @@
   "Same date, amount, and fund as CSV record %d.": "วันที่ จำนวนเงิน และกองทุนเดียวกันกับระเบียน CSV %d",
   "Same date, amount, and fund as a record already in ChurchCRM.": "วันที่ จำนวนเงิน และกองทุนเดียวกันกับระเบียนที่มีอยู่แล้วใน ChurchCRM",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "ระเบียนเหล่านี้ตรงกับระเบียนที่มีอยู่หรือก่อนหน้าตามประเภท ครอบครัว วันที่ จำนวนเงิน และกองทุน หรือใช้หมายเลขเช็คซ้ำกับที่ครอบครัวใช้ไปแล้ว",
-  "They are skipped unless you select them and update the preview.": "ระเบียนเหล่านี้จะถูกข้ามไป เว้นแต่คุณจะเลือกและอัปเดตตัวอย่างก่อนนำเข้า"
+  "They are skipped unless you select them and update the preview.": "ระเบียนเหล่านี้จะถูกข้ามไป เว้นแต่คุณจะเลือกและอัปเดตตัวอย่างก่อนนำเข้า",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "การกู้คืนล้มเหลว: ไฟล์ไม่ใช่ไฟล์สำรอง SQL ฐานข้อมูลไม่ถูกเปลี่ยนแปลง"
 }

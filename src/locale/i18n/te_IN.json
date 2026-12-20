@@ -8036,5 +8036,6 @@
   "Same date, amount, and fund as CSV record %d.": "CSV రికార్డు %d వలె అదే తేదీ, మొత్తం మరియు నిధి.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "ChurchCRM లో ఇప్పటికే ఉన్న రికార్డు వలె అదే తేదీ, మొత్తం మరియు నిధి.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "ఈ రికార్డులు రకం, కుటుంబం, తేదీ, మొత్తం మరియు నిధి ద్వారా ఉన్న లేదా మునుపటి రికార్డుతో సరిపోలుతాయి, లేదా కుటుంబం ఇప్పటికే ఉపయోగించిన చెక్ నంబర్‌ను పునరావృతం చేస్తాయి.",
-  "They are skipped unless you select them and update the preview.": "మీరు వాటిని ఎంచుకుని ప్రివ్యూను నవీకరించకపోతే అవి దాటవేయబడతాయి."
+  "They are skipped unless you select them and update the preview.": "మీరు వాటిని ఎంచుకుని ప్రివ్యూను నవీకరించకపోతే అవి దాటవేయబడతాయి.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "పునరుద్ధరణ విఫలమైంది: ఫైల్ SQL బ్యాకప్ కాదు. డేటాబేస్ మార్చబడలేదు."
 }
