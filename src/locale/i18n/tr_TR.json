@@ -8037,5 +8037,7 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "ChurchCRM'de zaten bulunan bir kayıtla aynı tarih, tutar ve fon.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Bu kayıtlar tür, aile, tarih, tutar ve fon bakımından mevcut veya daha önceki bir kayıtla eşleşiyor ya da ailenin zaten kullandığı bir çek numarasını yineliyor.",
   "They are skipped unless you select them and update the preview.": "Siz seçip önizlemeyi güncellemezseniz bunlar atlanır.",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "Geri yükleme başarısız oldu: dosya bir SQL yedeği değil. Veritabanı değiştirilmedi."
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Geri yükleme başarısız oldu: dosya bir SQL yedeği değil. Veritabanı değiştirilmedi.",
+  "No API key": "API anahtarı yok",
+  "The full key is shown only once, when it is generated.": "Anahtarın tamamı yalnızca oluşturulduğunda bir kez gösterilir."
 }

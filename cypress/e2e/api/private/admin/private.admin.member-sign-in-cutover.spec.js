@@ -40,7 +40,16 @@ const db = (sql, params = []) =>
 const restoreLegacyColumn = () => db("ALTER TABLE user_usr ADD COLUMN usr_EditSelf tinyint(1) unsigned NOT NULL DEFAULT 0");
 const dropLegacyColumn = () =>
     cy.task("db:upgradeBlock", { script: "7.8.5-drop-editself.sql", block: "drop retired Edit Self column" }).its("error").should("be.null");
-const runCutover = () => cy.task("db:upgradeBlock", CUTOVER).its("error").should("be.null");
+// The 7.8.3 and 7.9.0 blocks store a missing note owner as 0, as installs did before
+// 7.9.1 added the note keys. The 7.9.1 block then sets it to NULL and adds the keys again.
+const NOTE_OWNERS = { script: "7.9.1-membership-note-foreign-keys.sql", block: "note owners exist" };
+const restoreNoteKeys = () => cy.task("db:upgradeBlock", NOTE_OWNERS).its("error").should("be.null");
+const beforeNoteKeys = (run) => {
+    cy.dbQuery("ALTER TABLE note_nte DROP FOREIGN KEY fk_nte_person, DROP FOREIGN KEY fk_nte_family").its("error").should("be.null");
+    run();
+    restoreNoteKeys();
+};
+const runCutover = () => beforeNoteKeys(() => cy.task("db:upgradeBlock", CUTOVER).its("error").should("be.null"));
 const HASH_TOKENS = { script: "7.9.1-portal-calendar-token-hash.sql", block: "portal calendar feed tokens stored as hashes" };
 const storedHash = (value) => db("SELECT CONCAT('sha256:', SHA2(?, 256)) AS hash", [value]).its("0.hash");
 const config = (name) => cy.makePrivateAdminAPICall("GET", `${CONFIG_URL}/${name}`, null, 200).its("body.value");
@@ -105,6 +114,7 @@ describe("7.8.3 upgrade: the release-day cutover", () => {
     });
 
     after(() => {
+        restoreNoteKeys();
         dropLegacyColumn();
         const ids = Object.values(per);
         db(`DELETE FROM user_usr WHERE usr_per_ID IN (${ids.map(() => "?").join(",")})`, ids);
@@ -380,12 +390,12 @@ describe("7.8.3 upgrade: what the removed self-service account leaves behind", (
         cy.then(() => {
             db(
                 "INSERT INTO note_nte (nte_per_ID, nte_fam_ID, nte_Private, nte_Text, nte_DateEntered, nte_EnteredBy, nte_EditedBy, nte_Type) " +
-                    "VALUES (?, 0, 0, 'Written by the account', '2026-02-01 10:00:00', ?, 0, 'note')",
+                    "VALUES (?, NULL, 0, 'Written by the account', '2026-02-01 10:00:00', ?, 0, 'note')",
                 [id.subject, id.author],
             );
             db(
                 "INSERT INTO note_nte (nte_per_ID, nte_fam_ID, nte_Private, nte_Text, nte_DateEntered, nte_DateLastEdited, nte_EnteredBy, nte_EditedBy, nte_Type) " +
-                    "VALUES (?, 0, 0, 'Edited by the account', '2026-02-01 11:00:00', '2026-02-02 11:00:00', 1, ?, 'note')",
+                    "VALUES (?, NULL, 0, 'Edited by the account', '2026-02-01 11:00:00', '2026-02-02 11:00:00', 1, ?, 'note')",
                 [id.subject, id.author],
             );
             db(
@@ -461,6 +471,7 @@ describe("7.8.3 upgrade: what the removed self-service account leaves behind", (
     });
 
     after(() => {
+        restoreNoteKeys();
         dropLegacyColumn();
         cy.clearCookies();
         if (id.ministry) {

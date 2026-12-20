@@ -7993,5 +7993,7 @@
   "Same date, amount, and fund as a record already in ChurchCRM.": "與 ChurchCRM 中已有記錄相同的日期、金額和基金。",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "這些記錄按類型、家庭、日期、金額和基金與現有或先前的記錄相符，或重複了該家庭已經使用過的支票號碼。",
   "They are skipped unless you select them and update the preview.": "除非您選擇它們並更新預覽，否則它們會被略過。",
-  "Restore failed: the file is not a SQL backup. The database was not changed.": "還原失敗：該檔案不是 SQL 備份。資料庫未被更改。"
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "還原失敗：該檔案不是 SQL 備份。資料庫未被更改。",
+  "No API key": "無 API 金鑰",
+  "The full key is shown only once, when it is generated.": "完整金鑰僅在產生時顯示一次。"
 }
