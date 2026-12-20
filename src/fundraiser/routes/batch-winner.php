@@ -9,6 +9,8 @@ use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
@@ -49,7 +51,7 @@ $app->get('/{fundraiserId}/batch-winner', function (Request $request, Response $
 
     $paddleModels = [];
     $buyerIds     = [];
-    foreach (PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->orderByPnNum()->find() as $paddle) {
+    foreach (PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->filterByPnPerId(null, Criteria::ISNOTNULL)->orderByPnNum()->find() as $paddle) {
         $paddleModels[] = $paddle;
         $buyerIds[]     = $paddle->getPnPerId();
     }
@@ -103,42 +105,47 @@ $app->post('/{fundraiserId}/batch-winner', function (Request $request, Response 
 
     $_SESSION['iCurrentFundraiser'] = $fundraiserId;
 
-    $fundRaiserService = new FundRaiserService();
-    $sales             = [];
-    for ($row = 0; $row < 10; $row++) {
-        $buyer = (int) ($body["Paddle$row"] ?? 0);
-        $di    = (int) ($body["Item$row"] ?? 0);
-        $price = InputUtils::sanitizeText($body["SellPrice$row"] ?? '0');
+    $con = Propel::getWriteConnection('default');
+    return $con->transaction(function () use ($fundraiserId, $body, $response, $con): Response {
+        FundRaiserService::lockForItemWrite($fundraiserId, $con);
+        $fundRaiserService = new FundRaiserService();
+        $sales             = [];
+        for ($row = 0; $row < 10; $row++) {
+            $buyer = (int) ($body["Paddle$row"] ?? 0);
+            $buyer = $buyer === 0 ? null : $buyer;
+            $di    = (int) ($body["Item$row"] ?? 0);
+            $price = InputUtils::sanitizeText($body["SellPrice$row"] ?? '0');
 
-        if ($buyer !== 0 && $di > 0 && (float) $price > 0) {
-            // Scope to fundraiserId to prevent cross-fundraiser item updates
-            $donatedItem = DonatedItemQuery::create()
-                ->filterById($di)
-                ->filterByFrId($fundraiserId)
-                ->findOne();
-            if ($donatedItem === null) {
-                continue;
-            }
-            $blocker = $fundRaiserService->getBuyerBlocker($fundraiserId, $buyer);
-            if ($blocker !== null) {
-                FlashService::set($blocker, 'danger');
+            if ($buyer !== null && $di > 0 && (float) $price > 0) {
+                // Scope to fundraiserId to prevent cross-fundraiser item updates
+                $donatedItem = DonatedItemQuery::create()
+                    ->filterById($di)
+                    ->filterByFrId($fundraiserId)
+                    ->findOne();
+                if ($donatedItem === null) {
+                    continue;
+                }
+                $blocker = $fundRaiserService->getBuyerBlocker($fundraiserId, $buyer);
+                if ($blocker !== null) {
+                    FlashService::set($blocker, 'danger');
 
-                return $response
-                    ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/batch-winner')
-                    ->withStatus(302);
+                    return $response
+                        ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/batch-winner')
+                        ->withStatus(302);
+                }
+                $sales[] = [$donatedItem, $buyer, $price];
             }
-            $sales[] = [$donatedItem, $buyer, $price];
         }
-    }
 
-    foreach ($sales as [$donatedItem, $buyer, $price]) {
-        $donatedItem
-            ->setBuyerId($buyer)
-            ->setSellprice($price);
-        $donatedItem->save();
-    }
+        foreach ($sales as [$donatedItem, $buyer, $price]) {
+            $donatedItem
+                ->setBuyerId($buyer)
+                ->setSellprice($price);
+            $donatedItem->save($con);
+        }
 
-    return $response
-        ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/editor/' . $fundraiserId)
-        ->withStatus(302);
+        return $response
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/editor/' . $fundraiserId)
+            ->withStatus(302);
+    });
 });

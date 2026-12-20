@@ -96,7 +96,7 @@ jobs:
       lane: ${{ steps.classify.outputs.lane }}
     steps:
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      uses: $/.github/actions/checkout-with-retry
 
     - name: Classify the change
       id: classify
@@ -128,7 +128,7 @@ jobs:
       CYPRESS_INSTALL_BINARY: '0'
     steps:
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      uses: $/.github/actions/checkout-with-retry
 
     # A service container is pulled before any step, and that pull sends the
     # hosted runner's Docker Hub login. Start the database here instead.
@@ -254,7 +254,7 @@ jobs:
       CYPRESS_INSTALL_BINARY: '0'
     steps:
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      uses: $/.github/actions/checkout-with-retry
 
     # MariaDB 11.8 is pinned for this job (#12746). The supported floor is MySQL above.
     - name: Start MariaDB
@@ -320,7 +320,7 @@ jobs:
       security-events: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: $/.github/actions/checkout-with-retry
       - name: Install Semgrep
         run: pip install semgrep
       - name: Test local PHP XSS rule
@@ -359,7 +359,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      uses: $/.github/actions/checkout-with-retry
 
     - name: Test overview
       uses: ./.github/actions/test-run-summary

@@ -24,6 +24,7 @@ function curl_exec($handle) { return 'Ok'; }
 function curl_getinfo($handle, $option) { return 200; }
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 ini_set('memory_limit', '${level === "default" ? "128M" : "-1"}');
 \ChurchCRM\dto\SystemURLs::init('', [], realpath('src'));
 \ChurchCRM\dto\SystemConfig::init();
@@ -93,6 +94,7 @@ function curl_exec($handle) { return 'Ok'; }
 function curl_getinfo($handle, $option) { return 200; }
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 \ChurchCRM\dto\SystemURLs::init('', [], realpath('src'));
 \ChurchCRM\dto\SystemConfig::init();
 $fixtures = sys_get_temp_dir() . '/cypress-registry-' . bin2hex(random_bytes(8));

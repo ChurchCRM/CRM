@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Πώς αποτελείται το εκκλησίασμα",
   "Insights": "Στατιστικά",
   "Install ChurchCRM": "Εγκατάσταση του ChurchCRM",
-  "Installation Complete!": "Η εγκατάσταση ολοκληρώθηκε!",
   "Installation guide": "Οδηγός εγκατάστασης",
   "Integrity check failed": "Ο έλεγχος ακεραιότητας απέτυχε",
   "Integrity check passed": "Ο έλεγχος ακεραιότητας πέτυχε",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Πληκτρολογήστε ένα όνομα οικογένειας για να βρείτε το αναγνωριστικό της ή εισαγάγετε το αναγνωριστικό απευθείας. Εισαγάγετε “skip” για να αφήσετε μια εγγραφή εκτός.",
   "Unmatched Records": "Εγγραφές που δεν αντιστοιχίστηκαν",
   "Update Preview": "Ενημέρωση προεπισκόπησης",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Μεταφορτώστε ένα αρχείο CSV σε κωδικοποίηση UTF-8 έως 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Μεταφορτώστε μια εξαγωγή με επικεφαλίδες στηλών. Στο επόμενο βήμα θα επιλέξετε ποιες στήλες θα χρησιμοποιήσετε.",
   "Use Payment or Pledge as the record type.": "Χρησιμοποιήστε Payment ή Pledge ως τύπο εγγραφής.",
   "Use Yes or No for tax deductibility.": "Χρησιμοποιήστε Yes ή No για τη φορολογική έκπτωση.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "Το ChurchCRM δεν μπόρεσε να διαβάσει τη βάση δεδομένων. Ελέγξτε το όνομα της βάσης δεδομένων και τα δικαιώματα χρήστη με τον πάροχο φιλοξενίας σας.",
   "ChurchCRM could not start": "Το ChurchCRM δεν μπόρεσε να ξεκινήσει",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "Το ChurchCRM δεν μπόρεσε να ξεκινήσει. Το αρχείο καταγραφής του ChurchCRM περιέχει τις λεπτομέρειες.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "Το ChurchCRM εξακολουθεί να εγκαθίσταται. Επαναφορτώστε αυτή τη σελίδα σε ένα λεπτό.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Καθαρές διευθύνσεις ιστού (επανεγγραφή URL: mod_rewrite, nginx ή LiteSpeed)",
   "Coming from ChurchInfo?": "Έρχεστε από το ChurchInfo;",
   "Configuration Error": "Σφάλμα ρυθμίσεων",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Δεν είναι δυνατή η διαγραφή μιας κλειστής κατάθεσης",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Η πρώτη σειρά έχει μόνο μία επικεφαλίδα στήλης. Διαχωρίστε τις στήλες με κόμματα, άνω τελείες ή στηλοθέτες και, στη συνέχεια, ανεβάστε ξανά το αρχείο.",
   "Undeposited payments left out": "Πληρωμές χωρίς κατάθεση παραλείφθηκαν",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Χρησιμοποιήστε ένα αρχείο UTF-8 με έως 5.000 εγγραφές και μέγεθος 4 MB ή λιγότερο. Υποστηρίζονται κόμματα, άνω τελείες και στηλοθέτες ως διαχωριστικά.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Διευρύνετε τις ημερομηνίες της αναφοράς ώστε να περιλαμβάνουν την κατάθεση, ή εφαρμόστε τις ημερομηνίες της αναφοράς στην ημερομηνία πληρωμής για να συμπεριληφθεί.",
     "other": "Διευρύνετε τις ημερομηνίες της αναφοράς ώστε να περιλαμβάνουν την κατάθεση, ή εφαρμόστε τις ημερομηνίες της αναφοράς στην ημερομηνία πληρωμής για να συμπεριληφθεί."
@@ -8039,5 +8035,16 @@
   "They are skipped unless you select them and update the preview.": "Παραλείπονται, εκτός αν τις επιλέξετε και ενημερώσετε την προεπισκόπηση.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Η επαναφορά απέτυχε: το αρχείο δεν είναι αντίγραφο ασφαλείας SQL. Η βάση δεδομένων δεν άλλαξε.",
   "No API key": "Δεν υπάρχει κλειδί API",
-  "The full key is shown only once, when it is generated.": "Το πλήρες κλειδί εμφανίζεται μόνο μία φορά, κατά τη δημιουργία του."
+  "The full key is shown only once, when it is generated.": "Το πλήρες κλειδί εμφανίζεται μόνο μία φορά, κατά τη δημιουργία του.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Χρησιμοποιήστε ένα αρχείο UTF-8 με έως 5.000 εγγραφές και μέγεθος %s ή μικρότερο. Υποστηρίζονται ως διαχωριστικά το κόμμα, το ερωτηματικό και ο στηλοθέτης.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d εγγραφή δεν μπορεί να διαβαστεί. Διορθώστε την στο αρχείο και ανεβάστε το ξανά, ή παραλείψτε την και συνεχίστε.",
+    "other": "%d εγγραφές δεν μπορούν να διαβαστούν. Διορθώστε τις στο αρχείο και ανεβάστε το ξανά, ή παραλείψτε τις και συνεχίστε."
+  },
+  "Could not be read: %s": "Δεν ήταν δυνατή η ανάγνωση: %s",
+  "Rows that could not be read": "Γραμμές που δεν ήταν δυνατό να διαβαστούν",
+  "Save the buyer number before entering purchases.": "Αποθηκεύστε τον αριθμό αγοραστή πριν εισαγάγετε αγορές.",
+  "Skip Unreadable Records": "Παράλειψη μη αναγνώσιμων εγγραφών",
+  "These records cannot be read:": "Αυτές οι εγγραφές δεν μπορούν να διαβαστούν:",
+  "This can take up to a minute.": "Αυτό μπορεί να διαρκέσει έως ένα λεπτό."
 }
