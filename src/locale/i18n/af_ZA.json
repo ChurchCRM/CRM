@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "Hulle word oorgeslaan tensy jy hulle kies en die voorskou bywerk.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Herstel het misluk: die lêer is nie 'n SQL-rugsteun nie. Die databasis is nie verander nie.",
   "No API key": "Geen API-sleutel nie",
-  "The full key is shown only once, when it is generated.": "Die volledige sleutel word slegs een keer gewys, wanneer dit gegenereer word."
+  "The full key is shown only once, when it is generated.": "Die volledige sleutel word slegs een keer gewys, wanneer dit gegenereer word.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gebruik 'n UTF-8-lêer met tot 5 000 rekords en 'n grootte van %s of minder. Komma-, kommapunt- en tabafbakenings word ondersteun."
 }

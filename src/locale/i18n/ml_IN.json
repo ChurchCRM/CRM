@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "നിങ്ങൾ അവ തിരഞ്ഞെടുത്ത് പ്രിവ്യൂ അപ്‌ഡേറ്റ് ചെയ്തില്ലെങ്കിൽ അവ ഒഴിവാക്കപ്പെടും.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "പുനഃസ്ഥാപിക്കൽ പരാജയപ്പെട്ടു: ഫയൽ ഒരു SQL ബാക്കപ്പ് അല്ല. ഡേറ്റാബേസ് മാറ്റിയിട്ടില്ല.",
   "No API key": "API കീ ഇല്ല",
-  "The full key is shown only once, when it is generated.": "പൂർണ്ണ കീ അത് സൃഷ്ടിക്കുമ്പോൾ ഒരു തവണ മാത്രമേ കാണിക്കൂ."
+  "The full key is shown only once, when it is generated.": "പൂർണ്ണ കീ അത് സൃഷ്ടിക്കുമ്പോൾ ഒരു തവണ മാത്രമേ കാണിക്കൂ.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "പരമാവധി 5,000 റെക്കോർഡുകളും %s അല്ലെങ്കിൽ അതിൽ കുറഞ്ഞ വലുപ്പവുമുള്ള ഒരു UTF-8 ഫയൽ ഉപയോഗിക്കുക. കോമ, അർദ്ധവിരാമം, ടാബ് എന്നിവ ഡിലിമിറ്ററുകളായി പിന്തുണയ്ക്കുന്നു."
 }

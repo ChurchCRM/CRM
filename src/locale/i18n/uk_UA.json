@@ -8123,5 +8123,6 @@
   "They are skipped unless you select them and update the preview.": "Вони пропускаються, якщо ви не виберете їх і не оновите попередній перегляд.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Відновлення не вдалося: файл не є резервною копією SQL. Базу даних не було змінено.",
   "No API key": "Немає ключа API",
-  "The full key is shown only once, when it is generated.": "Повний ключ показується лише один раз, під час його створення."
+  "The full key is shown only once, when it is generated.": "Повний ключ показується лише один раз, під час його створення.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Використовуйте файл UTF-8, що містить не більше 5 000 записів і має розмір %s або менше. Як роздільники підтримуються кома, крапка з комою та табуляція."
 }

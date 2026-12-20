@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "इन्हें छोड़ दिया जाता है, जब तक आप इन्हें चुनकर पूर्वावलोकन अपडेट न करें।",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "पुनर्स्थापना विफल रही: फ़ाइल SQL बैकअप नहीं है। डेटाबेस में कोई परिवर्तन नहीं किया गया।",
   "No API key": "कोई API कुंजी नहीं",
-  "The full key is shown only once, when it is generated.": "पूरी कुंजी केवल एक बार दिखाई जाती है, जब वह बनाई जाती है।"
+  "The full key is shown only once, when it is generated.": "पूरी कुंजी केवल एक बार दिखाई जाती है, जब वह बनाई जाती है।",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "अधिकतम 5,000 रिकॉर्ड और %s या उससे कम आकार वाली UTF-8 फ़ाइल का उपयोग करें। अल्पविराम, अर्धविराम और टैब सीमांकक के रूप में समर्थित हैं।"
 }

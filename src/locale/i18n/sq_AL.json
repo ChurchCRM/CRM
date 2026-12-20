@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "Anashkalohen, përveç nëse i zgjidhni dhe përditësoni pamjen paraprake.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Rikthimi dështoi: skedari nuk është një kopje rezervë SQL. Baza e të dhënave nuk u ndryshua.",
   "No API key": "Asnjë çelës API",
-  "The full key is shown only once, when it is generated.": "Çelësi i plotë shfaqet vetëm një herë, kur krijohet."
+  "The full key is shown only once, when it is generated.": "Çelësi i plotë shfaqet vetëm një herë, kur krijohet.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Përdorni një skedar UTF-8 me deri në 5.000 regjistrime dhe madhësi %s ose më të vogël. Si ndarës mbështeten presja, pikëpresja dhe tabulatori."
 }

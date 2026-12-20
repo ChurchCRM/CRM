@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "De hoppas över om du inte väljer dem och uppdaterar förhandsgranskningen.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Återställningen misslyckades: filen är inte en SQL-säkerhetskopia. Databasen ändrades inte.",
   "No API key": "Ingen API-nyckel",
-  "The full key is shown only once, when it is generated.": "Den fullständiga nyckeln visas bara en gång, när den genereras."
+  "The full key is shown only once, when it is generated.": "Den fullständiga nyckeln visas bara en gång, när den genereras.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Använd en UTF-8-fil med högst 5 000 poster och en storlek på %s eller mindre. Komma, semikolon och tabb stöds som avgränsare."
 }

@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "Need jäetakse vahele, kui te neid ei vali ega värskenda eelvaadet.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Taastamine ebaõnnestus: fail ei ole SQL-varukoopia. Andmebaasi ei muudetud.",
   "No API key": "API-võti puudub",
-  "The full key is shown only once, when it is generated.": "Täielik võti kuvatakse ainult üks kord, selle loomisel."
+  "The full key is shown only once, when it is generated.": "Täielik võti kuvatakse ainult üks kord, selle loomisel.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Kasutage UTF-8 faili kuni 5 000 kirje ja suurusega %s või vähem. Eraldajatena toetatakse koma, semikoolonit ja tabeldusmärki."
 }

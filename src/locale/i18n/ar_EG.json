@@ -8211,5 +8211,6 @@
   "They are skipped unless you select them and update the preview.": "يتم تخطيها ما لم تحددها وتحدّث المعاينة.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "فشلت الاستعادة: الملف ليس نسخة احتياطية SQL. لم يتم تغيير قاعدة البيانات.",
   "No API key": "لا يوجد مفتاح API",
-  "The full key is shown only once, when it is generated.": "يُعرض المفتاح الكامل مرة واحدة فقط، عند إنشائه."
+  "The full key is shown only once, when it is generated.": "يُعرض المفتاح الكامل مرة واحدة فقط، عند إنشائه.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "استخدم ملف UTF-8 يحتوي على ما يصل إلى 5,000 سجل وحجمه %s أو أقل. الفاصلة والفاصلة المنقوطة وعلامة الجدولة مدعومة كمحددات."
 }

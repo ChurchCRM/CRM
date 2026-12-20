@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "Siz seçip önizlemeyi güncellemezseniz bunlar atlanır.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Geri yükleme başarısız oldu: dosya bir SQL yedeği değil. Veritabanı değiştirilmedi.",
   "No API key": "API anahtarı yok",
-  "The full key is shown only once, when it is generated.": "Anahtarın tamamı yalnızca oluşturulduğunda bir kez gösterilir."
+  "The full key is shown only once, when it is generated.": "Anahtarın tamamı yalnızca oluşturulduğunda bir kez gösterilir.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "En fazla 5.000 kayıt içeren ve boyutu %s veya daha küçük olan bir UTF-8 dosyası kullanın. Virgül, noktalı virgül ve sekme ayırıcı olarak desteklenir."
 }

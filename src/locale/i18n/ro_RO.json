@@ -8079,5 +8079,6 @@
   "They are skipped unless you select them and update the preview.": "Sunt omise dacă nu le selectați și nu actualizați previzualizarea.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Restaurarea a eșuat: fișierul nu este o copie de rezervă SQL. Baza de date nu a fost modificată.",
   "No API key": "Nicio cheie API",
-  "The full key is shown only once, when it is generated.": "Cheia completă este afișată o singură dată, la generarea ei."
+  "The full key is shown only once, when it is generated.": "Cheia completă este afișată o singură dată, la generarea ei.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Utilizați un fișier UTF-8 cu cel mult 5.000 de înregistrări și o dimensiune de %s sau mai mică. Virgula, punctul și virgula și tabulatorul sunt acceptate ca delimitatori."
 }

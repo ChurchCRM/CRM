@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "São ignorados, a menos que os selecione e atualize a pré-visualização.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Falha no restauro: o ficheiro não é uma cópia de segurança SQL. A base de dados não foi alterada.",
   "No API key": "Sem chave de API",
-  "The full key is shown only once, when it is generated.": "A chave completa é mostrada apenas uma vez, quando é gerada."
+  "The full key is shown only once, when it is generated.": "A chave completa é mostrada apenas uma vez, quando é gerada.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Utilize um ficheiro UTF-8 com até 5.000 registos e um tamanho de %s ou inferior. Vírgula, ponto e vírgula e tabulação são suportados como delimitadores."
 }

@@ -1,5 +1,0 @@
-{
-  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": [
-    "src/admin/views/finance-import.php:125"
-  ]
-}

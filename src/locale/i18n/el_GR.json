@@ -8035,5 +8035,6 @@
   "They are skipped unless you select them and update the preview.": "Παραλείπονται, εκτός αν τις επιλέξετε και ενημερώσετε την προεπισκόπηση.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Η επαναφορά απέτυχε: το αρχείο δεν είναι αντίγραφο ασφαλείας SQL. Η βάση δεδομένων δεν άλλαξε.",
   "No API key": "Δεν υπάρχει κλειδί API",
-  "The full key is shown only once, when it is generated.": "Το πλήρες κλειδί εμφανίζεται μόνο μία φορά, κατά τη δημιουργία του."
+  "The full key is shown only once, when it is generated.": "Το πλήρες κλειδί εμφανίζεται μόνο μία φορά, κατά τη δημιουργία του.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Χρησιμοποιήστε ένα αρχείο UTF-8 με έως 5.000 εγγραφές και μέγεθος %s ή μικρότερο. Υποστηρίζονται ως διαχωριστικά το κόμμα, το ερωτηματικό και ο στηλοθέτης."
 }

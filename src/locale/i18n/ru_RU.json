@@ -8123,5 +8123,6 @@
   "They are skipped unless you select them and update the preview.": "Они пропускаются, если вы не выберете их и не обновите предварительный просмотр.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Восстановление не удалось: файл не является резервной копией SQL. База данных не была изменена.",
   "No API key": "Нет API-ключа",
-  "The full key is shown only once, when it is generated.": "Полный ключ показывается только один раз, при его создании."
+  "The full key is shown only once, when it is generated.": "Полный ключ показывается только один раз, при его создании.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Используйте файл UTF-8, содержащий не более 5 000 записей и имеющий размер %s или меньше. В качестве разделителей поддерживаются запятая, точка с запятой и табуляция."
 }
