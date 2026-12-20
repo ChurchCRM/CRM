@@ -112,10 +112,7 @@ class Note extends BaseNote
         // Everyone else (non-admin, non-author) is denied by canReadPrivateNotes() → false.
         // Admins pass (canReadPrivateNotes() → isAdmin()). Kept as a call so a future
         // ABAC delegate rule can grant per-record access.
-        return $user->canReadPrivateNotes(
-            $this->getPerId() !== 0 ? (int) $this->getPerId() : null,
-            $this->getFamId() !== 0 ? (int) $this->getFamId() : null,
-        );
+        return $user->canReadPrivateNotes($this->getPerId(), $this->getFamId());
     }
 
     /**
