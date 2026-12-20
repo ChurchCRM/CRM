@@ -235,6 +235,13 @@ $app->post('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reque
                     ->withStatus(302);
             }
             $oldPerson = $existingPaddle->getPnPerId();
+            if (array_key_exists('OriginalPerID', $body) && (int) $body['OriginalPerID'] !== (int) $oldPerson) {
+                FlashService::set(gettext('This form expired. Reload the page and try again.'), 'danger');
+
+                return $response
+                    ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor/' . $paddleId)
+                    ->withStatus(302);
+            }
             if ($oldPerson !== null && $oldPerson !== $iPerID
                 && (new FundRaiserService())->hasPaddleMultibuyPurchases($fundraiserId, $oldPerson, $paddleId, $con)) {
                 FlashService::set(sprintf(gettext('Recorded history: %s.'), gettext('Purchased Items')), 'danger');
@@ -245,50 +252,55 @@ $app->post('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reque
             }
         }
 
-        // A purchase requires an assigned person.
-        if ($iPerID === null) {
-            foreach ($body as $field => $value) {
-                if (str_starts_with($field, 'MBItem') && (int) $value > 0) {
-                    FlashService::set(gettext('Please select a valid buyer.'), 'danger');
-
-                    return $response
-                        ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : ''))
-                        ->withStatus(302);
-                }
-            }
-        }
-
         // Quantities on a reassigned paddle belong to the previous owner.
         $sameOwner = $existingPaddle !== null && $existingPaddle->getPnPerId() === $iPerID;
         $alreadyAssigned = $iPerID !== null && PaddleNumQuery::create()
             ->filterByPnFrId($fundraiserId)->filterByPnPerId($iPerID)->exists($con);
         $firstAssignment = $existingPaddle?->getPnPerId() === null && !$alreadyAssigned;
-        if ($iPerID !== null && ($sameOwner || $firstAssignment)) {
-            foreach (DonatedItemQuery::create()->filterByFrId($fundraiserId)->filterByMultibuy(1)->find() as $multibuyItem) {
-                $diId     = $multibuyItem->getId();
-                $mbName   = 'MBItem' . $diId;
-                if (!array_key_exists($mbName, $body)) {
-                    continue;
-                }
-                $iMBCount = (int) InputUtils::legacyFilterInput($body[$mbName], 'int');
+        $canEditQuantities = $iPerID !== null && ($sameOwner || $firstAssignment);
+        $editorLocation = SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : '');
 
-                $numBought = MultibuyQuery::create()
-                    ->filterByMbPerId($iPerID)
-                    ->filterByMbItemId($diId)
-                    ->findOne();
+        $changes = [];
+        foreach (DonatedItemQuery::create()->filterByFrId($fundraiserId)->filterByMultibuy(1)->find($con) as $multibuyItem) {
+            $diId = $multibuyItem->getId();
+            $mbName = 'MBItem' . $diId;
+            if (!array_key_exists($mbName, $body)) {
+                continue;
+            }
+            if ($existingPaddle !== null && !array_key_exists('OriginalPerID', $body)) {
+                FlashService::set(gettext('This form expired. Reload the page and try again.'), 'danger');
 
-                // A new assignment may restore a historical buyer. Their saved
-                // quantities can be edited after loading their own paddle.
-                if (!$sameOwner && $numBought !== null) {
-                    continue;
+                return $response->withHeader('Location', $editorLocation)->withStatus(302);
+            }
+            $count = (int) InputUtils::legacyFilterInput($body[$mbName], 'int');
+            $purchase = $iPerID === null ? null : MultibuyQuery::create()
+                ->filterByMbPerId($iPerID)
+                ->filterByMbItemId($diId)
+                ->findOne($con);
+
+            // A new assignment may restore a historical buyer. Load their
+            // saved quantities before accepting any edits to those purchases.
+            if (!$canEditQuantities || (!$sameOwner && $purchase !== null)) {
+                if ($count > 0) {
+                    FlashService::set(
+                        $iPerID === null ? gettext('Please select a valid buyer.') : gettext('Save the buyer number before entering purchases.'),
+                        'danger'
+                    );
+
+                    return $response->withHeader('Location', $editorLocation)->withStatus(302);
                 }
-                if ($iMBCount > 0) {
-                    $numBought ??= (new Multibuy())->setMbPerId($iPerID)->setMbItemId($diId);
-                    $numBought->setMbCount($iMBCount);
-                    $numBought->save($con);
-                } elseif ($numBought !== null) {
-                    $numBought->delete($con);
-                }
+                continue;
+            }
+            $changes[] = [$diId, $purchase, $count];
+        }
+
+        foreach ($changes as [$diId, $purchase, $count]) {
+            if ($count > 0) {
+                $purchase ??= (new Multibuy())->setMbPerId($iPerID)->setMbItemId($diId);
+                $purchase->setMbCount($count);
+                $purchase->save($con);
+            } elseif ($purchase !== null) {
+                $purchase->delete($con);
             }
         }
 

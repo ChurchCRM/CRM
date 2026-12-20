@@ -89,9 +89,7 @@ class FundRaiserService
      */
     public static function lockForPaddleChange(int $fundraiserId, ConnectionInterface $con): bool
     {
-        $stmt = $con->prepare('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = :id FOR UPDATE');
-        $stmt->execute([':id' => $fundraiserId]);
-        return $stmt->fetch() !== false;
+        return FundRaiserQuery::create()->filterById($fundraiserId)->select(['Id'])->lockForUpdate()->findOne($con) !== null;
     }
 
     public function hasPaddleMultibuyPurchases(int $fundraiserId, int $personId, int $paddleId, ConnectionInterface $con): bool

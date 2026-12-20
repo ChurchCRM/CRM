@@ -248,7 +248,11 @@ describe("Fund Raiser", () => {
                     url,
                     form: true,
                     followRedirect: false,
-                    body: { csrf_token: extractCsrf(page.body), ...body },
+                    body: {
+                        csrf_token: extractCsrf(page.body),
+                        OriginalPerID: page.body.match(/name="OriginalPerID" value="(\d+)"/)?.[1] ?? "0",
+                        ...body,
+                    },
                 }),
             );
 
@@ -259,6 +263,9 @@ describe("Fund Raiser", () => {
             }
             cy.setupStandardSession();
             const editor = `/fundraiser/editor/${id}`;
+            if (created.paddleWithoutPurchase) {
+                postForm(`/fundraiser/${id}/paddle-numbers/${created.paddleWithoutPurchase}/delete`, {}, editor);
+            }
             if (paddleUrl) {
                 postForm(paddleUrl, { Num: "1", PerID: "2", [field]: "0", PaddleNumSubmit: "Save" });
                 const deleteUrl = paddleUrl.replace(/editor\/(\d+)$/, "$1/delete");
@@ -298,6 +305,36 @@ describe("Fund Raiser", () => {
                             PaddleNumSubmit: "Save",
                         }).then((saved) => {
                             created.paddleUrl = `${paddleEditor}/${saved.headers.location.match(/\/editor\/(\d+)$/)[1]}`;
+                        });
+                    });
+
+                    cy.then(() => {
+                        postForm(paddleEditor, { Num: "2", PerID: "4", PaddleNumSubmit: "Save" }).then((saved) => {
+                            created.paddleWithoutPurchase = saved.headers.location.match(/\/editor\/(\d+)$/)[1];
+                            const editor = `${paddleEditor}/${created.paddleWithoutPurchase}`;
+                            postForm(editor, {
+                                Num: "2",
+                                PerID: "5",
+                                [created.field]: "2",
+                                PaddleNumSubmit: "Save",
+                            });
+                            cy.request(editor).its("body").should("include", "Save the buyer number before entering purchases.");
+                            cy.request(editor).its("body").should("match", /<option value="4"\s+selected>/);
+
+                            // A replay of the transfer must not clear the new owner's purchases.
+                            const transfer = {
+                                Num: "2",
+                                PerID: "2",
+                                OriginalPerID: "4",
+                                [created.field]: "0",
+                                PaddleNumSubmit: "Save",
+                            };
+                            postForm(editor, transfer);
+                            postForm(editor, transfer);
+                            cy.request(editor).its("body").should("include", "This form expired.");
+                            cy.request(editor).its("body").should("match", /<option value="2"\s+selected>/);
+                            cy.visit(editor);
+                            cy.get(`[name="${created.field}"]`).should("have.value", "3");
                         });
                     });
 
