@@ -16,8 +16,9 @@ function curl_setopt_array(object $handle, array $options): bool
     $GLOBALS['milestonePayloads'][] = json_decode($options[CURLOPT_POSTFIELDS], true, 512, JSON_THROW_ON_ERROR);
     return true;
 }
-function curl_exec(object $handle): string { return 'Ok'; }
-function curl_getinfo(object $handle, int $option): int { return 200; }
+function curl_exec(object $handle): string|false { return $GLOBALS['milestoneCurlResponse'] ?? 'Ok'; }
+function curl_getinfo(object $handle, int $option): int { return $GLOBALS['milestoneCurlStatus'] ?? 200; }
+function curl_error(object $handle): string { return 'timed out'; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
@@ -215,3 +216,42 @@ Assert::same('docker', SystemConfig::getValue('sInstallSource'));
 $newInstall('test');
 TelemetryService::markStartFreshPending('softaculous');
 Assert::false(is_file($path->getValue()));
+
+// Failed sends leave milestones, upgrade-failure keys, and daily markers unclaimed so a later request retries.
+$stateDir = new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory');
+$stateDir->setValue(null, sys_get_temp_dir() . '/crm-telemetry-ack-' . bin2hex(random_bytes(6)));
+
+$newInstall();
+$configs->setValue(null, [
+    'sInstallDataProfile' => $value('production'),
+    'sInstallSource' => $value('wizard'),
+    'sSystemID' => $value('church-guid'),
+    'sLanguage' => $value('en_US'),
+    'sTelemetryLevel' => $value('full'),
+    'sTelemetryUpgradeFailureKey' => $value(''),
+]);
+$GLOBALS['milestoneCurlResponse'] = false;
+$GLOBALS['milestoneCurlStatus'] = 0;
+
+TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureUpgradeFailure('7.9.2', 'sql_error');
+TelemetryService::captureRequirementsFailure(['cURL']);
+
+Assert::false(str_contains((string) @file_get_contents($path->getValue()), "// setup_completed\n"));
+Assert::same('', SystemConfig::getValue('sTelemetryUpgradeFailureKey'));
+
+// Once PostHog acknowledges with HTTP 200, each event delivers and claims its marker once.
+$GLOBALS['milestoneCurlResponse'] = 'Ok';
+$GLOBALS['milestoneCurlStatus'] = 200;
+$GLOBALS['milestonePayloads'] = [];
+
+TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureUpgradeFailure('7.9.2', 'sql_error');
+TelemetryService::captureUpgradeFailure('7.9.2', 'sql_error');
+TelemetryService::captureRequirementsFailure(['cURL']);
+TelemetryService::captureRequirementsFailure(['cURL']);
+
+Assert::same(['setup_completed', 'upgrade_failed', 'requirements_failed'], $events());
+Assert::true(str_contains((string) @file_get_contents($path->getValue()), "// setup_completed\n"));
+Assert::notSame('', SystemConfig::getValue('sTelemetryUpgradeFailureKey'));
