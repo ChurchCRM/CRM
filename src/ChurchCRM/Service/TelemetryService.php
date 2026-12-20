@@ -309,6 +309,11 @@ class TelemetryService
 
         $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
         if ($coveredVersion === '') {
+            $unconfiguredId = self::unconfiguredInstallId();
+            if ($unconfiguredId !== null && $unconfiguredId !== $systemId) {
+                $properties['unconfigured_id'] = $unconfiguredId;
+            }
+
             return ['event' => 'install_observed', 'properties' => $properties];
         }
 
@@ -343,7 +348,12 @@ class TelemetryService
         if (self::hasMilestone('start_fresh_pending')) {
             self::captureStartFreshCompleted();
         } elseif ($installedByWizard) {
-            self::captureMilestone('setup_completed');
+            $properties = [];
+            $unconfiguredId = self::unconfiguredInstallId();
+            if ($unconfiguredId !== null && $unconfiguredId !== self::installId()) {
+                $properties['unconfigured_id'] = $unconfiguredId;
+            }
+            self::captureMilestone('setup_completed', $properties);
         }
     }
 
@@ -867,8 +877,9 @@ class TelemetryService
     }
 
     /**
-     * Hashed from the document root's device and inode, which hold no server name or path, so repeated
-     * attempts on a server that cannot write the system ID file still count as one installation.
+     * Hashed from the document root's device and inode plus host and install path, which leaks no server
+     * name or path, so repeated attempts on a server that cannot write the system ID file stay one
+     * installation without colliding across cloned images or hosting templates.
      */
     private static function unconfiguredInstallId(): ?string
     {
@@ -882,8 +893,16 @@ class TelemetryService
             $root = dirname(__DIR__, 2);
         }
         $stat = @stat($root);
+        if ($stat === false) {
+            return null;
+        }
+        $rawHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+        $host = str_starts_with($rawHost, '[')
+            ? (preg_replace('/\]:\d+$/', ']', $rawHost) ?? $rawHost)
+            : (preg_replace('/:\d+$/', '', $rawHost) ?? $rawHost);
+        $rootPath = rtrim((string) SystemURLs::getRootPath(), '/');
 
-        return $stat === false ? null : 'install-' . substr(sha1($stat['dev'] . '|' . $stat['ino']), 0, 32);
+        return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $host . '|' . $rootPath), 0, 32);
     }
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
