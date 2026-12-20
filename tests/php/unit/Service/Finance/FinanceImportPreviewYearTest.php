@@ -17,12 +17,12 @@ $setFiscalMonth = static function (int $month) use ($configs): void {
 };
 
 $records = [
-    2 => ['type' => 'Payment', 'fund' => 'General', 'date' => '2022-03-15', 'cents' => 10010],
-    3 => ['type' => 'Payment', 'fund' => 'General', 'date' => '2022-08-01', 'cents' => 4020],
-    4 => ['type' => 'Payment', 'fund' => 'General', 'date' => '2023-01-15', 'cents' => 2530],
-    5 => ['type' => 'Payment', 'fund' => 'General', 'date' => '2024-02-01', 'cents' => 99999],
-    6 => ['type' => 'Payment', 'fund' => 'General', 'date' => '2022-03-15', 'cents' => 10010],
-    7 => ['type' => 'Pledge', 'fund' => 'General', 'date' => '2022-05-15', 'cents' => 27550],
+    2 => ['type' => 'Payment', 'fund' => 'General', 'date' => '2022-03-15', 'cents' => 10010, 'check' => 0],
+    3 => ['type' => 'Payment', 'fund' => 'General', 'date' => '2022-08-01', 'cents' => 4020, 'check' => 0],
+    4 => ['type' => 'Payment', 'fund' => 'General', 'date' => '2023-01-15', 'cents' => 2530, 'check' => 0],
+    5 => ['type' => 'Payment', 'fund' => 'General', 'date' => '2024-02-01', 'cents' => 99999, 'check' => 0],
+    6 => ['type' => 'Payment', 'fund' => 'General', 'date' => '2022-03-15', 'cents' => 10010, 'check' => 0],
+    7 => ['type' => 'Pledge', 'fund' => 'General', 'date' => '2022-05-15', 'cents' => 27550, 'check' => 0],
 ];
 $matches = [2 => 2, 3 => 2, 4 => 2, 5 => null, 6 => 2, 7 => 2];
 $funds = ['General' => ['id' => null, 'name' => 'General Fund']];
@@ -68,7 +68,7 @@ Assert::same([
     ],
 ], $july['byFiscalYear']);
 
-$included = $service->preview($records, $matches, $funds, [6]);
+$included = $service->preview($records, $matches, $funds, [6 => $july['matches'][6]]);
 Assert::same(5, $included['imported']);
 Assert::same([5 => 'unmatched'], $included['skipped']);
 Assert::same(['label' => '2021/22', 'count' => 2, 'cents' => 20020], $included['byFiscalYear']['Payment'][26]);

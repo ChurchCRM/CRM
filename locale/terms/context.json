@@ -1,8 +1,0 @@
-{
-  "{{total}} for {{year}}: one gift on {{from}}": [
-    "webpack/portal/portal-giving.ts:196"
-  ],
-  "The non-deductible amount must be between 0 and the fund amount.": [
-    "src/ChurchCRM/Service/PledgeWriter.php:335"
-  ]
-}

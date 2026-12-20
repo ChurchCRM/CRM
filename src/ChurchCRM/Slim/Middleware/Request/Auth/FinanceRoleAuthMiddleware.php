@@ -6,8 +6,7 @@ class FinanceRoleAuthMiddleware extends BaseAuthRoleMiddleware
 {
     protected function hasRole(): bool
     {
-        // Admins have access to all finance features, plus users with finance permission
-        return $this->user->isAdmin() || $this->user->isFinanceEnabled();
+        return $this->user->isFinanceEnabled();
     }
 
     protected function noRoleMessage(): string
