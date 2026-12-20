@@ -107,8 +107,8 @@ final class DemoCanadaService
         $deposits = [];
         foreach ($families as $familyId => $family) {
             foreach ($this->gifts($family) as $month => $amounts) {
-                $groupKey = hash('sha256', 'demo canada|' . $family->getExternalId() . '|' . $year . '|' . $month);
-                if (PledgeQuery::create()->filterByGroupKey($groupKey)->count() > 0) {
+                $groupKey = self::giftGroupKey((string) $family->getExternalId(), $year, $month);
+                if ($this->monthAlreadyPaid($family, $year, $month, $groupKey)) {
                     continue;
                 }
                 $deposits[$month] ??= $this->deposit($year, $month);
@@ -144,7 +144,12 @@ final class DemoCanadaService
         if ($receipt === null) {
             return 0;
         }
-        $this->pay($family, $deposit, $funds, [self::FUNDS[0] => 7500], $year, 12, hash('sha256', 'demo canada late|' . $family->getExternalId() . '|' . $year));
+        $lateKey = self::lateGiftGroupKey((string) $family->getExternalId(), $year);
+        if (!$this->groupOwnedByFamily($lateKey, (int) $family->getId())
+            && !$this->adoptLegacyGroup(self::legacyLateGiftGroupKey((int) $family->getEnvelope(), $year), $lateKey, (int) $family->getId())
+        ) {
+            $this->pay($family, $deposit, $funds, [self::FUNDS[0] => 7500], $year, 12, $lateKey);
+        }
         $input = $this->receiptInput($year, [$familyId], (int) $receipt->getId()) + ['reason' => self::REPLACEMENT_REASON];
         $result = CanadianDonationReceiptService::replace((int) $receipt->getId(), $input, hash('sha256', "demo canada replace|$year|$familyId"));
         if (!$result['ok']) {
@@ -188,6 +193,68 @@ final class DemoCanadaService
         }
 
         return $funds;
+    }
+
+    public static function giftGroupKey(string $externalId, int $year, int $month): string
+    {
+        return hash('sha256', 'demo canada|' . $externalId . '|' . $year . '|' . $month);
+    }
+
+    public static function legacyGiftGroupKey(int $envelope, int $year, int $month): string
+    {
+        return hash('sha256', 'demo canada|' . $envelope . '|' . $year . '|' . $month);
+    }
+
+    public static function lateGiftGroupKey(string $externalId, int $year): string
+    {
+        return hash('sha256', 'demo canada late|' . $externalId . '|' . $year);
+    }
+
+    public static function legacyLateGiftGroupKey(int $envelope, int $year): string
+    {
+        return hash('sha256', 'demo canada late|' . $envelope . '|' . $year);
+    }
+
+    /** @param list<int> $familyIds */
+    public static function canadaGiftAlreadyRecorded(array $familyIds, int $familyId): bool
+    {
+        return in_array($familyId, $familyIds, true);
+    }
+
+    private function monthAlreadyPaid(Family $family, int $year, int $month, string $groupKey): bool
+    {
+        $familyId = (int) $family->getId();
+        if ($this->groupOwnedByFamily($groupKey, $familyId)) {
+            return true;
+        }
+
+        return $this->adoptLegacyGroup(
+            self::legacyGiftGroupKey((int) $family->getEnvelope(), $year, $month),
+            $groupKey,
+            $familyId,
+        );
+    }
+
+    private function groupOwnedByFamily(string $groupKey, int $familyId): bool
+    {
+        $familyIds = [];
+        foreach (PledgeQuery::create()->filterByGroupKey($groupKey)->select('FamId')->find() as $id) {
+            $familyIds[] = (int) $id;
+        }
+
+        return self::canadaGiftAlreadyRecorded($familyIds, $familyId);
+    }
+
+    private function adoptLegacyGroup(string $legacyKey, string $groupKey, int $familyId): bool
+    {
+        if (!$this->groupOwnedByFamily($legacyKey, $familyId)) {
+            return false;
+        }
+        foreach (PledgeQuery::create()->filterByGroupKey($legacyKey)->filterByFamId($familyId)->find() as $pledge) {
+            $pledge->setGroupKey($groupKey)->save();
+        }
+
+        return true;
     }
 
     /** @return array{0: Family, 1: bool} the family and whether this call created it */

@@ -1326,10 +1326,13 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $locked = true;
             $con->beginTransaction();
             $transaction = true;
-            EnvelopeService::lockEnvelopeSettings($con);
-            $writesEnvelopes = EnvelopeService::financeMayAssignEnvelope(
+            $writesEnvelopes = EnvelopeService::importLocksEnvelopeSettings(
                 AuthenticationManager::getCurrentUser()->isFinanceEnabled(),
+                in_array('Envelope', $mapping, true),
             );
+            if ($writesEnvelopes) {
+                EnvelopeService::lockEnvelopeSettings($con);
+            }
 
             $people = new ImportPersonMatcher($con, withContacts: true);
             $duplicates = csvDuplicateReview($csv, $mapping, $people);

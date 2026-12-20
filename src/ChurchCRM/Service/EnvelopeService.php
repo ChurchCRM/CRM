@@ -129,6 +129,11 @@ class EnvelopeService
         return $financeEnabled;
     }
 
+    public static function importLocksEnvelopeSettings(bool $financeEnabled, bool $envelopeColumnMapped): bool
+    {
+        return $financeEnabled && $envelopeColumnMapped;
+    }
+
     public static function demoPersonEnvelopeAfterConflict(?int $wanted, bool $conflict): ?int
     {
         if ($wanted === null || $wanted <= 0 || !$conflict) {

@@ -86,20 +86,13 @@ final class GiverSearchService
 
         if (mb_strlen($query) >= 2 && count($matched) < self::LIMIT) {
             $like = '%' . $query . '%';
-            $people = PersonQuery::create()
-                ->condition('first', 'Person.FirstName LIKE ?', $like)
-                ->condition('last', 'Person.LastName LIKE ?', $like)
-                ->condition('full', "CONCAT(Person.FirstName, ' ', Person.LastName) LIKE ?", $like)
-                ->where(['first', 'last', 'full'], Criteria::LOGICAL_OR)
-                ->filterByLiving()
-                ->leftJoinWithFamily()
-                ->orderByLastName()
-                ->orderByFirstName()
-                ->limit(self::LIMIT)
-                ->find();
-            foreach ($people as $person) {
+            $people = PersonQuery::create()->filterByLiving()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
+            if (!str_contains($query, ' ')) {
+                $people->filterByFirstName($like, Criteria::LIKE)->_or()->filterByLastName($like, Criteria::LIKE);
+            }
+            foreach ($people->find() as $person) {
                 $id = (int) $person->getId();
-                if (!isset($matched[$id])) {
+                if (!isset($matched[$id]) && self::personNameMatches((string) $person->getFirstName(), (string) $person->getLastName(), $query)) {
                     $matched[$id] = $person;
                 }
                 if (count($matched) >= self::LIMIT) {
@@ -126,5 +119,28 @@ final class GiverSearchService
         }
 
         return $results;
+    }
+
+    public static function personNameMatches(string $firstName, string $lastName, string $query): bool
+    {
+        return self::likeContains($firstName, $query)
+            || self::likeContains($lastName, $query)
+            || self::likeContains($firstName . ' ' . $lastName, $query);
+    }
+
+    private static function likeContains(string $haystack, string $needle): bool
+    {
+        $pattern = '';
+        $length = mb_strlen($needle);
+        for ($i = 0; $i < $length; $i++) {
+            $char = mb_substr($needle, $i, 1);
+            $pattern .= match ($char) {
+                '%' => '.*',
+                '_' => '.',
+                default => preg_quote($char, '/'),
+            };
+        }
+
+        return preg_match('/' . $pattern . '/iu', $haystack) === 1;
     }
 }

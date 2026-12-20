@@ -63,6 +63,9 @@ Assert::false(EnvelopeService::shouldGuardPersonEnvelope(true, false, 8801));
 
 Assert::true(EnvelopeService::financeMayAssignEnvelope(true));
 Assert::false(EnvelopeService::financeMayAssignEnvelope(false), 'envelope assignment requires Finance permission');
+Assert::true(EnvelopeService::importLocksEnvelopeSettings(true, true));
+Assert::false(EnvelopeService::importLocksEnvelopeSettings(true, false), 'an import that maps no envelope column does not lock envelope settings');
+Assert::false(EnvelopeService::importLocksEnvelopeSettings(false, true), 'an import that cannot write envelopes does not lock envelope settings');
 
 $reserved = EnvelopeService::reservedEnvelopeNumbers([100, 0, 102], [101, null, 0], true);
 Assert::true(isset($reserved[100]) && isset($reserved[101]) && isset($reserved[102]));
