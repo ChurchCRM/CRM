@@ -200,6 +200,7 @@ describe("API POST /api/email/send", () => {
 
         it("skips a deactivated person and an active person in a deactivated family", () => {
             person("Away")
+                .then((id) => familyOf(id).then(() => id))
                 .then((id) => cy.makePrivateAdminAPICall("POST", `/api/person/${id}/activate/false`, null, 200).then(() => id))
                 .then((id) =>
                     send({ personIds: [id], subject: `inactive person ${tag}`, body: "Hello" }).then((resp) => {
