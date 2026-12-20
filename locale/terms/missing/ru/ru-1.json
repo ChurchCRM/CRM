@@ -6,6 +6,7 @@
     "other": ""
   },
   "Could not be read: %s": "",
+  "Finish setup creates the database tables. It may take a moment.": "",
   "Rows that could not be read": "",
   "Save the buyer number before entering purchases.": "",
   "Skip Unreadable Records": "",
