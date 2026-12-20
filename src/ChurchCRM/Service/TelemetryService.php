@@ -508,6 +508,43 @@ class TelemetryService
         }
     }
 
+    public const UPDATE_NOTICE_TARGETS = ['upgrade', 'release_notes'];
+
+    /** The header update notice rendered. The caller limits this to once per user session per version. */
+    public static function captureUpdateNoticeShown(string $availableVersion, bool $isAdmin): void
+    {
+        self::captureUpdateNotice('update_notice_shown', $availableVersion, $isAdmin);
+    }
+
+    /** A user followed the notice to the upgrade page or the release notes. */
+    public static function captureUpdateNoticeClicked(string $availableVersion, bool $isAdmin, string $target): void
+    {
+        if (!in_array($target, self::UPDATE_NOTICE_TARGETS, true)) {
+            return;
+        }
+        self::captureUpdateNotice('update_notice_clicked', $availableVersion, $isAdmin, ['target' => $target]);
+    }
+
+    private static function captureUpdateNotice(string $event, string $availableVersion, bool $isAdmin, array $extra = []): void
+    {
+        try {
+            if (in_array(self::installProfile(), ['test', 'demo'], true)) {
+                return;
+            }
+            self::capture($event, array_merge(
+                [
+                    '$lib' => 'churchcrm-php',
+                    'crm_version' => VersionUtils::getInstalledVersion(),
+                    'available_version' => $availableVersion,
+                    'is_admin' => $isAdmin,
+                ],
+                $extra,
+            ));
+        } catch (\Throwable $e) {
+            error_log('TelemetryService::captureUpdateNotice failed: ' . $e->getMessage());
+        }
+    }
+
     public static function captureUpgradeSqlDuration(string $version, int $durationMs, bool $completed): void
     {
         if (!self::isEnabled()) {
