@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "Az oszlopok száma eltér a fejléctől.",
   "The pledge end date must be on or after its start date.": "A vállalás befejezési dátumának a kezdési dátumon vagy azután kell lennie.",
   "There are no matched records to assign to a fund.": "Nincsenek párosított rekordok, amelyeket alaphoz lehetne rendelni.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Ezek a rekordok típus, család, dátum, összeg és alap alapján egyeznek egy meglévő vagy korábbi rekorddal. Válassza ki az importálni kívántakat, és frissítse az előnézetet.",
   "This import changed in another tab. Review the current step before continuing.": "Ez az importálás egy másik lapon megváltozott. A folytatás előtt tekintse át az aktuális lépést.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Túl sok eszköz várakozik. Egy másik regisztrálása előtt fogadjon el vagy töröljön néhányat.",
   "Totals by Calendar Year": "Összesítések naptári év szerint",
@@ -8026,5 +8025,19 @@
   "Totals by Fiscal Year": "Összesen pénzügyi év szerint",
   "Use the admin password configured by your host.": "Használja a tárhelyszolgáltatója által beállított adminisztrátori jelszót.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Egyháza országa Kanada, ezért az adományozási kimutatások ezeket a rögzített Canada Revenue Agency feltételeket nyomtatják. Nem szerkeszthetők.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Egyháza országa az Egyesült Államok, ezért az adományozási kimutatások ezeket a rögzített IRS-feltételeket nyomtatják. Nem szerkeszthetők."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Egyháza országa az Egyesült Államok, ezért az adományozási kimutatások ezeket a rögzített IRS-feltételeket nyomtatják. Nem szerkeszthetők.",
+  "Check %1$d is also on CSV record %2$d.": "A(z) %1$d csekk a(z) %2$d CSV-rekordon is szerepel.",
+  "Check %d is already recorded for this family.": "A(z) %d csekk már rögzítve van ennél a családnál.",
+  "Check number already used by the family": "A család által már használt csekkszám",
+  "Imported Despite a Likely Duplicate": "Valószínű duplikátum ellenére importálva",
+  "Likely duplicate gifts you chose to import": "Valószínűleg duplikált adományok, amelyeket importálni választott",
+  "Payments whose check number the family already used": "Kifizetések, amelyek csekkszámát a család már használta",
+  "Payments you chose to import with a check number the family already used": "Kifizetések, amelyeket olyan csekkszámmal választott importálni, amelyet a család már használt",
+  "Same date, amount, and fund as CSV record %d.": "Ugyanaz a dátum, összeg és alap, mint a(z) %d CSV-rekordnál.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Ugyanaz a dátum, összeg és alap, mint egy már a ChurchCRM-ben lévő rekordnál.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Ezek a rekordok típus, család, dátum, összeg és alap szerint megegyeznek egy meglévő vagy korábbi rekorddal, vagy megismételnek egy csekkszámot, amelyet a család már használt.",
+  "They are skipped unless you select them and update the preview.": "Ezek kimaradnak, hacsak ki nem választja őket és frissíti az előnézetet.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "A visszaállítás sikertelen: a fájl nem SQL biztonsági mentés. Az adatbázis nem változott.",
+  "No API key": "Nincs API-kulcs",
+  "The full key is shown only once, when it is generated.": "A teljes kulcs csak egyszer jelenik meg, a létrehozásakor."
 }

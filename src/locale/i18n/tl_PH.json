@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "Naiiba ang bilang ng mga column sa header.",
   "The pledge end date must be on or after its start date.": "Ang petsa ng katapusan ng pangako ay dapat nasa o pagkatapos ng petsa ng simula nito.",
   "There are no matched records to assign to a fund.": "Walang mga tumugmang rekord na itatalaga sa isang pondo.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Tumutugma ang mga rekord na ito sa isang umiiral o naunang rekord ayon sa uri, pamilya, petsa, halaga, at pondo. Piliin ang alinmang balak mong i-import at i-update ang preview.",
   "This import changed in another tab. Review the current step before continuing.": "Nagbago ang import na ito sa ibang tab. Suriin ang kasalukuyang hakbang bago magpatuloy.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Masyadong maraming device ang naghihintay. Tanggapin o burahin ang ilan bago magrehistro ng isa pa.",
   "Totals by Calendar Year": "Mga Kabuuan ayon sa Taon ng Kalendaryo",
@@ -8026,5 +8025,19 @@
   "Totals by Fiscal Year": "Mga Kabuuan ayon sa Fiscal Year",
   "Use the admin password configured by your host.": "Gamitin ang admin password na itinakda ng iyong host.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Ang bansa ng inyong simbahan ay Canada, kaya nagpi-print ang mga giving statement ng mga nakapirming tuntuning ito ng Canada Revenue Agency. Hindi sila maaaring i-edit.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Ang bansa ng inyong simbahan ay Estados Unidos, kaya nagpi-print ang mga giving statement ng mga nakapirming tuntuning ito ng IRS. Hindi sila maaaring i-edit."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Ang bansa ng inyong simbahan ay Estados Unidos, kaya nagpi-print ang mga giving statement ng mga nakapirming tuntuning ito ng IRS. Hindi sila maaaring i-edit.",
+  "Check %1$d is also on CSV record %2$d.": "Ang tseke %1$d ay nasa CSV record %2$d din.",
+  "Check %d is already recorded for this family.": "Ang tseke %d ay nakatala na para sa pamilyang ito.",
+  "Check number already used by the family": "Numero ng tseke na nagamit na ng pamilya",
+  "Imported Despite a Likely Duplicate": "Na-import sa kabila ng malamang na duplicate",
+  "Likely duplicate gifts you chose to import": "Mga kaloob na malamang na duplicate na pinili mong i-import",
+  "Payments whose check number the family already used": "Mga bayad na ang numero ng tseke ay nagamit na ng pamilya",
+  "Payments you chose to import with a check number the family already used": "Mga bayad na pinili mong i-import gamit ang numero ng tseke na nagamit na ng pamilya",
+  "Same date, amount, and fund as CSV record %d.": "Parehong petsa, halaga, at pondo gaya ng CSV record %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Parehong petsa, halaga, at pondo gaya ng record na nasa ChurchCRM na.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Ang mga record na ito ay tumutugma sa isang umiiral o naunang record ayon sa uri, pamilya, petsa, halaga, at pondo, o inuulit ang numero ng tseke na nagamit na ng pamilya.",
+  "They are skipped unless you select them and update the preview.": "Nilalaktawan ang mga ito maliban kung pipiliin mo sila at ia-update ang preview.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Nabigo ang pag-restore: ang file ay hindi isang SQL backup. Hindi nabago ang database.",
+  "No API key": "Walang API key",
+  "The full key is shown only once, when it is generated.": "Ang buong key ay ipinapakita nang isang beses lamang, kapag ito ay nabuo."
 }

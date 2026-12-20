@@ -6931,7 +6931,6 @@
   "The number of columns differs from the header.": "O número de colunas difere do cabeçalho.",
   "The pledge end date must be on or after its start date.": "A data de fim do compromisso deve ser igual ou posterior à data de início.",
   "There are no matched records to assign to a fund.": "Não há registros correspondentes para atribuir a um fundo.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Estes registros correspondem a um registro existente ou anterior por tipo, família, data, valor e fundo. Selecione os que você pretende importar e atualize a pré-visualização.",
   "This import changed in another tab. Review the current step before continuing.": "Esta importação mudou em outra aba. Revise a etapa atual antes de continuar.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Há dispositivos demais em espera. Aceite ou exclua alguns antes de registrar outro.",
   "Totals by Calendar Year": "Totais por ano civil",
@@ -8026,5 +8025,19 @@
   "Totals by Fiscal Year": "Totais por ano fiscal",
   "Use the admin password configured by your host.": "Use a palavra-passe de administrador configurada pelo seu anfitrião.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "O país da sua igreja é o Canadá, pelo que os extratos de donativos imprimem estes termos fixos da Canada Revenue Agency. Não podem ser editados.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "O país da sua igreja são os Estados Unidos, pelo que os extratos de donativos imprimem estes termos fixos do IRS. Não podem ser editados."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "O país da sua igreja são os Estados Unidos, pelo que os extratos de donativos imprimem estes termos fixos do IRS. Não podem ser editados.",
+  "Check %1$d is also on CSV record %2$d.": "O cheque %1$d também está no registro CSV %2$d.",
+  "Check %d is already recorded for this family.": "O cheque %d já está registrado para esta família.",
+  "Check number already used by the family": "Número de cheque já usado pela família",
+  "Imported Despite a Likely Duplicate": "Importado apesar de uma provável duplicação",
+  "Likely duplicate gifts you chose to import": "Doações provavelmente duplicadas que você escolheu importar",
+  "Payments whose check number the family already used": "Pagamentos cujo número de cheque a família já usou",
+  "Payments you chose to import with a check number the family already used": "Pagamentos que você escolheu importar com um número de cheque que a família já usou",
+  "Same date, amount, and fund as CSV record %d.": "Mesma data, valor e fundo que o registro CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Mesma data, valor e fundo que um registro que já está no ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Estes registros correspondem a um registro existente ou anterior por tipo, família, data, valor e fundo, ou repetem um número de cheque que a família já usou.",
+  "They are skipped unless you select them and update the preview.": "Eles são ignorados, a menos que você os selecione e atualize a pré-visualização.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Falha na restauração: o arquivo não é um backup SQL. O banco de dados não foi alterado.",
+  "No API key": "Nenhuma chave de API",
+  "The full key is shown only once, when it is generated.": "A chave completa é exibida apenas uma vez, quando é gerada."
 }

@@ -6896,7 +6896,6 @@
   "The number of columns differs from the header.": "Số cột khác với tiêu đề.",
   "The pledge end date must be on or after its start date.": "Ngày kết thúc cam kết phải vào hoặc sau ngày bắt đầu của nó.",
   "There are no matched records to assign to a fund.": "Không có bản ghi đã khớp nào để gán vào một quỹ.",
-  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": "Các bản ghi này khớp với một bản ghi hiện có hoặc trước đó theo loại, gia đình, ngày, số tiền và quỹ. Chọn bất kỳ bản ghi nào bạn dự định nhập và cập nhật bản xem trước.",
   "This import changed in another tab. Review the current step before continuing.": "Lần nhập này đã thay đổi trong một tab khác. Hãy xem xét bước hiện tại trước khi tiếp tục.",
   "Too many devices are waiting. Accept or delete some before registering another.": "Quá nhiều thiết bị đang chờ. Hãy chấp nhận hoặc xóa một số trước khi đăng ký thiết bị khác.",
   "Totals by Calendar Year": "Tổng theo Năm Dương lịch",
@@ -7982,5 +7981,19 @@
   "Totals by Fiscal Year": "Tổng theo năm tài chính",
   "Use the admin password configured by your host.": "Sử dụng mật khẩu quản trị do máy chủ của bạn cấu hình.",
   "Your church country is Canada, so giving statements print these fixed Canada Revenue Agency terms. They cannot be edited.": "Quốc gia của hội thánh bạn là Canada, vì vậy bản sao kê dâng hiến in các điều khoản cố định này của Canada Revenue Agency. Không thể chỉnh sửa chúng.",
-  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Quốc gia của hội thánh bạn là Hoa Kỳ, vì vậy bản sao kê dâng hiến in các điều khoản cố định này của IRS. Không thể chỉnh sửa chúng."
+  "Your church country is the United States, so giving statements print these fixed IRS terms. They cannot be edited.": "Quốc gia của hội thánh bạn là Hoa Kỳ, vì vậy bản sao kê dâng hiến in các điều khoản cố định này của IRS. Không thể chỉnh sửa chúng.",
+  "Check %1$d is also on CSV record %2$d.": "Séc %1$d cũng có trong bản ghi CSV %2$d.",
+  "Check %d is already recorded for this family.": "Séc %d đã được ghi cho gia đình này.",
+  "Check number already used by the family": "Số séc mà gia đình đã sử dụng",
+  "Imported Despite a Likely Duplicate": "Đã nhập bất chấp khả năng trùng lặp",
+  "Likely duplicate gifts you chose to import": "Các khoản dâng hiến có thể trùng lặp mà bạn đã chọn nhập",
+  "Payments whose check number the family already used": "Các khoản thanh toán có số séc mà gia đình đã sử dụng",
+  "Payments you chose to import with a check number the family already used": "Các khoản thanh toán bạn đã chọn nhập với số séc mà gia đình đã sử dụng",
+  "Same date, amount, and fund as CSV record %d.": "Cùng ngày, số tiền và quỹ như bản ghi CSV %d.",
+  "Same date, amount, and fund as a record already in ChurchCRM.": "Cùng ngày, số tiền và quỹ như một bản ghi đã có trong ChurchCRM.",
+  "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Các bản ghi này khớp với một bản ghi hiện có hoặc trước đó theo loại, gia đình, ngày, số tiền và quỹ, hoặc lặp lại số séc mà gia đình đã sử dụng.",
+  "They are skipped unless you select them and update the preview.": "Chúng sẽ bị bỏ qua trừ khi bạn chọn chúng và cập nhật bản xem trước.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Khôi phục thất bại: tệp không phải là bản sao lưu SQL. Cơ sở dữ liệu không bị thay đổi.",
+  "No API key": "Không có khóa API",
+  "The full key is shown only once, when it is generated.": "Khóa đầy đủ chỉ được hiển thị một lần, khi nó được tạo."
 }
