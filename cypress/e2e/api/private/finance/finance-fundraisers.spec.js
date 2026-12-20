@@ -389,6 +389,17 @@ describe("API Private Fundraisers", () => {
             });
         });
 
+        it("rejects a missing donation fund on create and update", () => {
+            cy.makePrivateAdminAPICall("POST", "/api/fundraisers", { title: "Missing fund", fundId: 999999 }, 400);
+            cy.makePrivateAdminAPICall("POST", "/api/fundraisers", { title: `Cypress fund reference ${Date.now()}`, fundId: 1 }, 201).then((response) => {
+                const id = response.body.fundraiser.id;
+                cy.makePrivateAdminAPICall("PUT", `/api/fundraisers/${id}`, { fundId: 999999 }, 400);
+                cy.makePrivateAdminAPICall("GET", `/api/fundraisers/${id}`, null, 200)
+                    .its("body.fundraiser.fundId").should("eq", 1);
+                cy.makePrivateAdminAPICall("DELETE", `/api/fundraisers/${id}`, null, 200);
+            });
+        });
+
         it("Updates Tier-1 fields via PUT", () => {
             cy.makePrivateAdminAPICall(
                 "POST",
