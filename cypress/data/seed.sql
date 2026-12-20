@@ -135,9 +135,9 @@ INSERT INTO `calendar_events` (`calendar_id`, `event_id`) VALUES (2,1),
 
 INSERT INTO `calendars` (`calendar_id`, `name`, `accesstoken`, `foregroundColor`, `backgroundColor`, `ministry_id`) VALUES (1,'Public Calendar',NULL,'FFFFFF','00AA00',NULL),
 (2,'Private Calendar',NULL,'FFFFFF','0000AA',NULL),
-(3,'C',NULL,'FA8072','212F3D',NULL),
-(4,'Ca',NULL,'FA8072','212F3D',NULL),
-(5,'Ca',NULL,'FA8072','212F3D',NULL),
+(3,'Choir Rehearsals',NULL,'FA8072','212F3D',NULL),
+(4,'Community Outreach',NULL,'FA8072','212F3D',NULL),
+(5,'Facility Bookings',NULL,'FA8072','212F3D',NULL),
 (6,'Youth Ministry',NULL,'FFFFFF','795548',NULL);
 
 INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgrade',''),
@@ -199,26 +199,26 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('sTimeZone','America/Detroit'),
 ('sTwoFASecretKey','ChangeThisToASecureRandomStringBeforeUse');
 
-INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_EnteredBy`, `dep_Closed`, `dep_Type`) VALUES (1,'2025-12-13','Updated Test Deposit',NULL,0,'Bank'),
-(2,'2018-02-18','',NULL,0,'Bank'),
-(3,'2018-02-25','',NULL,0,'Bank'),
-(4,'2018-03-04','',NULL,0,'Bank'),
-(5,'2018-03-11','',NULL,0,'Bank'),
-(6,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(7,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(8,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(9,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(10,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(11,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(12,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(13,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(14,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(15,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(16,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(17,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(18,'2021-04-25','Selenium Test Deposit',NULL,0,'Bank'),
-(20,'2025-12-13','Test Deposit',NULL,0,'Bank'),
-(21,'2025-12-13','Test Deposit',NULL,0,'Bank');
+INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_EnteredBy`, `dep_Closed`, `dep_Type`) VALUES (1,'2025-12-13','Sunday offering',NULL,0,'Bank'),
+(2,'2018-02-18','Sunday offering',NULL,0,'Bank'),
+(3,'2018-02-25','Sunday offering',NULL,0,'Bank'),
+(4,'2018-03-04','Sunday offering',NULL,0,'Bank'),
+(5,'2018-03-11','Sunday offering',NULL,0,'Bank'),
+(6,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(7,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(8,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(9,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(10,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(11,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(12,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(13,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(14,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(15,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(16,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(17,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(18,'2021-04-25','Sunday offering',NULL,0,'Bank'),
+(20,'2025-12-13','Sunday offering',NULL,0,'Bank'),
+(21,'2025-12-13','Sunday offering',NULL,0,'Bank');
 
 
 INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`, `fun_Category`) VALUES (1,'true','General Fund','General income for the operating budget',1,NULL),
@@ -263,7 +263,7 @@ INSERT INTO `eventcounts_evtcnt` (`evtcnt_eventid`, `evtcnt_countid`, `evtcnt_co
 (3,6,'Visitors',0,'');
 
 INSERT INTO `events_event` (`event_id`, `event_type`, `event_title`, `event_desc`, `event_text`, `event_start`, `event_end`, `inactive`, `location_id`, `secondary_contact_person_id`, `event_ministry_id`, `primary_contact_person_id`, `event_url`) VALUES (1,2,'Sunday School Class Changes','This is when the students move to new classes','','2016-11-20 12:30:00','2016-11-20 13:30:00',0,NULL,NULL,NULL,NULL,NULL),
-(2,1,'Christmas Service','christmas service','','2016-12-24 22:30:00','2016-12-25 01:30:00',0,NULL,NULL,NULL,NULL,NULL),
+(2,1,'Christmas Service','Candlelight Christmas service','','2016-12-24 22:30:00','2016-12-25 01:30:00',0,NULL,NULL,NULL,NULL,NULL),
 (3,2,'Summer Camp','Summer Camp','','2017-06-06 09:30:00','2017-06-11 09:30:00',0,NULL,2,NULL,1,NULL);
 
 INSERT INTO `family_custom` (`fam_ID`, `c1`, `c2`, `c3`, `c4`) VALUES (4,NULL,NULL,NULL,NULL),
@@ -286,7 +286,7 @@ INSERT INTO `family_custom` (`fam_ID`, `c1`, `c2`, `c3`, `c4`) VALUES (4,NULL,NU
 (43,NULL,NULL,NULL,NULL),
 (44,NULL,NULL,NULL,NULL);
 
-INSERT INTO `family_custom_master` (`fam_custom_Order`, `fam_custom_Field`, `fam_custom_Name`, `fam_custom_Special`, `fam_custom_FieldSec`, `type_ID`) VALUES (1,'c1','Sponser',9,1,9),
+INSERT INTO `family_custom_master` (`fam_custom_Order`, `fam_custom_Field`, `fam_custom_Name`, `fam_custom_Special`, `fam_custom_FieldSec`, `type_ID`) VALUES (1,'c1','Sponsor',9,1,9),
 (2,'c2','Emergency Phone',NULL,1,11),
 (3,'c3','Vacation Season',NULL,1,7),
 (4,'c4','Family Custom Drop Down List',25,1,12);
@@ -325,7 +325,7 @@ INSERT INTO `family_fam` (`fam_ID`, `fam_Name`, `fam_Address1`, `fam_Address2`, 
 (20,'Black','4307 Avondale Ave','','Shiloh','CT','','United States',NULL,NULL,NULL,NULL,NULL,NULL,0,'(828) 463-5829',NULL,'2014-05-10 06:07:19','2016-11-19 15:50:25',1,1,NULL,NULL,'FALSE',NULL,33.4250486,-112.3982715,0,0),
 (21,'Smith','123 Main St.','','Seattle','WA','98121','US',NULL,NULL,NULL,NULL,NULL,NULL,0,'(206) 555-5555',NULL,'2017-04-15 17:19:26','2021-04-25 09:45:44',-1,1,NULL,NULL,'FALSE',NULL,NULL,NULL,0,1),
 (23,'Turner','4590 Maple Ave',NULL,'Austin','TX','78701','US',NULL,NULL,NULL,NULL,NULL,NULL,0,'(512) 555-0148',NULL,'2021-04-25 10:50:11',NULL,-1,0,NULL,NULL,'FALSE',NULL,NULL,NULL,0,1),
-(42,'Master','123 Main St.',NULL,'Kansas City','MO','98001','US',NULL,NULL,NULL,NULL,NULL,NULL,0,'',NULL,'2021-04-25 21:52:35','2025-01-01 00:00:00',-1,0,NULL,NULL,'FALSE',NULL,NULL,NULL,0,1);
+(42,'Morris','123 Main St.',NULL,'Kansas City','MO','64106','US',NULL,NULL,NULL,NULL,NULL,NULL,0,'',NULL,'2021-04-25 21:52:35','2025-01-01 00:00:00',-1,0,NULL,NULL,'FALSE',NULL,NULL,NULL,0,1);
 
 INSERT INTO `fundraiser_fr` (`fr_ID`, `fr_date`, `fr_title`, `fr_description`, `fr_EnteredBy`, `fr_EnteredDate`, `fr_EndDate`, `fr_Status`, `fr_GoalAmount`, `fr_Type`, `fr_fund_ID`) VALUES (1,'2016-11-19','2016 Car Wash','Youth Car Wash',1,'2016-11-19',NULL,'Active',NULL,'Auction',NULL),
 (2,'2026-02-01','Souper Bowl Sunday Raffle','Canned-food drive raffle held during the Souper Bowl Sunday collection.',1,'2026-02-01',NULL,'Closed',500.00,'Raffle',NULL),
@@ -371,18 +371,18 @@ INSERT INTO `group_grp` (`grp_ID`, `grp_Type`, `grp_RoleListID`, `grp_DefaultRol
 (9,0,21,1,'Church Board',NULL,0,1,0,NULL),
 (10,1,22,1,'Worship Service','',0,1,1,NULL),
 (11,0,23,1,'Clergy',NULL,0,1,1,NULL),
-(12,0,26,1,'New Test Group',NULL,0,1,1,NULL),
-(13,0,27,1,'New Test Group',NULL,0,1,1,NULL),
-(14,0,28,1,'New Test Group',NULL,0,1,1,NULL),
-(15,0,29,1,'New Test Group',NULL,0,1,1,NULL),
-(16,0,30,1,'New Test Group',NULL,0,1,1,NULL),
-(17,0,31,1,'New Test Group',NULL,0,1,1,NULL),
-(18,0,32,1,'New Test Group',NULL,0,1,1,NULL),
-(19,0,33,1,'New Test Group',NULL,0,1,1,NULL),
-(20,0,34,1,'New Test Group',NULL,0,1,1,NULL),
-(21,0,35,1,'New Test Group',NULL,0,1,1,NULL),
-(22,0,36,1,'New Test Group',NULL,0,1,1,NULL),
-(23,0,37,1,'sdfsdfsdf',NULL,1,1,1,NULL);
+(12,0,26,1,'Choir',NULL,0,1,1,NULL),
+(13,0,27,1,'Ushers',NULL,0,1,1,NULL),
+(14,0,28,1,'Greeters',NULL,0,1,1,NULL),
+(15,0,29,1,'Prayer Team',NULL,0,1,1,NULL),
+(16,0,30,1,'Men''s Fellowship',NULL,0,1,1,NULL),
+(17,0,31,1,'Women''s Fellowship',NULL,0,1,1,NULL),
+(18,0,32,1,'Young Adults',NULL,0,1,1,NULL),
+(19,0,33,1,'Food Pantry',NULL,0,1,1,NULL),
+(20,0,34,1,'Media Team',NULL,0,1,1,NULL),
+(21,0,35,1,'Nursery Helpers',NULL,0,1,1,NULL),
+(22,0,36,1,'Missions Committee',NULL,0,1,1,NULL),
+(23,0,37,1,'Small Group Leaders',NULL,1,1,1,NULL);
 
 
 INSERT INTO `groupprop_11` (`per_ID`, `c1`) VALUES (26,NULL),
@@ -652,7 +652,7 @@ INSERT INTO `groupprop_9` (`per_ID`, `c1`, `c2`) VALUES (47,NULL,NULL),
 (586,2,NULL),
 (669,NULL,NULL);
 
-INSERT INTO `groupprop_master` (`grp_ID`, `prop_ID`, `prop_Field`, `prop_Name`, `prop_Description`, `type_ID`, `prop_Special`, `prop_PersonDisplay`) VALUES (23,1,'c1','sdfsaf','',6,NULL,'false');
+INSERT INTO `groupprop_master` (`grp_ID`, `prop_ID`, `prop_Field`, `prop_Name`, `prop_Description`, `type_ID`, `prop_Special`, `prop_PersonDisplay`) VALUES (23,1,'c1','Year Joined','',6,NULL,'false');
 
 
 
@@ -743,11 +743,11 @@ INSERT INTO `list_lst` (`lst_ID`, `lst_OptionID`, `lst_OptionSequence`, `lst_Opt
 (35,1,1,'Member'),
 (36,1,1,'Member'),
 (37,1,2,'Member'),
-(37,2,1,'sdfsdf');
+(37,2,1,'Leader');
 
 
-INSERT INTO `menu_links` (`linkId`, `linkName`, `linkUri`, `linkOrder`) VALUES (1,'CNN','https://www.cnn.com',0),
-(2,'Google','https://www.google.com',0);
+INSERT INTO `menu_links` (`linkId`, `linkName`, `linkUri`, `linkOrder`) VALUES (1,'ChurchCRM Docs','https://docs.churchcrm.io',0),
+(2,'ChurchCRM Website','https://churchcrm.io',0);
 
 
 INSERT INTO `note_nte` (`nte_ID`, `nte_per_ID`, `nte_fam_ID`, `nte_Private`, `nte_Text`, `nte_DateEntered`, `nte_DateLastEdited`, `nte_EnteredBy`, `nte_EditedBy`, `nte_Type`) VALUES (1,NULL,1,0,'Created','2016-01-01 00:00:00','2009-12-25 07:19:06',1,0,'create'),
@@ -1553,8 +1553,8 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 (196,'','Boby','','Hall','','','','Kansas City','MO','','United States','','','','boby@example.com','',12,21,1950,NULL,NULL,1,0,1,0,0,NULL,'2021-04-25 17:40:34',3,0,'2021-04-25',0,'','','',NULL,0,NULL),
 (205,'','Boby','','Hall','','','','Kansas City','MO','','United States','','','','boby@example.com','',12,21,1950,NULL,NULL,1,0,1,0,0,NULL,'2021-04-25 20:09:02',3,0,'2021-04-25',0,'','','',NULL,0,NULL),
 (212,'','Boby','','Hall','','','','Kansas City','MO','','United States','','','','boby@example.com','',12,21,1950,NULL,NULL,1,0,1,0,0,NULL,'2021-04-25 21:43:48',3,0,'2021-04-25',0,'','','',NULL,0,NULL),
-(213,NULL,'Sr.',NULL,'Master',NULL,'123 Main St.',NULL,'Kansas City','MO','98001','US','',NULL,NULL,'sr@mater.cmo',NULL,8,7,1990,NULL,NULL,1,1,0,42,NULL,NULL,'2025-01-01 00:00:00',-1,0,NULL,0,NULL,NULL,NULL,NULL,1,NULL),
-(214,NULL,'lady',NULL,'Master',NULL,'123 Main St.',NULL,'Kansas City','MO','98001','US','',NULL,NULL,'lady@nower.com',NULL,8,7,2000,NULL,NULL,1,2,0,42,NULL,NULL,'2025-01-01 00:00:00',-1,0,NULL,1,NULL,NULL,NULL,NULL,1,NULL),
+(213,NULL,'Samuel',NULL,'Morris',NULL,'123 Main St.',NULL,'Kansas City','MO','64106','US','',NULL,NULL,'samuel.morris@example.com',NULL,8,7,1990,NULL,NULL,1,1,0,42,NULL,NULL,'2025-01-01 00:00:00',-1,0,NULL,0,NULL,NULL,NULL,NULL,1,NULL),
+(214,NULL,'Laura',NULL,'Morris',NULL,'123 Main St.',NULL,'Kansas City','MO','64106','US','',NULL,NULL,'laura.morris@example.com',NULL,8,7,2000,NULL,NULL,1,2,0,42,NULL,NULL,'2025-01-01 00:00:00',-1,0,NULL,1,NULL,NULL,NULL,NULL,1,NULL),
 (221,'','Boby','','Hall','','','','Kansas City','MO','','United States','','','','boby@example.com','',12,21,1950,NULL,NULL,1,0,1,0,0,NULL,'2021-04-25 21:57:16',3,0,'2021-04-25',0,'','','',NULL,0,NULL),
 (228,'','Boby','','Hall','','','','Kansas City','MO','','United States','','','','boby@example.com','',12,21,1950,NULL,NULL,1,0,1,0,0,NULL,'2021-04-25 22:50:53',3,0,'2021-04-25',0,'','','',NULL,0,NULL),
 (229,'Ms','Jordan',NULL,'Casey',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'jordan.casey@example.com',NULL,3,15,1994,NULL,NULL,2,0,0,0,NULL,NULL,'2026-07-20 09:15:00',-1,0,NULL,0,NULL,NULL,NULL,NULL,1,NULL),
@@ -1595,8 +1595,8 @@ INSERT INTO `pledge_plg` (`plg_plgID`, `plg_FamID`, `plg_FYID`, `plg_date`, `plg
 (17,10,22,'2018-03-04',90.00,'Once','CASH','','2018-03-04',1,'Payment',1,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
 (18,10,22,'2018-03-04',140.00,'Once','CASH','','2018-03-04',1,'Payment',2,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
 (19,10,22,'2018-03-04',95.00,'Once','CASH','','2018-03-04',1,'Payment',3,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
-(20,9,23,'2019-09-19',11.00,'Quarterly','CASH','1fasdfasd','2019-09-09',1,'Pledge',1,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
-(21,9,23,'2019-09-19',333.00,'Quarterly','CASH','3333','2019-09-09',1,'Pledge',2,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
+(20,9,23,'2019-09-19',11.00,'Quarterly','CASH','','2019-09-09',1,'Pledge',1,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
+(21,9,23,'2019-09-19',333.00,'Quarterly','CASH','','2019-09-09',1,'Pledge',2,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
 (22,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|0|0|1|2021-04-25'),
 (23,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|1|0|1|2021-04-25'),
 (24,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|2|0|1|2021-04-25'),
@@ -1616,32 +1616,9 @@ INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pr
 (2,'f',2,'Single Parent','is a single-parent household.',''),
 (3,'g',3,'Youth','is youth-oriented.',''),
 (4,'g',3,'Scouts','',''),
-(5,'f',2,'Test','Who','What do you want'),
-(6,'p',1,'Test','Who','What do you want'),
-(7,'f',2,'Test','Who','What do you want'),
-(8,'p',1,'Test','Who','What do you want'),
-(9,'f',2,'Test','Who','What do you want'),
-(10,'p',1,'Test','Who','What do you want'),
-(11,'f',2,'Test','Who','What do you want'),
-(12,'p',1,'Test','Who','What do you want'),
-(13,'f',2,'Test','Who','What do you want'),
-(14,'p',1,'Test','Who','What do you want'),
-(15,'f',2,'Test','Who','What do you want'),
-(16,'p',1,'Test','Who','What do you want'),
-(17,'f',2,'Test','Who','What do you want'),
-(18,'p',1,'Test','Who','What do you want'),
-(19,'f',2,'Test','Who','What do you want'),
-(20,'p',1,'Test','Who','What do you want'),
-(21,'f',2,'Test','Who','What do you want'),
-(22,'p',1,'Test','Who','What do you want'),
-(23,'f',2,'Test','Who','What do you want'),
-(24,'p',1,'Test','Who','What do you want'),
-(25,'f',2,'Test','Who','What do you want'),
-(26,'p',1,'Test','Who','What do you want'),
-(27,'f',2,'Test','Who','What do you want'),
-(28,'p',1,'Test','Who','What do you want'),
-(29,'f',2,'Test','Who','What do you want'),
-(30,'p',1,'Test','Who','What do you want'),
+(5,'f',2,'Home Visit','would like a home visit.','When is a good time?'),
+(6,'p',1,'Dietary Needs','has a dietary need.','What should the kitchen know?'),
+(8,'p',1,'Dietary Needs','has a dietary need.','What should the kitchen know?'),
 (31,'p',1,'Do Not Email','does not receive email.','');
 
 INSERT INTO `propertytype_prt` (`prt_ID`, `prt_Class`, `prt_Name`, `prt_Description`) VALUES (1,'p','General','General Person Properties'),
@@ -1891,7 +1868,7 @@ ON DUPLICATE KEY UPDATE
     `fam_GeocodeTriedAt` = VALUES(`fam_GeocodeTriedAt`);
 
 INSERT INTO `person_per` (`per_ID`, `per_FirstName`, `per_LastName`, `per_Gender`, `per_fam_ID`, `per_DateEntered`, `per_EnteredBy`, `per_EditedBy`, `per_NeedsReview`) VALUES
-(902, 'Geocode', 'Test Member', 1, 45, '2026-11-08 00:00:00', 1, 1, 0)
+(908, 'Geocode', 'Test Member', 1, 45, '2026-11-08 00:00:00', 1, 1, 0)
 ON DUPLICATE KEY UPDATE
     `per_FirstName` = VALUES(`per_FirstName`),
     `per_LastName` = VALUES(`per_LastName`),
@@ -1940,6 +1917,49 @@ INSERT INTO `volunteer_occurrence_vocc` (`vocc_ID`, `vocc_vsch_ID`, `vocc_event_
 
 INSERT INTO `volunteer_assignment_vasg` (`vasg_ID`, `vasg_vocc_ID`, `vasg_vpos_ID`, `vasg_per_ID`, `vasg_vreq_ID`, `vasg_Status`, `vasg_Source`, `vasg_AssignedDate`, `vasg_AssignedBy_per_ID`, `vasg_RespondedDate`, `vasg_Replaces_vasg_ID`, `vasg_Notes`) VALUES
 (1,1,1,2,NULL,'accepted','coordinator','2026-01-01 00:00:00',NULL,NULL,NULL,'Seeded assignment');
+
+SET @sunday = CURDATE() - INTERVAL (DAYOFWEEK(CURDATE()) - 1) DAY;
+SET @fy = YEAR(CURDATE()) - 1996;
+
+-- Recent and upcoming activity, dated relative to today so it never goes stale.
+-- Services: 8 past Sundays, the latest one, and 6 ahead.
+INSERT INTO `events_event` (`event_type`, `event_title`, `event_desc`, `event_start`, `event_end`)
+SELECT 1, 'Sunday Service', 'Weekly worship', TIMESTAMP(@sunday + INTERVAL (CAST(seq AS SIGNED) - 8) WEEK, '10:30:00'), TIMESTAMP(@sunday + INTERVAL (CAST(seq AS SIGNED) - 8) WEEK, '12:00:00')
+FROM seq_0_to_14;
+
+INSERT INTO `events_event` (`event_type`, `event_title`, `event_desc`, `event_start`, `event_end`)
+VALUES (2, 'Youth Night', 'Games and dinner', TIMESTAMP(@sunday + INTERVAL 5 DAY, '18:30:00'), TIMESTAMP(@sunday + INTERVAL 5 DAY, '20:30:00'));
+
+INSERT INTO `calendar_events` (`calendar_id`, `event_id`)
+SELECT 1, `event_id` FROM `events_event` WHERE `event_title` IN ('Sunday Service', 'Youth Night');
+
+-- Attendance for past services; the mix changes week to week.
+INSERT INTO `event_attend` (`event_id`, `person_id`, `checkin_date`, `checkout_date`)
+SELECT e.`event_id`, p.`per_ID`, e.`event_start`, e.`event_end`
+FROM `events_event` e
+JOIN `person_per` p ON p.`per_fam_ID` > 0 AND (p.`per_ID` + e.`event_id`) % 3 <> 0
+WHERE e.`event_title` = 'Sunday Service' AND e.`event_start` < NOW();
+
+-- A deposit per past Sunday, ten family gifts each. The newest one stays open.
+INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_Closed`, `dep_Type`)
+SELECT 101 + seq, @sunday - INTERVAL seq WEEK, 'Sunday offering', seq > 0, 'Bank'
+FROM seq_0_to_11;
+
+INSERT INTO `pledge_plg` (`plg_FamID`, `plg_FYID`, `plg_date`, `plg_amount`, `plg_schedule`, `plg_method`, `plg_comment`, `plg_DateLastEdited`, `plg_EditedBy`, `plg_PledgeOrPayment`, `plg_fundID`, `plg_depID`, `plg_NonDeductible`, `plg_GroupKey`)
+SELECT f.`fam_ID`, YEAR(d.`dep_Date`) - 1996, d.`dep_Date`, 25 + (f.`fam_ID` * 7 + d.`dep_ID`) % 10 * 10, 'Once', 'CASH', '', d.`dep_Date`, 1, 'Payment', 1, d.`dep_ID`, 0, CONCAT('cash|manual|', f.`fam_ID`, '|', d.`dep_ID`)
+FROM `deposit_dep` d
+JOIN `family_fam` f ON f.`fam_ID` IN (11, 12, 13, 14, 16, 17, 18, 19)
+WHERE d.`dep_ID` >= 101;
+
+-- This fiscal year's pledges, so pledge reports have something to compare against.
+INSERT INTO `pledge_plg` (`plg_FamID`, `plg_FYID`, `plg_date`, `plg_amount`, `plg_schedule`, `plg_method`, `plg_comment`, `plg_DateLastEdited`, `plg_EditedBy`, `plg_PledgeOrPayment`, `plg_fundID`, `plg_NonDeductible`, `plg_GroupKey`)
+SELECT `fam_ID`, @fy, MAKEDATE(YEAR(CURDATE()), 1), 2400, 'Monthly', 'CHECK', '', CURDATE(), 1, 'Pledge', 1, 0, CONCAT('pledge|manual|', `fam_ID`)
+FROM `family_fam` WHERE `fam_ID` IN (11, 12, 13, 14, 16, 17, 18, 19);
+
+-- Upcoming volunteer dates for the seeded schedule.
+INSERT INTO `volunteer_occurrence_vocc` (`vocc_vsch_ID`, `vocc_event_id`, `vocc_OccurrenceDate`, `vocc_GeneratedDate`)
+SELECT 1, `event_id`, DATE(`event_start`), NOW() FROM `events_event`
+WHERE `event_title` = 'Sunday Service' AND `event_start` > NOW();
 
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
