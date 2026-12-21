@@ -212,15 +212,14 @@ $(document).ready(function () {
                     method: 'DELETE'
                 })
                 .done(function (data) {
-                    var username = (data && data.defaultUsername) ? data.defaultUsername : 'admin';
-                    var password = (data && data.defaultPassword) ? data.defaultPassword : 'changeme';
+                    var username = (data && data.signInUserName) ? data.signInUserName : '';
 
                     window.CRM.alertAction(
                         '<i class="fa-solid fa-check text-success me-2"></i>' + i18next.t('Reset Complete'),
                         '<p>' + i18next.t('The database has been cleared. The system is ready for a fresh start.') + '</p>' +
                             '<div class="alert alert-info mb-0">' +
-                            '<strong>' + i18next.t('Default admin credentials') + ':</strong><br>' +
-                            '<code>' + username + '</code> / <code>' + password + '</code>' +
+                            i18next.t('Sign back in as') + ' <code>' + username + '</code> ' +
+                            i18next.t('with the password you were just using. Your account stays as the Owner.') +
                             '</div>',
                         { onClose: function () { window.location.href = window.CRM.root + "/admin/"; } }
                     );

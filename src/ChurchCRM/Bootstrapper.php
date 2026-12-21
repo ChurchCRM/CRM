@@ -26,6 +26,7 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\Utils\RequestUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
+use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
@@ -241,6 +242,10 @@ class Bootstrapper
                 }
             }
         }
+
+        // The database is current here, so usr_IsOwner exists: an install that
+        // predates Owners gets one from its sole administrator, if it has exactly one.
+        self::promoteSoleAdminToOwner();
 
         // The system ID file is canonical: sSystemID mirrors it, and a lost file is rewritten from sSystemID.
         // Runs AFTER the DB-upgrade check above: writing to config_cfg before the
@@ -639,7 +644,8 @@ class Bootstrapper
         $version->setVersion(VersionUtils::getInstalledVersion());
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
-        $connection->transaction(function () use ($setupLocale, $version, $connection): void {
+        $ownerHandedOver = false;
+        $connection->transaction(function () use ($setupLocale, $version, $connection, &$ownerHandedOver): void {
             // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
             $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
             if ($adminPassword !== false && mb_trim($adminPassword) !== '') {
@@ -654,6 +660,14 @@ class Bootstrapper
                 }
                 $admin->save($connection);
             }
+            // The setup wizard (or a database reset) named the install's Owner in
+            // advance: the seeded account becomes that person, with the password
+            // they chose. Without a handover the account stays locked.
+            $pendingOwner = SetupOwner::read();
+            if ($pendingOwner !== null) {
+                self::personalizeFirstAccount($pendingOwner, $connection);
+                $ownerHandedOver = true;
+            }
             if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
                 SystemConfig::init(ConfigQuery::create()->find($connection), true);
                 SystemConfig::setValue('sLanguage', $setupLocale);
@@ -665,7 +679,65 @@ class Bootstrapper
             $version->setUpdateEnd(new \DateTime());
             $version->save($connection);
         });
+        if ($ownerHandedOver) {
+            SetupOwner::clear();
+        }
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
+    }
+
+    /**
+     * Turns the seeded first account into the Owner named by the setup wizard or a
+     * database reset: their name and email on the person, their sign-in name and
+     * chosen password on the account. The password arrives as a bcrypt hash.
+     */
+    private static function personalizeFirstAccount(array $owner, $connection): void
+    {
+        $admin = UserQuery::create()->findPk(1, $connection);
+        if ($admin === null) {
+            return;
+        }
+        $person = $admin->getPerson($connection);
+        if ($person !== null) {
+            if (($owner['firstName'] ?? '') !== '') {
+                $person->setFirstName($owner['firstName']);
+            }
+            if (($owner['lastName'] ?? '') !== '') {
+                $person->setLastName($owner['lastName']);
+            }
+            if (($owner['email'] ?? '') !== '') {
+                $person->setEmail($owner['email']);
+            }
+            $person->save($connection);
+        }
+        $admin->setUserName($owner['userName']);
+        $admin->setPassword($owner['passwordHash']);
+        $admin->setNeedPasswordChange(false);
+        $admin->setIsOwner(true);
+        $admin->save($connection);
+        self::$bootStrapLogger->info('First account personalized for the install Owner');
+    }
+
+    /**
+     * An install that predates Owners keeps working: when no account is the Owner
+     * and exactly one administrator exists, that administrator becomes the Owner.
+     * Runs on every bootstrap once the database is current; an install that already
+     * has an Owner short-circuits, so the check costs one query. No migration, no
+     * prompt, no setting.
+     */
+    private static function promoteSoleAdminToOwner(): void
+    {
+        try {
+            if (UserQuery::create()->filterByIsOwner(true)->count() > 0) {
+                return;
+            }
+            $admins = UserQuery::create()->filterByAdmin(true)->find();
+            if (count($admins) === 1) {
+                $admins[0]->setIsOwner(true)->save();
+                self::$bootStrapLogger->info('Promoted the sole administrator to Owner');
+            }
+        } catch (\Throwable $e) {
+            self::$bootStrapLogger->warning('Owner promotion check failed: ' . $e->getMessage());
+        }
     }
     /**
      * Only a strong operator password clears the Admin's forced first-sign-in change:
