@@ -329,78 +329,95 @@ final class DirectoryListingService
 
     /**
      * Save a new choice and note it on the person, entered by `$enteredBy`. `$noteFormat` is a
-     * sprintf format whose `%s` receives describe() of the new choice. The choice, the family's
-     * part of it and the note are saved together or not at all. Nothing is saved or noted when the
-     * choice is unchanged, so a request that changes nothing answers with the current choice.
+     * sprintf format whose `%s` receives describe() of the new choice.
+     *
+     * The choice is read, checked and written under row locks on the person and their family, so the
+     * request merges into the choice as stored, not as it was when the person was loaded. The note
+     * and the answer describe that written choice; the choice, the family's part of it and the note
+     * are saved together or not at all. Nothing is saved or noted when the choice is unchanged, so a
+     * request that changes nothing answers with the current choice, after the same checks.
      *
      * @param array<string, mixed> $input optionally `listed` (bool), `show` (one bool per detail of
      *                                    fieldsFor()) and `familyId` (int); whatever is left out keeps
      *                                    its current setting. `familyId` names the family whose details
-     *                                    the form showed, and must come with the family's details.
+     *                                    the form showed, and must come with the family's addresses,
+     *                                    home phone or wedding date.
      *
      * @throws InvalidArgumentException         when the input is malformed, or names a detail the person may not hide
-     * @throws DirectoryChoiceConflictException when the family's details were sent for a family the person no longer heads
+     * @throws DirectoryChoiceConflictException when the family's details or wedding date were sent for a family the
+     *                                          person is no longer in, or no longer may decide for
      *
      * @return array{choice: Choice, changed: bool}
      */
     public static function choose(Person $person, array $input, int $enteredBy, string $noteFormat): array
     {
         $show = self::validated($input);
-        $allowed = self::fieldsFor($person);
-        if (array_key_exists('wedding', $show) && !in_array('wedding', $allowed, true)) {
-            throw new InvalidArgumentException(gettext('Only a head of household or spouse can hide the wedding date.'));
-        }
-        $familyId = null;
-        if (array_intersect_key($show, self::FAMILY_FIELDS) !== []) {
-            // The form showed one family's details; they must not land on another family.
-            if (!array_key_exists('familyId', $input)) {
-                throw new InvalidArgumentException(gettext('Send familyId, the family whose addresses and home phone the form showed.'));
-            }
-            if ($input['familyId'] !== (int) $person->getFamId()) {
-                throw new DirectoryChoiceConflictException(gettext('This person is no longer in the family the form showed. Reload the page and choose again.'));
-            }
-            if (!self::isHead($person)) {
-                throw new DirectoryChoiceConflictException(gettext("Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again."));
-            }
-            $familyId = $input['familyId'];
+        // The family's addresses, home phone and wedding date belong to the household the form showed.
+        $householdFields = array_intersect_key($show, self::FAMILY_FIELDS + ['wedding' => true]);
+        if ($householdFields !== [] && !array_key_exists('familyId', $input)) {
+            throw new InvalidArgumentException(gettext('Send familyId, the family whose addresses, home phone or wedding date the form showed.'));
         }
 
-        $current = self::choiceOf($person);
-        $choice = ['listed' => $input['listed'] ?? $current['listed'], 'show' => array_merge($current['show'], $show)];
-        if ($choice === $current) {
-            return ['choice' => $current, 'changed' => false];
-        }
-
-        $person->setDirectoryOptOut(!$choice['listed']);
-        $family = $person->getFamily();
-        foreach ($choice['show'] as $field => $shows) {
-            if (isset(self::FAMILY_FIELDS[$field])) {
-                $family->setByName(self::FAMILY_FIELDS[$field], !$shows);
-            } else {
-                $person->setByName(self::PERSON_FIELDS[$field], !$shows);
-            }
-        }
-        $person->setDateLastEdited(new DateTime());
-        $person->setEditedBy($enteredBy);
-
-        // The note is the record of the change: without it the choice is not saved either.
+        $personId = (int) $person->getId();
+        // Read before the transaction opens, so its reads start after the locks below.
+        $familyId = (int) PersonQuery::create()->filterById($personId)->select('FamId')->findOne();
         $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
-            if ($familyId !== null) {
-                // Head and family as committed now, under a row lock, not as they were when the person was read.
-                $row = PersonQuery::create()->filterById($person->getId())->select(['FamId', 'FmrId'])->lockForUpdate()->findOne($connection);
-                if ($row === null || (int) $row['FamId'] !== $familyId || !FamilyAdultRule::isHeadRole((int) $row['FmrId'])) {
-                    throw new DirectoryChoiceConflictException(gettext("Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again."));
+            // The family row first, then the person: the order merges and deletions lock in. The
+            // locking reads return the stored flags, whatever the objects loaded before them hold.
+            $familyRow = $familyId > 0
+                ? FamilyQuery::create()->filterById($familyId)->select(['Id', ...array_values(self::FAMILY_FIELDS)])->lockForUpdate()->findOne($connection)
+                : null;
+            $personRow = PersonQuery::create()->filterById($personId)->select(['Id', 'FamId', 'DirectoryOptOut', ...array_values(self::PERSON_FIELDS)])->lockForUpdate()->findOne($connection);
+            if ($personRow === null || (int) $personRow['FamId'] !== $familyId) {
+                throw new DirectoryChoiceConflictException(gettext("This person's family changed while the choice was being saved. Reload the page and choose again."), DirectoryChoiceConflictException::CHANGED);
+            }
+            // The rest of the person and family as stored (the instance pool may hold older copies).
+            $person->reload(false, $connection);
+            self::storedFlags($person, $personRow, ['DirectoryOptOut', ...array_values(self::PERSON_FIELDS)]);
+            $family = $person->getFamily($connection);
+            if ($family instanceof Family && $familyRow !== null) {
+                $family->reload(false, $connection);
+                self::storedFlags($family, $familyRow, array_values(self::FAMILY_FIELDS));
+            }
+
+            if ($householdFields !== [] && $input['familyId'] !== $familyId) {
+                throw new DirectoryChoiceConflictException(gettext('This person is no longer in the family the form showed. Reload the page and choose again.'), DirectoryChoiceConflictException::MOVED);
+            }
+            if (array_intersect_key($show, self::FAMILY_FIELDS) !== [] && !self::isHead($person)) {
+                throw new DirectoryChoiceConflictException(gettext("Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again."), DirectoryChoiceConflictException::NOT_HEAD);
+            }
+            if (array_key_exists('wedding', $show) && !self::weddingApplies($person)) {
+                throw new DirectoryChoiceConflictException(gettext('Only a head of household or spouse can hide the wedding date, and this person is not one in this family now. Reload the page and choose again.'), DirectoryChoiceConflictException::NOT_PARTNER);
+            }
+
+            $current = self::choiceOf($person);
+            $choice = ['listed' => $input['listed'] ?? $current['listed'], 'show' => array_merge($current['show'], $show)];
+            if ($choice === $current) {
+                $connection->commit();
+
+                return ['choice' => $current, 'changed' => false];
+            }
+
+            $person->setDirectoryOptOut(!$choice['listed']);
+            foreach ($choice['show'] as $field => $shows) {
+                if (isset(self::FAMILY_FIELDS[$field])) {
+                    $family->setByName(self::FAMILY_FIELDS[$field], !$shows);
+                } else {
+                    $person->setByName(self::PERSON_FIELDS[$field], !$shows);
                 }
             }
+            $person->setDateLastEdited(new DateTime());
+            $person->setEditedBy($enteredBy);
             $person->saveWithoutUpdateNote($connection);
             if ($family instanceof Family && $family->isModified()) {
                 $family->saveWithoutUpdateNote($connection);
             }
 
+            // The note is the record of the change: without it the choice is not saved either.
             $note = new Note();
-            $note->setPerId((int) $person->getId());
+            $note->setPerId($personId);
             $note->setType(self::NOTE_TYPE);
             $note->setEntered($enteredBy);
             $note->setText(sprintf($noteFormat, self::describe($choice)));
@@ -413,6 +430,22 @@ final class DirectoryListingService
         }
 
         return ['choice' => $choice, 'changed' => true];
+    }
+
+    /**
+     * Puts the directory flags read under the lock on the reloaded object. reload() empties its
+     * lazy-loaded columns without loading them again, so they would read as unset; set here and
+     * marked unmodified, they read as stored and a later setter saves only a real change.
+     *
+     * @param array<string, mixed> $row
+     * @param list<string>         $columns
+     */
+    private static function storedFlags(Person|Family $subject, array $row, array $columns): void
+    {
+        foreach ($columns as $column) {
+            $subject->setByName($column, (bool) $row[$column]);
+        }
+        $subject->resetModified();
     }
 
     /**

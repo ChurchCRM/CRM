@@ -364,7 +364,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         'selfOptOutDate' => $directorySelfOptOut?->format('Y-m-d') ?? '',
         'selfOptOutDateText' => DateTimeUtils::formatDate($directorySelfOptOut),
         'csrfToken' => $bOkToEdit ? CSRFUtils::generateToken() : null,
-        // The family whose details the dialog shows: a save of them for another family is refused.
+        // The family whose details and wedding date the dialog shows: a save of them for another family is refused.
         'familyId' => (int) $person->getFamId(),
     ];
 

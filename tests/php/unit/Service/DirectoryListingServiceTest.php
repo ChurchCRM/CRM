@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Exceptions\DirectoryChoiceConflictException;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Service\DirectoryListingService;
@@ -79,12 +78,6 @@ Assert::false(DirectoryListingService::weddingApplies($person(7, 3, 2012)), 'a c
 Assert::false(DirectoryListingService::weddingApplies($person(7, 2, (int) date('Y') - 10)), 'a spouse under 18 does not');
 Assert::false(DirectoryListingService::weddingApplies($person(0, 1)), 'someone without a family does not');
 
-Assert::exception(
-    static fn () => DirectoryListingService::choose($person(7, 3, 2012), ['listed' => true, 'show' => ['wedding' => false]], 1, '%s'),
-    InvalidArgumentException::class,
-    'Only a head of household or spouse can hide the wedding date.'
-);
-
 // The family's addresses and home phone are the head of household's to hide.
 Assert::same(
     ['familyAddress', 'familyHomePhone', 'address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday', 'wedding'],
@@ -106,22 +99,13 @@ Assert::same(
     DirectoryListingService::fieldsFor($person(0, 1)),
     'someone without a family has no family details'
 );
-// They name the family the form showed, which must still be the person's, with them at its head.
-foreach (['familyHomePhone', 'familyAddress'] as $familyField) {
+// The family's addresses, home phone and wedding date name the family the form showed; whether it is
+// still the person's, with them at its head or as its spouse, is checked under a lock (Cypress covers it).
+foreach (['familyHomePhone', 'familyAddress', 'wedding'] as $householdField) {
     Assert::exception(
-        static fn () => DirectoryListingService::choose($person(7, 1), ['show' => [$familyField => false]], 1, '%s'),
+        static fn () => DirectoryListingService::choose($person(7, 1), ['show' => [$householdField => false]], 1, '%s'),
         InvalidArgumentException::class,
-        'Send familyId, the family whose addresses and home phone the form showed.'
-    );
-    Assert::exception(
-        static fn () => DirectoryListingService::choose($person(7, 1), ['show' => [$familyField => false], 'familyId' => 8], 1, '%s'),
-        DirectoryChoiceConflictException::class,
-        'This person is no longer in the family the form showed. Reload the page and choose again.'
-    );
-    Assert::exception(
-        static fn () => DirectoryListingService::choose($person(7, 2, 1980), ['listed' => true, 'show' => [$familyField => false], 'familyId' => 7], 1, '%s'),
-        DirectoryChoiceConflictException::class,
-        "Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again."
+        'Send familyId, the family whose addresses, home phone or wedding date the form showed.'
     );
 }
 

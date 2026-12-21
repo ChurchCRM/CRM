@@ -63,7 +63,8 @@ use Propel\Runtime\Propel;
  * Everything attached to the duplicate moves to the winner inside one transaction, then the
  * emptied duplicate is removed through the normal person deletion, whose history guard runs
  * again and rolls the merge back if anything still points at the duplicate. The merge is
- * one-way; a note on the winner records who merged which record and what moved.
+ * one-way; a note on the winner records who merged which record and what moved. The winner
+ * keeps the more private directory choice of the two: hidden details and not being listed.
  */
 final class PersonMergeService
 {
@@ -679,6 +680,14 @@ final class PersonMergeService
         }
         if ($takeFamilyRole && $this->hasFamilyRolePick($winner, $duplicate)) {
             $winner->setFmrId((int) $duplicate->getFmrId());
+        }
+        // The most private directory choice wins: a detail either record hid stays hidden, and
+        // either record being left out of the directories leaves the kept one out. Staff can list
+        // someone again in one step; a detail or a name published by mistake cannot be taken back.
+        foreach (['DirectoryOptOut', ...array_values(DirectoryListingService::PERSON_FIELDS)] as $column) {
+            if ((bool) $duplicate->getByName($column)) {
+                $winner->setByName($column, true);
+            }
         }
         $winner->setDateLastEdited(new \DateTimeImmutable())->setEditedBy($actorId);
         $winner->saveWithoutUpdateNote($con);

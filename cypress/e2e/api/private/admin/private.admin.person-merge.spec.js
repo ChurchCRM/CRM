@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { createHousehold, HEAD, SPOUSE, setDirectoryChoice } from "../../../../support/directory-listing";
 import { createPersonInEditor } from "../../../../support/person-editor";
 import {
     cleanupMergeFixture,
@@ -172,6 +173,50 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
             expect(merges[0].text).to.contain(`Jordan${suffix}`);
             expect(merges[0].text).to.contain(`#${ids.duplicate}`);
             expect(merges[0].text).to.contain("Attendance and check-ins: 2");
+        });
+    });
+});
+
+describe("API: Person merge keeps the more private directory choice of the two records", () => {
+    const suffix = Cypress._.random(1e5, 1e6);
+    const KEPT = `Keptdir${suffix}`;
+    const DUPLICATE = `Dupdir${suffix}`;
+    const familyIds = [];
+    const ids = {};
+    // POST with nothing to change answers with the person's current directory choice.
+    const directoryChoice = (personId) => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/directory`, {}, 200).its("body.directory");
+
+    before(() => {
+        createHousehold({ name: `${LAST_NAME}dir${suffix}` }, [
+            { firstName: KEPT, lastName: LAST_NAME, roleId: HEAD, email: `kept${suffix}@example.test` },
+            { firstName: DUPLICATE, lastName: LAST_NAME, roleId: SPOUSE, email: `dup${suffix}@example.test`, cellPhone: "(555) 010-9901" },
+        ]).then((household) => {
+            familyIds.push(household.familyId);
+            Object.assign(ids, household.ids);
+        });
+        // The kept record hides its email; the duplicate left the directory and hid its cell phone.
+        cy.then(() => setDirectoryChoice(ids[KEPT], { show: { email: false } }));
+        cy.then(() => setDirectoryChoice(ids[DUPLICATE], { listed: false, show: { cellPhone: false } }));
+    });
+
+    after(() => {
+        cy.cleanupFamilies(familyIds);
+    });
+
+    it("leaves the kept person out of the directories, with both records' hidden details hidden", () => {
+        directoryChoice(ids[KEPT]).then((directory) => {
+            expect(directory.listed).to.eq(true);
+            expect(directory.show).to.include({ email: false, cellPhone: true });
+        });
+        previewMerge(ids[KEPT], ids[DUPLICATE]).then((plan) =>
+            cy.makePrivateAdminAPICall("POST", "/admin/api/person-merge", { winnerId: ids[KEPT], duplicateId: ids[DUPLICATE], planHash: plan.planHash }, 200),
+        );
+        // The duplicate's cell phone fills the kept record, hidden as the duplicate had it.
+        readPerson(ids[KEPT]).its("CellPhone").should("eq", "(555) 010-9901");
+        directoryChoice(ids[KEPT]).then((directory) => {
+            expect(directory.listed).to.eq(false);
+            expect(directory.show).to.include({ email: false, cellPhone: false });
+            expect(directory.summary).to.eq("Not listed; hides cell phone, email");
         });
     });
 });

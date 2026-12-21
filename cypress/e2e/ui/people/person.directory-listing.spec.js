@@ -154,7 +154,7 @@ describe("Secretary takes a person out of the directory on their behalf", () => 
         cy.get("#person-directory-save").click();
         cy.wait("@saveDirectory")
             .its("request.body")
-            .should("deep.eq", { show: { email: false, birthday: false, wedding: false } });
+            .should("deep.eq", { show: { email: false, birthday: false, wedding: false }, familyId: familyIds[0] });
         cy.get("#person-directory-modal").should("not.be.visible");
         cy.get("#person-directory-status").should("have.text", "Listed; hides email, birthday, wedding date");
         openDirectoryListing();

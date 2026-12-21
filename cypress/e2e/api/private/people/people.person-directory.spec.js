@@ -76,7 +76,7 @@ describe("POST /api/person/{id}/directory", () => {
     });
 
     it("hides the birthday and the wedding date of a head of household", () => {
-        choose({ listed: true, show: { birthday: false, wedding: false } }).then(({ body }) => {
+        choose(family({ listed: true, show: { birthday: false, wedding: false } })).then(({ body }) => {
             expect(withoutValues(body.directory)).to.deep.eq(
                 listing(true, { ...EVERYTHING_SHOWN, birthday: false, wedding: false }, "Listed; hides birthday, wedding date"),
             );
@@ -110,14 +110,30 @@ describe("POST /api/person/{id}/directory", () => {
         choose({}).its("body.directory.show.familyHomePhone").should("eq", true);
     });
 
+    it("refuses the family's details and the wedding date for another family even when nothing would change", () => {
+        // The stored values: sending them changes nothing, but the form showed another family.
+        choose({ show: { familyHomePhone: true }, familyId: familyIds[0] + 1 }, 409).its("body.message").should("contain", "no longer in the family the form showed");
+        choose({ show: { wedding: true }, familyId: familyIds[0] + 1 }, 409, ids[BLAIR]).its("body.message").should("contain", "no longer in the family the form showed");
+        choose({ show: { wedding: true } }, 400, ids[BLAIR]).its("body.message").should("contain", "Send familyId");
+    });
+
+    it("refuses the family's details once the person is no longer its head, even when nothing would change", () => {
+        cy.makePrivateAdminAPICall("POST", `/api/person/${ids[AVERY]}/role/${SPOUSE}`, null, 200);
+        choose(family({ show: { familyAddress: true } }), 409).its("body.message").should("contain", "Only the head of household");
+        // A spouse still decides about the wedding date.
+        choose(family({ show: { wedding: true } })).its("body.changed").should("eq", false);
+        cy.makePrivateAdminAPICall("POST", `/api/person/${ids[AVERY]}/role/${HEAD}`, null, 200);
+        choose(family({ show: { familyAddress: true } })).its("body.changed").should("eq", false);
+    });
+
     it("lets a spouse hide the wedding date but not the family's home phone or addresses", () => {
-        choose({ listed: true, show: { wedding: false } }, 200, ids[BLAIR]).then(({ body }) => {
+        choose(family({ listed: true, show: { wedding: false } }), 200, ids[BLAIR]).then(({ body }) => {
             expect(withoutValues(body.directory)).to.deep.eq(listing(true, { ...OWN_DETAILS, wedding: false }, "Listed; hides wedding date"));
         });
         choose(family({ listed: true, show: { familyHomePhone: false } }), 409, ids[BLAIR]).its("body.message").should("contain", "Only the head of household");
         choose(family({ listed: true, show: { familyAddress: false } }), 409, ids[BLAIR]).its("body.message").should("contain", "Only the head of household");
         choose({ show: { familyAddress: false } }, 400, ids[BLAIR]).its("body.message").should("contain", "Send familyId");
-        choose({ listed: true, show: { wedding: true } }, 200, ids[BLAIR]).its("body.directory.summary").should("eq", "Listed");
+        choose(family({ listed: true, show: { wedding: true } }), 200, ids[BLAIR]).its("body.directory.summary").should("eq", "Listed");
     });
 
     it("lets a child hide their birthday but not the family's wedding date", () => {
@@ -125,7 +141,8 @@ describe("POST /api/person/{id}/directory", () => {
             expect(withoutValues(body.directory)).to.deep.eq(listing(true, { ...OWN_DETAILS, birthday: false }, "Listed; hides birthday"));
             expect(body.directory.values).to.deep.eq({ birthday: "05/06/2012" });
         });
-        choose({ listed: true, show: { wedding: false } }, 400, ids[CASEY]).its("body.message").should("contain", "head of household or spouse");
+        choose(family({ listed: true, show: { wedding: false } }), 409, ids[CASEY]).its("body.message").should("contain", "head of household or spouse");
+        choose({ listed: true, show: { wedding: false } }, 400, ids[CASEY]).its("body.message").should("contain", "Send familyId");
         choose({ listed: true, show: OWN_DETAILS }, 200, ids[CASEY]).its("body.directory.summary").should("eq", "Listed");
     });
 
