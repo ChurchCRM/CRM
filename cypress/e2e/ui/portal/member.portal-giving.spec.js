@@ -126,6 +126,10 @@ describe("Member chooses a contribution statement year", () => {
         cy.get('[data-cy="no-statement"]').should("contain", "Contribution statements are issued to the adults of a household");
         cy.get('[data-cy="household-statement"]').should("not.exist");
         cy.get('[data-cy="history-statement"]').should("not.exist");
+        cy.request({ url: absoluteUrl("/portal/giving/statement?year=2018"), followRedirect: false }).then((response) => {
+            expect(response.status).to.equal(303);
+            expect(response.headers.location).to.match(/\/portal\/giving$/);
+        });
     });
 });
 
@@ -167,6 +171,7 @@ describe("Member downloads statements from the Giving tab while pledges are on",
             fund.id = body.fund.id;
             recordPayment({ FamilyID: 1 }, 40);
             recordPayment({ PersonID: 100 }, 15);
+            recordPayment({ PersonID: 4 }, 12.34);
         });
     });
 
@@ -244,6 +249,26 @@ describe("Member downloads statements from the Giving tab while pledges are on",
         cy.visit("/portal/giving");
         cy.get('[data-cy="household-statement"]').should("not.exist");
         cy.get('[data-cy="no-statement"]').should("not.exist");
+    });
+
+    it("serves a member who is not a household adult their credited gifts, and an empty statement only for a year without any", () => {
+        const statementAt = (year) =>
+            cy.request({ url: absoluteUrl(`/portal/giving/statement?year=${year}`), encoding: "binary" }).then((response) => {
+                expect(response.headers["content-type"]).to.contain("application/pdf");
+                return pdfReadingText(response.body);
+            });
+        cy.signInAsMember(4);
+        cy.visit("/portal/giving");
+        thisYear().then((year) =>
+            statementAt(year).then((lines) => {
+                expect(lines).to.include("Giving summary (not a tax statement)");
+                expect(lines.join(" ")).to.contain("12.34");
+                expect(lines).not.to.include("No contributions were recorded for this period.");
+            }),
+        );
+        statementAt(2005).then((lines) => {
+            expect(lines).to.include("No contributions were recorded for this period.");
+        });
     });
 });
 

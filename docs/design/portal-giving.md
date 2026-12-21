@@ -41,7 +41,7 @@ The scripts are rerun-safe and registered in the `current` (7.9.0) bucket of `up
 | My Giving (Giving tab) | `GET /portal/giving?year=` | nav: `portal.family.view` or `portal.giving.pledges`; the tabs, gifts and own statement need `portal.giving.pledges` |
 | Pledges tab ("My Pledges") | `GET /portal/giving/pledges` | `portal.giving.pledges`; otherwise 303 to `/portal/giving` |
 | Member's statement or giving summary | `GET /portal/giving/{year}/statement` | `portal.giving.pledges` |
-| Household statement (master) | `GET /portal/giving/statement?year=` | household adult |
+| Household statement (master) | `GET /portal/giving/statement?year=` | household adult; anyone else gets the own statement with `portal.giving.pledges` (an empty statement when nothing is credited to them), otherwise 303 to `/portal/giving` |
 | Pledges API | `/api/portal/giving/pledges` (`GET`, `POST`, `PUT /{id}`, `POST /{id}/end`, `DELETE /{id}`, `GET /{id}/gifts`) | `portal.giving.pledges`, portal session, CSRF |
 
 - Tabs: Giving (`/portal/giving`), then Pledges (`/portal/giving/pledges`, pledges only); My Giving opens on Giving. With `portal.giving.pledges` off, or during Login as Person without Finance, there are no tabs and Giving shows the year picker and the household statement only.
