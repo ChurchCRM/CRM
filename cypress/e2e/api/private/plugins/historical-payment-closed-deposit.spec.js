@@ -48,7 +48,7 @@ describe("An imported payment can be recorded in a closed deposit; an office pay
         });
         cy.task("pluginFixtures:clear");
         cy.request("POST", "/plugins/api/registry/refresh");
-        setClosed(false);
+        cy.reopenDeposit(depositId, [200, 404, 409]);
         for (const key of groupKeys) {
             cy.request("DELETE", `/api/payments/${encodeURIComponent(key)}`);
         }

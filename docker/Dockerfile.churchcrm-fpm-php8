@@ -115,6 +115,9 @@ COPY --link --chown=33:33 . .
 # doesn't ship an unrelated, unused Apache config file.
 RUN rm -rf apache && chmod 0755 /var/www/html
 
+# Preserve container environment variables (including CHURCHCRM_INSTALL_SOURCE) across FPM workers
+RUN printf '[www]\nclear_env = no\n' > /usr/local/etc/php-fpm.d/zz-env.conf
+
 # Set non-root user for PHP-FPM
 USER www-data
 

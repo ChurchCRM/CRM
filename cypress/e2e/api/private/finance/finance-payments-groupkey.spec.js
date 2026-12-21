@@ -53,15 +53,13 @@ describe("Pledge and payment GroupKeys (#10725)", () => {
                 return resp.body.Id;
             });
 
-    const setDepositClosed = (depositId, closed) =>
+    const closeDeposit = (depositId) =>
         cy.makePrivateAdminAPICall(
             "POST",
             `/api/deposits/${depositId}`,
-            { depositType: "Bank", depositComment: "GroupKey #10725", depositDate: "2024-05-01", depositClosed: closed },
+            { depositType: "Bank", depositComment: "GroupKey #10725", depositDate: "2024-05-01", depositClosed: true },
             200,
         );
-
-    const closeDeposit = (depositId) => setDepositClosed(depositId, true);
 
     // The edit page loads the group, then saves with the type it shows.
     const editAsTheEditorDoes = (key, date, amount, depositId, expectedStatus = 200) =>
@@ -78,7 +76,7 @@ describe("Pledge and payment GroupKeys (#10725)", () => {
 
     after(() => {
         // Reopen first: a payment on a closed deposit cannot be deleted.
-        createdDeposits.forEach((id) => setDepositClosed(id, false));
+        createdDeposits.forEach((id) => cy.reopenDeposit(id, [200, 404, 409]));
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", writeUrl(key), null, [200, 404]));
         createdDeposits.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]));
     });
