@@ -12,6 +12,7 @@ use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Utils\DateTimeUtils;
 use DateTimeImmutable;
 use InvalidArgumentException;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * The shared step (member sign-in design §5): the only code that starts a
@@ -56,20 +57,16 @@ final class PortalSessionStarter
         $now = new DateTimeImmutable('now', DateTimeUtils::getConfiguredTimezone());
         if ($method->updatesSignInRecord()) {
             $state ??= (new PersonSignin())->setPersonId($personId);
-            if ($state->getFirstSignIn() === null) {
+            $firstSignIn = $state->getFirstSignIn() === null;
+            if ($firstSignIn) {
                 $state->setFirstSignIn($now);
-                // A staff visit is not the member's own first sign-in: the tour waits for that.
-                if ($state->getFirstWalk() === null) {
-                    $state->setFirstWalk($method->appliesMemberRule() ? FirstWalkService::FIRST_STEP : FirstWalkService::AWAITING_MEMBER);
-                }
-            } elseif ($method->appliesMemberRule() && $state->getFirstWalk() === FirstWalkService::AWAITING_MEMBER) {
-                $state->setFirstWalk(FirstWalkService::FIRST_STEP);
             }
             $state->setLastSignIn($now)->setLastMethod($method->value);
             if ($provenEmail !== null) {
                 $state->setProvenEmail($provenEmail)->setProvenAt($now);
             }
             $state->save();
+            self::advanceFirstWalk($personId, $method, $firstSignIn);
             if ($method->appliesMemberRule() && $state->getLanguage() === null) {
                 MemberLanguage::chooseFromBrowser($personId, $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
             }
@@ -101,5 +98,26 @@ final class PortalSessionStarter
         );
 
         return $principal;
+    }
+
+    /**
+     * A staff visit is not the member's own first sign-in: the tour waits for that.
+     * Each write is conditional on the stored state, so an overlapping request can't
+     * overwrite a tour another request already started, finished or skipped.
+     */
+    private static function advanceFirstWalk(int $personId, SignInMethod $method, bool $firstSignIn): void
+    {
+        $row = static fn (): PersonSigninQuery => PersonSigninQuery::create()->filterByPersonId($personId);
+        if (!$method->appliesMemberRule()) {
+            if ($firstSignIn) {
+                $row()->filterByFirstWalk(null, Criteria::ISNULL)->update(['FirstWalk' => FirstWalkService::AWAITING_MEMBER]);
+            }
+
+            return;
+        }
+        if ($firstSignIn) {
+            $row()->filterByFirstWalk(null, Criteria::ISNULL)->update(['FirstWalk' => FirstWalkService::FIRST_STEP]);
+        }
+        $row()->filterByFirstWalk(FirstWalkService::AWAITING_MEMBER)->update(['FirstWalk' => FirstWalkService::FIRST_STEP]);
     }
 }
