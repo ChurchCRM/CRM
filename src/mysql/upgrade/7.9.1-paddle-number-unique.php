@@ -5,11 +5,13 @@ use Propel\Runtime\Propel;
 
 // Each buyer number belongs to one buyer per fundraiser. Where an install already
 // gave a number to several buyers, the first one saved keeps it and each later one
-// gets the next free number in that fundraiser. Sales and purchases record the
+// gets a free number in that fundraiser: the next above the highest while it fits
+// in pn_Num, otherwise the lowest unused from 1. Sales and purchases record the
 // person, not the number, so every buyer keeps their history.
 (static function (): void {
     $db = Propel::getConnection();
     $logger = LoggerUtils::getAppLogger();
+    $maxNumber = 16777215; // unsigned MEDIUMINT
 
     if ((int) $db->query(
         "SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
@@ -19,36 +21,84 @@ use Propel\Runtime\Propel;
     }
 
     $duplicates = $db->query(
-        'SELECT p.pn_ID AS paddleId, p.pn_fr_ID AS fundraiserId, p.pn_Num AS oldNumber, p.pn_per_ID AS personId
-         FROM paddlenum_pn p
+        'SELECT p.pn_fr_ID FROM paddlenum_pn p
          WHERE EXISTS (SELECT 1 FROM paddlenum_pn held WHERE held.pn_fr_ID = p.pn_fr_ID
              AND held.pn_Num = p.pn_Num AND held.pn_ID < p.pn_ID)
-         ORDER BY p.pn_fr_ID, p.pn_ID'
-    )->fetchAll(\PDO::FETCH_ASSOC);
+         ORDER BY p.pn_fr_ID'
+    )->fetchAll(\PDO::FETCH_COLUMN);
     $logger->info('Buyer numbers: duplicate audit', ['count' => count($duplicates)]);
+    $fundraiserIds = array_values(array_unique($duplicates));
 
-    if ($duplicates !== []) {
-        $highest = $db->prepare('SELECT MAX(pn_Num) FROM paddlenum_pn WHERE pn_fr_ID = :fundraiserId');
+    if ($fundraiserIds !== []) {
+        // The fundraiser row lock that buyer number saves take, so no save changes
+        // the numbers between this read and the renumbering.
+        $lock = $db->prepare('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = :fundraiserId FOR UPDATE');
+        // A locking read sees the latest committed rows, not the transaction's first snapshot.
+        $paddles = $db->prepare(
+            'SELECT pn_ID AS paddleId, pn_fr_ID AS fundraiserId, pn_Num AS oldNumber, pn_per_ID AS personId
+             FROM paddlenum_pn WHERE pn_fr_ID = :fundraiserId ORDER BY pn_ID FOR UPDATE'
+        );
         $renumber = $db->prepare('UPDATE paddlenum_pn SET pn_Num = :newNumber WHERE pn_ID = :paddleId');
-        $next = [];
+        $renumbered = [];
         $db->beginTransaction();
         try {
-            foreach ($duplicates as $row) {
-                $fundraiserId = (int) $row['fundraiserId'];
-                if (!isset($next[$fundraiserId])) {
-                    $highest->execute([':fundraiserId' => $fundraiserId]);
-                    $next[$fundraiserId] = (int) $highest->fetchColumn() + 1;
+            foreach ($fundraiserIds as $fundraiserId) {
+                $lock->execute([':fundraiserId' => $fundraiserId]);
+                $lock->fetchAll();
+                $paddles->execute([':fundraiserId' => $fundraiserId]);
+                $rows = $paddles->fetchAll(\PDO::FETCH_ASSOC);
+
+                $used = [];
+                $duplicates = [];
+                foreach ($rows as $row) {
+                    if ($row['oldNumber'] === null) {
+                        continue;
+                    }
+                    if (isset($used[(int) $row['oldNumber']])) {
+                        $duplicates[] = $row;
+                    } else {
+                        $used[(int) $row['oldNumber']] = true;
+                    }
                 }
-                $renumber->execute([':newNumber' => $next[$fundraiserId], ':paddleId' => $row['paddleId']]);
-                $logger->warning('Buyer numbers: this buyer shared a buyer number and now holds a new one', [
-                    ...$row, 'newNumber' => $next[$fundraiserId],
-                ]);
-                $next[$fundraiserId]++;
+                if ($duplicates === []) {
+                    continue;
+                }
+
+                $next = max(array_keys($used)) + 1;
+                $lowest = 1;
+                foreach ($duplicates as $row) {
+                    if ($next <= $maxNumber) {
+                        $newNumber = $next++;
+                    } else {
+                        while ($lowest <= $maxNumber && isset($used[$lowest])) {
+                            $lowest++;
+                        }
+                        if ($lowest > $maxNumber) {
+                            throw new \RuntimeException(sprintf(
+                                'Buyer numbers: fundraiser %d has no free buyer number left for the %d buyers who share one. '
+                                . 'Delete unused buyer numbers in that fundraiser, then run the upgrade again.',
+                                $fundraiserId,
+                                count($duplicates),
+                            ));
+                        }
+                        $newNumber = $lowest;
+                    }
+                    $used[$newNumber] = true;
+                    $renumbered[] = [...$row, 'newNumber' => $newNumber];
+                }
+            }
+
+            foreach ($renumbered as $row) {
+                $renumber->execute([':newNumber' => $row['newNumber'], ':paddleId' => $row['paddleId']]);
             }
             $db->commit();
         } catch (\Throwable $error) {
             $db->rollBack();
             throw $error;
+        }
+
+        foreach ($renumbered as $row) {
+            $logger->warning('Buyer numbers: this buyer shared a buyer number and now holds a new one', $row);
         }
     }
 

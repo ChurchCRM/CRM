@@ -103,20 +103,40 @@ async function familyRowLockIsWaitedOn(connection: any, familyId: number): Promi
 }
 
 /**
- * Waits until `count` other sessions are stuck in a buyer number write: a
- * lock on the fundraiser row or a paddlenum_pn insert. These statements finish at once
- * unless they wait on a lock, so a running one is a waiting one. PROCESSLIST
- * shows the app's sessions because they use the same database user.
+ * True when a statement is a buyer number write on this fundraiser: the lock on
+ * its fundraiser_fr row or a paddlenum_pn insert into it. pdo_mysql emulates
+ * prepares, so PROCESSLIST shows the literal values (`fr_ID=8`,
+ * `VALUES (NULL, 8, 5, 3)`), and the fundraiser id keeps another spec's writes on
+ * the shared shard database out of the count.
  */
-async function waitForPaddleWriters(connection: any, count: number, finished: () => boolean): Promise<boolean> {
+function isPaddleWriteFor(queryText: string | null, fundraiserId: number): boolean {
+  const text = queryText || '';
+  const lock = new RegExp(`\\bfundraiser_fr\\b[\\s\\S]*\\bfr_ID\\s*=\\s*['"]?${fundraiserId}\\b[\\s\\S]*\\b(?:FOR\\s+UPDATE|FOR\\s+SHARE|LOCK\\s+IN\\s+SHARE\\s+MODE)\\b`, 'i');
+  if (lock.test(text)) {
+    return true;
+  }
+  const insert = /\bINSERT\s+INTO\s+`?paddlenum_pn`?\s*\(([^)]*)\)\s*VALUES\s*\(([^)]*)\)/i.exec(text);
+  if (!insert) {
+    return false;
+  }
+  const columns = insert[1].split(',').map((column) => column.replace(/`/g, '').trim().toLowerCase());
+  const values = insert[2].split(',').map((value) => value.replace(/['"]/g, '').trim());
+  return values[columns.indexOf('pn_fr_id')] === String(fundraiserId);
+}
+
+/**
+ * Waits until `count` other sessions are stuck in a buyer number write on the
+ * fundraiser. These statements finish at once unless they wait on a lock, so a
+ * running one is a waiting one. PROCESSLIST shows the app's sessions because
+ * they use the same database user.
+ */
+async function waitForPaddleWriters(connection: any, fundraiserId: number, count: number, finished: () => boolean): Promise<boolean> {
   const deadline = Date.now() + 10000;
   while (Date.now() < deadline && !finished()) {
     const [rows] = await connection.query(
       'SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND INFO IS NOT NULL',
     );
-    const waiting = (rows as { queryText: string }[]).filter((row) =>
-      /\bfundraiser_fr\b[\s\S]*\b(?:FOR\s+UPDATE|FOR\s+SHARE|LOCK\s+IN\s+SHARE\s+MODE)\b|\bINSERT\s+INTO\s+`?paddlenum_pn\b/i.test(row.queryText),
-    );
+    const waiting = (rows as { queryText: string }[]).filter((row) => isPaddleWriteFor(row.queryText, fundraiserId));
     if (waiting.length >= count) {
       return true;
     }
@@ -379,7 +399,7 @@ export const dbTasks = {
           settled.count++;
         }),
       );
-      const waiting = await waitForPaddleWriters(connection, requests.length, () => settled.count > 0);
+      const waiting = await waitForPaddleWriters(connection, fundraiserId, requests.length, () => settled.count > 0);
       await connection.query('COMMIT');
       const results = await Promise.all(responses);
       if (!waiting) {
@@ -404,7 +424,7 @@ export const dbTasks = {
       const response = postFundraiserForm(request.url, apiKey, request.body).finally(() => {
         done = true;
       });
-      const waited = await waitForPaddleWriters(connection, 1, () => done);
+      const waited = await waitForPaddleWriters(connection, fundraiserId, 1, () => done);
       await connection.query('COMMIT');
       return { waited, ...(await response) };
     } finally {

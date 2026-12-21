@@ -49,7 +49,20 @@ try {
     $container->setConnectionManager($manager);
     $container->setDefaultDatasource('default');
     $log = new TestHandler();
-    (new ReflectionProperty(LoggerUtils::class, 'appLogger'))->setValue(null, new Logger('test', [$log]));
+    $logger = new Logger('test', [$log]);
+    (new ReflectionProperty(LoggerUtils::class, 'appLogger'))->setValue(null, $logger);
+    // A second session sees only committed rows, so it shows whether a warning is written before or after commit.
+    $observer = new PDO($dsn . ';dbname=' . $schemas['legacy'], $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $numberAtWarning = $observer->prepare('SELECT pn_Num FROM paddlenum_pn WHERE pn_ID = ?');
+    $committedAtWarning = [];
+    $logger->pushProcessor(static function ($record) use ($numberAtWarning, &$committedAtWarning) {
+        if (str_contains($record->message, 'now holds a new one')) {
+            $numberAtWarning->execute([$record->context['paddleId']]);
+            $committedAtWarning[] = (int) $numberAtWarning->fetchColumn() === (int) $record->context['newNumber'];
+        }
+
+        return $record;
+    });
     $upgrade = static function (): void {
         require APP_ROOT . '/mysql/upgrade/7.9.1-paddle-number-unique.php';
     };
@@ -89,6 +102,7 @@ try {
         static fn (array $context): array => array_map(static fn ($value) => $value === null ? null : (int) $value, $context),
         $renumbered(),
     ));
+    Assert::same([true, true, true, true], $committedAtWarning);
     Assert::same($uniqueKey($db['install']), $uniqueKey($legacy));
     Assert::same([['paddlenum_pn_fr_num_uidx', 0, 1, 'pn_fr_ID'], ['paddlenum_pn_fr_num_uidx', 0, 2, 'pn_Num']], array_map(
         static fn (array $row): array => [$row[0], (int) $row[1], (int) $row[2], $row[3]],
@@ -118,6 +132,36 @@ try {
         static fn () => $legacy->exec('INSERT INTO paddlenum_pn (pn_fr_ID, pn_Num, pn_per_ID) VALUES (99, 1, 21)'),
         PDOException::class,
     )));
+
+    // Above the highest number there is no room left, so later holders take the lowest unused numbers.
+    $legacy->exec('ALTER TABLE paddlenum_pn DROP INDEX paddlenum_pn_fr_num_uidx');
+    $legacy->exec("INSERT INTO fundraiser_fr (fr_ID, fr_title, fr_EnteredDate) VALUES (12, 'Full top', '2026-01-01'), (13, 'Near top', '2026-01-01')");
+    $legacy->exec('INSERT INTO paddlenum_pn (pn_ID, pn_fr_ID, pn_Num, pn_per_ID) VALUES
+        (60, 12, 1, 21), (61, 12, 1, 22), (62, 12, 16777215, 23),
+        (70, 13, 1, 21), (71, 13, 1, 22), (72, 13, 1, 23), (73, 13, 2, 24), (74, 13, 16777214, 25)');
+    $overflowRows = static fn (): array => $legacy->query('SELECT pn_ID, pn_Num FROM paddlenum_pn WHERE pn_fr_ID IN (12, 13) ORDER BY pn_ID')->fetchAll(PDO::FETCH_NUM);
+
+    // A failed renumbering rolls back every change and logs none.
+    $legacy->exec("CREATE TRIGGER paddle_renumber_refused BEFORE UPDATE ON paddlenum_pn FOR EACH ROW
+        BEGIN IF NEW.pn_ID = 72 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'renumber refused'; END IF; END");
+    $beforeOverflow = $overflowRows();
+    $warningsBefore = count($renumbered());
+    Assert::exception($upgrade, Exception::class, '%a% renumber refused');
+    Assert::same($beforeOverflow, $overflowRows());
+    Assert::same($warningsBefore, count($renumbered()));
+    Assert::same([], $uniqueKey($legacy));
+    $legacy->exec('DROP TRIGGER paddle_renumber_refused');
+
+    $upgrade();
+    Assert::same([
+        [60, 1], [61, 2], [62, 16777215], [70, 1], [71, 16777215], [72, 3], [73, 2], [74, 16777214],
+    ], array_map(static fn (array $row): array => array_map('intval', $row), $overflowRows()));
+    Assert::same([[61, 2], [71, 16777215], [72, 3]], array_map(
+        static fn (array $context): array => [(int) $context['paddleId'], (int) $context['newNumber']],
+        array_slice($renumbered(), $warningsBefore),
+    ));
+    Assert::same(array_fill(0, 7, true), $committedAtWarning);
+    Assert::same($uniqueKey($db['install']), $uniqueKey($legacy));
 } finally {
     foreach ($schemas as $schema) {
         $admin->exec("DROP DATABASE IF EXISTS `$schema`");
