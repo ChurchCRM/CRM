@@ -92,7 +92,7 @@ class NoteService
         return [
             'subject' => $subject,
             'url' => $url,
-            'excerpt' => $this->excerpt((string) $note->getText()),
+            'excerpt' => $this->excerpt($note->getDisplayText()),
             'author' => (int) $note->getEnteredBy(),
             'date' => DateTimeUtils::formatDate($note->getDateEntered('Y-m-d H:i:s'), true),
             'private' => $note->isPrivate(),

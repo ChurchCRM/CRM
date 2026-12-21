@@ -476,7 +476,7 @@ final class SignInEmailPolicy
             $note->setPerson($person);
             $note->setType(PortalSelfService::PORTAL_NOTE_TYPE);
             $note->setEntered($personId);
-            $note->setText(sprintf(gettext('Edited via the Member Portal: %s'), gettext('Email')));
+            $note->setSystemText(Note::EDITED_IN_MEMBER_PORTAL, ['Email']);
             $note->save();
         }
 
