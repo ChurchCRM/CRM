@@ -220,6 +220,9 @@ if ($person->isMale()) {
                     <?php if ($fam_ID !== '' && $familyHasCoords) { ?>
                         <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/map/neighbors?familyId=<?= $fam_ID ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext("Find Neighbors") ?></a>
                     <?php } ?>
+                    <?php if ($directoryListing['csrfToken'] !== null) { ?>
+                        <a class="dropdown-item" href="#" id="person-directory-edit" data-bs-toggle="modal" data-bs-target="#person-directory-modal"><i class="fa-solid fa-address-book me-2"></i><?= gettext('Directory Listing') ?></a>
+                    <?php } ?>
                     <?php if ($bOkToEdit) { ?>
                         <div class="dropdown-divider"></div>
                         <h6 class="dropdown-header"><?= gettext("Photo") ?></h6>
@@ -456,6 +459,8 @@ if ($person->isMale()) {
             </div>
         </div>
         <?php endif; ?>
+
+        <?php include __DIR__ . '/partials/person-directory-dialog.php'; ?>
 
         <!--
             person-view.js bundle (map, refresh-coordinates, group manager, timeline

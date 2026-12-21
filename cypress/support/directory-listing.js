@@ -1,0 +1,63 @@
+// Households for the directory listing specs, made through the API and removed with
+// cy.cleanupFamilies(), and a person's directory choice, set the way staff set it.
+
+import { inOwnCookieJar } from "./cookie-jar";
+
+export const MEMBER_CLASSIFICATION = 1;
+export const HEAD = 1;
+export const SPOUSE = 2;
+export const CHILD = 3;
+
+/**
+ * Creates a family of Members and yields `{ familyId, ids }`, where `ids` maps each first name to
+ * its person id. First names must be unique in the database: the ids are found by name.
+ */
+export const createHousehold = (family, members) =>
+    cy
+        .makePrivateAdminAPICall(
+            "POST",
+            "/api/families",
+            { family, members: members.map((member) => ({ classificationId: MEMBER_CLASSIFICATION, ...member })) },
+            201,
+        )
+        .then(({ body }) => {
+            const ids = {};
+            members.forEach(({ firstName }) => {
+                cy.makePrivateAdminAPICall("GET", `/api/persons/search/${firstName}`, null, 200).then(({ body: found }) => {
+                    expect(found, firstName).to.have.length(1);
+                    ids[firstName] = found[0].objid;
+                });
+            });
+            return cy.wrap(null).then(() => ({ familyId: body.family.id, ids }));
+        });
+
+/** Sets a person's directory choice as staff do; the browser keeps its own session. */
+export const setDirectoryChoice = (personId, choice) =>
+    inOwnCookieJar(() => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/directory`, choice, 200));
+
+/** Opens the Directory Listing dialog from the person page's Actions menu. */
+export const openDirectoryListing = () => {
+    cy.get("#person-actions-dropdown").click();
+    cy.get("#person-directory-edit").should("be.visible").and("contain.text", "Directory Listing").click();
+    cy.get("#person-directory-modal").should("be.visible");
+};
+
+/**
+ * Saves a member's own details (e.g. `{ workPhone, homePhone }`) the way they do on Profile → Edit,
+ * in their own Member Portal session; the browser keeps its own session.
+ */
+export const setOwnDetails = (personId, details) =>
+    inOwnCookieJar(() => {
+        cy.useMemberSession(personId);
+        return cy.request("/portal/profile/edit").then(({ body: page }) =>
+            cy
+                .request({
+                    method: "POST",
+                    url: "/api/portal/me",
+                    body: details,
+                    headers: { "content-type": "application/json", "X-CSRF-Token": page.match(/name="csrf_token"\s+value="([a-f0-9]+)"/i)[1] },
+                })
+                .its("status")
+                .should("eq", 200),
+        );
+    });

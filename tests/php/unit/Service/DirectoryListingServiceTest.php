@@ -1,0 +1,129 @@
+<?php
+
+/**
+ * DirectoryListingService: the choice in words, the request shape, who decides about which details,
+ * and when a person's home phone or address is their own.
+ */
+
+declare(strict_types=1);
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Family;
+use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Service\DirectoryListingService;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/bootstrap.php';
+
+SystemURLs::init('', [], APP_ROOT);
+SystemConfig::init();
+
+/** A person in an approved family, so the adult rule needs no database. */
+final class DirectoryListingTestPerson extends Person
+{
+    public ?Family $testFamily = null;
+
+    public function getFamily(?\Propel\Runtime\Connection\ConnectionInterface $con = null)
+    {
+        if ((int) $this->getFamId() === 0) {
+            return null;
+        }
+
+        return $this->testFamily ??= new Family();
+    }
+}
+
+$person = static function (int $familyId, int $roleId, int $birthYear = 0): DirectoryListingTestPerson {
+    $person = new DirectoryListingTestPerson();
+    $person->setFamId($familyId);
+    $person->setFmrId($roleId);
+    $person->setBirthYear($birthYear);
+
+    return $person;
+};
+
+$everything = array_fill_keys(DirectoryListingService::FIELD_ORDER, true);
+
+Assert::same('Listed', DirectoryListingService::describe(['listed' => true, 'show' => $everything]));
+Assert::same('Not listed', DirectoryListingService::describe(['listed' => false, 'show' => $everything]));
+Assert::same(
+    'Listed; hides family home phone, work phone, birthday, wedding date',
+    DirectoryListingService::describe(['listed' => true, 'show' => ['wedding' => false, 'birthday' => false, 'workPhone' => false, 'familyHomePhone' => false] + $everything]),
+    'hidden details are named in field order'
+);
+
+Assert::same([], DirectoryListingService::validated(['listed' => true]), 'show is optional');
+Assert::same(['birthday' => false, 'wedding' => true], DirectoryListingService::validated(['listed' => false, 'show' => ['birthday' => false, 'wedding' => true]]));
+
+foreach ([
+    'no listed value' => [],
+    'listed that is not a boolean' => ['listed' => 1],
+    'the old hide object' => ['listed' => true, 'hide' => ['email' => true]],
+    'show that is a list' => ['listed' => true, 'show' => ['address']],
+    'show that is a string' => ['listed' => true, 'show' => 'address'],
+    'an unknown field' => ['listed' => true, 'show' => ['photo' => false]],
+    'the old phone field' => ['listed' => true, 'show' => ['phone' => false]],
+    'a value that is not a boolean' => ['listed' => true, 'show' => ['birthday' => 'no']],
+] as $input) {
+    Assert::exception(static fn () => DirectoryListingService::validated($input), InvalidArgumentException::class);
+}
+
+// sDirRoleHead = 1, sDirRoleSpouse = 2 by default; 3 is a child.
+Assert::true(DirectoryListingService::weddingApplies($person(7, 1)), 'a head of household decides about the wedding date');
+Assert::true(DirectoryListingService::weddingApplies($person(7, 2, 1980)), 'so does an adult spouse');
+Assert::false(DirectoryListingService::weddingApplies($person(7, 3, 2012)), 'a child does not');
+Assert::false(DirectoryListingService::weddingApplies($person(7, 2, (int) date('Y') - 10)), 'a spouse under 18 does not');
+Assert::false(DirectoryListingService::weddingApplies($person(0, 1)), 'someone without a family does not');
+
+Assert::exception(
+    static fn () => DirectoryListingService::choose($person(7, 3, 2012), ['listed' => true, 'show' => ['wedding' => false]], 1, '%s'),
+    InvalidArgumentException::class,
+    'Only a head of household or spouse can hide the wedding date.'
+);
+
+// The family's addresses and home phone are the head of household's to hide.
+Assert::same(
+    ['familyAddress', 'familyHomePhone', 'address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday', 'wedding'],
+    DirectoryListingService::fieldsFor($person(7, 1)),
+    'a head of household sets every detail'
+);
+Assert::same(
+    ['address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday', 'wedding'],
+    DirectoryListingService::fieldsFor($person(7, 2, 1980)),
+    'a spouse sets their own details and the wedding date'
+);
+Assert::same(
+    ['address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday'],
+    DirectoryListingService::fieldsFor($person(7, 3, 2012)),
+    'a child sets their own details only'
+);
+Assert::same(
+    ['address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday'],
+    DirectoryListingService::fieldsFor($person(0, 1)),
+    'someone without a family has no family details'
+);
+foreach (['familyHomePhone', 'familyAddress'] as $familyField) {
+    Assert::exception(
+        static fn () => DirectoryListingService::choose($person(7, 2, 1980), ['listed' => true, 'show' => [$familyField => false]], 1, '%s'),
+        InvalidArgumentException::class,
+        "Only the head of household can hide the family's addresses and home phone."
+    );
+}
+
+// A home phone is the person's own only when its digits differ from the family's.
+$member = $person(7, 3, 2012);
+$member->testFamily = (new Family())->setHomePhone('(306) 408-4342');
+$member->setHomePhone('(306)-408-4342');
+Assert::same('', DirectoryListingService::ownHomePhone($member), 'the same digits are the family\'s phone');
+$member->setHomePhone('(306) 408-0000');
+Assert::same('(306) 408-0000', DirectoryListingService::ownHomePhone($member), 'other digits are their own');
+$member->setHomePhone('');
+Assert::same('', DirectoryListingService::ownHomePhone($member), 'no phone of their own');
+
+// An address is the person's own only when it differs from the family's.
+$member->testFamily->setAddress1('12 Elm St')->setCity('Springfield')->setState('IL')->setZip('62701');
+$member->setAddress1('12 elm st')->setCity('Springfield')->setState('IL')->setZip('62701');
+Assert::same('', DirectoryListingService::ownAddress($member), 'the family\'s address, whatever the letter case');
+$member->setAddress1('99 Oak Ave');
+Assert::contains('99 Oak Ave', DirectoryListingService::ownAddress($member), 'another address is their own');
