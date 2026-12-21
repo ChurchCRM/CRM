@@ -266,6 +266,7 @@ $app->get('/editor[/{fundraiserId}]', function (Request $request, Response $resp
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
+    $flash = FlashService::take();
     return $renderer->render($response, 'fundraiser-editor.php', [
         'sRootPath'     => SystemURLs::getRootPath(),
         'sPageTitle'    => $sPageTitle,
@@ -289,6 +290,8 @@ $app->get('/editor[/{fundraiserId}]', function (Request $request, Response $resp
         'personMap'     => $personMap,
         'sDateError'    => '',
         'sFieldError'   => '',
+        'sGlobalMessage' => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
 });
 

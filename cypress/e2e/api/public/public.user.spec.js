@@ -3,9 +3,10 @@
 describe("API Public User", () => {
     // Basic authentication tests
     describe("Login - Basic Authentication", () => {
-        it("Login with valid credentials returns apiKey", () => {
+        it("Login with valid credentials returns an apiKey that authenticates", () => {
+            // email.cleanup: no other spec relies on its key, and each login rotates it.
             const user = {
-                userName: "admin",
+                userName: "email.cleanup@example.com",
                 password: "changeme",
             };
 
@@ -16,10 +17,12 @@ describe("API Public User", () => {
                 body: user,
             }).then((resp) => {
                 expect(resp.status).to.eq(200);
-                expect(resp.body).to.have.property('apiKey');
-                cy.readEnv("admin.api.key").then((apiKey) => {
-                    expect(Boolean(resp.body.apiKey) && resp.body.apiKey === apiKey).to.eq(true);
-                });
+                expect(resp.body.apiKey).to.be.a("string").and.not.be.empty;
+                cy.apiRequest({
+                    method: "GET",
+                    url: "/api/person/1",
+                    headers: { "x-api-key": resp.body.apiKey },
+                }).its("status").should("eq", 200);
             });
         });
 

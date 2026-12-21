@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ImportBatch;
 use ChurchCRM\model\ChurchCRM\ImportBatchQuery;
@@ -19,7 +20,9 @@ use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
 use ChurchCRM\Utils\CurrencyFormatter;
@@ -32,6 +35,8 @@ use Propel\Runtime\Propel;
 
 final class ImportBatchService
 {
+    public const MAX_REPORT_BYTES = 60000;
+
     public static function start(string $filename, ConnectionInterface $connection): int
     {
         $filename = basename(str_replace('\\', '/', mb_scrub($filename, 'UTF-8')));
@@ -61,8 +66,52 @@ final class ImportBatchService
         }
         ImportBatchQuery::create()->findPk($id, $connection)
             ->setRecordCounts(json_encode($counts, JSON_THROW_ON_ERROR))
-            ->setReport($report === [] ? null : json_encode($report, JSON_THROW_ON_ERROR))
+            ->setReport($report === [] ? null : self::encodeReport($report))
             ->save($connection);
+    }
+
+
+    /**
+     * Encode the batch report JSON while keeping the payload within the
+     * import_batch.report TEXT column capacity (65,535 bytes). Trims stored
+     * unusedValues entries if needed without changing unusedValuesTotal.
+     *
+     * @param array<string, mixed> $report
+     */
+    public static function encodeReport(array $report, int $maxBytes = self::MAX_REPORT_BYTES): string
+    {
+        $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE;
+        $encoded = json_encode($report, $flags);
+        if (
+            strlen($encoded) <= $maxBytes
+            || !isset($report['unusedValues'])
+            || !is_array($report['unusedValues'])
+            || $report['unusedValues'] === []
+        ) {
+            return $encoded;
+        }
+
+        $items = array_values($report['unusedValues']);
+        $low = 0;
+        $high = count($items);
+        $candidate = $report;
+        $candidate['unusedValues'] = [];
+        $best = json_encode($candidate, $flags);
+
+        while ($low < $high) {
+            $mid = intdiv($low + $high + 1, 2);
+            $candidate = $report;
+            $candidate['unusedValues'] = array_slice($items, 0, $mid);
+            $json = json_encode($candidate, $flags);
+            if (strlen($json) <= $maxBytes) {
+                $low = $mid;
+                $best = $json;
+            } else {
+                $high = $mid - 1;
+            }
+        }
+
+        return $best;
     }
 
     public function verification(int $id): ?array
@@ -74,7 +123,7 @@ final class ImportBatchService
         }
 
         $records = self::records($id, $connection);
-        $summary = self::summary($id, $records);
+        $summary = self::summary($id, $records, $connection);
         $report = json_decode($batch->getReport() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
         $expected = ($report['expected'] ?? []) + json_decode($batch->getRecordCounts() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
         $labels = self::labels();
@@ -144,7 +193,10 @@ final class ImportBatchService
             'differences' => $differences,
             'skipped' => self::explain($report['skipped'] ?? []),
             'notes' => self::explain($report['notes'] ?? []),
+            'unusedValues' => array_values(array_filter((array) ($report['unusedValues'] ?? []), 'is_array')),
+            'unusedValuesTotal' => (int) ($report['unusedValuesTotal'] ?? count((array) ($report['unusedValues'] ?? []))),
             'families' => self::sampleFamilies($records, $connection),
+            'attached' => $summary['attached'],
         ];
     }
 
@@ -158,7 +210,7 @@ final class ImportBatchService
             }
 
             $records = self::records($id, $connection, lock: true);
-            if (!hash_equals(self::summary($id, $records)['confirmation'], $confirmation)) {
+            if (!hash_equals(self::summary($id, $records, $connection, lock: true)['confirmation'], $confirmation)) {
                 throw new DomainException(gettext('The records in this import batch changed. Review the updated counts before removing it.'));
             }
 
@@ -232,6 +284,12 @@ final class ImportBatchService
             'unavailablePerson' => gettext('Rows for a person who was removed or is deceased'),
             'unmatchedFamily' => gettext('Gifts with no matching family'),
             'duplicateGift' => gettext('Gifts already in ChurchCRM or repeated in the file'),
+            'duplicateCheck' => gettext('Payments whose check number the family already used'),
+            'includedDuplicateGift' => gettext('Likely duplicate gifts you chose to import'),
+            'includedDuplicateCheck' => gettext('Payments you chose to import with a check number the family already used'),
+            'refundGift' => gettext('Refunds and negative amounts'),
+            'zeroGift' => gettext('Gifts with a zero amount'),
+            'invalidRow' => gettext('Rows that could not be read'),
             'unmatchedPerson' => gettext('Rows that matched no person in ChurchCRM'),
             'unresolvedGroup' => gettext('Rows with no group to add the person to'),
             'existingMembership' => gettext('Group memberships already in ChurchCRM'),
@@ -295,7 +353,7 @@ final class ImportBatchService
         return $records;
     }
 
-    private static function summary(int $id, array $records): array
+    private static function summary(int $id, array $records, ConnectionInterface $connection, bool $lock = false): array
     {
         $counts = [];
         $keys = [];
@@ -304,36 +362,252 @@ final class ImportBatchService
             $keys[$kind] = $rows->getPrimaryKeys(false);
         }
 
-        return ['counts' => $counts, 'confirmation' => hash('sha256', json_encode([$id, $keys], JSON_THROW_ON_ERROR))];
+        $attached = self::attached($id, $records, $connection, $lock);
+        $keys['logins'] = array_map(
+            static fn (array $login): array => [$login['personId'], $login['userName']],
+            $attached['logins'],
+        );
+        $keys['custom_people'] = $attached['customPeople'];
+        $keys['custom_families'] = $attached['customFamilies'];
+        $keys['later_properties'] = $attached['laterProperties'];
+
+        return [
+            'counts' => $counts,
+            'confirmation' => hash('sha256', json_encode([$id, $keys], JSON_THROW_ON_ERROR)),
+            'attached' => [
+                'logins' => array_map(
+                    static fn (array $login): array => [
+                        'userName' => $login['userName'],
+                        'personName' => $login['personName'],
+                    ],
+                    $attached['logins'],
+                ),
+                'customValues' => count($attached['customPeople']) + count($attached['customFamilies']),
+                'properties' => count($attached['laterProperties']),
+            ],
+        ];
+    }
+
+    /**
+     * Rows that deleting these people and families removes, other than rows this batch created.
+     *
+     * A login is never part of an import. Custom field values have no batch id.
+     * Person and family properties assigned outside the batch are deleted with their records.
+     *
+     * @return array{
+     *     logins: list<array{personId: int, userName: string, personName: string}>,
+     *     customPeople: list<array{0: int, 1: string}>,
+     *     customFamilies: list<array{0: int, 1: string}>,
+     *     laterProperties: list<array{0: int, 1: int}>
+     * }
+     */
+    private static function attached(int $id, array $records, ConnectionInterface $connection, bool $lock = false): array
+    {
+        $personIds = array_map(static fn ($personId): int => (int) $personId, $records['people']->getPrimaryKeys(false));
+        $familyIds = array_map(static fn ($familyId): int => (int) $familyId, $records['families']->getPrimaryKeys(false));
+        $names = [];
+        foreach ($records['people'] as $person) {
+            $names[(int) $person->getId()] = $person->getFullName();
+        }
+
+        $logins = [];
+        if ($personIds !== []) {
+            $userQuery = UserQuery::create()
+                ->filterByPersonId($personIds, Criteria::IN)
+                ->orderByUserName();
+            if ($lock) {
+                $userQuery->lockForUpdate();
+            }
+            foreach ($userQuery->select(['PersonId', 'UserName'])->find($connection) as $user) {
+                $personId = (int) $user['PersonId'];
+                $logins[] = [
+                    'personId' => $personId,
+                    'userName' => (string) $user['UserName'],
+                    'personName' => $names[$personId] ?? '',
+                ];
+            }
+        }
+
+        $customFields = new CustomFieldService();
+        // Parent person_per and family_fam rows are already locked FOR UPDATE in remove(),
+        // and property writes lock the same parent row, so record2property_r2p needs no table-scan lock.
+        $laterProperties = array_merge(
+            self::laterPropertyKeys($id, PropertyService::CLASS_PERSON, $personIds, $connection),
+            self::laterPropertyKeys($id, PropertyService::CLASS_FAMILY, $familyIds, $connection),
+        );
+
+        return [
+            'logins' => $logins,
+            'customPeople' => $customFields->storedPersonValueKeys($personIds, $connection, $lock),
+            'customFamilies' => $customFields->storedFamilyValueKeys($familyIds, $connection, $lock),
+            'laterProperties' => $laterProperties,
+        ];
+    }
+
+    private static function laterPropertyKeys(int $batchId, string $class, array $recordIds, ConnectionInterface $connection): array
+    {
+        if ($recordIds === []) {
+            return [];
+        }
+
+        $propertyIds = PropertyQuery::create()->filterByProClass($class)->select('ProId')->find($connection)->toArray();
+        if ($propertyIds === []) {
+            return [];
+        }
+
+        $query = self::outsideBatch(
+            RecordPropertyQuery::create()
+                ->filterByRecordId($recordIds, Criteria::IN)
+                ->filterByPropertyId($propertyIds, Criteria::IN)
+                ->orderByPropertyId()
+                ->orderByRecordId(),
+            $batchId,
+        );
+        $rows = $query->select(['PropertyId', 'RecordId'])->find($connection);
+
+        $keys = [];
+        foreach ($rows as $row) {
+            $keys[] = [(int) $row['PropertyId'], (int) $row['RecordId']];
+        }
+
+        return $keys;
     }
 
     private static function assertIndependent(array $records, int $id, ConnectionInterface $connection): void
+    {
+        $blockers = self::blockers($records, $id, $connection);
+        if ($blockers === []) {
+            return;
+        }
+
+        throw new DomainException(
+            gettext('Other records still use data from this import. Remove the dependent import batches or reassign those records first.')
+            . ' '
+            . sprintf(gettext('Still in use: %s.'), implode(', ', $blockers))
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function blockers(array $records, int $id, ConnectionInterface $connection): array
     {
         $familyIds = $records['families']->getPrimaryKeys(false);
         $personIds = $records['people']->getPrimaryKeys(false);
         $groupIds = $records['groups']->getPrimaryKeys(false);
         $fundIds = $records['funds']->getPrimaryKeys(false);
-        $roleListIds = array_unique(array_column($records['group_roles']->getPrimaryKeys(false), 0));
+        $roleListIds = array_values(array_unique(array_column($records['group_roles']->getPrimaryKeys(false), 0)));
+        $blockers = [];
 
-        // The normal delete hooks may cascade. Refuse when an independent row still relies on an imported parent.
-        if (($familyIds !== [] && (
-            self::outsideBatch(PersonQuery::create()->filterByFamId($familyIds), $id)->exists($connection)
-            || self::outsideBatch(PledgeQuery::create()->filterByFamId($familyIds), $id)->exists($connection)
-            || EmailLogQuery::create()->filterByFamId($familyIds)->exists($connection)
-        )) || ($personIds !== [] && (
-            self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByPersonId($personIds), $id)->exists($connection)
-            || EmailLogQuery::create()->filterByPerId($personIds)->exists($connection)
-            || EventQuery::create()->filterByPrimaryContactPersonId($personIds)->exists($connection)
-            || EventQuery::create()->filterBySecondaryContactPersonId($personIds)->exists($connection)
-        )) || ($groupIds !== [] && (
-            self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByGroupId($groupIds), $id)->exists($connection)
-            || EventAudienceQuery::create()->filterByGroupId($groupIds)->exists($connection)
-            || EventTypeQuery::create()->filterByGroupId($groupIds)->exists($connection)
-            || VolunteerScheduleQuery::create()->filterByGroupId($groupIds)->exists($connection)
-            || VolunteerTeamQuery::create()->filterByClassGroupId($groupIds)->exists($connection)
-        )) || ($roleListIds !== [] && self::outsideBatch(GroupQuery::create()->filterByRoleListId($roleListIds), $id)->exists($connection))
-            || ($fundIds !== [] && self::outsideBatch(PledgeQuery::create()->filterByFundId($fundIds), $id)->exists($connection))) {
-            throw new DomainException(gettext('Other records still use data from this import. Remove the dependent import batches or reassign those records first.'));
+        // Sent or failed email history cascades when a person or family is
+        // deleted, but queued/sending composer emails are live work and block removal.
+        if ($familyIds !== []) {
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(PersonQuery::create()->filterByFamId($familyIds), $id)->exists($connection),
+                gettext('people in these families')
+            );
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(PledgeQuery::create()->filterByFamId($familyIds)->filterByPledgeOrPayment('Pledge'), $id)->exists($connection),
+                gettext('pledges for these families')
+            );
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(PledgeQuery::create()->filterByFamId($familyIds)->filterByPledgeOrPayment('Payment'), $id)->exists($connection),
+                gettext('payments for these families')
+            );
+            self::recordBlocker(
+                $blockers,
+                EmailLogQuery::create()->filterByFamId($familyIds)->filterByStatus(['queued', 'sending'])->exists($connection),
+                gettext('queued emails for these families')
+            );
+        }
+
+        if ($personIds !== []) {
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByPersonId($personIds), $id)->exists($connection),
+                gettext('group memberships for these people')
+            );
+            self::recordBlocker(
+                $blockers,
+                EventQuery::create()->filterByPrimaryContactPersonId($personIds)->exists($connection)
+                    || EventQuery::create()->filterBySecondaryContactPersonId($personIds)->exists($connection),
+                gettext('events that list these people as a contact')
+            );
+            self::recordBlocker(
+                $blockers,
+                EmailLogQuery::create()->filterByPerId($personIds)->filterByStatus(['queued', 'sending'])->exists($connection),
+                gettext('queued emails for these people')
+            );
+        }
+
+        if ($groupIds !== []) {
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByGroupId($groupIds), $id)->exists($connection),
+                gettext('group memberships in these groups')
+            );
+            self::recordBlocker(
+                $blockers,
+                EventAudienceQuery::create()->filterByGroupId($groupIds)->exists($connection),
+                gettext('event audiences for these groups')
+            );
+            self::recordBlocker(
+                $blockers,
+                EventTypeQuery::create()->filterByGroupId($groupIds)->exists($connection),
+                gettext('event types linked to these groups')
+            );
+            self::recordBlocker(
+                $blockers,
+                VolunteerScheduleQuery::create()->filterByGroupId($groupIds)->exists($connection),
+                gettext('volunteer schedules for these groups')
+            );
+            self::recordBlocker(
+                $blockers,
+                VolunteerTeamQuery::create()->filterByClassGroupId($groupIds)->exists($connection),
+                gettext('volunteer teams for these groups')
+            );
+        }
+
+        if ($roleListIds !== []) {
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(GroupQuery::create()->filterByRoleListId($roleListIds), $id)->exists($connection),
+                gettext('groups that use these roles')
+            );
+        }
+
+        if ($fundIds !== []) {
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(PledgeQuery::create()->filterByFundId($fundIds)->filterByPledgeOrPayment('Pledge'), $id)->exists($connection),
+                gettext('pledges in these funds')
+            );
+            self::recordBlocker(
+                $blockers,
+                self::outsideBatch(PledgeQuery::create()->filterByFundId($fundIds)->filterByPledgeOrPayment('Payment'), $id)->exists($connection),
+                gettext('payments in these funds')
+            );
+            $fundraisers = FundRaiserQuery::create()->filterByFundId($fundIds)->orderByTitle()->find($connection)->getColumnValues('Title');
+            self::recordBlocker(
+                $blockers,
+                $fundraisers !== [],
+                sprintf(gettext('fundraisers that use these funds (%s)'), implode(', ', $fundraisers))
+            );
+        }
+
+        return $blockers;
+    }
+
+    /**
+     * @param list<string> $blockers
+     */
+    private static function recordBlocker(array &$blockers, bool $blocked, string $label): void
+    {
+        if ($blocked) {
+            $blockers[] = $label;
         }
     }
 

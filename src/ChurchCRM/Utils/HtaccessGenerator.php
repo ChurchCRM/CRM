@@ -20,7 +20,7 @@ use ChurchCRM\Utils\LoggerUtils;
  * - Only writes to .htaccess files found under the document root that already
  *   contain RewriteEngine On.
  * - The RewriteBase value is strictly sanitized (no .., no newlines, limited charset).
- * - Failures are logged and non-fatal.
+ * - Failures are logged and non-fatal; generateAll() returns the files it could not update.
  */
 class HtaccessGenerator
 {
@@ -29,8 +29,10 @@ class HtaccessGenerator
      *
      * @param string|null $rootPath Override for $sRootPath (used during setup before SystemURLs is fully ready)
      * @param string|null $docRoot  Override for document root
+     *
+     * @return string[] .htaccess paths, relative to the document root, that could not be updated
      */
-    public static function generateAll(?string $rootPath = null, ?string $docRoot = null): void
+    public static function generateAll(?string $rootPath = null, ?string $docRoot = null): array
     {
         $logger = LoggerUtils::getAppLogger();
 
@@ -43,7 +45,7 @@ class HtaccessGenerator
 
         if ($docRoot === '' || !is_dir($docRoot)) {
             $logger->warning('HtaccessGenerator: document root not available, skipping');
-            return;
+            return [];
         }
 
         $safeRoot = self::sanitizeRootPath($rootPath);
@@ -54,6 +56,7 @@ class HtaccessGenerator
             $safeRoot = '/';
         }
 
+        $failed = [];
         $files = self::findRoutingHtaccessFiles($docRoot);
         foreach ($files as $file) {
             $relDir = self::relativeModuleDir($docRoot, $file);
@@ -61,8 +64,12 @@ class HtaccessGenerator
                 ? ($relDir !== '' ? '/' . $relDir : '/')
                 : rtrim($safeRoot, '/') . ($relDir !== '' ? '/' . $relDir : '');
 
-            self::writeRewriteBase($file, $rewriteBase, $logger);
+            if (!self::writeRewriteBase($file, $rewriteBase, $logger)) {
+                $failed[] = ($relDir !== '' ? $relDir . '/' : '') . '.htaccess';
+            }
         }
+
+        return $failed;
     }
 
     /**
@@ -128,17 +135,17 @@ class HtaccessGenerator
         return rtrim($path, '/') ?: '/';
     }
 
-    private static function writeRewriteBase(string $file, string $rewriteBase, $logger): void
+    private static function writeRewriteBase(string $file, string $rewriteBase, $logger): bool
     {
         if (!is_file($file) || !is_writable($file)) {
             $logger->warning('HtaccessGenerator: file not writable', ['file' => $file]);
-            return;
+            return false;
         }
 
         $content = @file_get_contents($file);
         if ($content === false) {
             $logger->error('HtaccessGenerator: failed to read file', ['file' => $file]);
-            return;
+            return false;
         }
 
         // Remove any existing RewriteBase lines (commented or not)
@@ -155,16 +162,19 @@ class HtaccessGenerator
 
         if ($newContent === null || $newContent === $content) {
             $logger->warning('HtaccessGenerator: failed to insert RewriteBase', ['file' => $file]);
-            return;
+            return false;
         }
 
         if (@file_put_contents($file, $newContent) === false) {
             $logger->error('HtaccessGenerator: write failed', ['file' => $file]);
-        } else {
-            $logger->info('HtaccessGenerator: set RewriteBase', [
-                'file' => $file,
-                'RewriteBase' => $rewriteBase,
-            ]);
+            return false;
         }
+
+        $logger->info('HtaccessGenerator: set RewriteBase', [
+            'file' => $file,
+            'RewriteBase' => $rewriteBase,
+        ]);
+
+        return true;
     }
 }

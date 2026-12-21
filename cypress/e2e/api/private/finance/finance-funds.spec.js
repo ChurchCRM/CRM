@@ -132,6 +132,21 @@ describe("API Finance Funds - DELETE", () => {
         });
     });
 
+    it("protects a fund linked to a fundraiser until the fundraiser is removed", () => {
+        cy.makePrivateAdminAPICall("POST", BASE, { name: `Fundraiser fund ${Date.now()}` }, 201).then((created) => {
+            const fundId = created.body.fund.id;
+            cy.makePrivateAdminAPICall("POST", "/api/fundraisers", { title: "Linked fundraiser", fundId }, 201).then((response) => {
+                const id = response.body.fundraiser.id;
+                cy.makePrivateAdminAPICall("DELETE", `${BASE}/${fundId}`, null, 409)
+                    .its("body.message").should("include", "Fundraisers");
+                cy.makePrivateAdminAPICall("GET", `/api/fundraisers/${id}`, null, 200)
+                    .its("body.fundraiser.fundId").should("eq", fundId);
+                cy.makePrivateAdminAPICall("DELETE", `/api/fundraisers/${id}`, null, 200);
+                cy.makePrivateAdminAPICall("DELETE", `${BASE}/${fundId}`, null, 200);
+            });
+        });
+    });
+
     it("Deletes an existing fund and confirms 404 on re-fetch", () => {
         cy.makePrivateAdminAPICall("POST", BASE, { name: `Cypress Del ${Date.now()}` }, 201).then((createResp) => {
             const id = createResp.body.fund.id;

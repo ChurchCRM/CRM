@@ -250,12 +250,14 @@ export function initFamilyGivingTable() {
           fetch(`${window.CRM.root}/api/payments/${encodeURIComponent(groupKey)}`, {
             method: "DELETE",
           })
-            .then((res) => {
+            .then(async (res) => {
               if (res.ok) {
                 window.CRM.notify(i18next.t("Deleted successfully"), { type: "success" });
                 setTimeout(() => window.location.reload(), 800);
               } else {
-                window.CRM.notify(i18next.t("Delete failed"), { type: "danger" });
+                const data = await res.json().catch(() => ({}));
+                const msg = data?.error || data?.message || i18next.t("Delete failed");
+                window.CRM.notify(window.CRM.escapeHtml(msg), { type: "danger" });
               }
             })
             .catch(() => {
