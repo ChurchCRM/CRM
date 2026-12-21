@@ -5,6 +5,7 @@ use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\Service\CustomFieldDefinitionService;
+use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -89,6 +90,7 @@ class PersonCustomFieldsController
                 'name' => (string) $field->getName(),
                 'special' => (int) $field->getSpecial(),
                 'fieldSecurity' => (int) $field->getFieldSecurity(),
+                'invalidColumn' => !CustomFieldService::isValidColumnName($field->getId()),
             ];
         }
 

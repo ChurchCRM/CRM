@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\DashboardLandingService;
+use ChurchCRM\Service\EnvelopeService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\GradeService;
@@ -193,6 +194,11 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         }
 
         $form = familyEditorPostedForm($body, $family);
+        $form['envelope'] = EnvelopeService::familyEnvelopeForEditor(
+            $user->isFinanceEnabled(),
+            (int) $form['envelope'],
+            (int) ($family?->getEnvelope() ?? 0),
+        );
         $members = [];
         for ($row = 1; $row <= $rowCount; $row++) {
             $birthYear = trim((string) ($body['BirthYear' . $row] ?? ''));
@@ -227,6 +233,18 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         }
 
         $errors = $familyService->validateRecord($isNew, $form, $members);
+
+        if ($user->isFinanceEnabled() && EnvelopeService::personEnvelopesEnabled()) {
+            $envelope = (int) $form['envelope'];
+            $current = (int) ($family?->getEnvelope() ?? 0);
+            if ($envelope > 0 && $envelope !== $current) {
+                $familyKey = $isNew ? 0 : $familyId;
+                $conflict = EnvelopeService::crossConflicts([], [$familyKey => $envelope])['families'][$familyKey] ?? null;
+                if ($conflict !== null) {
+                    $errors['envelope'] = $conflict;
+                }
+            }
+        }
 
         if ($form['weddingDate'] !== '') {
             $weddingDate = DateTimeUtils::parseAndValidate($form['weddingDate'], 'past');
@@ -306,6 +324,9 @@ function familyEditor(Request $request, Response $response, array $args): Respon
 
     $visibleCustomFields = [];
     foreach ($customFields as $customField) {
+        if (!CustomFieldService::isValidColumnName($customField->getField())) {
+            continue;
+        }
         if ($customFieldService->canView((int) $customField->getFieldSecurity())) {
             $visibleCustomFields[] = $customField;
         }
@@ -340,6 +361,7 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         'hasErrors' => $isPost,
         'customFields' => $visibleCustomFields,
         'hasCustomFields' => count($customFields) > 0,
+        'skippedCustomFields' => $customFieldService->skippedFamilyFields(true),
         'customValues' => $customValues,
         'firstPass' => !$isPost,
         'familyRoles' => $familyRoles,
