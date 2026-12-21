@@ -8047,5 +8047,9 @@
   "Skip Unreadable Records": "Pular registros ilegíveis",
   "These records cannot be read:": "Estes registros não podem ser lidos:",
   "This can take up to a minute.": "Isso pode levar até um minuto.",
-  "Finish setup creates the database tables. It may take a moment.": "Concluir a configuração cria as tabelas do banco de dados. Isso pode levar um momento."
+  "Finish setup creates the database tables. It may take a moment.": "Concluir a configuração cria as tabelas do banco de dados. Isso pode levar um momento.",
+  "ChurchCRM releases carry security and bug fixes.": "As versões do ChurchCRM incluem correções de segurança e de erros.",
+  "Email Admins About Updates": "Enviar e-mail aos administradores sobre atualizações",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Seu ChurchCRM está executando a versão %1$s. A versão atual é %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Sua versão foi lançada em %1$s (há %2$d dias)."
 }
