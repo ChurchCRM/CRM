@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\Photo;
 use ChurchCRM\Exceptions\PhotoSizeException;
+use ChurchCRM\Exceptions\DirectoryChoiceConflictException;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Note;
@@ -352,12 +353,13 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
      *     path="/person/{personId}/directory",
      *     operationId="setPersonDirectoryListing",
      *     summary="Set whether a person is listed in the church directories (EditRecords role required)",
-     *     description="Staff set the person's directory choice on their behalf. It applies to the Member Portal directory and the printed, cart and group directories. A change writes a 'directory' timeline note naming the new state; an unchanged choice writes nothing.",
+     *     description="Staff set the person's directory choice on their behalf. It applies to the Member Portal directory and the printed, cart and group directories. Send only what changed: a setting left out keeps its current value, so a form opened before somebody else's change does not undo it, and a request with nothing in it answers with the current choice. A change writes a 'directory' timeline note naming the new state, together with the change or not at all; an unchanged choice writes nothing.",
      *     tags={"People"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer", example=42)),
-     *     @OA\RequestBody(required=true, @OA\JsonContent(required={"listed"},
-     *         @OA\Property(property="listed", type="boolean", description="False leaves the person out of every directory"),
+     *     @OA\RequestBody(required=true, @OA\JsonContent(
+     *         @OA\Property(property="listed", type="boolean", description="False leaves the person out of every directory; left out, the person stays as they are"),
+     *         @OA\Property(property="familyId", type="integer", example=7, description="The family whose addresses and home phone the form showed. Required when show carries familyAddress or familyHomePhone."),
      *         @OA\Property(property="show", type="object", description="Details shown while listed (true) or hidden (false); one left out keeps its setting. A detail the person may not set is refused.",
      *             @OA\Property(property="familyAddress", type="boolean", description="The family's addresses; head of household only"),
      *             @OA\Property(property="familyHomePhone", type="boolean", description="The family's home phone; head of household only"),
@@ -383,9 +385,10 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
      *             @OA\Property(property="changed", type="boolean")
      *         )
      *     ),
-     *     @OA\Response(response=400, description="An unknown setting, a value that is not true or false, the family's addresses or home phone sent for someone who is not its head of household, or the wedding date for someone who is not a head of household or spouse"),
+     *     @OA\Response(response=400, description="An unknown setting, a value that is not true or false, a familyId that is not a number, the family's addresses or home phone sent without familyId, or the wedding date for someone who is not a head of household or spouse"),
      *     @OA\Response(response=403, description="EditRecords role required, or an invalid CSRF token"),
-     *     @OA\Response(response=404, description="Person not found")
+     *     @OA\Response(response=404, description="Person not found"),
+     *     @OA\Response(response=409, description="The family's addresses or home phone were sent for a family the person is no longer in, or no longer heads; nothing was saved")
      * )
      */
     $group->post('/directory', function (Request $request, Response $response): Response {
@@ -400,6 +403,8 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
             );
         } catch (\InvalidArgumentException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
+        } catch (DirectoryChoiceConflictException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409, null, $request);
         }
 
         return SlimUtils::renderJSON($response, [

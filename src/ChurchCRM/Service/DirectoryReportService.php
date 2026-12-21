@@ -303,7 +303,8 @@ class DirectoryReportService
     private function mailingLines(Family $family): array
     {
         $lines = [];
-        if ($this->on('mailing') && $family->hasDistinctMailingAddress()) {
+        // The mailing address is the family's, whichever entry it prints in: its head of household decides.
+        if ($this->on('mailing') && $family->hasDistinctMailingAddress() && $this->listing->familyShows((int) $family->getId(), 'address')) {
             foreach (explode("\n", $family->getMailingAddressLines()) as $index => $line) {
                 $lines[] = ['text' => ($index === 0 ? gettext('Mailing Address') . ': ' : '') . $line, 'level' => 1];
             }
@@ -334,7 +335,7 @@ class DirectoryReportService
 
         $lines = [];
         if ($this->on('address') && $this->listing->addressShows($person)) {
-            foreach (explode("\n", $person->getResolvedAddress("\n")) as $addressLine) {
+            foreach (explode("\n", $this->listing->addressOf($person)) as $addressLine) {
                 if ($addressLine !== '') {
                     $lines[] = ['text' => $addressLine, 'level' => 0];
                 }

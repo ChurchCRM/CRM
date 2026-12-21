@@ -1,12 +1,14 @@
 /// <reference types="cypress" />
 
-import { createHousehold, HEAD, SPOUSE, setDirectoryChoice } from "../../../support/directory-listing";
+import { createHousehold, HEAD, SPOUSE, setDirectoryChoice, setOwnAddress } from "../../../support/directory-listing";
 import { pdfText } from "../../../support/pdf-text";
 
 const suffix = Cypress._.random(1e5, 1e6);
 const FAMILY = `Quillon${suffix}`;
 const AVERY = `Avery${suffix}`;
 const BLAIR = `Blair${suffix}`;
+const OWN_FAMILY = `Pellam${suffix}`;
+const EMERY = `Emery${suffix}`;
 
 describe("Group leader prints the group directory without the people who opted out or the birthdays they hide", () => {
     const familyIds = [];
@@ -21,9 +23,17 @@ describe("Group leader prints the group directory without the people who opted o
             familyIds.push(household.familyId);
             Object.assign(ids, household.ids);
         });
+        // Emery lives on their own at an address of their own; the family's address has a second line.
+        createHousehold({ name: OWN_FAMILY, address1: "40 Quarry Road", address2: "Unit 9", city: "Springfield" }, [
+            { firstName: EMERY, lastName: OWN_FAMILY, roleId: HEAD },
+        ]).then((household) => {
+            familyIds.push(household.familyId);
+            Object.assign(ids, household.ids);
+            setOwnAddress(household.ids[EMERY], { Address1: "8 Sorrel Court", City: "Shelbyville" });
+        });
         cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: `Choir ${suffix}` }, 200).then(({ body }) => {
             groupId = body.Id;
-            [AVERY, BLAIR].forEach((name) => cy.makePrivateAdminAPICall("POST", `/api/groups/${groupId}/addperson/${ids[name]}`, {}, 200));
+            [AVERY, BLAIR, EMERY].forEach((name) => cy.makePrivateAdminAPICall("POST", `/api/groups/${groupId}/addperson/${ids[name]}`, {}, 200));
         });
         cy.then(() => setDirectoryChoice(ids[BLAIR], { listed: false }));
     });
@@ -33,14 +43,14 @@ describe("Group leader prints the group directory without the people who opted o
         cy.cleanupFamilies(familyIds);
     });
 
-    const printGroupDirectory = () =>
+    const printGroupDirectory = (fields = {}) =>
         cy
             .request({
                 method: "POST",
                 url: "/groups/reports/group-directory",
                 form: true,
                 encoding: "binary",
-                body: { GroupID: groupId, GroupRole: "", EmailEnable: "1", BirthdayEnable: "1", HomePhoneEnable: "1" },
+                body: { GroupID: groupId, GroupRole: "", EmailEnable: "1", BirthdayEnable: "1", HomePhoneEnable: "1", ...fields },
             })
             .then((response) => {
                 expect(response.headers["content-type"]).to.include("application/pdf");
@@ -77,5 +87,21 @@ describe("Group leader prints the group directory without the people who opted o
             expect(text).to.contain(AVERY);
             expect(text).to.not.contain("010-8800");
         });
+    });
+
+    it("fills none of a member's own address from a family address the head of household hides", () => {
+        cy.setupAdminSession();
+        printGroupDirectory({ AddressEnable: "1" }).then((text) => {
+            expect(text).to.contain("8 Sorrel Court");
+            expect(text).to.contain("Unit 9");
+        });
+        setDirectoryChoice(ids[EMERY], { show: { familyAddress: false } });
+        printGroupDirectory({ AddressEnable: "1" }).then((text) => {
+            expect(text).to.contain(EMERY);
+            expect(text).to.contain("8 Sorrel Court");
+            expect(text).to.contain("Shelbyville");
+            expect(text).to.not.contain("Unit 9");
+        });
+        setDirectoryChoice(ids[EMERY], { show: { familyAddress: true } });
     });
 });

@@ -4,15 +4,26 @@ import { escapeHtml } from "../utils/escape-html";
 /**
  * The person page's Directory Listing dialog (src/people/views/partials/person-directory-dialog.php),
  * opened from the Actions menu: staff with Edit Records change whether the person is listed and
- * which details show, through POST /api/person/{id}/directory. The dialog's status shows the saved
- * state; the timeline gets the note on the next load.
+ * which details show, through POST /api/person/{id}/directory. The dialog sends only what its editor
+ * changed since it loaded (each input's defaultChecked), so a choice somebody else made meanwhile,
+ * the person's own included, stays. The dialog's status and boxes show the saved state; the timeline
+ * gets the note on the next load.
  */
+
+interface SavedDirectory {
+  listed: boolean;
+  show: Record<string, boolean>;
+  summary: string;
+}
 
 interface DirectoryAnswer {
   message?: string;
-  directory?: { listed: boolean; summary: string };
+  directory?: SavedDirectory;
   changed?: boolean;
 }
+
+/** The family's details: a save of them names the family the dialog showed. */
+const FAMILY_FIELDS = ["familyAddress", "familyHomePhone"];
 
 function t(key: string): string {
   if (typeof i18next === "undefined" || typeof i18next.t !== "function") {
@@ -22,12 +33,26 @@ function t(key: string): string {
   return translated === undefined || translated === "" ? key : translated;
 }
 
-function requestBody(form: HTMLFormElement): Record<string, unknown> {
+/** Only the boxes the editor changed since the dialog loaded or last saved. */
+function requestBody(modal: HTMLElement, form: HTMLFormElement): Record<string, unknown> {
+  const body: Record<string, unknown> = {};
+  const listed = form.querySelector<HTMLInputElement>('[name="listed"]');
+  if (listed && listed.checked !== listed.defaultChecked) {
+    body.listed = listed.checked;
+  }
   const show: Record<string, boolean> = {};
   form.querySelectorAll<HTMLInputElement>('input[name^="show-"]').forEach((input) => {
-    show[input.name.slice("show-".length)] = input.checked;
+    if (input.checked !== input.defaultChecked) {
+      show[input.name.slice("show-".length)] = input.checked;
+    }
   });
-  return { listed: form.querySelector<HTMLInputElement>('[name="listed"]')?.checked ?? false, show };
+  if (Object.keys(show).length > 0) {
+    body.show = show;
+  }
+  if (FAMILY_FIELDS.some((field) => field in show)) {
+    body.familyId = Number(modal.dataset.familyId);
+  }
+  return body;
 }
 
 /**
@@ -45,7 +70,24 @@ function followListed(form: HTMLFormElement): void {
   sync();
 }
 
-function showSaved(directory: { listed: boolean; summary: string }): void {
+/** The saved state becomes what the boxes show and what the next save compares with. */
+function keepSaved(form: HTMLFormElement, directory: SavedDirectory): void {
+  const listed = form.querySelector<HTMLInputElement>('[name="listed"]');
+  if (listed) {
+    listed.defaultChecked = directory.listed;
+    listed.checked = directory.listed;
+    listed.dispatchEvent(new Event("change"));
+  }
+  form.querySelectorAll<HTMLInputElement>('input[name^="show-"]').forEach((input) => {
+    const shows = directory.show[input.name.slice("show-".length)];
+    if (typeof shows === "boolean") {
+      input.defaultChecked = shows;
+      input.checked = shows;
+    }
+  });
+}
+
+function showSaved(directory: SavedDirectory): void {
   const status = document.getElementById("person-directory-status");
   if (!status) {
     return;
@@ -66,7 +108,7 @@ async function save(modal: HTMLElement, form: HTMLFormElement): Promise<boolean>
     const response = await fetch(`${window.CRM?.root ?? ""}/api/person/${modal.dataset.personId}/directory`, {
       method: "POST",
       headers: { "content-type": "application/json", "X-CSRF-Token": modal.dataset.csrfToken ?? "" },
-      body: JSON.stringify(requestBody(form)),
+      body: JSON.stringify(requestBody(modal, form)),
     });
     ok = response.ok;
     answer = await response.json();
@@ -78,6 +120,7 @@ async function save(modal: HTMLElement, form: HTMLFormElement): Promise<boolean>
     return false;
   }
   showSaved(answer.directory);
+  keepSaved(form, answer.directory);
   notifySuccess(
     escapeHtml(
       answer.changed ? t("The directory setting has been saved.") : t("Nothing had changed, so nothing was saved."),

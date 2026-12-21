@@ -100,7 +100,7 @@ class GroupReportService
                 $lines[] = ['label' => gettext('Role'), 'value' => (string) ($roleNames[$membership->getRoleId()] ?? '')];
             }
             if (in_array('Address', $fields, true) && $listing->addressShows($person)) {
-                $lines = array_merge($lines, self::addressLines($person));
+                $lines = array_merge($lines, self::addressLines($listing->addressOf($person)));
             }
             foreach ([
                 'HomePhone' => [gettext('Phone'), $listing->homePhoneShows($person) ? $person->getResolvedHomePhone() : ''],
@@ -134,13 +134,13 @@ class GroupReportService
     }
 
     /**
-     * Use the same person-over-family physical address resolution as group rosters.
+     * The address lines of a person, resolved by DirectoryListingService::addressOf() so a hidden
+     * family address fills none of their own address's gaps.
      *
      * @return array<int, array{label: string, value: string}>
      */
-    private static function addressLines(Person $person): array
+    private static function addressLines(string $address): array
     {
-        $address = $person->getResolvedAddress("\n");
         if ($address === '') {
             return [];
         }

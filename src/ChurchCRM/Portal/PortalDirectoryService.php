@@ -319,8 +319,8 @@ final class PortalDirectoryService
             'sortName' => trim($person->getLastName() . ', ' . $person->getFirstName(), ', '),
             'photoUrl' => $fields['photo'] ? self::photoUrl($person) : '',
             'initials' => self::initials($person),
-            'address' => $showsAddress ? self::lines($person->getResolvedAddress("\n")) : [],
-            'mailingAddress' => $showsAddress ? self::mailingAddress($family, $fields) : [],
+            'address' => $showsAddress ? self::lines($listing->addressOf($person)) : [],
+            'mailingAddress' => $showsAddress ? self::mailingAddress($family, $fields, $listing) : [],
             'homePhone' => $homePhone,
             'anniversary' => '',
             'members' => [self::member($person, $settings, $homePhone, $listing)],
@@ -357,7 +357,7 @@ final class PortalDirectoryService
             'photoUrl' => $fields['photo'] && $sharesItems ? self::photoUrl($family) : '',
             'initials' => mb_strtoupper(mb_substr((string) $family->getName(), 0, 1)),
             'address' => $showsAddress ? self::lines(Family::formatAddressBlock($family->getPrimaryAddressParts())) : [],
-            'mailingAddress' => $showsAddress ? self::mailingAddress($family, $fields) : [],
+            'mailingAddress' => $showsAddress ? self::mailingAddress($family, $fields, $listing) : [],
             'homePhone' => $homePhone,
             'anniversary' => $sharesItems && $listing->weddingShows((int) $family->getId()) ? self::anniversary($family, $settings['anniversary']) : '',
             'members' => array_map(static fn (Person $person): array => self::member($person, $settings, $homePhone, $listing), $people),
@@ -454,9 +454,16 @@ final class PortalDirectoryService
      *
      * @return string[]
      */
-    private static function mailingAddress(?Family $family, array $fields): array
+    private static function mailingAddress(?Family $family, array $fields, DirectoryListingService $listing): array
     {
-        if (!$fields['address'] || !$fields['mailingAddress'] || $family === null || !$family->hasDistinctMailingAddress()) {
+        if (
+            !$fields['address']
+            || !$fields['mailingAddress']
+            || $family === null
+            || !$family->hasDistinctMailingAddress()
+            // The mailing address is the family's, whichever entry it prints in: its head of household decides.
+            || !$listing->familyShows((int) $family->getId(), 'address')
+        ) {
             return [];
         }
 

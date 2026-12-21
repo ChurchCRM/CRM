@@ -3,8 +3,10 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Exceptions\DirectoryChoiceConflictException;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -14,6 +16,8 @@ use DateTime;
 use DateTimeInterface;
 use InvalidArgumentException;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
+use Throwable;
 
 /**
  * Who the church directories list, and which of their details show. Every directory, printed or
@@ -31,7 +35,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
  * household or spouse hides it (weddingShows()).
  *
  * A choice is changed with choose(), by the person or by staff on their behalf; each change
- * leaves a `directory` note on the person naming the new state.
+ * leaves a `directory` note on the person naming the new state. A request carries only what its
+ * form changed, so a form opened before somebody else's change does not undo it.
  *
  * @phpstan-type Choice array{listed: bool, show: array<string, bool>}
  */
@@ -116,6 +121,31 @@ final class DirectoryListingService
         }
 
         return (int) $person->getFamId() === 0 || $this->familyShows((int) $person->getFamId(), 'address');
+    }
+
+    /**
+     * The address a person entry prints, or '' when it may not show. Their own address takes the
+     * family's parts where its own are empty, but only while the family's address may show: a
+     * hidden family address lends nothing to it.
+     */
+    public function addressOf(Person $person, string $separator = "\n"): string
+    {
+        if (!$this->addressShows($person)) {
+            return '';
+        }
+        $familyId = (int) $person->getFamId();
+        if (self::ownAddress($person) === '' || $familyId === 0 || $this->familyShows($familyId, 'address')) {
+            return $person->getResolvedAddress($separator);
+        }
+
+        return Family::formatAddressBlock([
+            'Address1' => (string) $person->getAddress1(),
+            'Address2' => (string) $person->getAddress2(),
+            'City' => (string) $person->getCity(),
+            'State' => (string) $person->getState(),
+            'Zip' => (string) $person->getZip(),
+            'Country' => (string) $person->getCountry(),
+        ], $separator);
     }
 
     /**
@@ -299,13 +329,17 @@ final class DirectoryListingService
 
     /**
      * Save a new choice and note it on the person, entered by `$enteredBy`. `$noteFormat` is a
-     * sprintf format whose `%s` receives describe() of the new choice. Nothing is saved or noted
-     * when the choice is unchanged.
+     * sprintf format whose `%s` receives describe() of the new choice. The choice, the family's
+     * part of it and the note are saved together or not at all. Nothing is saved or noted when the
+     * choice is unchanged, so a request that changes nothing answers with the current choice.
      *
-     * @param array<string, mixed> $input `listed` (bool) and optionally `show`: one bool per detail of
-     *                                    fieldsFor(); a detail left out of `show` keeps its current setting
+     * @param array<string, mixed> $input optionally `listed` (bool), `show` (one bool per detail of
+     *                                    fieldsFor()) and `familyId` (int); whatever is left out keeps
+     *                                    its current setting. `familyId` names the family whose details
+     *                                    the form showed, and must come with the family's details.
      *
-     * @throws InvalidArgumentException when the input is malformed, or names a detail the person may not hide
+     * @throws InvalidArgumentException         when the input is malformed, or names a detail the person may not hide
+     * @throws DirectoryChoiceConflictException when the family's details were sent for a family the person no longer heads
      *
      * @return array{choice: Choice, changed: bool}
      */
@@ -316,12 +350,21 @@ final class DirectoryListingService
         if (array_key_exists('wedding', $show) && !in_array('wedding', $allowed, true)) {
             throw new InvalidArgumentException(gettext('Only a head of household or spouse can hide the wedding date.'));
         }
-        if (array_intersect_key($show, self::FAMILY_FIELDS) !== [] && !self::isHead($person)) {
-            throw new InvalidArgumentException(gettext("Only the head of household can hide the family's addresses and home phone."));
+        if (array_intersect_key($show, self::FAMILY_FIELDS) !== []) {
+            // The form showed one family's details; they must not land on another family.
+            if (!array_key_exists('familyId', $input)) {
+                throw new InvalidArgumentException(gettext('Send familyId, the family whose addresses and home phone the form showed.'));
+            }
+            if ($input['familyId'] !== (int) $person->getFamId()) {
+                throw new DirectoryChoiceConflictException(gettext('This person is no longer in the family the form showed. Reload the page and choose again.'));
+            }
+            if (!self::isHead($person)) {
+                throw new DirectoryChoiceConflictException(gettext("Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again."));
+            }
         }
 
         $current = self::choiceOf($person);
-        $choice = ['listed' => $input['listed'], 'show' => array_merge($current['show'], $show)];
+        $choice = ['listed' => $input['listed'] ?? $current['listed'], 'show' => array_merge($current['show'], $show)];
         if ($choice === $current) {
             return ['choice' => $current, 'changed' => false];
         }
@@ -337,17 +380,28 @@ final class DirectoryListingService
         }
         $person->setDateLastEdited(new DateTime());
         $person->setEditedBy($enteredBy);
-        $person->saveWithoutUpdateNote();
-        if ($family instanceof Family && $family->isModified()) {
-            $family->saveWithoutUpdateNote();
-        }
 
-        $note = new Note();
-        $note->setPerId((int) $person->getId());
-        $note->setType(self::NOTE_TYPE);
-        $note->setEntered($enteredBy);
-        $note->setText(sprintf($noteFormat, self::describe($choice)));
-        $note->save();
+        // The note is the record of the change: without it the choice is not saved either.
+        $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
+        try {
+            $person->saveWithoutUpdateNote($connection);
+            if ($family instanceof Family && $family->isModified()) {
+                $family->saveWithoutUpdateNote($connection);
+            }
+
+            $note = new Note();
+            $note->setPerId((int) $person->getId());
+            $note->setType(self::NOTE_TYPE);
+            $note->setEntered($enteredBy);
+            $note->setText(sprintf($noteFormat, self::describe($choice)));
+            $note->save($connection);
+            $connection->commit();
+        } catch (Throwable $e) {
+            $connection->rollBack();
+
+            throw $e;
+        }
 
         return ['choice' => $choice, 'changed' => true];
     }
@@ -363,12 +417,15 @@ final class DirectoryListingService
      */
     public static function validated(array $input): array
     {
-        $unknown = array_diff(array_keys($input), ['listed', 'show']);
+        $unknown = array_diff(array_keys($input), ['listed', 'show', 'familyId']);
         if ($unknown !== []) {
             throw new InvalidArgumentException(sprintf(gettext('Unknown directory setting: %s'), implode(', ', $unknown)));
         }
-        if (!is_bool($input['listed'] ?? null)) {
+        if (array_key_exists('listed', $input) && !is_bool($input['listed'])) {
             throw new InvalidArgumentException(gettext('Send listed as true or false.'));
+        }
+        if (array_key_exists('familyId', $input) && !is_int($input['familyId'])) {
+            throw new InvalidArgumentException(gettext('Send familyId as a number.'));
         }
         $show = $input['show'] ?? [];
         if (!is_array($show) || ($show !== [] && array_is_list($show))) {

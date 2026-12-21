@@ -37,7 +37,7 @@ use Propel\Runtime\Propel;
  * email move log) re-points to the winner inside one transaction. The duplicate family is then
  * removed only when nothing points at it any more; otherwise the merge rolls back and both
  * families are untouched. The merge is one-way; a note on the winner records who merged which
- * family and what moved.
+ * family and what moved. A family detail either family hid from the directories stays hidden.
  *
  * The member people themselves are never merged: two records of the same human stay two
  * records in the winner, for the person merge to combine.
@@ -550,6 +550,14 @@ final class FamilyMergeService
             foreach ($key === 'Address' ? [...$columns, ...self::ADDRESS_GEOCODE_COLUMNS] : $columns as $column) {
                 $winner->setByName($column, $duplicate->getByName($column));
             }
+        }
+        // A family detail either head of household hid from the directories stays hidden: the most
+        // private choice wins, whichever family's address or home phone is kept.
+        if ($duplicate->getDirectoryHideAddress($con)) {
+            $winner->setDirectoryHideAddress(true);
+        }
+        if ($duplicate->getDirectoryHideHomePhone($con)) {
+            $winner->setDirectoryHideHomePhone(true);
         }
         $winner->setDateLastEdited(new \DateTimeImmutable())->setEditedBy($actorId);
         $winner->saveWithoutUpdateNote($con);

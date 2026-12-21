@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 import { inOwnCookieJar } from "../../../support/cookie-jar";
-import { CHILD, createHousehold, HEAD, openDirectoryListing, SPOUSE } from "../../../support/directory-listing";
+import { CHILD, createHousehold, HEAD, openDirectoryListing, setDirectoryChoice, SPOUSE } from "../../../support/directory-listing";
 
 // Mathew Campbell (2) is a seeded Member who may open the Member Portal directory.
 const VIEWER = 2;
@@ -85,14 +85,15 @@ describe("Secretary takes a person out of the directory on their behalf", () => 
         cy.get('label[for="person-directory-show-familyHomePhone"]').should("have.text", `Family's Home Phone: ${HOME_PHONE}`);
         cy.get("#person-directory-show-familyHomePhone").uncheck();
         cy.get("#person-directory-save").click();
+        // Only the changed box goes, with the family whose phone the dialog showed.
         cy.wait("@saveDirectory")
             .its("request.body")
-            .should("deep.eq", { listed: true, show: { familyAddress: true, familyHomePhone: false, email: true, wedding: true } });
+            .should("deep.eq", { show: { familyHomePhone: false }, familyId: familyIds[0] });
         cy.get("#person-directory-status").should("have.text", "Listed; hides family home phone");
         openDirectoryListing();
         cy.get("#person-directory-show-familyHomePhone").should("not.be.checked").check();
         cy.get("#person-directory-save").click();
-        cy.wait("@saveDirectory");
+        cy.wait("@saveDirectory").its("request.body").should("deep.eq", { show: { familyHomePhone: true }, familyId: familyIds[0] });
         cy.get("#person-directory-status").should("have.text", "Listed");
     });
 
@@ -153,7 +154,7 @@ describe("Secretary takes a person out of the directory on their behalf", () => 
         cy.get("#person-directory-save").click();
         cy.wait("@saveDirectory")
             .its("request.body")
-            .should("deep.eq", { listed: true, show: { cellPhone: true, email: false, birthday: false, wedding: false } });
+            .should("deep.eq", { show: { email: false, birthday: false, wedding: false } });
         cy.get("#person-directory-modal").should("not.be.visible");
         cy.get("#person-directory-status").should("have.text", "Listed; hides email, birthday, wedding date");
         openDirectoryListing();
@@ -163,6 +164,47 @@ describe("Secretary takes a person out of the directory on their behalf", () => 
         cy.get("#person-directory-save").click();
         cy.wait("@saveDirectory");
         cy.get("#person-directory-status").should("have.text", "Listed");
+    });
+
+    it("keeps a choice made after the dialog opened, the person's own leaving included", () => {
+        cy.setupAdminSession();
+        cy.visit(`/people/view/${ids[BLAIR]}`);
+        cy.intercept("POST", `**/api/person/${ids[BLAIR]}/directory`).as("saveDirectory");
+        openDirectoryListing();
+        cy.get("#person-directory-listed").should("be.checked");
+        // Meanwhile Blair leaves the directory and hides their email.
+        setDirectoryChoice(ids[BLAIR], { listed: false, show: { email: false } });
+        cy.get("#person-directory-show-birthday").uncheck();
+        cy.get("#person-directory-save").click();
+        cy.wait("@saveDirectory").then(({ request, response }) => {
+            expect(request.body).to.deep.eq({ show: { birthday: false } });
+            expect(response.body.directory.listed).to.eq(false);
+        });
+        cy.get("#person-directory-status").should("have.text", "Not listed; hides email, birthday");
+        // The dialog now shows what is saved.
+        openDirectoryListing();
+        cy.get("#person-directory-listed").should("not.be.checked");
+        cy.get("#person-directory-show-email").should("not.be.checked").and("be.disabled");
+        cy.get("#person-directory-show-birthday").should("not.be.checked");
+        cy.get("#person-directory-show-cellPhone").should("be.checked");
+        cy.get("#person-directory-modal .btn-close").click();
+        setDirectoryChoice(ids[BLAIR], { listed: true, show: { email: true, birthday: true } });
+    });
+
+    it("refuses the family's details once the person is no longer the head of that household", () => {
+        cy.setupAdminSession();
+        cy.visit(`/people/view/${ids[AVERY]}`);
+        cy.intercept("POST", `**/api/person/${ids[AVERY]}/directory`).as("saveDirectory");
+        openDirectoryListing();
+        // Meanwhile Avery stops being the head of household.
+        inOwnCookieJar(() => cy.makePrivateAdminAPICall("POST", `/api/person/${ids[AVERY]}/role/${SPOUSE}`, null, 200));
+        cy.get("#person-directory-show-familyAddress").uncheck();
+        cy.get("#person-directory-save").click();
+        cy.wait("@saveDirectory").its("response.statusCode").should("eq", 409);
+        cy.contains("#crm-toasts", "Only the head of household can hide the family's addresses and home phone, and this person is not its head now.").should("be.visible");
+        cy.get("#person-directory-modal").should("be.visible");
+        cy.get("#person-directory-status").should("have.text", "Listed");
+        inOwnCookieJar(() => cy.makePrivateAdminAPICall("POST", `/api/person/${ids[AVERY]}/role/${HEAD}`, null, 200));
     });
 
     it("offers a child's birthday but not the family's wedding date", () => {
