@@ -384,7 +384,8 @@ final class RememberedDeviceService
             return false;
         }
 
-        $personId = (int) $device->getPersonId();
+        // The owner as stored now: a person merge may have moved the device since it was read.
+        $personId = (int) PersonDeviceQuery::create()->filterById($device->getId())->select('PersonId')->findOne();
         $label = $device->getLabel();
         $auditId = SignInAudit::record(SignInAuditEvent::DEVICE_TOKEN_REUSED, $personId, SignInMethod::DEVICE, detail: $label);
         SignInAudit::record(SignInAuditEvent::DEVICE_REMOVED, $personId, reason: SignInReason::DEVICE_TOKEN_REUSED, detail: $label);
