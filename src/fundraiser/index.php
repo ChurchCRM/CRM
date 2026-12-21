@@ -20,11 +20,7 @@ $app = MvcAppFactory::create('/fundraiser', [
 
 // Register routes inside a group guarded by CSRFMiddleware and
 // FundraiserEnabledMiddleware (LIFO: FundraiserEnabled runs first, then CSRF).
-// FundraiserEnabledMiddleware ensures ALL access — including by admins who
-// would otherwise pass the app-level ManageFundraisersRoleAuthMiddleware —
-// is blocked when bEnabledFundraiser is false (redirects browser to home;
-// returns 403 JSON for API clients). The route files reference $app, so
-// alias the group proxy to $app for them.
+// The route files reference $app, so alias the group proxy to $app for them.
 $app->group('', function (RouteCollectorProxy $group): void {
     $app = $group;
     require __DIR__ . '/routes/fundraiser.php';

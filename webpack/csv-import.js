@@ -121,6 +121,10 @@ $(document).ready(() => {
       return;
     }
     uppy.cancelAll();
+    if (file.size > Number($form.data("max-bytes"))) {
+      setStatus("error", $form.data("too-large"));
+      return;
+    }
     $("#people-import-source-name").text($source.find(":selected").text());
     uppy.addFile({
       name: file.name,
@@ -456,6 +460,18 @@ $(document).ready(() => {
         $("#summary-duplicates-found").text(data.duplicatesFound);
         $("#summary-duplicates-existing").text(data.duplicatesUsedExisting);
         $("#summary-duplicates-kept").text(data.duplicatesKeptBoth);
+        const unusedValues = data.unusedValues ?? [];
+        const unusedTotal = Number(data.unusedValuesTotal ?? unusedValues.length);
+        if ($("#summary-unused-values").length) {
+          $("#summary-unused-notice").text(
+            unusedTotal === 1
+              ? i18next.t("This import could not use 1 value from the file. It is listed below.")
+              : i18next.t("This import could not use {{count}} values from the file. They are listed below.", {
+                  count: unusedTotal,
+                }),
+          );
+          showRowTable("#summary-unused-values", unusedValues, ["line", "name", "field", "value", "problem"]);
+        }
         const $check = $("#summary-check-import");
         $check.attr("href", $check.data("batch-url") + Number(data.batchId));
         $("#summary-card").removeClass("d-none");

@@ -146,10 +146,14 @@ interface CRMPersonActionMenuOptions {
   extraItems?: CRMActionMenuItem[];
   /** Leave out Delete, for lists that manage a relationship rather than the person. */
   omitDelete?: boolean;
+  /** Prepend an Approve item (needs the editRecords permission). */
+  needsReview?: boolean;
 }
 
 interface CRMFamilyActionMenuOptions {
   inCart?: boolean;
+  /** Prepend an Approve item (needs the editRecords permission). */
+  needsReview?: boolean;
 }
 
 interface CRMEventActionMenuOptions {
@@ -314,6 +318,8 @@ interface CRMNamespace {
         },
   ) => void;
   root?: string;
+  permissions?: { editRecords?: boolean };
+  localesLoaded?: boolean;
   /** ChurchCRM's configured locale, e.g. `en_US` (src/Include/Header.php). */
   locale?: string;
   /** A fresh panel per container, for pages with several. */

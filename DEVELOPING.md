@@ -128,6 +128,21 @@ running. Run its tools inside the container (see below). Native setup uses the
 host's installed runtimes; it never changes OS repositories or uses sudo to
 replace them. Missing prerequisites stop setup with a diagnostic.
 
+Editors that support dev containers, such as VS Code with the Dev Containers
+extension, can run the container path for you: open the checkout and choose
+**Reopen in Container**. [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json)
+starts the same dev stack, runs the same setup inside it, and opens a terminal
+in the workspace as the `vscode` user, where `npm run lint`, the build and the
+PHP tests run directly. Commands that drive Docker, such as
+`bash scripts/dev/pr-check.sh` and the `npm run docker:*` scripts, run from a
+terminal on the host. The first start takes several minutes. On Windows, open
+it from a clone inside WSL2, not under `C:\`.
+If the container fails to start with `address already in use`, another program
+holds one of the stack's ports (80, 3306, 1025, 8025), such as a local MySQL or
+web server. Stop it, or set `WEBSERVER_PORT`, `DATABASE_PORT`, `MAILSERVER_PORT`
+or `MAILSERVER_GUI_PORT` in the environment your editor starts from, then
+rebuild the container.
+
 Native setup runs locked `npm ci`, the full build (Composer dependencies, ORM,
 frontend, signatures), locked PHP test tooling, PHP readiness checks, and lint. It explicitly defers the
 Cypress download to integration setup. Integration setup installs Cypress,

@@ -15,10 +15,12 @@ use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\PersonCustomMaster;
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\PersonCustomQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\CustomFieldUtils;
 use InvalidArgumentException;
 use PDO;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\ActiveQuery\ModelCriteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
@@ -137,6 +139,68 @@ class CustomFieldService
     }
 
     /**
+     * Stored person custom values for these people, as [person id, column] pairs.
+     *
+     * Every defined field counts, including ones the signed-in user cannot see,
+     * because the stored row is removed as a whole.
+     *
+     * @param int[] $personIds
+     *
+     * @return list<array{0: int, 1: string}>
+     */
+    public function storedPersonValueKeys(array $personIds, ?ConnectionInterface $connection = null, bool $lock = false): array
+    {
+        $personIds = self::positiveIds($personIds);
+        if ($personIds === []) {
+            return [];
+        }
+
+        $query = PersonCustomQuery::create()->filterByPerId($personIds, Criteria::IN);
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        return $this->storedValueKeys(
+            PersonCustomMasterQuery::create(),
+            static fn (PersonCustomMaster $field): string => $field->getId(),
+            $query,
+            'getPerId',
+            $connection,
+        );
+    }
+
+    /**
+     * Stored family custom values for these families, as [family id, column] pairs.
+     *
+     * Every defined field counts, including ones the signed-in user cannot see,
+     * because the stored row is removed as a whole.
+     *
+     * @param int[] $familyIds
+     *
+     * @return list<array{0: int, 1: string}>
+     */
+    public function storedFamilyValueKeys(array $familyIds, ?ConnectionInterface $connection = null, bool $lock = false): array
+    {
+        $familyIds = self::positiveIds($familyIds);
+        if ($familyIds === []) {
+            return [];
+        }
+
+        $query = FamilyCustomQuery::create()->filterByFamId($familyIds, Criteria::IN);
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        return $this->storedValueKeys(
+            FamilyCustomMasterQuery::create(),
+            static fn (FamilyCustomMaster $field): string => $field->getField(),
+            $query,
+            'getFamId',
+            $connection,
+        );
+    }
+
+    /**
      * Holds the family_custom row for the rest of the transaction so a family editor
      * save waits instead of changing values the merge has already confirmed.
      */
@@ -167,10 +231,16 @@ class CustomFieldService
             return;
         }
 
-        if (PersonCustomQuery::create()->findOneByPerId($personId) === null) {
-            (new PersonCustom())->setPerId($personId)->save();
-        }
-        $this->updateColumns('person_custom', 'per_ID', $personId, $values);
+        $con = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($personId, $values, $con): void {
+            if (PersonQuery::create()->filterById($personId)->lockForUpdate()->findOne($con) === null) {
+                throw new InvalidArgumentException(gettext('That person no longer exists.'));
+            }
+            if (PersonCustomQuery::create()->filterByPerId($personId)->findOne($con) === null) {
+                (new PersonCustom())->setPerId($personId)->save($con);
+            }
+            $this->updateColumns('person_custom', 'per_ID', $personId, $values, $con);
+        });
     }
 
     /**
@@ -574,6 +644,59 @@ class CustomFieldService
         }
 
         $select->doUpdate($update, $con ?? Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME));
+    }
+
+    /**
+     * @param int[] $ids
+     *
+     * @return int[]
+     */
+    private static function positiveIds(array $ids): array
+    {
+        return array_values(array_unique(array_filter(
+            array_map(static fn ($id): int => (int) $id, $ids),
+            static fn (int $id): bool => $id > 0,
+        )));
+    }
+
+    /**
+     * @return list<array{0: int, 1: string}>
+     */
+    private function storedValueKeys(
+        ModelCriteria $fieldQuery,
+        callable $columnName,
+        ModelCriteria $valueQuery,
+        string $idGetter,
+        ?ConnectionInterface $connection,
+    ): array {
+        $columns = [];
+        foreach ($fieldQuery->find($connection) as $field) {
+            $name = $columnName($field);
+            $this->assertColumn($name);
+            $columns[] = $name;
+            $valueQuery->addAsColumn($name, $name);
+        }
+        if ($columns === []) {
+            return [];
+        }
+
+        $keys = [];
+        foreach ($valueQuery->find($connection) as $row) {
+            $id = (int) $row->{$idGetter}();
+            foreach ($columns as $name) {
+                if (!$row->hasVirtualColumn($name)) {
+                    continue;
+                }
+                $value = $row->getVirtualColumn($name);
+                if ($value === null || trim((string) $value) === '') {
+                    continue;
+                }
+                $keys[] = [$id, $name];
+            }
+        }
+        usort($keys, static fn (array $left, array $right): int => $left[0] <=> $right[0] ?: strcmp($left[1], $right[1]));
+
+        return $keys;
     }
 
     private function assertTable(string $table): void
