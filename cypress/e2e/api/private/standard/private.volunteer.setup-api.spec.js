@@ -164,11 +164,16 @@ after(() => {
 });
 
 describe("Volunteer v2 ministry/team/position setup API (#9715)", () => {
+    let audienceEventId = 0;
+
     before(() => {
         cleanupFixtures();
     });
 
     after(() => {
+        if (audienceEventId > 0) {
+            cy.makePrivateAdminAPICall("DELETE", `/api/events/${audienceEventId}`, null, [200, 404]);
+        }
         cleanupFixtures();
     });
 
@@ -437,6 +442,7 @@ describe("Volunteer v2 ministry/team/position setup API (#9715)", () => {
                     200,
                 ).then((eventResp) => {
                     const eventId = eventResp.body.eventId;
+                    audienceEventId = eventId;
                     cy.makePrivateAdminAPICall(
                         "POST",
                         `${MINISTRIES_URL}/${id}`,

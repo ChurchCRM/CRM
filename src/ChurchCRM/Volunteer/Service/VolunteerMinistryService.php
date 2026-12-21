@@ -37,6 +37,7 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Volunteer\VolunteerException;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\ActiveQuery\ModelCriteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Psr\Log\LoggerInterface;
 
@@ -528,26 +529,6 @@ class VolunteerMinistryService
             );
         }
 
-        // The pool group goes with the ministry, past the 409 that `DELETE
-        // /api/groups/{id}` answers while a group is an event audience or an event
-        // type's default. Apply the same rule here: those links belong to whoever
-        // edits the events and event types, so they are reassigned there first rather
-        // than cleared by a ministry delete. Left behind they would point at a deleted
-        // group and stop the event foreign-key upgrade (#13878, #13966).
-        $poolGroup = $this->getPoolGroup($ministryId);
-        if ($poolGroup !== null) {
-            $poolGroupId = (int) $poolGroup->getId();
-            $audienceCount = EventAudienceQuery::create()->filterByGroupId($poolGroupId)->count();
-            $eventTypeCount = EventTypeQuery::create()->filterByGroupId($poolGroupId)->count();
-            if ($audienceCount + $eventTypeCount > 0) {
-                throw VolunteerException::conflict(sprintf(
-                    gettext('This ministry\'s volunteer group is the audience for %d event(s) and the default group for %d event type(s). Reassign those before deleting the ministry.'),
-                    $audienceCount,
-                    $eventTypeCount
-                ));
-            }
-        }
-
         $occurrenceCount = $this->countMinistryOccurrences($ministryId);
         $assignmentCount = $this->countMinistryAssignments($ministryId);
         $teamIds = $this->getTeamIds($ministryId);
@@ -590,6 +571,7 @@ class VolunteerMinistryService
             $removedGroupId = null;
             if ($poolGroup !== null) {
                 $removedGroupId = (int) $poolGroup->getId();
+                $this->assertPoolGroupUnreferenced($removedGroupId, $connection);
                 VolunteerPoolWriter::run(function () use ($poolGroup, $removedGroupId, $connection): void {
                     // The membership rows are the group's own and mean nothing without
                     // it — the same cascade `DELETE /api/groups/{id}` performs.
@@ -633,6 +615,28 @@ class VolunteerMinistryService
             $connection->rollBack();
 
             throw $e;
+        }
+    }
+
+    /**
+     * The pool group goes with the ministry, past the 409 that `DELETE /api/groups/{id}`
+     * answers while a group is an event audience or an event type's default. The same
+     * rule applies here: those links belong to whoever edits the events and event types,
+     * so they are reassigned there first rather than cleared by a ministry delete.
+     * Checked inside the delete transaction, just before the group goes.
+     *
+     * @throws VolunteerException
+     */
+    private function assertPoolGroupUnreferenced(int $poolGroupId, ConnectionInterface $connection): void
+    {
+        $audienceCount = EventAudienceQuery::create()->filterByGroupId($poolGroupId)->count($connection);
+        $eventTypeCount = EventTypeQuery::create()->filterByGroupId($poolGroupId)->count($connection);
+        if ($audienceCount + $eventTypeCount > 0) {
+            throw VolunteerException::conflict(sprintf(
+                gettext('This ministry\'s volunteer group is the audience for %d event(s) and the default group for %d event type(s). Reassign those before deleting the ministry.'),
+                $audienceCount,
+                $eventTypeCount
+            ));
         }
     }
 
