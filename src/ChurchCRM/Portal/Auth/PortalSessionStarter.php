@@ -58,10 +58,12 @@ final class PortalSessionStarter
             $state ??= (new PersonSignin())->setPersonId($personId);
             if ($state->getFirstSignIn() === null) {
                 $state->setFirstSignIn($now);
-                // A staff sign-in has the staff tour.
-                if ($method->appliesMemberRule() && $state->getFirstWalk() === null) {
-                    $state->setFirstWalk(FirstWalkService::FIRST_STEP);
+                // A staff visit is not the member's own first sign-in: the tour waits for that.
+                if ($state->getFirstWalk() === null) {
+                    $state->setFirstWalk($method->appliesMemberRule() ? FirstWalkService::FIRST_STEP : FirstWalkService::AWAITING_MEMBER);
                 }
+            } elseif ($method->appliesMemberRule() && $state->getFirstWalk() === FirstWalkService::AWAITING_MEMBER) {
+                $state->setFirstWalk(FirstWalkService::FIRST_STEP);
             }
             $state->setLastSignIn($now)->setLastMethod($method->value);
             if ($provenEmail !== null) {
