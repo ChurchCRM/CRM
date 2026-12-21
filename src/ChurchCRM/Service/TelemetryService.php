@@ -164,9 +164,6 @@ class TelemetryService
             }
             $source = self::environmentValue(self::INSTALL_SOURCE_ENV_VAR);
             if ($source === null || $source === '') {
-                $source = self::container();
-            }
-            if ($source === null || $source === '') {
                 return;
             }
             SystemConfig::setValue('sInstallSource', $source);

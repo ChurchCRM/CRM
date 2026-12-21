@@ -69,9 +69,10 @@ Assert::same(['wizard', 'wizard'], $stampWizard('   '));
 Assert::same(['softaculous', 'softaculous'], $stampWizard('softaculous'));
 Assert::same(['docker', 'docker'], $stampWizard('', 'docker'));
 
-// When env is cleared inside a container, container detection wins over 'wizard'.
+// When env is cleared inside a container, bootstrap stamping stays empty (preserving Unknown),
+// while wizard stamping falls back to container detection instead of 'wizard'.
 $containerResolver->setValue(null, static fn (): ?string => 'docker');
-Assert::same('docker', $stamp('', null));
+Assert::same('', $stamp('', null));
 Assert::same(['docker', 'docker'], $stampWizard('', null));
 $containerResolver->setValue(null, static fn (): ?string => 'podman');
 Assert::same(['podman', 'podman'], $stampWizard('', null));
