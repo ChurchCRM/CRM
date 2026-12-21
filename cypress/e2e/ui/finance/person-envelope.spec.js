@@ -179,7 +179,7 @@ describe("Treasurer uses a person's envelope number", () => {
 
     it("hides a person's envelope number from staff without finance access", () => {
         cy.setupPersonaSession("staff-all-but-finance");
-        cy.visit(`/people/person/${personId}`);
+        cy.visit(`/people/view/${personId}`);
         cy.contains(`Envelope #${PERSON_ENVELOPE}`).should("not.exist");
         cy.visit(`/people/person/${personId}/edit`);
         cy.get("#EnvID").should("not.exist");

@@ -663,7 +663,7 @@ class PersonService
 
         $envelopeToSave = (int) ($fields['envelope'] ?? 0);
         $currentEnvelope = $isNew ? 0 : (int) ($person->getEnvelope() ?? 0);
-        if ($editor->isFinanceEnabled() && EnvelopeService::personEnvelopesEnabled()) {
+        if ($editor->isFinanceEnabled()) {
             $person->setEnvelope($envelopeToSave);
         }
         // Recheck under the envelope lock so a second save sees this write.
@@ -686,7 +686,7 @@ class PersonService
                     EnvelopeService::lockEnvelopeSettings($connection);
                 }
                 $envelopeOn = $editor->isFinanceEnabled() && EnvelopeService::personEnvelopesEnabled();
-                if ($envelopeOn && $writesEnvelope) {
+                if ($editor->isFinanceEnabled()) {
                     $person->setEnvelope($envelopeToSave);
                 } elseif ($isNew) {
                     $person->setEnvelope(EnvelopeService::newPersonEnvelope($envelopeOn, $envelopeToSave));
@@ -728,6 +728,8 @@ class PersonService
                         throw new \InvalidArgumentException(gettext('An envelope number on this page changed since it was loaded. Nothing was saved.'));
                     }
                     $person->setEnvelope($write);
+                } elseif (!$isNew && $editor->isFinanceEnabled() && !$envelopeOn) {
+                    $person->setEnvelope($envelopeToSave);
                 } elseif (!$isNew) {
                     $locked = PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Id', 'Envelope'])->findOne($connection);
                     if ($locked !== null) {

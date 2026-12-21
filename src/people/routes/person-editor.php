@@ -169,8 +169,8 @@ function personEditorPostedForm(array $body, ?Person $person, array &$errors): a
         'twitter' => $text('Twitter'),
         'linkedIn' => $text('LinkedIn'),
         'externalId' => $text('ExternalID'),
-        // A form opened before person envelopes were turned off can still post EnvID. Keep the stored number.
-        'envelope' => EnvelopeService::personEnvelopesEnabled() && array_key_exists('EnvID', $body)
+        // An absent EnvID keeps the stored number. Finance may still post EnvID while person envelopes are off.
+        'envelope' => array_key_exists('EnvID', $body)
             ? InputUtils::filterInt($body['EnvID'])
             : (int) ($person?->getEnvelope() ?? 0),
         'envelopeOriginal' => array_key_exists('originalEnvID', $body)
