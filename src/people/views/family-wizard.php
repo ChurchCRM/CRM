@@ -198,12 +198,17 @@ $steps['review'] = [gettext('Review'), 'fa-check'];
                     <div class="row">
                         <?php foreach ($customFields as $customField): ?>
                         <?php $fieldId = $customField->getField(); ?>
-                        <div class="col-12 col-md-6 mb-3" data-custom-field="<?= InputUtils::escapeAttribute($fieldId) ?>" data-custom-label="<?= InputUtils::escapeAttribute($customField->getName()) ?>">
+                        <div class="col-12 col-md-6 mb-3" data-custom-field="<?= InputUtils::escapeAttribute($fieldId) ?>" data-custom-label="<?= InputUtils::escapeAttribute($customField->getName()) ?>" data-custom-type="<?= (int) $customField->getTypeId() ?>">
                             <label class="form-label" for="<?= InputUtils::escapeAttribute($fieldId) ?>"><?= InputUtils::escapeHTML($customField->getName()) ?></label>
                             <?php if ((int) $customField->getTypeId() === 2): ?>
                             <input type="date" class="form-control" id="<?= InputUtils::escapeAttribute($fieldId) ?>" name="<?= InputUtils::escapeAttribute($fieldId) ?>">
                             <?php else: ?>
                             <?php CustomFieldUtils::renderForm($customField->getTypeId(), $fieldId, '', $customField->getCustomSpecial(), true); ?>
+                            <?php endif; ?>
+                            <?php if ((int) $customField->getTypeId() === 10): ?>
+                            <div class="invalid-feedback d-none" id="<?= InputUtils::escapeAttribute($fieldId) ?>-error">
+                                <?= InputUtils::escapeHTML(sprintf(gettext('Enter an amount up to %1$s with up to two decimal places, using %2$s as the decimal separator.'), '99999999.99', '.')) ?>
+                            </div>
                             <?php endif; ?>
                         </div>
                         <?php endforeach; ?>
