@@ -6666,7 +6666,6 @@
   "How the congregation is made up": "كيف تتكوّن الجماعة",
   "Insights": "رؤى",
   "Install ChurchCRM": "تثبيت ChurchCRM",
-  "Installation Complete!": "اكتمل التثبيت!",
   "Installation guide": "دليل التثبيت",
   "Integrity check failed": "فشل فحص السلامة",
   "Integrity check passed": "نجح فحص السلامة",
@@ -7078,7 +7077,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "اكتب اسم أسرة للعثور على معرّفها، أو أدخل المعرّف مباشرة. أدخل “skip” لترك سجل خارجًا.",
   "Unmatched Records": "السجلات غير المطابقة",
   "Update Preview": "تحديث المعاينة",
-  "Upload a UTF-8 CSV file up to 4 MB.": "حمّل ملف CSV بترميز UTF-8 يصل حجمه إلى 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "حمّل تصديرًا يحتوي على عناوين أعمدة. ستختار في الخطوة التالية الأعمدة التي تريد استخدامها.",
   "Use Payment or Pledge as the record type.": "استخدم Payment أو Pledge كنوع للسجل.",
   "Use Yes or No for tax deductibility.": "استخدم Yes أو No لقابلية الخصم الضريبي.",
@@ -7895,7 +7893,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "تعذر على ChurchCRM قراءة قاعدة البيانات. تحقق من اسم قاعدة البيانات وأذونات المستخدم مع مضيف الويب الخاص بك.",
   "ChurchCRM could not start": "تعذر بدء ChurchCRM",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "تعذر بدء ChurchCRM. توجد التفاصيل في سجل ChurchCRM.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "لا يزال ChurchCRM قيد التثبيت. أعد تحميل هذه الصفحة بعد دقيقة.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "عناوين ويب نظيفة (إعادة كتابة URL: mod_rewrite أو nginx أو LiteSpeed)",
   "Coming from ChurchInfo?": "هل أنت قادم من ChurchInfo؟",
   "Configuration Error": "خطأ في التكوين",
@@ -8005,7 +8002,6 @@
   "Cannot delete a closed deposit": "لا يمكن حذف إيداع مغلق",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "يحتوي الصف الأول على عنوان عمود واحد فقط. افصل الأعمدة بفواصل أو فواصل منقوطة أو علامات تبويب، ثم حمّل الملف مرة أخرى.",
   "Undeposited payments left out": "دفعات غير مودعة مستبعدة",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "استخدم ملف UTF-8 يحتوي على ما يصل إلى 5,000 سجل وحجمه 4 MB أو أقل. الفواصل والفواصل المنقوطة وعلامات التبويب مدعومة كفواصل.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "few": "وسّع تواريخ التقرير لتشمل الإيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينه.",
     "many": "وسّع تواريخ التقرير لتشمل الإيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينه.",
@@ -8215,5 +8211,25 @@
   "They are skipped unless you select them and update the preview.": "يتم تخطيها ما لم تحددها وتحدّث المعاينة.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "فشلت الاستعادة: الملف ليس نسخة احتياطية SQL. لم يتم تغيير قاعدة البيانات.",
   "No API key": "لا يوجد مفتاح API",
-  "The full key is shown only once, when it is generated.": "يُعرض المفتاح الكامل مرة واحدة فقط، عند إنشائه."
+  "The full key is shown only once, when it is generated.": "يُعرض المفتاح الكامل مرة واحدة فقط، عند إنشائه.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "استخدم ملف UTF-8 يحتوي على ما يصل إلى 5,000 سجل وحجمه %s أو أقل. الفاصلة والفاصلة المنقوطة وعلامة الجدولة مدعومة كمحددات.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "zero": "%d سجل لا يمكن قراءته. أصلحه في الملف وحمّله مرة أخرى، أو تخطَّه وتابع.",
+    "one": "%d سجل لا يمكن قراءته. أصلحه في الملف وحمّله مرة أخرى، أو تخطَّه وتابع.",
+    "two": "%d سجل لا يمكن قراءته. أصلحه في الملف وحمّله مرة أخرى، أو تخطَّه وتابع.",
+    "few": "%d سجلات لا يمكن قراءتها. أصلحها في الملف وحمّلها مرة أخرى، أو تخطَّها وتابع.",
+    "many": "%d سجلًا لا يمكن قراءته. أصلحه في الملف وحمّله مرة أخرى، أو تخطَّه وتابع.",
+    "other": "%d سجل لا يمكن قراءتها. أصلحها في الملف وحمّلها مرة أخرى، أو تخطَّها وتابع."
+  },
+  "Could not be read: %s": "تعذرت القراءة: %s",
+  "Rows that could not be read": "الصفوف التي تعذرت قراءتها",
+  "Save the buyer number before entering purchases.": "احفظ رقم المشتري قبل إدخال المشتريات.",
+  "Skip Unreadable Records": "تخطي السجلات غير القابلة للقراءة",
+  "These records cannot be read:": "لا يمكن قراءة هذه السجلات:",
+  "This can take up to a minute.": "قد يستغرق هذا ما يصل إلى دقيقة.",
+  "Finish setup creates the database tables. It may take a moment.": "إنهاء الإعداد ينشئ جداول قاعدة البيانات. قد يستغرق ذلك لحظة.",
+  "ChurchCRM releases carry security and bug fixes.": "تحتوي إصدارات ChurchCRM على إصلاحات أمنية وإصلاحات للأخطاء.",
+  "Email Admins About Updates": "إرسال بريد إلكتروني إلى المسؤولين حول التحديثات",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "يعمل ChurchCRM لديك بالإصدار %1$s. الإصدار الحالي هو %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "تم إصدار نسختك في %1$s (منذ %2$d يومًا)."
 }

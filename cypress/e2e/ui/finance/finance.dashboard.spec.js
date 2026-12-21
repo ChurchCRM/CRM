@@ -217,11 +217,13 @@ describe("Deposit chart shows one line per fund (#11471)", () => {
         cy.visit("/finance/?days=90");
         cy.wait("@byFund").then(({ response }) => {
             expect(response.statusCode).to.eq(200);
-            expect(response.body.dates).to.deep.eq([threeDaysAgo, today]);
+            const { dates } = response.body;
+            expect(dates).to.include.members([threeDaysAgo, today]);
+            const onOurDates = (fund) => [threeDaysAgo, today].map((date) => fund.data[dates.indexOf(date)]);
             const fundA = response.body.funds.find((fund) => fund.name === fundNames[0]);
             const fundB = response.body.funds.find((fund) => fund.name === fundNames[1]);
-            expect(fundA.data).to.deep.eq([5, 10]);
-            expect(fundB.data).to.deep.eq([0, 20]);
+            expect(onOurDates(fundA)).to.deep.eq([5, 10]);
+            expect(onOurDates(fundB)).to.deep.eq([0, 20]);
         });
         cy.get("#deposit-lineGraph .apexcharts-canvas").should("exist");
         cy.contains("#deposit-lineGraph .apexcharts-legend-text", fundNames[0]).should("exist");

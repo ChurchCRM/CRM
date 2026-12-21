@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "ምእመናኑ እንዴት እንደተዋቀሩ",
   "Insights": "ግንዛቤዎች",
   "Install ChurchCRM": "ChurchCRMን ይጫኑ",
-  "Installation Complete!": "መጫኑ ተጠናቋል!",
   "Installation guide": "የመጫኛ መመሪያ",
   "Integrity check failed": "የታማኝነት ፍተሻ አልተሳካም",
   "Integrity check passed": "የታማኝነት ፍተሻ አልፏል",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "የቤተሰብ ስም በመተየብ መታወቂያውን ያግኙ፣ ወይም መታወቂያውን በቀጥታ ያስገቡ። መዝገብን ለመተው “skip” ያስገቡ።",
   "Unmatched Records": "ያልተዛመዱ መዝገቦች",
   "Update Preview": "ቅድመ እይታውን አዘምን",
-  "Upload a UTF-8 CSV file up to 4 MB.": "እስከ 4 MB የሆነ UTF-8 CSV ፋይል ይላኩ።",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "የአምድ አርዕስቶች ያሉት ወጪ ይላኩ። በሚቀጥለው ደረጃ የትኞቹን አምዶች እንደሚጠቀሙ ይመርጣሉ።",
   "Use Payment or Pledge as the record type.": "ክፍያ ወይም ቃል መግባት እንደ የመዝገብ አይነት ይጠቀሙ።",
   "Use Yes or No for tax deductibility.": "ለግብር መቀነስ አዎ ወይም አይ ይጠቀሙ።",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM የዳታቤዙን ማንበብ አልቻለም። የዳታቤዙን ስም እና የተጠቃሚ ፈቃዶችን ከድር አስተናጋጅዎ ጋር ያረጋግጡ።",
   "ChurchCRM could not start": "ChurchCRM መጀመር አልቻለም",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM መጀመር አልቻለም። የChurchCRM ምዝገባ ዝርዝሮቹን ይዟል።",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM አሁንም በመጫን ላይ ነው። ይህን ገጽ ከአንድ ደቂቃ በኋላ እንደገና ይጫኑ።",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "ንጹህ የድር አድራሻዎች (የURL ዳግም ጽሑፍ፦ mod_rewrite, nginx ወይም LiteSpeed)",
   "Coming from ChurchInfo?": "ከChurchInfo ነው የመጡት?",
   "Configuration Error": "የውቅረት ስህተት",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "የተዘጋ ተቀማጭ መሰረዝ አይቻልም",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "የመጀመሪያው ረድፍ አንድ የአምድ ርዕስ ብቻ አለው። አምዶቹን በነጠላ ሰረዝ፣ በሰረዝ ነጥብ ወይም በትብ በመለየት ፋይሉን እንደገና ይስቀሉ።",
   "Undeposited payments left out": "ያልተቀመጡ ክፍያዎች ቀርተዋል",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "እስከ 5,000 መዝገቦች እና 4 MB ወይም ያነሰ መጠን ያለው የUTF-8 ፋይል ይጠቀሙ። ነጠላ ሰረዝ፣ ሰረዝ ነጥብ እና ትብ እንደ መለያዎች ይደገፋሉ።",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "ተቀማጩን ለማካተት የሪፖርቱን ቀናት ያስፋፉ፣ ወይም የሪፖርቱን ቀናት በክፍያ ቀን ላይ በመተግበር ያካትቱ።",
     "other": "ተቀማጩን ለማካተት የሪፖርቱን ቀናት ያስፋፉ፣ ወይም የሪፖርቱን ቀናት በክፍያ ቀን ላይ በመተግበር ያካትቷቸው።"
@@ -8039,5 +8035,21 @@
   "They are skipped unless you select them and update the preview.": "እነሱን መርጠው ቅድመ እይታውን ካላዘመኑ ይዘለላሉ።",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "መመለስ አልተሳካም፦ ፋይሉ SQL ምትኬ አይደለም። ዳታቤዙ አልተለወጠም።",
   "No API key": "ምንም API ቁልፍ የለም",
-  "The full key is shown only once, when it is generated.": "ሙሉው ቁልፍ የሚታየው አንድ ጊዜ ብቻ ነው፣ ሲፈጠር።"
+  "The full key is shown only once, when it is generated.": "ሙሉው ቁልፍ የሚታየው አንድ ጊዜ ብቻ ነው፣ ሲፈጠር።",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "እስከ 5,000 መዝገቦች እና መጠኑ %s ወይም ያነሰ የሆነ UTF-8 ፋይል ይጠቀሙ። ኮማ፣ ሰሚኮሎን እና ታብ መለያዎች ይደገፋሉ።",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d መዝገብ ሊነበብ አይችልም። በፋይሉ ውስጥ ያስተካክሉትና እንደገና ይስቀሉት፣ ወይም ይዝለሉትና ይቀጥሉ።",
+    "other": "%d መዝገቦች ሊነበቡ አይችሉም። በፋይሉ ውስጥ ያስተካክሏቸውና እንደገና ይስቅሏቸው፣ ወይም ይዝለሏቸውና ይቀጥሉ።"
+  },
+  "Could not be read: %s": "ሊነበብ አልተቻለም: %s",
+  "Rows that could not be read": "ሊነበቡ ያልቻሉ ረድፎች",
+  "Save the buyer number before entering purchases.": "ግዢዎችን ከማስገባትዎ በፊት የገዢውን ቁጥር ያስቀምጡ።",
+  "Skip Unreadable Records": "ሊነበቡ የማይችሉ መዝገቦችን ዝለል",
+  "These records cannot be read:": "እነዚህ መዝገቦች ሊነበቡ አይችሉም:",
+  "This can take up to a minute.": "ይህ እስከ አንድ ደቂቃ ሊወስድ ይችላል።",
+  "Finish setup creates the database tables. It may take a moment.": "ማዋቀሩን መጨረስ የውሂብ ጎታ ሰንጠረዦችን ይፈጥራል። ትንሽ ጊዜ ሊወስድ ይችላል።",
+  "ChurchCRM releases carry security and bug fixes.": "የChurchCRM ልቀቶች የደህንነት እና የሳንካ ጥገናዎችን ይይዛሉ።",
+  "Email Admins About Updates": "ስለ ዝመናዎች ለአስተዳዳሪዎች ኢሜይል ይላኩ",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "የእርስዎ ChurchCRM ስሪት %1$s እያሄደ ነው። የአሁኑ ልቀት %2$s ነው።",
+  "Your version was released on %1$s (%2$d days ago).": "ስሪትዎ በ%1$s ተለቅቋል (%2$d ቀናት በፊት)።"
 }

@@ -6561,7 +6561,6 @@
   "How the congregation is made up": "Cómo está compuesta la congregación",
   "Insights": "Estadísticas",
   "Install ChurchCRM": "Instalar ChurchCRM",
-  "Installation Complete!": "¡Instalación completada!",
   "Installation guide": "Guía de instalación",
   "Integrity check failed": "La comprobación de integridad falló",
   "Integrity check passed": "La comprobación de integridad se superó",
@@ -6973,7 +6972,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Escriba un nombre de familia para encontrar su ID, o introduzca el ID directamente. Escriba “skip” para dejar un registro fuera.",
   "Unmatched Records": "Registros sin coincidencia",
   "Update Preview": "Actualizar vista previa",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Suba un archivo CSV en UTF-8 de hasta 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Suba una exportación con encabezados de columna. En el siguiente paso elegirá qué columnas utilizar.",
   "Use Payment or Pledge as the record type.": "Utilice Pago o Promesa como tipo de registro.",
   "Use Yes or No for tax deductibility.": "Utilice Sí o No para la deducibilidad fiscal.",
@@ -7775,7 +7773,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM no pudo leer la base de datos. Verifique el nombre de la base de datos y los permisos del usuario con su proveedor de alojamiento web.",
   "ChurchCRM could not start": "ChurchCRM no pudo iniciarse",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM no pudo iniciarse. El registro de ChurchCRM tiene los detalles.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM todavía se está instalando. Vuelva a cargar esta página en un minuto.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Direcciones web limpias (reescritura de URL: mod_rewrite, nginx o LiteSpeed)",
   "Coming from ChurchInfo?": "¿Viene de ChurchInfo?",
   "Configuration Error": "Error de configuración",
@@ -7879,7 +7876,6 @@
   "Cannot delete a closed deposit": "No se puede eliminar un depósito cerrado",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "La primera fila tiene un solo encabezado de columna. Separe las columnas con comas, puntos y comas o tabulaciones y vuelva a cargar el archivo.",
   "Undeposited payments left out": "Pagos no depositados omitidos",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Use un archivo UTF-8 con hasta 5.000 registros y un tamaño de 4 MB o menos. Se admiten comas, puntos y comas y tabulaciones como delimitadores.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "many": "Amplíe las fechas del informe para incluir el depósito, o aplique las fechas del informe a la fecha de pago para incluirlo.",
     "one": "Amplíe las fechas del informe para incluir el depósito, o aplique las fechas del informe a la fecha de pago para incluirlo.",
@@ -8083,5 +8079,22 @@
   "They are skipped unless you select them and update the preview.": "Se omiten a menos que los seleccione y actualice la vista previa.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "Error en la restauración: el archivo no es un respaldo SQL. La base de datos no se modificó.",
   "No API key": "Sin clave API",
-  "The full key is shown only once, when it is generated.": "La clave completa se muestra solo una vez, cuando se genera."
+  "The full key is shown only once, when it is generated.": "La clave completa se muestra solo una vez, cuando se genera.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Utilice un archivo UTF-8 con hasta 5.000 registros y un tamaño de %s o menos. Se admiten como delimitadores la coma, el punto y coma y el tabulador.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d registro no se puede leer. Corríjalo en el archivo y vuelva a subirlo, u omítalo y continúe.",
+    "many": "%d registros no se pueden leer. Corríjalos en el archivo y vuelva a subirlo, u omítalos y continúe.",
+    "other": "%d registros no se pueden leer. Corríjalos en el archivo y vuelva a subirlo, u omítalos y continúe."
+  },
+  "Could not be read: %s": "No se pudo leer: %s",
+  "Rows that could not be read": "Filas que no se pudieron leer",
+  "Save the buyer number before entering purchases.": "Guarde el número de comprador antes de introducir las compras.",
+  "Skip Unreadable Records": "Omitir registros ilegibles",
+  "These records cannot be read:": "Estos registros no se pueden leer:",
+  "This can take up to a minute.": "Esto puede tardar hasta un minuto.",
+  "Finish setup creates the database tables. It may take a moment.": "Al finalizar la configuración se crean las tablas de la base de datos. Puede tardar un momento.",
+  "ChurchCRM releases carry security and bug fixes.": "Las versiones de ChurchCRM incluyen correcciones de seguridad y de errores.",
+  "Email Admins About Updates": "Enviar correos a los administradores sobre actualizaciones",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Su ChurchCRM está ejecutando la versión %1$s. La versión actual es %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Su versión se publicó el %1$s (hace %2$d días)."
 }

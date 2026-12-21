@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Hogyan épül fel a gyülekezet",
   "Insights": "Betekintések",
   "Install ChurchCRM": "A ChurchCRM telepítése",
-  "Installation Complete!": "A telepítés kész!",
   "Installation guide": "Telepítési útmutató",
   "Integrity check failed": "Az integritás-ellenőrzés sikertelen",
   "Integrity check passed": "Az integritás-ellenőrzés sikeres",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Írjon be egy családnevet az azonosítójának megkereséséhez, vagy adja meg közvetlenül az azonosítót. Egy rekord kihagyásához írja be: „skip”.",
   "Unmatched Records": "Párosítatlan rekordok",
   "Update Preview": "Előnézet frissítése",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Töltsön fel egy legfeljebb 4 MB-os UTF-8 CSV fájlt.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Töltsön fel egy oszlopfejlécekkel rendelkező exportot. A következő lépésben kiválasztja, mely oszlopokat használja.",
   "Use Payment or Pledge as the record type.": "Használja a Fizetés vagy Vállalás értéket rekordtípusként.",
   "Use Yes or No for tax deductibility.": "Az adóból levonhatósághoz használjon Igen vagy Nem értéket.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "A ChurchCRM nem tudta beolvasni az adatbázist. Ellenőrizze az adatbázis nevét és a felhasználói jogosultságokat a webtárhely-szolgáltatójánál.",
   "ChurchCRM could not start": "A ChurchCRM nem tudott elindulni",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "A ChurchCRM nem tudott elindulni. A részletek a ChurchCRM naplójában találhatók.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "A ChurchCRM telepítése még folyamatban van. Egy perc múlva töltse újra ezt az oldalt.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Tiszta webcímek (URL-átírás: mod_rewrite, nginx vagy LiteSpeed)",
   "Coming from ChurchInfo?": "A ChurchInfo felől érkezik?",
   "Configuration Error": "Konfigurációs hiba",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Lezárt betét nem törölhető",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Az első sor csak egy oszlopfejlécet tartalmaz. Válassza el az oszlopokat vesszőkkel, pontosvesszőkkel vagy tabulátorokkal, majd töltse fel újra a fájlt.",
   "Undeposited payments left out": "Betétre nem helyezett befizetések kihagyva",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Használjon UTF-8 fájlt legfeljebb 5 000 rekorddal és legfeljebb 4 MB mérettel. Határolóként a vessző, a pontosvessző és a tabulátor támogatott.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Szélesítse ki a jelentés dátumait a betét felvételéhez, vagy alkalmazza a jelentés dátumait a fizetés dátumára a felvételéhez.",
     "other": "Szélesítse ki a jelentés dátumait a betét felvételéhez, vagy alkalmazza a jelentés dátumait a fizetés dátumára a felvételéhez."
@@ -8039,5 +8035,21 @@
   "They are skipped unless you select them and update the preview.": "Ezek kimaradnak, hacsak ki nem választja őket és frissíti az előnézetet.",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "A visszaállítás sikertelen: a fájl nem SQL biztonsági mentés. Az adatbázis nem változott.",
   "No API key": "Nincs API-kulcs",
-  "The full key is shown only once, when it is generated.": "A teljes kulcs csak egyszer jelenik meg, a létrehozásakor."
+  "The full key is shown only once, when it is generated.": "A teljes kulcs csak egyszer jelenik meg, a létrehozásakor.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Használjon legfeljebb 5 000 rekordot tartalmazó, %s vagy kisebb méretű UTF-8 fájlt. Elválasztóként a vessző, a pontosvessző és a tabulátor támogatott.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d rekord nem olvasható. Javítsa ki a fájlban, és töltse fel újra, vagy hagyja ki, és folytassa.",
+    "other": "%d rekord nem olvasható. Javítsa ki őket a fájlban, és töltse fel újra, vagy hagyja ki őket, és folytassa."
+  },
+  "Could not be read: %s": "Nem olvasható: %s",
+  "Rows that could not be read": "Sorok, amelyek nem olvashatók",
+  "Save the buyer number before entering purchases.": "A vásárlások rögzítése előtt mentse a vásárló számát.",
+  "Skip Unreadable Records": "Olvashatatlan rekordok kihagyása",
+  "These records cannot be read:": "Ezek a rekordok nem olvashatók:",
+  "This can take up to a minute.": "Ez akár egy percig is eltarthat.",
+  "Finish setup creates the database tables. It may take a moment.": "A telepítés befejezése létrehozza az adatbázis tábláit. Ez eltarthat egy pillanatig.",
+  "ChurchCRM releases carry security and bug fixes.": "A ChurchCRM kiadásai biztonsági és hibajavításokat tartalmaznak.",
+  "Email Admins About Updates": "E-mail küldése a rendszergazdáknak a frissítésekről",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Az Ön ChurchCRM rendszere a(z) %1$s verziót futtatja. A jelenlegi kiadás a(z) %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Az Ön verziója %1$s napon jelent meg (%2$d nappal ezelőtt)."
 }

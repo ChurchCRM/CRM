@@ -6491,7 +6491,6 @@
   "How the congregation is made up": "องค์ประกอบของสมาชิกคริสตจักร",
   "Insights": "ข้อมูลเชิงลึก",
   "Install ChurchCRM": "ติดตั้ง ChurchCRM",
-  "Installation Complete!": "ติดตั้งเสร็จสมบูรณ์!",
   "Installation guide": "คู่มือการติดตั้ง",
   "Integrity check failed": "การตรวจสอบความสมบูรณ์ล้มเหลว",
   "Integrity check passed": "การตรวจสอบความสมบูรณ์ผ่าน",
@@ -6903,7 +6902,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "พิมพ์ชื่อครอบครัวเพื่อค้นหารหัส หรือป้อนรหัสโดยตรง ป้อน “skip” เพื่อเว้นระเบียนไว้",
   "Unmatched Records": "ระเบียนที่ไม่จับคู่",
   "Update Preview": "อัปเดตตัวอย่าง",
-  "Upload a UTF-8 CSV file up to 4 MB.": "อัปโหลดไฟล์ CSV แบบ UTF-8 ขนาดไม่เกิน 4 MB",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "อัปโหลดไฟล์ส่งออกที่มีหัวคอลัมน์ คุณจะเลือกคอลัมน์ที่จะใช้ในขั้นตอนถัดไป",
   "Use Payment or Pledge as the record type.": "ใช้ การชำระเงิน หรือ คำมั่นสัญญา เป็นประเภทระเบียน",
   "Use Yes or No for tax deductibility.": "ใช้ ใช่ หรือ ไม่ใช่ สำหรับการหักลดหย่อนภาษี",
@@ -7695,7 +7693,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM ไม่สามารถอ่านฐานข้อมูลได้ ตรวจสอบชื่อฐานข้อมูลและสิทธิ์ผู้ใช้กับผู้ให้บริการเว็บโฮสต์ของคุณ",
   "ChurchCRM could not start": "ChurchCRM ไม่สามารถเริ่มทำงานได้",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM ไม่สามารถเริ่มทำงานได้ บันทึกของ ChurchCRM มีรายละเอียด",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM ยังคงอยู่ระหว่างการติดตั้ง โหลดหน้านี้ใหม่ในอีกหนึ่งนาที",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "ที่อยู่เว็บที่สะอาด (การเขียน URL ใหม่: mod_rewrite, nginx หรือ LiteSpeed)",
   "Coming from ChurchInfo?": "คุณมาจาก ChurchInfo หรือไม่?",
   "Configuration Error": "ข้อผิดพลาดในการกำหนดค่า",
@@ -7795,7 +7792,6 @@
   "Cannot delete a closed deposit": "ไม่สามารถลบเงินฝากที่ปิดแล้วได้",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "แถวแรกมีหัวคอลัมน์เพียงหนึ่งเดียว แยกคอลัมน์ด้วยเครื่องหมายจุลภาค อัฒภาค หรือแท็บ แล้วอัปโหลดไฟล์อีกครั้ง",
   "Undeposited payments left out": "การชำระเงินที่ยังไม่ฝากถูกข้ามไป",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "ใช้ไฟล์ UTF-8 ที่มีระเบียนสูงสุด 5,000 รายการและขนาด 4 MB หรือน้อยกว่า รองรับเครื่องหมายจุลภาค อัฒภาค และแท็บเป็นตัวคั่น",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "other": "ขยายวันที่ของรายงานให้ครอบคลุมเงินฝาก หรือใช้วันที่ของรายงานกับวันที่ชำระเงินเพื่อรวมไว้"
   },
@@ -7995,5 +7991,20 @@
   "They are skipped unless you select them and update the preview.": "ระเบียนเหล่านี้จะถูกข้ามไป เว้นแต่คุณจะเลือกและอัปเดตตัวอย่างก่อนนำเข้า",
   "Restore failed: the file is not a SQL backup. The database was not changed.": "การกู้คืนล้มเหลว: ไฟล์ไม่ใช่ไฟล์สำรอง SQL ฐานข้อมูลไม่ถูกเปลี่ยนแปลง",
   "No API key": "ไม่มีคีย์ API",
-  "The full key is shown only once, when it is generated.": "คีย์แบบเต็มจะแสดงเพียงครั้งเดียวเมื่อสร้างขึ้น"
+  "The full key is shown only once, when it is generated.": "คีย์แบบเต็มจะแสดงเพียงครั้งเดียวเมื่อสร้างขึ้น",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "ใช้ไฟล์ UTF-8 ที่มีระเบียนสูงสุด 5,000 รายการและขนาด %s หรือน้อยกว่า รองรับเครื่องหมายจุลภาค อัฒภาค และแท็บเป็นตัวคั่น",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "other": "ไม่สามารถอ่าน %d รายการได้ แก้ไขในไฟล์แล้วอัปโหลดอีกครั้ง หรือข้ามไปและดำเนินการต่อ"
+  },
+  "Could not be read: %s": "ไม่สามารถอ่านได้: %s",
+  "Rows that could not be read": "แถวที่ไม่สามารถอ่านได้",
+  "Save the buyer number before entering purchases.": "บันทึกหมายเลขผู้ซื้อก่อนป้อนรายการซื้อ",
+  "Skip Unreadable Records": "ข้ามรายการที่อ่านไม่ได้",
+  "These records cannot be read:": "รายการเหล่านี้ไม่สามารถอ่านได้:",
+  "This can take up to a minute.": "อาจใช้เวลาถึงหนึ่งนาที",
+  "Finish setup creates the database tables. It may take a moment.": "การตั้งค่าให้เสร็จสิ้นจะสร้างตารางฐานข้อมูล อาจใช้เวลาสักครู่",
+  "ChurchCRM releases carry security and bug fixes.": "รุ่นของ ChurchCRM มีการแก้ไขด้านความปลอดภัยและข้อบกพร่อง",
+  "Email Admins About Updates": "ส่งอีเมลถึงผู้ดูแลระบบเกี่ยวกับการอัปเดต",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM ของคุณกำลังใช้เวอร์ชัน %1$s รุ่นปัจจุบันคือ %2$s",
+  "Your version was released on %1$s (%2$d days ago).": "เวอร์ชันของคุณเผยแพร่เมื่อ %1$s (%2$d วันที่แล้ว)"
 }
