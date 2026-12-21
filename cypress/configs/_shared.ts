@@ -102,6 +102,45 @@ async function familyRowLockIsWaitedOn(connection: any, familyId: number): Promi
   }
 }
 
+/**
+ * Waits until `count` other sessions are stuck in a buyer number write: a
+ * lock on the fundraiser row or a paddlenum_pn insert. These statements finish at once
+ * unless they wait on a lock, so a running one is a waiting one. PROCESSLIST
+ * shows the app's sessions because they use the same database user.
+ */
+async function waitForPaddleWriters(connection: any, count: number, finished: () => boolean): Promise<boolean> {
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline && !finished()) {
+    const [rows] = await connection.query(
+      'SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND INFO IS NOT NULL',
+    );
+    const waiting = (rows as { queryText: string }[]).filter((row) =>
+      /\bfundraiser_fr\b[\s\S]*\b(?:FOR\s+UPDATE|FOR\s+SHARE|LOCK\s+IN\s+SHARE\s+MODE)\b|\bINSERT\s+INTO\s+`?paddlenum_pn\b/i.test(row.queryText),
+    );
+    if (waiting.length >= count) {
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return false;
+}
+
+/** Posts a fundraiser form and follows its redirect in the same session, where the flash message shows. */
+async function postFundraiserForm(url: string, apiKey: string, body: Record<string, string>) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'x-api-key': apiKey, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(body).toString(),
+    redirect: 'manual',
+  });
+  const location = response.headers.get('location') || '';
+  const cookie = response.headers.getSetCookie().map((line) => line.split(';')[0]).join('; ');
+  const page = location === ''
+    ? await response.text()
+    : await fetch(new URL(location, url), { headers: { 'x-api-key': apiKey, Cookie: cookie } }).then((next) => next.text());
+  return { status: response.status, location, page };
+}
+
 async function closeDbConnection(connection: any) {
   // A rejected await inside finally would replace the value returned
   // above, so never let end() reject; destroy() cannot.
@@ -321,6 +360,53 @@ export const dbTasks = {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       await connection.query('COMMIT');
       return await Promise.all(responses);
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
+   * Holds the fundraiser's row until every buyer number write is waiting on a
+   * lock, then lets go, so the writes contend for the same numbers.
+   */
+  async 'fundraiser:paddleWritesTogether'({ fundraiserId, apiKey, requests }: { fundraiserId: number; apiKey: string; requests: { url: string; body: Record<string, string> }[] }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('START TRANSACTION');
+      await connection.query('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = ? FOR UPDATE', [fundraiserId]);
+      const settled = { count: 0 };
+      const responses = requests.map(({ url, body }) =>
+        postFundraiserForm(url, apiKey, body).finally(() => {
+          settled.count++;
+        }),
+      );
+      const waiting = await waitForPaddleWriters(connection, requests.length, () => settled.count > 0);
+      await connection.query('COMMIT');
+      const results = await Promise.all(responses);
+      if (!waiting) {
+        throw new Error(`fundraiser:paddleWritesTogether: not every write waited on the fundraiser lock\n${JSON.stringify(results.map(({ status, location }) => ({ status, location })))}`);
+      }
+      return results;
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
+   * Writes a buyer number from a connection that takes no fundraiser lock and
+   * checks no foreign key, holds it uncommitted while the save runs, then commits.
+   */
+  async 'fundraiser:paddleWrittenDuringSave'({ fundraiserId, number, personId, apiKey, request }: { fundraiserId: number; number: number; personId: number; apiKey: string; request: { url: string; body: Record<string, string> } }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('SET SESSION FOREIGN_KEY_CHECKS = 0');
+      await connection.query('START TRANSACTION');
+      await connection.query('INSERT INTO paddlenum_pn (pn_fr_ID, pn_Num, pn_per_ID) VALUES (?, ?, ?)', [fundraiserId, number, personId]);
+      let done = false;
+      const response = postFundraiserForm(request.url, apiKey, request.body).finally(() => {
+        done = true;
+      });
+      const waited = await waitForPaddleWriters(connection, 1, () => done);
+      await connection.query('COMMIT');
+      return { waited, ...(await response) };
     } finally {
       await closeDbConnection(connection);
     }

@@ -195,12 +195,12 @@ $app->post('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reque
 
     $_SESSION['iCurrentFundraiser'] = $fundraiserId;
 
-    $con = Propel::getWriteConnection('default');
-    return $con->transaction(function () use ($fundraiserId, $body, $response, $con, $paddleId): Response {
+    $iNum = (int) InputUtils::sanitizeText($body['Num'] ?? '0');
+    $con  = Propel::getWriteConnection('default');
+    $save = function () use ($fundraiserId, $body, $response, $con, $paddleId, $iNum): Response {
         if (!FundRaiserService::lockForPaddleChange($fundraiserId, $con)) {
             return $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/')->withStatus(302);
         }
-        $iNum   = (int) InputUtils::sanitizeText($body['Num'] ?? '0');
         $iPerID = (int) InputUtils::sanitizeText($body['PerID'] ?? '0');
 
         // An unassigned paddle can be reserved before its buyer is known.
@@ -339,7 +339,20 @@ $app->post('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reque
             'statement' => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/reports/statement?paddleId=' . $paddleId)->withStatus(302),
             default     => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers')->withStatus(302),
         };
-    });
+    };
+
+    try {
+        return $con->transaction($save);
+    } catch (\Throwable $error) {
+        if (!FundRaiserService::isPaddleNumberConflict($error)) {
+            throw $error;
+        }
+        FlashService::set(sprintf(gettext('Buyer number %d is already taken in this fundraiser.'), $iNum), 'danger');
+
+        return $response
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : ''))
+            ->withStatus(302);
+    }
 });
 
 // POST /fundraiser/{fundraiserId}/paddle-numbers/{paddleId}/delete — delete a paddle number

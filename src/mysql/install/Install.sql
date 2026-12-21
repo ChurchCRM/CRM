@@ -913,6 +913,7 @@ CREATE TABLE `paddlenum_pn` (
   `pn_Num` mediumint(9) unsigned,
   `pn_per_ID` mediumint(9) unsigned DEFAULT NULL,
   PRIMARY KEY  (`pn_ID`),
+  UNIQUE KEY `paddlenum_pn_fr_num_uidx` (`pn_fr_ID`, `pn_Num`),
   KEY `paddlenum_pn_pn_fr_ID_idx` (`pn_fr_ID`),
   KEY `paddlenum_pn_pn_per_ID_idx` (`pn_per_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci AUTO_INCREMENT=1 ;
