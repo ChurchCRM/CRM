@@ -55,7 +55,9 @@ $app->post('/{fundraiserId}/donors', function (Request $request, Response $respo
     // Get all people listed as donors for this fundraiser
     $donorIds = [];
     foreach (DonatedItemQuery::create()->filterByFrId($fundraiserId)->orderByDonorId()->find() as $donatedItem) {
-        $donorIds[] = $donatedItem->getDonorId();
+        if ($donatedItem->getDonorId() !== null) {
+            $donorIds[] = $donatedItem->getDonorId();
+        }
     }
 
     // Donors that no longer exist as a person record are skipped (mirrors the

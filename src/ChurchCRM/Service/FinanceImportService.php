@@ -167,10 +167,13 @@ final class FinanceImportService
             }
         }
 
-        $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'duplicates' => [], 'matches' => [], 'overridden' => [], 'included' => [], 'byFund' => [], 'byFiscalYear' => [], 'byYear' => []];
+        $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'invalidReasons' => [], 'duplicates' => [], 'matches' => [], 'overridden' => [], 'included' => [], 'byFund' => [], 'byFiscalYear' => [], 'byYear' => []];
         foreach ($records as $number => $record) {
             if (($record['skip'] ?? null) !== null) {
                 $result['skipped'][$number] = $record['skip'];
+                if ($record['skip'] === 'invalid') {
+                    $result['invalidReasons'][$number] = $record['error'];
+                }
                 continue;
             }
             $familyId = $matches[$number];
@@ -316,6 +319,7 @@ final class FinanceImportService
             'imported' => 0,
             'fundsCreated' => 0,
             'skipped' => $skipped,
+            'invalidReasons' => $preview['invalidReasons'] ?? [],
             'byFund' => [],
             'byFiscalYear' => [],
             'byYear' => [],
@@ -363,6 +367,7 @@ final class FinanceImportService
             'duplicateCheck' => $reasons['duplicateCheck'] ?? 0,
             'refundGift' => $reasons['refund'] ?? 0,
             'zeroGift' => $reasons['zero'] ?? 0,
+            'invalidRow' => $reasons['invalid'] ?? 0,
         ];
         $overridden = array_count_values(array_merge([], ...array_values($result['overridden'])));
         $report['notes'] = [

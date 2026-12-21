@@ -9,7 +9,11 @@
      data-save-url="{{ url('/api/portal/walk') }}"
      data-error-message="{{ gettext('Your progress was not saved. Try again.') }}">
     {{ csrf_field() }}
-    <div class="progress progress-sm card-progress">
+    {# In-flow, like the staff tour: Tabler's card-progress overlays the whole
+       card and relies on a :first-child mask to show only a top strip, but the
+       csrf field above makes this the second child, so the mask never matched
+       and the bar's fill painted a full-height slab over the card's content. #}
+    <div class="progress progress-sm rounded-0">
         <div class="progress-bar" data-first-walk-bar style="width: {{ ((walk.current + 1) / total * 100)|round }}%"></div>
     </div>
     <div class="card-header">

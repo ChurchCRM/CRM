@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Jinsi washirika walivyo",
   "Insights": "Maarifa",
   "Install ChurchCRM": "Sakinisha ChurchCRM",
-  "Installation Complete!": "Usakinishaji Umekamilika!",
   "Installation guide": "Mwongozo wa usakinishaji",
   "Integrity check failed": "Ukaguzi wa uadilifu umeshindwa",
   "Integrity check passed": "Ukaguzi wa uadilifu umefaulu",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Andika jina la familia ili kupata kitambulisho chake, au weka kitambulisho moja kwa moja. Weka “skip” ili kuacha rekodi.",
   "Unmatched Records": "Rekodi Zisizofananishwa",
   "Update Preview": "Sasisha Hakikisho",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Pakia faili ya CSV ya UTF-8 yenye hadi MB 4.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Pakia faili ya kusafirisha yenye vichwa vya safu wima. Utachagua safu wima za kutumia katika hatua inayofuata.",
   "Use Payment or Pledge as the record type.": "Tumia Malipo au Ahadi kama aina ya rekodi.",
   "Use Yes or No for tax deductibility.": "Tumia Ndiyo au Hapana kwa kukatwa kodi.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM haikuweza kusoma hifadhidata. Angalia jina la hifadhidata na ruhusa za mtumiaji kwa mwenyeji wako wa wavuti.",
   "ChurchCRM could not start": "ChurchCRM haikuweza kuanza",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM haikuweza kuanza. Kumbukumbu ya ChurchCRM ina maelezo.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM bado inasakinishwa. Pakia ukurasa huu tena baada ya dakika moja.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Anwani safi za wavuti (kuandika upya URL: mod_rewrite, nginx au LiteSpeed)",
   "Coming from ChurchInfo?": "Je, unatoka ChurchInfo?",
   "Configuration Error": "Hitilafu ya Usanidi",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Haiwezekani kufuta amana iliyofungwa",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Safu ya kwanza ina kichwa kimoja tu cha safu wima. Tenganisha safu wima kwa koma, nusukoma au vichupo, kisha pakia faili tena.",
   "Undeposited payments left out": "Malipo ambayo hayajawekwa kwenye amana yameachwa nje",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Tumia faili ya UTF-8 yenye rekodi hadi 5,000 na ukubwa wa MB 4 au chini yake. Koma, nusukoma na vichupo vinakubaliwa kama vitenganishi.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Panua tarehe za ripoti ili kujumuisha amana, au tumia tarehe za ripoti kwenye tarehe ya malipo ili kuijumuisha.",
     "other": "Panua tarehe za ripoti ili kujumuisha amana, au tumia tarehe za ripoti kwenye tarehe ya malipo ili kuijumuisha."
@@ -8036,5 +8032,24 @@
   "Same date, amount, and fund as CSV record %d.": "Tarehe, kiasi na mfuko sawa na rekodi ya CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Tarehe, kiasi na mfuko sawa na rekodi ambayo tayari iko katika ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Rekodi hizi zinalingana na rekodi iliyopo au ya awali kwa aina, familia, tarehe, kiasi na mfuko, au zinajirudia nambari ya hundi ambayo familia tayari imetumia.",
-  "They are skipped unless you select them and update the preview.": "Zinarukwa isipokuwa uzichague na kusasisha onyesho la awali."
+  "They are skipped unless you select them and update the preview.": "Zinarukwa isipokuwa uzichague na kusasisha onyesho la awali.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Kurejesha kumeshindikana: faili si nakala rudufu ya SQL. Hifadhidata haikubadilishwa.",
+  "No API key": "Hakuna ufunguo wa API",
+  "The full key is shown only once, when it is generated.": "Ufunguo kamili huonyeshwa mara moja tu, unapotengenezwa.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Tumia faili ya UTF-8 yenye rekodi zisizozidi 5,000 na ukubwa wa %s au chini ya hapo. Koma, nukta mkato na tab zinakubalika kama vitenganishi.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "Rekodi %d haiwezi kusomwa. Irekebishe kwenye faili na uipakie tena, au iruke na uendelee.",
+    "other": "Rekodi %d haziwezi kusomwa. Zirekebishe kwenye faili na uipakie tena, au ziruke na uendelee."
+  },
+  "Could not be read: %s": "Haikuweza kusomwa: %s",
+  "Rows that could not be read": "Safu ambazo hazikuweza kusomwa",
+  "Save the buyer number before entering purchases.": "Hifadhi nambari ya mnunuzi kabla ya kuingiza manunuzi.",
+  "Skip Unreadable Records": "Ruka Rekodi Zisizosomwa",
+  "These records cannot be read:": "Rekodi hizi haziwezi kusomwa:",
+  "This can take up to a minute.": "Hii inaweza kuchukua hadi dakika moja.",
+  "Finish setup creates the database tables. It may take a moment.": "Kumaliza usanidi huunda majedwali ya hifadhidata. Hii inaweza kuchukua muda mfupi.",
+  "ChurchCRM releases carry security and bug fixes.": "Matoleo ya ChurchCRM yana marekebisho ya usalama na hitilafu.",
+  "Email Admins About Updates": "Tuma Barua Pepe kwa Wasimamizi kuhusu Masasisho",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM yako inaendesha toleo %1$s. Toleo la sasa ni %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Toleo lako lilitolewa tarehe %1$s (siku %2$d zilizopita)."
 }

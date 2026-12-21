@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Hoe de gemeente is samengesteld",
   "Insights": "Inzichten",
   "Install ChurchCRM": "ChurchCRM installeren",
-  "Installation Complete!": "Installatie voltooid!",
   "Installation guide": "Installatiehandleiding",
   "Integrity check failed": "Integriteitscontrole mislukt",
   "Integrity check passed": "Integriteitscontrole geslaagd",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Typ een gezinsnaam om de ID ervan te vinden, of voer de ID rechtstreeks in. Voer “skip” in om een record over te slaan.",
   "Unmatched Records": "Niet-gekoppelde records",
   "Update Preview": "Voorbeeld bijwerken",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Upload een UTF-8 CSV-bestand van maximaal 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Upload een export met kolomkoppen. In de volgende stap kiest u welke kolommen u wilt gebruiken.",
   "Use Payment or Pledge as the record type.": "Gebruik Payment of Pledge als recordtype.",
   "Use Yes or No for tax deductibility.": "Gebruik Yes of No voor de fiscale aftrekbaarheid.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM kon de database niet lezen. Controleer de databasenaam en de gebruikersrechten bij uw webhost.",
   "ChurchCRM could not start": "ChurchCRM kon niet starten",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM kon niet starten. Het ChurchCRM-logboek bevat de details.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM wordt nog steeds geïnstalleerd. Laad deze pagina over een minuut opnieuw.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Schone webadressen (URL-herschrijving: mod_rewrite, nginx of LiteSpeed)",
   "Coming from ChurchInfo?": "Komt u van ChurchInfo?",
   "Configuration Error": "Configuratiefout",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Een gesloten storting kan niet worden verwijderd",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "De eerste rij heeft slechts één kolomkop. Scheid de kolommen met komma's, puntkomma's of tabs en upload het bestand vervolgens opnieuw.",
   "Undeposited payments left out": "Niet-gestorte betalingen weggelaten",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Gebruik een UTF-8-bestand met maximaal 5.000 records en een grootte van 4 MB of minder. Komma's, puntkomma's en tabs worden ondersteund als scheidingstekens.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Verbreed de rapportdatums om de storting op te nemen, of pas de rapportdatums toe op de betalingsdatum om deze op te nemen.",
     "other": "Verbreed de rapportdatums om de storting op te nemen, of pas de rapportdatums toe op de betalingsdatum om deze op te nemen."
@@ -8036,5 +8032,24 @@
   "Same date, amount, and fund as CSV record %d.": "Dezelfde datum, bedrag en fonds als CSV-record %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Dezelfde datum, bedrag en fonds als een record dat al in ChurchCRM staat.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Deze records komen overeen met een bestaand of eerder record op type, gezin, datum, bedrag en fonds, of herhalen een chequenummer dat het gezin al heeft gebruikt.",
-  "They are skipped unless you select them and update the preview.": "Ze worden overgeslagen, tenzij u ze selecteert en het voorbeeld bijwerkt."
+  "They are skipped unless you select them and update the preview.": "Ze worden overgeslagen, tenzij u ze selecteert en het voorbeeld bijwerkt.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Herstel mislukt: het bestand is geen SQL-back-up. De database is niet gewijzigd.",
+  "No API key": "Geen API-sleutel",
+  "The full key is shown only once, when it is generated.": "De volledige sleutel wordt slechts één keer getoond, wanneer deze wordt gegenereerd.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gebruik een UTF-8-bestand met maximaal 5.000 records en een grootte van %s of minder. Komma, puntkomma en tab worden ondersteund als scheidingstekens.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d record kan niet worden gelezen. Corrigeer het in het bestand en upload het opnieuw, of sla het over en ga verder.",
+    "other": "%d records kunnen niet worden gelezen. Corrigeer ze in het bestand en upload het opnieuw, of sla ze over en ga verder."
+  },
+  "Could not be read: %s": "Kon niet worden gelezen: %s",
+  "Rows that could not be read": "Rijen die niet konden worden gelezen",
+  "Save the buyer number before entering purchases.": "Sla het kopersnummer op voordat u aankopen invoert.",
+  "Skip Unreadable Records": "Onleesbare records overslaan",
+  "These records cannot be read:": "Deze records kunnen niet worden gelezen:",
+  "This can take up to a minute.": "Dit kan tot een minuut duren.",
+  "Finish setup creates the database tables. It may take a moment.": "Bij het voltooien van de installatie worden de databasetabellen aangemaakt. Dit kan even duren.",
+  "ChurchCRM releases carry security and bug fixes.": "ChurchCRM-releases bevatten beveiligings- en bugfixes.",
+  "Email Admins About Updates": "Beheerders e-mailen over updates",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Uw ChurchCRM draait versie %1$s. De huidige release is %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Uw versie is uitgebracht op %1$s (%2$d dagen geleden)."
 }

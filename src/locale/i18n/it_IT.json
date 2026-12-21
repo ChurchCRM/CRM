@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Composizione della congregazione",
   "Insights": "Approfondimenti",
   "Install ChurchCRM": "Installa ChurchCRM",
-  "Installation Complete!": "Installazione completata!",
   "Installation guide": "Guida all'installazione",
   "Integrity check failed": "Controllo di integrità non riuscito",
   "Integrity check passed": "Controllo di integrità superato",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Digita un nome di famiglia per trovarne l'ID, oppure inserisci direttamente l'ID. Inserisci “skip” per escludere un record.",
   "Unmatched Records": "Record senza abbinamento",
   "Update Preview": "Aggiorna anteprima",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Carica un file CSV UTF-8 fino a 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Carica un'esportazione con intestazioni di colonna. Sceglierai quali colonne usare nel passaggio successivo.",
   "Use Payment or Pledge as the record type.": "Usa Payment o Pledge come tipo di record.",
   "Use Yes or No for tax deductibility.": "Usa Yes o No per la deducibilità fiscale.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM non è riuscito a leggere il database. Verifica il nome del database e le autorizzazioni utente con il tuo provider di hosting.",
   "ChurchCRM could not start": "ChurchCRM non è riuscito ad avviarsi",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM non è riuscito ad avviarsi. Il registro di ChurchCRM contiene i dettagli.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM è ancora in fase di installazione. Ricarica questa pagina tra un minuto.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Indirizzi web puliti (riscrittura URL: mod_rewrite, nginx o LiteSpeed)",
   "Coming from ChurchInfo?": "Provieni da ChurchInfo?",
   "Configuration Error": "Errore di configurazione",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Impossibile eliminare un deposito chiuso",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "La prima riga ha una sola intestazione di colonna. Separa le colonne con virgole, punti e virgola o tabulazioni, quindi carica di nuovo il file.",
   "Undeposited payments left out": "Pagamenti non depositati esclusi",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Usa un file UTF-8 con un massimo di 5.000 record e una dimensione di 4 MB o inferiore. Virgole, punti e virgola e tabulazioni sono supportati come delimitatori.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Amplia le date del report per includere il deposito, oppure applica le date del report alla data di pagamento per includerlo.",
     "other": "Amplia le date del report per includere il deposito, oppure applica le date del report alla data di pagamento per includerlo."
@@ -8036,5 +8032,24 @@
   "Same date, amount, and fund as CSV record %d.": "Stessa data, importo e fondo del record CSV %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Stessa data, importo e fondo di un record già presente in ChurchCRM.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Questi record corrispondono a un record esistente o precedente per tipo, famiglia, data, importo e fondo, oppure ripetono un numero di assegno che la famiglia ha già utilizzato.",
-  "They are skipped unless you select them and update the preview.": "Vengono saltati a meno che tu non li selezioni e aggiorni l'anteprima."
+  "They are skipped unless you select them and update the preview.": "Vengono saltati a meno che tu non li selezioni e aggiorni l'anteprima.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Ripristino non riuscito: il file non è un backup SQL. Il database non è stato modificato.",
+  "No API key": "Nessuna chiave API",
+  "The full key is shown only once, when it is generated.": "La chiave completa viene mostrata una sola volta, al momento della generazione.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Utilizzare un file UTF-8 con al massimo 5.000 record e una dimensione di %s o inferiore. Come delimitatori sono supportati virgola, punto e virgola e tabulazione.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d record non può essere letto. Correggerlo nel file e caricarlo di nuovo, oppure saltarlo e continuare.",
+    "other": "%d record non possono essere letti. Correggerli nel file e caricarlo di nuovo, oppure saltarli e continuare."
+  },
+  "Could not be read: %s": "Impossibile leggere: %s",
+  "Rows that could not be read": "Righe che non è stato possibile leggere",
+  "Save the buyer number before entering purchases.": "Salvare il numero dell'acquirente prima di inserire gli acquisti.",
+  "Skip Unreadable Records": "Salta record illeggibili",
+  "These records cannot be read:": "Questi record non possono essere letti:",
+  "This can take up to a minute.": "L'operazione può richiedere fino a un minuto.",
+  "Finish setup creates the database tables. It may take a moment.": "Il completamento dell'installazione crea le tabelle del database. L'operazione potrebbe richiedere un momento.",
+  "ChurchCRM releases carry security and bug fixes.": "Le versioni di ChurchCRM includono correzioni di sicurezza e dei bug.",
+  "Email Admins About Updates": "Invia email agli amministratori sugli aggiornamenti",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Il tuo ChurchCRM utilizza la versione %1$s. La versione attuale è %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "La tua versione è stata rilasciata il %1$s (%2$d giorni fa)."
 }

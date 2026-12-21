@@ -230,6 +230,9 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
                 'date' => DateTimeUtils::datePickerJsFormat(),
                 'currencySymbol' => SystemConfig::getValue('sCurrencySymbol'),
                 'currencyPosition' => SystemConfig::getValue('sCurrencyPosition'),
+                // Display separators come from the currency settings, as in CurrencyFormatter.
+                'currencyThousandsSeparator' => (string) SystemConfig::getValue('sThousandsSeparator'),
+                'currencyDecimalSeparator' => (string) SystemConfig::getValue('sDecimalSeparator'),
                 // Save parses money with localeconv (CustomFieldUtils::parseMoney), not the currency display separators.
                 'thousandsSeparator' => (string) ($moneyLocale['mon_thousands_sep'] ?? ''),
                 'decimalPoint' => (string) ($moneyLocale['mon_decimal_point'] ?? '.'),

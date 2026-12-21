@@ -6526,7 +6526,6 @@
   "How the congregation is made up": "Paano binubuo ang kongregasyon",
   "Insights": "Mga Insight",
   "Install ChurchCRM": "I-install ang ChurchCRM",
-  "Installation Complete!": "Kumpleto na ang Pag-install!",
   "Installation guide": "Gabay sa pag-install",
   "Integrity check failed": "Nabigo ang integrity check",
   "Integrity check passed": "Pumasa ang integrity check",
@@ -6938,7 +6937,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Mag-type ng pangalan ng pamilya upang hanapin ang ID nito, o ilagay nang direkta ang ID. Ilagay ang “skip” upang iwan ang isang rekord.",
   "Unmatched Records": "Mga Hindi Tumugmang Rekord",
   "Update Preview": "I-update ang Preview",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Mag-upload ng UTF-8 CSV file na hanggang 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Mag-upload ng export na may mga heading ng column. Pipiliin mo kung aling mga column ang gagamitin sa susunod na hakbang.",
   "Use Payment or Pledge as the record type.": "Gamitin ang Pagbabayad o Pangako bilang uri ng rekord.",
   "Use Yes or No for tax deductibility.": "Gamitin ang Oo o Hindi para sa maaaring ibawas sa buwis.",
@@ -7735,7 +7733,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "Hindi mabasa ng ChurchCRM ang database. Suriin ang pangalan ng database at mga pahintulot ng user sa iyong web host.",
   "ChurchCRM could not start": "Hindi makapagsimula ang ChurchCRM",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "Hindi makapagsimula ang ChurchCRM. Nasa log ng ChurchCRM ang mga detalye.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "Ini-install pa rin ang ChurchCRM. I-reload ang pahinang ito pagkalipas ng isang minuto.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Malinis na web address (pag-rewrite ng URL: mod_rewrite, nginx o LiteSpeed)",
   "Coming from ChurchInfo?": "Galing ka ba sa ChurchInfo?",
   "Configuration Error": "Error sa Configuration",
@@ -7837,7 +7834,6 @@
   "Cannot delete a closed deposit": "Hindi maaaring burahin ang isang saradong deposito",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Ang unang hanay ay may isang pamagat ng hanay lamang. Paghiwalayin ang mga hanay gamit ang mga kuwit, tuldok-kuwit o tab, pagkatapos ay i-upload muli ang file.",
   "Undeposited payments left out": "Mga bayad na hindi pa nadeposito, hindi isinama",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Gumamit ng UTF-8 na file na may hanggang 5,000 tala at laki na 4 MB o mas mababa. Sinusuportahan ang mga kuwit, tuldok-kuwit at tab bilang mga panghiwalay.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Palawakin ang mga petsa ng ulat upang maisama ang deposito, o ilapat ang mga petsa ng ulat sa petsa ng bayad upang maisama ito.",
     "other": "Palawakin ang mga petsa ng ulat upang maisama ang deposito, o ilapat ang mga petsa ng ulat sa petsa ng bayad upang maisama ito."
@@ -8036,5 +8032,24 @@
   "Same date, amount, and fund as CSV record %d.": "Parehong petsa, halaga, at pondo gaya ng CSV record %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Parehong petsa, halaga, at pondo gaya ng record na nasa ChurchCRM na.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Ang mga record na ito ay tumutugma sa isang umiiral o naunang record ayon sa uri, pamilya, petsa, halaga, at pondo, o inuulit ang numero ng tseke na nagamit na ng pamilya.",
-  "They are skipped unless you select them and update the preview.": "Nilalaktawan ang mga ito maliban kung pipiliin mo sila at ia-update ang preview."
+  "They are skipped unless you select them and update the preview.": "Nilalaktawan ang mga ito maliban kung pipiliin mo sila at ia-update ang preview.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Nabigo ang pag-restore: ang file ay hindi isang SQL backup. Hindi nabago ang database.",
+  "No API key": "Walang API key",
+  "The full key is shown only once, when it is generated.": "Ang buong key ay ipinapakita nang isang beses lamang, kapag ito ay nabuo.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Gumamit ng UTF-8 na file na may hanggang 5,000 tala at laki na %s o mas maliit. Sinusuportahan ang kuwit, tuldok-kuwit at tab bilang mga delimiter.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "Hindi mabasa ang %d tala. Ayusin ito sa file at i-upload itong muli, o laktawan ito at magpatuloy.",
+    "other": "Hindi mabasa ang %d tala. Ayusin ang mga ito sa file at i-upload itong muli, o laktawan ang mga ito at magpatuloy."
+  },
+  "Could not be read: %s": "Hindi mabasa: %s",
+  "Rows that could not be read": "Mga row na hindi mabasa",
+  "Save the buyer number before entering purchases.": "I-save ang numero ng mamimili bago maglagay ng mga binili.",
+  "Skip Unreadable Records": "Laktawan ang mga Hindi Mabasang Tala",
+  "These records cannot be read:": "Hindi mabasa ang mga talang ito:",
+  "This can take up to a minute.": "Maaaring tumagal ito ng hanggang isang minuto.",
+  "Finish setup creates the database tables. It may take a moment.": "Ang pagtatapos ng setup ay lilikha ng mga talahanayan ng database. Maaaring tumagal ito ng ilang sandali.",
+  "ChurchCRM releases carry security and bug fixes.": "Ang mga release ng ChurchCRM ay may mga pag-aayos sa seguridad at bug.",
+  "Email Admins About Updates": "Mag-email sa mga Administrator Tungkol sa mga Update",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Gumagamit ang iyong ChurchCRM ng bersyon %1$s. Ang kasalukuyang release ay %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Inilabas ang iyong bersyon noong %1$s (%2$d araw na ang nakalipas)."
 }

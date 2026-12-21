@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:29+0000\n"
+"POT-Creation-Date: 2026-12-21 06:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -378,6 +378,12 @@ msgstr ""
 #, php-format
 msgid "%d receipt"
 msgid_plural "%d receipts"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue."
+msgid_plural "%d records cannot be read. Fix them in the file and upload it again, or skip them and continue."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -4278,7 +4284,7 @@ msgstr ""
 msgid "ChurchCRM is getting ready"
 msgstr ""
 
-msgid "ChurchCRM is still being installed. Reload this page in a minute."
+msgid "ChurchCRM releases carry security and bug fixes."
 msgstr ""
 
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
@@ -4878,6 +4884,10 @@ msgid "Could not approve the selected registrations"
 msgstr ""
 
 msgid "Could not approve this family"
+msgstr ""
+
+#, php-format
+msgid "Could not be read: %s"
 msgstr ""
 
 msgid "Could not build the preview."
@@ -6477,6 +6487,9 @@ msgid "Email Address"
 msgstr ""
 
 msgid "Email Addresses"
+msgstr ""
+
+msgid "Email Admins About Updates"
 msgstr ""
 
 msgid "Email All"
@@ -8406,6 +8419,9 @@ msgstr ""
 msgid "Finish setup"
 msgstr ""
 
+msgid "Finish setup creates the database tables. It may take a moment."
+msgstr ""
+
 #, php-format
 msgid "Finished %s, so the yearly promotion cleared the grade"
 msgstr ""
@@ -10222,9 +10238,6 @@ msgid "Install source and container engine"
 msgstr ""
 
 msgid "Install stable {{version}}"
-msgstr ""
-
-msgid "Installation Complete!"
 msgstr ""
 
 msgid "Installation ID"
@@ -12707,6 +12720,9 @@ msgstr ""
 
 #, php-format
 msgid "No %s fundraisers found."
+msgstr ""
+
+msgid "No API key"
 msgstr ""
 
 msgid "No Anniversaries"
@@ -16610,6 +16626,9 @@ msgstr ""
 msgid "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed."
 msgstr ""
 
+msgid "Restore failed: the file is not a SQL backup. The database was not changed."
+msgstr ""
+
 msgid "Restore from a backup file. Erases existing data."
 msgstr ""
 
@@ -16837,6 +16856,9 @@ msgid "Rows per page"
 msgstr ""
 
 msgid "Rows shown per page in every table and dashboard card. Takes effect on next page load."
+msgstr ""
+
+msgid "Rows that could not be read"
 msgstr ""
 
 msgid "Rows that matched more than one person in ChurchCRM"
@@ -17124,6 +17146,9 @@ msgid "Save changes to this category name"
 msgstr ""
 
 msgid "Save failed"
+msgstr ""
+
+msgid "Save the buyer number before entering purchases."
 msgstr ""
 
 msgid "Save the file and refresh this page"
@@ -18342,6 +18367,9 @@ msgid "Skip"
 msgstr ""
 
 msgid "Skip & Check Out"
+msgstr ""
+
+msgid "Skip Unreadable Records"
 msgstr ""
 
 msgid "Skip records with incomplete mail address"
@@ -19784,6 +19812,9 @@ msgstr ""
 msgid "The full commitment must not exceed 999999.99 per fund and amounts must use at most two decimal places."
 msgstr ""
 
+msgid "The full key is shown only once, when it is generated."
+msgstr ""
+
 msgid "The geocoding service did not answer — try again later"
 msgstr ""
 
@@ -20574,6 +20605,9 @@ msgstr ""
 msgid "These records can't be merged"
 msgstr ""
 
+msgid "These records cannot be read:"
+msgstr ""
+
 msgid "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used."
 msgstr ""
 
@@ -20702,6 +20736,9 @@ msgid "This browser cannot make passkeys."
 msgstr ""
 
 msgid "This calendar link is invalid or has been revoked. Ask the church for a current link."
+msgstr ""
+
+msgid "This can take up to a minute."
 msgstr ""
 
 msgid "This copy of ChurchCRM does not include the release file check. You can continue."
@@ -22089,9 +22126,6 @@ msgstr ""
 msgid "Upload a PNG or JPEG signature image."
 msgstr ""
 
-msgid "Upload a UTF-8 CSV file up to 4 MB."
-msgstr ""
-
 msgid "Upload a receipt register export (.zip)."
 msgstr ""
 
@@ -22164,7 +22198,8 @@ msgstr ""
 msgid "Use a CSV with at most 5,000 records per import."
 msgstr ""
 
-msgid "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported."
+#, php-format
+msgid "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported."
 msgstr ""
 
 msgid "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file."
@@ -23626,6 +23661,10 @@ msgstr ""
 msgid "Your ChurchCRM installation is clean. All files on the server match the official release."
 msgstr ""
 
+#, php-format
+msgid "Your ChurchCRM is running version %1$s. The current release is %2$s."
+msgstr ""
+
 msgid "Your ChurchCRM password has been changed"
 msgstr ""
 
@@ -23824,6 +23863,10 @@ msgstr ""
 
 #, php-format
 msgid "Your teams: %s"
+msgstr ""
+
+#, php-format
+msgid "Your version was released on %1$s (%2$d days ago)."
 msgstr ""
 
 msgid "Your web host needs to fix something"

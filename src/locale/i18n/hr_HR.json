@@ -6561,7 +6561,6 @@
   "How the congregation is made up": "Sastav zajednice",
   "Insights": "Uvidi",
   "Install ChurchCRM": "Instaliraj ChurchCRM",
-  "Installation Complete!": "Instalacija dovršena!",
   "Installation guide": "Vodič za instalaciju",
   "Integrity check failed": "Provjera integriteta nije uspjela",
   "Integrity check passed": "Provjera integriteta prošla",
@@ -6973,7 +6972,6 @@
   "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": "Upišite naziv obitelji da biste pronašli njezin ID ili ID unesite izravno. Upišite „skip” da biste izostavili zapis.",
   "Unmatched Records": "Neupareni zapisi",
   "Update Preview": "Ažuriraj pregled",
-  "Upload a UTF-8 CSV file up to 4 MB.": "Učitajte CSV datoteku u kodiranju UTF-8 veličine do 4 MB.",
   "Upload an export with column headings. You will choose which columns to use in the next step.": "Učitajte izvoz sa zaglavljima stupaca. U sljedećem koraku odabrat ćete koje stupce koristiti.",
   "Use Payment or Pledge as the record type.": "Kao vrstu zapisa koristite Plaćanje ili Zavjet.",
   "Use Yes or No for tax deductibility.": "Za odbitak od poreza koristite Da ili Ne.",
@@ -7775,7 +7773,6 @@
   "ChurchCRM could not read the database. Check the database name and user permissions with your web host.": "ChurchCRM nije mogao pročitati bazu podataka. Provjerite naziv baze podataka i korisnička dopuštenja kod svog pružatelja hostinga.",
   "ChurchCRM could not start": "ChurchCRM se nije mogao pokrenuti",
   "ChurchCRM could not start. The ChurchCRM log has the details.": "ChurchCRM se nije mogao pokrenuti. Pojedinosti se nalaze u zapisniku ChurchCRM.",
-  "ChurchCRM is still being installed. Reload this page in a minute.": "ChurchCRM se još uvijek instalira. Ponovno učitajte ovu stranicu za minutu.",
   "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)": "Čiste web adrese (prepisivanje URL-ova: mod_rewrite, nginx ili LiteSpeed)",
   "Coming from ChurchInfo?": "Dolazite li iz ChurchInfo?",
   "Configuration Error": "Pogreška konfiguracije",
@@ -7879,7 +7876,6 @@
   "Cannot delete a closed deposit": "Zatvoreni polog nije moguće izbrisati",
   "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Prvi redak ima samo jedan naslov stupca. Odvojite stupce zarezima, točka-zarezima ili tabulatorima, a zatim ponovno prenesite datoteku.",
   "Undeposited payments left out": "Nepoložene uplate izostavljene",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Upotrijebite UTF-8 datoteku s najviše 5.000 zapisa i veličinom od 4 MB ili manje. Zarezi, točka-zarezi i tabulatori podržani su kao razdjelnici.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "few": "Proširite datume izvještaja kako biste uključili polog ili primijenite datume izvještaja na datum plaćanja da biste ga uključili.",
     "one": "Proširite datume izvještaja kako biste uključili polog ili primijenite datume izvještaja na datum plaćanja da biste ga uključili.",
@@ -8080,5 +8076,25 @@
   "Same date, amount, and fund as CSV record %d.": "Isti datum, iznos i fond kao CSV zapis %d.",
   "Same date, amount, and fund as a record already in ChurchCRM.": "Isti datum, iznos i fond kao zapis koji je već u ChurchCRM-u.",
   "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.": "Ovi zapisi podudaraju se s postojećim ili ranijim zapisom po vrsti, obitelji, datumu, iznosu i fondu ili ponavljaju broj čeka koji je obitelj već koristila.",
-  "They are skipped unless you select them and update the preview.": "Preskaču se ako ih ne odaberete i ne ažurirate pregled."
+  "They are skipped unless you select them and update the preview.": "Preskaču se ako ih ne odaberete i ne ažurirate pregled.",
+  "Restore failed: the file is not a SQL backup. The database was not changed.": "Obnavljanje nije uspjelo: datoteka nije SQL sigurnosna kopija. Baza podataka nije promijenjena.",
+  "No API key": "Nema API ključa",
+  "The full key is shown only once, when it is generated.": "Puni ključ prikazuje se samo jednom, prilikom generiranja.",
+  "Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.": "Koristite UTF-8 datoteku s najviše 5.000 zapisa i veličinom od %s ili manjom. Zarez, točka-zarez i tabulator podržani su kao razdjelnici.",
+  "%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.": {
+    "one": "%d zapis nije moguće pročitati. Ispravite ga u datoteci i ponovno je prenesite, ili ga preskočite i nastavite.",
+    "few": "%d zapisa nije moguće pročitati. Ispravite ih u datoteci i ponovno je prenesite, ili ih preskočite i nastavite.",
+    "other": "%d zapisa nije moguće pročitati. Ispravite ih u datoteci i ponovno je prenesite, ili ih preskočite i nastavite."
+  },
+  "Could not be read: %s": "Nije moguće pročitati: %s",
+  "Rows that could not be read": "Retci koji se nisu mogli pročitati",
+  "Save the buyer number before entering purchases.": "Spremite broj kupca prije unosa kupnji.",
+  "Skip Unreadable Records": "Preskoči nečitljive zapise",
+  "These records cannot be read:": "Ove zapise nije moguće pročitati:",
+  "This can take up to a minute.": "To može potrajati do minute.",
+  "Finish setup creates the database tables. It may take a moment.": "Dovršetak postavljanja stvara tablice baze podataka. To može potrajati trenutak.",
+  "ChurchCRM releases carry security and bug fixes.": "Izdanja ChurchCRM-a sadrže sigurnosne ispravke i ispravke pogrešaka.",
+  "Email Admins About Updates": "Pošalji administratorima e-poštu o ažuriranjima",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Vaš ChurchCRM koristi verziju %1$s. Trenutno izdanje je %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Vaša je verzija objavljena %1$s (prije %2$d dana)."
 }
