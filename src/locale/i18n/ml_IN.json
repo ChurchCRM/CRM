@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "വാങ്ങലുകൾ നൽകുന്നതിന് മുമ്പ് വാങ്ങുന്നയാളുടെ നമ്പർ സംരക്ഷിക്കുക.",
   "Skip Unreadable Records": "വായിക്കാൻ കഴിയാത്ത റെക്കോർഡുകൾ ഒഴിവാക്കുക",
   "These records cannot be read:": "ഈ റെക്കോർഡുകൾ വായിക്കാൻ കഴിയില്ല:",
-  "This can take up to a minute.": "ഇതിന് ഒരു മിനിറ്റ് വരെ എടുത്തേക്കാം."
+  "This can take up to a minute.": "ഇതിന് ഒരു മിനിറ്റ് വരെ എടുത്തേക്കാം.",
+  "Finish setup creates the database tables. It may take a moment.": "സജ്ജീകരണം പൂർത്തിയാക്കുന്നത് ഡാറ്റാബേസ് പട്ടികകൾ സൃഷ്ടിക്കുന്നു. ഇതിന് ഒരു നിമിഷം എടുത്തേക്കാം."
 }

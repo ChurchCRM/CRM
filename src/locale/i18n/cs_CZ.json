@@ -8091,5 +8091,6 @@
   "Save the buyer number before entering purchases.": "Před zadáním nákupů uložte číslo kupujícího.",
   "Skip Unreadable Records": "Přeskočit nečitelné záznamy",
   "These records cannot be read:": "Tyto záznamy nelze přečíst:",
-  "This can take up to a minute.": "Může to trvat až minutu."
+  "This can take up to a minute.": "Může to trvat až minutu.",
+  "Finish setup creates the database tables. It may take a moment.": "Dokončení nastavení vytvoří tabulky databáze. Může to chvíli trvat."
 }

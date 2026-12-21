@@ -8001,5 +8001,6 @@
   "Save the buyer number before entering purchases.": "Simpan nomor pembeli sebelum memasukkan pembelian.",
   "Skip Unreadable Records": "Lewati Catatan yang Tidak Dapat Dibaca",
   "These records cannot be read:": "Catatan ini tidak dapat dibaca:",
-  "This can take up to a minute.": "Ini dapat memakan waktu hingga satu menit."
+  "This can take up to a minute.": "Ini dapat memakan waktu hingga satu menit.",
+  "Finish setup creates the database tables. It may take a moment.": "Menyelesaikan penyiapan akan membuat tabel database. Ini mungkin memerlukan waktu sejenak."
 }

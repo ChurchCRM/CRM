@@ -8226,5 +8226,6 @@
   "Save the buyer number before entering purchases.": "احفظ رقم المشتري قبل إدخال المشتريات.",
   "Skip Unreadable Records": "تخطي السجلات غير القابلة للقراءة",
   "These records cannot be read:": "لا يمكن قراءة هذه السجلات:",
-  "This can take up to a minute.": "قد يستغرق هذا ما يصل إلى دقيقة."
+  "This can take up to a minute.": "قد يستغرق هذا ما يصل إلى دقيقة.",
+  "Finish setup creates the database tables. It may take a moment.": "إنهاء الإعداد ينشئ جداول قاعدة البيانات. قد يستغرق ذلك لحظة."
 }

@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "Salvestage ostja number enne ostude sisestamist.",
   "Skip Unreadable Records": "Jäta loetamatud kirjed vahele",
   "These records cannot be read:": "Neid kirjeid ei saa lugeda:",
-  "This can take up to a minute.": "See võib võtta kuni minuti."
+  "This can take up to a minute.": "See võib võtta kuni minuti.",
+  "Finish setup creates the database tables. It may take a moment.": "Seadistuse lõpetamine loob andmebaasi tabelid. See võib võtta hetke."
 }

@@ -8001,5 +8001,6 @@
   "Save the buyer number before entering purchases.": "บันทึกหมายเลขผู้ซื้อก่อนป้อนรายการซื้อ",
   "Skip Unreadable Records": "ข้ามรายการที่อ่านไม่ได้",
   "These records cannot be read:": "รายการเหล่านี้ไม่สามารถอ่านได้:",
-  "This can take up to a minute.": "อาจใช้เวลาถึงหนึ่งนาที"
+  "This can take up to a minute.": "อาจใช้เวลาถึงหนึ่งนาที",
+  "Finish setup creates the database tables. It may take a moment.": "การตั้งค่าให้เสร็จสิ้นจะสร้างตารางฐานข้อมูล อาจใช้เวลาสักครู่"
 }

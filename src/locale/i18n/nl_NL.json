@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "Sla het kopersnummer op voordat u aankopen invoert.",
   "Skip Unreadable Records": "Onleesbare records overslaan",
   "These records cannot be read:": "Deze records kunnen niet worden gelezen:",
-  "This can take up to a minute.": "Dit kan tot een minuut duren."
+  "This can take up to a minute.": "Dit kan tot een minuut duren.",
+  "Finish setup creates the database tables. It may take a moment.": "Bij het voltooien van de installatie worden de databasetabellen aangemaakt. Dit kan even duren."
 }

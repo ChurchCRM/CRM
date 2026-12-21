@@ -8001,5 +8001,6 @@
   "Save the buyer number before entering purchases.": "구매를 입력하기 전에 구매자 번호를 저장하세요.",
   "Skip Unreadable Records": "읽을 수 없는 레코드 건너뛰기",
   "These records cannot be read:": "다음 레코드는 읽을 수 없습니다:",
-  "This can take up to a minute.": "최대 1분까지 걸릴 수 있습니다."
+  "This can take up to a minute.": "최대 1분까지 걸릴 수 있습니다.",
+  "Finish setup creates the database tables. It may take a moment.": "설정을 완료하면 데이터베이스 테이블이 생성됩니다. 잠시 시간이 걸릴 수 있습니다."
 }

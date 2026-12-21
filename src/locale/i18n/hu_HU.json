@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "A vásárlások rögzítése előtt mentse a vásárló számát.",
   "Skip Unreadable Records": "Olvashatatlan rekordok kihagyása",
   "These records cannot be read:": "Ezek a rekordok nem olvashatók:",
-  "This can take up to a minute.": "Ez akár egy percig is eltarthat."
+  "This can take up to a minute.": "Ez akár egy percig is eltarthat.",
+  "Finish setup creates the database tables. It may take a moment.": "A telepítés befejezése létrehozza az adatbázis tábláit. Ez eltarthat egy pillanatig."
 }
