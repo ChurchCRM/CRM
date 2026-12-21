@@ -8092,5 +8092,9 @@
   "Skip Unreadable Records": "Omite înregistrările ilizibile",
   "These records cannot be read:": "Aceste înregistrări nu pot fi citite:",
   "This can take up to a minute.": "Acest lucru poate dura până la un minut.",
-  "Finish setup creates the database tables. It may take a moment.": "Finalizarea configurării creează tabelele bazei de date. Acest lucru poate dura un moment."
+  "Finish setup creates the database tables. It may take a moment.": "Finalizarea configurării creează tabelele bazei de date. Acest lucru poate dura un moment.",
+  "ChurchCRM releases carry security and bug fixes.": "Versiunile ChurchCRM includ remedieri de securitate și de erori.",
+  "Email Admins About Updates": "Trimite e-mail administratorilor despre actualizări",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM-ul dvs. rulează versiunea %1$s. Versiunea curentă este %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Versiunea dvs. a fost lansată la %1$s (acum %2$d zile)."
 }

@@ -8227,5 +8227,9 @@
   "Skip Unreadable Records": "تخطي السجلات غير القابلة للقراءة",
   "These records cannot be read:": "لا يمكن قراءة هذه السجلات:",
   "This can take up to a minute.": "قد يستغرق هذا ما يصل إلى دقيقة.",
-  "Finish setup creates the database tables. It may take a moment.": "إنهاء الإعداد ينشئ جداول قاعدة البيانات. قد يستغرق ذلك لحظة."
+  "Finish setup creates the database tables. It may take a moment.": "إنهاء الإعداد ينشئ جداول قاعدة البيانات. قد يستغرق ذلك لحظة.",
+  "ChurchCRM releases carry security and bug fixes.": "تحتوي إصدارات ChurchCRM على إصلاحات أمنية وإصلاحات للأخطاء.",
+  "Email Admins About Updates": "إرسال بريد إلكتروني إلى المسؤولين حول التحديثات",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "يعمل ChurchCRM لديك بالإصدار %1$s. الإصدار الحالي هو %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "تم إصدار نسختك في %1$s (منذ %2$d يومًا)."
 }
