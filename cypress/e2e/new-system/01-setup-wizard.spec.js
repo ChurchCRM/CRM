@@ -505,6 +505,42 @@ describe('01 - Setup Wizard', () => {
             cy.get('@setupPost.all').should('have.length', 1);
         });
 
+        it('hides changeme and shows host-password instructions when passwordConfiguredByHost is true', () => {
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: true,
+                isFreshInstall: true,
+                passwordConfiguredByHost: true,
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#setupModal').should('be.visible');
+            cy.get('#setup-success .setup-password-host').should('be.visible');
+            cy.get('#setup-success .setup-password-default').should('not.be.visible');
+            cy.get('#setup-password-warning').should('not.be.visible');
+        });
+
+        it('keeps changeme instructions when reconnecting to an existing database', () => {
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: true,
+                isFreshInstall: false,
+                passwordConfiguredByHost: false,
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#setupModal').should('be.visible');
+            cy.get('#setup-success .setup-password-default').should('be.visible').and('contain.text', 'changeme');
+            cy.get('#setup-success .setup-password-host').should('not.be.visible');
+            cy.get('#setup-password-warning').should('be.visible');
+        });
+
         it('tells the installer when the .htaccess rewrite rules could not be saved', () => {
             const htaccessWarning = 'ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file.';
             cy.intercept('POST', /\/setup\/?$/, {
