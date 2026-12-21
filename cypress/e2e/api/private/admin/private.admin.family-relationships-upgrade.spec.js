@@ -24,12 +24,31 @@ const runBlock = () => cy.task("db:upgradeBlock", BLOCK).its("error").should("be
 
 const relationships = (familyId) => cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}/relationships`, null, 200).its("body.relationships");
 
-const link = () => cy.makePrivateAdminAPICall("POST", `/api/family/${CHILD}/relationships`, { relatedFamilyId: PARENT, type: "parent" }, 201).its("body.id");
-
-const unlink = (id) => cy.makePrivateAdminAPICall("DELETE", `/api/family/${PARENT}/relationships/${id}`, null, 204);
-
 describe("The 7.9.1 upgrade creates the family relationships table on 7.9.0 databases", () => {
+    let created = [];
+
+    const link = () =>
+        cy
+            .makePrivateAdminAPICall("POST", `/api/family/${CHILD}/relationships`, { relatedFamilyId: PARENT, type: "parent" }, 201)
+            .its("body.id")
+            .then((id) => {
+                created.push(id);
+                return id;
+            });
+
+    const unlinkCreated = () => {
+        tableCount().then((n) => {
+            if (Number(n) === 1) {
+                created.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/family/${PARENT}/relationships/${id}`, null, [204, 404]));
+            }
+            created = [];
+        });
+    };
+
+    afterEach(unlinkCreated);
+
     after(() => {
+        unlinkCreated();
         tableCount().then((n) => {
             if (Number(n) === 0) {
                 runBlock();
@@ -46,8 +65,7 @@ describe("The 7.9.1 upgrade creates the family relationships table on 7.9.0 data
 
         tableCount().should("eq", 1);
         link().then((id) => {
-            relationships(CHILD).should("have.length", 1).its("0").should("include", { familyId: PARENT, type: "parent" });
-            unlink(id);
+            relationships(CHILD).should("have.length", 1).its("0").should("include", { id, familyId: PARENT, type: "parent" });
         });
     });
 
@@ -57,7 +75,6 @@ describe("The 7.9.1 upgrade creates the family relationships table on 7.9.0 data
 
             tableCount().should("eq", 1);
             relationships(PARENT).should("have.length", 1).its("0").should("include", { id, familyId: CHILD, type: "child" });
-            unlink(id);
         });
     });
 });
