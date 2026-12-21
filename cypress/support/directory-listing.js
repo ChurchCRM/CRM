@@ -32,16 +32,16 @@ export const createHousehold = (family, members) =>
             return cy.wrap(null).then(() => ({ familyId: body.family.id, ids }));
         });
 
-/** The family's details: a choice of them names the family, as the person page's dialog does. */
-const FAMILY_DETAILS = ["familyAddress", "familyHomePhone"];
+/** The household's details: a choice of them names the family, as the person page's dialog does. */
+const HOUSEHOLD_DETAILS = ["familyAddress", "familyHomePhone", "wedding"];
 
 /**
  * Sets a person's directory choice as staff do; the browser keeps its own session. A choice of the
- * family's details is sent with the person's current family unless it names one itself.
+ * family's details or wedding date is sent with the person's current family unless it names one itself.
  */
 export const setDirectoryChoice = (personId, choice) =>
     inOwnCookieJar(() => {
-        const namesFamily = "familyId" in choice || !FAMILY_DETAILS.some((field) => field in (choice.show ?? {}));
+        const namesFamily = "familyId" in choice || !HOUSEHOLD_DETAILS.some((field) => field in (choice.show ?? {}));
         const body = namesFamily
             ? cy.wrap(choice)
             : cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).then(({ body: person }) => ({ ...choice, familyId: Number(person.FamId) }));

@@ -353,13 +353,13 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
      *     path="/person/{personId}/directory",
      *     operationId="setPersonDirectoryListing",
      *     summary="Set whether a person is listed in the church directories (EditRecords role required)",
-     *     description="Staff set the person's directory choice on their behalf. It applies to the Member Portal directory and the printed, cart and group directories. Send only what changed: a setting left out keeps its current value, so a form opened before somebody else's change does not undo it, and a request with nothing in it answers with the current choice. A change writes a 'directory' timeline note naming the new state, together with the change or not at all; an unchanged choice writes nothing.",
+     *     description="Staff set the person's directory choice on their behalf. It applies to the Member Portal directory and the printed, cart and group directories. Send only what changed: a setting left out keeps its current value, so a form opened before somebody else's change does not undo it, and a request with nothing in it answers with the current choice. The request is merged into the choice as stored, read and written under row locks on the person and their family; the timeline note and the answer describe the choice written. A change writes a 'directory' timeline note naming the new state, together with the change or not at all; an unchanged choice writes nothing.",
      *     tags={"People"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer", example=42)),
      *     @OA\RequestBody(required=true, @OA\JsonContent(
      *         @OA\Property(property="listed", type="boolean", description="False leaves the person out of every directory; left out, the person stays as they are"),
-     *         @OA\Property(property="familyId", type="integer", example=7, description="The family whose addresses and home phone the form showed. Required when show carries familyAddress or familyHomePhone."),
+     *         @OA\Property(property="familyId", type="integer", example=7, description="The family whose addresses, home phone and wedding date the form showed. Required when show carries familyAddress, familyHomePhone or wedding."),
      *         @OA\Property(property="show", type="object", description="Details shown while listed (true) or hidden (false); one left out keeps its setting. A detail the person may not set is refused.",
      *             @OA\Property(property="familyAddress", type="boolean", description="The family's addresses; head of household only"),
      *             @OA\Property(property="familyHomePhone", type="boolean", description="The family's home phone; head of household only"),
@@ -385,10 +385,10 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
      *             @OA\Property(property="changed", type="boolean")
      *         )
      *     ),
-     *     @OA\Response(response=400, description="An unknown setting, a value that is not true or false, a familyId that is not a number, the family's addresses or home phone sent without familyId, or the wedding date for someone who is not a head of household or spouse"),
+     *     @OA\Response(response=400, description="An unknown setting, a value that is not true or false, a familyId that is not a number, or the family's addresses, home phone or wedding date sent without familyId"),
      *     @OA\Response(response=403, description="EditRecords role required, or an invalid CSRF token"),
      *     @OA\Response(response=404, description="Person not found"),
-     *     @OA\Response(response=409, description="The family's addresses or home phone were sent for a family the person is no longer in, or no longer heads; nothing was saved")
+     *     @OA\Response(response=409, description="The family's addresses or home phone were sent for a family the person is not in or does not head now, or the wedding date for a family the person is not in or not an adult head of household or spouse of now (also when nothing would change); nothing was saved")
      * )
      */
     $group->post('/directory', function (Request $request, Response $response): Response {

@@ -22,8 +22,8 @@ interface DirectoryAnswer {
   changed?: boolean;
 }
 
-/** The family's details: a save of them names the family the dialog showed. */
-const FAMILY_FIELDS = ["familyAddress", "familyHomePhone"];
+/** The household's details: a save of them names the family the dialog showed. */
+const HOUSEHOLD_FIELDS = ["familyAddress", "familyHomePhone", "wedding"];
 
 function t(key: string): string {
   if (typeof i18next === "undefined" || typeof i18next.t !== "function") {
@@ -49,7 +49,7 @@ function requestBody(modal: HTMLElement, form: HTMLFormElement): Record<string, 
   if (Object.keys(show).length > 0) {
     body.show = show;
   }
-  if (FAMILY_FIELDS.some((field) => field in show)) {
+  if (HOUSEHOLD_FIELDS.some((field) => field in show)) {
     body.familyId = Number(modal.dataset.familyId);
   }
   return body;
