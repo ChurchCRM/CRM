@@ -10,8 +10,8 @@
 # backup.sh, and replaces the database, photos, signature, custom themes,
 # community plugins, logo and letterhead. The backup's receipts are added to
 # the receipt archive: issued receipts are never deleted or overwritten. A
-# receipt issued after the backup reopens its year in the receipt register, so
-# no new receipt is issued for that year until the register records it. The
+# receipt register must retain every live serial and cancellation. An archived
+# PDF missing from the backup's register reopens its year until reconciled. The
 # web service starts last and must answer with the sign-in page; otherwise it
 # is stopped again. If the live data cannot be saved, the web service is
 # started again and nothing has changed.
@@ -207,13 +207,31 @@ stage=saving
 docker compose stop web
 sh "$(dirname "$0")/backup.sh" "$safety" || untouched 'The current data could not be saved.'
 
-# Receipts issued after the backup keep their originals, but the restored
-# register no longer holds their numbers. Their years are reopened so the
-# register records them before it issues another receipt.
-years=
 registered=$(sql -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$scratch' AND table_name = 'canadian_receipt_cdr'") \
     || untouched "The backup's receipt register could not be read."
-if [ "$(printf '%s' "$registered" | tr -d '\r')" = 1 ]; then
+registered=$(printf '%s' "$registered" | tr -d '\r')
+live_registered=$(sql -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$db' AND table_name = 'canadian_receipt_cdr'") \
+    || untouched 'The live receipt register could not be read.'
+if [ "$(printf '%s' "$live_registered" | tr -d '\r')" = 1 ]; then
+    # A closed issuing year alone cannot prevent delivery of a cancelled receipt.
+    conflict_query="SELECT live.cdr_Year, live.cdr_Serial, live.cdr_State FROM \`$db\`.canadian_receipt_cdr live"
+    if [ "$registered" = 1 ]; then
+        conflict_query="$conflict_query WHERE NOT EXISTS (
+            SELECT 1 FROM \`$scratch\`.canadian_receipt_cdr saved
+            WHERE saved.cdr_Serial = live.cdr_Serial AND saved.cdr_Year = live.cdr_Year
+            AND (live.cdr_State <> 'cancelled' OR saved.cdr_State = 'cancelled'))"
+    fi
+    sql -N -B -e "$conflict_query" > "$work/register-conflicts" \
+        || untouched 'The live and backup receipt registers could not be compared.'
+    if [ -s "$work/register-conflicts" ]; then
+        cp "$work/register-conflicts" "$safety/receipt-register-conflicts.txt"
+        untouched "The backup would lose live receipt serials or cancellations. See $safety/receipt-register-conflicts.txt (year, serial, live state). Restore a backup that includes those register entries and cancellations. The current data is saved in $safety."
+    fi
+fi
+
+# Originals without register entries still require reconciliation before issuing.
+years=
+if [ "$registered" = 1 ]; then
     sql -N -B -e "SELECT cdr_PdfRef FROM \`$scratch\`.canadian_receipt_cdr WHERE cdr_PdfRef IS NOT NULL" > "$work/registered.raw" \
         || untouched "The backup's receipt register could not be read."
     in_image sh -c 'cd /var/lib/churchcrm/receipts 2>/dev/null || exit 0; find . -type f -name "*.pdf"' > "$work/archived.raw" \
