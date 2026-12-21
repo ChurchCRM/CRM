@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { CHILD, createHousehold, HEAD, SPOUSE, setDirectoryChoice } from "../../../../support/directory-listing";
+import { clearAwaitingReview, markAwaitingReview } from "../../../../support/member-sign-in-fixtures";
 import { buildBlankPng } from "../../../../support/synthetic-png";
 
 // Mathew Campbell (2) is a seeded Member who may open the directory.
@@ -16,6 +17,10 @@ const BLAIR = `Blair${suffix}`;
 const CASEY = `Casey${suffix}`;
 const DORIAN = `Dorian${suffix}`;
 const EMBER = `Ember${suffix}`;
+const PENDING_FAMILY = `Fenwick${suffix}`;
+const GARNET = `Garnet${suffix}`;
+const HOLLIS = `Hollis${suffix}`;
+const IVO = `Ivo${suffix}`;
 
 const asAdmin = (method, url, body) =>
     cy.request({
@@ -52,6 +57,14 @@ describe("Member Portal directory: households with someone left out", () => {
             { firstName: AVERY, lastName: FAMILY, roleId: HEAD, birthDate: "1975-03-04" },
             { firstName: BLAIR, lastName: FAMILY, roleId: SPOUSE, birthDate: "1977-08-09" },
             { firstName: CASEY, lastName: FAMILY, roleId: CHILD, birthDate: "2012-05-06" },
+        ]).then((household) => {
+            familyIds.push(household.familyId);
+            Object.assign(ids, household.ids);
+        });
+        createHousehold({ name: PENDING_FAMILY }, [
+            { firstName: GARNET, lastName: PENDING_FAMILY, roleId: HEAD, birthDate: "1974-04-05" },
+            { firstName: HOLLIS, lastName: PENDING_FAMILY, roleId: SPOUSE, birthDate: "1979-06-07" },
+            { firstName: IVO, lastName: PENDING_FAMILY, roleId: CHILD, birthDate: "2013-09-10" },
         ]).then((household) => {
             familyIds.push(household.familyId);
             Object.assign(ids, household.ids);
@@ -104,6 +117,20 @@ describe("Member Portal directory: households with someone left out", () => {
         setDirectoryChoice(ids[BLAIR], { listed: true });
         listedIds().should("include.members", [ids[AVERY], ids[BLAIR], ids[CASEY]]);
         familyEntry().its("anniversary").should("not.eq", "");
+    });
+
+    it("leaves the children out when every approved adult has left, whoever still waits for approval", () => {
+        listedIds().should("include.members", [ids[GARNET], ids[HOLLIS], ids[IVO]]);
+
+        markAwaitingReview(ids[HOLLIS]);
+        setDirectoryChoice(ids[GARNET], { listed: false });
+        listedIds().then((listed) => {
+            [GARNET, HOLLIS, IVO].forEach((name) => expect(listed, name).to.not.include(ids[name]));
+        });
+
+        clearAwaitingReview([ids[HOLLIS]]);
+        listedIds().should("include.members", [ids[HOLLIS], ids[IVO]]);
+        setDirectoryChoice(ids[GARNET], { listed: true });
     });
 
     it("goes by each person's own choice in a family without adults", () => {

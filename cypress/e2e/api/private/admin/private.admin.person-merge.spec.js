@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 import { createHousehold, HEAD, SPOUSE, setDirectoryChoice } from "../../../../support/directory-listing";
-import { createPersonInEditor } from "../../../../support/person-editor";
+import { createPersonInEditor, savePersonEditor } from "../../../../support/person-editor";
 import {
     cleanupMergeFixture,
     readMergeReferences,
@@ -218,5 +218,66 @@ describe("API: Person merge keeps the more private directory choice of the two r
             expect(directory.show).to.include({ email: false, cellPhone: false });
             expect(directory.summary).to.eq("Not listed; hides cell phone, email");
         });
+    });
+});
+
+describe("API: Person merge keeps a home phone hidden that the duplicate's family hid", () => {
+    const suffix = Cypress._.random(1e5, 1e6);
+    const FAMILY_PHONE = "(555) 010-9911";
+    const HEAD_OF_HIDDEN = `Hidhead${suffix}`;
+    const FILL_DUPLICATE = `Filldup${suffix}`;
+    const PICK_DUPLICATE = `Pickdup${suffix}`;
+    const FILL_KEPT = `Fillkept${suffix}`;
+    const PICK_KEPT = `Pickkept${suffix}`;
+    const familyIds = [];
+    const ids = {};
+    const directoryChoice = (personId) => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/directory`, {}, 200).its("body.directory");
+    const digits = (phone) => String(phone).replace(/\D/g, "");
+    const merge = (winnerId, duplicateId, picks = {}) =>
+        previewMerge(winnerId, duplicateId).then((plan) =>
+            cy.makePrivateAdminAPICall("POST", "/admin/api/person-merge", { winnerId, duplicateId, picks, planHash: plan.planHash }, 200),
+        );
+
+    before(() => {
+        // The duplicates' family hides its home phone; each duplicate has that number, written differently.
+        createHousehold({ name: `${LAST_NAME}hid${suffix}`, homePhone: FAMILY_PHONE }, [
+            { firstName: HEAD_OF_HIDDEN, lastName: LAST_NAME, roleId: HEAD },
+            { firstName: FILL_DUPLICATE, lastName: LAST_NAME, roleId: SPOUSE },
+            { firstName: PICK_DUPLICATE, lastName: LAST_NAME, roleId: SPOUSE },
+        ]).then((household) => {
+            familyIds.push(household.familyId);
+            Object.assign(ids, household.ids);
+        });
+        createHousehold({ name: `${LAST_NAME}kept${suffix}` }, [
+            { firstName: FILL_KEPT, lastName: LAST_NAME, roleId: HEAD },
+            { firstName: PICK_KEPT, lastName: LAST_NAME, roleId: SPOUSE },
+        ]).then((household) => {
+            familyIds.push(household.familyId);
+            Object.assign(ids, household.ids);
+        });
+        cy.then(() => {
+            savePersonEditor(ids[FILL_DUPLICATE], { HomePhone: "555.010.9911", NoFormat_HomePhone: true }).its("status").should("eq", 302);
+            savePersonEditor(ids[PICK_DUPLICATE], { HomePhone: "555-010-9911", NoFormat_HomePhone: true }).its("status").should("eq", 302);
+            savePersonEditor(ids[PICK_KEPT], { HomePhone: "(555) 010-9922" }).its("status").should("eq", 302);
+            setDirectoryChoice(ids[HEAD_OF_HIDDEN], { show: { familyHomePhone: false } });
+        });
+    });
+
+    after(() => {
+        cy.cleanupFamilies(familyIds);
+    });
+
+    it("hides the number on a kept record it fills", () => {
+        directoryChoice(ids[FILL_KEPT]).its("show.homePhone").should("eq", true);
+        merge(ids[FILL_KEPT], ids[FILL_DUPLICATE]);
+        readPerson(ids[FILL_KEPT]).its("HomePhone").then((phone) => expect(digits(phone)).to.eq("5550109911"));
+        directoryChoice(ids[FILL_KEPT]).its("show.homePhone").should("eq", false);
+    });
+
+    it("hides the number on a kept record when staff pick it over the kept one", () => {
+        directoryChoice(ids[PICK_KEPT]).its("show.homePhone").should("eq", true);
+        merge(ids[PICK_KEPT], ids[PICK_DUPLICATE], { "person:HomePhone": "duplicate" });
+        readPerson(ids[PICK_KEPT]).its("HomePhone").then((phone) => expect(digits(phone)).to.eq("5550109911"));
+        directoryChoice(ids[PICK_KEPT]).its("show.homePhone").should("eq", false);
     });
 });

@@ -166,6 +166,32 @@ describe("Secretary takes a person out of the directory on their behalf", () => 
         cy.get("#person-directory-status").should("have.text", "Listed");
     });
 
+    it("drops the edits of a dialog closed without saving", () => {
+        cy.setupAdminSession();
+        cy.visit(`/people/view/${ids[BLAIR]}`);
+        cy.intercept("POST", `**/api/person/${ids[BLAIR]}/directory`).as("saveDirectory");
+        openDirectoryListing();
+        cy.get("#person-directory-show-email").uncheck();
+        cy.get("#person-directory-listed").uncheck();
+        cy.contains("#person-directory-modal .btn", "Cancel").click();
+        cy.get("#person-directory-modal").should("not.be.visible");
+        openDirectoryListing();
+        cy.get("#person-directory-listed").should("be.checked");
+        showBoxes().should("be.checked").and("be.enabled");
+        cy.get("#person-directory-show-cellPhone").uncheck();
+        cy.get("#person-directory-modal").trigger("keydown", { key: "Escape" });
+        cy.get("#person-directory-modal").should("not.be.visible");
+        openDirectoryListing();
+        showBoxes().should("be.checked").and("be.enabled");
+        // Saving another detail sends only that one: none of what was cancelled goes or is stored.
+        cy.get("#person-directory-show-birthday").uncheck();
+        cy.get("#person-directory-save").click();
+        cy.wait("@saveDirectory").its("request.body").should("deep.eq", { show: { birthday: false } });
+        cy.get("#person-directory-status").should("have.text", "Listed; hides birthday");
+        portalDirectoryIds().should("include", ids[BLAIR]);
+        setDirectoryChoice(ids[BLAIR], { show: { birthday: true } });
+    });
+
     it("keeps a choice made after the dialog opened, the person's own leaving included", () => {
         cy.setupAdminSession();
         cy.visit(`/people/view/${ids[BLAIR]}`);

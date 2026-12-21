@@ -68,7 +68,7 @@ final class DirectoryListingService
     /** @var array<int, array{optOut: bool, hide: array<string, bool>}> person id => that person's directory choice */
     private array $choices = [];
 
-    /** @var array<int, array{hideWedding: bool, anyOptOut: bool, adults: int, adultsOptedOut: int}> family id => what its living members chose together */
+    /** @var array<int, array{hideWedding: bool, anyOptOut: bool, adults: int, adultsOptedOut: int, enteredBy: ?int}> family id => what its living members chose together */
     private array $households = [];
 
     /** @var array<int, array{address: bool, homePhone: bool}> family id => what its head of household hides */
@@ -177,7 +177,11 @@ final class DirectoryListingService
         return !($this->households[$familyId]['anyOptOut'] ?? false);
     }
 
-    /** A child, or anyone else not an adult, of a family whose adults all asked to be left out. */
+    /**
+     * A child, or anyone else not an adult, of a family whose adults all asked to be left out.
+     * Adults are counted the way `FamilyAdultRule::isAdult()` counts them: someone proposed for
+     * the family who still waits for staff approval is not one of its adults.
+     */
     private function followsAdultsOut(Person $person): bool
     {
         $household = $this->households[(int) $person->getFamId()] ?? null;
@@ -185,7 +189,7 @@ final class DirectoryListingService
             return false;
         }
 
-        return !FamilyAdultRule::isAdultBy((int) $person->getFmrId(), (int) $person->getBirthYear(), (int) $person->getBirthMonth(), (int) $person->getBirthDay());
+        return !FamilyAdultRule::isApprovedAdultBy((int) $person->getFmrId(), (int) $person->getBirthYear(), (int) $person->getBirthMonth(), (int) $person->getBirthDay(), (bool) $person->getNeedsReview(), $household['enteredBy']);
     }
 
     /** The person's own home phone when its digits differ from the family's, else ''. */
@@ -612,18 +616,21 @@ final class DirectoryListingService
         $missing = array_values(array_diff(array_unique(array_filter($familyIds)), array_keys($this->households)));
         foreach (array_chunk($missing, 1000) as $chunk) {
             foreach ($chunk as $familyId) {
-                $this->households[$familyId] = ['hideWedding' => false, 'anyOptOut' => false, 'adults' => 0, 'adultsOptedOut' => 0];
+                $this->households[$familyId] = ['hideWedding' => false, 'anyOptOut' => false, 'adults' => 0, 'adultsOptedOut' => 0, 'enteredBy' => null];
             }
             $rows = PersonQuery::create()
                 ->filterByFamId($chunk, Criteria::IN)
                 ->filterByDateDeceased(null, Criteria::ISNULL)
-                ->select(['FamId', 'FmrId', 'BirthYear', 'BirthMonth', 'BirthDay', 'DirectoryOptOut', 'DirectoryHideWedding'])
+                ->joinFamily(null, Criteria::LEFT_JOIN)
+                ->withColumn('Family.EnteredBy', 'FamilyEnteredBy')
+                ->select(['FamId', 'FmrId', 'BirthYear', 'BirthMonth', 'BirthDay', 'NeedsReview', 'DirectoryOptOut', 'DirectoryHideWedding', 'FamilyEnteredBy'])
                 ->find();
             foreach ($rows as $row) {
                 $household = &$this->households[(int) $row['FamId']];
+                $household['enteredBy'] = $row['FamilyEnteredBy'] === null ? null : (int) $row['FamilyEnteredBy'];
                 $optOut = (bool) $row['DirectoryOptOut'];
                 $household['anyOptOut'] = $household['anyOptOut'] || $optOut;
-                if (FamilyAdultRule::isAdultBy((int) $row['FmrId'], (int) $row['BirthYear'], (int) $row['BirthMonth'], (int) $row['BirthDay'])) {
+                if (FamilyAdultRule::isApprovedAdultBy((int) $row['FmrId'], (int) $row['BirthYear'], (int) $row['BirthMonth'], (int) $row['BirthDay'], (bool) $row['NeedsReview'], $household['enteredBy'])) {
                     $household['adults']++;
                     $household['adultsOptedOut'] += $optOut ? 1 : 0;
                     $household['hideWedding'] = $household['hideWedding'] || (bool) $row['DirectoryHideWedding'];
