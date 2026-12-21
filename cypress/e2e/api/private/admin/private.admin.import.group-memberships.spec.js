@@ -71,7 +71,7 @@ describe("Admin API group membership imports", () => {
             });
         });
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${surname}`, null, 200).then(({ body }) => {
-            cy.cleanupPeople(body.map(({ objid }) => objid));
+            cy.cleanupImportedPeople(body.map(({ objid }) => objid));
         });
     });
 

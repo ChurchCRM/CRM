@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\Deposit;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -50,7 +51,14 @@ final class DemoGivingService
         $currentYear = FiscalYearUtils::getFiscalYearIdForDate($today->format('Y-m-d'));
         $years = range($currentYear - 2, $currentYear);
         $households = $this->givingHouseholds($families, $funds);
-        $usedEnvelopes = array_flip(FamilyQuery::create()->select('Envelope')->distinct()->find($con)->getData());
+        $personNumbers = EnvelopeService::personEnvelopesEnabled()
+            ? PersonQuery::create()->select('Envelope')->distinct()->find($con)->getData()
+            : [];
+        $usedEnvelopes = EnvelopeService::reservedEnvelopeNumbers(
+            FamilyQuery::create()->select('Envelope')->distinct()->find($con)->getData(),
+            $personNumbers,
+            EnvelopeService::personEnvelopesEnabled(),
+        );
         $nextEnvelope = 100;
         foreach ($households as $household) {
             $family = $household['family'];
