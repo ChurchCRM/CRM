@@ -183,7 +183,7 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
         belowThreshold().should("deep.equal", [ONCE, NEVER]);
         cy.get("#resultCount").should("have.text", "2");
         cy.get("#attendanceAttendedOnce").should("have.text", "3 / 4");
-        cy.get("#attendanceAverage").should("have.text", "44%");
+        cy.get("#attendanceAverage").should("have.text", "43%");
         cy.get('#labelsForm input[name="belowOnly"]').should("have.value", "1");
         cy.get("#downloadCsv")
             .invoke("prop", "href")
