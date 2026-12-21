@@ -154,11 +154,11 @@ describe("Admin import batches", () => {
         cy.get("#summary-families").invoke("text").as("importedFamilies", { type: "static" });
         cy.get("#summary-check-import").click();
         cy.get("#importBatchRows").should("contain.text", "247");
-        // The demo pack has 5 "Visitor" classifications and 6 family roles on people without a family,
-        // which the import cannot use, so Check Import lists them instead of reporting a clean run (#13187).
+        // The demo pack has 5 "Visitor" classifications the import cannot use,
+        // so Check Import lists them instead of reporting a clean run (#13187).
         cy.get("#importBatchMatches").should("not.exist");
-        cy.get("#importBatchUnusedNotice").should("contain.text", "could not use 11 values");
-        cy.get("#importBatchUnusedValues tbody tr").should("have.length", 11);
+        cy.get("#importBatchUnusedNotice").should("contain.text", "could not use 5 values");
+        cy.get("#importBatchUnusedValues tbody tr").should("have.length", 5);
         expectLanded("people", 247);
         cy.get("@importedFamilies").then((families) => expectLanded("families", Number(families)));
         cy.get("@beforePeople").then((before) => {

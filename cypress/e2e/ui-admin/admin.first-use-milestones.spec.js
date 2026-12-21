@@ -21,7 +21,7 @@ describe("First-use milestones on a test install", () => {
     after(() => {
         [FINISHED, DAYS].forEach((key) => cy.restoreSystemConfig(key, saved[key]));
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
-            cy.cleanupPeople(body.map((hit) => hit.objid));
+            cy.cleanupImportedPeople(body.map((hit) => hit.objid));
         });
     });
 

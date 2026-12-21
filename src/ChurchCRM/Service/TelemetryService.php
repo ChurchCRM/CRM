@@ -1117,6 +1117,7 @@ class TelemetryService
     public static function heartbeatProperties(string $version): array
     {
         $properties = self::lifecycleProperties($version);
+        $properties['telemetry_level'] = self::getLevel();
         $bucket = self::activeUsersBucket();
         if ($bucket !== null) {
             $properties['active_users_bucket'] = $bucket;
