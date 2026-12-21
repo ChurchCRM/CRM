@@ -8047,5 +8047,9 @@
   "Skip Unreadable Records": "Ohita lukukelvottomat tietueet",
   "These records cannot be read:": "Näitä tietueita ei voi lukea:",
   "This can take up to a minute.": "Tämä voi kestää jopa minuutin.",
-  "Finish setup creates the database tables. It may take a moment.": "Asennuksen viimeistely luo tietokannan taulukot. Tämä voi kestää hetken."
+  "Finish setup creates the database tables. It may take a moment.": "Asennuksen viimeistely luo tietokannan taulukot. Tämä voi kestää hetken.",
+  "ChurchCRM releases carry security and bug fixes.": "ChurchCRM-julkaisut sisältävät tietoturva- ja virheenkorjauksia.",
+  "Email Admins About Updates": "Lähetä ylläpitäjille sähköpostia päivityksistä",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM-järjestelmäsi käyttää versiota %1$s. Nykyinen julkaisu on %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Versiosi julkaistiin %1$s (%2$d päivää sitten)."
 }

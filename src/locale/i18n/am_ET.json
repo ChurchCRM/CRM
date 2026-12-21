@@ -8047,5 +8047,9 @@
   "Skip Unreadable Records": "ሊነበቡ የማይችሉ መዝገቦችን ዝለል",
   "These records cannot be read:": "እነዚህ መዝገቦች ሊነበቡ አይችሉም:",
   "This can take up to a minute.": "ይህ እስከ አንድ ደቂቃ ሊወስድ ይችላል።",
-  "Finish setup creates the database tables. It may take a moment.": "ማዋቀሩን መጨረስ የውሂብ ጎታ ሰንጠረዦችን ይፈጥራል። ትንሽ ጊዜ ሊወስድ ይችላል።"
+  "Finish setup creates the database tables. It may take a moment.": "ማዋቀሩን መጨረስ የውሂብ ጎታ ሰንጠረዦችን ይፈጥራል። ትንሽ ጊዜ ሊወስድ ይችላል።",
+  "ChurchCRM releases carry security and bug fixes.": "የChurchCRM ልቀቶች የደህንነት እና የሳንካ ጥገናዎችን ይይዛሉ።",
+  "Email Admins About Updates": "ስለ ዝመናዎች ለአስተዳዳሪዎች ኢሜይል ይላኩ",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "የእርስዎ ChurchCRM ስሪት %1$s እያሄደ ነው። የአሁኑ ልቀት %2$s ነው።",
+  "Your version was released on %1$s (%2$d days ago).": "ስሪትዎ በ%1$s ተለቅቋል (%2$d ቀናት በፊት)።"
 }
