@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { CHILD, createHousehold, HEAD, SPOUSE, setDirectoryChoice, setOwnDetails } from "../../../support/directory-listing";
+import { CHILD, createHousehold, HEAD, SPOUSE, setDirectoryChoice, setOwnAddress, setOwnDetails } from "../../../support/directory-listing";
 import { pdfText } from "../../../support/pdf-text";
 
 const suffix = Cypress._.random(1e5, 1e6);
@@ -10,6 +10,8 @@ const AVERY = `Avery${suffix}`;
 const BLAIR = `Blair${suffix}`;
 const CASEY = `Casey${suffix}`;
 const DORIAN = `Dorian${suffix}`;
+const OWN_FAMILY = `Pellam${suffix}`;
+const EMERY = `Emery${suffix}`;
 // sDateFormatLong in the seed is m/d/Y.
 const BIRTHDAY_AVERY = "03/14/1975";
 const BIRTHDAY_CASEY = "05/06/2012";
@@ -18,7 +20,7 @@ const WEDDING_BRENNICK = "09/09/1999";
 
 const MEMBERS = [["sDirClassifications[]", "1"]];
 
-const printDirectory = (scope = MEMBERS) =>
+const printDirectory = (scope = MEMBERS, options = []) =>
     cy
         .request({
             method: "POST",
@@ -41,6 +43,7 @@ const printDirectory = (scope = MEMBERS) =>
                 ["NumCols", "1"],
                 ["PageSize", "letter"],
                 ["FSize", "10"],
+                ...options,
             ]).toString(),
         })
         .then((response) => pdfText(response.body).then((lines) => lines.join("\n")));
@@ -66,6 +69,15 @@ describe("Secretary prints the church directory without the details people hide"
         ]).then((household) => {
             familyIds.push(household.familyId);
             Object.assign(ids, household.ids);
+        });
+        // Emery lives on their own at an address of their own; the family has a second line and a mailing address.
+        createHousehold(
+            { name: OWN_FAMILY, address1: "40 Quarry Road", address2: "Unit 9", city: "Springfield", secondAddress: { address1: "PO Box 77", city: "Springfield", isMailing: true } },
+            [{ firstName: EMERY, lastName: OWN_FAMILY, roleId: HEAD }],
+        ).then((household) => {
+            familyIds.push(household.familyId);
+            Object.assign(ids, household.ids);
+            setOwnAddress(household.ids[EMERY], { Address1: "8 Sorrel Court", City: "Shelbyville" });
         });
     });
 
@@ -122,6 +134,24 @@ describe("Secretary prints the church directory without the details people hide"
             expect(text).to.contain("010-4400");
         });
         setDirectoryChoice(ids[AVERY], { listed: true, show: { familyAddress: true } });
+    });
+
+    it("fills none of a person's own address, and adds no mailing address, from a family address the head of household hides", () => {
+        const withMailing = [["bDirMailingAddress", "1"]];
+        printDirectory(MEMBERS, withMailing).then((text) => {
+            expect(text).to.contain("8 Sorrel Court");
+            expect(text).to.contain("Unit 9");
+            expect(text).to.contain("PO Box 77");
+        });
+        setDirectoryChoice(ids[EMERY], { show: { familyAddress: false } });
+        printDirectory(MEMBERS, withMailing).then((text) => {
+            expect(text).to.contain(EMERY);
+            expect(text).to.contain("8 Sorrel Court");
+            expect(text).to.contain("Shelbyville");
+            expect(text).to.not.contain("Unit 9");
+            expect(text).to.not.contain("PO Box 77");
+        });
+        setDirectoryChoice(ids[EMERY], { show: { familyAddress: true } });
     });
 
     it("prints birthdays and wedding dates until someone hides them", () => {

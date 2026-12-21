@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { CHILD, createHousehold, HEAD, SPOUSE, setDirectoryChoice, setOwnDetails } from "../../../../support/directory-listing";
+import { CHILD, createHousehold, HEAD, SPOUSE, setDirectoryChoice, setOwnAddress, setOwnDetails } from "../../../../support/directory-listing";
 
 // Mathew Campbell (2) is a seeded Member who may open the directory.
 const VIEWER = 2;
@@ -24,6 +24,8 @@ const AVERY = `Avery${suffix}`;
 const BLAIR = `Blair${suffix}`;
 const CASEY = `Casey${suffix}`;
 const DORIAN = `Dorian${suffix}`;
+const OWN_FAMILY = `Pellam${suffix}`;
+const EMERY = `Emery${suffix}`;
 const HOME_PHONE = "(555) 010-4400";
 const BLAIR_WORK = "(555) 010-4412";
 
@@ -71,6 +73,15 @@ describe("Member Portal directory: details people hide", () => {
         ]).then((household) => {
             familyIds.push(household.familyId);
             Object.assign(ids, household.ids);
+        });
+        // Emery lives on their own at an address of their own; the family has a second line and a mailing address.
+        createHousehold(
+            { name: OWN_FAMILY, address1: "40 Quarry Road", address2: "Unit 9", city: "Springfield", secondAddress: { address1: "PO Box 77", city: "Springfield", isMailing: true } },
+            [{ firstName: EMERY, lastName: OWN_FAMILY, roleId: HEAD }],
+        ).then((household) => {
+            familyIds.push(household.familyId);
+            Object.assign(ids, household.ids);
+            setOwnAddress(household.ids[EMERY], { Address1: "8 Sorrel Court", City: "Shelbyville" });
         });
     });
 
@@ -178,6 +189,22 @@ describe("Member Portal directory: details people hide", () => {
         setDirectoryChoice(ids[BLAIR], { listed: true, show: { homePhone: true } });
         setDirectoryChoice(ids[AVERY], { listed: true, show: { familyHomePhone: true } });
         setOwnDetails(ids[BLAIR], { homePhone: "" });
+    });
+
+    it("fills none of a person's own address, and adds no mailing address, from a family address the head of household hides", () => {
+        entries().then((list) => {
+            const entry = entryOf(list, EMERY);
+            expect(entry.kind).to.eq("person");
+            expect(entry.address.join(" ")).to.contain("8 Sorrel Court").and.contain("Shelbyville").and.contain("Unit 9");
+            expect(entry.mailingAddress.join(" ")).to.contain("PO Box 77");
+        });
+        setDirectoryChoice(ids[EMERY], { show: { familyAddress: false } });
+        entries().then((list) => {
+            const entry = entryOf(list, EMERY);
+            expect(entry.address.join(" ")).to.contain("8 Sorrel Court").and.contain("Shelbyville").and.not.contain("Unit 9");
+            expect(entry.mailingAddress).to.deep.eq([]);
+        });
+        setDirectoryChoice(ids[EMERY], { show: { familyAddress: true } });
     });
 
     it("keeps the family's addresses out when the head of household who left the directory hides them", () => {

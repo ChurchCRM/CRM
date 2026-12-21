@@ -2,6 +2,7 @@
 // cy.cleanupFamilies(), and a person's directory choice, set the way staff set it.
 
 import { inOwnCookieJar } from "./cookie-jar";
+import { savePersonEditor } from "./person-editor";
 
 export const MEMBER_CLASSIFICATION = 1;
 export const HEAD = 1;
@@ -31,9 +32,21 @@ export const createHousehold = (family, members) =>
             return cy.wrap(null).then(() => ({ familyId: body.family.id, ids }));
         });
 
-/** Sets a person's directory choice as staff do; the browser keeps its own session. */
+/** The family's details: a choice of them names the family, as the person page's dialog does. */
+const FAMILY_DETAILS = ["familyAddress", "familyHomePhone"];
+
+/**
+ * Sets a person's directory choice as staff do; the browser keeps its own session. A choice of the
+ * family's details is sent with the person's current family unless it names one itself.
+ */
 export const setDirectoryChoice = (personId, choice) =>
-    inOwnCookieJar(() => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/directory`, choice, 200));
+    inOwnCookieJar(() => {
+        const namesFamily = "familyId" in choice || !FAMILY_DETAILS.some((field) => field in (choice.show ?? {}));
+        const body = namesFamily
+            ? cy.wrap(choice)
+            : cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).then(({ body: person }) => ({ ...choice, familyId: Number(person.FamId) }));
+        return body.then((request) => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/directory`, request, 200));
+    });
 
 /** Opens the Directory Listing dialog from the person page's Actions menu. */
 export const openDirectoryListing = () => {
@@ -61,3 +74,10 @@ export const setOwnDetails = (personId, details) =>
                 .should("eq", 200),
         );
     });
+
+/**
+ * Gives a person an address of their own (e.g. `{ Address1, City }`) in the person editor, as
+ * staff do; the browser keeps its own session.
+ */
+export const setOwnAddress = (personId, address) =>
+    inOwnCookieJar(() => savePersonEditor(personId, address).its("status").should("eq", 302));

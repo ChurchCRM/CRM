@@ -7,7 +7,7 @@ use ChurchCRM\Utils\InputUtils;
  * Records: whether the person is listed in the church directories and which details show.
  *
  * Variables: $directoryListing (listed, show, values, summary, selfOptOutDate, selfOptOutDateText,
- * csrfToken), $iPersonID. A detail with no value has no checkbox; its stored setting stays.
+ * csrfToken, familyId), $iPersonID. A detail with no value has no checkbox; its stored setting stays.
  * Behaviour: webpack/people/person-directory-listing.ts.
  */
 if ($directoryListing['csrfToken'] === null) {
@@ -29,6 +29,7 @@ $directoryFieldsDisabled = $directoryListing['listed'] ? '' : ' disabled';
 ?>
 <div class="modal fade" id="person-directory-modal" tabindex="-1" aria-labelledby="person-directory-modal-title" aria-hidden="true"
      data-person-id="<?= (int) $iPersonID ?>"
+     data-family-id="<?= (int) $directoryListing['familyId'] ?>"
      data-csrf-token="<?= InputUtils::escapeAttribute((string) $directoryListing['csrfToken']) ?>">
     <div class="modal-dialog">
         <form class="modal-content" id="person-directory-form" novalidate>
