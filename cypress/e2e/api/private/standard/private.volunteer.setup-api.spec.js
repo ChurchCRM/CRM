@@ -412,8 +412,7 @@ describe("Volunteer v2 ministry/team/position setup API (#9715)", () => {
             });
         });
 
-        it("keeps an event whose audience was the pool group, with no audience left (#13966)", () => {
-            const title = `${PREFIX} pool audience event`;
+        it("refuses to delete a ministry while its pool group is an event audience (#13966)", () => {
             cy.makePrivateAdminAPICall(
                 "POST",
                 MINISTRIES_URL,
@@ -428,7 +427,7 @@ describe("Volunteer v2 ministry/team/position setup API (#9715)", () => {
                     "POST",
                     "/api/events",
                     {
-                        Title: title,
+                        Title: `${PREFIX} pool audience event`,
                         Type: 1,
                         Start: `${isoDate(30)}T09:00:00`,
                         End: `${isoDate(30)}T10:30:00`,
@@ -439,15 +438,6 @@ describe("Volunteer v2 ministry/team/position setup API (#9715)", () => {
                 ).then((eventResp) => {
                     const eventId = eventResp.body.eventId;
                     cy.makePrivateAdminAPICall(
-                        "GET",
-                        `/api/events/${eventId}`,
-                        null,
-                        200,
-                    ).then((resp) => {
-                        expect(resp.body.LinkedGroupId).to.eq(poolGroupId);
-                    });
-
-                    cy.makePrivateAdminAPICall(
                         "POST",
                         `${MINISTRIES_URL}/${id}`,
                         { active: false },
@@ -457,34 +447,28 @@ describe("Volunteer v2 ministry/team/position setup API (#9715)", () => {
                         "DELETE",
                         `${MINISTRIES_URL}/${id}`,
                         null,
-                        200,
-                    );
-
+                        409,
+                    ).then((resp) => {
+                        expect(JSON.stringify(resp.body)).to.contain("audience for 1 event");
+                    });
                     cy.makePrivateAdminAPICall(
                         "GET",
                         `/api/events/${eventId}`,
                         null,
                         200,
                     ).then((resp) => {
-                        expect(resp.body.Title).to.eq(title);
-                        expect(resp.body.LinkedGroupId).to.eq(0);
+                        expect(resp.body.LinkedGroupId).to.eq(poolGroupId);
                     });
-                    // No audience row is left.
-                    cy.makePrivateAdminAPICall(
-                        "GET",
-                        `/api/events/${eventId}/audience`,
-                        null,
-                        200,
-                    ).then((resp) => {
-                        // The body is a collection keyed by its row type.
-                        const rows = [resp.body].flat().flatMap((v) =>
-                            Array.isArray(v) ? v : Object.values(v).flat(),
-                        );
-                        expect(rows, "audience rows").to.have.length(0);
-                    });
+
                     cy.makePrivateAdminAPICall(
                         "DELETE",
                         `/api/events/${eventId}`,
+                        null,
+                        200,
+                    );
+                    cy.makePrivateAdminAPICall(
+                        "DELETE",
+                        `${MINISTRIES_URL}/${id}`,
                         null,
                         200,
                     );

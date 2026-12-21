@@ -528,6 +528,26 @@ class VolunteerMinistryService
             );
         }
 
+        // The pool group goes with the ministry, past the 409 that `DELETE
+        // /api/groups/{id}` answers while a group is an event audience or an event
+        // type's default. Apply the same rule here: those links belong to whoever
+        // edits the events and event types, so they are reassigned there first rather
+        // than cleared by a ministry delete. Left behind they would point at a deleted
+        // group and stop the event foreign-key upgrade (#13878, #13966).
+        $poolGroup = $this->getPoolGroup($ministryId);
+        if ($poolGroup !== null) {
+            $poolGroupId = (int) $poolGroup->getId();
+            $audienceCount = EventAudienceQuery::create()->filterByGroupId($poolGroupId)->count();
+            $eventTypeCount = EventTypeQuery::create()->filterByGroupId($poolGroupId)->count();
+            if ($audienceCount + $eventTypeCount > 0) {
+                throw VolunteerException::conflict(sprintf(
+                    gettext('This ministry\'s volunteer group is the audience for %d event(s) and the default group for %d event type(s). Reassign those before deleting the ministry.'),
+                    $audienceCount,
+                    $eventTypeCount
+                ));
+            }
+        }
+
         $occurrenceCount = $this->countMinistryOccurrences($ministryId);
         $assignmentCount = $this->countMinistryAssignments($ministryId);
         $teamIds = $this->getTeamIds($ministryId);
@@ -571,17 +591,6 @@ class VolunteerMinistryService
             if ($poolGroup !== null) {
                 $removedGroupId = (int) $poolGroup->getId();
                 VolunteerPoolWriter::run(function () use ($poolGroup, $removedGroupId, $connection): void {
-                    // `DELETE /api/groups/{id}` answers 409 while a group is an event
-                    // audience; this path skips that guard, so the audience rows and any
-                    // event type's default group are cleared here. Left behind they point
-                    // at a deleted group and would stop the event foreign-key upgrade
-                    // (#13878). The events themselves stay, with no audience (#13966).
-                    EventAudienceQuery::create()
-                        ->filterByGroupId($removedGroupId)
-                        ->delete($connection);
-                    EventTypeQuery::create()
-                        ->filterByGroupId($removedGroupId)
-                        ->update(['GroupId' => 0], $connection);
                     // The membership rows are the group's own and mean nothing without
                     // it — the same cascade `DELETE /api/groups/{id}` performs.
                     Person2group2roleP2g2rQuery::create()
