@@ -623,14 +623,16 @@ class VolunteerMinistryService
      * answers while a group is an event audience or an event type's default. The same
      * rule applies here: those links belong to whoever edits the events and event types,
      * so they are reassigned there first rather than cleared by a ministry delete.
-     * Checked inside the delete transaction, just before the group goes.
+     * Locking reads inside the delete transaction: they read the current rows rather
+     * than the transaction's snapshot, and InnoDB makes a concurrent insert or update
+     * that would link the group wait until the delete commits or rolls back.
      *
      * @throws VolunteerException
      */
     private function assertPoolGroupUnreferenced(int $poolGroupId, ConnectionInterface $connection): void
     {
-        $audienceCount = EventAudienceQuery::create()->filterByGroupId($poolGroupId)->count($connection);
-        $eventTypeCount = EventTypeQuery::create()->filterByGroupId($poolGroupId)->count($connection);
+        $audienceCount = EventAudienceQuery::create()->filterByGroupId($poolGroupId)->lockForUpdate()->find($connection)->count();
+        $eventTypeCount = EventTypeQuery::create()->filterByGroupId($poolGroupId)->lockForUpdate()->find($connection)->count();
         if ($audienceCount + $eventTypeCount > 0) {
             throw VolunteerException::conflict(sprintf(
                 gettext('This ministry\'s volunteer group is the audience for %d event(s) and the default group for %d event type(s). Reassign those before deleting the ministry.'),
