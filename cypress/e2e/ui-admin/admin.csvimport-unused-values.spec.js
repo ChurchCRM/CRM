@@ -1,0 +1,134 @@
+import { visitPeopleImport } from "../../support/people-import";
+
+// The people import used to drop values it could not match or parse without
+// saying so, and Check Import still reported a clean run (#13187).
+describe("People import reports values it could not use", () => {
+    const lastName = `UnusedValsTest${Date.now()}`;
+
+    const attach = (csv, fileName) => {
+        cy.get("#csvFile").selectFile(
+            { contents: Cypress.Buffer.from(csv), fileName, mimeType: "text/csv" },
+            { force: true },
+        );
+        cy.get("#csv-import-form").submit();
+        cy.get("#mapping-card").should("be.visible");
+    };
+
+    const unusedRows = (selector) =>
+        cy.get(`${selector} tbody tr`).then(($rows) =>
+            $rows
+                .toArray()
+                .map((tr) => Cypress.$(tr).find("td").map((_, td) => td.innerText.trim()).get()),
+        );
+
+    after(() => {
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
+            const personIds = (body || []).map(({ objid }) => objid);
+            const familyIds = [];
+            personIds.forEach((id) => {
+                cy.makePrivateAdminAPICall("GET", `/api/person/${id}`, null, [200, 404]).then((resp) => {
+                    const familyId = Number(resp.body?.FamId || 0);
+                    if (familyId > 0 && !familyIds.includes(familyId)) familyIds.push(familyId);
+                });
+            });
+            cy.then(() => {
+                cy.cleanupFamilies(familyIds);
+                cy.cleanupPeople(personIds);
+            });
+        });
+    });
+
+    beforeEach(() => {
+        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+    });
+
+    it("names each unused value per row and field in the summary and on Check Import", () => {
+        const csv = [
+            "FamilyID,FirstName,LastName,Classification,BirthDate,Gender,FamilyRole,Envelope,Tithe Start Date",
+            `7001,Clara,${lastName},Space Captain,not-a-date,Female,Head of Household,101,2020-01-15`,
+            `7001,David,${lastName},Member,1980-05-12,Unknownish,Leader,7B,soon`,
+            `7002,Eve,${lastName},Member,1990-01-01,Female,Spouse,55,2019-06-01`,
+            `7004,Grace,${lastName},Member,1990-01-01,Female,Head of Household,8388608,2019-06-01`,
+        ].join("\n");
+
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+        visitPeopleImport();
+        attach(csv, "unused-values.csv");
+        cy.get('#mapping-tbody select.mapping-select[data-header="Tithe Start Date"]').should(($sel) =>
+            expect($sel.val()).to.match(/^pcustom_c\d+$/),
+        );
+        cy.get("#execute-import").click();
+        cy.wait("@execute").then(({ response }) => {
+            expect(response.statusCode).to.eq(200);
+            expect(response.body.imported).to.eq(4);
+            expect(response.body.unusedValuesTotal).to.eq(7);
+        });
+
+        cy.get("#summary-card").should("be.visible");
+        cy.get("#summary-imported").should("have.text", "4");
+        cy.get("#summary-unused-values").should("be.visible");
+        cy.get("#summary-unused-notice").should("contain.text", "could not use 7 values");
+        unusedRows("#summary-unused-values").then((rows) => {
+            // Columns are read in mapping order, so compare the entries regardless of order.
+            const fields = rows.map(([line, name, field, value]) => [line, name, field, value]).sort();
+            expect(fields).to.deep.eq([
+                ["2", `Clara ${lastName}`, "Classification", "Space Captain"],
+                ["2", `Clara ${lastName}`, "Birth Date", "not-a-date"],
+                ["3", `David ${lastName}`, "Gender", "Unknownish"],
+                ["3", `David ${lastName}`, "Envelope", "7B"],
+                ["3", `David ${lastName}`, "Family Role", "Leader"],
+                ["3", `David ${lastName}`, "Tithe Start Date", "soon"],
+                ["5", `Grace ${lastName}`, "Envelope", "8388608"],
+            ].sort());
+        });
+
+        // A bad envelope number is no longer cast to a different number.
+        cy.request("GET", `/api/search/${lastName}`).then(({ body }) => {
+            const persons = body.find((group) => group.text.startsWith("Persons"));
+            const ids = {};
+            (persons?.children || []).forEach((child) => {
+                const match = child.uri.match(/\/people\/view\/(\d+)/);
+                if (match) ids[child.text.split(" ")[0]] = match[1];
+            });
+            expect(ids.David, "David imported").to.exist;
+            cy.makePrivateAdminAPICall("GET", `/api/person/${ids.David}`, null, 200).then(({ body: person }) => {
+                expect(Number(person.Envelope || 0), "David envelope not coerced from 7B").to.eq(0);
+            });
+            cy.makePrivateAdminAPICall("GET", `/api/person/${ids.Clara}`, null, 200).then(({ body: person }) => {
+                expect(Number(person.Envelope)).to.eq(101);
+            });
+        });
+
+        cy.get("#summary-check-import").click();
+        cy.location("pathname").should("match", /\/admin\/import\/batches\/\d+$/);
+        cy.get("#importBatchUnusedNotice").should("be.visible").and("contain.text", "could not use 7 values");
+        cy.get("#importBatchMatches").should("not.exist");
+        unusedRows("#importBatchUnusedValues").then((rows) => {
+            expect(rows.map(([line, , field, value]) => [line, field, value]).sort()).to.deep.eq([
+                ["2", "Classification", "Space Captain"],
+                ["2", "Birth Date", "not-a-date"],
+                ["3", "Gender", "Unknownish"],
+                ["3", "Envelope", "7B"],
+                ["3", "Family Role", "Leader"],
+                ["3", "Tithe Start Date", "soon"],
+                ["5", "Envelope", "8388608"],
+            ].sort());
+        });
+    });
+
+    it("still reports a clean run when every value was used", () => {
+        const csv = [
+            "FamilyID,FirstName,LastName,Classification,BirthDate,Gender,FamilyRole,Envelope",
+            `7003,Frank,${lastName},Member,1975-03-04,Male,Head of Household,77`,
+        ].join("\n");
+
+        visitPeopleImport();
+        attach(csv, "clean-values.csv");
+        cy.get("#execute-import").click();
+        cy.get("#summary-card").should("be.visible");
+        cy.get("#summary-unused-values").should("not.be.visible");
+        cy.get("#summary-check-import").click();
+        cy.get("#importBatchMatches").should("be.visible");
+        cy.get("#importBatchUnusedValues").should("not.exist");
+    });
+});

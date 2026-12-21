@@ -76,8 +76,57 @@ const isolatedSetupTasks = {
     return existsSync(join(isolatedRoot, 'Include/Config.php'))
   },
   'isolatedSetup:remove'() {
-    rmSync(isolatedRoot, { recursive: true, force: true })
+    // The PHP server can still be writing into the tree while the removal
+    // walks it; retry the race instead of failing the whole suite on it.
+    rmSync(isolatedRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     return null
+  },
+}
+
+// Real server responses for the setup wizard's database diagnostics: an account that may connect to
+// any schema (a missing database answers 1049) and one the server refuses outright (an error the
+// wizard has no message for). Both are dropped again after the spec.
+const SETUP_DB_ACCOUNTS = {
+  anyDatabase: { user: 'cypress_setup_any', password: 'changeme' },
+  locked: { user: 'cypress_setup_locked', password: 'changeme' },
+}
+
+async function openSetupRootConnection() {
+  const mysql = require('mysql2/promise')
+  return mysql.createConnection({
+    host: process.env.DATABASE_HOST || '127.0.0.1',
+    port: Number(process.env.DATABASE_PORT || 3308),
+    user: 'root',
+    password: process.env.MYSQL_ROOT_PASSWORD || 'changeme',
+  })
+}
+
+const setupDatabaseTasks = {
+  async 'setupDb:createAccounts'() {
+    const connection = await openSetupRootConnection()
+    try {
+      for (const { user, password } of Object.values(SETUP_DB_ACCOUNTS)) {
+        await connection.query(`DROP USER IF EXISTS '${user}'@'%'`)
+        await connection.query(`CREATE USER '${user}'@'%' IDENTIFIED BY '${password}'`)
+      }
+      const { anyDatabase, locked } = SETUP_DB_ACCOUNTS
+      await connection.query(`GRANT ALL PRIVILEGES ON *.* TO '${anyDatabase.user}'@'%'`)
+      await connection.query(`ALTER USER '${locked.user}'@'%' ACCOUNT LOCK`)
+      return SETUP_DB_ACCOUNTS
+    } finally {
+      await connection.end()
+    }
+  },
+  async 'setupDb:dropAccounts'() {
+    const connection = await openSetupRootConnection()
+    try {
+      for (const { user } of Object.values(SETUP_DB_ACCOUNTS)) {
+        await connection.query(`DROP USER IF EXISTS '${user}'@'%'`)
+      }
+      return null
+    } finally {
+      await connection.end()
+    }
   },
 }
 
@@ -91,6 +140,7 @@ export default defineConfig({
     'db.name': 'churchcrm',
     'db.user': 'churchcrm',
     'db.password': 'changeme',
+    'admin.api.key': 'ajGwpy8Pdai22XDUpqjC5Ob04v0eG7EGgb4vz2bD2juT8YDmfM',
     'admin.username': 'admin',
     'admin.password': 'changeme',
     'demo.giving.email': 'nancy.hernandez@demo.churchcrm.io',
@@ -113,7 +163,7 @@ export default defineConfig({
         const cypressSplit = require('cypress-split');
         cypressSplit(on, config);
       }
-      return setupCommonNodeEvents(on, config, { ...restoreTasks, ...isolatedSetupTasks });
+      return setupCommonNodeEvents(on, config, { ...restoreTasks, ...isolatedSetupTasks, ...setupDatabaseTasks });
     }
   }
 })

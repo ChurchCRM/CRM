@@ -130,6 +130,7 @@ module.exports = {
     'kiosk-settings': './webpack/kiosk-settings',
     'people-settings': './webpack/people-settings',
     'admin-grade-names': './webpack/admin-grade-names',
+    'admin-import-batches': './webpack/admin-import-batches.js',
     'people-list': './webpack/people/person-list',
     'people-family-list': './webpack/people/family-list',
     'people-family-view': './webpack/people/family-view',
@@ -205,6 +206,7 @@ module.exports = {
     'finance-deposit-search': './webpack/finance-deposit-search',
     // The feedback page list. The nav badge stays in CRMJSOM.js.
     'community-feedback': './webpack/community-feedback',
+    'update-notice': './webpack/update-notice',
   },
   output: {
     path: path.resolve('./src/skin/v2'),

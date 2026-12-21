@@ -44,7 +44,8 @@ require_once __DIR__ . '/header.php';
         </div>
     </details>
 
-    <form id="setup-form" method="post" action="<?= InputUtils::escapeAttribute($rootPath . '/setup/Language') ?>" novalidate>
+    <form id="setup-form" method="post" action="<?= InputUtils::escapeAttribute($rootPath . '/setup/Language') ?>" novalidate
+          data-field-messages="<?= $escapeValue(json_encode(setup_field_messages())) ?>">
         <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute($setupToken) ?>">
         <div class="card setup-card">
             <div class="card-body">
@@ -137,7 +138,7 @@ require_once __DIR__ . '/header.php';
                         <p class="small text-secondary"><?= gettext('This is where people will open ChurchCRM. Change it only if they will use a different address than this page.') ?></p>
                         <div class="mb-3">
                             <label class="form-label required" for="URL"><?= gettext('Web address') ?></label>
-                            <input type="url" name="URL" id="URL" dir="ltr" value="<?= $escapeValue($URL) ?>" class="form-control" aria-describedby="URL_HELP" required>
+                            <input type="url" name="URL" id="URL" dir="ltr" value="<?= $escapeValue($URL) ?>" class="form-control" aria-describedby="URL_HELP" pattern="[Hh][Tt][Tt][Pp][Ss]?://.*/" required>
                             <div class="invalid-feedback"></div>
                             <small id="URL_HELP" class="form-text"><?= sprintf(gettext('Starts with %1$s or %2$s and ends with %3$s.'), '<code dir="ltr">http://</code>', '<code dir="ltr">https://</code>', '<code dir="ltr">/</code>') ?></small>
                         </div>
@@ -164,7 +165,7 @@ require_once __DIR__ . '/header.php';
                     <div class="col-sm-8 mb-3">
                         <label class="form-label required" for="DB_SERVER_NAME"><?= gettext('Database server address') ?></label>
                         <input type="text" name="DB_SERVER_NAME" id="DB_SERVER_NAME" dir="ltr" value="<?= $escapeValue($formValue('DB_SERVER_NAME')) ?>"
-                               class="form-control" maxlength="64" required autocomplete="off" aria-describedby="DB_SERVER_NAME_HELP">
+                               class="form-control" maxlength="64" pattern="(?=.{1,253}$)([a-zA-Z0-9\-]{1,63}\.)*[a-zA-Z0-9\-]{1,63}" required autocomplete="off" aria-describedby="DB_SERVER_NAME_HELP">
                         <div class="invalid-feedback"></div>
                         <small id="DB_SERVER_NAME_HELP" class="form-text"><?= gettext('The server address from your web host.') ?></small>
                     </div>
@@ -179,14 +180,14 @@ require_once __DIR__ . '/header.php';
                 <div class="mb-3">
                     <label class="form-label required" for="DB_NAME"><?= gettext('Database name') ?></label>
                     <input type="text" name="DB_NAME" id="DB_NAME" dir="ltr" value="<?= $escapeValue($formValue('DB_NAME')) ?>"
-                           class="form-control" maxlength="64" required autocomplete="off" aria-describedby="DB_NAME_HELP">
+                           class="form-control" maxlength="64" pattern="[a-zA-Z0-9_\-\.]+" required autocomplete="off" aria-describedby="DB_NAME_HELP">
                     <div class="invalid-feedback"></div>
                     <small id="DB_NAME_HELP" class="form-text"><?= gettext('The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.') ?></small>
                 </div>
                 <div class="mb-3">
                     <label class="form-label required" for="DB_USER"><?= gettext('Database user') ?></label>
                     <input type="text" name="DB_USER" id="DB_USER" dir="ltr" value="<?= $escapeValue($formValue('DB_USER')) ?>"
-                           class="form-control" maxlength="64" required autocomplete="off" aria-describedby="DB_USER_HELP">
+                           class="form-control" maxlength="64" pattern="[a-zA-Z0-9_\-\.@]+" required autocomplete="off" aria-describedby="DB_USER_HELP">
                     <div class="invalid-feedback"></div>
                     <small id="DB_USER_HELP" class="form-text"><?= gettext('The user name for the database. This is not the name you use to sign in to your web host.') ?></small>
                 </div>
@@ -194,7 +195,7 @@ require_once __DIR__ . '/header.php';
                     <label class="form-label required" for="DB_PASSWORD"><?= gettext('Database password') ?></label>
                     <div class="input-group">
                         <input type="password" name="DB_PASSWORD" id="DB_PASSWORD" dir="ltr" value="<?= $escapeValue($formValue('DB_PASSWORD')) ?>"
-                               class="form-control" maxlength="255" autocomplete="new-password" aria-describedby="DB_PASSWORD_HELP">
+                               class="form-control" maxlength="255" required autocomplete="new-password" aria-describedby="DB_PASSWORD_HELP">
                         <button type="button" class="btn btn-outline-secondary" id="toggle-db-password" aria-controls="DB_PASSWORD" aria-pressed="false" data-hide-label="<?= InputUtils::escapeAttribute(gettext('Hide')) ?>"><?= gettext('Show') ?></button>
                     </div>
                     <div class="invalid-feedback"></div>
@@ -207,7 +208,7 @@ require_once __DIR__ . '/header.php';
                 </p>
             </div>
             <div class="card-footer">
-                <button type="button" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="status-banner db-connection-result" data-connecting-label="<?= InputUtils::escapeAttribute(gettext('Connecting to your database…')) ?>" disabled>
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="status-banner db-connection-result" data-connecting-label="<?= InputUtils::escapeAttribute(gettext('Connecting to your database…')) ?>" disabled>
                     <?= gettext('Install ChurchCRM') ?>
                 </button>
             </div>
@@ -235,9 +236,15 @@ require_once __DIR__ . '/header.php';
             <div class="modal-body text-center py-5">
                 <div id="setup-success">
                     <div class="success-checkmark mb-4">
-                        <i class="fa-solid fa-circle-check text-success" style="font-size: 4rem;"></i>
+                        <i class="fa-solid fa-circle-check text-success" id="setup-status-icon" style="font-size: 4rem;"></i>
                     </div>
-                    <h3 class="mb-4"><?= gettext('Installation Complete!') ?></h3>
+                    <h3 class="mb-4" id="setup-complete-title"><?= gettext('Settings saved') ?></h3>
+                    <h3 class="mb-4 d-none" id="setup-incomplete-title"><?= gettext('Installation Not Finished') ?></h3>
+                    <div class="alert alert-danger text-start d-none" id="htaccess-warning" role="alert">
+                        <h4 class="alert-title"><?= gettext('Rewrite rules not saved') ?></h4>
+                        <p id="htaccess-message"></p>
+                        <ul class="mb-0" id="htaccess-files"></ul>
+                    </div>
                     <div class="alert alert-danger text-start d-none" id="db-version-warning" role="alert">
                         <h4 class="alert-title"><?= gettext('Database security risk') ?></h4>
                         <p id="db-version-message"></p>
@@ -264,11 +271,12 @@ require_once __DIR__ . '/header.php';
                         <i class="fa-solid fa-triangle-exclamation me-2"></i>
                         <?= gettext('Change your password right after you sign in.') ?>
                     </div>
+                    <p class="text-body-secondary small mt-3 mb-0"><?= gettext('Finish setup creates the database tables. It may take a moment.') ?></p>
                 </div>
             </div>
             <div class="modal-footer justify-content-center border-0" id="setup-footer">
                 <button type="button" class="btn btn-lg btn-primary px-5" id="continue-to-login">
-                    <?= gettext('Go to Login') ?> <i class="fa-solid fa-arrow-right ms-2"></i>
+                    <?= gettext('Finish setup') ?> <i class="fa-solid fa-arrow-right ms-2"></i>
                 </button>
             </div>
         </div>

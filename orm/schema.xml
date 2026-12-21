@@ -281,10 +281,8 @@
     <table name="note_nte" idMethod="native" phpName="Note" description="Contains all person and family notes, including the date, time, and person who entered the note">
         <column name="nte_ID" phpName="Id" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" primaryKey="true"
                 autoIncrement="true" required="true"/>
-        <column name="nte_per_ID" phpName="PerId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
-                required="true" defaultValue="0"/>
-        <column name="nte_fam_ID" phpName="FamId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
-                required="true" defaultValue="0"/>
+        <column name="nte_per_ID" phpName="PerId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"/>
+        <column name="nte_fam_ID" phpName="FamId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"/>
         <column name="nte_Private" phpName="Private" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
                 required="true" defaultValue="0"/>
         <column name="nte_Text" phpName="Text" type="LONGVARCHAR"/>
@@ -301,10 +299,10 @@
         <index name="idx_nte_fam_ID">
             <index-column name="nte_fam_ID"/>
         </index>
-        <foreign-key foreignTable="person_per">
+        <foreign-key foreignTable="person_per" onDelete="restrict">
             <reference local="nte_per_ID" foreign="per_ID"/>
         </foreign-key>
-        <foreign-key foreignTable="family_fam">
+        <foreign-key foreignTable="family_fam" onDelete="restrict">
             <reference local="nte_fam_ID" foreign="fam_ID"/>
         </foreign-key>
         <vendor type="mysql">
@@ -377,6 +375,12 @@
         <column name="prop_Special" phpName="Special" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <column name="prop_PersonDisplay" phpName="PersonDisplay" type="CHAR" sqlType="enum('false','true')"
                 required="true" defaultValue="false"/>
+        <index name="groupprop_master_grp_idx">
+            <index-column name="grp_ID"/>
+        </index>
+        <foreign-key foreignTable="group_grp" onDelete="cascade">
+            <reference local="grp_ID" foreign="grp_ID"/>
+        </foreign-key>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -398,10 +402,13 @@
             <index-column name="p2g2r_grp_ID"/>
             <index-column name="p2g2r_rle_ID"/>
         </index>
-        <foreign-key foreignTable="person_per">
+        <index name="person2group2role_p2g2r_grp_idx">
+            <index-column name="p2g2r_grp_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" onDelete="cascade">
             <reference local="p2g2r_per_ID" foreign="per_ID"/>
         </foreign-key>
-        <foreign-key foreignTable="group_grp">
+        <foreign-key foreignTable="group_grp" onDelete="cascade">
             <reference local="p2g2r_grp_ID" foreign="grp_ID"/>
         </foreign-key>
 
@@ -427,10 +434,10 @@
         <column name="di_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
                 autoIncrement="true" required="true"/>
         <column name="di_item" phpName="Item" type="VARCHAR" size="32" required="true"/>
-        <column name="di_FR_ID" phpName="FrId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"
-                required="true"/>
-        <column name="di_donor_ID" phpName="DonorId" type="SMALLINT" size="9" required="true" defaultValue="0"/>
-        <column name="di_buyer_ID" phpName="BuyerId" type="SMALLINT" size="9" required="true" defaultValue="0"/>
+        <column name="di_FR_ID" phpName="FrId"
+                type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="di_donor_ID" phpName="DonorId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="di_buyer_ID" phpName="BuyerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <column name="di_multibuy" phpName="Multibuy" type="SMALLINT" size="1" required="true" defaultValue="0"/>
         <column name="di_title" phpName="Title" type="VARCHAR" size="128" required="true"/>
         <column name="di_description" phpName="Description" type="LONGVARCHAR"/>
@@ -445,6 +452,24 @@
         <unique name="di_ID">
             <unique-column name="di_ID"/>
         </unique>
+        <foreign-key foreignTable="fundraiser_fr" name="fk_di_fundraiser" phpName="FundRaiser" refPhpName="DonatedItem" onDelete="restrict">
+            <reference local="di_FR_ID" foreign="fr_ID"/>
+        </foreign-key>
+        <index name="donateditem_di_di_FR_ID_idx">
+            <index-column name="di_FR_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" name="fk_di_donor" phpName="Donor" refPhpName="DonatedItemDonation" onDelete="restrict">
+            <reference local="di_donor_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="donateditem_di_di_donor_ID_idx">
+            <index-column name="di_donor_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" name="fk_di_buyer" phpName="Buyer" refPhpName="DonatedItemPurchase" onDelete="restrict">
+            <reference local="di_buyer_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="donateditem_di_di_buyer_ID_idx">
+            <index-column name="di_buyer_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -607,10 +632,16 @@
         <column name="fr_Status" phpName="Status" type="VARCHAR" size="15" defaultValue="Active"/>
         <column name="fr_GoalAmount" phpName="GoalAmount" type="DECIMAL" size="10" scale="2"/>
         <column name="fr_Type" phpName="Type" type="VARCHAR" size="20" defaultValue="Auction"/>
-        <column name="fr_fund_ID" phpName="FundId" type="INTEGER" sqlType="mediumint(8) unsigned"/>
+        <column name="fr_fund_ID" phpName="FundId" type="TINYINT" size="3"/>
         <unique name="fr_ID">
             <unique-column name="fr_ID"/>
         </unique>
+        <foreign-key foreignTable="donationfund_fun" name="fk_fr_fund" phpName="DonationFund" refPhpName="FundRaiser" onDelete="restrict">
+            <reference local="fr_fund_ID" foreign="fun_ID"/>
+        </foreign-key>
+        <index name="fundraiser_fr_fr_fund_ID_idx">
+            <index-column name="fr_fund_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -788,6 +819,7 @@
         <column name="usr_UserName" phpName="UserName" type="VARCHAR" size="50" required="true"/>
         <column name="usr_Style" phpName="UserStyle" type="VARCHAR" size="50" />
         <column name="usr_ApiKey" phpName="ApiKey" type="VARCHAR" size="255" />
+        <column name="usr_ApiKeyPrefix" phpName="ApiKeyPrefix" type="VARCHAR" size="16" />
         <column name="usr_TwoFactorAuthSecret" phpName="TwoFactorAuthSecret" type="VARCHAR" size="255" />
         <column name="usr_TwoFactorAuthLastKeyTimestamp" phpName="TwoFactorAuthLastKeyTimestamp" type="SMALLINT" size="9" />
         <column name="usr_TwoFactorAuthRecoveryCodes" phpName="TwoFactorAuthRecoveryCodes" type="LONGVARCHAR"/>
@@ -861,6 +893,29 @@
             <unique-column name="rpp_report"/>
             <unique-column name="rpp_name"/>
         </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="family_relationship_famrel" idMethod="native" phpName="FamilyRelationship" description="A link between two separate family records (a married son's household and his parents' household). Each pair is stored once with the lower family ID in famrel_fam_ID; famrel_type names the related family as seen from famrel_fam_ID.">
+        <column name="famrel_ID" phpName="Id" type="INTEGER" size="10" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="famrel_fam_ID" phpName="FamilyId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="famrel_related_fam_ID" phpName="RelatedFamilyId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="famrel_type" phpName="Type" type="VARCHAR" size="20" required="true"/>
+        <foreign-key foreignTable="family_fam" name="fk_famrel_family" phpName="Family" refPhpName="FamilyRelationship" onDelete="cascade">
+            <reference local="famrel_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="family_fam" name="fk_famrel_related_family" phpName="RelatedFamily" refPhpName="RelatedFamilyRelationship" onDelete="cascade">
+            <reference local="famrel_related_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <unique name="famrel_pair_uidx">
+            <unique-column name="famrel_fam_ID"/>
+            <unique-column name="famrel_related_fam_ID"/>
+        </unique>
+        <index name="famrel_related_fam_idx">
+            <index-column name="famrel_related_fam_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -1106,12 +1161,24 @@
 
     <table name="multibuy_mb" idMethod="native" phpName="Multibuy">
         <column name="mb_ID" phpName="MbId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
-        <column name="mb_per_ID" phpName="MbPerId" type="SMALLINT" size="9" required="true" defaultValue="0"/>
-        <column name="mb_item_ID" phpName="MbItemId" type="SMALLINT" size="9" required="true" defaultValue="0"/>
+        <column name="mb_per_ID" phpName="MbPerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="mb_item_ID" phpName="MbItemId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
         <column name="mb_count" phpName="MbCount" type="DECIMAL" size="8" scale="0"/>
         <unique name="mb_ID">
             <unique-column name="mb_ID"/>
         </unique>
+        <foreign-key foreignTable="person_per" name="fk_mb_person" phpName="Person" refPhpName="Multibuy" onDelete="restrict">
+            <reference local="mb_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="multibuy_mb_mb_per_ID_idx">
+            <index-column name="mb_per_ID"/>
+        </index>
+        <foreign-key foreignTable="donateditem_di" name="fk_mb_item" phpName="DonatedItem" refPhpName="MultibuyPurchase" onDelete="restrict">
+            <reference local="mb_item_ID" foreign="di_ID"/>
+        </foreign-key>
+        <index name="multibuy_mb_mb_item_ID_idx">
+            <index-column name="mb_item_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -1119,12 +1186,24 @@
 
     <table name="paddlenum_pn" idMethod="native" phpName="PaddleNum" >
         <column name="pn_ID" phpName="PnId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
-        <column name="pn_fr_ID" phpName="PnFrId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="pn_fr_ID" phpName="PnFrId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
         <column name="pn_Num" phpName="PnNum" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
-        <column name="pn_per_ID" phpName="PnPerId" type="SMALLINT" size="9" required="true" defaultValue="0"/>
+        <column name="pn_per_ID" phpName="PnPerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <unique name="pn_ID">
             <unique-column name="pn_ID"/>
         </unique>
+        <foreign-key foreignTable="fundraiser_fr" name="fk_pn_fundraiser" phpName="FundRaiser" refPhpName="PaddleNum" onDelete="restrict">
+            <reference local="pn_fr_ID" foreign="fr_ID"/>
+        </foreign-key>
+        <index name="paddlenum_pn_pn_fr_ID_idx">
+            <index-column name="pn_fr_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" name="fk_pn_person" phpName="Person" refPhpName="PaddleNum" onDelete="restrict">
+            <reference local="pn_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="paddlenum_pn_pn_per_ID_idx">
+            <index-column name="pn_per_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -1827,7 +1906,7 @@
         <column name="psi_LastSignIn" phpName="LastSignIn" type="TIMESTAMP"/>
         <column name="psi_LastMethod" phpName="LastMethod" type="VARCHAR" size="20"/>
         <column name="psi_LastActivity" phpName="LastActivity" type="TIMESTAMP"/>
-        <column name="psi_CalendarToken" phpName="CalendarToken" type="VARCHAR" size="64"/>
+        <column name="psi_CalendarToken" phpName="CalendarToken" type="VARCHAR" size="71"/>
         <column name="psi_CalendarSelection" phpName="CalendarSelection" type="LONGVARCHAR"/>
         <column name="psi_Language" phpName="Language" type="VARCHAR" size="20"
                 description="The language the person chose for the Member Portal and its emails; NULL follows the church's sLanguage"/>

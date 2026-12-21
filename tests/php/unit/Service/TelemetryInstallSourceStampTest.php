@@ -53,6 +53,7 @@ Assert::same('', $stamp('', ''));
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 
 $stampWizard = static function (string $stored, ?string $envValue = null) use ($stamp): array {
     $stamp($stored, $envValue);

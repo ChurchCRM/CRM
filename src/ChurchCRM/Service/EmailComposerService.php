@@ -69,6 +69,11 @@ class EmailComposerService
                     $skipped[] = self::skip($personId, null, $name, self::SKIP_DECEASED);
                     continue;
                 }
+                $family = $person->getFamily();
+                if (!$person->isActive() || ($family !== null && !$family->isActive())) {
+                    $skipped[] = self::skip($personId, null, $name, self::SKIP_INACTIVE);
+                    continue;
+                }
                 if (isset($doNotEmailSet[$personId])) {
                     $skipped[] = self::skip($personId, null, $name, self::SKIP_DO_NOT_EMAIL);
                     continue;
@@ -99,6 +104,18 @@ class EmailComposerService
                 $families[(int) $family->getId()] = $family;
             }
 
+            // A family send uses one person's address; resolve those people first
+            // so the do-not-email property is read in one query for the request.
+            $familyRecipients = [];
+            $recipientIds = [];
+            foreach ($families as $familyId => $family) {
+                $familyRecipients[$familyId] = $family->getEmailRecipient();
+                if ($familyRecipients[$familyId] !== null) {
+                    $recipientIds[] = (int) $familyRecipients[$familyId]->getId();
+                }
+            }
+            $recipientDoNotEmailSet = $recipientIds !== [] ? (new PersonService())->buildDoNotEmailSet($recipientIds) : [];
+
             foreach ($familyIds as $familyId) {
                 $family = $families[$familyId] ?? null;
                 if ($family === null) {
@@ -110,7 +127,12 @@ class EmailComposerService
                     $skipped[] = self::skip(null, $familyId, $name, self::SKIP_INACTIVE);
                     continue;
                 }
-                $email = trim((string) $family->getEmailRecipient()?->getEmail());
+                $recipient = $familyRecipients[$familyId];
+                if ($recipient !== null && isset($recipientDoNotEmailSet[(int) $recipient->getId()])) {
+                    $skipped[] = self::skip(null, $familyId, $name, self::SKIP_DO_NOT_EMAIL);
+                    continue;
+                }
+                $email = trim((string) $recipient?->getEmail());
                 if ($email === '') {
                     $skipped[] = self::skip(null, $familyId, $name, self::SKIP_NO_ADULT_EMAIL);
                     continue;

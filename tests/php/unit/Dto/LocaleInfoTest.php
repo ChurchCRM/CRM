@@ -28,20 +28,30 @@ if (!$hasEnglish) {
 }
 Assert::match('en_%a%', setlocale(LC_MESSAGES, '0'), 'LC_MESSAGES moves to an English locale');
 
-// Catalog lookup through LANGUAGE is a GNU gettext behavior.
-if (PHP_OS_FAMILY === 'Darwin') {
-    return;
-}
-
 $dir = sys_get_temp_dir() . '/locale-info-' . getmypid();
-$catalogDir = $dir . '/' . $locale . '/LC_MESSAGES';
-register_shutdown_function(static function () use ($dir, $catalogDir, $locale): void {
-    @unlink($catalogDir . '/messages.mo');
-    @rmdir($catalogDir);
-    @rmdir($dir . '/' . $locale);
+$probeLocale = 'yy_PROBE';
+register_shutdown_function(static function () use ($dir): void {
+    foreach (glob($dir . '/*/LC_MESSAGES/*.mo') ?: [] as $file) {
+        @unlink($file);
+        @rmdir(dirname($file));
+        @rmdir(dirname($file, 2));
+    }
     @rmdir($dir);
 });
 
+// Catalog lookup through LANGUAGE is a GNU gettext behavior. Probe it with LANGUAGE set
+// directly and a domain of its own, so the assertion below still depends on activate().
+writeMessagesCatalog($dir, $probeLocale, ['Hello' => 'Ola']);
+rename($dir . '/' . $probeLocale . '/LC_MESSAGES/messages.mo', $dir . '/' . $probeLocale . '/LC_MESSAGES/probe.mo');
+bindtextdomain('probe', $dir);
+putenv('LANGUAGE=' . $probeLocale);
+$honorsLanguage = dgettext('probe', 'Hello') === 'Ola';
+putenv('LANGUAGE');
+if (!$honorsLanguage) {
+    Environment::skip('This gettext runtime ignores LANGUAGE, so the selected locale catalog cannot be read.');
+}
+
+(new LocaleInfo($locale, null))->activate();
 writeMessagesCatalog($dir, $locale, ['Hello' => 'Ola']);
 
 bindtextdomain('messages', $dir);

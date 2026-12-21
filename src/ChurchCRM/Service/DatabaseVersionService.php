@@ -93,7 +93,7 @@ class DatabaseVersionService
 
     /**
      * Why install and upgrade must stop, or null when the server is new enough to continue.
-     * Names the detected version and the minimum.
+     * Names the detected version, the minimum and the recommended version.
      */
     public static function getBlockMessage(?string $serverVersion = null): ?string
     {
@@ -108,6 +108,10 @@ class DatabaseVersionService
             $result['version'],
             self::REQUIRED_MYSQL,
             self::REQUIRED_MARIADB
+        ) . ' ' . sprintf(
+            gettext('Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.'),
+            self::MIN_MYSQL,
+            self::MIN_MARIADB
         );
     }
 }

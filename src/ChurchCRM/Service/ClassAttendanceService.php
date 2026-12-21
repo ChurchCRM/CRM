@@ -24,7 +24,7 @@ class ClassAttendanceService
      * The Sundays from $first to $last (inclusive, one week apart), each flagged when school is closed.
      *
      * @param string[] $noSchool dates as Y-m-d
-     * @return array<int, array{day: string, month: string, closed: bool}>
+     * @return array<int, array{day: string, month: string, label: string, closed: bool}>
      */
     public static function sundays(string $first, string $last, array $noSchool): array
     {
@@ -34,11 +34,13 @@ class ClassAttendanceService
             return [];
         }
 
+        $labels = self::monthLabels();
         $sundays = [];
         while ($date <= $end && count($sundays) < self::MAX_SUNDAYS) {
             $sundays[] = [
                 'day' => $date->format('d'),
-                'month' => mb_substr(gettext($date->format('F')), 0, 3),
+                'month' => $date->format('Y-m'),
+                'label' => $labels[(int) $date->format('n')],
                 'closed' => in_array($date->format('Y-m-d'), $noSchool, true),
             ];
             $date = $date->modify('+7 days');
@@ -48,9 +50,34 @@ class ClassAttendanceService
     }
 
     /**
+     * Translated month names cut to three letters, or more where two months share a prefix (Juin, Juillet).
+     *
+     * @return array<int, string> keyed by month number
+     */
+    private static function monthLabels(): array
+    {
+        $names = [];
+        for ($month = 1; $month <= 12; $month++) {
+            $names[$month] = gettext(date('F', mktime(0, 0, 0, $month, 1)));
+        }
+
+        $labels = [];
+        foreach ($names as $month => $name) {
+            $length = 3;
+            $sharing = fn (int $length): int => count(array_filter($names, fn (string $other): bool => mb_substr($other, 0, $length) === mb_substr($name, 0, $length)));
+            while ($length < mb_strlen($name) && $sharing($length) > 1) {
+                $length++;
+            }
+            $labels[$month] = mb_substr($name, 0, $length);
+        }
+
+        return $labels;
+    }
+
+    /**
      * Month headings, each spanning its run of Sundays.
      *
-     * @param array<int, array{month: string}> $sundays
+     * @param array<int, array{month: string, label: string}> $sundays
      * @return array<int, array{label: string, span: int}>
      */
     public static function months(array $sundays): array
@@ -59,7 +86,7 @@ class ClassAttendanceService
         $previous = null;
         foreach ($sundays as $sunday) {
             if ($sunday['month'] !== $previous) {
-                $months[] = ['label' => $sunday['month'], 'span' => 0];
+                $months[] = ['label' => $sunday['label'], 'span' => 0];
             }
             $months[count($months) - 1]['span']++;
             $previous = $sunday['month'];

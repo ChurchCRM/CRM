@@ -10,32 +10,11 @@ describe("API Event Audit Endpoints", () => {
     // No browser login — these are pure API tests using x-api-key auth
     // (cy.makePrivateAdminAPICall sets the header for us).
 
-    // The event this spec quick-creates, so after() can remove it again
-    // (#9769). Deleting the event also removes its event_attend rows.
     const createdEventIds = [];
-
-    // Check-in writes no timeline note (#11696): the person's timeline
-    // renders attendance from the event_attend rows, and deleting the event
-    // removes those rows, so this spec leaves no note_nte rows behind.
 
     after(() => {
         cy.cleanupEvents(createdEventIds);
     });
-
-    /**
-     * Record an event for cleanup, but only when the API actually created one:
-     * POST /events/quick-create returns `created: false` and the existing
-     * event's id when one already exists for that date+type, and deleting that
-     * would destroy a row the spec did not create.
-     */
-    const trackQuickCreated = (response) => {
-        if (
-            response?.body?.created !== false &&
-            typeof response?.body?.eventId === "number"
-        ) {
-            createdEventIds.push(response.body.eventId);
-        }
-    };
 
     describe("GET /api/events/audit/stuck", () => {
         it("returns a count + events array", () => {
@@ -81,26 +60,23 @@ describe("API Event Audit Endpoints", () => {
         });
 
         it("closes a stuck event end-to-end (create → check in → audit → close)", () => {
-            // 1. Quick-create a fresh past-dated event using the seeded
-            // "Church Service" type (id 1), the same way the other passing
-            // event API specs do.
-            const past = new Date(Date.now() - 24 * 60 * 60 * 1000); // 24h ago
-            const yyyy = past.getFullYear();
-            const mm = String(past.getMonth() + 1).padStart(2, "0");
-            const dd = String(past.getDate()).padStart(2, "0");
-
             cy.makePrivateAdminAPICall(
                 "POST",
-                "/api/events/quick-create",
-                { eventTypeId: 1, date: `${yyyy}-${mm}-${dd}` },
+                "/api/events",
+                {
+                    Title: "Audit spec event",
+                    Type: 1,
+                    Start: "2020-06-02T09:00:00",
+                    End: "2020-06-02T10:00:00",
+                    InActive: 0,
+                    PinnedCalendars: [1],
+                },
                 200,
             ).then((createResp) => {
                 const eventId = createResp.body.eventId;
-                expect(eventId).to.be.a("number");
-                trackQuickCreated(createResp);
+                expect(eventId).to.be.a("number").and.be.greaterThan(0);
+                createdEventIds.push(eventId);
 
-                // 2. Check person 1 in (no checkout). The event is active by
-                // default so the inactive guard does NOT apply.
                 cy.makePrivateAdminAPICall(
                     "POST",
                     `/api/events/${eventId}/checkin`,
@@ -108,7 +84,12 @@ describe("API Event Audit Endpoints", () => {
                     200,
                 );
 
-                // 3. Close it via the audit endpoint
+                cy.makePrivateAdminAPICall("GET", "/api/events/audit/stuck", null, 200)
+                    .its("body.events")
+                    .should((events) => {
+                        expect(events.find((event) => event.id === eventId)).to.include({ stillCheckedIn: 1 });
+                    });
+
                 cy.makePrivateAdminAPICall(
                     "POST",
                     "/api/events/audit/close",
@@ -118,8 +99,8 @@ describe("API Event Audit Endpoints", () => {
                     expect(closeResp.body).to.have.property("success", true);
                     expect(closeResp.body).to.have.property("eventsClosed");
                     expect(closeResp.body).to.have.property("peopleCheckedOut");
-                    expect(closeResp.body.eventsClosed).to.be.greaterThan(0);
-                    expect(closeResp.body.peopleCheckedOut).to.be.greaterThan(0);
+                    expect(closeResp.body.eventsClosed).to.equal(1);
+                    expect(closeResp.body.peopleCheckedOut).to.equal(1);
                 });
             });
         });

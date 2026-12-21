@@ -5,6 +5,11 @@ describe("Money custom fields in a locale that groups thousands with dots", () =
         cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value }, 200);
 
     const save = (path, button, destination) => {
+        // The country and state selects fill after page load; saving earlier posts them empty.
+        if (button !== "GroupPropSubmit") {
+            cy.get("#Country").should("have.value", "US");
+            cy.get("#State option").should("have.length.greaterThan", 1);
+        }
         cy.intercept({ method: "POST", pathname: `**${path.split("?")[0]}` }).as("saveMoney");
         cy.get(`[name="${button}"]`).click();
         cy.wait("@saveMoney");
@@ -35,8 +40,7 @@ describe("Money custom fields in a locale that groups thousands with dots", () =
 
     [
         ["Person editor", "/people/person/2/edit", "c12", "PersonSubmit", "/people/view/2", "1250.00"],
-        // The Family editor round trip is left out until #13245: with it, person.properties-address.spec.js
-        // (a few specs later) stopped finding the map for seed person 2 in family 1. Cause not yet found.
+        ["Family editor", "/people/family/1/edit", "c6", "FamilySubmit", "/people/family/1", "600.00"],
     ].forEach(([editor, path, field, button, destination, seededAmount]) => {
         context(editor, () => {
             afterEach(() => {
