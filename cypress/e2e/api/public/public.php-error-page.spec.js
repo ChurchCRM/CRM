@@ -37,7 +37,7 @@ describe('API Public PHP Error Page', () => {
   });
 
   it('should state the PHP version required by composer.json', () => {
-    cy.readFile('composer.json').then((composer) => {
+    cy.readFile('src/composer.json').then((composer) => {
       const required = composer.config.platform.php;
       cy.request({ method: 'GET', url: '/errors/php-error.php', failOnStatusCode: false }).then((response) => {
         expect(response.body).to.include(`PHP ${required} or later`);
