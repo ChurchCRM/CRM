@@ -112,7 +112,7 @@ if ($person->isMale()) {
                     <?php if ((string) $person->getExternalId() !== '') : ?>
                     <span id="personExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External ID') ?>: <?= InputUtils::escapeHTML($person->getExternalId()) ?></span>
                     <?php endif; ?>
-                    <?php if ($sEnvelope !== gettext('Not assigned')) : ?>
+                    <?php if ($sEnvelope !== gettext('Not assigned') && AuthenticationManager::getCurrentUser()->isFinanceEnabled()) : ?>
                     <span><i class="fa-solid fa-envelope me-1"></i><?= gettext('Envelope') ?> #<?= $sEnvelope ?></span>
                     <?php endif; ?>
                 </div>

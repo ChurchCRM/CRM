@@ -1,7 +1,9 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\EnvelopeService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
@@ -433,6 +435,28 @@ $gender = (int) $form['gender'];
                 <?php } ?>
             </div>
         </div>
+    <?php } ?>
+    <?php if (EnvelopeService::personEnvelopesEnabled() && AuthenticationManager::getCurrentUser()->isFinanceEnabled()) { ?>
+    <div class="card clearfix" id="envelope-info">
+        <div class="card-header d-flex align-items-center">
+            <h3 class="card-title"><?= gettext('Envelope Info') ?></h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="mb-3 col-12 col-sm-6 col-md-4">
+                    <label for="EnvID"><?= gettext('Envelope Number') ?>:</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-envelope-open-text"></i></span>
+                        <input type="text" id="EnvID" name="EnvID" class="form-control" value="<?= InputUtils::escapeAttribute((string) $form['envelope']) ?>" inputmode="numeric" maxlength="7">
+                        <input type="hidden" name="originalEnvID" value="<?= InputUtils::escapeAttribute((string) ($form['envelopeOriginal'] ?? $form['envelope'])) ?>">
+                    </div>
+                    <?php if (($errors['envelope'] ?? '') !== '') { ?>
+                        <span class="text-danger small" id="EnvIDError"><?= InputUtils::escapeHTML($errors['envelope']) ?></span>
+                    <?php } ?>
+                </div>
+            </div>
+        </div>
+    </div>
     <?php } ?>
     <div class="card clearfix mt-3" id="external-id-card">
         <div class="card-body">
