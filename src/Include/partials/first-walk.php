@@ -15,7 +15,7 @@ $firstWalkPath = substr((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_UR
 $firstWalkWaits = $setupMode
     || $currentUser->getNeedPasswordChange()
     || $currentUser->getTwoFactorGraceStatus() === 'expired'
-    || preg_match('#^/(setup|admin/import|admin/system/restore|admin/system/upgrade|account/password)(/|$)#i', $firstWalkPath) === 1;
+    || preg_match('#^/(setup|admin/setup|admin/import|admin/system/restore|admin/system/upgrade|account/password|account/2fa)(/|$)#i', $firstWalkPath) === 1;
 
 if (!$firstWalkWaits && ctype_digit($firstWalkState)) {
     $firstWalkSteps = FirstWalkService::staffSteps(Menu::getMenu() ?? []);
