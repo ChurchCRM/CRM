@@ -1,1 +1,59 @@
-{"releases":[{"date":"2026-07-26","headlines":["Events list who was expected but did not attend, and every person gains an attendance history","Email a whole cart or group from inside ChurchCRM with a built-in composer","Set your own currency and number formats, applied across dashboards, reports and statements","Fundraiser campaigns rebuilt, with goals, end dates and an archive"],"security":false,"version":"7.5.1"},{"date":"2026-09-01","headlines":["An interactive congregation map with a Find Neighbors tool for outreach","Split one pledge across several funds in the redesigned Pledge Editor","Birthday greeting emails send themselves to members","Finance and Groups access no longer needs full administrator rights"],"security":true,"version":"7.6.4"},{"date":"2026-09-27","headlines":["Deactivate and reactivate individual people, not just families","A Deceased status with a date, shown consistently across ChurchCRM","Print mailing labels straight from the cart, using family addresses","Finance reports all follow your fiscal year, consistently"],"security":true,"version":"7.7.1"},{"date":"2026-11-25","headlines":["The Member Portal opens: members keep their own details up to date and sign in with their email or a passkey","Volunteer scheduling for Sunday teams, organised by ministry leaders","Person and family record pages redesigned around everyday staff work","Installing and setting up is guided step by step, and new installs open on a Setup Dashboard"],"security":true,"version":"7.8.8"},{"date":"2026-12-14","headlines":["Year-end giving statements and official donation receipts, ready for the US and Canada","Members record pledges and see their own giving in the Member Portal","Add a family in one guided flow","Merge duplicate people and families into one record"],"security":true,"version":"7.9.0"}]}
+{
+  "releases": [
+    {
+      "date": "2026-07-26",
+      "headlines": [
+        "Events list who was expected but did not attend, and every person gains an attendance history",
+        "Email a whole cart or group from inside ChurchCRM with a built-in composer",
+        "Set your own currency and number formats, applied across dashboards, reports and statements",
+        "Fundraiser campaigns gain goals, end dates and an archive page"
+      ],
+      "security": false,
+      "version": "7.5.1"
+    },
+    {
+      "date": "2026-09-01",
+      "headlines": [
+        "An interactive congregation map with a Find Neighbors tool for outreach",
+        "One pledge can be split across several funds",
+        "Birthday greeting emails send themselves to members",
+        "Finance and Groups access no longer needs full administrator rights"
+      ],
+      "security": true,
+      "version": "7.6.4"
+    },
+    {
+      "date": "2026-09-27",
+      "headlines": [
+        "Deactivate and reactivate individual people, not just families",
+        "A Deceased status with a date, shown consistently across ChurchCRM",
+        "Print mailing labels straight from the cart, using family addresses",
+        "Every finance report follows your fiscal year"
+      ],
+      "security": true,
+      "version": "7.7.1"
+    },
+    {
+      "date": "2026-11-25",
+      "headlines": [
+        "The Member Portal opens: members keep their own details up to date and sign in with their email or a passkey",
+        "Volunteer scheduling for Sunday teams, organised by ministry leaders",
+        "Person and family record pages have a new layout built around everyday staff work",
+        "Installing and setting up is guided step by step, and new installs open on a Setup Dashboard"
+      ],
+      "security": true,
+      "version": "7.8.8"
+    },
+    {
+      "date": "2026-12-14",
+      "headlines": [
+        "Year-end giving statements and official donation receipts, ready for the US and Canada",
+        "Members record pledges and see their own giving in the Member Portal",
+        "Add a family in a few guided steps",
+        "Merge duplicate people and families into one record"
+      ],
+      "security": true,
+      "version": "7.9.0"
+    }
+  ]
+}
