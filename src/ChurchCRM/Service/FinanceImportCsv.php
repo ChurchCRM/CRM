@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Exceptions\ImportRowsInvalidException;
 use ChurchCRM\Utils\CsvDelimiter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -31,8 +32,8 @@ final class FinanceImportCsv
             ] : []),
             ...($type !== 'Pledge' ? [
                 'date' => [gettext('Payment Date'), gettext('Use the date the gift was received, including the year.'), true, ['Date', 'Payment Date']],
-                'amount' => [gettext('Payment Amount'), gettext('Use the full gift amount, with a decimal point and up to two decimal places.'), true, ['Amount', 'Payment Amount']],
-                'method' => [gettext('Payment Method'), gettext('Use cash, check, credit card, or bank draft. Leave the mapping blank if the export only gives a source such as Online.'), false, ['Payment Method', 'Method']],
+                'amount' => [gettext('Payment Amount'), gettext('Use the full gift amount with up to two decimal places. A currency symbol is ignored.'), true, ['Amount', 'Payment Amount']],
+                'method' => [gettext('Payment Method'), gettext('Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.'), false, ['Payment Method', 'Method']],
                 'check' => [gettext('Check Number'), gettext('Use the check number column if the export has one.'), false, ['Check #', 'Check Number']],
                 'deductible' => [gettext('Tax Deductible'), gettext('Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.'), false, ['Tax Deductible']],
             ] : []),
@@ -46,10 +47,27 @@ final class FinanceImportCsv
         ];
     }
 
+    /** This importer's cap or the server's upload limit, whichever is smaller. */
+    public static function maxBytes(): int
+    {
+        return (int) min(self::MAX_BYTES, SystemService::getMaxUploadFileSize(false));
+    }
+
+    public static function tooLargeMessage(): string
+    {
+        return sprintf(gettext('File size exceeds the server limit of %s'), SystemService::humanFilesize(self::maxBytes()));
+    }
+
     public static function read(string $csv): array
     {
-        if ($csv === '' || strlen($csv) > self::MAX_BYTES || !mb_check_encoding($csv, 'UTF-8') || str_contains($csv, "\0")) {
-            throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
+        if ($csv === '') {
+            throw new InvalidArgumentException(gettext('Please select a CSV file'));
+        }
+        if (strlen($csv) > self::MAX_BYTES) {
+            throw new InvalidArgumentException(self::tooLargeMessage());
+        }
+        if (!mb_check_encoding($csv, 'UTF-8') || str_contains($csv, "\0")) {
+            throw new InvalidArgumentException(gettext('This file is not a UTF-8 CSV. In Excel, choose File > Save As and pick "CSV UTF-8 (Comma delimited)", then upload it again.'));
         }
 
         $stream = fopen('php://temp', 'w+');
@@ -115,10 +133,21 @@ final class FinanceImportCsv
         ];
     }
 
-    public static function map(array $csv, string $mode, array $mapping, string $dateOrder = 'iso'): array
+    public static function decimalSeparators(): array
+    {
+        return [
+            '.' => gettext('Decimal point (1,234.56)'),
+            ',' => gettext('Decimal comma (1.234,56)'),
+        ];
+    }
+
+    public static function map(array $csv, string $mode, array $mapping, string $dateOrder = 'iso', string $decimal = '.', bool $skipInvalid = false): array
     {
         if (!isset(self::dateOrders()[$dateOrder])) {
             throw new InvalidArgumentException(gettext('Choose the date order used in your export.'));
+        }
+        if (!isset(self::decimalSeparators()[$decimal])) {
+            throw new InvalidArgumentException(gettext('Choose the decimal separator used in your export.'));
         }
         foreach (self::fields($mode) as $key => [$name, , $required]) {
             $selected = $mapping[$key] ?? '';
@@ -133,6 +162,7 @@ final class FinanceImportCsv
         }
 
         $records = [];
+        $errors = [];
         foreach ($csv['rows'] as $number => $row) {
             $value = static fn (string $key): string => isset($mapping[$key]) ? $row[$mapping[$key]] : '';
             try {
@@ -142,13 +172,23 @@ final class FinanceImportCsv
                     default => throw new InvalidArgumentException(gettext('Use Payment or Pledge as the record type.')),
                 } : $mode;
                 $isPledge = $type === 'Pledge';
+                $cents = self::cents($value($isPledge ? 'pledged' : 'amount'), $decimal);
+                if ($cents <= 0) {
+                    // Refund and zero rows are only listed as skipped, so their other fields are not checked.
+                    $records[$number] = [
+                        'type' => $type, 'date' => null, 'end' => null, 'cents' => $cents, 'check' => null,
+                        'method' => null, 'deductible' => true, 'schedule' => null,
+                        'fund' => $value('fund'), 'family' => $value('family'), 'note' => '',
+                        'skip' => $cents < 0 ? 'refund' : 'zero',
+                    ];
+                    continue;
+                }
                 $date = self::date($value($isPledge ? 'start' : 'date'), $dateOrder);
                 $end = $isPledge && $value('end') !== '' ? self::date($value('end'), $dateOrder) : null;
                 if ($end !== null && $end < $date) {
                     throw new InvalidArgumentException(gettext('The pledge end date must be on or after its start date.'));
                 }
-                $cents = self::cents($value($isPledge ? 'pledged' : 'amount'));
-                $check = $isPledge || $value('check') === '' ? null : filter_var(ltrim($value('check'), '0') ?: '0', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+                $check =$isPledge || $value('check') === '' ? null : filter_var(ltrim($value('check'), '0') ?: '0', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
                 if ($check === false) {
                     throw new InvalidArgumentException(gettext('Enter a valid check number.'));
                 }
@@ -172,10 +212,20 @@ final class FinanceImportCsv
                     'type' => $type, 'date' => $date, 'end' => $end, 'cents' => $cents, 'check' => $check,
                     'method' => $method, 'deductible' => $deductible, 'schedule' => $schedule,
                     'fund' => $fund, 'family' => $family, 'note' => InputUtils::sanitizeText($note),
+                    'skip' => null,
                 ];
             } catch (InvalidArgumentException $error) {
-                throw self::rowError($number, $error->getMessage());
+                $errors[$number] = self::rowError($number, $error->getMessage())->getMessage();
+                $records[$number] = [
+                    'type' => $mode === 'both' ? '' : $mode, 'date' => null, 'end' => null, 'cents' => 0, 'check' => null,
+                    'method' => null, 'deductible' => true, 'schedule' => null,
+                    'fund' => $value('fund'), 'family' => $value('family'), 'note' => '',
+                    'skip' => 'invalid', 'error' => $error->getMessage(),
+                ];
             }
+        }
+        if ($errors !== [] && !$skipInvalid) {
+            throw new ImportRowsInvalidException($errors);
         }
 
         return $records;
@@ -197,28 +247,28 @@ final class FinanceImportCsv
         return $date;
     }
 
-    private static function cents(string $value): int
+    /** Signed cents; a negative or zero amount is kept so the preview can list it as skipped. */
+    private static function cents(string $value, string $decimal): int
     {
-        if (!preg_match('/^\$?(\d{1,6}|\d{1,3},\d{3})(?:\.(\d{1,2}))?$/D', $value, $parts)) {
-            throw new InvalidArgumentException(gettext('Enter an amount from 0.01 to 999999.99 with up to two decimal places.'));
+        $thousands = $decimal === '.' ? ',' : '.';
+        $currency = '(?:[A-Z]{0,2}\p{Sc})';
+        $number = sprintf('([0-9]{1,6}|[0-9]{1,3}%s[0-9]{3})(?:%s([0-9]{1,2}))?', preg_quote($thousands, '/'), preg_quote($decimal, '/'));
+        if (!preg_match("/^(-?)\h*(?:{$currency}\h*)?(-?)\h*{$number}(?:\h*{$currency})?$/Du", $value, $parts) || ($parts[1] !== '' && $parts[2] !== '')) {
+            throw new InvalidArgumentException(sprintf(gettext('Enter an amount up to %1$s with up to two decimal places, using %2$s as the decimal separator.'), $decimal === '.' ? '999,999.99' : '999.999,99', $decimal));
         }
-        $cents = (int) str_replace(',', '', $parts[1]) * 100 + (int) str_pad($parts[2] ?? '', 2, '0');
-        if ($cents === 0) {
-            throw new InvalidArgumentException(gettext('The amount must be greater than zero.'));
-        }
+        $cents = (int) str_replace($thousands, '', $parts[3]) * 100 + (int) str_pad($parts[4] ?? '', 2, '0');
 
-        return $cents;
+        return $parts[1] . $parts[2] === '-' ? -$cents : $cents;
     }
 
     private static function method(string $value, ?int $check): ?string
     {
         return match (strtolower($value)) {
-            '' => $check > 0 ? 'CHECK' : null,
             'check', 'cheque' => 'CHECK',
             'cash' => 'CASH',
             'card', 'credit card', 'creditcard' => 'CREDITCARD',
             'ach', 'bank draft', 'bankdraft', 'bank transfer', 'eft' => 'BANKDRAFT',
-            default => throw new InvalidArgumentException(gettext('Use a supported payment method or leave that column unmapped.')),
+            default => $check > 0 ? 'CHECK' : null,
         };
     }
 

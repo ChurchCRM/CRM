@@ -5,11 +5,16 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\DonatedItem;
 use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
+use ChurchCRM\model\ChurchCRM\MultibuyQuery;
 use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\FlashService;
+use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
 use ChurchCRM\view\PageHeader;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
@@ -31,8 +36,8 @@ $app->get('/{fundraiserId}/donated-items/editor[/{itemId}]', function (Request $
     // Defaults
     $sItem         = '';
     $bMultibuy     = 0;
-    $iDonor        = 0;
-    $iBuyer        = 0;
+    $iDonor        = null;
+    $iBuyer        = null;
     $sTitle        = '';
     $sDescription  = '';
     $nSellPrice    = 0.0;
@@ -87,7 +92,7 @@ $app->get('/{fundraiserId}/donated-items/editor[/{itemId}]', function (Request $
 
     $paddleModels = [];
     $buyerIds     = [];
-    foreach (PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->orderByPnNum()->find() as $paddle) {
+    foreach (PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->filterByPnPerId(null, Criteria::ISNOTNULL)->orderByPnNum()->find() as $paddle) {
         $paddleModels[] = $paddle;
         $buyerIds[]     = $paddle->getPnPerId();
     }
@@ -106,6 +111,8 @@ $app->get('/{fundraiserId}/donated-items/editor[/{itemId}]', function (Request $
             'buyerLastName'  => $buyerPerson?->getLastName() ?? '',
         ];
     }
+
+    $flash = FlashService::take();
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
@@ -134,6 +141,8 @@ $app->get('/{fundraiserId}/donated-items/editor[/{itemId}]', function (Request $
         'people'         => $people,
         'buyers'         => $buyers,
         'canAddRecords'  => AuthenticationManager::getCurrentUser()->isAddRecordsEnabled(),
+        'sGlobalMessage'      => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
 });
 
@@ -152,80 +161,96 @@ $app->post('/{fundraiserId}/donated-items/editor[/{itemId}]', function (Request 
 
     $_SESSION['iCurrentFundraiser'] = $fundraiserId;
 
-    $sItem         = InputUtils::sanitizeText($body['Item'] ?? '');
-    $bMultibuy     = (int) InputUtils::legacyFilterInput($body['Multibuy'] ?? '0', 'int');
-    $iDonor        = (int) InputUtils::legacyFilterInput($body['Donor'] ?? '0', 'int');
-    $iBuyer        = (int) InputUtils::legacyFilterInput($body['Buyer'] ?? '0', 'int');
-    $sTitle        = InputUtils::sanitizeText($body['Title'] ?? '');
-    $sDescription  = InputUtils::sanitizeText($body['Description'] ?? '');
-    // DECIMAL columns reject empty/non-numeric strings, so coerce blank price fields to 0.0.
-    $nSellPrice     = (float) InputUtils::sanitizeText($body['SellPrice'] ?? '');
-    $nEstPrice      = (float) InputUtils::sanitizeText($body['EstPrice'] ?? '');
-    $nMaterialValue = (float) InputUtils::sanitizeText($body['MaterialValue'] ?? '');
-    $nMinimumPrice  = (float) InputUtils::sanitizeText($body['MinimumPrice'] ?? '');
-    $sPictureURL   = InputUtils::sanitizeText($body['PictureURL'] ?? '');
+    $con = Propel::getWriteConnection('default');
+    return $con->transaction(function () use ($fundraiserId, $body, $response, $con, $itemId): Response {
+        FundRaiserService::lockForItemWrite($fundraiserId, $con);
+        $sItem         = InputUtils::sanitizeText($body['Item'] ?? '');
+        $bMultibuy     = (int) InputUtils::legacyFilterInput($body['Multibuy'] ?? '0', 'int');
+        $iDonor        = (int) InputUtils::legacyFilterInput($body['Donor'] ?? '0', 'int');
+        $iBuyer        = (int) InputUtils::legacyFilterInput($body['Buyer'] ?? '0', 'int');
+        $sTitle        = InputUtils::sanitizeText($body['Title'] ?? '');
+        $sDescription  = InputUtils::sanitizeText($body['Description'] ?? '');
+        // DECIMAL columns reject empty/non-numeric strings, so coerce blank price fields to 0.0.
+        $nSellPrice     = (float) InputUtils::sanitizeText($body['SellPrice'] ?? '');
+        $nEstPrice      = (float) InputUtils::sanitizeText($body['EstPrice'] ?? '');
+        $nMaterialValue = (float) InputUtils::sanitizeText($body['MaterialValue'] ?? '');
+        $nMinimumPrice  = (float) InputUtils::sanitizeText($body['MinimumPrice'] ?? '');
+        $sPictureURL   = InputUtils::sanitizeText($body['PictureURL'] ?? '');
 
-    if (!$bMultibuy) { $bMultibuy = 0; }
-    if (!$iBuyer)    { $iBuyer    = 0; }
+        if (!$bMultibuy) { $bMultibuy = 0; }
+        $iDonor = $iDonor === 0 ? null : $iDonor;
+        $iBuyer = $iBuyer === 0 ? null : $iBuyer;
 
-    $currentUser = AuthenticationManager::getCurrentUser();
+        $blocker = $iDonor !== null && PersonQuery::create()->findPk($iDonor) === null
+            ? gettext('Invalid person ID')
+            : (new FundRaiserService())->getBuyerBlocker($fundraiserId, $iBuyer);
+        if ($blocker !== null) {
+            FlashService::set($blocker, 'danger');
 
-    if ($itemId < 1) {
-        $donatedItem = new DonatedItem();
-        $donatedItem
-            ->setFrId($fundraiserId)
-            ->setItem($sItem)
-            ->setMultibuy($bMultibuy)
-            ->setDonorId($iDonor)
-            ->setBuyerId($iBuyer)
-            ->setTitle(html_entity_decode($sTitle))
-            ->setDescription(html_entity_decode($sDescription))
-            ->setSellprice($nSellPrice)
-            ->setEstprice($nEstPrice)
-            ->setMaterialValue($nMaterialValue)
-            ->setMinimum($nMinimumPrice)
-            ->setPicture($sPictureURL)
-            ->setEnteredby($currentUser->getId())
-            ->setEntereddate(date('YmdHis'));
-        $donatedItem->save();
-        $itemId = $donatedItem->getId();
-    } else {
-        // Scope to fundraiserId to prevent cross-fundraiser writes or moving items between fundraisers
-        $donatedItem = DonatedItemQuery::create()
-            ->filterById($itemId)
-            ->filterByFrId($fundraiserId)
-            ->findOne();
-        if ($donatedItem === null) {
             return $response
-                ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/editor/' . $fundraiserId)
+                ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/donated-items/editor' . ($itemId > 0 ? '/' . $itemId : ''))
                 ->withStatus(302);
         }
-        $donatedItem
-            ->setItem($sItem)
-            ->setMultibuy($bMultibuy)
-            ->setDonorId($iDonor)
-            ->setBuyerId($iBuyer)
-            ->setTitle(html_entity_decode($sTitle))
-            ->setDescription(html_entity_decode($sDescription))
-            ->setSellprice($nSellPrice)
-            ->setEstprice($nEstPrice)
-            ->setMaterialValue($nMaterialValue)
-            ->setMinimum($nMinimumPrice)
-            ->setPicture($sPictureURL)
-            ->setEnteredby($currentUser->getId())
-            ->setEntereddate(date('YmdHis'));
-        $donatedItem->save();
-    }
 
-    if (isset($body['DonatedItemSubmitAndAdd'])) {
+        $currentUser = AuthenticationManager::getCurrentUser();
+
+        if ($itemId < 1) {
+            $donatedItem = new DonatedItem();
+            $donatedItem
+                ->setFrId($fundraiserId)
+                ->setItem($sItem)
+                ->setMultibuy($bMultibuy)
+                ->setDonorId($iDonor)
+                ->setBuyerId($iBuyer)
+                ->setTitle(html_entity_decode($sTitle))
+                ->setDescription(html_entity_decode($sDescription))
+                ->setSellprice($nSellPrice)
+                ->setEstprice($nEstPrice)
+                ->setMaterialValue($nMaterialValue)
+                ->setMinimum($nMinimumPrice)
+                ->setPicture($sPictureURL)
+                ->setEnteredby($currentUser->getId())
+                ->setEntereddate(date('YmdHis'));
+            $donatedItem->save($con);
+            $itemId = $donatedItem->getId();
+        } else {
+            // Scope to fundraiserId to prevent cross-fundraiser writes or moving items between fundraisers
+            $donatedItem = DonatedItemQuery::create()
+                ->filterById($itemId)
+                ->filterByFrId($fundraiserId)
+                ->findOne();
+            if ($donatedItem === null) {
+                return $response
+                    ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/editor/' . $fundraiserId)
+                    ->withStatus(302);
+            }
+            $donatedItem
+                ->setItem($sItem)
+                ->setMultibuy($bMultibuy)
+                ->setDonorId($iDonor)
+                ->setBuyerId($iBuyer)
+                ->setTitle(html_entity_decode($sTitle))
+                ->setDescription(html_entity_decode($sDescription))
+                ->setSellprice($nSellPrice)
+                ->setEstprice($nEstPrice)
+                ->setMaterialValue($nMaterialValue)
+                ->setMinimum($nMinimumPrice)
+                ->setPicture($sPictureURL)
+                ->setEnteredby($currentUser->getId())
+                ->setEntereddate(date('YmdHis'));
+            $donatedItem->save($con);
+        }
+
+        if (isset($body['DonatedItemSubmitAndAdd'])) {
+            return $response
+                ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/donated-items/editor')
+                ->withStatus(302);
+        }
+
         return $response
-            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/donated-items/editor')
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/editor/' . $fundraiserId)
             ->withStatus(302);
-    }
-
-    return $response
-        ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/editor/' . $fundraiserId)
-        ->withStatus(302);
+    });
 });
 
 // POST /fundraiser/{fundraiserId}/donated-items/{itemId}/replicate — replicate (migrated from DonatedItemReplicate.php)
@@ -281,10 +306,21 @@ $app->post('/{fundraiserId}/donated-items/{itemId}/delete', function (Request $r
     $itemId       = (int) $args['itemId'];
 
     if ($itemId > 0 && $fundraiserId > 0) {
-        DonatedItemQuery::create()
-            ->filterById($itemId)
-            ->filterByFrId($fundraiserId)
-            ->delete();
+        $con = Propel::getWriteConnection('default');
+        $con->transaction(function () use ($fundraiserId, $itemId, $con): void {
+            if (!FundRaiserService::lockForPaddleChange($fundraiserId, $con)) {
+                return;
+            }
+            $item = DonatedItemQuery::create()->filterByFrId($fundraiserId)->findOneById($itemId, $con);
+            if ($item === null) {
+                return;
+            }
+            if (MultibuyQuery::create()->filterByMbItemId($itemId)->exists($con)) {
+                FlashService::set(sprintf(gettext('Recorded history: %s.'), gettext('Purchased Items')), 'danger');
+                return;
+            }
+            $item->delete($con);
+        });
     }
 
     return $response

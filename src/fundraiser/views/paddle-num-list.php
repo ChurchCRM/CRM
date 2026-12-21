@@ -46,6 +46,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <?php
           $pn_ID          = (int) $aRow['pn_ID'];
           $pn_Num         = (int) $aRow['pn_Num'];
+          $assigned       = $aRow['pn_per_ID'] !== null;
           $buyerFirstName = $aRow['buyerFirstName'];
           $buyerLastName  = $aRow['buyerLastName'];
         ?>
@@ -54,7 +55,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <input class="form-check-input pledge-select"
                    type="checkbox"
                    data-pn-id="<?= $pn_ID ?>"
-                   <?= $selectAll ? 'checked' : '' ?>>
+                   <?= $assigned && $selectAll ? 'checked' : '' ?>
+                   <?= $assigned ? '' : 'disabled' ?>>
           </td>
           <td>
             <a href="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/paddle-numbers/editor/<?= $pn_ID ?>">
@@ -62,7 +64,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </a>
           </td>
           <td>
-            <?= InputUtils::escapeHTML($buyerFirstName) . ' ' . InputUtils::escapeHTML($buyerLastName) ?>&nbsp;
+            <?= $assigned ? InputUtils::escapeHTML($buyerFirstName . ' ' . $buyerLastName) : gettext('Unassigned') ?>&nbsp;
           </td>
           <td class="w-1">
             <div class="dropdown">
