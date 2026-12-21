@@ -1,4 +1,7 @@
 {
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": [
+    "src/people/views/report.php:113"
+  ],
   "Add your church information": [
     "src/admin/views/setup.php:12"
   ],
@@ -64,6 +67,9 @@
   ],
   "None of these are needed to start. After a few weeks of use you will know what to change, and each one can change at any time.": [
     "src/admin/views/setup.php:189"
+  ],
+  "Only Below Threshold": [
+    "src/ChurchCRM/Service/PeopleReportService.php:103"
   ],
   "Open setup": [
     "src/admin/views/dashboard.php:337"
