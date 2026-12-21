@@ -500,6 +500,7 @@ describe('01 - Setup Wizard', () => {
             cy.contains('#setupModal', 'Settings saved').should('be.visible');
             cy.get('#htaccess-warning').should('not.be.visible');
             cy.get('#db-version-warning').should('be.visible');
+            cy.get('#setup-init-guidance').should('be.visible').and('contain.text', 'sign in with the admin account above');
             cy.get('#db-version-message').should('contain.text', 'MySQL 8.0.36').and('contain.text', 'security risk');
             cy.get('#setupModal input[type="checkbox"]').should('not.exist');
             cy.get('@setupPost.all').should('have.length', 1);
@@ -526,6 +527,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#htaccess-files li').should('have.length', 2)
                 .first().should('have.text', '.htaccess');
             cy.get('#htaccess-files li').last().should('have.text', 'api/.htaccess');
+            cy.get('#setup-init-guidance').should('not.be.visible');
         });
 
         it('restores the database password field when language navigation does not complete', () => {
