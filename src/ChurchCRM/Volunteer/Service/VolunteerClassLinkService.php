@@ -48,6 +48,13 @@ final class VolunteerClassLinkService
     private static array $linkedTeamByGroup = [];
 
     /**
+     * Role list id => Teacher option id or null when the list has no Teacher role.
+     *
+     * @var array<int, int|null>
+     */
+    private static array $teacherRoleByList = [];
+
+    /**
      * D29: only a ministry that provides teachers for Sunday School may link a team to a
      * class, follow a class's meetings or give its events a class.
      *
@@ -81,15 +88,25 @@ final class VolunteerClassLinkService
         self::$linkedTeamByGroup = [];
     }
 
+    /** Called from the model hooks that can rename, add or remove a role option. */
+    public static function forgetTeacherRoles(): void
+    {
+        self::$teacherRoleByList = [];
+    }
+
     /** `lst_OptionID` of the role named Teacher in the class's role list, or null. */
     public static function teacherRoleId(Group $group): ?int
     {
-        $option = ListOptionQuery::create()
-            ->filterById((int) $group->getRoleListId())
-            ->filterByOptionName(self::TEACHER_ROLE_NAME)
-            ->findOne();
+        $listId = (int) $group->getRoleListId();
+        if (!array_key_exists($listId, self::$teacherRoleByList)) {
+            $option = ListOptionQuery::create()
+                ->filterById($listId)
+                ->filterByOptionName(self::TEACHER_ROLE_NAME)
+                ->findOne();
+            self::$teacherRoleByList[$listId] = $option === null ? null : (int) $option->getOptionId();
+        }
 
-        return $option === null ? null : (int) $option->getOptionId();
+        return self::$teacherRoleByList[$listId];
     }
 
     /**

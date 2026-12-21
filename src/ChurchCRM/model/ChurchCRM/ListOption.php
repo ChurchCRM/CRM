@@ -3,6 +3,8 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\model\ChurchCRM\Base\ListOption as BaseListOption;
+use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Map\TableMap;
 
 /**
@@ -16,6 +18,18 @@ use Propel\Runtime\Map\TableMap;
  */
 class ListOption extends BaseListOption
 {
+    public function postSave(?ConnectionInterface $con = null): void
+    {
+        VolunteerClassLinkService::forgetTeacherRoles();
+        parent::postSave($con);
+    }
+
+    public function postDelete(?ConnectionInterface $con = null): void
+    {
+        VolunteerClassLinkService::forgetTeacherRoles();
+        parent::postDelete($con);
+    }
+
     // Lazy columns would otherwise cost one query per row in list responses.
     public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
     {
