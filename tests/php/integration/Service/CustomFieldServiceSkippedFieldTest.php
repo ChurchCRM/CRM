@@ -90,25 +90,50 @@ try {
         ->setTypeId(3)
         ->save();
     $db->exec('ALTER TABLE `family_custom` ADD COLUMN `c1` varchar(50) DEFAULT NULL');
-    $db->exec("INSERT INTO `family_custom_master` (`fam_custom_Order`, `fam_custom_Field`, `fam_custom_Name`, `fam_custom_FieldSec`, `type_ID`) VALUES (2, 'C1', 'Legacy Field', 1, 3)");
+    // 'L1' is malformed and, unlike 'C1', cannot collide with 'c1' under the
+    // case-insensitive collation the master table's primary key uses.
+    $db->exec("INSERT INTO `family_custom_master` (`fam_custom_Order`, `fam_custom_Field`, `fam_custom_Name`, `fam_custom_FieldSec`, `type_ID`) VALUES (2, 'L1', 'Legacy Field', 1, 3)");
     $db->exec("INSERT INTO `family_custom` (`fam_ID`, `c1`) VALUES (1, 'A-123')");
 
     $service = new CustomFieldService();
     $skipped = $service->skippedFamilyFields();
     Assert::same(1, count($skipped), 'only the malformed family definition is skipped');
     Assert::same('family', $skipped[0]['scope']);
-    Assert::same('C1', $skipped[0]['column']);
+    Assert::same('L1', $skipped[0]['column']);
     Assert::same('Legacy Field', $skipped[0]['name']);
 
-    // The stored-value scan used by deletes must not fail on the malformed
-    // definition, and still reports the valid field's stored values.
-    Assert::same([[1, 'c1']], $service->storedFamilyValueKeys([1]));
+    // The stored-value scan backs destructive import removal, so it must refuse
+    // while a definition is damaged instead of under-reporting stored values.
+    Assert::exception(
+        static fn () => $service->storedFamilyValueKeys([1]),
+        InvalidArgumentException::class,
+    );
+
+    // A merge deletes the duplicate's values row, so it must refuse for the
+    // same reason, at both the preview (compare) and execution steps.
+    Assert::exception(
+        static fn () => $service->compareFamilyValues(1, 2),
+        InvalidArgumentException::class,
+    );
+    Assert::exception(
+        static fn () => $service->mergeFamilyValues(1, 2, []),
+        InvalidArgumentException::class,
+    );
 
     // Reading family values must not throw with a malformed definition present.
+    // (Unauthenticated here, so no field is visible and the result is empty;
+    // the authenticated editor path is covered by the skip assertions above.)
     Assert::same([], $service->getFamilyValues(1));
 
+    // Person: the stored-value scan still reports a valid field's values while
+    // the person scope is clean.
+    $db->exec("INSERT INTO `person_custom_master` (`custom_Order`, `custom_Field`, `custom_Name`, `custom_FieldSec`, `type_ID`) VALUES (1, 'c1', 'Membership Note', 1, 3)");
+    $db->exec('ALTER TABLE `person_custom` ADD COLUMN `c1` varchar(50) DEFAULT NULL');
+    $db->exec("INSERT INTO `person_custom` (`per_ID`, `c1`) VALUES (1, 'B-7')");
+    Assert::same([[1, 'c1']], $service->storedPersonValueKeys([1]));
+
     // Person: a definition row whose stored field name is empty.
-    $db->exec("INSERT INTO `person_custom_master` (`custom_Order`, `custom_Field`, `custom_Name`, `custom_FieldSec`, `type_ID`) VALUES (1, '', 'Nameless Field', 1, 3)");
+    $db->exec("INSERT INTO `person_custom_master` (`custom_Order`, `custom_Field`, `custom_Name`, `custom_FieldSec`, `type_ID`) VALUES (2, '', 'Nameless Field', 1, 3)");
     $skippedPerson = $service->skippedPersonFields();
     Assert::same(1, count($skippedPerson), 'only the malformed person definition is skipped');
     Assert::same('person', $skippedPerson[0]['scope']);

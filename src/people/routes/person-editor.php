@@ -361,7 +361,7 @@ function personEditor(Request $request, Response $response, array $args): Respon
         'hasErrors' => $isPost,
         'customFields' => $visibleCustomFields,
         'hasCustomFields' => count($customFields) > 0,
-        'skippedCustomFields' => $customFieldService->skippedPersonFields(),
+        'skippedCustomFields' => $customFieldService->skippedPersonFields(true),
         'customValues' => $customValues,
         'firstPass' => !$isPost,
         'familyFields' => $familyFields,

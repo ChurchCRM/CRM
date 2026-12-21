@@ -343,7 +343,7 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         'hasErrors' => $isPost,
         'customFields' => $visibleCustomFields,
         'hasCustomFields' => count($customFields) > 0,
-        'skippedCustomFields' => $customFieldService->skippedFamilyFields(),
+        'skippedCustomFields' => $customFieldService->skippedFamilyFields(true),
         'customValues' => $customValues,
         'firstPass' => !$isPost,
         'familyRoles' => $familyRoles,

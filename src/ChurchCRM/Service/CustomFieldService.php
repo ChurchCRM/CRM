@@ -54,7 +54,7 @@ class CustomFieldService
     /** @var array<int, string>|null FieldSecurity option id => permission name */
     private static ?array $securityNames = null;
 
-    /** @var array<string, array{scope: string, name: string, column: string}> Malformed definitions skipped by the read paths, keyed by scope + column */
+    /** @var array<string, array{scope: string, name: string, column: string, fieldSecurity: int}> Malformed definitions skipped by the read paths, keyed by scope + column */
     private array $skippedFields = [];
 
     /**
@@ -79,7 +79,7 @@ class CustomFieldService
         $visible = [];
         foreach (PersonCustomMasterQuery::create()->orderByOrder()->find() as $field) {
             if (!self::isValidColumnName($field->getId())) {
-                $this->skipField('person', (string) $field->getName(), $field->getId());
+                $this->skipField('person', (string) $field->getName(), $field->getId(), (int) $field->getFieldSecurity());
                 continue;
             }
             if ($this->canView($field->getFieldSecurity())) {
@@ -98,7 +98,7 @@ class CustomFieldService
         $visible = [];
         foreach (FamilyCustomMasterQuery::create()->orderByOrder()->find() as $field) {
             if (!self::isValidColumnName($field->getField())) {
-                $this->skipField('family', (string) $field->getName(), $field->getField());
+                $this->skipField('family', (string) $field->getName(), $field->getField(), (int) $field->getFieldSecurity());
                 continue;
             }
             if ($this->canView($field->getFieldSecurity())) {
@@ -123,34 +123,71 @@ class CustomFieldService
      * The malformed person field definitions the read paths skip, recording and logging
      * any not seen yet by this service instance.
      *
-     * @return list<array{scope: string, name: string, column: string}>
+     * @return list<array{scope: string, name: string, column: string, fieldSecurity: int}>
      */
-    public function skippedPersonFields(): array
+    public function skippedPersonFields(bool $forEditor = false): array
     {
         foreach (PersonCustomMasterQuery::create()->find() as $field) {
             if (!self::isValidColumnName($field->getId())) {
-                $this->skipField('person', (string) $field->getName(), $field->getId());
+                $this->skipField('person', (string) $field->getName(), $field->getId(), (int) $field->getFieldSecurity());
             }
         }
 
-        return array_values(array_filter($this->skippedFields, static fn (array $skipped): bool => $skipped['scope'] === 'person'));
+        return $this->skippedFieldsForScope('person', $forEditor);
     }
 
     /**
      * The malformed family field definitions the read paths skip, recording and logging
      * any not seen yet by this service instance.
      *
-     * @return list<array{scope: string, name: string, column: string}>
+     * @return list<array{scope: string, name: string, column: string, fieldSecurity: int}>
      */
-    public function skippedFamilyFields(): array
+    public function skippedFamilyFields(bool $forEditor = false): array
     {
         foreach (FamilyCustomMasterQuery::create()->find() as $field) {
             if (!self::isValidColumnName($field->getField())) {
-                $this->skipField('family', (string) $field->getName(), $field->getField());
+                $this->skipField('family', (string) $field->getName(), $field->getField(), (int) $field->getFieldSecurity());
             }
         }
 
-        return array_values(array_filter($this->skippedFields, static fn (array $skipped): bool => $skipped['scope'] === 'family'));
+        return $this->skippedFieldsForScope('family', $forEditor);
+    }
+
+    /**
+     * @return list<array{scope: string, name: string, column: string, fieldSecurity: int}>
+     */
+    private function skippedFieldsForScope(string $scope, bool $forEditor): array
+    {
+        $result = [];
+        foreach ($this->skippedFields as $skipped) {
+            if ($skipped['scope'] !== $scope) {
+                continue;
+            }
+            if ($forEditor && !$this->canView($skipped['fieldSecurity'])) {
+                // The warning still shows, but a field the user may not see is not named.
+                $skipped['name'] = '';
+            }
+            $result[] = $skipped;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Merges delete the duplicate's custom values row, so a merge must not run while a
+     * definition in its scope is skipped: the skipped field's values cannot be compared
+     * or carried over, and deleting the row would lose them silently.
+     */
+    private function refuseMergeWhenFieldsSkipped(string $scope): void
+    {
+        $skipped = $scope === 'person' ? $this->skippedPersonFields() : $this->skippedFamilyFields();
+        if ($skipped === []) {
+            return;
+        }
+        $first = $skipped[0];
+        $label = $first['name'] !== '' ? $first['name'] : $first['column'];
+
+        throw new InvalidArgumentException(sprintf('This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.', $label));
     }
 
     public function getPersonValues(int $personId): array
@@ -309,6 +346,7 @@ class CustomFieldService
      */
     public function comparePersonValues(int $winnerId, int $duplicateId): array
     {
+        $this->refuseMergeWhenFieldsSkipped('person');
         $winner = $this->getPersonValues($winnerId);
         $duplicate = $this->getPersonValues($duplicateId);
         $result = ['conflicts' => [], 'fills' => []];
@@ -338,6 +376,7 @@ class CustomFieldService
      */
     public function mergePersonValues(int $winnerId, int $duplicateId, array $takeFromDuplicate): void
     {
+        $this->refuseMergeWhenFieldsSkipped('person');
         $winner = $this->getPersonValues($winnerId);
         $duplicate = $this->getPersonValues($duplicateId);
         $values = [];
@@ -489,6 +528,7 @@ class CustomFieldService
      */
     public function compareFamilyValues(int $winnerId, int $duplicateId, ?ConnectionInterface $con = null): array
     {
+        $this->refuseMergeWhenFieldsSkipped('family');
         $winner = $this->getFamilyValues($winnerId, $con);
         $duplicate = $this->getFamilyValues($duplicateId, $con);
         $result = ['conflicts' => [], 'fills' => []];
@@ -518,6 +558,7 @@ class CustomFieldService
      */
     public function mergeFamilyValues(int $winnerId, int $duplicateId, array $takeFromDuplicate, ?ConnectionInterface $con = null): void
     {
+        $this->refuseMergeWhenFieldsSkipped('family');
         $winner = $this->getFamilyValues($winnerId, $con);
         $duplicate = $this->getFamilyValues($duplicateId, $con);
         $values = [];
@@ -732,8 +773,10 @@ class CustomFieldService
         foreach ($fieldQuery->find($connection) as $field) {
             $name = $columnName($field);
             if (!self::isValidColumnName($name)) {
-                $this->skipField($scope, (string) $field->getName(), $name);
-                continue;
+                $this->skipField($scope, (string) $field->getName(), $name, (int) $field->getFieldSecurity());
+                // This scan backs destructive removal (ImportBatchService): an incomplete
+                // scan must stop the removal, not under-report the values it deletes.
+                throw new InvalidArgumentException(sprintf('Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.', $field->getName() !== '' ? $field->getName() : $name));
             }
             $columns[] = $name;
             $valueQuery->addAsColumn($name, $name);
@@ -775,13 +818,13 @@ class CustomFieldService
         }
     }
 
-    private function skipField(string $scope, string $name, string $column): void
+    private function skipField(string $scope, string $name, string $column, int $fieldSecurity): void
     {
         $key = $scope . ':' . $column;
         if (isset($this->skippedFields[$key])) {
             return;
         }
-        $this->skippedFields[$key] = ['scope' => $scope, 'name' => $name, 'column' => $column];
+        $this->skippedFields[$key] = ['scope' => $scope, 'name' => $name, 'column' => $column, 'fieldSecurity' => $fieldSecurity];
         LoggerUtils::getAppLogger()->warning(
             'Skipping a custom field whose stored column name is not usable; the field is not shown and its saved values are unchanged.',
             ['scope' => $scope, 'fieldName' => $name, 'column' => $column],
