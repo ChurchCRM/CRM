@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 22:59+0000\n"
+"POT-Creation-Date: 2026-12-21 02:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4284,6 +4284,9 @@ msgstr ""
 msgid "ChurchCRM is getting ready"
 msgstr ""
 
+msgid "ChurchCRM releases carry security and bug fixes."
+msgstr ""
+
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
 msgstr ""
 
@@ -6484,6 +6487,9 @@ msgid "Email Address"
 msgstr ""
 
 msgid "Email Addresses"
+msgstr ""
+
+msgid "Email Admins About Updates"
 msgstr ""
 
 msgid "Email All"
@@ -23655,6 +23661,10 @@ msgstr ""
 msgid "Your ChurchCRM installation is clean. All files on the server match the official release."
 msgstr ""
 
+#, php-format
+msgid "Your ChurchCRM is running version %1$s. The current release is %2$s."
+msgstr ""
+
 msgid "Your ChurchCRM password has been changed"
 msgstr ""
 
@@ -23853,6 +23863,10 @@ msgstr ""
 
 #, php-format
 msgid "Your teams: %s"
+msgstr ""
+
+#, php-format
+msgid "Your version was released on %1$s (%2$d days ago)."
 msgstr ""
 
 msgid "Your web host needs to fix something"
