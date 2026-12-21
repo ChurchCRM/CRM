@@ -132,6 +132,9 @@ try {
     $db->exec("INSERT INTO `person_custom` (`per_ID`, `c1`) VALUES (1, 'B-7')");
     Assert::same([[1, 'c1']], $service->storedPersonValueKeys([1]));
 
+    // A directory preset save is allowed while the person scope is clean.
+    $service->refuseDirectoryPresetSaveWhenFieldsSkipped();
+
     // Person: a definition row whose stored field name is empty.
     $db->exec("INSERT INTO `person_custom_master` (`custom_Order`, `custom_Field`, `custom_Name`, `custom_FieldSec`, `type_ID`) VALUES (2, '', 'Nameless Field', 1, 3)");
     $skippedPerson = $service->skippedPersonFields();
@@ -139,6 +142,13 @@ try {
     Assert::same('person', $skippedPerson[0]['scope']);
     Assert::same('', $skippedPerson[0]['column']);
     Assert::same('Nameless Field', $skippedPerson[0]['name']);
+
+    // With a damaged person definition present, a directory preset save must
+    // refuse rather than silently drop the field's saved option.
+    Assert::exception(
+        static fn () => $service->refuseDirectoryPresetSaveWhenFieldsSkipped(),
+        InvalidArgumentException::class,
+    );
 } finally {
     Propel::getServiceContainer()->closeConnections();
     foreach ($schemas as $schema) {

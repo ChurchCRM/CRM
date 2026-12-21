@@ -187,7 +187,24 @@ class CustomFieldService
         $first = $skipped[0];
         $label = $first['name'] !== '' ? $first['name'] : $first['column'];
 
-        throw new InvalidArgumentException(sprintf('This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.', $label));
+        throw new InvalidArgumentException(sprintf(gettext('This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.'), $label));
+    }
+
+    /**
+     * Saving a directory preset rebuilds its options from the visible field list, so a
+     * skipped person field's option would silently drop out of the saved preset. Refuse
+     * the save while a person definition is damaged, for the same reason merges refuse.
+     */
+    public function refuseDirectoryPresetSaveWhenFieldsSkipped(): void
+    {
+        $skipped = $this->skippedPersonFields();
+        if ($skipped === []) {
+            return;
+        }
+        $first = $skipped[0];
+        $label = $first['name'] !== '' ? $first['name'] : $first['column'];
+
+        throw new InvalidArgumentException(sprintf(gettext('This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.'), $label));
     }
 
     public function getPersonValues(int $personId): array
@@ -776,7 +793,7 @@ class CustomFieldService
                 $this->skipField($scope, (string) $field->getName(), $name, (int) $field->getFieldSecurity());
                 // This scan backs destructive removal (ImportBatchService): an incomplete
                 // scan must stop the removal, not under-report the values it deletes.
-                throw new InvalidArgumentException(sprintf('Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.', $field->getName() !== '' ? $field->getName() : $name));
+                throw new InvalidArgumentException(sprintf(gettext('Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.'), $field->getName() !== '' ? $field->getName() : $name));
             }
             $columns[] = $name;
             $valueQuery->addAsColumn($name, $name);
