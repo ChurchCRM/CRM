@@ -187,6 +187,7 @@ module.exports = {
     // Page-specific portal bundles, loaded by the templates that need them
     // (design §5.2 / #9865) rather than by every portal page.
     'portal-profile': './webpack/portal/portal-profile.ts',
+    'portal-directory-listing': './webpack/portal/portal-directory-listing.ts',
     'portal-family': './webpack/portal/portal-family.ts',
     'portal-giving': './webpack/portal/portal-giving.ts',
     'portal-giving-history': './webpack/portal/portal-giving-history.ts',

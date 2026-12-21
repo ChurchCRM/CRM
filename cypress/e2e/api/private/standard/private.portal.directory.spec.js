@@ -243,3 +243,65 @@ describe("Member Portal directory settings API", () => {
             .should("be.oneOf", [401, 403]);
     });
 });
+
+describe("A member's own directory listing API", () => {
+    const choose = (body) => {
+        cy.useMemberSession(REGULAR_ATTENDER);
+        return cy.request("/portal/profile/directory").then(({ body: page }) =>
+            cy.request({
+                method: "POST",
+                url: "/api/portal/me/directory",
+                body,
+                failOnStatusCode: false,
+                headers: { "content-type": "application/json", "X-CSRF-Token": page.match(/name="csrf_token"\s+value="([a-f0-9]+)"/i)[1] },
+            }),
+        );
+    };
+    const savedChoice = () => getAs(REGULAR_ATTENDER, "/api/portal/me").its("body.profile.directory");
+
+    after(() => {
+        choose({ listed: true });
+    });
+
+    it("refuses an API key", () => {
+        asAdmin("POST", "/api/portal/me/directory", { listed: false }).its("status").should("eq", 403);
+    });
+
+    it("saves the member's choice and reports it on their profile", () => {
+        // Lena is a spouse: her own details and the wedding date, not the family's address or home phone.
+        const everythingShown = { address: true, homePhone: true, cellPhone: true, workPhone: true, email: true, workEmail: true, birthday: true, wedding: true };
+        savedChoice().then((directory) => {
+            expect(Cypress._.omit(directory, "values")).to.deep.eq({ listed: true, show: everythingShown, summary: "Listed" });
+            expect(directory.values).to.be.an("object");
+        });
+        choose({ listed: false }).then(({ status, body }) => {
+            expect(status).to.eq(200);
+            expect(body.success).to.eq(true);
+            expect(body.changed).to.eq(true);
+            expect(Cypress._.omit(body.directory, "values")).to.deep.eq({ listed: false, show: everythingShown, summary: "Not listed" });
+        });
+        savedChoice().its("listed").should("eq", false);
+        choose({ listed: false }).its("body.changed").should("eq", false);
+        choose({ listed: true }).its("body.directory.listed").should("eq", true);
+        choose({ listed: true, show: { email: false } }).its("body.directory.summary").should("eq", "Listed; hides email");
+        choose({ listed: true, show: { email: true, birthday: false, workPhone: false } })
+            .its("body.directory.summary")
+            .should("eq", "Listed; hides work phone, birthday");
+        choose({ listed: true, show: { birthday: true, workPhone: true } }).its("body.directory.summary").should("eq", "Listed");
+    });
+
+    [
+        ["no listed value", {}],
+        ["listed that is not true or false", { listed: "no" }],
+        ["a setting for someone else", { listed: false, personId: MEMBER }],
+        ["a show value that is not true or false", { listed: false, show: { birthday: 0 } }],
+        ["the old phone setting", { listed: false, show: { phone: false } }],
+        ["the family's home phone from someone who is not the head of household", { listed: false, show: { familyHomePhone: false } }],
+        ["the family's addresses from someone who is not the head of household", { listed: false, show: { familyAddress: false } }],
+    ].forEach(([what, body]) => {
+        it(`refuses ${what} and saves nothing`, () => {
+            choose(body).its("status").should("eq", 400);
+            savedChoice().its("listed").should("eq", true);
+        });
+    });
+});

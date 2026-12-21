@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Portal\Auth\EmailChangeRefusedException;
+use ChurchCRM\Portal\Auth\LoginAsPerson;
 use ChurchCRM\Portal\Auth\PortalContext;
 use ChurchCRM\Portal\Auth\SignInAudit;
 use ChurchCRM\Portal\Auth\SignInAuditEvent;
@@ -19,10 +20,12 @@ use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
 use ChurchCRM\Portal\Permissions\Rules\FamilyAdultRule;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\ORMUtils;
 use DateTime;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use Propel\Runtime\Propel;
 use Throwable;
 
@@ -136,6 +139,7 @@ class PortalSelfService
             'hasPhoto' => $actor->getPhoto()->hasUploadedPhoto(),
             'canEditBirthday' => PortalSettings::allowsBirthdayEdit(),
             'language' => MemberLanguage::chosenBy((int) $actor->getId()) ?? '',
+            'directory' => self::getDirectoryListing($actor),
         ];
     }
 
@@ -521,6 +525,42 @@ class PortalSelfService
         // setImageFromBase64() writes its own 'photo' timeline note and stamps
         // the person as edited, so nothing further is needed here.
         $actor->setImageFromBase64($imageBase64, (int) $actor->getId());
+    }
+
+    /**
+     * Save the acting member's own directory choice (DirectoryListingService::choose()). The choice
+     * is the member's: Login as Person may not change it, even where it may change other details,
+     * because staff set it on the person page.
+     *
+     * @param array<string, mixed> $body
+     *
+     * @throws PortalSelfServiceException for a malformed body, or during Login as Person
+     *
+     * @return array{directory: array<string, mixed>, changed: bool}
+     */
+    public static function updateDirectoryListing(Person $actor, array $body): array
+    {
+        if (LoginAsPerson::isActive()) {
+            throw new PortalSelfServiceException(gettext('Only the member can change their directory listing here. Use the person page instead.'), [], 403);
+        }
+        try {
+            $result = DirectoryListingService::choose($actor, $body, (int) $actor->getId(), gettext('Directory (via the Member Portal): %s'));
+        } catch (InvalidArgumentException $e) {
+            throw new PortalSelfServiceException($e->getMessage());
+        }
+
+        return ['directory' => self::getDirectoryListing($actor), 'changed' => $result['changed']];
+    }
+
+    /**
+     * The acting member's directory choice, in the shape the Directory page and
+     * `GET /api/portal/me` render.
+     *
+     * @return array<string, mixed>
+     */
+    public static function getDirectoryListing(Person $actor): array
+    {
+        return DirectoryListingService::present($actor);
     }
 
     // -- Internals -----------------------------------------------------------

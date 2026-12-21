@@ -67,6 +67,20 @@ $group->get('/profile/edit', function (Request $request, Response $response) use
     );
 })->add(RequirePortalCapability::any(CorePortalCapabilities::PROFILE_EDIT));
 
+// GET /portal/profile/directory — whether the member is listed in the church directories. Shown
+// whether or not the portal directory is on: the printed directory honours the choice too.
+$group->get('/profile/directory', function (Request $request, Response $response) use ($portalActor): Response {
+    return PortalTwig::render(
+        $response,
+        'profile/directory.html.twig',
+        [
+            'pageTitle' => gettext('Church directory'),
+            'directory' => PortalSelfService::getDirectoryListing($portalActor($request)),
+        ],
+        PortalNav::PROFILE
+    );
+})->add(RequirePortalCapability::any(CorePortalCapabilities::PROFILE_EDIT));
+
 // The account pages: password and two-factor, owned by the portal so that every
 // role — member, staff and administrator — stays
 // inside the portal. The admin console is reached from the staff bar's "Admin
