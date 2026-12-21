@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\GradeService;
@@ -329,7 +330,7 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
             <?php } ?>
         </div>
     </div>
-    <?php if (SystemConfig::getBooleanValue('bUseDonationEnvelopes')) { ?>
+    <?php if (SystemConfig::getBooleanValue('bUseDonationEnvelopes') && AuthenticationManager::getCurrentUser()->isFinanceEnabled()) { ?>
         <div class="card clearfix">
             <div class="card-header d-flex align-items-center">
                 <h3 class="card-title"><?= gettext('Envelope Info') ?></h3>

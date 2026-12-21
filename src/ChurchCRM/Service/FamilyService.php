@@ -589,7 +589,11 @@ class FamilyService
             ->setSecondIsMailing($fields['secondIsMailing'])
             ->setHomePhone($fields['homePhone'])
             ->setSendNewsletter($fields['sendNewsletter'] ? 'TRUE' : 'FALSE')
-            ->setEnvelope($editor->isFinanceEnabled() ? (int) $fields['envelope'] : ($family->getEnvelope() ?? 0))
+            ->setEnvelope(EnvelopeService::familyEnvelopeForEditor(
+                $editor->isFinanceEnabled(),
+                (int) $fields['envelope'],
+                $isNew ? 0 : (int) ($family->getEnvelope() ?? 0),
+            ))
             ->setWeddingdate($fields['weddingDate'])
             ->setLatitude($fields['latitude'])
             ->setLongitude($fields['longitude'])

@@ -129,6 +129,11 @@ class EnvelopeService
         return $financeEnabled;
     }
 
+    public static function familyEnvelopeForEditor(bool $financeEnabled, int $posted, int $stored): int
+    {
+        return $financeEnabled ? $posted : $stored;
+    }
+
     public static function importLocksEnvelopeSettings(bool $financeEnabled, bool $envelopeColumnMapped): bool
     {
         return $financeEnabled && $envelopeColumnMapped;

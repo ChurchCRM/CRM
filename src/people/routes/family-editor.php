@@ -194,6 +194,11 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         }
 
         $form = familyEditorPostedForm($body, $family);
+        $form['envelope'] = EnvelopeService::familyEnvelopeForEditor(
+            $user->isFinanceEnabled(),
+            (int) $form['envelope'],
+            (int) ($family?->getEnvelope() ?? 0),
+        );
         $members = [];
         for ($row = 1; $row <= $rowCount; $row++) {
             $birthYear = trim((string) ($body['BirthYear' . $row] ?? ''));

@@ -63,6 +63,9 @@ Assert::false(EnvelopeService::shouldGuardPersonEnvelope(true, false, 8801));
 
 Assert::true(EnvelopeService::financeMayAssignEnvelope(true));
 Assert::false(EnvelopeService::financeMayAssignEnvelope(false), 'envelope assignment requires Finance permission');
+Assert::same(345, EnvelopeService::familyEnvelopeForEditor(false, 8801, 345), 'a non-finance editor cannot set a family envelope a person already holds');
+Assert::same(8801, EnvelopeService::familyEnvelopeForEditor(true, 8801, 345));
+Assert::same(0, EnvelopeService::familyEnvelopeForEditor(false, 8801, 0));
 Assert::true(EnvelopeService::importLocksEnvelopeSettings(true, true));
 Assert::false(EnvelopeService::importLocksEnvelopeSettings(true, false), 'an import that maps no envelope column does not lock envelope settings');
 Assert::false(EnvelopeService::importLocksEnvelopeSettings(false, true), 'an import that cannot write envelopes does not lock envelope settings');
