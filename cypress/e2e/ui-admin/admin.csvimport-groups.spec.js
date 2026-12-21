@@ -133,6 +133,56 @@ describe("Import people and their groups", () => {
         });
     });
 
+    it("shows retry guidance for an unresolved group and an already-imported blank-Group row", () => {
+        const badGroup = "x".repeat(51);
+        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+        cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+        cy.visit("/admin/import/people");
+        upload([
+            "FirstName,LastName,ExternalPersonID,Group",
+            `Retry,${lastName},,`,
+            `Fix,${lastName},,${badGroup}`,
+        ].join("\n"));
+        preview();
+        cy.get("#preview-unresolved-groups").should("be.visible");
+        execute();
+        cy.get("#summary-imported").should("have.text", "2");
+
+        cy.get("#restart-import-summary").click();
+        upload([
+            "FirstName,LastName,ExternalPersonID,Group",
+            `Retry,${lastName},,`,
+            `Fix,${lastName},,${badGroup}`,
+        ].join("\n"));
+        preview();
+        cy.get("#preview-unresolved-groups").should("be.visible");
+        cy.get("#preview-people-review-rows tr").should("have.length", 2);
+        cy.get("#preview-ambiguous-people-help").should("be.visible");
+        cy.get("#preview-new-namesake-help").should("be.visible");
+
+        cy.get("#restart-import").click();
+        upload([
+            "FirstName,LastName,ExternalPersonID,Group",
+            `Retry,${lastName},,`,
+            `Fix,${lastName},,${existingGroup}`,
+        ].join("\n"));
+        preview();
+        cy.get("#preview-unresolved-groups").should("not.be.visible");
+        cy.get("#preview-people-review-rows tr").should("have.length", 2);
+        cy.get("#preview-ambiguous-people-help").should("be.visible");
+        cy.get("#preview-new-namesake-help").should("be.visible");
+
+        cy.get("#restart-import").click();
+        upload(["FirstName,LastName,ExternalPersonID,Group", `Retry,${lastName},,`].join("\n"));
+        preview();
+        cy.get("#preview-unresolved-groups").should("not.be.visible");
+        cy.get("#preview-people-review-rows tr").should("have.length", 1)
+            .and("contain.text", "A new person will be added.");
+        cy.get("#preview-ambiguous-people-help").should("be.visible");
+    });
+
     it("shows matched names with an apostrophe as typed", () => {
         const name = `Sean O'${lastName}`;
         const csv = [
