@@ -2,6 +2,8 @@
 
 namespace ChurchCRM\dto;
 
+use ChurchCRM\Utils\DateTimeUtils;
+
 class ChurchCRMRelease
 {
     public int $MAJOR = 0;
@@ -105,6 +107,13 @@ class ChurchCRMRelease
         }
 
         throw new \Exception('Download URL not found for ChurchCRM release ' . $this->__toString());
+    }
+
+    public function getPublishedDate(): ?string
+    {
+        $published = $this->rawRelease['published_at'] ?? '';
+        $date = DateTimeUtils::parseIsoDate(substr($published, 0, 10));
+        return $date !== '' ? $date : null;
     }
 
     public function getReleaseNotes(): string
