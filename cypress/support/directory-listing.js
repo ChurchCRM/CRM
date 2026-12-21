@@ -48,11 +48,13 @@ export const setDirectoryChoice = (personId, choice) =>
         return body.then((request) => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/directory`, request, 200));
     });
 
-/** Opens the Directory Listing dialog from the person page's Actions menu. */
+/** Opens the Directory Listing dialog from the person page's Actions menu and waits until it is open. */
 export const openDirectoryListing = () => {
     cy.get("#person-actions-dropdown").click();
     cy.get("#person-directory-edit").should("be.visible").and("contain.text", "Directory Listing").click();
     cy.get("#person-directory-modal").should("be.visible");
+    // Bootstrap moves focus into the dialog once it has finished opening; until then it ignores Cancel.
+    cy.focused().closest("#person-directory-modal").should("exist");
 };
 
 /**

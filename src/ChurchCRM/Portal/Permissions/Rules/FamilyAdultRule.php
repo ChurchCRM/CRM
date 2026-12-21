@@ -108,6 +108,15 @@ final class FamilyAdultRule implements BulkPortalRule
         );
     }
 
+    /**
+     * `isAdult()` from plain column values: an adult by role and age who does not wait for
+     * staff approval as someone proposed for an existing family.
+     */
+    public static function isApprovedAdultBy(int $roleId, int $birthYear, int $month, int $day, bool $needsReview, ?int $familyEnteredBy, ?DateTimeImmutable $today = null): bool
+    {
+        return !Family::proposedMemberAwaitsReview($needsReview, $familyEnteredBy) && self::isAdultBy($roleId, $birthYear, $month, $day, $today);
+    }
+
     /** Whether a head of household or spouse with this birth date is an adult, from plain column values. */
     public static function isAdultBy(int $roleId, int $birthYear, int $month, int $day, ?DateTimeImmutable $today = null): bool
     {

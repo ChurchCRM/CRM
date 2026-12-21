@@ -7,7 +7,7 @@ import { escapeHtml } from "../utils/escape-html";
  * which details show, through POST /api/person/{id}/directory. The dialog sends only what its editor
  * changed since it loaded (each input's defaultChecked), so a choice somebody else made meanwhile,
  * the person's own included, stays. The dialog's status and boxes show the saved state; the timeline
- * gets the note on the next load.
+ * gets the note on the next load. Closing the dialog without saving drops its edits.
  */
 
 interface SavedDirectory {
@@ -57,9 +57,9 @@ function requestBody(modal: HTMLElement, form: HTMLFormElement): Record<string, 
 
 /**
  * The details gray out while the person is not listed and come back when they are; their checked
- * state stays, so listing again restores what was chosen.
+ * state stays, so listing again restores what was chosen. Returns the resync, for a reset form.
  */
-function followListed(form: HTMLFormElement): void {
+function followListed(form: HTMLFormElement): () => void {
   const listed = form.querySelector<HTMLInputElement>('[name="listed"]');
   const sync = (): void => {
     form.querySelectorAll<HTMLInputElement>('input[name^="show-"]').forEach((input) => {
@@ -68,6 +68,7 @@ function followListed(form: HTMLFormElement): void {
   };
   listed?.addEventListener("change", sync);
   sync();
+  return sync;
 }
 
 /** The saved state becomes what the boxes show and what the next save compares with. */
@@ -135,7 +136,13 @@ export function initDirectoryListing(): void {
   if (!form || !modal) {
     return;
   }
-  followListed(form);
+  const syncListed = followListed(form);
+  // Closing without saving (Cancel, Escape, the backdrop) drops the edits: the boxes go back to the
+  // saved state, so the next save does not send what the editor walked away from.
+  modal.addEventListener("hidden.bs.modal", () => {
+    form.reset();
+    syncListed();
+  });
   const saveButton = document.getElementById("person-directory-save") as HTMLButtonElement | null;
   // Bootstrap ignores hide() while the dialog is still opening, so a quick save waits for it to open.
   let opening = false;

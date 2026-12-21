@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\EmailLogQuery;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
+use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
@@ -64,7 +65,8 @@ use Propel\Runtime\Propel;
  * emptied duplicate is removed through the normal person deletion, whose history guard runs
  * again and rolls the merge back if anything still points at the duplicate. The merge is
  * one-way; a note on the winner records who merged which record and what moved. The winner
- * keeps the more private directory choice of the two: hidden details and not being listed.
+ * keeps the more private directory choice of the two: hidden details and not being listed. A
+ * home phone it takes over that the duplicate's family hid stays hidden as the winner's own.
  */
 final class PersonMergeService
 {
@@ -666,6 +668,7 @@ final class PersonMergeService
      */
     private function mergeProfile(Person $winner, Person $duplicate, array $taken, bool $takeFamilyRole, int $actorId, ConnectionInterface $con): void
     {
+        $copied = [];
         foreach ($this->personFields() as $key => [, $columns]) {
             $duplicateValue = $this->fieldValue($duplicate, $columns);
             if ($duplicateValue === '') {
@@ -677,6 +680,7 @@ final class PersonMergeService
             foreach ($key === 'Address' ? [...$columns, ...self::ADDRESS_GEOCODE_COLUMNS] : $columns as $column) {
                 $winner->setByName($column, $duplicate->getByName($column));
             }
+            $copied[] = $key;
         }
         if ($takeFamilyRole && $this->hasFamilyRolePick($winner, $duplicate)) {
             $winner->setFmrId((int) $duplicate->getFmrId());
@@ -688,6 +692,11 @@ final class PersonMergeService
             if ((bool) $duplicate->getByName($column)) {
                 $winner->setByName($column, true);
             }
+        }
+        // A home phone taken over from the duplicate that was its family's, hidden by that family's
+        // head, becomes the winner's own number: it stays hidden as one.
+        if (in_array('HomePhone', $copied, true) && $this->familyHidesHomePhone($duplicate, $con)) {
+            $winner->setDirectoryHideHomePhone(true);
         }
         $winner->setDateLastEdited(new \DateTimeImmutable())->setEditedBy($actorId);
         $winner->saveWithoutUpdateNote($con);
@@ -703,6 +712,16 @@ final class PersonMergeService
         if (!WhyCameQuery::create()->filterByPerId((int) $winner->getId())->exists($con)) {
             WhyCameQuery::create()->filterByPerId((int) $duplicate->getId())->update(['PerId' => (int) $winner->getId()], $con);
         }
+    }
+
+    /** Whether the person's home phone is their family's number and the family hides its home phone. */
+    private function familyHidesHomePhone(Person $person, ConnectionInterface $con): bool
+    {
+        $family = (int) $person->getFamId() > 0 ? $person->getFamily($con) : null;
+
+        return $family instanceof Family
+            && (bool) $family->getDirectoryHideHomePhone($con)
+            && DirectoryListingService::samePhone((string) $person->getHomePhone(), (string) $family->getHomePhone());
     }
 
     /**
