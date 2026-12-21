@@ -56,7 +56,7 @@ describe("Member records and follows a pledge in the Member Portal", () => {
         cy.get('#portal-pledge-lines select[name="fund"]').first().select(fundA.name);
         fillAmount(20);
         cy.get("#portal-pledge-schedule").select("Monthly");
-        cy.get("#portal-pledge-preview").should("contain", "gifts of");
+        cy.get("#portal-pledge-preview").invoke("text").should("match", /one gift on|\d+ gifts of/);
         cy.get("#portal-pledge-save").click();
 
         card().should("contain", "You").and("contain", "Monthly").find('[data-cy="pledge-lines"]').should("contain", "20.00");
@@ -105,7 +105,7 @@ describe("Member records and follows a pledge in the Member Portal", () => {
             cy.get("#portal-pledge-schedule").select("Once");
             cy.get("#portal-pledge-end").should("not.be.visible");
             cy.get("#portal-pledge-start").clear().type(win.CRM.portalGiving.years[1].startDate);
-            cy.get("#portal-pledge-preview").should("contain", "1 gifts of");
+            cy.get("#portal-pledge-preview").should("contain", "one gift on").and("not.contain", "gifts of");
             cy.get("#portal-pledge-dialog [data-dialog-close]").click();
         });
 
@@ -137,7 +137,7 @@ describe("Member records and follows a pledge in the Member Portal", () => {
         card().should("contain", fundB.name).find('[data-field="pledged"]').should("contain", "20.00");
         card().find('[data-cy="pledge-dates"]').should("contain", "Once").and("contain", "Start Date");
         card().find('[data-cy="pledge-end"]').should("not.exist");
-        card().find('[data-pledge-action="end"]').should("exist");
+        card().find('[data-pledge-action="end"]').should("not.exist");
         card().find('[data-pledge-action="delete"]').click();
         cy.get("#portal-pledge-delete-confirm").click();
         card().should("not.exist");

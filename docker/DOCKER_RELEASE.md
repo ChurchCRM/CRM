@@ -150,6 +150,9 @@ The workflow:
    asset consistency, not independent producer authenticity.
 4. Builds the explicit `prod` target for amd64 and arm64, with SBOM and provenance.
 5. Publishes version tags and conditionally the stable latest tags.
+6. After the images are pushed, publishes `docker/DOCKERHUB-README.md` as the
+   Docker Hub description when the release is the latest one. Edit that file, not
+   the Docker Hub page.
 
 A release published by a workflow using `GITHUB_TOKEN` does not trigger another
 release workflow. For that path, or a retry, use **Build & Push Docker Images →

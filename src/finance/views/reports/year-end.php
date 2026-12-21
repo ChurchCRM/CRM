@@ -66,6 +66,12 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
 ?>
 
 <div class="container-fluid">
+    <?php
+    $presetReport = 'year-end';
+    $presetForm = 'yearForm';
+    require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+    ?>
+
     <form method="GET" class="card mb-3" id="yearForm">
         <div class="card-body d-flex flex-wrap align-items-end gap-3">
             <div>

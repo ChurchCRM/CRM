@@ -121,6 +121,10 @@ $(document).ready(() => {
       return;
     }
     uppy.cancelAll();
+    if (file.size > Number($form.data("max-bytes"))) {
+      setStatus("error", $form.data("too-large"));
+      return;
+    }
     $("#people-import-source-name").text($source.find(":selected").text());
     uppy.addFile({
       name: file.name,

@@ -69,7 +69,10 @@ describe('02c - Canada demo gift group keys', () => {
     });
 
     it('loads the Canada profile', () => {
-        loadCanada();
+        loadCanada().then((imported) => {
+            expect(imported.receipts).to.eq(9);
+            expect(imported.replacements).to.eq(1);
+        });
         cy.request(`/api/families/search/${FAMILY}`)
             .its('body.Families')
             .should('have.length', 1)
@@ -102,7 +105,11 @@ describe('02c - Canada demo gift group keys', () => {
             });
             giftGroupsByMonth().then((months) => expect(months[MONTH], `month ${MONTH} after the delete`).to.be.undefined);
 
-            loadCanada().its('canadianPayments').should('eq', removed.funds.length);
+            loadCanada().then((imported) => {
+                expect(imported.canadianPayments).to.eq(removed.funds.length);
+                expect(imported.receipts).to.eq(0);
+                expect(imported.replacements).to.eq(0);
+            });
             giftGroupsByMonth().should('deep.eq', before);
         });
     });

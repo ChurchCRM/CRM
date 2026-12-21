@@ -15,6 +15,9 @@ use Monolog\Processor\PsrLogMessageProcessor;
 
 class LoggerUtils
 {
+    /** Log context flag: leave the request URL out of this record, for a URL that carries personal data. */
+    public const OMIT_URL = 'omitUrl';
+
     /** Number of daily log files to retain before the oldest is deleted. */
     public const LOG_RETENTION_DAYS = 3;
 
@@ -174,8 +177,12 @@ class LoggerUtils
             self::$appLogger->pushProcessor(new IntrospectionProcessor(Level::Emergency->value, ['ChurchCRM\\']));
             
             self::$appLogger->pushProcessor(function (LogRecord $record): LogRecord {
-                return $record->with(extra: array_merge($record->extra, [
-                    'url'            => $_SERVER['REQUEST_URI'] ?? '',
+                $context = $record->context;
+                $omitUrl = ($context[self::OMIT_URL] ?? false) === true;
+                unset($context[self::OMIT_URL]);
+
+                return $record->with(context: $context, extra: array_merge($record->extra, [
+                    'url'            => $omitUrl ? '' : ($_SERVER['REQUEST_URI'] ?? ''),
                     'remote_ip'      => $_SERVER['REMOTE_ADDR'] ?? '',
                     'correlation_id' => self::getCorrelationId(),
                 ]));
