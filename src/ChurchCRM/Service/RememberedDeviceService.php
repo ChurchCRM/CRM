@@ -3,9 +3,16 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Emails\signin\DeviceSignedOutEmail;
+use ChurchCRM\model\ChurchCRM\Map\PersonDeviceTableMap;
+use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonDevice;
 use ChurchCRM\model\ChurchCRM\PersonDeviceQuery;
+use ChurchCRM\model\ChurchCRM\PersonDeviceToken;
+use ChurchCRM\model\ChurchCRM\PersonDeviceTokenQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Portal\Auth\DeviceTokenVerdict;
 use ChurchCRM\Portal\Auth\PortalSessionStarter;
 use ChurchCRM\Portal\Auth\PortalSessionStore;
 use ChurchCRM\Portal\Auth\PortalSignInRefusedException;
@@ -14,10 +21,17 @@ use ChurchCRM\Portal\Auth\SignInAudit;
 use ChurchCRM\Portal\Auth\SignInAuditEvent;
 use ChurchCRM\Portal\Auth\SignInMethod;
 use ChurchCRM\Portal\Auth\SignInReason;
+use ChurchCRM\Portal\MemberLanguage;
+use ChurchCRM\Utils\AfterResponse;
 use ChurchCRM\Utils\DateTimeUtils;
+use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\RequestUtils;
 use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
+use Throwable;
 
 /**
  * Remembered devices (member sign-in design §6.2): a device the member said is
@@ -28,16 +42,23 @@ use Propel\Runtime\ActiveQuery\Criteria;
  * box, counted with the current setting, so lowering it (or setting 0) cuts
  * existing devices short. Its token is replaced at each use, and the token it
  * replaced still signs in for a short grace, so two tabs or parallel requests
- * that resume together do not sign each other out.
+ * that resume together do not sign each other out. Every replaced token is
+ * kept by hash for as long as the device: one used again after its grace
+ * means two browsers hold the cookie, so the device is signed out for both
+ * and the member is told.
  */
 final class RememberedDeviceService
 {
     public const KIND_BROWSER = 'browser';
     public const AUDIT_PREVIOUS_TOKEN = 'previous_token';
+    public const AUDIT_NO_EMAIL = 'no_email';
+    public const AUDIT_NOTICE_THROTTLED = 'notice_throttled';
+    public const BUCKET_REUSE_NOTICE = 'portal-device.reuse-notice';
 
     private const DB_TIME = 'Y-m-d H:i:s';
     private const KEEP_REMOVED_DAYS = 30;
-    private const PREVIOUS_TOKEN_GRACE_SECONDS = 60;
+    private const REUSE_NOTICES_PER_PERSON_PER_DAY = 3;
+    private const DAY = 86400;
 
     public static function lifetimeDays(): int
     {
@@ -90,8 +111,7 @@ final class RememberedDeviceService
     /**
      * Starts a portal session from a device cookie, or returns null when the
      * cookie may not sign in. The token is spent before the shared step runs,
-     * so a copied cookie works once at most outside the grace, and a refusal
-     * signs the device out.
+     * and a refusal signs the device out.
      */
     public function resume(string $token): ?RememberedDeviceToken
     {
@@ -100,38 +120,21 @@ final class RememberedDeviceService
             ->filterByKind(self::KIND_BROWSER)
             ->findOneByTokenHash($hash);
         if (!$device instanceof PersonDevice) {
-            return $this->resumeWithPreviousToken($hash);
-        }
-
-        $personId = (int) $device->getPersonId();
-        if ($device->getRevokedAt() !== null) {
-            SignInAudit::record(SignInAuditEvent::REFUSED, $personId, SignInMethod::DEVICE, SignInReason::DEVICE_REMOVED, detail: $device->getLabel());
-
-            return null;
+            return $this->resumeWithReplacedToken($hash);
         }
 
         $now = self::now();
-        $expiresAt = self::expiryOf($device, self::lifetimeDays());
-        if ($expiresAt <= $now) {
-            SignInAudit::record(SignInAuditEvent::REFUSED, $personId, SignInMethod::DEVICE, SignInReason::DEVICE_EXPIRED, detail: $device->getLabel());
+        $verdict = DeviceTokenVerdict::of($device, null, $now, self::lifetimeDays());
+        if ($verdict !== DeviceTokenVerdict::CURRENT) {
+            $this->refuse($device, $verdict);
 
             return null;
         }
 
         $newToken = self::newToken();
-        $spent = PersonDeviceQuery::create()
-            ->filterById($device->getId())
-            ->filterByTokenHash($hash)
-            ->filterByRevokedAt(null, Criteria::ISNULL)
-            ->update([
-                'TokenHash' => self::hash($newToken),
-                'PreviousTokenHash' => $hash,
-                'PreviousValidUntil' => $now->modify(sprintf('+%d seconds', self::PREVIOUS_TOKEN_GRACE_SECONDS))->format(self::DB_TIME),
-                'LastUsedAt' => $now->format(self::DB_TIME),
-            ]);
-        if ($spent !== 1) {
+        if (!$this->replaceToken($device, $hash, $newToken, $now)) {
             // A parallel request with the same cookie replaced the token first.
-            return $this->resumeWithPreviousToken($hash);
+            return $this->resumeWithReplacedToken($hash);
         }
 
         if (!$this->startSession($device)) {
@@ -139,7 +142,7 @@ final class RememberedDeviceService
         }
         $this->removeOldDevices($now);
 
-        return new RememberedDeviceToken((int) $device->getId(), $newToken, $expiresAt);
+        return new RememberedDeviceToken((int) $device->getId(), $newToken, self::expiryOf($device, self::lifetimeDays()));
     }
 
     /**
@@ -187,19 +190,32 @@ final class RememberedDeviceService
         }
     }
 
-    /** A new sign-in on this browser replaces whatever device cookie it held, its current token or the one just rotated out. */
+    /**
+     * A new sign-in on this browser replaces whatever device cookie it held.
+     * A token the device replaced longer ago than the grace means another
+     * browser holds the device's newer token, so it is signed out as reused.
+     */
     public function forgetToken(string $token): void
     {
         $hash = self::hash($token);
         $device = PersonDeviceQuery::create()
             ->filterByKind(self::KIND_BROWSER)
-            ->condition('current', 'PersonDevice.TokenHash = ?', $hash)
-            ->condition('previous', 'PersonDevice.PreviousTokenHash = ?', $hash)
-            ->where(['current', 'previous'], Criteria::LOGICAL_OR)
-            ->findOne();
+            ->findOneByTokenHash($hash);
         if ($device instanceof PersonDevice) {
             $this->revoke($device, SignInReason::REPLACED);
+
+            return;
         }
+
+        [$device, $replacedAt] = self::findReplaced($hash);
+        if (!$device instanceof PersonDevice) {
+            return;
+        }
+        match (DeviceTokenVerdict::of($device, $replacedAt, self::now(), self::lifetimeDays())) {
+            DeviceTokenVerdict::REUSED => $this->signOutReused($device),
+            DeviceTokenVerdict::GRACE, DeviceTokenVerdict::EXPIRED => $this->revoke($device, SignInReason::REPLACED),
+            default => null,
+        };
     }
 
     /** A session kept on a device ends once that device is signed out or removed. */
@@ -253,40 +269,182 @@ final class RememberedDeviceService
     }
 
     /**
-     * The values that sign a device out. Its previous token goes too, so it
-     * signs nothing in for the rest of its grace.
+     * The values that sign a device out. Every token it replaced needs a live
+     * device to sign in, so those stop too.
      *
-     * @return array{RevokedAt: string, PreviousTokenHash: null, PreviousValidUntil: null}
+     * @return array{RevokedAt: string}
      */
     public static function revokedValues(DateTimeInterface $when): array
     {
-        return ['RevokedAt' => $when->format(self::DB_TIME), 'PreviousTokenHash' => null, 'PreviousValidUntil' => null];
+        return ['RevokedAt' => $when->format(self::DB_TIME)];
     }
 
     /**
-     * The token a device replaced moments ago, still in its grace. It starts a
-     * session without being replaced again; the browser already holds the
-     * current token, so the result carries none for the cookie.
+     * When the device lifetime ends: its stored expiry, or sooner when the
+     * church has since lowered the lifetime setting.
      */
-    private function resumeWithPreviousToken(string $hash): ?RememberedDeviceToken
+    public static function expiryOf(PersonDevice $device, int $days): DateTimeImmutable
     {
-        $now = self::now();
-        $device = PersonDeviceQuery::create()
-            ->filterByKind(self::KIND_BROWSER)
-            ->filterByPreviousTokenHash($hash)
-            ->filterByPreviousValidUntil($now->format(self::DB_TIME), Criteria::GREATER_THAN)
-            ->filterByRevokedAt(null, Criteria::ISNULL)
-            ->findOne();
+        $stored = DateTimeImmutable::createFromInterface($device->getExpiresAt());
+        $bySetting = DateTimeImmutable::createFromInterface($device->getCreatedAt())->modify(sprintf('+%d days', $days));
+
+        return min($stored, $bySetting);
+    }
+
+    /**
+     * A token the device already replaced. Within its grace it starts a
+     * session without being replaced again; the browser already holds the
+     * current token, so the result carries none for the cookie. After the
+     * grace the device is signed out as reused.
+     */
+    private function resumeWithReplacedToken(string $hash): ?RememberedDeviceToken
+    {
+        [$device, $replacedAt] = self::findReplaced($hash);
         if (!$device instanceof PersonDevice) {
             return null;
         }
+        $verdict = DeviceTokenVerdict::of($device, $replacedAt, self::now(), self::lifetimeDays());
 
-        $expiresAt = self::expiryOf($device, self::lifetimeDays());
-        if ($expiresAt <= $now || !$this->startSession($device, self::AUDIT_PREVIOUS_TOKEN)) {
-            return null;
+        if ($verdict === DeviceTokenVerdict::GRACE && $this->startSession($device, self::AUDIT_PREVIOUS_TOKEN)) {
+            return new RememberedDeviceToken((int) $device->getId(), null, self::expiryOf($device, self::lifetimeDays()));
+        }
+        if ($verdict === DeviceTokenVerdict::REUSED && !$this->signOutReused($device)) {
+            $this->refuse($device, DeviceTokenVerdict::REVOKED);
+        }
+        if ($verdict === DeviceTokenVerdict::REVOKED || $verdict === DeviceTokenVerdict::EXPIRED) {
+            $this->refuse($device, $verdict);
         }
 
-        return new RememberedDeviceToken((int) $device->getId(), null, $expiresAt);
+        return null;
+    }
+
+    /**
+     * The device a replaced token belongs to, and when it was replaced.
+     *
+     * @return array{0: PersonDevice|null, 1: DateTimeImmutable|null}
+     */
+    private static function findReplaced(string $hash): array
+    {
+        $replaced = PersonDeviceTokenQuery::create()->findPk($hash);
+        $device = $replaced instanceof PersonDeviceToken ? $replaced->getDevice() : null;
+        if (!$device instanceof PersonDevice || $device->getKind() !== self::KIND_BROWSER) {
+            return [null, null];
+        }
+
+        return [$device, new DateTimeImmutable((string) $replaced->getReplacedAt(self::DB_TIME), new DateTimeZone('UTC'))];
+    }
+
+    /**
+     * Replaces the device token and keeps the old one's hash, together or not
+     * at all. False when the token was no longer current.
+     */
+    private function replaceToken(PersonDevice $device, string $hash, string $newToken, DateTimeImmutable $now): bool
+    {
+        $connection = Propel::getWriteConnection(PersonDeviceTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
+        try {
+            $spent = PersonDeviceQuery::create()
+                ->filterById($device->getId())
+                ->filterByTokenHash($hash)
+                ->filterByRevokedAt(null, Criteria::ISNULL)
+                ->update([
+                    'TokenHash' => self::hash($newToken),
+                    'LastUsedAt' => $now->format(self::DB_TIME),
+                ], $connection);
+            if ($spent === 1) {
+                (new PersonDeviceToken())
+                    ->setTokenHash($hash)
+                    ->setDeviceId((int) $device->getId())
+                    ->setReplacedAt(self::utcNow()->format(self::DB_TIME))
+                    ->save($connection);
+            }
+            $connection->commit();
+        } catch (Throwable $e) {
+            $connection->rollBack();
+
+            throw $e;
+        }
+
+        return $spent === 1;
+    }
+
+    /**
+     * Signs out a device whose replaced token was used again. Only the request
+     * that signs it out writes the audit and emails the member, so a device
+     * sends one email. False when it was already signed out.
+     */
+    private function signOutReused(PersonDevice $device): bool
+    {
+        $now = self::now();
+        $revoked = PersonDeviceQuery::create()
+            ->filterById($device->getId())
+            ->filterByRevokedAt(null, Criteria::ISNULL)
+            ->update(self::revokedValues($now));
+        if ($revoked !== 1) {
+            return false;
+        }
+
+        $personId = (int) $device->getPersonId();
+        $label = $device->getLabel();
+        $auditId = SignInAudit::record(SignInAuditEvent::DEVICE_TOKEN_REUSED, $personId, SignInMethod::DEVICE, detail: $label);
+        SignInAudit::record(SignInAuditEvent::DEVICE_REMOVED, $personId, reason: SignInReason::DEVICE_TOKEN_REUSED, detail: $label);
+        $this->sendReuseNotice($personId, $label, $now, $auditId);
+
+        return true;
+    }
+
+    /**
+     * A security notice about the member's own sign-in, so it goes out even
+     * when the person is marked Do Not Email, as the passkey notice does.
+     */
+    private function sendReuseNotice(int $personId, ?string $label, DateTimeImmutable $signedOutAt, ?int $auditId): void
+    {
+        $person = PersonQuery::create()->findPk($personId);
+        if (!$person instanceof Person || trim((string) $person->getEmail()) === '') {
+            self::noteOnAudit($auditId, self::AUDIT_NO_EMAIL);
+
+            return;
+        }
+        if (!(new RateLimiter(self::BUCKET_REUSE_NOTICE, self::REUSE_NOTICES_PER_PERSON_PER_DAY, self::DAY))->attempt((string) $personId)) {
+            self::noteOnAudit($auditId, self::AUDIT_NOTICE_THROTTLED);
+
+            return;
+        }
+
+        $address = RequestUtils::clientAddress();
+        $ipAddress = filter_var($address, FILTER_VALIDATE_IP) === false ? null : $address;
+        AfterResponse::defer(static function () use ($person, $label, $signedOutAt, $ipAddress, $auditId): void {
+            $sent = false;
+            try {
+                $sent = MemberLanguage::inLanguageOf((int) $person->getId(), static fn (): bool => (new DeviceSignedOutEmail($person, $label, $signedOutAt, $ipAddress))->send());
+            } catch (Throwable $e) {
+                LoggerUtils::getAppLogger()->error('Could not send the remembered device notice', [
+                    'personId' => (int) $person->getId(),
+                    'exception' => $e->getMessage(),
+                ]);
+            }
+            if (!$sent) {
+                self::noteOnAudit($auditId, 'send_failed');
+            }
+        });
+    }
+
+    private static function noteOnAudit(?int $auditId, string $detail): void
+    {
+        if ($auditId !== null) {
+            SignInAudit::setDetail($auditId, $detail);
+        }
+    }
+
+    private function refuse(PersonDevice $device, DeviceTokenVerdict $verdict): void
+    {
+        SignInAudit::record(
+            SignInAuditEvent::REFUSED,
+            (int) $device->getPersonId(),
+            SignInMethod::DEVICE,
+            $verdict === DeviceTokenVerdict::EXPIRED ? SignInReason::DEVICE_EXPIRED : SignInReason::DEVICE_REMOVED,
+            detail: $device->getLabel(),
+        );
     }
 
     private function startSession(PersonDevice $device, ?string $auditDetail = null): bool
@@ -331,14 +489,6 @@ final class RememberedDeviceService
         PersonDeviceQuery::create()->filterByKind(self::KIND_BROWSER)->filterByRevokedAt($cutoff, Criteria::LESS_THAN)->delete();
     }
 
-    private static function expiryOf(PersonDevice $device, int $days): DateTimeImmutable
-    {
-        $stored = DateTimeImmutable::createFromInterface($device->getExpiresAt());
-        $bySetting = DateTimeImmutable::createFromInterface($device->getCreatedAt())->modify(sprintf('+%d days', $days));
-
-        return min($stored, $bySetting);
-    }
-
     private static function newToken(): string
     {
         return bin2hex(random_bytes(32));
@@ -352,6 +502,11 @@ final class RememberedDeviceService
     private static function now(): DateTimeImmutable
     {
         return new DateTimeImmutable('now', DateTimeUtils::getConfiguredTimezone());
+    }
+
+    private static function utcNow(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('now', new DateTimeZone('UTC'));
     }
 
     private static function formatTime(mixed $value): string
