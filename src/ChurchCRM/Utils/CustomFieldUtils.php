@@ -38,6 +38,26 @@ class CustomFieldUtils
     }
 
     /**
+     * Human-readable label for a stored custom-field Security Option key.
+     * The stored option name stays unchanged for permission checks.
+     */
+    public static function securityOptionLabel(string $optionName): string
+    {
+        return match ($optionName) {
+            'bAll' => gettext('All Users'),
+            'bAdmin' => gettext('Administrator'),
+            'bAddRecords' => gettext('Add Records'),
+            'bEditRecords' => gettext('Edit Records'),
+            'bDeleteRecords' => gettext('Delete Records'),
+            'bManageGroups' => gettext('Manage Groups and Roles'),
+            'bFinance' => gettext('Manage Donations and Finance'),
+            'bNotes' => gettext('Notes'),
+            'bAddEvent' => gettext('Manage Events'),
+            default => $optionName,
+        };
+    }
+
+    /**
      * Formats custom field data for display-only (read-only) output.
      * Migrated from displayCustomField() in Functions.php.
      *
