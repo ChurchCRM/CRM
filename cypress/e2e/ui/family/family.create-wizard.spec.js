@@ -3,10 +3,13 @@
 describe("Add Family wizard", () => {
     const createdFamilyIds = [];
     const createdGroupIds = [];
+    const createdCustomFieldIds = [];
 
     after(() => {
+        cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, [200, 401]);
         cy.cleanupFamilies(createdFamilyIds);
         createdGroupIds.forEach((groupId) => cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
+        createdCustomFieldIds.forEach((fieldId) => cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/family/${fieldId}`, null, [200, 404]));
     });
 
     context("as a staff member who adds records", () => {
@@ -76,11 +79,21 @@ describe("Add Family wizard", () => {
 
             cy.get('[data-step="groups"]').should("be.visible");
             cy.get("#wizard-member-groups [data-member-key]").should("have.length", 3);
+            let selectedGroupId;
+            let selectedGroupName;
+            let selectedRoleId;
+            let selectedRoleName;
             cy.get("#wizard-member-groups [data-member-key]")
                 .eq(2)
                 .within(() => {
                     cy.get(".wizard-group-select option").eq(1).then(($option) => {
-                        cy.get(".wizard-group-select").select($option.val());
+                        selectedGroupId = $option.val();
+                        selectedGroupName = $option.text().trim();
+                        cy.get(".wizard-group-select").select(selectedGroupId);
+                    });
+                    cy.get(".wizard-group-role option:selected").then(($role) => {
+                        selectedRoleId = $role.val();
+                        selectedRoleName = $role.text().trim();
                     });
                     cy.get(".wizard-group-add").click();
                     cy.get(".wizard-group-badge").should("have.length", 1);
@@ -93,15 +106,28 @@ describe("Add Family wizard", () => {
 
             cy.get('[data-step="review"]').should("be.visible");
             cy.get("#wizard-review").should("contain.text", familyName).and("contain.text", "42 Wizard Lane").and("contain.text", "7 Mailing Street");
-            cy.get("#wizard-review dd").contains("7 Mailing Street").find(".badge").should("exist");
-            cy.get("#wizard-review-members li").eq(2).should("contain.text", "·");
+            cy.get("#wizard-review dd").contains("7 Mailing Street").find(".badge").should("contain.text", "Mailing");
+            cy.then(() => {
+                cy.get("#wizard-review-members li").eq(2).should("contain.text", `${selectedGroupName} · ${selectedRoleName}`);
+            });
             cy.get("#wizard-review-members li").should("have.length", 3);
             cy.get("#wizard-create").click();
 
             cy.wait("@createFamily").then(({ response }) => {
                 expect(response.statusCode).to.eq(201);
-                createdFamilyIds.push(response.body.family.id);
-                cy.location("pathname").should("match", new RegExp(`/people/family/${response.body.family.id}$`));
+                const familyId = response.body.family.id;
+                createdFamilyIds.push(familyId);
+                cy.location("pathname").should("match", new RegExp(`/people/family/${familyId}$`));
+                cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}`, null, 200).then(({ body }) => {
+                    expect(body.SecondAddress1).to.eq("7 Mailing Street");
+                    expect(body.SecondIsMailing).to.eq(true);
+                    expect(body.MailingAddress.Address1).to.eq("7 Mailing Street");
+                });
+                cy.makePrivateAdminAPICall("GET", `/api/groups/${selectedGroupId}/events`, null, 200).then(({ body }) => {
+                    const membership = (body || []).find((m) => m.Person?.FirstName === "Jordan");
+                    expect(membership, "Jordan's group membership").to.exist;
+                    expect(Number(membership.RoleId)).to.eq(Number(selectedRoleId));
+                });
             });
             cy.get("h2.page-title").should("contain.text", familyName);
             ["Morgan", "Riley", "Jordan"].forEach((name) => cy.contains(name).should("exist"));
@@ -115,6 +141,185 @@ describe("Add Family wizard", () => {
                 body: { family: { name: "NoToken" }, members: [{ firstName: "Lee" }] },
                 failOnStatusCode: false,
             }).its("status").should("eq", 403);
+        });
+
+        it("shows custom-field option labels on review and stores normalized comma-decimal money amounts", () => {
+            const suffix = Cypress._.random(0, 1e6);
+            const yesNoName = `WizardYesNo${suffix}`;
+            const smallMoneyName = `WizardMoneySmall${suffix}`;
+            const largeMoneyName = `WizardMoneyLarge${suffix}`;
+            const familyName = `WizardCustom${suffix}`;
+            const fieldIds = {};
+
+            const addFamilyCustomField = (name, typeId) => {
+                cy.get("select#newFieldType").select(typeId);
+                cy.get("input#newFieldName").type(name);
+                cy.get('button[name="addField"]').click();
+                return cy
+                    .get(`input[value="${name}"]`)
+                    .closest("tr")
+                    .find(".js-delete-field")
+                    .invoke("attr", "data-field-id")
+                    .then((fieldId) => {
+                        createdCustomFieldIds.push(fieldId);
+                        fieldIds[name] = fieldId;
+                    });
+            };
+
+            cy.visit("/admin/people/family-custom-fields");
+            addFamilyCustomField(yesNoName, "1");
+            addFamilyCustomField(smallMoneyName, "10");
+            addFamilyCustomField(largeMoneyName, "10");
+
+            let thousandsSeparator;
+            let decimalSeparator;
+            cy.getSystemConfig("sThousandsSeparator").then((value) => {
+                thousandsSeparator = value;
+            });
+            cy.getSystemConfig("sDecimalSeparator").then((value) => {
+                decimalSeparator = value;
+            });
+            // The review formats money with the configured currency separators,
+            // which here match the German locale the amounts are typed in.
+            cy.setSystemConfig("sThousandsSeparator", ".");
+            cy.setSystemConfig("sDecimalSeparator", ",");
+
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "de_DE" }, 200);
+            cy.freshAdminFormLogin({ enabled: true });
+
+            cy.intercept("POST", "**/api/families").as("createCustomFamily");
+            cy.visit("/people/family/wizard");
+
+            cy.get("#wizard-family-name").type(familyName);
+            cy.get("#wizard-next").click();
+            // Address step
+            cy.get("#wizard-next").click();
+            // Members step
+            cy.get(".wizard-member").eq(0).find("[data-member-field=firstName]").type("Alex");
+            cy.get("#wizard-next").click();
+            // Optional Groups step if groups exist
+            cy.get("body").then(($body) => {
+                if ($body.find('[data-step="groups"]:not(.d-none)').length > 0) {
+                    cy.get("#wizard-next").click();
+                }
+            });
+
+            cy.get('[data-step="extras"]').should("be.visible");
+            cy.then(() => {
+                cy.get(`#${fieldIds[yesNoName]}_yes`).check({ force: true });
+                cy.get(`label[for="${fieldIds[yesNoName]}_yes"]`)
+                    .invoke("text")
+                    .then((text) => cy.wrap(text.trim()).as("yesLabel"));
+                cy.get(`#${fieldIds[smallMoneyName]}`).type("1,23");
+                cy.get(`#${fieldIds[largeMoneyName]}`).type("1.234,56");
+            });
+            cy.get("#wizard-next").click();
+
+            cy.get('[data-step="review"]').should("be.visible");
+            cy.get("@yesLabel").then((yesLabel) => {
+                cy.get("#wizard-review")
+                    .should("contain.text", `${yesNoName}: ${yesLabel}`)
+                    .and("not.contain.text", `${yesNoName}: true`)
+                    .and("contain.text", smallMoneyName)
+                    .and("contain.text", "1,23")
+                    .and("contain.text", largeMoneyName)
+                    .and("contain.text", "1.234,56");
+            });
+            for (const theme of ["light", "dark"]) {
+                for (const width of [1440, 820, 390]) {
+                    cy.viewport(width, 1000);
+                    cy.document().then((doc) => doc.documentElement.setAttribute("data-bs-theme", theme));
+                    cy.get("#wizard-review").should("be.visible");
+                    cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(width));
+                }
+            }
+
+            cy.get("#wizard-create").click();
+            cy.wait("@createCustomFamily").then(({ response }) => {
+                expect(response.statusCode).to.eq(201);
+                createdFamilyIds.push(response.body.family.id);
+                cy.location("pathname").should("match", new RegExp(`/people/family/${response.body.family.id}$`));
+            });
+
+            cy.contains("1.23").should("exist");
+            cy.contains("1234.56").should("exist");
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+            cy.then(() => {
+                cy.restoreSystemConfig("sThousandsSeparator", thousandsSeparator);
+                cy.restoreSystemConfig("sDecimalSeparator", decimalSeparator);
+            });
+        });
+
+        it("reviews money with the configured separators on an English UI, including a comma-decimal amount", () => {
+            const suffix = Cypress._.random(0, 1e6);
+            const smallMoneyName = `WizardMoneyEnSmall${suffix}`;
+            const largeMoneyName = `WizardMoneyEnLarge${suffix}`;
+            const fieldIds = {};
+            let thousandsSeparator;
+            let decimalSeparator;
+
+            const addFamilyCustomField = (name, typeId) => {
+                cy.get("select#newFieldType").select(typeId);
+                cy.get("input#newFieldName").type(name);
+                cy.get('button[name="addField"]').click();
+                return cy
+                    .get(`input[value="${name}"]`)
+                    .closest("tr")
+                    .find(".js-delete-field")
+                    .invoke("attr", "data-field-id")
+                    .then((fieldId) => {
+                        createdCustomFieldIds.push(fieldId);
+                        fieldIds[name] = fieldId;
+                    });
+            };
+
+            cy.getSystemConfig("sThousandsSeparator").then((value) => {
+                thousandsSeparator = value;
+            });
+            cy.getSystemConfig("sDecimalSeparator").then((value) => {
+                decimalSeparator = value;
+            });
+            cy.setSystemConfig("sThousandsSeparator", ".");
+            cy.setSystemConfig("sDecimalSeparator", ",");
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+
+            cy.visit("/admin/people/family-custom-fields");
+            addFamilyCustomField(smallMoneyName, "10");
+            addFamilyCustomField(largeMoneyName, "10");
+
+            cy.visit("/people/family/wizard");
+            cy.get("#wizard-family-name").type(`WizardCurrency${suffix}`);
+            cy.get("#wizard-next").click();
+            // Address step
+            cy.get("#wizard-next").click();
+            // Members step
+            cy.get(".wizard-member").eq(0).find("[data-member-field=firstName]").type("Alex");
+            cy.get("#wizard-next").click();
+            // Optional Groups step if groups exist
+            cy.get("body").then(($body) => {
+                if ($body.find('[data-step="groups"]:not(.d-none)').length > 0) {
+                    cy.get("#wizard-next").click();
+                }
+            });
+
+            cy.get('[data-step="extras"]').should("be.visible");
+            cy.then(() => {
+                cy.get(`#${fieldIds[smallMoneyName]}`).type("1,23");
+                cy.get(`#${fieldIds[largeMoneyName]}`).type("1.234,56");
+            });
+            cy.get("#wizard-next").click();
+
+            // Review only: save still parses amounts with the UI locale, so this
+            // family is not created.
+            cy.get('[data-step="review"]').should("be.visible");
+            cy.get("#wizard-review")
+                .should("contain.text", `${smallMoneyName}: $1,23`)
+                .and("contain.text", `${largeMoneyName}: $1.234,56`);
+
+            cy.then(() => {
+                cy.restoreSystemConfig("sThousandsSeparator", thousandsSeparator);
+                cy.restoreSystemConfig("sDecimalSeparator", decimalSeparator);
+            });
         });
     });
 

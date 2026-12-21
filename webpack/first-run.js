@@ -27,11 +27,14 @@ document.addEventListener("click", (e) => {
           return response.json();
         })
         .then((data) => {
+          const passwordConfiguredByHost = Boolean(data?.passwordConfiguredByHost);
+          const credentials = passwordConfiguredByHost
+            ? `<strong>${i18next.t("Default admin username")}:</strong> <code>${window.CRM.escapeHtml(data.defaultUsername || "admin")}</code><br>${i18next.t("Use the admin password configured by your host.")}`
+            : `<strong>${i18next.t("Default admin credentials")}:</strong> <code>${window.CRM.escapeHtml(data.defaultUsername)}</code> / <code>${window.CRM.escapeHtml(data.defaultPassword)}</code>`;
           alertAction(
             i18next.t("Ready for your church"),
             `<p>${i18next.t("The demo data is gone. Sign in with the default administrator account to set up your church.")}</p>` +
-              `<div class="alert alert-info mb-0"><strong>${i18next.t("Default admin credentials")}:</strong> ` +
-              `<code>${window.CRM.escapeHtml(data.defaultUsername)}</code> / <code>${window.CRM.escapeHtml(data.defaultPassword)}</code></div>`,
+              `<div class="alert alert-info mb-0">${credentials}</div>`,
             {
               onClose: () => {
                 window.location.assign(`${window.CRM.root}/session/begin`);
@@ -52,7 +55,7 @@ document.addEventListener("click", (e) => {
 });
 
 // The church's language, and the signed-in administrator's own.
-function applyLanguage(select) {
+function applyLanguage(select, updateChurchLanguage = true) {
   const save = (url) =>
     fetch(url, {
       method: "POST",
@@ -62,10 +65,11 @@ function applyLanguage(select) {
       if (!response.ok) throw new Error(String(response.status));
     });
   select.disabled = true;
-  Promise.all([
-    save(buildAdminAPIUrl("system/config/sLanguage")),
-    save(buildAPIUrl(`user/${window.CRM.userId}/setting/ui.locale`)),
-  ])
+  const requests = [save(buildAPIUrl(`user/${window.CRM.userId}/setting/ui.locale`))];
+  if (updateChurchLanguage) {
+    requests.push(save(buildAdminAPIUrl("system/config/sLanguage")));
+  }
+  Promise.all(requests)
     .then(() => window.location.assign(window.location.pathname))
     .catch(() => {
       select.disabled = false;
@@ -104,6 +108,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const locale = browserLocale([...select.options].map((option) => option.value));
   if (locale && locale !== select.value) {
     select.value = locale;
-    applyLanguage(select);
+    applyLanguage(select, false);
   }
 });

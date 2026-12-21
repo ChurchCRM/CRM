@@ -101,7 +101,13 @@ describe("API keys and the public login respect the forced sign-in steps (#12771
 
             setRequired(false);
             cy.makePrivateAPICall(key, "GET", STAFF_ROUTE, null, 200);
-            publicLogin(200).its("body.apiKey").should("eq", key);
+            publicLogin(200)
+                .its("body.apiKey")
+                .then((newKey) => {
+                    expect(newKey).to.be.a("string").and.not.eq(key);
+                    cy.makePrivateAPICall(newKey, "GET", STAFF_ROUTE, null, 200);
+                    cy.makePrivateAPICall(key, "GET", STAFF_ROUTE, null, 401);
+                });
         });
     });
 

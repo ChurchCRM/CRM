@@ -23,6 +23,7 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 SystemURLs::init('', [], APP_ROOT);
 
 $path = new \ReflectionProperty(SystemIdentity::class, 'path');
@@ -93,11 +94,62 @@ foreach (['demo', 'production'] as $index => $profile) {
 Assert::same(['existing-system-id', 'existing-system-id'], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
 Assert::same(['demo', 'production'], array_column(array_column($GLOBALS['identityPayloads'], 'properties'), 'install_profile'));
 
-// A folder the web server cannot write: the database copy, then the document root hash.
+// A folder the web server cannot write: the database copy, then the host- and path-scoped fallback hash.
 $usePath($directory . '/missing/SystemID.php');
 Assert::same('restored-database-id', SystemIdentity::ensure('restored-database-id'));
 Assert::null(SystemIdentity::ensure());
 $configs->setValue(null, null);
+$previousHost = $_SERVER['HTTP_HOST'] ?? null;
+$_SERVER['HTTP_HOST'] = 'grace.example.org';
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
-Assert::match('install-%h%', $GLOBALS['identityPayloads'][0]['distinct_id']);
+$graceId = $GLOBALS['identityPayloads'][0]['distinct_id'];
+Assert::match('install-%h%', $graceId);
+$_SERVER['HTTP_HOST'] = 'grace.example.org:8443';
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureInstallFailure('config_not_writable');
+Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
+$_SERVER['HTTP_HOST'] = 'hope.example.org';
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureInstallFailure('schema_import_failed');
+$hopeId = $GLOBALS['identityPayloads'][0]['distinct_id'];
+Assert::match('install-%h%', $hopeId);
+Assert::notSame($graceId, $hopeId);
+Assert::notContains('hope.example.org', json_encode($GLOBALS['identityPayloads'], JSON_THROW_ON_ERROR));
+
+// Bracketed IPv6 hosts keep the full address and strip only a trailing port.
+$_SERVER['HTTP_HOST'] = '[2001:db8::1]:8080';
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureInstallFailure('schema_import_failed');
+$ipv6First = $GLOBALS['identityPayloads'][0]['distinct_id'];
+$_SERVER['HTTP_HOST'] = '[2001:db8::1]';
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureInstallFailure('schema_import_failed');
+Assert::same($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
+$_SERVER['HTTP_HOST'] = '[2001:db8::2]:8080';
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureInstallFailure('schema_import_failed');
+Assert::notSame($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
+
+// Same host with a different install subdirectory produces a distinct fallback ID.
+SystemURLs::init('/churchcrm', [], APP_ROOT);
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureInstallFailure('schema_import_failed');
+Assert::notSame($hopeId, $GLOBALS['identityPayloads'][0]['distinct_id']);
+SystemURLs::init('', [], APP_ROOT);
+
+// Once SystemID.php becomes writable, install_observed carries the matching unconfigured_id.
+$_SERVER['HTTP_HOST'] = 'grace.example.org';
+mkdir($directory . '/recovered');
+$usePath($directory . '/recovered/SystemID.php');
+$recoveredId = SystemIdentity::ensure();
+Assert::notNull($recoveredId);
+$installedEvent = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, $recoveredId, '', '7.9.1');
+Assert::same($graceId, $installedEvent['properties']['unconfigured_id']);
+$upgradeEvent = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, $recoveredId, '7.9.0', '7.9.1');
+Assert::false(array_key_exists('unconfigured_id', $upgradeEvent['properties']));
+if ($previousHost === null) {
+    unset($_SERVER['HTTP_HOST']);
+} else {
+    $_SERVER['HTTP_HOST'] = $previousHost;
+}

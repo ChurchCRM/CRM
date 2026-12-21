@@ -50,6 +50,7 @@ const RUNNER_CONFIGS = [
     'docker-api.config.ts',
     'locale.config.ts',
     'new-system.config.ts',
+    'new-system-portuguese.config.ts',
     'upgrade.config.ts',
 ];
 

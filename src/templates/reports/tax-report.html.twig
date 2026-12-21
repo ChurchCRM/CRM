@@ -110,7 +110,8 @@
           <td class="label">{{ gettext('Total contributions') }}</td>
           <td class="amount">{{ family.total }}</td>
         </tr>
-        {% if not summary %}
+        {# The goods and services and tax-deductible lines are US tax terms; other countries print the total only (#13312). #}
+        {% if not summary and family.terms_set|default('US') == 'US' %}
         <tr>
           <td class="label">{{ gettext('Goods and services') }}</td>
           <td class="amount">{{ family.goods_services }}</td>

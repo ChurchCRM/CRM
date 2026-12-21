@@ -471,12 +471,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <label class="col-sm-3 col-form-label"><?= gettext("API Key") ?></label>
               <div class="col-sm-9">
                 <div class="input-group">
-                  <input id="apiKey" type="text" class="form-control font-monospace" value="<?= InputUtils::escapeAttribute($user->getApiKey()) ?>" readonly>
+                  <input id="apiKey" type="text" class="form-control font-monospace" value="<?= InputUtils::escapeAttribute($user->getApiKeyPrefix() ? $user->getApiKeyPrefix() . '…' : gettext('No API key')) ?>" readonly>
                   <button id="regenApiKey" class="btn btn-warning" type="button" title="<?= gettext("Regenerate") ?>">
                     <i class="fa-solid fa-arrows-rotate me-1"></i><?= gettext("Regenerate") ?>
                   </button>
                 </div>
-                <small class="form-text"><?= gettext("Use this key to authenticate API requests. Regenerating will invalidate the current key.") ?></small>
+                <small class="form-text"><?= gettext("Use this key to authenticate API requests. Regenerating will invalidate the current key.") ?> <?= gettext("The full key is shown only once, when it is generated.") ?></small>
               </div>
             </div>
 
@@ -484,7 +484,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
             <h4 class="mb-3"><?= gettext("Usage") ?></h4>
             <p class="text-body-secondary"><?= gettext("Include your API key in requests using the x-api-key header") ?>:</p>
-            <pre class="p-3 rounded"><code>curl -H "x-api-key: <?= InputUtils::escapeHTML(substr($user->getApiKey(), 0, 8)) ?>..." \
+            <pre class="p-3 rounded"><code>curl -H "x-api-key: <?= InputUtils::escapeHTML($user->getApiKeyPrefix() ?? '') ?>..." \
      <?= SystemURLs::getURL() ?>/api/person/1</code></pre>
           </div>
 

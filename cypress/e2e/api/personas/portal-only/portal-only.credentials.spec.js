@@ -21,13 +21,10 @@ describe("portal-only: a member never gets an API key", () => {
     });
 
     it("a staff account still receives its key", () => {
-        cy.readEnv("standard.username").then((username) =>
-            cy.readEnv("standard.password").then((password) =>
-                apiLogin(username, password).then((response) => {
-                    expect(response.status).to.eq(200);
-                    expect(response.body.apiKey).to.be.a("string").and.not.be.empty;
-                }),
-            ),
-        );
+        // email-only-staff has no key other specs use; each login rotates it.
+        apiLogin(PERSONAS["email-only-staff"].login.username, PERSONAS["email-only-staff"].login.password).then((response) => {
+            expect(response.status).to.eq(200);
+            expect(response.body.apiKey).to.be.a("string").and.not.be.empty;
+        });
     });
 });
