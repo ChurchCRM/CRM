@@ -6,6 +6,8 @@
  * Seed facts: Mathew Campbell (2) is a Member; Lena Black (100) is a Regular Attender.
  * Nathan Lewis (14) is the only listed Member of the Lewis family, born 5 September 1947.
  * The Hart family has seven listed Members.
+ * The Campbell family's home phone is "(728) 139-0768"; Mathew's own is "(728)-139-0768" (the
+ * same number) and Albert's is a different one, "(389) 860-7800", next to a cell number.
  *
  * NOTE: every x-api-key request replaces the browser session cookie with an API-token
  * session, so a step that follows one signs in again.
@@ -136,5 +138,22 @@ describe("Member Portal directory", () => {
         cy.get("[data-directory-entry='family-1'] [data-directory-member='2'] [data-field='birthday']").should("contain.text", "1970");
 
         setHideAge(NATHAN_LEWIS, false);
+    });
+
+    it("keeps a person's phone numbers apart, and lists a home phone the family already shows once", () => {
+        visitAs(MEMBER, "/portal/directory");
+        const campbell = "[data-directory-entry='family-1']";
+        cy.get(`${campbell} [data-field='familyHomePhone']`).should("contain.text", "(728) 139-0768");
+
+        // Mathew's own home phone is the family's number, typed with different punctuation.
+        cy.get(`${campbell} [data-directory-member='2'] [data-field='homePhone']`).should("not.exist");
+        cy.get(`${campbell} [data-directory-member='2'] [data-field='cellPhone']`).should("contain.text", "(003)-025-4087");
+
+        // Albert's is a different number: it stays, and sits apart from his cell number.
+        cy.get(`${campbell} [data-directory-member='5'] [data-field='homePhone']`).then(($home) => {
+            const home = $home[0].getBoundingClientRect();
+            const cell = $home.siblings("[data-field='cellPhone']")[0].getBoundingClientRect();
+            expect(home.right, "home phone ends before the cell phone starts").to.be.lessThan(cell.left);
+        });
     });
 });

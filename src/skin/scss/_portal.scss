@@ -521,6 +521,12 @@ html {
     flex: 1 1 auto;
 }
 
+.portal-member-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+}
+
 .portal-member-fullname {
     font-weight: 600;
 }

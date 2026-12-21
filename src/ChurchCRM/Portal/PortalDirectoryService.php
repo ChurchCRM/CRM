@@ -377,12 +377,23 @@ final class PortalDirectoryService
             'initials' => self::initials($person),
             'photoUrl' => $fields['photo'] ? self::photoUrl($person) : '',
             'birthday' => self::birthday($person, $settings['birthday']),
-            'homePhone' => $personalPhone === $entryHomePhone ? '' : $personalPhone,
+            'homePhone' => self::samePhone($personalPhone, $entryHomePhone) ? '' : $personalPhone,
             'workPhone' => $fields['workPhone'] ? trim((string) $person->getWorkPhone()) : '',
             'cellPhone' => $fields['cellPhone'] ? trim((string) $person->getCellPhone()) : '',
             'email' => $fields['email'] ? trim((string) $person->getEmail()) : '',
             'workEmail' => $fields['workEmail'] ? trim((string) $person->getWorkEmail()) : '',
         ];
+    }
+
+    /**
+     * Whether two phone numbers are the same number, however each was typed: "(555) 123-4567"
+     * and "555-123-4567" match. Blank or digit-free values never match.
+     */
+    private static function samePhone(string $a, string $b): bool
+    {
+        $digits = static fn (string $phone): string => (string) preg_replace('/\D+/', '', $phone);
+
+        return $digits($a) !== '' && $digits($a) === $digits($b);
     }
 
     /**
