@@ -70,12 +70,16 @@ $group->get('/profile/edit', function (Request $request, Response $response) use
 // GET /portal/profile/directory — whether the member is listed in the church directories. Shown
 // whether or not the portal directory is on: the printed directory honours the choice too.
 $group->get('/profile/directory', function (Request $request, Response $response) use ($portalActor): Response {
+    $actor = $portalActor($request);
+
     return PortalTwig::render(
         $response,
         'profile/directory.html.twig',
         [
             'pageTitle' => gettext('Church directory'),
-            'directory' => PortalSelfService::getDirectoryListing($portalActor($request)),
+            'directory' => PortalSelfService::getDirectoryListing($actor),
+            // The family whose details the page shows: a save of them for another family is refused.
+            'familyId' => (int) $actor->getFamId(),
         ],
         PortalNav::PROFILE
     );

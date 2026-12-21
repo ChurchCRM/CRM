@@ -238,11 +238,12 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
      *     path="/portal/me/directory",
      *     operationId="updatePortalMyDirectoryListing",
      *     summary="Choose whether the signed-in member is listed in the church directories",
-     *     description="Saves the member's own choice for the printed directory and the Member Portal directory, and notes the change on their timeline. Works whether or not the Member Portal directory is turned on, because the printed directory honours it too. Refused during Login as Person.",
+     *     description="Saves the member's own choice for the printed directory and the Member Portal directory, and notes the change on their timeline. Send only what changed: a setting left out keeps its current value, so a page opened before a change staff made does not undo it, and a request with nothing in it answers with the current choice. Works whether or not the Member Portal directory is turned on, because the printed directory honours it too. Refused during Login as Person.",
      *     tags={"Member Portal"},
      *     @OA\RequestBody(required=true,
-     *         @OA\JsonContent(required={"listed"},
-     *             @OA\Property(property="listed", type="boolean", example=false),
+     *         @OA\JsonContent(
+     *             @OA\Property(property="listed", type="boolean", example=false, description="False leaves the member out of every directory; left out, the member stays as they are"),
+     *             @OA\Property(property="familyId", type="integer", example=7, description="The family whose addresses and home phone the page showed. Required when show carries familyAddress or familyHomePhone."),
      *             @OA\Property(property="show", type="object", description="Details shown while listed (true) or hidden (false); one left out keeps its setting. A detail the person may not set is refused.",
      *                 @OA\Property(property="familyAddress", type="boolean", description="The family's addresses; head of household only"),
      *                 @OA\Property(property="familyHomePhone", type="boolean", description="The family's home phone; head of household only"),
@@ -269,8 +270,9 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
      *             @OA\Property(property="changed", type="boolean", description="False when the choice was already saved")
      *         )
      *     ),
-     *     @OA\Response(response=400, description="A missing, malformed or unknown setting, or a detail the member may not set: the family's addresses and home phone (head of household only) or the wedding date (head of household or spouse only)"),
-     *     @OA\Response(response=403, description="API-key caller, an invalid CSRF token, or Login as Person")
+     *     @OA\Response(response=400, description="A malformed or unknown setting, the family's addresses or home phone sent without familyId, or the wedding date from someone who is not a head of household or spouse"),
+     *     @OA\Response(response=403, description="API-key caller, an invalid CSRF token, or Login as Person"),
+     *     @OA\Response(response=409, description="The family's addresses or home phone were sent for a family the member is no longer in, or no longer heads; nothing was saved")
      * )
      */
     // Every signed-in person holds PROFILE_EDIT (EveryoneRule), and nothing may take it away

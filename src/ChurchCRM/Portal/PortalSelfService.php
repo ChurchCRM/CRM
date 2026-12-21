@@ -11,6 +11,7 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Exceptions\DirectoryChoiceConflictException;
 use ChurchCRM\Portal\Auth\EmailChangeRefusedException;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
 use ChurchCRM\Portal\Auth\PortalContext;
@@ -534,7 +535,8 @@ class PortalSelfService
      *
      * @param array<string, mixed> $body
      *
-     * @throws PortalSelfServiceException for a malformed body, or during Login as Person
+     * @throws PortalSelfServiceException for a malformed body, during Login as Person, or (409) when the
+     *                                    family's details name a family the member no longer heads
      *
      * @return array{directory: array<string, mixed>, changed: bool}
      */
@@ -547,6 +549,15 @@ class PortalSelfService
             $result = DirectoryListingService::choose($actor, $body, (int) $actor->getId(), gettext('Directory (via the Member Portal): %s'));
         } catch (InvalidArgumentException $e) {
             throw new PortalSelfServiceException($e->getMessage());
+        } catch (DirectoryChoiceConflictException) {
+            // The page showed another family, or the member stopped being its head since it opened.
+            throw new PortalSelfServiceException(
+                ($body['familyId'] ?? null) !== (int) $actor->getFamId()
+                    ? gettext('Your family has changed since this page was opened. Reload the page and choose again.')
+                    : gettext("Only the head of household can hide the family's addresses and home phone, and you are not the head of your family now. Reload the page and choose again."),
+                [],
+                409
+            );
         }
 
         return ['directory' => self::getDirectoryListing($actor), 'changed' => $result['changed']];

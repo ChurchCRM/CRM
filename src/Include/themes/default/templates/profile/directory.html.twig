@@ -5,7 +5,8 @@
   and the Member Portal directory. Saved by webpack/portal/portal-directory-listing.ts
   through POST /api/portal/me/directory.
 
-  Variables: `directory` (listed, show, values). The save answers with a toast. One checkbox per detail that holds a
+  Variables: `directory` (listed, show, values), `familyId`. The save sends only what the member
+  changed, and answers with a toast. One checkbox per detail that holds a
   value; a detail with no value keeps its stored setting.
 #}
 
@@ -20,7 +21,7 @@
     </section>
 
     <form class="portal-card portal-form" id="portal-directory-form" method="post"
-          action="{{ url('/api/portal/me/directory') }}" novalidate>
+          action="{{ url('/api/portal/me/directory') }}" data-family-id="{{ familyId }}" novalidate>
         {{ csrf_field() }}
 
         <h2 class="portal-card-title">

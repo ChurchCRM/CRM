@@ -1,6 +1,7 @@
 /**
  * Member Portal — Profile → Church directory (`profile/directory.html.twig`): saves whether the
- * member is listed through `POST /api/portal/me/directory`.
+ * member is listed through `POST /api/portal/me/directory`. The page sends only what the member
+ * changed since it loaded (each input's defaultChecked), so a choice staff made meanwhile stays.
  */
 import { genericFailureMessage, getCsrfToken, postPortalJSON, showPortalToast, t } from "./portal-forms";
 
@@ -9,12 +10,46 @@ interface DirectoryChoice {
   show: Record<string, boolean>;
 }
 
+/** The family's details: a save of them names the family the page showed. */
+const FAMILY_FIELDS = ["familyAddress", "familyHomePhone"];
+
+/** Only the boxes the member changed since the page loaded or last saved. */
 function requestBody(form: HTMLFormElement): Record<string, unknown> {
+  const body: Record<string, unknown> = {};
+  const listed = form.querySelector<HTMLInputElement>('[name="listed"]');
+  if (listed && listed.checked !== listed.defaultChecked) {
+    body.listed = listed.checked;
+  }
   const show: Record<string, boolean> = {};
   form.querySelectorAll<HTMLInputElement>('input[name^="show-"]').forEach((input) => {
-    show[input.name.slice("show-".length)] = input.checked;
+    if (input.checked !== input.defaultChecked) {
+      show[input.name.slice("show-".length)] = input.checked;
+    }
   });
-  return { listed: form.querySelector<HTMLInputElement>('[name="listed"]')?.checked ?? false, show };
+  if (Object.keys(show).length > 0) {
+    body.show = show;
+  }
+  if (FAMILY_FIELDS.some((field) => field in show)) {
+    body.familyId = Number(form.dataset.familyId);
+  }
+  return body;
+}
+
+/** The saved choice becomes what the boxes show and what the next save compares with. */
+function keepSaved(form: HTMLFormElement, directory: DirectoryChoice): void {
+  const listed = form.querySelector<HTMLInputElement>('[name="listed"]');
+  if (listed) {
+    listed.defaultChecked = directory.listed;
+    listed.checked = directory.listed;
+    listed.dispatchEvent(new Event("change"));
+  }
+  form.querySelectorAll<HTMLInputElement>('input[name^="show-"]').forEach((input) => {
+    const shows = directory.show[input.name.slice("show-".length)];
+    if (typeof shows === "boolean") {
+      input.defaultChecked = shows;
+      input.checked = shows;
+    }
+  });
 }
 
 /**
@@ -42,6 +77,7 @@ async function save(form: HTMLFormElement): Promise<void> {
     showPortalToast("danger", genericFailureMessage(result));
     return;
   }
+  keepSaved(form, result.data.directory);
   showPortalToast(
     "success",
     result.data.changed ? t("Your directory choice has been saved.") : t("Nothing had changed, so nothing was saved."),

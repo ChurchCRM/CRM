@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 import { inOwnCookieJar } from "../../../support/cookie-jar";
-import { CHILD, createHousehold, HEAD, openDirectoryListing } from "../../../support/directory-listing";
+import { CHILD, createHousehold, HEAD, openDirectoryListing, SPOUSE, setDirectoryChoice } from "../../../support/directory-listing";
 
 // Mathew Campbell (2) is a seeded Member who may open the Member Portal directory.
 const VIEWER = 2;
@@ -132,11 +132,9 @@ describe("Member chooses whether they are in the church directory", () => {
         cy.get('label[for="portal-directory-show-cellPhone"] > span').should("have.text", `Cell: ${AVERY_CELL}`);
         cy.get("#portal-directory-show-familyHomePhone").uncheck();
         cy.get("#portal-directory-save").click();
+        // Only the changed box goes, with the family whose phone the page showed.
         cy.wait("@saveDirectory").then(({ request, response }) => {
-            expect(request.body).to.deep.eq({
-                listed: true,
-                show: { familyAddress: true, familyHomePhone: false, cellPhone: true, email: true, birthday: true, wedding: true },
-            });
+            expect(request.body).to.deep.eq({ show: { familyHomePhone: false }, familyId: familyIds[0] });
             expect(response.body.directory.summary).to.eq("Listed; hides family home phone");
         });
         cy.get("#portal-toasts").should("contain.text", "Your directory choice has been saved.");
@@ -160,6 +158,38 @@ describe("Member chooses whether they are in the church directory", () => {
         cy.get("#portal-directory-show-wedding").should("not.be.checked").check();
         cy.get("#portal-directory-save").click();
         cy.wait("@saveDirectory").its("response.body.directory.summary").should("eq", "Listed");
+    });
+
+    it("keeps a choice staff made after the page opened", () => {
+        cy.useMemberSession(memberId);
+        cy.intercept("POST", "**/api/portal/me/directory").as("saveDirectory");
+        cy.visit("/portal/profile/directory");
+        cy.get("#portal-directory-show-cellPhone").should("be.checked");
+        // Meanwhile staff hide the member's cell phone on the person page.
+        setDirectoryChoice(memberId, { show: { cellPhone: false } });
+        cy.get("#portal-directory-show-birthday").uncheck();
+        cy.get("#portal-directory-save").click();
+        cy.wait("@saveDirectory").then(({ request, response }) => {
+            expect(request.body).to.deep.eq({ show: { birthday: false } });
+            expect(response.body.directory.summary).to.eq("Listed; hides cell phone, birthday");
+        });
+        // The page now shows what is saved.
+        cy.get("#portal-directory-show-cellPhone").should("not.be.checked");
+        cy.get("#portal-directory-show-birthday").should("not.be.checked");
+        setDirectoryChoice(memberId, { show: { cellPhone: true, birthday: true } });
+    });
+
+    it("refuses the family's details once the member is no longer the head of household", () => {
+        cy.useMemberSession(memberId);
+        cy.intercept("POST", "**/api/portal/me/directory").as("saveDirectory");
+        cy.visit("/portal/profile/directory");
+        // Meanwhile staff make the member a spouse.
+        inOwnCookieJar(() => cy.makePrivateAdminAPICall("POST", `/api/person/${memberId}/role/${SPOUSE}`, null, 200));
+        cy.get("#portal-directory-show-familyAddress").uncheck();
+        cy.get("#portal-directory-save").click();
+        cy.wait("@saveDirectory").its("response.statusCode").should("eq", 409);
+        cy.get("#portal-toasts").should("contain.text", "you are not the head of your family now");
+        inOwnCookieJar(() => cy.makePrivateAdminAPICall("POST", `/api/person/${memberId}/role/${HEAD}`, null, 200));
     });
 
     it("offers a child their birthday but not the family's wedding date", () => {

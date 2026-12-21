@@ -290,14 +290,40 @@ describe("A member's own directory listing API", () => {
         choose({ listed: true, show: { birthday: true, workPhone: true } }).its("body.directory.summary").should("eq", "Listed");
     });
 
+    it("answers a request with nothing in it with the current choice, and keeps what a request leaves out", () => {
+        choose({ listed: false }).its("body.changed").should("eq", true);
+        choose({}).then(({ status, body }) => {
+            expect(status).to.eq(200);
+            expect(body.changed).to.eq(false);
+            expect(body.directory.listed).to.eq(false);
+        });
+        // A page opened before that change sends only the birthday the member changed.
+        choose({ show: { birthday: false } }).its("body.directory.summary").should("eq", "Not listed; hides birthday");
+        choose({ listed: true, show: { birthday: true } }).its("body.directory.summary").should("eq", "Listed");
+    });
+
+    it("answers 409 to the family's details from someone who is not the head of household, and saves nothing", () => {
+        cy.makePrivateAdminAPICall("GET", `/api/person/${REGULAR_ATTENDER}`, null, 200).then(({ body: person }) => {
+            choose({ show: { familyHomePhone: false }, familyId: Number(person.FamId) }).then(({ status, body }) => {
+                expect(status).to.eq(409);
+                expect(body.message).to.contain("you are not the head of your family now");
+            });
+            choose({ show: { familyHomePhone: false }, familyId: Number(person.FamId) + 1 }).then(({ status, body }) => {
+                expect(status).to.eq(409);
+                expect(body.message).to.eq("Your family has changed since this page was opened. Reload the page and choose again.");
+            });
+        });
+        savedChoice().its("summary").should("eq", "Listed");
+    });
+
     [
-        ["no listed value", {}],
         ["listed that is not true or false", { listed: "no" }],
         ["a setting for someone else", { listed: false, personId: MEMBER }],
         ["a show value that is not true or false", { listed: false, show: { birthday: 0 } }],
         ["the old phone setting", { listed: false, show: { phone: false } }],
-        ["the family's home phone from someone who is not the head of household", { listed: false, show: { familyHomePhone: false } }],
-        ["the family's addresses from someone who is not the head of household", { listed: false, show: { familyAddress: false } }],
+        ["the family's home phone without the family", { listed: false, show: { familyHomePhone: false } }],
+        ["the family's addresses without the family", { listed: false, show: { familyAddress: false } }],
+        ["a familyId that is not a number", { listed: false, show: { familyAddress: false }, familyId: "1" }],
     ].forEach(([what, body]) => {
         it(`refuses ${what} and saves nothing`, () => {
             choose(body).its("status").should("eq", 400);
