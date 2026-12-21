@@ -1195,6 +1195,10 @@
         <unique name="pn_ID">
             <unique-column name="pn_ID"/>
         </unique>
+        <unique name="paddlenum_pn_fr_num_uidx">
+            <unique-column name="pn_fr_ID"/>
+            <unique-column name="pn_Num"/>
+        </unique>
         <foreign-key foreignTable="fundraiser_fr" name="fk_pn_fundraiser" phpName="FundRaiser" refPhpName="PaddleNum" onDelete="restrict">
             <reference local="pn_fr_ID" foreign="fr_ID"/>
         </foreign-key>
