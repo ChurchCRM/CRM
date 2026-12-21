@@ -118,7 +118,7 @@
         "datatables.net-select": "^4.1.1",
         "datatables.net-select-bs5": "^4.1.1",
         "dompurify": "^3.5.1",
-        "fullcalendar": "^7.1.5",
+        "fullcalendar": "^7.2.0",
         "heic2any": "^0.0.4",
         "i18next": "^26.5.11",
         "inputmask": "^5.0.9",
