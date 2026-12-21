@@ -323,6 +323,23 @@ Cypress.Commands.add("cleanupFamilies", (familyIds) => {
 });
 
 /**
+ * Delete people a spec imported, with the family the import gave each of them.
+ * Only for people imported into families of their own, never into a seeded family.
+ *
+ * @param {Array<number|string>} personIds
+ */
+Cypress.Commands.add("cleanupImportedPeople", (personIds) => {
+    const familyIds = new Set();
+    numericIds(personIds).forEach((personId) => {
+        cleanupRequest(`person ${personId}`, "GET", `/api/person/${personId}`).then((resp) => {
+            if (Number(resp.body?.FamId) > 0) familyIds.add(Number(resp.body.FamId));
+        });
+    });
+    cy.then(() => cy.cleanupFamilies([...familyIds]));
+    cy.cleanupPeople(personIds);
+});
+
+/**
  * Record the person id out of the /people/view/{id} URL the legacy
  * PersonEditor redirects to after a save, pushing it onto `collector` so an
  * after() hook can clean it up (#9769).
