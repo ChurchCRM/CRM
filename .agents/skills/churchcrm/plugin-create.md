@@ -124,7 +124,7 @@ Rules:
 
 ## 4. Routes (optional)
 
-Add `routes/routes.php` and set `routesFile` in `plugin.json`. The file loads only while the plugin is active. Plugin routes inherit Auth, ChurchInfoRequired, and Version middleware from the plugin entry point.
+Add `routes/routes.php` and set `routesFile` in `plugin.json`. The file loads only while the plugin is active. Plugin routes inherit Auth and Version middleware from the plugin entry point.
 
 ```php
 use ChurchCRM\Plugin\PluginManager;

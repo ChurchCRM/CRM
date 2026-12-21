@@ -174,6 +174,10 @@ class FamilyWizard {
           ?.classList.toggle("d-none", !check.checked);
       });
     });
+    this.form.querySelectorAll<HTMLInputElement>('[data-custom-type="10"] input').forEach((input) => {
+      input.setAttribute("aria-describedby", `${input.id}-error`);
+      input.addEventListener("input", () => this.checkMoney(input));
+    });
     this.form.addEventListener("submit", (event) => event.preventDefault());
     document.getElementById("wizard-back")?.addEventListener("click", () => this.show(this.current - 1));
     document.getElementById("wizard-next")?.addEventListener("click", () => {
@@ -363,7 +367,30 @@ class FamilyWizard {
         return false;
       }
     }
+    if (step === "extras") {
+      const invalid = Array.from(this.form.querySelectorAll<HTMLInputElement>('[data-custom-type="10"] input')).filter(
+        (input) => !this.checkMoney(input),
+      );
+      if (invalid.length > 0) {
+        this.show(index);
+        invalid[0].focus();
+        return false;
+      }
+    }
     return true;
+  }
+
+  private checkMoney(input: HTMLInputElement): boolean {
+    const raw = input.value.trim();
+    const { thousandsSeparator, decimalPoint } = this.config.formats;
+    const parsed = parseMoney(raw, thousandsSeparator, decimalPoint);
+    const valid = raw === "" || (parsed !== null && Math.abs(Number(parsed)) <= 99_999_999.99);
+    input.classList.toggle("is-invalid", !valid);
+    input.setAttribute("aria-invalid", String(!valid));
+    const feedback = document.getElementById(`${input.id}-error`);
+    feedback?.classList.toggle("d-none", valid);
+    feedback?.classList.toggle("d-block", !valid);
+    return valid;
   }
 
   private fieldError(input: HTMLElement, message: string): void {
@@ -503,7 +530,7 @@ class FamilyWizard {
     if (input?.type === "date") {
       return formatDate(value, this.config.formats.date);
     }
-    if (wrapper.querySelector(".fa-dollar-sign")) {
+    if (wrapper.dataset.customType === "10") {
       return formatMoney(value, this.config.formats);
     }
     return value;
