@@ -350,6 +350,7 @@ final class DirectoryListingService
         if (array_key_exists('wedding', $show) && !in_array('wedding', $allowed, true)) {
             throw new InvalidArgumentException(gettext('Only a head of household or spouse can hide the wedding date.'));
         }
+        $familyId = null;
         if (array_intersect_key($show, self::FAMILY_FIELDS) !== []) {
             // The form showed one family's details; they must not land on another family.
             if (!array_key_exists('familyId', $input)) {
@@ -361,6 +362,7 @@ final class DirectoryListingService
             if (!self::isHead($person)) {
                 throw new DirectoryChoiceConflictException(gettext("Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again."));
             }
+            $familyId = $input['familyId'];
         }
 
         $current = self::choiceOf($person);
@@ -385,6 +387,13 @@ final class DirectoryListingService
         $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
+            if ($familyId !== null) {
+                // Head and family as committed now, under a row lock, not as they were when the person was read.
+                $row = PersonQuery::create()->filterById($person->getId())->select(['FamId', 'FmrId'])->lockForUpdate()->findOne($connection);
+                if ($row === null || (int) $row['FamId'] !== $familyId || !FamilyAdultRule::isHeadRole((int) $row['FmrId'])) {
+                    throw new DirectoryChoiceConflictException(gettext("Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again."));
+                }
+            }
             $person->saveWithoutUpdateNote($connection);
             if ($family instanceof Family && $family->isModified()) {
                 $family->saveWithoutUpdateNote($connection);
