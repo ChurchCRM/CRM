@@ -5,6 +5,8 @@ namespace ChurchCRM\Volunteer\Service;
 use ChurchCRM\model\ChurchCRM\Calendar;
 use ChurchCRM\model\ChurchCRM\CalendarEventQuery;
 use ChurchCRM\model\ChurchCRM\CalendarQuery;
+use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
+use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
@@ -569,6 +571,17 @@ class VolunteerMinistryService
             if ($poolGroup !== null) {
                 $removedGroupId = (int) $poolGroup->getId();
                 VolunteerPoolWriter::run(function () use ($poolGroup, $removedGroupId, $connection): void {
+                    // `DELETE /api/groups/{id}` answers 409 while a group is an event
+                    // audience; this path skips that guard, so the audience rows and any
+                    // event type's default group are cleared here. Left behind they point
+                    // at a deleted group and would stop the event foreign-key upgrade
+                    // (#13878). The events themselves stay, with no audience (#13966).
+                    EventAudienceQuery::create()
+                        ->filterByGroupId($removedGroupId)
+                        ->delete($connection);
+                    EventTypeQuery::create()
+                        ->filterByGroupId($removedGroupId)
+                        ->update(['GroupId' => 0], $connection);
                     // The membership rows are the group's own and mean nothing without
                     // it — the same cascade `DELETE /api/groups/{id}` performs.
                     Person2group2roleP2g2rQuery::create()
