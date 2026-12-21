@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "Hifadhi nambari ya mnunuzi kabla ya kuingiza manunuzi.",
   "Skip Unreadable Records": "Ruka Rekodi Zisizosomwa",
   "These records cannot be read:": "Rekodi hizi haziwezi kusomwa:",
-  "This can take up to a minute.": "Hii inaweza kuchukua hadi dakika moja."
+  "This can take up to a minute.": "Hii inaweza kuchukua hadi dakika moja.",
+  "Finish setup creates the database tables. It may take a moment.": "Kumaliza usanidi huunda majedwali ya hifadhidata. Hii inaweza kuchukua muda mfupi."
 }

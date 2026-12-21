@@ -8001,5 +8001,6 @@
   "Save the buyer number before entering purchases.": "在输入购买记录之前，请保存买家编号。",
   "Skip Unreadable Records": "跳过无法读取的记录",
   "These records cannot be read:": "以下记录无法读取：",
-  "This can take up to a minute.": "这可能需要最多一分钟。"
+  "This can take up to a minute.": "这可能需要最多一分钟。",
+  "Finish setup creates the database tables. It may take a moment.": "完成设置将创建数据库表。这可能需要一点时间。"
 }

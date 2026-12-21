@@ -8050,5 +8050,6 @@
   "Save the buyer number before entering purchases.": "Enregistrez le numéro d'acheteur avant de saisir les achats.",
   "Skip Unreadable Records": "Ignorer les enregistrements illisibles",
   "These records cannot be read:": "Ces enregistrements ne peuvent pas être lus :",
-  "This can take up to a minute.": "Cela peut prendre jusqu'à une minute."
+  "This can take up to a minute.": "Cela peut prendre jusqu'à une minute.",
+  "Finish setup creates the database tables. It may take a moment.": "La fin de l'installation crée les tables de la base de données. Cela peut prendre un moment."
 }

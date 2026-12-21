@@ -8046,5 +8046,6 @@
   "Save the buyer number before entering purchases.": "I-save ang numero ng mamimili bago maglagay ng mga binili.",
   "Skip Unreadable Records": "Laktawan ang mga Hindi Mabasang Tala",
   "These records cannot be read:": "Hindi mabasa ang mga talang ito:",
-  "This can take up to a minute.": "Maaaring tumagal ito ng hanggang isang minuto."
+  "This can take up to a minute.": "Maaaring tumagal ito ng hanggang isang minuto.",
+  "Finish setup creates the database tables. It may take a moment.": "Ang pagtatapos ng setup ay lilikha ng mga talahanayan ng database. Maaaring tumagal ito ng ilang sandali."
 }

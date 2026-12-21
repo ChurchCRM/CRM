@@ -8091,5 +8091,6 @@
   "Save the buyer number before entering purchases.": "Spremite broj kupca prije unosa kupnji.",
   "Skip Unreadable Records": "Preskoči nečitljive zapise",
   "These records cannot be read:": "Ove zapise nije moguće pročitati:",
-  "This can take up to a minute.": "To može potrajati do minute."
+  "This can take up to a minute.": "To može potrajati do minute.",
+  "Finish setup creates the database tables. It may take a moment.": "Dovršetak postavljanja stvara tablice baze podataka. To može potrajati trenutak."
 }
