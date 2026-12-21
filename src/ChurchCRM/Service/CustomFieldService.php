@@ -17,6 +17,7 @@ use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\PersonCustomQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\CustomFieldUtils;
+use ChurchCRM\Utils\LoggerUtils;
 use InvalidArgumentException;
 use PDO;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -53,6 +54,9 @@ class CustomFieldService
     /** @var array<int, string>|null FieldSecurity option id => permission name */
     private static ?array $securityNames = null;
 
+    /** @var array<string, array{scope: string, name: string, column: string}> Malformed definitions skipped by the read paths, keyed by scope + column */
+    private array $skippedFields = [];
+
     /**
      * Whether the signed-in user may see a custom field with this FieldSecurity option id.
      * A missing or unknown option id is never visible to anyone but an administrator.
@@ -74,6 +78,10 @@ class CustomFieldService
     {
         $visible = [];
         foreach (PersonCustomMasterQuery::create()->orderByOrder()->find() as $field) {
+            if (!self::isValidColumnName($field->getId())) {
+                $this->skipField('person', (string) $field->getName(), $field->getId());
+                continue;
+            }
             if ($this->canView($field->getFieldSecurity())) {
                 $visible[] = $field;
             }
@@ -89,12 +97,60 @@ class CustomFieldService
     {
         $visible = [];
         foreach (FamilyCustomMasterQuery::create()->orderByOrder()->find() as $field) {
+            if (!self::isValidColumnName($field->getField())) {
+                $this->skipField('family', (string) $field->getName(), $field->getField());
+                continue;
+            }
             if ($this->canView($field->getFieldSecurity())) {
                 $visible[] = $field;
             }
         }
 
         return $visible;
+    }
+
+    /**
+     * Whether a stored field column name is usable (c1, c2, ...). Definitions written by
+     * older versions can hold other values; the read paths skip those fields instead of
+     * failing, and the write paths keep rejecting them.
+     */
+    public static function isValidColumnName(string $column): bool
+    {
+        return preg_match('/\Ac[0-9]+\z/', $column) === 1;
+    }
+
+    /**
+     * The malformed person field definitions the read paths skip, recording and logging
+     * any not seen yet by this service instance.
+     *
+     * @return list<array{scope: string, name: string, column: string}>
+     */
+    public function skippedPersonFields(): array
+    {
+        foreach (PersonCustomMasterQuery::create()->find() as $field) {
+            if (!self::isValidColumnName($field->getId())) {
+                $this->skipField('person', (string) $field->getName(), $field->getId());
+            }
+        }
+
+        return array_values(array_filter($this->skippedFields, static fn (array $skipped): bool => $skipped['scope'] === 'person'));
+    }
+
+    /**
+     * The malformed family field definitions the read paths skip, recording and logging
+     * any not seen yet by this service instance.
+     *
+     * @return list<array{scope: string, name: string, column: string}>
+     */
+    public function skippedFamilyFields(): array
+    {
+        foreach (FamilyCustomMasterQuery::create()->find() as $field) {
+            if (!self::isValidColumnName($field->getField())) {
+                $this->skipField('family', (string) $field->getName(), $field->getField());
+            }
+        }
+
+        return array_values(array_filter($this->skippedFields, static fn (array $skipped): bool => $skipped['scope'] === 'family'));
     }
 
     public function getPersonValues(int $personId): array
@@ -166,6 +222,7 @@ class CustomFieldService
             $query,
             'getPerId',
             $connection,
+            'person',
         );
     }
 
@@ -197,6 +254,7 @@ class CustomFieldService
             $query,
             'getFamId',
             $connection,
+            'family',
         );
     }
 
@@ -668,11 +726,15 @@ class CustomFieldService
         ModelCriteria $valueQuery,
         string $idGetter,
         ?ConnectionInterface $connection,
+        string $scope,
     ): array {
         $columns = [];
         foreach ($fieldQuery->find($connection) as $field) {
             $name = $columnName($field);
-            $this->assertColumn($name);
+            if (!self::isValidColumnName($name)) {
+                $this->skipField($scope, (string) $field->getName(), $name);
+                continue;
+            }
             $columns[] = $name;
             $valueQuery->addAsColumn($name, $name);
         }
@@ -708,9 +770,22 @@ class CustomFieldService
 
     private function assertColumn(string $column): void
     {
-        if (preg_match('/\Ac[0-9]+\z/', $column) !== 1) {
+        if (!self::isValidColumnName($column)) {
             throw new \InvalidArgumentException('Invalid custom field column');
         }
+    }
+
+    private function skipField(string $scope, string $name, string $column): void
+    {
+        $key = $scope . ':' . $column;
+        if (isset($this->skippedFields[$key])) {
+            return;
+        }
+        $this->skippedFields[$key] = ['scope' => $scope, 'name' => $name, 'column' => $column];
+        LoggerUtils::getAppLogger()->warning(
+            'Skipping a custom field whose stored column name is not usable; the field is not shown and its saved values are unchanged.',
+            ['scope' => $scope, 'fieldName' => $name, 'column' => $column],
+        );
     }
 
     /**

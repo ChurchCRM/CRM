@@ -329,6 +329,9 @@ function personEditor(Request $request, Response $response, array $args): Respon
 
     $visibleCustomFields = [];
     foreach ($customFields as $customField) {
+        if (!CustomFieldService::isValidColumnName($customField->getId())) {
+            continue;
+        }
         if ($customFieldService->canView((int) $customField->getFieldSecurity())) {
             $visibleCustomFields[] = $customField;
         }
@@ -358,6 +361,7 @@ function personEditor(Request $request, Response $response, array $args): Respon
         'hasErrors' => $isPost,
         'customFields' => $visibleCustomFields,
         'hasCustomFields' => count($customFields) > 0,
+        'skippedCustomFields' => $customFieldService->skippedPersonFields(),
         'customValues' => $customValues,
         'firstPass' => !$isPost,
         'familyFields' => $familyFields,

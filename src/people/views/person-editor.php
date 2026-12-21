@@ -405,6 +405,16 @@ $gender = (int) $form['gender'];
                 <h3 class="card-title"><?= gettext('Custom Fields') ?></h3>
             </div>
             <div class="card-body">
+                <?php if (!empty($skippedCustomFields)) { ?>
+                    <div class="alert alert-warning mb-3">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <?= gettext('A custom field could not be loaded and is not shown here. Its saved values are unchanged.') ?>
+                        <?php $skippedNames = array_filter(array_column($skippedCustomFields, 'name'));
+                        if ($skippedNames !== []) { ?>
+                            (<?= InputUtils::escapeHTML(implode(', ', $skippedNames)) ?>)
+                        <?php } ?>
+                    </div>
+                <?php } ?>
                 <?php foreach ($customFields as $customField) {
                     $fieldId = $customField->getId();
                     $typeId = (int) $customField->getTypeId();
