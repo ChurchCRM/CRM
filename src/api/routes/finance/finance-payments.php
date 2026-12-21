@@ -104,7 +104,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *         @OA\JsonContent(description="Pledge or payment fields (FamilyId, FundId, Amount, Date, DepositId, etc.)")
      *     ),
      *     @OA\Response(response=200, description="Created pledge or payment record",
-     *         @OA\JsonContent(@OA\Property(property="payment", type="object"))
+     *         @OA\JsonContent(@OA\Property(property="payment", type="string", description="JSON-encoded group details: funds, totals and GroupKey. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again."))
      *     ),
      *     @OA\Response(response=400, description="Validation error (type other than Pledge or Payment, fund, check number, date, or a deposit on a pledge)"),
      *     @OA\Response(response=401, description="Unauthorized"),
@@ -498,7 +498,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *         description="Created pledge/payment group key and details",
      *         @OA\JsonContent(
      *             @OA\Property(property="groupKey", type="string", example="abc123"),
-     *             @OA\Property(property="payment", type="object", description="Pledge details object")
+     *             @OA\Property(property="payment", type="object", description="Pledge details object. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again.")
      *         )
      *     ),
      *     @OA\Response(response=400, description="Validation error (invalid date, fund, check number, etc.)"),
@@ -578,7 +578,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *         description="Updated pledge/payment group key and details",
      *         @OA\JsonContent(
      *             @OA\Property(property="groupKey", type="string", example="abc123"),
-     *             @OA\Property(property="payment", type="object", description="Pledge details object")
+     *             @OA\Property(property="payment", type="object", description="Pledge details object. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again.")
      *         )
      *     ),
      *     @OA\Response(response=400, description="Validation error (invalid date, fund, check number, etc.)"),

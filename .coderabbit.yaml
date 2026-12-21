@@ -2,8 +2,9 @@
 # Single review system for ChurchCRM/CRM.
 # Hard blockers fail a pre-merge check (reviews.pre_merge_checks, mode: error),
 # and request_changes_workflow turns that into a blocking review. Humans merge.
-# request_changes_workflow also lets CodeRabbit approve once it is clean, so
-# branch protection must still require a human (CODEOWNERS) approval.
+# request_changes_workflow also lets CodeRabbit approve once it is clean.
+# Merges stay human regardless: the maintainer reviews every PR himself
+# before merging; the master ruleset requires no approval count.
 #
 # Disable the Docker AI Factory reviewer separately (GitHub App / webhook at
 # ai-factory.docker.team). It is not a workflow in this repo. It posts as

@@ -2,6 +2,7 @@ describe("Download skipped group rows without offering a second person", () => {
     const surname = `SkipGroup${Date.now()}`;
     const linked = `${surname} Linked`;
     const externalId = `${surname}-1`;
+    const teacherExternalId = `${surname}-2`;
     const ministries = "/api/ministries/ministries";
     let classId;
     let ministryId;
@@ -75,7 +76,7 @@ describe("Download skipped group rows without offering a second person", () => {
                 "Group,Person,GroupRole",
                 `${linked},${externalId},Student`,
                 `,${externalId},`,
-                `${linked},${externalId},Teacher`,
+                `${linked},${teacherExternalId},Teacher`,
                 `${linked},nobody-${surname},Student`,
             ].join("\n");
             const people = [
@@ -85,11 +86,19 @@ describe("Download skipped group rows without offering a second person", () => {
                 `,${surname},missing-${surname}@example.com,${linked},Student`,
             ].join("\n");
 
-            upload("csv", csrf, `FirstName,LastName,ExternalPersonID\nRiley,${surname},${externalId}`).then((token) => {
+            upload(
+                "csv",
+                csrf,
+                [
+                    "FirstName,LastName,ExternalPersonID",
+                    `Riley,${surname},${externalId}`,
+                    `Casey,${surname},${teacherExternalId}`,
+                ].join("\n"),
+            ).then((token) => {
                 post("csv/execute", csrf, {
                     token,
                     mapping: { FirstName: "FirstName", LastName: "LastName", ExternalPersonID: "ExternalPersonID" },
-                }).its("imported").should("eq", 1);
+                }).its("imported").should("eq", 2);
 
                 upload("roster", csrf, roster).then((rosterToken) => {
                     const request = { token: rosterToken, mapping: { Group: "Group", Person: "Person", GroupRole: "GroupRole" }, groupType: 4 };
@@ -104,7 +113,7 @@ describe("Download skipped group rows without offering a second person", () => {
                             expect(csv.replace(/\r\n/g, "\n")).to.eq([
                                 "Group,Person,GroupRole",
                                 `,${externalId},`,
-                                `${linked},${externalId},Teacher`,
+                                `${linked},${teacherExternalId},Teacher`,
                                 `${linked},nobody-${surname},Student`,
                                 "",
                             ].join("\n"));

@@ -86,11 +86,7 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
             'sRootPath'     => SystemURLs::getRootPath(),
             'sPageTitle'    => gettext('Import People'),
             'sPageSubtitle' => gettext('Upload a CSV to create families and people in bulk.'),
-            'aBreadcrumbs'  => PageHeader::breadcrumbs([
-                [gettext('Admin'), '/admin/'],
-                [gettext('Import Data'), '/admin/import'],
-                [gettext('Import People')],
-            ]),
+            'aBreadcrumbs'  => importFlowBreadcrumbs(gettext('Import People')),
             'sPageHeaderButtons' => PageHeader::buttons([
                 ['label' => gettext('Download CSV Template'), 'url' => '/admin/api/import/csv/families', 'icon' => 'fa-download'],
                 ['label' => gettext('Import Group Rosters'), 'url' => '/admin/import/rosters', 'icon' => 'fa-people-group'],
@@ -106,16 +102,21 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('Import Group Rosters'),
             'sPageSubtitle' => gettext('Add people to groups from a CSV with one membership per row.'),
-            'aBreadcrumbs' => PageHeader::breadcrumbs([
-                [gettext('Admin'), '/admin/'],
-                [gettext('Set Up Your Data'), '/admin/setup'],
-                [gettext('Import Data'), '/admin/import'],
-                [gettext('Import Group Rosters')],
-            ]),
+            'aBreadcrumbs' => importFlowBreadcrumbs(gettext('Import Group Rosters')),
             'rosterImport' => true,
         ]);
     });
 })->add(AdminRoleAuthMiddleware::class);
+
+function importFlowBreadcrumbs(string $page): array
+{
+    return PageHeader::breadcrumbs([
+        [gettext('Admin'), '/admin/'],
+        [gettext('Set Up Your Data'), '/admin/setup'],
+        [gettext('Import Data'), '/admin/import'],
+        [$page],
+    ]);
+}
 
 function renderImportBatches(Response $response, ?array $verification = null): Response
 {

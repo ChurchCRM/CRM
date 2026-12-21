@@ -70,7 +70,7 @@ runNpm('Starting Docker CI environment', ['run', 'docker:ci:new-system:start']);
 runNpm('Building signatures', ['run', 'build:signatures']);
 
 if (first === 'en') {
-    runNpm('marketing:screenshots (en)', ['run', 'marketing:screenshots'], {
+    runNpm('marketing:screenshots (en)', ['run', 'marketing:screenshots', '--', '--project=setup', '--project=recordings', '--project=screenshots', '--project=locale-set'], {
         CHURCHCRM_LOCALE: first,
         BROWSER_CHANNEL: browserChannel,
     });
@@ -91,6 +91,10 @@ selected.slice(1).forEach((locale, index) => {
 });
 
 console.error('');
+if (selected.includes('en')) {
+    playwright('Capturing Canadian official receipts', ['--project=canada-screenshots', '--no-deps'], 'en');
+}
+
 console.error('▶ Validating captures');
 runNpm('Validating captures', ['run', 'marketing:check']);
 console.error('');

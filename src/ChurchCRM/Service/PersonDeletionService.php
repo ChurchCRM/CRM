@@ -4,6 +4,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
+use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\MultibuyQuery;
@@ -61,7 +62,8 @@ final class PersonDeletionService
             $categories[] = gettext('notes');
         }
 
-        if (MultibuyQuery::create()->filterByMbPerId($personId)->exists($connection)
+        if (DonatedItemQuery::create()->filterByDonorId($personId)->_or()->filterByBuyerId($personId)->exists($connection)
+            || MultibuyQuery::create()->filterByMbPerId($personId)->exists($connection)
             || PaddleNumQuery::create()->filterByPnPerId($personId)->exists($connection)
         ) {
             $categories[] = gettext('recorded activities');

@@ -141,11 +141,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </thead>
             <tbody>
             <?php foreach ($itemList as $item):
-                $donor = $item->getDonorId() ? ($personMap[(int) $item->getDonorId()] ?? null) : null;
-                $buyer = $item->getBuyerId() ? ($personMap[(int) $item->getBuyerId()] ?? null) : null;
+                $donor = $item->getDonorId() !== null ? ($personMap[(int) $item->getDonorId()] ?? null) : null;
+                $buyer = $item->getBuyerId() !== null ? ($personMap[(int) $item->getBuyerId()] ?? null) : null;
                 $multibuyQuantity = $viewModel['multibuyQuantities'][$item->getId()] ?? 0;
                 $isUnassigned = in_array($item->getId(), $viewModel['unassignedSaleItemIds'] ?? [], true);
-                $isSold = !$isUnassigned && ($multibuyQuantity > 0 || ((int) $item->getBuyerId() > 0 && (float) $item->getSellprice() > 0));
+                $isSold = !$isUnassigned && ($multibuyQuantity > 0 || ($item->getBuyerId() !== null && (float) $item->getSellprice() > 0));
             ?>
               <tr>
                 <td class="font-monospace"><?= InputUtils::escapeHTML($item->getItem() ?: '~') ?></td>
