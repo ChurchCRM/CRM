@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM-julkaisut sisältävät tietoturva- ja virheenkorjauksia.",
   "Email Admins About Updates": "Lähetä ylläpitäjille sähköpostia päivityksistä",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM-järjestelmäsi käyttää versiota %1$s. Nykyinen julkaisu on %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Versiosi julkaistiin %1$s (%2$d päivää sitten)."
+  "Your version was released on %1$s (%2$d days ago).": "Versiosi julkaistiin %1$s (%2$d päivää sitten).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Mukautettua kenttää ei voitu ladata, eikä sitä näytetä tässä. Sen tallennetut arvot ovat muuttumattomia.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Tallennettuja mukautettujen kenttien arvoja ei voida tarkistaa, kun kentän määritys on vaurioitunut (%s). Korjaa tai poista kyseinen määritys ensin.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Tämä kenttä on vaurioitunut: sen tallennettua muotoa ei tunnisteta, joten sitä ei näytetä muokkausnäkymissä. Sen tallennetut arvot ovat muuttumattomia.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Tätä yhdistämistä ei voida suorittaa, kun mukautetun kentän määritys on vaurioitunut (%s). Korjaa tai poista kyseinen määritys ensin, jotta tallennettuja arvoja ei menetetä.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Tätä esiasetusta ei voida tallentaa, kun mukautetun kentän määritys on vaurioitunut (%s). Korjaa tai poista kyseinen määritys ensin, jotta tallennettuja asetuksia ei menetetä."
 }

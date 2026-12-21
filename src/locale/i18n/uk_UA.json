@@ -8141,5 +8141,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Випуски ChurchCRM містять виправлення безпеки та помилок.",
   "Email Admins About Updates": "Надсилати адміністраторам електронні листи про оновлення",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Ваш ChurchCRM працює на версії %1$s. Поточний випуск — %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Вашу версію було випущено %1$s (%2$d дн. тому)."
+  "Your version was released on %1$s (%2$d days ago).": "Вашу версію було випущено %1$s (%2$d дн. тому).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Користувацьке поле не вдалося завантажити, тому воно тут не відображається. Його збережені значення залишилися без змін.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Збережені значення користувацьких полів неможливо перевірити, поки визначення поля пошкоджене (%s). Спочатку виправте або видаліть це визначення.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Це поле пошкоджене: його збережений формат не розпізнано, тому воно не відображається в редакторах. Його збережені значення залишилися без змін.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Це об'єднання неможливо виконати, поки визначення користувацького поля пошкоджене (%s). Спочатку виправте або видаліть це визначення, щоб жодне збережене значення не було втрачено.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Цей набір налаштувань неможливо зберегти, поки визначення користувацького поля пошкоджене (%s). Спочатку виправте або видаліть це визначення, щоб жодна збережена опція не була втрачена."
 }

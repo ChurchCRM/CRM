@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM-vrystellings sluit sekuriteits- en foutregstellings in.",
   "Email Admins About Updates": "Stuur e-pos aan administrateurs oor opdaterings",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "U ChurchCRM gebruik tans weergawe %1$s. Die huidige vrystelling is %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "U weergawe is op %1$s vrygestel (%2$d dae gelede)."
+  "Your version was released on %1$s (%2$d days ago).": "U weergawe is op %1$s vrygestel (%2$d dae gelede).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "'n Pasgemaakte veld kon nie gelaai word nie en word nie hier gewys nie. Sy gestoorde waardes is onveranderd.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Gestoorde pasgemaakte veldwaardes kan nie geverifieer word terwyl 'n velddefinisie beskadig is nie (%s). Herstel of verwyder eers daardie definisie.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Hierdie veld is beskadig: sy gestoorde formaat word nie herken nie, daarom word dit nie in die redigeerders gewys nie. Sy gestoorde waardes is onveranderd.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Hierdie samesmelting kan nie uitgevoer word terwyl 'n pasgemaakte velddefinisie beskadig is nie (%s). Herstel of verwyder eers daardie definisie, sodat geen gestoorde waardes verlore gaan nie.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Hierdie voorinstelling kan nie gestoor word terwyl 'n pasgemaakte velddefinisie beskadig is nie (%s). Herstel of verwyder eers daardie definisie, sodat geen gestoorde opsies verlore gaan nie."
 }

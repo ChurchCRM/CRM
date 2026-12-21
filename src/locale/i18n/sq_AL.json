@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Versionet e ChurchCRM përfshijnë rregullime sigurie dhe gabimesh.",
   "Email Admins About Updates": "Dërgo email administratorëve rreth përditësimeve",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM juaj po ekzekuton versionin %1$s. Versioni aktual është %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Versioni juaj u publikua më %1$s (%2$d ditë më parë)."
+  "Your version was released on %1$s (%2$d days ago).": "Versioni juaj u publikua më %1$s (%2$d ditë më parë).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Një fushë e personalizuar nuk mund të ngarkohej dhe nuk shfaqet këtu. Vlerat e saj të ruajtura janë të pandryshuara.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Vlerat e ruajtura të fushave të personalizuara nuk mund të verifikohen ndërsa një përkufizim fushe është i dëmtuar (%s). Riparoni ose hiqni më parë atë përkufizim.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Kjo fushë është e dëmtuar: formati i saj i ruajtur nuk njihet, ndaj nuk shfaqet në redaktuesit. Vlerat e saj të ruajtura janë të pandryshuara.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Ky bashkim nuk mund të ekzekutohet ndërsa një përkufizim i fushës së personalizuar është i dëmtuar (%s). Riparoni ose hiqni më parë atë përkufizim, që të mos humbasin vlerat e ruajtura.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Ky paracaktim nuk mund të ruhet ndërsa një përkufizim i fushës së personalizuar është i dëmtuar (%s). Riparoni ose hiqni më parë atë përkufizim, që të mos humbasin opsionet e ruajtura."
 }

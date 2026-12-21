@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM-Versionen enthalten Sicherheits- und Fehlerkorrekturen.",
   "Email Admins About Updates": "Administratoren per E-Mail über Updates benachrichtigen",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Ihr ChurchCRM läuft mit Version %1$s. Die aktuelle Version ist %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Ihre Version wurde am %1$s veröffentlicht (vor %2$d Tagen)."
+  "Your version was released on %1$s (%2$d days ago).": "Ihre Version wurde am %1$s veröffentlicht (vor %2$d Tagen).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Ein benutzerdefiniertes Feld konnte nicht geladen werden und wird hier nicht angezeigt. Seine gespeicherten Werte sind unverändert.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Gespeicherte Werte benutzerdefinierter Felder können nicht überprüft werden, solange eine Felddefinition beschädigt ist (%s). Reparieren oder entfernen Sie diese Definition zuerst.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Dieses Feld ist beschädigt: Sein gespeichertes Format wird nicht erkannt, daher wird es in den Editoren nicht angezeigt. Seine gespeicherten Werte sind unverändert.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Diese Zusammenführung kann nicht ausgeführt werden, solange eine Definition eines benutzerdefinierten Felds beschädigt ist (%s). Reparieren oder entfernen Sie diese Definition zuerst, damit keine gespeicherten Werte verloren gehen.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Diese Voreinstellung kann nicht gespeichert werden, solange eine Definition eines benutzerdefinierten Felds beschädigt ist (%s). Reparieren oder entfernen Sie diese Definition zuerst, damit keine gespeicherten Optionen verloren gehen."
 }

@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Les versions de ChurchCRM comprennent des correctifs de sécurité et de bogues.",
   "Email Admins About Updates": "Envoyer un courriel aux administrateurs au sujet des mises à jour",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Votre ChurchCRM utilise la version %1$s. La version actuelle est %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Votre version a été publiée le %1$s (il y a %2$d jours)."
+  "Your version was released on %1$s (%2$d days ago).": "Votre version a été publiée le %1$s (il y a %2$d jours).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Un champ personnalisé n'a pas pu être chargé et n'est pas affiché ici. Ses valeurs enregistrées sont inchangées.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Les valeurs enregistrées des champs personnalisés ne peuvent pas être vérifiées tant qu'une définition de champ est endommagée (%s). Réparez ou supprimez d'abord cette définition.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Ce champ est endommagé : son format enregistré n'est pas reconnu, il n'est donc pas affiché dans les éditeurs. Ses valeurs enregistrées sont inchangées.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Cette fusion ne peut pas être exécutée tant qu'une définition de champ personnalisé est endommagée (%s). Réparez ou supprimez d'abord cette définition, afin qu'aucune valeur enregistrée ne soit perdue.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Ce préréglage ne peut pas être enregistré tant qu'une définition de champ personnalisé est endommagée (%s). Réparez ou supprimez d'abord cette définition, afin qu'aucune option enregistrée ne soit perdue."
 }

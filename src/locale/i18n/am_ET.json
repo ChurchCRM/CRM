@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "የChurchCRM ልቀቶች የደህንነት እና የሳንካ ጥገናዎችን ይይዛሉ።",
   "Email Admins About Updates": "ስለ ዝመናዎች ለአስተዳዳሪዎች ኢሜይል ይላኩ",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "የእርስዎ ChurchCRM ስሪት %1$s እያሄደ ነው። የአሁኑ ልቀት %2$s ነው።",
-  "Your version was released on %1$s (%2$d days ago).": "ስሪትዎ በ%1$s ተለቅቋል (%2$d ቀናት በፊት)።"
+  "Your version was released on %1$s (%2$d days ago).": "ስሪትዎ በ%1$s ተለቅቋል (%2$d ቀናት በፊት)።",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "አንድ ብጁ መስክ መጫን አልተቻለም እና እዚህ አይታይም። የተቀመጡ እሴቶቹ አልተቀየሩም።",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "የመስክ ፍቺው ተበላሽቶ እያለ (%s) የተቀመጡ የብጁ መስክ እሴቶችን ማረጋገጥ አይቻልም። መጀመሪያ ያንን ፍቺ ያስተካክሉ ወይም ያስወግዱት።",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "ይህ መስክ ተበላሽቷል፦ የተቀመጠበት ቅርጸት አይታወቅም፣ ስለዚህ በአርታኢዎች ውስጥ አይታይም። የተቀመጡ እሴቶቹ አልተቀየሩም።",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "የብጁ መስክ ፍቺ ተበላሽቶ እያለ (%s) ይህ ውህደት መሄድ አይችልም። ምንም የተቀመጡ እሴቶች እንዳይጠፉ መጀመሪያ ያንን ፍቺ ያስተካክሉ ወይም ያስወግዱት።",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "የብጁ መስክ ፍቺ ተበላሽቶ እያለ (%s) ይህ ቅድመ-ዝግጅት መቀመጥ አይችልም። ምንም የተቀመጡ አማራጮች እንዳይጠፉ መጀመሪያ ያንን ፍቺ ያስተካክሉ ወይም ያስወግዱት።"
 }

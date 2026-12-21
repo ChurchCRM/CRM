@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Matoleo ya ChurchCRM yana marekebisho ya usalama na hitilafu.",
   "Email Admins About Updates": "Tuma Barua Pepe kwa Wasimamizi kuhusu Masasisho",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM yako inaendesha toleo %1$s. Toleo la sasa ni %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Toleo lako lilitolewa tarehe %1$s (siku %2$d zilizopita)."
+  "Your version was released on %1$s (%2$d days ago).": "Toleo lako lilitolewa tarehe %1$s (siku %2$d zilizopita).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Sehemu maalum haikuweza kupakiwa na haionyeshwi hapa. Thamani zake zilizohifadhiwa hazijabadilika.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Thamani za sehemu maalum zilizohifadhiwa haziwezi kuthibitishwa wakati ufafanuzi wa sehemu umeharibika (%s). Rekebisha au uondoe ufafanuzi huo kwanza.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Sehemu hii imeharibika: umbizo lake lililohifadhiwa halitambuliki, kwa hivyo haionyeshwi katika vihariri. Thamani zake zilizohifadhiwa hazijabadilika.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Muunganiko huu hauwezi kuendeshwa wakati ufafanuzi wa sehemu maalum umeharibika (%s). Rekebisha au uondoe ufafanuzi huo kwanza, ili thamani zilizohifadhiwa zisipotee.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Mipangilio hii ya awali haiwezi kuhifadhiwa wakati ufafanuzi wa sehemu maalum umeharibika (%s). Rekebisha au uondoe ufafanuzi huo kwanza, ili chaguo zilizohifadhiwa zisipotee."
 }

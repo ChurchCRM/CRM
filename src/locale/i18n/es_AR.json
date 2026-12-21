@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Las versiones de ChurchCRM incluyen correcciones de seguridad y de errores.",
   "Email Admins About Updates": "Enviar correos a los administradores sobre actualizaciones",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Su ChurchCRM está ejecutando la versión %1$s. La versión actual es %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Su versión se publicó el %1$s (hace %2$d días)."
+  "Your version was released on %1$s (%2$d days ago).": "Su versión se publicó el %1$s (hace %2$d días).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "No se pudo cargar un campo personalizado y no se muestra acá. Sus valores guardados no cambiaron.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Los valores guardados de los campos personalizados no se pueden verificar mientras una definición de campo esté dañada (%s). Repará o eliminá primero esa definición.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Este campo está dañado: su formato almacenado no se reconoce, por lo que no se muestra en los editores. Sus valores guardados no cambiaron.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Esta fusión no se puede realizar mientras una definición de campo personalizado esté dañada (%s). Repará o eliminá primero esa definición, para que no se pierda ningún valor guardado.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Este preajuste no se puede guardar mientras una definición de campo personalizado esté dañada (%s). Repará o eliminá primero esa definición, para que no se pierda ninguna opción guardada."
 }

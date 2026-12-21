@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Οι εκδόσεις του ChurchCRM περιλαμβάνουν διορθώσεις ασφαλείας και σφαλμάτων.",
   "Email Admins About Updates": "Αποστολή email στους διαχειριστές για ενημερώσεις",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Το ChurchCRM σας εκτελεί την έκδοση %1$s. Η τρέχουσα έκδοση είναι %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Η έκδοσή σας κυκλοφόρησε στις %1$s (πριν από %2$d ημέρες)."
+  "Your version was released on %1$s (%2$d days ago).": "Η έκδοσή σας κυκλοφόρησε στις %1$s (πριν από %2$d ημέρες).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Ένα προσαρμοσμένο πεδίο δεν μπόρεσε να φορτωθεί και δεν εμφανίζεται εδώ. Οι αποθηκευμένες τιμές του παραμένουν αμετάβλητες.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Οι αποθηκευμένες τιμές προσαρμοσμένων πεδίων δεν μπορούν να επαληθευτούν όσο ένας ορισμός πεδίου είναι κατεστραμμένος (%s). Επισκευάστε ή καταργήστε πρώτα αυτόν τον ορισμό.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Αυτό το πεδίο είναι κατεστραμμένο: η αποθηκευμένη μορφή του δεν αναγνωρίζεται, επομένως δεν εμφανίζεται στους επεξεργαστές. Οι αποθηκευμένες τιμές του παραμένουν αμετάβλητες.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Αυτή η συγχώνευση δεν μπορεί να εκτελεστεί όσο ένας ορισμός προσαρμοσμένου πεδίου είναι κατεστραμμένος (%s). Επισκευάστε ή καταργήστε πρώτα αυτόν τον ορισμό, ώστε να μην χαθούν αποθηκευμένες τιμές.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Αυτή η προεπιλογή δεν μπορεί να αποθηκευτεί όσο ένας ορισμός προσαρμοσμένου πεδίου είναι κατεστραμμένος (%s). Επισκευάστε ή καταργήστε πρώτα αυτόν τον ορισμό, ώστε να μην χαθούν αποθηκευμένες επιλογές."
 }

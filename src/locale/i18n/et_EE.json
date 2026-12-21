@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM-i versioonid sisaldavad turva- ja veaparandusi.",
   "Email Admins About Updates": "Saada administraatoritele värskenduste kohta e-kiri",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Teie ChurchCRM kasutab versiooni %1$s. Praegune versioon on %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Teie versioon avaldati %1$s (%2$d päeva tagasi)."
+  "Your version was released on %1$s (%2$d days ago).": "Teie versioon avaldati %1$s (%2$d päeva tagasi).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Kohandatud välja ei saanud laadida ja seda ei kuvata siin. Selle salvestatud väärtused on muutumatud.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Salvestatud kohandatud väljade väärtusi ei saa kontrollida, kui välja määratlus on kahjustatud (%s). Parandage või eemaldage see määratlus esmalt.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "See väli on kahjustatud: selle salvestatud vormingut ei tunta ära, seega ei kuvata seda redaktorites. Selle salvestatud väärtused on muutumatud.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Seda ühendamist ei saa käivitada, kui kohandatud välja määratlus on kahjustatud (%s). Parandage või eemaldage see määratlus esmalt, et salvestatud väärtused ei läheks kaotsi.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Seda eelseadistust ei saa salvestada, kui kohandatud välja määratlus on kahjustatud (%s). Parandage või eemaldage see määratlus esmalt, et salvestatud valikud ei läheks kaotsi."
 }

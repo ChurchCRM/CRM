@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "As versões do ChurchCRM incluem correções de segurança e de erros.",
   "Email Admins About Updates": "Enviar e-mail aos administradores sobre atualizações",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "O seu ChurchCRM está a executar a versão %1$s. A versão atual é %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "A sua versão foi lançada em %1$s (há %2$d dias)."
+  "Your version was released on %1$s (%2$d days ago).": "A sua versão foi lançada em %1$s (há %2$d dias).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Não foi possível carregar um campo personalizado e este não é mostrado aqui. Os seus valores guardados permanecem inalterados.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Os valores guardados dos campos personalizados não podem ser verificados enquanto uma definição de campo estiver danificada (%s). Repare ou remova primeiro essa definição.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Este campo está danificado: o seu formato armazenado não é reconhecido, pelo que não é mostrado nos editores. Os seus valores guardados permanecem inalterados.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Esta fusão não pode ser executada enquanto uma definição de campo personalizado estiver danificada (%s). Repare ou remova primeiro essa definição, para que nenhum valor guardado se perca.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Esta predefinição não pode ser guardada enquanto uma definição de campo personalizado estiver danificada (%s). Repare ou remova primeiro essa definição, para que nenhuma opção guardada se perca."
 }

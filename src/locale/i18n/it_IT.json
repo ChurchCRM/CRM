@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Le versioni di ChurchCRM includono correzioni di sicurezza e dei bug.",
   "Email Admins About Updates": "Invia email agli amministratori sugli aggiornamenti",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Il tuo ChurchCRM utilizza la versione %1$s. La versione attuale è %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "La tua versione è stata rilasciata il %1$s (%2$d giorni fa)."
+  "Your version was released on %1$s (%2$d days ago).": "La tua versione è stata rilasciata il %1$s (%2$d giorni fa).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Un campo personalizzato non è stato caricato e non viene mostrato qui. I suoi valori salvati sono rimasti invariati.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "I valori salvati dei campi personalizzati non possono essere verificati mentre una definizione di campo è danneggiata (%s). Ripara o rimuovi prima quella definizione.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Questo campo è danneggiato: il suo formato salvato non è riconosciuto, quindi non viene mostrato negli editor. I suoi valori salvati sono rimasti invariati.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Questa unione non può essere eseguita mentre una definizione di campo personalizzato è danneggiata (%s). Ripara o rimuovi prima quella definizione, in modo che nessun valore salvato vada perso.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Questa preimpostazione non può essere salvata mentre una definizione di campo personalizzato è danneggiata (%s). Ripara o rimuovi prima quella definizione, in modo che nessuna opzione salvata vada persa."
 }

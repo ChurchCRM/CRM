@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM-versioner innehåller säkerhets- och buggfixar.",
   "Email Admins About Updates": "Skicka e-post till administratörer om uppdateringar",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Din ChurchCRM kör version %1$s. Den aktuella versionen är %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Din version släpptes den %1$s (för %2$d dagar sedan)."
+  "Your version was released on %1$s (%2$d days ago).": "Din version släpptes den %1$s (för %2$d dagar sedan).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Ett anpassat fält kunde inte läsas in och visas inte här. Dess sparade värden är oförändrade.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Sparade värden för anpassade fält kan inte verifieras medan en fältdefinition är skadad (%s). Reparera eller ta bort den definitionen först.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Det här fältet är skadat: dess lagrade format känns inte igen, så det visas inte i redigerarna. Dess sparade värden är oförändrade.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Den här sammanslagningen kan inte köras medan en definition av ett anpassat fält är skadad (%s). Reparera eller ta bort den definitionen först, så att inga sparade värden går förlorade.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Den här förinställningen kan inte sparas medan en definition av ett anpassat fält är skadad (%s). Reparera eller ta bort den definitionen först, så att inga sparade alternativ går förlorade."
 }

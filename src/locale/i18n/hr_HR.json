@@ -8096,5 +8096,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Izdanja ChurchCRM-a sadrže sigurnosne ispravke i ispravke pogrešaka.",
   "Email Admins About Updates": "Pošalji administratorima e-poštu o ažuriranjima",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Vaš ChurchCRM koristi verziju %1$s. Trenutno izdanje je %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Vaša je verzija objavljena %1$s (prije %2$d dana)."
+  "Your version was released on %1$s (%2$d days ago).": "Vaša je verzija objavljena %1$s (prije %2$d dana).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Prilagođeno polje nije se moglo učitati i ne prikazuje se ovdje. Njegove spremljene vrijednosti ostaju nepromijenjene.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Spremljene vrijednosti prilagođenih polja ne mogu se provjeriti dok je definicija polja oštećena (%s). Najprije popravite ili uklonite tu definiciju.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Ovo polje je oštećeno: njegov spremljeni format nije prepoznat, pa se ne prikazuje u uređivačima. Njegove spremljene vrijednosti ostaju nepromijenjene.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Ovo spajanje ne može se izvršiti dok je definicija prilagođenog polja oštećena (%s). Najprije popravite ili uklonite tu definiciju kako se nijedna spremljena vrijednost ne bi izgubila.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Ova se unaprijed postavljena postavka ne može spremiti dok je definicija prilagođenog polja oštećena (%s). Najprije popravite ili uklonite tu definiciju kako se nijedna spremljena opcija ne bi izgubila."
 }

@@ -8141,5 +8141,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Выпуски ChurchCRM содержат исправления безопасности и ошибок.",
   "Email Admins About Updates": "Отправлять администраторам письма об обновлениях",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Ваш ChurchCRM работает на версии %1$s. Текущий выпуск — %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Ваша версия была выпущена %1$s (%2$d дн. назад)."
+  "Your version was released on %1$s (%2$d days ago).": "Ваша версия была выпущена %1$s (%2$d дн. назад).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Пользовательское поле не удалось загрузить, поэтому оно здесь не отображается. Его сохранённые значения остались без изменений.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Сохранённые значения пользовательских полей невозможно проверить, пока определение поля повреждено (%s). Сначала исправьте или удалите это определение.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Это поле повреждено: его сохранённый формат не распознан, поэтому оно не отображается в редакторах. Его сохранённые значения остались без изменений.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Это слияние невозможно выполнить, пока определение пользовательского поля повреждено (%s). Сначала исправьте или удалите это определение, чтобы ни одно сохранённое значение не было потеряно.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Этот набор настроек невозможно сохранить, пока определение пользовательского поля повреждено (%s). Сначала исправьте или удалите это определение, чтобы ни одна сохранённая опция не была потеряна."
 }

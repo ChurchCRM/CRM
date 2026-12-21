@@ -8006,5 +8006,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM 版本包含安全修复和错误修复。",
   "Email Admins About Updates": "通过电子邮件向管理员发送更新通知",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "您的 ChurchCRM 正在运行版本 %1$s。当前版本是 %2$s。",
-  "Your version was released on %1$s (%2$d days ago).": "您的版本于 %1$s 发布（%2$d 天前）。"
+  "Your version was released on %1$s (%2$d days ago).": "您的版本于 %1$s 发布（%2$d 天前）。",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "某个自定义字段无法加载，因此未在此处显示。其已保存的值未发生变化。",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "当字段定义损坏时（%s），无法验证已保存的自定义字段值。请先修复或删除该定义。",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "此字段已损坏：其存储格式无法识别，因此不会显示在编辑器中。其已保存的值未发生变化。",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "当自定义字段定义损坏时（%s），无法执行此合并。请先修复或删除该定义，以免丢失已保存的值。",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "当自定义字段定义损坏时（%s），无法保存此预设。请先修复或删除该定义，以免丢失已保存的选项。"
 }

@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM-releases bevatten beveiligings- en bugfixes.",
   "Email Admins About Updates": "Beheerders e-mailen over updates",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Uw ChurchCRM draait versie %1$s. De huidige release is %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Uw versie is uitgebracht op %1$s (%2$d dagen geleden)."
+  "Your version was released on %1$s (%2$d days ago).": "Uw versie is uitgebracht op %1$s (%2$d dagen geleden).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Een aangepast veld kon niet worden geladen en wordt hier niet weergegeven. De opgeslagen waarden ervan zijn ongewijzigd.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Opgeslagen waarden van aangepaste velden kunnen niet worden gecontroleerd zolang een velddefinitie beschadigd is (%s). Herstel of verwijder die definitie eerst.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Dit veld is beschadigd: de opgeslagen indeling ervan wordt niet herkend, dus wordt het niet weergegeven in de editors. De opgeslagen waarden ervan zijn ongewijzigd.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Deze samenvoeging kan niet worden uitgevoerd zolang een definitie van een aangepast veld beschadigd is (%s). Herstel of verwijder die definitie eerst, zodat er geen opgeslagen waarden verloren gaan.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Deze voorinstelling kan niet worden opgeslagen zolang een definitie van een aangepast veld beschadigd is (%s). Herstel of verwijder die definitie eerst, zodat er geen opgeslagen opties verloren gaan."
 }

@@ -8141,5 +8141,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Vydania ChurchCRM obsahujú bezpečnostné opravy a opravy chýb.",
   "Email Admins About Updates": "Posielať správcom e-maily o aktualizáciách",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Váš ChurchCRM používa verziu %1$s. Aktuálne vydanie je %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Vaša verzia bola vydaná %1$s (pred %2$d dňami)."
+  "Your version was released on %1$s (%2$d days ago).": "Vaša verzia bola vydaná %1$s (pred %2$d dňami).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Vlastné pole sa nepodarilo načítať, a preto sa tu nezobrazuje. Jeho uložené hodnoty zostávajú nezmenené.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Uložené hodnoty vlastných polí nie je možné overiť, kým je definícia poľa poškodená (%s). Najprv túto definíciu opravte alebo odstráňte.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Toto pole je poškodené: jeho uložený formát nie je rozpoznaný, a preto sa nezobrazuje v editoroch. Jeho uložené hodnoty zostávajú nezmenené.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Toto zlúčenie nie je možné vykonať, kým je definícia vlastného poľa poškodená (%s). Najprv túto definíciu opravte alebo odstráňte, aby sa nestratili žiadne uložené hodnoty.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Túto predvoľbu nie je možné uložiť, kým je definícia vlastného poľa poškodená (%s). Najprv túto definíciu opravte alebo odstráňte, aby sa nestratili žiadne uložené možnosti."
 }

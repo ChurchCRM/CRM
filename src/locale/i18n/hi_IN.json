@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM रिलीज़ में सुरक्षा और बग सुधार शामिल हैं।",
   "Email Admins About Updates": "अपडेट के बारे में व्यवस्थापकों को ईमेल करें",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "आपका ChurchCRM संस्करण %1$s चला रहा है। वर्तमान रिलीज़ %2$s है।",
-  "Your version was released on %1$s (%2$d days ago).": "आपका संस्करण %1$s को जारी किया गया था (%2$d दिन पहले)।"
+  "Your version was released on %1$s (%2$d days ago).": "आपका संस्करण %1$s को जारी किया गया था (%2$d दिन पहले)।",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "एक कस्टम फ़ील्ड लोड नहीं हो सका और यहाँ नहीं दिखाया गया है। इसके सहेजे गए मान अपरिवर्तित हैं।",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "जब किसी फ़ील्ड परिभाषा (%s) क्षतिग्रस्त हो, तो सहेजे गए कस्टम फ़ील्ड मानों को सत्यापित नहीं किया जा सकता। पहले उस परिभाषा को सुधारें या हटाएँ।",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "यह फ़ील्ड क्षतिग्रस्त है: इसका सहेजा गया प्रारूप पहचाना नहीं गया है, इसलिए इसे संपादकों में नहीं दिखाया गया है। इसके सहेजे गए मान अपरिवर्तित हैं।",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "जब किसी कस्टम फ़ील्ड परिभाषा (%s) क्षतिग्रस्त हो, तो यह मर्ज नहीं चल सकता। पहले उस परिभाषा को सुधारें या हटाएँ, ताकि कोई सहेजा गया मान न खोए।",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "जब किसी कस्टम फ़ील्ड परिभाषा (%s) क्षतिग्रस्त हो, तो यह प्रीसेट सहेजा नहीं जा सकता। पहले उस परिभाषा को सुधारें या हटाएँ, ताकि कोई सहेजा गया विकल्प न खोए।"
 }

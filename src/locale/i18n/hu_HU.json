@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "A ChurchCRM kiadásai biztonsági és hibajavításokat tartalmaznak.",
   "Email Admins About Updates": "E-mail küldése a rendszergazdáknak a frissítésekről",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Az Ön ChurchCRM rendszere a(z) %1$s verziót futtatja. A jelenlegi kiadás a(z) %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Az Ön verziója %1$s napon jelent meg (%2$d nappal ezelőtt)."
+  "Your version was released on %1$s (%2$d days ago).": "Az Ön verziója %1$s napon jelent meg (%2$d nappal ezelőtt).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Egy egyéni mezőt nem sikerült betölteni, ezért itt nem jelenik meg. A mentett értékei változatlanok.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "A mentett egyéni mezőértékek nem ellenőrizhetők, amíg egy meződefiníció sérült (%s). Előbb javítsa ki vagy távolítsa el azt a definíciót.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Ez a mező sérült: a tárolt formátuma nem ismerhető fel, ezért nem jelenik meg a szerkesztőkben. A mentett értékei változatlanok.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Ez az egyesítés nem futtatható, amíg egy egyéni meződefiníció sérült (%s). Előbb javítsa ki vagy távolítsa el azt a definíciót, hogy ne vesszenek el a mentett értékek.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Ez a készlet nem menthető, amíg egy egyéni meződefiníció sérült (%s). Előbb javítsa ki vagy távolítsa el azt a definíciót, hogy ne vesszenek el a mentett beállítások."
 }

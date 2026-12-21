@@ -8006,5 +8006,10 @@
   "ChurchCRM releases carry security and bug fixes.": "รุ่นของ ChurchCRM มีการแก้ไขด้านความปลอดภัยและข้อบกพร่อง",
   "Email Admins About Updates": "ส่งอีเมลถึงผู้ดูแลระบบเกี่ยวกับการอัปเดต",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM ของคุณกำลังใช้เวอร์ชัน %1$s รุ่นปัจจุบันคือ %2$s",
-  "Your version was released on %1$s (%2$d days ago).": "เวอร์ชันของคุณเผยแพร่เมื่อ %1$s (%2$d วันที่แล้ว)"
+  "Your version was released on %1$s (%2$d days ago).": "เวอร์ชันของคุณเผยแพร่เมื่อ %1$s (%2$d วันที่แล้ว)",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "ไม่สามารถโหลดฟิลด์กำหนดเองได้ และจะไม่แสดงที่นี่ ค่าที่บันทึกไว้ยังคงไม่เปลี่ยนแปลง",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "ไม่สามารถตรวจสอบค่าของฟิลด์กำหนดเองที่บันทึกไว้ได้ในขณะที่คำจำกัดความของฟิลด์เสียหาย (%s) โปรดซ่อมแซมหรือลบคำจำกัดความนั้นออกก่อน",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "ฟิลด์นี้เสียหาย: รูปแบบที่บันทึกไว้ไม่เป็นที่รู้จัก จึงไม่แสดงในตัวแก้ไข ค่าที่บันทึกไว้ยังคงไม่เปลี่ยนแปลง",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "ไม่สามารถดำเนินการรวมข้อมูลนี้ได้ในขณะที่คำจำกัดความของฟิลด์กำหนดเองเสียหาย (%s) โปรดซ่อมแซมหรือลบคำจำกัดความนั้นออกก่อน เพื่อไม่ให้ค่าที่บันทึกไว้สูญหาย",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "ไม่สามารถบันทึกค่าที่ตั้งไว้ล่วงหน้านี้ได้ในขณะที่คำจำกัดความของฟิลด์กำหนดเองเสียหาย (%s) โปรดซ่อมแซมหรือลบคำจำกัดความนั้นออกก่อน เพื่อไม่ให้ตัวเลือกที่บันทึกไว้สูญหาย"
 }

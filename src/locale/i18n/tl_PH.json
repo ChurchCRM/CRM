@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Ang mga release ng ChurchCRM ay may mga pag-aayos sa seguridad at bug.",
   "Email Admins About Updates": "Mag-email sa mga Administrator Tungkol sa mga Update",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Gumagamit ang iyong ChurchCRM ng bersyon %1$s. Ang kasalukuyang release ay %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Inilabas ang iyong bersyon noong %1$s (%2$d araw na ang nakalipas)."
+  "Your version was released on %1$s (%2$d days ago).": "Inilabas ang iyong bersyon noong %1$s (%2$d araw na ang nakalipas).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Hindi mai-load ang isang pasadyang larangan at hindi ito ipinapakita dito. Hindi nagbago ang mga naka-save nitong value.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Hindi mabeberipika ang mga naka-save na value ng pasadyang larangan habang sira ang isang depinisyon ng larangan (%s). Ayusin o alisin muna ang depinisyong iyon.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Sira ang larangang ito: hindi makilala ang naka-save nitong format, kaya hindi ito ipinapakita sa mga editor. Hindi nagbago ang mga naka-save nitong value.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Hindi maaaring patakbuhin ang merge na ito habang sira ang isang depinisyon ng pasadyang larangan (%s). Ayusin o alisin muna ang depinisyong iyon, upang walang mawala na naka-save na value.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Hindi mase-save ang preset na ito habang sira ang isang depinisyon ng pasadyang larangan (%s). Ayusin o alisin muna ang depinisyong iyon, upang walang mawala na naka-save na opsyon."
 }

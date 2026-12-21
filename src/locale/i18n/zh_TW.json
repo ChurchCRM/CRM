@@ -8006,5 +8006,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM 版本包含安全性修正和錯誤修正。",
   "Email Admins About Updates": "透過電子郵件向管理員傳送更新通知",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "您的 ChurchCRM 正在執行版本 %1$s。目前版本是 %2$s。",
-  "Your version was released on %1$s (%2$d days ago).": "您的版本於 %1$s 發布（%2$d 天前）。"
+  "Your version was released on %1$s (%2$d days ago).": "您的版本於 %1$s 發布（%2$d 天前）。",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "某個自定義字段無法載入，因此未在此處顯示。其已儲存的值未變更。",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "當字段定義損壞時（%s），無法驗證已儲存的自定義字段值。請先修復或移除該定義。",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "此字段已損壞：其儲存格式無法辨識，因此不會顯示在編輯器中。其已儲存的值未變更。",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "當自定義字段定義損壞時（%s），無法執行此合併。請先修復或移除該定義，以免遺失已儲存的值。",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "當自定義字段定義損壞時（%s），無法儲存此預設。請先修復或移除該定義，以免遺失已儲存的選項。"
 }

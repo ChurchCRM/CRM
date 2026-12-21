@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "גרסאות ChurchCRM כוללות תיקוני אבטחה ותיקוני באגים.",
   "Email Admins About Updates": "שליחת דוא\"ל למנהלים על עדכונים",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ה-ChurchCRM שלכם מריץ את גרסה %1$s. הגרסה הנוכחית היא %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "הגרסה שלכם שוחררה ב-%1$s (לפני %2$d ימים)."
+  "Your version was released on %1$s (%2$d days ago).": "הגרסה שלכם שוחררה ב-%1$s (לפני %2$d ימים).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "שדה מותאם אישית לא ניתן היה לטעון ואינו מוצג כאן. הערכים השמורים שלו לא השתנו.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "לא ניתן לאמת ערכים שמורים של שדות מותאמים אישית כאשר הגדרת שדה פגומה (%s). תחילה יש לתקן או להסיר את אותה הגדרה.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "שדה זה פגום: התבנית השמורה שלו אינה מזוהה, ולכן הוא אינו מוצג בעורכים. הערכים השמורים שלו לא השתנו.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "לא ניתן להפעיל מיזוג זה כאשר הגדרת שדה מותאם אישית פגומה (%s). תחילה יש לתקן או להסיר את אותה הגדרה, כדי שלא יאבדו ערכים שמורים.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "לא ניתן לשמור הגדרה מראש זו כאשר הגדרת שדה מותאם אישית פגומה (%s). תחילה יש לתקן או להסיר את אותה הגדרה, כדי שלא יאבדו אפשרויות שמורות."
 }

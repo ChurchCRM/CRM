@@ -8006,5 +8006,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Rilis ChurchCRM berisi perbaikan keamanan dan bug.",
   "Email Admins About Updates": "Kirim Email ke Admin tentang Pembaruan",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM Anda menjalankan versi %1$s. Rilis saat ini adalah %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Versi Anda dirilis pada %1$s (%2$d hari yang lalu)."
+  "Your version was released on %1$s (%2$d days ago).": "Versi Anda dirilis pada %1$s (%2$d hari yang lalu).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Bidang kustom tidak dapat dimuat dan tidak ditampilkan di sini. Nilai yang tersimpan tidak berubah.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Nilai bidang kustom yang tersimpan tidak dapat diverifikasi selama definisi bidang rusak (%s). Perbaiki atau hapus definisi tersebut terlebih dahulu.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Bidang ini rusak: format tersimpannya tidak dikenali, sehingga tidak ditampilkan di editor. Nilai yang tersimpan tidak berubah.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Penggabungan ini tidak dapat dijalankan selama definisi bidang kustom rusak (%s). Perbaiki atau hapus definisi tersebut terlebih dahulu, agar tidak ada nilai tersimpan yang hilang.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Preset ini tidak dapat disimpan selama definisi bidang kustom rusak (%s). Perbaiki atau hapus definisi tersebut terlebih dahulu, agar tidak ada opsi tersimpan yang hilang."
 }

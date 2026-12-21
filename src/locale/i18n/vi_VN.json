@@ -8006,5 +8006,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Các bản phát hành ChurchCRM bao gồm các bản sửa lỗi bảo mật và lỗi.",
   "Email Admins About Updates": "Gửi email cho quản trị viên về các bản cập nhật",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM của bạn đang chạy phiên bản %1$s. Bản phát hành hiện tại là %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Phiên bản của bạn được phát hành vào %1$s (%2$d ngày trước)."
+  "Your version was released on %1$s (%2$d days ago).": "Phiên bản của bạn được phát hành vào %1$s (%2$d ngày trước).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Không thể tải một trường tùy chỉnh và trường đó không hiển thị ở đây. Các giá trị đã lưu của trường vẫn không thay đổi.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Không thể xác minh các giá trị của trường tùy chỉnh đã lưu khi một định nghĩa trường bị hỏng (%s). Hãy sửa hoặc xóa định nghĩa đó trước.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Trường này đã bị hỏng: định dạng đã lưu của trường không được nhận dạng, vì vậy trường không hiển thị trong các trình chỉnh sửa. Các giá trị đã lưu của trường vẫn không thay đổi.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Không thể thực hiện việc hợp nhất này khi một định nghĩa trường tùy chỉnh bị hỏng (%s). Hãy sửa hoặc xóa định nghĩa đó trước, để không có giá trị đã lưu nào bị mất.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Không thể lưu cài đặt sẵn này khi một định nghĩa trường tùy chỉnh bị hỏng (%s). Hãy sửa hoặc xóa định nghĩa đó trước, để không có tùy chọn đã lưu nào bị mất."
 }

@@ -8006,5 +8006,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRMのリリースにはセキュリティ修正とバグ修正が含まれています。",
   "Email Admins About Updates": "アップデートについて管理者にメールを送信",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "お使いのChurchCRMはバージョン%1$sを実行しています。現在のリリースは%2$sです。",
-  "Your version was released on %1$s (%2$d days ago).": "お使いのバージョンは%1$sにリリースされました（%2$d日前）。"
+  "Your version was released on %1$s (%2$d days ago).": "お使いのバージョンは%1$sにリリースされました（%2$d日前）。",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "カスタムフィールドを読み込めなかったため、ここには表示されません。保存済みの値は変更されていません。",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "フィールド定義が破損している間は（%s）、保存済みのカスタムフィールドの値を確認できません。まずその定義を修復するか削除してください。",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "このフィールドは破損しています：保存形式が認識できないため、エディターには表示されません。保存済みの値は変更されていません。",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "カスタムフィールド定義が破損している間は（%s）、この結合を実行できません。保存済みの値が失われないよう、まずその定義を修復するか削除してください。",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "カスタムフィールド定義が破損している間は（%s）、このプリセットを保存できません。保存済みのオプションが失われないよう、まずその定義を修復するか削除してください。"
 }

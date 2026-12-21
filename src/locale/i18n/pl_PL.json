@@ -8096,5 +8096,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Wydania ChurchCRM zawierają poprawki bezpieczeństwa i błędów.",
   "Email Admins About Updates": "Wysyłaj administratorom e-maile o aktualizacjach",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Twój ChurchCRM działa w wersji %1$s. Bieżące wydanie to %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Twoja wersja została wydana %1$s (%2$d dni temu)."
+  "Your version was released on %1$s (%2$d days ago).": "Twoja wersja została wydana %1$s (%2$d dni temu).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Nie udało się wczytać pola niestandardowego, więc nie jest ono tutaj wyświetlane. Jego zapisane wartości pozostały bez zmian.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Nie można zweryfikować zapisanych wartości pól niestandardowych, gdy definicja pola jest uszkodzona (%s). Najpierw napraw lub usuń tę definicję.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "To pole jest uszkodzone: jego zapisany format nie jest rozpoznawany, więc nie jest ono wyświetlane w edytorach. Jego zapisane wartości pozostały bez zmian.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Tego scalania nie można wykonać, gdy definicja pola niestandardowego jest uszkodzona (%s). Najpierw napraw lub usuń tę definicję, aby żadne zapisane wartości nie zostały utracone.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Tego ustawienia wstępnego nie można zapisać, gdy definicja pola niestandardowego jest uszkodzona (%s). Najpierw napraw lub usuń tę definicję, aby żadne zapisane opcje nie zostały utracone."
 }

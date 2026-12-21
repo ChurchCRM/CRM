@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM வெளியீடுகளில் பாதுகாப்பு மற்றும் பிழைத் திருத்தங்கள் உள்ளன.",
   "Email Admins About Updates": "புதுப்பிப்புகள் குறித்து நிர்வாகிகளுக்கு மின்னஞ்சல் அனுப்பவும்",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "உங்கள் ChurchCRM பதிப்பு %1$s ஐ இயக்குகிறது. தற்போதைய வெளியீடு %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "உங்கள் பதிப்பு %1$s அன்று வெளியிடப்பட்டது (%2$d நாட்களுக்கு முன்பு)."
+  "Your version was released on %1$s (%2$d days ago).": "உங்கள் பதிப்பு %1$s அன்று வெளியிடப்பட்டது (%2$d நாட்களுக்கு முன்பு).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "ஒரு தனிப்பயன் புலத்தை ஏற்ற முடியவில்லை, எனவே அது இங்கே காட்டப்படவில்லை. அதன் சேமித்த மதிப்புகள் மாறாமல் உள்ளன.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "ஒரு புல வரையறை சேதமடைந்திருக்கும்போது (%s) சேமித்த தனிப்பயன் புல மதிப்புகளைச் சரிபார்க்க முடியாது. முதலில் அந்த வரையறையைச் சரிசெய்யவும் அல்லது அகற்றவும்.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "இந்தப் புலம் சேதமடைந்துள்ளது: அதன் சேமித்த வடிவம் அங்கீகரிக்கப்படாததால், அது திருத்திகளில் காட்டப்படவில்லை. அதன் சேமித்த மதிப்புகள் மாறாமல் உள்ளன.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "ஒரு தனிப்பயன் புல வரையறை சேதமடைந்திருக்கும்போது (%s) இந்த இணைப்பை இயக்க முடியாது. சேமித்த மதிப்புகள் இழக்கப்படாமல் இருக்க, முதலில் அந்த வரையறையைச் சரிசெய்யவும் அல்லது அகற்றவும்.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "ஒரு தனிப்பயன் புல வரையறை சேதமடைந்திருக்கும்போது (%s) இந்த முன்னமைப்பைச் சேமிக்க முடியாது. சேமித்த விருப்பங்கள் இழக்கப்படாமல் இருக்க, முதலில் அந்த வரையறையைச் சரிசெய்யவும் அல்லது அகற்றவும்."
 }

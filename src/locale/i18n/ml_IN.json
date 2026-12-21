@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM റിലീസുകളിൽ സുരക്ഷാ പരിഹാരങ്ങളും ബഗ് പരിഹാരങ്ങളും ഉൾപ്പെടുന്നു.",
   "Email Admins About Updates": "അപ്‌ഡേറ്റുകളെക്കുറിച്ച് അഡ്മിൻമാർക്ക് ഇമെയിൽ ചെയ്യുക",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "നിങ്ങളുടെ ChurchCRM പതിപ്പ് %1$s ആണ് പ്രവർത്തിക്കുന്നത്. നിലവിലെ റിലീസ് %2$s ആണ്.",
-  "Your version was released on %1$s (%2$d days ago).": "നിങ്ങളുടെ പതിപ്പ് %1$s-ന് റിലീസ് ചെയ്തു (%2$d ദിവസം മുമ്പ്)."
+  "Your version was released on %1$s (%2$d days ago).": "നിങ്ങളുടെ പതിപ്പ് %1$s-ന് റിലീസ് ചെയ്തു (%2$d ദിവസം മുമ്പ്).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "ഒരു ഇഷ്ടാനുസൃത ഫീൽഡ് ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല, അതിനാൽ അത് ഇവിടെ കാണിച്ചിട്ടില്ല. അതിന്റെ സംരക്ഷിച്ച മൂല്യങ്ങൾ മാറ്റമില്ലാതെ തുടരുന്നു.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "ഒരു ഫീൽഡ് നിർവചനം കേടായിരിക്കുമ്പോൾ (%s) സംരക്ഷിച്ച ഇഷ്ടാനുസൃത ഫീൽഡ് മൂല്യങ്ങൾ പരിശോധിക്കാൻ കഴിയില്ല. ആദ്യം ആ നിർവചനം നന്നാക്കുകയോ നീക്കം ചെയ്യുകയോ ചെയ്യുക.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "ഈ ഫീൽഡ് കേടാണ്: അതിന്റെ സംരക്ഷിച്ച ഫോർമാറ്റ് തിരിച്ചറിയാൻ കഴിയാത്തതിനാൽ അത് എഡിറ്ററുകളിൽ കാണിച്ചിട്ടില്ല. അതിന്റെ സംരക്ഷിച്ച മൂല്യങ്ങൾ മാറ്റമില്ലാതെ തുടരുന്നു.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "ഒരു ഇഷ്ടാനുസൃത ഫീൽഡ് നിർവചനം കേടായിരിക്കുമ്പോൾ (%s) ഈ ലയനം പ്രവർത്തിപ്പിക്കാൻ കഴിയില്ല. സംരക്ഷിച്ച മൂല്യങ്ങൾ നഷ്ടപ്പെടാതിരിക്കാൻ ആദ്യം ആ നിർവചനം നന്നാക്കുകയോ നീക്കം ചെയ്യുകയോ ചെയ്യുക.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "ഒരു ഇഷ്ടാനുസൃത ഫീൽഡ് നിർവചനം കേടായിരിക്കുമ്പോൾ (%s) ഈ പ്രീസെറ്റ് സംരക്ഷിക്കാൻ കഴിയില്ല. സംരക്ഷിച്ച ഓപ്ഷനുകൾ നഷ്ടപ്പെടാതിരിക്കാൻ ആദ്യം ആ നിർവചനം നന്നാക്കുകയോ നീക്കം ചെയ്യുകയോ ചെയ്യുക."
 }

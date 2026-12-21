@@ -8096,5 +8096,10 @@
   "ChurchCRM releases carry security and bug fixes.": "Versiunile ChurchCRM includ remedieri de securitate și de erori.",
   "Email Admins About Updates": "Trimite e-mail administratorilor despre actualizări",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM-ul dvs. rulează versiunea %1$s. Versiunea curentă este %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Versiunea dvs. a fost lansată la %1$s (acum %2$d zile)."
+  "Your version was released on %1$s (%2$d days ago).": "Versiunea dvs. a fost lansată la %1$s (acum %2$d zile).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Un câmp personalizat nu a putut fi încărcat și nu este afișat aici. Valorile sale salvate sunt neschimbate.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Valorile salvate ale câmpurilor personalizate nu pot fi verificate cât timp o definiție de câmp este deteriorată (%s). Mai întâi reparați sau eliminați acea definiție.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Acest câmp este deteriorat: formatul său salvat nu este recunoscut, așa că nu este afișat în editoare. Valorile sale salvate sunt neschimbate.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Această fuziune nu poate fi executată cât timp o definiție de câmp personalizat este deteriorată (%s). Mai întâi reparați sau eliminați acea definiție, pentru ca nicio valoare salvată să nu se piardă.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Această presetare nu poate fi salvată cât timp o definiție de câmp personalizat este deteriorată (%s). Mai întâi reparați sau eliminați acea definiție, pentru ca nicio opțiune salvată să nu se piardă."
 }

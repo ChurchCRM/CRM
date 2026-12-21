@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM విడుదలల్లో భద్రతా మరియు బగ్ పరిష్కారాలు ఉంటాయి.",
   "Email Admins About Updates": "నవీకరణల గురించి నిర్వాహకులకు ఇమెయిల్ చేయండి",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "మీ ChurchCRM వెర్షన్ %1$s ని అమలు చేస్తోంది. ప్రస్తుత విడుదల %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "మీ వెర్షన్ %1$s న విడుదలైంది (%2$d రోజుల క్రితం)."
+  "Your version was released on %1$s (%2$d days ago).": "మీ వెర్షన్ %1$s న విడుదలైంది (%2$d రోజుల క్రితం).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "కస్టమ్ ఫీల్డ్‌ను లోడ్ చేయలేకపోయాము, కాబట్టి అది ఇక్కడ చూపబడలేదు. దాని సేవ్ చేసిన విలువలు మారలేదు.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "ఫీల్డ్ నిర్వచనం దెబ్బతిన్నప్పుడు (%s) సేవ్ చేసిన కస్టమ్ ఫీల్డ్ విలువలను ధృవీకరించలేము. ముందుగా ఆ నిర్వచనాన్ని మరమ్మతు చేయండి లేదా తీసివేయండి.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "ఈ ఫీల్డ్ దెబ్బతింది: దాని నిల్వ ఫార్మాట్ గుర్తించబడలేదు, కాబట్టి అది ఎడిటర్‌లలో చూపబడలేదు. దాని సేవ్ చేసిన విలువలు మారలేదు.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "కస్టమ్ ఫీల్డ్ నిర్వచనం దెబ్బతిన్నప్పుడు (%s) ఈ విలీనాన్ని అమలు చేయలేము. సేవ్ చేసిన విలువలు పోకుండా ఉండేందుకు ముందుగా ఆ నిర్వచనాన్ని మరమ్మతు చేయండి లేదా తీసివేయండి.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "కస్టమ్ ఫీల్డ్ నిర్వచనం దెబ్బతిన్నప్పుడు (%s) ఈ ప్రీసెట్‌ను సేవ్ చేయలేము. సేవ్ చేసిన ఎంపికలు పోకుండా ఉండేందుకు ముందుగా ఆ నిర్వచనాన్ని మరమ్మతు చేయండి లేదా తీసివేయండి."
 }

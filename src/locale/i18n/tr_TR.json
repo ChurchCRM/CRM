@@ -8051,5 +8051,10 @@
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM sürümleri güvenlik ve hata düzeltmeleri içerir.",
   "Email Admins About Updates": "Yöneticilere Güncellemeler Hakkında E-posta Gönder",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM'iniz %1$s sürümünü çalıştırıyor. Geçerli sürüm %2$s.",
-  "Your version was released on %1$s (%2$d days ago).": "Sürümünüz %1$s tarihinde yayımlandı (%2$d gün önce)."
+  "Your version was released on %1$s (%2$d days ago).": "Sürümünüz %1$s tarihinde yayımlandı (%2$d gün önce).",
+  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "Bir özel alan yüklenemedi ve burada gösterilmiyor. Kaydedilmiş değerleri değişmeden kalmıştır.",
+  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "Bir alan tanımı hasarlıyken (%s) kaydedilmiş özel alan değerleri doğrulanamaz. Önce o tanımı onarın veya kaldırın.",
+  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "Bu alan hasarlı: kaydedilmiş biçimi tanınmıyor, bu nedenle düzenleyicilerde gösterilmiyor. Kaydedilmiş değerleri değişmeden kalmıştır.",
+  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "Bir özel alan tanımı hasarlıyken (%s) bu birleştirme çalıştırılamaz. Önce o tanımı onarın veya kaldırın, böylece kaydedilmiş hiçbir değer kaybolmaz.",
+  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": "Bir özel alan tanımı hasarlıyken (%s) bu ön ayar kaydedilemez. Önce o tanımı onarın veya kaldırın, böylece kaydedilmiş hiçbir seçenek kaybolmaz."
 }
