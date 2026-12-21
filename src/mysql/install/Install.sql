@@ -849,11 +849,6 @@ CREATE TABLE `user_usr` (
 --
 -- Dumping data for table `user_usr`
 --
--- The first account starts locked, with no password at all: the setup wizard, the
--- CHURCHCRM_ADMIN_PASSWORD environment value or a database reset gives it the
--- Owner's name and password while the schema installs (see SetupOwner). There is
--- no default password to sign in with.
---
 
 INSERT INTO `user_usr` (`usr_per_ID`, `usr_Password`, `usr_NeedPasswordChange`, `usr_LastLogin`,
                         `usr_LoginCount`, `usr_FailedLogins`, `usr_AddRecords`, `usr_EditRecords`, `usr_DeleteRecords`,
