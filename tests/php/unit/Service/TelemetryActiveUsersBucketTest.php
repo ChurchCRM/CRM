@@ -9,6 +9,8 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\Utils\VersionUtils;
 use Propel\Runtime\Adapter\Pdo\SqliteAdapter;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Connection\PdoConnection;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -34,7 +36,19 @@ foreach ([
     Assert::same($expectedBucket, TelemetryService::activeUsersBucketFromCount($count));
 }
 
-$sqlite = new PdoConnection('sqlite::memory:');
+$container = Propel::getServiceContainer();
+$container->setAdapterClass('default', SqliteAdapter::class);
+$manager = new ConnectionManagerSingle('default');
+$manager->setConfiguration([
+    'dsn' => 'sqlite::memory:',
+    'user' => '',
+    'password' => '',
+]);
+$container->setConnectionManager($manager);
+$container->setDefaultDatasource('default');
+$container->initDatabaseMaps(['default' => [UserTableMap::class]]);
+
+$sqlite = Propel::getConnection('default');
 $sqlite->exec(
     'CREATE TABLE user_usr (
         usr_per_ID INTEGER PRIMARY KEY,
@@ -43,12 +57,6 @@ $sqlite->exec(
         usr_LastLogin TEXT NOT NULL DEFAULT "2000-01-01 00:00:00"
     )'
 );
-
-$container = Propel::getServiceContainer();
-$container->setAdapterClass('default', SqliteAdapter::class);
-$container->setDefaultDatasource('default');
-$container->setConnection('default', $sqlite);
-$container->initDatabaseMaps(['default' => [UserTableMap::class]]);
 
 $configItem = static fn (string $value) => new class($value) {
     public function __construct(private string $value) {}
@@ -136,7 +144,7 @@ $unavailable = new class extends PdoConnection {
         throw new \RuntimeException('Database unavailable');
     }
 };
-$container->setConnection('default', $unavailable);
+$container->setConnection('default', new ConnectionWrapper($unavailable));
 Assert::null(TelemetryService::activeUsersBucket($now));
 SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
 $fallbackBeats = [];
