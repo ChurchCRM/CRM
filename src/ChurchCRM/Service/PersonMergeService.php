@@ -269,6 +269,7 @@ final class PersonMergeService
             $this->moveAccount($winnerId, $duplicateId, $winnerUser, $duplicateUser, $con);
             $this->movePortal($winnerId, $duplicateId, $winnerUser !== null && $duplicateUser !== null, $con);
             $this->repointActors($winnerId, $duplicateId, $con);
+            (new FinanceAuditService())->repointActor($duplicateId, $winnerId, $actorId, $con);
 
             $this->writeAuditNote($winnerId, $duplicate, $plan['moves'], $duplicateUserName, $winnerUser !== null && $duplicateUser !== null, $actorId, $con);
 
