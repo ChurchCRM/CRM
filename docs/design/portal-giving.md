@@ -44,7 +44,7 @@ The scripts are rerun-safe and registered in the `current` (7.9.0) bucket of `up
 | Household statement (master) | `GET /portal/giving/statement?year=` | household adult; during Login as Person also an administrator with Finance and `portal.giving.pledges`, otherwise 404 |
 | Pledges API | `/api/portal/giving/pledges` (`GET`, `POST`, `PUT /{id}`, `POST /{id}/end`, `DELETE /{id}`, `GET /{id}/gifts`) | `portal.giving.pledges`, portal session, CSRF |
 
-- Tabs: Giving (`/portal/giving`), then Pledges (`/portal/giving/pledges`, pledges only); My Giving opens on Giving. With `portal.giving.pledges` off there are no tabs and Giving shows the year picker and the household statement only. During Login as Person without Finance, or with `portal.giving.pledges` off, Giving shows neither gifts nor statements ("Giving is hidden during Login as Person.").
+- Tabs: Giving (`/portal/giving`), then Pledges (`/portal/giving/pledges`, pledges only); My Giving opens on Giving. With `portal.giving.pledges` off there are no tabs and Giving shows the year picker and the household statement only. During Login as Person without Finance, or with `portal.giving.pledges` off, Giving shows no years, gifts or statements ("Giving is hidden during Login as Person.").
 - Statements, per year on the Giving tab:
 
   | Member | Household statement (master's, `/portal/giving/statement?year=`) | Own statement (`/portal/giving/{year}/statement`) |

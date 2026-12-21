@@ -101,6 +101,7 @@ describe("Login as Person: giving", () => {
         cy.request({ url: `/portal/giving/${new Date().getFullYear()}/statement`, failOnStatusCode: false }).its("status").should("be.oneOf", [403, 404]);
         cy.get('[data-cy="household-statement"]').should("not.exist");
         cy.get('[data-cy="giving-hidden"]').should("contain", "Giving is hidden during Login as Person.");
+        cy.get("#history-year").should("not.exist");
         householdStatementStatus().should("eq", 404);
 
         portalToken().then((token) => {

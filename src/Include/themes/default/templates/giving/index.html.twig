@@ -9,7 +9,7 @@
   statementElsewhere: the statement holding a gift that no download here holds), `funds` (name,
   totalText), `totalText`, `householdStatement` and `isHousehold` (a household adult, who gets
   master's household statement), `ownStatement`, `statementsBlocked` (no church name: no downloads),
-  `givingHidden` (Login as Person without the tabs: no gifts and no statements).
+  `givingHidden` (Login as Person without the tabs: no years, gifts or statements).
 #}
 
 {% block content %}
@@ -33,6 +33,7 @@
                     {% endif %}
                 </p>
             </div>
+            {% if not givingHidden %}
             <form method="get" action="{{ url('/portal/giving') }}" class="portal-giving-year">
                 <label class="portal-field-label" for="history-year">{{ gettext('Year') }}</label>
                 <select class="portal-input" name="year" id="history-year" data-autosubmit>
@@ -42,6 +43,7 @@
                 </select>
                 <noscript><button type="submit" class="portal-button">{{ gettext('Show') }}</button></noscript>
             </form>
+            {% endif %}
         </div>
     </section>
 
