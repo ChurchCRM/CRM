@@ -8047,5 +8047,9 @@
   "Skip Unreadable Records": "Jäta loetamatud kirjed vahele",
   "These records cannot be read:": "Neid kirjeid ei saa lugeda:",
   "This can take up to a minute.": "See võib võtta kuni minuti.",
-  "Finish setup creates the database tables. It may take a moment.": "Seadistuse lõpetamine loob andmebaasi tabelid. See võib võtta hetke."
+  "Finish setup creates the database tables. It may take a moment.": "Seadistuse lõpetamine loob andmebaasi tabelid. See võib võtta hetke.",
+  "ChurchCRM releases carry security and bug fixes.": "ChurchCRM-i versioonid sisaldavad turva- ja veaparandusi.",
+  "Email Admins About Updates": "Saada administraatoritele värskenduste kohta e-kiri",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Teie ChurchCRM kasutab versiooni %1$s. Praegune versioon on %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Teie versioon avaldati %1$s (%2$d päeva tagasi)."
 }

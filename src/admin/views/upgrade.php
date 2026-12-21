@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
@@ -421,8 +422,9 @@ $(document).ready(function() {
         title: <?= InputUtils::jsonEncodeForScript(gettext('Upgrade Settings')) ?>,
         icon: 'fa-solid fa-sliders',
         autoSave: true,
-        settings: [{ name: 'bAllowPrereleaseUpgrade', type: 'boolean', label: <?= InputUtils::jsonEncodeForScript(gettext('Allow Pre-release Upgrades')) ?>, tooltip: <?= InputUtils::jsonEncodeForScript(gettext("Allow system upgrades to releases marked as 'pre release' on GitHub")) ?> }],
-        onSave: function() {
+        settings: [{ name: 'bAllowPrereleaseUpgrade', type: 'boolean', label: <?= InputUtils::jsonEncodeForScript(gettext('Allow Pre-release Upgrades')) ?>, tooltip: <?= InputUtils::jsonEncodeForScript(gettext("Allow system upgrades to releases marked as 'pre release' on GitHub")) ?> }, ...<?= InputUtils::jsonEncodeForScript(SystemConfig::getSettingsConfig(['bReleaseUpdateEmails'])) ?>],
+        onSave: function(settings) {
+            if (!Object.hasOwn(settings, 'bAllowPrereleaseUpgrade')) return;
             window.CRM.notify(i18next.t('Settings saved. Refreshing upgrade info...'), { type: 'success', delay: 2000 });
             window.CRM.AdminAPIRequest({
                 method: 'POST',

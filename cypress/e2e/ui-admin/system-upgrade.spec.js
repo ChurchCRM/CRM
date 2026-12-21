@@ -43,6 +43,25 @@ describe("System Upgrade Page", () => {
         cy.setupAdminSession();
     });
 
+    describe("Release reminder emails", () => {
+        const key = "bReleaseUpdateEmails";
+        let original;
+
+        before(() => cy.getSystemConfig(key).then((value) => { original = value; }));
+        after(() => cy.restoreSystemConfig(key, original));
+
+        it("lets an admin turn off release reminders and keeps the preference after reload", () => {
+            cy.restoreSystemConfig(key, "1");
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.intercept("POST", `**/admin/api/system/config/${key}`).as("saveReminder");
+            cy.visit("/admin/system/upgrade");
+            cy.get("#bReleaseUpdateEmails").should("be.checked").uncheck();
+            cy.wait("@saveReminder").its("response.statusCode").should("eq", 200);
+            cy.reload();
+            cy.get("#bReleaseUpdateEmails").should("not.be.checked");
+        });
+    });
+
     it("should load and display compact version info", () => {
         cy.visit("/admin/system/upgrade");
 
