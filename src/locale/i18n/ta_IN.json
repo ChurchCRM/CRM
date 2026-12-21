@@ -8047,5 +8047,9 @@
   "Skip Unreadable Records": "படிக்க முடியாத பதிவுகளைத் தவிர்க்கவும்",
   "These records cannot be read:": "இந்தப் பதிவுகளைப் படிக்க முடியாது:",
   "This can take up to a minute.": "இதற்கு ஒரு நிமிடம் வரை ஆகலாம்.",
-  "Finish setup creates the database tables. It may take a moment.": "அமைப்பை முடிப்பது தரவுத்தள அட்டவணைகளை உருவாக்குகிறது. இதற்கு சிறிது நேரம் ஆகலாம்."
+  "Finish setup creates the database tables. It may take a moment.": "அமைப்பை முடிப்பது தரவுத்தள அட்டவணைகளை உருவாக்குகிறது. இதற்கு சிறிது நேரம் ஆகலாம்.",
+  "ChurchCRM releases carry security and bug fixes.": "ChurchCRM வெளியீடுகளில் பாதுகாப்பு மற்றும் பிழைத் திருத்தங்கள் உள்ளன.",
+  "Email Admins About Updates": "புதுப்பிப்புகள் குறித்து நிர்வாகிகளுக்கு மின்னஞ்சல் அனுப்பவும்",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "உங்கள் ChurchCRM பதிப்பு %1$s ஐ இயக்குகிறது. தற்போதைய வெளியீடு %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "உங்கள் பதிப்பு %1$s அன்று வெளியிடப்பட்டது (%2$d நாட்களுக்கு முன்பு)."
 }
