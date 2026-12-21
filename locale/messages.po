@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 06:45+0000\n"
+"POT-Creation-Date: 2026-12-21 18:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -755,6 +755,9 @@ msgid "A coordinator runs the whole ministry — its teams, positions, schedules
 msgstr ""
 
 msgid "A credit card or bank draft payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared."
+msgstr ""
+
+msgid "A custom field could not be loaded and is not shown here. Its saved values are unchanged."
 msgstr ""
 
 msgid "A daily check-in while in use, software and database versions, locale, country, installation type and a random installation ID help count active installs."
@@ -18795,6 +18798,10 @@ msgstr ""
 msgid "Stops working"
 msgstr ""
 
+#, php-format
+msgid "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first."
+msgstr ""
+
 msgid "Streak"
 msgstr ""
 
@@ -20806,6 +20813,9 @@ msgstr ""
 msgid "This field has no group. Select one to use it."
 msgstr ""
 
+msgid "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged."
+msgstr ""
+
 msgid "This field is required"
 msgstr ""
 
@@ -20953,6 +20963,10 @@ msgid "This may take several minutes for large databases. Do not close this page
 msgstr ""
 
 msgid "This may take several minutes."
+msgstr ""
+
+#, php-format
+msgid "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost."
 msgstr ""
 
 msgid "This ministry has no upcoming events on the calendar."
@@ -21107,6 +21121,10 @@ msgid "This plugin will be installed as UNVERIFIED."
 msgstr ""
 
 msgid "This position is assigned by its team leader or coordinator, not by signing up"
+msgstr ""
+
+#, php-format
+msgid "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost."
 msgstr ""
 
 msgid "This preset uses options that are no longer available."

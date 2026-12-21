@@ -33,7 +33,7 @@ describe("An administrator records the church's own member numbers", () => {
 
     after(() => {
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
-            cy.cleanupPeople(body.map((hit) => hit.objid));
+            cy.cleanupImportedPeople(body.map((hit) => hit.objid));
         });
         if (importFamilyId) {
             cy.cleanupFamilies([importFamilyId]);
