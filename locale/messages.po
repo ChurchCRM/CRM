@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 22:59+0000\n"
+"POT-Creation-Date: 2026-12-21 20:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -68,6 +68,14 @@ msgid "%1$d payment (%2$s) recorded in this period is on a deposit dated outside
 msgid_plural "%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement."
 msgstr[0] ""
 msgstr[1] ""
+
+#, php-format
+msgid "%1$s (family #%2$d)"
+msgstr ""
+
+#, php-format
+msgid "%1$s (person #%2$d)"
+msgstr ""
 
 #, php-format
 msgid "%1$s Payment on Deposit %2$s"
@@ -755,6 +763,9 @@ msgid "A coordinator runs the whole ministry — its teams, positions, schedules
 msgstr ""
 
 msgid "A credit card or bank draft payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared."
+msgstr ""
+
+msgid "A custom field could not be loaded and is not shown here. Its saved values are unchanged."
 msgstr ""
 
 msgid "A daily check-in while in use, software and database versions, locale, country, installation type and a random installation ID help count active installs."
@@ -1913,6 +1924,12 @@ msgstr ""
 msgid "Almost there — review your details"
 msgstr ""
 
+msgid "Already assigned to a family or another person, so it was not imported"
+msgstr ""
+
+msgid "Already assigned to a person, so it was not imported"
+msgstr ""
+
 msgid "Already held by a family member"
 msgstr ""
 
@@ -2012,6 +2029,9 @@ msgid "An automatic database upgrade was attempted but failed. Please check the 
 msgstr ""
 
 msgid "An automatic database upgrade was attempted but failed. Please review the error below and contact your system administrator."
+msgstr ""
+
+msgid "An envelope number on this page changed since it was loaded. Nothing was saved."
 msgstr ""
 
 msgid "An error occurred during demo data import"
@@ -2368,6 +2388,9 @@ msgid "Assign cart items to an event"
 msgstr ""
 
 msgid "Assign cart members to a group"
+msgstr ""
+
+msgid "Assign envelope numbers to people"
 msgstr ""
 
 msgid "Assign people from your cart to a family"
@@ -4284,6 +4307,9 @@ msgstr ""
 msgid "ChurchCRM is getting ready"
 msgstr ""
 
+msgid "ChurchCRM releases carry security and bug fixes."
+msgstr ""
+
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
 msgstr ""
 
@@ -4388,6 +4414,9 @@ msgid "Clear all items from cart"
 msgstr ""
 
 msgid "Clear selection"
+msgstr ""
+
+msgid "Clear the extra envelope numbers before assigning envelope numbers to people."
 msgstr ""
 
 msgid "Clear the quarantine only after the underlying issue has been fixed. Enabling a quarantined plugin is refused by the server."
@@ -6486,6 +6515,9 @@ msgstr ""
 msgid "Email Addresses"
 msgstr ""
 
+msgid "Email Admins About Updates"
+msgstr ""
+
 msgid "Email All"
 msgstr ""
 
@@ -6871,6 +6903,9 @@ msgstr ""
 msgid "Enter a preset name of up to 100 characters."
 msgstr ""
 
+msgid "Enter a reason for reopening this deposit."
+msgstr ""
+
 msgid "Enter a search term"
 msgstr ""
 
@@ -7058,7 +7093,23 @@ msgid "Envelope"
 msgstr ""
 
 #, php-format
+msgid "Envelope #%1$d is shared by %2$s."
+msgstr ""
+
+#, php-format
 msgid "Envelope #%d"
+msgstr ""
+
+#, php-format
+msgid "Envelope #%d is already assigned to a family. Nothing was saved."
+msgstr ""
+
+#, php-format
+msgid "Envelope #%d is already assigned to a person. Nothing was saved."
+msgstr ""
+
+#, php-format
+msgid "Envelope #%d is already assigned to another person. Nothing was saved."
 msgstr ""
 
 msgid "Envelope Info"
@@ -9019,6 +9070,9 @@ msgid "Give a permission"
 msgstr ""
 
 msgid "Give a portal permission"
+msgstr ""
+
+msgid "Give each person their own donation envelope number, separate from the family envelope. A person's number cannot match another person's, or a family's."
 msgstr ""
 
 msgid "Give each person their own email"
@@ -14276,6 +14330,10 @@ msgstr ""
 msgid "Other records still use data from this import. Remove the dependent import batches or reassign those records first."
 msgstr ""
 
+#, php-format
+msgid "Other shared envelope numbers: %d."
+msgstr ""
+
 msgid "Our household"
 msgstr ""
 
@@ -14842,6 +14900,9 @@ msgid "Person by Property"
 msgstr ""
 
 msgid "Person checked out."
+msgstr ""
+
+msgid "Person envelope numbers were turned off. Reload the page. Nothing was saved."
 msgstr ""
 
 msgid "Person from Group"
@@ -16401,7 +16462,13 @@ msgstr ""
 msgid "Renames the grades to the names used in that country. People keep their grade, and grades you added yourself stay."
 msgstr ""
 
+msgid "Reopen Deposit"
+msgstr ""
+
 msgid "Reopen this tour any time from the Help menu."
+msgstr ""
+
+msgid "Reopened"
 msgstr ""
 
 msgid "Repeat events could not be created. Check the application log for details."
@@ -17170,6 +17237,9 @@ msgid "Saved — this ministry is now asking for help"
 msgstr ""
 
 msgid "Saves the options on this page. An existing name is replaced."
+msgstr ""
+
+msgid "Saving envelope numbers needs JavaScript. Reload the page and try again."
 msgstr ""
 
 msgid "Saving..."
@@ -18789,6 +18859,10 @@ msgstr ""
 msgid "Stops working"
 msgstr ""
 
+#, php-format
+msgid "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first."
+msgstr ""
+
 msgid "Streak"
 msgstr ""
 
@@ -19737,6 +19811,9 @@ msgstr ""
 msgid "The end of the range is not a date."
 msgstr ""
 
+msgid "The envelope form was incomplete. Nothing was saved."
+msgstr ""
+
 msgid "The event could not be staffed"
 msgstr ""
 
@@ -20235,6 +20312,9 @@ msgstr ""
 msgid "The schedule's staffing needs could not be loaded"
 msgstr ""
 
+msgid "The selected Linked Group no longer exists. Choose another group or No Group."
+msgstr ""
+
 msgid "The selected family no longer exists. Please refresh the page and try again."
 msgstr ""
 
@@ -20533,6 +20613,9 @@ msgstr ""
 msgid "These are the volunteer teams you look after. Open one to set up its positions, say who can serve where, and fill the weeks ahead."
 msgstr ""
 
+msgid "These envelope numbers are not saved until you select Update Envelopes."
+msgstr ""
+
 msgid "These envelope numbers are not saved until you select Update Family Records."
 msgstr ""
 
@@ -20744,6 +20827,12 @@ msgstr ""
 msgid "This date was canceled. Nothing more is needed from you."
 msgstr ""
 
+msgid "This deposit is already open."
+msgstr ""
+
+msgid "This deposit is closed. Reopen it with a reason before changing its status."
+msgstr ""
+
 msgid "This device"
 msgstr ""
 
@@ -20800,6 +20889,9 @@ msgstr ""
 msgid "This field has no group. Select one to use it."
 msgstr ""
 
+msgid "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged."
+msgstr ""
+
 msgid "This field is required"
 msgstr ""
 
@@ -20836,6 +20928,9 @@ msgid "This group is the volunteer pool of %s. It is managed from that ministry.
 msgstr ""
 
 msgid "This group only has one role."
+msgstr ""
+
+msgid "This household already has a different envelope number, so it was not imported"
 msgstr ""
 
 msgid "This image prints above the signer's name on giving statements and receipts. Charity details and the signer's printed name are under Finance, Statement Settings."
@@ -20947,6 +21042,10 @@ msgid "This may take several minutes for large databases. Do not close this page
 msgstr ""
 
 msgid "This may take several minutes."
+msgstr ""
+
+#, php-format
+msgid "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost."
 msgstr ""
 
 msgid "This ministry has no upcoming events on the calendar."
@@ -21103,6 +21202,10 @@ msgstr ""
 msgid "This position is assigned by its team leader or coordinator, not by signing up"
 msgstr ""
 
+#, php-format
+msgid "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost."
+msgstr ""
+
 msgid "This preset uses options that are no longer available."
 msgstr ""
 
@@ -21221,6 +21324,9 @@ msgid "This will clear all configured values for this plugin. This cannot be und
 msgstr ""
 
 msgid "This will create a group-specific properties table for this group.  You should then add needed properties with the Group-Specific Properties Form Editor."
+msgstr ""
+
+msgid "This will overwrite the envelope numbers on this page. Continue?"
 msgstr ""
 
 msgid "This will overwrite the family envelope numbers in the database with those selected on this page.  Continue?"
@@ -23593,6 +23699,9 @@ msgstr ""
 msgid "You must specify a date range."
 msgstr ""
 
+msgid "You need Edit Records permission to change a person's envelope number."
+msgstr ""
+
 msgid "You need the database details from your web host, or from whoever set up your server."
 msgstr ""
 
@@ -23653,6 +23762,10 @@ msgid "Your ChurchCRM installation has been successfully upgraded."
 msgstr ""
 
 msgid "Your ChurchCRM installation is clean. All files on the server match the official release."
+msgstr ""
+
+#, php-format
+msgid "Your ChurchCRM is running version %1$s. The current release is %2$s."
 msgstr ""
 
 msgid "Your ChurchCRM password has been changed"
@@ -23853,6 +23966,10 @@ msgstr ""
 
 #, php-format
 msgid "Your teams: %s"
+msgstr ""
+
+#, php-format
+msgid "Your version was released on %1$s (%2$d days ago)."
 msgstr ""
 
 msgid "Your web host needs to fix something"
@@ -24763,4 +24880,25 @@ msgid ""
 "• Session duration and engagement\n"
 "• User demographics (if enabled in GA4)\n"
 "• Device and browser information"
+msgstr ""
+
+msgid "Already Checked In"
+msgstr ""
+
+msgid "Check people in to an event from a scanner or kiosk export."
+msgstr ""
+
+msgid "Import Attendance CSV"
+msgstr ""
+
+msgid "Other columns are ignored, and each check-in is recorded at the time of the import."
+msgstr ""
+
+msgid "The CSV file needs an ID column. Name its header one of: %s"
+msgstr ""
+
+msgid "The first row names the columns. The ID column, for example member_id, holds each person's External Person ID or person ID."
+msgstr ""
+
+msgid "Unmatched IDs"
 msgstr ""

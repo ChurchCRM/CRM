@@ -8047,5 +8047,9 @@
   "Skip Unreadable Records": "Laktawan ang mga Hindi Mabasang Tala",
   "These records cannot be read:": "Hindi mabasa ang mga talang ito:",
   "This can take up to a minute.": "Maaaring tumagal ito ng hanggang isang minuto.",
-  "Finish setup creates the database tables. It may take a moment.": "Ang pagtatapos ng setup ay lilikha ng mga talahanayan ng database. Maaaring tumagal ito ng ilang sandali."
+  "Finish setup creates the database tables. It may take a moment.": "Ang pagtatapos ng setup ay lilikha ng mga talahanayan ng database. Maaaring tumagal ito ng ilang sandali.",
+  "ChurchCRM releases carry security and bug fixes.": "Ang mga release ng ChurchCRM ay may mga pag-aayos sa seguridad at bug.",
+  "Email Admins About Updates": "Mag-email sa mga Administrator Tungkol sa mga Update",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Gumagamit ang iyong ChurchCRM ng bersyon %1$s. Ang kasalukuyang release ay %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Inilabas ang iyong bersyon noong %1$s (%2$d araw na ang nakalipas)."
 }

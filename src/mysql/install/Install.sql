@@ -589,7 +589,7 @@ CREATE TABLE `person_per` (
   `per_fmr_ID` tinyint(3) unsigned NOT NULL default '0',
   `per_cls_ID` tinyint(3) unsigned NOT NULL default '0',
   `per_fam_ID` smallint(5) unsigned NOT NULL default '0',
-  `per_Envelope` smallint(5) unsigned default NULL,
+  `per_Envelope` mediumint(9) default NULL,
   `per_DateLastEdited` datetime default NULL,
   `per_DateEntered` datetime NOT NULL,
   `per_EnteredBy` smallint(5)  NOT NULL default '0',
@@ -615,6 +615,7 @@ CREATE TABLE `person_per` (
   INDEX `idx_per_fmr_ID` (`per_fmr_ID`),
   INDEX `idx_per_grd_ID` (`per_grd_ID`),
   INDEX `idx_per_ExternalID` (`per_ExternalID`),
+  INDEX `idx_per_Envelope` (`per_Envelope`),
   KEY `person_per_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=2 ;
 
