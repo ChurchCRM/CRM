@@ -6,13 +6,11 @@ const translations = {
     pt_BR: {
         settingsSaved: 'Configurações salvas',
         loginTitle: "Entre na sua conta",
-        passwordRequired: 'Alteração de senha necessária',
         churchSaved: 'Informações da igreja salvas com sucesso',
     },
     pt_PT: {
         settingsSaved: 'Definições guardadas',
         loginTitle: "Iniciar sessão na sua conta",
-        passwordRequired: 'Alteração de palavra-passe necessária',
         churchSaved: 'Informações da igreja guardadas com sucesso',
     },
 };
@@ -31,13 +29,17 @@ describe(`Real Portuguese installation (${locale})`, () => {
             'db.name',
             'db.user',
             'db.password',
-            'admin.new.password',
         ]);
     });
 
     it('installs and completes first-run setup in Portuguese', () => {
-        const newPassword =
-            Cypress.testEnv('admin.new.password') || 'AdminP@ss1234!';
+        // The Owner the wizard creates; the only account on the new install.
+        const owner = {
+            firstName: 'Test',
+            lastName: 'Owner',
+            email: 'owner@testchurch.org',
+            password: 'OwnerP@ss1234!',
+        };
 
         cy.intercept('POST', '**/setup/Language').as('setupLanguage');
         cy.intercept('POST', /\/setup\/?$/).as('setupPost');
@@ -69,6 +71,12 @@ describe(`Real Portuguese installation (${locale})`, () => {
         cy.get('#DB_PASSWORD').clear()
             .type(Cypress.testEnv('db.password') || 'changeme', { log: false });
 
+        cy.get('#OWNER_FIRST_NAME').clear().type(owner.firstName);
+        cy.get('#OWNER_LAST_NAME').clear().type(owner.lastName);
+        cy.get('#OWNER_EMAIL').clear().type(owner.email);
+        cy.get('#OWNER_PASSWORD').clear().type(owner.password, { log: false });
+        cy.get('#OWNER_PASSWORD_CONFIRM').clear().type(owner.password, { log: false });
+
         // Real installation
         cy.get('#submit-setup').should('be.enabled').click();
 
@@ -86,18 +94,10 @@ describe(`Real Portuguese installation (${locale})`, () => {
         cy.contains('.login-form-title', expected.loginTitle)
             .should('be.visible');
 
-        cy.get('input[name=User]').type('admin');
-        cy.get('input[name=Password]').type('changeme{enter}', { log: false });
-
-        // Required password change
-        cy.location('pathname').should('match', /\/account\/password$/);
-        cy.contains('.login-card', expected.passwordRequired)
-            .should('be.visible');
-
-        cy.get('#OldPassword').type('changeme', { log: false });
-        cy.get('#NewPassword1').type(newPassword, { log: false });
-        cy.get('#NewPassword2').type(newPassword, { log: false });
-        cy.get('#passwordChangeForm button[type=submit]').click();
+        // The Owner signs in with the password they chose in the wizard:
+        // no default account, and no forced password change.
+        cy.get('input[name=User]').type(owner.email);
+        cy.get('input[name=Password]').type(`${owner.password}{enter}`, { log: false });
 
         cy.location('pathname').should('match', /\/admin\/setup$/);
         cy.get('#setupLanguage').should('have.value', locale);

@@ -11,6 +11,7 @@ use ChurchCRM\Plugins\ExternalBackup\ExternalBackupPlugin;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
+use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\Propel;
@@ -42,7 +43,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
      * @OA\Delete(
      *     path="/api/database/reset",
      *     summary="Drop all database tables and views, clear uploaded images, and destroy the session (Admin role required)",
-     *     description="This operation is irreversible. After reset the session is destroyed and default credentials (admin/changeme) apply.",
+     *     description="This operation is irreversible. After reset the session is destroyed; the admin who ran the reset keeps their account and signs back in as the Owner.",
      *     tags={"Admin"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Response(response=200, description="Database reset completed",
@@ -50,8 +51,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="success", type="boolean"),
      *             @OA\Property(property="msg", type="string"),
      *             @OA\Property(property="dropped", type="integer"),
-     *             @OA\Property(property="defaultUsername", type="string"),
-     *             @OA\Property(property="defaultPassword", type="string")
+     *             @OA\Property(property="signInUserName", type="string")
      *         )
      *     ),
      *     @OA\Response(response=403, description="Admin role required"),
@@ -211,6 +211,22 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
         $logger->info('Database reset started');
 
+        // The admin who resets keeps their account: hand it to the bootstrap that
+        // reinstalls the schema, so they sign back in as the Owner with the password
+        // they already have. There are no default credentials after a reset.
+        $currentUser = AuthenticationManager::getCurrentUser();
+        $signInUserName = $currentUser?->getUserName();
+        if ($currentUser !== null) {
+            $person = $currentUser->getPerson();
+            SetupOwner::store([
+                'firstName'    => $person?->getFirstName() ?? '',
+                'lastName'     => $person?->getLastName() ?? '',
+                'email'        => $person?->getEmail() ?? '',
+                'userName'     => $currentUser->getUserName(),
+                'passwordHash' => $currentUser->getPassword(),
+            ]);
+        }
+
         try {
             $droppedCount = SchemaRebuildLock::run(function () use ($connection, $logger): int {
                 $installSource = TelemetryService::installSource();
@@ -342,9 +358,8 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                     'success' => true,
                     'msg' => gettext('The database has been cleared.'),
                     'dropped' => $droppedCount,
-                    // Provide default credentials for post-reset login (matches other UI flows)
-                    'defaultUsername' => 'admin',
-                    'defaultPassword' => 'changeme'
+                    // The admin who reset signs back in with their own account
+                    'signInUserName' => $signInUserName
                 ]
             );
         } catch (\Throwable $e) {

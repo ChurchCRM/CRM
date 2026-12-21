@@ -559,7 +559,14 @@ window.moment = moment;
     "DB_PASSWORD",
     "URL",
     "ROOT_PATH",
+    "OWNER_FIRST_NAME",
+    "OWNER_EMAIL",
+    "OWNER_PASSWORD",
+    "OWNER_PASSWORD_CONFIRM",
   ];
+  // Passwords never ride along on the language reload: the server drops them from
+  // the re-rendered form, the same as the database password.
+  const PASSWORD_FIELDS = ["DB_PASSWORD", "OWNER_PASSWORD", "OWNER_PASSWORD_CONFIRM"];
   const installButton = document.getElementById("submit-setup");
   const installLabel = installButton?.textContent.trim();
 
@@ -754,17 +761,23 @@ window.moment = moment;
     if (!form) return;
 
     document.getElementById("LOCALE").addEventListener("change", () => {
-      const password = document.getElementById("DB_PASSWORD");
-      password.disabled = true;
+      const passwords = PASSWORD_FIELDS.map((id) => document.getElementById(id));
+      for (const field of passwords) {
+        field.disabled = true;
+      }
       try {
         form.submit();
       } finally {
-        password.disabled = false;
+        for (const field of passwords) {
+          field.disabled = false;
+        }
       }
     });
 
     window.addEventListener("pageshow", () => {
-      document.getElementById("DB_PASSWORD").disabled = false;
+      for (const id of PASSWORD_FIELDS) {
+        document.getElementById(id).disabled = false;
+      }
     });
 
     for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {
@@ -797,6 +810,10 @@ window.moment = moment;
       const invalid = SETUP_VALUE_FIELDS.filter((id) => !document.getElementById(id).checkValidity());
       if (invalid.length > 0) {
         showFieldErrors(Object.fromEntries(invalid.map((id) => [id, fieldMessages[id]])));
+        return;
+      }
+      if (document.getElementById("OWNER_PASSWORD").value !== document.getElementById("OWNER_PASSWORD_CONFIRM").value) {
+        showFieldErrors({ OWNER_PASSWORD_CONFIRM: fieldMessages.OWNER_PASSWORD_CONFIRM });
         return;
       }
       const failed = Object.values(state.prerequisites).filter(({ status }) => status !== true && status !== "warning");

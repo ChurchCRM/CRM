@@ -5,6 +5,7 @@ use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\URLValidator;
@@ -33,7 +34,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         $view = ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? ''];
         if ($renderPage === 'setup-steps.php') {
             $formValues = (array) $request->getParsedBody();
-            unset($formValues['DB_PASSWORD']);
+            unset($formValues['DB_PASSWORD'], $formValues['OWNER_PASSWORD'], $formValues['OWNER_PASSWORD_CONFIRM']);
             $view['formValues'] = $formValues;
             $view['locales'] = setup_locale_catalog();
             $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
@@ -132,6 +133,10 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             'DB_PASSWORD'    => [fn ($v): bool => is_valid_db_password($v), $messages['DB_PASSWORD']],
             'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), $messages['URL']],
             'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), $messages['ROOT_PATH']],
+            'OWNER_FIRST_NAME' => [fn ($v): bool => mb_trim($v) !== '', $messages['OWNER_FIRST_NAME']],
+            'OWNER_EMAIL'      => [fn ($v): bool => is_valid_owner_email($v), $messages['OWNER_EMAIL']],
+            'OWNER_PASSWORD'   => [fn ($v): bool => strlen($v) >= 8, $messages['OWNER_PASSWORD']],
+            'OWNER_PASSWORD_CONFIRM' => [fn ($v): bool => $v === ($setupData['OWNER_PASSWORD'] ?? null), $messages['OWNER_PASSWORD_CONFIRM']],
         ];
         $checks['LOCALE'] = [fn (): bool => $localeIsSupported, gettext('Select a language.')];
         $setupData['LOCALE'] = $locale;
@@ -184,6 +189,28 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         }
 
         $databaseWarning = DatabaseVersionService::getSecurityRiskMessage($connection['version']);
+
+        // Hand the Owner's details to the bootstrap that installs the schema, before
+        // Config.php exists: if this save fails, setup stays unlocked and nothing is
+        // half-installed. The password is stored only as a bcrypt hash, and the
+        // bootstrap deletes the file once the account exists.
+        $ownerStored = SetupOwner::store([
+            'firstName'    => mb_trim($setupData['OWNER_FIRST_NAME']),
+            'lastName'     => mb_trim((string) ($setupData['OWNER_LAST_NAME'] ?? '')),
+            'email'        => mb_trim($setupData['OWNER_EMAIL']),
+            'userName'     => mb_trim($setupData['OWNER_EMAIL']),
+            'passwordHash' => password_hash($setupData['OWNER_PASSWORD'], PASSWORD_DEFAULT),
+        ]);
+        if (!$ownerStored) {
+            TelemetryService::captureInstallFailure('config_not_writable', $connection['version']);
+
+            return SlimUtils::renderJSON($response, [
+                'valid'   => true,
+                'correct' => false,
+                'reason'  => 'config_not_writable',
+                'message' => gettext('ChurchCRM could not save your account details. Ask your web host to make the Include folder writable.'),
+            ]);
+        }
 
         $template = file_get_contents($docRoot . '/Include/Config.php.example');
         $template = strtr($template, [
@@ -367,7 +394,17 @@ function setup_field_messages(): array
         'DB_PASSWORD'    => gettext('Enter the password for the database user.'),
         'URL'            => gettext('Enter the web address, starting with http:// or https://.') . ' ' . gettext('It must end with /.'),
         'ROOT_PATH'      => gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.'),
+        'OWNER_FIRST_NAME' => gettext('Enter your first name.'),
+        'OWNER_EMAIL'      => gettext('Enter your email address. You will sign in with it.'),
+        'OWNER_PASSWORD'   => gettext('Choose a password of at least 8 characters.'),
+        'OWNER_PASSWORD_CONFIRM' => gettext('Enter the same password again.'),
     ];
+}
+
+// The Owner signs in with their email address, so it also has to fit the user name column.
+function is_valid_owner_email($value)
+{
+    return strlen($value) <= 50 && filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
 }
 
 function sanitize_db_field($value)

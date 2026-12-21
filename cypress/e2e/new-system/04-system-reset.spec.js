@@ -11,45 +11,30 @@
  * After reset:
  * - All database tables are recreated
  * - Config.php persists (no setup wizard)
- * - System starts fresh with admin/changeme credentials
+ * - The admin who ran the reset keeps their account and signs back in as the
+ *   Owner with the password they already had; there are no default credentials
  */
 
 describe('04 - System Reset', () => {
-    // Default admin credentials
-    const adminCredentials = {
-        username: 'admin',
-        password: 'changeme'
+    // The Owner created by the wizard in spec 01. A reset keeps this account:
+    // the admin who resets signs back in with the same password, as the Owner.
+    const ownerCredentials = {
+        username: 'owner@testchurch.org',
+        password: 'OwnerP@ss1234!'
     };
 
-    // Helper to manually login, handling forced password-change redirect after a DB reset
+    // Helper to manually login as the Owner
     const manualLogin = () => {
         cy.clearCookies();
         cy.clearLocalStorage();
-        // Admin password is 'changeme'. After a DB reset NeedPasswordChange=true,
-        // which forces a redirect to /account/password on first login.
-        const password = adminCredentials.password;
+        const password = ownerCredentials.password;
         cy.visit('/login');
-        cy.get('input[name=User]', { timeout: 15000 }).type(adminCredentials.username);
-        cy.get('input[name=Password]').type(password);
+        cy.get('input[name=User]', { timeout: 15000 }).type(ownerCredentials.username);
+        cy.get('input[name=Password]').type(password, { log: false });
         cy.get('input[name=Password]').type('{enter}');
-        // Signed in: the forced password change, or a page with the user menu
-        // (the dashboard or Set Up Your Data).
-        cy.get('#OldPassword, a[href$="/session/end"]', { timeout: 30000 }).should('exist');
+        // Signed in: a page with the user menu (the dashboard or Set Up Your Data).
+        cy.get('a[href$="/session/end"]', { timeout: 30000 }).should('exist');
         cy.get('#UserBox, #PasswordBox').should('not.exist');
-
-        // After a DB reset the admin has NeedPasswordChange=true; complete the forced form if needed.
-        // The forced form uses button[type=submit] (login-box layout, not card layout).
-        cy.url().then((url) => {
-            if (url.includes('/account/password')) {
-                cy.get('#OldPassword').type(password);
-                cy.get('#NewPassword1').type('Cypress@01!');
-                cy.get('#NewPassword2').type('Cypress@01!');
-                cy.get('button[type=submit]').click();
-                // With no church name yet, the admin lands on the Setup Dashboard; Set Up Your Church opens church-info.
-                cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
-                cy.visit('/admin/system/church-info');
-            }
-        });
 
         // After a DB reset sChurchName is empty; fill in the minimum required fields so the
         // middleware stops redirecting and subsequent test navigation works normally.
@@ -127,8 +112,7 @@ describe('04 - System Reset', () => {
                 expect(response.status).to.equal(200);
                 expect(response.body).to.have.property('success', true);
                 expect(response.body).to.have.property('msg');
-                expect(response.body).to.have.property('defaultUsername', 'admin');
-                expect(response.body).to.have.property('defaultPassword', 'changeme');
+                expect(response.body).to.have.property('signInUserName', ownerCredentials.username);
 
                 cy.log('Database reset successful');
             });
