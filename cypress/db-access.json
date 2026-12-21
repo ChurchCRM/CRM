@@ -45,6 +45,10 @@
             "kind": "schema",
             "reason": "Member sign-in schema spec (#10463): the person-keyed tables, their foreign keys, ON DELETE rules and unique token hashes, and how the application reads a stored grant it would never write, have no HTTP surface."
         },
+        "cypress/e2e/api/private/admin/private.admin.staff-passkeys-schema.spec.js": {
+            "kind": "schema",
+            "reason": "Staff passkey schema: user_passkey_upk columns, the unique credential hash, and the foreign key to user_usr with ON DELETE CASCADE have no HTTP surface."
+        },
         "cypress/e2e/api/private/finance/finance-pledge-deposit-guard.spec.js": {
             "kind": "fixture",
             "reason": "Puts a legacy pledge row on a deposit, a state only API calls made before the guard could write, to prove deposits ignore it."

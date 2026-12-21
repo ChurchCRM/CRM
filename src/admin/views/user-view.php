@@ -146,6 +146,31 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 
+<?php if ($canAdminister && (!empty($staffPasskeysEnabled) || !empty($staffPasskeys))): ?>
+<div class="card mb-3" id="admin-staff-passkeys" data-csrf-token="<?= InputUtils::escapeAttribute($csrfToken) ?>" data-cy="admin-staff-passkeys">
+    <div class="card-header">
+        <h3 class="card-title mb-0"><?= gettext('Passkeys') ?></h3>
+    </div>
+    <div class="card-body">
+        <?php if ($staffPasskeys === []): ?>
+            <p class="text-secondary mb-0" id="admin-staff-passkeys-empty"><?= gettext('No passkeys yet.') ?></p>
+        <?php else: ?>
+            <ul class="list-group">
+                <?php foreach ($staffPasskeys as $passkey): ?>
+                    <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2" data-staff-passkey-row>
+                        <span>
+                            <span class="fw-semibold"><?= InputUtils::escapeHTML($passkey['label'] !== '' ? $passkey['label'] : gettext('Passkey')) ?></span>
+                            <span class="text-secondary small d-block"><?= InputUtils::escapeHTML($passkey['addedAt']) ?></span>
+                        </span>
+                        <button type="button" class="btn btn-outline-danger btn-sm js-remove-staff-passkey" data-user_id="<?= $viewedUserId ?>" data-passkey_id="<?= (int) $passkey['id'] ?>" data-cy="admin-staff-passkey-remove"><?= gettext('Remove') ?></button>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </div>
+</div>
+<?php endif; ?>
+
 <?php if ($loginAsPersonHistory !== null && $canAdminister): ?>
     <?php include SystemURLs::getDocumentRoot() . '/people/views/partials/login-as-person-history.php'; ?>
 <?php endif; ?>

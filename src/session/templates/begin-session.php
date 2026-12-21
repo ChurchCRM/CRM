@@ -62,6 +62,7 @@ if (isset($_GET['Timeout'])) {
             class="form-control"
             placeholder="<?= htmlspecialchars(gettext('Enter your username or email'), ENT_QUOTES, 'UTF-8') ?>"
             value="<?= htmlspecialchars($prefilledUserName) ?>"
+            autocomplete="<?= !empty($staffPasskeys) ? 'username webauthn' : 'username' ?>"
             required
             autofocus
           >
@@ -88,6 +89,25 @@ if (isset($_GET['Timeout'])) {
 
         <button type="submit" class="btn-sign-in"><?= gettext('Sign in') ?></button>
       </form>
+
+      <?php if (!empty($staffPasskeys)): ?>
+      <div id="staffPasskeySignIn" data-passkey-sign-in<?= empty($staffPasskeyAutofill) ? ' data-no-autofill' : '' ?> data-options-url="<?= InputUtils::escapeAttribute($sRootPath . '/session/passkey/options') ?>" data-msg-unused="<?= InputUtils::escapeAttribute(gettext('No passkey was used. Try again, or sign in with your username and password.')) ?>" data-msg-unavailable="<?= InputUtils::escapeAttribute(gettext('Passkeys cannot be used here.')) ?>" hidden>
+        <p class="login-or" aria-hidden="true"><span><?= gettext('or') ?></span></p>
+        <button type="button" class="btn-passkey" id="staffPasskeySignInButton">
+          <i class="fa-solid fa-key" aria-hidden="true"></i>
+          <span><?= gettext('Sign in with a passkey') ?></span>
+        </button>
+        <p class="login-passkey-error" id="staffPasskeyError" data-passkey-error role="alert"></p>
+      </div>
+      <form id="staffPasskeyForm" method="post" action="<?= InputUtils::escapeAttribute($sRootPath . '/session/passkey') ?>" hidden>
+        <input type="hidden" name="credentialId">
+        <input type="hidden" name="clientDataJSON">
+        <input type="hidden" name="authenticatorData">
+        <input type="hidden" name="signature">
+        <input type="hidden" name="userHandle">
+      </form>
+      <script src="<?= SystemURLs::assetVersioned('/skin/v2/staff-passkeys.min.js') ?>"></script>
+      <?php endif; ?>
 
       <?php require __DIR__ . '/partials/church-contact.php'; ?>
 

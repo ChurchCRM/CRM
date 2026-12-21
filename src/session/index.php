@@ -6,6 +6,10 @@ use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\StaffSignInPage;
 use ChurchCRM\Authentication\Requests\LocalTwoFactorTokenRequest;
+use ChurchCRM\Authentication\WebAuthn\PasskeyCodec;
+use ChurchCRM\Authentication\WebAuthn\StaffPasskeySite;
+use ChurchCRM\Portal\Auth\PasskeySignInOutcome;
+use ChurchCRM\Service\StaffPasskeyService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Auth\PortalSessionStore;
@@ -46,6 +50,8 @@ $app->get('/dashboard', function (Request $request, Response $response): Respons
 });
 $app->get('/two-factor', 'processTwoFactorGet');
 $app->post('/two-factor', 'processTwoFactorPost');
+$app->post('/passkey/options', 'staffPasskeyOptions');
+$app->post('/passkey', 'staffPasskeySignIn');
 
 /**
  * Doors the install offers a signed-out visitor. Staff is always one of them.
@@ -106,6 +112,45 @@ function sessionLanding(Request $request, Response $response): Response
     $renderer = new PhpRenderer(SystemURLs::getDocumentRoot() . '/session/templates/');
 
     return $renderer->render($response, 'landing.php', ['doors' => $doors]);
+}
+
+function staffPasskeyOptions(Request $request, Response $response): Response
+{
+    if (!StaffPasskeySite::isAvailable($request)) {
+        return SlimUtils::renderJSON($response, ['message' => gettext('Passkeys cannot be used here.')], 404);
+    }
+
+    return SlimUtils::renderJSON($response, ['publicKey' => (new StaffPasskeyService())->signInOptions()]);
+}
+
+function staffPasskeySignIn(Request $request, Response $response): Response
+{
+    if (!StaffPasskeySite::isAvailable($request)) {
+        return StaffSignInPage::render($response, StaffSignInPage::pageArgs($request, gettext('Passkeys cannot be used here.')));
+    }
+
+    $body = (array) $request->getParsedBody();
+    $binary = static fn (string $name): string => (string) PasskeyCodec::fromBase64Url((string) ($body[$name] ?? ''));
+    $service = new StaffPasskeyService();
+    $outcome = $service->signIn(
+        $binary('credentialId'),
+        $binary('clientDataJSON'),
+        $binary('authenticatorData'),
+        $binary('signature'),
+        $binary('userHandle'),
+    );
+    $user = $service->signedInUser();
+    if ($outcome === PasskeySignInOutcome::SIGNED_IN && $user !== null) {
+        AuthenticationManager::establishVerifiedStaffSession($user);
+
+        return $response;
+    }
+
+    $message = $outcome === PasskeySignInOutcome::EXPIRED
+        ? gettext('That took too long. Please try again.')
+        : gettext('That passkey could not be used. Sign in with your username and password.');
+
+    return StaffSignInPage::render($response, StaffSignInPage::pageArgs($request, $message));
 }
 
 function processTwoFactorGet(Request $request, Response $response, array $args): Response

@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonDeviceQuery;
 use ChurchCRM\model\ChurchCRM\PersonPasskeyQuery;
+use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
@@ -77,7 +78,8 @@ final class PersonSignInService
                 ->endAllSessions()
                 ->save($connection);
             $devicesRemoved = PersonDeviceQuery::create()->filterByPersonId($personId)->delete($connection);
-            $passkeysRemoved = PersonPasskeyQuery::create()->filterByPersonId($personId)->delete($connection);
+            $passkeysRemoved = PersonPasskeyQuery::create()->filterByPersonId($personId)->delete($connection)
+                + UserPasskeyQuery::create()->filterByUserId($personId)->delete($connection);
             $connection->commit();
         } catch (Throwable $e) {
             $connection->rollBack();

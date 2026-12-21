@@ -8,6 +8,7 @@ use ChurchCRM\Emails\users\ResetPasswordEmail;
 use ChurchCRM\Emails\users\UnlockedEmail;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
 use ChurchCRM\Service\PersonSignInService;
+use ChurchCRM\Service\StaffPasskeyService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
@@ -217,6 +218,46 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
      *     @OA\Response(response=403, description="Admin role required")
      * )
      */
+    /**
+     * @OA\Get(
+     *     path="/api/user/{userId}/passkeys",
+     *     summary="List a user's staff passkeys (Admin role required)",
+     *     tags={"Admin"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="userId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="The user's staff passkeys")
+     * )
+     */
+    $group->get('/passkeys', function (Request $request, Response $response, array $args): Response {
+        $user = $request->getAttribute('user');
+
+        return SlimUtils::renderJSON($response, [
+            'passkeys' => (new StaffPasskeyService())->listForUser((int) $user->getId()),
+        ]);
+    });
+
+    /**
+     * @OA\Delete(
+     *     path="/api/user/{userId}/passkeys/{passkeyId}",
+     *     summary="Remove one staff passkey from a user (Admin role required)",
+     *     tags={"Admin"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="userId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="passkeyId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Passkey removed"),
+     *     @OA\Response(response=404, description="That passkey is not on this account")
+     * )
+     */
+    $group->delete('/passkeys/{passkeyId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
+        $user = $request->getAttribute('user');
+        $actor = AuthenticationManager::getCurrentUser();
+        if (!(new StaffPasskeyService())->remove((int) $user->getId(), (int) $args['passkeyId'], $actor)) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'message' => gettext('That passkey is not on this account.')], 404);
+        }
+
+        return SlimUtils::renderSuccessJSON($response);
+    })->add(new CSRFMiddleware());
+
     $group->get('/permissions', function (Request $request, Response $response, array $args): Response {
         $user = $request->getAttribute('user');
 

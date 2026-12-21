@@ -308,6 +308,54 @@ a.btn-sign-in:hover {
   text-decoration: none;
 }
 
+.login-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  color: var(--tblr-secondary);
+  font-size: 0.85rem;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1 1 auto;
+    border-block-start: 1px solid var(--tblr-border-color);
+  }
+}
+
+.btn-passkey {
+  width: 100%;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background: transparent;
+  color: var(--tblr-body-color);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  &:hover {
+    background: var(--tblr-bg-surface-secondary);
+    color: var(--tblr-body-color);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.login-passkey-error:not(:empty) {
+  color: var(--tblr-danger);
+  margin-bottom: 12px;
+}
+
 .btn-sign-in {
   width: 100%;
   padding: 14px 16px;

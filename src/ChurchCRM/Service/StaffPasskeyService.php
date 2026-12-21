@@ -1,0 +1,427 @@
+<?php
+
+namespace ChurchCRM\Service;
+
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
+use ChurchCRM\Authentication\SignInThrottle;
+use ChurchCRM\Authentication\WebAuthn\PasskeyChallengeStore;
+use ChurchCRM\Authentication\WebAuthn\PasskeyCodec;
+use ChurchCRM\Authentication\WebAuthn\StaffPasskeySite;
+use ChurchCRM\Authentication\WebAuthn\WebAuthnClient;
+use ChurchCRM\Emails\users\StaffPasskeyChangedEmail;
+use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserPasskey;
+use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Portal\Auth\PasskeySignInOutcome;
+use ChurchCRM\Utils\DateTimeUtils;
+use ChurchCRM\Utils\LoggerUtils;
+use DateTimeImmutable;
+use DateTimeInterface;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Psr\Http\Message\ServerRequestInterface;
+use Throwable;
+
+/**
+ * Passkeys for staff and administrator accounts.
+ *
+ * A verified passkey (user verification required) completes sign-in without
+ * the authenticator-app step. It does not turn two-factor authentication off,
+ * and it does not satisfy bRequire2FA or a per-user authenticator requirement.
+ * Those still mean the account must enroll an authenticator app. Username
+ * and password keep working, and still ask for that app when one is enrolled.
+ *
+ * Credentials live in user_passkey_upk, never in person_passkey_ppk, so a
+ * Member Portal passkey cannot open a staff session.
+ */
+final class StaffPasskeyService
+{
+    public const RECENT_SIGN_IN_MINUTES = 15;
+    public const BUCKET_FAILURES_IP = 'staff-passkey.ip';
+    public const SESSION_SIGNED_IN_AT = 'staffSignedInAt';
+    public const SESSION_SIGNED_IN_USER = 'staffSignedInUserId';
+
+    private const SESSION_KEY = 'StaffPasskeyChallenge';
+    private const CONFIRMED_UNTIL = 'staffPasskeyConfirmedUntil';
+    private const CONFIRMED_USER = 'staffPasskeyConfirmedUserId';
+    private const FAILURES_PER_IP_PER_HOUR = 20;
+    private const HOUR = 3600;
+    private const DB_TIME = 'Y-m-d H:i:s';
+
+    private ?User $signedInUser = null;
+
+    /**
+     * A passkey never stands in for authenticator-app enrollment.
+     * Password sign-in still requires the app when one is enrolled, and a
+     * mandate whose grace has ended still sends the user to set the app up.
+     */
+    public static function satisfiesAuthenticatorRequirement(): bool
+    {
+        return false;
+    }
+
+    public static function rememberSignIn(User $user): void
+    {
+        $_SESSION[self::SESSION_SIGNED_IN_AT] = time();
+        $_SESSION[self::SESSION_SIGNED_IN_USER] = (int) $user->getId();
+    }
+
+    public function hasRecentSignIn(User $user): bool
+    {
+        $at = $_SESSION[self::SESSION_SIGNED_IN_AT] ?? 0;
+        $id = $_SESSION[self::SESSION_SIGNED_IN_USER] ?? null;
+
+        return (int) $id === (int) $user->getId()
+            && is_int($at)
+            && $at >= time() - self::RECENT_SIGN_IN_MINUTES * 60;
+    }
+
+    /** Why this user may not add or remove a passkey, or null when the password step is the only thing left. */
+    public function managementBlock(User $user): ?string
+    {
+        if (LocalAuthentication::forcedStepPath($user) === LocalAuthentication::STAFF_PASSWORD_PATH) {
+            return gettext('Set a new password before managing passkeys.');
+        }
+
+        return null;
+    }
+
+    public function needsStepUp(User $user): bool
+    {
+        return !$this->hasRecentSignIn($user) && !$this->hasFreshPasswordConfirmation($user);
+    }
+
+    public function addBlock(ServerRequestInterface $request, User $user): ?string
+    {
+        $management = $this->managementBlock($user);
+        if ($management !== null) {
+            return $management;
+        }
+        if (!StaffPasskeySite::isTurnedOn()) {
+            return gettext('Passkeys are turned off.');
+        }
+        $site = StaffPasskeySite::requestProblem($request);
+        if ($site !== null) {
+            return $site;
+        }
+        if ($this->needsStepUp($user)) {
+            return gettext('Enter your password to add or remove a passkey.');
+        }
+
+        return null;
+    }
+
+    public function removeBlock(User $user): ?string
+    {
+        $management = $this->managementBlock($user);
+        if ($management !== null) {
+            return $management;
+        }
+        if ($this->needsStepUp($user)) {
+            return gettext('Enter your password to add or remove a passkey.');
+        }
+
+        return null;
+    }
+
+    /** Remembers a correct password for the recent-sign-in window. A wrong one counts as a failed sign-in. */
+    public function confirmPassword(User $user, string $password): ?string
+    {
+        $management = $this->managementBlock($user);
+        if ($management !== null) {
+            return $management;
+        }
+        if ($password === '' || SignInThrottle::isIpThrottled() || $user->isLocked() || !$user->isPasswordValid($password)) {
+            if ($password !== '' && !SignInThrottle::isIpThrottled() && !$user->isLocked()) {
+                SignInThrottle::recordFailure($user);
+            }
+            LoggerUtils::getAuthLogger()->warning('Staff passkey change refused: password did not match', ['username' => $user->getUserName()]);
+
+            return gettext('That password did not match.');
+        }
+
+        $_SESSION[self::CONFIRMED_UNTIL] = time() + self::RECENT_SIGN_IN_MINUTES * 60;
+        $_SESSION[self::CONFIRMED_USER] = (int) $user->getId();
+
+        return null;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function addOptions(User $user): array
+    {
+        $userId = (int) $user->getId();
+        $userHandle = null;
+        $exclude = [];
+        foreach (UserPasskeyQuery::create()->filterByUserId($userId)->find() as $passkey) {
+            $userHandle ??= PasskeyCodec::fromBase64Url((string) $passkey->getUserHandle());
+            $credentialId = PasskeyCodec::fromBase64Url((string) $passkey->getCredentialId());
+            if ($credentialId !== null) {
+                $exclude[] = $credentialId;
+            }
+        }
+        $userHandle ??= random_bytes(32);
+
+        $name = trim((string) $user->getUserName());
+        $created = WebAuthnClient::creationOptions($userHandle, $name !== '' ? $name : $user->getFullName(), $user->getFullName(), $exclude);
+        $this->challenges()->rememberAdd($userId, $created['challenge'], $userHandle);
+
+        return $created['publicKey'];
+    }
+
+    /**
+     * @param list<string> $transports
+     */
+    public function add(User $user, string $clientDataJson, string $attestationObject, array $transports, string $userAgent): ?string
+    {
+        $userId = (int) $user->getId();
+        $challenge = $this->challenges()->takeAdd($userId);
+        if ($challenge === null) {
+            return gettext('That took too long. Please try again.');
+        }
+
+        try {
+            $created = WebAuthnClient::processCreate($clientDataJson, $attestationObject, $challenge['challenge']);
+        } catch (Throwable $e) {
+            LoggerUtils::getAuthLogger()->info('A staff passkey could not be added', ['userId' => $userId, 'exception' => $e->getMessage()]);
+
+            return gettext('The passkey could not be added. Please try again.');
+        }
+
+        $credentialId = (string) $created->credentialId;
+        $credentialHash = hash('sha256', $credentialId);
+        if (UserPasskeyQuery::create()->filterByCredentialHash($credentialHash)->exists()) {
+            return gettext('This passkey is already on record.');
+        }
+
+        $now = self::now();
+        $label = RememberedDeviceService::labelFor($userAgent);
+        $knownTransports = WebAuthnClient::knownTransports($transports);
+        (new UserPasskey())
+            ->setUserId($userId)
+            ->setCredentialId(PasskeyCodec::toBase64Url($credentialId))
+            ->setCredentialHash($credentialHash)
+            ->setPublicKey((string) $created->credentialPublicKey)
+            ->setSignCount((string) ($created->signatureCounter ?? 0))
+            ->setUserHandle(PasskeyCodec::toBase64Url($challenge['userHandle'] ?? ''))
+            ->setTransports($knownTransports === [] ? null : implode(',', $knownTransports))
+            ->setLabel($label)
+            ->setCreatedAt($now)
+            ->save();
+
+        $user->createTimeLineNote('passkey-added', $label);
+        $this->sendNotice($user, 'added', $label, $now);
+        LoggerUtils::getAuthLogger()->info('Staff passkey added', ['userId' => $userId, 'label' => $label]);
+
+        return null;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function signInOptions(): array
+    {
+        $options = WebAuthnClient::requestOptions();
+        $this->challenges()->rememberSignIn($options['challenge']);
+
+        return $options['publicKey'];
+    }
+
+    /**
+     * Verifies a staff passkey and, when it belongs to an account that may
+     * sign in, opens that session. User verification was required, so the
+     * authenticator-app step is not asked for. A Member Portal credential is
+     * not in this table, and fails the same way an unknown key does.
+     */
+    public function signIn(
+        string $credentialId,
+        string $clientDataJson,
+        string $authenticatorData,
+        string $signature,
+        string $userHandle,
+    ): PasskeySignInOutcome {
+        $ipKey = RateLimiter::clientIpKey();
+        $failures = new RateLimiter(self::BUCKET_FAILURES_IP, self::FAILURES_PER_IP_PER_HOUR, self::HOUR);
+        if ($failures->tooManyAttempts($ipKey)) {
+            $this->auditThrottled($ipKey);
+
+            return PasskeySignInOutcome::FAILED;
+        }
+
+        $challenge = $this->challenges()->takeSignIn($clientDataJson);
+        if ($challenge === null) {
+            return PasskeySignInOutcome::EXPIRED;
+        }
+
+        $passkey = $credentialId === '' ? null : UserPasskeyQuery::create()->findOneByCredentialHash(hash('sha256', $credentialId));
+        if (!$passkey instanceof UserPasskey) {
+            $failures->hit($ipKey);
+            LoggerUtils::getAuthLogger()->info('Staff passkey sign-in refused: unknown credential');
+
+            return PasskeySignInOutcome::FAILED;
+        }
+
+        $user = UserQuery::create()->findPk((int) $passkey->getUserId());
+        if (!$user instanceof User) {
+            $failures->hit($ipKey);
+            LoggerUtils::getAuthLogger()->info('Staff passkey sign-in refused: account is gone', ['passkeyId' => $passkey->getId()]);
+
+            return PasskeySignInOutcome::FAILED;
+        }
+
+        $previous = (int) $passkey->getSignCount();
+        try {
+            if (!WebAuthnClient::userHandleMatches((string) $passkey->getUserHandle(), $userHandle)) {
+                throw new \RuntimeException('user handle did not match');
+            }
+            $counter = WebAuthnClient::verifiedSignCount(
+                $clientDataJson,
+                $authenticatorData,
+                $signature,
+                (string) $passkey->getPublicKey(),
+                $challenge,
+                $previous
+            );
+        } catch (Throwable $e) {
+            $failures->hit($ipKey);
+            LoggerUtils::getAuthLogger()->info('A staff passkey assertion was not accepted', [
+                'userId' => (int) $user->getId(),
+                'passkeyId' => $passkey->getId(),
+                'exception' => $e->getMessage(),
+            ]);
+
+            return PasskeySignInOutcome::FAILED;
+        }
+
+        if ($user->isLocked() || $user->getSignInBlockedReason() !== null) {
+            $failures->hit($ipKey);
+            LoggerUtils::getAuthLogger()->warning('Staff passkey sign-in refused: account cannot sign in', [
+                'username' => $user->getUserName(),
+                'locked' => $user->isLocked(),
+                'reason' => $user->getSignInBlockedReason(),
+            ]);
+
+            return PasskeySignInOutcome::FAILED;
+        }
+
+        if ($counter !== 0 && UserPasskeyQuery::create()
+            ->filterById($passkey->getId())
+            ->filterBySignCount($previous)
+            ->update(['SignCount' => $counter]) !== 1) {
+            $failures->hit($ipKey);
+            LoggerUtils::getAuthLogger()->info('Staff passkey sign-in refused: sign count was already used', ['passkeyId' => $passkey->getId()]);
+
+            return PasskeySignInOutcome::FAILED;
+        }
+
+        UserPasskeyQuery::create()->filterById($passkey->getId())->update(['LastUsedAt' => self::now()->format(self::DB_TIME)]);
+        $this->signedInUser = $user;
+
+        return PasskeySignInOutcome::SIGNED_IN;
+    }
+
+    public function signedInUser(): ?User
+    {
+        return $this->signedInUser;
+    }
+
+    /**
+     * @return list<array{id: int, label: string, addedAt: string, lastUsedAt: string}>
+     */
+    public function listForUser(int $userId): array
+    {
+        $rows = [];
+        $passkeys = UserPasskeyQuery::create()
+            ->filterByUserId($userId)
+            ->orderByCreatedAt(Criteria::DESC)
+            ->orderById(Criteria::DESC)
+            ->find();
+        foreach ($passkeys as $passkey) {
+            $rows[] = [
+                'id' => (int) $passkey->getId(),
+                'label' => (string) ($passkey->getLabel() ?? ''),
+                'addedAt' => self::formatTime($passkey->getCreatedAt()),
+                'lastUsedAt' => self::formatTime($passkey->getLastUsedAt()),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Removes one of the user's passkeys. An administrator passes themselves
+     * as the actor; the account holder passes their own user. False when it
+     * isn't theirs.
+     */
+    public function remove(int $userId, int $passkeyId, User $actor): bool
+    {
+        $passkey = UserPasskeyQuery::create()->filterByUserId($userId)->findPk($passkeyId);
+        if (!$passkey instanceof UserPasskey) {
+            return false;
+        }
+        $label = $passkey->getLabel();
+        $passkey->delete();
+
+        $owner = UserQuery::create()->findPk($userId);
+        if ($owner instanceof User) {
+            $byAdmin = (int) $actor->getId() !== $userId;
+            $owner->createTimeLineNote($byAdmin ? 'passkey-removed-admin' : 'passkey-removed', $label);
+            $this->sendNotice($owner, $byAdmin ? 'removed-by-admin' : 'removed', $label, self::now());
+        }
+        LoggerUtils::getAuthLogger()->info('Staff passkey removed', [
+            'userId' => $userId,
+            'actorId' => (int) $actor->getId(),
+            'label' => $label,
+        ]);
+
+        return true;
+    }
+
+    private function hasFreshPasswordConfirmation(User $user): bool
+    {
+        $until = $_SESSION[self::CONFIRMED_UNTIL] ?? 0;
+        $confirmedUserId = $_SESSION[self::CONFIRMED_USER] ?? null;
+
+        return is_int($until) && $until >= time() && (int) $confirmedUserId === (int) $user->getId();
+    }
+
+    private function challenges(): PasskeyChallengeStore
+    {
+        return new PasskeyChallengeStore(self::SESSION_KEY);
+    }
+
+    private function auditThrottled(string $ipKey): void
+    {
+        if (!(new RateLimiter(EmailSignInService::BUCKET_THROTTLE_AUDIT, 1, self::HOUR))->attempt('staff-passkey:' . $ipKey)) {
+            return;
+        }
+        LoggerUtils::getAuthLogger()->warning('Staff passkey sign-in throttled for this address');
+    }
+
+    private function sendNotice(User $user, string $kind, ?string $label, DateTimeImmutable $at): void
+    {
+        if (trim((string) $user->getEmail()) === '') {
+            return;
+        }
+
+        try {
+            (new StaffPasskeyChangedEmail($user, $kind, $label, $at))->send();
+        } catch (Throwable $e) {
+            LoggerUtils::getAppLogger()->error('Could not send the staff passkey notice', [
+                'userId' => (int) $user->getId(),
+                'exception' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    private static function now(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('now', DateTimeUtils::getConfiguredTimezone());
+    }
+
+    private static function formatTime(mixed $value): string
+    {
+        return $value instanceof DateTimeInterface ? DateTimeUtils::formatDate($value->format(self::DB_TIME), true) : '';
+    }
+}

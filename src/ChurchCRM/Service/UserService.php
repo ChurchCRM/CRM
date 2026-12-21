@@ -215,6 +215,7 @@ class UserService
             gettext('Two-Factor Authentication') => [
                 'bRequire2FA' => gettext('Require Two-Factor Authentication'),
                 'i2FAGracePeriodDays' => gettext('Grace Period (days)'),
+                'bStaffPasskeys' => gettext('Staff passkeys'),
             ],
         ];
 

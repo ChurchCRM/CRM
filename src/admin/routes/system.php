@@ -23,6 +23,8 @@ use ChurchCRM\Service\LoginAsPersonHistoryService;
 use ChurchCRM\Service\PlacesRoleService;
 use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserPermissionsService;
+use ChurchCRM\Authentication\WebAuthn\StaffPasskeySite;
+use ChurchCRM\Service\StaffPasskeyService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
@@ -905,6 +907,9 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'canDelete' => $canAdminister && (new UserService())->getUserDeletionBlockedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
+        'staffPasskeys' => (new StaffPasskeyService())->listForUser($personId),
+        'staffPasskeysEnabled' => StaffPasskeySite::isTurnedOn(),
+        'csrfToken' => CSRFUtils::generateToken(),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('Admin'), '/admin/'],
