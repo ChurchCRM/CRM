@@ -53,12 +53,22 @@ describe('02c - Canada demo gift group keys', () => {
             return cy.wrap(months);
         });
 
-    const setDepositClosed = (deposit, closed) =>
+    const reopenDeposit = (deposit) =>
+        cy.sessionCsrfToken().then((csrfToken) =>
+            cy.request({
+                method: 'POST',
+                url: `/api/deposits/${deposit.Id}/reopen`,
+                headers: { 'X-CSRF-Token': csrfToken },
+                body: { reason: 'Removing one month to test the second import' },
+            }),
+        );
+
+    const closeDeposit = (deposit) =>
         cy.request('POST', `/api/deposits/${deposit.Id}`, {
             depositType: deposit.Type,
             depositComment: deposit.Comment,
             depositDate: deposit.Date.slice(0, 10),
-            depositClosed: closed,
+            depositClosed: true,
         });
 
     beforeEach(() => {
@@ -99,9 +109,9 @@ describe('02c - Canada demo gift group keys', () => {
             demoDeposits().then((deposits) => {
                 const deposit = deposits.find((row) => monthOf(row) === MONTH);
                 // Payments on a closed deposit cannot be deleted.
-                setDepositClosed(deposit, false);
+                reopenDeposit(deposit);
                 cy.request('DELETE', `/api/payments/${removed.GroupKey}`);
-                setDepositClosed(deposit, true);
+                closeDeposit(deposit);
             });
             giftGroupsByMonth().then((months) => expect(months[MONTH], `month ${MONTH} after the delete`).to.be.undefined);
 

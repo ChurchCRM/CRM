@@ -19,7 +19,7 @@ Inventory of the Slim apps under `src/`, what each serves, and the security rule
 
 `/setup` computes its base path from `$_SERVER['SCRIPT_NAME']` because `SlimUtils::getBasePath()` needs `Config.php`, which does not exist while the installer runs.
 
-`MvcAppFactory` (`src/ChurchCRM/Slim/MvcAppFactory.php`) supplies base path, body parsing, routing, the HTML error handler, and the middleware chain. Execution order: `AuthMiddleware` -> `ChurchInfoRequiredMiddleware` -> optional role middleware -> `CorsMiddleware` (Slim 4 is LIFO, so they are added in reverse). API-only entry points use their own JSON error handler and middleware set.
+`MvcAppFactory` (`src/ChurchCRM/Slim/MvcAppFactory.php`) supplies base path, body parsing, routing, the HTML error handler, and the middleware chain. Execution order: `AuthMiddleware` -> optional role middleware -> `CorsMiddleware` (Slim 4 is LIFO, so they are added in reverse). API-only entry points use their own JSON error handler and middleware set.
 
 ## Entity middleware
 

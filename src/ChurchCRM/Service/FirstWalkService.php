@@ -15,13 +15,17 @@ use Propel\Runtime\Exception\PropelException;
  * The welcome tour: a walk through the menu after a first sign-in.
  *
  * Its state is a step number while the tour is running, then "finished" or
- * "skipped". No state means the tour never started. A staff account keeps it as
+ * "skipped". No state means the tour never started, or the member signed in
+ * before the tour existed. "awaiting" holds the tour for a member who has only
+ * been visited by staff. A staff account keeps it as
  * a user setting; a Member Portal member keeps it on their sign-in row.
  */
 class FirstWalkService
 {
     public const SETTING = 'ui.first.walk';
     public const FIRST_STEP = '0';
+    /** Set on a portal row first created by a staff visit: the member's own first sign-in starts the tour. */
+    public const AWAITING_MEMBER = 'awaiting';
     public const VALUE_PATTERN = '/^(\d{1,2}|finished|skipped)$/';
 
     /**
