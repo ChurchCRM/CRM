@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { inOwnCookieJar } from '../../support/cookie-jar';
+
 describe('Event Type Management', () => {
     beforeEach(() => {
         cy.setupAdminSession();
@@ -124,12 +126,12 @@ describe('Event Type Management', () => {
         });
 
         after(() => {
-            if (ministryId > 0) {
-                cy.makePrivateAdminAPICall('POST', `${ministriesUrl}/${ministryId}`, { active: false }, [200, 404]);
-                cy.makePrivateAdminAPICall('DELETE', `${ministriesUrl}/${ministryId}`, null, [200, 404, 409]);
-            }
             if (typeId > 0) {
                 cy.request({ method: 'POST', url: `/event/types/${typeId}/delete`, form: true, body: {}, failOnStatusCode: false });
+            }
+            if (ministryId > 0) {
+                cy.makePrivateAdminAPICall('POST', `${ministriesUrl}/${ministryId}`, { active: false }, [200, 404]);
+                cy.makePrivateAdminAPICall('DELETE', `${ministriesUrl}/${ministryId}`, null, [200, 404]);
             }
         });
 
@@ -139,13 +141,13 @@ describe('Event Type Management', () => {
             cy.contains('button', 'Save Event Type').click();
             cy.location('pathname', { timeout: 10000 }).should('match', /\/event\/types\/?$/);
 
-            cy.makePrivateAdminAPICall('GET', '/api/events/types', null, 200).then((resp) => {
+            cy.request('/api/events/types').then((resp) => {
                 const types = Object.values(resp.body).flat();
                 typeId = types.find((type) => type.Name === typeName).Id;
             });
             cy.then(() => setTypeGroup(poolGroupId));
 
-            cy.then(() => {
+            inOwnCookieJar(() => {
                 cy.makePrivateAdminAPICall('POST', `${ministriesUrl}/${ministryId}`, { active: false }, 200);
                 cy.makePrivateAdminAPICall('DELETE', `${ministriesUrl}/${ministryId}`, null, 409).then((resp) => {
                     expect(JSON.stringify(resp.body)).to.contain('default group for 1 event type');
@@ -153,7 +155,7 @@ describe('Event Type Management', () => {
             });
 
             cy.then(() => setTypeGroup(0));
-            cy.then(() => cy.makePrivateAdminAPICall('DELETE', `${ministriesUrl}/${ministryId}`, null, 200));
+            inOwnCookieJar(() => cy.makePrivateAdminAPICall('DELETE', `${ministriesUrl}/${ministryId}`, null, 200));
         });
     });
 });
