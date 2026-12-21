@@ -10,8 +10,8 @@ interface DirectoryChoice {
   show: Record<string, boolean>;
 }
 
-/** The family's details: a save of them names the family the page showed. */
-const FAMILY_FIELDS = ["familyAddress", "familyHomePhone"];
+/** The household's details: a save of them names the family the page showed. */
+const HOUSEHOLD_FIELDS = ["familyAddress", "familyHomePhone", "wedding"];
 
 /** Only the boxes the member changed since the page loaded or last saved. */
 function requestBody(form: HTMLFormElement): Record<string, unknown> {
@@ -29,7 +29,7 @@ function requestBody(form: HTMLFormElement): Record<string, unknown> {
   if (Object.keys(show).length > 0) {
     body.show = show;
   }
-  if (FAMILY_FIELDS.some((field) => field in show)) {
+  if (HOUSEHOLD_FIELDS.some((field) => field in show)) {
     body.familyId = Number(form.dataset.familyId);
   }
   return body;

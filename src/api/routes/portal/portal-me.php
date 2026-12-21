@@ -243,7 +243,7 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
      *     @OA\RequestBody(required=true,
      *         @OA\JsonContent(
      *             @OA\Property(property="listed", type="boolean", example=false, description="False leaves the member out of every directory; left out, the member stays as they are"),
-     *             @OA\Property(property="familyId", type="integer", example=7, description="The family whose addresses and home phone the page showed. Required when show carries familyAddress or familyHomePhone."),
+     *             @OA\Property(property="familyId", type="integer", example=7, description="The family whose addresses, home phone and wedding date the page showed. Required when show carries familyAddress, familyHomePhone or wedding."),
      *             @OA\Property(property="show", type="object", description="Details shown while listed (true) or hidden (false); one left out keeps its setting. A detail the person may not set is refused.",
      *                 @OA\Property(property="familyAddress", type="boolean", description="The family's addresses; head of household only"),
      *                 @OA\Property(property="familyHomePhone", type="boolean", description="The family's home phone; head of household only"),
@@ -270,9 +270,9 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
      *             @OA\Property(property="changed", type="boolean", description="False when the choice was already saved")
      *         )
      *     ),
-     *     @OA\Response(response=400, description="A malformed or unknown setting, the family's addresses or home phone sent without familyId, or the wedding date from someone who is not a head of household or spouse"),
+     *     @OA\Response(response=400, description="A malformed or unknown setting, or the family's addresses, home phone or wedding date sent without familyId"),
      *     @OA\Response(response=403, description="API-key caller, an invalid CSRF token, or Login as Person"),
-     *     @OA\Response(response=409, description="The family's addresses or home phone were sent for a family the member is no longer in, or no longer heads; nothing was saved")
+     *     @OA\Response(response=409, description="The family's addresses or home phone were sent for a family the member is not in or does not head now, or the wedding date for a family the member is not in or not an adult head of household or spouse of now (also when nothing would change); nothing was saved")
      * )
      */
     // Every signed-in person holds PROFILE_EDIT (EveryoneRule), and nothing may take it away

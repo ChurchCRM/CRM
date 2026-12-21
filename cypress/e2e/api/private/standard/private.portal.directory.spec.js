@@ -316,6 +316,22 @@ describe("A member's own directory listing API", () => {
         savedChoice().its("summary").should("eq", "Listed");
     });
 
+    it("binds the wedding date to the family the page showed", () => {
+        cy.makePrivateAdminAPICall("GET", `/api/person/${REGULAR_ATTENDER}`, null, 200).then(({ body: person }) => {
+            choose({ show: { wedding: false } }).then(({ status, body }) => {
+                expect(status).to.eq(400);
+                expect(body.message).to.contain("Send familyId");
+            });
+            // The stored value from another family: nothing would change, and it is still refused.
+            choose({ show: { wedding: true }, familyId: Number(person.FamId) + 1 }).then(({ status, body }) => {
+                expect(status).to.eq(409);
+                expect(body.message).to.eq("Your family has changed since this page was opened. Reload the page and choose again.");
+            });
+            choose({ show: { wedding: false }, familyId: Number(person.FamId) }).its("body.directory.summary").should("eq", "Listed; hides wedding date");
+            choose({ show: { wedding: true }, familyId: Number(person.FamId) }).its("body.directory.summary").should("eq", "Listed");
+        });
+    });
+
     [
         ["listed that is not true or false", { listed: "no" }],
         ["a setting for someone else", { listed: false, personId: MEMBER }],

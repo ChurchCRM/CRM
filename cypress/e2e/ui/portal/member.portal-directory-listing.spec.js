@@ -152,7 +152,11 @@ describe("Member chooses whether they are in the church directory", () => {
         cy.get("#portal-directory-show-birthday").uncheck();
         cy.get("#portal-directory-show-wedding").uncheck();
         cy.get("#portal-directory-save").click();
-        cy.wait("@saveDirectory").its("response.body.directory.summary").should("eq", "Listed; hides birthday, wedding date");
+        // The wedding date goes with the family the page showed.
+        cy.wait("@saveDirectory").then(({ request, response }) => {
+            expect(request.body).to.deep.eq({ show: { birthday: false, wedding: false }, familyId: familyIds[0] });
+            expect(response.body.directory.summary).to.eq("Listed; hides birthday, wedding date");
+        });
         cy.reload();
         cy.get("#portal-directory-show-birthday").should("not.be.checked").check();
         cy.get("#portal-directory-show-wedding").should("not.be.checked").check();

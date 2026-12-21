@@ -78,7 +78,7 @@ $group->get('/profile/directory', function (Request $request, Response $response
         [
             'pageTitle' => gettext('Church directory'),
             'directory' => PortalSelfService::getDirectoryListing($actor),
-            // The family whose details the page shows: a save of them for another family is refused.
+            // The family whose details and wedding date the page shows: a save of them for another family is refused.
             'familyId' => (int) $actor->getFamId(),
         ],
         PortalNav::PROFILE
