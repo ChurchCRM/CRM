@@ -47,6 +47,8 @@ try {
         'releases' => [$newer],
     ], ChurchCRMReleaseManager::getCachedReleaseSummary('7.8.3'));
     Assert::null(ChurchCRMReleaseManager::getCachedReleaseSummary('7.8.10'));
+    Assert::same('2026-12-13', ChurchCRMReleaseManager::getCachedReleaseDate('7.8.2'));
+    Assert::null(ChurchCRMReleaseManager::getCachedReleaseDate('7.8.1'));
 } finally {
     InstallCache::forget('release-summary');
     unlink($feed);

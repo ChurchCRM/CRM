@@ -135,8 +135,8 @@ export const resetFamilyDeletionFixtureAudit = (familyId, type) => {
 };
 
 export const recordOnboardingParticipation = (personId) =>
-    query("INSERT INTO multibuy_mb (mb_per_ID, mb_item_ID, mb_count) VALUES (?, 1, 2)", [personId])
-        .then(() => query("INSERT INTO paddlenum_pn (pn_Num, pn_per_ID) VALUES (12345, ?)", [personId]));
+    query("INSERT INTO paddlenum_pn (pn_fr_ID, pn_Num, pn_per_ID) VALUES (7, 12345, ?)", [personId])
+        .then(() => query("INSERT INTO multibuy_mb (mb_per_ID, mb_item_ID, mb_count) VALUES (?, 8, 2)", [personId]));
 
 // Clear only history owned by this new fixture, then the spec deletes people/families through HTTP.
 export const cleanupDeletionFixture = (personId, propertyId) =>

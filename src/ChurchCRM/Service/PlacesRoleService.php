@@ -22,13 +22,17 @@ use Throwable;
 
 final class PlacesRoleService
 {
-    public function canChangeAssignment(User $actor, User $target): bool
+    public function canAssign(User $actor): bool
     {
         $authorization = new AuthorizationService();
 
-        return $actor->getId() !== $target->getId()
-            && $authorization->can($actor, 'roles.assign')
+        return $authorization->can($actor, 'roles.assign')
             && $authorization->can($actor, 'places.manage');
+    }
+
+    public function canChangeAssignment(User $actor, User $target): bool
+    {
+        return $actor->getId() !== $target->getId() && $this->canAssign($actor);
     }
 
     public function isAssigned(User $user): bool

@@ -712,6 +712,22 @@ window.moment = moment;
           el.classList.toggle("d-none", hostConfigured);
         });
         document.getElementById("setup-password-warning")?.classList.toggle("d-none", hostConfigured);
+        if (response?.htaccessWarning) {
+          document.getElementById("htaccess-message").textContent = response.htaccessWarning;
+          document.getElementById("htaccess-files").replaceChildren(
+            ...(response.htaccessFailures ?? []).map((file) => {
+              const item = document.createElement("li");
+              const code = document.createElement("code");
+              code.textContent = file;
+              item.append(code);
+              return item;
+            }),
+          );
+          document.getElementById("htaccess-warning").classList.remove("d-none");
+          document.getElementById("setup-complete-title").classList.add("d-none");
+          document.getElementById("setup-incomplete-title").classList.remove("d-none");
+          document.getElementById("setup-status-icon").className = "fa-solid fa-triangle-exclamation text-warning";
+        }
         $("#continue-to-login")
           .off("click")
           .on("click", () => {
@@ -746,7 +762,17 @@ window.moment = moment;
     if (!form) return;
 
     document.getElementById("LOCALE").addEventListener("change", () => {
-      form.submit();
+      const password = document.getElementById("DB_PASSWORD");
+      password.disabled = true;
+      try {
+        form.submit();
+      } finally {
+        password.disabled = false;
+      }
+    });
+
+    window.addEventListener("pageshow", () => {
+      document.getElementById("DB_PASSWORD").disabled = false;
     });
 
     for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {

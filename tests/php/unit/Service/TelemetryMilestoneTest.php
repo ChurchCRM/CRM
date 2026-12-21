@@ -16,11 +16,13 @@ function curl_setopt_array(object $handle, array $options): bool
     $GLOBALS['milestonePayloads'][] = json_decode($options[CURLOPT_POSTFIELDS], true, 512, JSON_THROW_ON_ERROR);
     return true;
 }
-function curl_exec(object $handle): string { return 'Ok'; }
-function curl_getinfo(object $handle, int $option): int { return 200; }
+function curl_exec(object $handle): string|false { return $GLOBALS['milestoneCurlResponse'] ?? 'Ok'; }
+function curl_getinfo(object $handle, int $option): int { return $GLOBALS['milestoneCurlStatus'] ?? 200; }
+function curl_error(object $handle): string { return 'timed out'; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 SystemURLs::init('', [], APP_ROOT);
 
 $value = static fn (string $value) => new class($value) {
@@ -63,6 +65,7 @@ Assert::same(['setup_completed'], $events());
 $properties = $GLOBALS['milestonePayloads'][0]['properties'];
 Assert::same('wizard', $properties['install_source']);
 Assert::true(isset($properties['crm_version']));
+Assert::match('install-%h%', $properties['unconfigured_id']);
 Assert::notContains('Private Church Name', json_encode($GLOBALS['milestonePayloads'], JSON_THROW_ON_ERROR));
 
 // Start fresh then reports once, across both rebuild paths.
@@ -103,6 +106,62 @@ $newInstall();
 $path->setValue(null, sys_get_temp_dir() . '/crm-missing-' . bin2hex(random_bytes(6)) . '/milestones.php');
 TelemetryService::captureSchemaInstalled(true);
 Assert::same([], $events());
+
+// First-use milestones: each once per new install, with fixed-value properties only.
+$newInstall();
+TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureFirstLogin();
+TelemetryService::captureFirstLogin();
+TelemetryService::captureImportCompleted('people');
+TelemetryService::captureImportCompleted('finance');
+TelemetryService::captureDataChoice('empty');
+TelemetryService::captureDataChoice('demo');
+Assert::same(['setup_completed', 'first_login', 'import_completed', 'data_choice'], $events());
+Assert::same('people', $GLOBALS['milestonePayloads'][2]['properties']['import_type']);
+Assert::same('import', $GLOBALS['milestonePayloads'][3]['properties']['choice']);
+Assert::same('church-guid', $GLOBALS['milestonePayloads'][3]['distinct_id']);
+Assert::same('wizard', $GLOBALS['milestonePayloads'][3]['properties']['install_source']);
+Assert::notContains('Private Church Name', json_encode($GLOBALS['milestonePayloads'], JSON_THROW_ON_ERROR));
+
+// The first choice wins; a later import still reports its own completion once.
+foreach (['demo', 'empty', 'restore'] as $choice) {
+    $newInstall();
+    TelemetryService::captureSchemaInstalled(false);
+    TelemetryService::captureDataChoice($choice);
+    TelemetryService::captureImportCompleted('roster');
+    Assert::same(['data_choice', 'import_completed'], $events());
+    Assert::same($choice, $GLOBALS['milestonePayloads'][0]['properties']['choice']);
+    Assert::same('roster', $GLOBALS['milestonePayloads'][1]['properties']['import_type']);
+}
+
+// Unknown values are never sent.
+$newInstall();
+TelemetryService::captureSchemaInstalled(false);
+TelemetryService::captureDataChoice('Grace Church members.csv');
+TelemetryService::captureImportCompleted('Grace Church members.csv');
+Assert::same([], $events());
+
+// An install upgraded from before these milestones has no new-install record and reports none of them.
+$newInstall();
+TelemetryService::captureFirstLogin();
+TelemetryService::captureImportCompleted('people');
+TelemetryService::captureDataChoice('empty');
+Assert::same([], $events());
+
+// A new install created before this change still reports them through its setup record.
+$newInstall();
+file_put_contents($path->getValue(), "<?php\n// setup_completed\n");
+TelemetryService::captureFirstLogin();
+Assert::same(['first_login'], $events());
+
+// Test systems send and record no first-use milestones.
+$newInstall('test');
+TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureFirstLogin();
+TelemetryService::captureImportCompleted('people');
+TelemetryService::captureDataChoice('demo');
+Assert::same([], $events());
+Assert::false(is_file($path->getValue()));
 
 // Before config exists, the start reports the wizard's language and the ID that install failures use.
 $path->setValue(null, sys_get_temp_dir() . '/crm-milestones-' . bin2hex(random_bytes(6)) . '.php');
@@ -159,3 +218,42 @@ Assert::same('docker', SystemConfig::getValue('sInstallSource'));
 $newInstall('test');
 TelemetryService::markStartFreshPending('softaculous');
 Assert::false(is_file($path->getValue()));
+
+// Failed sends leave milestones, upgrade-failure keys, and daily markers unclaimed so a later request retries.
+$stateDir = new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory');
+$stateDir->setValue(null, sys_get_temp_dir() . '/crm-telemetry-ack-' . bin2hex(random_bytes(6)));
+
+$newInstall();
+$configs->setValue(null, [
+    'sInstallDataProfile' => $value('production'),
+    'sInstallSource' => $value('wizard'),
+    'sSystemID' => $value('church-guid'),
+    'sLanguage' => $value('en_US'),
+    'sTelemetryLevel' => $value('full'),
+    'sTelemetryUpgradeFailureKey' => $value(''),
+]);
+$GLOBALS['milestoneCurlResponse'] = false;
+$GLOBALS['milestoneCurlStatus'] = 0;
+
+TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureUpgradeFailure('7.9.2', 'sql_error');
+TelemetryService::captureRequirementsFailure(['cURL']);
+
+Assert::false(str_contains((string) @file_get_contents($path->getValue()), "// setup_completed\n"));
+Assert::same('', SystemConfig::getValue('sTelemetryUpgradeFailureKey'));
+
+// Once PostHog acknowledges with HTTP 200, each event delivers and claims its marker once.
+$GLOBALS['milestoneCurlResponse'] = 'Ok';
+$GLOBALS['milestoneCurlStatus'] = 200;
+$GLOBALS['milestonePayloads'] = [];
+
+TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureUpgradeFailure('7.9.2', 'sql_error');
+TelemetryService::captureUpgradeFailure('7.9.2', 'sql_error');
+TelemetryService::captureRequirementsFailure(['cURL']);
+TelemetryService::captureRequirementsFailure(['cURL']);
+
+Assert::same(['setup_completed', 'upgrade_failed', 'requirements_failed'], $events());
+Assert::true(str_contains((string) @file_get_contents($path->getValue()), "// setup_completed\n"));
+Assert::notSame('', SystemConfig::getValue('sTelemetryUpgradeFailureKey'));

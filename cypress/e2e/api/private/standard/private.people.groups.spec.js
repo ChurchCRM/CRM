@@ -447,6 +447,28 @@ describe("API Private Group Operations", () => {
             );
         });
 
+        it("Returns 404 when adding a person who does not exist", () => {
+            cy.makePrivateAdminAPICall("POST", `/api/groups/${scratchGroupId}/addperson/999999`, { RoleID: 0 }, 404);
+            cy.makePrivateAdminAPICall("GET", `/api/groups/${scratchGroupId}/members`, null, 200)
+                .its("body.Person2group2roleP2g2rs")
+                .should("have.length", 0);
+        });
+
+        it("Deletes a group that has members and group-specific fields", () => {
+            cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: `Delete members ${Date.now()}` }, 200).then((resp) => {
+                const tempGroupId = resp.body.Id;
+                cy.makePrivateAdminAPICall("POST", `/api/groups/${tempGroupId}/setGroupSpecificPropertyStatus`, {
+                    GroupSpecificPropertyStatus: true,
+                }, 200);
+                cy.makePrivateAdminAPICall("POST", `/api/groups/${tempGroupId}/addperson/2`, { RoleID: 0 }, 200);
+                cy.makePrivateAdminAPICall("GET", `/api/groups/${tempGroupId}/members`, null, 200)
+                    .its("body.Person2group2roleP2g2rs")
+                    .should("have.length", 1);
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${tempGroupId}`, null, 200);
+                cy.makePrivateAdminAPICall("GET", `/api/groups/${tempGroupId}`, null, 404);
+            });
+        });
+
         it("Sanitizes XSS in groupName when creating a group", () => {
             cy.makePrivateAdminAPICall(
                 "POST",

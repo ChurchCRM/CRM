@@ -2,7 +2,6 @@
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
@@ -431,7 +430,7 @@ $gender = (int) $form['gender'];
                 <div class="col-12 col-sm-6 col-md-4">
                     <label for="ExternalID"><?= gettext('External ID') ?>:</label>
                     <input type="text" name="ExternalID" id="ExternalID" class="form-control"
-                        value="<?= InputUtils::escapeAttribute($form['externalId']) ?>" maxlength="<?= Person::EXTERNAL_ID_MAX_LENGTH ?>">
+                        value="<?= InputUtils::escapeAttribute($form['externalId']) ?>">
                     <?php if (($errors['externalId'] ?? '') !== '') { ?>
                         <span class="text-danger small" id="ExternalIDError"><?= InputUtils::escapeHTML($errors['externalId']) ?></span>
                     <?php } ?>

@@ -3,7 +3,7 @@
  * HTTP 500 errors, uncaught JavaScript exceptions, or missing shell structure.
  *
  * Two tiers:
- *   smoke (default) — 15 high-risk locales run on every PR and push.
+ *   smoke (default) — 17 high-risk locales run on every PR and push.
  *   full            — all 49 locales run on release branches, full CI, and
  *                     manual workflow_dispatch.
  *
@@ -23,7 +23,7 @@ import { LOCALE_TEST_PAGES } from '../../fixtures/locale-pages';
 // ---------------------------------------------------------------------------
 
 /**
- * The 15 smoke-tier locale codes — locales most likely to expose rendering,
+ * The 17 smoke-tier locale codes — locales most likely to expose rendering,
  * RTL, CJK, complex-script, or Cyrillic bugs.
  */
 const SMOKE_LOCALE_CODES: readonly string[] = [
@@ -42,6 +42,8 @@ const SMOKE_LOCALE_CODES: readonly string[] = [
   'ru',     // Cyrillic — Russian
   'pl',     // Cyrillic-adjacent / heavy diacritics — Polish
   'sw',     // African — Swahili
+  'pt-br',  // Brazilian Portuguese
+  'pt',     // European Portuguese
 ];
 
 interface LocaleEntry {
