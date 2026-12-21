@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Service\ImportantDateService;
 use ChurchCRM\Slim\Middleware\Api\FamilyReadMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -162,7 +163,7 @@ $app->group('/person/{personId:[0-9]+}/important-dates', function (RouteCollecto
 
         return SlimUtils::renderJSON($response, $payload($person));
     })->add(new EditRecordsRoleAuthMiddleware());
-})->add(new PersonMiddleware());
+})->add(new CSRFMiddleware())->add(new PersonMiddleware());
 
 /**
  * @OA\Get(
@@ -267,4 +268,4 @@ $app->group('/family/{familyId:[0-9]+}/important-dates', function (RouteCollecto
 
         return SlimUtils::renderJSON($response, $payload($family));
     })->add(new EditRecordsRoleAuthMiddleware());
-})->add(new FamilyReadMiddleware());
+})->add(new CSRFMiddleware())->add(new FamilyReadMiddleware());

@@ -21,9 +21,13 @@ function esc(text) {
 }
 
 async function request(path, method = "GET", body = undefined) {
+  const headers = { "Content-Type": "application/json" };
+  if (method !== "GET") {
+    headers["X-CSRF-Token"] = document.getElementById("important-dates-card")?.dataset.csrfToken ?? "";
+  }
   const response = await fetch(buildAPIUrl(path), {
     method,
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await response.json().catch(() => ({}));

@@ -3,6 +3,7 @@
 use ChurchCRM\Exceptions\ImportantDateRefusedException;
 use ChurchCRM\model\ChurchCRM\ImportantDateTypeQuery;
 use ChurchCRM\Service\ImportantDateService;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -123,4 +124,4 @@ $app->group('/api/important-date-types', function (RouteCollectorProxy $group): 
 
         return SlimUtils::renderJSON($response, importantDateTypesPayload($service));
     });
-});
+})->add(new CSRFMiddleware());

@@ -683,6 +683,9 @@ function initializeCalendar() {
   const grid = document.getElementById("calendar");
   const printSettings = calendarPrintSettings(grid, window.CRM.calendarJSArgs, true);
   calendarPrintSourceState = printSettings;
+  // Set by the Print button when it changes the view: printing waits until the
+  // target range's feeds finish loading instead of racing them on a timer.
+  let printAfterLoad = false;
   window.CRM.fullcalendar = new Calendar(grid, {
     ...printSettings.callbacks,
     plugins: [themes[chosenTheme]],
@@ -709,7 +712,16 @@ function initializeCalendar() {
           if (printStyle === "compact") document.body.classList.add("crm-calendar-print-compact");
           window.addEventListener("afterprint", restore, { once: true });
           if (targetView !== originalView) calendar.changeView(targetView);
-          window.setTimeout(() => window.print(), 150);
+          printAfterLoad = true;
+          // When no fetch is in flight the current range is already loaded;
+          // print promptly. Otherwise the loading callback prints once the
+          // target range's feeds have all finished.
+          window.setTimeout(() => {
+            if (printAfterLoad && !window.CRM.isCalendarLoading) {
+              printAfterLoad = false;
+              window.print();
+            }
+          }, 150);
         },
       },
     },
@@ -771,6 +783,10 @@ function initializeCalendar() {
     loading: (isLoading) => {
       window.CRM.isCalendarLoading = isLoading;
       printSettings.callbacks.loading(isLoading);
+      if (!isLoading && printAfterLoad) {
+        printAfterLoad = false;
+        window.print();
+      }
     },
   });
   printSettings.attach(window.CRM.fullcalendar);

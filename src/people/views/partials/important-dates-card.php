@@ -1,6 +1,8 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\InputUtils;
 
 /**
  * Yearly dates on a person or a family, soonest first, with inline add and edit.
@@ -12,6 +14,7 @@ use ChurchCRM\dto\SystemURLs;
 <div class="card mb-3 d-print-none" id="important-dates-card"
      data-owner="<?= $importantDatesOwner === 'family' ? 'family' : 'person' ?>"
      data-owner-id="<?= (int) $importantDatesOwnerId ?>"
+     data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>"
      data-manage-types-url="<?= SystemURLs::getRootPath() ?>/admin/people/important-dates">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title m-0"><i class="fa-solid fa-calendar-day me-1"></i><?= gettext('Important Dates') ?></h3>

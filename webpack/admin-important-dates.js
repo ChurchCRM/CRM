@@ -12,9 +12,13 @@ function esc(text) {
 }
 
 async function request(path, method = "GET", body = undefined) {
+  const headers = { "Content-Type": "application/json" };
+  if (method !== "GET") {
+    headers["X-CSRF-Token"] = document.getElementById("important-date-types")?.dataset.csrfToken ?? "";
+  }
   const response = await fetch(buildAdminAPIUrl(path), {
     method,
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await response.json().catch(() => ({}));

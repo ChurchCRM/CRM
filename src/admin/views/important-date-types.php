@@ -1,11 +1,13 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
-<div class="container-fluid" id="important-date-types">
+<div class="container-fluid" id="important-date-types" data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
     <div class="row">
         <div class="col-lg-8">
             <div class="card mb-3">
