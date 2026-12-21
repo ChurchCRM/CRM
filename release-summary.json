@@ -4,7 +4,7 @@
       "date": "2026-07-26",
       "headlines": [
         "Events list who was expected but did not attend, and every person gains an attendance history",
-        "Email a whole cart or group from inside ChurchCRM with a built-in composer",
+        "Email a whole group of people at once from inside ChurchCRM with a built-in composer",
         "Set your own currency and number formats, applied across dashboards, reports and statements",
         "Fundraiser campaigns gain goals, end dates and an archive page"
       ],
@@ -27,7 +27,7 @@
       "headlines": [
         "Deactivate and reactivate individual people, not just families",
         "A Deceased status with a date, shown consistently across ChurchCRM",
-        "Print mailing labels straight from the cart, using family addresses",
+        "Print mailing labels for any group of people, using their family addresses",
         "Every finance report follows your fiscal year"
       ],
       "security": true,
