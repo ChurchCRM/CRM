@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 18:15+0000\n"
+"POT-Creation-Date: 2026-12-21 20:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -68,6 +68,14 @@ msgid "%1$d payment (%2$s) recorded in this period is on a deposit dated outside
 msgid_plural "%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement."
 msgstr[0] ""
 msgstr[1] ""
+
+#, php-format
+msgid "%1$s (family #%2$d)"
+msgstr ""
+
+#, php-format
+msgid "%1$s (person #%2$d)"
+msgstr ""
 
 #, php-format
 msgid "%1$s Payment on Deposit %2$s"
@@ -1916,6 +1924,12 @@ msgstr ""
 msgid "Almost there — review your details"
 msgstr ""
 
+msgid "Already assigned to a family or another person, so it was not imported"
+msgstr ""
+
+msgid "Already assigned to a person, so it was not imported"
+msgstr ""
+
 msgid "Already held by a family member"
 msgstr ""
 
@@ -2015,6 +2029,9 @@ msgid "An automatic database upgrade was attempted but failed. Please check the 
 msgstr ""
 
 msgid "An automatic database upgrade was attempted but failed. Please review the error below and contact your system administrator."
+msgstr ""
+
+msgid "An envelope number on this page changed since it was loaded. Nothing was saved."
 msgstr ""
 
 msgid "An error occurred during demo data import"
@@ -2371,6 +2388,9 @@ msgid "Assign cart items to an event"
 msgstr ""
 
 msgid "Assign cart members to a group"
+msgstr ""
+
+msgid "Assign envelope numbers to people"
 msgstr ""
 
 msgid "Assign people from your cart to a family"
@@ -4394,6 +4414,9 @@ msgid "Clear all items from cart"
 msgstr ""
 
 msgid "Clear selection"
+msgstr ""
+
+msgid "Clear the extra envelope numbers before assigning envelope numbers to people."
 msgstr ""
 
 msgid "Clear the quarantine only after the underlying issue has been fixed. Enabling a quarantined plugin is refused by the server."
@@ -6880,6 +6903,9 @@ msgstr ""
 msgid "Enter a preset name of up to 100 characters."
 msgstr ""
 
+msgid "Enter a reason for reopening this deposit."
+msgstr ""
+
 msgid "Enter a search term"
 msgstr ""
 
@@ -7067,7 +7093,23 @@ msgid "Envelope"
 msgstr ""
 
 #, php-format
+msgid "Envelope #%1$d is shared by %2$s."
+msgstr ""
+
+#, php-format
 msgid "Envelope #%d"
+msgstr ""
+
+#, php-format
+msgid "Envelope #%d is already assigned to a family. Nothing was saved."
+msgstr ""
+
+#, php-format
+msgid "Envelope #%d is already assigned to a person. Nothing was saved."
+msgstr ""
+
+#, php-format
+msgid "Envelope #%d is already assigned to another person. Nothing was saved."
 msgstr ""
 
 msgid "Envelope Info"
@@ -9028,6 +9070,9 @@ msgid "Give a permission"
 msgstr ""
 
 msgid "Give a portal permission"
+msgstr ""
+
+msgid "Give each person their own donation envelope number, separate from the family envelope. A person's number cannot match another person's, or a family's."
 msgstr ""
 
 msgid "Give each person their own email"
@@ -14285,6 +14330,10 @@ msgstr ""
 msgid "Other records still use data from this import. Remove the dependent import batches or reassign those records first."
 msgstr ""
 
+#, php-format
+msgid "Other shared envelope numbers: %d."
+msgstr ""
+
 msgid "Our household"
 msgstr ""
 
@@ -14851,6 +14900,9 @@ msgid "Person by Property"
 msgstr ""
 
 msgid "Person checked out."
+msgstr ""
+
+msgid "Person envelope numbers were turned off. Reload the page. Nothing was saved."
 msgstr ""
 
 msgid "Person from Group"
@@ -16410,7 +16462,13 @@ msgstr ""
 msgid "Renames the grades to the names used in that country. People keep their grade, and grades you added yourself stay."
 msgstr ""
 
+msgid "Reopen Deposit"
+msgstr ""
+
 msgid "Reopen this tour any time from the Help menu."
+msgstr ""
+
+msgid "Reopened"
 msgstr ""
 
 msgid "Repeat events could not be created. Check the application log for details."
@@ -17179,6 +17237,9 @@ msgid "Saved — this ministry is now asking for help"
 msgstr ""
 
 msgid "Saves the options on this page. An existing name is replaced."
+msgstr ""
+
+msgid "Saving envelope numbers needs JavaScript. Reload the page and try again."
 msgstr ""
 
 msgid "Saving..."
@@ -19750,6 +19811,9 @@ msgstr ""
 msgid "The end of the range is not a date."
 msgstr ""
 
+msgid "The envelope form was incomplete. Nothing was saved."
+msgstr ""
+
 msgid "The event could not be staffed"
 msgstr ""
 
@@ -20248,6 +20312,9 @@ msgstr ""
 msgid "The schedule's staffing needs could not be loaded"
 msgstr ""
 
+msgid "The selected Linked Group no longer exists. Choose another group or No Group."
+msgstr ""
+
 msgid "The selected family no longer exists. Please refresh the page and try again."
 msgstr ""
 
@@ -20546,6 +20613,9 @@ msgstr ""
 msgid "These are the volunteer teams you look after. Open one to set up its positions, say who can serve where, and fill the weeks ahead."
 msgstr ""
 
+msgid "These envelope numbers are not saved until you select Update Envelopes."
+msgstr ""
+
 msgid "These envelope numbers are not saved until you select Update Family Records."
 msgstr ""
 
@@ -20757,6 +20827,12 @@ msgstr ""
 msgid "This date was canceled. Nothing more is needed from you."
 msgstr ""
 
+msgid "This deposit is already open."
+msgstr ""
+
+msgid "This deposit is closed. Reopen it with a reason before changing its status."
+msgstr ""
+
 msgid "This device"
 msgstr ""
 
@@ -20852,6 +20928,9 @@ msgid "This group is the volunteer pool of %s. It is managed from that ministry.
 msgstr ""
 
 msgid "This group only has one role."
+msgstr ""
+
+msgid "This household already has a different envelope number, so it was not imported"
 msgstr ""
 
 msgid "This image prints above the signer's name on giving statements and receipts. Charity details and the signer's printed name are under Finance, Statement Settings."
@@ -21245,6 +21324,9 @@ msgid "This will clear all configured values for this plugin. This cannot be und
 msgstr ""
 
 msgid "This will create a group-specific properties table for this group.  You should then add needed properties with the Group-Specific Properties Form Editor."
+msgstr ""
+
+msgid "This will overwrite the envelope numbers on this page. Continue?"
 msgstr ""
 
 msgid "This will overwrite the family envelope numbers in the database with those selected on this page.  Continue?"
@@ -23615,6 +23697,9 @@ msgid "You must set a new password before continuing."
 msgstr ""
 
 msgid "You must specify a date range."
+msgstr ""
+
+msgid "You need Edit Records permission to change a person's envelope number."
 msgstr ""
 
 msgid "You need the database details from your web host, or from whoever set up your server."
