@@ -6,6 +6,8 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '../..');
 const script = path.join(root, 'scripts/ci/ci-test-image.sh');
+// From PowerShell or cmd, bash is the WSL launcher or nothing: only a Git Bash terminal has one that runs this.
+const skip = process.platform === 'win32' && 'the script needs a POSIX shell';
 
 function read(relative) {
     return fs.readFileSync(path.join(root, relative), 'utf8');
@@ -15,7 +17,7 @@ function run(args) {
     return spawnSync('bash', [script, ...args], { encoding: 'utf8' });
 }
 
-test('pins PHP 8.4 and leaves 8.5 on the Dockerfile default', () => {
+test('pins PHP 8.4 and leaves 8.5 on the Dockerfile default', { skip }, () => {
     const pinned = run(['php-image', '8.4']);
     assert.equal(pinned.status, 0, pinned.stderr);
     assert.match(pinned.stdout, /^php:8\.4\.27-apache-trixie@sha256:[a-f0-9]{64}$/);
@@ -26,7 +28,7 @@ test('pins PHP 8.4 and leaves 8.5 on the Dockerfile default', () => {
     assert.notEqual(rejected.status, 0);
 });
 
-test('names each image from the Dockerfile, Apache config, and PHP pin', () => {
+test('names each image from the Dockerfile, Apache config, and PHP pin', { skip }, () => {
     const first = run(['ref', '8.4']);
     const second = run(['ref', '8.4']);
     const other = run(['ref', '8.5']);
@@ -46,6 +48,13 @@ test('the publish workflow pushes both PHP versions and keeps credentials out of
     assert.equal(workflow.includes('pull_request:'), false);
     const runLine = workflow.split('\n').find((line) => line.includes('run: bash scripts/ci/ci-test-image.sh'));
     assert.equal(runLine.includes('${{'), false);
+});
+
+test('a CI image build pulls the PHP base image without the runner Docker Hub login', () => {
+    const script = read('scripts/ci/ci-test-image.sh');
+    assert.match(script, /with_anonymous_docker_config\(\)/);
+    assert.match(script, /DOCKER_CONFIG="\$dir"/);
+    assert.equal(script.match(/with_anonymous_docker_config docker build/g).length, 2);
 });
 
 test('CI jobs pull the hashed image and build on a miss', () => {
@@ -75,13 +84,4 @@ test('compose start reuses a local image and the build scripts still rebuild', (
     for (const name of ['docker:ci:root:build', 'docker:ci:subdir:build', 'docker:ci:new-system:build', 'docker:ci:new-system:subdir:build']) {
         assert.match(scripts[name], / compose .* build$/);
     }
-});
-
-test('the shadow tests the published commit, or the selected ref, with a strict pull', () => {
-    const workflow = read('.github/workflows/ci-image-shadow.yml');
-    assert.match(workflow, /ref: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}/);
-    assert.match(workflow, /workflow_run\.conclusion == 'success'/);
-    assert.match(workflow, /head_repository\.full_name == github\.repository/);
-    assert.match(workflow, /ci-test-image\.sh pull "\$\{\{ matrix\.php \}\}"/);
-    assert.equal(workflow.includes('ci-test-image.sh ensure'), false);
 });

@@ -77,6 +77,43 @@ jobs:
             git push origin master
           fi
 
+  publish-summary:
+    if: (github.event_name == 'release' && !github.event.release.prerelease) || github.event_name == 'workflow_dispatch'
+    name: Publish hosted release summary
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+
+      - uses: ./.github/actions/setup-node
+        with:
+          node-version: '22'
+
+      - name: Append the published release to External
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            exit 0
+          fi
+          external="$RUNNER_TEMP/churchcrm-external"
+          git fetch origin External
+          git worktree add --detach "$external" FETCH_HEAD
+          gh release view "$TAG" --json body,publishedAt,isDraft,isPrerelease \
+            | node scripts/release/publish-release-summary.js "$TAG" "$external/release-summary.json"
+          git -C "$external" add release-summary.json
+          if ! git -C "$external" diff --cached --quiet; then
+            git -C "$external" -c user.name='github-actions[bot]' -c user.email='github-actions[bot]@users.noreply.github.com' \
+              commit -m "Add $TAG to the release summary"
+            git -C "$external" push origin HEAD:External
+          fi
+
   # Run on stable publication; manual dispatch supports retries and backfills.
   manage-milestones:
     if: (github.event_name == 'release' && !github.event.release.prerelease) || github.event_name == 'workflow_dispatch'

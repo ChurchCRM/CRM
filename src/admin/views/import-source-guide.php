@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Utils\InputUtils;
 
@@ -8,12 +9,12 @@ $sourceGuides = [
     'planning-center' => [
         'people' => gettext('In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours.'),
         'giving' => gettext('In Giving, open the By Donation report and export it as a spreadsheet file (CSV).'),
-        'groups' => gettext('In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file.'),
+        'groups' => gettext('For the people in a group, open that group and export its member list as a CSV file.'),
+        'groupHelp' => true,
     ],
     'breeze' => [
         'people' => gettext('Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file.'),
         'giving' => gettext('On the same Export screen, choose Contributions. If a large download fails, export one year at a time.'),
-        'groups' => gettext('On the same Export screen, choose Tags to save your tags in an Excel file.'),
         'groupHelp' => true,
     ],
     'churchtrac' => [
@@ -24,11 +25,11 @@ $sourceGuides = [
     'church-community-builder' => [
         'people' => gettext('Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV).'),
         'giving' => gettext('In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there.'),
-        'groups' => gettext('In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders.'),
         'groupHelp' => true,
     ],
 ];
 $helpUrl = 'https://discord.gg/tuWyFzj3Nj';
+$rosterImportUrl = SystemURLs::getRootPath() . '/admin/import/rosters';
 ?>
 <section class="border rounded p-3 mb-3" id="import-source-guide" aria-labelledby="import-source-guide-title">
     <h4 id="import-source-guide-title"><?= gettext('Get Your Files Ready') ?></h4>
@@ -48,7 +49,8 @@ $helpUrl = 'https://discord.gg/tuWyFzj3Nj';
                             <div><?= InputUtils::escapeHTML($guide['groups']) ?></div>
                         <?php endif; ?>
                         <?php if ($guide['groupHelp'] ?? false): ?>
-                            <a href="<?= InputUtils::escapeAttribute($helpUrl) ?>" target="_blank" rel="noopener noreferrer"><?= gettext('Ask us for help with group rosters on Discord.') ?></a>
+                            <div><?= gettext('Add people to groups from a CSV with one membership per row.') ?></div>
+                            <a href="<?= InputUtils::escapeAttribute($rosterImportUrl) ?>"><?= gettext('Import Group Rosters') ?></a>
                         <?php endif; ?>
                     </dd>
                 </dl>
@@ -61,6 +63,7 @@ $helpUrl = 'https://discord.gg/tuWyFzj3Nj';
             <?php else: ?>
                 <p><a href="<?= InputUtils::escapeAttribute($helpUrl) ?>" target="_blank" rel="noopener noreferrer"><?= gettext('Ask us for help getting your files on Discord.') ?></a></p>
             <?php endif; ?>
+            <p><?= gettext('History such as tags and attendance cannot be imported from this screen.') ?></p>
             <p class="mb-0"><?= gettext('If you have an Excel file, open it and use Save As to save a spreadsheet file in CSV format before uploading it.') ?></p>
         </div>
     <?php endforeach; ?>

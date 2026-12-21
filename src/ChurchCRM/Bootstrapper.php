@@ -3,15 +3,18 @@
 namespace ChurchCRM;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
 use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Service\DatabaseBelowMinimumException;
 use ChurchCRM\Service\DatabaseVersionService;
+use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
@@ -171,7 +174,11 @@ class Bootstrapper
             if ($dbVersion === '') {
                 self::gettingReadyIfRebuilding();
                 // Tables without a version row and nobody rebuilding: an install that never finished.
-                self::systemFailure('ChurchCRM is still being installed. Reload this page in a minute.', 'Installation in progress');
+                self::systemFailure(
+                    InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.')),
+                    gettext('Installation in progress'),
+                    refreshSeconds: self::REBUILD_RETRY_SECONDS
+                );
             }
 
             if (version_compare($softwareVersion, $dbVersion, '>')) {
@@ -247,6 +254,7 @@ class Bootstrapper
 
         // One-time install provenance: a channel that cannot write config itself
         // (Docker, a hosting panel) names itself via CHURCHCRM_INSTALL_SOURCE.
+        TelemetryService::restorePreservedInstallSource();
         TelemetryService::stampInstallSourceFromEnvironment();
 
         if ($installedByWizard) {
@@ -303,8 +311,7 @@ class Bootstrapper
             ]);
         }
         
-        // Display error to user
-        self::systemFailure(InputUtils::escapeHTML($e->getMessage()), $context);
+        self::systemFailure(gettext('ChurchCRM could not start. The ChurchCRM log has the details.'), gettext('ChurchCRM could not start'));
     }
     
     /**
@@ -468,7 +475,8 @@ class Bootstrapper
             SystemConfig::init();
         }
         LoggerUtils::getAppLogger()->error("ERROR connecting to database at '" . self::$databaseServerName . "' on port '" . $portDisplay . "' as user '" . self::$databaseUser . "' -  MySQL Error: '" . $error . "'");
-        self::systemFailure('Could not connect to MySQL on <strong>' . InputUtils::escapeHTML(self::$databaseServerName) . '</strong> on port <strong>' . InputUtils::escapeHTML($portDisplay) . '</strong> as <strong>' . InputUtils::escapeHTML(self::$databaseUser) . '</strong>. Please check the settings in <strong>Include/Config.php</strong>.<br/>MySQL Error: ' . InputUtils::escapeHTML($error), 'Database Connection Failed', TelemetryService::databaseFailureReason($errorCode), $errorCode);
+        $reason = TelemetryService::databaseFailureReason($errorCode);
+        self::systemFailure(InputUtils::escapeHTML(DatabaseVersionService::connectionMessage($reason)), gettext('Database Connection Failed'), $reason, $errorCode);
         exit;
     }
     private static function initPropel(): void
@@ -509,7 +517,7 @@ class Bootstrapper
             self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($cause));
         } catch (\PDOException $e) {
             self::$bootStrapLogger->error("Database check failed: " . $e->getMessage());
-            self::systemFailure('Could not access the MySQL database <strong>' . InputUtils::escapeHTML(self::$databaseName) . '</strong>. Please check the settings in <strong>Include/Config.php</strong>.<br/>Error: ' . InputUtils::escapeHTML($e->getMessage()), 'Database Access Failed', 'database_access_failed');
+            self::systemFailure(InputUtils::escapeHTML(gettext('ChurchCRM could not read the database. Check the database name and user permissions with your web host.')), gettext('Database Access Failed'), 'database_access_failed');
             return true; // This line won't be reached due to systemFailure() calling exit()
         }
     }
@@ -541,7 +549,19 @@ class Bootstrapper
 
     private static function gettingReadyIfRebuilding(): void
     {
-        if (SchemaRebuildLock::isHeld()) {
+        try {
+            $rebuilding = SchemaRebuildLock::isHeld();
+        } catch (\Throwable $lockError) {
+            try {
+                self::$bootStrapLogger?->warning('Could not check schema rebuild lock: ' . $lockError->getMessage());
+            } catch (\Throwable $logError) {
+                error_log('Could not check schema rebuild lock: ' . $lockError->getMessage() . ' (log failed: ' . $logError->getMessage() . ')');
+            }
+
+            return;
+        }
+
+        if ($rebuilding) {
             self::gettingReady();
         }
     }
@@ -552,6 +572,7 @@ class Bootstrapper
      */
     private static function stopForUnsupportedDatabase(string $message): void
     {
+        self::reportUnsupportedDatabase($message);
         if (PHP_SAPI === 'cli') {
             fwrite(STDERR, $message . PHP_EOL);
             exit(1);
@@ -568,6 +589,27 @@ class Bootstrapper
             RedirectUtils::redirect('external/system/db-upgrade');
         }
         self::$initialized = true;
+    }
+
+    /** Once per blocked session; lifecycle sync keeps the heartbeat going when the config table is readable. */
+    private static function reportUnsupportedDatabase(string $message): void
+    {
+        if (PHP_SAPI !== 'cli') {
+            if (session_status() !== PHP_SESSION_ACTIVE) {
+                @session_start();
+            }
+            if (($_SESSION['dbUpgradeBlocked'] ?? null) === $message) {
+                return;
+            }
+        }
+        try {
+            TelemetryService::captureInstallFailure('database_below_minimum', SystemService::getDBServerVersion());
+            if (SystemConfig::isInitialized()) {
+                TelemetryService::syncLifecycle();
+            }
+        } catch (\Throwable $e) {
+            self::$bootStrapLogger->warning('Telemetry for the blocked database failed: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -600,10 +642,16 @@ class Bootstrapper
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
             // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
             $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-            if ($adminPassword !== false && mb_trim($adminPassword) !== '' && $adminPassword !== 'changeme') {
+            if ($adminPassword !== false && mb_trim($adminPassword) !== '') {
                 $admin = UserQuery::create()->findPk(1, $connection);
                 $admin->updatePassword($adminPassword);
-                $admin->setNeedPasswordChange(false);
+                if (self::isInstallPasswordStrong($admin, $adminPassword)) {
+                    $admin->setNeedPasswordChange(false);
+                } else {
+                    // The operator's password is set, but it is too weak to be the final one:
+                    // the first sign-in still has to replace it (#12832).
+                    self::$bootStrapLogger->warning('CHURCHCRM_ADMIN_PASSWORD is too weak to clear the forced password change; the Admin must choose a new password at first sign-in');
+                }
                 $admin->save($connection);
             }
             if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
@@ -618,6 +666,28 @@ class Bootstrapper
             $version->save($connection);
         });
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
+    }
+    /**
+     * Only a strong operator password clears the Admin's forced first-sign-in change:
+     * the seeded default never does, and neither does a value the normal password
+     * rules reject (#12832). The rules read SystemConfig, so initialize it from the
+     * just-installed schema first, as the locale setup in installChurchCRMSchema does.
+     */
+    private static function isInstallPasswordStrong(User $admin, string $adminPassword): bool
+    {
+        if ($adminPassword === 'changeme') {
+            return false;
+        }
+        if (!SystemConfig::isInitialized()) {
+            SystemConfig::init(ConfigQuery::create()->find());
+        }
+        try {
+            $admin->validateNewPassword($adminPassword);
+
+            return true;
+        } catch (PasswordChangeException) {
+            return false;
+        }
     }
     /**
      * Initialize PHP session with secure settings
@@ -744,7 +814,7 @@ class Bootstrapper
      * @param string|null $reportReason fixed reason code for standaloneReportInstallFailure(); never the message
      * @param int|null    $reportErrorCode MySQL error number for a database failure
      */
-    public static function systemFailure(string $message, string $header = 'Setup failure', ?string $reportReason = null, ?int $reportErrorCode = null): void
+    public static function systemFailure(string $message, string $header = '', ?string $reportReason = null, ?int $reportErrorCode = null, int $refreshSeconds = 0): void
     {
         while (ob_get_level() > 0) {
             ob_end_clean();
@@ -765,14 +835,14 @@ class Bootstrapper
             if (str_starts_with($reportReason ?? '', 'database_')) {
                 $message .= '<br/><a href="' . SystemURLs::attributed('https://docs.churchcrm.io/installation/database-setup-troubleshooting', 'database_error_help') . '" target="_blank" rel="noopener noreferrer">' . gettext('How to fix database connection problems') . '</a>';
             }
-            $title = gettext($header);
+            $title = $header !== '' ? $header : gettext('Setup failure');
             $content = '<div class="alert alert-danger mb-0" role="alert">' . $message . '</div>';
             // Added after buildGitHubIssueBody(), which replaces every URL in the body.
-            $issueBody = buildGitHubIssueBody($header, '### ' . $header . "\n\nThe message is left out because it names this server and database.")
+            $issueBody = buildGitHubIssueBody($header, '### ' . $header . "\n\nThe message is left out because it can name this server and database.")
                 . "\n### Log\n\nThe ChurchCRM log records the specific reason. Paste the matching lines here, with names removed: " . standaloneLoggingDocsUrl() . "\n";
-            renderErrorPage($rootPath, $title, '❌', 'danger', $content, $issueBody);
+            renderErrorPage($rootPath, $title, '❌', 'danger', $content, $issueBody, $refreshSeconds);
         } catch (\Throwable) {
-            echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>ChurchCRM Error</title></head><body><h1>ChurchCRM Error</h1><p>' . $message . '</p></body></html>';
+            echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . gettext('ChurchCRM Error') . '</title></head><body><h1>' . gettext('ChurchCRM Error') . '</h1><p>' . $message . '</p></body></html>';
         }
         exit();
     }

@@ -12,6 +12,11 @@ use Monolog\Level;
 
 class   SystemConfig
 {
+    // Built-in giving statement wording; getStatementWording() translates it when unchanged.
+    private const STATEMENT_OPENING = 'This letter shows our record of your contributions for';
+    private const STATEMENT_CLOSING = 'Thank you for your help in making a difference. We greatly appreciate your gift!';
+    private const STATEMENT_QUESTIONS = 'If you have any questions or corrections for this statement, please contact the church office.';
+
     /**
      * @var \ChurchCRM\model\ChurchCRM\Config[]|null
      */
@@ -198,14 +203,18 @@ class   SystemConfig
             'sChurchEmail'                         => new ConfigItem('sChurchEmail', 'text', '', ''),
             
             'sGivingStatementMode'                 => new ConfigItem('sGivingStatementMode', 'choice', 'household', gettext('Who gets a giving statement: each household with all its gifts, each person with their own gifts, or both.'), '', json_encode(['Choices' => [gettext('Household') . ':household', gettext('Individual') . ':individual', gettext('Both') . ':both']])),
-            'sGivingStatementOpening'               => new ConfigItem('sGivingStatementOpening', 'text', 'This letter shows our record of your payments for', gettext('Printed first on the giving statement, followed by the date range.'), '', '', false),
-            'sGivingStatementClosing'               => new ConfigItem('sGivingStatementClosing', 'text', 'Thank you for your help in making a difference. We greatly appreciate your gift!', gettext('Thank-you paragraph of the giving statement.'), '', '', false),
-            'sGivingStatementQuestions'             => new ConfigItem('sGivingStatementQuestions', 'text', 'If you have any questions or corrections to make to this report, please contact the church at the above number during business hours, 9am to 4pm, M-F.', gettext('Paragraph inviting questions in the giving statement.'), '', '', false),
+            'sGivingStatementPeriod'               => new ConfigItem('sGivingStatementPeriod', 'choice', 'calendar', gettext('The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.'), '', json_encode(['Choices' => [gettext('Calendar year (January to December)') . ':calendar', gettext('Church Fiscal Year') . ':fiscal']])),
+            'sGivingStatementOpening'               => new ConfigItem('sGivingStatementOpening', 'text', self::STATEMENT_OPENING, gettext('Printed first on the giving statement, followed by the date range.'), '', '', false),
+            'sGivingStatementClosing'               => new ConfigItem('sGivingStatementClosing', 'text', self::STATEMENT_CLOSING, gettext('Thank-you paragraph of the giving statement.'), '', '', false),
+            'sGivingStatementQuestions'             => new ConfigItem('sGivingStatementQuestions', 'text', self::STATEMENT_QUESTIONS, gettext('Paragraph inviting questions in the giving statement.'), '', '', false),
+            'sGivingStatementTerms'                 => new ConfigItem('sGivingStatementTerms', 'text', '', gettext('Statement terms printed on giving statements of a church outside the United States and Canada. Blank uses the default wording.'), '', '', false),
+
             'sCharityLegalName' => new ConfigItem('sCharityLegalName', 'text', '', gettext('Charity Legal Name')),
             'sCharityRegisteredAddress' => new ConfigItem('sCharityRegisteredAddress', 'text', '', gettext('Charity Registered Address')),
             'sCharityRegistrationNumber' => new ConfigItem('sCharityRegistrationNumber', 'text', '', gettext('Charity Registration Number')),
             'sReceiptIssueLocality' => new ConfigItem('sReceiptIssueLocality', 'text', '', gettext('City or town where receipts are issued, printed on official receipts. Leave blank to use the church city.')),
             'sReceiptClosing' => new ConfigItem('sReceiptClosing', 'text', 'Sincerely', gettext('Closing printed before the signer on official receipts.')),
+            'iCanadianReceiptPageSize'             => new ConfigItem('iCanadianReceiptPageSize', 'number', '50', gettext('How many families one page of the Canadian receipt review holds, from 1 to 100.')),
             'sTaxSignatureAsset'           => new ConfigItem('sTaxSignatureAsset', 'text', '', gettext('Private giving-statement signature asset identifier. Managed by signature upload.')),
             'sTaxSignatureStoragePath'             => new ConfigItem('sTaxSignatureStoragePath', 'text', '', gettext('Folder where the private giving-statement signature is stored. Leave blank to use the built-in private folder, Images/TaxSignatures, which blocks direct web access. To use another folder, enter an absolute path outside the ChurchCRM folder that the web server can write to.')),
             'sCanadianReceiptArchivePath'          => new ConfigItem('sCanadianReceiptArchivePath', 'text', '', gettext('Folder for the original PDF of each issued Canadian official receipt. Use an absolute path the web server can write to but never serves, on backed-up storage. Required to issue receipts.')),
@@ -236,7 +245,7 @@ class   SystemConfig
             'iPersonNameStyle'                     => new ConfigItem('iPersonNameStyle', 'choice', '4', '', '', json_encode(SystemConfig::getNameChoices())),
             'iPersonInitialStyle'                  => new ConfigItem('iPersonInitialStyle', 'choice', '0', '', '', json_encode(SystemConfig::getInitialStyleChoices())),
             'bDisplayBillCounts'                   => new ConfigItem('bDisplayBillCounts', 'boolean', '1', gettext('Show a breakdown of bill denominations on the deposit slip report')),
-            'sKioskVisibilityTimestamp'            => new ConfigItem('sKioskVisibilityTimestamp', 'text', '', gettext('KioskVisibilityTimestamp')),
+            'sKioskVisibilityTimestamp'            => new ConfigItem('sKioskVisibilityTimestamp', 'text', '', gettext('Kiosk Visibility Timestamp')),
             'iKioskGuestClassification'            => new ConfigItem('iKioskGuestClassification', 'choice', '3', gettext('Classification given to walk-in guests registered on a kiosk')),
             'bEnableLostPassword'                  => new ConfigItem('bEnableLostPassword', 'boolean', '1', gettext('Show/Hide Lost Password Link on the login screen')),
             'sChurchWebSite'                       => new ConfigItem('sChurchWebSite', 'text', '', ''),
@@ -284,6 +293,9 @@ class   SystemConfig
             'bCalendarStrictMonth'                 => new ConfigItem('bCalendarStrictMonth', 'boolean', '0', gettext('Leave out the days of the previous and next months from the month view.')),
             'bCalendarStrictPrint'                 => new ConfigItem('bCalendarStrictPrint', 'boolean', '0', gettext('Leave out the days of the previous and next months when a calendar is printed.')),
             'bEnableExternalCalendarAPI'           => new ConfigItem('bEnableExternalCalendarAPI', 'boolean', '0', gettext('Allow unauthenticated reads of events from the external calendar API')),
+            'iCalendarFeedMonthsBack'              => new ConfigItem('iCalendarFeedMonthsBack', 'number', '1', gettext('Months of past events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 1; 0 includes past events without a lower bound.')),
+            'iCalendarFeedMonthsAhead'             => new ConfigItem('iCalendarFeedMonthsAhead', 'number', '12', gettext('Months of upcoming events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 12; 0 includes upcoming events without an upper bound.')),
+            'iCalendarFeedMaxEvents'               => new ConfigItem('iCalendarFeedMaxEvents', 'number', '1000', gettext('Maximum number of events returned by the public external calendar feed when the request does not specify a max. The shipped default is 1000; 0 means no limit.')),
             'sCalendarEmbedOrigins'                => new ConfigItem('sCalendarEmbedOrigins', 'text', '*', gettext('Space-separated list of origins allowed to embed the public external calendar page in an <iframe> (CSP frame-ancestors). Default "*" allows any origin. Restrict to specific origins for tighter security, e.g. "https://mysite.org https://embed.example.com".')),
             
             'sNewPersonNotificationRecipientIDs'   => new ConfigItem('sNewPersonNotificationRecipientIDs', 'text', '', gettext('People to notify when a new family or person is added')),
@@ -340,6 +352,8 @@ class   SystemConfig
             'sGreeterCustomMsg2'                   => new ConfigItem('sGreeterCustomMsg2', 'text', '', gettext('Custom message for church greeter email 2, max 255 characters')),
             'IncludeDataInNewPersonNotifications'  => new ConfigItem('IncludeDataInNewPersonNotifications', 'boolean', '0', gettext('Include contact and demographic data in new member email notification body')),
             'bSearchIncludeFamilyCustomProperties' => new ConfigItem('bSearchIncludeFamilyCustomProperties', 'boolean', '0', gettext('Include family custom properties in global search.')),
+            'bReleaseUpdateEmails'                 => new ConfigItem('bReleaseUpdateEmails', 'boolean', '1', gettext('Email Admins About Updates')),
+            'sReleaseEmailState'                   => new ConfigItem('sReleaseEmailState', 'text', ''),
             'bAllowPrereleaseUpgrade'              => new ConfigItem('bAllowPrereleaseUpgrade', 'boolean', '0', gettext("Allow system upgrades to releases marked as 'pre release' on GitHub")),
             'bSearchIncludeCalendarEvents'         => new ConfigItem('bSearchIncludeCalendarEvents', 'boolean', '1', ''),
             'bSearchIncludeCalendarEventsMax'      => new ConfigItem('bSearchIncludeCalendarEventsMax', 'text', '15', gettext('Maximum number of Calendar Events')),
@@ -358,6 +372,7 @@ class   SystemConfig
             'sInstallSource'                       => new ConfigItem('sInstallSource', 'text', ''),
             'sTelemetryAskedVersion'               => new ConfigItem('sTelemetryAskedVersion', 'text', ''),
             'sTelemetryLifecycleVersion'            => new ConfigItem('sTelemetryLifecycleVersion', 'text', ''),
+            'sTelemetryUpgradeFromVersion'         => new ConfigItem('sTelemetryUpgradeFromVersion', 'text', ''),
             'sTelemetryHeartbeatDate'               => new ConfigItem('sTelemetryHeartbeatDate', 'text', ''),
             'sTelemetryUpgradeFailureKey'           => new ConfigItem('sTelemetryUpgradeFailureKey', 'text', ''),
         ];
@@ -520,6 +535,28 @@ class   SystemConfig
     /**
      * Returns the config value escaped for use in HTML attributes (value="...", placeholder="...", data-*="...").
      */
+    /**
+     * Giving statement wording for the letter. Wording the church has not changed is the
+     * built-in text in the current gettext language, so call this inside
+     * Bootstrapper::inChurchLocale() to print it in the church's language. Wording the church
+     * wrote is returned exactly as written.
+     */
+    public static function getStatementWording(string $name): string
+    {
+        $value = (string) self::getValue($name);
+        if ($value !== (string) self::getConfigItem($name)->getDefault()) {
+            return $value;
+        }
+
+        // Literal gettext() calls so the locale build extracts these; they match the defaults above.
+        return match ($name) {
+            'sGivingStatementOpening' => gettext('This letter shows our record of your contributions for'),
+            'sGivingStatementClosing' => gettext('Thank you for your help in making a difference. We greatly appreciate your gift!'),
+            'sGivingStatementQuestions' => gettext('If you have any questions or corrections for this statement, please contact the church office.'),
+            default => throw new \InvalidArgumentException('Not a giving statement wording setting: ' . $name),
+        };
+    }
+
     public static function getValueForAttr(string $name): string
     {
         return InputUtils::escapeAttribute(self::getValue($name));

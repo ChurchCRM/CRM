@@ -5,6 +5,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\Slim\Middleware\Request\Setting\PublicRegistrationAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -21,6 +22,30 @@ $app->group('/public/register', function (RouteCollectorProxy $group): void {
     $group->post('/person', 'registerPersonAPI');
     $group->post('/person/', 'registerPersonAPI');
 })->add(PublicRegistrationAuthMiddleware::class);
+
+// Most people one family registration may add. Each one becomes a record staff must review.
+const PUBLIC_REGISTER_MAX_PEOPLE = 20;
+
+/**
+ * Counts this request against the per-address registration limit shared by both endpoints.
+ *
+ * @return Response|null a 429 response when the address is over the limit, otherwise null
+ */
+function throttlePublicRegistration(Response $response): ?Response
+{
+    $limiter = new RateLimiter('public-register.ip', 20, 3600);
+    $client = RateLimiter::clientIpKey();
+    if ($limiter->attempt($client)) {
+        return null;
+    }
+
+    return SlimUtils::renderErrorJSON(
+        $response->withHeader('Retry-After', (string) max(1, $limiter->availableIn($client))),
+        gettext('Too many registrations from this IP address'),
+        [],
+        429
+    );
+}
 
 /**
  * @OA\Post(
@@ -74,20 +99,38 @@ $app->group('/public/register', function (RouteCollectorProxy $group): void {
  *             @OA\Property(property="Zip", type="string")
  *         )
  *     ),
- *     @OA\Response(response=400, description="Validation error",
+ *     @OA\Response(response=400, description="Validation error, or more people than one registration may include",
  *         @OA\JsonContent(
  *             @OA\Property(property="error", type="string", example="Validation Error"),
  *             @OA\Property(property="failures", type="array", @OA\Items(type="string"))
  *         )
  *     ),
- *     @OA\Response(response=401, description="Person validation error or registration disabled")
+ *     @OA\Response(response=401, description="Person validation error or registration disabled"),
+ *     @OA\Response(response=429, description="Too many registrations from this address; nothing was saved",
+ *         @OA\JsonContent(@OA\Property(property="message", type="string"))
+ *     )
  * )
  */
 function registerFamilyAPI(Request $request, Response $response, array $args): Response
 {
+    $throttled = throttlePublicRegistration($response);
+    if ($throttled !== null) {
+        return $throttled;
+    }
+
+    $body = (array) $request->getParsedBody();
+    if (is_array($body['people'] ?? null) && count($body['people']) > PUBLIC_REGISTER_MAX_PEOPLE) {
+        return SlimUtils::renderErrorJSON(
+            $response,
+            sprintf(gettext('A registration can include at most %d family members.'), PUBLIC_REGISTER_MAX_PEOPLE),
+            [],
+            400
+        );
+    }
+
     $familyMetadata = [];
 
-    foreach ($request->getParsedBody() as $key => $value) {
+    foreach ($body as $key => $value) {
         if (is_string($value)) {
             $familyMetadata[$key] = InputUtils::sanitizeAndEscapeText($value);
         } elseif (is_array($value) && $key === 'people') {
@@ -250,11 +293,19 @@ function registerFamilyAPI(Request $request, Response $response, array $args): R
  *             @OA\Property(property="error", type="string", example="Validation Error"),
  *             @OA\Property(property="failures", type="array", @OA\Items(type="string"))
  *         )
+ *     ),
+ *     @OA\Response(response=429, description="Too many registrations from this address; nothing was saved",
+ *         @OA\JsonContent(@OA\Property(property="message", type="string"))
  *     )
  * )
  */
 function registerPersonAPI(Request $request, Response $response, array $args): Response
 {
+    $throttled = throttlePublicRegistration($response);
+    if ($throttled !== null) {
+        return $throttled;
+    }
+
     // Sanitize input data before creating person
     $personData = [];
     foreach ($request->getParsedBody() as $key => $value) {

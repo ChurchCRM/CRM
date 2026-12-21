@@ -109,6 +109,17 @@ Notes:
 - Label PRs on merge so `.github/release.yml` sorts them (user-facing versus `development`/`build`/`ignore-for-release`); unlabelled PRs land under "Other Changes".
 - The review and the Publish click are the release approval. Publishing starts `release-bookkeeping.yml` and the release full CI run.
 
+Include an `Upgrade Summary` section in the approved notes for each stable release. Write two to four short, plain-text bullets about what changes for church staff. Set `Security fixes` to `yes` when the release contains a security fix, including a fix whose advisory is still private. Keep the bullets and the security flag together so bookkeeping can publish them with the release date from GitHub.
+
+```markdown
+## Upgrade Summary
+
+**Security fixes:** yes
+
+- Finance staff can preview giving statements before sending them.
+- Staff can safely regain access after forgetting a password.
+```
+
 ## Phase 4: Release goes out (automatic on Publish)
 
 | # | What happens | Mechanism | Status |
@@ -127,6 +138,7 @@ Notes:
 Notes:
 
 - The in-app release notes (4.2, 4.3) are the widest-reaching copy in the release; keep them user-facing.
+- Verify that the `Publish hosted release summary` job added the release to `release-summary.json` on `External` in the same session as the hosted upgrade message in `notifications.json`. If the job fails, correct the release notes or resolve the branch update and rerun bookkeeping with `tag=<version>`. A version already in the summary is kept as published.
 - `changelog/<version>.md` appears when `release-bookkeeping.yml` finishes; the wizard link resolves after that.
 - Publishing with `prerelease=true` ships a release candidate without notifying admins.
 - Re-run a failed bookkeeping job or backfill a release with `workflow_dispatch` (`tag`). The workflow rejects non-version tags and stops if neither `master` nor a `build/<next>` branch holds a newer version.
@@ -149,10 +161,12 @@ Starts after Publish (3.4) and runs about a week.
 | 6.4 | For a release with new features, write a blog post | Blog PR in `ChurchCRM.io` | ✋ |
 | 6.5 | A few days later, share the blog post on social media | | ✋ |
 | 6.6 | Week-long marketing push | | ✋ |
-| 6.7 | Evaluate the campaign | Signals: GA4 on churchcrm.io (`utm_campaign=release-<tag>` on Discord links, `github_content` on README/CONTRIBUTING links), GitHub release ZIP download counts, PostHog `crm_version` for opted-in installs, social platform analytics | ✋ |
+| 6.7 | Evaluate the campaign | Signals: GA4 on churchcrm.io (`utm_campaign=release-<tag>` on Discord links, `github_content` on README/CONTRIBUTING links), GitHub release ZIP download counts, PostHog `crm_version` across non-test installs (`default` lifecycle tier + `full` tier), social platform analytics | ✋ |
 | 6.8 | Softaculous: send nothing | Softaculous (Script 621) pulls new releases on its own next-day cycle — it checks daily, rebuilds, tests, and launches within about 24h — so a release-notification email changes nothing and is not sent. Contact Punit (punit@softaculous.com) only for substantive issues, such as the demo | ✋ |
 
 Marketing judgment calls stay with the maintainer: which feature leads, whether a blog is warranted, and the week's cadence. An agent can draft the week's plan (launch posts, blog draft, blog share, follow-ups) from the final release notes.
+
+> **Telemetry tiers (`sTelemetryLevel`):** Every non-test install sends lifecycle telemetry under the `default` tier (there is no off switch in product settings; upgrades migrate previously disabled installs to `default`). Opting into the `full` tier adds feature-usage and diagnostics telemetry.
 
 ## Phase 7: Release done
 

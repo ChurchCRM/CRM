@@ -567,7 +567,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                                 <i class="fa-solid fa-eye me-2"></i><?= gettext('View') ?>
                             </a>
                             <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()): ?>
-                            <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php?PersonID=<?= $person->getId() ?>">
+                            <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/person/<?= $person->getId() ?>/edit">
                                 <i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?>
                             </a>
                             <?php endif; ?>
@@ -627,9 +627,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
         }
 
         // setup filters
-        var filterByClsId = '<?= $filterByClsId ?>';
-        var filterByFmrId = '<?= $filterByFmrId ?>';
-        var filterByGender = '<?= $filterByGender ?>';
+        var filterByGender = <?= InputUtils::jsonEncodeForScript($filterByGender) ?>;
 
         // Set all i18next translations
         $('#filters-title').text(i18next.t('Filters'));

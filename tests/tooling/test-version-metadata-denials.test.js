@@ -7,10 +7,12 @@ const net = require("node:net");
 const test = require("node:test");
 
 const root = resolve(__dirname, "../..");
-const apache = readFileSync(resolve(root, "src/.htaccess"), "utf8");
-const dockerApache = readFileSync(resolve(root, "docker/apache/default.conf"), "utf8");
-const nginx = readFileSync(resolve(root, "docker/examples/nginx/default.conf"), "utf8");
-const caddy = readFileSync(resolve(root, "docker/examples/frankenphp/Caddyfile"), "utf8");
+// Git for Windows checks these four out with CRLF: no .gitattributes rule names them.
+const read = (file) => readFileSync(resolve(root, file), "utf8").replaceAll("\r\n", "\n");
+const apache = read("src/.htaccess");
+const dockerApache = read("docker/apache/default.conf");
+const nginx = read("docker/examples/nginx/default.conf");
+const caddy = read("docker/examples/frankenphp/Caddyfile");
 
 const privatePaths = [
   "/composer.json",

@@ -84,3 +84,57 @@ describe("Administrator merges a duplicate family into the family they keep", ()
         cy.request(`/api/person/${ids.child}`).its("body.FamId").then((famId) => expect(Number(famId)).to.equal(families.winner));
     });
 });
+
+describe("Family merge shows which members have died", () => {
+    const suffix = `${Date.now()}`.slice(-6);
+    const ids = {};
+    const families = {};
+    const familyOf = (id) => cy.makePrivateAdminAPICall("GET", `/api/person/${id}`, null, 200).then(({ body }) => Number(body.FamId));
+
+    before(() => {
+        createPersonInEditor({ FirstName: `Avery${suffix}`, LastName: LAST_NAME, Gender: 1, Classification: 1, Family: -1, FamilyRole: 1 })
+            .then(familyOf)
+            .then((famId) => {
+                families.winner = famId;
+                return createPersonInEditor({ FirstName: `Pat${suffix}`, LastName: LAST_NAME, Gender: 2, Classification: 1, Family: famId, FamilyRole: 3 });
+            })
+            .then(() => createPersonInEditor({ FirstName: `Jordan${suffix}`, LastName: LAST_NAME, Gender: 1, Classification: 1, Family: -1, FamilyRole: 1 }))
+            .then((id) => {
+                ids.duplicateHead = id;
+                return familyOf(id);
+            })
+            .then((famId) => {
+                families.duplicate = famId;
+                return createPersonInEditor({
+                    FirstName: `Pat${suffix}`,
+                    LastName: LAST_NAME,
+                    Gender: 2,
+                    Classification: 1,
+                    Family: famId,
+                    FamilyRole: 3,
+                    IsDeceased: true,
+                    DateDeceased: "2020-01-01",
+                });
+            })
+            .then((id) => {
+                ids.deceased = id;
+            });
+    });
+
+    after(() => {
+        cy.cleanupFamilies([families.winner, families.duplicate].filter(Boolean));
+    });
+
+    it("marks a deceased member in the members list and the matching pair, and still moves them", () => {
+        cy.setupAdminSession();
+        cy.visit(`/admin/families/merge?winner=${families.winner}&duplicate=${families.duplicate}`);
+        cy.get(`#family-merge-members [data-member-id="${ids.deceased}"] .badge`).should("have.text", "Deceased");
+        cy.get(`#family-merge-members [data-member-id="${ids.duplicateHead}"] .badge`).should("not.exist");
+        cy.get(`#family-merge-same-people [data-same-person="${ids.deceased}"] .badge`).should("have.length", 1).and("have.text", "Deceased");
+
+        cy.get("#family-merge-confirm").click();
+        cy.get(".bootbox .btn-danger").click();
+        cy.location("pathname").should("match", new RegExp(`/people/family/${families.winner}$`));
+        familyOf(ids.deceased).should("equal", families.winner);
+    });
+});

@@ -26,9 +26,90 @@ if (is_file(dirname(__FILE__) . '/../Include/PostHogProject.php')) {
  * TelemetryService this is sent at every level. Fixed reason codes only, once per UTC day, one second at
  * most, and every failure is swallowed: reporting must never change what the page shows.
  */
+function standaloneInstallProfile($root, $distinctId = null, $gitCheckout = null)
+{
+    if (getenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY') === '1' || getenv('PHP_TEST_DISPOSABLE_DB') === '1') {
+        return 'test';
+    }
+    if ($distinctId === 'dev-churchcrm-testing') {
+        return 'test';
+    }
+    $isGit = $gitCheckout !== null ? (bool) $gitCheckout : file_exists(dirname($root) . '/.git');
+    if ($isGit) {
+        return 'test';
+    }
+    foreach (array('CI', 'CONTINUOUS_INTEGRATION') as $name) {
+        $value = getenv($name);
+        if (!is_string($value)) {
+            if (isset($_ENV[$name]) && is_string($_ENV[$name])) {
+                $value = $_ENV[$name];
+            } elseif (isset($_SERVER[$name]) && is_string($_SERVER[$name])) {
+                $value = $_SERVER[$name];
+            }
+        }
+        if (is_string($value) && !in_array(strtolower(trim($value)), array('', '0', 'false'), true)) {
+            return 'test';
+        }
+    }
+    $hostParts = explode(':', isset($_SERVER['HTTP_HOST']) ? (string) $_SERVER['HTTP_HOST'] : '', 2);
+    $host = strtolower($hostParts[0]);
+    if ($host === 'softaculous.com' || (strlen($host) > 16 && substr($host, -16) === '.softaculous.com')) {
+        return 'demo';
+    }
+
+    return 'production';
+}
+
+function standaloneFallbackRootPath($root)
+{
+    $scriptName = str_replace('\\', '/', isset($_SERVER['SCRIPT_NAME']) ? (string) $_SERVER['SCRIPT_NAME'] : '');
+    $scriptFile = isset($_SERVER['SCRIPT_FILENAME']) ? realpath((string) $_SERVER['SCRIPT_FILENAME']) : false;
+    $realRoot = realpath($root);
+    if ($scriptName !== '' && $scriptFile !== false && $realRoot !== false) {
+        $scriptFile = str_replace('\\', '/', $scriptFile);
+        $realRoot = rtrim(str_replace('\\', '/', $realRoot), '/');
+        if (strpos($scriptFile, $realRoot . '/') === 0) {
+            $relative = substr($scriptFile, strlen($realRoot));
+            if (strlen($relative) > 0) {
+                $requestPath = (string) parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH);
+                foreach (array($scriptName, $requestPath) as $candidate) {
+                    if (substr($candidate, -strlen($relative)) === $relative) {
+                        $prefix = rtrim(substr($candidate, 0, -strlen($relative)), '/');
+                        if ($prefix !== '') {
+                            return $prefix;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return rtrim((string) standaloneRootPath(), '/');
+}
+
+function standaloneUnconfiguredInstallId($root)
+{
+    $stat = @stat($root);
+    if ($stat === false) {
+        return null;
+    }
+    $rawHost = strtolower(isset($_SERVER['HTTP_HOST']) ? (string) $_SERVER['HTTP_HOST'] : (isset($_SERVER['SERVER_NAME']) ? (string) $_SERVER['SERVER_NAME'] : ''));
+    if (substr($rawHost, 0, 1) === '[') {
+        $host = preg_replace('/\]:\d+$/', ']', $rawHost);
+    } else {
+        $host = preg_replace('/:\d+$/', '', $rawHost);
+    }
+    if ($host === null) {
+        $host = $rawHost;
+    }
+    $rootPath = standaloneFallbackRootPath($root);
+
+    return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $host . '|' . $rootPath), 0, 32);
+}
+
 function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
 {
-    if (!defined('POSTHOG_PROJECT_KEY') || getenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY') === '1' || getenv('PHP_TEST_DISPOSABLE_DB') === '1') {
+    if (!defined('POSTHOG_PROJECT_KEY')) {
         return false;
     }
     try {
@@ -37,14 +118,13 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
         if (is_string($identity) && preg_match("/'([A-Za-z0-9-]{1,64})'/", $identity, $match) === 1) {
             $distinctId = $match[1];
         } else {
-            $stat = @stat($root);
-            if ($stat === false) {
+            $distinctId = standaloneUnconfiguredInstallId($root);
+            if ($distinctId === null) {
                 return false;
             }
-            $distinctId = 'install-' . substr(sha1($stat['dev'] . '|' . $stat['ino']), 0, 32);
         }
-        // The shared development system ID is a dev/CI system, never a church install.
-        if ($distinctId === 'dev-churchcrm-testing') {
+        $installProfile = standaloneInstallProfile($root, $distinctId);
+        if ($installProfile === 'test') {
             return false;
         }
         $directory = sys_get_temp_dir() . '/churchcrm-telemetry';
@@ -63,7 +143,7 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
         $properties = array(
             'failure_reason' => $reason,
             'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
-            'install_profile' => 'production',
+            'install_profile' => $installProfile,
             '$lib' => 'churchcrm-php',
             '$geoip_disable' => true,
             '$process_person_profile' => false,
@@ -90,6 +170,14 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
         return false;
     } catch (Throwable $e) {
         return false;
+    }
+}
+
+// Without the gettext extension the English source text is shown. Pages call gettext() with a literal so the string enters the catalog.
+if (!function_exists('gettext')) {
+    function gettext($text)
+    {
+        return $text;
     }
 }
 
@@ -223,10 +311,9 @@ function renderStandaloneHeader($rootPath, $title, $bodyClass = '', $refreshSeco
  */
 function renderStandaloneLinks()
 {
-    $hasGettext = function_exists('gettext');
     $links = array(
-        array('https://docs.churchcrm.io/', $hasGettext ? gettext('Documentation') : 'Documentation'),
-        array('https://github.com/ChurchCRM/CRM/issues', $hasGettext ? gettext('Support') : 'Support'),
+        array('https://docs.churchcrm.io/', gettext('Documentation')),
+        array('https://github.com/ChurchCRM/CRM/issues', gettext('Support')),
         array('https://github.com/ChurchCRM/CRM', 'GitHub'),
         array('https://discord.gg/tuWyFzj3Nj', 'Discord'),
     );
@@ -274,13 +361,14 @@ function standaloneLoggingDocsUrl()
  * @param string $variant   Tabler colour for the status bar: danger, warning or secondary
  * @param string $content   HTML built by the page, with request values already escaped
  * @param string $issueBody Markdown body for the prefilled GitHub issue
+ * @param int    $refreshSeconds seconds between reloads, 0 disables refresh
  */
-function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBody)
+function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBody, $refreshSeconds = 0)
 {
     $issueUrl = 'https://github.com/ChurchCRM/CRM/issues/new?title=' . rawurlencode('[Error] ' . $title)
         . '&body=' . rawurlencode($issueBody);
 
-    renderStandaloneHeader($rootPath, $title);
+    renderStandaloneHeader($rootPath, $title, '', $refreshSeconds);
     ?>
     <main id="main-content" class="page page-center">
         <div class="container container-tight py-4">
@@ -294,14 +382,14 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
                     </div>
                     <?= $content ?>
                     <p class="text-secondary small mt-3 mb-0">
-                        <?= standaloneEscape(function_exists('gettext') ? gettext('The ChurchCRM log records the specific reason. Remove names before you share it.') : 'The ChurchCRM log records the specific reason. Remove names before you share it.') ?>
-                        <a href="<?= standaloneEscape(standaloneLoggingDocsUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= standaloneEscape(function_exists('gettext') ? gettext('How to find the log') : 'How to find the log') ?></a>
+                        <?= standaloneEscape(gettext('The ChurchCRM log records the specific reason. Remove names before you share it.')) ?>
+                        <a href="<?= standaloneEscape(standaloneLoggingDocsUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= standaloneEscape(gettext('How to find the log')) ?></a>
                     </p>
                 </div>
                 <div class="card-footer">
                     <div class="d-flex gap-2 flex-wrap">
-                        <a href="<?= standaloneEscape($rootPath . '/') ?>" class="btn btn-primary flex-grow-1"><?= standaloneEscape(function_exists('gettext') ? gettext('Return Home') : 'Return Home') ?></a>
-                        <a href="<?= standaloneEscape($issueUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary flex-grow-1"><?= standaloneEscape(function_exists('gettext') ? gettext('Report Issue') : 'Report Issue') ?></a>
+                        <a href="<?= standaloneEscape($rootPath . '/') ?>" class="btn btn-primary flex-grow-1"><?= standaloneEscape(gettext('Return Home')) ?></a>
+                        <a href="<?= standaloneEscape($issueUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary flex-grow-1"><?= standaloneEscape(gettext('Report Issue')) ?></a>
                     </div>
                 </div>
             </div>
@@ -321,8 +409,8 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
  */
 function renderGettingReadyPage($rootPath, $refreshSeconds)
 {
-    $title = function_exists('gettext') ? gettext('ChurchCRM is getting ready') : 'ChurchCRM is getting ready';
-    $message = function_exists('gettext') ? gettext('This takes a moment. This page will continue on its own.') : 'This takes a moment. This page will continue on its own.';
+    $title = gettext('ChurchCRM is getting ready');
+    $message = gettext('This takes a moment. This page will continue on its own.');
 
     renderStandaloneHeader($rootPath, $title, '', $refreshSeconds);
     ?>

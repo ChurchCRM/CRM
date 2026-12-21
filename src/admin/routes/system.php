@@ -21,6 +21,7 @@ use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
 use ChurchCRM\Service\PlacesRoleService;
+use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserPermissionsService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -35,8 +36,6 @@ use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
-use Slim\Exception\HttpBadRequestException;
-use Slim\Exception\HttpForbiddenException;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
@@ -178,19 +177,27 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
 
         $params = $request->getQueryParams();
         $isOnboarding = ($params['context'] ?? '') === 'onboarding';
-        
+        $isChurchInfoMove = ($params['context'] ?? '') === 'churchinfo';
+        if ($isChurchInfoMove && !InstallSetupService::canMoveFromChurchInfo()) {
+            return $response->withHeader('Location', SystemURLs::getRootPath() . '/admin/setup')->withStatus(302);
+        }
+
+        $title = $isChurchInfoMove ? gettext('Move from ChurchInfo') : gettext('Restore Database');
         $pageArgs = [
             'sRootPath'    => SystemURLs::getRootPath(),
-            'sPageTitle'   => gettext('Restore Database'),
-            'sPageSubtitle' => gettext('Restore your church database from a backup file'),
+            'sPageTitle'   => $title,
+            'sPageSubtitle' => $isChurchInfoMove
+                ? gettext('Bring your backup file and ChurchCRM will upgrade it to the current version.')
+                : gettext('Restore your church database from a backup file'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
-                [gettext('Admin'), '/admin/'],
-                [gettext('Restore Database')],
+                $isChurchInfoMove ? [gettext('Set Up Your Data'), '/admin/setup'] : [gettext('Admin'), '/admin/'],
+                [$title],
             ]),
-            'sPageHeaderButtons' => PageHeader::buttons([
+            'sPageHeaderButtons' => $isChurchInfoMove ? '' : PageHeader::buttons([
                 ['label' => gettext('Create Backup'), 'url' => '/admin/system/backup', 'icon' => 'fa-download'],
             ]),
             'isOnboarding' => $isOnboarding,
+            'isChurchInfoMove' => $isChurchInfoMove,
         ];
         
         return $renderer->render($response, 'restore.php', $pageArgs);
@@ -345,6 +352,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'latestGitHubVersion'   => $latestGitHubVersion,
             'isUpdateAvailable'     => $isUpdateAvailable,
             'isAheadOfStable'       => $isAheadOfStable,
+            'isContainerInstall'    => UpgradeService::isContainerInstall(),
         ];
 
         return $renderer->render($response, 'upgrade.php', $pageArgs);
@@ -634,7 +642,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         'sChurchYouTube'   => 'text',
         'sChurchFacebook'  => 'text',
         'sChurchInstagram' => 'text',
-    ]));
+    ]))->add(new CSRFMiddleware('church_info'));
 
     // ── Localization & Formats ───────────────────────────────────────────────
     // System-wide locale, date/time formats, and phone number formats. These
@@ -849,7 +857,6 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
     // User editor — edit existing user (GET shows form, POST processes it)
     $group->get('/users/{personId:[0-9]+}/edit', 'adminUserEditorEdit');
     $group->post('/users/{personId:[0-9]+}/edit', 'adminUserEditorEdit')->add(new CSRFMiddleware('user_editor'));
-    $group->post('/users/{personId:[0-9]+}/places-role', 'adminChangePlacesRole')->add(new CSRFMiddleware('places_role'));
 
 });
 
@@ -972,6 +979,9 @@ function adminUserEditorNew(Request $request, Response $response): Response
 {
     $renderer    = new PhpRenderer(__DIR__ . '/../views/');
     $userService = new UserService();
+    $placesRole = new PlacesRoleService();
+    $actor = AuthenticationManager::getCurrentUser();
+    $canAssignPlacesRole = $placesRole->canAssign($actor);
 
     // Common page args
     $pageArgs = [
@@ -990,10 +1000,15 @@ function adminUserEditorNew(Request $request, Response $response): Response
         'configRows'   => [],
         'bEmailEnabled'  => SystemConfig::isEmailEnabled(),
         'eventsEnabled'  => User::isEventsEnabled(),
+        'placesRoleAssigned' => $canAssignPlacesRole ? false : null,
     ];
 
     if ($request->getMethod() === 'POST') {
         $body       = (array) $request->getParsedBody();
+        $assignPlaces = $canAssignPlacesRole && isset($body['placesRole']);
+        if ($canAssignPlacesRole) {
+            $pageArgs['placesRoleAssigned'] = $assignPlaces;
+        }
         $personId   = (int) ($body['PersonID'] ?? 0);
         $userName   = InputUtils::sanitizeText((string) ($body['UserName'] ?? ''));
         $perms      = $userService->normalizeAccessMode($body);
@@ -1025,7 +1040,10 @@ function adminUserEditorNew(Request $request, Response $response): Response
         }
 
         try {
-            $userService->createUser($personId, $perms, $userName);
+            $newUser = $userService->createUser($personId, $perms, $userName);
+            if ($assignPlaces) {
+                $placesRole->changeAssignment($actor, $newUser, true);
+            }
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
             \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed: ' . $e->getMessage(), [
@@ -1134,6 +1152,10 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
 
         $pageArgs['sUserName'] = $userName;
         $pageArgs['perms']     = $perms;
+        $assignPlaces = isset($body['placesRole']);
+        if ($showPlacesRole) {
+            $pageArgs['placesRoleAssigned'] = $assignPlaces;
+        }
         // configRows is initialised to [] here so the template always has the
         // key; getUserConfigRows() is called inside the try so that a DB error
         // during the load is also caught and surfaced via sErrorText.
@@ -1145,6 +1167,9 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
             $newPermission = (array) ($body['new_permission'] ?? []);
             $types         = (array) ($body['type'] ?? []);
             $userService->updateUserWithConfig($personId, $perms, $userName, $newValue, $newPermission, $types);
+            if ($showPlacesRole) {
+                $placesRole->changeAssignment(AuthenticationManager::getCurrentUser(), $user, $assignPlaces);
+            }
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
             $pageArgs['sErrorText'] = $e->getMessage();
@@ -1172,25 +1197,3 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
     return $renderer->render($response, 'user-editor.php', $pageArgs);
 }
 
-function adminChangePlacesRole(Request $request, Response $response, array $args): Response
-{
-    $target = UserQuery::create()->findPk((int) $args['personId']);
-    if ($target === null) {
-        throw new HttpNotFoundException($request, gettext('User not found'));
-    }
-
-    $actor = AuthenticationManager::getCurrentUser();
-    $service = new PlacesRoleService();
-    if (!$service->canChangeAssignment($actor, $target)) {
-        throw new HttpForbiddenException($request);
-    }
-
-    $assignment = $request->getParsedBody()['placesRole'] ?? null;
-    if (!in_array($assignment, ['assigned', 'unassigned'], true)) {
-        throw new HttpBadRequestException($request);
-    }
-
-    $service->changeAssignment($actor, $target, $assignment === 'assigned');
-
-    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users/' . $target->getId() . '/edit');
-}

@@ -26,7 +26,7 @@ describe("API Private Admin - School grades", () => {
         );
 
     const createPerson = (key, level, deceased = false) => {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Cypress");
         cy.get("#LastName").type(`Grade ${key}`);
         if (level !== null) {
@@ -44,7 +44,7 @@ describe("API Private Admin - School grades", () => {
             });
     };
     const setGrade = (key, level) => {
-        cy.visit(`/PersonEditor.php?PersonID=${people[key]}`);
+        cy.visit(`/people/person/${people[key]}/edit`);
         cy.get("#Grade").select(level === null ? "" : String(level));
         cy.get("button[name='PersonSubmit']").click();
         cy.url().should("include", `/people/view/${people[key]}`);
@@ -96,7 +96,7 @@ describe("API Private Admin - School grades", () => {
     after(() => {
         applyPreset("us").then(() => {
             Object.entries(seededGrades).forEach(([id, gradeId]) => {
-                cy.visit(`/PersonEditor.php?PersonID=${id}`);
+                cy.visit(`/people/person/${id}/edit`);
                 cy.get("#Grade").select(gradeId === null ? "" : String(gradeId));
                 cy.get("button[name='PersonSubmit']").click();
                 cy.url().should("include", `/people/view/${id}`);

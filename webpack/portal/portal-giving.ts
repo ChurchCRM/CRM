@@ -191,10 +191,11 @@ function initPledgeForm(): (card: PledgeCard | null, nextYear?: FiscalYear) => v
       from: shortDate(startIso),
       to: shortDate(endIso),
     };
-    preview.textContent = t("{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}").replace(
-      /\{\{(\w+)\}\}/g,
-      (_match, key: string) => values[key] ?? "",
-    );
+    const sentence =
+      gifts === 1
+        ? t("{{total}} for {{year}}: one gift on {{from}}")
+        : t("{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}");
+    preview.textContent = sentence.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => values[key] ?? "");
   };
   form.addEventListener("input", updatePreview);
 
@@ -341,7 +342,7 @@ function setButtonLabel(button: HTMLButtonElement, label: string): void {
 
 function methodLabel(method: string): string {
   const labels: Record<string, string> = {
-    CHECK: t("Check"),
+    CHECK: t("Check Payment"),
     CASH: t("Cash"),
     CREDITCARD: t("Credit Card"),
     BANKDRAFT: t("Bank Draft"),

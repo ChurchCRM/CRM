@@ -1,5 +1,6 @@
 ## Directory-based project format:
-.vscode/
+.vscode/*
+!.vscode/launch.json
 .idea/
 .DS_Store
 
@@ -65,6 +66,8 @@ src/ChurchCRM/model/ChurchCRM/Base
 src/ChurchCRM/model/ChurchCRM/Map
 
 src/integrityCheck.json
+# Throwaway setup root built by cypress/configs/new-system.config.ts
+src/cypress-isolated-setup/
 src/logs/*.log
 
 cypress/screenshots
@@ -89,3 +92,10 @@ cypress/fixtures/plugin-registry
 
 # Generated gettext catalogs — compiled from src/locale/i18n at build time (npm run locale:compile), never committed
 src/locale/textdomain/
+
+# Dev tooling scratch output
+/.dev-container-probe
+/pr-screenshots/
+
+# Photos uploaded through the test stack, which mounts these folders
+cypress/data/images/*/????????-????-????-????-????????????.*

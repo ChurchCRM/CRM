@@ -72,6 +72,12 @@ describe("Import people and their groups", () => {
         preview();
         cy.get("#preview-group-names li").should("have.length", 1).and("have.text", newGroup);
         cy.get("#preview-unresolved-groups").should("contain.text", "4");
+        cy.get("#preview-unknown-roles").should("be.visible").find("tbody tr").should(($rows) => {
+            expect([...$rows].map((row) => [...row.cells].map((cell) => cell.textContent))).to.deep.eq([
+                ["2", `Amelia ${lastName}`, newGroup, "teacher"],
+                ["3", `Noah ${lastName}`, existingGroup, "Unknown role"],
+            ]);
+        });
         cy.get("#preview-people-review-rows tr").should("have.length", 2).each(($row, index) => {
             cy.wrap($row).find("td").eq(0).should("have.text", String(index + 5));
             cy.wrap($row).should("contain.text", `Jordan ${lastName}`).and("contain.text", "Row will be skipped.");
@@ -105,6 +111,7 @@ describe("Import people and their groups", () => {
         cy.get("#restart-import-summary").click();
         upload(`FirstName,LastName,ExternalPersonID,Group,Group Role\nNoah,${lastName},,,\nNoah,${lastName},,${newGroup},`);
         preview();
+        cy.get("#preview-unknown-roles").should("not.be.visible");
         cy.get("#preview-people-review-rows tr").should("have.length", 2)
             .first().should("contain.text", "A new person will be added.");
         cy.get("#preview-existing-name-help, #preview-new-namesake-help").should("be.visible");
@@ -123,6 +130,42 @@ describe("Import people and their groups", () => {
             cy.request(`/api/groups/${group.Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
                 expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.deep.eq([["Amelia", 1]]);
             });
+        });
+    });
+
+    it("shows matched names with an apostrophe as typed", () => {
+        const name = `Sean O'${lastName}`;
+        const csv = [
+            "FirstName,LastName,ExternalPersonID,Group",
+            `Sean,O'${lastName},${lastName}-sean,${existingGroup}`,
+            `Sean,O'${lastName},${lastName}-sean,${newGroup}`,
+        ].join("\n");
+
+        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+        cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+        cy.visit("/admin/import/people");
+        upload(csv);
+        preview();
+        cy.get("#preview-people-review-rows tr").should("have.length", 1)
+            .find("td").eq(2).should("have.text", `${name} (CSV row 2)`);
+        execute();
+
+        cy.get("#restart-import-summary").click();
+        upload(csv);
+        preview();
+        cy.get("#duplicate-review-rows li").first().should("contain.text", `${name} (person ID `)
+            .and("not.contain.text", "&#39;");
+
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
+            const matches = body.filter(({ text }) => text === name);
+            expect(matches).to.have.length(1);
+            cy.visit("/admin/import/people");
+            upload(["FirstName,LastName,Group", `Sean,O'${lastName},${existingGroup}`].join("\n"));
+            preview();
+            cy.get("#preview-people-review-rows tr").should("have.length", 1)
+                .find("td").eq(2).should("have.text", `${name} (person ID ${matches[0].objid})`);
         });
     });
 });

@@ -9,6 +9,14 @@
             "kind": "fixture",
             "reason": "Read-only row counts for the test-database drift guard (#9769)."
         },
+        "cypress/e2e/upgrade/01-setup-and-restore.spec.js": {
+            "kind": "schema",
+            "reason": "Reads the database migration history from version_ver. The API version header reports the application version."
+        },
+        "cypress/e2e/api/private/security/api-key-storage.spec.js": {
+            "kind": "schema",
+            "reason": "API key storage spec (#11495): what the user_usr table holds for a key (a hash and a display prefix, never a usable key) has no HTTP surface."
+        },
         "cypress/e2e/api/private/admin/private.admin.family-email-move.spec.js": {
             "kind": "schema",
             "reason": "Migration spec for the 7.8.3 family email move and the 7.9.0 drop of fam_Email: the app no longer writes a family email, so the fixtures, the upgrade blocks and the marker table are reached in SQL."
@@ -16,6 +24,10 @@
         "cypress/e2e/api/private/admin/private.admin.portal-calendar-upgrade.spec.js": {
             "kind": "schema",
             "reason": "Migration spec for the 7.8.3 block that retires bPortalShowCalendar: the application no longer reads or writes the switch, so its pre-upgrade config row and the upgrade block are reached in SQL."
+        },
+        "cypress/e2e/api/private/admin/private.admin.portal-calendar-token-hash.spec.js": {
+            "kind": "schema",
+            "reason": "Storage spec for the hashed portal calendar feed token and its 7.9.0 upgrade block: the stored value and the pre-upgrade plain token have no HTTP surface, so they are reached in SQL."
         },
         "cypress/e2e/api/private/admin/private.admin.member-sign-in-cutover.spec.js": {
             "kind": "schema",
@@ -37,13 +49,29 @@
             "kind": "schema",
             "reason": "Volunteer v2 schema spec (#9705): columns, UNIQUE keys, foreign keys, ON DELETE rules and enum domains have no HTTP surface."
         },
+        "cypress/e2e/upgrade/02-configured-upgrade-block.spec.js": {
+            "kind": "schema",
+            "reason": "Checks legacy version history and upgrade progress table absence after the configured database upgrade is blocked."
+        },
         "cypress/support/api-commands.js": {
             "kind": "fixture",
             "reason": "Registers cy.dbQuery()."
         },
+        "cypress/support/refund-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A negative payment (refund or adjustment), which the portal and statements show but PledgeWriter refuses to write (amounts below 0.01)."
+        },
+        "cypress/support/address-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A family address that still holds markup, as older releases stored it; every address writer now strips tags."
+        },
         "cypress/support/people-status-fixtures.js": {
             "kind": "fixture",
             "reason": "Family and person statuses that disagree, written directly because the status routes reconcile them."
+        },
+        "cypress/support/receipt-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A gift with no fund, from older releases, written directly because the payment routes require a fund."
         },
         "cypress/support/places-fixtures.js": {
             "kind": "fixture",

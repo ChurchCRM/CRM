@@ -111,7 +111,8 @@ function formatFileSize(bytes) {
  * @param {jQuery} $form - The form element
  */
 function handleRestoreSubmit($form) {
-  var formData = new FormData($form[0]);
+  const form = $form[0];
+  const formData = new FormData(form);
   var file = document.getElementById("restoreFile").files[0];
 
   // Validate file is selected
@@ -133,9 +134,10 @@ function handleRestoreSubmit($form) {
 
   // Update UI to show restore is running
   setRestoreStatus("running");
+  $("#submitRestore").prop("disabled", true);
 
   $.ajax({
-    url: `${window.CRM.root}/admin/api/database/restore`,
+    url: form.action,
     type: "POST",
     data: formData,
     cache: false,
@@ -145,6 +147,10 @@ function handleRestoreSubmit($form) {
     dataType: "json",
   })
     .done((data) => {
+      if (form.dataset.upgradeUrl) {
+        window.location.replace(form.dataset.upgradeUrl);
+        return;
+      }
       // Show any messages from the restore process in the modal
       if (data.Messages && data.Messages.length > 0) {
         const $messages = $("#restoreModalMessages");
@@ -189,6 +195,18 @@ function handleRestoreSubmit($form) {
       }
 
       setRestoreStatus("error", errorMessage);
+
+      // The database was replaced and the setup session is gone. Leave the message
+      // on screen, then open the sign-in page.
+      const signIn = `${window.CRM.root}/session/begin`;
+      if (xhr.responseJSON?.signIn === signIn) {
+        window.setTimeout(() => {
+          window.location.assign(signIn);
+        }, 2500);
+        return;
+      }
+
+      $("#submitRestore").prop("disabled", false);
     });
 }
 

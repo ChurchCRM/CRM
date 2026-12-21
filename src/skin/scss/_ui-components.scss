@@ -148,6 +148,11 @@
   transform: none;
 }
 
+#notificationDetailBody {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 #notificationCenterMenuItem .crm-notification-icon {
   flex: 0 0 1.75rem;
   padding-top: 0.125rem;
@@ -179,4 +184,19 @@
       width: auto;
     }
   }
+}
+
+// The staff Quick tour (#firstWalk) is a non-modal drawer (no backdrop,
+// scrollable page), so dock it below the sticky topbar (rendered height 4rem)
+// rather than covering the topbar's right-side controls (Notification Center,
+// Help menu, user menu) and their dropdowns. Keep #firstWalk above the
+// bottom-right FAB stack (1035), and #topbar above #firstWalk while staying
+// below modal offcanvas backdrops (1040) and modals (1050/1055).
+#topbar.sticky-top {
+  z-index: 1038;
+}
+
+#firstWalk.offcanvas-end {
+  --tblr-offcanvas-zindex: 1036;
+  top: 4rem;
 }

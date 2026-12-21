@@ -21,6 +21,7 @@ class RestoreJob extends JobBase
 {
     private \SplFileInfo $RestoreFile;
     public array $Messages = [];
+    private bool $databaseReplaced = false;
 
     private function isIncomingFileFailed(): bool
     {
@@ -40,10 +41,11 @@ class RestoreJob extends JobBase
         $rawUploadedFile = $_FILES['restoreFile'];
         
         // Security: Validate file extension and MIME type before processing
-        $sanitizedFilename = $this->sanitizeUploadedFilename($rawUploadedFile['name']);
+        $backupExtension = $this->backupExtension($rawUploadedFile['name']);
         $this->validateUploadedFile($rawUploadedFile['tmp_name']);
         
-        $this->RestoreFile = new \SplFileInfo(sys_get_temp_dir() . '/' . $sanitizedFilename);
+        // The uploaded name is only used for its type; the staged copy gets a generated name.
+        $this->RestoreFile = new \SplFileInfo(sys_get_temp_dir() . '/churchcrm_restore_upload_' . bin2hex(random_bytes(8)) . '.' . $backupExtension);
         LoggerUtils::getAppLogger()->debug('Moving ' . $rawUploadedFile['tmp_name'] . ' to ' . $this->RestoreFile);
         move_uploaded_file($rawUploadedFile['tmp_name'], $this->RestoreFile);
         LoggerUtils::getAppLogger()->debug('File move complete');
@@ -53,24 +55,18 @@ class RestoreJob extends JobBase
     }
 
     /**
-     * Sanitize uploaded filename to prevent path traversal and malicious file uploads.
+     * The backup type the uploaded name ends with: sql, sql.gz or tar.gz.
      *
-     * @param string $filename The original filename from the upload
-     * @return string Sanitized filename
-     * @throws \Exception If the filename is invalid or has a disallowed extension
+     * @throws \Exception If the name ends with any other extension
      */
-    private function sanitizeUploadedFilename(string $filename): string
+    private function backupExtension(string $filename): string
     {
-        // Use basename to strip any path components (prevents path traversal)
-        $filename = basename($filename);
-        
-        // Validate against allowed backup file patterns (strict whitelist)
-        if (!preg_match('/^[\w\-\.]+\.(sql|sql\.gz|tar\.gz)$/i', $filename)) {
+        if (!preg_match('/\.(sql|sql\.gz|tar\.gz)$/i', $filename, $match)) {
             LoggerUtils::getAppLogger()->warning('Blocked invalid backup filename: ' . $filename);
-            throw new \Exception('Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.', 400);
+            throw new \Exception(gettext('Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.'), 400);
         }
-        
-        return $filename;
+
+        return strtolower($match[1]);
     }
 
     /**
@@ -89,11 +85,25 @@ class RestoreJob extends JobBase
             
             // Allow common backup file MIME types
             $allowedMimeTypes = ['application/gzip', 'application/x-gzip', 'text/plain', 'text/x-sql', 'application/sql', 'application/x-tar'];
-            if (!in_array($mimeType, $allowedMimeTypes)) {
+            // A short or truncated gzip is still a gzip. libmagic reports that as
+            // application/octet-stream, and decompress is what reports the damage.
+            if (!in_array($mimeType, $allowedMimeTypes, true) && !$this->hasGzipMagic($tmpPath)) {
                 LoggerUtils::getAppLogger()->warning('Blocked file with invalid MIME type: ' . $mimeType);
-                throw new \Exception('Invalid file type. The uploaded file does not appear to be a valid backup file.', 400);
+                throw new \Exception(gettext('Invalid file type. The uploaded file does not appear to be a valid backup file.'), 400);
             }
         }
+    }
+
+    private function hasGzipMagic(string $tmpPath): bool
+    {
+        $handle = fopen($tmpPath, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+        $magic = fread($handle, 2);
+        fclose($handle);
+
+        return $magic === "\x1f\x8b";
     }
 
     private function discoverBackupType(): void
@@ -114,9 +124,38 @@ class RestoreJob extends JobBase
         }
     }
 
+    /**
+     * The schema is dropped before the import reads a statement, so content that is not
+     * SQL (gzip bytes behind a .sql name, binary, prose) must fail while the tables still exist.
+     */
+    private function assertLooksLikeSql(string $path): void
+    {
+        $handle = fopen($path, 'rb');
+        $head = $handle === false ? '' : (string) fread($handle, 65536);
+        if ($handle !== false) {
+            fclose($handle);
+        }
+
+        $head = preg_replace('/^\xEF\xBB\xBF/', '', $head);
+        $withoutComments = preg_replace('/^\s*(?:--[^\n]*|#[^\n]*|\/\*(?!!).*?\*\/)\s*/s', '', $head);
+        while ($withoutComments !== null && $withoutComments !== $head) {
+            $head = $withoutComments;
+            $withoutComments = preg_replace('/^\s*(?:--[^\n]*|#[^\n]*|\/\*(?!!).*?\*\/)\s*/s', '', $head);
+        }
+
+        $statement = '/^\s*(?:\/\*!\d*\s*)?(?:SET|DROP|CREATE|INSERT|REPLACE|USE|LOCK|UNLOCK|START|BEGIN|COMMIT|ALTER|DELIMITER|SELECT|TRUNCATE|UPDATE|DELETE|RENAME|GRANT|CALL)\b/i';
+        if (str_contains($head, "\0") || !preg_match($statement, $head)) {
+            LoggerUtils::getAppLogger()->warning('Restore refused: file content is not SQL: ' . $path);
+
+            throw new NotSqlException();
+        }
+    }
+
     private function restoreSQLBackup(string $SQLFileInfo): void
     {
+        $this->assertLooksLikeSql($SQLFileInfo);
         $connection = Propel::getConnection();
+        $this->databaseReplaced = true;
 
         // A restore REPLACES the database, so clear the existing schema first.
         // Do not rely on the dump carrying its own DROP TABLE statements — ChurchCRM's
@@ -330,6 +369,10 @@ class RestoreJob extends JobBase
             return gettext('Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.');
         }
 
+        if ($ex instanceof NotSqlException) {
+            return gettext('Restore failed: the file is not a SQL backup. The database was not changed.');
+        }
+
         $message = $ex->getMessage();
 
         // MySQL 1064 (syntax) / 1146 (missing table): the dump is not valid SQL, or is truncated.
@@ -338,6 +381,11 @@ class RestoreJob extends JobBase
         }
 
         return gettext('Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.');
+    }
+
+    public function databaseWasReplaced(): bool
+    {
+        return $this->databaseReplaced;
     }
 
     public function execute(): void
@@ -362,6 +410,7 @@ class RestoreJob extends JobBase
             $this->postRestoreCleanup();
             if ($intoFreshInstall) {
                 TelemetryService::captureStartFreshCompleted();
+                TelemetryService::captureDataChoice('restore');
             }
             LoggerUtils::getAppLogger()->info('Finished executing restore job.');
         } catch (\Throwable $ex) {

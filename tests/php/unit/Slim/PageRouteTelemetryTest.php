@@ -23,6 +23,7 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+(new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 $value = static fn (string $value) => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
@@ -56,12 +57,21 @@ foreach (['', '/churchcrm'] as $root) {
     $_SERVER['REQUEST_URI'] = $root . '/PersonEditor.php?PersonID=123';
     require APP_ROOT . '/Include/PageTelemetry.php';
 
+    // A caller may pin one include's label (the kiosk registration-closed
+    // page); the include must clear it, so the next include in the same scope
+    // derives its route from its own app and PHP_SELF again.
+    $_telemetryRoute = '/kiosk/registration-closed';
+    require APP_ROOT . '/Include/PageTelemetry.php';
+    require APP_ROOT . '/Include/PageTelemetry.php';
+
     Assert::same([
         '/v2/people/list',
         '/v2/person/{id:[0-9]+}',
         '/v2/confirm/{token}',
         '/v2/search/{name}[/{page:[0-9]{1,3}}]',
         '/v2/index.php',
+        '/PersonEditor.php',
+        '/kiosk/registration-closed',
         '/PersonEditor.php',
     ], array_column(array_column($GLOBALS['pagePayloads'], 'properties'), 'route'));
 }

@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * Utility class for custom field display, form rendering, and validation.
@@ -225,7 +226,7 @@ class CustomFieldUtils
             case 8:
                 echo '<div class="input-group">' .
                 '<span class="input-group-text"><i class="fa-solid fa-hashtag"></i></span>' .
-                '<input class="form-control" type="text" id="' . $fieldAttr . '" name="' . $fieldAttr . '" maxlength="11" value="' . InputUtils::escapeAttribute($data) . '">' .
+                '<input class="form-control" type="text" id="' . $fieldAttr . '" name="' . $fieldAttr . '" maxlength="14" value="' . InputUtils::escapeAttribute($data) . '">' .
                 '</div>';
                 break;
 
@@ -237,6 +238,7 @@ class CustomFieldUtils
                         ->orderByFirstName()
                     ->endUse()
                     ->joinWithPerson()
+                    ->joinWith('Person.Family', Criteria::LEFT_JOIN)
                     ->find();
 
                 echo '<div class="input-group">';
@@ -247,7 +249,15 @@ class CustomFieldUtils
 
                 foreach ($groupPeople as $p2g2r) {
                     $person = $p2g2r->getPerson();
-                    echo '<option value="' . $person->getId() . '"' . ($data == $person->getId() ? ' selected' : '') . '>' . InputUtils::escapeHTML($person->getFullName()) . '</option>';
+                    $label = $person->getFullName();
+                    if ($person->isDeceased()) {
+                        $label .= ' (' . gettext('Deceased') . ')';
+                    }
+                    $family = $person->getFamily();
+                    if ($family !== null && !$family->isActive()) {
+                        $label .= ' (' . gettext('Inactive') . ')';
+                    }
+                    echo '<option value="' . $person->getId() . '"' . ($data == $person->getId() ? ' selected' : '') . '>' . InputUtils::escapeHTML($label) . '</option>';
                 }
 
                 echo '</select></div>';
@@ -256,7 +266,7 @@ class CustomFieldUtils
             case 10:
                 echo '<div class="input-group">';
                 echo '<span class="input-group-text"><i class="fa-solid fa-dollar-sign"></i></span>';
-                echo '<input class="form-control" type="text" id="' . $fieldAttr . '" name="' . $fieldAttr . '" maxlength="13" value="' . InputUtils::escapeAttribute($data) . '">';
+                echo '<input class="form-control" type="text" id="' . $fieldAttr . '" name="' . $fieldAttr . '" maxlength="14" value="' . InputUtils::escapeAttribute($data) . '">';
                 echo '</div>';
                 break;
 
@@ -340,31 +350,36 @@ class CustomFieldUtils
                 break;
 
             case 8:
-                if (strlen($data) !== 0) {
-                    if ($aLocaleInfo['thousands_sep']) {
-                        $data = str_replace($aLocaleInfo['thousands_sep'], '', $data);
-                    }
-                    if (!is_numeric($data)) {
+                $data = trim((string) $data);
+                if ($data !== '') {
+                    // Whole numbers only; the locale's thousands separator may only sit between groups of three digits.
+                    $separator = (string) ($aLocaleInfo['thousands_sep'] ?? '');
+                    $grouped = $separator !== '' ? '|\d{1,3}(?:' . preg_quote($separator, '/') . '\d{3})+' : '';
+                    $digits = $separator !== '' ? str_replace($separator, '', $data) : $data;
+                    if (!preg_match('/^-?(?:\d+' . $grouped . ')$/u', $data)) {
                         $aErrors[$col_Name] = gettext('Invalid Number');
                         $bErrorFlag = true;
-                    } elseif ($data < -2_147_483_648 || $data > 2_147_483_647) {
+                    } elseif ($digits < -2_147_483_648 || $digits > 2_147_483_647) {
                         $aErrors[$col_Name] = gettext('Number too large. Must be between -2147483648 and 2147483647');
                         $bErrorFlag = true;
+                    } else {
+                        $data = (string) (int) $digits;
                     }
                 }
                 break;
 
             case 10:
-                if (strlen($data) !== 0) {
-                    if ($aLocaleInfo['mon_thousands_sep']) {
-                        $data = preg_replace('/' . $aLocaleInfo['mon_thousands_sep'] . '/i', '', $data);
-                    }
-                    if (!is_numeric($data)) {
+                $data = trim((string) $data);
+                if ($data !== '') {
+                    $amount = self::parseMoney($data, $aLocaleInfo['mon_thousands_sep'] ?? '', $aLocaleInfo['mon_decimal_point'] ?? '.');
+                    if ($amount === null) {
                         $aErrors[$col_Name] = gettext('Invalid Number');
                         $bErrorFlag = true;
-                    } elseif ($data > 999_999_999.99) {
-                        $aErrors[$col_Name] = gettext('Money amount too large. Maximum is $999999999.99');
+                    } elseif (abs((float) $amount) > 99_999_999.99) {
+                        $aErrors[$col_Name] = sprintf(gettext('Each amount must be between %s and %s.'), CurrencyFormatter::format(-99_999_999.99), CurrencyFormatter::format(99_999_999.99));
                         $bErrorFlag = true;
+                    } else {
+                        $data = $amount;
                     }
                 }
                 break;
@@ -380,6 +395,26 @@ class CustomFieldUtils
         }
 
         return !$bErrorFlag;
+    }
+
+    private static function parseMoney(string $data, string $thousands, string $decimal): ?string
+    {
+        // The editors round-trip DECIMAL values with a dot and two fractional digits.
+        if (preg_match('/\A[+-]?[0-9]+(?:\.[0-9]{1,2})?\z/', $data)) {
+            return $data;
+        }
+
+        $decimal = $decimal === '' ? '.' : $decimal;
+        $grouped = $thousands !== '' && $thousands !== $decimal
+            ? '|[0-9]{1,3}(?:' . preg_quote($thousands, '/') . '[0-9]{3})+'
+            : '';
+        if (!preg_match('/\A([+-]?(?:[0-9]+' . $grouped . '))(?:' . preg_quote($decimal, '/') . '([0-9]{1,2}))?\z/', $data, $matches)) {
+            return null;
+        }
+
+        $integer = str_replace($thousands, '', $matches[1]);
+
+        return isset($matches[2]) ? $integer . '.' . $matches[2] : $integer;
     }
 
     /**
@@ -404,6 +439,10 @@ class CustomFieldUtils
                 return $data !== 'none' && $data !== '' ? $data : null;
 
             case 8:
+                $number = filter_var(trim($data), FILTER_VALIDATE_INT);
+
+                return $number === false ? null : (string) $number;
+
             case 9:
             case 12:
                 $rawValue = trim($data);
@@ -411,8 +450,12 @@ class CustomFieldUtils
                     return null;
                 }
                 $validatedInt = filter_var($rawValue, FILTER_VALIDATE_INT);
+                if ($validatedInt === false) {
+                    return null;
+                }
 
-                return $validatedInt === false || $validatedInt === 0 ? null : (string) $validatedInt;
+                // Zero is a number, but for a person or list choice it means nothing is chosen.
+                return $validatedInt === 0 && $type !== 8 ? null : (string) $validatedInt;
 
             case 2:
             case 3:

@@ -56,7 +56,7 @@ describe("Property list count links", () => {
     });
 
     it("links a person property count to the people list filtered by that property id", () => {
-        // The seed has several person properties with the same name ("Test");
+        // The seed has two person properties with the same name ("Dietary Needs");
         // filtering must follow the id, not the name.
         cy.makePrivateAdminAPICall("GET", "/api/people/properties/person", null, 200).then((response) => {
             const byName = {};

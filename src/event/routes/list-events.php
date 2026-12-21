@@ -75,6 +75,7 @@ $app->get('/dashboard', function (Request $request, Response $response) {
 
     // Available years
     $yearQuery = EventQuery::create()
+        ->filterByStart(null, Criteria::ISNOTNULL)
         ->addAsColumn('EventYear', 'YEAR(event_start)')
         ->select(['EventYear']);
     if ($eType !== 'All') {
@@ -85,6 +86,64 @@ $app->get('/dashboard', function (Request $request, Response $response) {
         ->orderBy('EventYear', Criteria::DESC)
         ->find()
         ->toArray();
+
+    $eventRow = static function ($evt): array {
+        $eventId = (int) $evt->getId();
+
+        // Attendance counts (Propel ORM)
+        $attendeeCount = EventAttendQuery::create()
+            ->filterByEventId($eventId)
+            ->count();
+
+        $checkedInCount = EventAttendQuery::create()
+            ->filterByEventId($eventId)
+            ->filterByCheckoutDate(null, Criteria::ISNULL)
+            ->filterByCheckinDate(null, Criteria::ISNOTNULL)
+            ->count();
+
+        $checkedOutCount = EventAttendQuery::create()
+            ->filterByEventId($eventId)
+            ->filterByCheckoutDate(null, Criteria::ISNOTNULL)
+            ->count();
+
+        // Event counts (Propel ORM)
+        $eventCounts = EventCountsQuery::create()
+            ->filterByEvtcntEventid($eventId)
+            ->orderByEvtcntCountid()
+            ->find();
+
+        $countsArray = [];
+        foreach ($eventCounts as $count) {
+            $countsArray[] = [
+                'name' => $count->getEvtcntCountname(),
+                'count' => (int) $count->getEvtcntCountcount(),
+            ];
+        }
+
+        return [
+            'id'                => $eventId,
+            'type_name'         => $evt->getEventType() ? $evt->getEventType()->getName() : '',
+            'title'             => $evt->getTitle(),
+            'desc'              => $evt->getDesc(),
+            'text'              => $evt->getText(),
+            'start'             => $evt->getStart(),
+            'end'               => $evt->getEnd(),
+            'inactive'          => (int) $evt->getInActive(),
+            'attendee_count'    => $attendeeCount,
+            'checked_in_count'  => $checkedInCount,
+            'checked_out_count' => $checkedOutCount,
+            'counts'            => $countsArray,
+        ];
+    };
+
+    $undatedQuery = EventQuery::create()
+        ->leftJoinWithEventType()
+        ->filterByStart(null, Criteria::ISNULL)
+        ->orderByTitle();
+    if ($eType !== 'All') {
+        $undatedQuery->filterByType((int) $eType);
+    }
+    $undatedEvents = array_map($eventRow, $undatedQuery->find()->getData());
 
     // --- Build monthly event data (all Propel ORM — replaces 6 RunQuery calls) ---
     $allMonths = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -117,52 +176,7 @@ $app->get('/dashboard', function (Request $request, Response $response) {
         $currentEvents = [];
         $pastEvents    = [];
         foreach ($monthEvents as $evt) {
-            $eventId = (int) $evt->getId();
-
-            // Attendance counts (Propel ORM)
-            $attendeeCount = EventAttendQuery::create()
-                ->filterByEventId($eventId)
-                ->count();
-
-            $checkedInCount = EventAttendQuery::create()
-                ->filterByEventId($eventId)
-                ->filterByCheckoutDate(null, Criteria::ISNULL)
-                ->filterByCheckinDate(null, Criteria::ISNOTNULL)
-                ->count();
-
-            $checkedOutCount = EventAttendQuery::create()
-                ->filterByEventId($eventId)
-                ->filterByCheckoutDate(null, Criteria::ISNOTNULL)
-                ->count();
-
-            // Event counts (Propel ORM)
-            $eventCounts = EventCountsQuery::create()
-                ->filterByEvtcntEventid($eventId)
-                ->orderByEvtcntCountid()
-                ->find();
-
-            $countsArray = [];
-            foreach ($eventCounts as $count) {
-                $countsArray[] = [
-                    'name' => $count->getEvtcntCountname(),
-                    'count' => (int) $count->getEvtcntCountcount(),
-                ];
-            }
-
-            $row = [
-                'id'                => $eventId,
-                'type_name'         => $evt->getEventType() ? $evt->getEventType()->getName() : '',
-                'title'             => $evt->getTitle(),
-                'desc'              => $evt->getDesc(),
-                'text'              => $evt->getText(),
-                'start'             => $evt->getStart(),
-                'end'               => $evt->getEnd(),
-                'inactive'          => (int) $evt->getInActive(),
-                'attendee_count'    => $attendeeCount,
-                'checked_in_count'  => $checkedInCount,
-                'checked_out_count' => $checkedOutCount,
-                'counts'            => $countsArray,
-            ];
+            $row = $eventRow($evt);
 
             // An event is "past" when it has ended chronologically OR was deactivated.
             $isPast = ((int) $evt->getInActive() === 1)
@@ -245,6 +259,7 @@ $app->get('/dashboard', function (Request $request, Response $response) {
         'eventTypesWithEvents'   => $eventTypesWithEvents,
         'availableYears'         => $availableYears,
         'monthlyData'            => $monthlyData,
+        'undatedEvents'          => $undatedEvents,
     ]);
 });
 

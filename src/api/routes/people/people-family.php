@@ -14,9 +14,11 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\FamilyStatusService;
 use ChurchCRM\Service\FamilyPortalInvitationService;
+use ChurchCRM\Service\FamilyRelationshipService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\GivingAttributionService;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Slim\Middleware\Request\Auth\DeleteRecordRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
@@ -119,6 +121,37 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         return SlimUtils::renderJSON($response, $familyNav);
     });
+
+    /**
+     * @OA\Get(
+     *     path="/family/{familyId}/relationships",
+     *     summary="List the families related to this family",
+     *     tags={"Families"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="familyId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Related families sorted by name. `type` names the related family as seen from this family (`parent`, `child`, `sibling`, `extended`, `previous_household`, `new_household`, `other`).",
+     *         @OA\JsonContent(@OA\Property(property="relationships", type="array", @OA\Items(
+     *             @OA\Property(property="id", type="integer", description="Relationship ID"),
+     *             @OA\Property(property="familyId", type="integer"),
+     *             @OA\Property(property="familyName", type="string"),
+     *             @OA\Property(property="type", type="string"),
+     *             @OA\Property(property="typeLabel", type="string"),
+     *             @OA\Property(property="active", type="boolean"),
+     *             @OA\Property(property="uri", type="string")
+     *         )))
+     *     ),
+     *     @OA\Response(response=403, description="Access denied"),
+     *     @OA\Response(response=404, description="Family not found")
+     * )
+     */
+    $group->get('/relationships', function (Request $request, Response $response, array $args): Response {
+        /** @var Family $family */
+        $family = $request->getAttribute('family');
+
+        return SlimUtils::renderJSON($response, [
+            'relationships' => (new FamilyRelationshipService())->getRelatedFamilies((int) $family->getId()),
+        ]);
+    });
 })->add(FamilyReadMiddleware::class);
 
 $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): void {
@@ -196,6 +229,75 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
         $family = $request->getAttribute('family');
 
         return SlimUtils::renderJSON($response, ['success' => $family->deletePhoto()]);
+    })->add(EditRecordsRoleAuthMiddleware::class);
+
+    /**
+     * @OA\Post(
+     *     path="/family/{familyId}/relationships",
+     *     summary="Link another family to this family (EditRecords role required)",
+     *     tags={"Families"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="familyId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(required=true,
+     *         @OA\JsonContent(
+     *             required={"relatedFamilyId", "type"},
+     *             @OA\Property(property="relatedFamilyId", type="integer"),
+     *             @OA\Property(property="type", type="string", enum={"parent", "child", "sibling", "extended", "previous_household", "new_household", "other"}, description="The related family as seen from this family")
+     *         )
+     *     ),
+     *     @OA\Response(response=201, description="Link created",
+     *         @OA\JsonContent(@OA\Property(property="id", type="integer", description="Relationship ID"))
+     *     ),
+     *     @OA\Response(response=400, description="Unknown type, or the family linked to itself"),
+     *     @OA\Response(response=403, description="EditRecords role required"),
+     *     @OA\Response(response=404, description="Family or related family not found"),
+     *     @OA\Response(response=409, description="The two families are already related")
+     * )
+     */
+    $group->post('/relationships', function (Request $request, Response $response): Response {
+        /** @var Family $family */
+        $family = $request->getAttribute('family');
+        $body = (array) $request->getParsedBody();
+
+        try {
+            $relationship = (new FamilyRelationshipService())->link(
+                $family,
+                (int) ($body['relatedFamilyId'] ?? 0),
+                (string) ($body['type'] ?? '')
+            );
+        } catch (\InvalidArgumentException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
+        } catch (\OutOfBoundsException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 404);
+        } catch (\DomainException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
+        }
+
+        return SlimUtils::renderJSON($response, ['id' => (int) $relationship->getId()], 201);
+    })->add(EditRecordsRoleAuthMiddleware::class);
+
+    /**
+     * @OA\Delete(
+     *     path="/family/{familyId}/relationships/{relationshipId}",
+     *     summary="Remove a link between this family and another (EditRecords role required)",
+     *     tags={"Families"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="familyId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="relationshipId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=204, description="Link removed"),
+     *     @OA\Response(response=403, description="EditRecords role required"),
+     *     @OA\Response(response=404, description="Family not found, or no such link on this family")
+     * )
+     */
+    $group->delete('/relationships/{relationshipId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
+        /** @var Family $family */
+        $family = $request->getAttribute('family');
+
+        if (!(new FamilyRelationshipService())->unlink((int) $family->getId(), (int) $args['relationshipId'])) {
+            throw new HttpNotFoundException($request, gettext('Relationship not found'));
+        }
+
+        return $response->withStatus(204);
     })->add(EditRecordsRoleAuthMiddleware::class);
 
     /**
@@ -493,7 +595,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                 PersonDeletionService::lockFamily((int) $familyId, $con);
                 // Lock target members before the first nonlocking history read.
                 // This serializes concurrent person-note writers even when
-                // their notes carry FamId=0 and take no family-row lock.
+                // their notes have no family and take no family-row lock.
                 $membersToDelete = [];
                 if ($deleteMembers) {
                     $membersToDelete = \ChurchCRM\model\ChurchCRM\PersonQuery::create()
@@ -525,16 +627,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                     ->filterByFamId($familyId)
                     ->delete($con);
 
-                // Remove family property assignments
-                $familyProps = \ChurchCRM\model\ChurchCRM\PropertyQuery::create()
-                    ->filterByProClass('f')
-                    ->find($con);
-                foreach ($familyProps as $prop) {
-                    \ChurchCRM\model\ChurchCRM\RecordPropertyQuery::create()
-                        ->filterByPropertyId($prop->getProId())
-                        ->filterByRecordId($familyId)
-                        ->delete($con);
-                }
+                PropertyService::deleteAssignments(PropertyService::CLASS_FAMILY, $familyId, $con);
 
                 if ($deleteMembers) {
                     foreach ($membersToDelete as $member) {

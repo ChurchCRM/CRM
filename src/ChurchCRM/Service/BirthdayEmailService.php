@@ -31,15 +31,17 @@ class BirthdayEmailService
      *
      * The guard is per-run, not per-recipient: an individual send that fails
      * is logged as a warning and is not retried by a later run today.
+     *
+     * @param \DateTimeImmutable|null $now the moment to treat as now; defaults to the current time
      */
-    public static function run(): void
+    public static function run(?\DateTimeImmutable $now = null): void
     {
         if (!SystemConfig::getBooleanValue('bEnableBirthdayEmails')) {
             return;
         }
 
         $tz = DateTimeUtils::getConfiguredTimezone();
-        $today = new \DateTime('now', $tz);
+        $today = $now !== null ? $now->setTimezone($tz) : new \DateTimeImmutable('now', $tz);
         $todayString = $today->format('Y-m-d');
 
         // Claim the day before sending, so a crash cannot result in duplicate
@@ -53,7 +55,9 @@ class BirthdayEmailService
         $skippedCount = 0;
         $excludedCount = 0;
 
+        // Same recipient rule as the member mailing list and cart email: no Needs Review people, no Inactive classifications.
         $people = PersonQuery::create()
+            ->filterByActive()
             ->filterByBirthMonth((int) $today->format('n'))
             ->filterByBirthDay((int) $today->format('j'))
             ->find();

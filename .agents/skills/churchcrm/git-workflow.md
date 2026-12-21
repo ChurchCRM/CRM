@@ -18,9 +18,10 @@ intent: How agents commit and push on ChurchCRM.
 - A bug uses the GitHub issue type Bug. Do not add a `bug` label. Other issue labels are one of `enhancement`, `question`, `Documentation`, `Epic`, `refactor`, or `cleanup`, plus the area labels that fit (`Feature: ...`, `UI`, `API`, `Security`, `Platform: ...`). `help wanted` marks a clear, agreed task the project wants outside help on, and a `good first issue` carries it too. `Integration Testing` is Cypress and other automated tests of the app. Playwright work (captures, screenshots, videos, the marketing pipeline) is `Marketing`, never `Integration Testing`. Copy exact names from `gh label list --repo ChurchCRM/CRM`. Never invent a label. Do not use `feature` (use `enhancement`), `volunteer` (use `Feature: Volunteer`), or `translation` (use `Localization`). `Epic` is only for a parent that tracks child issues. Do not add `Stale` by hand. The Monday hygiene workflow asks for a reply after 45 quiet days and closes 14 days later if nobody answers. `Security`, `security-delete-required`, `Epic`, and `good first issue` stay open. `dependencies` is Dependabot only; human dependency work uses `Package Dependencies`
 - `npm run lint` and the matching build before you push, when the session's environment can run them. A check the environment cannot run never blocks a commit (see Sessions without a toolchain)
 - UI change: check the pages in a real browser before you push, in light and dark themes, at desktop, tablet (about 820px), and phone width (browsers stop near 500px), when the session has a browser and the stack. Look for column widths, wrapping, horizontal scroll, and working menus. Fix what is off, then look again
-- UI PR: attach screenshots of the important pages (desktop, plus tablet or phone) to the PR description. Take them in that browser pass on seeded data, never real names or emails. State in the PR body that the light/dark and tablet/mobile pass was done — or, when no browser pass was possible, that it was not done
+- UI PR: attach screenshots of the important pages (desktop, plus tablet or phone) to the PR description. Take them in that browser pass on seeded data, never real names or emails. State in the PR body that the light/dark and tablet/mobile pass was done — or, when no browser pass was possible, that it was not done. `bash scripts/dev/pr-check.sh --page <route>` takes them at all three widths in light and dark and flags horizontal scroll.
 - A removed element id that `playwright/` still selects fails `npm run lint` (`pr gates`). Update that capture in the same PR as the Cypress spec. A new capture waits for the value test in `marketing-visuals-pipeline.md`.
 - Before you push, run every Cypress spec the change touches (new and existing) against the seeded test stack when the session has one: `npm run docker:test:reset:db`, then `npx cypress run --config-file cypress/configs/docker.config.ts --spec "a.spec.js,b.spec.js"`. Report the pass counts. With a local stack, push CI is not where a spec first fails; without one, CI is the first run and the PR body says so
+- `bash scripts/dev/pr-check.sh` runs lint, the specs this branch changes (`--spec` adds others) and the screenshots against the running stack, and prints the Validation block for the PR body. Paste it; it names what did not run
 - Stage files by explicit path, never `git add -A` / `.`. Before commit, `git status --short` and `git diff --cached --name-status` must list only files the task expects; unstage or delete strays (editor/`sed -i` backups like `*-E`, generated files, symlinks) first
 - The diff goes in the PR body, not in a pre-commit approval stop. Report the PR link after the push
 - Title and body match the current diff
@@ -30,6 +31,18 @@ intent: How agents commit and push on ChurchCRM.
 - Do not merge `master` into a contributor branch or push to their branch unless asked
 - Before committing new or edited UI copy, follow `i18n-localization.md`: compare each changed translation key with `locale/messages.po`, resolve accidental case/punctuation/wording variants, and document intentional new keys or rewordings in the PR body.
 - Do not run `locale:build` or commit `messages.po` on a feature branch. Any locale command rewrites the `POT-Creation-Date` line of `locale/messages.po`: when that is the only change, `git checkout -- locale/messages.po` and never commit it
+
+### Stacked pull requests
+
+Sequential multi-part work, where later parts build on earlier parts' code, ships as a stack, following GitHub's stacked pull request flow: https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-stacked-pull-requests
+
+- Part 1 targets `master`. Every later part targets its parent part's branch, never `master`.
+- Keep the stack shallow: 2-3 parts max. Work that needs more parts is split into separate stories instead.
+- A stack is declared up front, never improvised mid-build. Factory work declares it at queue time in ChurchCRM/ai-tooling (`Stack: <name>, part N of M, base: <part N-1's branch>` on the part's issue and dispatch); the canonical spec is `agent-queue/specs/stacked-prs.md` in that repo.
+- Independent changes stay single PRs against `master`. Never stack unrelated work: stacking manufactures dependencies that do not exist.
+- Only the bottom PR absorbs `master` merges. Never merge `master` into an upper branch; it pollutes the slice diff.
+- Reviews go bottom-up. When a parent PR merges, GitHub retargets the next PR to `master` on its own, and linked issues still close on the merge to `master`.
+- If work turns out to need an unmerged PR's code and no stack was declared, stop and get the stack declared instead of opening a flat PR against that branch ad hoc.
 
 ## Local Docker stack
 
@@ -72,7 +85,7 @@ Applies to any agent implementing an assigned issue, whatever the tool.
 
 ## Sessions without a toolchain
 
-Mobile and cloud app sessions have no PHP, Node, Docker, database, or browser stack running. That changes where validation happens, never whether work proceeds:
+Mobile and cloud app sessions have no PHP, Node, Docker, database, or browser stack running. That changes where validation happens, never whether work proceeds. A session with Docker has a toolchain: `bash scripts/dev/setup-dev.sh --docker` gives it PHP, Node, Composer, the database and the app, and the rules above apply in full.
 
 - Commit freely. The only commit gates are the ones that need no runtime: the right branch, staging by explicit path, and the `git status` / staged-diff file list showing only the files the task expects.
 - A validation step that needs a runtime — lint, a build, the touched Cypress specs, the browser pass — is not a commit block and not a reason to stop or ask. Do the review the environment allows (read the diff, check the syntax you can) and keep going.
@@ -83,7 +96,7 @@ Mobile and cloud app sessions have no PHP, Node, Docker, database, or browser st
 
 `.githooks/pre-push` runs `npm run lint`. `package.json` `prepare` sets `core.hooksPath=.githooks`. No-op when `$CI` or `$GITHUB_ACTIONS` is set.
 
-Agents run `npm run lint` themselves before pushing when the session has Node. In a session without one, the hook cannot run either: name lint as not run in the PR body and let the `code-quality.yml` CI job be that push's lint run. Never `git push --no-verify` unless the maintainer authorizes a hotfix and the PR names the bypass.
+Agents run `npm run lint` themselves before pushing. With Node on the host it runs there; with only Docker, `bash scripts/dev/setup-dev.sh --docker` once, and the hooks run lint in the dev container. With neither, name lint as not run in the PR body and let the `code-quality.yml` CI job be that push's lint run. Never `git push --no-verify` unless the maintainer authorizes a hotfix and the PR names the bypass.
 
 ### Pre-Push Checkpoint Owns Local Deterministic Validation
 

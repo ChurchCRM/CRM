@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      uses: $/.github/actions/checkout-with-retry
 
     - uses: ./.github/actions/checkout-node-npm
       with:
@@ -55,7 +55,7 @@ jobs:
     - name: Start Docker (root path)
       run: |
         node scripts/ci/docker-config.js docker/Config.root.php
-        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-root up -d
+        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-root
 
     - name: Wait for server (root path)
       uses: ./.github/actions/wait-for-server

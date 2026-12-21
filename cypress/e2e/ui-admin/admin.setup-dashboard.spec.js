@@ -61,7 +61,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
 
         cy.visit("/people/dashboard");
         cy.location("pathname").should("match", SETUP);
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.location("pathname").should("match", SETUP);
         cy.visit("/admin/system/restore");
         cy.location("pathname").should("match", /\/admin\/system\/restore$/);
@@ -139,8 +139,9 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get("#notificationCenterMenuItem").should("not.exist");
     });
 
-    it("starts in the browser's language, and the top bar picker changes it", () => {
+    it("applies the browser language only to the current user, while the picker changes it explicitly", () => {
         cy.setSystemConfig(CHURCH, "");
+        cy.setSystemConfig("sLanguage", "en_US");
         cy.freshAdminFormLogin();
         cy.visit("/admin/setup", {
             onBeforeLoad(win) {
@@ -149,6 +150,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
             },
         });
         cy.window().its("CRM.locale").should("match", /^es_/);
+        cy.getSystemConfig("sLanguage").should("eq", "en_US");
 
         cy.get("#setupLanguage").select("en_US");
         cy.window().its("CRM.locale").should("eq", "en_US");

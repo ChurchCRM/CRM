@@ -44,7 +44,7 @@ describe("An administrator records the church's own member numbers", () => {
     });
 
     it("sets an External Person ID in the editor and loads more from a CSV", () => {
-        cy.visit("PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Edited");
         cy.get("#LastName").type(lastName);
         cy.get("#ExternalID").type("0001042");
@@ -61,7 +61,7 @@ describe("An administrator records the church's own member numbers", () => {
             expect(people.Edited.ExternalId).to.eq("0001042");
 
             cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
-            cy.visit(`PersonEditor.php?PersonID=${people.Edited.Id}`);
+            cy.visit(`/people/person/${people.Edited.Id}/edit`);
             cy.get("#ExternalID").should("have.value", "0001042").clear();
             cy.get('button[name="PersonSubmit"]').click();
             cy.get("#person-profile-header").should("be.visible");
@@ -72,19 +72,21 @@ describe("An administrator records the church's own member numbers", () => {
     it("rejects an External Person ID over 50 characters in the editor without saving", () => {
         const fifty = "A".repeat(50);
         const multibyteFifty = "名".repeat(50);
+        // 50 characters, but 100 UTF-16 code units: an HTML maxlength would cut it short.
+        const astralFifty = "😀".repeat(50);
 
-        // Types past the input's maxlength so the server check is what stops it.
         const enterExternalId = (value) => {
-            cy.get("#ExternalID").invoke("removeAttr", "maxlength").invoke("val", value);
+            cy.get("#ExternalID").invoke("val", value);
         };
         const saveAndReturnTo = (personId) => {
             cy.get('button[name="PersonSubmit"]').click();
             cy.get("#person-profile-header").should("be.visible");
-            cy.visit(`PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
         };
         const storedExternalId = (personId) => cy.request(`/api/person/${personId}`).its("body.ExternalId");
 
-        cy.visit("PersonEditor.php");
+        cy.visit("/people/person/new");
+        cy.get("#ExternalID").should("not.have.attr", "maxlength");
         cy.get("#FirstName").type("Limit");
         cy.get("#LastName").type(lastName);
         cy.get("#ExternalID").type("007");
@@ -95,7 +97,7 @@ describe("An administrator records the church's own member numbers", () => {
             const personId = people.Limit.Id;
             storedExternalId(personId).should("eq", "007");
 
-            cy.visit(`PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#FirstName").clear().type("Renamed");
             enterExternalId(`${fifty}B`);
             cy.get('button[name="PersonSubmit"]').click();
@@ -108,7 +110,7 @@ describe("An administrator records the church's own member numbers", () => {
                 expect(body.ExternalId).to.eq("007");
             });
 
-            cy.visit(`PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             enterExternalId(fifty);
             saveAndReturnTo(personId);
             storedExternalId(personId).should("eq", fifty);
@@ -126,6 +128,16 @@ describe("An administrator records the church's own member numbers", () => {
             cy.get('button[name="PersonSubmit"]').click();
             cy.get("#ExternalIDError").should("contain.text", "at most 50 characters").and("contain.text", "51");
             storedExternalId(personId).should("eq", multibyteFifty);
+
+            cy.visit(`/people/person/${personId}/edit`);
+            enterExternalId(astralFifty);
+            saveAndReturnTo(personId);
+            storedExternalId(personId).should("eq", astralFifty);
+
+            enterExternalId(`${astralFifty}😀`);
+            cy.get('button[name="PersonSubmit"]').click();
+            cy.get("#ExternalIDError").should("contain.text", "at most 50 characters").and("contain.text", "51");
+            storedExternalId(personId).should("eq", astralFifty);
         });
     });
 
@@ -146,7 +158,7 @@ describe("An administrator records the church's own member numbers", () => {
             cy.get('.mapping-select[data-header="Given Name"]').should("have.value", "FirstName");
         };
 
-        cy.visit("PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Existing");
         cy.get("#LastName").type(lastName);
         cy.get("#ExternalID").type("0042");
@@ -238,6 +250,137 @@ describe("An administrator records the church's own member numbers", () => {
                 Email: originalEmail,
             });
             cy.request(`/api/person/${Sibling.Id}`).its("body.FamId").should("eq", importFamilyId);
+        });
+    });
+
+    it("keeps the saved name when a re-imported row leaves the name cells blank", () => {
+        const surname = `${lastName}Blank`;
+        const group = `${surname} Study`;
+        const externalId = `${surname}-1`;
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        uploadCsv("blank-name.csv", `FirstName,LastName,ExternalPersonID\nKept,${surname},${externalId}\n`);
+        cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-imported").should("have.text", "1");
+
+        peopleByFirstName(surname).then(({ Kept }) => {
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            uploadCsv("blank-name-again.csv", [
+                "FirstName,LastName,ExternalPersonID,Email,Group",
+                `,,${externalId},blank-name@example.com,${group}`,
+                `New,,${surname}-2,,${group}`,
+            ].join("\n"));
+            cy.get("#import-group-type").select("Bible Study");
+            cy.get("#preview-import").click();
+            cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", `Kept ${surname}`);
+            cy.get("#accept-duplicate-recommendations").click();
+            cy.get("#execute-group-import").click();
+            cy.wait("@execute").its("response.statusCode").should("eq", 200);
+            cy.get("#summary-imported").should("have.text", "0");
+            cy.get("#summary-updated").should("have.text", "1");
+            cy.get("#summary-skipped").should("have.text", "1");
+
+            cy.request(`/api/person/${Kept.Id}`).its("body").should("include", {
+                FirstName: "Kept",
+                LastName: surname,
+                Email: "blank-name@example.com",
+            });
+            cy.request("/api/groups/").its("body").then((groups) => {
+                const { Id } = groups.find(({ Name }) => Name === group);
+                cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
+                    expect(members.map(({ Person }) => Person.FirstName)).to.deep.eq(["Kept"]);
+                });
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
+            });
+        });
+    });
+
+    it("updates a person saved without a first name when the re-imported first name cell is blank", () => {
+        const surname = `${lastName}NoFirst`;
+        const group = `${surname} Study`;
+        const externalId = `${surname}-1`;
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        // The person editor saves a last name with no first name.
+        cy.visit("/people/person/new");
+        cy.get("#LastName").type(surname);
+        cy.get("#ExternalID").type(externalId);
+        cy.get('button[name="PersonSubmit"]').click();
+        cy.get("#personExternalId").should("contain.text", externalId);
+
+        peopleByFirstName(surname).then((people) => {
+            const [saved] = Object.values(people);
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            uploadCsv("blank-first.csv", [
+                "FirstName,LastName,ExternalPersonID,Email,Group",
+                `,${surname},${externalId},no-first@example.com,${group}`,
+                `,${surname},${surname}-2,,${group}`,
+            ].join("\n"));
+            cy.get("#import-group-type").select("Bible Study");
+            cy.get("#preview-import").click();
+            cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", surname);
+            cy.get("#duplicate-review-rows select option").then((options) => {
+                expect([...options].map((option) => option.value)).to.deep.eq(["", String(saved.Id)]);
+            });
+            cy.get("#accept-duplicate-recommendations").click();
+            cy.get("#execute-group-import").click();
+            cy.wait("@execute").its("response.statusCode").should("eq", 200);
+            // The second row would create a person, which still takes both names.
+            cy.get("#summary-imported").should("have.text", "0");
+            cy.get("#summary-updated").should("have.text", "1");
+            cy.get("#summary-skipped").should("have.text", "1");
+
+            cy.request(`/api/person/${saved.Id}`).its("body").should((person) => {
+                expect(person.FirstName || "").to.eq("");
+                expect(person.LastName).to.eq(surname);
+                expect(person.Email).to.eq("no-first@example.com");
+            });
+            cy.request(`/api/persons/search/${surname}`).its("body").should((matches) => {
+                expect(matches.map(({ objid }) => Number(objid))).to.deep.eq([saved.Id]);
+            });
+            cy.request("/api/groups/").its("body").then((groups) => {
+                const { Id } = groups.find(({ Name }) => Name === group);
+                cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
+                    expect(members.map(({ Person }) => Person.LastName)).to.deep.eq([surname]);
+                });
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
+            });
+        });
+    });
+
+    it("refuses to keep a blank-name row as a separate person", () => {
+        const surname = `${lastName}Solo`;
+        const externalId = `${surname}-1`;
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        uploadCsv("solo.csv", `FirstName,LastName,ExternalPersonID\nSolo,${surname},${externalId}\n`);
+        cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+
+        peopleByFirstName(surname).then(({ Solo }) => {
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            uploadCsv("solo-blank.csv", `FirstName,LastName,ExternalPersonID\n,,${externalId}\n`);
+            cy.get("#execute-import").click();
+            cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", `Solo ${surname}`);
+            cy.get("#duplicate-review-rows select option").then((options) => {
+                expect([...options].map((option) => option.value)).to.deep.eq(["", String(Solo.Id)]);
+            });
+            cy.get("#accept-duplicate-recommendations").click();
+            // The page offers no Keep Both here, so send the decision the server must refuse.
+            cy.intercept("POST", "**/admin/api/import/csv/execute", (req) => {
+                for (const line of Object.keys(req.body.duplicateDecisions)) {
+                    req.body.duplicateDecisions[line] = "both";
+                }
+            }).as("forged");
+            cy.get("#execute-group-import").click();
+            cy.wait("@forged").its("response").should((response) => {
+                expect(response.statusCode).to.eq(400);
+                expect(response.body.message).to.eq("Review the possible duplicates before importing.");
+            });
+            cy.request(`/api/persons/search/${surname}`).its("body").should((matches) => {
+                expect(matches.map(({ objid }) => Number(objid))).to.deep.eq([Solo.Id]);
+            });
         });
     });
 

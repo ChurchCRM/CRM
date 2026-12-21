@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\model\ChurchCRM\Event;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\Location;
 use ChurchCRM\model\ChurchCRM\LocationQuery;
@@ -45,6 +46,35 @@ final class LocationService
         usort($result, static fn (array $left, array $right): int => $right['UseCount'] <=> $left['UseCount']);
 
         return $result;
+    }
+
+    /** Active places for an event picker: id and name only, so a hidden address never leaves. */
+    public function pickerList(): array
+    {
+        return array_map(
+            static fn (array $place): array => ['Id' => $place['Id'], 'Name' => $place['Name']],
+            $this->list(true)
+        );
+    }
+
+    /**
+     * Loads the places of these events in one query. Propel's instance pool then
+     * serves each event's getLocation() without a query of its own.
+     *
+     * @param iterable<Event> $events
+     */
+    public function preloadPlaces(iterable $events): void
+    {
+        $ids = [];
+        foreach ($events as $event) {
+            $id = (int) $event->getLocationId();
+            if ($id > 0) {
+                $ids[$id] = $id;
+            }
+        }
+        if ($ids !== []) {
+            LocationQuery::create()->findPks(array_values($ids));
+        }
     }
 
     public function get(int $id): ?array

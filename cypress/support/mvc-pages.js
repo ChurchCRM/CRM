@@ -11,6 +11,8 @@ export const MVC_PAGES = {
         "/people/dashboard",
         "/people/list",
         "/people/family",
+        "/people/family/new",
+        "/people/family/wizard",
         "/people/verify",
         "/people/email",
         "/people/text",
@@ -56,6 +58,6 @@ export const MVC_PAGES = {
 };
 
 export const LEGACY_PAGES = [
-    "/PersonEditor.php?PersonID=2",
-    "/FamilyEditor.php?FamilyID=1",
+    "/people/person/2/edit",
+    "/people/family/1/edit",
 ];

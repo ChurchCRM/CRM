@@ -6,8 +6,7 @@ class ManageFundraisersRoleAuthMiddleware extends BaseAuthRoleMiddleware
 {
     protected function hasRole(): bool
     {
-        // Admins have access to all fundraiser features, plus users with ManageFundraisers permission
-        return $this->user->isAdmin() || $this->user->isManageFundraisersEnabled();
+        return $this->user->isManageFundraisersEnabled();
     }
 
     protected function noRoleMessage(): string

@@ -449,10 +449,14 @@ export function initializeMainDashboard() {
           if (!data) return "";
           const weddingDate = moment(data, "MMMM D, YYYY", "en").locale(moment.locale());
           const thisYear = moment().year();
-          const anniversaryThisYear = weddingDate.clone().year(thisYear);
           const today = moment().startOf("day");
-          const diff = anniversaryThisYear.diff(today, "days");
-          const years = thisYear - weddingDate.year();
+          // The list spans New Year, so take whichever year puts the anniversary nearest today.
+          const diffTo = (year) => weddingDate.clone().year(year).diff(today, "days");
+          const year = [thisYear - 1, thisYear, thisYear + 1].sort(
+            (a, b) => Math.abs(diffTo(a)) - Math.abs(diffTo(b)),
+          )[0];
+          const diff = diffTo(year);
+          const years = year - weddingDate.year();
 
           let badge = "";
           if (diff === 0) {

@@ -5,8 +5,10 @@ namespace ChurchCRM\Utils;
 use ChurchCRM\dto\ChurchCRMRelease;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Remote\CentralServices;
 use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\Service\AppIntegrityService;
+use ChurchCRM\Service\ReleaseEmailService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\ExecutionTime;
 use ChurchCRM\Utils\LoggerUtils;
@@ -29,6 +31,88 @@ class ChurchCRMReleaseManager
     private const RELEASE_CACHE_TTL = 3600;
     private const RELEASE_RETRY_DELAY = 900;
     private const ALL_STABLE_CACHE = 'releases-all-stable';
+    private const RELEASE_SUMMARY_CACHE = 'release-summary';
+    private const RELEASE_SUMMARY_TTL = 300;
+
+    public static function refreshReleaseSummary(): void
+    {
+        $url = CentralServices::RELEASE_SUMMARY_URL;
+        if (InstallCache::get(self::RELEASE_SUMMARY_CACHE, $url) !== null) {
+            return;
+        }
+
+        InstallCache::put(self::RELEASE_SUMMARY_CACHE, self::fetchReleaseSummary($url), self::RELEASE_SUMMARY_TTL, $url);
+    }
+
+    private static function fetchReleaseSummary(string $url): array
+    {
+        $context = stream_context_create(['http' => ['timeout' => 5]]);
+        $contents = @file_get_contents($url, false, $context);
+        $releases = $contents === false ? null : (json_decode($contents, true)['releases'] ?? null);
+        if (!is_array($releases) || !array_is_list($releases)) {
+            return [];
+        }
+
+        $byVersion = [];
+        foreach ($releases as $release) {
+            $version = $release['version'] ?? null;
+            $headlines = $release['headlines'] ?? null;
+            if (!is_string($version) || preg_match('/\A\d+\.\d+\.\d+\z/', $version) !== 1
+                || isset($byVersion[$version])
+                || DateTimeUtils::parseIsoDate($release['date'] ?? null) === ''
+                || !is_bool($release['security'] ?? null)
+                || !is_array($headlines) || !array_is_list($headlines) || $headlines === [] || count($headlines) > 4
+                || !array_all($headlines, fn ($headline): bool => is_string($headline) && trim($headline) !== '')
+            ) {
+                return [];
+            }
+            $byVersion[$version] = [
+                'version' => $version,
+                'date' => $release['date'],
+                'security' => $release['security'],
+                'headlines' => $headlines,
+            ];
+        }
+
+        uksort($byVersion, fn (string $a, string $b): int => version_compare($b, $a));
+
+        return array_values($byVersion);
+    }
+
+    /**
+     * Keep the last fetched summary available during a session. Sign-in refreshes expired data.
+     *
+     * @return array{releasesBehind: int, security: bool, releases: list<array{version: string, date: string, security: bool, headlines: list<string>}>}|null
+     */
+    public static function getCachedReleaseSummary(?string $installedVersion = null): ?array
+    {
+        $releases = InstallCache::get(self::RELEASE_SUMMARY_CACHE, CentralServices::RELEASE_SUMMARY_URL, allowExpired: true) ?? [];
+        if ($releases === []) {
+            return null;
+        }
+        $installedVersion = ltrim($installedVersion ?? VersionUtils::getInstalledVersion(), 'vV');
+        $missed = array_values(array_filter($releases, fn (array $release): bool => version_compare($release['version'], $installedVersion, '>')));
+        if ($missed === []) {
+            return null;
+        }
+
+        return [
+            'releasesBehind' => count($missed),
+            'security' => array_any($missed, fn (array $release): bool => $release['security']),
+            'releases' => $missed,
+        ];
+    }
+
+    public static function getCachedReleaseDate(string $version): ?string
+    {
+        $releases = InstallCache::get(self::RELEASE_SUMMARY_CACHE, CentralServices::RELEASE_SUMMARY_URL, allowExpired: true) ?? [];
+        foreach ($releases as $release) {
+            if ($release['version'] === $version) {
+                return $release['date'];
+            }
+        }
+        return null;
+    }
 
     private static function gitHubClient(): Client
     {
@@ -178,11 +262,19 @@ class ChurchCRMReleaseManager
         }
     }
 
+    public static function getLatestRelease(): ?ChurchCRMRelease
+    {
+        return self::populateReleases()[0] ?? null;
+    }
+
     public static function checkForUpdates(): void
     {
         $logger = LoggerUtils::getAppLogger();
         $logger->debug('checkForUpdates() called');
         $releases = self::populateReleases(forceRefresh: true);
+        if (isset($releases[0])) {
+            ReleaseEmailService::recordAvailableVersion(VersionUtils::getInstalledVersion(), (string) $releases[0]);
+        }
         InstallCache::forget(self::ALL_STABLE_CACHE);
         $logger->debug('checkForUpdates() complete - ' . count($releases) . ' releases cached');
     }
@@ -520,6 +612,9 @@ class ChurchCRMReleaseManager
      */
     public static function doUpgrade(string $zipFilename, string $chosenVersion): void
     {
+        if (\ChurchCRM\Service\UpgradeService::isContainerInstall()) {
+            throw new \RuntimeException(gettext('This installation runs in a container. Pull the new image instead of upgrading in place.'));
+        }
         self::$isUpgradeInProgress = true;
         // Disable PHP's error display for the entire upgrade (code deploy +
         // database migration + cleanup), not just the code-deploy phase. This
@@ -933,6 +1028,9 @@ class ChurchCRMReleaseManager
 
             // Get the latest release from GitHub
             $latestRelease = self::populateReleases()[0] ?? null;
+            if ($latestRelease !== null) {
+                ReleaseEmailService::recordAvailableVersion($installedVersionString, (string) $latestRelease);
+            }
             
             if ($latestRelease === null) {
                 $logger->debug('No releases available from GitHub cache');

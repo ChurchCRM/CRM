@@ -4,15 +4,11 @@ import { photoFiles, writeLegacyPhoto } from "../../support/photo-guid-migration
 import { storedGuid } from "../../support/photo-guid-fixtures";
 
 /**
- * Upgrade Restore Test — ChurchCRM 6.0.0 → current
+ * Upgrade Restore Test — historical snapshots → current
  *
  * Installs a fresh ChurchCRM via the setup wizard, then restores a
- * ChurchCRM 6.0.0 database backup and verifies the auto-upgrade completes
+ * historical database backup and verifies the auto-upgrade completes
  * successfully.
- *
- * Upgrade source: ChurchCRM 6.0.0 → current
- *   Password format: SHA-256 salted (migrated silently to bcrypt on first login;
- *   no forced password change required)
  *
  * Environment variables:
  *   CYPRESS_UPGRADE_SQL_FILE              — path to the SQL file to restore (relative to project root)
@@ -31,8 +27,11 @@ import { storedGuid } from "../../support/photo-guid-fixtures";
  *
  * Password hash formats supported after migration:
  *   - bcrypt ($2y$)   — current format (all new hashes)
- *   - SHA-256 salted  — ChurchCRM 6.x legacy (migrated on login, no forced change)
+ *   - SHA-256 salted  — ChurchCRM legacy (migrated on login, no forced change)
+ *   - MD5             — ChurchInfo legacy (migrated on login, forces a password change)
  */
+
+const firstUpgradeVersions = { '2.10.4': '3.0.0', '5.17.0': '6.0.0' };
 
 describe('Upgrade via Restore', () => {
     let dbConfig = {
@@ -49,6 +48,7 @@ describe('Upgrade via Restore', () => {
     };
 
     let upgradeSqlFile;
+    let snapshotVersion;
     let upgradeAdminUser = 'Admin';
     let upgradeAdminPass = 'changeme';
 
@@ -57,7 +57,7 @@ describe('Upgrade via Restore', () => {
     let newAdminPassword = 'AdminP@ss1234!';
 
     // Whether the restored source forces a password change on the first post-migration
-    // login (true for ChurchInfo 1.x MD5 accounts). Absent/false for ChurchCRM 6.x,
+    // login (true for ChurchInfo 1.x MD5 accounts). Absent/false for ChurchCRM,
     // which migrates SHA-256 → bcrypt silently without requiring a change.
     let forcesPasswordChange = false;
 
@@ -76,7 +76,7 @@ describe('Upgrade via Restore', () => {
     // the source requires it, otherwise the original restored password (silent migration).
     let verifyPassword = upgradeAdminPass;
 
-    // Person 1 exists in both upgrade sources; the ChurchCRM 6.0.0 database also has family 1.
+    // Person 1 exists in every upgrade snapshot.
     let photosBeforeUpgrade;
     const legacyPhotos = () => [
         ['Person', 1, 'PnG'],
@@ -113,6 +113,7 @@ describe('Upgrade via Restore', () => {
                 password: Cypress.testEnv('admin.password') || 'changeme'
             };
             upgradeSqlFile = Cypress.testEnv('UPGRADE_SQL_FILE');
+            snapshotVersion = upgradeSqlFile?.match(/churchcrm-([\d.]+)\.sql$/)?.[1];
             upgradeAdminUser = Cypress.testEnv('UPGRADE_ADMIN_USER') || 'Admin';
             upgradeAdminPass = Cypress.testEnv('UPGRADE_ADMIN_PASS') || 'changeme';
             newAdminPassword = Cypress.testEnv('admin.new.password') || 'AdminP@ss1234!';
@@ -150,10 +151,11 @@ describe('Upgrade via Restore', () => {
                 expect(body.message).to.include('MySQL 8.0');
                 expect(body.message).to.include('MariaDB 10.6');
                 expect(body.message).to.include('unchanged');
+                expect(body.message).to.include('Ask your host for MySQL 8.4+ or MariaDB 10.11+');
             });
 
             cy.get('#db-connection-result').should('be.visible').and('contain.text', 'unchanged');
-            cy.get('#db-connection-help').should('not.be.visible');
+            cy.get('#db-connection-help a').should('be.visible').and('have.attr', 'href').and('include', 'database-setup-troubleshooting');
             cy.get('#setupModal').should('not.be.visible');
             cy.get('#setup-success').should('not.be.visible');
             cy.get('#php-extensions').should('contain.text', 'MySQL 8.0').and('contain.text', 'MariaDB 10.6');
@@ -189,10 +191,10 @@ describe('Upgrade via Restore', () => {
             cy.get('#submit-setup').click();
             cy.wait('@setupPost').its('response.body.correct').should('eq', true);
 
-            // Wait for setup to complete
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
-            cy.contains('Installation Complete!').should('be.visible');
+            cy.contains('#setup-success h3', 'Settings saved').should('be.visible');
+            cy.get('#continue-to-login').should('contain.text', 'Finish setup');
 
             // Database tier assertion (#12746): a below-floor database must surface the
             // security-risk warning on the completion screen; a supported one must not.
@@ -209,6 +211,38 @@ describe('Upgrade via Restore', () => {
             cy.location('pathname', { timeout: 10000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
             cy.get('.login-form-title h1').should('contain.text', 'Log in to your account');
+        });
+
+        describe('Unfinished database setup', () => {
+            let version;
+
+            const restoreVersion = () => {
+                if (version) {
+                    cy.dbQuery('UPDATE version_ver SET ver_version = ? WHERE ver_ID = ?', [version.ver_version, version.ver_ID])
+                        .then(({ error }) => {
+                            expect(error).to.be.null;
+                            version = null;
+                        });
+                }
+            };
+
+            afterEach(restoreVersion);
+
+            it('refreshes the sign-in page until the installation has a version', () => {
+                cy.dbQuery('SELECT ver_ID, ver_version FROM version_ver ORDER BY ver_ID DESC LIMIT 1').then(({ rows, error }) => {
+                    expect(error).to.be.null;
+                    version = rows[0];
+                    cy.dbQuery("UPDATE version_ver SET ver_version = '' WHERE ver_ID = ?", [version.ver_ID])
+                        .its('error').should('be.null');
+                });
+
+                cy.visit('/session/begin', { failOnStatusCode: false });
+                cy.contains('h1', 'Installation in progress').should('be.visible');
+                cy.get('[role="alert"]').should('contain.text', 'This page will continue on its own.');
+                cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
+                cy.then(restoreVersion);
+                cy.get('input[name=User]', { timeout: 15000 }).should('be.visible');
+            });
         });
 
         it('should complete forced password change', () => {
@@ -328,6 +362,23 @@ describe('Upgrade via Restore', () => {
                 }
             });
             cy.get('input[name=User]', { timeout: 30000 }).should('be.visible');
+        });
+
+        it('records the migration chain through the current release in version_ver', () => {
+            cy.readFile('package.json').its('version').then((currentVersion) => {
+                cy.dbQuery('SELECT ver_version FROM version_ver ORDER BY ver_ID').then(({ rows, error }) => {
+                    expect(error, error?.message).to.equal(null);
+                    const versions = rows.map((row) => row.ver_version);
+                    expect(versions.at(-1), 'latest database version').to.equal(currentVersion);
+
+                    const firstUpgradeVersion = firstUpgradeVersions[snapshotVersion];
+                    if (firstUpgradeVersion) {
+                        const start = versions.indexOf(snapshotVersion);
+                        expect(start, 'snapshot version in migration history').to.be.at.least(0);
+                        expect(versions[start + 1], 'first migration from the snapshot').to.equal(firstUpgradeVersion);
+                    }
+                });
+            });
         });
     });
 
@@ -471,6 +522,13 @@ describe('Upgrade via Restore', () => {
             });
             cy.request('/api/events/2').its('body.Title').should('eq', 'Legacy service with valid dates');
 
+            cy.visit('/event/dashboard?year=2007');
+            cy.get('#undated-events a[href$="/event/view/1"]').should('contain.text', 'Legacy service with zero dates');
+            cy.get('#undated-events .event-action-menu-placeholder[data-event-id="1"]').should('exist');
+            cy.get('#year option').should('have.length.greaterThan', 0).each(($option) => {
+                expect($option.val()).to.not.equal('');
+            });
+
             cy.visit('/people/dashboard');
             cy.title().should('include', 'Welcome to');
             cy.visit('/people/list');
@@ -489,6 +547,24 @@ describe('Upgrade via Restore', () => {
                 expect(response.body).to.have.property('families');
                 cy.log(`Found ${response.body.families.length} families after upgrade`);
             });
+        });
+
+        it('preserves the snapshot person, family, and church settings', function () {
+            if (!firstUpgradeVersions[snapshotVersion]) {
+                this.skip();
+            }
+
+            cy.request('/api/person/2').its('body').should('include', {
+                FirstName: 'Mathew',
+                LastName: 'Campbell',
+                FamId: 1,
+            });
+            cy.request('/api/family/1').its('body').should('include', {
+                Name: 'Campbell',
+                Address1: '3259 Daisy Dr',
+            });
+            cy.request('/admin/api/system/config/sChurchName').its('body.value').should('eq', 'Main St. Cathedral');
+            cy.request('/admin/api/system/config/sDefaultCity').its('body.value').should('eq', 'Kansas City');
         });
 
         // churchcrm-6.0.0.sql has a cash payment (row 35) under the key of the Diaz pledge.

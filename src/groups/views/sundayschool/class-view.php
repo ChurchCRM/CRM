@@ -189,7 +189,7 @@ if ($bCanManageGroups) {
                     <i class="fa-solid fa-list me-2"></i><?= gettext('Class List') ?>
                 </a>
                 <a class="dropdown-item" id="reportPhotoBook" href="<?= $sRootPath ?>/groups/reports/photo-book?GroupID=<?= $iGroupId ?>" target="_blank" rel="noopener">
-                    <i class="fa-solid fa-book me-2"></i><?= gettext('PhotoBook') ?>
+                    <i class="fa-solid fa-book me-2"></i><?= gettext('Photo Book') ?>
                 </a>
                 <?php if ($bCanManageGroups): ?>
                 <form method="POST" action="<?= $sRootPath ?>/groups/reports">
@@ -426,7 +426,7 @@ if ($bCanManageGroups) {
                                         <div class="dropdown-menu dropdown-menu-end">
                                             <a class="dropdown-item" href="<?= Person::getViewURIForId($child['kidId']) ?>"><i class="fa-solid fa-eye me-2"></i><?= gettext('View') ?></a>
                                             <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()): ?>
-                                            <a class="dropdown-item" href="<?= $sRootPath ?>/PersonEditor.php?PersonID=<?= $child['kidId'] ?>"><i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?></a>
+                                            <a class="dropdown-item" href="<?= $sRootPath ?>/people/person/<?= $child['kidId'] ?>/edit"><i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?></a>
                                             <?php endif; ?>
                                             <?php if ($child['fam_id']): ?>
                                             <a class="dropdown-item" href="<?= $sRootPath ?>/people/family/<?= (int) $child['fam_id'] ?>"><i class="fa-solid fa-users me-2"></i><?= gettext('View Family') ?></a>

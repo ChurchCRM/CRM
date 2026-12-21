@@ -98,6 +98,7 @@ function listProperties(Request $request, Response $response, array $args): Resp
         'sRecordType' => $sRecordType,
         'sTypeIcon' => $sTypeIcon,
         'groups' => $groups,
+        'propertyTypes' => PropertyService::getTypes($sType),
         'sPageTitle' => $sTypeName . ' ' . gettext('Property List'),
         'sPageSubtitle' => gettext('Define custom properties that can be assigned to') . ' ' . strtolower($sTypeName) . ' ' . gettext('records'),
     ];

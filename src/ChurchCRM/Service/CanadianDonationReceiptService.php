@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEvent;
@@ -25,6 +26,15 @@ use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use RuntimeException;
+use setasign\Fpdi\FpdiException;
+use setasign\Fpdi\PdfParser\PdfParser;
+use setasign\Fpdi\PdfParser\StreamReader;
+use setasign\Fpdi\PdfParser\Type\PdfArray;
+use setasign\Fpdi\PdfParser\Type\PdfDictionary;
+use setasign\Fpdi\PdfParser\Type\PdfName;
+use setasign\Fpdi\PdfParser\Type\PdfNull;
+use setasign\Fpdi\PdfParser\Type\PdfType;
+use setasign\Fpdi\PdfReader\PdfReader;
 use Throwable;
 use ZipArchive;
 
@@ -43,15 +53,17 @@ class CanadianDonationReceiptService
     public const TEMPLATE_VERSION = 'ca-receipt-2';
 
     private const KEY_PATTERN = '/^[A-Za-z0-9-]{16,64}$/D';
+    private const EVENT_DETAIL_LIMIT = 500;
 
     /** The PDF the review step previews: every selected family, marked as a draft, with no serial and no signature. */
     public static function draftPdf(array $input): string
     {
         $batch = GivingStatementService::canadianBatch($input);
+        $draft = Bootstrapper::inChurchLocale(static fn (): string => gettext('DRAFT'));
         $entries = [];
         foreach ($batch['families'] as $familyId => $family) {
             $snapshot = self::snapshot($batch, $familyId);
-            $entries[] = ['serial' => gettext('DRAFT'), 'issueDate' => $batch['issueDate'], 'snapshot' => $snapshot, 'grossCents' => self::scheduleCents($snapshot)];
+            $entries[] = ['serial' => $draft, 'issueDate' => $batch['issueDate'], 'snapshot' => $snapshot, 'grossCents' => self::scheduleCents($snapshot)];
         }
 
         return self::render($entries, true, null);
@@ -92,6 +104,29 @@ class CanadianDonationReceiptService
         }
 
         return array_values(array_unique($problems));
+    }
+
+    /**
+     * The issued annual receipt of each family that has one for the year.
+     *
+     * @param int[] $familyIds
+     *
+     * @return array<int, array{id: int, serial: string, grossCents: int}> by family ID
+     */
+    public static function issuedAnnualReceipts(array $familyIds, int $year, ?int $ignoreReceiptId = null): array
+    {
+        $receipts = [];
+        if ($familyIds === []) {
+            return $receipts;
+        }
+        $keys = array_map(static fn (int $familyId): string => self::annualKey($familyId, $year), $familyIds);
+        foreach (CanadianDonationReceiptQuery::create()->filterByActiveAnnualKey($keys, Criteria::IN)->filterByState(CanadianDonationReceipt::STATE_ISSUED)->find() as $receipt) {
+            if ($receipt->getId() !== $ignoreReceiptId) {
+                $receipts[(int) $receipt->getFamId()] = ['id' => (int) $receipt->getId(), 'serial' => (string) $receipt->getSerial(), 'grossCents' => (int) $receipt->getGrossCents()];
+            }
+        }
+
+        return $receipts;
     }
 
     /**
@@ -455,6 +490,9 @@ class CanadianDonationReceiptService
         }
     }
 
+    /** Printed across the top of every page of a copy. Fixed legal text: the same in every language. */
+    public const COPY_STAMP = 'COPY — not a second receipt / COPIE — pas un second reçu';
+
     /**
      * The retained original, byte for byte, after checking it against the stored
      * SHA-256. A missing or damaged file is an error to restore from backup; it is
@@ -465,6 +503,79 @@ class CanadianDonationReceiptService
     public static function original(int $receiptId): array
     {
         $receipt = self::findReceipt($receiptId);
+        $bytes = self::retainedOriginal($receipt);
+        self::log('download', $receipt);
+        $label = 'Receipt-' . $receipt->getSerial() . ($receipt->getState() === CanadianDonationReceipt::STATE_CANCELLED ? '-CANCELLED' : '') . '-archive-copy';
+
+        return ['bytes' => $bytes, 'filename' => $label];
+    }
+
+    /**
+     * The retained original with every page marked as a copy, for a donor who asks
+     * for the receipt again. The original file and its fingerprint stay untouched.
+     *
+     * @return array{bytes: string, filename: string}
+     */
+    public static function copy(int $receiptId): array
+    {
+        $receipt = self::findReceipt($receiptId);
+        if ($receipt->getState() === CanadianDonationReceipt::STATE_CANCELLED) {
+            throw new RuntimeException(gettext('A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.'));
+        }
+        $original = self::retainedOriginal($receipt);
+        if (self::copyWouldDropMarks($original)) {
+            throw new RuntimeException(gettext('This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.'));
+        }
+        $bytes = self::stampAsCopy($original);
+        self::log('copy', $receipt);
+
+        return ['bytes' => $bytes, 'filename' => 'Receipt-' . $receipt->getSerial() . '-COPY'];
+    }
+
+    /** Whether Download Copy can give the donor everything the retained original shows. */
+    public static function copyAvailable(CanadianDonationReceipt $receipt): bool
+    {
+        if ($receipt->getState() !== CanadianDonationReceipt::STATE_ISSUED || !$receipt->hasRetainedOriginal() || !CanadianReceiptArchiveService::isConfigured()) {
+            return false;
+        }
+        $original = CanadianReceiptArchiveService::read((string) $receipt->getPdfRef(), (string) $receipt->getPdfSha256());
+
+        return $original !== null && !self::copyWouldDropMarks($original);
+    }
+
+    /**
+     * A copy imports each page's content only: form fields and other annotations are
+     * dropped, so an imported original that shows the donor or amounts in them cannot
+     * be copied. Only links and popups without an appearance of their own are safe.
+     */
+    private static function copyWouldDropMarks(string $original): bool
+    {
+        try {
+            $parser = new PdfParser(StreamReader::createByString($original));
+            $reader = new PdfReader($parser);
+            for ($number = 1; $number <= $reader->getPageCount(); $number++) {
+                $annotations = PdfType::resolve(PdfDictionary::get($reader->getPage($number)->getPageDictionary(), 'Annots'), $parser);
+                if (!$annotations instanceof PdfArray) {
+                    continue;
+                }
+                foreach ($annotations->value as $entry) {
+                    $annotation = PdfType::resolve($entry, $parser);
+                    $subtype = PdfType::resolve(PdfDictionary::get($annotation, 'Subtype'), $parser);
+                    $hasAppearance = !PdfType::resolve(PdfDictionary::get($annotation, 'AP'), $parser) instanceof PdfNull;
+                    if ($hasAppearance || !$subtype instanceof PdfName || !in_array($subtype->value, ['Link', 'Popup'], true)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (FpdiException) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private static function retainedOriginal(CanadianDonationReceipt $receipt): string
+    {
         if ($receipt->getState() === CanadianDonationReceipt::STATE_PREPARED) {
             throw new RuntimeException(gettext('This receipt was prepared but never issued, so it has no original to download.'));
         }
@@ -476,10 +587,29 @@ class CanadianDonationReceiptService
             self::log('fail', $receipt, ['stage' => 'original']);
             throw new RuntimeException(gettext('The retained original PDF is missing or does not match its recorded fingerprint. Restore the receipt archive from backup; the receipt is never rebuilt from current data.'));
         }
-        self::log('download', $receipt);
-        $label = 'Receipt-' . $receipt->getSerial() . ($receipt->getState() === CanadianDonationReceipt::STATE_CANCELLED ? '-CANCELLED' : '') . '-archive-copy';
 
-        return ['bytes' => $bytes, 'filename' => $label];
+        return $bytes;
+    }
+
+    /** Each page of the original, as issued, under a copy banner and watermark. */
+    private static function stampAsCopy(string $original): string
+    {
+        $mpdf = MpdfRenderer::createDocument(['mode' => 'utf-8', 'margin_left' => 0, 'margin_right' => 0, 'margin_top' => 0, 'margin_bottom' => 0, 'margin_header' => 0, 'margin_footer' => 0]);
+        $mpdf->SetWatermarkText('COPY / COPIE', 0.12);
+        $mpdf->showWatermarkText = true;
+        $pages = $mpdf->setSourceFile(StreamReader::createByString($original));
+        for ($number = 1; $number <= $pages; $number++) {
+            $page = $mpdf->importPage($number);
+            $size = $mpdf->getTemplateSize($page);
+            $mpdf->AddPageByArray(['orientation' => $size['orientation'], 'sheet-size' => [$size['width'], $size['height']]]);
+            $mpdf->useTemplate($page);
+            $mpdf->SetFont('dejavusans', 'B', 10);
+            $mpdf->SetTextColor(176, 0, 32);
+            $mpdf->SetXY(0, 5);
+            $mpdf->Cell($size['width'], 8, self::COPY_STAMP, 0, 0, 'C');
+        }
+
+        return $mpdf->Output('', 'S');
     }
 
     /**
@@ -909,6 +1039,8 @@ class CanadianDonationReceiptService
     /**
      * Renders the prepared receipt from its snapshot, stores the PDF, then marks it
      * issued. When anything fails the reserved serial is cancelled, never reused.
+     * When another request already issued or cancelled the receipt, it is left as
+     * it is: the PDF this request wrote is removed and the receipt is reported.
      *
      * @return array{ok: bool, repeated: bool, receiptId: ?int, serial: ?string, message: string}
      */
@@ -923,8 +1055,12 @@ class CanadianDonationReceiptService
             $stored = CanadianReceiptArchiveService::store((int) $receipt->getYear(), $receipt->getSerial(), $pdf);
             $issued = self::atomically(function (ConnectionInterface $con) use ($receipt, $stored, $reason): CanadianDonationReceipt {
                 $current = self::lockReceipt($receipt->getId(), $con);
-                if ($current === null || $current->getState() !== CanadianDonationReceipt::STATE_PREPARED) {
+                if ($current === null) {
                     throw new RuntimeException(gettext('The receipt was cancelled while it was being prepared.'));
+                }
+                if ($current->getState() !== CanadianDonationReceipt::STATE_PREPARED) {
+                    // Another request finished or cancelled this receipt first.
+                    return $current;
                 }
                 if ($current->getReplacesId() !== null) {
                     $old = self::lockReceipt($current->getReplacesId(), $con);
@@ -950,6 +1086,11 @@ class CanadianDonationReceiptService
             });
         } catch (Throwable $error) {
             return self::failed($receipt, $error, $stored['ref'] ?? null);
+        }
+        if ($issued->getPdfRef() !== $stored['ref']) {
+            CanadianReceiptArchiveService::discard($stored['ref']);
+
+            return self::result($issued, true);
         }
 
         return self::result($issued, false);
@@ -981,17 +1122,28 @@ class CanadianDonationReceiptService
         } catch (Throwable $cancelError) {
             LoggerUtils::getAppLogger()->error('Prepared Canadian receipt ' . $receipt->getSerial() . ' could not be cancelled after a failure', ['exception' => $cancelError]);
 
-            return ['ok' => false, 'repeated' => false, 'receiptId' => $receipt->getId(), 'serial' => $receipt->getSerial(),
-                'message' => sprintf(gettext('Receipt No. %s could not be issued, and the register could not record that. Open it in the receipt register before trying again.'), $receipt->getSerial())];
+            return self::unrecorded($receipt);
         }
         if ($storedRef !== null && $current?->getPdfRef() !== $storedRef) {
             CanadianReceiptArchiveService::discard($storedRef);
         }
-        if (!$cancelled && $current !== null) {
-            return self::result($current, true);
+        if (!$cancelled) {
+            // Nothing was cancelled here, so never say the serial was.
+            return $current !== null ? self::result($current, true) : self::unrecorded($receipt);
         }
 
         return ['ok' => false, 'repeated' => false, 'receiptId' => $receipt->getId(), 'serial' => $receipt->getSerial(), 'message' => sprintf(gettext('Receipt No. %s was cancelled because it could not be issued: %s'), $receipt->getSerial(), $message)];
+    }
+
+    /**
+     * The failure was not recorded in the register, so the receipt's state is unknown here.
+     *
+     * @return array{ok: bool, repeated: bool, receiptId: ?int, serial: ?string, message: string}
+     */
+    private static function unrecorded(CanadianDonationReceipt $receipt): array
+    {
+        return ['ok' => false, 'repeated' => false, 'receiptId' => $receipt->getId(), 'serial' => $receipt->getSerial(),
+            'message' => sprintf(gettext('Receipt No. %s could not be issued, and the register could not record that. Open it in the receipt register before trying again.'), $receipt->getSerial())];
     }
 
     /** @return array{ok: bool, repeated: bool, receiptId: ?int, serial: ?string, message: string} */
@@ -1069,6 +1221,11 @@ class CanadianDonationReceiptService
     /** Everything the receipt prints, frozen at preparation. */
     private static function snapshot(array $batch, int $familyId): array
     {
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildSnapshot($batch, $familyId));
+    }
+
+    private static function buildSnapshot(array $batch, int $familyId): array
+    {
         $family = $batch['families'][$familyId];
 
         return [
@@ -1136,7 +1293,6 @@ class CanadianDonationReceiptService
     private static function document(array $entries, bool $draft, ?string $signature): array
     {
         $first = $entries[0]['snapshot'];
-        $graphic = MpdfRenderer::graphicLetterhead();
         $families = [];
         foreach ($entries as $entry) {
             $snapshot = $entry['snapshot'];
@@ -1156,11 +1312,14 @@ class CanadianDonationReceiptService
         }
 
         return [
-            'letterhead' => $graphic !== null ? 'graphic' : 'address',
-            'letterhead_image' => $graphic,
             'canadian' => true,
             'draft' => $draft,
-            'title' => gettext('Official Receipt / Reçu officiel'),
+            'labels' => [
+                'draft' => CanadianDonationReceipt::LABEL_DRAFT,
+                'replaces' => CanadianDonationReceipt::LABEL_REPLACES,
+                'tax_purposes' => CanadianDonationReceipt::LABEL_TAX_PURPOSES,
+            ],
+            'title' => CanadianDonationReceipt::LABEL_TITLE,
             'legal_name' => $first['charity']['legal_name'],
             'registered_address' => $first['charity']['registered_address'],
             'registration' => $first['charity']['registration'],
@@ -1196,13 +1355,19 @@ class CanadianDonationReceiptService
         if (isset($data['reason'])) {
             $data['reason'] = mb_substr((string) $data['reason'], 0, 300);
         }
+        $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+        $detail = json_encode($data, $flags);
+        while (mb_strlen($detail) > self::EVENT_DETAIL_LIMIT && ($data['reason'] ?? '') !== '') {
+            $data['reason'] = mb_substr($data['reason'], 0, -1);
+            $detail = json_encode($data, $flags);
+        }
         (new CanadianDonationReceiptEvent())
             ->setReceiptId($receipt?->getId())
             ->setYear($receipt?->getYear() ?? $year)
             ->setDate(new \DateTimeImmutable())
             ->setActorPerId(FinanceAuditService::currentActorId())
             ->setAction($action)
-            ->setDetail(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE))
+            ->setDetail($detail)
             ->save($con);
     }
 
@@ -1231,12 +1396,29 @@ class CanadianDonationReceiptService
                 ? sprintf(gettext('Receipt No. %s was cancelled because it could not be issued: %s'), $serial, (string) ($data['reason'] ?? ''))
                 : gettext('The retained original was missing or damaged when it was requested.'),
             'download' => gettext('Original downloaded.'),
+            'copy' => gettext('Copy downloaded.'),
             'export' => isset($data['year'])
-                ? sprintf(gettext('Register for %1$d exported: %2$d receipts, %3$d originals.'), (int) $data['year'], (int) ($data['receipts'] ?? 0), (int) ($data['originals'] ?? 0))
-                : sprintf(gettext('Register exported: %1$d receipts, %2$d originals.'), (int) ($data['receipts'] ?? 0), (int) ($data['originals'] ?? 0)),
+                ? sprintf(gettext('Register for %1$d exported: %2$s, %3$s.'), (int) $data['year'], ...self::exportCounts($data))
+                : sprintf(gettext('Register exported: %1$s, %2$s.'), ...self::exportCounts($data)),
             'restore' => sprintf(gettext('Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.'), (int) ($data['restored'] ?? 0), (int) ($data['intact'] ?? 0), (int) ($data['rejected'] ?? 0), (int) ($data['absent'] ?? 0)),
             default => (string) $event->getDetail(),
         };
+    }
+
+    /**
+     * The receipt and original counts of a register export, each in its own plural form.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function exportCounts(array $data): array
+    {
+        $receipts = (int) ($data['receipts'] ?? 0);
+        $originals = (int) ($data['originals'] ?? 0);
+
+        return [
+            sprintf(ngettext('%d receipt', '%d receipts', $receipts), $receipts),
+            sprintf(ngettext('%d original', '%d originals', $originals), $originals),
+        ];
     }
 
     private static function annualKey(int $familyId, int $year): string

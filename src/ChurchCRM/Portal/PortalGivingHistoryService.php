@@ -10,12 +10,11 @@ use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\GivingScope;
 use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Utils\DateTimeUtils;
-use ChurchCRM\Utils\FiscalYearUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
- * A member's giving history in the Member Portal (RFC 0004, GIV-30), by the fiscal
- * years statements use. Visibility follows GivingScope (D3): the household's gifts
+ * A member's giving history in the Member Portal (RFC 0004, GIV-30), by the statement
+ * years statements use (GivingStatementService::periodForYear). Visibility follows GivingScope (D3): the household's gifts
  * with who gave each for a member with the household grant, otherwise only the gifts
  * credited to the member.
  */
@@ -40,7 +39,7 @@ final class PortalGivingHistoryService
         $years = [];
         foreach ($this->payments()->select(['Date'])->find() as $date) {
             $iso = $date instanceof \DateTimeInterface ? $date->format('Y-m-d') : (string) $date;
-            $years[FiscalYearUtils::getEndYearForDate($iso)] = true;
+            $years[GivingStatementService::yearForDate($iso)] = true;
         }
 
         return array_keys($years);
@@ -55,7 +54,7 @@ final class PortalGivingHistoryService
      */
     public function year(int $year, bool $withHouseholdStatement = false): array
     {
-        $period = FiscalYearUtils::getFiscalYearDatesForCalendarYear($year);
+        $period = GivingStatementService::periodForYear($year);
         $rows = [];
         $funds = [];
         $total = 0.0;
@@ -73,9 +72,9 @@ final class PortalGivingHistoryService
                 'date'               => DateTimeUtils::formatDate($row->getDate('Y-m-d')),
                 'givenBy'            => $row->getDonor()?->getFullName() ?? gettext('Household'),
                 'fund'               => $fund,
-                'method'             => self::methodLabel($row),
+                'method'             => self::methodLabel($row->getMethod()),
                 'amount'             => $amount,
-                'refund'             => $amount < 0,
+                'refund'             => self::isRefund($amount),
                 'statementElsewhere' => $elsewhere[(int) $row->getId()] ?? null,
             ];
             $total += $amount;
@@ -100,7 +99,7 @@ final class PortalGivingHistoryService
      */
     public function statement(int $year): ?array
     {
-        $period = FiscalYearUtils::getFiscalYearDatesForCalendarYear($year);
+        $period = GivingStatementService::periodForYear($year);
         $criteria = [
             'dateStart' => $period['startDate'],
             'dateEnd'   => $period['endDate'],
@@ -184,10 +183,16 @@ final class PortalGivingHistoryService
         return $this->scope->filter(PledgeQuery::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT));
     }
 
-    private static function methodLabel(Pledge $row): string
+    /** A negative payment is a refund or adjustment, on the portal and on printed statements alike. */
+    public static function isRefund(float $amount): bool
     {
-        return match ($row->getMethod()) {
-            'CHECK'      => gettext('Check'),
+        return $amount < 0;
+    }
+
+    public static function methodLabel(?string $method): string
+    {
+        return match ($method) {
+            'CHECK'      => gettext('Check Payment'),
             'CASH'       => gettext('Cash'),
             'CREDITCARD' => gettext('Credit Card'),
             'BANKDRAFT'  => gettext('Bank Draft'),

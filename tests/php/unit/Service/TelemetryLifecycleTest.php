@@ -29,6 +29,7 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 // Running these tests inside Docker or Podman adds the container property.
 $containerKey = (new \ReflectionMethod(TelemetryService::class, 'container'))->invoke(null) === null ? [] : ['container'];
 $_SESSION = [];
@@ -99,7 +100,10 @@ foreach (['production', 'demo', 'test'] as $profile) {
             if ($payload['event'] !== 'upgrade_failed') {
                 array_push($keys, 'plugins_installed', 'plugins_active', 'plugins_custom_count');
             }
-            if ($payload['event'] !== 'install_observed') {
+            if ($payload['event'] === 'install_observed') {
+                $keys[] = 'unconfigured_id';
+                Assert::match('install-%h%', $properties['unconfigured_id']);
+            } else {
                 $keys[] = 'from_version';
                 Assert::same('7.8.2', $properties['from_version']);
             }
@@ -211,18 +215,19 @@ Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $GLOBALS['lifecyclePay
 $configs->setValue(null, ['sTelemetryLevel' => $value('default'), 'sInstallDataProfile' => $value('production'), 'sLanguage' => $value('en_US')]);
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureSetupChecksBypassed([]);
-TelemetryService::captureSetupChecksBypassed(['credential@example.org', ['Release check'], true]);
+TelemetryService::captureSetupChecksBypassed(['credential@example.org', ['release-check'], true]);
 Assert::same([], $GLOBALS['lifecyclePayloads']);
 
-$filesystemCheck = 'Images directory is writeable - Family';
+// The setup page reports checks by fixed id; telemetry sends the fixed English name.
+$filesystemCheck = 'images-family-writable';
 TelemetryService::captureSetupChecksBypassed([$filesystemCheck]);
 Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
-Assert::same([$filesystemCheck], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
+Assert::same(['Images/Family folder is writeable'], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
 
 $GLOBALS['lifecyclePayloads'] = [];
-TelemetryService::captureSetupChecksBypassed([$filesystemCheck, 'Release check', 'Release check', 'private/changed.php']);
+TelemetryService::captureSetupChecksBypassed([$filesystemCheck, 'release-check', 'release-check', 'private/changed.php']);
 Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
-Assert::same([$filesystemCheck, 'Release check'], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
+Assert::same(['Images/Family folder is writeable', 'Release check'], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
 
 $_SERVER['HTTP_HOST'] = 'stmarys.example.org:8080';
 Assert::same(
@@ -370,3 +375,35 @@ Assert::same(count($pluginDirs), $emptyRegistryProps['plugins_custom_count']);
 @rmdir($fixtureRoot . '/Include/cache');
 @rmdir($fixtureRoot . '/Include');
 putenv('CHURCHCRM_PLUGIN_FIXTURES');
+
+// upgrade_completed prefers the recorded pre-upgrade DB version when it differs from the lifecycle marker.
+$preferDbFrom = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.5.0', '7.9.0', '7.8.4');
+Assert::same('upgrade_completed', $preferDbFrom['event']);
+Assert::same('7.8.4', $preferDbFrom['properties']['from_version']);
+
+// Falls back to the lifecycle marker when the DB version is empty or already equals the current version.
+$emptyDbFrom = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.5.0', '7.9.0', '');
+Assert::same('7.5.0', $emptyDbFrom['properties']['from_version']);
+
+$sameDbFrom = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.5.0', '7.9.0', '7.9.0');
+Assert::same('7.5.0', $sameDbFrom['properties']['from_version']);
+
+// syncLifecycle consumes sTelemetryUpgradeFromVersion and clears it once acknowledged.
+$configs->setValue(null, [
+    'sLanguage' => $value('en_US'),
+    'sSystemID' => $value('church-guid'),
+    'sInstallDataProfile' => $value(''),
+    'sTelemetryLevel' => $value('default'),
+    'sTelemetryLifecycleVersion' => $value('7.5.0'),
+    'sTelemetryUpgradeFromVersion' => $value('7.8.4'),
+    'sTelemetryHeartbeatDate' => $value(gmdate('Y-m-d')),
+]);
+$capturedEvents = [];
+TelemetryService::syncLifecycle(static function (string $event, array $properties) use (&$capturedEvents): bool {
+    $capturedEvents[] = ['event' => $event, 'properties' => $properties];
+    return true;
+});
+Assert::same(1, count($capturedEvents));
+Assert::same('upgrade_completed', $capturedEvents[0]['event']);
+Assert::same('7.8.4', $capturedEvents[0]['properties']['from_version']);
+Assert::same('', SystemConfig::getValue('sTelemetryUpgradeFromVersion'));

@@ -116,6 +116,7 @@ class DemoDataService
         ],
         'warnings' => [],
         'errors' => [],
+        'givingFailed' => false,
         'startTime' => null,
         'endTime' => null
     ];
@@ -133,7 +134,7 @@ class DemoDataService
         $this->logger = LoggerUtils::getAppLogger();
     }
 
-    public function importDemoData(bool $force = false): array
+    public function importDemoData(bool $force = false, string $profile = ''): array
     {
         $this->importResult['startTime'] = microtime(true);
 
@@ -148,6 +149,8 @@ class DemoDataService
 
             // Load demo system configuration (if present) before importing data
             $this->importSystemConfig();
+            $canada = $profile === DemoCanadaService::PROFILE ? new DemoCanadaService() : null;
+            $canada?->configure();
             SystemConfig::setValue('sInstallDataProfile', 'demo');
 
             VolunteerEventService::addOtherEventType();
@@ -162,7 +165,15 @@ class DemoDataService
             $connection->transaction(fn () => $this->importEvents($calendars, $connection));
             $this->importVolunteers($emailMap);
             $this->importFinancial();
+            if ($canada !== null && !$this->importResult['givingFailed']) {
+                try {
+                    $this->importResult['imported'] = array_replace($this->importResult['imported'], $canada->importDonors($today));
+                } catch (Exception $e) {
+                    $this->addWarning("Canada dataset import failed: {$e->getMessage()}");
+                }
+            }
             $this->spreadDashboardActivity();
+            $this->shortenDashboardTables();
             DemoMemberSignIn::seed($isFreshInstall ? $this->personMap : []);
 
             $this->importResult['success'] = true;
@@ -762,6 +773,17 @@ class DemoDataService
             if (isset($notes[$i])) {
                 NoteQuery::create()->filterById($notes[$i])->update(['DateEntered' => $stamp($day(-$ago))]);
             }
+        }
+    }
+
+    /**
+     * Short dashboard cards for whoever loads the demo. A rows-per-page choice they made stays.
+     */
+    private function shortenDashboardTables(): void
+    {
+        $user = AuthenticationManager::getCurrentUser();
+        if ($user->getSettingValue('ui.table.size') === '') {
+            $user->setSetting('ui.table.size', '5');
         }
     }
 
@@ -1732,6 +1754,7 @@ class DemoDataService
 
     private function importFinancial(): void
     {
+        $this->importResult['givingFailed'] = true;
         $data = $this->loadJsonFile('finance.json');
         if (!$data) {
             $this->addWarning('Financial data import skipped: finance.json missing or invalid');
@@ -1751,7 +1774,7 @@ class DemoDataService
                     ->find($con);
 
                 $fundMap = $this->importDonationFunds($data['funds'] ?? [], $con);
-                $counts = (new DemoGivingService())->import($this->familyMap, $fundMap, $today, $con);
+                $counts = (new DemoGivingService(PledgeWriter::forCurrentUser()))->import($this->familyMap, $fundMap, $today, $con);
 
                 return [$fundMap, $counts];
             });
@@ -1760,6 +1783,7 @@ class DemoDataService
             $this->addWarning("Demo finance import rolled back: {$e->getMessage()}");
             return;
         }
+        $this->importResult['givingFailed'] = false;
         $this->importResult['imported'] = array_replace($this->importResult['imported'], $counts);
 
         $year = (int) $today->format('Y');
@@ -1858,8 +1882,8 @@ class DemoDataService
                         continue;
                     }
                     $buyerEmail = (string) ($item['buyer'] ?? '');
-                    $buyerId = $buyerEmail === '' ? 0 : $this->demoPersonId($buyerEmail);
-                    if ($buyerId === null) {
+                    $buyerId = $buyerEmail === '' ? null : $this->demoPersonId($buyerEmail);
+                    if ($buyerEmail !== '' && $buyerId === null) {
                         continue;
                     }
                     $donated = new DonatedItem();
