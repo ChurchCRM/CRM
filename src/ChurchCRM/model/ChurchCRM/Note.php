@@ -56,7 +56,7 @@ class Note extends BaseNote
     /**
      * Stores a system note as an English sentence with %s placeholders and its values.
      * A string value is shown as given; a list value holds English words, shown
-     * translated and joined with commas. The sentence and the words are listed in translated().
+     * translated and joined with commas. The sentence is listed in sentence(), the words in word().
      *
      * @param string|list<string> ...$values
      */
@@ -78,12 +78,12 @@ class Note extends BaseNote
 
         $system = json_decode($text, true);
         if (!is_array($system) || !is_string($system['sentence'] ?? null) || !is_array($system['values'] ?? null)) {
-            return self::translated($text) ?? $text;
+            return self::sentence($text) ?? $text;
         }
 
         $values = array_map(self::displayValue(...), $system['values']);
         try {
-            return vsprintf(self::translated($system['sentence']) ?? $system['sentence'], $values);
+            return vsprintf(self::sentence($system['sentence']) ?? $system['sentence'], $values);
         } catch (\ValueError) {
             return vsprintf($system['sentence'], $values);
         }
@@ -96,13 +96,13 @@ class Note extends BaseNote
         }
 
         return implode(', ', array_map(
-            static fn (mixed $word): string => InputUtils::escapeHTML(self::translated((string) $word) ?? (string) $word),
+            static fn (mixed $word): string => InputUtils::escapeHTML(self::word((string) $word) ?? (string) $word),
             $value
         ));
     }
 
-    /** The reader's language for each English text a system note stores; null for any other text. */
-    private static function translated(string $english): ?string
+    /** The reader's language for each English sentence a system note stores; null for any other text, such as a member's own words. */
+    private static function sentence(string $english): ?string
     {
         return match ($english) {
             self::IMPORTED_FROM_CSV => gettext('Imported from CSV'),
@@ -118,6 +118,14 @@ class Note extends BaseNote
             self::DELETED_FROM_GROUP => gettext('Deleted from group') . ': %s',
             self::NOTE_DELETED => gettext('Note by %s deleted'),
             self::EDITED_IN_MEMBER_PORTAL => gettext('Edited via the Member Portal: %s'),
+            default => null,
+        };
+    }
+
+    /** The reader's language for each English word a system note stores in a list value; null for any other text. */
+    private static function word(string $english): ?string
+    {
+        return match ($english) {
             'Unknown' => gettext('Unknown'),
             'Title' => gettext('Title'),
             'First Name' => gettext('First Name'),

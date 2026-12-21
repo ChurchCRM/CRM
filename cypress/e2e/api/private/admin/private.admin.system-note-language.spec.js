@@ -5,6 +5,7 @@ describe("System timeline note language", () => {
     const groupName = `Chorale ${surname}`;
     const memberNote = "<p>Rencontrée au culte</p>";
     const lena = 100;
+    const lenaFamily = 20;
     let familyId;
     let personId;
     let groupId;
@@ -75,5 +76,28 @@ describe("System timeline note language", () => {
         notesOfType(lena, "edit").its(0).should("eq", "Edited via the Member Portal: Language");
         setAdminLanguage("fr_FR");
         notesOfType(lena, "edit").its(0).should("eq", "Modifié via le Portail des fidèles : Langue");
+    });
+
+    it("shows a member's change request in their own words, even when it matches a field name", () => {
+        cy.signInAsMember(lena);
+        cy.request("/portal/profile/edit").then(({ body }) => {
+            const token = body.match(/name="csrf_token"\s+value="([a-f0-9]+)"/i)[1];
+            cy.request({
+                method: "POST",
+                url: "/api/portal/family/confirm",
+                body: { result: "change-needed", comment: "Address" },
+                headers: { "content-type": "application/json", "X-CSRF-Token": token },
+            })
+                .its("status")
+                .should("eq", 200);
+        });
+
+        cy.freshAdminFormLogin({ timeout: 10000 });
+        setAdminLanguage("fr_FR");
+        cy.makePrivateAdminAPICall("GET", "/api/families/self-verify", null, 200)
+            .its("body.families")
+            .then((rows) => rows.find((row) => row.FamId === lenaFamily))
+            .its("Text")
+            .should("eq", "Address");
     });
 });
