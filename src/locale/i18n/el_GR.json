@@ -8047,5 +8047,9 @@
   "Skip Unreadable Records": "Παράλειψη μη αναγνώσιμων εγγραφών",
   "These records cannot be read:": "Αυτές οι εγγραφές δεν μπορούν να διαβαστούν:",
   "This can take up to a minute.": "Αυτό μπορεί να διαρκέσει έως ένα λεπτό.",
-  "Finish setup creates the database tables. It may take a moment.": "Η ολοκλήρωση της εγκατάστασης δημιουργεί τους πίνακες της βάσης δεδομένων. Μπορεί να διαρκέσει λίγο."
+  "Finish setup creates the database tables. It may take a moment.": "Η ολοκλήρωση της εγκατάστασης δημιουργεί τους πίνακες της βάσης δεδομένων. Μπορεί να διαρκέσει λίγο.",
+  "ChurchCRM releases carry security and bug fixes.": "Οι εκδόσεις του ChurchCRM περιλαμβάνουν διορθώσεις ασφαλείας και σφαλμάτων.",
+  "Email Admins About Updates": "Αποστολή email στους διαχειριστές για ενημερώσεις",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Το ChurchCRM σας εκτελεί την έκδοση %1$s. Η τρέχουσα έκδοση είναι %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Η έκδοσή σας κυκλοφόρησε στις %1$s (πριν από %2$d ημέρες)."
 }
