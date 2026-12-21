@@ -134,6 +134,26 @@ class EnvelopeService
         return $financeEnabled ? $posted : $stored;
     }
 
+    /**
+     * @param list<int|string> $submittedIds
+     * @param list<int|string> $discoveredIds
+     *
+     * @return list<int>
+     */
+    public static function orderedHolderLockIds(array $submittedIds, array $discoveredIds): array
+    {
+        $ids = [];
+        foreach ([...$submittedIds, ...$discoveredIds] as $id) {
+            if ((int) $id > 0) {
+                $ids[(int) $id] = true;
+            }
+        }
+        $ordered = array_keys($ids);
+        sort($ordered);
+
+        return $ordered;
+    }
+
     public static function importLocksEnvelopeSettings(bool $financeEnabled, bool $envelopeColumnMapped): bool
     {
         return $financeEnabled && $envelopeColumnMapped;
@@ -774,7 +794,8 @@ class EnvelopeService
 
     /**
      * Family rows first, then people, each in id order: the same order as a person deletion.
-     * The envelope lookup locks the index gap when nobody holds the number yet.
+     * Holder ids for the submitted numbers are read before any row lock, then every family
+     * and person id is locked in that order. Envelope writers already hold the settings lock.
      *
      * @param array<int, int>      $personEnvelopes
      * @param array<int, int>|null $familyEnvelopes
@@ -806,19 +827,23 @@ class EnvelopeService
         }
         $numberList = array_keys($numbers);
         sort($numberList);
-        if ($familyIds !== []) {
-            $ids = array_keys($familyIds);
-            sort($ids);
-            FamilyQuery::create()->filterById($ids, Criteria::IN)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
-        }
-        if ($personIds !== []) {
-            $ids = array_keys($personIds);
-            sort($ids);
-            PersonQuery::create()->filterById($ids, Criteria::IN)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
-        }
+        $discoveredFamilyIds = [];
+        $discoveredPersonIds = [];
         if ($numberList !== []) {
-            FamilyQuery::create()->filterByEnvelope($numberList)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
-            PersonQuery::create()->filterByEnvelope($numberList)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
+            foreach (FamilyQuery::create()->filterByEnvelope($numberList)->select(['Id'])->find($connection) as $id) {
+                $discoveredFamilyIds[] = (int) $id;
+            }
+            foreach (PersonQuery::create()->filterByEnvelope($numberList)->select(['Id'])->find($connection) as $id) {
+                $discoveredPersonIds[] = (int) $id;
+            }
+        }
+        $familyLockIds = self::orderedHolderLockIds(array_keys($familyIds), $discoveredFamilyIds);
+        $personLockIds = self::orderedHolderLockIds(array_keys($personIds), $discoveredPersonIds);
+        if ($familyLockIds !== []) {
+            FamilyQuery::create()->filterById($familyLockIds, Criteria::IN)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
+        }
+        if ($personLockIds !== []) {
+            PersonQuery::create()->filterById($personLockIds, Criteria::IN)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
         }
     }
 }

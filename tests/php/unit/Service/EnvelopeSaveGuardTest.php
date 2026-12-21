@@ -66,6 +66,17 @@ Assert::false(EnvelopeService::financeMayAssignEnvelope(false), 'envelope assign
 Assert::same(345, EnvelopeService::familyEnvelopeForEditor(false, 8801, 345), 'a non-finance editor cannot set a family envelope a person already holds');
 Assert::same(8801, EnvelopeService::familyEnvelopeForEditor(true, 8801, 345));
 Assert::same(0, EnvelopeService::familyEnvelopeForEditor(false, 8801, 0));
+
+Assert::same([3, 8, 12], EnvelopeService::orderedHolderLockIds([12, 3], [8, 3, 0]), 'family and person lock ids are unique and ascending');
+Assert::same([4, 9], EnvelopeService::orderedHolderLockIds([], [9, 4]));
+Assert::same([], EnvelopeService::orderedHolderLockIds([0, -1], []));
+$lockOrder = [
+    'families' => EnvelopeService::orderedHolderLockIds([20], [5]),
+    'people' => EnvelopeService::orderedHolderLockIds([7], [2, 7]),
+];
+Assert::same(['families', 'people'], array_keys($lockOrder), 'holders lock families before people');
+Assert::same([5, 20], $lockOrder['families']);
+Assert::same([2, 7], $lockOrder['people']);
 Assert::true(EnvelopeService::importLocksEnvelopeSettings(true, true));
 Assert::false(EnvelopeService::importLocksEnvelopeSettings(true, false), 'an import that maps no envelope column does not lock envelope settings');
 Assert::false(EnvelopeService::importLocksEnvelopeSettings(false, true), 'an import that cannot write envelopes does not lock envelope settings');
