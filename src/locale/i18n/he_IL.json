@@ -8047,5 +8047,9 @@
   "Skip Unreadable Records": "דלג על רשומות שאינן קריאות",
   "These records cannot be read:": "לא ניתן לקרוא רשומות אלה:",
   "This can take up to a minute.": "פעולה זו עשויה להימשך עד דקה.",
-  "Finish setup creates the database tables. It may take a moment.": "סיום ההתקנה יוצר את טבלאות מסד הנתונים. זה עשוי לקחת רגע."
+  "Finish setup creates the database tables. It may take a moment.": "סיום ההתקנה יוצר את טבלאות מסד הנתונים. זה עשוי לקחת רגע.",
+  "ChurchCRM releases carry security and bug fixes.": "גרסאות ChurchCRM כוללות תיקוני אבטחה ותיקוני באגים.",
+  "Email Admins About Updates": "שליחת דוא\"ל למנהלים על עדכונים",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ה-ChurchCRM שלכם מריץ את גרסה %1$s. הגרסה הנוכחית היא %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "הגרסה שלכם שוחררה ב-%1$s (לפני %2$d ימים)."
 }

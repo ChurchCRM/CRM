@@ -120,6 +120,10 @@ class SystemService
         LoggerUtils::getAppLogger()->debug('Starting background job processing');
         self::$lastTimerJobFailures = [];
 
+        self::runTimerJob('ReleaseEmailService', static function (): void {
+            ReleaseEmailService::run();
+        });
+
         self::runTimerJob('BirthdayEmailService', static function (): void {
             BirthdayEmailService::run();
         });

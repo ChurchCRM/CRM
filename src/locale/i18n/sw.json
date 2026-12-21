@@ -8047,5 +8047,9 @@
   "Skip Unreadable Records": "Ruka Rekodi Zisizosomwa",
   "These records cannot be read:": "Rekodi hizi haziwezi kusomwa:",
   "This can take up to a minute.": "Hii inaweza kuchukua hadi dakika moja.",
-  "Finish setup creates the database tables. It may take a moment.": "Kumaliza usanidi huunda majedwali ya hifadhidata. Hii inaweza kuchukua muda mfupi."
+  "Finish setup creates the database tables. It may take a moment.": "Kumaliza usanidi huunda majedwali ya hifadhidata. Hii inaweza kuchukua muda mfupi.",
+  "ChurchCRM releases carry security and bug fixes.": "Matoleo ya ChurchCRM yana marekebisho ya usalama na hitilafu.",
+  "Email Admins About Updates": "Tuma Barua Pepe kwa Wasimamizi kuhusu Masasisho",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM yako inaendesha toleo %1$s. Toleo la sasa ni %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Toleo lako lilitolewa tarehe %1$s (siku %2$d zilizopita)."
 }
