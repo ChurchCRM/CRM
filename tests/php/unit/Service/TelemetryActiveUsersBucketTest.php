@@ -115,6 +115,8 @@ TelemetryService::syncLifecycle(static function (string $event, array $propertie
 
 Assert::same(['install_observed', 'heartbeat'], array_column($sent, 'event'));
 Assert::false(array_key_exists('active_users_bucket', $sent[0]['properties']));
+Assert::false(array_key_exists('telemetry_level', $sent[0]['properties']));
+Assert::same('default', $sent[1]['properties']['telemetry_level']);
 Assert::same('2-5', $sent[1]['properties']['active_users_bucket']);
 
 $serializedHeartbeat = json_encode($sent[1], JSON_THROW_ON_ERROR);
@@ -142,4 +144,13 @@ TelemetryService::syncLifecycle(static function (string $event, array $propertie
 });
 Assert::count(1, $fallbackBeats);
 Assert::same('heartbeat', $fallbackBeats[0]['event']);
+Assert::same('default', $fallbackBeats[0]['properties']['telemetry_level']);
 Assert::false(array_key_exists('active_users_bucket', $fallbackBeats[0]['properties']));
+
+// Full tier reports 'full' on heartbeat so the fleet report can count the Full-level denominator.
+SystemConfig::setValue('sTelemetryLevel', TelemetryService::LEVEL_FULL);
+Assert::same('full', TelemetryService::heartbeatProperties($currentVersion)['telemetry_level']);
+
+// Legacy/unrecognized level values normalize to 'default'.
+SystemConfig::setValue('sTelemetryLevel', 'none');
+Assert::same('default', TelemetryService::heartbeatProperties($currentVersion)['telemetry_level']);

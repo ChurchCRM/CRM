@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Bootstrapper;
+use ChurchCRM\data\CashDenominations;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
@@ -51,6 +52,8 @@ class DepositReportService
             return null;
         }
 
+        $denominations = CashDenominations::forChurch();
+        $decimals = $denominations['decimals'];
         $payments = [];
         $totalCents = 0;
         $byMethod = ['CHECK' => 0, 'CASH' => 0];
@@ -82,13 +85,13 @@ class DepositReportService
                 'method' => $method,
                 'from' => $family !== null ? $family->getName() : gettext('Anonymous'),
                 'memo' => (string) $pledge->getComment(),
-                'amount' => self::money($cents),
+                'amount' => self::money($cents, $decimals),
             ];
         }
 
         usort($byFund, static fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
         $funds = array_map(static fn (array $fund): array => [
-            'name' => $fund['name'], 'total' => self::money($fund['cents']),
+            'name' => $fund['name'], 'total' => self::money($fund['cents'], $decimals),
         ], $byFund);
 
         $otherCents = $totalCents - $byMethod['CHECK'] - $byMethod['CASH'];
@@ -100,16 +103,16 @@ class DepositReportService
             'date' => DateTimeUtils::formatDate($date),
             'comment' => (string) $deposit->getComment(),
             'payments' => $payments,
-            'total' => self::money($totalCents),
+            'total' => self::money($totalCents, $decimals),
             'checks_count' => count($groups['CHECK']),
-            'checks_total' => self::money($byMethod['CHECK']),
-            'cash_total' => self::money($byMethod['CASH']),
-            'other_total' => $otherCents !== 0 ? self::money($otherCents) : '',
+            'checks_total' => self::money($byMethod['CHECK'], $decimals),
+            'cash_total' => self::money($byMethod['CASH'], $decimals),
+            'other_total' => $otherCents !== 0 ? self::money($otherCents, $decimals) : '',
             'funds' => $funds,
             'bill_counts' => SystemConfig::getBooleanValue('bDisplayBillCounts'),
-            'coins' => array_map(static fn (float $coin): string => CurrencyFormatter::format($coin), [0.01, 0.05, 0.10, 0.25, 0.50, 1.00]),
-            'bills' => array_map(static fn (int $bill): string => CurrencyFormatter::format($bill, 0), [1, 2, 5, 10, 20, 50, 100]),
-            'ticket' => self::ticket($date, $groups, $byMethod['CASH'], self::money($byMethod['CASH'] + $byMethod['CHECK']), $itemCount),
+            'coins' => array_map(static fn (float $coin): string => CurrencyFormatter::format($coin, $decimals), $denominations['coins']),
+            'bills' => array_map(static fn (int $bill): string => CurrencyFormatter::format($bill, 0), $denominations['bills']),
+            'ticket' => self::ticket($date, $groups, $byMethod['CASH'], self::money($byMethod['CASH'] + $byMethod['CHECK'], $decimals), $itemCount, $decimals),
         ];
     }
 
@@ -124,7 +127,7 @@ class DepositReportService
      *
      * @param array{CHECK: array<string, array{check_no: string, cents: int}>, CASH: array<string, array{check_no: string, cents: int}>} $groups
      */
-    private static function ticket(string $date, array $groups, int $cashCents, string $totalText, int $itemCount): ?array
+    private static function ticket(string $date, array $groups, int $cashCents, string $totalText, int $itemCount, int $decimals): ?array
     {
         if (SystemConfig::getValue('sDepositSlipType') !== 'QBDT') {
             return null;
@@ -150,7 +153,7 @@ class DepositReportService
         $items = [];
         $items[] = ['left' => $s['date1.x'], 'top' => $s['date1.y'], 'text' => DateTimeUtils::formatDate($date), 'align' => 'left'];
         if ($cashCents > 0) {
-            $items[] = self::rightAligned($s['leftX'] + $s['amountOffsetX'], $s['topY'], self::money($cashCents));
+            $items[] = self::rightAligned($s['leftX'] + $s['amountOffsetX'], $s['topY'], self::money($cashCents, $decimals));
         }
 
         // The first column of the top row holds the cash line, so checks start in the second column.
@@ -158,7 +161,7 @@ class DepositReportService
         $y = $s['topY'];
         foreach ($groups['CHECK'] as $check) {
             $items[] = self::rightAligned($x, $y, $check['check_no']);
-            $items[] = self::rightAligned($x + $s['amountOffsetX'], $y, self::money($check['cents']));
+            $items[] = self::rightAligned($x + $s['amountOffsetX'], $y, self::money($check['cents'], $decimals));
             $x += $s['lineItemInterval.x'];
             if ($x > $s['max.x']) {
                 $x = $s['leftX'];
@@ -193,8 +196,12 @@ class DepositReportService
         ];
     }
 
-    private static function money(int $cents): string
+    /**
+     * A currency without a minor unit prints whole amounts without decimals; a fractional amount keeps
+     * its cents so the slip never rounds money away.
+     */
+    private static function money(int $cents, int $decimals): string
     {
-        return CurrencyFormatter::format($cents / 100);
+        return CurrencyFormatter::format($cents / 100, $cents % 100 === 0 ? $decimals : 2);
     }
 }
