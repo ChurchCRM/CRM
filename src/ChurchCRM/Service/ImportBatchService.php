@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ImportBatch;
 use ChurchCRM\model\ChurchCRM\ImportBatchQuery;
@@ -283,8 +284,12 @@ final class ImportBatchService
             'unavailablePerson' => gettext('Rows for a person who was removed or is deceased'),
             'unmatchedFamily' => gettext('Gifts with no matching family'),
             'duplicateGift' => gettext('Gifts already in ChurchCRM or repeated in the file'),
+            'duplicateCheck' => gettext('Payments whose check number the family already used'),
+            'includedDuplicateGift' => gettext('Likely duplicate gifts you chose to import'),
+            'includedDuplicateCheck' => gettext('Payments you chose to import with a check number the family already used'),
             'refundGift' => gettext('Refunds and negative amounts'),
             'zeroGift' => gettext('Gifts with a zero amount'),
+            'invalidRow' => gettext('Rows that could not be read'),
             'unmatchedPerson' => gettext('Rows that matched no person in ChurchCRM'),
             'unresolvedGroup' => gettext('Rows with no group to add the person to'),
             'existingMembership' => gettext('Group memberships already in ChurchCRM'),
@@ -584,6 +589,12 @@ final class ImportBatchService
                 $blockers,
                 self::outsideBatch(PledgeQuery::create()->filterByFundId($fundIds)->filterByPledgeOrPayment('Payment'), $id)->exists($connection),
                 gettext('payments in these funds')
+            );
+            $fundraisers = FundRaiserQuery::create()->filterByFundId($fundIds)->orderByTitle()->find($connection)->getColumnValues('Title');
+            self::recordBlocker(
+                $blockers,
+                $fundraisers !== [],
+                sprintf(gettext('fundraisers that use these funds (%s)'), implode(', ', $fundraisers))
             );
         }
 

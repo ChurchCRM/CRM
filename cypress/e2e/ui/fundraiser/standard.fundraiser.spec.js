@@ -29,7 +29,29 @@ const raisedThisYear = () =>
  */
 
 describe("Fund Raiser", () => {
+    const invalidBuyerPaddleIds = [];
+
     beforeEach(() => cy.setupStandardSession());
+
+    after(() => {
+        if (invalidBuyerPaddleIds.length === 0) {
+            return;
+        }
+
+        cy.setupStandardSession();
+        cy.request("/fundraiser/1/paddle-numbers/editor").then((page) => {
+            const token = extractCsrf(page.body);
+            invalidBuyerPaddleIds.forEach((paddleId) => {
+                cy.request({
+                    method: "POST",
+                    url: `/fundraiser/1/paddle-numbers/${paddleId}/delete`,
+                    form: true,
+                    followRedirect: false,
+                    body: { csrf_token: token },
+                });
+            });
+        });
+    });
 
     // -----------------------------------------------------------------------
     // Listing
@@ -226,7 +248,12 @@ describe("Fund Raiser", () => {
                     url,
                     form: true,
                     followRedirect: false,
-                    body: { csrf_token: extractCsrf(page.body), ...body },
+                    body: {
+                        csrf_token: extractCsrf(page.body),
+                        OriginalPerID: page.body.match(/name="OriginalPerID" value="(\d+)"/)?.[1] ?? "0",
+                        ...Object.fromEntries([...page.body.matchAll(/name="(OriginalMBItem\d+)" value="(\d+)"/g)].map((match) => [match[1], match[2]])),
+                        ...body,
+                    },
                 }),
             );
 
@@ -237,6 +264,9 @@ describe("Fund Raiser", () => {
             }
             cy.setupStandardSession();
             const editor = `/fundraiser/editor/${id}`;
+            if (created.paddleWithoutPurchase) {
+                postForm(`/fundraiser/${id}/paddle-numbers/${created.paddleWithoutPurchase}/delete`, {}, editor);
+            }
             if (paddleUrl) {
                 postForm(paddleUrl, { Num: "1", PerID: "2", [field]: "0", PaddleNumSubmit: "Save" });
                 const deleteUrl = paddleUrl.replace(/editor\/(\d+)$/, "$1/delete");
@@ -277,6 +307,80 @@ describe("Fund Raiser", () => {
                         }).then((saved) => {
                             created.paddleUrl = `${paddleEditor}/${saved.headers.location.match(/\/editor\/(\d+)$/)[1]}`;
                         });
+                    });
+
+                    cy.then(() => {
+                        postForm(paddleEditor, { Num: "2", PerID: "4", PaddleNumSubmit: "Save" }).then((saved) => {
+                            created.paddleWithoutPurchase = saved.headers.location.match(/\/editor\/(\d+)$/)[1];
+                            const editor = `${paddleEditor}/${created.paddleWithoutPurchase}`;
+                            postForm(editor, {
+                                Num: "2",
+                                PerID: "5",
+                                [created.field]: "2",
+                                PaddleNumSubmit: "Save",
+                            });
+                            cy.request(editor).its("body").should("include", "Save the buyer number before entering purchases.");
+                            cy.request(editor).its("body").should("match", /<option value="4"\s+selected>/);
+
+                            // A replay of the transfer must not clear the new owner's purchases.
+                            const transfer = {
+                                Num: "2",
+                                PerID: "2",
+                                OriginalPerID: "4",
+                                [created.field]: "0",
+                                PaddleNumSubmit: "Save",
+                            };
+                            postForm(editor, transfer);
+                            postForm(editor, transfer);
+                            cy.request(editor).its("body").should("include", "This form expired.");
+                            cy.request(editor).its("body").should("match", /<option value="2"\s+selected>/);
+                            cy.visit(editor);
+                            cy.get(`[name="${created.field}"]`).should("have.value", "3");
+                            postForm(
+                                `/fundraiser/${id}/paddle-numbers/${created.paddleWithoutPurchase}/delete`,
+                                {},
+                                `/fundraiser/${id}/paddle-numbers`,
+                            ).then(() => {
+                                created.paddleWithoutPurchase = null;
+                            });
+                        });
+                    });
+
+                    cy.then(() => {
+                        const paddleId = created.paddleUrl.match(/editor\/(\d+)$/)[1];
+                        const itemId = created.field.replace("MBItem", "");
+                        postForm(created.paddleUrl, { Num: "1", PerID: "4", PaddleNumSubmit: "Save" });
+                        cy.request(created.paddleUrl).its("body").should("include", "Recorded history");
+                        postForm(`/fundraiser/${id}/paddle-numbers/${paddleId}/delete`, {}, `/fundraiser/${id}/paddle-numbers`);
+                        cy.request(`/fundraiser/${id}/paddle-numbers`).its("body").should("include", `/editor/${paddleId}`);
+                        postForm(`/fundraiser/${id}/donated-items/${itemId}/delete`, {}, `/fundraiser/editor/${id}`);
+                        cy.request(`/fundraiser/editor/${id}`).its("body").should("include", "Multibuy ornaments");
+                    });
+
+                    cy.then(() => {
+                        const itemId = created.field.replace("MBItem", "");
+                        postForm(`/fundraiser/${id}/donated-items/editor/${itemId}`, {
+                            Item: "M1",
+                            Title: "Multibuy ornaments",
+                            Multibuy: "0",
+                            SellPrice: "8",
+                            DonatedItemSubmit: "Save",
+                        });
+                        cy.visit(created.paddleUrl);
+                        cy.get(`[name="${created.field}"]`).should("have.value", "3");
+
+                        postForm(created.paddleUrl, { Num: "1", PerID: "2", [created.field]: "4", PaddleNumSubmit: "Save" });
+                        postForm(created.paddleUrl, {
+                            Num: "1",
+                            PerID: "2",
+                            [`Original${created.field}`]: "3",
+                            [created.field]: "0",
+                            PaddleNumSubmit: "Save",
+                        });
+                        cy.request(created.paddleUrl).its("body").should("include", "This form expired.");
+                        cy.visit(created.paddleUrl);
+                        cy.get(`[name="${created.field}"]`).should("have.value", "4");
+                        postForm(created.paddleUrl, { Num: "1", PerID: "2", [created.field]: "3", PaddleNumSubmit: "Save" });
                     });
 
                     cy.visit(`/fundraiser/view/${id}`);
@@ -396,6 +500,54 @@ describe("Fund Raiser", () => {
                 });
             });
         });
+    });
+
+    it("rejects invalid buyer IDs without changing paddle assignments and accepts valid IDs", () => {
+        const editor = "/fundraiser/1/paddle-numbers/editor";
+        const savePaddle = (url, num, perId) =>
+            cy.request(url).then((page) =>
+                cy.request({
+                    method: "POST",
+                    url,
+                    form: true,
+                    followRedirect: false,
+                    body: {
+                        csrf_token: extractCsrf(page.body),
+                        Num: num,
+                        PerID: perId,
+                        PaddleNumSubmit: "Save",
+                    },
+                }),
+            );
+        const expectInvalidBuyer = (url, num, perId) =>
+            savePaddle(url, num, perId).then((post) => {
+                expect(post.status).to.eq(302);
+                expect(post.headers.location).to.include("/paddle-numbers/editor");
+                cy.request(url).its("body").should("include", "Please select a valid buyer.");
+            });
+
+        // A negative ID and a positive ID that does not exist must be rejected.
+        expectInvalidBuyer(editor, "8101", "-1");
+        expectInvalidBuyer(editor, "8102", "99999999");
+
+        // Zero remains the valid Unassigned option; a registered person is valid too.
+        savePaddle(editor, "8103", "0").then((post) => {
+            const match = post.headers.location.match(/\/editor\/(\d+)$/);
+            expect(match, "unassigned paddle is saved").to.not.be.null;
+            invalidBuyerPaddleIds.push(match[1]);
+        });
+        savePaddle(editor, "8104", "2").then((post) => {
+            const match = post.headers.location.match(/\/editor\/(\d+)$/);
+            expect(match, "registered buyer paddle is saved").to.not.be.null;
+            invalidBuyerPaddleIds.push(match[1]);
+
+            // Invalid edits must leave the existing registered buyer assignment intact.
+            const paddleId = match[1];
+            expectInvalidBuyer(`${editor}/${paddleId}`, "8104", "-2");
+            expectInvalidBuyer(`${editor}/${paddleId}`, "8104", "99999999");
+            cy.request(`${editor}/${paddleId}`).its("body").should("match", /<option value="2"\s+selected>/);
+        });
+
     });
 
     // -----------------------------------------------------------------------

@@ -11,6 +11,7 @@
  */
 
 import { initDateFormatPreviews, initFormatSummaryPreview, initPhonePresets } from "./date-format-preview";
+import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 /** Named currency presets: symbol, position (before|after), thousands sep, decimal sep. */
 const CURRENCY_PRESETS = [
@@ -131,7 +132,6 @@ function initLocalePreview() {
   }
 
   const i18n = window.CRM.localePreviewI18n || {};
-  const esc = window.CRM.escapeHtml || ((s) => s);
   const flagEl = document.getElementById("locale-preview-flag");
   const nameEl = document.getElementById("locale-preview-name");
   const codeEl = document.getElementById("locale-preview-code");
@@ -170,15 +170,15 @@ function initLocalePreview() {
     }
 
     if (!window.CRM.localeSystemCheckEnabled || s.systemAvailable === null) {
-      supportEl.innerHTML = `<span class="text-body-secondary"><i class="fa-solid fa-circle-question me-1"></i>${esc(i18n.checkUnavailable || "")}</span>`;
+      supportEl.innerHTML = `<span class="text-body-secondary"><i class="fa-solid fa-circle-question me-1"></i>${escapeHtml(i18n.checkUnavailable || "")}</span>`;
     } else if (s.systemAvailable) {
-      supportEl.innerHTML = `<span class="text-success"><i class="fa-solid fa-circle-check me-1"></i>${esc(i18n.supported || "")}</span>`;
+      supportEl.innerHTML = `<span class="text-success"><i class="fa-solid fa-circle-check me-1"></i>${escapeHtml(i18n.supported || "")}</span>`;
     } else {
       const [tone, message] = window.CRM.localeMessagesFallback
         ? ["text-warning", i18n.notSupported]
         : ["text-danger", i18n.notSupportedNoFallback];
-      supportEl.innerHTML = `<span class="${tone}"><i class="fa-solid fa-triangle-exclamation me-1"></i>${esc(message || "")}</span>
-        <a href="${esc(window.CRM.localeDocsUrl || "")}" target="_blank" rel="noopener" class="d-block mt-1">${esc(i18n.installLocales || "")}</a>`;
+      supportEl.innerHTML = `<span class="${tone}"><i class="fa-solid fa-triangle-exclamation me-1"></i>${escapeHtml(message || "")}</span>
+        <a href="${escapeAttribute(window.CRM.localeDocsUrl)}" target="_blank" rel="noopener" class="d-block mt-1">${escapeHtml(i18n.installLocales || "")}</a>`;
     }
   }
 

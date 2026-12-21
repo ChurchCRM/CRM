@@ -27,10 +27,22 @@ describe("Event check-in person pickers (#9819)", () => {
     let testEventId;
 
     before(() => {
-        // Fresh event so the walk-in check-in card renders (event type 1 has no
-        // linked group, so the page shows the walk-in card and not the roster).
-        cy.makePrivateAdminAPICall("POST", "/api/events/quick-create", { eventTypeId: 1 }, 200).then(
+        // Quick-create can reuse today's seeded service. Create a dedicated walk-in event instead.
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/api/events",
+            {
+                Title: "Event check-in person picker fixture",
+                Type: 1,
+                Start: "2030-03-03T09:00:00",
+                End: "2030-03-03T10:00:00",
+                InActive: 0,
+                PinnedCalendars: [],
+            },
+            200,
+        ).then(
             (resp) => {
+                expect(resp.body.success).to.eq(true);
                 expect(resp.body).to.have.property("eventId");
                 testEventId = resp.body.eventId;
 
@@ -46,11 +58,7 @@ describe("Event check-in person pickers (#9819)", () => {
     });
 
     after(() => {
-        if (testEventId) {
-            // An event cannot be deleted while attendees are still checked in.
-            cy.makePrivateAdminAPICall("POST", `/api/events/${testEventId}/checkout-all`, {}, 200);
-            cy.makePrivateAdminAPICall("DELETE", `/api/events/${testEventId}`, {}, 200);
-        }
+        cy.cleanupEvents([testEventId]);
     });
 
     beforeEach(() => {

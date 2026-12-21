@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Exceptions\ImportRowsInvalidException;
 use ChurchCRM\Utils\CsvDelimiter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -46,10 +47,27 @@ final class FinanceImportCsv
         ];
     }
 
+    /** This importer's cap or the server's upload limit, whichever is smaller. */
+    public static function maxBytes(): int
+    {
+        return (int) min(self::MAX_BYTES, SystemService::getMaxUploadFileSize(false));
+    }
+
+    public static function tooLargeMessage(): string
+    {
+        return sprintf(gettext('File size exceeds the server limit of %s'), SystemService::humanFilesize(self::maxBytes()));
+    }
+
     public static function read(string $csv): array
     {
-        if ($csv === '' || strlen($csv) > self::MAX_BYTES || !mb_check_encoding($csv, 'UTF-8') || str_contains($csv, "\0")) {
-            throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
+        if ($csv === '') {
+            throw new InvalidArgumentException(gettext('Please select a CSV file'));
+        }
+        if (strlen($csv) > self::MAX_BYTES) {
+            throw new InvalidArgumentException(self::tooLargeMessage());
+        }
+        if (!mb_check_encoding($csv, 'UTF-8') || str_contains($csv, "\0")) {
+            throw new InvalidArgumentException(gettext('This file is not a UTF-8 CSV. In Excel, choose File > Save As and pick "CSV UTF-8 (Comma delimited)", then upload it again.'));
         }
 
         $stream = fopen('php://temp', 'w+');
@@ -123,7 +141,7 @@ final class FinanceImportCsv
         ];
     }
 
-    public static function map(array $csv, string $mode, array $mapping, string $dateOrder = 'iso', string $decimal = '.'): array
+    public static function map(array $csv, string $mode, array $mapping, string $dateOrder = 'iso', string $decimal = '.', bool $skipInvalid = false): array
     {
         if (!isset(self::dateOrders()[$dateOrder])) {
             throw new InvalidArgumentException(gettext('Choose the date order used in your export.'));
@@ -144,6 +162,7 @@ final class FinanceImportCsv
         }
 
         $records = [];
+        $errors = [];
         foreach ($csv['rows'] as $number => $row) {
             $value = static fn (string $key): string => isset($mapping[$key]) ? $row[$mapping[$key]] : '';
             try {
@@ -196,8 +215,17 @@ final class FinanceImportCsv
                     'skip' => null,
                 ];
             } catch (InvalidArgumentException $error) {
-                throw self::rowError($number, $error->getMessage());
+                $errors[$number] = self::rowError($number, $error->getMessage())->getMessage();
+                $records[$number] = [
+                    'type' => $mode === 'both' ? '' : $mode, 'date' => null, 'end' => null, 'cents' => 0, 'check' => null,
+                    'method' => null, 'deductible' => true, 'schedule' => null,
+                    'fund' => $value('fund'), 'family' => $value('family'), 'note' => '',
+                    'skip' => 'invalid', 'error' => $error->getMessage(),
+                ];
             }
+        }
+        if ($errors !== [] && !$skipInvalid) {
+            throw new ImportRowsInvalidException($errors);
         }
 
         return $records;

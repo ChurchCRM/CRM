@@ -95,12 +95,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div class="card">
         <div class="card-status-top bg-primary"></div>
         <div class="card-header">
-            <div class="d-flex justify-content-between align-items-center w-100">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 w-100">
                 <h3 class="card-title mb-0">
                     <i class="fa-solid fa-users me-2"></i><?= gettext('Group Roster') ?>
                     <span id="rosterGroupName" class="text-secondary"></span>
                 </h3>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
                     <span class="badge bg-primary-lt text-primary" id="rosterStats"></span>
                     <button type="button" class="btn btn-sm btn-success" id="checkinAllBtn">
                         <i class="fa-solid fa-check me-1"></i><?= gettext('Check In All') ?>
