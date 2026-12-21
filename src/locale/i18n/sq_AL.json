@@ -8047,5 +8047,9 @@
   "Skip Unreadable Records": "Kapërce regjistrimet e palexueshme",
   "These records cannot be read:": "Këto regjistrime nuk mund të lexohen:",
   "This can take up to a minute.": "Kjo mund të zgjasë deri në një minutë.",
-  "Finish setup creates the database tables. It may take a moment.": "Përfundimi i konfigurimit krijon tabelat e bazës së të dhënave. Kjo mund të zgjasë një moment."
+  "Finish setup creates the database tables. It may take a moment.": "Përfundimi i konfigurimit krijon tabelat e bazës së të dhënave. Kjo mund të zgjasë një moment.",
+  "ChurchCRM releases carry security and bug fixes.": "Versionet e ChurchCRM përfshijnë rregullime sigurie dhe gabimesh.",
+  "Email Admins About Updates": "Dërgo email administratorëve rreth përditësimeve",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM juaj po ekzekuton versionin %1$s. Versioni aktual është %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Versioni juaj u publikua më %1$s (%2$d ditë më parë)."
 }

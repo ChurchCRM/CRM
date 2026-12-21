@@ -8002,5 +8002,9 @@
   "Skip Unreadable Records": "Lewati Catatan yang Tidak Dapat Dibaca",
   "These records cannot be read:": "Catatan ini tidak dapat dibaca:",
   "This can take up to a minute.": "Ini dapat memakan waktu hingga satu menit.",
-  "Finish setup creates the database tables. It may take a moment.": "Menyelesaikan penyiapan akan membuat tabel database. Ini mungkin memerlukan waktu sejenak."
+  "Finish setup creates the database tables. It may take a moment.": "Menyelesaikan penyiapan akan membuat tabel database. Ini mungkin memerlukan waktu sejenak.",
+  "ChurchCRM releases carry security and bug fixes.": "Rilis ChurchCRM berisi perbaikan keamanan dan bug.",
+  "Email Admins About Updates": "Kirim Email ke Admin tentang Pembaruan",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM Anda menjalankan versi %1$s. Rilis saat ini adalah %2$s.",
+  "Your version was released on %1$s (%2$d days ago).": "Versi Anda dirilis pada %1$s (%2$d hari yang lalu)."
 }

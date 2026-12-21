@@ -826,6 +826,7 @@ describe('01 - Setup Wizard', () => {
             cy.location('pathname', { timeout: 10000 }).should('match', /\/admin\/setup$/);
             cy.contains('Church information saved successfully', { timeout: 30000 }).should('be.visible');
             cy.get('#globalSearch').should('exist');
+            cy.get('#firstWalk').should('not.exist');
         });
     });
 
