@@ -8002,5 +8002,9 @@
   "Skip Unreadable Records": "読み取れないレコードをスキップ",
   "These records cannot be read:": "これらのレコードは読み取れません:",
   "This can take up to a minute.": "最大で1分ほどかかる場合があります。",
-  "Finish setup creates the database tables. It may take a moment.": "セットアップを完了すると、データベーステーブルが作成されます。しばらく時間がかかる場合があります。"
+  "Finish setup creates the database tables. It may take a moment.": "セットアップを完了すると、データベーステーブルが作成されます。しばらく時間がかかる場合があります。",
+  "ChurchCRM releases carry security and bug fixes.": "ChurchCRMのリリースにはセキュリティ修正とバグ修正が含まれています。",
+  "Email Admins About Updates": "アップデートについて管理者にメールを送信",
+  "Your ChurchCRM is running version %1$s. The current release is %2$s.": "お使いのChurchCRMはバージョン%1$sを実行しています。現在のリリースは%2$sです。",
+  "Your version was released on %1$s (%2$d days ago).": "お使いのバージョンは%1$sにリリースされました（%2$d日前）。"
 }
