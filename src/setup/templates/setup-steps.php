@@ -263,11 +263,12 @@ require_once __DIR__ . '/header.php';
                             </div>
                             <div class="d-flex justify-content-center align-items-center">
                                 <span class="text-body-secondary me-2"><?= gettext('Password') ?>:</span>
-                                <code class="h5 mb-0">changeme</code>
+                                <span class="text-body-secondary setup-password-host d-none"><?= gettext('Use the admin password configured by your host.') ?></span>
+                                <code class="h5 mb-0 setup-password-default">changeme</code>
                             </div>
                         </div>
                     </div>
-                    <div class="alert alert-warning">
+                    <div class="alert alert-warning" id="setup-password-warning">
                         <i class="fa-solid fa-triangle-exclamation me-2"></i>
                         <?= gettext('Change your password right after you sign in.') ?>
                     </div>
