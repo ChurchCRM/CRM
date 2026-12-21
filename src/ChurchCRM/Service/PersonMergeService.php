@@ -849,10 +849,13 @@ final class PersonMergeService
             // set aside while the login row is re-keyed and written back under the winner's id.
             $settings = UserSettingQuery::create()->filterByUserId($duplicateId)->find($con);
             $roles = UserRoleQuery::create()->filterByUserId($duplicateId)->find($con);
+            $configs = UserConfigQuery::create()->filterByPeronId($duplicateId)->find($con);
             $settingCopies = array_map(fn ($setting) => $setting->copy(), iterator_to_array($settings));
             $roleCopies = array_map(fn ($role) => $role->copy(), iterator_to_array($roles));
+            $configCopies = array_map(fn ($config) => $config->copy(), iterator_to_array($configs));
             UserSettingQuery::create()->filterByUserId($duplicateId)->delete($con);
             UserRoleQuery::create()->filterByUserId($duplicateId)->delete($con);
+            UserConfigQuery::create()->filterByPeronId($duplicateId)->delete($con);
 
             UserQuery::create()->filterByPersonId($duplicateId)->update(['PersonId' => $winnerId], $con);
             foreach ($settingCopies as $setting) {
@@ -861,7 +864,9 @@ final class PersonMergeService
             foreach ($roleCopies as $role) {
                 $role->setUserId($winnerId)->save($con);
             }
-            UserConfigQuery::create()->filterByPeronId($duplicateId)->update(['PeronId' => $winnerId], $con);
+            foreach ($configCopies as $config) {
+                $config->setPeronId($winnerId)->save($con);
+            }
         } else {
             UserConfigQuery::create()->filterByPeronId($duplicateId)->delete($con);
         }

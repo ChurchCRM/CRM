@@ -505,7 +505,7 @@ final class MemberSignInListService
         return [
             'personId' => (int) $person->getId(),
             'name' => $person->getFullName(),
-            'familyId' => $person->getFamId() === null || (int) $person->getFamId() === 0 ? null : (int) $person->getFamId(),
+            'familyId' => $person->getFamId(),
             'familyName' => (string) $person->getVirtualColumn('FamilyName'),
             'email' => (string) $person->getEmail(),
             'lastSignIn' => self::moment($person->getVirtualColumn('SignInLast')),

@@ -596,14 +596,11 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                 // Lock target members before the first nonlocking history read.
                 // This serializes concurrent person-note writers even when
                 // their notes have no family and take no family-row lock.
-                $membersToDelete = [];
-                if ($deleteMembers) {
-                    $membersToDelete = \ChurchCRM\model\ChurchCRM\PersonQuery::create()
-                        ->filterByFamId($familyId)
-                        ->orderById()
-                        ->lockForUpdate()
-                        ->find($con);
-                }
+                $members = \ChurchCRM\model\ChurchCRM\PersonQuery::create()
+                    ->filterByFamId($familyId)
+                    ->orderById()
+                    ->lockForUpdate()
+                    ->find($con);
                 PersonDeletionService::assertFamilyNotesCanBeDeleted((int) $familyId, $con);
 
                 // Never delete a family that has pledges or payments — it would orphan or distort church finance records.
@@ -617,7 +614,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                 }
 
                 if ($deleteMembers) {
-                    foreach ($membersToDelete as $member) {
+                    foreach ($members as $member) {
                         PersonDeletionService::assertCanDelete($member, $con);
                     }
                 }
@@ -630,17 +627,14 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                 PropertyService::deleteAssignments(PropertyService::CLASS_FAMILY, $familyId, $con);
 
                 if ($deleteMembers) {
-                    foreach ($membersToDelete as $member) {
+                    foreach ($members as $member) {
                         $memberPhotos[] = $member->getPhoto();
                     }
-                    $membersToDelete->delete($con);
+                    $members->delete($con);
                 } else {
                     // Unlink members from the family
-                    $members = \ChurchCRM\model\ChurchCRM\PersonQuery::create()
-                        ->filterByFamId($familyId)
-                        ->find($con);
                     foreach ($members as $member) {
-                        $member->setFamId(0);
+                        $member->setFamId(null);
                         $member->save($con);
                     }
                 }
