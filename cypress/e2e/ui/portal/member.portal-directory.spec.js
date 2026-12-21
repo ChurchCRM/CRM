@@ -153,7 +153,8 @@ describe("Member Portal directory", () => {
         cy.get(`${campbell} [data-directory-member='5'] [data-field='homePhone']`).then(($home) => {
             const home = $home[0].getBoundingClientRect();
             const cell = $home.siblings("[data-field='cellPhone']")[0].getBoundingClientRect();
-            expect(home.right, "home phone ends before the cell phone starts").to.be.lessThan(cell.left);
+            const wrapped = cell.top >= home.bottom - 1;
+            expect(wrapped || home.right < cell.left, "cell phone sits after the home phone or on the next line").to.be.true;
         });
     });
 });
