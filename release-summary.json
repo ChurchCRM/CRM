@@ -54,6 +54,17 @@
       ],
       "security": true,
       "version": "7.9.0"
+    },
+    {
+      "version": "7.9.1",
+      "date": "2026-12-22",
+      "security": false,
+      "headlines": [
+        "Year-end giving statements in your church's own words, with wording that fits your country and language",
+        "Canadian official receipts reviewed and issued page by page, with a stamped copy for the donor",
+        "Finance and people imports that read real-world files and explain every record they cannot use",
+        "API keys shown once and stored as hashes, and public registration that protects itself"
+      ]
     }
   ]
 }
