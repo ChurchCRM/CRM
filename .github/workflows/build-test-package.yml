@@ -261,7 +261,8 @@ jobs:
   php-integration-mysql:
     name: PHP 8.4 integration (MySQL 8.4)
     needs: changes
-    if: ${{ needs.changes.outputs.run_integration == 'true' }}
+    # A push always builds the release ZIP, so it always proves the MySQL floor too.
+    if: ${{ github.event_name == 'push' || needs.changes.outputs.run_integration == 'true' }}
     timeout-minutes: 10
     permissions:
       contents: read
