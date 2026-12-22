@@ -18,6 +18,9 @@ use SplFileInfo;
 
 class BackupJob extends JobBase
 {
+    // A restore that stopped part way leaves its set-aside schema behind until the next page load.
+    public const array DUMP_SETTINGS = ['add-drop-table' => true, 'exclude-tables' => ['/^' . LiveSchemaSetAside::PREFIX . '/']];
+
     private string $BackupFileBaseName;
     private ?\SplFileInfo $BackupFile = null;
     public string $BackupDownloadFileName;
@@ -117,7 +120,7 @@ class BackupJob extends JobBase
         LoggerUtils::getAppLogger()->debug('Beginning to backup database to: ' . $SqlFilePath->getPathname());
 
         try {
-            $dump = new Mysqldump(Bootstrapper::getDSN(), $sUSER, $sPASSWORD, ['add-drop-table' => true]);
+            $dump = new Mysqldump(Bootstrapper::getDSN(), $sUSER, $sPASSWORD, self::DUMP_SETTINGS);
             $dump->start($SqlFilePath->getPathname());
             LoggerUtils::getAppLogger()->debug('Finished backing up database to ' . $SqlFilePath->getPathname());
         } catch (\Exception $e) {

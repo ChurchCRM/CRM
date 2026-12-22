@@ -1,0 +1,212 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\Backup\BackupJob;
+use ChurchCRM\Backup\LiveSchemaSetAside;
+use ChurchCRM\Backup\RestoreJob;
+use ChurchCRM\Backup\RestorePrivilegeException;
+use ChurchCRM\Backup\RestoreRolledBackException;
+use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SQLUtils;
+use Ifsnop\Mysqldump\Mysqldump;
+use Monolog\Handler\NullHandler;
+use Monolog\Logger;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Propel;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/integration/bootstrap.php';
+
+// A restore moves the live schema aside, imports, and keeps the import or puts the live schema back (#13859).
+$dsn = getenv('UPGRADE_TEST_DSN');
+$user = getenv('UPGRADE_TEST_USER');
+$password = getenv('UPGRADE_TEST_PASSWORD');
+$admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$isMariaDb = str_contains((string) $admin->query('SELECT VERSION()')->fetchColumn(), 'MariaDB');
+$schema = 'restore_setaside_' . bin2hex(random_bytes(6));
+$scratch = $schema . '_names';
+$restricted = 'crmrb_test_' . bin2hex(random_bytes(4));
+$restrictedPassword = bin2hex(random_bytes(12));
+$dir = sys_get_temp_dir() . '/crm-setaside-' . bin2hex(random_bytes(6));
+mkdir($dir, 0700);
+$child = null;
+(new ReflectionProperty(LoggerUtils::class, 'appLogger'))->setValue(null, new Logger('test', [new NullHandler()]));
+
+$quote = static fn (string $name): string => '`' . str_replace('`', '``', $name) . '`';
+
+// Every table, view and trigger as the server prints it, with each table's row count.
+// MySQL prints a column's CHARACTER SET only when its DDL named it: the dump does, Install.sql does not.
+$snapshot = static function ($db) use ($quote): array {
+    $objects = [];
+    foreach ($db->query('SHOW FULL TABLES')->fetchAll(PDO::FETCH_NUM) as [$name, $type]) {
+        if ($type === 'VIEW') {
+            $objects["view $name"] = $db->query('SHOW CREATE VIEW ' . $quote($name))->fetchColumn(1);
+        } else {
+            $objects["table $name"] = preg_replace('/ CHARACTER SET \w+ COLLATE /', ' COLLATE ', $db->query('SHOW CREATE TABLE ' . $quote($name))->fetchColumn(1))
+                . "\nrows: " . $db->query('SELECT COUNT(*) FROM ' . $quote($name))->fetchColumn();
+        }
+    }
+    foreach ($db->query('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE()')->fetchAll(PDO::FETCH_COLUMN) as $trigger) {
+        $objects["trigger $trigger"] = $db->query('SHOW CREATE TRIGGER ' . $quote($trigger))->fetch(PDO::FETCH_ASSOC)['SQL Original Statement'];
+    }
+    ksort($objects);
+
+    return $objects;
+};
+$setAsideNames = static fn ($db): array => array_values(array_filter(
+    $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN),
+    static fn (string $name): bool => str_starts_with($name, LiveSchemaSetAside::PREFIX),
+));
+$restoreSqlBackup = static function (string $file): void {
+    $job = (new ReflectionClass(RestoreJob::class))->newInstanceWithoutConstructor();
+    (new ReflectionMethod(RestoreJob::class, 'restoreSQLBackup'))->invoke($job, $file);
+};
+
+try {
+    $admin->exec("CREATE DATABASE `$schema`");
+    $schemaDsn = $dsn . ';dbname=' . $schema;
+    $container = Propel::getServiceContainer();
+    $container->closeConnections();
+    $container->setAdapterClass('default', 'mysql');
+    $manager = new ConnectionManagerSingle('default');
+    $manager->setConfiguration(['dsn' => $schemaDsn, 'user' => $user, 'password' => $password]);
+    $container->setConnectionManager($manager);
+    $container->setDefaultDatasource('default');
+    $db = Propel::getConnection();
+    SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db);
+    $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered) VALUES (10, 'Rivera', NOW())");
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_fam_ID, per_Suffix, per_DateEntered) VALUES (101, 'Ann', 'Rivera', 10, '', NOW()), (102, 'Ben', 'Rivera', 10, 'Jr.', NOW())");
+
+    // InnoDB foreign key names are unique across a database, and so are CHECK names on MySQL:
+    // a table moved aside under another name still holds them.
+    $admin->exec("CREATE DATABASE `$scratch`");
+    $admin->exec("CREATE TABLE `$scratch`.`parent` (`id` INT PRIMARY KEY) ENGINE=InnoDB");
+    $admin->exec("CREATE TABLE `$scratch`.`child` (`p` INT, CONSTRAINT `fk_child` FOREIGN KEY (`p`) REFERENCES `parent` (`id`), CONSTRAINT `child_chk` CHECK (`p` > 0)) ENGINE=InnoDB");
+    $admin->exec("RENAME TABLE `$scratch`.`child` TO `$scratch`.`crmrb_child`");
+    Assert::exception(
+        fn () => $admin->exec("CREATE TABLE `$scratch`.`child` (`p` INT, CONSTRAINT `fk_child` FOREIGN KEY (`p`) REFERENCES `parent` (`id`)) ENGINE=InnoDB"),
+        PDOException::class,
+    );
+    $createCheck = fn () => $admin->exec("CREATE TABLE `$scratch`.`child` (`p` INT, CONSTRAINT `child_chk` CHECK (`p` > 0)) ENGINE=InnoDB");
+    if ($isMariaDb) {
+        $createCheck();
+    } else {
+        Assert::exception($createCheck, PDOException::class);
+    }
+
+    // Leftover set-aside tables never reach a backup.
+    $db->exec('CREATE TABLE `crmrb_leftover` (`id` INT) ENGINE=InnoDB');
+    (new Mysqldump($schemaDsn, $user, $password, BackupJob::DUMP_SETTINGS))->start("$dir/leftover.sql");
+    Assert::false(str_contains(file_get_contents("$dir/leftover.sql"), 'crmrb_'));
+    Assert::true(str_contains(file_get_contents("$dir/leftover.sql"), 'CREATE TABLE `person_per`'));
+    $db->exec('DROP TABLE `crmrb_leftover`');
+
+    // A live database with a view and a trigger, backed up by the application. The import skips
+    // statements that name a DEFINER, so the copy restored here has them removed: the backup's
+    // view and trigger then claim the same names as the live ones.
+    $db->exec('CREATE VIEW `family_names` AS SELECT `fam_ID`, `fam_Name` FROM `family_fam`');
+    $db->exec("CREATE TRIGGER `person_note` BEFORE UPDATE ON `person_per` FOR EACH ROW SET NEW.`per_Suffix` = IF(NEW.`per_Suffix` = '', NULL, NEW.`per_Suffix`)");
+    (new Mysqldump($schemaDsn, $user, $password, BackupJob::DUMP_SETTINGS))->start("$dir/made.sql");
+    $backup = "$dir/backup.sql";
+    file_put_contents($backup, preg_replace('/DEFINER=`[^`]*`@`[^`]*`\s*/', '', file_get_contents("$dir/made.sql")));
+    $backed = $snapshot($db);
+    Assert::true(isset($backed['view family_names'], $backed['trigger person_note']));
+    $db->exec('CREATE TABLE `live_only` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
+    $live = $snapshot($db);
+
+    $withCut = static fn (string $name, string $sql): string => file_put_contents("$dir/$name.sql", $sql) ? "$dir/$name.sql" : '';
+    $dump = file_get_contents($backup);
+    foreach ([
+        'failing statement' => $withCut('failing', str_replace("\n-- Dump completed", "\nINSERT INTO `no_such_table` VALUES (1);\n-- Dump completed", $dump)),
+        'no user accounts' => $withCut('no-users', preg_replace('/^INSERT INTO `user_usr` .*;$/m', '', $dump, -1, $removed)),
+    ] as $case => $file) {
+        Assert::exception(fn () => $restoreSqlBackup($file), RestoreRolledBackException::class);
+        Assert::same($live, $snapshot($db), $case);
+    }
+    Assert::same(1, $removed);
+
+    // A live restore holds the rebuild lock: the next page load leaves it alone, however long it runs.
+    $childScript = "$dir/child.php";
+    file_put_contents($childScript, '<?php
+require ' . var_export(APP_ROOT . '/vendor/autoload.php', true) . ';
+(new ReflectionProperty(ChurchCRM\Utils\LoggerUtils::class, "appLogger"))->setValue(null, new Monolog\Logger("test", [new Monolog\Handler\NullHandler()]));
+$container = Propel\Runtime\Propel::getServiceContainer();
+$container->setAdapterClass("default", "mysql");
+$manager = new Propel\Runtime\Connection\ConnectionManagerSingle("default");
+$manager->setConfiguration(["dsn" => ' . var_export($schemaDsn, true) . ', "user" => ' . var_export($user, true) . ', "password" => ' . var_export($password, true) . ']);
+$container->setConnectionManager($manager);
+$container->setDefaultDatasource("default");
+$db = Propel\Runtime\Propel::getConnection();
+ChurchCRM\Utils\SchemaRebuildLock::acquire() || exit(2);
+ChurchCRM\Backup\LiveSchemaSetAside::begin($db);
+$db->exec("CREATE TABLE `person_per` (`per_ID` INT PRIMARY KEY) ENGINE=InnoDB");
+echo "importing\n";
+sleep(300);
+');
+    $child = proc_open([PHP_BINARY, $childScript], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    Assert::same("importing\n", fgets($pipes[1]));
+    $whileImporting = $snapshot($db);
+    LiveSchemaSetAside::recoverAbandoned();
+    Assert::same($whileImporting, $snapshot($db));
+    Assert::contains('crmrb__state', $setAsideNames($db));
+
+    // The request dies: the server frees its lock with its connection, and the next page load puts the live schema back.
+    proc_terminate($child, 9);
+    proc_close($child);
+    $child = null;
+    $lockFree = $db->prepare('SELECT IS_USED_LOCK(?) IS NULL');
+    for ($i = 0; $i < 100; $i++) {
+        $lockFree->execute(['churchcrm-rebuild-' . substr(sha1($schema), 0, 40)]);
+        if ((int) $lockFree->fetchColumn() === 1) {
+            break;
+        }
+        usleep(100000);
+    }
+    LiveSchemaSetAside::recoverAbandoned();
+    Assert::same($live, $snapshot($db));
+    Assert::same([], $setAsideNames($db));
+
+    // A user that cannot move tables is stopped before anything changes.
+    $missing = ['ALTER', 'DROP', 'CREATE', 'INSERT'];
+    if (!$isMariaDb) {
+        $missing[] = 'REFERENCES';
+    }
+    $admin->exec("CREATE USER '$restricted'@'%' IDENTIFIED BY '$restrictedPassword'");
+    foreach ($missing as $privilege) {
+        $grants = array_diff(['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'CREATE', 'DROP', 'ALTER', 'INDEX', 'REFERENCES', 'LOCK TABLES', 'TRIGGER', 'CREATE VIEW', 'SHOW VIEW'], [$privilege]);
+        $admin->exec("REVOKE ALL PRIVILEGES, GRANT OPTION FROM '$restricted'@'%'");
+        $admin->exec('GRANT ' . implode(', ', $grants) . " ON `$schema`.* TO '$restricted'@'%'");
+        $limited = new PDO($schemaDsn, $restricted, $restrictedPassword, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        Assert::exception(fn () => LiveSchemaSetAside::begin($limited), RestorePrivilegeException::class);
+        $limited = null;
+        Assert::same($live, $snapshot($db), "without $privilege");
+    }
+
+    // A good backup replaces the live schema, foreign key and CHECK names included.
+    $restoreSqlBackup("$dir/backup.sql");
+    Assert::same($backed, $snapshot($db));
+
+    // A restore that stops after its commit (crmrb__state gone) keeps the restored database.
+    $db->exec('CREATE TABLE `live_only` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
+    $setAside = LiveSchemaSetAside::begin($db);
+    SQLUtils::sqlImport("$dir/backup.sql", $db);
+    $setAside->confirmRestored();
+    $db->exec('DROP TABLE `crmrb__state`');
+    Assert::contains('crmrb_live_only', $setAsideNames($db));
+    LiveSchemaSetAside::recoverAbandoned();
+    Assert::same($backed, $snapshot($db));
+} finally {
+    if (is_resource($child)) {
+        proc_terminate($child, 9);
+        proc_close($child);
+    }
+    Propel::getServiceContainer()->closeConnections();
+    $admin->exec("DROP USER IF EXISTS '$restricted'@'%'");
+    $admin->exec("DROP DATABASE IF EXISTS `$schema`");
+    $admin->exec("DROP DATABASE IF EXISTS `$scratch`");
+    foreach (glob("$dir/*") as $file) {
+        unlink($file);
+    }
+    rmdir($dir);
+}

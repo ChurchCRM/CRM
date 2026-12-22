@@ -156,17 +156,29 @@ class RestoreJob extends JobBase
         $this->assertLooksLikeSql($SQLFileInfo);
         SqlDumpCompleteness::assertComplete($SQLFileInfo);
         $connection = Propel::getConnection();
+
+        // A restore REPLACES the database. The live schema moves aside first, so the dump
+        // imports into free names: ChurchInfo 1.x dumps and phpMyAdmin exports without
+        // "Add DROP TABLE" would otherwise die on the first colliding CREATE TABLE.
+        $setAside = LiveSchemaSetAside::begin($connection);
+        try {
+            LoggerUtils::getAppLogger()->debug('Restoring SQL file from: ' . $SQLFileInfo);
+            SQLUtils::sqlImport($SQLFileInfo, $connection);
+            $setAside->confirmRestored();
+            $setAside->discard();
+        } catch (\Throwable $importError) {
+            try {
+                $setAside->putBack();
+            } catch (\Throwable $putBackError) {
+                $this->databaseReplaced = true;
+                LoggerUtils::getAppLogger()->error('Could not put the previous database back: ' . $putBackError);
+
+                throw new RestorePutBackException('Import failed and the previous database was not put back', 0, $importError);
+            }
+
+            throw new RestoreRolledBackException('Import failed; the previous database was put back', 0, $importError);
+        }
         $this->databaseReplaced = true;
-
-        // A restore REPLACES the database, so clear the existing schema first.
-        // Do not rely on the dump carrying its own DROP TABLE statements — ChurchCRM's
-        // own backups do, but ChurchInfo 1.x dumps and phpMyAdmin exports without
-        // "Add DROP TABLE" do not, and those would die on the first colliding CREATE TABLE.
-        $droppedObjects = SQLUtils::dropAllTables($connection);
-        LoggerUtils::getAppLogger()->info('Cleared existing schema before restore', ['droppedObjects' => $droppedObjects]);
-
-        LoggerUtils::getAppLogger()->debug('Restoring SQL file from: ' . $SQLFileInfo);
-        SQLUtils::sqlImport($SQLFileInfo, $connection);
         LoggerUtils::getAppLogger()->debug('Finished restoring SQL table');
     }
 
@@ -360,12 +372,21 @@ class RestoreJob extends JobBase
     /**
      * Map a restore failure onto a message that tells the admin what to do next.
      * The raw exception is always written to the app log for diagnosis.
-     *
-     * NOTE: the schema is dropped before the import begins, so a failure here means
-     * the database is left incomplete — say so plainly rather than implying it is intact.
      */
     private function getUserFacingError(\Throwable $ex): string
     {
+        if ($ex instanceof RestorePrivilegeException) {
+            return gettext('Restore failed: the database user cannot move tables aside during a restore. It needs the ALTER, CREATE, DROP, INSERT and REFERENCES privileges on this database. The database was not changed. Ask your hosting provider to grant them, then try again.');
+        }
+
+        if ($ex instanceof RestoreRolledBackException) {
+            return gettext('Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.');
+        }
+
+        if ($ex instanceof RestorePutBackException) {
+            return gettext('Restore failed, and the previous data could not be put back yet. It is kept in this database in tables whose names start with crmrb_. Reload ChurchCRM: it puts the data back when the page loads. If this message comes back, contact your hosting provider and do not delete those tables.');
+        }
+
         if ($ex instanceof GzipException) {
             return gettext('Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.');
         }
@@ -376,13 +397,6 @@ class RestoreJob extends JobBase
 
         if ($ex instanceof IncompleteBackupException) {
             return gettext('Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.');
-        }
-
-        $message = $ex->getMessage();
-
-        // MySQL 1064 (syntax) / 1146 (missing table): the dump is not valid SQL, or is truncated.
-        if (str_contains($message, '1064') || str_contains($message, '1146')) {
-            return gettext('Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.');
         }
 
         return gettext('Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.');

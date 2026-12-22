@@ -4,6 +4,7 @@ namespace ChurchCRM;
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
+use ChurchCRM\Backup\LiveSchemaSetAside;
 use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -502,7 +503,16 @@ class Bootstrapper
             $query = "SHOW TABLES FROM `" . self::$databaseName . "`";
             $statement = $connection->prepare($query);
             $statement->execute();
-            $results = $statement->fetchAll(\PDO::FETCH_ASSOC);
+            $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
+            if (LiveSchemaSetAside::anySetAside($results)) {
+                try {
+                    LiveSchemaSetAside::recoverAbandoned();
+                } catch (\Throwable $e) {
+                    self::$bootStrapLogger->error('Could not finish an interrupted restore: ' . $e->getMessage());
+                }
+                $statement->execute();
+                $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
+            }
             if (count($results) === 0) {
                 self::$bootStrapLogger->debug("No database tables found");
                 return true;

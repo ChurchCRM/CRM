@@ -25,15 +25,13 @@ const submitRestore = (contents, fileName) => {
     cy.get('#submitRestore').click();
 };
 
-const refusesCutBackup = (cut) => {
+const keepsLiveDataAfter = (fromBackup, ...messages) => {
     cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
     sqlBackup().then((backup) => {
-        const contents = cut(backup);
-        expect(contents.length).to.be.lessThan(backup.length);
         cy.freshAdminFormLogin();
-        submitRestore(contents, 'Church Backup.sql');
+        submitRestore(fromBackup(backup), 'Church Backup.sql');
     });
-    cy.get('#errorMessage', { timeout: 30000 }).should('contain', 'backup file is incomplete').and('contain', 'database was not changed');
+    messages.reduce((error, message) => error.and('contain', message), cy.get('#errorMessage', { timeout: 60000 }).should('be.visible'));
     cy.get('@depositsBefore').then((depositsBefore) => {
         cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
     });
@@ -136,12 +134,30 @@ describe('Admin Restore Database', () => {
         cy.expectStaffSignedIn();
     });
 
+    it('puts the previous data back when a file that only looks like SQL fails to load', () => {
+        keepsLiveDataAfter(() => Cypress.Buffer.from('CREATE this is not a dump;\n'), 'previous data was put back');
+    });
+
     it('refuses a backup cut off part way through, before the database changes', () => {
-        refusesCutBackup((backup) => backup.subarray(0, Math.floor(backup.length * 0.6)));
+        keepsLiveDataAfter((backup) => backup.subarray(0, Math.floor(backup.length * 0.6)), 'backup file is incomplete', 'database was not changed');
     });
 
     it('refuses a backup cut off between statements, which has lost its last line', () => {
-        refusesCutBackup((backup) => backup.subarray(0, backup.lastIndexOf(';\n', Math.floor(backup.length / 2)) + 2));
+        keepsLiveDataAfter(
+            (backup) => backup.subarray(0, backup.lastIndexOf(';\n', Math.floor(backup.length / 2)) + 2),
+            'backup file is incomplete',
+            'database was not changed',
+        );
+    });
+
+    it('puts the previous data back when a complete backup fails on its last statement', () => {
+        keepsLiveDataAfter(
+            (backup) => {
+                const footer = backup.lastIndexOf('-- Dump completed');
+                return Cypress.Buffer.concat([backup.subarray(0, footer), Cypress.Buffer.from('DO no_such_function();\n'), backup.subarray(footer)]);
+            },
+            'previous data was put back',
+        );
     });
 
     it('refuses a file that is not a backup type, in words that name the allowed types', () => {
