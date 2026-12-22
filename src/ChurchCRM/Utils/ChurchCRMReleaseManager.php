@@ -583,9 +583,12 @@ class ChurchCRMReleaseManager
         // so they know it actually timed out.
         if (self::$isUpgradeInProgress) {
             $logger = LoggerUtils::getAppLogger();
-            $error = error_get_last();
+            // The fatal-telemetry shutdown callback runs before this one and
+            // its work can overwrite error_get_last() with a suppressed
+            // warning, so prefer the fatal snapshot it captured first.
+            $error = TelemetryService::lastFatalError() ?? error_get_last();
             if ($error !== null && in_array($error['type'], TelemetryService::FATAL_ERROR_TYPES, true)) {
-                $reason = 'Fatal error: ' . TelemetryService::scrubLogMessage($error['message']);
+                $reason = 'Fatal error: ' . TelemetryService::scrubFatalMessage($error['message']);
                 $logger->error('Upgrade stopped by a fatal error: ' . $error['message']);
             } else {
                 $reason = 'Maximum execution time threshold exceeded: ' . ini_get('max_execution_time') . '.';

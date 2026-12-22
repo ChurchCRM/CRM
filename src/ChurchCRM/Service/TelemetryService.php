@@ -48,6 +48,8 @@ class TelemetryService
     private static bool $shutdownRegistered = false;
     /** @var array<string, true> */
     private static array $inFlightClaims = [];
+    /** @var array{type:int,message:string,file:string,line:int}|null */
+    private static ?array $lastFatalError = null;
 
     /** Public demo hosts (Softaculous) run real installs without our demo data; classify them by host. */
     public static function isKnownDemoHost(string $host): bool
@@ -1059,14 +1061,29 @@ class TelemetryService
         });
     }
 
+    /**
+     * The fatal error captured before any telemetry work ran. Later shutdown
+     * callbacks read this snapshot instead of error_get_last(), which the
+     * telemetry work itself can overwrite with a suppressed warning.
+     *
+     * @return array{type:int,message:string,file:string,line:int}|null
+     */
+    public static function lastFatalError(): ?array
+    {
+        return self::$lastFatalError;
+    }
+
     /** @param array{type:int,message:string,file:string,line:int}|null $error */
     public static function captureFatalError(?array $error): void
     {
+        if ($error !== null && in_array($error['type'], self::FATAL_ERROR_TYPES, true)) {
+            self::$lastFatalError = $error;
+        }
         if ($error === null || !in_array($error['type'], self::FATAL_ERROR_TYPES, true) || !self::isEnabled()) {
             return;
         }
 
-        $message = self::scrubLogMessage($error['message']);
+        $message = self::scrubFatalMessage($error['message']);
         $file = self::relativeSourcePath($error['file']);
         $markerKey = 'fatal|' . $error['type'] . '|' . $message . '|' . $file . ':' . $error['line'];
         $date = gmdate('Y-m-d');
@@ -1146,6 +1163,31 @@ class TelemetryService
         if ($handle !== false) {
             fclose($handle);
         }
+    }
+
+    /**
+     * Scrub a fatal error message for telemetry or display. An uncaught
+     * error's message embeds its stack trace, whose frame arguments can carry
+     * secrets (for example the database credentials passed to
+     * Bootstrapper::init() when zend.exception_ignore_args=0), so the trace
+     * is dropped before the usual message scrubbing runs.
+     */
+    public static function scrubFatalMessage(string $message): string
+    {
+        $traceStart = strpos($message, "\nStack trace:");
+        if ($traceStart !== false) {
+            $message = substr($message, 0, $traceStart);
+        }
+        $kept = [];
+        foreach (preg_split('/\R/', $message) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '' || preg_match('/^#\d+\s/', $line) === 1 || str_starts_with($line, 'thrown in ')) {
+                continue;
+            }
+            $kept[] = $line;
+        }
+
+        return self::scrubLogMessage(implode(' ', $kept));
     }
 
     public static function scrubLogMessage(string $message): string
