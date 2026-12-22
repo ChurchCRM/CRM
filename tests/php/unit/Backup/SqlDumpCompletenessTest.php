@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\Backup\IncompleteBackupException;
+use ChurchCRM\Backup\RestoreReservedNameException;
 use ChurchCRM\Backup\SqlDumpCompleteness;
 use Tester\Assert;
 
@@ -61,6 +62,24 @@ try {
         Assert::null($check($across('/* x', "*/", " 'a';", $shift)), "block comment closing, shift $shift");
         Assert::null($check($across("SELECT 'a", "\\'", "b';", $shift)), "escaped quote, shift $shift");
         Assert::contains('block comment', $check($across('/*', '*', '', $shift)));
+    }
+
+    // A dump that names the restore record or its copies, in any letter case, also across the read boundary
+    $reserved = static function (string $sql) use ($dir): bool {
+        file_put_contents("$dir/reserved.sql", $sql);
+        try {
+            SqlDumpCompleteness::assertNoReservedNames("$dir/reserved.sql");
+
+            return false;
+        } catch (RestoreReservedNameException) {
+            return true;
+        }
+    };
+    Assert::false($reserved($ours));
+    Assert::true($reserved("-- phpMyAdmin SQL Dump\nDROP TABLE IF EXISTS `crmrb__state`;\nCREATE TABLE `crmrb__state` ("));
+    Assert::true($reserved('RENAME TABLE `CRMRB_person_per` TO `person_per`;'));
+    foreach ([1, 3, 5] as $shift) {
+        Assert::true($reserved($across('', 'crmrb_', 'x', $shift)), "across the boundary, shift $shift");
     }
 } finally {
     foreach (glob("$dir/*") as $file) {

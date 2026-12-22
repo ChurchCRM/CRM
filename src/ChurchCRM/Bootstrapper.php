@@ -504,11 +504,19 @@ class Bootstrapper
             $statement = $connection->prepare($query);
             $statement->execute();
             $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
-            if (LiveSchemaSetAside::anySetAside($results)) {
+            if (LiveSchemaSetAside::restoreRecorded($results)) {
                 try {
-                    LiveSchemaSetAside::recoverAbandoned();
+                    $ready = LiveSchemaSetAside::recoverAbandoned();
                 } catch (\Throwable $e) {
                     self::$bootStrapLogger->error('Could not finish an interrupted restore: ' . $e->getMessage());
+                    $ready = false;
+                }
+                if (!$ready) {
+                    self::systemFailure(
+                        InputUtils::escapeHTML(gettext('A database restore is running or could not be finished yet. This page tries again in a few seconds.')),
+                        gettext('Database restore in progress'),
+                        refreshSeconds: self::REBUILD_RETRY_SECONDS
+                    );
                 }
                 $statement->execute();
                 $results = $statement->fetchAll(\PDO::FETCH_COLUMN);

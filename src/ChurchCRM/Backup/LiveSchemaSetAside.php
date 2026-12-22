@@ -13,20 +13,28 @@ use Propel\Runtime\Propel;
  * imports into free names. Foreign keys, CHECK constraints and triggers keep names that are
  * unique across the database, so they are recorded and dropped first, and added back if the
  * restore fails. The record is the crmrb__state table in the same database: a request that
- * dies part way leaves enough behind for the next page load to put the live schema back.
+ * dies part way leaves enough behind for the next page load to finish the restore's decision.
  *
- * While crmrb__state exists the restore is undecided. Dropping it is the commit.
- * Every method runs while the caller holds SchemaRebuildLock.
+ * The record moves through three marks, each written before the step it allows:
+ * - no 'ready' row: the list of objects is incomplete and nothing has moved yet;
+ * - 'ready': objects may have moved, and the restore is undecided;
+ * - 'committed': the restored database is kept, and only the recorded copies are dropped.
+ * Objects named crmrb_ are touched only through that record. Every method runs while the
+ * caller holds SchemaRebuildLock.
  */
 final class LiveSchemaSetAside
 {
     public const string PREFIX = 'crmrb_';
     private const string STATE = 'crmrb__state';
     private const string PROBE = 'crmrb__probe';
+    private const string READY = 'ready';
+    private const string COMMITTED = 'committed';
 
     private string $database;
 
     private bool $isMariaDb;
+
+    private bool $recorded = false;
 
     /**
      * @param \PDO|\Propel\Runtime\Connection\ConnectionInterface $connection
@@ -41,12 +49,17 @@ final class LiveSchemaSetAside
      * Move every live table and view aside.
      *
      * @throws RestorePrivilegeException when the database user cannot move tables; nothing changed
+     * @throws RestoreReservedNameException when crmrb_ objects exist outside a restore; nothing changed
      * @throws RestoreRolledBackException when moving failed part way and the live schema was put back
      */
     public static function begin($connection): self
     {
         $setAside = new self($connection);
         $setAside->finishAbandoned();
+        $reserved = array_filter(array_keys($setAside->allObjects()), static fn (string $name): bool => str_starts_with($name, self::PREFIX));
+        if ($reserved !== []) {
+            throw new RestoreReservedNameException('Objects use the reserved crmrb_ prefix: ' . implode(', ', $reserved));
+        }
         $setAside->probePrivileges();
 
         try {
@@ -70,33 +83,49 @@ final class LiveSchemaSetAside
     }
 
     /**
-     * Put back a set-aside schema whose restore stopped without deciding. Skipped while
-     * another request holds the rebuild lock: that request is still restoring.
+     * Finish a restore that stopped part way: put the live schema back, or drop what a kept
+     * restore left. Skipped while another request holds the rebuild lock: that request is
+     * still restoring.
+     *
+     * @return bool true when the database can serve requests
      */
-    public static function recoverAbandoned(): void
+    public static function recoverAbandoned(): bool
     {
         if (!SchemaRebuildLock::acquire()) {
-            return;
+            return false;
         }
         try {
             (new self(Propel::getConnection()))->finishAbandoned();
         } finally {
             SchemaRebuildLock::release();
         }
+
+        return true;
     }
 
     /**
      * @param string[] $tableNames
      */
-    public static function anySetAside(array $tableNames): bool
+    public static function restoreRecorded(array $tableNames): bool
     {
-        foreach ($tableNames as $name) {
-            if (str_starts_with((string) $name, self::PREFIX)) {
-                return true;
-            }
+        return in_array(self::STATE, $tableNames, true);
+    }
+
+    /**
+     * The record and the copies it lists, which no backup includes. Empty outside a restore.
+     *
+     * @param \PDO|\Propel\Runtime\Connection\ConnectionInterface $connection
+     *
+     * @return string[]
+     */
+    public static function recordedNames($connection): array
+    {
+        $setAside = new self($connection);
+        if (!$setAside->exists(self::STATE)) {
+            return [];
         }
 
-        return false;
+        return [self::STATE, ...$setAside->copyNames()];
     }
 
     /**
@@ -106,47 +135,56 @@ final class LiveSchemaSetAside
     {
         $this->resetConnection('COMMIT');
         $users = (int) $this->connection->query('SELECT COUNT(*) FROM `user_usr`')->fetchColumn();
-        $this->connection->query('SELECT COUNT(*) FROM `config_cfg`')->fetchColumn();
+        $settings = (int) $this->connection->query('SELECT COUNT(*) FROM `config_cfg`')->fetchColumn();
         if ($users < 1) {
             throw new \RuntimeException('The restored database has no user accounts');
+        }
+        if ($settings < 1) {
+            throw new \RuntimeException('The restored database has no settings');
         }
     }
 
     /**
-     * Keep the restored database: drop the state (the commit), then the set-aside schema.
+     * Keep the restored database: mark the record committed, then drop the recorded copies.
      */
     public function discard(): void
     {
-        $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
-        try {
-            $this->dropSetAside();
-        } catch (\Throwable $e) {
-            // The restore is kept; the next page load drops what is left.
-            LoggerUtils::getAppLogger()->warning('Could not drop the set-aside schema yet: ' . $e->getMessage());
-        }
+        $this->mark(self::COMMITTED);
+        $this->dropCommitted();
         LoggerUtils::getAppLogger()->info('Restored database kept; set-aside schema dropped');
     }
 
     /**
      * Drop whatever the import created and move the set-aside schema back, with its
      * foreign keys, CHECK constraints and triggers. Safe to run again after it stops part way.
+     *
+     * @throws \RuntimeException when the record this restore wrote is gone
      */
     public function putBack(): void
     {
         $this->resetConnection('ROLLBACK');
         if (!$this->exists(self::STATE)) {
+            if ($this->recorded) {
+                throw new \RuntimeException('The restore record ' . self::STATE . ' is missing');
+            }
+
             return;
         }
         $rows = $this->connection->query('SELECT `kind`, `tbl`, `name`, `definition`, `sql_mode` FROM ' . self::quote(self::STATE) . ' ORDER BY `id`')->fetchAll(\PDO::FETCH_ASSOC);
+        if (!in_array(self::READY, array_column($rows, 'kind'), true)) {
+            $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
+
+            return;
+        }
         $objects = array_values(array_filter($rows, static fn (array $row): bool => in_array($row['kind'], ['table', 'view'], true)));
 
         $this->connection->exec('SET FOREIGN_KEY_CHECKS = 0');
         try {
             if ($objects === [] || $this->exists(self::PREFIX . $objects[0]['name'])) {
-                foreach ($this->namesOf('VIEW', false) as $view) {
+                foreach ($this->liveNamesOf('VIEW') as $view) {
                     $this->connection->exec('DROP VIEW ' . self::quote($view));
                 }
-                foreach ($this->namesOf('BASE TABLE', false) as $table) {
+                foreach ($this->liveNamesOf('BASE TABLE') as $table) {
                     $this->connection->exec('DROP TABLE ' . self::quote($table));
                 }
                 if ($objects !== []) {
@@ -166,12 +204,52 @@ final class LiveSchemaSetAside
 
     private function finishAbandoned(): void
     {
-        if ($this->exists(self::STATE)) {
-            LoggerUtils::getAppLogger()->warning('Found a restore that stopped part way; putting the previous database back');
-            $this->putBack();
-        } else {
-            $this->dropSetAside();
+        if (!$this->exists(self::STATE)) {
+            return;
         }
+        if ($this->stateRows([self::COMMITTED]) !== []) {
+            $this->dropCommitted();
+
+            return;
+        }
+        LoggerUtils::getAppLogger()->warning('Found a restore that stopped part way; putting the previous database back');
+        $this->putBack();
+    }
+
+    private function dropCommitted(): void
+    {
+        try {
+            $this->connection->exec('SET FOREIGN_KEY_CHECKS = 0');
+            try {
+                $present = $this->allObjects();
+                foreach (['VIEW', 'BASE TABLE'] as $type) {
+                    foreach ($this->copyNames() as $copy) {
+                        if (($present[$copy] ?? null) === $type) {
+                            $this->connection->exec('DROP ' . ($type === 'VIEW' ? 'VIEW ' : 'TABLE ') . self::quote($copy));
+                        }
+                    }
+                }
+            } finally {
+                $this->connection->exec('SET FOREIGN_KEY_CHECKS = 1');
+            }
+            $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
+        } catch (\Throwable $e) {
+            // The restore is kept; the next page load drops what is left.
+            LoggerUtils::getAppLogger()->warning('Could not drop the set-aside schema yet: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * @return string[] the crmrb_ names the record lists for its tables and views
+     */
+    private function copyNames(): array
+    {
+        return array_map(static fn (array $row): string => self::PREFIX . $row['name'], $this->stateRows(['table', 'view']));
+    }
+
+    private function mark(string $kind): void
+    {
+        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`) VALUES (?, \'\', \'\', \'\')')->execute([$kind]);
     }
 
     /**
@@ -190,6 +268,13 @@ final class LiveSchemaSetAside
             $this->connection->exec("ALTER TABLE $probe DROP FOREIGN KEY `crmrb__probe_fk`");
             $this->connection->exec("RENAME TABLE $probe TO $moved");
             $this->connection->exec("ALTER TABLE $moved ADD CONSTRAINT `crmrb__probe_fk` FOREIGN KEY (`parent`) REFERENCES $moved (`id`)");
+            // A trigger comes back under its own definer, which only some accounts may name.
+            $definers = $this->connection->prepare('SELECT DISTINCT `DEFINER` FROM information_schema.TRIGGERS WHERE `TRIGGER_SCHEMA` = ?');
+            $definers->execute([$this->database]);
+            foreach ($definers->fetchAll(\PDO::FETCH_COLUMN) as $definer) {
+                $this->connection->exec('CREATE DEFINER=' . $this->account((string) $definer) . " TRIGGER `crmrb__probe_trigger` BEFORE INSERT ON $moved FOR EACH ROW SET @crmrb_probe = 1");
+                $this->connection->exec('DROP TRIGGER `crmrb__probe_trigger`');
+            }
             $this->connection->exec("DROP TABLE $moved");
         } catch (\Throwable $e) {
             try {
@@ -207,11 +292,17 @@ final class LiveSchemaSetAside
      */
     private function liveObjects(): array
     {
+        return array_filter($this->allObjects(), static fn (string $name): bool => !str_starts_with($name, self::PREFIX), ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
+     * @return array<string, string> name => 'BASE TABLE' or 'VIEW'
+     */
+    private function allObjects(): array
+    {
         $objects = [];
         foreach ($this->connection->query('SHOW FULL TABLES')->fetchAll(\PDO::FETCH_NUM) as [$name, $type]) {
-            if (!str_starts_with((string) $name, self::PREFIX)) {
-                $objects[(string) $name] = strtoupper((string) $type) === 'VIEW' ? 'VIEW' : 'BASE TABLE';
-            }
+            $objects[(string) $name] = strtoupper((string) $type) === 'VIEW' ? 'VIEW' : 'BASE TABLE';
         }
 
         return $objects;
@@ -230,6 +321,7 @@ final class LiveSchemaSetAside
             `definition` LONGTEXT NOT NULL,
             `sql_mode` TEXT NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $this->recorded = true;
         $insert = $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`, `sql_mode`) VALUES (?, ?, ?, ?, ?)');
 
         foreach ($objects as $name => $type) {
@@ -255,6 +347,7 @@ final class LiveSchemaSetAside
             $create = $this->connection->query('SHOW CREATE TRIGGER ' . self::quote($trigger))->fetch(\PDO::FETCH_ASSOC);
             $insert->execute(['trigger', $table, $trigger, $create['SQL Original Statement'], $create['sql_mode']]);
         }
+        $this->mark(self::READY);
     }
 
     private function dropDatabaseWideNames(): void
@@ -305,12 +398,6 @@ final class LiveSchemaSetAside
             $this->connection->prepare('SET SESSION sql_mode = ?')->execute([$row['sql_mode']]);
             try {
                 $this->connection->exec($row['definition']);
-            } catch (\PDOException $e) {
-                // Only an account with SET_USER_ID (SUPER on MariaDB) may name another definer.
-                if (!str_contains($e->getMessage(), '1227')) {
-                    throw $e;
-                }
-                $this->connection->exec(preg_replace('/\bDEFINER\s*=\s*\S+\s+/i', '', (string) $row['definition'], 1));
             } finally {
                 $this->connection->prepare('SET SESSION sql_mode = ?')->execute([$sqlMode]);
             }
@@ -329,35 +416,12 @@ final class LiveSchemaSetAside
         return array_values(array_filter($rows, static fn (array $row): bool => in_array($row['kind'], $kinds, true)));
     }
 
-    private function dropSetAside(): void
-    {
-        $this->connection->exec('SET FOREIGN_KEY_CHECKS = 0');
-        try {
-            foreach ($this->namesOf('VIEW', true) as $view) {
-                $this->connection->exec('DROP VIEW ' . self::quote($view));
-            }
-            foreach ($this->namesOf('BASE TABLE', true) as $table) {
-                $this->connection->exec('DROP TABLE ' . self::quote($table));
-            }
-        } finally {
-            $this->connection->exec('SET FOREIGN_KEY_CHECKS = 1');
-        }
-    }
-
     /**
-     * @return string[] names of that type with (or without) the set-aside prefix
+     * @return string[] names of that type without the set-aside prefix
      */
-    private function namesOf(string $type, bool $setAside): array
+    private function liveNamesOf(string $type): array
     {
-        $names = [];
-        foreach ($this->connection->query('SHOW FULL TABLES')->fetchAll(\PDO::FETCH_NUM) as [$name, $objectType]) {
-            $isView = strtoupper((string) $objectType) === 'VIEW';
-            if ($isView === ($type === 'VIEW') && str_starts_with((string) $name, self::PREFIX) === $setAside) {
-                $names[] = (string) $name;
-            }
-        }
-
-        return $names;
+        return array_keys(array_filter($this->liveObjects(), static fn (string $objectType): bool => $objectType === $type));
     }
 
     private function exists(string $name): bool
@@ -378,6 +442,13 @@ final class LiveSchemaSetAside
         $this->connection->exec('UNLOCK TABLES');
         $this->connection->exec('SET autocommit = 1');
         $this->connection->exec('USE ' . self::quote($this->database));
+    }
+
+    private function account(string $definer): string
+    {
+        $at = (int) strrpos($definer, '@');
+
+        return $this->connection->quote(substr($definer, 0, $at)) . '@' . $this->connection->quote(substr($definer, $at + 1));
     }
 
     private static function quote(string $identifier): string

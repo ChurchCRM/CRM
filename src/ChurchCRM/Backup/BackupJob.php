@@ -12,14 +12,14 @@ use Exception;
 use FilesystemIterator;
 use Ifsnop\Mysqldump\Mysqldump;
 use PharData;
+use Propel\Runtime\Propel;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
 
 class BackupJob extends JobBase
 {
-    // A restore that stopped part way leaves its set-aside schema behind until the next page load.
-    public const array DUMP_SETTINGS = ['add-drop-table' => true, 'exclude-tables' => ['/^' . LiveSchemaSetAside::PREFIX . '/']];
+    public const array DUMP_SETTINGS = ['add-drop-table' => true];
 
     private string $BackupFileBaseName;
     private ?\SplFileInfo $BackupFile = null;
@@ -114,13 +114,23 @@ class BackupJob extends JobBase
         }
     }
 
+    /**
+     * A restore that stopped part way keeps the previous schema in this database until the next page load.
+     *
+     * @param \PDO|\Propel\Runtime\Connection\ConnectionInterface $connection
+     */
+    public static function dumpSettings($connection): array
+    {
+        return self::DUMP_SETTINGS + ['exclude-tables' => LiveSchemaSetAside::recordedNames($connection)];
+    }
+
     private function captureSQLFile(\SplFileInfo $SqlFilePath): void
     {
         global $sSERVERNAME, $sDATABASE, $sUSER, $sPASSWORD;
         LoggerUtils::getAppLogger()->debug('Beginning to backup database to: ' . $SqlFilePath->getPathname());
 
         try {
-            $dump = new Mysqldump(Bootstrapper::getDSN(), $sUSER, $sPASSWORD, self::DUMP_SETTINGS);
+            $dump = new Mysqldump(Bootstrapper::getDSN(), $sUSER, $sPASSWORD, self::dumpSettings(Propel::getConnection()));
             $dump->start($SqlFilePath->getPathname());
             LoggerUtils::getAppLogger()->debug('Finished backing up database to ' . $SqlFilePath->getPathname());
         } catch (\Exception $e) {

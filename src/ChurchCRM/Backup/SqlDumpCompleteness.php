@@ -51,6 +51,32 @@ final class SqlDumpCompleteness
     }
 
     /**
+     * A dump that names crmrb_ objects could rewrite the record a restore keeps of the live schema.
+     *
+     * @throws RestoreReservedNameException
+     */
+    public static function assertNoReservedNames(string $path): void
+    {
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            throw new IncompleteBackupException('Unable to read ' . $path);
+        }
+
+        try {
+            $overlap = strlen(LiveSchemaSetAside::PREFIX) - 1;
+            $carry = '';
+            while (($chunk = fread($handle, self::CHUNK_BYTES)) !== false && $chunk !== '') {
+                if (stripos($carry . $chunk, LiveSchemaSetAside::PREFIX) !== false) {
+                    throw new RestoreReservedNameException('The dump names crmrb_ objects: ' . $path);
+                }
+                $carry = substr($carry . $chunk, -$overlap);
+            }
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    /**
      * Scan the file and return the lexical state it ends in.
      *
      * @param resource $handle

@@ -6,6 +6,7 @@ use ChurchCRM\Backup\BackupJob;
 use ChurchCRM\Backup\LiveSchemaSetAside;
 use ChurchCRM\Backup\RestoreJob;
 use ChurchCRM\Backup\RestorePrivilegeException;
+use ChurchCRM\Backup\RestoreReservedNameException;
 use ChurchCRM\Backup\RestoreRolledBackException;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SQLUtils;
@@ -95,11 +96,13 @@ try {
         Assert::exception($createCheck, PDOException::class);
     }
 
-    // Leftover set-aside tables never reach a backup.
+    // A crmrb_ table outside a restore is the church's data: backed up, left alone, and no restore starts over it.
     $db->exec('CREATE TABLE `crmrb_leftover` (`id` INT) ENGINE=InnoDB');
-    (new Mysqldump($schemaDsn, $user, $password, BackupJob::DUMP_SETTINGS))->start("$dir/leftover.sql");
-    Assert::false(str_contains(file_get_contents("$dir/leftover.sql"), 'crmrb_'));
-    Assert::true(str_contains(file_get_contents("$dir/leftover.sql"), 'CREATE TABLE `person_per`'));
+    (new Mysqldump($schemaDsn, $user, $password, BackupJob::dumpSettings($db)))->start("$dir/leftover.sql");
+    Assert::contains('CREATE TABLE `crmrb_leftover`', file_get_contents("$dir/leftover.sql"));
+    Assert::true(LiveSchemaSetAside::recoverAbandoned());
+    Assert::exception(fn () => LiveSchemaSetAside::begin($db), RestoreReservedNameException::class);
+    Assert::same(['crmrb_leftover'], $setAsideNames($db));
     $db->exec('DROP TABLE `crmrb_leftover`');
 
     // A live database with a view and a trigger, backed up by the application. The import skips
@@ -120,11 +123,26 @@ try {
     foreach ([
         'failing statement' => $withCut('failing', str_replace("\n-- Dump completed", "\nINSERT INTO `no_such_table` VALUES (1);\n-- Dump completed", $dump)),
         'no user accounts' => $withCut('no-users', preg_replace('/^INSERT INTO `user_usr` .*;$/m', '', $dump, -1, $removed)),
+        'no settings' => $withCut('no-settings', preg_replace('/^INSERT INTO `config_cfg` .*;$/m', '', $dump, -1, $removedSettings)),
     ] as $case => $file) {
         Assert::exception(fn () => $restoreSqlBackup($file), RestoreRolledBackException::class);
         Assert::same($live, $snapshot($db), $case);
     }
     Assert::same(1, $removed);
+    Assert::true($removedSettings > 0);
+
+    // A dump that names the restore record is refused before anything moves.
+    $journal = $withCut('journal', "-- phpMyAdmin SQL Dump\nDROP TABLE IF EXISTS `crmrb__state`;\nCREATE TABLE `crmrb__state` (`id` INT);\n" . $dump);
+    Assert::exception(fn () => $restoreSqlBackup($journal), RestoreReservedNameException::class);
+    Assert::same($live, $snapshot($db));
+
+    // A put-back whose record is gone stops instead of reporting the previous database back.
+    $setAside = LiveSchemaSetAside::begin($db);
+    $db->exec('RENAME TABLE `crmrb__state` TO `held_state`');
+    Assert::exception(fn () => $setAside->putBack(), RuntimeException::class, '%a%crmrb__state is missing');
+    $db->exec('RENAME TABLE `held_state` TO `crmrb__state`');
+    $setAside->putBack();
+    Assert::same($live, $snapshot($db));
 
     // A live restore holds the rebuild lock: the next page load leaves it alone, however long it runs.
     $childScript = "$dir/child.php";
@@ -147,9 +165,11 @@ sleep(300);
     $child = proc_open([PHP_BINARY, $childScript], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
     Assert::same("importing\n", fgets($pipes[1]));
     $whileImporting = $snapshot($db);
-    LiveSchemaSetAside::recoverAbandoned();
+    Assert::false(LiveSchemaSetAside::recoverAbandoned());
     Assert::same($whileImporting, $snapshot($db));
     Assert::contains('crmrb__state', $setAsideNames($db));
+    (new Mysqldump($schemaDsn, $user, $password, BackupJob::dumpSettings($db)))->start("$dir/during.sql");
+    Assert::false(str_contains(file_get_contents("$dir/during.sql"), 'crmrb_'));
 
     // The request dies: the server frees its lock with its connection, and the next page load puts the live schema back.
     proc_terminate($child, 9);
@@ -163,9 +183,14 @@ sleep(300);
         }
         usleep(100000);
     }
-    LiveSchemaSetAside::recoverAbandoned();
+    Assert::true(LiveSchemaSetAside::recoverAbandoned());
     Assert::same($live, $snapshot($db));
     Assert::same([], $setAsideNames($db));
+
+    // A request that dies while it writes the record has moved nothing: the next page load keeps the live schema.
+    $db->exec('CREATE TABLE `crmrb__state` (`id` INT AUTO_INCREMENT PRIMARY KEY, `kind` VARCHAR(16) NOT NULL, `tbl` VARCHAR(64) NOT NULL, `name` VARCHAR(64) NOT NULL, `definition` LONGTEXT NOT NULL, `sql_mode` TEXT NULL) ENGINE=InnoDB');
+    Assert::true(LiveSchemaSetAside::recoverAbandoned());
+    Assert::same($live, $snapshot($db));
 
     // A user that cannot move tables is stopped before anything changes.
     $missing = ['ALTER', 'DROP', 'CREATE', 'INSERT'];
@@ -183,18 +208,27 @@ sleep(300);
         Assert::same($live, $snapshot($db), "without $privilege");
     }
 
+    // The live trigger's definer is the admin account, which this user may not name: put-back could not recreate it.
+    $admin->exec("REVOKE ALL PRIVILEGES, GRANT OPTION FROM '$restricted'@'%'");
+    $admin->exec("GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX, REFERENCES, LOCK TABLES, TRIGGER, CREATE VIEW, SHOW VIEW ON `$schema`.* TO '$restricted'@'%'");
+    $limited = new PDO($schemaDsn, $restricted, $restrictedPassword, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $refusal = Assert::exception(fn () => LiveSchemaSetAside::begin($limited), RestorePrivilegeException::class);
+    Assert::true((bool) preg_match('/\b(1227|1419)\b/', $refusal->getMessage()));
+    $limited = null;
+    Assert::same($live, $snapshot($db), 'trigger definer');
+
     // A good backup replaces the live schema, foreign key and CHECK names included.
     $restoreSqlBackup("$dir/backup.sql");
     Assert::same($backed, $snapshot($db));
 
-    // A restore that stops after its commit (crmrb__state gone) keeps the restored database.
+    // A restore that stops after its commit mark keeps the restored database.
     $db->exec('CREATE TABLE `live_only` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
     $setAside = LiveSchemaSetAside::begin($db);
     SQLUtils::sqlImport("$dir/backup.sql", $db);
     $setAside->confirmRestored();
-    $db->exec('DROP TABLE `crmrb__state`');
+    (new ReflectionMethod(LiveSchemaSetAside::class, 'mark'))->invoke($setAside, 'committed');
     Assert::contains('crmrb_live_only', $setAsideNames($db));
-    LiveSchemaSetAside::recoverAbandoned();
+    Assert::true(LiveSchemaSetAside::recoverAbandoned());
     Assert::same($backed, $snapshot($db));
 } finally {
     if (is_resource($child)) {
