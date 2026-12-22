@@ -56,7 +56,8 @@ final class PersonDeletionService
         // A locking read sees an entry committed by a writer that held this person's row
         // (FinanceAuditService::lockActor) despite an earlier REPEATABLE READ snapshot.
         $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection)
-            || FinanceAuditQuery::create()->filterByActorPerId($personId)->select(['Id'])->lockForShare()->findOne($connection) !== null;
+            || FinanceAuditQuery::create()->filterByActorPerId($personId)->select(['Id'])->lockForShare()->findOne($connection) !== null
+            || CanadianDonationReceiptService::hasActed($personId, $connection);
         if ($hasFamilyGiving || $editedFinancialRecords) {
             $categories[] = gettext('financial history');
         }
