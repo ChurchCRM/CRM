@@ -547,7 +547,7 @@ class PortalSelfService
             throw new PortalSelfServiceException(gettext('Only the member can change their directory listing here. Use the person page instead.'), [], 403);
         }
         try {
-            $result = DirectoryListingService::choose($actor, $body, (int) $actor->getId(), gettext('Directory (via the Member Portal): %s'));
+            $result = DirectoryListingService::choose($actor, $body, (int) $actor->getId(), viaPortal: true);
         } catch (InvalidArgumentException $e) {
             throw new PortalSelfServiceException($e->getMessage());
         } catch (DirectoryChoiceConflictException $e) {

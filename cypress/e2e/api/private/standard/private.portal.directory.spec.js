@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { storedDirectoryNotes } from "../../../../support/directory-listing-fixtures";
+
 /**
  * GET /api/portal/directory and the directory photos, plus the admin settings behind them.
  *
@@ -288,6 +290,16 @@ describe("A member's own directory listing API", () => {
             .its("body.directory.summary")
             .should("eq", "Listed; hides work phone, birthday");
         choose({ listed: true, show: { birthday: true, workPhone: true } }).its("body.directory.summary").should("eq", "Listed");
+        // Each change is noted on her timeline as an English sentence and English detail words.
+        storedDirectoryNotes(REGULAR_ATTENDER)
+            .invoke("slice", -5)
+            .should("deep.eq", [
+                { sentence: "Directory (via the Member Portal): Not listed", values: [] },
+                { sentence: "Directory (via the Member Portal): Listed", values: [] },
+                { sentence: "Directory (via the Member Portal): Listed; hides %s", values: [["email"]] },
+                { sentence: "Directory (via the Member Portal): Listed; hides %s", values: [["work phone", "birthday"]] },
+                { sentence: "Directory (via the Member Portal): Listed", values: [] },
+            ]);
     });
 
     it("answers a request with nothing in it with the current choice, and keeps what a request leaves out", () => {
