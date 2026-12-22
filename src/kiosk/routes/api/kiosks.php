@@ -46,7 +46,7 @@ $app->group('/api', function (RouteCollectorProxy $group): void {
         try {
             $Kiosks = KioskDeviceQuery::create()
                 ->joinWithKioskAssignment(Criteria::LEFT_JOIN)
-                ->useKioskAssignmentQuery()
+                ->useKioskAssignmentQuery(null, Criteria::LEFT_JOIN)
                 ->joinWithEvent(Criteria::LEFT_JOIN)
                 ->endUse()
                 ->find();
