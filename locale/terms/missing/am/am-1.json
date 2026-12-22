@@ -1,4 +1,8 @@
 {
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "",
+    "other": ""
+  },
   "A new household with several members is quicker with Add New Family.": "",
   "Add one person step by step": "",
   "Add this person to an existing family, or skip this step.": "",
@@ -6,5 +10,6 @@
   "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "",
   "Create Person": "",
   "Leave blank to use the family name.": "",
+  "Only Below Threshold": "",
   "The person could not be created.": ""
 }
