@@ -366,12 +366,12 @@ class Person extends BasePerson implements PhotoInterface
 
         switch ($type) {
             case 'create':
-                $note->setText(gettext('Created'));
+                $note->setText(Note::CREATED);
                 $note->setEnteredBy($this->getEnteredBy());
                 $note->setDateEntered($this->getDateEntered());
                 break;
             case 'edit':
-                $note->setText(gettext('Updated'));
+                $note->setText(Note::UPDATED);
                 $note->setEnteredBy($this->getEditedBy());
                 $note->setDateEntered($this->getDateLastEdited());
                 break;
@@ -606,7 +606,7 @@ class Person extends BasePerson implements PhotoInterface
         if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) {
             if ($this->getPhoto()->delete()) {
                 $note = new Note();
-                $note->setText(gettext('Profile Image Deleted'));
+                $note->setText(Note::PROFILE_IMAGE_DELETED);
                 $note->setType('photo');
                 $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
                 $note->setPerId($this->getId());
@@ -652,7 +652,7 @@ class Person extends BasePerson implements PhotoInterface
     {
         $editorId ??= AuthenticationManager::getCurrentUser()->getId();
         $note = new Note();
-        $note->setText(gettext('Profile Image uploaded'));
+        $note->setText(Note::PROFILE_IMAGE_UPLOADED);
         $note->setType('photo');
         $note->setEntered($editorId);
         $this->getPhoto()->setImageFromBase64($base64);

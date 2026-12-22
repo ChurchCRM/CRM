@@ -103,7 +103,7 @@ Assert::same(
 // still the person's, with them at its head or as its spouse, is checked under a lock (Cypress covers it).
 foreach (['familyHomePhone', 'familyAddress', 'wedding'] as $householdField) {
     Assert::exception(
-        static fn () => DirectoryListingService::choose($person(7, 1), ['show' => [$householdField => false]], 1, '%s'),
+        static fn () => DirectoryListingService::choose($person(7, 1), ['show' => [$householdField => false]], 1),
         InvalidArgumentException::class,
         'Send familyId, the family whose addresses, home phone or wedding date the form showed.'
     );
