@@ -146,6 +146,55 @@ require_once __DIR__ . '/header.php';
             </section>
         </div>
 
+        <section id="step-account" class="card setup-card">
+            <div class="card-body">
+                <h2 class="setup-card-title"><?= gettext('Create your account') ?></h2>
+                <p class="text-secondary"><?= gettext('You will sign in with this account when setup finishes. It is the Owner of this ChurchCRM, with full administrator access.') ?></p>
+
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label required" for="OWNER_FIRST_NAME"><?= gettext('First Name') ?></label>
+                        <input type="text" name="OWNER_FIRST_NAME" id="OWNER_FIRST_NAME" value="<?= $escapeValue($formValue('OWNER_FIRST_NAME')) ?>"
+                               class="form-control" maxlength="50" pattern=".*\S.*" required autocomplete="given-name">
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label required" for="OWNER_LAST_NAME"><?= gettext('Last Name') ?></label>
+                        <input type="text" name="OWNER_LAST_NAME" id="OWNER_LAST_NAME" value="<?= $escapeValue($formValue('OWNER_LAST_NAME')) ?>"
+                               class="form-control" maxlength="50" pattern=".*\S.*" required autocomplete="family-name">
+                        <div class="invalid-feedback"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label required" for="OWNER_EMAIL"><?= gettext('Email Address') ?></label>
+                    <input type="email" name="OWNER_EMAIL" id="OWNER_EMAIL" dir="ltr" value="<?= $escapeValue($formValue('OWNER_EMAIL')) ?>"
+                           class="form-control" maxlength="100" required autocomplete="email">
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label required" for="OWNER_USERNAME"><?= gettext('Username') ?></label>
+                    <input type="text" name="OWNER_USERNAME" id="OWNER_USERNAME" dir="ltr" value="<?= $escapeValue($formValue('OWNER_USERNAME')) ?>"
+                           class="form-control" minlength="3" maxlength="50" pattern="\S+" required autocomplete="username" autocapitalize="none" spellcheck="false">
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label required" for="OWNER_PASSWORD"><?= gettext('Password') ?></label>
+                        <input type="password" name="OWNER_PASSWORD" id="OWNER_PASSWORD" dir="ltr"
+                               class="form-control" minlength="8" required autocomplete="new-password" aria-describedby="OWNER_PASSWORD_HELP">
+                        <div class="invalid-feedback"></div>
+                        <small id="OWNER_PASSWORD_HELP" class="form-text"><?= gettext('Use at least 8 characters. Do not use your name, your username or a common password.') ?></small>
+                    </div>
+                    <div class="col-sm-6 mb-0">
+                        <label class="form-label required" for="OWNER_PASSWORD_CONFIRM"><?= gettext('Confirm Password') ?></label>
+                        <input type="password" name="OWNER_PASSWORD_CONFIRM" id="OWNER_PASSWORD_CONFIRM" dir="ltr"
+                               class="form-control" minlength="8" required autocomplete="new-password">
+                        <div class="invalid-feedback"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section id="step-database" class="card setup-card">
             <div class="card-body">
                 <h2 class="setup-card-title"><?= gettext('Connect your database') ?></h2>
@@ -248,21 +297,15 @@ require_once __DIR__ . '/header.php';
                     <p class="text-body-secondary small"><?= gettext('No tier sends people, donors, giving, content, church contact details, your web address or server name.') ?></p>
                     <div class="card bg-surface-secondary mb-4">
                         <div class="card-body">
-                            <p class="text-body-secondary mb-2"><?= gettext('Sign in with your admin account') ?>:</p>
-                            <div class="d-flex justify-content-center align-items-center mb-2">
-                                <span class="text-body-secondary me-2"><?= gettext('Username') ?>:</span>
-                                <code class="h5 mb-0">admin</code>
+                            <div id="setup-account-created">
+                                <p class="text-body-secondary mb-2"><?= gettext('Sign in with the account you created:') ?></p>
+                                <div class="d-flex justify-content-center align-items-center flex-wrap">
+                                    <span class="text-body-secondary me-2"><?= gettext('Username') ?>:</span>
+                                    <code class="h5 mb-0 text-break" id="setup-account-username" dir="ltr"></code>
+                                </div>
                             </div>
-                            <div class="d-flex justify-content-center align-items-center">
-                                <span class="text-body-secondary me-2"><?= gettext('Password') ?>:</span>
-                                <span class="text-body-secondary setup-password-host d-none"><?= gettext('Use the admin password configured by your host.') ?></span>
-                                <code class="h5 mb-0 setup-password-default">changeme</code>
-                            </div>
+                            <p class="text-body-secondary mb-0 d-none" id="setup-account-existing"><?= gettext('This database already has ChurchCRM accounts. Sign in with one of them.') ?></p>
                         </div>
-                    </div>
-                    <div class="alert alert-warning" id="setup-password-warning">
-                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
-                        <?= gettext('Change your password right after you sign in.') ?>
                     </div>
                     <p class="text-body-secondary small mt-3 mb-0"><?= gettext('Finish setup creates the database tables. It may take a moment.') ?></p>
                 </div>

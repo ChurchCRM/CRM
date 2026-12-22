@@ -1,18 +1,18 @@
 /// <reference types="cypress" />
 
+import { fillSetupAccount, SETUP_ACCOUNT } from "../../support/setup-account";
+
 const locale = Cypress.expose('SETUP_LOCALE') || 'pt_BR';
 
 const translations = {
     pt_BR: {
         settingsSaved: 'Configurações salvas',
         loginTitle: "Entre na sua conta",
-        passwordRequired: 'Alteração de senha necessária',
         churchSaved: 'Informações da igreja salvas com sucesso',
     },
     pt_PT: {
         settingsSaved: 'Definições guardadas',
         loginTitle: "Iniciar sessão na sua conta",
-        passwordRequired: 'Alteração de palavra-passe necessária',
         churchSaved: 'Informações da igreja guardadas com sucesso',
     },
 };
@@ -68,6 +68,7 @@ describe(`Real Portuguese installation (${locale})`, () => {
             .type(Cypress.testEnv('db.user') || 'churchcrm');
         cy.get('#DB_PASSWORD').clear()
             .type(Cypress.testEnv('db.password') || 'changeme', { log: false });
+        fillSetupAccount(newPassword);
 
         // Real installation
         cy.get('#submit-setup').should('be.enabled').click();
@@ -75,10 +76,12 @@ describe(`Real Portuguese installation (${locale})`, () => {
         cy.wait('@setupPost').should(({ request, response }) => {
             expect(request.body.LOCALE).to.eq(locale);
             expect(response.body.correct).to.eq(true);
+            expect(response.body.ownerUserName).to.eq(SETUP_ACCOUNT.username);
         });
 
         cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
         cy.contains('#setup-success h3', expected.settingsSaved).should('be.visible');
+        cy.get('#setup-account-username').should('have.text', SETUP_ACCOUNT.username);
         cy.get('#continue-to-login').should('be.visible').click();
 
         // First sign-in
@@ -86,18 +89,8 @@ describe(`Real Portuguese installation (${locale})`, () => {
         cy.contains('.login-form-title', expected.loginTitle)
             .should('be.visible');
 
-        cy.get('input[name=User]').type('admin');
-        cy.get('input[name=Password]').type('changeme{enter}', { log: false });
-
-        // Required password change
-        cy.location('pathname').should('match', /\/account\/password$/);
-        cy.contains('.login-card', expected.passwordRequired)
-            .should('be.visible');
-
-        cy.get('#OldPassword').type('changeme', { log: false });
-        cy.get('#NewPassword1').type(newPassword, { log: false });
-        cy.get('#NewPassword2').type(newPassword, { log: false });
-        cy.get('#passwordChangeForm button[type=submit]').click();
+        cy.get('input[name=User]').type(SETUP_ACCOUNT.username);
+        cy.get('input[name=Password]').type(`${newPassword}{enter}`, { log: false });
 
         cy.location('pathname').should('match', /\/admin\/setup$/);
         cy.get('#setupLanguage').should('have.value', locale);

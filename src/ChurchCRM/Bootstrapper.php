@@ -26,6 +26,7 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\Utils\RequestUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
+use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
@@ -33,6 +34,7 @@ use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
 use Monolog\LogRecord;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Connection\Exception\ConnectionException;
 use Propel\Runtime\Connection\ConnectionWrapper;
@@ -639,10 +641,13 @@ class Bootstrapper
         $version->setVersion(VersionUtils::getInstalledVersion());
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
-        $connection->transaction(function () use ($setupLocale, $version, $connection): void {
-            // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
+        $owner = SetupOwner::read();
+        $connection->transaction(function () use ($setupLocale, $version, $connection, $owner): void {
             $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-            if ($adminPassword !== false && mb_trim($adminPassword) !== '') {
+            if ($owner !== null) {
+                self::createWizardOwner($owner, $connection);
+            } elseif ($adminPassword !== false && mb_trim($adminPassword) !== '') {
+                // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
                 $admin = UserQuery::create()->findPk(1, $connection);
                 $admin->updatePassword($adminPassword);
                 if (self::isInstallPasswordStrong($admin, $adminPassword)) {
@@ -665,7 +670,33 @@ class Bootstrapper
             $version->setUpdateEnd(new \DateTime());
             $version->save($connection);
         });
+        if ($owner !== null) {
+            SetupOwner::clear();
+        }
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
+    }
+
+    /**
+     * The seeded first account becomes the person who ran the setup wizard: their name
+     * and email, the username and password they chose, and the install's Owner. The
+     * seeded default credentials never exist on a wizard install.
+     *
+     * @param array{firstName: string, lastName: string, email: string, userName: string, passwordHash: string} $owner
+     */
+    private static function createWizardOwner(array $owner, ConnectionInterface $connection): void
+    {
+        $admin = UserQuery::create()->findPk(1, $connection);
+        $admin->getPerson($connection)
+            ->setFirstName($owner['firstName'])
+            ->setLastName($owner['lastName'])
+            ->setEmail($owner['email'])
+            ->save($connection);
+        $admin->setUserName($owner['userName'])
+            ->setPassword($owner['passwordHash'])
+            ->setNeedPasswordChange(false)
+            ->setIsOwner(true)
+            ->save($connection);
+        self::$bootStrapLogger->info('Created the Owner account from the setup wizard');
     }
     /**
      * Only a strong operator password clears the Admin's forced first-sign-in change:

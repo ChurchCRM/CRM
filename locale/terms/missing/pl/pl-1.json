@@ -4,5 +4,11 @@
     "few": "",
     "other": ""
   },
-  "Only Below Threshold": ""
+  "Create your account": "",
+  "Enter a username of 3 to 50 characters with no spaces.": "",
+  "Only Below Threshold": "",
+  "Sign in with the account you created:": "",
+  "This database already has ChurchCRM accounts. Sign in with one of them.": "",
+  "Use at least 8 characters. Do not use your name, your username or a common password.": "",
+  "You will sign in with this account when setup finishes. It is the Owner of this ChurchCRM, with full administrator access.": ""
 }

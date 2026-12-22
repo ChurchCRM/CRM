@@ -5,16 +5,35 @@
   "Coming from ChurchInfo 1.2.14 or newer?": [
     "src/admin/views/setup.php:129"
   ],
+  "Create your account": [
+    "src/setup/templates/setup-steps.php:151"
+  ],
+  "Enter a username of 3 to 50 characters with no spaces.": [
+    "src/setup/routes/setup.php:412"
+  ],
   "Only Below Threshold": [
     "src/ChurchCRM/Service/PeopleReportService.php:103"
   ],
+  "Sign in with the account you created:": [
+    "src/setup/templates/setup-steps.php:301"
+  ],
   "The buildings and rooms your church uses, added once and picked for events.": [
     "src/ChurchCRM/Service/FirstWalkService.php:106"
+  ],
+  "This database already has ChurchCRM accounts. Sign in with one of them.": [
+    "src/setup/templates/setup-steps.php:307"
+  ],
+  "Use at least 8 characters. Do not use your name, your username or a common password.": [
+    "src/setup/routes/setup.php:413",
+    "src/setup/templates/setup-steps.php:186"
   ],
   "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": [
     "src/Include/partials/first-walk.php:60"
   ],
   "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": [
     "src/Include/partials/first-walk.php:66"
+  ],
+  "You will sign in with this account when setup finishes. It is the Owner of this ChurchCRM, with full administrator access.": [
+    "src/setup/templates/setup-steps.php:152"
   ]
 }

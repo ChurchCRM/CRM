@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\SystemIdentity;
 use Tester\Environment;
 
@@ -28,6 +29,8 @@ spl_autoload_register(static function (string $class): void {
 
 (new ReflectionProperty(SystemIdentity::class, 'path'))
     ->setValue(null, sys_get_temp_dir() . '/crm-system-id-' . bin2hex(random_bytes(6)) . '.php');
+(new ReflectionProperty(SetupOwner::class, 'path'))
+    ->setValue(null, sys_get_temp_dir() . '/crm-setup-owner-' . bin2hex(random_bytes(6)) . '.php');
 
 // GitHub Actions sets CI=true. Telemetry treats that as a test install, so the
 // suite starts clean and a test opts in by setting the variable itself.

@@ -41,6 +41,12 @@ $valid = [
     'URL' => 'http://localhost/',
     'ROOT_PATH' => '',
     'LOCALE' => 'en_US',
+    'OWNER_FIRST_NAME' => 'Grace',
+    'OWNER_LAST_NAME' => 'Owner',
+    'OWNER_EMAIL' => 'grace.owner@example.org',
+    'OWNER_USERNAME' => 'grace',
+    'OWNER_PASSWORD' => 'Setup-Owner-2026',
+    'OWNER_PASSWORD_CONFIRM' => 'Setup-Owner-2026',
 ];
 
 $_SESSION = [];

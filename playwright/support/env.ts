@@ -23,12 +23,14 @@ export const MAILPIT_URL = (
 
 export const ADMIN_USERNAME = process.env.CHURCHCRM_TEST_USERNAME || 'admin';
 
-// Password on a fresh install, before the forced first-login change.
-export const ADMIN_INITIAL_PASSWORD = process.env.CHURCHCRM_TEST_PASSWORD || 'changeme';
-
-// Password global-setup changes the admin account to. The instance is a
-// throwaway fresh install every run, so this does not need to be a secret —
-// it only needs to satisfy the app's password policy.
+// The account the setup wizard creates. The instance is a throwaway fresh
+// install every run, so the password does not need to be a secret — it only
+// needs to satisfy the wizard's password rules.
+export const ADMIN_ACCOUNT = {
+  firstName: 'Church',
+  lastName: 'Admin',
+  email: 'admin@gracecommunitychurch.demo.churchcrm.io',
+};
 export const ADMIN_WORKING_PASSWORD = 'MarketingVisuals!2026';
 
 // The very first admin account, created by the setup wizard itself before

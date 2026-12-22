@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { ACCOUNT_VIEWPORTS } from "../../support/account-layout";
+import { fillSetupAccount, fillSetupPasswords, SETUP_ACCOUNT } from "../../support/setup-account";
 
 function captureSetupLayout(page, selector) {
     cy.document().then((document) => {
@@ -60,13 +61,13 @@ describe('01 - Setup Wizard', () => {
         password: 'changeme'
     };
 
-    // Default admin credentials after fresh install
+    // The username chosen in the wizard, and the password later specs sign in with.
     const adminCredentials = {
-        username: 'admin',
+        username: SETUP_ACCOUNT.username,
         password: 'changeme'
     };
 
-    // New password set during the forced change step
+    // The password chosen in the wizard
     let newAdminPassword = 'AdminP@ss1234!';
 
     before(() => {
@@ -217,6 +218,7 @@ describe('01 - Setup Wizard', () => {
             });
             cy.get('@setupPost.all').should('have.length', 0);
             fillDatabase();
+            fillSetupAccount(newAdminPassword);
             cy.get('#submit-setup').click();
             cy.get('.setup-check-confirmation').should('be.visible').and('contain.text', 'Release check');
             cy.get('@setupPost.all').should('have.length', 0);
@@ -245,6 +247,7 @@ describe('01 - Setup Wizard', () => {
         const openConfigureStep = () => {
             cy.visit('/setup');
             cy.get('#DB_NAME').should('be.visible');
+            fillSetupAccount(newAdminPassword);
         };
 
         const clickInstallExpecting = (reason, fields) => {
@@ -376,8 +379,15 @@ describe('01 - Setup Wizard', () => {
                 ['URL', 'https://example.org/crm', urlMessage],
                 ['URL', 'ftp://example.org/crm/', urlMessage],
                 ['ROOT_PATH', 'crm', 'Enter the folder starting with /, like /churchcrm, or leave it empty.'],
+                ['OWNER_FIRST_NAME', '   ', 'First name is required'],
+                ['OWNER_EMAIL', 'grace.owner', 'Enter a valid email address using only ASCII characters before @.'],
+                ['OWNER_USERNAME', 'gr', 'Enter a username of 3 to 50 characters with no spaces.'],
+                ['OWNER_PASSWORD_CONFIRM', 'Another-Pass-2026', 'Passwords do not match'],
             ].forEach(([id, value, message]) => {
                 fillDatabase();
+                if (id.startsWith('OWNER_')) {
+                    fillSetupAccount(newAdminPassword);
+                }
                 cy.get('#URL').clear().type('https://example.org/crm/');
                 cy.get('#ROOT_PATH').clear().type('/crm');
                 cy.get(`#${id}`).clear();
@@ -392,6 +402,19 @@ describe('01 - Setup Wizard', () => {
             });
             cy.get('@setupPost.all').should('have.length', 0);
             captureSetupLayout('setup-wizard-field-check', '#ROOT_PATH');
+        });
+
+        it('refuses a password the browser accepts but the server knows is obvious', () => {
+            cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+            fillSetupPasswords('changeme');
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost').its('response.statusCode').should('eq', 400);
+            cy.get('#OWNER_PASSWORD').should('have.class', 'is-invalid')
+                .closest('.mb-3').find('.invalid-feedback')
+                .should('be.visible').and('have.text', 'Use at least 8 characters. Do not use your name, your username or a common password.');
+            cy.get('#setupModal').should('not.be.visible');
         });
 
         it('still marks a field the server rejects after the browser accepts it', () => {
@@ -499,12 +522,12 @@ describe('01 - Setup Wizard', () => {
             cy.get('@setupPost.all').should('have.length', 1);
         });
 
-        it('hides changeme and shows host-password instructions when passwordConfiguredByHost is true', () => {
+        it('names the account the installer created on the finished screen', () => {
             cy.intercept('POST', /\/setup\/?$/, {
                 valid: true,
                 correct: true,
                 isFreshInstall: true,
-                passwordConfiguredByHost: true,
+                ownerUserName: 'grace.owner',
             }).as('setupPost');
             openConfigureStep();
             fillDatabase();
@@ -512,17 +535,17 @@ describe('01 - Setup Wizard', () => {
             cy.get('#submit-setup').click();
             cy.wait('@setupPost');
             cy.get('#setupModal').should('be.visible');
-            cy.get('#setup-success .setup-password-host').should('be.visible');
-            cy.get('#setup-success .setup-password-default').should('not.be.visible');
-            cy.get('#setup-password-warning').should('not.be.visible');
+            cy.get('#setup-account-username').should('be.visible').and('have.text', 'grace.owner');
+            cy.get('#setup-account-existing').should('not.be.visible');
+            cy.get('#setup-success').should('not.contain.text', 'changeme');
         });
 
-        it('keeps changeme instructions when reconnecting to an existing database', () => {
+        it('points to the existing accounts when the database already holds an install', () => {
             cy.intercept('POST', /\/setup\/?$/, {
                 valid: true,
                 correct: true,
                 isFreshInstall: false,
-                passwordConfiguredByHost: false,
+                ownerUserName: null,
             }).as('setupPost');
             openConfigureStep();
             fillDatabase();
@@ -530,9 +553,8 @@ describe('01 - Setup Wizard', () => {
             cy.get('#submit-setup').click();
             cy.wait('@setupPost');
             cy.get('#setupModal').should('be.visible');
-            cy.get('#setup-success .setup-password-default').should('be.visible').and('contain.text', 'changeme');
-            cy.get('#setup-success .setup-password-host').should('not.be.visible');
-            cy.get('#setup-password-warning').should('be.visible');
+            cy.get('#setup-account-existing').should('be.visible');
+            cy.get('#setup-account-created').should('not.be.visible');
         });
 
         it('tells the installer when the .htaccess rewrite rules could not be saved', () => {
@@ -560,22 +582,25 @@ describe('01 - Setup Wizard', () => {
 
         it('restores the database password field when language navigation does not complete', () => {
             cy.visit('/setup', { headers: { 'Accept-Language': 'en-US' } });
-            cy.get('#DB_PASSWORD').type('test-password', { log: false });
+            const passwordFields = ['DB_PASSWORD', 'OWNER_PASSWORD', 'OWNER_PASSWORD_CONFIRM'];
+            passwordFields.forEach((id) => cy.get(`#${id}`).type('test-password', { log: false }));
 
             cy.get('#setup-form').then(($form) => {
                 const form = $form[0];
                 cy.stub(form, 'submit').callsFake(() => {
-                    expect(form.querySelector('#DB_PASSWORD').disabled).to.eq(true);
-                    expect(new FormData(form).has('DB_PASSWORD')).to.eq(false);
+                    passwordFields.forEach((id) => {
+                        expect(form.querySelector(`#${id}`).disabled).to.eq(true);
+                        expect(new FormData(form).has(id)).to.eq(false);
+                    });
                 }).as('languageSubmit');
             });
 
             cy.get('#LOCALE').select('pt_BR');
             cy.get('@languageSubmit').should('have.been.calledOnce');
-            cy.get('#DB_PASSWORD').should('be.enabled').and('have.value', 'test-password');
+            passwordFields.forEach((id) => cy.get(`#${id}`).should('be.enabled').and('have.value', 'test-password'));
 
             cy.get('#setup-form').then(($form) => {
-                expect(new FormData($form[0]).get('DB_PASSWORD')).to.eq('test-password');
+                passwordFields.forEach((id) => expect(new FormData($form[0]).get(id)).to.eq('test-password'));
             });
         });
 
@@ -587,6 +612,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
             cy.contains('h1', 'Install ChurchCRM').should('be.visible');
             fillDatabase({ port: '3307', password: typedPassword });
+            fillSetupAccount(newAdminPassword);
             cy.get('[data-bs-target="#advanced-settings-collapse"]').click();
             cy.get('#URL').clear().type('https://example.org/crm/');
             cy.get('#ROOT_PATH').clear().type('/crm');
@@ -594,8 +620,10 @@ describe('01 - Setup Wizard', () => {
             cy.get('#LOCALE').should('have.value', 'en_US').select('pt_BR');
             cy.wait('@setupLanguage').then(({ request, response }) => {
                 expect(request.body).not.to.include('DB_PASSWORD');
+                expect(request.body).not.to.include('OWNER_PASSWORD');
                 expect(response.headers['cache-control']).to.include('no-store');
                 expect(response.body).not.to.include(typedPassword);
+                expect(response.body).not.to.include(newAdminPassword);
             });
             cy.title().should('include', 'Configuração');
             cy.contains('h1', 'Instalar o ChurchCRM').should('be.visible');
@@ -607,6 +635,13 @@ describe('01 - Setup Wizard', () => {
             cy.get('#DB_USER').should('have.value', dbConfig.user);
             cy.get('#DB_PASSWORD').should('have.value', '');
             cy.get('#DB_PASSWORD').type(typedPassword, { log: false, parseSpecialCharSequences: false });
+            cy.get('#OWNER_FIRST_NAME').should('have.value', SETUP_ACCOUNT.firstName);
+            cy.get('#OWNER_LAST_NAME').should('have.value', SETUP_ACCOUNT.lastName);
+            cy.get('#OWNER_EMAIL').should('have.value', SETUP_ACCOUNT.email);
+            cy.get('#OWNER_USERNAME').should('have.value', SETUP_ACCOUNT.username);
+            cy.get('#OWNER_PASSWORD').should('have.value', '');
+            cy.get('#OWNER_PASSWORD_CONFIRM').should('have.value', '');
+            fillSetupPasswords(newAdminPassword);
             cy.get('#URL').should('be.visible').and('have.value', 'https://example.org/crm/');
             cy.get('#ROOT_PATH').should('have.value', '/crm');
             cy.get('#setup-url-display').should('have.text', 'https://example.org/crm/');
@@ -704,6 +739,7 @@ describe('01 - Setup Wizard', () => {
             captureSetupLayout('setup-wizard', '#LOCALE');
 
             fillDatabase();
+            fillSetupAccount(newAdminPassword);
             cy.get('#submit-setup').click();
             cy.get('.setup-check-confirmation').should('be.visible').and('contain.text', failedCheck);
             cy.get('@setupPost.all').should('have.length', 0);
@@ -713,6 +749,7 @@ describe('01 - Setup Wizard', () => {
                 // The modal shows the Spanish name; the server gets the fixed id.
                 expect(request.body.FAILED_SYSTEM_CHECKS).to.deep.equal(['images-family-writable']);
                 expect(response.body.correct).to.eq(true);
+                expect(response.body.ownerUserName).to.eq(SETUP_ACCOUNT.username);
             });
 
             // Wait for setup modal to appear
@@ -721,8 +758,8 @@ describe('01 - Setup Wizard', () => {
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
             
             cy.contains('#setup-success h3', 'Configuración guardada').should('be.visible');
-            cy.contains('#setup-success code', 'admin').should('be.visible');
-            cy.contains('#setup-success code', 'changeme').should('be.visible');
+            cy.get('#setup-account-username').should('be.visible').and('have.text', SETUP_ACCOUNT.username);
+            cy.get('#setup-success').should('not.contain.text', 'changeme');
             
             // Wait for footer with login button to appear and be visible
             cy.get('#setup-footer', { timeout: 10000 }).should('be.visible');
@@ -736,41 +773,19 @@ describe('01 - Setup Wizard', () => {
         });
     });
 
-    describe('Password Change', () => {
-        it('should redirect to forced password change on first admin login', () => {
+    describe('Account Created in the Wizard', () => {
+        it('refuses the retired default password', () => {
             cy.visit('/login');
             cy.get('input[name=User]').type(adminCredentials.username);
-            cy.get('input[name=Password]').type(adminCredentials.password + '{enter}');
-
-            // NeedPasswordChange=true on fresh install → forced change page
-            cy.url({ timeout: 15000 }).should('include', '/account/password');
-            cy.get('.login-card').should('be.visible');
-            cy.contains('.login-card', 'Se requiere cambio de contraseña').should('be.visible');
+            cy.get('input[name=Password]').type('changeme{enter}', { log: false });
+            cy.location('pathname', { timeout: 15000 }).should('match', /\/session\/begin$/);
+            cy.get('input[name=User]').should('be.visible');
         });
 
-        it('completes the required password change after repeated current-password typos', () => {
+        it('signs in with the wizard password and no forced password change', () => {
             cy.visit('/login');
             cy.get('input[name=User]').type(adminCredentials.username);
-            cy.get('input[name=Password]').type(adminCredentials.password + '{enter}');
-
-            cy.url({ timeout: 15000 }).should('include', '/account/password');
-
-            cy.intercept('POST', '**/account/password').as('changePassword');
-            const submitPassword = (currentPassword) => {
-                cy.get('#OldPassword').type(currentPassword, { log: false });
-                cy.get('#NewPassword1').type(newAdminPassword, { log: false });
-                cy.get('#NewPassword2').type(newAdminPassword, { log: false });
-                cy.get('#passwordChangeForm button[type=submit]').click();
-            };
-
-            Cypress._.times(6, () => {
-                submitPassword('mistyped-current-password');
-                cy.wait('@changePassword').its('response.statusCode').should('eq', 200);
-                cy.contains('#passwordChangeForm .text-danger', 'Contraseña para el usuario actual incorrecta').should('be.visible');
-            });
-
-            submitPassword(adminCredentials.password);
-            cy.wait('@changePassword').its('response.statusCode').should('eq', 302);
+            cy.get('input[name=Password]').type(newAdminPassword + '{enter}', { log: false });
 
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
             cy.get('#setupLanguage').should('have.value', 'es_MX');
@@ -862,8 +877,7 @@ describe('01 - Setup Wizard', () => {
     });
 
     describe('First Admin Login', () => {
-        // By this point the password has been changed to newAdminPassword and
-        // church info has been saved, so normal login lands on the dashboard.
+        // Church info has been saved, so a normal sign-in lands on the dashboard.
 
         it('should login with new password and reach the dashboard', () => {
             cy.visit('/login');
@@ -884,6 +898,17 @@ describe('01 - Setup Wizard', () => {
                 // expect the Tabler page layout.
                 cy.get('.page, .page-wrapper, .navbar').should('exist');
             });
+        });
+
+        it('puts the installer\'s name and email on the first person record', () => {
+            cy.visit('/login');
+            cy.get('input[name=User]').type(adminCredentials.username);
+            cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
+            cy.expectStaffSignedIn({ timeout: 15000 });
+
+            cy.visit('/people/view/1');
+            cy.contains(`${SETUP_ACCOUNT.firstName} ${SETUP_ACCOUNT.lastName}`).should('be.visible');
+            cy.contains(SETUP_ACCOUNT.email).should('be.visible');
         });
 
         it('should verify system is empty (no people/families)', () => {
