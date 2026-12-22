@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "Hakemisto (jäsenportaalin kautta): Luetteloitu; piilottaa %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Hakemisto (jäsenportaalin kautta): Ei luetteloitu; piilottaa %s",
   "Directory: Listed; hides %s": "Hakemisto: Luetteloitu; piilottaa %s",
-  "Directory: Not listed; hides %s": "Hakemisto: Ei luetteloitu; piilottaa %s"
+  "Directory: Not listed; hides %s": "Hakemisto: Ei luetteloitu; piilottaa %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d henkilö tässä luettelossa kuuluu epäaktiiviseen perheeseen. Tarkista ennen ostoskoriin lisäämistä tai tarrojen tulostamista.",
+    "other": "%d henkilöä tässä luettelossa kuuluu epäaktiiviseen perheeseen. Tarkista ennen ostoskoriin lisäämistä tai tarrojen tulostamista."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Pankkisiirtomaksu on talletuksessa, jota ei ole vielä suljettu. Sulje talletus, kun maksu on selvitetty.",
+  "Bank Transfer": "Pankkisiirto",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Käteinen, sekki, luottokortti, pankkivekseli ja pankkisiirto tallennetaan. Muut arvot, kuten Online, jättävät menetelmän tyhjäksi.",
+  "Check Number / Transfer Reference": "Shekin numero / Siirron viite",
+  "Finance changes recorded by the duplicate": "Kaksoiskappaleen tallentamat talousmuutokset",
+  "Only Below Threshold": "Vain kynnyksen alapuolella",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Tämän muutoksen tehnyttä henkilöä ei enää ole, joten sitä ei tallennettu. Kirjaudu uudelleen sisään.",
+  "Transfer Reference": "Siirron viite",
+  "Transfer reference must be 255 characters or fewer.": "Siirron viite saa olla enintään 255 merkkiä."
 }
