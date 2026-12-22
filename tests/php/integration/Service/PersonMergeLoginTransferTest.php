@@ -53,8 +53,8 @@ try {
     $owners = static fn (string $sql): array => array_map('intval', $db->query($sql)->fetchAll(PDO::FETCH_COLUMN));
     Assert::false(PersonQuery::create()->filterById(21)->exists());
     Assert::same([20], $owners("SELECT usr_per_ID FROM user_usr WHERE usr_UserName = 'jordan'"));
-    Assert::same([20], $owners('SELECT user_id FROM user_settings'));
-    Assert::same([20], $owners('SELECT ucfg_per_id FROM userconfig_ucfg'));
+    Assert::same([20], $owners('SELECT user_id FROM user_settings WHERE user_id IN (20, 21)'));
+    Assert::same([20], $owners('SELECT ucfg_per_id FROM userconfig_ucfg WHERE ucfg_per_id IN (20, 21)'));
     Assert::same(
         [['20', 'directory', 'Members only', '{"active":true}']],
         $db->query('SELECT rpp_per_ID, rpp_report, rpp_name, rpp_options FROM report_preset_rpp')->fetchAll(PDO::FETCH_NUM)
