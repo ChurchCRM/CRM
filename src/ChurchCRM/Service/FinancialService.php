@@ -24,6 +24,7 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\TransactionConflict;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\DonationFundService;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -434,8 +435,9 @@ class FinancialService
         $this->validateDate($payment);
 
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
-        $writer = PledgeWriter::forCurrentUser();
-        $con->transaction(function () use ($payment, $groupKey, $con, $writer): void {
+        $writer = TransactionConflict::retry($con, function () use ($payment, $groupKey, $con): PledgeWriter {
+            $payment = clone $payment;
+            $writer = PledgeWriter::forCurrentUser();
             // The family, donor and acting person before the group's rows (FinanceAuditService::lockActor()
             // has the order), so an edit that waits on a person merge or deletion holds nothing it needs.
             $writer->lockParties(PledgeGroupInput::fromPayload($payment), $con);
@@ -467,6 +469,8 @@ class FinancialService
                     throw $e;
                 }
             }
+
+            return $writer;
         });
         $writer->releaseHooks();
 
