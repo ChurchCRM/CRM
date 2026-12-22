@@ -14,30 +14,45 @@ describe("Page requests stay inside the install path", () => {
     let seen;
 
     const watchRequests = () => {
-        seen = { outside: [], missingAssets: [] };
+        seen = { outside: [], missingAssets: [], inFlight: 0, lastStarted: Date.now() };
+        const checkOutside = installPath() !== "";
         cy.intercept({ url: /.*/ }, (req) => {
             const url = new URL(req.url);
             if (url.origin !== base().origin) {
                 return;
             }
-            if (url.pathname !== installPath() && !url.pathname.startsWith(`${installPath()}/`)) {
+            seen.inFlight += 1;
+            seen.lastStarted = Date.now();
+            if (checkOutside && url.pathname !== installPath() && !url.pathname.startsWith(`${installPath()}/`)) {
                 seen.outside.push(`${req.method} ${url.pathname}`);
             }
-            if (["script", "stylesheet"].includes(req.resourceType)) {
-                req.on("response", (res) => {
-                    if (res.statusCode === 404) {
-                        seen.missingAssets.push(url.pathname);
-                    }
-                });
-            }
+            req.on("response", (res) => {
+                seen.inFlight = Math.max(0, seen.inFlight - 1);
+                if (["script", "stylesheet"].includes(req.resourceType) && res.statusCode === 404) {
+                    seen.missingAssets.push(url.pathname);
+                }
+            });
         });
     };
 
+    const waitForQuiet = (quietMs = 300, timeoutMs = 3000) => {
+        const deadline = Date.now() + timeoutMs;
+        const check = () => {
+            const quiet = seen.inFlight === 0 && Date.now() - seen.lastStarted >= quietMs;
+            if (quiet || Date.now() >= deadline) {
+                return;
+            }
+            cy.wait(50, { log: false }).then(check);
+        };
+        cy.then(check);
+    };
+
     const expectNoStrayRequests = () => {
-        // Late fetches start after the load event.
-        cy.wait(1000);
+        waitForQuiet();
         cy.then(() => {
-            expect(seen.outside, "requests outside the install path").to.deep.equal([]);
+            if (installPath() !== "") {
+                expect(seen.outside, "requests outside the install path").to.deep.equal([]);
+            }
             expect(seen.missingAssets, "scripts and styles that returned 404").to.deep.equal([]);
         });
     };
