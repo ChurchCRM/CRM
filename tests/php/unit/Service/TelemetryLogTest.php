@@ -16,3 +16,10 @@ Assert::same('Insert failed: [database error]', TelemetryService::scrubLogMessag
 Assert::same('[database error]', TelemetryService::scrubLogMessage("SQLSTATE[42000]: Syntax error\nSELECT * FROM churchcrm_dev.email_log_eml"));
 Assert::same('[database error]', TelemetryService::scrubLogMessage('SQLSTATE[42000]: private.table failed. SQLSTATE[23000]: other.table failed.'));
 Assert::same(str_repeat('é', 500), TelemetryService::scrubLogMessage(str_repeat('é', 501)));
+
+Assert::same('src/ChurchCRM/Foo.php', TelemetryService::relativeSourcePath('/var/www/html/src/ChurchCRM/Foo.php', '/var/www/html/src'));
+Assert::same('Foo.php', TelemetryService::relativeSourcePath('/elsewhere/Foo.php', '/var/www/html/src'));
+Assert::same('E_ERROR', TelemetryService::fatalErrorTypeName(E_ERROR));
+Assert::same('OTHER', TelemetryService::fatalErrorTypeName(E_WARNING));
+Assert::noError(static fn () => TelemetryService::captureFatalError(['type' => E_WARNING, 'message' => 'x', 'file' => 'f', 'line' => 1]));
+Assert::noError(static fn () => TelemetryService::captureFatalError(null));
