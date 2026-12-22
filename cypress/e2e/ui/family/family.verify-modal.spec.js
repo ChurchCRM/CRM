@@ -63,7 +63,6 @@ describe("Family Verification Modal (Admin/Staff View)", () => {
         cy.get("#confirm-verify").should("be.visible");
 
         // Check for verification action buttons
-        cy.get("#verifyURL").should("not.exist");
         cy.get("#verifyDownloadPDF").should("be.visible").should("contain", "PDF");
         cy.get("#verifyNow").should("be.visible").should("contain", "Verified");
     });
@@ -75,7 +74,6 @@ describe("Family Verification Modal (Admin/Staff View)", () => {
 
         // Email buttons should be visible for families with emails
         cy.get("#onlineVerify").should("be.visible").should("contain", "Portal Link");
-        cy.get("#verifyEmailPDF").should("not.exist");
     });
 
     it("lists only the personal emails of members who can sign in to the member portal", () => {

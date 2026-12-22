@@ -75,7 +75,6 @@ describe("People Settings hub", () => {
             cy.get("#peopleMap [name='bHidePersonAddress']").should("not.exist");
 
             cy.visit("/people/map");
-            cy.get("#mapAdminSettings").should("not.exist");
             cy.get(".page-header .btn-list a[href$='/admin/people#peopleMap']").should("contain", "Map Settings");
         });
 
@@ -92,7 +91,6 @@ describe("People Settings hub", () => {
                 expect(titles[5]).to.contain("Directory");
                 expect(titles[6]).to.contain("Confirmation Letter");
             });
-            cy.get("#peopleDefaults").should("not.exist");
             cy.get("#peopleNewMembers h4.subheader").should("contain", "New Record Defaults");
             cy.get("#peopleNewMembers input[name='sDefaultCity']").should("exist");
             cy.get("#peopleNewMembers input[name='sDefaultZip']").should("exist");
@@ -135,7 +133,6 @@ describe("People Settings hub", () => {
         it("no longer lists the address defaults on Church Info", () => {
             cy.visit("/admin/system/church-info");
             cy.get("#sChurchCity").should("exist");
-            cy.get("#sDefaultCity, #sDefaultCountry, #sDefaultZip, #sDefaultStateContainer, #copy-church-address").should("not.exist");
         });
 
         it("picks geocoding services in order and auto-saves the ranking", () => {

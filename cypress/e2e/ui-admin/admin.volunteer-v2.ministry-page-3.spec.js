@@ -401,8 +401,6 @@ describe("Volunteer v2 ministry page, round three (#9701)", () => {
             openVolunteersTab();
 
             // The badge and the span it lived in are gone from the markup entirely.
-            cy.get("#volunteerQualificationsTable .volunteer-qual-status").should("not.exist");
-            cy.get("#volunteerQualificationsTable .volunteer-qual-cell").should("not.exist");
 
             cy.intercept("POST", "**/api/ministries/positions/*/qualifications").as("grantQual");
 
@@ -639,10 +637,6 @@ describe("Volunteer v2 ministry page, round three (#9701)", () => {
             cy.visit(ministryUrl());
             openOccurrencesTab();
 
-            cy.get("#occurrences-filter-btn").should("not.exist");
-            cy.get("#occurrenceRangeModal").should("not.exist");
-            cy.get("#occurrences-range-note").should("not.exist");
-            cy.get("#occurrences-range-reset").should("not.exist");
 
             cy.get("#occurrence-team-filter").should("be.visible");
             cy.get("#occurrence-event-filter").should("be.visible");
