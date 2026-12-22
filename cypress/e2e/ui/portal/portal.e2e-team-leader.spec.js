@@ -495,7 +495,7 @@ describe("Member Portal — #9869 scenario 2, \"a team leader on a member login\
 
             // Whatever happens, it is not the admin shell rendering for a member.
             assertNoAdminShell();
-            cy.get("#volunteer-ministry-page").should("not.exist");
+            cy.get("#volunteer-ministry").should("not.exist");
         });
 
         it("gives a member with no team at all neither the entry nor the pages", () => {

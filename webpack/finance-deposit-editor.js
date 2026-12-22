@@ -16,6 +16,7 @@ import { confirmAction, promptAction } from "./common/confirm-action";
     CHECK: { cls: "bg-blue-lt text-blue", icon: "fa-money-check" },
     CASH: { cls: "bg-green-lt text-green", icon: "fa-money-bill" },
     CREDITCARD: { cls: "bg-orange-lt text-orange", icon: "fa-credit-card" },
+    TRANSFER: { cls: "bg-purple-lt text-purple", icon: "fa-building-columns" },
     BANKDRAFT: { cls: "bg-purple-lt text-purple", icon: "fa-building-columns" },
   };
 
@@ -60,8 +61,8 @@ import { confirmAction, promptAction } from "./common/confirm-action";
             : `<em class="text-body-secondary">${window.CRM.escapeHtml(i18next.t("Anonymous"))}</em>`,
       },
       {
-        title: i18next.t("Check Number"),
-        data: "CheckNo",
+        title: i18next.t("Check Number / Transfer Reference"),
+        data: (row) => (row.Method === "TRANSFER" ? row.TransferReference : row.CheckNo),
         render: (data) =>
           data ? `<code>${window.CRM.escapeHtml(String(data))}</code>` : '<span class="text-body-secondary">-</span>',
       },
@@ -93,7 +94,7 @@ import { confirmAction, promptAction } from "./common/confirm-action";
         data: "Method",
         render: (data) => {
           const badge = METHOD_BADGES[data] || { cls: "bg-secondary-lt text-secondary", icon: "fa-circle-question" };
-          return `<span class="badge ${badge.cls}"><i class="fa-solid ${badge.icon} me-1"></i>${window.CRM.escapeHtml(String(data ?? ""))}</span>`;
+          return `<span class="badge ${badge.cls}"><i class="fa-solid ${badge.icon} me-1"></i>${window.CRM.escapeHtml(String(data === "TRANSFER" ? i18next.t("Bank Transfer") : (data ?? "")))}</span>`;
         },
       },
       {

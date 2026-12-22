@@ -21,8 +21,11 @@ services:
     hostname: crm-database-root
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
       timeout: 20s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
 
   # Subdirectory path database (separate from root)
   database-subdir:
@@ -41,8 +44,11 @@ services:
     hostname: crm-database-subdir
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
       timeout: 20s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
 
   # Root path webserver
   webserver-root:
@@ -50,7 +56,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.churchcrm-apache-php8
-      target: test
+      target: ci
     image: churchcrm/crm:php8-debian
     ports:
       - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${WEBSERVER_PORT:-80}:80
@@ -85,7 +91,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.churchcrm-apache-php8
-      target: test
+      target: ci
     image: churchcrm/crm:php8-debian
     ports:
       - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${WEBSERVER_SUBDIR_PORT:-8080}:80
@@ -134,8 +140,11 @@ services:
     hostname: crm-database-new-system
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
       timeout: 20s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
 
   # New system test webserver (no Config.php - runs setup wizard)
   webserver-new-system:
@@ -143,7 +152,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.churchcrm-apache-php8
-      target: test
+      target: ci
     image: churchcrm/crm:php8-debian
     ports:
       - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${WEBSERVER_NEW_SYSTEM_PORT:-8081}:80

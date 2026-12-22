@@ -15,6 +15,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Slim\Middleware\AuthMiddleware;
@@ -116,4 +117,5 @@ $app->add(new LoginAsPersonMiddleware());
 $app->add(AuthMiddleware::class);
 $app->add(new CorsMiddleware());
 
+RouteCache::configure($app);
 $app->run();
