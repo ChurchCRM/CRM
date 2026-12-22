@@ -15,3 +15,11 @@ describe('release-bookkeeping.yml milestone management', () => {
         assert.match(job, /-f state=closed/);
     });
 });
+
+describe('release-bookkeeping.yml changelog sync', () => {
+    it('has no bookkeeping sync job — the changelog sync is agent-run, not a workflow job', () => {
+        assert.doesNotMatch(workflow, /^ {2}sync:$/m);
+        assert.doesNotMatch(workflow, /needs: sync/);
+        assert.doesNotMatch(workflow, /release-changelog\.js/);
+    });
+});

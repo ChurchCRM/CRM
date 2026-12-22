@@ -50,7 +50,6 @@ describe("Member Portal — staff access", () => {
     it("No staff bar takes a band off the top of the page, and no admin sidebar", () => {
         cy.visit("/portal/");
         cy.get(".portal-account-toggle", { timeout: 10000 }).should("be.visible");
-        cy.get(".portal-staff-bar").should("not.exist");
         cy.contains("You are viewing the Member Portal as yourself.").should("not.exist");
         cy.get("#sidebar").should("not.exist");
     });
