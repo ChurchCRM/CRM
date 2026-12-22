@@ -118,6 +118,10 @@ $member->setHomePhone('(306) 408-0000');
 Assert::same('(306) 408-0000', DirectoryListingService::ownHomePhone($member), 'other digits are their own');
 $member->setHomePhone('');
 Assert::same('', DirectoryListingService::ownHomePhone($member), 'no phone of their own');
+$member->testFamily->setHomePhone('');
+$member->setHomePhone('Unlisted');
+Assert::same('Unlisted', DirectoryListingService::ownHomePhone($member), 'text with no digits is not the family\'s blank phone');
+Assert::false(DirectoryListingService::samePhone('n/a', '-'), 'two values with no digits are not the same number');
 
 // An address is the person's own only when it differs from the family's.
 $member->testFamily->setAddress1('12 Elm St')->setCity('Springfield')->setState('IL')->setZip('62701');

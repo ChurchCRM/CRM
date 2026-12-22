@@ -265,10 +265,12 @@ final class DirectoryListingService
         ], ', ');
     }
 
-    /** Whether two phone numbers have the same digits, however they are written. */
+    /** Whether two phone numbers have the same digits, however they are written. A value with no digits never matches. */
     public static function samePhone(string $one, string $other): bool
     {
-        return preg_replace('/\D/', '', $one) === preg_replace('/\D/', '', $other);
+        $digits = (string) preg_replace('/\D/', '', $one);
+
+        return $digits !== '' && $digits === (string) preg_replace('/\D/', '', $other);
     }
 
     /**
