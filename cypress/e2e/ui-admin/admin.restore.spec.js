@@ -74,7 +74,7 @@ describe('Admin Restore Database', () => {
 
     it('refuses gzip content named .sql before the database changes', () => {
         cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit('/admin/system/restore');
         cy.get('#restoreFile').should(($input) => {
             const win = $input[0].ownerDocument.defaultView;
@@ -87,7 +87,7 @@ describe('Admin Restore Database', () => {
         cy.get('@depositsBefore').then((depositsBefore) => {
             cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
         });
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit('/dashboard');
         cy.expectStaffSignedIn();
     });

@@ -185,7 +185,7 @@ describe("Add Family wizard", () => {
             cy.setSystemConfig("sDecimalSeparator", ",");
 
             cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "de_DE" }, 200);
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
 
             cy.intercept("POST", "**/api/families").as("createCustomFamily");
             cy.visit("/people/family/wizard");

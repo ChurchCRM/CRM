@@ -53,7 +53,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
 
     it("keeps an admin with no church name on the three setup paths, until church information is saved", () => {
         cy.setSystemConfig(CHURCH, "");
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.location("pathname").should("match", SETUP);
         cy.get("#sidebar").should("not.exist");
         cy.get("#globalSearch").should("not.exist");
@@ -77,7 +77,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
     });
 
     it("tells an admin with church data that it is here, without offering demo data", () => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/admin/setup");
         cy.get("#setupState").should("have.attr", "data-state", "data").and("contain.text", "Your church data is here");
         cy.get("#importDemoDataSetup").should("not.exist");
@@ -86,7 +86,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
     });
 
     it("links the people and finance practice files from the import page", () => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/admin/import");
         ["people", "giving-detail", "pledges"].forEach((file) => {
             cy.get(`#importSources a[href$="/admin/demo/import-pack/${file}.csv"]`).should("be.visible");
@@ -114,7 +114,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
     it("applies the browser language only to the current user, while the picker changes it explicitly", () => {
         cy.setSystemConfig(CHURCH, "");
         cy.setSystemConfig("sLanguage", "en_US");
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/admin/setup", {
             onBeforeLoad(win) {
                 win.localStorage.removeItem("churchcrm.setupLanguageDetected");
@@ -129,7 +129,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
     });
 
     it("lists the next steps once the church is set up, and finishes setup for good", () => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.location("pathname").should("match", SETUP);
         cy.visit("/dashboard");
         cy.location("pathname").should("match", STANDARD);
@@ -139,7 +139,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get(".bootbox .btn-primary").click();
         cy.location("pathname").should("match", STANDARD);
 
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.location("pathname").should("match", STANDARD);
         cy.getSystemConfig(FINISHED).should("eq", "1");
     });
@@ -147,7 +147,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
     it("turns member sign-in on the first time a new install's email works", () => {
         cy.setSystemConfig(MEMBER_SIGN_IN, 0);
         cy.setSystemConfig(EMAIL, 0);
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/admin/email");
         cy.get("#bEnabledEmail").check();
         cy.get("#bEnabledEmail").closest("form").find("button[type=submit]").click();
@@ -162,7 +162,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
 
     it("marks demo mode on every page and offers the admin Start Fresh", () => {
         cy.setSystemConfig(PROFILE, "demo");
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.location("pathname").should("match", SETUP);
         cy.get("#notificationCenterMenu").click();
         cy.get('[data-notification-id="demo-mode"] .js-start-fresh').should("be.visible");
@@ -180,7 +180,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
     });
 
     it("walks a church through numbered steps, then optional tuning, in demo mode too", () => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.location("pathname").should("match", SETUP);
         cy.get("#setupSteps .list-group-item").should("have.length", 6);
         cy.get("#stepChurch a").should("have.attr", "href").and("include", "/admin/system/church-info");

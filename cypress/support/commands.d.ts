@@ -32,8 +32,13 @@ declare namespace Cypress {
     rememberTestEnv(keys: string[]): Chainable<Record<string, unknown>>;
 
     /**
-     * Clear cookies and log in through the admin form. Use after cy.request(),
-     * which replaces the PHP session cy.session() would restore.
+     * Sign in as the admin with cy.request (GET then POST /session/begin), no page load.
+     */
+    adminRequestLogin(options?: { clearAll?: boolean }): Chainable<void>;
+
+    /**
+     * Clear cookies and log in through the admin form. For sign-in specs only;
+     * every other spec uses adminRequestLogin.
      */
     freshAdminFormLogin(options?: {
       clearAll?: boolean;

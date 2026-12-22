@@ -88,7 +88,7 @@ describe("Canadian receipt register", () => {
             FundSplit: JSON.stringify([{ FundID: "1", Amount: amount, NonDeductible: 0 }]),
         }, 200).then(({ body }) => paymentKeys.push(body.groupKey));
     const setEnvelope = (id, value) => {
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.request("/finance/envelopes").then(({ body: page }) => cy.request({
             method: "POST", url: "/finance/envelopes", form: true,
             body: { csrf_token: csrf(page), action: "save", [`envelopes[${id}]`]: String(value) },
@@ -140,10 +140,10 @@ describe("Canadian receipt register", () => {
             addPayment(id, `${year}-04-01`, 60);
             setEnvelope(id, secondEnvelope);
         });
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         registerPost("/reconcile", { year: String(year), acknowledge: "1" });
     });
-    beforeEach(() => cy.freshAdminFormLogin({ enabled: true }));
+    beforeEach(() => cy.adminRequestLogin());
     afterEach(() => {
         if (staffBefore !== undefined) {
             staffLocale(staffBefore);
@@ -152,7 +152,7 @@ describe("Canadian receipt register", () => {
         if ("sLanguage" in saved) cy.restoreSystemConfig("sLanguage", saved.sLanguage);
     });
     after(() => {
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         paymentKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));
         if (familyIds.length) cy.cleanupFamilies(familyIds);
         cy.makePrivateAdminAPICall("DELETE", "/admin/api/system/tax-signature", null, 200);
@@ -181,7 +181,7 @@ describe("Canadian receipt register", () => {
             cy.setSystemConfig("sTaxSigner", "Somebody Else");
             setEnvelope(familyId, envelope + 7);
             addPayment(familyId, `${year}-12-01`, 5);
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
             original(firstReceipt).then((again) => expect(again.body).to.eq(first.body));
             detail(firstReceipt).then(($page) => expect($page.find("[data-review-flag]").text()).to.include("after the receipt was issued"));
             cy.setSystemConfig("sTaxSigner", settings.sTaxSigner);
@@ -322,7 +322,7 @@ describe("Canadian receipt register", () => {
     it("blocks issuing over an import whose gifts were not in ChurchCRM until they are matched", () => {
         createFamily("RegisterOutside", "Outside").then((id) => {
             const serial = `OUT-${envelope}`;
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
             cy.request(`${register}/import?familyId=${id}&year=${year}`).then(({ body: page }) => cy.request({ method: "POST", url: `${register}/import`, form: true, body: {
                 csrf_token: csrf(page), idempotencyKey: Cypress.$("<div>").html(page).find('[name="idempotencyKey"]').val(),
                 familyId: String(id), year: String(year), serial, issueDate: `${year}-05-01`, donorName: "Outside RegisterOutside",
@@ -330,7 +330,7 @@ describe("Canadian receipt register", () => {
             } })).then((response) => {
                 const imported = Number(response.redirects[0].match(/\/finance\/receipts\/(\d+)/)[1]);
                 addPayment(id, `${year}-05-01`, 75);
-                cy.freshAdminFormLogin({ enabled: true });
+                cy.adminRequestLogin();
                 issue([id], ["Outside RegisterOutside"], newKey(), 400).then(({ body }) => {
                     expect(Cypress.$("<div>").html(body).find("#canadianError").text()).to.include(`${serial} covers gifts that were not in ChurchCRM`);
                 });
@@ -364,7 +364,7 @@ describe("Canadian receipt register", () => {
             LNK: pdfWithAnnotation("<< /Type /Annot /Subtype /Link /Rect [72 680 400 700] /A << /S /URI /URI (https://example.com) >> /AP << /N 7 0 R >> >>"),
         };
         createFamily("RegisterFields", "Fields").then((id) => Object.entries(originals).forEach(([prefix, pdf]) => {
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
             cy.request(`${register}/import?familyId=${id}&year=${year}`).then(({ body: page }) => {
                 const boundary = "ChurchCRMReceiptImportBoundary";
                 const fields = {
@@ -393,7 +393,7 @@ describe("Canadian receipt register", () => {
     it("marks inactive families where a receipt is imported", () => {
         createFamily("RegisterInactive", "Inactive").then((id) => {
             cy.makePrivateAdminAPICall("POST", `/api/family/${id}/activate/false`, null, 200);
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
             cy.visit(`${register}/import`);
             cy.get(`#importFamily option[value="${id}"]`).should("contain", "(Inactive)");
             cy.get(`#importFamily option[value="${familyId}"]`).should("not.contain", "(Inactive)");
@@ -403,7 +403,7 @@ describe("Canadian receipt register", () => {
     it("previews a draft without a number or signature", () => {
         createFamily("RegisterDraft", "Draft").then((id) => {
             addPayment(id, `${year}-06-01`, 12);
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
             cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
                 const token = csrf(page);
                 cy.request({ method: "POST", url: `${statements}?template=canadian`, body: { ...answers([id], ["Draft RegisterDraft"]), review: "1", csrf_token: token } }).then(({ body: html }) => {
@@ -431,7 +431,7 @@ describe("Canadian receipt register", () => {
             // A gift with no fund, so the schedule prints the fallback label.
             addPayment(id, `${year}-07-01`, 15).then(() => clearPaymentFund(paymentKeys.at(-1)));
             const names = ["Locale RegisterLocale"];
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
             cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
                 const token = csrf(page);
                 cy.request({ method: "POST", url: `${statements}?template=canadian`, body: { ...answers([id], names), review: "1", csrf_token: token } }).then(({ body: html }) => {
@@ -449,7 +449,7 @@ describe("Canadian receipt register", () => {
                 const receipt = issuedId(body);
                 original(receipt).then((issued) => {
                     staffLocale("fr_FR");
-                    cy.freshAdminFormLogin({ enabled: true });
+                    cy.adminRequestLogin();
                     original(receipt).then((kept) => {
                         expect(kept.status).to.eq(200);
                         expect(kept.body === issued.body, "the original is the document that was issued").to.eq(true);
@@ -472,7 +472,7 @@ describe("Canadian receipt register", () => {
             expect(Cypress.$("<div>").html(body).find("#canadianError").text()).to.include("Reconcile 1995");
         });
         cy.setSystemConfig("sCanadianReceiptArchivePath", "");
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.visit(register);
         cy.get("#archiveProblem").should("contain", "receipt archive folder");
         cy.setSystemConfig("sCanadianReceiptArchivePath", settings.sCanadianReceiptArchivePath);
@@ -506,7 +506,7 @@ describe("Canadian receipt register", () => {
             addPayment(localeFamilyId, `${year}-06-15`, 75);
             setEnvelope(localeFamilyId, secondEnvelope + 1);
             cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "fr_CA" }, 200);
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
             cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
                 const token = csrf(page);
                 cy.request({

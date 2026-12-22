@@ -56,7 +56,7 @@ describe("Staff follow up with a large congregation from the attendance report",
         });
 
     before(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         importHouseholds();
         api("GET", `/api/persons/search/${lastName}`).then(({ body }) => {
             attendeeId = Number(body[0].objid);
@@ -73,7 +73,7 @@ describe("Staff follow up with a large congregation from the attendance report",
         });
     });
 
-    beforeEach(() => cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 }));
+    beforeEach(() => cy.adminRequestLogin());
 
     after(() => {
         api("DELETE", `/api/events/${eventId}/attendance/${attendeeId}`);

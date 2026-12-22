@@ -95,7 +95,7 @@ describe("Login as Person", () => {
         setSetting("bAllowLoginAsPerson", "1");
         setSetting("bLoginAsPersonCanWrite", "0");
         setSetting("bMemberSignIn", "1");
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
     });
 
     after(() => {
@@ -232,7 +232,7 @@ describe("Login as Person", () => {
         setSetting("bLoginAsPersonCanWrite", "1");
         useMemberSignIn(memberSignIn);
         resetEmailSignIn([JON.personId]);
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         startLoginAsPerson(MEMBER).its("status").should("eq", 200);
         newestAuditId(MEMBER).then((afterId) => {
             askForEmail(JON.email);
@@ -251,7 +251,7 @@ describe("Login as Person", () => {
             '<!doctype html>\n<html><head><title>No banner</title></head>\n<body class="portal-body">{% block content %}{% endblock %}</body></html>\n',
         );
         setSetting("sMemberPortalTheme", NO_BANNER_THEME).its("status").should("eq", 200);
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         startLoginAsPerson(MEMBER).its("status").should("eq", 200);
         cy.visit("/portal/");
         cy.get("#login-as-person-banner").should("contain", "logged in as Mathew Campbell");

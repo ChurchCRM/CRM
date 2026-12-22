@@ -16,7 +16,7 @@ const LETTERHEAD_URL = "/admin/api/system/letterhead";
 const CAMPBELL = 1;
 
 const setEnvelope = (familyId, envelope) => {
-    cy.freshAdminFormLogin({ enabled: true });
+    cy.adminRequestLogin();
     cy.request("/finance/envelopes").then(({ body: page }) => {
         const token = page.match(/name="csrf_token" value="([^"]+)"/)[1];
         cy.request({ method: "POST", url: "/finance/envelopes", form: true, body: { csrf_token: token, action: "save", [`envelopes[${familyId}]`]: String(envelope) } });
