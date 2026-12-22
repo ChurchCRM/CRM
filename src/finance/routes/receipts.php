@@ -95,7 +95,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
             $year = InputUtils::filterInt($body['year'] ?? '');
             CanadianDonationReceiptService::reconcileYear($year, (string) ($body['note'] ?? ''));
             FlashService::set(sprintf(gettext('%d is reconciled. Annual receipts can now be issued for it.'), $year));
-        } catch (InvalidArgumentException $error) {
+        } catch (InvalidArgumentException | UnexpectedValueException $error) {
             return $failed($response, $error);
         }
 
@@ -251,7 +251,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
         try {
             $receipt = CanadianDonationReceiptService::cancel((int) $args['id'], (string) ($body['reason'] ?? ''), $key($body));
             FlashService::set(sprintf(gettext('Receipt No. %s is cancelled. Its number is never reused.'), $receipt->getSerial()));
-        } catch (InvalidArgumentException $error) {
+        } catch (InvalidArgumentException | UnexpectedValueException $error) {
             return $failed($response, $error, '/' . (int) $args['id']);
         }
 
@@ -275,7 +275,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
             $payments = array_map('intval', array_filter((array) ($body['payments'] ?? []), 'is_scalar'));
             CanadianDonationReceiptService::matchGifts((int) $args['id'], $payments, ($body['noneMatch'] ?? '') === '1');
             FlashService::set(gettext('The gifts on this receipt are matched. Receipts can be issued for this family and year again.'));
-        } catch (InvalidArgumentException $error) {
+        } catch (InvalidArgumentException | UnexpectedValueException $error) {
             return $failed($response, $error, '/' . (int) $args['id']);
         }
 

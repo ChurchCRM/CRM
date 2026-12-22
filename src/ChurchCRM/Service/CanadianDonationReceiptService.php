@@ -23,6 +23,7 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use InvalidArgumentException;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\ActiveQuery\ModelCriteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use RuntimeException;
@@ -54,6 +55,13 @@ class CanadianDonationReceiptService
 
     private const KEY_PATTERN = '/^[A-Za-z0-9-]{16,64}$/D';
     private const EVENT_DETAIL_LIMIT = 500;
+
+    /** Every person id the register records, by table, in the order receipt writers lock those tables. */
+    private const ACTOR_COLUMNS = [
+        [CanadianDonationReceiptYearQuery::class, 'Year', ['ReconciledBy']],
+        [CanadianDonationReceiptQuery::class, 'Id', ['PreparedBy', 'IssuedBy', 'CancelledBy']],
+        [CanadianDonationReceiptEventQuery::class, 'Id', ['ActorPerId']],
+    ];
 
     /** The PDF the review step previews: every selected family, marked as a draft, with no serial and no signature. */
     public static function draftPdf(array $input): string
@@ -314,7 +322,7 @@ class CanadianDonationReceiptService
 
                 return $receipt;
             });
-        } catch (InvalidArgumentException $error) {
+        } catch (InvalidArgumentException | \UnexpectedValueException $error) {
             return ['ok' => false, 'repeated' => false, 'receiptId' => null, 'serial' => null, 'message' => $error->getMessage()];
         } catch (\Propel\Runtime\Exception\PropelException $error) {
             $duplicate = self::duplicateError($error);
@@ -738,7 +746,12 @@ class CanadianDonationReceiptService
             throw new RuntimeException(gettext('The receipt register export could not be created. No backup was made.'));
         }
         self::removeExport(null, $staging);
-        self::log('export', null, ['receipts' => $count['receipts'], 'originals' => $count['originals']] + ($year !== null ? ['year' => $year] : []), null, $year);
+        try {
+            self::log('export', null, ['receipts' => $count['receipts'], 'originals' => $count['originals']] + ($year !== null ? ['year' => $year] : []), null, $year);
+        } catch (Throwable $error) {
+            self::removeExport($path, false);
+            throw $error;
+        }
 
         return $path;
     }
@@ -914,6 +927,78 @@ class CanadianDonationReceiptService
         return $counts;
     }
 
+    /**
+     * Whether the register names the person as who reconciled a year, or prepared, issued or
+     * cancelled a receipt, or acted in an event. Locking reads, so a receipt write that holds
+     * the person's row (FinanceAuditService::lockActor) is seen despite an earlier snapshot.
+     */
+    public static function hasActed(int $personId, ?ConnectionInterface $con = null): bool
+    {
+        foreach (self::ACTOR_COLUMNS as [$queryClass, $key, $columns]) {
+            if (self::actorQuery($queryClass, $columns, $personId)->select([$key])->lockForShare()->findOne($con) !== null) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** How many register actions name the person: one per reconciled year, receipt step and event. */
+    public static function actorCount(int $personId, ?ConnectionInterface $con = null): int
+    {
+        $count = 0;
+        foreach (self::ACTOR_COLUMNS as [$queryClass, , $columns]) {
+            foreach ($columns as $column) {
+                $count += $queryClass::create()->filterBy($column, $personId)->count($con);
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * Points the register's actions by a merged duplicate at the person kept, the same human,
+     * so the register keeps naming who acted. This is the one rewrite the register allows, and
+     * it is itself an event: who merged, the removed and kept ids, and what moved.
+     *
+     * @return int the actions moved
+     */
+    public static function repointActor(int $duplicateId, int $winnerId, int $actorPersonId, ConnectionInterface $con): int
+    {
+        FinanceAuditService::lockActor($actorPersonId, $con);
+        $moved = [];
+        foreach (self::ACTOR_COLUMNS as [$queryClass, , $columns]) {
+            foreach ($columns as $column) {
+                $count = $queryClass::create()->filterBy($column, $duplicateId)->update([$column => $winnerId], $con);
+                if ($count > 0) {
+                    $moved[$column] = $count;
+                }
+            }
+        }
+        if ($moved !== []) {
+            self::log('merge', null, ['from' => $duplicateId, 'to' => $winnerId, 'moved' => $moved], $con, null, $actorPersonId);
+        }
+
+        return array_sum($moved);
+    }
+
+    /**
+     * @param class-string $queryClass
+     * @param string[] $columns
+     */
+    private static function actorQuery(string $queryClass, array $columns, int $personId): ModelCriteria
+    {
+        $query = $queryClass::create();
+        foreach ($columns as $index => $column) {
+            if ($index > 0) {
+                $query->_or();
+            }
+            $query->filterBy($column, $personId);
+        }
+
+        return $query;
+    }
+
     /** @return CanadianDonationReceiptEvent[] */
     public static function events(CanadianDonationReceipt $receipt): array
     {
@@ -980,7 +1065,7 @@ class CanadianDonationReceiptService
 
                 return $receipt;
             });
-        } catch (InvalidArgumentException $error) {
+        } catch (InvalidArgumentException | \UnexpectedValueException $error) {
             return ['ok' => false, 'repeated' => false, 'receiptId' => null, 'serial' => null, 'message' => $error->getMessage()];
         } catch (\Propel\Runtime\Exception\PropelException $error) {
             $duplicate = self::duplicateError($error);
@@ -1350,7 +1435,7 @@ class CanadianDonationReceiptService
     }
 
     /** Events keep their facts as data, so History reads in each user's language. */
-    private static function log(string $action, ?CanadianDonationReceipt $receipt, array $data = [], ?ConnectionInterface $con = null, ?int $year = null): void
+    private static function log(string $action, ?CanadianDonationReceipt $receipt, array $data = [], ?ConnectionInterface $con = null, ?int $year = null, ?int $actorPersonId = null): void
     {
         if (isset($data['reason'])) {
             $data['reason'] = mb_substr((string) $data['reason'], 0, 300);
@@ -1361,14 +1446,19 @@ class CanadianDonationReceiptService
             $data['reason'] = mb_substr($data['reason'], 0, -1);
             $detail = json_encode($data, $flags);
         }
-        (new CanadianDonationReceiptEvent())
+        $event = (new CanadianDonationReceiptEvent())
             ->setReceiptId($receipt?->getId())
             ->setYear($receipt?->getYear() ?? $year)
             ->setDate(new \DateTimeImmutable())
-            ->setActorPerId(FinanceAuditService::currentActorId())
+            ->setActorPerId($actorPersonId ?? FinanceAuditService::currentActorId())
             ->setAction($action)
-            ->setDetail($detail)
-            ->save($con);
+            ->setDetail($detail);
+        if ($con !== null) {
+            $event->save($con);
+
+            return;
+        }
+        self::atomically(static fn (ConnectionInterface $con) => $event->save($con));
     }
 
     public static function eventText(CanadianDonationReceiptEvent $event): string
@@ -1378,6 +1468,7 @@ class CanadianDonationReceiptService
             return (string) $event->getDetail();
         }
         $serial = (string) ($data['serial'] ?? '');
+        $moved = (int) array_sum((array) ($data['moved'] ?? []));
 
         return match ($event->getAction()) {
             'prepare' => isset($data['replaces'])
@@ -1401,6 +1492,7 @@ class CanadianDonationReceiptService
                 ? sprintf(gettext('Register for %1$d exported: %2$s, %3$s.'), (int) $data['year'], ...self::exportCounts($data))
                 : sprintf(gettext('Register exported: %1$s, %2$s.'), ...self::exportCounts($data)),
             'restore' => sprintf(gettext('Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.'), (int) ($data['restored'] ?? 0), (int) ($data['intact'] ?? 0), (int) ($data['rejected'] ?? 0), (int) ($data['absent'] ?? 0)),
+            'merge' => sprintf(ngettext('Person #%2$d was merged into person #%3$d: %1$d receipt action now names the person kept.', 'Person #%2$d was merged into person #%3$d: %1$d receipt actions now name the person kept.', $moved), $moved, (int) ($data['from'] ?? 0), (int) ($data['to'] ?? 0)),
             default => (string) $event->getDetail(),
         };
     }
@@ -1480,6 +1572,11 @@ class CanadianDonationReceiptService
     {
         $con = Propel::getWriteConnection(CanadianDonationReceiptTableMap::DATABASE_NAME);
 
-        return $con->transaction(static fn () => $work($con));
+        return $con->transaction(static function () use ($work, $con): mixed {
+            // First, as every finance write does, so a write that waits here holds nothing a person merge or deletion needs.
+            FinanceAuditService::lockActor(null, $con);
+
+            return $work($con);
+        });
     }
 }
