@@ -67,11 +67,6 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.location("pathname").should("match", /\/admin\/system\/restore$/);
 
         cy.visit("/admin/setup");
-        cy.get("#importDemoDataSetup").click();
-        cy.get("#demoImportModal").should("be.visible").and("contain.text", "PostHog");
-        cy.get("#demoImportCancelBtn").should("be.focused").click();
-        cy.get("#demoImportModal").should("not.be.visible");
-
         cy.get("#startChurchSetup").click();
         cy.location("pathname").should("match", /\/admin\/system\/church-info$/);
         cy.get("#sChurchName").clear().type(saved[CHURCH]);

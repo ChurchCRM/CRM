@@ -17,11 +17,6 @@ const signIn = () => {
 
 const currentStep = () => cy.get("#firstWalk [data-first-walk-step]:visible");
 
-const openFromPeek = () => {
-    cy.get("#firstWalkPeek").should("be.visible").click();
-    cy.get("#firstWalk").should("have.class", "show");
-};
-
 const move = (button, offset) => {
     cy.get("#firstWalk").then(($panel) => {
         const step = Number($panel.attr("data-step")) + offset;
@@ -30,7 +25,6 @@ const move = (button, offset) => {
         cy.wait("@saveTour").its("response.statusCode").should("eq", 200);
         if (url) cy.location("pathname").should("eq", new URL(url, window.location.origin).pathname);
         cy.get("#firstWalk").should("have.attr", "data-step", String(step));
-        if (url) openFromPeek();
     });
 };
 
@@ -86,16 +80,18 @@ describe("A new staff member is walked through the menu", () => {
         next();
         next();
         back();
-        cy.get("#firstWalk").should("have.attr", "data-step", "1").and("have.class", "show");
-        cy.get("#firstWalkPeek [data-first-walk-count]").should("contain.text", "2/");
+        cy.get("#firstWalk").should("have.attr", "data-step", "1");
+        cy.get("#firstWalk [data-first-walk-count]").should("contain.text", "2/");
+        cy.get("#sidebar-menu .first-walk-target").should("have.length", 1);
 
-        cy.get("#firstWalk .btn-close").click();
-        cy.get("#firstWalk").should("not.have.class", "show");
+        cy.get("#firstWalk [data-first-walk-toggle]").click();
+        cy.get("#firstWalkBody").should("not.be.visible");
         signIn();
         cy.visit("/people/dashboard");
-        cy.get("#firstWalk").should("not.have.class", "show");
+        cy.get("#firstWalkBody").should("not.be.visible");
         cy.get("[data-first-walk-open]").click({ force: true });
-        cy.get("#firstWalk").should("have.class", "show").and("have.attr", "data-step", "1");
+        cy.get("#firstWalkBody").should("be.visible");
+        cy.get("#firstWalk").should("have.attr", "data-step", "1");
 
         walkToTheLastStep();
         cy.get("#firstWalk [data-first-walk-end='finished']").click();
