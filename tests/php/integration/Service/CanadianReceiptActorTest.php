@@ -183,6 +183,20 @@ try {
     $second->rollBack();
     Assert::true($exists(28));
     Assert::same(2, $named(28));
+
+    // A receipt locks the family it names before its actor, as a merge or deletion does: held up by
+    // a merge of its actor, it already holds the family, so the merge, which locked that family
+    // first, could not have been waiting on it.
+    $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered) VALUES (30, 'Giver', NOW())");
+    $imported = ['serial' => 'OLD-1', 'year' => 2021, 'familyId' => 30, 'kind' => 'annual', 'donorName' => 'Giver',
+        'issueDate' => '2022-01-10', 'evidence' => 'Paper copy in the office safe', 'state' => 'active'];
+    $second->beginTransaction();
+    PersonDeletionService::lockPeople([28], $second);
+    $first->beginTransaction();
+    Assert::exception(static fn () => CanadianDonationReceiptService::import($imported, [], null, str_repeat('b', 32)), Throwable::class);
+    Assert::exception(static fn () => PersonDeletionService::lockFamily(30, $second), Throwable::class);
+    $first->rollBack();
+    $second->rollBack();
 } finally {
     unset($_SESSION['AuthenticationProvider']);
     // An open transaction would hold the tables and stall the drop.

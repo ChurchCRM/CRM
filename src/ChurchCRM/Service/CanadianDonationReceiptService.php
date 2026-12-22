@@ -307,12 +307,13 @@ class CanadianDonationReceiptService
         $reserved = false;
         try {
             $receipt = self::atomically(function (ConnectionInterface $con) use ($batch, $familyId, $snapshot, $predecessor, $reason, $key, &$reserved): CanadianDonationReceipt {
+                // Every lock before the first plain read, so the snapshot nextSerial() reads starts after the waits.
                 self::lockYear($batch['year'], $con);
+                $current = self::lockReceipt($predecessor->getId(), $con);
                 $existing = CanadianDonationReceiptQuery::create()->filterByIdempotencyKey($key)->findOne($con);
                 if ($existing !== null) {
                     return $existing;
                 }
-                $current = self::lockReceipt($predecessor->getId(), $con);
                 if ($current === null || $current->getState() !== CanadianDonationReceipt::STATE_ISSUED) {
                     throw new InvalidArgumentException(gettext('This receipt is no longer active. Open the register to see what replaced it.'));
                 }
@@ -321,7 +322,7 @@ class CanadianDonationReceiptService
                 $reserved = true;
 
                 return $receipt;
-            });
+            }, $familyId);
         } catch (InvalidArgumentException | \UnexpectedValueException $error) {
             return ['ok' => false, 'repeated' => false, 'receiptId' => null, 'serial' => null, 'message' => $error->getMessage()];
         } catch (\Propel\Runtime\Exception\PropelException $error) {
@@ -489,7 +490,7 @@ class CanadianDonationReceiptService
                 self::log('import', $receipt, ['serial' => $serial, 'original' => $stored !== null, 'outsideLedger' => $outsideLedger], $con);
 
                 return $receipt;
-            });
+            }, (int) $family->getId());
         } catch (\Propel\Runtime\Exception\PropelException $error) {
             if (self::isDuplicate($error)) {
                 throw new InvalidArgumentException(gettext('That receipt number, family-year or payment is already on an active receipt in the register.'));
@@ -1064,7 +1065,7 @@ class CanadianDonationReceiptService
                 $reserved = true;
 
                 return $receipt;
-            });
+            }, $familyId);
         } catch (InvalidArgumentException | \UnexpectedValueException $error) {
             return ['ok' => false, 'repeated' => false, 'receiptId' => null, 'serial' => null, 'message' => $error->getMessage()];
         } catch (\Propel\Runtime\Exception\PropelException $error) {
@@ -1565,15 +1566,19 @@ class CanadianDonationReceiptService
      * @template T
      *
      * @param callable(ConnectionInterface): T $work
+     * @param int $familyId the family a receipt row written here names, or 0
      *
      * @return T
      */
-    private static function atomically(callable $work): mixed
+    private static function atomically(callable $work, int $familyId = 0): mixed
     {
         $con = Propel::getWriteConnection(CanadianDonationReceiptTableMap::DATABASE_NAME);
 
-        return $con->transaction(static function () use ($work, $con): mixed {
-            // First, as every finance write does, so a write that waits here holds nothing a person merge or deletion needs.
+        return $con->transaction(static function () use ($work, $con, $familyId): mixed {
+            // The order FinanceAuditService::lockActor() describes: the family a new receipt names,
+            // whose foreign key check would otherwise lock it after the person, then the acting
+            // person, then register rows.
+            PersonDeletionService::lockFamily($familyId, $con);
             FinanceAuditService::lockActor(null, $con);
 
             return $work($con);
