@@ -14,6 +14,7 @@ class VersionUtils
 {
     private const COMPOSER_NAME = 'churchcrm/crm';
     private static ?string $cachedVersion = null;
+    private static ?string $dbVersion = null;
     private static bool $forceReload = false;
     private static ?Version $firstInstall = null;
     private static bool $firstInstallLoaded = false;
@@ -31,6 +32,7 @@ class VersionUtils
     public static function resetCache(): void
     {
         self::$cachedVersion = null;
+        self::$dbVersion = null;
         self::$forceReload = true;
     }
 
@@ -95,6 +97,10 @@ class VersionUtils
 
     public static function getDBVersion()
     {
+        if (self::$dbVersion !== null) {
+            return self::$dbVersion;
+        }
+
         $connection = Propel::getConnection();
         $query = 'select * from version_ver order by ver_id desc limit 1';
         $statement = $connection->prepare($query);
@@ -102,7 +108,9 @@ class VersionUtils
         $results = $statement->fetchAll(\PDO::FETCH_ASSOC);
         rsort($results);
 
-        return $results[0]['ver_version'] ?? '';
+        self::$dbVersion = $results[0]['ver_version'] ?? '';
+
+        return self::$dbVersion;
     }
 
     /**
