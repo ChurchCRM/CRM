@@ -24,7 +24,11 @@ name: 'CI: build, test and package (full suite)'
 # quick run (7) leave 5 of the organization's 20 slots free. Three lanes make up the 8:
 # test-suite (max-parallel 6), setup wizard then locale (chained, 1), upgrades (chained, 1).
 #
-# php-integration-mariadb: database and HTTP regressions on PHP 8.4, beside the build
+# php-integration-mariadb / php-integration-mysql: database and HTTP regressions on
+# PHP 8.4 on both supported engines, beside the build. The build job also runs the
+# lint and fast regression tests, and a Semgrep job runs the same scan as quick CI:
+# under the complete-set rule (7.9.2) a green full run covers everything quick CI
+# proves, so it stands alone as the release verdict.
 #
 # Stage 2a – PHP 8.5 full test suite
 #   • test-suite:            api (1 shard), admin-ui (2), ui (3), each at the root and subdirectory paths
@@ -118,7 +122,8 @@ jobs:
   # STAGE 1 — Build
   # Build the app and the PHP 8.4 and 8.5 images; upload them as one artifact.
   # ═══════════════════════════════════════════════════════════════════════════
-  # Quick CI runs these on MySQL. Runs beside `build`, before the test lanes start.
+  # Both integration jobs run beside `build`, before the test lanes start:
+  # the same database and HTTP regressions on each supported engine.
   php-integration-mariadb:
     name: PHP 8.4 integration (MariaDB)
     needs: changes
@@ -157,6 +162,47 @@ jobs:
       if: always()
       run: node scripts/ci/start-service-database.js --stop
 
+  # The MySQL twin of the job above: the same regressions on MySQL 8.4, the
+  # supported MySQL floor. Quick CI runs this job on every change; the full
+  # suite runs it too, so its verdict never rests on quick CI having run.
+  php-integration-mysql:
+    name: PHP 8.4 integration (MySQL 8.4)
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    # A service container is pulled before any step, and that pull sends the
+    # hosted runner's Docker Hub login. Start the database here instead.
+    - name: Start MySQL
+      run: node scripts/ci/start-service-database.js --image mysql:8.4
+
+    - uses: ./.github/actions/checkout-node-npm
+
+    - uses: ./.github/actions/composer-install
+
+    - name: Install PHP test tooling
+      run: npm run test:php:install
+
+    - name: Database and HTTP regressions
+      env:
+        PHP_TEST_DISPOSABLE_DB: '1'
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
+        UPGRADE_TEST_USER: root
+        UPGRADE_TEST_PASSWORD: php-test-password
+      run: npm run test:php:integration -- --junit
+
+    - name: Stop MySQL
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
+
   build:
     name: PHP 8.4 and 8.5 images
     needs: changes
@@ -173,6 +219,15 @@ jobs:
     - uses: ./.github/actions/checkout-node-npm
 
     - uses: ./.github/actions/composer-install
+
+    - name: Install PHP test tooling
+      run: npm run test:php:install
+
+    # The same lint and fast regression tests the quick build runs, including
+    # the PHP unit suite: the complete-set rule leaves nothing proven only by
+    # quick CI. They run before packaging, so a failure stops the run early.
+    - name: Lint and fast regression tests
+      run: npm run lint
 
     - name: Build app
       run: npm run package
@@ -201,6 +256,51 @@ jobs:
           temp/
           !src/logs
         retention-days: 1
+
+  # The same Semgrep scan quick CI runs (security-analysis.yml keeps only the
+  # weekly scheduled scan and manual dispatches). Advisory here as there: it
+  # is not part of the full-summary verdict, matching quick CI, whose
+  # test-summary does not require it either.
+  semgrep:
+    name: 'Semgrep (PHP/JS/Config)'
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Semgrep
+        run: pip install semgrep
+      - name: Test local PHP XSS rule
+        run: semgrep --test .semgrep/
+      - name: Run Semgrep
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/owasp-top-ten \
+            --config p/php \
+            --config .semgrep/echoed-request.yml \
+            --config .semgrep/twig-templates.yml \
+            --exclude-rule php.lang.security.injection.echoed-request.echoed-request \
+            --exclude-rule generic.html-templates.security.var-in-href.var-in-href \
+            --exclude-rule generic.html-templates.security.var-in-script-tag.var-in-script-tag \
+            --exclude-rule dockerfile.security.last-user-is-root.last-user-is-root \
+            --exclude .semgrep/echoed-request.php \
+            --sarif \
+            --output semgrep.sarif \
+            --error
+        continue-on-error: true
+      - name: Upload Semgrep results to GitHub Security tab
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+          wait-for-processing: true
 
   # ═══════════════════════════════════════════════════════════════════════════
   # STAGE 2a — PHP 8.5 full test suite
@@ -1319,6 +1419,8 @@ jobs:
       - changes
       - build
       - php-integration-mariadb
+      - php-integration-mysql
+      - semgrep
       - test-suite
       - test-new-system
       - test-new-system-subdir
@@ -1349,6 +1451,7 @@ jobs:
         # Non-success includes skipped and cancelled, such as when build fails.
         if [[ "${{ needs.build.result }}" != "success" || \
               "${{ needs.php-integration-mariadb.result }}" != "success" || \
+              "${{ needs.php-integration-mysql.result }}" != "success" || \
               "${{ needs.test-suite.result }}" != "success" || \
               "${{ needs.test-new-system.result }}" != "success" || \
               "${{ needs.test-new-system-subdir.result }}" != "success" || \
