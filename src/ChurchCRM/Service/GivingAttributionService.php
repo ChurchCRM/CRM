@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Utils\TransactionConflict;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
@@ -47,7 +48,7 @@ final class GivingAttributionService
     public function reattribute(string $groupKey, ?int $personId, ?int $familyId): void
     {
         $con = $this->connection();
-        $con->transaction(function () use ($groupKey, $personId, $familyId, $con): void {
+        TransactionConflict::retry($con, function () use ($groupKey, $personId, $familyId, $con): void {
             [$personId, $familyId] = $this->resolve($personId, $familyId, $con);
             $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
             if ($rows->count() === 0) {
@@ -76,7 +77,7 @@ final class GivingAttributionService
     {
         $con = $this->connection();
 
-        return $con->transaction(function () use ($fromFamilyId, $toFamilyId, $con): int {
+        return TransactionConflict::retry($con, function () use ($fromFamilyId, $toFamilyId, $con): int {
             // Family row before the pledge rows: the order a family merge and
             // family delete lock, so this write waits instead of deadlocking.
             PersonDeletionService::lockFamily($toFamilyId, $con);
@@ -133,7 +134,7 @@ final class GivingAttributionService
     {
         $con = $this->connection();
 
-        return $con->transaction(function () use ($person, $oldFamilyId, $newFamilyId, $con): int {
+        return TransactionConflict::retry($con, function () use ($person, $oldFamilyId, $newFamilyId, $con): int {
             if (PledgeWriter::lockDonor((int) $person->getId(), $con, $this->actorPersonId) !== $newFamilyId || $newFamilyId === $oldFamilyId) {
                 throw new \UnexpectedValueException(gettext('This person just moved to another family. Try again.'));
             }
