@@ -27,7 +27,8 @@ describe("Staff follow up with a large congregation from the attendance report",
         cy.window().then(async (win) => {
             const form = new win.FormData();
             form.append("csvFile", new win.Blob([csv], { type: "text/csv" }), "households.csv");
-            const uploadRes = await win.fetch("/admin/api/import/csv/upload", {
+            const root = win.CRM?.root || "";
+            const uploadRes = await win.fetch(`${root}/admin/api/import/csv/upload`, {
                 method: "POST",
                 body: form,
             });
