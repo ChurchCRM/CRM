@@ -403,7 +403,8 @@ class FamilyService
 
     /**
      * Make a person who belongs to no family the only member of a new family. The family takes
-     * the person's last name, address and home phone, and those fields move off the person.
+     * the person's last name, address and home phone, and those fields move off the person; what
+     * the person hid of them the family hides.
      *
      * @throws \InvalidArgumentException when the person already belongs to a family
      */
@@ -423,9 +424,12 @@ class FamilyService
                 throw new \InvalidArgumentException(gettext('Already in a family'));
             }
             $person->reload(false, $connection);
+            $hidden = DirectoryListingService::hiddenNow($person, $connection);
 
             $family = new Family();
             $family
+                ->setDirectoryHideAddress($hidden['address'])
+                ->setDirectoryHideHomePhone($hidden['homePhone'])
                 ->setName($person->getLastName())
                 ->setAddress1($person->getAddress1())
                 ->setAddress2($person->getAddress2())
@@ -571,6 +575,7 @@ class FamilyService
                 ->setEditedBy($editor->getId());
         }
 
+        $previousEnvelope = $isNew ? 0 : (int) ($family->getEnvelope() ?? 0);
         $family
             ->setName($fields['name'])
             ->setAddress1($fields['address1'])
@@ -588,22 +593,76 @@ class FamilyService
             ->setSecondIsMailing($fields['secondIsMailing'])
             ->setHomePhone($fields['homePhone'])
             ->setSendNewsletter($fields['sendNewsletter'] ? 'TRUE' : 'FALSE')
-            ->setEnvelope($editor->isFinanceEnabled() ? (int) $fields['envelope'] : ($family->getEnvelope() ?? 0))
+            ->setEnvelope(EnvelopeService::familyEnvelopeForEditor(
+                $editor->isFinanceEnabled(),
+                (int) $fields['envelope'],
+                $isNew ? 0 : (int) ($family->getEnvelope() ?? 0),
+            ))
             ->setWeddingdate($fields['weddingDate'])
             ->setLatitude($fields['latitude'])
             ->setLongitude($fields['longitude'])
             ->setExternalId($fields['externalId'] !== '' ? $fields['externalId'] : null);
 
-        // save() clears the modified-column flags.
+        $envelope = (int) $family->getEnvelope();
+        $lockEnvelope = $editor->isFinanceEnabled()
+            && EnvelopeService::personEnvelopesEnabled()
+            && $envelope > 0
+            && $envelope !== $previousEnvelope;
+        // save() clears the modified-column flags, so read them first.
         $addressChanged = $family->isColumnModified(FamilyTableMap::COL_FAM_ADDRESS1)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_ADDRESS2)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_CITY)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_STATE)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_ZIP)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_COUNTRY);
-
-        $family->save();
-        $family->reload();
+        if ($lockEnvelope) {
+            $connection = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+            $turnedOff = Propel::disableInstancePooling();
+            $connection->beginTransaction();
+            try {
+                EnvelopeService::lockEnvelopeSettings($connection);
+                if (EnvelopeService::personEnvelopesEnabled()) {
+                    EnvelopeService::guardFamily($isNew ? 0 : (int) $family->getId(), $envelope, $connection);
+                }
+                $family->save($connection);
+                $connection->commit();
+                $family->reload(false, $connection);
+            } catch (\Throwable $e) {
+                if ($connection->inTransaction()) {
+                    $connection->rollBack();
+                }
+                throw $e;
+            } finally {
+                if ($turnedOff) {
+                    Propel::enableInstancePooling();
+                }
+            }
+        } elseif ($editor->isFinanceEnabled() && $envelope !== $previousEnvelope) {
+            $connection = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+            $turnedOff = Propel::disableInstancePooling();
+            $connection->beginTransaction();
+            try {
+                EnvelopeService::lockEnvelopeSettings($connection);
+                if (EnvelopeService::personEnvelopesEnabled() && $envelope > 0) {
+                    EnvelopeService::guardFamily($isNew ? 0 : (int) $family->getId(), $envelope, $connection);
+                }
+                $family->save($connection);
+                $connection->commit();
+                $family->reload(false, $connection);
+            } catch (\Throwable $e) {
+                if ($connection->inTransaction()) {
+                    $connection->rollBack();
+                }
+                throw $e;
+            } finally {
+                if ($turnedOff) {
+                    Propel::enableInstancePooling();
+                }
+            }
+        } else {
+            $family->save();
+            $family->reload();
+        }
 
         if ($addressChanged && empty($family->getLatitude())) {
             $this->autoGeocodeFamily($family);

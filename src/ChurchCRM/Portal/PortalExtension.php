@@ -250,7 +250,7 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
         if (!$this->isMemberSession()) {
             return null;
         }
-        // The template builds each link with url(), so only a page of this install gets "Show me".
+        // The template builds each link with url(), so Next and Back only open a page of this install.
         $root = SystemURLs::getRootPath();
         $steps = array_map(
             static fn (array $step): array => $step + ['path' => str_starts_with($step['url'], $root . '/') ? substr($step['url'], strlen($root)) : ''],

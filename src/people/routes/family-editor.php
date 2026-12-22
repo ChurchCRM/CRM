@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\DashboardLandingService;
+use ChurchCRM\Service\EnvelopeService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\GradeService;
@@ -108,6 +109,8 @@ function familyEditorPostedForm(array $body, ?Family $family): array
 
         return is_numeric(trim((string) $body[$key])) ? InputUtils::filterFloat((string) $body[$key]) : null;
     };
+    // The country lists are filled by script; a select it never filled posts nothing.
+    $country = static fn (string $key, ?string $stored): string => array_key_exists($key, $body) || $family === null ? $text($key) : ($stored ?? '');
 
     $form = [
         'name' => $text('Name'),
@@ -117,13 +120,13 @@ function familyEditorPostedForm(array $body, ?Family $family): array
         'city' => $text('City'),
         'state' => $text(($body['stateType'] ?? '') === 'dropDown' ? 'State' : 'StateTextbox'),
         'zip' => $uppercaseZip ? strtoupper($text('Zip')) : $text('Zip'),
-        'country' => $text('Country'),
+        'country' => $country('Country', $family?->getCountry()),
         'secondAddress1' => $street('SecondAddress1'),
         'secondAddress2' => $street('SecondAddress2'),
         'secondCity' => $text('SecondCity'),
         'secondState' => $text(($body['secondStateType'] ?? '') === 'dropDown' ? 'SecondState' : 'SecondStateTextbox'),
         'secondZip' => $uppercaseZip ? strtoupper($text('SecondZip')) : $text('SecondZip'),
-        'secondCountry' => $text('SecondCountry'),
+        'secondCountry' => $country('SecondCountry', $family?->getSecondCountry()),
         'secondIsMailing' => isset($body['SecondIsMailing']),
         'homePhone' => $text('HomePhone'),
         'noFormatHomePhone' => isset($body['NoFormat_HomePhone']),
@@ -193,6 +196,11 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         }
 
         $form = familyEditorPostedForm($body, $family);
+        $form['envelope'] = EnvelopeService::familyEnvelopeForEditor(
+            $user->isFinanceEnabled(),
+            (int) $form['envelope'],
+            (int) ($family?->getEnvelope() ?? 0),
+        );
         $members = [];
         for ($row = 1; $row <= $rowCount; $row++) {
             $birthYear = trim((string) ($body['BirthYear' . $row] ?? ''));
@@ -227,6 +235,18 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         }
 
         $errors = $familyService->validateRecord($isNew, $form, $members);
+
+        if ($user->isFinanceEnabled() && EnvelopeService::personEnvelopesEnabled()) {
+            $envelope = (int) $form['envelope'];
+            $current = (int) ($family?->getEnvelope() ?? 0);
+            if ($envelope > 0 && $envelope !== $current) {
+                $familyKey = $isNew ? 0 : $familyId;
+                $conflict = EnvelopeService::crossConflicts([], [$familyKey => $envelope])['families'][$familyKey] ?? null;
+                if ($conflict !== null) {
+                    $errors['envelope'] = $conflict;
+                }
+            }
+        }
 
         if ($form['weddingDate'] !== '') {
             $weddingDate = DateTimeUtils::parseAndValidate($form['weddingDate'], 'past');
@@ -306,6 +326,9 @@ function familyEditor(Request $request, Response $response, array $args): Respon
 
     $visibleCustomFields = [];
     foreach ($customFields as $customField) {
+        if (!CustomFieldService::isValidColumnName($customField->getField())) {
+            continue;
+        }
         if ($customFieldService->canView((int) $customField->getFieldSecurity())) {
             $visibleCustomFields[] = $customField;
         }
@@ -340,6 +363,7 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         'hasErrors' => $isPost,
         'customFields' => $visibleCustomFields,
         'hasCustomFields' => count($customFields) > 0,
+        'skippedCustomFields' => $customFieldService->skippedFamilyFields(true),
         'customValues' => $customValues,
         'firstPass' => !$isPost,
         'familyRoles' => $familyRoles,

@@ -95,7 +95,10 @@ describe("People import reports values it could not use", () => {
                 expect(Number(person.Envelope || 0), "David envelope not coerced from 7B").to.eq(0);
             });
             cy.makePrivateAdminAPICall("GET", `/api/person/${ids.Clara}`, null, 200).then(({ body: person }) => {
-                expect(Number(person.Envelope)).to.eq(101);
+                expect(Number(person.Envelope || 0), "new household envelope stays off the person").to.eq(0);
+                cy.makePrivateAdminAPICall("GET", `/api/family/${person.FamId}`, null, 200).then(({ body: family }) => {
+                    expect(Number(family.Envelope)).to.eq(101);
+                });
             });
         });
 
@@ -113,6 +116,58 @@ describe("People import reports values it could not use", () => {
                 ["3", "Tithe Start Date", "soon"],
                 ["5", "Envelope", "8388608"],
             ].sort());
+        });
+    });
+
+    it("keeps a repeated household envelope on the family and leaves the person unset", () => {
+        const csv = [
+            "FamilyID,FirstName,LastName,Envelope",
+            `7102,Cara,${lastName},301`,
+            `7102,Drew,${lastName},301`,
+        ].join("\n");
+
+        visitPeopleImport();
+        attach(csv, "repeated-envelope.csv");
+        cy.get("#execute-import").click();
+        cy.get("#summary-card").should("be.visible");
+        cy.get("#summary-unused-values").should("not.be.visible");
+        cy.request("GET", `/api/search/${lastName}`).then(({ body }) => {
+            const persons = body.find((group) => group.text.startsWith("Persons"));
+            const drew = (persons?.children || []).find((child) => child.text.startsWith("Drew "));
+            const personId = drew.uri.match(/\/people\/view\/(\d+)/)[1];
+            cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).then(({ body: person }) => {
+                expect(Number(person.Envelope || 0)).to.eq(0);
+                cy.makePrivateAdminAPICall("GET", `/api/family/${person.FamId}`, null, 200).then(({ body: family }) => {
+                    expect(Number(family.Envelope)).to.eq(301);
+                });
+            });
+        });
+    });
+
+    it("reports a later household envelope that differs from the family number", () => {
+        const csv = [
+            "FamilyID,FirstName,LastName,Envelope",
+            `7101,Ann,${lastName},201`,
+            `7101,Ben,${lastName},202`,
+        ].join("\n");
+
+        visitPeopleImport();
+        attach(csv, "different-envelope.csv");
+        cy.get("#execute-import").click();
+        cy.get("#summary-unused-values").should("be.visible");
+        unusedRows("#summary-unused-values").then((rows) => {
+            expect(rows.map(([, , field, value]) => [field, value])).to.deep.eq([["Envelope", "202"]]);
+        });
+        cy.request("GET", `/api/search/${lastName}`).then(({ body }) => {
+            const persons = body.find((group) => group.text.startsWith("Persons"));
+            const ben = (persons?.children || []).find((child) => child.text.startsWith("Ben "));
+            const personId = ben.uri.match(/\/people\/view\/(\d+)/)[1];
+            cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).then(({ body: person }) => {
+                expect(Number(person.Envelope || 0)).to.eq(0);
+                cy.makePrivateAdminAPICall("GET", `/api/family/${person.FamId}`, null, 200).then(({ body: family }) => {
+                    expect(Number(family.Envelope)).to.eq(201);
+                });
+            });
         });
     });
 
