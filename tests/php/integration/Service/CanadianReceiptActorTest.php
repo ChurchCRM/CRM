@@ -16,6 +16,7 @@ use ChurchCRM\Service\CanadianDonationReceiptService;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\PersonMergeService;
 use ChurchCRM\Utils\SQLUtils;
+use ChurchCRM\Utils\TransactionConflict;
 use Propel\Runtime\Connection\ConnectionFactory;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
@@ -166,7 +167,9 @@ try {
     Assert::exception(static fn () => CanadianDonationReceiptService::reconcileYear(2021, ''), UnexpectedValueException::class, '%A%no longer exists%A%');
     Assert::same(0, $named(27));
 
-    // A receipt write in flight holds its actor: the deletion waits, then sees the write despite its earlier snapshot.
+    // A receipt write in flight holds its actor, and a caller read before the deletion waited on it:
+    // the guard never misses the write. MariaDB 10.x and MySQL return it; MariaDB 11.6.2+ (snapshot
+    // isolation) ends the caller's transaction as a conflict instead.
     $signIn(28);
     $second->beginTransaction();
     $second->query('SELECT COUNT(*) FROM canadian_receipt_event_cdre')->fetchColumn();
@@ -175,10 +178,11 @@ try {
     $counter = PersonQuery::create()->findPk(28, $second);
     Assert::exception(static fn () => PersonDeletionService::assertCanDelete($counter, $second), Throwable::class);
     $first->commit();
-    Assert::exception(
-        static fn () => PersonDeletionService::assertCanDelete($counter, $second),
-        PersonDeletionBlockedException::class,
-        '%A%financial history%A%'
+    $refusal = Assert::exception(static fn () => PersonDeletionService::assertCanDelete($counter, $second), Throwable::class);
+    Assert::true(
+        TransactionConflict::is($refusal)
+        || ($refusal instanceof PersonDeletionBlockedException && str_contains($refusal->getMessage(), 'financial history')),
+        $refusal->getMessage()
     );
     $second->rollBack();
     Assert::true($exists(28));

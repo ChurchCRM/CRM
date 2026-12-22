@@ -10,6 +10,8 @@ use ChurchCRM\Exceptions\PersonMergeBlockedException;
 use ChurchCRM\dto\PledgeGroupInput;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Plugin\Hook\HookManager;
+use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\GivingAttributionService;
@@ -333,6 +335,78 @@ try {
     Assert::same([33, 40], array_map(static fn ($member): int => (int) $member->getId(), iterator_to_array(PersonDeletionService::lockFamilyMembers(32, [33, 40], [35], $first), false)));
     Assert::exception(static fn () => PersonDeletionService::lockFamilyMembers(32, [33], [35], $first), UnexpectedValueException::class, "This family's members just changed. Try again.");
     $first->rollBack();
+
+    // A write that loses a deadlock starts over and records once. Another process, made the heavier
+    // transaction by its inserts, holds the acting person; once this write holds family 30 and waits
+    // on that person, it asks for family 30, so the database ends this write as the deadlock victim.
+    $first->exec('SET SESSION innodb_lock_wait_timeout = 30');
+    $db->exec('CREATE TABLE deadlock_weight (id INT AUTO_INCREMENT PRIMARY KEY, v INT)');
+    $db->exec("INSERT INTO donationfund_fun (fun_ID, fun_Active, fun_Name, fun_Order) VALUES (2, 'true', 'Missions', 2)");
+    $deadlocked = static function (int $actorId, Closure $request) use ($dsn, $schema, $user, $password): mixed {
+        $holder = <<<'PHP'
+            [$dsn, $user, $password, $actorId] = json_decode($argv[1], true);
+            $pdo = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            $pdo->beginTransaction();
+            $pdo->exec('INSERT INTO deadlock_weight (v) VALUES ' . implode(', ', array_fill(0, 500, '(1)')));
+            $pdo->query("SELECT per_ID FROM person_per WHERE per_ID = $actorId FOR UPDATE")->fetchAll();
+            echo "locked\n";
+            $deadline = microtime(true) + 30;
+            do {
+                usleep(200000);
+                if (microtime(true) > $deadline) {
+                    exit(2);
+                }
+            } while ((int) $pdo->query("SELECT COUNT(*) FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT'")->fetchColumn() === 0);
+            try {
+                $pdo->query('SELECT fam_ID FROM family_fam WHERE fam_ID = 30 FOR UPDATE')->fetchAll();
+            } catch (PDOException $e) {
+                exit(3);
+            }
+            $pdo->commit();
+            PHP;
+        $process = proc_open([PHP_BINARY, '-r', $holder, '--', json_encode([$dsn . ';dbname=' . $schema, $user, $password, $actorId])], [1 => ['pipe', 'w']], $pipes);
+        Assert::same("locked\n", fgets($pipes[1]));
+        try {
+            return $request();
+        } finally {
+            fclose($pipes[1]);
+            Assert::same(0, proc_close($process), 'The write was the deadlock victim');
+        }
+    };
+    $fired = [];
+    $hooks = [];
+    foreach ([Hooks::GIFT_RECORDED, Hooks::DONATION_RECEIVED] as $hook) {
+        $hooks[$hook] = static function () use (&$fired, $hook): void {
+            $fired[] = $hook;
+        };
+        HookManager::addAction($hook, $hooks[$hook]);
+    }
+    $group = static fn (string $key): array => $db->query("SELECT plg_fundID, plg_amount, plg_FamID FROM pledge_plg WHERE plg_GroupKey = '$key' ORDER BY plg_fundID")->fetchAll(PDO::FETCH_NUM);
+    $logged = static fn (string $action, int $actorId): int => (int) $db->query("SELECT COUNT(*) FROM finance_audit_faud WHERE faud_Action = '$action' AND faud_ActorPerId = $actorId")->fetchColumn();
+    $rowsBefore = $count('1 = 1');
+    $createdBefore = $logged('payment.create', 22);
+    $updatedBefore = $logged('payment.update', 1);
+
+    $restarted = $deadlocked(22, static fn () => (new PledgeWriter(22))->create($gift()));
+    Assert::equal([[1, '10.00', 30]], $group($restarted));
+    Assert::same($rowsBefore + 1, $count('1 = 1'));
+    Assert::same($createdBefore + 1, $logged('payment.create', 22));
+    Assert::same([Hooks::DONATION_RECEIVED, Hooks::GIFT_RECORDED], $fired);
+
+    // The signed-in administrator (person 1) edits the payment: 15 to the General Fund, 5 to a new fund.
+    $fired = [];
+    $edit = (object) [
+        'type' => 'Payment', 'FamilyID' => 30, 'Date' => date('Y-m-d'), 'FYID' => 29, 'iMethod' => 'CASH',
+        'FundSplit' => json_encode([['FundID' => 1, 'Amount' => 15], ['FundID' => 2, 'Amount' => 5]]),
+    ];
+    $deadlocked(1, static fn () => (new FinancialService())->updatePledgeOrPayment($edit, $restarted));
+    Assert::equal([[1, '15.00', 30], [2, '5.00', 30]], $group($restarted));
+    Assert::same($rowsBefore + 2, $count('1 = 1'));
+    Assert::same($updatedBefore + 1, $logged('payment.update', 1));
+    Assert::same([Hooks::DONATION_RECEIVED], $fired);
+    foreach ($hooks as $hook => $callback) {
+        HookManager::removeAction($hook, $callback);
+    }
 } finally {
     // An open transaction would hold the tables and stall the drop.
     $first?->forceRollBack();
