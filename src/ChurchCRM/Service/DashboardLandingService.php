@@ -84,7 +84,6 @@ class DashboardLandingService
     /** Send the signed-in user to the dashboard they chose. */
     public static function redirect(?User $user = null): never
     {
-        $user ??= AuthenticationManager::isUserAuthenticated() ? AuthenticationManager::getCurrentUser() : null;
-        RedirectUtils::redirect($user ? self::signInPathFor($user) : self::DEFAULT_PATH);
+        RedirectUtils::redirect($user ? self::pathFor($user) : self::currentPath());
     }
 }

@@ -93,7 +93,7 @@ function sessionLanding(Request $request, Response $response): Response
     }
     if (AuthenticationManager::validateUserSessionIsActive(false)) {
         return $response
-            ->withHeader('Location', SystemURLs::getRootPath() . DashboardLandingService::signInPathFor(AuthenticationManager::getCurrentUser()))
+            ->withHeader('Location', DashboardLandingService::urlFor(AuthenticationManager::getCurrentUser()))
             ->withStatus(302);
     }
 

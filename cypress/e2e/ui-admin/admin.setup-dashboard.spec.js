@@ -136,7 +136,10 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
     it("lists the next steps once the church is set up, and finishes setup for good", () => {
         cy.freshAdminFormLogin();
         cy.location("pathname").should("match", SETUP);
+        cy.visit("/dashboard");
+        cy.location("pathname").should("match", STANDARD);
 
+        cy.visit("/admin/setup");
         cy.get("#finishSetup").click();
         cy.get(".bootbox .btn-primary").click();
         cy.location("pathname").should("match", STANDARD);
