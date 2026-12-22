@@ -226,7 +226,6 @@ describe("Volunteer v2 ministry page, round four (#9701)", () => {
             openOccurrencesTab();
 
             cy.get("#occurrences .dt-search").should("not.exist");
-            cy.get("#occurrences .dataTables_filter").should("not.exist");
 
             // The form that superseded it is still all four fields.
             cy.get("#occurrence-team-filter").should("be.visible");

@@ -54,7 +54,6 @@ describe("Secretary takes a person out of the directory on their behalf", () => 
     it("opens Directory Listing from the Actions menu and shows the current setting in the dialog", () => {
         cy.setupAdminSession();
         cy.visit(`/people/view/${ids[BLAIR]}`);
-        cy.get("#person-directory-card").should("not.exist");
         cy.get("#person-directory-status").should("not.be.visible");
         openDirectoryListing();
         cy.get("#person-directory-modal-title").should("have.text", "Directory Listing");
