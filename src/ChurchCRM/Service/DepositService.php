@@ -41,6 +41,7 @@ class DepositService {
         'Check No',
         'Comment',
         'Fiscal Year',
+        'Transfer Reference',
     ];
     /**
      * @return \stdClass[]
@@ -77,6 +78,7 @@ class DepositService {
             $values->fun_Name = $donationFund ? $donationFund->getName() : '';
             $values->plg_depID = $pledge->getDepId();
             $values->plg_CheckNo = $pledge->getCheckNo();
+            $values->plg_TransferReference = $pledge->getTransferReference();
             $values->plg_Problem = $pledge->getProblem();
             $values->plg_scanString = $pledge->getScanString();
             $values->plg_aut_ID = $pledge->getAutId();
@@ -408,6 +410,7 @@ class DepositService {
                 'fiscalYear' => $pledge->getFyId()
                     ? FinancialService::formatFiscalYear((int) $pledge->getFyId())
                     : '',
+                'transferReference' => (string) $pledge->getTransferReference(),
             ];
         }
 

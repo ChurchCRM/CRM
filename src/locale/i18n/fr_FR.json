@@ -216,6 +216,9 @@
   "Check Payment": "Chèque",
   "Cash": "Espèces",
   "Bank Draft": "Prélèvement",
+  "Bank Transfer": "Virement",
+  "Transfer Reference": "Référence du virement",
+  "Check Number / Transfer Reference": "Numéro de chèque / Référence du virement",
   "Other Settings": "Autres réglages",
   "Only Payments with Pledges": "Uniquement les paiements liés à une promesse de don",
   "All Payments": "Tous les paiements",
@@ -6335,6 +6338,7 @@
     "one": "({{count}} versement)",
     "other": "({{count}} versements)"
   },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Un paiement par virement se trouve dans un dépôt qui n'est pas encore fermé. Fermez le dépôt une fois le paiement compensé.",
   "A credit card or bank draft payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Un paiement par carte de crédit ou par traite bancaire se trouve dans un dépôt qui n'est pas encore fermé. Fermez le dépôt une fois le paiement compensé.",
   "A payment has a non-deductible amount. Canadian receipts here support gifts with no advantage only.": "Un paiement comporte un montant non déductible. Les reçus canadiens ici ne prennent en charge que les dons sans avantage.",
   "A payment has an invalid monetary amount.": "Un paiement comporte un montant monétaire invalide.",
