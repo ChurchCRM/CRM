@@ -162,6 +162,7 @@ describe("Import people and their groups", () => {
         cy.get("#preview-ambiguous-people-help").should("be.visible");
         cy.get("#preview-new-namesake-help").should("be.visible");
 
+        cy.get("#edit-import-mapping").click();
         cy.get("#restart-import").click();
         upload([
             "FirstName,LastName,ExternalPersonID,Group",
@@ -174,6 +175,7 @@ describe("Import people and their groups", () => {
         cy.get("#preview-ambiguous-people-help").should("be.visible");
         cy.get("#preview-new-namesake-help").should("be.visible");
 
+        cy.get("#edit-import-mapping").click();
         cy.get("#restart-import").click();
         upload(["FirstName,LastName,ExternalPersonID,Group", `Retry,${lastName},,`].join("\n"));
         preview();
