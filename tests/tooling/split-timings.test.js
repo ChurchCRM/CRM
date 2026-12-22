@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { check, jobArea, parseRunFinished, runLogs, update } = require('../../scripts/ci/split-timings');
+const { check, jobArea, parseRunFinished, runLogs, shardReport, update } = require('../../scripts/ci/split-timings');
 
 function repoWith(specs, durations) {
     const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'split-timings-'));
@@ -134,4 +134,20 @@ test('runLogs reads each passing job log while its own run is still in progress'
 test('runLogs fails on an HTTP error instead of saving partial timings', async () => {
     const fetchImpl = async () => ({ ok: false, status: 403 });
     await assert.rejects(runLogs('42', { repo: 'o/r', token: 't', fetchImpl }), /HTTP 403/);
+});
+
+test('shardReport lists shards slowest first and warns past 80% of the timeout', () => {
+    const job = (name, minutes, conclusion = 'success') => ({
+        name,
+        conclusion,
+        started_at: '2026-12-22T05:00:00Z',
+        completed_at: new Date(Date.parse('2026-12-22T05:00:00Z') + minutes * 60000).toISOString(),
+    });
+    const jobs = [job('cypress / API / root / PHP 8.4 / shard 0 / Cypress', 25), job('PHP 8.5 / root / admin-ui-shard-1', 45.3, 'cancelled'), job('build', 6)];
+    const { markdown, warn } = shardReport(jobs);
+    const rows = markdown.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| Shard') && !line.startsWith('| ---'));
+    assert.deepEqual(rows, ['| PHP 8.5 / root / admin-ui-shard-1 | cancelled | 45.3 | 101% |', '| cypress / API / root / PHP 8.4 / shard 0 / Cypress | success | 25.0 | 56% |']);
+    assert.match(warn, /admin-ui-shard-1 took 45\.3 of the 45-minute/);
+    assert.equal(shardReport([job('cypress / API / root / PHP 8.4 / shard 0 / Cypress', 30)]).warn, null);
+    assert.deepEqual(shardReport([job('build', 6), { name: 'shard 9', started_at: '2026-12-22T05:00:00Z', completed_at: null }]), { markdown: '', warn: null });
 });

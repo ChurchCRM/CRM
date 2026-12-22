@@ -417,6 +417,14 @@ jobs:
     - name: Test overview
       uses: ./.github/actions/test-run-summary
 
+    - name: Cypress shard durations
+      if: always()
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ github.run_id }}
+      run: node scripts/ci/split-timings.js shard-report "$RUN_ID"
+
     - name: Check required test groups
       if: always()
       env:
