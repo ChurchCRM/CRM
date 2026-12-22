@@ -21,8 +21,8 @@
  *       quick CI starts a fresh cache line from it on the next master run.
  *
  *   node scripts/ci/split-timings.js shard-report RUN_ID
- *       Lists the run's Cypress shard durations against the 45-minute shard timeout in the
- *       step summary, and warns when the slowest passes 80% of it.
+ *       Lists the run's Cypress shard durations against the 60-minute shard timeout in the
+ *       step summary, and warns when the slowest passes 36 minutes.
  */
 
 const fs = require('fs');
@@ -165,11 +165,12 @@ function jobArea(name) {
     return JOB_AREAS.find(([label]) => name.includes(label))?.[1] ?? null;
 }
 
-const SHARD_CAP_MINUTES = 45;
-const SHARD_WARN_SHARE = 0.8;
+// The cap is a hang guard. A balanced shard runs about 30 minutes; warn well before the cap.
+const SHARD_CAP_MINUTES = 60;
+const SHARD_WARN_MINUTES = 36;
 
 // Markdown table of the Cypress shard jobs of a run, slowest first, against the
-// shard timeout. warn is set when the slowest shard passes 80% of the cap.
+// shard timeout. warn is set when the slowest shard passes SHARD_WARN_MINUTES.
 function shardReport(jobs, cap = SHARD_CAP_MINUTES) {
     const shards = jobs
         .filter(({ name, started_at: start, completed_at: end }) => /shard/i.test(name) && start && end)
@@ -187,8 +188,8 @@ function shardReport(jobs, cap = SHARD_CAP_MINUTES) {
     );
     const slowest = shards[0];
     const warn =
-        slowest.minutes > cap * SHARD_WARN_SHARE
-            ? `${slowest.name} took ${slowest.minutes.toFixed(1)} of the ${cap}-minute shard timeout. Rebalance or add a shard before a slow night kills a run.`
+        slowest.minutes > SHARD_WARN_MINUTES
+            ? `${slowest.name} took ${slowest.minutes.toFixed(1)} minutes (target 30, timeout ${cap}). Rebalance or add a shard before a slow night kills a run.`
             : null;
     const markdown = [
         `### Cypress shard durations (timeout ${cap} min)`,

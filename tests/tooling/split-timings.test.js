@@ -136,7 +136,7 @@ test('runLogs fails on an HTTP error instead of saving partial timings', async (
     await assert.rejects(runLogs('42', { repo: 'o/r', token: 't', fetchImpl }), /HTTP 403/);
 });
 
-test('shardReport lists shards slowest first and warns past 80% of the timeout', () => {
+test('shardReport lists shards slowest first and warns past 36 minutes', () => {
     const job = (name, minutes, conclusion = 'success') => ({
         name,
         conclusion,
@@ -146,8 +146,8 @@ test('shardReport lists shards slowest first and warns past 80% of the timeout',
     const jobs = [job('cypress / API / root / PHP 8.4 / shard 0 / Cypress', 25), job('PHP 8.5 / root / admin-ui-shard-1', 45.3, 'cancelled'), job('build', 6)];
     const { markdown, warn } = shardReport(jobs);
     const rows = markdown.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| Shard') && !line.startsWith('| ---'));
-    assert.deepEqual(rows, ['| PHP 8.5 / root / admin-ui-shard-1 | cancelled | 45.3 | 101% |', '| cypress / API / root / PHP 8.4 / shard 0 / Cypress | success | 25.0 | 56% |']);
-    assert.match(warn, /admin-ui-shard-1 took 45\.3 of the 45-minute/);
+    assert.deepEqual(rows, ['| PHP 8.5 / root / admin-ui-shard-1 | cancelled | 45.3 | 76% |', '| cypress / API / root / PHP 8.4 / shard 0 / Cypress | success | 25.0 | 42% |']);
+    assert.match(warn, /admin-ui-shard-1 took 45\.3 minutes \(target 30, timeout 60\)/);
     assert.equal(shardReport([job('cypress / API / root / PHP 8.4 / shard 0 / Cypress', 30)]).warn, null);
     assert.deepEqual(shardReport([job('build', 6), { name: 'shard 9', started_at: '2026-12-22T05:00:00Z', completed_at: null }]), { markdown: '', warn: null });
 });
