@@ -1,0 +1,20 @@
+{
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": [
+    "src/people/views/report.php:113"
+  ],
+  "Coming from ChurchInfo 1.2.14 or newer?": [
+    "src/admin/views/setup.php:129"
+  ],
+  "Only Below Threshold": [
+    "src/ChurchCRM/Service/PeopleReportService.php:103"
+  ],
+  "The buildings and rooms your church uses, added once and picked for events.": [
+    "src/ChurchCRM/Service/FirstWalkService.php:106"
+  ],
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": [
+    "src/Include/partials/first-walk.php:60"
+  ],
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": [
+    "src/Include/partials/first-walk.php:66"
+  ]
+}

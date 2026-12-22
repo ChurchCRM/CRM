@@ -1,4 +1,4 @@
-import { confirmAction } from "./common/confirm-action";
+import { confirmAction, promptAction } from "./common/confirm-action";
 
 /**
  * Deposit editor (/finance/deposit/{id}).
@@ -261,6 +261,33 @@ import { confirmAction } from "./common/confirm-action";
         });
     });
 
+    $("#reopenDeposit").on("click", () => {
+      promptAction(
+        i18next.t("Reopen Deposit"),
+        (value) => {
+          const reason = value.trim();
+          if (!reason) {
+            window.CRM.notify(i18next.t("Enter a reason for reopening this deposit."), {
+              type: "warning",
+              delay: 5000,
+            });
+            return;
+          }
+          window.CRM.APIRequest({
+            method: "POST",
+            path: `deposits/${config.depositId}/reopen`,
+            headers: { "X-CSRF-Token": config.csrfToken },
+            data: JSON.stringify({ reason }),
+          }).done(() => window.location.reload());
+        },
+        {
+          inputType: "textarea",
+          message: i18next.t("Enter a reason for reopening this deposit."),
+          confirmLabel: i18next.t("Reopen Deposit"),
+        },
+      );
+    });
+
     $("#DepositSlipEditor").on("submit", (event) => {
       event.preventDefault();
       const date = $("#DepositDate").val();
@@ -281,8 +308,9 @@ import { confirmAction } from "./common/confirm-action";
         data: JSON.stringify({
           depositDate: date,
           depositComment: $("#Comment").val(),
-          depositClosed: $("#Closed").is(":checked"),
           depositType: config.depositType,
+          // Status goes out only to close an open deposit, so a reopen saved meanwhile stands.
+          ...($("#Closed").is(":checked:enabled") ? { depositClosed: true } : {}),
         }),
         dataType: "json",
         contentType: "application/json; charset=utf-8",

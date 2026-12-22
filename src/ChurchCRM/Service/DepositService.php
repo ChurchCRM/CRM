@@ -88,7 +88,7 @@ class DepositService {
         }
         return $payments;
     }
-    public function setDeposit(string $depositType, string $depositComment, string $depositDate, $iDepositSlipID = null, $depositClosed = false): void
+    public function setDeposit(string $depositType, string $depositComment, string $depositDate, $iDepositSlipID = null, ?bool $depositClosed = false): void
     {
         AuthService::requireUserGroupMembership('bFinance');
         if ($iDepositSlipID) {
@@ -96,6 +96,10 @@ class DepositService {
             // setDate() would accept "tomorrow" or a locale date and store a different day.
             if (DateTimeUtils::parseIsoDate($depositDate) === '') {
                 throw new \InvalidArgumentException(gettext('Invalid deposit date.'));
+            }
+            // Reopening has its own action that records a reason (reopenDeposit).
+            if ($depositClosed === false && $deposit->getClosed()) {
+                throw new \DomainException(gettext('This deposit is closed. Reopen it with a reason before changing its status.'));
             }
             $connection = Propel::getWriteConnection(DepositTableMap::DATABASE_NAME);
             $closing = $connection->transaction(function () use ($deposit, $iDepositSlipID, $depositType, $depositDate, $depositComment, $depositClosed, $connection): bool {
@@ -109,9 +113,15 @@ class DepositService {
                     ->setType($depositType)
                     ->setDate($depositDate)
                     ->setComment($depositComment)
-                    ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
-                    ->setClosed(intval($depositClosed));
+                    ->setEnteredby(AuthenticationManager::getCurrentUser()->getId());
+                // A null status leaves the column out of the write, so a reopen saved meanwhile stands.
+                if ($depositClosed !== null) {
+                    $deposit->setClosed(intval($depositClosed));
+                }
                 $deposit->save($connection);
+                if ($closing) {
+                    (new FinanceAuditService())->record('deposit.close', FinanceAuditService::ENTITY_DEPOSIT, (string) $iDepositSlipID, ['closed' => false], ['closed' => true], null, $connection);
+                }
 
                 return $closing;
             });
@@ -138,6 +148,35 @@ class DepositService {
             $iDepositSlipID = $deposit->getId();
         }
         FinanceSessionService::selectDeposit((int) $iDepositSlipID);
+    }
+
+    /**
+     * Reopen a closed deposit so its payments can be corrected, recording who, when and why.
+     *
+     * @throws \InvalidArgumentException when the reason is blank
+     * @throws \DomainException when the deposit is already open
+     */
+    public function reopenDeposit(int $depositId, string $reason): void
+    {
+        AuthService::requireUserGroupMembership('bFinance');
+        // A reason made only of Unicode spaces (NBSP, BOM) is blank too.
+        $reason = mb_trim(str_replace("\u{FEFF}", '', $reason));
+        if ($reason === '') {
+            throw new \InvalidArgumentException(gettext('Enter a reason for reopening this deposit.'));
+        }
+        $connection = Propel::getWriteConnection(DepositTableMap::DATABASE_NAME);
+        $connection->transaction(function () use ($depositId, $reason, $connection): void {
+            // Only the request that moves the row from closed to open records it.
+            $reopened = DepositQuery::create()
+                ->filterById($depositId)
+                ->filterByClosed(true)
+                ->update(['Closed' => false], $connection) === 1;
+            if (!$reopened) {
+                throw new \DomainException(gettext('This deposit is already open.'));
+            }
+            (new FinanceAuditService())->record('deposit.reopen', FinanceAuditService::ENTITY_DEPOSIT, (string) $depositId, ['closed' => true], ['closed' => false, 'reason' => $reason], null, $connection);
+        });
+        FinanceSessionService::selectDeposit($depositId);
     }
 
     public function getDepositTotal($id, $type = null)

@@ -63,7 +63,9 @@ use Propel\Runtime\Propel;
  * Everything attached to the duplicate moves to the winner inside one transaction, then the
  * emptied duplicate is removed through the normal person deletion, whose history guard runs
  * again and rolls the merge back if anything still points at the duplicate. The merge is
- * one-way; a note on the winner records who merged which record and what moved.
+ * one-way; a note on the winner records who merged which record and what moved. The winner
+ * keeps the more private directory choice of the two: hidden details and not being listed. A
+ * home phone or address it takes over that the duplicate's family hid stays hidden as the winner's own.
  */
 final class PersonMergeService
 {
@@ -269,6 +271,7 @@ final class PersonMergeService
             $this->moveAccount($winnerId, $duplicateId, $winnerUser, $duplicateUser, $con);
             $this->movePortal($winnerId, $duplicateId, $winnerUser !== null && $duplicateUser !== null, $con);
             $this->repointActors($winnerId, $duplicateId, $con);
+            (new FinanceAuditService())->repointActor($duplicateId, $winnerId, $actorId, $con);
 
             $this->writeAuditNote($winnerId, $duplicate, $plan['moves'], $duplicateUserName, $winnerUser !== null && $duplicateUser !== null, $actorId, $con);
 
@@ -665,6 +668,7 @@ final class PersonMergeService
      */
     private function mergeProfile(Person $winner, Person $duplicate, array $taken, bool $takeFamilyRole, int $actorId, ConnectionInterface $con): void
     {
+        $copied = [];
         foreach ($this->personFields() as $key => [, $columns]) {
             $duplicateValue = $this->fieldValue($duplicate, $columns);
             if ($duplicateValue === '') {
@@ -676,9 +680,28 @@ final class PersonMergeService
             foreach ($key === 'Address' ? [...$columns, ...self::ADDRESS_GEOCODE_COLUMNS] : $columns as $column) {
                 $winner->setByName($column, $duplicate->getByName($column));
             }
+            $copied[] = $key;
         }
         if ($takeFamilyRole && $this->hasFamilyRolePick($winner, $duplicate)) {
             $winner->setFmrId((int) $duplicate->getFmrId());
+        }
+        // The most private directory choice wins: a detail either record hid stays hidden, and
+        // either record being left out of the directories leaves the kept one out. Staff can list
+        // someone again in one step; a detail or a name published by mistake cannot be taken back.
+        foreach (['DirectoryOptOut', ...array_values(DirectoryListingService::PERSON_FIELDS)] as $column) {
+            if ((bool) $duplicate->getByName($column)) {
+                $winner->setByName($column, true);
+            }
+        }
+        // A home phone or address taken over from the duplicate that was its family's, hidden by that
+        // family's head, becomes the winner's own: it stays hidden as one.
+        $duplicateFamily = DirectoryListingService::storedFamilyRow((int) $duplicate->getFamId(), $con);
+        $copies = $duplicateFamily === null ? [] : DirectoryListingService::hiddenFamilyCopies(DirectoryListingService::contactRow($duplicate), $duplicateFamily);
+        if (in_array('HomePhone', $copied, true) && ($copies['homePhone'] ?? false)) {
+            $winner->setDirectoryHideHomePhone(true);
+        }
+        if (in_array('Address', $copied, true) && ($copies['address'] ?? false)) {
+            $winner->setDirectoryHideAddress(true);
         }
         $winner->setDateLastEdited(new \DateTimeImmutable())->setEditedBy($actorId);
         $winner->saveWithoutUpdateNote($con);

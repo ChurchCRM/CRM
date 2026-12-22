@@ -26,7 +26,7 @@ describe("CSV import and the sign-in email audit (§9)", () => {
     });
 
     after(() => {
-        cy.cleanupPeople(personIds);
+        cy.cleanupImportedPeople(personIds);
     });
 
     it("makes each imported address the address on record, with no email change audited", () => {

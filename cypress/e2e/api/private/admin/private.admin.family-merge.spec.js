@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { createHousehold, HEAD, setDirectoryChoice } from "../../../../support/directory-listing";
 import { saveFamilyEditor } from "../../../../support/family-editor";
 import { endPortalGrant } from "../../../../support/member-sign-in-fixtures";
 import { createPersonInEditor } from "../../../../support/person-editor";
@@ -275,6 +276,47 @@ describe("API — Family merge keeps an External Family ID of 0", () => {
                 }, 200);
             });
         readFamily(families.winner).its("ExternalId").should("equal", "0");
+    });
+});
+
+describe("API: Family merge keeps a family detail hidden from the directories when either family hid it", () => {
+    const suffix = Cypress._.random(1e5, 1e6);
+    const KEPT = `Keptdir${suffix}`;
+    const DUPLICATE = `Dupdir${suffix}`;
+    const families = {};
+    const ids = {};
+    // POST with nothing to change answers with the person's current directory choice.
+    const familyChoice = (personId) => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/directory`, {}, 200).its("body.directory.show");
+
+    before(() => {
+        createHousehold({ name: `${LAST_NAME}dir`, address1: "5 Kept Lane", city: "Springfield" }, [{ firstName: KEPT, lastName: `${LAST_NAME}dir`, roleId: HEAD }]).then(
+            (household) => {
+                families.winner = household.familyId;
+                Object.assign(ids, household.ids);
+            },
+        );
+        createHousehold({ name: `${LAST_NAME}dir`, homePhone: "(555) 010-7700" }, [{ firstName: DUPLICATE, lastName: `${LAST_NAME}dir`, roleId: HEAD }]).then(
+            (household) => {
+                families.duplicate = household.familyId;
+                Object.assign(ids, household.ids);
+            },
+        );
+        // The kept family hides its address, the duplicate its home phone.
+        cy.then(() => setDirectoryChoice(ids[KEPT], { show: { familyAddress: false } }));
+        cy.then(() => setDirectoryChoice(ids[DUPLICATE], { show: { familyHomePhone: false } }));
+    });
+
+    after(() => {
+        cy.then(() => cy.cleanupFamilies([families.winner, families.duplicate].filter(Boolean)));
+    });
+
+    it("hides the surviving family's address and home phone after the merge", () => {
+        familyChoice(ids[KEPT]).should("deep.include", { familyAddress: false, familyHomePhone: true });
+        previewMerge(families.winner, families.duplicate).then((plan) =>
+            cy.makePrivateAdminAPICall("POST", "/admin/api/family-merge", { winnerId: families.winner, duplicateId: families.duplicate, planHash: plan.planHash }, 200),
+        );
+        readFamily(families.winner).its("HomePhone").should("eq", "(555) 010-7700");
+        familyChoice(ids[KEPT]).should("deep.include", { familyAddress: false, familyHomePhone: false });
     });
 });
 

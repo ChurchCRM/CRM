@@ -14,6 +14,7 @@ use ChurchCRM\PhotoInterface;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\GivingAttributionService;
@@ -309,6 +310,10 @@ class Person extends BasePerson implements PhotoInterface
     {
         $this->hookDataSnapshot = null;
 
+        if ($this->isColumnModified(PersonTableMap::COL_PER_FAM_ID)) {
+            DirectoryListingService::keepCopiesHidden($this, $con);
+        }
+
         if (HookManager::hasAction(Hooks::PERSON_UPDATED)) {
             $row = PersonQuery::create()
                 ->filterById((int) $this->getId())
@@ -362,12 +367,12 @@ class Person extends BasePerson implements PhotoInterface
 
         switch ($type) {
             case 'create':
-                $note->setText(gettext('Created'));
+                $note->setText(Note::CREATED);
                 $note->setEnteredBy($this->getEnteredBy());
                 $note->setDateEntered($this->getDateEntered());
                 break;
             case 'edit':
-                $note->setText(gettext('Updated'));
+                $note->setText(Note::UPDATED);
                 $note->setEnteredBy($this->getEditedBy());
                 $note->setDateEntered($this->getDateLastEdited());
                 break;
@@ -602,7 +607,7 @@ class Person extends BasePerson implements PhotoInterface
         if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) {
             if ($this->getPhoto()->delete()) {
                 $note = new Note();
-                $note->setText(gettext('Profile Image Deleted'));
+                $note->setText(Note::PROFILE_IMAGE_DELETED);
                 $note->setType('photo');
                 $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
                 $note->setPerId($this->getId());
@@ -648,7 +653,7 @@ class Person extends BasePerson implements PhotoInterface
     {
         $editorId ??= AuthenticationManager::getCurrentUser()->getId();
         $note = new Note();
-        $note->setText(gettext('Profile Image uploaded'));
+        $note->setText(Note::PROFILE_IMAGE_UPLOADED);
         $note->setType('photo');
         $note->setEntered($editorId);
         $this->getPhoto()->setImageFromBase64($base64);

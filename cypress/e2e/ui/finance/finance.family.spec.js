@@ -16,7 +16,7 @@ describe("Finance Family", () => {
     });
 
     after(() => {
-        createdDeposits.forEach((id) => setDepositClosed(id, false));
+        createdDeposits.forEach((id) => cy.reopenDeposit(id, [200, 404, 409]));
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
     });
 

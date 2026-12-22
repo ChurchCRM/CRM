@@ -4,9 +4,11 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\Photo;
 use ChurchCRM\Exceptions\PhotoSizeException;
+use ChurchCRM\Exceptions\DirectoryChoiceConflictException;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Note;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\FamilyStatusService;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Plugin\Hook\HookManager;
@@ -345,6 +347,71 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         return SlimUtils::renderJSON($response, ['success' => true, 'message' => $message]);
     })->add(EditRecordsRoleAuthMiddleware::class);
+
+    /**
+     * @OA\Post(
+     *     path="/person/{personId}/directory",
+     *     operationId="setPersonDirectoryListing",
+     *     summary="Set whether a person is listed in the church directories (EditRecords role required)",
+     *     description="Staff set the person's directory choice on their behalf. It applies to the Member Portal directory and the printed, cart and group directories. Send only what changed: a setting left out keeps its current value, so a form opened before somebody else's change does not undo it, and a request with nothing in it answers with the current choice. The request is merged into the choice as stored, read and written under row locks on the person and their family; the timeline note and the answer describe the choice written. A change writes a 'directory' timeline note naming the new state, together with the change or not at all; an unchanged choice writes nothing.",
+     *     tags={"People"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer", example=42)),
+     *     @OA\RequestBody(required=true, @OA\JsonContent(
+     *         @OA\Property(property="listed", type="boolean", description="False leaves the person out of every directory; left out, the person stays as they are"),
+     *         @OA\Property(property="familyId", type="integer", example=7, description="The family whose addresses, home phone and wedding date the form showed. Required when show carries familyAddress, familyHomePhone or wedding."),
+     *         @OA\Property(property="show", type="object", description="Details shown while listed (true) or hidden (false); one left out keeps its setting. A detail the person may not set is refused.",
+     *             @OA\Property(property="familyAddress", type="boolean", description="The family's addresses; head of household only"),
+     *             @OA\Property(property="familyHomePhone", type="boolean", description="The family's home phone; head of household only"),
+     *             @OA\Property(property="address", type="boolean", description="The person's own address, where it differs from the family's"),
+     *             @OA\Property(property="homePhone", type="boolean", description="The person's own home phone, where its digits differ from the family's"),
+     *             @OA\Property(property="cellPhone", type="boolean"),
+     *             @OA\Property(property="workPhone", type="boolean"),
+     *             @OA\Property(property="email", type="boolean"),
+     *             @OA\Property(property="workEmail", type="boolean"),
+     *             @OA\Property(property="birthday", type="boolean"),
+     *             @OA\Property(property="wedding", type="boolean", description="The family's wedding date; head of household or spouse only")
+     *         )
+     *     )),
+     *     @OA\Response(response=200, description="The saved choice",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="directory", type="object",
+     *                 @OA\Property(property="listed", type="boolean"),
+     *                 @OA\Property(property="show", type="object"),
+     *                 @OA\Property(property="summary", type="string", example="Listed; hides work phone, family home phone"),
+     *                 @OA\Property(property="values", type="object", description="The value each detail the person may set holds now; a detail with no value is left out", example={"cellPhone": "(555) 123-4567"})
+     *             ),
+     *             @OA\Property(property="changed", type="boolean")
+     *         )
+     *     ),
+     *     @OA\Response(response=400, description="An unknown setting, a value that is not true or false, a familyId that is not a number, or the family's addresses, home phone or wedding date sent without familyId"),
+     *     @OA\Response(response=403, description="EditRecords role required, or an invalid CSRF token"),
+     *     @OA\Response(response=404, description="Person not found"),
+     *     @OA\Response(response=409, description="The family's addresses or home phone were sent for a family the person is not in or does not head now, or the wedding date for a family the person is not in or not an adult head of household or spouse of now (also when nothing would change); nothing was saved")
+     * )
+     */
+    $group->post('/directory', function (Request $request, Response $response): Response {
+        $input = $request->getParsedBody();
+        $person = $request->getAttribute('person');
+        try {
+            $result = DirectoryListingService::choose(
+                $person,
+                is_array($input) ? $input : [],
+                (int) AuthenticationManager::getCurrentUser()->getId(),
+            );
+        } catch (\InvalidArgumentException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
+        } catch (DirectoryChoiceConflictException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409, null, $request);
+        }
+
+        return SlimUtils::renderJSON($response, [
+            'success' => true,
+            'directory' => DirectoryListingService::present($person, $result['choice']),
+            'changed' => $result['changed'],
+        ]);
+    })->add(new CSRFMiddleware())->add(new EditRecordsRoleAuthMiddleware());
 
     // Set person role
     $group->post('/role/{roleId:[0-9]+}', 'setPersonRoleAPI')->add(new EditRecordsRoleAuthMiddleware());

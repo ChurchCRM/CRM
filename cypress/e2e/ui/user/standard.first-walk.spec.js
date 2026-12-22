@@ -17,10 +17,19 @@ const signIn = () => {
 
 const currentStep = () => cy.get("#firstWalk [data-first-walk-step]:visible");
 
-const next = () => {
-    cy.get("#firstWalk [data-first-walk-next]").click();
-    cy.wait("@saveTour").its("response.statusCode").should("eq", 200);
+const move = (button, offset) => {
+    cy.get("#firstWalk").then(($panel) => {
+        const step = Number($panel.attr("data-step")) + offset;
+        const url = $panel.find(`[data-first-walk-step='${step}']`).attr("data-url");
+        cy.get(`#firstWalk [${button}]`).click();
+        cy.wait("@saveTour").its("response.statusCode").should("eq", 200);
+        if (url) cy.location("pathname").should("eq", new URL(url, window.location.origin).pathname);
+        cy.get("#firstWalk").should("have.attr", "data-step", String(step));
+    });
 };
+
+const next = () => move("data-first-walk-next", 1);
+const back = () => move("data-first-walk-back", -1);
 
 const walkToTheLastStep = () => {
     cy.get("#firstWalk [data-first-walk-next]").then(($next) => {
@@ -67,21 +76,22 @@ describe("A new staff member is walked through the menu", () => {
             expect(names).to.include("People").and.not.include("Admin").and.not.include("Finance");
         });
 
+        cy.get("#firstWalk [data-first-walk-back]").should("not.be.visible");
         next();
-        cy.get("#firstWalk [data-first-walk-step='1'] [data-first-walk-show]").then(($show) => {
-            const target = new URL($show.prop("href")).pathname;
-            cy.wrap($show).click();
-            cy.location("pathname").should("eq", target);
-        });
-        cy.get("#firstWalk").should("have.attr", "data-step", "1").and("have.class", "show");
+        next();
+        back();
+        cy.get("#firstWalk").should("have.attr", "data-step", "1");
+        cy.get("#firstWalk [data-first-walk-count]").should("contain.text", "2/");
+        cy.get("#sidebar-menu .first-walk-target").should("have.length", 1);
 
-        cy.get("#firstWalk .btn-close").click();
-        cy.get("#firstWalk").should("not.have.class", "show");
+        cy.get("#firstWalk [data-first-walk-toggle]").click();
+        cy.get("#firstWalkBody").should("not.be.visible");
         signIn();
         cy.visit("/people/dashboard");
-        cy.get("#firstWalk").should("not.have.class", "show");
+        cy.get("#firstWalkBody").should("not.be.visible");
         cy.get("[data-first-walk-open]").click({ force: true });
-        cy.get("#firstWalk").should("have.class", "show").and("have.attr", "data-step", "1");
+        cy.get("#firstWalkBody").should("be.visible");
+        cy.get("#firstWalk").should("have.attr", "data-step", "1");
 
         walkToTheLastStep();
         cy.get("#firstWalk [data-first-walk-end='finished']").click();
