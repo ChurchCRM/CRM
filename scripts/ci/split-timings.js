@@ -15,11 +15,12 @@
  *       in two folders from being skipped as ambiguous.
  *
  *   node scripts/ci/split-timings.js update-run RUN_ID
- *       The same, from the passing root Cypress jobs of one Actions run (needs gh and GH_TOKEN).
+ *       The same, from the passing root Cypress jobs of one Actions run (needs GH_TOKEN and GITHUB_REPOSITORY).
  *       Master CI runs it after each run and caches the file for later runs to shard by.
+ *       The cache key carries the committed file's hash, so a committed correction wins:
+ *       quick CI starts a fresh cache line from it on the next master run.
  */
 
-const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -160,14 +161,21 @@ function jobArea(name) {
     return JOB_AREAS.find(([label]) => name.includes(label))?.[1] ?? null;
 }
 
-function runLogs(runId, repo = process.env.GITHUB_REPOSITORY) {
-    const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-    return gh('api', '--paginate', `repos/${repo}/actions/runs/${runId}/jobs?per_page=100`, '--jq', '.jobs[] | [.id, .conclusion, .name] | @tsv')
-        .trim()
-        .split('\n')
-        .map((line) => line.split('\t'))
-        .filter(([, conclusion, name]) => conclusion === 'success' && jobArea(name))
-        .map(([id, , name]) => ({ text: gh('run', 'view', '--repo', repo, '--job', id, '--log'), area: jobArea(name) }));
+// Per-job log endpoints, because the run that calls this is still in progress and
+// run-level logs (gh run view --log) exist only once the whole run ends.
+async function runLogs(runId, { repo = process.env.GITHUB_REPOSITORY, token = process.env.GH_TOKEN, fetchImpl = fetch } = {}) {
+    const get = async (url) => {
+        const response = await fetchImpl(`https://api.github.com/repos/${repo}/actions/${url}`, {
+            headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' },
+        });
+        if (!response.ok) {
+            throw new Error(`GET ${url}: HTTP ${response.status}`);
+        }
+        return response;
+    };
+    const { jobs } = await (await get(`runs/${runId}/jobs?per_page=100`)).json();
+    const passed = jobs.filter(({ conclusion, name }) => conclusion === 'success' && jobArea(name));
+    return Promise.all(passed.map(async ({ id, name }) => ({ text: await (await get(`jobs/${id}/logs`)).text(), area: jobArea(name) })));
 }
 
 if (require.main === module) {
@@ -189,13 +197,14 @@ if (require.main === module) {
         const result = update(logs);
         console.log(`Updated ${result.updated} specs; ${result.total} in ${timingsFile}.`);
     } else if (command === 'update-run' && rest.length === 1) {
-        const logs = runLogs(rest[0]);
-        const result = update(logs);
-        console.log(`Read ${logs.length} job logs. Updated ${result.updated} specs; ${result.total} in ${timingsFile}.`);
+        runLogs(rest[0]).then((logs) => {
+            const result = update(logs);
+            console.log(`Read ${logs.length} job logs. Updated ${result.updated} specs; ${result.total} in ${timingsFile}.`);
+        });
     } else {
         console.error('usage: split-timings.js check | update [--area NAME] LOG... | update-run RUN_ID');
         process.exit(2);
     }
 }
 
-module.exports = { check, jobArea, parseRunFinished, update };
+module.exports = { check, jobArea, parseRunFinished, runLogs, update };

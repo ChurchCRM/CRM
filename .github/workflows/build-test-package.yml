@@ -203,13 +203,14 @@ jobs:
 
     # The split-timings job refreshes these after each master Cypress run. Every shard
     # reads this one copy from the build artifact, so the shards agree on the split even
-    # when master saves newer timings mid-run. A cache miss keeps the committed file.
+    # when master saves newer timings mid-run. The key carries the committed file's hash:
+    # committing a corrected file starts a new cache line from it, and a miss keeps it.
     - name: Restore shard timings
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: cypress/split-timings.json
-        key: cypress-split-timings-${{ github.run_id }}
-        restore-keys: cypress-split-timings-
+        key: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-${{ github.run_id }}
+        restore-keys: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-
 
     - name: Ship shard timings with the build
       run: cp cypress/split-timings.json temp/split-timings.json
@@ -321,9 +322,11 @@ jobs:
 
   # Master only: records this run's spec durations so later runs shard by current timings.
   # Pull requests only read the cache, so a branch never changes how master splits.
+  # A failure here leaves the run green: timings tune the split, they never gate a build.
   split-timings:
     needs: cypress
     if: ${{ github.ref == 'refs/heads/master' && needs.cypress.result == 'success' }}
+    continue-on-error: true
     timeout-minutes: 10
     runs-on: ubuntu-24.04
     permissions:
@@ -334,11 +337,12 @@ jobs:
       uses: $/.github/actions/checkout-with-retry
 
     - name: Restore shard timings
+      id: timings
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: cypress/split-timings.json
-        key: cypress-split-timings-${{ github.run_id }}
-        restore-keys: cypress-split-timings-
+        key: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-${{ github.run_id }}
+        restore-keys: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-
 
     - name: Update from this run's Cypress logs
       env:
@@ -350,7 +354,7 @@ jobs:
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: cypress/split-timings.json
-        key: cypress-split-timings-${{ github.run_id }}
+        key: ${{ steps.timings.outputs.cache-primary-key }}
 
   # Semgrep lives here instead of its own workflow (Actions audit item 4):
   # security-analysis.yml keeps only the weekly scheduled scan and manual

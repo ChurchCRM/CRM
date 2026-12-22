@@ -75,7 +75,8 @@ A check that runs locally belongs in the commit and pre-push checkpoint first (`
 - Each shard has its own Docker stack and database. Specs in a shard run one after another in path order.
 - A spec's neighbours change when specs are added, removed or re-timed. A spec that depends on data another spec leaves behind passes in one split and fails in another. Fix the coupling in the spec; do not pin the split.
 - A spec missing from the timings file gets the average duration. `npm run lint` fails on an entry for a spec that does not exist, a duplicate or an unsorted list.
-- Refresh the timings from job logs: `gh run view --job <id> --log > job.log`, then `node scripts/ci/split-timings.js update --area api|ui|ui-admin job.log`.
+- Quick CI keeps the timings current: each passing master run records its spec durations in the Actions cache (`split-timings` job), and the build ships the newest copy to every shard of a run.
+- To correct the timings by hand, run `node scripts/ci/split-timings.js update-run <run-id>` (needs `GH_TOKEN`, `GITHUB_REPOSITORY`) and commit the file. The cache key carries the committed file's hash, so the commit replaces the cached timings.
 
 ## Install path
 

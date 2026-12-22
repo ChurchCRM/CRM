@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { check, jobArea, parseRunFinished, update } = require('../../scripts/ci/split-timings');
+const { check, jobArea, parseRunFinished, runLogs, update } = require('../../scripts/ci/split-timings');
 
 function repoWith(specs, durations) {
     const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'split-timings-'));
@@ -109,4 +109,28 @@ test('jobArea maps the quick CI root Cypress jobs to their spec folder', () => {
     assert.equal(jobArea('cypress / Staff UI / root / PHP 8.4 / shard 2 / Cypress'), 'ui');
     assert.equal(jobArea('cypress / test-new-system (8.4)'), null);
     assert.equal(jobArea('build'), null);
+});
+
+test('runLogs reads each passing job log while its own run is still in progress', async () => {
+    const requested = [];
+    const fetchImpl = async (url) => {
+        requested.push(url.replace('https://api.github.com/repos/o/r/actions/', ''));
+        if (url.endsWith('/jobs?per_page=100')) {
+            const jobs = [
+                { id: 1, conclusion: 'success', name: 'cypress / API / root / PHP 8.4 / shard 0 / Cypress' },
+                { id: 2, conclusion: 'failure', name: 'cypress / Staff UI / root / PHP 8.4 / shard 0 / Cypress' },
+                { id: 3, conclusion: null, name: 'split-timings' },
+            ];
+            return { ok: true, json: async () => ({ status: 'in_progress', jobs }) };
+        }
+        return { ok: true, text: async () => `log of ${url.split('/').at(-2)}` };
+    };
+    const logs = await runLogs('42', { repo: 'o/r', token: 't', fetchImpl });
+    assert.deepEqual(logs, [{ text: 'log of 1', area: 'api' }]);
+    assert.deepEqual(requested, ['runs/42/jobs?per_page=100', 'jobs/1/logs']);
+});
+
+test('runLogs fails on an HTTP error instead of saving partial timings', async () => {
+    const fetchImpl = async () => ({ ok: false, status: 403 });
+    await assert.rejects(runLogs('42', { repo: 'o/r', token: 't', fetchImpl }), /HTTP 403/);
 });
