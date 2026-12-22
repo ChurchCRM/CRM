@@ -103,6 +103,7 @@ class FirstWalkService
             'SundaySchool' => gettext('Classes, their teachers and students, and class attendance.'),
             'Communication' => gettext('Email and text messages to the people in your church.'),
             'Events' => gettext('Services and events, attendance and check-in.'),
+            'Places' => gettext('The buildings and rooms your church uses, added once and picked for events.'),
             'Ministries' => gettext('Ministry teams, volunteer positions and serving schedules.'),
             'Deposits' => gettext('Giving, pledges, deposits and statements.'),
             'Fundraiser' => gettext('Fundraisers, their donated items, buyers and statements.'),

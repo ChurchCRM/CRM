@@ -167,7 +167,7 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
     it('restores the demo backup from the Setup Dashboard', () => {
         signIn(newPassword);
         cy.location('pathname', { timeout: 30000 }).should('match', /\/admin\/setup$/);
-        cy.get('#setupChoiceRestore a').click();
+        cy.get('#restoreBackupSetup').click();
         cy.location('pathname').should('match', /\/admin\/system\/restore$/);
 
         cy.get('#restoreFile').selectFile(backupFile, { force: true });

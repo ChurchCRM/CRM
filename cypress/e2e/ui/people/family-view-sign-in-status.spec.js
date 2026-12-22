@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { setConfig } from "../../support/member-sign-in";
+import { setConfig } from "../../../support/member-sign-in";
 
 /**
  * The family page shows, under each member's email, whether they may sign in to
