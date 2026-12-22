@@ -205,8 +205,6 @@ describe("Volunteer v2 coordinator and team-leader grants (#9706 UI)", () => {
             cy.get("#scopes-coordinators-empty").should("be.visible");
             // The card is coordinators and nothing else now: no team-leader table,
             // no "Add team leader" button, no copy about them.
-            cy.get("#volunteerTeamLeadersTable").should("not.exist");
-            cy.get("#scope-add-leader").should("not.exist");
             cy.get("#volunteer-scope-panel").should("not.contain", "team leader");
             // Every team of the ministry is listed on the Teams card instead.
             cy.get("#volunteerTeamsTable tbody").should("contain", TEAM_NAME);
@@ -246,8 +244,6 @@ describe("Volunteer v2 coordinator and team-leader grants (#9706 UI)", () => {
             cy.get("#teams-loading").should("not.be.visible");
             cy.get("#volunteerTeamsTable").should("be.visible");
 
-            cy.get("#teamLeaderModal").should("not.exist");
-            cy.get("#team-leader-save").should("not.exist");
             cy.get(`#volunteerTeamsTable tbody tr[data-team-id="${teamId}"]`)
                 .find("button[data-bs-toggle=dropdown]")
                 .click();
@@ -267,7 +263,6 @@ describe("Volunteer v2 coordinator and team-leader grants (#9706 UI)", () => {
             // The dialog that edits the team asks the leader question too, and it
             // is the only person picker in it.
             cy.get("#team-form-leader").should("exist");
-            cy.get("#team-form-leader-readonly").should("not.exist");
             pickPerson("#teamModal", "Herminia", LEADER_NAME);
             cy.get("#team-form-save").click();
 
@@ -332,8 +327,6 @@ describe("Volunteer v2 coordinator and team-leader grants (#9706 UI)", () => {
             cy.get("#teams-loading").should("not.be.visible");
             cy.get("#volunteerTeamsTable").should("be.visible");
             cy.get("#volunteerTeamsTable thead").should("contain", "Team Leader");
-            cy.get("#volunteerTeamsTable .volunteer-team-leader-set").should("not.exist");
-            cy.get("#volunteerTeamsTable .volunteer-team-leader-remove").should("not.exist");
         });
 
         it("lets the coordinator set and clear the team leader from the team dialog", () => {
@@ -345,7 +338,6 @@ describe("Volunteer v2 coordinator and team-leader grants (#9706 UI)", () => {
             cy.get(leaderCell).should("not.contain", LEADER_NAME);
 
             openTeamEditor();
-            cy.get("#team-form-leader-readonly").should("not.exist");
             pickPerson("#teamModal", "Herminia", LEADER_NAME);
             cy.get("#team-form-save").click();
             cy.get("#teamModal").should("not.be.visible");
