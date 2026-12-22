@@ -6,10 +6,13 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\Exceptions\PersonMergeBlockedException;
+use ChurchCRM\dto\PledgeGroupInput;
+use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\PersonMergeService;
+use ChurchCRM\Service\PledgeWriter;
 use ChurchCRM\Utils\SQLUtils;
 use Propel\Runtime\Connection\ConnectionFactory;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
@@ -45,7 +48,8 @@ try {
 
     $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES
         (20, 'Jordan', 'Keeper', NOW()), (21, 'Jordan', 'Keeper', NOW()), (22, 'Riley', 'Treasurer', NOW()),
-        (23, 'Casey', 'Clerk', NOW()), (24, 'Morgan', 'Counter', NOW())");
+        (23, 'Casey', 'Clerk', NOW()), (24, 'Morgan', 'Counter', NOW()), (25, 'Avery', 'Giver', NOW())");
+    $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered) VALUES (30, 'Giver', NOW())");
 
     $audit = new FinanceAuditService();
     $payment = [['id' => 1, 'type' => 'Payment', 'fundId' => 1, 'amount' => 25.0]];
@@ -99,6 +103,11 @@ try {
     Assert::false($exists(21));
     Assert::same(['id' => 20, 'name' => PersonQuery::create()->findPk(20)->getFullName()], $actor('merged-actor'));
 
+    // The merge note on the kept person is not private: the finance count stays in the preview only.
+    $mergeNote = (string) NoteQuery::create()->filterByPerId(20)->filterByType(PersonMergeService::NOTE_TYPE)->findOne()?->getText();
+    Assert::contains('merged the duplicate record', $mergeNote);
+    Assert::notContains('Finance changes', $mergeNote);
+
     // The repoint is itself logged: who merged, the removed and kept ids, and how many entries moved.
     $repoint = $audit->history(FinanceAuditService::ENTITY_PERSON, '20');
     Assert::count(1, $repoint);
@@ -139,6 +148,30 @@ try {
     );
     $second->rollBack();
     Assert::true($exists(24));
+
+    // The actor lock is exclusive: a second write by the same person waits, so a write that also
+    // credits that person as donor never has to upgrade a shared lock another write holds.
+    $second->beginTransaction();
+    FinanceAuditService::lockActor(25, $second);
+    $first->beginTransaction();
+    Assert::exception(static fn () => FinanceAuditService::lockActor(25, $first), Throwable::class);
+    $first->rollBack();
+    $second->rollBack();
+
+    // A finance write locks the family it credits before the acting person, as a merge or deletion
+    // does: held up by a merge of its actor, it already holds the family, so the merge, which locked
+    // that family first, could not have been waiting on it.
+    $gift = static fn (): PledgeGroupInput => PledgeGroupInput::fromPayload((object) [
+        'type' => 'Payment', 'FamilyID' => 30, 'Date' => date('Y-m-d'), 'FYID' => 29, 'iMethod' => 'CASH',
+        'FundSplit' => [(object) ['FundID' => 1, 'Amount' => 10]],
+    ]);
+    $second->beginTransaction();
+    PersonDeletionService::lockPeople([25], $second);
+    $first->beginTransaction();
+    Assert::exception(static fn () => (new PledgeWriter(25))->create($gift()), Throwable::class);
+    Assert::exception(static fn () => PersonDeletionService::lockFamily(30, $second), Throwable::class);
+    $first->rollBack();
+    $second->rollBack();
 } finally {
     // An open transaction would hold the tables and stall the drop.
     $first?->forceRollBack();

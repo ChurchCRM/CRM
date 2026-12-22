@@ -57,10 +57,16 @@ class FinanceAuditService
     }
 
     /**
-     * Takes a shared lock on the acting person's row for the rest of the transaction.
-     * Person deletion and merge lock that row before they read or move the person's
-     * entries, so a write commits before they look, or waits and is refused here once the
-     * person is gone. Writers take it first, so one that waits holds nothing a merge needs.
+     * Locks the acting person's row for the rest of the transaction and checks they still exist.
+     *
+     * Lock order for every write that touches people, families and finance rows: family rows
+     * (ascending id), then person rows (ascending id, the acting person among them), then
+     * everything else, such as deposits, pledge rows and this history. Note writes, person
+     * deletion and person merge lock families and then people; a finance write locks the family
+     * it credits, then its donor and acting person, before any pledge row. A write that waits
+     * here holds nothing a merge or deletion of this person still needs, and is refused once the
+     * person is gone. The lock is exclusive, so a write that also credits the acting person locks
+     * that row again without an upgrade; two writes by one person run one after the other.
      * Ids of 0 and below are the system.
      *
      * @throws \UnexpectedValueException when the person no longer exists
@@ -71,7 +77,7 @@ class FinanceAuditService
         if ($actorPersonId <= 0) {
             return;
         }
-        if (PersonQuery::create()->filterById($actorPersonId)->select(['Id'])->lockForShare()->findOne($con) === null) {
+        if (PersonQuery::create()->filterById($actorPersonId)->select(['Id'])->lockForUpdate()->findOne($con) === null) {
             throw new \UnexpectedValueException(gettext('The person making this change no longer exists, so it was not saved. Sign in again.'));
         }
     }

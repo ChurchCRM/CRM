@@ -35,9 +35,11 @@ final class PersonDeletionService
         // (Note::preSave), so a note saved while this deletion runs waits for
         // it instead of being read as absent here and then deleted with the
         // person. The family lock also makes two removals from one family see
-        // each other before the last-member giving check below.
+        // each other before the last-member giving check below. The acting person
+        // is locked with the person, before the giving release records them in
+        // finance history (FinanceAuditService::lockActor() has the order).
         self::lockFamily($familyId, $connection);
-        self::lockPeople([$personId], $connection);
+        self::lockPeople([$personId, FinanceAuditService::currentActorId()], $connection);
 
         $givingReason = GivingAttributionService::deletionBlockedReason($personId, $connection);
         if ($givingReason !== null) {
