@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
@@ -10,6 +11,7 @@ use ChurchCRM\dto\PledgeGroupInput;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\FinanceAuditService;
+use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\PersonMergeService;
 use ChurchCRM\Service\PledgeWriter;
@@ -172,6 +174,97 @@ try {
     Assert::exception(static fn () => PersonDeletionService::lockFamily(30, $second), Throwable::class);
     $first->rollBack();
     $second->rollBack();
+
+    // A write that waited on a lock decides on what committed while it waited, though it read
+    // before the wait: a deposit closed, or a check number recorded, meanwhile refuses it.
+    $first->exec('SET SESSION innodb_lock_wait_timeout = 10');
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_fam_ID, per_DateEntered) VALUES (26, 'Drew', 'Giver', 30, NOW())");
+    $db->exec('INSERT INTO deposit_dep (dep_ID, dep_Date, dep_Closed) VALUES (5, CURDATE(), 0), (6, CURDATE(), 0), (7, CURDATE(), 0), (8, CURDATE(), 0), (9, CURDATE(), 0)');
+    $byDrew = static fn (int $depositId, string $checkNo, float $amount = 10.0): object => (object) [
+        'type' => 'Payment', 'PersonID' => 26, 'Date' => date('Y-m-d'), 'FYID' => 29, 'iMethod' => 'CHECK', 'iCheckNo' => $checkNo,
+        'DepositID' => $depositId, 'FundSplit' => [(object) ['FundID' => 1, 'Amount' => $amount]],
+    ];
+    // Another request holds these rows, then commits after a pause, while this one runs $write.
+    $whileHeld = static function (array $statements, callable $write) use ($dsn, $schema, $user, $password) {
+        $code = '$db = new PDO(getenv("HELD_DSN"), getenv("HELD_USER"), getenv("HELD_PASSWORD"), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);'
+            . '$db->beginTransaction();'
+            . 'foreach (json_decode(getenv("HELD_SQL"), true) as $sql) { $st = $db->query($sql); if ($st->columnCount() > 0) { $st->fetchAll(); } }'
+            . 'echo "held\n"; sleep(2); $db->commit();';
+        $env = ['HELD_DSN' => $dsn . ';dbname=' . $schema, 'HELD_USER' => $user, 'HELD_PASSWORD' => $password, 'HELD_SQL' => json_encode($statements)];
+        $process = proc_open([PHP_BINARY, '-r', $code], [1 => ['pipe', 'w']], $pipes, null, $env);
+        try {
+            Assert::same("held\n", fgets($pipes[1]));
+
+            return $write();
+        } finally {
+            proc_close($process);
+        }
+    };
+    $actorRow = 'SELECT per_ID FROM person_per WHERE per_ID = 25 FOR UPDATE';
+    $close = static fn (int $depositId): string => "UPDATE deposit_dep SET dep_Closed = 1 WHERE dep_ID = $depositId";
+    $writer = new PledgeWriter(25);
+    $count = static fn (string $where): int => (int) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE $where")->fetchColumn();
+
+    Assert::exception(
+        static fn () => $whileHeld([$actorRow, $close(5)], static fn () => $writer->create(PledgeGroupInput::fromPayload($byDrew(5, '601')))),
+        DomainException::class,
+        'Cannot add a payment to a closed deposit'
+    );
+    Assert::same(0, $count('plg_depID = 5'));
+
+    $onSix = $writer->create(PledgeGroupInput::fromPayload($byDrew(6, '602')));
+    Assert::exception(
+        static fn () => $whileHeld([$actorRow, $close(6)], static fn () => $writer->replace($onSix, PledgeGroupInput::fromPayload($byDrew(6, '602', 12.0)))),
+        DomainException::class,
+        'Cannot edit a payment in a closed deposit'
+    );
+    Assert::same(0, $count("plg_GroupKey = '$onSix' AND plg_amount = 12"));
+
+    $onEight = $writer->create(PledgeGroupInput::fromPayload($byDrew(8, '603')));
+    Assert::exception(
+        static fn () => $whileHeld([$actorRow, $close(7)], static fn () => $writer->replace($onEight, PledgeGroupInput::fromPayload($byDrew(7, '603')))),
+        DomainException::class,
+        'Cannot add a payment to a closed deposit'
+    );
+    Assert::same(0, $count('plg_depID = 7'));
+
+    // The edit runs as the signed-in administrator (person 1); the other request records check 777 for the family.
+    $session = (new ReflectionClass(LocalAuthentication::class))->newInstanceWithoutConstructor();
+    $session->__unserialize(['currentUserId' => 1, 'authenticated' => true]);
+    $_SESSION = ['AuthenticationProvider' => $session];
+    $onNine = $writer->create(PledgeGroupInput::fromPayload($byDrew(9, '604')));
+    $edit = $byDrew(9, '777');
+    $edit->FundSplit = json_encode($edit->FundSplit);
+    Assert::exception(
+        static fn () => $whileHeld([
+            'SELECT fam_ID FROM family_fam WHERE fam_ID = 30 FOR UPDATE',
+            'SELECT per_ID FROM person_per WHERE per_ID = 1 FOR UPDATE',
+            "INSERT INTO pledge_plg (plg_FamID, plg_FYID, plg_date, plg_amount, plg_PledgeOrPayment, plg_fundID, plg_method, plg_CheckNo, plg_depID, plg_NonDeductible, plg_GroupKey)
+                VALUES (30, 29, CURDATE(), 5, 'Payment', 1, 'CHECK', '777', 9, 0, 'other-777')",
+        ], static fn () => (new FinancialService())->updatePledgeOrPayment($edit, $onNine)),
+        Exception::class,
+        "Check number '777' for selected family already exists."
+    );
+    Assert::same(1, $count("plg_CheckNo = '777'"));
+
+    // Removing a family's members locks them with the acting person in one ascending order: held
+    // up by its actor (35), the removal holds the member below it (33) and not the one above (40).
+    // Members read before the transaction that no longer match make it start over.
+    $first->exec('SET SESSION innodb_lock_wait_timeout = 1');
+    $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered) VALUES (32, 'Leaving', NOW())");
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_fam_ID, per_DateEntered) VALUES
+        (33, 'Lee', 'Leaving', 32, NOW()), (35, 'Sam', 'Admin', 0, NOW()), (40, 'Kim', 'Leaving', 32, NOW())");
+    $second->beginTransaction();
+    PersonDeletionService::lockPeople([35], $second);
+    $first->beginTransaction();
+    Assert::exception(static fn () => PersonDeletionService::lockFamilyMembers(32, [33, 40], [35], $first), Throwable::class);
+    PersonDeletionService::lockPeople([40], $second);
+    $first->rollBack();
+    $second->rollBack();
+    $first->beginTransaction();
+    Assert::same([33, 40], array_map(static fn ($member): int => (int) $member->getId(), iterator_to_array(PersonDeletionService::lockFamilyMembers(32, [33, 40], [35], $first), false)));
+    Assert::exception(static fn () => PersonDeletionService::lockFamilyMembers(32, [33], [35], $first), UnexpectedValueException::class, "This family's members just changed. Try again.");
+    $first->rollBack();
 } finally {
     // An open transaction would hold the tables and stall the drop.
     $first?->forceRollBack();

@@ -28,6 +28,7 @@ use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\DonationFundService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 
@@ -283,7 +284,12 @@ class FinancialService
         }
     }
 
-    public function locateFamilyCheck(string $checkNumber, string $fam_ID, ?string $excludeGroupKey = null)
+    /**
+     * Counts with a share lock: a locking read sees a gift committed while the caller's transaction
+     * waited on an earlier lock, though its snapshot may predate it, and holds the family's check
+     * numbers until that transaction commits.
+     */
+    public function locateFamilyCheck(string $checkNumber, string $fam_ID, ?string $excludeGroupKey = null, ?ConnectionInterface $con = null)
     {
         AuthService::requireUserGroupMembership('bFinance');
 
@@ -295,14 +301,15 @@ class FinancialService
             $query->filterByGroupKey($excludeGroupKey, Criteria::NOT_EQUAL);
         }
 
-        return $query->count();
+        return $query->lockForShare()->select(['Id'])->find($con)->count();
     }
 
     /**
      * @param ?string $excludeGroupKey when editing an existing pledge/payment, exclude its own
      *                                  rows from the duplicate-check-number lookup
+     * @param ?ConnectionInterface $con the caller's write transaction, when it checks under its locks
      */
-    public function validateChecks(object $payment, ?string $excludeGroupKey = null, bool $historical = false): void
+    public function validateChecks(object $payment, ?string $excludeGroupKey = null, bool $historical = false, ?ConnectionInterface $con = null): void
     {
         AuthService::requireUserGroupMembership('bFinance');
         if (empty($payment->type) || $payment->type !== 'Payment') {
@@ -325,8 +332,8 @@ class FinancialService
         if ($method === 'CASH') {
             throw new \UnexpectedValueException(gettext("Check number not valid for 'CASH' payment"));
         }
-        $familyId = $method === 'CHECK' && !$historical ? $this->checkFamilyId($payment, $excludeGroupKey) : null;
-        if ($familyId !== null && $this->locateFamilyCheck($checkNumber, (string) $familyId, $excludeGroupKey)) {
+        $familyId = $method === 'CHECK' && !$historical ? $this->checkFamilyId($payment, $excludeGroupKey, $con) : null;
+        if ($familyId !== null && $this->locateFamilyCheck($checkNumber, (string) $familyId, $excludeGroupKey, $con)) {
             throw new \Exception("Check number '" . $checkNumber . "' for selected family already exists.");
         }
     }
@@ -335,11 +342,11 @@ class FinancialService
      * The family a payment will be recorded for, as PledgeWriter::replace()
      * decides it: an edit that names or keeps the person a group is credited to,
      * or sends no family, keeps the group's family; otherwise the family sent,
-     * else the giving person's.
+     * else the giving person's. Locking reads, so the answer is current inside a transaction.
      */
-    private function checkFamilyId(object $payment, ?string $groupKey): ?int
+    private function checkFamilyId(object $payment, ?string $groupKey, ?ConnectionInterface $con): ?int
     {
-        $row = $groupKey === null ? null : PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->select(['FamId', 'PerId'])->findOne();
+        $row = $groupKey === null ? null : PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForShare()->select(['FamId', 'PerId'])->findOne($con);
         if (!empty($payment->PersonID) && $row !== null && (int) $row['PerId'] === (int) $payment->PersonID
             && (empty($payment->FamilyID) || (int) $payment->FamilyID === (int) $row['FamId'])) {
             return (int) $row['FamId'] > 0 ? (int) $row['FamId'] : null;
@@ -348,9 +355,9 @@ class FinancialService
             return (int) $payment->FamilyID;
         }
         if (!empty($payment->PersonID)) {
-            $person = PersonQuery::create()->findPk((int) $payment->PersonID);
+            $familyId = PersonQuery::create()->filterById((int) $payment->PersonID)->lockForShare()->select(['FamId'])->findOne($con);
 
-            return $person === null ? null : PledgeWriter::familyOf($person);
+            return (int) $familyId > 0 ? (int) $familyId : null;
         }
         if ($row === null) {
             return null;
@@ -434,7 +441,7 @@ class FinancialService
             $writer->lockParties(PledgeGroupInput::fromPayload($payment), $con);
             $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
             // Checked under the group lock, so a family-change move cannot land between the check and the save.
-            $this->validateChecks($payment, $groupKey);
+            $this->validateChecks($payment, $groupKey, con: $con);
             foreach ($rows as $row) {
                 if (!isset($payment->amountBasis) && $row->getInstallmentAmount() !== null) {
                     throw new \DomainException(gettext('Specify the amount basis when editing a recurring pledge.'));
