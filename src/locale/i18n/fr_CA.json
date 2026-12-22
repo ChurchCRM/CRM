@@ -8149,5 +8149,14 @@
   "Directory (via the Member Portal): Listed; hides %s": "Répertoire (via le Portail des fidèles) : Répertorié ; masque %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Répertoire (via le Portail des fidèles) : Non répertorié ; masque %s",
   "Directory: Listed; hides %s": "Répertoire : Répertorié ; masque %s",
-  "Directory: Not listed; hides %s": "Répertoire : Non répertorié ; masque %s"
+  "Directory: Not listed; hides %s": "Répertoire : Non répertorié ; masque %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d personne de cette liste appartient à une famille inactive. Vérifiez avant d'ajouter au panier ou d'imprimer des étiquettes.",
+    "other": "%d personnes de cette liste appartiennent à une famille inactive. Vérifiez avant d'ajouter au panier ou d'imprimer des étiquettes."
+  },
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Les espèces, les chèques, les cartes de crédit, les prélèvements bancaires et les virements bancaires sont enregistrés. D'autres valeurs, comme Online, laissent le mode de paiement vide.",
+  "Finance changes recorded by the duplicate": "Modifications financières enregistrées par le doublon",
+  "Only Below Threshold": "Uniquement sous le seuil",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "La personne qui a effectué cette modification n'existe plus, elle n'a donc pas été enregistrée. Reconnectez-vous.",
+  "Transfer reference must be 255 characters or fewer.": "La référence du virement doit comporter au maximum 255 caractères."
 }

@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "Gids (via die Lidportaal): Gelys; verberg %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Gids (via die Lidportaal): Nie gelys nie; verberg %s",
   "Directory: Listed; hides %s": "Gids: Gelys; verberg %s",
-  "Directory: Not listed; hides %s": "Gids: Nie gelys nie; verberg %s"
+  "Directory: Not listed; hides %s": "Gids: Nie gelys nie; verberg %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d persoon in hierdie lys behoort aan 'n onaktiewe gesin. Kontroleer voordat u dit by die mandjie voeg of etikette druk.",
+    "other": "%d persone in hierdie lys behoort aan 'n onaktiewe gesin. Kontroleer voordat u dit by die mandjie voeg of etikette druk."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "'n Bankoordragbetaling is in 'n deposito wat nog nie gesluit is nie. Sluit die deposito sodra die betaling verreken is.",
+  "Bank Transfer": "Bankoordrag",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Kontant, tjek, kredietkaart, bankkonsep en bankoordrag word aangeteken. Ander waardes, soos Online, laat die metode leeg.",
+  "Check Number / Transfer Reference": "Tjeknommer / Oordragverwysing",
+  "Finance changes recorded by the duplicate": "Finansies veranderinge aangeteken deur die duplikaat",
+  "Only Below Threshold": "Slegs onder drempel",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Die persoon wat hierdie verandering maak, bestaan nie meer nie, so dit is nie gestoor nie. Teken weer in.",
+  "Transfer Reference": "Oordragverwysing",
+  "Transfer reference must be 255 characters or fewer.": "Oordragverwysing moet 255 karakters of minder wees."
 }

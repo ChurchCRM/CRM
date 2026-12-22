@@ -8190,5 +8190,19 @@
   "Directory (via the Member Portal): Listed; hides %s": "Katalog (przez Portal Członków): Widoczny; ukrywa %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Katalog (przez Portal Członków): Niewidoczny; ukrywa %s",
   "Directory: Listed; hides %s": "Katalog: Widoczny; ukrywa %s",
-  "Directory: Not listed; hides %s": "Katalog: Niewidoczny; ukrywa %s"
+  "Directory: Not listed; hides %s": "Katalog: Niewidoczny; ukrywa %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d osoba na tej liście należy do nieaktywnej rodziny. Sprawdź przed dodaniem do koszyka lub drukowaniem etykiet.",
+    "few": "%d osoby na tej liście należą do nieaktywnej rodziny. Sprawdź przed dodaniem do koszyka lub drukowaniem etykiet.",
+    "other": "%d osób na tej liście należy do nieaktywnej rodziny. Sprawdź przed dodaniem do koszyka lub drukowaniem etykiet."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Płatność przelewem bankowym znajduje się w depozycie, który nie został jeszcze zamknięty. Zamknij depozyt, gdy płatność zostanie rozliczona.",
+  "Bank Transfer": "Przelew bankowy",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Gotówka, czek, karta kredytowa, trata bankowa i przelew bankowy są rejestrowane. Inne wartości, takie jak Online, pozostawiają metodę pustą.",
+  "Check Number / Transfer Reference": "Numer czeku / Numer referencyjny przelewu",
+  "Finance changes recorded by the duplicate": "Zmiany finansowe zarejestrowane przez duplikat",
+  "Only Below Threshold": "Tylko poniżej progu",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Osoba, która wprowadziła tę zmianę, już nie istnieje, więc zmiana nie została zapisana. Zaloguj się ponownie.",
+  "Transfer Reference": "Numer referencyjny przelewu",
+  "Transfer reference must be 255 characters or fewer.": "Numer referencyjny przelewu może mieć maksymalnie 255 znaków."
 }
