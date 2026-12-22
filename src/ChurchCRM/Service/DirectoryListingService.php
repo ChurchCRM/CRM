@@ -16,6 +16,7 @@ use DateTime;
 use DateTimeInterface;
 use InvalidArgumentException;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Throwable;
 
@@ -33,6 +34,11 @@ use Throwable;
  * (personShows(), addressShows(), homePhoneShows()). The family's addresses and home phone are the
  * head of household's to hide (familyShows()); its wedding date is hidden when a living head of
  * household or spouse hides it (weddingShows()).
+ *
+ * A home phone or address a person stores that is a copy of a value their family hides stays
+ * hidden when it stops being the family's: when the person leaves the family, the families merge or
+ * the family's value changes, the person's own hide is set (keepCopiesHidden(),
+ * keepMemberCopiesHidden()). A family or person row that is gone shows nothing.
  *
  * A choice is changed with choose(), by the person or by staff on their behalf; each change
  * leaves a `directory` note on the person naming the new state. A request carries only what its
@@ -62,6 +68,9 @@ final class DirectoryListingService
         'familyHomePhone' => 'DirectoryHideHomePhone',
     ];
 
+    /** The address columns that decide whether two addresses are the same. */
+    private const ADDRESS_COLUMNS = ['Address1', 'Address2', 'City', 'State', 'Zip'];
+
     /** The order the forms list the details in. */
     public const FIELD_ORDER = ['familyAddress', 'familyHomePhone', 'address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday', 'wedding'];
 
@@ -71,7 +80,7 @@ final class DirectoryListingService
     /** @var array<int, array{hideWedding: bool, anyOptOut: bool, adults: int, adultsOptedOut: int, enteredBy: ?int}> family id => what its living members chose together */
     private array $households = [];
 
-    /** @var array<int, array{address: bool, homePhone: bool}> family id => what its head of household hides */
+    /** @var array<int, array{address: bool, homePhone: bool, exists: bool}> family id => what its head of household hides */
     private array $familyHides = [];
 
     /**
@@ -116,6 +125,9 @@ final class DirectoryListingService
      */
     public function addressShows(Person $person): bool
     {
+        if ($this->familyIsGone($person)) {
+            return false;
+        }
         if (self::ownAddress($person) !== '') {
             return $this->personShows($person, 'address');
         }
@@ -154,6 +166,9 @@ final class DirectoryListingService
      */
     public function homePhoneShows(Person $person): bool
     {
+        if ($this->familyIsGone($person)) {
+            return false;
+        }
         if (self::ownHomePhone($person) !== '') {
             return $this->personShows($person, 'homePhone');
         }
@@ -211,10 +226,7 @@ final class DirectoryListingService
             return '';
         }
         $family = $person->getFamily();
-        $parts = static fn (Person|Family $subject): string => mb_strtolower((string) preg_replace('/\s+/u', ' ', trim(implode(' ', [
-            $subject->getAddress1(), $subject->getAddress2(), $subject->getCity(), $subject->getState(), $subject->getZip(),
-        ]))));
-        if ($family instanceof Family && $parts($person) === $parts($family)) {
+        if ($family instanceof Family && self::addressKey(self::contactRow($person)) === self::addressKey(self::contactRow($family))) {
             return '';
         }
 
@@ -232,6 +244,176 @@ final class DirectoryListingService
     public static function samePhone(string $one, string $other): bool
     {
         return preg_replace('/\D/', '', $one) === preg_replace('/\D/', '', $other);
+    }
+
+    /**
+     * Which of a person's home phone and address are copies of a family's value that the family
+     * hides: the same digits, or the same street, city, state and zip however spaced or cased, the
+     * way ownHomePhone() and ownAddress() tell a family value from the person's own.
+     *
+     * @param array<string, mixed> $person HomePhone and the address columns
+     * @param array<string, mixed> $family the same, with DirectoryHideHomePhone and DirectoryHideAddress
+     *
+     * @return array{homePhone: bool, address: bool}
+     */
+    public static function hiddenFamilyCopies(array $person, array $family): array
+    {
+        $phone = trim((string) ($person['HomePhone'] ?? ''));
+
+        return [
+            'homePhone' => (bool) ($family['DirectoryHideHomePhone'] ?? false) && $phone !== '' && self::samePhone($phone, (string) ($family['HomePhone'] ?? '')),
+            'address' => (bool) ($family['DirectoryHideAddress'] ?? false) && trim((string) ($person['Address1'] ?? '')) !== ''
+                && self::addressKey($person) === self::addressKey($family),
+        ];
+    }
+
+    /**
+     * The home phone and address a person or family holds now, unsaved changes included, as
+     * hiddenFamilyCopies() reads them.
+     *
+     * @return array<string, mixed>
+     */
+    public static function contactRow(Person|Family $subject): array
+    {
+        $row = ['HomePhone' => $subject->getHomePhone()];
+        foreach (self::ADDRESS_COLUMNS as $column) {
+            $row[$column] = $subject->getByName($column);
+        }
+
+        return $row;
+    }
+
+    /**
+     * The family's stored home phone, address and directory hides, read past the instance pool,
+     * or null when the family row is gone.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function storedFamilyRow(int $familyId, ?ConnectionInterface $con = null): ?array
+    {
+        if ($familyId <= 0) {
+            return null;
+        }
+        $row = FamilyQuery::create()
+            ->filterById($familyId)
+            ->select(['HomePhone', ...self::ADDRESS_COLUMNS, ...array_values(self::FAMILY_FIELDS)])
+            ->findOne($con);
+
+        return is_array($row) ? $row : null;
+    }
+
+    /**
+     * Before a saved person leaves the family stored on their row: a home phone or address of theirs
+     * that is a copy of a value that family hides gets the person's own hide, since outside the
+     * family it would count as their own. Hides only; never shows.
+     */
+    public static function keepCopiesHidden(Person $person, ?ConnectionInterface $con = null): void
+    {
+        $copies = self::storedFamilyCopies($person, self::storedPersonRow($person, $con), $con);
+        if ($copies['homePhone']) {
+            $person->setDirectoryHideHomePhone(true);
+        }
+        if ($copies['address']) {
+            $person->setDirectoryHideAddress(true);
+        }
+    }
+
+    /**
+     * What a new family that takes the person's home phone and address must hide so they stay as
+     * hidden as they are now: what the saved person hides, and copies of what their stored family hides.
+     *
+     * @return array{homePhone: bool, address: bool}
+     */
+    public static function hiddenNow(Person $person, ?ConnectionInterface $con = null): array
+    {
+        $stored = self::storedPersonRow($person, $con);
+        $copies = self::storedFamilyCopies($person, $stored, $con);
+
+        return [
+            'homePhone' => $copies['homePhone'] || (bool) ($stored['DirectoryHideHomePhone'] ?? false),
+            'address' => $copies['address'] || (bool) ($stored['DirectoryHideAddress'] ?? false),
+        ];
+    }
+
+    /** @return array<string, mixed>|null the saved person's family and hides, or null for a person not saved */
+    private static function storedPersonRow(Person $person, ?ConnectionInterface $con): ?array
+    {
+        if ($person->isNew()) {
+            return null;
+        }
+        $row = PersonQuery::create()
+            ->filterById((int) $person->getId())
+            ->select(['FamId', 'DirectoryHideHomePhone', 'DirectoryHideAddress'])
+            ->findOne($con);
+
+        return is_array($row) ? $row : null;
+    }
+
+    /**
+     * @param array<string, mixed>|null $stored
+     *
+     * @return array{homePhone: bool, address: bool}
+     */
+    private static function storedFamilyCopies(Person $person, ?array $stored, ?ConnectionInterface $con): array
+    {
+        $family = $stored === null ? null : self::storedFamilyRow((int) $stored['FamId'], $con);
+
+        return $family === null ? ['homePhone' => false, 'address' => false] : self::hiddenFamilyCopies(self::contactRow($person), $family);
+    }
+
+    /**
+     * Before a family's stored home phone or address stops being what its members' copies hold
+     * (the family's value changes, or the members move to another family whose value differs):
+     * each member's copy of a value the family hides gets the member's own hide.
+     *
+     * @param array<string, mixed>      $family    the family's stored row, from storedFamilyRow()
+     * @param array<string, mixed>|null $nextValue the home phone and address the members' family holds next
+     */
+    public static function keepMemberCopiesHidden(int $familyId, array $family, ?array $nextValue, ?ConnectionInterface $con = null): void
+    {
+        $members = PersonQuery::create()
+            ->filterByFamId($familyId)
+            ->select(['Id', 'HomePhone', ...self::ADDRESS_COLUMNS])
+            ->find($con);
+        $hide = ['DirectoryHideHomePhone' => [], 'DirectoryHideAddress' => []];
+        foreach ($members as $member) {
+            $copies = self::hiddenFamilyCopies($member, $family);
+            $stillFamily = $nextValue === null ? ['homePhone' => false, 'address' => false] : [
+                'homePhone' => self::samePhone((string) $member['HomePhone'], (string) ($nextValue['HomePhone'] ?? '')),
+                'address' => self::addressKey($member) === self::addressKey($nextValue),
+            ];
+            if ($copies['homePhone'] && !$stillFamily['homePhone']) {
+                $hide['DirectoryHideHomePhone'][] = (int) $member['Id'];
+            }
+            if ($copies['address'] && !$stillFamily['address']) {
+                $hide['DirectoryHideAddress'][] = (int) $member['Id'];
+            }
+        }
+        foreach ($hide as $column => $ids) {
+            if ($ids !== []) {
+                PersonQuery::create()->filterById($ids, Criteria::IN)->update([$column => true], $con);
+            }
+        }
+    }
+
+    /** @param array<string, mixed> $row */
+    private static function addressKey(array $row): string
+    {
+        $parts = array_map(static fn (string $column): string => trim((string) ($row[$column] ?? '')), self::ADDRESS_COLUMNS);
+
+        return mb_strtolower((string) preg_replace('/\s+/u', ' ', trim(implode(' ', $parts))));
+    }
+
+    /** A person whose row names a family that no longer exists: whatever they hold may be its hidden values. */
+    private function familyIsGone(Person $person): bool
+    {
+        $familyId = (int) $person->getFamId();
+        if ($familyId <= 0) {
+            return false;
+        }
+        $this->loadFamilies([$familyId]);
+
+        return !$this->familyHides[$familyId]['exists'];
     }
 
     /** Whether the person is a head of household, who decides whether the family's addresses and home phone show. */
@@ -571,6 +753,10 @@ final class DirectoryListingService
         }
 
         foreach (array_chunk($missing, 1000) as $chunk) {
+            // A row gone since the people were read shows nothing.
+            foreach ($chunk as $personId) {
+                $this->choices[$personId] = ['optOut' => true, 'hide' => array_map(static fn (): bool => true, self::PERSON_FIELDS)];
+            }
             $rows = PersonQuery::create()
                 ->filterById($chunk, Criteria::IN)
                 ->select(['Id', 'DirectoryOptOut', ...array_values(self::PERSON_FIELDS)])
@@ -594,14 +780,14 @@ final class DirectoryListingService
         $missing = array_values(array_diff(array_unique(array_filter($familyIds)), array_keys($this->familyHides)));
         foreach (array_chunk($missing, 1000) as $chunk) {
             foreach ($chunk as $familyId) {
-                $this->familyHides[$familyId] = ['address' => false, 'homePhone' => false];
+                $this->familyHides[$familyId] = ['address' => true, 'homePhone' => true, 'exists' => false];
             }
             $rows = FamilyQuery::create()
                 ->filterById($chunk, Criteria::IN)
                 ->select(['Id', 'DirectoryHideAddress', 'DirectoryHideHomePhone'])
                 ->find();
             foreach ($rows as $row) {
-                $this->familyHides[(int) $row['Id']] = ['address' => (bool) $row['DirectoryHideAddress'], 'homePhone' => (bool) $row['DirectoryHideHomePhone']];
+                $this->familyHides[(int) $row['Id']] = ['address' => (bool) $row['DirectoryHideAddress'], 'homePhone' => (bool) $row['DirectoryHideHomePhone'], 'exists' => true];
             }
         }
     }
