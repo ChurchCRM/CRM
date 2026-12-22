@@ -89,9 +89,15 @@ final class VolunteerClassLinkService
     }
 
     /** Called from the model hooks that can rename, add or remove a role option. */
-    public static function forgetTeacherRoles(): void
+    public static function forgetTeacherRoles(?int $listId = null): void
     {
-        self::$teacherRoleByList = [];
+        if ($listId === null) {
+            self::$teacherRoleByList = [];
+
+            return;
+        }
+
+        unset(self::$teacherRoleByList[$listId]);
     }
 
     /** `lst_OptionID` of the role named Teacher in the class's role list, or null. */

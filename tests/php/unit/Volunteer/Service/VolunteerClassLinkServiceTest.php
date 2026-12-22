@@ -40,11 +40,25 @@ $teacherMemo->setValue(null, [77 => 3, 78 => null]);
 Assert::same(3, VolunteerClassLinkService::teacherRoleId((new Group())->setRoleListId(77)), 'Remembered Teacher role');
 Assert::null(VolunteerClassLinkService::teacherRoleId((new Group())->setRoleListId(78)), 'Remembered missing Teacher role');
 
-foreach ([
-    'saving a list option' => static fn () => (new ListOption())->postSave(),
-    'deleting a list option' => static fn () => (new ListOption())->postDelete(),
-] as $label => $hook) {
-    $teacherMemo->setValue(null, [77 => 3]);
-    $hook();
-    Assert::same([], $teacherMemo->getValue(), $label . ' clears the Teacher role memo');
-}
+$teacherMemo->setValue(null, [77 => 3, 78 => 5, 79 => 7]);
+VolunteerClassLinkService::forgetTeacherRoles(77);
+Assert::same([78 => 5, 79 => 7], $teacherMemo->getValue(), 'Forgetting one list keeps the other lists');
+
+$teacherMemo->setValue(null, [77 => 3, 78 => 5, 79 => 7]);
+$saved = (new ListOption())->setId(77);
+$saved->postSave();
+Assert::same([78 => 5, 79 => 7], $teacherMemo->getValue(), 'Saving a list option clears only its role list');
+
+$teacherMemo->setValue(null, [77 => 3, 78 => 5, 79 => 7]);
+$moved = (new ListOption())->setId(77);
+$moved->setId(78)->postSave();
+Assert::same([79 => 7], $teacherMemo->getValue(), 'Moving a list option clears the old and new role lists');
+
+$teacherMemo->setValue(null, [77 => 3, 78 => 5, 79 => 7]);
+$deleted = (new ListOption())->setId(78);
+$deleted->setId(77)->postDelete();
+Assert::same([79 => 7], $teacherMemo->getValue(), 'Deleting a moved list option clears the old and new role lists');
+
+$teacherMemo->setValue(null, []);
+VolunteerClassLinkService::forgetTeacherRoles();
+Assert::same([], $teacherMemo->getValue(), 'Forgetting all lists clears the Teacher role memo');

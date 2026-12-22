@@ -18,15 +18,45 @@ use Propel\Runtime\Map\TableMap;
  */
 class ListOption extends BaseListOption
 {
+    private ?int $persistedListId = null;
+    private bool $listIdTracked = false;
+
+    public function setId($v)
+    {
+        parent::setId($v);
+        if (!$this->listIdTracked) {
+            $this->persistedListId = $this->getId();
+            $this->listIdTracked = true;
+        }
+
+        return $this;
+    }
+
     public function postSave(?ConnectionInterface $con = null): void
     {
-        VolunteerClassLinkService::forgetTeacherRoles();
+        $listId = $this->getId();
+        $previousListId = $this->persistedListId;
+        if ($listId !== null) {
+            VolunteerClassLinkService::forgetTeacherRoles((int) $listId);
+        }
+        if ($previousListId !== null && $previousListId !== $listId) {
+            VolunteerClassLinkService::forgetTeacherRoles($previousListId);
+        }
+        $this->persistedListId = $listId === null ? null : (int) $listId;
         parent::postSave($con);
     }
 
     public function postDelete(?ConnectionInterface $con = null): void
     {
-        VolunteerClassLinkService::forgetTeacherRoles();
+        $listId = $this->getId();
+        if ($listId !== null) {
+            VolunteerClassLinkService::forgetTeacherRoles((int) $listId);
+        }
+        if ($this->persistedListId !== null && $this->persistedListId !== $listId) {
+            VolunteerClassLinkService::forgetTeacherRoles($this->persistedListId);
+        }
+        $this->persistedListId = null;
+        $this->listIdTracked = false;
         parent::postDelete($con);
     }
 
