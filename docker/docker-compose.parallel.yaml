@@ -21,8 +21,11 @@ services:
     hostname: crm-database-root
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
       timeout: 20s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
 
   # Subdirectory path database (separate from root)
   database-subdir:
@@ -41,8 +44,11 @@ services:
     hostname: crm-database-subdir
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
       timeout: 20s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
 
   # Root path webserver
   webserver-root:
@@ -134,8 +140,11 @@ services:
     hostname: crm-database-new-system
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
       timeout: 20s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
 
   # New system test webserver (no Config.php - runs setup wizard)
   webserver-new-system:
