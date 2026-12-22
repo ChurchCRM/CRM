@@ -37,6 +37,25 @@ const chooseInPortal = (listed) => {
     cy.wait("@saveDirectory").its("response.statusCode").should("eq", 200);
 };
 
+/** The member leaves the directory in the Member Portal, in a cookie jar of their own. */
+const leaveInPortal = (memberId) =>
+    inOwnCookieJar(() => {
+        cy.useMemberSession(memberId);
+        cy.request("/portal/profile/directory").then(({ body }) =>
+            cy
+                .request({
+                    method: "POST",
+                    url: "/api/portal/me/directory",
+                    headers: { "content-type": "application/json", "X-CSRF-Token": body.match(/name="csrf_token"\s+value="([a-f0-9]+)"/i)[1] },
+                    body: { listed: false },
+                })
+                .its("status")
+                .should("eq", 200),
+        );
+    });
+
+const SELF_OPT_OUT = /chose on [A-Z][a-z]+ \d{1,2}, \d{4} not to be listed/;
+
 before(() => {
     cy.rememberTestEnv(["admin.api.key"]);
 });
@@ -95,7 +114,7 @@ describe("Member chooses whether they are in the church directory", () => {
         cy.get("#person-directory-self-opt-out")
             .should("be.visible")
             .invoke("text")
-            .should("match", /chose on [A-Z][a-z]+ \d{1,2}, \d{4} not to be listed/);
+            .should("match", SELF_OPT_OUT);
     });
 
     it("joins the directory again", () => {
@@ -103,6 +122,33 @@ describe("Member chooses whether they are in the church directory", () => {
         chooseInPortal(true);
         cy.get("@saveDirectory").its("response.body.directory.listed").should("eq", true);
         portalDirectoryIds().should("include", memberId);
+    });
+
+    it("keeps warning staff that the member left after staff change only a detail", () => {
+        cy.setupAdminSession();
+        cy.intercept("POST", `**/api/person/${memberId}/directory`).as("staffSave");
+        cy.visit(`/people/view/${memberId}`);
+        openDirectoryListing();
+        cy.get("#person-directory-self-opt-out").should("not.be.visible");
+        leaveInPortal(memberId);
+        cy.get("#person-directory-show-cellPhone").uncheck();
+        cy.get("#person-directory-save").click();
+        cy.wait("@staffSave").then(({ request, response }) => {
+            expect(request.body).to.deep.eq({ show: { cellPhone: false } });
+            expect(response.body.directory.summary).to.eq("Not listed; hides cell phone");
+        });
+        openDirectoryListing();
+        cy.get("#person-directory-self-opt-out").should("be.visible").invoke("text").should("match", SELF_OPT_OUT);
+
+        cy.reload();
+        openDirectoryListing();
+        cy.get("#person-directory-self-opt-out").should("be.visible").invoke("text").should("match", SELF_OPT_OUT);
+        cy.get("#person-directory-listed").check();
+        cy.get("#person-directory-show-cellPhone").check();
+        cy.get("#person-directory-save").click();
+        cy.wait("@staffSave").its("response.body.directory.summary").should("eq", "Listed");
+        openDirectoryListing();
+        cy.get("#person-directory-self-opt-out").should("not.be.visible");
     });
 
     it("grays out the details while they are not listed, and keeps what they ticked", () => {
