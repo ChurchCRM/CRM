@@ -141,6 +141,40 @@ describe("Review likely duplicates in a people import", () => {
         });
     });
 
+    it("adds new members to the existing household on External Person ID reimport", () => {
+        const parentId = `${surname}-parent`;
+        const childId = `${surname}-child`;
+        let familyId;
+        importWithoutReview([
+            `Taylor,${surname},${parentId},,,family,Townsville`,
+            `Jordan,${surname},${childId},,,family,Townsville`,
+        ]);
+        peopleNamed(["Taylor"]).then(([id]) => {
+            cy.request(`/api/person/${id}`).its("body.FamId").then((id) => {
+                expect(id).to.be.greaterThan(0);
+                familyId = id;
+            });
+        });
+
+        upload([
+            `Cameron,${surname},,,,family,Townsville`,
+            `Taylor,${surname},${parentId},,,family,Townsville`,
+            `Jordan,${surname},${childId},,,family,Townsville`,
+        ]);
+        cy.get("#execute-import").click();
+        cy.wait("@preview").its("response.body.duplicates").should("have.length", 2);
+        cy.get("#accept-duplicate-recommendations").click();
+        cy.get("#execute-group-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-imported").should("have.text", "1");
+        cy.get("#summary-updated").should("have.text", "2");
+        cy.get("#summary-families").should("have.text", "0");
+        peopleNamed(["Taylor", "Jordan", "Cameron"]).then((ids) => {
+            expect(ids).to.have.length(3);
+            ids.forEach((id) => cy.request(`/api/person/${id}`).its("body.FamId").should("eq", familyId));
+        });
+    });
+
     it("creates a separate household when reused people belong to different families", () => {
         upload([
             `Blake,${surname},,blake@example.com,,active,Townsville`,
