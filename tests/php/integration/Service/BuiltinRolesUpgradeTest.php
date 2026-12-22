@@ -8,6 +8,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\SQLUtils;
+use ChurchCRM\Utils\VersionUtils;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -28,6 +29,7 @@ try {
         $db[$key] = new PDO($dsn . ';dbname=' . $schema, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     }
     SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db['fresh']);
+    $db['fresh']->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([VersionUtils::getInstalledVersion()]);
     SQLUtils::sqlImport(dirname(__DIR__) . '/fixtures/Install-7.8.8.sql', $db['legacy']);
     SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.9.0-places-role.sql', $db['legacy']);
     $legacy = $db['legacy'];
