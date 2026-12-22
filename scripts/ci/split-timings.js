@@ -13,6 +13,16 @@
  *       (gh run view --job <id> --log > job.log). Several logs of one spec are averaged.
  *       --area names the spec folder the following logs ran; it keeps a name that exists
  *       in two folders from being skipped as ambiguous.
+ *
+ *   node scripts/ci/split-timings.js update-run RUN_ID
+ *       The same, from the passing root Cypress jobs of one Actions run (needs GH_TOKEN and GITHUB_REPOSITORY).
+ *       Master CI runs it after each run and caches the file for later runs to shard by.
+ *       The cache key carries the committed file's hash, so a committed correction wins:
+ *       quick CI starts a fresh cache line from it on the next master run.
+ *
+ *   node scripts/ci/split-timings.js shard-report RUN_ID
+ *       Lists the run's Cypress shard durations against the 60-minute shard timeout in the
+ *       step summary, slowest first.
  */
 
 const fs = require('fs');
@@ -23,7 +33,8 @@ const timingsFile = path.join('cypress', 'split-timings.json');
 const AREAS = ['api', 'ui', 'ui-admin'];
 // Cypress spends about 2 s per spec file outside the spec: start-up and the row-count guard.
 const PER_SPEC_OVERHEAD_MS = 2000;
-const ANSI = /\x1b\[[0-9;]*m/g;
+// gh run view --log prints the escape byte as the two characters ^[.
+const ANSI = /(?:\x1b|\^\[)\[[0-9;]*m/g;
 
 function readIfPresent(read) {
     try {
@@ -140,6 +151,75 @@ function update(logs, repo = root) {
     return { updated: Object.keys(samples).length, total: durations.length };
 }
 
+// Quick CI job names read "cypress / Staff UI / root / PHP 8.4 / shard 0 / Cypress".
+const JOB_AREAS = [
+    ['/ API /', 'api'],
+    ['/ Admin UI /', 'ui-admin'],
+    ['/ Staff UI /', 'ui'],
+];
+
+function jobArea(name) {
+    if (!name.includes(' / root / ')) {
+        return null;
+    }
+    return JOB_AREAS.find(([label]) => name.includes(label))?.[1] ?? null;
+}
+
+// The cap is a hang guard; a balanced shard runs about 30 minutes.
+const SHARD_CAP_MINUTES = 60;
+
+// Markdown table of the Cypress shard jobs of a run, slowest first, against the
+// shard timeout. Job names come from the API, so only plain characters reach the summary.
+function shardReport(jobs, cap = SHARD_CAP_MINUTES) {
+    const shards = jobs
+        .filter(({ name, started_at: start, completed_at: end }) => /shard/i.test(name) && start && end)
+        .map(({ name, conclusion, started_at: start, completed_at: end }) => ({
+            name,
+            conclusion,
+            minutes: (Date.parse(end) - Date.parse(start)) / 60000,
+        }))
+        .sort((a, b) => b.minutes - a.minutes);
+    if (!shards.length) {
+        return '';
+    }
+    const rows = shards.map(
+        ({ name, conclusion, minutes }) => `| ${name.replace(/[^\w ./()-]/g, '')} | ${conclusion} | ${minutes.toFixed(1)} | ${Math.round((minutes / cap) * 100)}% |`,
+    );
+    return [
+        `### Cypress shard durations (timeout ${cap} min)`,
+        '',
+        '| Shard | Result | Minutes | Of timeout |',
+        '| --- | --- | ---: | ---: |',
+        ...rows,
+        '',
+    ].join('\n');
+}
+
+function githubGet({ repo = process.env.GITHUB_REPOSITORY, token = process.env.GH_TOKEN, fetchImpl = fetch } = {}) {
+    return async (url) => {
+        const response = await fetchImpl(`https://api.github.com/repos/${repo}/actions/${url}`, {
+            headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' },
+        });
+        if (!response.ok) {
+            throw new Error(`GET ${url}: HTTP ${response.status}`);
+        }
+        return response;
+    };
+}
+
+async function runJobs(runId, options) {
+    return (await (await githubGet(options)(`runs/${runId}/jobs?per_page=100`)).json()).jobs;
+}
+
+// Per-job log endpoints, because the run that calls this is still in progress and
+// run-level logs (gh run view --log) exist only once the whole run ends.
+async function runLogs(runId, options = {}) {
+    const get = githubGet(options);
+    const jobs = await runJobs(runId, options);
+    const passed = jobs.filter(({ conclusion, name }) => conclusion === 'success' && jobArea(name));
+    return Promise.all(passed.map(async ({ id, name }) => ({ text: await (await get(`jobs/${id}/logs`)).text(), area: jobArea(name) })));
+}
+
 if (require.main === module) {
     const [command = 'check', ...rest] = process.argv.slice(2);
     if (command === 'check') {
@@ -158,10 +238,26 @@ if (require.main === module) {
         }
         const result = update(logs);
         console.log(`Updated ${result.updated} specs; ${result.total} in ${timingsFile}.`);
+    } else if (command === 'update-run' && rest.length === 1) {
+        runLogs(rest[0]).then((logs) => {
+            if (!logs.length) {
+                throw new Error(`Run ${rest[0]} has no passing quick CI root Cypress jobs to read.`);
+            }
+            const result = update(logs);
+            console.log(`Read ${logs.length} job logs. Updated ${result.updated} specs; ${result.total} in ${timingsFile}.`);
+        });
+    } else if (command === 'shard-report' && rest.length === 1) {
+        runJobs(rest[0]).then((jobs) => {
+            const markdown = shardReport(jobs);
+            console.log(markdown);
+            if (process.env.GITHUB_STEP_SUMMARY && markdown) {
+                fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
+            }
+        });
     } else {
-        console.error('usage: split-timings.js check | update [--area NAME] LOG...');
+        console.error('usage: split-timings.js check | update [--area NAME] LOG... | update-run RUN_ID | shard-report RUN_ID');
         process.exit(2);
     }
 }
 
-module.exports = { check, parseRunFinished, update };
+module.exports = { check, jobArea, parseRunFinished, runLogs, shardReport, update };

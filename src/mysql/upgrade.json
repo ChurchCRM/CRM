@@ -400,7 +400,7 @@
     ],
     "dbVersion": "7.9.0"
   },
-  "current": {
+  "pre-7.9.1": {
     "versions": ["7.9.0"],
     "scripts": [
       "/mysql/upgrade/7.9.1-portal-calendar-token-hash.sql",
@@ -414,5 +414,10 @@
       "/mysql/upgrade/7.9.1-device-token-family.sql"
     ],
     "dbVersion": "7.9.1"
+  },
+  "current": {
+    "versions": ["7.9.1"],
+    "scripts": [],
+    "dbVersion": "7.9.2"
   }
 }

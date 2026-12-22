@@ -64,17 +64,6 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
 
 <div class="container-fluid">
     <div id="setupState" data-state="<?= $state ?>">
-    <?php if ($canMoveFromChurchInfo): ?>
-        <div class="card mb-3" id="setupChoiceChurchInfo">
-            <div class="card-body d-flex flex-wrap align-items-center gap-3">
-                <div class="flex-fill">
-                    <h3 class="card-title mb-1"><?= gettext('Coming from ChurchInfo?') ?></h3>
-                    <p class="text-secondary mb-0"><?= gettext('Bring your backup file and ChurchCRM will upgrade it to the current version.') ?></p>
-                </div>
-                <a href="<?= SystemURLs::getRootPath() ?>/admin/system/restore?context=churchinfo" class="btn btn-primary" id="moveFromChurchInfo"><?= gettext('Move from ChurchInfo') ?></a>
-            </div>
-        </div>
-    <?php endif; ?>
         <?php if ($state === 'demo'): ?>
             <div class="card border-warning" id="setupChoiceDemo">
                 <div class="card-status-start bg-warning"></div>
@@ -129,20 +118,22 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <div class="card h-100">
+                    <div class="card h-100" id="setupChoiceRestore">
                         <div class="card-body d-flex flex-column">
-                            <div class="d-flex align-items-center mb-3"><span class="avatar bg-primary text-white me-3"><i class="fa-solid fa-church"></i></span><h3 class="card-title mb-0"><?= gettext('Setting up your church?') ?></h3></div>
-                            <p class="text-secondary"><?= gettext('Work through the steps below. You can change anything later.') ?></p>
+                            <div class="d-flex align-items-center mb-3"><span class="avatar bg-primary text-white me-3"><i class="fa-solid fa-clock-rotate-left"></i></span><h3 class="card-title mb-0"><?= gettext('Restore a Backup') ?></h3></div>
+                            <p class="text-secondary"><?= gettext('Coming from another ChurchCRM server?') ?> <?= gettext('Bring your backup file and ChurchCRM will upgrade it to the current version.') ?></p>
                             <div class="mt-auto">
-                                <a href="#setupSteps" class="btn btn-primary"><?= gettext('See the steps') ?></a>
+                                <a href="<?= $root ?>/admin/system/restore" class="btn btn-primary" id="restoreBackupSetup"><?= gettext('Restore Database') ?></a>
+                                <?php if ($canMoveFromChurchInfo): ?>
+                                    <div class="text-secondary small mt-3" id="setupChoiceChurchInfo">
+                                        <?= gettext('Coming from ChurchInfo 1.2.14 or newer?') ?>
+                                        <a href="<?= $root ?>/admin/system/restore?context=churchinfo" id="moveFromChurchInfo"><?= gettext('Move from ChurchInfo') ?></a>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="text-secondary mt-3" id="setupChoiceRestore">
-                <?= gettext('Coming from another ChurchCRM server?') ?>
-                <a href="<?= $root ?>/admin/system/restore"><?= gettext('Restore a Backup') ?></a>
             </div>
         <?php endif; ?>
     </div>
