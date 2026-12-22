@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Utils\AfterResponse;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -664,10 +665,6 @@ class FamilyService
             $family->reload();
         }
 
-        if ($addressChanged && empty($family->getLatitude())) {
-            $this->autoGeocodeFamily($family);
-        }
-
         $familyId = (int) $family->getId();
         $customFieldService = new CustomFieldService();
         $familyMessage = null;
@@ -737,7 +734,20 @@ class FamilyService
         }
 
         $family = FamilyQuery::create()->findPk($familyId);
-        $family->updateLanLng();
+
+        // Geocoding asks a live service and can take seconds, so the save does
+        // not wait for it: the lookup runs after the response is sent (#14031).
+        // The family map's bulk geocode fills in anything it misses.
+        AfterResponse::defer(static function () use ($familyId, $addressChanged): void {
+            $deferredFamily = FamilyQuery::create()->findPk($familyId);
+            if ($deferredFamily === null) {
+                return;
+            }
+            if ($addressChanged && empty($deferredFamily->getLatitude())) {
+                (new FamilyService())->autoGeocodeFamily($deferredFamily);
+            }
+            $deferredFamily->updateLanLng();
+        });
 
         // No visible family custom fields means no values and nothing to lock or write, as before.
         if ($customValues !== []) {

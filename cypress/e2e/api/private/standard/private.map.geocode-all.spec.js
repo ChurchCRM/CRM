@@ -87,15 +87,19 @@ describe("API Private Map — POST /api/map/geocode-all", { retries: 2 }, () => 
             );
         });
 
-        // The live geocoders sometimes rate-limit a CI runner; "unavailable" is the
-        // correct answer then, so it passes. A wrong or missing location does not.
+        // The test seed turns geocoding off (#14031), so the pending address
+        // answers "no_result" without any live call. On a stack with live
+        // providers picked, a rate-limited runner answers "unavailable"
+        // instead; both pass. A wrong location does not.
         it("Omitting skip defaults to zero and geocodes the pending address", { retries: 0 }, () => {
             cy.makePrivateAdminAPICall("POST", "/api/map/geocode-all", {}, 200, 30000).then(({ body }) => {
                 expect(body.skip).to.equal(0);
                 expect(body.total).to.equal(1);
                 expect(body.processed).to.equal(1);
                 if (body.geocoded === 0) {
-                    expect(body.failures.map((f) => f.reason)).to.deep.equal(["unavailable"]);
+                    const reasons = body.failures.map((f) => f.reason);
+                    expect(reasons).to.have.length(1);
+                    expect(reasons[0]).to.be.oneOf(["unavailable", "no_result"]);
                     return;
                 }
                 expect(body.geocoded).to.equal(1);

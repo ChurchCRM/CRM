@@ -235,6 +235,8 @@ jobs:
         # to avoid JS falsy coercion of 0.
         suite:
           - { name: api-shard-0, config: cypress/configs/docker-api.config.ts, spec: 'cypress/e2e/api/**/*.spec.js', index: '0', total: 1 }
+          # Full-only specs that call live external services on purpose (geocoder providers, #14031); never in quick CI.
+          - { name: full-shard-0, config: cypress/configs/docker-full.config.ts, spec: 'cypress/e2e/full/**/*.spec.js', index: '0', total: 1 }
           - { name: admin-ui-shard-0, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '0', total: 3 }
           - { name: admin-ui-shard-1, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '1', total: 3 }
           - { name: admin-ui-shard-2, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '2', total: 3 }

@@ -139,6 +139,9 @@ describe("People Settings hub", () => {
         });
 
         it("picks geocoding services in order and auto-saves the ranking", () => {
+            // The test seed leaves the ranking blank (geocoding off, #14031);
+            // this test starts from the shipped Nominatim-only ranking.
+            cy.setSystemConfig("sGeocoderProviders", "Nominatim");
             cy.intercept("POST", "**/admin/api/system/config/sGeocoderProviders").as("saveProviders");
             cy.visit("/admin/people");
             cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");

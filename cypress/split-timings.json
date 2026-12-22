@@ -577,10 +577,6 @@
       "duration": 8000
     },
     {
-      "spec": "cypress/e2e/api/private/standard/private.geocoder.providers.spec.js",
-      "duration": 9000
-    },
-    {
       "spec": "cypress/e2e/api/private/standard/private.geocoder.rate-limit.spec.js",
       "duration": 3000
     },
@@ -987,6 +983,10 @@
     {
       "spec": "cypress/e2e/api/public/public.user.spec.js",
       "duration": 7000
+    },
+    {
+      "spec": "cypress/e2e/full/private.geocoder.providers.spec.js",
+      "duration": 9000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin-page-load-health.spec.js",

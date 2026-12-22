@@ -13,7 +13,10 @@ use Psr\Log\NullLogger;
  * Asks the configured geocoding providers one by one. The order comes from the
  * `sGeocoderProviders` setting, a comma-separated list such as "Nominatim, US Census"
  * (just "Nominatim" by default; US Census is opt-in). Unknown names are logged and
- * ignored; an empty or entirely invalid list falls back to Nominatim.
+ * ignored; a list that names no known provider falls back to Nominatim. A blank
+ * setting turns geocoding off: no provider is asked and every lookup answers
+ * "not found" without a network call. The test seed leaves it blank, so the
+ * test stack never calls the live services (#14031).
  *
  * results() is lazy: a provider is only called when the caller asks for the next
  * result, so stopping at the first usable one never contacts the rest.
@@ -108,6 +111,12 @@ class GeocoderChain
     public static function resolveProviders(string $ranking): array
     {
         $logger = LoggerUtils::getAppLogger() ?? new NullLogger();
+        if (trim($ranking) === '') {
+            $logger->info('Geocoding: ' . self::CONFIG_KEY . ' is blank, geocoding is off');
+
+            return [];
+        }
+
         $providers = [];
         $seen = [];
 
