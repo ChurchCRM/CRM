@@ -280,7 +280,7 @@ class TelemetryService
                 }
             }
 
-            // One heartbeat per UTC day lets PostHog count active installs (seen in the last 28 days).
+            // One heartbeat per UTC day; the fleet counts an install active when it sent one in the last 30 days (docs/maintainers/telemetry-events.md).
             $today = gmdate('Y-m-d');
             $lastHeartbeat = $send === null
                 ? (ConfigQuery::create()->findOneByName('sTelemetryHeartbeatDate')?->getValue() ?? '')
