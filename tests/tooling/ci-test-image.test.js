@@ -15,7 +15,10 @@ function read(relative) {
 }
 
 function run(args) {
-    return spawnSync('bash', [script, ...args], { encoding: 'utf8' });
+    return spawnSync('bash', [script, ...args], {
+        encoding: 'utf8',
+        env: { ...process.env, CI_TEST_IMAGE_REGISTRY: '' },
+    });
 }
 
 // Runs the helper against a fake docker that records each call; FAKE_PULL_STATUS sets the exit code of a pull.
@@ -44,7 +47,9 @@ esac
             ...env,
         },
     });
-    return { ...result, calls: fs.readFileSync(log, 'utf8').trim().split('\n') };
+    // The log is missing when the helper fails before its first docker call.
+    const calls = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n') : [];
+    return { ...result, calls };
 }
 
 test('pins PHP 8.4 and leaves 8.5 on the Dockerfile default', { skip }, () => {
