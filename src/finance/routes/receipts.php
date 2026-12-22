@@ -151,35 +151,41 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
         return $handler->handle($request);
     });
 
-    $group->get('/import', function (Request $request, Response $response) use ($breadcrumbs): Response {
-        $query = $request->getQueryParams();
-        $familyId = InputUtils::filterInt($query['familyId'] ?? '');
-        $year = InputUtils::filterInt($query['year'] ?? '');
+    $renderImport = function (Response $response, array $input, string $error = '', int $status = 200) use ($breadcrumbs): Response {
+        $familyId = InputUtils::filterInt($input['familyId'] ?? '');
+        $year = InputUtils::filterInt($input['year'] ?? '');
         $payments = $familyId > 0 && $year >= 1991
             ? iterator_to_array(PledgeQuery::create()->filterForTaxReport($year . '-01-01', $year . '-12-31', [], [$familyId])->find())
             : [];
 
-        return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'receipts/import.php', [
+        return (new PhpRenderer(__DIR__ . '/../views/'))->render($response->withStatus($status), 'receipts/import.php', [
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('Import a Receipt'),
-            'sPageSubtitle' => gettext('Record a receipt made before the register, so its number is never reused and its gifts are never receipted again.'),
+            'sPageSubtitle' => gettext('Record a receipt made before the register, so its number is never reused and its gifts are never receipted again.') . ' ' . gettext('Importing a receipt creates its register entry; uploading a register export only repairs the PDFs of entries that already exist, and moving the entries themselves needs a database restore.'),
             'aBreadcrumbs' => $breadcrumbs([[gettext('Import a Receipt')]]),
             'families' => FinanceReportOptions::families(),
             'familyId' => $familyId,
             'year' => $year,
             'payments' => $payments,
-            'flash' => FlashService::take(),
-            'idempotencyKey' => bin2hex(random_bytes(16)),
+            'input' => $input,
+            'flash' => $error === '' ? FlashService::take() : ['message' => $error, 'class' => 'danger'],
+            'idempotencyKey' => is_string($input['idempotencyKey'] ?? null) ? $input['idempotencyKey'] : bin2hex(random_bytes(16)),
         ]);
+    };
+
+    $group->get('/import', function (Request $request, Response $response) use ($renderImport): Response {
+        $query = $request->getQueryParams();
+
+        return $renderImport($response, ['familyId' => $query['familyId'] ?? '', 'year' => $query['year'] ?? '']);
     });
 
-    $group->post('/import', function (Request $request, Response $response) use ($back, $failed, $key): Response {
+    $group->post('/import', function (Request $request, Response $response) use ($renderImport, $back, $key): Response {
         $body = (array) $request->getParsedBody();
         $file = $request->getUploadedFiles()['original'] ?? null;
-        $retry = '/import?' . http_build_query(['familyId' => $body['familyId'] ?? '', 'year' => $body['year'] ?? '']);
+        $attached = $file instanceof UploadedFileInterface && $file->getError() !== UPLOAD_ERR_NO_FILE;
         try {
             $pdf = null;
-            if ($file instanceof UploadedFileInterface && $file->getError() !== UPLOAD_ERR_NO_FILE) {
+            if ($attached) {
                 if ($file->getError() !== UPLOAD_ERR_OK || $file->getSize() > 20 * 1024 * 1024) {
                     throw new InvalidArgumentException(gettext('The attached original must be a PDF file no larger than 20 MB.'));
                 }
@@ -191,7 +197,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
 
             return $back($response, '/' . $receipt->getId());
         } catch (InvalidArgumentException | RuntimeException $error) {
-            return $failed($response, $error, $retry);
+            return $renderImport($response, $body, $error->getMessage() . ($attached ? ' ' . gettext('Choose the PDF again.') : ''), 400);
         }
     })->add(new CSRFMiddleware('canadian_receipts'));
 
