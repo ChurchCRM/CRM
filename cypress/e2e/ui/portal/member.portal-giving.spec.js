@@ -183,6 +183,7 @@ describe("Member downloads statements from the Giving tab while pledges are on",
     });
 
     after(() => {
+        savePersonEditor(4, { Family: 1, FamilyRole: 4 }).its("status").should("eq", 302);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
         cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404]));
         Object.entries(saved).forEach(([name, value]) => cy.restoreSystemConfig(name, value));
@@ -271,6 +272,21 @@ describe("Member downloads statements from the Giving tab while pledges are on",
         statementAt(2005).then((lines) => {
             expect(lines).to.include("No contributions were recorded for this period.");
         });
+    });
+
+    it("adds up every gift credited to a member who gave both before and after joining the family", () => {
+        // A gift entered while they have no family is on a statement of their own, 12.34 on the household's.
+        savePersonEditor(4, { Family: 0 }).its("status").should("eq", 302);
+        recordPayment({ PersonID: 4 }, 7.89);
+        savePersonEditor(4, { Family: 1, FamilyRole: 4 }).its("status").should("eq", 302);
+        cy.signInAsMember(4);
+        cy.visit("/portal/giving");
+        thisYear().then((year) =>
+            statementAt(year).then((lines) => {
+                expect(lines).to.include("Giving summary (not a tax statement)");
+                expect(lines.join(" ")).to.contain("12.34").and.to.contain("7.89").and.to.contain("20.23");
+            }),
+        );
     });
 
     describe("as a head of household under 18", () => {

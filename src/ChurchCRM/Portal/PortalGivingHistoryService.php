@@ -94,7 +94,7 @@ final class PortalGivingHistoryService
     /**
      * The statement the member would be mailed for the year under sGivingStatementMode,
      * or, when that mode gives them none, a summary of the gifts credited to them.
-     * With $creditedOnly, never a statement that holds a gift not credited to them.
+     * With $creditedOnly, a statement only when it holds every gift credited to them and no other.
      *
      * @return array{groups: array<string, Pledge[]>, summary: bool, dateStart: string, dateEnd: string}|null
      */
@@ -114,8 +114,12 @@ final class PortalGivingHistoryService
 
         $isCredited = fn (Pledge $payment): bool => (int) $payment->getPerId() === $this->scope->personId;
         $groups = GivingStatementService::paymentsByStatement($criteria);
+        $holdsExactlyCredited = static fn (string $key): bool => array_all(
+            $groups,
+            static fn (array $payments, string $group): bool => array_all($payments, static fn (Pledge $payment): bool => $isCredited($payment) === ($group === $key))
+        );
         foreach ($keys as $key) {
-            if (isset($groups[$key]) && (!$creditedOnly || array_all($groups[$key], $isCredited))) {
+            if (isset($groups[$key]) && (!$creditedOnly || $holdsExactlyCredited($key))) {
                 return ['groups' => [$key => $groups[$key]], 'summary' => false, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd']];
             }
         }
