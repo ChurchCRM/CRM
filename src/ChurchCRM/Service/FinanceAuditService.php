@@ -6,11 +6,13 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAudit;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
+use ChurchCRM\model\ChurchCRM\Map\FinanceAuditTableMap;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 
 /**
  * Append-only history of finance changes (finance_audit_faud).
@@ -34,18 +36,44 @@ class FinanceAuditService
         ?int $actorPersonId = null,
         ?ConnectionInterface $con = null
     ): FinanceAudit {
-        $entry = new FinanceAudit();
-        $entry
-            ->setDate(new \DateTimeImmutable())
-            ->setActorPerId($actorPersonId ?? self::currentActorId())
-            ->setAction($action)
-            ->setEntityType($entityType)
-            ->setEntityId($entityId)
-            ->setBefore($before === null ? null : json_encode($before, JSON_THROW_ON_ERROR))
-            ->setAfter($after === null ? null : json_encode($after, JSON_THROW_ON_ERROR))
-            ->save($con);
+        $con ??= Propel::getWriteConnection(FinanceAuditTableMap::DATABASE_NAME);
+        $actorPersonId ??= self::currentActorId();
 
-        return $entry;
+        return $con->transaction(function () use ($action, $entityType, $entityId, $before, $after, $actorPersonId, $con): FinanceAudit {
+            self::lockActor($actorPersonId, $con);
+            $entry = new FinanceAudit();
+            $entry
+                ->setDate(new \DateTimeImmutable())
+                ->setActorPerId($actorPersonId)
+                ->setAction($action)
+                ->setEntityType($entityType)
+                ->setEntityId($entityId)
+                ->setBefore($before === null ? null : json_encode($before, JSON_THROW_ON_ERROR))
+                ->setAfter($after === null ? null : json_encode($after, JSON_THROW_ON_ERROR))
+                ->save($con);
+
+            return $entry;
+        });
+    }
+
+    /**
+     * Takes a shared lock on the acting person's row for the rest of the transaction.
+     * Person deletion and merge lock that row before they read or move the person's
+     * entries, so a write commits before they look, or waits and is refused here once the
+     * person is gone. Writers take it first, so one that waits holds nothing a merge needs.
+     * Ids of 0 and below are the system.
+     *
+     * @throws \UnexpectedValueException when the person no longer exists
+     */
+    public static function lockActor(?int $actorPersonId, ConnectionInterface $con): void
+    {
+        $actorPersonId ??= self::currentActorId();
+        if ($actorPersonId <= 0) {
+            return;
+        }
+        if (PersonQuery::create()->filterById($actorPersonId)->select(['Id'])->lockForShare()->findOne($con) === null) {
+            throw new \UnexpectedValueException(gettext('The person making this change no longer exists, so it was not saved. Sign in again.'));
+        }
     }
 
     /**

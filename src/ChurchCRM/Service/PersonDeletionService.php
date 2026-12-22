@@ -51,8 +51,10 @@ final class PersonDeletionService
         $hasFamilyGiving = $familyId > 0
             && self::countFamilyMembers($familyId, $connection) === 1
             && PledgeQuery::create()->filterByFamId($familyId)->exists($connection);
+        // A locking read sees an entry committed by a writer that held this person's row
+        // (FinanceAuditService::lockActor) despite an earlier REPEATABLE READ snapshot.
         $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection)
-            || FinanceAuditQuery::create()->filterByActorPerId($personId)->exists($connection);
+            || FinanceAuditQuery::create()->filterByActorPerId($personId)->select(['Id'])->lockForShare()->findOne($connection) !== null;
         if ($hasFamilyGiving || $editedFinancialRecords) {
             $categories[] = gettext('financial history');
         }

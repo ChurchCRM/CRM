@@ -103,6 +103,7 @@ class DepositService {
             }
             $connection = Propel::getWriteConnection(DepositTableMap::DATABASE_NAME);
             $closing = $connection->transaction(function () use ($deposit, $iDepositSlipID, $depositType, $depositDate, $depositComment, $depositClosed, $connection): bool {
+                FinanceAuditService::lockActor(null, $connection);
                 // Only the request whose write moves the stored row from open to closed
                 // announces it, so two saves of the same open deposit fire the hook once.
                 $closing = $depositClosed && DepositQuery::create()
@@ -166,6 +167,7 @@ class DepositService {
         }
         $connection = Propel::getWriteConnection(DepositTableMap::DATABASE_NAME);
         $connection->transaction(function () use ($depositId, $reason, $connection): void {
+            FinanceAuditService::lockActor(null, $connection);
             // Only the request that moves the row from closed to open records it.
             $reopened = DepositQuery::create()
                 ->filterById($depositId)

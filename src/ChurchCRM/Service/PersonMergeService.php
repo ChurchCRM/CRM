@@ -11,6 +11,7 @@ use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -592,6 +593,7 @@ final class PersonMergeService
                 + $count(PaddleNumQuery::create()->filterByPnPerId($id)),
             gettext('Event contacts') => $count(EventQuery::create()->filterByPrimaryContactPersonId($id)->_or()->filterBySecondaryContactPersonId($id)),
             gettext('Email History') => $count(EmailLogQuery::create()->filterByPerId($id)),
+            gettext('Finance changes recorded by the duplicate') => $count(FinanceAuditQuery::create()->filterByActorPerId($id)),
             gettext('Properties') => $count(RecordPropertyQuery::create()->filterByRecordId($id)->usePropertyQuery()->filterByProClass('p')->endUse()),
             gettext('Why Came') => WhyCameQuery::create()->filterByPerId((int) $winner->getId())->exists($con) ? 0 : $count(WhyCameQuery::create()->filterByPerId($id)),
             gettext('Member portal sign-in, passkeys and devices') => $portalMoves ? $count(PersonSigninQuery::create()->filterByPersonId($id))

@@ -112,6 +112,7 @@ final class PledgeWriter
         $rows = [];
         $groupKey = self::transactionRetryingDeadlock($con, function () use ($input, $con, &$rows, $historical): string {
             $rows = [];
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
             $this->resolveDonor($input, $con);
             self::requireGiver($input);
             if ($input->type === Pledge::TYPE_PAYMENT && $input->depositId !== null && !$historical) {
@@ -156,6 +157,7 @@ final class PledgeWriter
         $con = $this->connection();
 
         return self::transactionRetryingDeadlock($con, function () use ($inputs, $con): int {
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
             $familyIds = [];
             foreach ($inputs as $input) {
                 // Typed numbers would need the database's collation to tell two keys of one batch apart.
@@ -197,6 +199,7 @@ final class PledgeWriter
         /** @var Pledge[] $added */
         $added = [];
         $con->transaction(function () use ($groupKey, $input, $con, &$added): void {
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
             $sentFamily = $input->familyId;
             if ($input->personGiven && $input->personId !== null) {
                 $input->familyId = null;
@@ -307,6 +310,7 @@ final class PledgeWriter
     {
         $con = $this->connection();
         $con->transaction(function () use ($groupKey, $con): void {
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
             PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->find($con);
             $before = $this->audit->snapshotGroup($groupKey, $con);
             if ($before === []) {
