@@ -84,6 +84,7 @@
     "files": ["Include/gettext-fallback.php"]
   },
   "config": {
+    "optimize-autoloader": true,
     "allow-plugins": {
       "php-http/discovery": true
     },
