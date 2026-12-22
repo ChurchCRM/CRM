@@ -213,11 +213,11 @@ class GivingStatementService
     }
 
     /** The year's name in a year list: "2026", or "2026 (year to date)" while it is in progress. */
-    public static function yearLabel(int $year): string
+    public static function yearLabel(int $year, ?string $asOf = null): string
     {
         $period = self::periodForYear($year);
 
-        return self::isYearToDate($period['startDate'], $period['endDate'])
+        return self::isYearToDate($period['startDate'], $period['endDate'], $asOf)
             ? sprintf(gettext('%s (year to date)'), $period['label'])
             : $period['label'];
     }

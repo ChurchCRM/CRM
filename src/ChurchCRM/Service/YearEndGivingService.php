@@ -110,6 +110,9 @@ class YearEndGivingService
         $criteria = GivingStatementService::criteriaFromQuery(['DateStart' => $dateStart, 'DateEnd' => $dateEnd]);
         $groups = GivingStatementService::paymentsByStatement($criteria);
         $unassigned = GivingStatementService::anonymousPaymentCount($criteria);
+        // One as-of date for the label, the covered-through date and the checklist counts.
+        $yearToDate = GivingStatementService::isYearToDate($dateStart, $dateEnd, $criteria['asOf']);
+        $coveredThrough = $yearToDate ? $criteria['asOf'] : $dateEnd;
 
         $emailable = 0;
         foreach (array_keys($groups) as $key) {
@@ -125,15 +128,15 @@ class YearEndGivingService
             'year' => $year,
             'startDate' => $dateStart,
             'endDate' => $dateEnd,
-            'label' => GivingStatementService::yearLabel($year),
-            'coveredThrough' => GivingStatementService::isYearToDate($dateStart, $dateEnd, $criteria['asOf']) ? $criteria['asOf'] : $dateEnd,
+            'label' => GivingStatementService::yearLabel($year, $criteria['asOf']),
+            'coveredThrough' => $coveredThrough,
             'statements' => GivingStatementService::summary($groups),
             'emailable' => $emailable,
             'mailOnly' => count($groups) - $emailable,
             'openDeposits' => self::openDeposits($year),
             'undeposited' => PledgeQuery::create()
                 ->filterByPledgeOrPayment('Payment')
-                ->filterByDate(['min' => $dateStart, 'max' => $dateEnd])
+                ->filterByDate(['min' => $dateStart, 'max' => $coveredThrough])
                 // A payment saved with no deposit has a NULL deposit id; 0 is the legacy form.
                 ->condition('noDeposit', 'Pledge.DepId IS NULL')
                 ->condition('zeroDeposit', 'Pledge.DepId = ?', 0)
