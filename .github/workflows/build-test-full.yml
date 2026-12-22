@@ -34,8 +34,14 @@ name: 'CI: build, test and package (full suite)'
 #   • test-locale-subdir:    full locale sweep (subdir)
 #
 # Stage 2b – Upgrade tests, one job per database engine, every version pinned by number (#12746)
-#   • upgrade-mysql:    PHP 8.5 on MySQL 9.7 (the latest) and 8.4 LTS × ChurchInfo 1.3.1 and ChurchCRM 2.10.4
-#   • upgrade-mariadb:  PHP 8.5 on MariaDB 11.8 (the latest) and 10.11 (the Cypress default) × ChurchInfo 1.3.1 and ChurchCRM 2.10.4
+#   • upgrade-mysql:    PHP 8.5 on MySQL 8.0 and 8.4 × ChurchInfo 1.3.1 and ChurchCRM 2.10.4
+#   • upgrade-mariadb:  PHP 8.5 on MariaDB 10.11 and 11.4 × ChurchInfo 1.3.1 and ChurchCRM 2.10.4
+#     Upgrade engines are picked from the fleet, not by recency: the two most-used versions
+#     per engine in the latest fleet report (Dec 20, 2026, 674 reporting installs: MariaDB
+#     10.11 — 264 · 11.4 — 169 · 11.8 — 94 · 10.6 — 23; MySQL 8.0 — 77 · 8.4 — 19 · 5.7 — 6).
+#     MySQL 8.0 sits in the warning tier, so its cells expect the security-risk warning.
+#     The tier journeys below carry the newest engines (MySQL 9.7 / MariaDB 11.8), so no
+#     engine version loses its only coverage when the upgrade picks change.
 #   • tier-journey-mysql / tier-journey-mariadb: PHP 8.4 walks one install through the database
 #     tiers on one stack per engine. On the below-minimum engine (MySQL 5.7 / MariaDB 10.5) a
 #     fresh install stops with database_below_minimum and a configured ChurchInfo install hits
@@ -43,8 +49,8 @@ name: 'CI: build, test and package (full suite)'
 #     the warning tier (MySQL 8.0 / MariaDB 10.6), and the same data upgrades with the
 #     security-risk warning showing, followed by the smoke checks. A ChurchCRM 2.10.4 upgrade
 #     runs on the warning tier too. After a reset, both snapshots upgrade on the latest engine
-#     with no block and no warning. Cutting-edge PHP (8.5) pairs with the latest databases;
-#     the tier journeys carry the older engines on PHP 8.4.
+#     with no block and no warning. Cutting-edge PHP (8.5) pairs with the fleet's databases
+#     in the upgrade jobs; the tier journeys carry the newest and oldest engines on PHP 8.4.
 #
 # Stage 3 – Summary
 #   • full-summary: unless cancelled — job results plus Cypress artifact names
@@ -605,7 +611,14 @@ jobs:
       max-parallel: 1
       matrix:
         php: ["8.5"]
-        db_image: ["mysql:9.7", "mysql:8.4"]
+        db_image: ["mysql:8.0", "mysql:8.4"]
+        include:
+          - db_image: "mysql:8.0"
+            expect_db_warning: 'true'
+            expect_db_block: 'false'
+          - db_image: "mysql:8.4"
+            expect_db_warning: 'false'
+            expect_db_block: 'false'
         schema: &upgrade_snapshots
           - label: ChurchInfo 1.3.1
             slug: churchinfo-1.3.1
@@ -694,7 +707,14 @@ jobs:
       max-parallel: 1
       matrix:
         php: ["8.5"]
-        db_image: ["mariadb:11.8", "mariadb:10.11"]
+        db_image: ["mariadb:10.11", "mariadb:11.4"]
+        include:
+          - db_image: "mariadb:10.11"
+            expect_db_warning: 'false'
+            expect_db_block: 'false'
+          - db_image: "mariadb:11.4"
+            expect_db_warning: 'false'
+            expect_db_block: 'false'
         schema: *upgrade_snapshots
     steps:
     - name: Checkout
