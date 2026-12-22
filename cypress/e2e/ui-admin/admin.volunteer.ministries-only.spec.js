@@ -2,7 +2,7 @@
 
 /**
  * Ministries is the only volunteer experience (#10606) — the browser-visible half. The API
- * half lives in cypress/e2e/api/private/admin/private.volunteer.rollout.spec.js.
+ * half lives in cypress/e2e/api/private/admin/private.volunteer.ministries-only.spec.js.
  *
  * Order inside every hook is API setup → freshAdminLogin() → cy.visit(),
  * because cy.request() rotates the PHP session cookie (cypress-testing.md).

@@ -4,7 +4,7 @@
  * Ministries is the only volunteer experience (#10606): the Volunteer Opportunities
  * surfaces and the rollout settings are gone, and the Ministries module answers with no
  * rollout gate. The browser-visible half lives in
- * cypress/e2e/ui-admin/admin.volunteer-v2.rollout.spec.js.
+ * cypress/e2e/ui-admin/admin.volunteer.ministries-only.spec.js.
  */
 
 const DASHBOARD_URL = "/ministries/dashboard";
