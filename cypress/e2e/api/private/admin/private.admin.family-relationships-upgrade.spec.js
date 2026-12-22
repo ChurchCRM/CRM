@@ -1,8 +1,8 @@
 /// <reference types="cypress" />
 
 /**
- * A database already on 7.9.0 has no family_relationship_famrel: the 7.9.0 script
- * that creates it was registered after that release shipped. The 7.9.1 upgrade
+ * A database upgraded to 7.9.0 or 7.9.1 has no family_relationship_famrel: the 7.9.0
+ * script that creates it was registered after that release shipped. The 7.9.2 upgrade
  * block (src/mysql/upgrade/7.9.2-family-relationships.sql, task db:upgradeBlock)
  * creates the table there, and running it on a database that has the table
  * keeps the table and its links.
@@ -24,7 +24,7 @@ const runBlock = () => cy.task("db:upgradeBlock", BLOCK).its("error").should("be
 
 const relationships = (familyId) => cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}/relationships`, null, 200).its("body.relationships");
 
-describe("The 7.9.1 upgrade creates the family relationships table on 7.9.0 databases", () => {
+describe("The 7.9.2 upgrade creates the family relationships table on 7.9.0 and 7.9.1 databases", () => {
     let created = [];
 
     const link = () =>
@@ -44,6 +44,9 @@ describe("The 7.9.1 upgrade creates the family relationships table on 7.9.0 data
             created = [];
         });
     };
+
+    // A run stopped between the drop and the re-create leaves the stack without the table.
+    before(runBlock);
 
     afterEach(unlinkCreated);
 
