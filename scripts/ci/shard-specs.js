@@ -74,7 +74,8 @@ function applyShard(config, env = process.env) {
     const root = config.projectRoot;
     const patterns = [].concat(config.specPattern);
     const specs = findSpecs(root, patterns);
-    const durations = readDurations(path.join(root, env.SPLIT_FILE || DEFAULT_TIMINGS));
+    const timings = [env.SPLIT_FILE, DEFAULT_TIMINGS].filter(Boolean).map((file) => path.join(root, file));
+    const durations = readDurations(timings.find((file) => fs.existsSync(file)) ?? timings.at(-1));
     const matched = specs.filter((spec) => spec in durations).length;
     const shard = partition(specs, durations, total, index);
     if (!shard.specs.length) {

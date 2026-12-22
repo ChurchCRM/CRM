@@ -186,17 +186,48 @@
   }
 }
 
-// The staff Quick tour (#firstWalk) is a non-modal drawer (no backdrop,
-// scrollable page), so dock it below the sticky topbar (rendered height 4rem)
-// rather than covering the topbar's right-side controls (Notification Center,
-// Help menu, user menu) and their dropdowns. Keep #firstWalk above the
-// bottom-right FAB stack (1035), and #topbar above #firstWalk while staying
-// below modal offcanvas backdrops (1040) and modals (1050/1055).
+// Keep the sticky topbar and its dropdowns above the FAB stack (1035) and the
+// Quick tour card (1036), below modal backdrops (1040).
 #topbar.sticky-top {
   z-index: 1038;
 }
 
-#firstWalk.offcanvas-end {
-  --tblr-offcanvas-zindex: 1036;
-  top: 4rem;
+// The staff Quick tour: a card docked at the bottom left, over the foot of the
+// sidebar on desktop and floating on tablets. Phones get no tour (d-none d-md-flex).
+// Above the sticky topbar and FAB stack (1030/1035), below modal backdrops (1040).
+#firstWalk[data-first-walk-dock] {
+  position: fixed;
+  z-index: 1036;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  width: 20rem;
+
+  @media (min-width: 1200px) {
+    left: 0.5rem;
+    width: calc(15rem - 1rem);
+  }
+
+  &[hidden] {
+    display: none !important;
+  }
+
+  &.first-walk-collapsed #firstWalkBody {
+    display: none;
+  }
+
+  &.first-walk-collapsed .first-walk-chevron {
+    transform: rotate(180deg);
+  }
+}
+
+// Leave room under the last menu entries so the docked card never covers them.
+@media (min-width: 1200px) {
+  body:has(#firstWalk[data-first-walk-dock]) #sidebar-menu {
+    padding-bottom: 16rem;
+  }
+}
+
+#sidebar-menu .first-walk-target > .nav-link {
+  box-shadow: inset 0 0 0 2px var(--tblr-primary);
+  border-radius: var(--tblr-border-radius);
 }
