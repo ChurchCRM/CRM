@@ -23,6 +23,16 @@ export default defineConfig({
     },
     // default baseUrl can be overridden by CYPRESS_BASE_URL env var
     baseUrl: process.env.CYPRESS_BASE_URL || 'http://localhost/',
+    // Block third-party hosts so browser requests fail fast instead of waiting on external networks.
+    blockHosts: [
+      '*.i.posthog.com',
+      'gravatar.com',
+      '*.gravatar.com',
+      'tile.openstreetmap.org',
+      '*.openstreetmap.org',
+      'fonts.googleapis.com',
+      'fonts.gstatic.com',
+    ],
     // cypress/e2e/new-system/** is intentionally excluded — those specs
     // cover the first-run setup wizard, demo-data import, backup/restore,
     // and destructive system reset. They are expensive (~3 minutes wall
