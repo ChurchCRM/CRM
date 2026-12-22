@@ -58,7 +58,7 @@ try {
     $legacy->exec('INSERT INTO event_attend (event_id,person_id) VALUES (100,1),(101,9999)');
     $legacy->exec("INSERT INTO eventcounts_evtcnt (evtcnt_eventid,evtcnt_countid,evtcnt_countname,evtcnt_countcount) VALUES (100,9999,'Removed definition',42)");
     $before = $constraints($legacy);
-    Assert::exception($upgrade, RuntimeException::class, '%a%event_attend.person_id%a%9999%a%');
+    Assert::exception($upgrade, RuntimeException::class, '%a%DELETE FROM database_upgrade_progress WHERE target_version = \'7.9.2\' AND script_path = \'/mysql/upgrade/7.9.2-event-foreign-keys.php\'%a%event_attend.person_id%a%9999%a%');
     Assert::same($before, $constraints($legacy), 'Audit blocks before any FK is installed');
     Assert::same(2, (int) $legacy->query('SELECT COUNT(*) FROM event_attend')->fetchColumn());
     Assert::same(0, (int) $legacy->query('SELECT location_id FROM events_event WHERE event_id=100')->fetchColumn());

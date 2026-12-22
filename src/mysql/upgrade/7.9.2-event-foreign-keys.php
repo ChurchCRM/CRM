@@ -51,7 +51,7 @@ foreach ([...$references, ['eventcounts_evtcnt', 'evtcnt_countid', 'eventcountna
     }
 }
 if ($problems !== []) {
-    throw new \RuntimeException('Event foreign keys require data repair. Restore the missing parents or correct the listed references; preserve attendance and count history. ' . implode(' | ', $problems));
+    throw new \RuntimeException('Event foreign keys require data repair. Restore the missing parents or correct the listed references; preserve attendance and count history. Then run DELETE FROM database_upgrade_progress WHERE target_version = \'7.9.2\' AND script_path = \'/mysql/upgrade/7.9.2-event-foreign-keys.php\' and retry the upgrade. ' . implode(' | ', $problems));
 }
 
 $columnInfo = $connection->prepare('SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?');
