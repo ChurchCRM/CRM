@@ -15,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\PhotoInterface;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\FamilyPortalInvitationService;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -393,6 +394,18 @@ class Family extends BaseFamily implements PhotoInterface
     public function preUpdate(?ConnectionInterface $con = null): bool
     {
         $this->hookDataSnapshot = null;
+
+        $contactColumns = [
+            FamilyTableMap::COL_FAM_HOMEPHONE,
+            FamilyTableMap::COL_FAM_ADDRESS1, FamilyTableMap::COL_FAM_ADDRESS2, FamilyTableMap::COL_FAM_CITY, FamilyTableMap::COL_FAM_STATE, FamilyTableMap::COL_FAM_ZIP,
+            FamilyTableMap::COL_FAM_SECONDADDRESS1, FamilyTableMap::COL_FAM_SECONDADDRESS2, FamilyTableMap::COL_FAM_SECONDCITY, FamilyTableMap::COL_FAM_SECONDSTATE, FamilyTableMap::COL_FAM_SECONDZIP,
+        ];
+        if (array_filter($contactColumns, fn (string $column): bool => $this->isColumnModified($column)) !== []) {
+            $stored = DirectoryListingService::storedFamilyRow((int) $this->getId(), $con);
+            if ($stored !== null) {
+                DirectoryListingService::keepMemberCopiesHidden((int) $this->getId(), $stored, DirectoryListingService::contactRow($this), $con);
+            }
+        }
 
         if (HookManager::hasAction(Hooks::FAMILY_UPDATED)) {
             $row = FamilyQuery::create()

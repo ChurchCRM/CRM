@@ -14,6 +14,7 @@ use ChurchCRM\PhotoInterface;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\GivingAttributionService;
@@ -307,6 +308,10 @@ class Person extends BasePerson implements PhotoInterface
     public function preUpdate(?ConnectionInterface $con = null): bool
     {
         $this->hookDataSnapshot = null;
+
+        if ($this->isColumnModified(PersonTableMap::COL_PER_FAM_ID)) {
+            DirectoryListingService::keepCopiesHidden($this, $con);
+        }
 
         if (HookManager::hasAction(Hooks::PERSON_UPDATED)) {
             $row = PersonQuery::create()
