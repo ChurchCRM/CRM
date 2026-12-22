@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "ברוכים הבאים ל-ChurchCRM החדש שלכם. מה תרצו לעשות קודם?",
   "Work through the steps below. You can change anything later.": "עברו על הצעדים למטה. תוכלו לשנות הכול מאוחר יותר.",
   "Your church data is here": "נתוני הכנסייה שלכם כאן",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "שם הכנסייה, כתובתה ופרטי הקשר שלה מודפסים על דוחות, דפי תרומות ואימיילים."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "שם הכנסייה, כתובתה ופרטי הקשר שלה מודפסים על דוחות, דפי תרומות ואימיילים.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "מגיעים מ-ChurchInfo 1.2.14 ומעלה?",
+  "The buildings and rooms your church uses, added once and picked for events.": "המבנים והחדרים שהקהילה שלך משתמשת בהם, מתווספים פעם אחת ונבחרים לאירועים.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "סיירת בנתוני דוגמה. כשתהיה מוכן להשתמש ב-ChurchCRM עבור הקהילה שלך, אפס את מסד הנתונים כדי לנקות אותם, ואז הוסף את האנשים שלך או שחזר גיבוי.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "סיירת בנתוני דוגמה. מנהל המערכת יכול לנקות אותם כשהקהילה שלך מוכנה להתחיל."
 }

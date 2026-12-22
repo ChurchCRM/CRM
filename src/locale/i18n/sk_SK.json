@@ -8206,5 +8206,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Vitajte vo svojom novom ChurchCRM. Čo by ste chceli urobiť najprv?",
   "Work through the steps below. You can change anything later.": "Prejdite kroky nižšie. Všetko môžete neskôr zmeniť.",
   "Your church data is here": "Údaje vašej cirkvi sú tu",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Názov, adresa a kontaktné údaje vašej cirkvi sa tlačia na správy, výpisy darov a e-maily."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Názov, adresa a kontaktné údaje vašej cirkvi sa tlačia na správy, výpisy darov a e-maily.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Prechádzate z ChurchInfo 1.2.14 alebo novšieho?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Budovy a miestnosti, ktoré váš zbor používa – pridané raz a vyberané pre udalosti.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Prezerali ste si ukážkové údaje. Keď budete pripravení používať ChurchCRM pre svoj zbor, resetujte databázu, aby ste ich vymazali, a potom pridajte svojich ľudí alebo obnovte zálohu.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Prezerali ste si ukážkové údaje. Váš správca ich môže vymazať, keď bude váš zbor pripravený začať."
 }

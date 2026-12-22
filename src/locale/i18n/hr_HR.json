@@ -8161,5 +8161,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Dobro došli u svoj novi ChurchCRM. Što biste prvo željeli učiniti?",
   "Work through the steps below. You can change anything later.": "Prođite korake u nastavku. Sve možete promijeniti kasnije.",
   "Your church data is here": "Podaci vaše crkve su ovdje",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Naziv, adresa i podaci za kontakt vaše crkve ispisuju se na izvješćima, izvodima donacija i e-pošti."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Naziv, adresa i podaci za kontakt vaše crkve ispisuju se na izvješćima, izvodima donacija i e-pošti.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Prelazite s ChurchInfo 1.2.14 ili novijeg?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Zgrade i prostorije koje vaša crkva koristi, dodane jednom i odabrane za događaje.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Istraživali ste primjere podataka. Kada budete spremni koristiti ChurchCRM za svoju crkvu, resetirajte bazu podataka kako biste ih obrisali, a zatim dodajte svoje ljude ili vratite sigurnosnu kopiju.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Istraživali ste primjere podataka. Vaš administrator ih može obrisati kada vaša crkva bude spremna za početak."
 }

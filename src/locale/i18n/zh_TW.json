@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "歡迎來到您的新 ChurchCRM。您想先做什麼？",
   "Work through the steps below. You can change anything later.": "完成下面的步驟。您以後可以更改任何內容。",
   "Your church data is here": "您的教會資料在這裡",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "您的教會名稱、地址和聯絡方式會列印在報告、奉獻報表和電子郵件上。"
+  "Your church name, address and contact details print on reports, giving statements and emails.": "您的教會名稱、地址和聯絡方式會列印在報告、奉獻報表和電子郵件上。",
+  "Coming from ChurchInfo 1.2.14 or newer?": "從 ChurchInfo 1.2.14 或更新版本移轉？",
+  "The buildings and rooms your church uses, added once and picked for events.": "教會使用的建築和房間，只需新增一次，即可在活動中選擇。",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "您一直在瀏覽範例資料。準備好為您的教會使用 ChurchCRM 時，請重設資料庫以清除這些資料，然後新增您的人員或還原備份。",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "您一直在瀏覽範例資料。當您的教會準備好開始時，管理員可以清除這些資料。"
 }

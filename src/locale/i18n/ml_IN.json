@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "നിങ്ങളുടെ പുതിയ ChurchCRM-ലേക്ക് സ്വാഗതം. ആദ്യം എന്താണ് ചെയ്യാൻ ആഗ്രഹിക്കുന്നത്?",
   "Work through the steps below. You can change anything later.": "താഴെയുള്ള ഘട്ടങ്ങളിലൂടെ പ്രവർത്തിക്കുക. പിന്നീട് എന്തും മാറ്റാം.",
   "Your church data is here": "നിങ്ങളുടെ പള്ളിയുടെ ഡാറ്റ ഇവിടെയുണ്ട്",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "നിങ്ങളുടെ പള്ളിയുടെ പേര്, വിലാസം, ബന്ധപ്പെടാനുള്ള വിശദാംശങ്ങൾ എന്നിവ റിപ്പോർട്ടുകളിലും സംഭാവന പ്രസ്താവനകളിലും ഇമെയിലുകളിലും അച്ചടിക്കുന്നു."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "നിങ്ങളുടെ പള്ളിയുടെ പേര്, വിലാസം, ബന്ധപ്പെടാനുള്ള വിശദാംശങ്ങൾ എന്നിവ റിപ്പോർട്ടുകളിലും സംഭാവന പ്രസ്താവനകളിലും ഇമെയിലുകളിലും അച്ചടിക്കുന്നു.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "ChurchInfo 1.2.14 അല്ലെങ്കിൽ പുതിയതിൽ നിന്നാണോ വരുന്നത്?",
+  "The buildings and rooms your church uses, added once and picked for events.": "നിങ്ങളുടെ സഭ ഉപയോഗിക്കുന്ന കെട്ടിടങ്ങളും മുറികളും, ഒരിക്കൽ ചേർത്ത് പരിപാടികൾക്കായി തിരഞ്ഞെടുക്കുന്നു.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "നിങ്ങൾ സാമ്പിൾ ഡാറ്റ പരിശോധിക്കുകയായിരുന്നു. നിങ്ങളുടെ സഭയ്ക്കായി ChurchCRM ഉപയോഗിക്കാൻ തയ്യാറാകുമ്പോൾ, അത് മായ്ക്കാൻ ഡാറ്റാബേസ് റീസെറ്റ് ചെയ്യുക, തുടർന്ന് നിങ്ങളുടെ ആളുകളെ ചേർക്കുക അല്ലെങ്കിൽ ഒരു ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "നിങ്ങൾ സാമ്പിൾ ഡാറ്റ പരിശോധിക്കുകയായിരുന്നു. നിങ്ങളുടെ സഭ ആരംഭിക്കാൻ തയ്യാറാകുമ്പോൾ അഡ്മിനിസ്ട്രേറ്റർക്ക് അത് മായ്ക്കാം."
 }

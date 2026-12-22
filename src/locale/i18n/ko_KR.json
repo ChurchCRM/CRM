@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "새 ChurchCRM에 오신 것을 환영합니다. 먼저 무엇을 하고 싶으신가요?",
   "Work through the steps below. You can change anything later.": "아래 단계를 진행하세요. 나중에 무엇이든 변경할 수 있습니다.",
   "Your church data is here": "교회 데이터가 여기에 있습니다",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "교회의 이름, 주소, 연락처는 보고서, 헌금 명세서, 이메일에 인쇄됩니다."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "교회의 이름, 주소, 연락처는 보고서, 헌금 명세서, 이메일에 인쇄됩니다.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "ChurchInfo 1.2.14 이상에서 옮겨 오시나요?",
+  "The buildings and rooms your church uses, added once and picked for events.": "교회에서 사용하는 건물과 방으로, 한 번 추가하면 행사에서 선택할 수 있습니다.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "샘플 데이터를 둘러보셨습니다. 교회에서 ChurchCRM을 사용할 준비가 되면 데이터베이스를 초기화하여 지운 다음, 교인을 추가하거나 백업을 복원하세요.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "샘플 데이터를 둘러보셨습니다. 교회가 시작할 준비가 되면 관리자가 데이터를 지울 수 있습니다."
 }
