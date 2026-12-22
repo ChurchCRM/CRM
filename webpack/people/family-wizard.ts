@@ -31,6 +31,8 @@ interface WizardConfig {
     date: string;
     currencySymbol: string;
     currencyPosition: string;
+    currencyThousandsSeparator: string;
+    currencyDecimalSeparator: string;
     thousandsSeparator: string;
     decimalPoint: string;
   };
@@ -97,12 +99,25 @@ function parseMoney(data: string, thousands: string, decimal: string): string | 
   return match[2] !== undefined ? `${integer}.${match[2]}` : integer;
 }
 
+/** Same grouping as CurrencyFormatter::format(): the configured separators, two fraction digits. */
+function formatConfiguredNumber(amount: number, thousands: string, decimal: string): string {
+  const [integer, fraction] = amount.toFixed(2).split(".");
+  const sign = integer.startsWith("-") ? "-" : "";
+  const digits = sign ? integer.slice(1) : integer;
+  const grouped = thousands === "" ? digits : digits.replace(/\B(?=(\d{3})+(?!\d))/g, () => thousands);
+  return `${sign}${grouped}${decimal}${fraction}`;
+}
+
 function formatMoney(raw: string, formats: WizardConfig["formats"]): string {
   const trimmed = raw.trim();
   if (trimmed === "") {
     return "";
   }
-  const canonical = parseMoney(trimmed, formats.thousandsSeparator, formats.decimalPoint);
+  // Save parses with the locale separators; also accept the configured display
+  // separators so an amount typed as it is shown elsewhere reviews correctly.
+  const canonical =
+    parseMoney(trimmed, formats.thousandsSeparator, formats.decimalPoint) ??
+    parseMoney(trimmed, formats.currencyThousandsSeparator, formats.currencyDecimalSeparator);
   if (canonical === null) {
     return raw;
   }
@@ -110,10 +125,7 @@ function formatMoney(raw: string, formats: WizardConfig["formats"]): string {
   if (!Number.isFinite(amount)) {
     return raw;
   }
-  const number = new Intl.NumberFormat(String(window.CRM?.lang ?? "") || undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
+  const number = formatConfiguredNumber(amount, formats.currencyThousandsSeparator, formats.currencyDecimalSeparator);
   return formats.currencyPosition === "after"
     ? `${number} ${formats.currencySymbol}`
     : `${formats.currencySymbol}${number}`;
@@ -161,6 +173,10 @@ class FamilyWizard {
           ?.querySelector(".wizard-property-value")
           ?.classList.toggle("d-none", !check.checked);
       });
+    });
+    this.form.querySelectorAll<HTMLInputElement>('[data-custom-type="10"] input').forEach((input) => {
+      input.setAttribute("aria-describedby", `${input.id}-error`);
+      input.addEventListener("input", () => this.checkMoney(input));
     });
     this.form.addEventListener("submit", (event) => event.preventDefault());
     document.getElementById("wizard-back")?.addEventListener("click", () => this.show(this.current - 1));
@@ -351,7 +367,30 @@ class FamilyWizard {
         return false;
       }
     }
+    if (step === "extras") {
+      const invalid = Array.from(this.form.querySelectorAll<HTMLInputElement>('[data-custom-type="10"] input')).filter(
+        (input) => !this.checkMoney(input),
+      );
+      if (invalid.length > 0) {
+        this.show(index);
+        invalid[0].focus();
+        return false;
+      }
+    }
     return true;
+  }
+
+  private checkMoney(input: HTMLInputElement): boolean {
+    const raw = input.value.trim();
+    const { thousandsSeparator, decimalPoint } = this.config.formats;
+    const parsed = parseMoney(raw, thousandsSeparator, decimalPoint);
+    const valid = raw === "" || (parsed !== null && Math.abs(Number(parsed)) <= 99_999_999.99);
+    input.classList.toggle("is-invalid", !valid);
+    input.setAttribute("aria-invalid", String(!valid));
+    const feedback = document.getElementById(`${input.id}-error`);
+    feedback?.classList.toggle("d-none", valid);
+    feedback?.classList.toggle("d-block", !valid);
+    return valid;
   }
 
   private fieldError(input: HTMLElement, message: string): void {
@@ -491,7 +530,7 @@ class FamilyWizard {
     if (input?.type === "date") {
       return formatDate(value, this.config.formats.date);
     }
-    if (wrapper.querySelector(".fa-dollar-sign")) {
+    if (wrapper.dataset.customType === "10") {
       return formatMoney(value, this.config.formats);
     }
     return value;

@@ -102,6 +102,8 @@ describe('02 - Demo Data Import', () => {
             cy.get('#importDemoDataSetup').click();
             cy.get('#demoImportModal', { timeout: 5000 }).should('be.visible');
             cy.get('#demoImportConfirmBtn').click();
+            cy.get('#demoImportProgress').should('be.visible').and('contain.text', 'This can take up to a minute.');
+            cy.get('#demoImportElapsed').should(($elapsed) => expect($elapsed.text()).to.match(/^0:0[1-9]$/));
             cy.wait('@loadDemo', { responseTimeout: 300000 }).then(({ response }) => {
                 expect(response.statusCode).to.eq(200);
                 expect(response.body.success).to.eq(true);

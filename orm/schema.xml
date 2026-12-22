@@ -50,7 +50,7 @@
                 defaultValue="0"/>
         <column name="per_fam_ID" phpName="FamId" type="SMALLINT" size="5" sqlType="smallint(5) unsigned"
                 required="true" defaultValue="0"/>
-        <column name="per_Envelope" phpName="Envelope" type="SMALLINT" size="5" sqlType="smallint(5) unsigned"/>
+        <column name="per_Envelope" phpName="Envelope" type="SMALLINT" size="9" sqlType="mediumint(9)" description="Donation envelope number. NULL or 0 means this person has no envelope."/>
         <column name="per_DateLastEdited" phpName="DateLastEdited" type="TIMESTAMP"/>
         <column name="per_DateEntered" phpName="DateEntered" type="TIMESTAMP" required="true" />
         <column name="per_EnteredBy" phpName="EnteredBy" type="SMALLINT" size="5" sqlType="smallint(5)"
@@ -71,6 +71,15 @@
         <column name="per_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The member number the church uses in its other systems; imports match on it"/>
         <column name="per_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="false"/>
         <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <column name="per_DirectoryOptOut" phpName="DirectoryOptOut" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the person is left out of every church directory"/>
+        <column name="per_DirectoryHideAddress" phpName="DirectoryHideAddress" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's own address, one that differs from the family's"/>
+        <column name="per_DirectoryHideHomePhone" phpName="DirectoryHideHomePhone" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's own home phone, one that differs from the family's"/>
+        <column name="per_DirectoryHideCellPhone" phpName="DirectoryHideCellPhone" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's cell phone"/>
+        <column name="per_DirectoryHideWorkPhone" phpName="DirectoryHideWorkPhone" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's work phone"/>
+        <column name="per_DirectoryHideEmail" phpName="DirectoryHideEmail" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's email address"/>
+        <column name="per_DirectoryHideWorkEmail" phpName="DirectoryHideWorkEmail" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's work email address"/>
+        <column name="per_DirectoryHideBirthday" phpName="DirectoryHideBirthday" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's birthday"/>
+        <column name="per_DirectoryHideWedding" phpName="DirectoryHideWedding" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when a head of household or spouse hides the family's wedding date in the directories"/>
         <index name="person_per_import_batch_idx">
             <index-column name="import_batch_id"/>
         </index>
@@ -94,6 +103,9 @@
         </index>
         <index name="idx_per_ExternalID">
             <index-column name="per_ExternalID"/>
+        </index>
+        <index name="idx_per_Envelope">
+            <index-column name="per_Envelope"/>
         </index>
         <foreign-key foreignTable="family_fam">
             <reference local="per_fam_ID" foreign="fam_ID"/>
@@ -205,6 +217,8 @@
         <column name="fam_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The household number the church uses in its other systems; imports match on it"/>
         <column name="fam_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="false"/>
         <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <column name="fam_DirectoryHideAddress" phpName="DirectoryHideAddress" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the head of household hides the family's addresses in the directories"/>
+        <column name="fam_DirectoryHideHomePhone" phpName="DirectoryHideHomePhone" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the head of household hides the family's home phone in the directories"/>
         <index name="family_fam_import_batch_idx">
             <index-column name="import_batch_id"/>
         </index>
@@ -434,10 +448,10 @@
         <column name="di_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
                 autoIncrement="true" required="true"/>
         <column name="di_item" phpName="Item" type="VARCHAR" size="32" required="true"/>
-        <column name="di_FR_ID" phpName="FrId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"
-                required="true"/>
-        <column name="di_donor_ID" phpName="DonorId" type="SMALLINT" size="9" required="true" defaultValue="0"/>
-        <column name="di_buyer_ID" phpName="BuyerId" type="SMALLINT" size="9" required="true" defaultValue="0"/>
+        <column name="di_FR_ID" phpName="FrId"
+                type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="di_donor_ID" phpName="DonorId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="di_buyer_ID" phpName="BuyerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <column name="di_multibuy" phpName="Multibuy" type="SMALLINT" size="1" required="true" defaultValue="0"/>
         <column name="di_title" phpName="Title" type="VARCHAR" size="128" required="true"/>
         <column name="di_description" phpName="Description" type="LONGVARCHAR"/>
@@ -452,6 +466,24 @@
         <unique name="di_ID">
             <unique-column name="di_ID"/>
         </unique>
+        <foreign-key foreignTable="fundraiser_fr" name="fk_di_fundraiser" phpName="FundRaiser" refPhpName="DonatedItem" onDelete="restrict">
+            <reference local="di_FR_ID" foreign="fr_ID"/>
+        </foreign-key>
+        <index name="donateditem_di_di_FR_ID_idx">
+            <index-column name="di_FR_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" name="fk_di_donor" phpName="Donor" refPhpName="DonatedItemDonation" onDelete="restrict">
+            <reference local="di_donor_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="donateditem_di_di_donor_ID_idx">
+            <index-column name="di_donor_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" name="fk_di_buyer" phpName="Buyer" refPhpName="DonatedItemPurchase" onDelete="restrict">
+            <reference local="di_buyer_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="donateditem_di_di_buyer_ID_idx">
+            <index-column name="di_buyer_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -614,10 +646,16 @@
         <column name="fr_Status" phpName="Status" type="VARCHAR" size="15" defaultValue="Active"/>
         <column name="fr_GoalAmount" phpName="GoalAmount" type="DECIMAL" size="10" scale="2"/>
         <column name="fr_Type" phpName="Type" type="VARCHAR" size="20" defaultValue="Auction"/>
-        <column name="fr_fund_ID" phpName="FundId" type="INTEGER" sqlType="mediumint(8) unsigned"/>
+        <column name="fr_fund_ID" phpName="FundId" type="TINYINT" size="3"/>
         <unique name="fr_ID">
             <unique-column name="fr_ID"/>
         </unique>
+        <foreign-key foreignTable="donationfund_fun" name="fk_fr_fund" phpName="DonationFund" refPhpName="FundRaiser" onDelete="restrict">
+            <reference local="fr_fund_ID" foreign="fun_ID"/>
+        </foreign-key>
+        <index name="fundraiser_fr_fr_fund_ID_idx">
+            <index-column name="fr_fund_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -1137,12 +1175,24 @@
 
     <table name="multibuy_mb" idMethod="native" phpName="Multibuy">
         <column name="mb_ID" phpName="MbId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
-        <column name="mb_per_ID" phpName="MbPerId" type="SMALLINT" size="9" required="true" defaultValue="0"/>
-        <column name="mb_item_ID" phpName="MbItemId" type="SMALLINT" size="9" required="true" defaultValue="0"/>
+        <column name="mb_per_ID" phpName="MbPerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="mb_item_ID" phpName="MbItemId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
         <column name="mb_count" phpName="MbCount" type="DECIMAL" size="8" scale="0"/>
         <unique name="mb_ID">
             <unique-column name="mb_ID"/>
         </unique>
+        <foreign-key foreignTable="person_per" name="fk_mb_person" phpName="Person" refPhpName="Multibuy" onDelete="restrict">
+            <reference local="mb_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="multibuy_mb_mb_per_ID_idx">
+            <index-column name="mb_per_ID"/>
+        </index>
+        <foreign-key foreignTable="donateditem_di" name="fk_mb_item" phpName="DonatedItem" refPhpName="MultibuyPurchase" onDelete="restrict">
+            <reference local="mb_item_ID" foreign="di_ID"/>
+        </foreign-key>
+        <index name="multibuy_mb_mb_item_ID_idx">
+            <index-column name="mb_item_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -1150,12 +1200,28 @@
 
     <table name="paddlenum_pn" idMethod="native" phpName="PaddleNum" >
         <column name="pn_ID" phpName="PnId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
-        <column name="pn_fr_ID" phpName="PnFrId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="pn_fr_ID" phpName="PnFrId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
         <column name="pn_Num" phpName="PnNum" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
-        <column name="pn_per_ID" phpName="PnPerId" type="SMALLINT" size="9" required="true" defaultValue="0"/>
+        <column name="pn_per_ID" phpName="PnPerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <unique name="pn_ID">
             <unique-column name="pn_ID"/>
         </unique>
+        <unique name="paddlenum_pn_fr_num_uidx">
+            <unique-column name="pn_fr_ID"/>
+            <unique-column name="pn_Num"/>
+        </unique>
+        <foreign-key foreignTable="fundraiser_fr" name="fk_pn_fundraiser" phpName="FundRaiser" refPhpName="PaddleNum" onDelete="restrict">
+            <reference local="pn_fr_ID" foreign="fr_ID"/>
+        </foreign-key>
+        <index name="paddlenum_pn_pn_fr_ID_idx">
+            <index-column name="pn_fr_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" name="fk_pn_person" phpName="Person" refPhpName="PaddleNum" onDelete="restrict">
+            <reference local="pn_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="paddlenum_pn_pn_per_ID_idx">
+            <index-column name="pn_per_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>

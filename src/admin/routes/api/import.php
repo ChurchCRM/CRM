@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -18,6 +19,7 @@ use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
+use ChurchCRM\Service\AttendanceImportService;
 use ChurchCRM\Service\EnvelopeService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupImportService;
@@ -42,6 +44,7 @@ use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Psr\Http\Message\UploadedFileInterface;
 use Slim\Routing\RouteCollectorProxy;
 use ChurchCRM\Utils\AddressDefaults;
 
@@ -150,6 +153,12 @@ const CSV_FIELD_ALIASES = [
     'Group'          => ['group', 'groups', 'group name'],
     'GroupRole'      => ['grouprole', 'group role', 'group_role'],
 ];
+
+// Headers that name the person ID column itself; the generic and External Person ID
+// headers live in ATTENDANCE_ID_HEADERS.
+const ATTENDANCE_PERSON_ID_HEADERS = ['person_id', 'person id', 'personid', 'per_id'];
+
+const ATTENDANCE_ID_HEADERS = ['id', 'member_id', 'member id', 'memberid', 'person_id', 'person id', 'personid', 'per_id', ...CSV_FIELD_ALIASES['ExternalPersonID']];
 
 function autoMapHeader(string $header, array $extensionFields, array $headers): ?string
 {
@@ -469,6 +478,56 @@ function formatCustomFieldValue(int $typeId, string $raw)
     }
 }
 
+function csvUploadError(?UploadedFileInterface $upload): ?string
+{
+    if ($upload === null) {
+        return gettext('No file uploaded');
+    }
+    if ($upload->getError() !== UPLOAD_ERR_OK) {
+        return gettext('File upload error');
+    }
+    if (!str_ends_with(strtolower((string) $upload->getClientFilename()), '.csv')) {
+        return gettext('Only .csv files are accepted');
+    }
+
+    return null;
+}
+
+/**
+ * The values of the ID column and the namespace its header names, or null when no
+ * header names one. An explicit External Person ID or person ID header constrains
+ * the lookup to that namespace, so a numeric value from one can never resolve as
+ * the other; a generic ID header allows either.
+ *
+ * @return array{namespace: string, ids: string[]}|null
+ */
+function readAttendanceCsvIds(string $contents): ?array
+{
+    $csv = Reader::fromString($contents);
+    $csv->setDelimiter(CsvDelimiter::detect($contents));
+    $csv->setHeaderOffset(0);
+
+    foreach ($csv->getHeader() as $header) {
+        $normalized = strtolower(trim($header));
+        if (!in_array($normalized, ATTENDANCE_ID_HEADERS, true)) {
+            continue;
+        }
+        $namespace = match (true) {
+            in_array($normalized, CSV_FIELD_ALIASES['ExternalPersonID'], true) => AttendanceImportService::ID_NAMESPACE_EXTERNAL,
+            in_array($normalized, ATTENDANCE_PERSON_ID_HEADERS, true) => AttendanceImportService::ID_NAMESPACE_PERSON,
+            default => AttendanceImportService::ID_NAMESPACE_GENERIC,
+        };
+        $ids = [];
+        foreach ($csv->getRecords() as $record) {
+            $ids[] = mb_scrub((string) ($record[$header] ?? ''));
+        }
+
+        return ['namespace' => $namespace, 'ids' => $ids];
+    }
+
+    return null;
+}
+
 /**
  * Values the people import could not use (#13187). Each entry names the CSV
  * row, the person on it, the field and the value as the file gave it.
@@ -517,7 +576,22 @@ function csvEnvelopeNumber(mixed $raw, int $max): ?int
     return $num <= $max ? $num : null;
 }
 
-const CSV_PERSON_ENVELOPE_MAX = 65535;
+/**
+ * Runs an envelope guard inside the import transaction. A conflict leaves the
+ * rest of the row imported and records the CSV value as unused.
+ */
+function csvEnvelopeRejected(CsvUnusedValues $unused, string $raw, string $problem, callable $guard): bool
+{
+    try {
+        $guard();
+
+        return false;
+    } catch (\InvalidArgumentException) {
+        $unused->add(csvCoreFieldLabels()['Envelope'], $raw, $problem);
+
+        return true;
+    }
+}
 
 // import_batch.report is a TEXT column (64 KB), so only this many unused values are kept with the batch.
 const CSV_UNUSED_VALUES_STORED = 200;
@@ -780,6 +854,77 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         return $response;
     });
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/csv/attendance",
+     *     summary="Check people in to an event from a CSV of IDs (Admin role required)",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\RequestBody(
+     *         @OA\MediaType(mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 @OA\Property(property="eventId", type="integer"),
+     *                 @OA\Property(property="csvFile", type="string", format="binary")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="Counts of checked-in, already checked-in and unmatched IDs",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="checkedIn", type="integer"),
+     *             @OA\Property(property="alreadyCheckedIn", type="integer"),
+     *             @OA\Property(property="notFound", type="integer"),
+     *             @OA\Property(property="unmatchedIds", type="array", @OA\Items(type="string"))
+     *         )
+     *     ),
+     *     @OA\Response(response=400, description="Invalid file or no ID column"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required, or the CSRF token is missing"),
+     *     @OA\Response(response=404, description="Event not found"),
+     *     @OA\Response(response=409, description="Event is inactive")
+     * )
+     */
+    $group->post('/csv/attendance', function (Request $request, Response $response, array $_args): Response {
+        $body = (array) $request->getParsedBody();
+        $event = EventQuery::create()->findPk(InputUtils::filterInt($body['eventId'] ?? 0));
+        if ($event === null) {
+            return SlimUtils::renderErrorJSON($response, gettext('Event not found'), [], 404, null, $request);
+        }
+        if ((int) $event->getInActive() === 1) {
+            return SlimUtils::renderErrorJSON($response, gettext('Cannot check in to an inactive event. Activate the event first.'), [], 409, null, $request);
+        }
+
+        $upload = $request->getUploadedFiles()['csvFile'] ?? null;
+        $uploadError = csvUploadError($upload);
+        if ($uploadError !== null) {
+            return SlimUtils::renderErrorJSON($response, $uploadError, [], 400, null, $request);
+        }
+
+        try {
+            $attendanceIds = readAttendanceCsvIds((string) $upload->getStream());
+        } catch (\League\Csv\Exception $e) {
+            return SlimUtils::renderErrorJSON(
+                $response,
+                gettext('Could not parse the CSV file. Check that it is a valid comma-separated file with a header row.'),
+                ['details' => $e->getMessage()],
+                400,
+                null,
+                $request,
+            );
+        }
+        if ($attendanceIds === null) {
+            return SlimUtils::renderErrorJSON(
+                $response,
+                sprintf(gettext('The CSV file needs an ID column. Name its header one of: %s'), implode(', ', ATTENDANCE_ID_HEADERS)),
+                [],
+                400,
+                null,
+                $request,
+            );
+        }
+
+        return SlimUtils::renderJSON($response, (new AttendanceImportService())->checkIn($event, $attendanceIds['ids'], $attendanceIds['namespace']));
+    })->add(new CSRFMiddleware());
+
 
     $uploadCsv = function (Request $request, Response $response, array $args): Response {
         $mode = $args['mode'];
@@ -1311,6 +1456,13 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $locked = true;
             $con->beginTransaction();
             $transaction = true;
+            $writesEnvelopes = EnvelopeService::importLocksEnvelopeSettings(
+                AuthenticationManager::getCurrentUser()->isFinanceEnabled(),
+                in_array('Envelope', $mapping, true),
+            );
+            if ($writesEnvelopes) {
+                EnvelopeService::lockEnvelopeSettings($con);
+            }
 
             $people = new ImportPersonMatcher($con, withContacts: true);
             $duplicates = csvDuplicateReview($csv, $mapping, $people);
@@ -1389,6 +1541,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $line = $offset + 1;
                 $unused->line = $line;
                 $unused->name = trim(($data['FirstName'] ?? '') . ' ' . ($data['LastName'] ?? ''));
+                $familyEnvelopeRejected = false;
                 $placements = $withGroups ? ($plan['rows'][$line] ?? []) : [];
                 $externalId = $data['ExternalPersonID'] ?? '';
                 $personId = $externalId !== ''
@@ -1448,7 +1601,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $externalFamilyId = $scan['externalIds'][$csvFamilyId] ?? '';
                     $familyKey = 'id:' . $csvFamilyId;
                 } else {
-                    $familyKey = $externalFamilyId !== '' ? 'external:' . $externalFamilyId : null;
+                    // A new person with no family key gets a family of their own, so finance can attach their gifts later.
+                    $familyKey = $externalFamilyId !== '' ? 'external:' . $externalFamilyId : 'row:' . $line;
                 }
                 $family = null;
 
@@ -1497,9 +1651,25 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         }
                         if (!empty($data['HomePhone'])) $family->setHomePhone($data['HomePhone']);
                         if (!empty($data['Envelope'])) {
-                            $familyEnvelope = csvEnvelopeNumber($data['Envelope'], EnvelopeService::MAX_ENVELOPE);
-                            if ($familyEnvelope !== null) {
-                                $family->setEnvelope($familyEnvelope);
+                            if (!$writesEnvelopes) {
+                                $familyEnvelopeRejected = true;
+                            } else {
+                                $familyEnvelope = csvEnvelopeNumber($data['Envelope'], EnvelopeService::MAX_ENVELOPE);
+                                if ($familyEnvelope !== null) {
+                                    $rejected = EnvelopeService::personEnvelopesEnabled()
+                                        && $familyEnvelope > 0
+                                        && csvEnvelopeRejected(
+                                            $unused,
+                                            (string) $data['Envelope'],
+                                            gettext('Already assigned to a person, so it was not imported'),
+                                            fn () => EnvelopeService::guardFamily(0, $familyEnvelope, $con),
+                                        );
+                                    if ($rejected) {
+                                        $familyEnvelopeRejected = true;
+                                    } else {
+                                        $family->setEnvelope($familyEnvelope);
+                                    }
+                                }
                             }
                         }
                         if (!empty($data['WeddingDate'])) {
@@ -1586,10 +1756,63 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!empty($data['Email']))      $person->setEmail($data['Email']);
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
                 if (!empty($data['Envelope'])) {
-                    $personEnvelope = csvEnvelopeNumber($data['Envelope'], CSV_PERSON_ENVELOPE_MAX);
-                    $unused->checkEnvelope(csvCoreFieldLabels()['Envelope'], $data['Envelope'], CSV_PERSON_ENVELOPE_MAX);
-                    if ($personEnvelope !== null && ($isNew || $personEnvelope !== 0)) {
-                        $person->setEnvelope($personEnvelope);
+                    // A new household keeps this legacy column on the family. Copying it onto the person makes one number match both.
+                    // The person column now holds the same range as the family column.
+                    $newHousehold = $family !== null && isset($createdFamilyIds[$family->getId()]);
+                    $envelope = csvEnvelopeNumber($data['Envelope'], EnvelopeService::MAX_ENVELOPE);
+                    $rawEnvelope = (string) $data['Envelope'];
+                    if (!$writesEnvelopes) {
+                        $unused->add(csvCoreFieldLabels()['Envelope'], $rawEnvelope, gettext('Finance permission required'));
+                    } else {
+                        $unused->checkEnvelope(csvCoreFieldLabels()['Envelope'], $data['Envelope'], EnvelopeService::MAX_ENVELOPE);
+                        if ($newHousehold && !$familyEnvelopeRejected && $envelope !== null && $envelope > 0) {
+                            $familyNumber = (int) $family->getEnvelope();
+                            if ($familyNumber === 0) {
+                                $rejected = EnvelopeService::personEnvelopesEnabled()
+                                    && csvEnvelopeRejected(
+                                        $unused,
+                                        $rawEnvelope,
+                                        gettext('Already assigned to a person, so it was not imported'),
+                                        fn () => EnvelopeService::guardFamily((int) $family->getId(), $envelope, $con),
+                                    );
+                                if (!$rejected) {
+                                    $family->setEnvelope($envelope);
+                                    $family->save($con);
+                                }
+                            } elseif ($envelope !== $familyNumber) {
+                                if (!EnvelopeService::personEnvelopesEnabled()) {
+                                    $unused->add(
+                                        csvCoreFieldLabels()['Envelope'],
+                                        $rawEnvelope,
+                                        gettext('This household already has a different envelope number, so it was not imported'),
+                                    );
+                                } else {
+                                    $personId = $isNew ? 0 : (int) $person->getId();
+                                    $rejected = csvEnvelopeRejected(
+                                        $unused,
+                                        $rawEnvelope,
+                                        gettext('Already assigned to a family or another person, so it was not imported'),
+                                        fn () => EnvelopeService::guardPerson($personId, $envelope, $con),
+                                    );
+                                    if (!$rejected) {
+                                        $person->setEnvelope($envelope);
+                                    }
+                                }
+                            }
+                        } elseif (!$newHousehold && $envelope !== null && ($isNew || $envelope !== 0)) {
+                            $personId = $isNew ? 0 : (int) $person->getId();
+                            $rejected = EnvelopeService::personEnvelopesEnabled()
+                                && $envelope > 0
+                                && csvEnvelopeRejected(
+                                    $unused,
+                                    $rawEnvelope,
+                                    gettext('Already assigned to a family or another person, so it was not imported'),
+                                    fn () => EnvelopeService::guardPerson($personId, $envelope, $con),
+                                );
+                            if (!$rejected) {
+                                $person->setEnvelope($envelope);
+                            }
+                        }
                     }
                 }
                 // A string, so "0" and leading zeros survive.

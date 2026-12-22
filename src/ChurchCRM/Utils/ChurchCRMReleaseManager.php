@@ -8,6 +8,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Remote\CentralServices;
 use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\Service\AppIntegrityService;
+use ChurchCRM\Service\ReleaseEmailService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\ExecutionTime;
 use ChurchCRM\Utils\LoggerUtils;
@@ -100,6 +101,17 @@ class ChurchCRMReleaseManager
             'security' => array_any($missed, fn (array $release): bool => $release['security']),
             'releases' => $missed,
         ];
+    }
+
+    public static function getCachedReleaseDate(string $version): ?string
+    {
+        $releases = InstallCache::get(self::RELEASE_SUMMARY_CACHE, CentralServices::RELEASE_SUMMARY_URL, allowExpired: true) ?? [];
+        foreach ($releases as $release) {
+            if ($release['version'] === $version) {
+                return $release['date'];
+            }
+        }
+        return null;
     }
 
     private static function gitHubClient(): Client
@@ -250,11 +262,19 @@ class ChurchCRMReleaseManager
         }
     }
 
+    public static function getLatestRelease(): ?ChurchCRMRelease
+    {
+        return self::populateReleases()[0] ?? null;
+    }
+
     public static function checkForUpdates(): void
     {
         $logger = LoggerUtils::getAppLogger();
         $logger->debug('checkForUpdates() called');
         $releases = self::populateReleases(forceRefresh: true);
+        if (isset($releases[0])) {
+            ReleaseEmailService::recordAvailableVersion(VersionUtils::getInstalledVersion(), (string) $releases[0]);
+        }
         InstallCache::forget(self::ALL_STABLE_CACHE);
         $logger->debug('checkForUpdates() complete - ' . count($releases) . ' releases cached');
     }
@@ -1008,6 +1028,9 @@ class ChurchCRMReleaseManager
 
             // Get the latest release from GitHub
             $latestRelease = self::populateReleases()[0] ?? null;
+            if ($latestRelease !== null) {
+                ReleaseEmailService::recordAvailableVersion($installedVersionString, (string) $latestRelease);
+            }
             
             if ($latestRelease === null) {
                 $logger->debug('No releases available from GitHub cache');

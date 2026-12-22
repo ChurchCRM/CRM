@@ -100,7 +100,10 @@ foreach (['production', 'demo', 'test'] as $profile) {
             if ($payload['event'] !== 'upgrade_failed') {
                 array_push($keys, 'plugins_installed', 'plugins_active', 'plugins_custom_count');
             }
-            if ($payload['event'] !== 'install_observed') {
+            if ($payload['event'] === 'install_observed') {
+                $keys[] = 'unconfigured_id';
+                Assert::match('install-%h%', $properties['unconfigured_id']);
+            } else {
                 $keys[] = 'from_version';
                 Assert::same('7.8.2', $properties['from_version']);
             }

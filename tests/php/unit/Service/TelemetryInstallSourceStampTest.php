@@ -19,6 +19,8 @@ $value = static fn (string $value) => new class($value) {
     public function getType(): string { return 'internal'; }
 };
 $configs = new \ReflectionProperty(SystemConfig::class, 'configs');
+$containerResolver = new \ReflectionProperty(TelemetryService::class, 'containerResolver');
+$containerResolver->setValue(null, static fn (): ?string => null);
 
 $setEnv = static function (?string $envValue): void {
     if ($envValue === null) {
@@ -67,4 +69,18 @@ Assert::same(['wizard', 'wizard'], $stampWizard('   '));
 Assert::same(['softaculous', 'softaculous'], $stampWizard('softaculous'));
 Assert::same(['docker', 'docker'], $stampWizard('', 'docker'));
 
+// When env is cleared inside a container, bootstrap stamping stays empty (preserving Unknown),
+// while wizard stamping falls back to container detection instead of 'wizard'.
+$containerResolver->setValue(null, static fn (): ?string => 'docker');
+Assert::same('', $stamp('', null));
+Assert::same(['docker', 'docker'], $stampWizard('', null));
+$containerResolver->setValue(null, static fn (): ?string => 'podman');
+Assert::same(['podman', 'podman'], $stampWizard('', null));
+// Direct wizard stamp path also respects container fallback before writing 'wizard'.
+$configs->setValue(null, ['sInstallSource' => $value(''), 'sLanguage' => $value('en_US')]);
+$setEnv(null);
+TelemetryService::stampWizardInstallSource();
+Assert::same('podman', SystemConfig::getValue('sInstallSource'));
+
+$containerResolver->setValue(null, null);
 $setEnv(null);

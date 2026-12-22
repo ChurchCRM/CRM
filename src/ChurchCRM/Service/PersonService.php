@@ -601,23 +601,9 @@ class PersonService
     {
         $isNew = $person === null || $person->isNew();
         $familyId = (int) $fields['familyId'];
-
-        if ($familyId === -1) {
-            $family = (new Family())
-                ->setName($fields['lastName'])
-                ->setAddress1($fields['address1'])
-                ->setAddress2($fields['address2'])
-                ->setCity($fields['city'])
-                ->setState($fields['state'])
-                ->setZip($fields['zip'])
-                ->setCountry($fields['country'])
-                ->setHomePhone($fields['homePhone'])
-                ->setDateEntered(new \DateTimeImmutable())
-                ->setEnteredBy($editor->getId());
-            $family->save();
-            $family->reload();
-            $familyId = (int) $family->getId();
-        }
+        // Created inside the person transaction so a rejected envelope does not leave an empty family.
+        $createFamily = $familyId === -1;
+        $familyRoleId = ($createFamily || $familyId > 0) ? (int) $fields['familyRoleId'] : 0;
 
         $familyStatus = new FamilyStatusService();
         $wasActiveMember = null;
@@ -662,8 +648,8 @@ class PersonService
             ->setBirthYear($birthYear >= 1000 && $birthYear <= 9999 ? $birthYear : null)
             ->setBirthMonth((int) $fields['birthMonth'])
             ->setBirthDay((int) $fields['birthDay'])
-            ->setFamId($familyId)
-            ->setFmrId($familyId === 0 ? 0 : (int) $fields['familyRoleId'])
+            ->setFamId($createFamily ? 0 : $familyId)
+            ->setFmrId($familyRoleId)
             ->setClsId((int) $fields['classificationId'])
             ->setGradeId($fields['gradeId'])
             ->setFlags($fields['hideAge'] ? 1 : 0)
@@ -675,35 +661,111 @@ class PersonService
             ->setFriendDate($fields['friendDate'] !== '' ? $fields['friendDate'] : null)
             ->setDateDeceased($fields['isDeceased'] ? ($fields['dateDeceased'] !== '' ? $fields['dateDeceased'] : date('Y-m-d')) : null);
 
+        $envelopeToSave = (int) ($fields['envelope'] ?? 0);
+        $currentEnvelope = $isNew ? 0 : (int) ($person->getEnvelope() ?? 0);
         if ($editor->isFinanceEnabled()) {
-            $person->setEnvelope((int) ($fields['envelope'] ?? 0));
+            $person->setEnvelope($envelopeToSave);
         }
+        // Recheck under the envelope lock so a second save sees this write.
+        $lockEnvelope = $editor->isFinanceEnabled()
+            && EnvelopeService::personEnvelopesEnabled()
+            && $envelopeToSave > 0
+            && $envelopeToSave !== $currentEnvelope;
 
         // The save and the sign-in changes it causes commit together, against the
         // address on record when the row is locked, not when the form was read.
         $emailPolicy = new SignInEmailPolicy();
-        $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
-        $connection->beginTransaction();
-        try {
-            // Family row first, then the person row: the same order a family merge locks.
-            if ($familyId > 0) {
-                PersonDeletionService::lockFamily($familyId, $connection);
-                if (!FamilyQuery::create()->filterById($familyId)->exists($connection)) {
-                    throw new \InvalidArgumentException(gettext('That family no longer exists. Choose a family and try again.'));
+        $commitPerson = function () use ($person, $familyId, $isNew, $emailPolicy, $editor, $lockEnvelope, $envelopeToSave, $currentEnvelope, $createFamily, $fields): void {
+            $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+            $envelopeOriginal = array_key_exists('envelopeOriginal', $fields) ? (int) $fields['envelopeOriginal'] : $currentEnvelope;
+            $writesEnvelope = $editor->isFinanceEnabled() && ($isNew ? $envelopeToSave > 0 : $envelopeToSave !== $envelopeOriginal);
+            // Read before the transaction opens, so its reads start after the locks below.
+            $storedFamilyId = $createFamily && !$isNew ? (int) PersonQuery::create()->filterById($person->getId())->select('FamId')->findOne($connection) : 0;
+            $turnedOff = ($lockEnvelope || $writesEnvelope) && Propel::disableInstancePooling();
+            $connection->beginTransaction();
+            try {
+                if ($writesEnvelope) {
+                    EnvelopeService::lockEnvelopeSettings($connection);
+                }
+                $envelopeOn = $editor->isFinanceEnabled() && EnvelopeService::personEnvelopesEnabled();
+                if ($editor->isFinanceEnabled()) {
+                    $person->setEnvelope($envelopeToSave);
+                } elseif ($isNew) {
+                    $person->setEnvelope(EnvelopeService::newPersonEnvelope($envelopeOn, $envelopeToSave));
+                } elseif (!$isNew) {
+                    $person->setEnvelope($currentEnvelope);
+                }
+                if ($createFamily) {
+                    if (!$isNew) {
+                        // The family row first, then the person: the order merges and deletions lock in.
+                        PersonDeletionService::lockFamily($storedFamilyId, $connection);
+                        PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Id'])->find($connection);
+                    }
+                    $hidden = DirectoryListingService::hiddenNow($person, $connection);
+                    $family = (new Family())
+                        ->setDirectoryHideAddress($hidden['address'])
+                        ->setDirectoryHideHomePhone($hidden['homePhone'])
+                        ->setName($fields['lastName'])
+                        ->setAddress1($fields['address1'])
+                        ->setAddress2($fields['address2'])
+                        ->setCity($fields['city'])
+                        ->setState($fields['state'])
+                        ->setZip($fields['zip'])
+                        ->setCountry($fields['country'])
+                        ->setHomePhone($fields['homePhone'])
+                        ->setDateEntered(new \DateTimeImmutable())
+                        ->setEnteredBy($editor->getId());
+                    $family->save($connection);
+                    $family->reload(false, $connection);
+                    $familyId = (int) $family->getId();
+                    $person->setFamId($familyId);
+                }
+                // Family row first, then the person row: the same order a family merge locks.
+                if ($familyId > 0) {
+                    PersonDeletionService::lockFamily($familyId, $connection);
+                    if (!FamilyQuery::create()->filterById($familyId)->exists($connection)) {
+                        throw new \InvalidArgumentException(gettext('That family no longer exists. Choose a family and try again.'));
+                    }
+                }
+                if (EnvelopeService::shouldGuardPersonEnvelope($writesEnvelope, $envelopeOn, $envelopeToSave)) {
+                    EnvelopeService::guardPerson($isNew ? 0 : (int) $person->getId(), $envelopeToSave, $connection);
+                }
+                if (!$isNew && $envelopeOn && array_key_exists('envelopeOriginal', $fields)) {
+                    $locked = PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Id', 'Envelope'])->findOne($connection);
+                    $stored = (int) ($locked['Envelope'] ?? 0);
+                    $write = $locked === null ? null : EnvelopeService::personEnvelopeWrite($stored, $envelopeOriginal, $envelopeToSave);
+                    if ($write === null) {
+                        throw new \InvalidArgumentException(gettext('An envelope number on this page changed since it was loaded. Nothing was saved.'));
+                    }
+                    $person->setEnvelope($write);
+                } elseif (!$isNew && $editor->isFinanceEnabled() && !$envelopeOn) {
+                    $person->setEnvelope($envelopeToSave);
+                } elseif (!$isNew) {
+                    $locked = PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Id', 'Envelope'])->findOne($connection);
+                    if ($locked !== null) {
+                        $person->setEnvelope((int) ($locked['Envelope'] ?? 0));
+                    }
+                }
+                $oldEmail = $isNew
+                    ? null
+                    : (string) PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Email'])->findOne($connection);
+                $person->save($connection);
+                $person->reload(false, $connection);
+                $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::STAFF, $editor);
+                $connection->commit();
+            } catch (\Throwable $e) {
+                if ($connection->inTransaction()) {
+                    $connection->rollBack();
+                }
+
+                throw $e;
+            } finally {
+                if ($turnedOff) {
+                    Propel::enableInstancePooling();
                 }
             }
-            $oldEmail = $isNew
-                ? null
-                : (string) PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Email'])->findOne($connection);
-            $person->save($connection);
-            $person->reload(false, $connection);
-            $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::STAFF, $editor);
-            $connection->commit();
-        } catch (\Throwable $e) {
-            $connection->rollBack();
-
-            throw $e;
-        }
+        };
+        $commitPerson();
 
         $familyMessage = $wasActiveMember === null
             ? null

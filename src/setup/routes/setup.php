@@ -19,14 +19,14 @@ $app->group('/', function (RouteCollectorProxy $group): void {
     $renderHandler = function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer('templates/');
         $renderPage = 'setup-steps.php';
-        
+        $errorRoot = ($GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '') . '/errors';
+
         try {
             if (version_compare(phpversion(), VersionUtils::getRequiredPhpVersion(), '<')) {
-                $renderPage = 'setup-error.php';
+                return $response->withHeader('Location', $errorRoot . '/php-error.php')->withStatus(302);
             }
-        } catch (\RuntimeException $e) {
-            // System cannot determine PHP requirements during setup - show error
-            $renderPage = 'setup-error.php';
+        } catch (\RuntimeException) {
+            return $response->withHeader('Location', $errorRoot . '/config-error.php')->withStatus(302);
         }
 
         // Use GLOBALS instead of SystemURLs (Config.php doesn't exist during setup)
@@ -248,7 +248,16 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             }
         }
 
-        $result = ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning];
+        $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
+        $hasConfiguredAdminPassword = $configuredAdminPassword !== false && trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
+
+        $result = [
+            'valid'                    => true,
+            'correct'                  => true,
+            'databaseWarning'          => $databaseWarning,
+            'isFreshInstall'           => $connection['databaseEmpty'],
+            'passwordConfiguredByHost' => $connection['databaseEmpty'] && $hasConfiguredAdminPassword,
+        ];
         if ($htaccessFailures !== []) {
             $result['htaccessFailures'] = $htaccessFailures;
             $result['htaccessWarning'] = gettext('ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file.');
@@ -327,6 +336,8 @@ function connect_to_database(string $host, string $port, string $name, string $u
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
         );
 
+        $hasTables = $pdo->query('SHOW TABLES')->fetchColumn() !== false;
+
         // A database that already belongs to an install carries that install's identity. A fresh
         // database has no config table yet, so a failed read simply means there is nothing to adopt.
         $storedSystemId = null;
@@ -338,10 +349,11 @@ function connect_to_database(string $host, string $port, string $name, string $u
         }
 
         return [
-            'version'  => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
-            'systemId' => $storedSystemId,
-            'reason'   => null,
-            'message'  => null,
+            'version'       => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
+            'systemId'      => $storedSystemId,
+            'databaseEmpty' => !$hasTables,
+            'reason'        => null,
+            'message'       => null,
         ];
     } catch (\Throwable $e) {
         $code = TelemetryService::databaseErrorCode($e);

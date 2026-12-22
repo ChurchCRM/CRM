@@ -164,8 +164,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <?php foreach ($donatedItems as $item): ?>
             <?php
               $itemName = $item->getItem() ?: '~';
-              $donor = $item->getDonorId() ? ($personMap[(int) $item->getDonorId()] ?? null) : null;
-              $buyer = $item->getBuyerId() ? ($personMap[(int) $item->getBuyerId()] ?? null) : null;
+              $donor = $item->getDonorId() !== null ? ($personMap[(int) $item->getDonorId()] ?? null) : null;
+              $buyer = $item->getBuyerId() !== null ? ($personMap[(int) $item->getBuyerId()] ?? null) : null;
               $donorFirstName = $donor ? $donor->getFirstName() : '';
               $donorLastName  = $donor ? $donor->getLastName() : '';
               $buyerFirstName = $buyer ? $buyer->getFirstName() : '';

@@ -171,6 +171,19 @@ describe("Add Family wizard", () => {
             addFamilyCustomField(smallMoneyName, "10");
             addFamilyCustomField(largeMoneyName, "10");
 
+            let thousandsSeparator;
+            let decimalSeparator;
+            cy.getSystemConfig("sThousandsSeparator").then((value) => {
+                thousandsSeparator = value;
+            });
+            cy.getSystemConfig("sDecimalSeparator").then((value) => {
+                decimalSeparator = value;
+            });
+            // The review formats money with the configured currency separators,
+            // which here match the German locale the amounts are typed in.
+            cy.setSystemConfig("sThousandsSeparator", ".");
+            cy.setSystemConfig("sDecimalSeparator", ",");
+
             cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "de_DE" }, 200);
             cy.freshAdminFormLogin({ enabled: true });
 
@@ -231,6 +244,105 @@ describe("Add Family wizard", () => {
             cy.contains("1.23").should("exist");
             cy.contains("1234.56").should("exist");
             cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+            cy.then(() => {
+                cy.restoreSystemConfig("sThousandsSeparator", thousandsSeparator);
+                cy.restoreSystemConfig("sDecimalSeparator", decimalSeparator);
+            });
+        });
+
+        it("requires valid locale money before review and saves corrected amounts with configured display separators", () => {
+            const suffix = Cypress._.random(0, 1e6);
+            const smallMoneyName = `WizardMoneyEnSmall${suffix}`;
+            const largeMoneyName = `WizardMoneyEnLarge${suffix}`;
+            const fieldIds = {};
+            let thousandsSeparator;
+            let decimalSeparator;
+
+            const addFamilyCustomField = (name, typeId) => {
+                cy.get("select#newFieldType").select(typeId);
+                cy.get("input#newFieldName").type(name);
+                cy.get('button[name="addField"]').click();
+                return cy
+                    .get(`input[value="${name}"]`)
+                    .closest("tr")
+                    .find(".js-delete-field")
+                    .invoke("attr", "data-field-id")
+                    .then((fieldId) => {
+                        createdCustomFieldIds.push(fieldId);
+                        fieldIds[name] = fieldId;
+                    });
+            };
+
+            cy.getSystemConfig("sThousandsSeparator").then((value) => {
+                thousandsSeparator = value;
+            });
+            cy.getSystemConfig("sDecimalSeparator").then((value) => {
+                decimalSeparator = value;
+            });
+            cy.setSystemConfig("sThousandsSeparator", ".");
+            cy.setSystemConfig("sDecimalSeparator", ",");
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+
+            cy.visit("/admin/people/family-custom-fields");
+            addFamilyCustomField(smallMoneyName, "10");
+            addFamilyCustomField(largeMoneyName, "10");
+
+            cy.intercept("POST", "**/api/families").as("createCorrectedFamily");
+            cy.visit("/people/family/wizard");
+            cy.get("#wizard-family-name").type(`WizardCurrency${suffix}`);
+            cy.get("#wizard-next").click();
+            // Address step
+            cy.get("#wizard-next").click();
+            // Members step
+            cy.get(".wizard-member").eq(0).find("[data-member-field=firstName]").type("Alex");
+            cy.get("#wizard-next").click();
+            // Optional Groups step if groups exist
+            cy.get("body").then(($body) => {
+                if ($body.find('[data-step="groups"]:not(.d-none)').length > 0) {
+                    cy.get("#wizard-next").click();
+                }
+            });
+
+            cy.get('[data-step="extras"]').should("be.visible");
+            cy.then(() => {
+                const smallMoney = `#${fieldIds[smallMoneyName]}`;
+                const largeMoney = `#${fieldIds[largeMoneyName]}`;
+                cy.get(smallMoney).type("1.23").should("not.have.class", "is-invalid");
+                cy.get(largeMoney).type("100000000").should("have.class", "is-invalid");
+                cy.get("#wizard-next").click();
+                cy.get('[data-step="extras"]').should("be.visible");
+                cy.get(`${largeMoney}-error`).should("be.visible");
+                cy.get(smallMoney).clear().type("1,23").should("have.class", "is-invalid");
+                cy.get(largeMoney).clear().type("1.234,56").should("have.class", "is-invalid");
+                cy.get('[data-step-link="review"]').click();
+                cy.get('[data-step="extras"]').should("be.visible");
+                cy.get(`${smallMoney}-error`).should("be.visible").and("contain.text", "decimal separator");
+                cy.get(smallMoney).should("be.focused").clear().type("1.23").should("not.have.class", "is-invalid");
+                cy.get(largeMoney).clear().type("1234.56").should("not.have.class", "is-invalid");
+                cy.get(`${smallMoney}-error`).should("not.be.visible");
+                cy.get(`${largeMoney}-error`).should("not.be.visible");
+            });
+            cy.get("#wizard-next").click();
+
+            cy.get('[data-step="review"]').should("be.visible");
+            cy.get("#wizard-review")
+                .should("contain.text", `${smallMoneyName}: $1,23`)
+                .and("contain.text", `${largeMoneyName}: $1.234,56`);
+
+            cy.get("#wizard-create").click();
+            cy.wait("@createCorrectedFamily").then(({ request, response }) => {
+                expect(request.body.customFields[fieldIds[smallMoneyName]]).to.eq("1.23");
+                expect(request.body.customFields[fieldIds[largeMoneyName]]).to.eq("1234.56");
+                expect(response.statusCode).to.eq(201);
+                createdFamilyIds.push(response.body.family.id);
+                cy.location("pathname").should("match", new RegExp(`/people/family/${response.body.family.id}$`));
+            });
+            cy.contains("1.23").should("exist");
+            cy.contains("1234.56").should("exist");
+            cy.then(() => {
+                cy.restoreSystemConfig("sThousandsSeparator", thousandsSeparator);
+                cy.restoreSystemConfig("sDecimalSeparator", decimalSeparator);
+            });
         });
     });
 

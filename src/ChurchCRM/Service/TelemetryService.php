@@ -40,6 +40,8 @@ class TelemetryService
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
     private static ?string $milestonePath = null;
+    /** @var (\Closure(): ?string)|null */
+    private static ?\Closure $containerResolver = null;
     private static ?bool $gitCheckoutOverride = null;
     /** @var list<callable(): void> */
     private static array $deferredQueue = [];
@@ -174,7 +176,11 @@ class TelemetryService
     {
         try {
             if (SystemConfig::isInitialized() && trim((string) SystemConfig::getValue('sInstallSource')) === '') {
-                SystemConfig::setValue('sInstallSource', 'wizard');
+                $fallback = self::environmentValue(self::INSTALL_SOURCE_ENV_VAR);
+                if ($fallback === null || $fallback === '') {
+                    $fallback = self::container() ?? 'wizard';
+                }
+                SystemConfig::setValue('sInstallSource', $fallback);
             }
         } catch (\Throwable) {
             // Lifecycle provenance is best-effort during bootstrap.
@@ -309,6 +315,11 @@ class TelemetryService
 
         $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
         if ($coveredVersion === '') {
+            $unconfiguredId = self::unconfiguredInstallId();
+            if ($unconfiguredId !== null && $unconfiguredId !== $systemId) {
+                $properties['unconfigured_id'] = $unconfiguredId;
+            }
+
             return ['event' => 'install_observed', 'properties' => $properties];
         }
 
@@ -343,7 +354,12 @@ class TelemetryService
         if (self::hasMilestone('start_fresh_pending')) {
             self::captureStartFreshCompleted();
         } elseif ($installedByWizard) {
-            self::captureMilestone('setup_completed');
+            $properties = [];
+            $unconfiguredId = self::unconfiguredInstallId();
+            if ($unconfiguredId !== null && $unconfiguredId !== self::installId()) {
+                $properties['unconfigured_id'] = $unconfiguredId;
+            }
+            self::captureMilestone('setup_completed', $properties);
         }
     }
 
@@ -867,8 +883,9 @@ class TelemetryService
     }
 
     /**
-     * Hashed from the document root's device and inode, which hold no server name or path, so repeated
-     * attempts on a server that cannot write the system ID file still count as one installation.
+     * Hashed from the document root's device and inode plus host and install path, which leaks no server
+     * name or path, so repeated attempts on a server that cannot write the system ID file stay one
+     * installation without colliding across cloned images or hosting templates.
      */
     private static function unconfiguredInstallId(): ?string
     {
@@ -882,8 +899,16 @@ class TelemetryService
             $root = dirname(__DIR__, 2);
         }
         $stat = @stat($root);
+        if ($stat === false) {
+            return null;
+        }
+        $rawHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+        $host = str_starts_with($rawHost, '[')
+            ? (preg_replace('/\]:\d+$/', ']', $rawHost) ?? $rawHost)
+            : (preg_replace('/:\d+$/', '', $rawHost) ?? $rawHost);
+        $rootPath = rtrim((string) SystemURLs::getRootPath(), '/');
 
-        return $stat === false ? null : 'install-' . substr(sha1($stat['dev'] . '|' . $stat['ino']), 0, 32);
+        return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $host . '|' . $rootPath), 0, 32);
     }
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
@@ -1098,6 +1123,7 @@ class TelemetryService
     public static function heartbeatProperties(string $version): array
     {
         $properties = self::lifecycleProperties($version);
+        $properties['telemetry_level'] = self::getLevel();
         $bucket = self::activeUsersBucket();
         if ($bucket !== null) {
             $properties['active_users_bucket'] = $bucket;
@@ -1269,6 +1295,10 @@ class TelemetryService
     /** The container engine running this process, or null outside a container. */
     private static function container(): ?string
     {
+        if (self::$containerResolver !== null) {
+            return (self::$containerResolver)();
+        }
+
         return match (true) {
             is_file('/.dockerenv') => 'docker',
             is_file('/run/.containerenv') => 'podman',
