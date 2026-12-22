@@ -16,6 +16,11 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
 (new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
+$cacheDir = new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory');
+$resetCache = static function () use ($cacheDir): void {
+    $cacheDir->setValue(null, sys_get_temp_dir() . '/crm-size-buckets-test-' . bin2hex(random_bytes(6)));
+};
+$resetCache();
 SystemURLs::init('', [], APP_ROOT);
 
 foreach ([
@@ -72,6 +77,7 @@ Assert::same('0', $emptyEvent['properties']['people_bucket']);
 Assert::same('0', $emptyEvent['properties']['families_bucket']);
 
 // Populated tables report bucket labels only, with no exact counts or record data.
+$resetCache();
 $insertPerson = $sqlite->prepare('INSERT INTO person_per (per_ID, per_FirstName) VALUES (?, ?)');
 for ($i = 1; $i <= 51; $i++) {
     $insertPerson->execute([$i, 'Member-' . $i]);
@@ -98,7 +104,31 @@ foreach ($sent as $entry) {
     }
 }
 
+// Repeated heartbeat attempts on the same UTC day reuse the cached buckets without re-querying.
+$resetCache();
+$countingConnection = new class($sqlite) extends PdoConnection {
+    public int $countQueries = 0;
+    public function __construct(private PdoConnection $inner) {}
+    public function getAttribute(int $attribute): mixed { return $this->inner->getAttribute($attribute); }
+    public function query(string $statement, ?int $fetchMode = null, mixed ...$fetchModeArgs)
+    {
+        if (str_contains($statement, 'COUNT(*)')) {
+            $this->countQueries++;
+        }
+
+        return $this->inner->query($statement);
+    }
+};
+$container->setConnection('telemetry_size_buckets', $countingConnection);
+SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
+TelemetryService::syncLifecycle(static fn (): bool => false);
+Assert::same(2, $countingConnection->countQueries);
+Assert::same('2000-01-01', SystemConfig::getValue('sTelemetryHeartbeatDate'));
+TelemetryService::syncLifecycle(static fn (): bool => false);
+Assert::same(2, $countingConnection->countQueries);
+
 // Unavailable database omits both bucket properties cleanly without blocking telemetry.
+$resetCache();
 $unavailable = new class extends PdoConnection {
     public function __construct() {}
     public function getAttribute(int $attribute): string { return '8.4.5'; }

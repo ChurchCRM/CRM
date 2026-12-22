@@ -1142,16 +1142,41 @@ class TelemetryService
 
     private static function tableSizeBucket(string $table): ?string
     {
+        $validBuckets = ['0', '1-50', '51-200', '201-500', '501-1000', '1001-5000', '5000+'];
+        $date = gmdate('Y-m-d');
+        $cacheFile = self::sizeBucketCachePath($table, $date);
+        if ($cacheFile !== null && is_file($cacheFile)) {
+            $cached = trim((string) @file_get_contents($cacheFile));
+            if (in_array($cached, $validBuckets, true)) {
+                return $cached;
+            }
+        }
+
         try {
             $statement = Propel::getConnection()->query('SELECT COUNT(*) FROM ' . $table);
             if ($statement === false) {
                 return null;
             }
+            $bucket = self::sizeBucketFromCount((int) $statement->fetchColumn());
+            if ($cacheFile !== null) {
+                @file_put_contents($cacheFile, $bucket, LOCK_EX);
+            }
 
-            return self::sizeBucketFromCount((int) $statement->fetchColumn());
+            return $bucket;
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    private static function sizeBucketCachePath(string $table, string $date): ?string
+    {
+        $directory = self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry';
+        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+            return null;
+        }
+        $scope = (self::installId() ?? self::installProfile()) . '|' . $date . '|' . $table;
+
+        return $directory . '/size-' . sha1($scope);
     }
 
     public static function heartbeatProperties(string $version): array
