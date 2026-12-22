@@ -85,7 +85,7 @@ describe("An administrator checks a scanner's weekly log in to an event", () => 
 
     after(() => {
         cy.cleanupEvents([eventId]);
-        cy.then(() => cy.cleanupPeople([scannedId, numberedId]));
+        cy.then(() => cy.cleanupImportedPeople([scannedId, numberedId]));
     });
 
     it("checks matched people in once and lists the IDs it does not know", () => {
