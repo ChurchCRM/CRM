@@ -72,7 +72,7 @@ class AttendanceImportService
      * conditional UPDATE; otherwise a new row is inserted, and the (event_id, person_id) unique key
      * turns a check-in that lands in between into a duplicate, counted as already checked in.
      * Unlike Event::checkInPerson(), which the check-in API uses to refresh the time, this never
-     * overwrites a stored check-in.
+     * overwrites a stored check-in. The check-in hook fires only for a row this import inserted.
      *
      * @return bool true when this call recorded the check-in, false when one was already stored
      */
@@ -86,23 +86,24 @@ class AttendanceImportService
         $filled = $attendance()
             ->filterByCheckinDate(null, Criteria::ISNULL)
             ->update(['CheckinDate' => $now, 'CheckinId' => null, 'CheckoutDate' => null, 'CheckoutId' => null], $con);
-        if ($filled === 0) {
-            if ($attendance()->count($con) > 0) {
+        if ($filled > 0) {
+            return true;
+        }
+        if ($attendance()->count($con) > 0) {
+            return false;
+        }
+        try {
+            (new EventAttend())
+                ->setEventId($event->getId())
+                ->setPersonId($personId)
+                ->setCheckinDate($now)
+                ->save($con);
+        } catch (PropelException $e) {
+            if (self::isDuplicateKey($e)) {
                 return false;
             }
-            try {
-                (new EventAttend())
-                    ->setEventId($event->getId())
-                    ->setPersonId($personId)
-                    ->setCheckinDate($now)
-                    ->save($con);
-            } catch (PropelException $e) {
-                if (self::isDuplicateKey($e)) {
-                    return false;
-                }
 
-                throw $e;
-            }
+            throw $e;
         }
 
         HookManager::doAction(Hooks::EVENT_CHECKIN, $attendance()->findOne($con), $event, $personId);
