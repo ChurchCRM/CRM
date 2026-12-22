@@ -2959,8 +2959,8 @@ Only three globs are wired into a Cypress config (F32):
 ### 6.3 Spec files for V2
 
 Specs are named `private.volunteer.<area>.spec.js` (API, under `cypress/e2e/api/private/standard/`;
-the rollout spec is under `.../admin/`), `admin.volunteer-v2.<area>.spec.js` (`ui-admin/`) and
-`volunteer-v2.<area>.spec.js` (`ui/`). List them with `ls cypress/e2e/**/*volunteer*`. Together they cover:
+the rollout spec is under `.../admin/`), `admin.volunteer-v2.<area>.spec.js` (`ui-admin/`, only the admin settings pages) and
+`volunteer-v2.<area>.spec.js` (`ui/`, including `ui/ministries/`). List them with `ls cypress/e2e/**/*volunteer*`. Together they cover:
 
 - setup CRUD (ministry, team, pool, position, qualification) with duplicate `409`s and cascading deletes;
 - schedules (§2.8 invariants), the four link modes, offsets, generation idempotency, range, cap and horizon, requirements and overrides, default volunteers (D32, D35);
@@ -3066,7 +3066,7 @@ rm -f src/logs/$(date +%Y-%m-%d)-*.log
 
 npm run test:api      -- --spec "cypress/e2e/api/private/standard/private.volunteer.assignment.spec.js"
 npm run test:ui       -- --spec "cypress/e2e/ui/people/volunteer-v2.member.spec.js"
-npm run test:ui-admin -- --spec "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page.spec.js"
+npm run test:ui       -- --spec "cypress/e2e/ui/ministries/volunteer-v2.ministry-page.spec.js"
 
 cat src/logs/$(date +%Y-%m-%d)-php.log
 cat src/logs/$(date +%Y-%m-%d)-app.log

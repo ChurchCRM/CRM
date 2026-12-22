@@ -26,6 +26,10 @@ class Deposit extends BaseDeposit
 {
     public function preDelete(?ConnectionInterface $con = null): bool
     {
+        // The removed payments are recorded in finance history: the acting person before their rows.
+        if ($con !== null) {
+            FinanceAuditService::lockActor(null, $con);
+        }
         $payments = PledgeQuery::create()
             ->filterByDepositPayments($this->getId())
             ->orderById()

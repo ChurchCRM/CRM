@@ -429,6 +429,9 @@ class FinancialService
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
         $writer = PledgeWriter::forCurrentUser();
         $con->transaction(function () use ($payment, $groupKey, $con, $writer): void {
+            // The family, donor and acting person before the group's rows (FinanceAuditService::lockActor()
+            // has the order), so an edit that waits on a person merge or deletion holds nothing it needs.
+            $writer->lockParties(PledgeGroupInput::fromPayload($payment), $con);
             $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
             // Checked under the group lock, so a family-change move cannot land between the check and the save.
             $this->validateChecks($payment, $groupKey);

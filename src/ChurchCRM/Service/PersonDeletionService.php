@@ -35,9 +35,11 @@ final class PersonDeletionService
         // (Note::preSave), so a note saved while this deletion runs waits for
         // it instead of being read as absent here and then deleted with the
         // person. The family lock also makes two removals from one family see
-        // each other before the last-member giving check below.
+        // each other before the last-member giving check below. The acting person
+        // is locked with the person, before the giving release records them in
+        // finance history (FinanceAuditService::lockActor() has the order).
         self::lockFamily($familyId, $connection);
-        self::lockPeople([$personId], $connection);
+        self::lockPeople([$personId, FinanceAuditService::currentActorId()], $connection);
 
         $givingReason = GivingAttributionService::deletionBlockedReason($personId, $connection);
         if ($givingReason !== null) {
@@ -51,8 +53,10 @@ final class PersonDeletionService
         $hasFamilyGiving = $familyId > 0
             && self::countFamilyMembers($familyId, $connection) === 1
             && PledgeQuery::create()->filterByFamId($familyId)->exists($connection);
+        // A locking read sees an entry committed by a writer that held this person's row
+        // (FinanceAuditService::lockActor) despite an earlier REPEATABLE READ snapshot.
         $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection)
-            || FinanceAuditQuery::create()->filterByActorPerId($personId)->exists($connection);
+            || FinanceAuditQuery::create()->filterByActorPerId($personId)->select(['Id'])->lockForShare()->findOne($connection) !== null;
         if ($hasFamilyGiving || $editedFinancialRecords) {
             $categories[] = gettext('financial history');
         }
