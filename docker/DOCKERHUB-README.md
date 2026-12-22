@@ -22,11 +22,24 @@ The supported way to run it is the compose stack in the CRM repo:
 2. Copy `.env.example` to `.env` and fill it in. `CHURCHCRM_VERSION` pins the release.
 3. `docker compose up -d`, then open `http://127.0.0.1:8080` and sign in as `Admin` with `CHURCHCRM_ADMIN_PASSWORD`.
 
-That stack runs MariaDB 11.4.5 in its own container (reachable only on the compose network, never from the host) and ChurchCRM on Apache, which listens on port **8080** inside the image — not 80.
+That stack runs MariaDB 11.4 in its own container (reachable only on the compose network, never from the host) and ChurchCRM on Apache, which listens on port **8080** inside the image — not 80.
 
 To upgrade, back up with `backup.sh`, change `CHURCHCRM_VERSION`, then `docker compose up -d`. To roll back, set the previous version, restore the backup with `restore.sh`, then `docker compose up -d`.
 
 Full instructions, backup and upgrade procedure: https://docs.churchcrm.io/installation/docker
+
+## Updating the database image
+
+The stack uses `mariadb:11.4`, which follows MariaDB's 11.4 patch releases. Database security and bug fixes arrive when you pull a newer image; they do not arrive on their own while the container keeps running. CI tests the upgrade path on MariaDB 11.4.
+
+1. Back up first, from the folder that holds `compose.yaml` and `.env`: `./backup.sh`.
+2. Pull and restart only the database: `docker compose pull db && docker compose up -d db`.
+3. Check the data:
+   - `docker compose ps` shows `db` as `healthy`, and `docker compose logs db --tail 50` shows no errors.
+   - Sign in, open People and a recent giving or deposit record, and confirm the numbers match what you expect.
+4. If something looks wrong, restore the backup with `./restore.sh <backup folder>`.
+
+Moving to a new MariaDB major version is a separate change and is announced in the release notes.
 
 ## Notes
 
