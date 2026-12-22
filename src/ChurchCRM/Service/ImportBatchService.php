@@ -204,6 +204,9 @@ final class ImportBatchService
     {
         $connection = Propel::getWriteConnection(ImportBatchTableMap::DATABASE_NAME);
         [$photos, $groupPropertyTables] = $connection->transaction(function () use ($id, $confirmation, $connection): array {
+            // Removing the batch's payments records them in finance history; the acting person's lock
+            // comes before any row lock, as in PledgeWriter.
+            FinanceAuditService::lockActor(null, $connection);
             $batch = ImportBatchQuery::create()->filterById($id)->lockForUpdate()->findOne($connection);
             if ($batch === null) {
                 return [[], []];
