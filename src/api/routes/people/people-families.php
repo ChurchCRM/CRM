@@ -234,6 +234,7 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         $rows = array_values($verificationNotes->toArray());
         foreach ($verificationNotes as $i => $note) {
             $rows[$i]['DateEnteredDisplay'] = DateTimeUtils::formatDate($note->getDateEntered('Y-m-d H:i:s'));
+            $rows[$i]['Text'] = $note->getDisplayText();
         }
 
         return SlimUtils::renderJSON($response, ['families' => $rows]);

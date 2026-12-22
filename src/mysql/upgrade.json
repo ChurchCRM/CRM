@@ -410,6 +410,7 @@
       "/mysql/upgrade/7.9.1-fundraiser-foreign-keys.php",
       "/mysql/upgrade/7.9.1-person-envelope.sql",
       "/mysql/upgrade/7.9.1-paddle-number-unique.php",
+      "/mysql/upgrade/7.9.1-person-directory-listing.sql",
       "/mysql/upgrade/7.9.1-device-token-family.sql"
     ],
     "dbVersion": "7.9.1"

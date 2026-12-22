@@ -434,7 +434,7 @@ class PortalSelfService
         $note->setFamily($family);
         $note->setType(self::VERIFY_NOTE_TYPE);
         $note->setEntered(Person::SELF_VERIFY);
-        $note->setText(gettext('No Changes'));
+        $note->setText(Note::NO_CHANGES);
         if ($result === self::CONFIRM_CHANGE_NEEDED) {
             $note->setText(InputUtils::escapeHTML($comment));
         }
@@ -576,7 +576,7 @@ class PortalSelfService
         }
         $note->setType(self::PORTAL_NOTE_TYPE);
         $note->setEntered((int) $actor->getId());
-        $note->setText(sprintf(gettext('Edited via the Member Portal: %s'), implode(', ', $names)));
+        $note->setSystemText(Note::EDITED_IN_MEMBER_PORTAL, $names);
         $note->save();
     }
 
@@ -586,18 +586,18 @@ class PortalSelfService
     private static function personFieldLabels(): array
     {
         return [
-            'title' => gettext('Title'),
-            'firstName' => gettext('First Name'),
-            'middleName' => gettext('Middle Name'),
-            'lastName' => gettext('Last Name'),
-            'suffix' => gettext('Suffix'),
-            'email' => gettext('Email'),
-            'workEmail' => gettext('Work Email'),
-            'homePhone' => gettext('Home Phone'),
-            'cellPhone' => gettext('Mobile Phone'),
-            'workPhone' => gettext('Work Phone'),
-            'birthday' => gettext('Birthday'),
-            'language' => gettext('Language'),
+            'title' => 'Title',
+            'firstName' => 'First Name',
+            'middleName' => 'Middle Name',
+            'lastName' => 'Last Name',
+            'suffix' => 'Suffix',
+            'email' => 'Email',
+            'workEmail' => 'Work Email',
+            'homePhone' => 'Home Phone',
+            'cellPhone' => 'Mobile Phone',
+            'workPhone' => 'Work Phone',
+            'birthday' => 'Birthday',
+            'language' => 'Language',
         ];
     }
 
@@ -607,14 +607,14 @@ class PortalSelfService
     private static function familyFieldLabels(): array
     {
         return [
-            'address1' => gettext('Address'),
-            'address2' => gettext('Address Line 2'),
-            'city' => gettext('City'),
-            'state' => gettext('State'),
-            'zip' => gettext('ZIP Code'),
-            'country' => gettext('Country'),
-            'homePhone' => gettext('Home Phone'),
-            'weddingDate' => gettext('Wedding Date'),
+            'address1' => 'Address',
+            'address2' => 'Address Line 2',
+            'city' => 'City',
+            'state' => 'State',
+            'zip' => 'ZIP Code',
+            'country' => 'Country',
+            'homePhone' => 'Home Phone',
+            'weddingDate' => 'Wedding Date',
         ];
     }
 
