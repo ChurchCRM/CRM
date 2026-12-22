@@ -3,6 +3,7 @@
 describe("Staff dashboard badges", () => {
     it("shows the current Calendar, Finance, Fundraiser, and Self Registration counts", () => {
         cy.setupAdminSession();
+        cy.clearLocalStorage();
         cy.intercept("GET", "**/api/header/badges*", {
             body: {
                 cart: [11, 12],
@@ -31,6 +32,7 @@ describe("Staff dashboard badges", () => {
 
     it("loads every header badge in one request and the timer jobs once per interval", () => {
         cy.setupAdminSession();
+        cy.clearLocalStorage();
         cy.intercept("GET", "**/api/header/badges*").as("badges");
         cy.intercept("POST", "**/api/background/timerjobs", { body: { ran: false } }).as("timerJobs");
         for (const path of ["calendar/events-counters", "deposits/open-count", "fundraisers/active-count", "persons/self-register/count", "community-feedback", "cart/"]) {

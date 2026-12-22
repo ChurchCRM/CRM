@@ -71,6 +71,9 @@ function runTimerJobs(intervalMinutes: number): void {
 
 /** One request for every header count; the cart, calendar, finance, self-registration and feedback badges all read it. */
 export function loadHeaderBadges(): Promise<void> {
+  if (!window.CRM?.userId) {
+    return Promise.resolve();
+  }
   // FullCalendar highlights today using the browser local date, not the server timezone.
   const today = new Date().toLocaleDateString("en-CA");
   return new Promise((resolve) => {
