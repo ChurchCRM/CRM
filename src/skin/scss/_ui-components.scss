@@ -200,3 +200,13 @@
   --tblr-offcanvas-zindex: 1036;
   top: 4rem;
 }
+
+// The tucked-away tour: a tab on the right edge, above the FAB stack.
+#firstWalkPeek {
+  z-index: 1036;
+  top: 50%;
+  right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  transform: translateY(-50%);
+}

@@ -19,8 +19,14 @@ function openPanel() {
 function autoOpen() {
   const el = document.getElementById("firstWalk");
   if (!el?.classList.contains("offcanvas")) return;
-  el.addEventListener("hidden.bs.offcanvas", () => sessionStorage.setItem(CLOSED_KEY, "1"));
-  if (!sessionStorage.getItem(CLOSED_KEY)) panelInstance().show();
+  const peek = document.getElementById("firstWalkPeek");
+  el.addEventListener("show.bs.offcanvas", () => peek.classList.add("d-none"));
+  el.addEventListener("hidden.bs.offcanvas", () => {
+    sessionStorage.setItem(CLOSED_KEY, "1");
+    if (el.isConnected) peek.classList.remove("d-none");
+  });
+  if (sessionStorage.getItem(CLOSED_KEY)) peek.classList.remove("d-none");
+  else panelInstance().show();
 }
 
 let saving = Promise.resolve();
@@ -58,8 +64,11 @@ function showStep(panel, step) {
     el.classList.toggle("d-none", index !== step);
   });
   const last = step === steps.length - 1;
+  panel.querySelector("[data-first-walk-back]").classList.toggle("d-none", step === 0);
   panel.querySelector("[data-first-walk-next]").classList.toggle("d-none", last);
   panel.querySelector('[data-first-walk-end="finished"]').classList.toggle("d-none", !last);
+  const count = document.querySelector("[data-first-walk-count]");
+  if (count) count.textContent = `${step + 1}/${steps.length}`;
   panel.querySelector("[data-first-walk-bar]").style.width = `${Math.round(((step + 1) / steps.length) * 100)}%`;
 }
 
@@ -74,6 +83,7 @@ function end(panel, value) {
       } else {
         panel.remove();
       }
+      document.getElementById("firstWalkPeek")?.remove();
     },
     (error) => {
       if (slideIn) slideIn.show();
@@ -104,10 +114,24 @@ document.addEventListener("click", (event) => {
   if (!panel) return;
 
   const endButton = event.target.closest("[data-first-walk-end]");
-  if (event.target.closest("[data-first-walk-next]")) {
-    const step = Number(panel.dataset.step) + 1;
+  const move = event.target.closest("[data-first-walk-next]")
+    ? 1
+    : event.target.closest("[data-first-walk-back]")
+      ? -1
+      : 0;
+  if (move) {
+    const step = Number(panel.dataset.step) + move;
     showStep(panel, step);
-    save(panel, String(step)).catch(() => reportFailure(panel));
+    const url = panel.querySelector(`[data-first-walk-step="${step}"]`).dataset.url;
+    save(panel, String(step)).then(
+      () => {
+        if (!url) return;
+        // The step's page opens with the panel tucked away, behind the Quick tour tab.
+        sessionStorage.setItem(CLOSED_KEY, "1");
+        window.location.assign(url);
+      },
+      () => reportFailure(panel),
+    );
   } else if (endButton) {
     end(panel, endButton.dataset.firstWalkEnd).catch(() => {});
   }

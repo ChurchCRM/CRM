@@ -32,6 +32,10 @@ if ($firstWalk === null) {
 $firstWalkDemo = InstallSetupService::isDemoDataLoaded();
 $firstWalkTotal = count($firstWalk['steps']) + ($firstWalkDemo ? 1 : 0);
 ?>
+<button type="button" class="btn btn-primary position-fixed shadow d-print-none d-none" id="firstWalkPeek" data-bs-toggle="offcanvas" data-bs-target="#firstWalk" aria-controls="firstWalk">
+  <i class="fa-solid fa-circle-question me-2" aria-hidden="true"></i><?= gettext('Quick tour') ?>
+  <span class="badge bg-white text-primary ms-2" data-first-walk-count><?= (int) $firstWalk['current'] + 1 ?>/<?= $firstWalkTotal ?></span>
+</button>
 <div class="offcanvas offcanvas-end d-print-none" tabindex="-1" data-bs-backdrop="false" data-bs-scroll="true" id="firstWalk" aria-labelledby="firstWalkTitle"
      data-step="<?= $firstWalk['current'] ?>"
      data-save-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/api/user/' . (int) $currentUser->getId() . '/setting/' . FirstWalkService::SETTING) ?>"
@@ -45,15 +49,10 @@ $firstWalkTotal = count($firstWalk['steps']) + ($firstWalkDemo ? 1 : 0);
   </div>
   <div class="offcanvas-body" aria-live="polite">
     <?php foreach ($firstWalk['steps'] as $firstWalkIndex => $firstWalkStep): ?>
-    <div data-first-walk-step="<?= $firstWalkIndex ?>"<?= $firstWalkIndex === $firstWalk['current'] ? '' : ' class="d-none"' ?>>
+    <div data-first-walk-step="<?= $firstWalkIndex ?>" data-url="<?= InputUtils::escapeAttribute($firstWalkStep['url']) ?>"<?= $firstWalkIndex === $firstWalk['current'] ? '' : ' class="d-none"' ?>>
       <div class="text-secondary small mb-1"><?= InputUtils::escapeHTML(sprintf(gettext('Step %1$d of %2$d'), $firstWalkIndex + 1, $firstWalkTotal)) ?></div>
       <h4 class="mb-1"><i class="<?= InputUtils::escapeAttribute($firstWalkStep['icon']) ?> me-2" aria-hidden="true"></i><?= InputUtils::escapeHTML($firstWalkStep['name']) ?></h4>
-      <p class="text-secondary mb-3"><?= InputUtils::escapeHTML($firstWalkStep['description']) ?></p>
-      <?php if ($firstWalkStep['url'] !== ''): ?>
-      <a class="btn btn-outline-primary" data-first-walk-show href="<?= InputUtils::escapeAttribute($firstWalkStep['url']) ?>">
-        <i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i><?= gettext('Show me') ?>
-      </a>
-      <?php endif; ?>
+      <p class="text-secondary mb-0"><?= InputUtils::escapeHTML($firstWalkStep['description']) ?></p>
     </div>
     <?php endforeach; ?>
     <?php if ($firstWalkDemo): $firstWalkIndex = count($firstWalk['steps']); ?>
@@ -73,6 +72,7 @@ $firstWalkTotal = count($firstWalk['steps']) + ($firstWalkDemo ? 1 : 0);
   </div>
   <div class="p-3 border-top d-flex justify-content-between gap-2">
     <button type="button" class="btn btn-ghost-secondary" data-first-walk-end="skipped"><?= gettext('Skip tour') ?></button>
+    <button type="button" class="btn btn-outline-secondary ms-auto<?= $firstWalk['current'] === 0 ? ' d-none' : '' ?>" data-first-walk-back><?= gettext('Back') ?></button>
     <button type="button" class="btn btn-primary<?= $firstWalk['current'] === $firstWalkTotal - 1 ? ' d-none' : '' ?>" data-first-walk-next><?= gettext('Next') ?></button>
     <button type="button" class="btn btn-primary<?= $firstWalk['current'] === $firstWalkTotal - 1 ? '' : ' d-none' ?>" data-first-walk-end="finished"><?= gettext('Finish') ?></button>
   </div>
