@@ -154,6 +154,7 @@ test('quick CI runs MySQL integration on every push and keeps the timing refresh
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const job = (id) => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     assert.match(job('php-integration-mysql'), /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.run_integration == 'true' \}\}/);
+    assert.match(job('php-integration-mariadb-11-8'), /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.run_integration == 'true' \}\}/);
     const refresh = job('split-timings');
     assert.match(refresh, /needs: cypress/);
     assert.match(refresh, /if: \$\{\{ github\.ref == 'refs\/heads\/master' && needs\.cypress\.result == 'success' \}\}/);
