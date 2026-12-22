@@ -17,6 +17,7 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Utils\TransactionConflict;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
@@ -40,7 +41,8 @@ final class PledgeWriter
 {
     public const MAX_AMOUNT = 999999.99;
 
-    private const DEADLOCK_ATTEMPTS = 5;
+    /** Entries on different funds can lock the same group-key gap, so creations deadlock more than once. */
+    private const CREATE_ATTEMPTS = 5;
 
     private FinanceAuditService $audit;
 
@@ -112,7 +114,8 @@ final class PledgeWriter
 
         /** @var Pledge[] $rows */
         $rows = [];
-        $groupKey = self::transactionRetryingDeadlock($con, function () use ($input, $con, &$rows, $historical): string {
+        $groupKey = TransactionConflict::retry($con, function () use ($input, $con, &$rows, $historical): string {
+            $input = clone $input;
             $rows = [];
             $this->resolveDonor($input, $con);
             self::requireGiver($input);
@@ -124,7 +127,7 @@ final class PledgeWriter
             $rows = $this->insertGroup($input, $groupKey, $con);
 
             return $groupKey;
-        });
+        }, self::CREATE_ATTEMPTS);
 
         if (!$historical) {
             $isPayment = $input->type === Pledge::TYPE_PAYMENT;
@@ -155,7 +158,7 @@ final class PledgeWriter
         $this->validate(...$inputs);
         $con = $this->connection();
 
-        return self::transactionRetryingDeadlock($con, function () use ($inputs, $con): int {
+        return TransactionConflict::retry($con, function () use ($inputs, $con): int {
             $familyIds = [];
             foreach ($inputs as $input) {
                 // Typed numbers would need the database's collation to tell two keys of one batch apart.
@@ -176,7 +179,7 @@ final class PledgeWriter
             }
 
             return $rows;
-        });
+        }, self::CREATE_ATTEMPTS);
     }
 
     /**
@@ -197,7 +200,9 @@ final class PledgeWriter
 
         /** @var Pledge[] $added */
         $added = [];
-        $con->transaction(function () use ($groupKey, $input, $con, &$added): void {
+        TransactionConflict::retry($con, function () use ($groupKey, $input, $con, &$added): void {
+            $input = clone $input;
+            $added = [];
             $sentFamily = $input->familyId;
             if ($input->personGiven && $input->personId !== null) {
                 $input->familyId = null;
@@ -613,43 +618,6 @@ final class PledgeWriter
         };
 
         return implode('|', [$prefix, $n, $input->familyId ?? '', $input->funds[0]['fundId'], $input->date]);
-    }
-
-    /**
-     * Runs the work in a transaction, and again when the database ends it as a deadlock
-     * victim: entries on different funds can lock the same group-key gap. Inside a
-     * caller's transaction the caller's work is lost too, so the error goes to the caller.
-     *
-     * @template T
-     *
-     * @param \Closure(): T $work
-     *
-     * @return T
-     */
-    private static function transactionRetryingDeadlock(ConnectionInterface $con, \Closure $work): mixed
-    {
-        $attempts = $con->inTransaction() ? 1 : self::DEADLOCK_ATTEMPTS;
-        for ($attempt = 1; ; $attempt++) {
-            try {
-                return $con->transaction($work);
-            } catch (\Throwable $e) {
-                if ($attempt >= $attempts || !self::isDeadlock($e)) {
-                    throw $e;
-                }
-                usleep(random_int(10, 50) * 1000 * $attempt);
-            }
-        }
-    }
-
-    private static function isDeadlock(\Throwable $e): bool
-    {
-        for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
-            if ($cause instanceof \PDOException && (int) ($cause->errorInfo[1] ?? 0) === 1213) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**

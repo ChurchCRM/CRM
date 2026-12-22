@@ -17,6 +17,14 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 
 const GENERIC_ERROR = 'An error occurred. Please contact your system administrator.';
 const GENERIC_DB_ERROR = 'A database error occurred. Please contact your system administrator.';
+const CONFLICT_ERROR = 'Someone else changed these records at the same time, so nothing was saved. Try again.';
+
+$conflict = static function (int $code): PropelException {
+    $cause = new PDOException('SQLSTATE[HY000]: General error');
+    $cause->errorInfo = ['HY000', $code, 'try restarting transaction'];
+
+    return new PropelException('Unable to execute statement', 0, $cause);
+};
 
 $mustRedact = [
     'bare credential assignment'              => 'password=hunter2',
@@ -87,6 +95,9 @@ $sanitized = [
         new HttpNotFoundException($request, 'User not found'),
         'User not found',
     ],
+    'changed-since-read conflict asks to try again' => [$conflict(1020), CONFLICT_ERROR],
+    'deadlock asks to try again' => [$conflict(1213), CONFLICT_ERROR],
+    'other database error stays generic' => [$conflict(1062), GENERIC_DB_ERROR],
 ];
 
 foreach ($sanitized as $label => [$exception, $expected]) {
@@ -134,9 +145,19 @@ try {
     Assert::count(1, $logged->getRecords());
     $logged->clear();
 
+    $rendered = SlimUtils::renderErrorJSON(new Response(), 'Failed to delete pledge', [], 500, $conflict(1020));
+    Assert::same(409, $rendered->getStatusCode());
+    Assert::same(CONFLICT_ERROR, json_decode((string) $rendered->getBody(), true)['message']);
+    $logged->clear();
+
     $errorMiddleware = AppFactory::create()->addErrorMiddleware(false, true, true);
     SlimUtils::registerDefaultJsonErrorHandler($errorMiddleware);
     $handleError = $errorMiddleware->getDefaultErrorHandler();
+    $rendered = $handleError($request, $conflict(1020), false, true, true);
+    Assert::same(409, $rendered->getStatusCode());
+    Assert::same(CONFLICT_ERROR, json_decode((string) $rendered->getBody(), true)['message']);
+    $logged->clear();
+
     $cases = [
         404 => [new HttpNotFoundException($request, 'User not found'), Level::Info],
         500 => [new RuntimeException('User not found'), Level::Error],

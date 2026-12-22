@@ -24,10 +24,6 @@ final class PersonDeletionService
 {
     public static function assertCanDelete(Person $person, ?ConnectionInterface $connection = null): void
     {
-        $blockedReason = $person->getLoginDeletionBlockedReason();
-        if ($blockedReason !== null) {
-            throw new PersonDeletionBlockedException($blockedReason . ' ' . gettext('Set the person inactive instead of deleting them.'));
-        }
         $personId = (int) $person->getId();
         $familyId = (int) $person->getFamId();
         $categories = [];
@@ -39,8 +35,16 @@ final class PersonDeletionService
         // each other before the last-member giving check below. The acting person
         // is locked with the person, before the giving release records them in
         // finance history (FinanceAuditService::lockActor() has the order).
+        // The locks come before the first plain read, so the snapshot starts after
+        // a write this deletion waited on has committed: MariaDB 11.6.2+ refuses a
+        // locking read of a row changed after the snapshot.
         self::lockFamily($familyId, $connection);
         self::lockPeople([$personId, FinanceAuditService::currentActorId()], $connection);
+
+        $blockedReason = $person->getLoginDeletionBlockedReason();
+        if ($blockedReason !== null) {
+            throw new PersonDeletionBlockedException($blockedReason . ' ' . gettext('Set the person inactive instead of deleting them.'));
+        }
 
         $givingReason = GivingAttributionService::deletionBlockedReason($personId, $connection);
         if ($givingReason !== null) {
