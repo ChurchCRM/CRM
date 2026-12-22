@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const root = path.join(__dirname, '../..');
@@ -15,6 +16,35 @@ function read(relative) {
 
 function run(args) {
     return spawnSync('bash', [script, ...args], { encoding: 'utf8' });
+}
+
+// Runs the helper against a fake docker that records each call; FAKE_PULL_STATUS sets the exit code of a pull.
+function runWithFakeDocker(t, args, env = {}) {
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-ci-image-'));
+    t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+    const log = path.join(bin, 'calls.log');
+    // login must read the token: under pipefail an unread pipe can fail the script.
+    const fake = `#!/bin/sh
+printf '%s\\n' "$*" >> "$FAKE_DOCKER_LOG"
+case "$1" in
+  login) cat > /dev/null ;;
+  pull) exit "$FAKE_PULL_STATUS" ;;
+esac
+`;
+    fs.writeFileSync(path.join(bin, 'docker'), fake, { mode: 0o755 });
+    const result = spawnSync('bash', [script, ...args], {
+        encoding: 'utf8',
+        env: {
+            ...process.env,
+            PATH: `${bin}:${process.env.PATH}`,
+            CI_TEST_IMAGE_REGISTRY: '',
+            GHCR_TOKEN: '',
+            FAKE_DOCKER_LOG: log,
+            FAKE_PULL_STATUS: '0',
+            ...env,
+        },
+    });
+    return { ...result, calls: fs.readFileSync(log, 'utf8').trim().split('\n') };
 }
 
 test('pins PHP 8.4 and leaves 8.5 on the Dockerfile default', { skip }, () => {
@@ -37,6 +67,41 @@ test('names each image from the Dockerfile, Apache config, and PHP pin', { skip 
     assert.match(first.stdout, /^ghcr\.io\/churchcrm\/ci-test-image:8\.4-[a-f0-9]{12}$/);
     assert.match(other.stdout, /^ghcr\.io\/churchcrm\/ci-test-image:8\.5-[a-f0-9]{12}$/);
     assert.notEqual(first.stdout, other.stdout);
+});
+
+test('a successful pull reuses the image without building', { skip }, (t) => {
+    const ref = run(['ref', '8.4']).stdout;
+    const { status, stderr, calls } = runWithFakeDocker(t, ['ensure', '8.4']);
+    assert.equal(status, 0, stderr);
+    assert.deepEqual(calls, [`pull ${ref}`, `tag ${ref} churchcrm/crm:php8.4-test`]);
+});
+
+test('an unavailable image is built locally', { skip }, (t) => {
+    const ref = run(['ref', '8.4']).stdout;
+    const { status, stderr, calls } = runWithFakeDocker(t, ['ensure', '8.4'], { FAKE_PULL_STATUS: '1' });
+    assert.equal(status, 0, stderr);
+    assert.equal(calls.length, 2, calls.join('\n'));
+    assert.equal(calls[0], `pull ${ref}`);
+    assert.match(calls[1], /^build --target ci .*-t churchcrm\/crm:php8\.4-test /);
+});
+
+test('a strict pull fails instead of building', { skip }, (t) => {
+    const ref = run(['ref', '8.4']).stdout;
+    const { status, calls } = runWithFakeDocker(t, ['pull', '8.4'], { FAKE_PULL_STATUS: '1' });
+    assert.notEqual(status, 0);
+    assert.deepEqual(calls, [`pull ${ref}`]);
+});
+
+test('publish pushes the content-hash tag and the PHP version tag', { skip }, (t) => {
+    const ref = run(['ref', '8.4']).stdout;
+    const versionTag = 'ghcr.io/churchcrm/ci-test-image:8.4';
+    const { status, stderr, calls } = runWithFakeDocker(t, ['publish', '8.4'], { GHCR_TOKEN: 'fake-token' });
+    assert.equal(status, 0, stderr);
+    assert.match(calls[0], /^build --target ci /);
+    assert.deepEqual(
+        calls.filter((call) => /^(tag|push) /.test(call)),
+        [`tag churchcrm/crm:php8.4-test ${ref}`, `tag churchcrm/crm:php8.4-test ${versionTag}`, `push ${ref}`, `push ${versionTag}`],
+    );
 });
 
 test('the publish workflow pushes both PHP versions and keeps credentials out of the checkout', () => {
