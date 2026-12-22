@@ -8190,5 +8190,19 @@
   "Directory (via the Member Portal): Listed; hides %s": "Directorio (a través del Portal de Miembros): Incluido; oculta %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Directorio (a través del Portal de Miembros): No incluido; oculta %s",
   "Directory: Listed; hides %s": "Directorio: Incluido; oculta %s",
-  "Directory: Not listed; hides %s": "Directorio: No incluido; oculta %s"
+  "Directory: Not listed; hides %s": "Directorio: No incluido; oculta %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d persona de esta lista pertenece a una familia inactiva. Compruébelo antes de añadirla al carrito o imprimir etiquetas.",
+    "many": "%d personas de esta lista pertenecen a una familia inactiva. Compruébelo antes de añadirlas al carrito o imprimir etiquetas.",
+    "other": "%d personas de esta lista pertenecen a una familia inactiva. Compruébelo antes de añadirlas al carrito o imprimir etiquetas."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Un pago por transferencia bancaria está en un depósito que aún no está cerrado. Cierre el depósito una vez que el pago se haya liquidado.",
+  "Bank Transfer": "Transferencia bancaria",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Se registran efectivo, cheque, tarjeta de crédito, giro bancario y transferencia bancaria. Otros valores, como Online, dejan el método en blanco.",
+  "Check Number / Transfer Reference": "Número de cheque / Referencia de transferencia",
+  "Finance changes recorded by the duplicate": "Cambios financieros registrados por el duplicado",
+  "Only Below Threshold": "Solo por debajo del umbral",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "La persona que hizo este cambio ya no existe, por lo que no se guardó. Inicie sesión de nuevo.",
+  "Transfer Reference": "Referencia de transferencia",
+  "Transfer reference must be 255 characters or fewer.": "La referencia de transferencia debe tener 255 caracteres o menos."
 }

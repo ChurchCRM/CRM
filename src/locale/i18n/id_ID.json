@@ -8100,5 +8100,17 @@
   "Directory (via the Member Portal): Listed; hides %s": "Direktori (melalui Portal Anggota): Terdaftar; menyembunyikan %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Direktori (melalui Portal Anggota): Tidak terdaftar; menyembunyikan %s",
   "Directory: Listed; hides %s": "Direktori: Terdaftar; menyembunyikan %s",
-  "Directory: Not listed; hides %s": "Direktori: Tidak terdaftar; menyembunyikan %s"
+  "Directory: Not listed; hides %s": "Direktori: Tidak terdaftar; menyembunyikan %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "%d orang dalam daftar ini termasuk dalam keluarga tidak aktif. Periksa sebelum menambahkan ke keranjang atau mencetak label."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Pembayaran transfer bank berada dalam setoran yang belum ditutup. Tutup setoran setelah pembayaran selesai diproses.",
+  "Bank Transfer": "Transfer Bank",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Tunai, cek, kartu kredit, wesel bank, dan transfer bank dicatat. Nilai lain, seperti Online, membiarkan metode kosong.",
+  "Check Number / Transfer Reference": "Nomor Cek / Referensi Transfer",
+  "Finance changes recorded by the duplicate": "Perubahan keuangan yang dicatat oleh duplikat",
+  "Only Below Threshold": "Hanya di bawah ambang batas",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Orang yang membuat perubahan ini tidak ada lagi, jadi perubahan tidak disimpan. Masuk lagi.",
+  "Transfer Reference": "Referensi Transfer",
+  "Transfer reference must be 255 characters or fewer.": "Referensi transfer harus 255 karakter atau kurang."
 }

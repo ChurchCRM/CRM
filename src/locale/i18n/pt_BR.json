@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "Diretório (pelo Portal do Membro): Listado; oculta %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Diretório (pelo Portal do Membro): Não listado; oculta %s",
   "Directory: Listed; hides %s": "Diretório: Listado; oculta %s",
-  "Directory: Not listed; hides %s": "Diretório: Não listado; oculta %s"
+  "Directory: Not listed; hides %s": "Diretório: Não listado; oculta %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d pessoa nesta lista pertence a uma família inativa. Verifique antes de adicionar ao carrinho ou imprimir etiquetas.",
+    "other": "%d pessoas nesta lista pertencem a uma família inativa. Verifique antes de adicionar ao carrinho ou imprimir etiquetas."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Um pagamento por transferência bancária está em um depósito que ainda não foi fechado. Feche o depósito assim que o pagamento for compensado.",
+  "Bank Transfer": "Transferência bancária",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Dinheiro, cheque, cartão de crédito, ordem de pagamento bancária e transferência bancária são registrados. Outros valores, como Online, deixam o método em branco.",
+  "Check Number / Transfer Reference": "Número do cheque / Referência da transferência",
+  "Finance changes recorded by the duplicate": "Alterações financeiras registradas pela duplicata",
+  "Only Below Threshold": "Apenas abaixo do limite",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "A pessoa que fez esta alteração não existe mais, portanto ela não foi salva. Entre novamente.",
+  "Transfer Reference": "Referência da transferência",
+  "Transfer reference must be 255 characters or fewer.": "A referência da transferência deve ter 255 caracteres ou menos."
 }

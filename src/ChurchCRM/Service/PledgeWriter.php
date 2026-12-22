@@ -17,6 +17,7 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Utils\TransactionConflict;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
@@ -40,7 +41,8 @@ final class PledgeWriter
 {
     public const MAX_AMOUNT = 999999.99;
 
-    private const DEADLOCK_ATTEMPTS = 5;
+    /** Entries on different funds can lock the same group-key gap, so creations deadlock more than once. */
+    private const CREATE_ATTEMPTS = 5;
 
     private FinanceAuditService $audit;
 
@@ -112,21 +114,20 @@ final class PledgeWriter
 
         /** @var Pledge[] $rows */
         $rows = [];
-        $groupKey = self::transactionRetryingDeadlock($con, function () use ($input, $con, &$rows, $historical): string {
+        $groupKey = TransactionConflict::retry($con, function () use ($input, $con, &$rows, $historical): string {
+            $input = clone $input;
             $rows = [];
             $this->resolveDonor($input, $con);
             self::requireGiver($input);
-            if ($input->type === Pledge::TYPE_PAYMENT && $input->depositId !== null && !$historical) {
-                $deposit = DepositQuery::create()->findOneById($input->depositId, $con);
-                if ($deposit !== null && $deposit->getClosed()) {
-                    throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
-                }
+            if ($input->type === Pledge::TYPE_PAYMENT && $input->depositId !== null && !$historical
+                && self::anyDepositClosed([$input->depositId], $con)) {
+                throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
             $groupKey = $this->generateGroupKeys([$input], $con)[0];
             $rows = $this->insertGroup($input, $groupKey, $con);
 
             return $groupKey;
-        });
+        }, self::CREATE_ATTEMPTS);
 
         if (!$historical) {
             $isPayment = $input->type === Pledge::TYPE_PAYMENT;
@@ -157,7 +158,7 @@ final class PledgeWriter
         $this->validate(...$inputs);
         $con = $this->connection();
 
-        return self::transactionRetryingDeadlock($con, function () use ($inputs, $con): int {
+        return TransactionConflict::retry($con, function () use ($inputs, $con): int {
             $familyIds = [];
             foreach ($inputs as $input) {
                 // Typed numbers would need the database's collation to tell two keys of one batch apart.
@@ -178,7 +179,7 @@ final class PledgeWriter
             }
 
             return $rows;
-        });
+        }, self::CREATE_ATTEMPTS);
     }
 
     /**
@@ -199,7 +200,9 @@ final class PledgeWriter
 
         /** @var Pledge[] $added */
         $added = [];
-        $con->transaction(function () use ($groupKey, $input, $con, &$added): void {
+        TransactionConflict::retry($con, function () use ($groupKey, $input, $con, &$added): void {
+            $input = clone $input;
+            $added = [];
             $sentFamily = $input->familyId;
             if ($input->personGiven && $input->personId !== null) {
                 $input->familyId = null;
@@ -210,16 +213,11 @@ final class PledgeWriter
                 throw new \InvalidArgumentException('Pledge group not found');
             }
             $input->importBatchId ??= $existing->getFirst()?->getImportBatchId();
-            $onClosedDeposit = PledgeQuery::create()
-                ->filterByGroupKey($groupKey)
-                ->useDepositQuery()
-                    ->filterByClosed(true)
-                ->endUse()
-                ->exists($con);
-            if ($onClosedDeposit) {
+            $sourceDeposits = PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->select(['DepId'])->find($con)->toArray();
+            if (self::anyDepositClosed(array_map('intval', $sourceDeposits), $con)) {
                 throw new \DomainException(gettext('Cannot edit a payment in a closed deposit'));
             }
-            if ($input->depositId !== null && DepositQuery::create()->filterById($input->depositId)->filterByClosed(true)->exists($con)) {
+            if ($input->depositId !== null && self::anyDepositClosed([$input->depositId], $con)) {
                 throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
 
@@ -377,6 +375,29 @@ final class PledgeWriter
                 }
             }
         }
+    }
+
+    /**
+     * Reads the deposits with a share lock. A locking read sees a close committed while this write
+     * waited on an earlier lock, though the transaction's snapshot may predate it, and the lock keeps
+     * the deposits from closing until this write commits.
+     *
+     * @param list<int> $depositIds
+     */
+    private static function anyDepositClosed(array $depositIds, ConnectionInterface $con): bool
+    {
+        $depositIds = array_values(array_unique(array_filter($depositIds, static fn (int $id): bool => $id > 0)));
+        if ($depositIds === []) {
+            return false;
+        }
+        $deposits = DepositQuery::create()->filterById($depositIds)->orderById()->lockForShare()->select(['Id', 'Closed'])->find($con);
+        foreach ($deposits as $deposit) {
+            if ((bool) $deposit['Closed']) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -597,43 +618,6 @@ final class PledgeWriter
         };
 
         return implode('|', [$prefix, $n, $input->familyId ?? '', $input->funds[0]['fundId'], $input->date]);
-    }
-
-    /**
-     * Runs the work in a transaction, and again when the database ends it as a deadlock
-     * victim: entries on different funds can lock the same group-key gap. Inside a
-     * caller's transaction the caller's work is lost too, so the error goes to the caller.
-     *
-     * @template T
-     *
-     * @param \Closure(): T $work
-     *
-     * @return T
-     */
-    private static function transactionRetryingDeadlock(ConnectionInterface $con, \Closure $work): mixed
-    {
-        $attempts = $con->inTransaction() ? 1 : self::DEADLOCK_ATTEMPTS;
-        for ($attempt = 1; ; $attempt++) {
-            try {
-                return $con->transaction($work);
-            } catch (\Throwable $e) {
-                if ($attempt >= $attempts || !self::isDeadlock($e)) {
-                    throw $e;
-                }
-                usleep(random_int(10, 50) * 1000 * $attempt);
-            }
-        }
-    }
-
-    private static function isDeadlock(\Throwable $e): bool
-    {
-        for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
-            if ($cause instanceof \PDOException && (int) ($cause->errorInfo[1] ?? 0) === 1213) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
