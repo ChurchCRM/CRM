@@ -51,21 +51,27 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         [DAYS, FINISHED, PROFILE, CHURCH, LANGUAGE, EMAIL, MEMBER_SIGN_IN].forEach((key) => cy.restoreSystemConfig(key, saved[key]));
     });
 
-    it("lands an admin with no church name on setup, with the whole app open", () => {
+    it("keeps an admin with no church name on the three setup paths, until church information is saved", () => {
         cy.setSystemConfig(CHURCH, "");
         cy.freshAdminFormLogin();
         cy.location("pathname").should("match", SETUP);
-        cy.get("#sidebar").should("exist");
-        cy.get("#globalSearch").should("exist");
+        cy.get("#sidebar").should("not.exist");
+        cy.get("#globalSearch").should("not.exist");
         cy.get("#finishSetup").should("not.exist");
-        cy.get("#stepChurch a.btn-primary").should("be.visible");
 
         cy.visit("/people/dashboard");
-        cy.location("pathname").should("match", /\/people\/dashboard$/);
-        cy.visit("/admin/system/localization");
-        cy.location("pathname").should("match", /\/admin\/system\/localization$/);
+        cy.location("pathname").should("match", SETUP);
+        cy.visit("/people/person/new");
+        cy.location("pathname").should("match", SETUP);
+        cy.visit("/admin/system/restore");
+        cy.location("pathname").should("match", /\/admin\/system\/restore$/);
 
         cy.visit("/admin/setup");
+        cy.get("#importDemoDataSetup").click();
+        cy.get("#demoImportModal").should("be.visible").and("contain.text", "PostHog");
+        cy.get("#demoImportCancelBtn").should("be.focused").click();
+        cy.get("#demoImportModal").should("not.be.visible");
+
         cy.get("#startChurchSetup").click();
         cy.location("pathname").should("match", /\/admin\/system\/church-info$/);
         cy.get("#sChurchName").clear().type(saved[CHURCH]);
