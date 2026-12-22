@@ -37,7 +37,7 @@ test('translation, docs and agent changes skip every test group', () => {
     assert.equal(result.runSemgrep, false);
     assert.deepEqual(skipGroups(result), [
         'build',
-        'php-integration-mariadb',
+        'php-integration-mysql',
         'cypress',
     ]);
 });
@@ -72,7 +72,7 @@ test('PHP test changes skip Cypress; integration runs only for integration tests
     assert.equal(unit.runCypress, false);
     assert.equal(unit.runIntegration, false);
     assert.deepEqual(skipGroups(unit), [
-        'php-integration-mariadb',
+        'php-integration-mysql',
         'cypress',
     ]);
 
