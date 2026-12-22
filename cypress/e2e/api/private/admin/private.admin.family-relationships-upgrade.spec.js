@@ -25,33 +25,29 @@ const runBlock = () => cy.task("db:upgradeBlock", BLOCK).its("error").should("be
 const relationships = (familyId) => cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}/relationships`, null, 200).its("body.relationships");
 
 describe("The 7.9.2 upgrade creates the family relationships table on 7.9.0 and 7.9.1 databases", () => {
-    let created = [];
-
     const link = () =>
-        cy
-            .makePrivateAdminAPICall("POST", `/api/family/${CHILD}/relationships`, { relatedFamilyId: PARENT, type: "parent" }, 201)
-            .its("body.id")
-            .then((id) => {
-                created.push(id);
-                return id;
-            });
+        cy.makePrivateAdminAPICall("POST", `/api/family/${CHILD}/relationships`, { relatedFamilyId: PARENT, type: "parent" }, 201).its("body.id");
 
-    const unlinkCreated = () => {
+    // Found by family pair, so a link left by a stopped run is removed too.
+    const unlinkPair = () => {
         tableCount().then((n) => {
             if (Number(n) === 1) {
-                created.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/family/${PARENT}/relationships/${id}`, null, [204, 404]));
+                relationships(CHILD).then((rows) => {
+                    rows.filter((row) => row.familyId === PARENT).forEach((row) => cy.makePrivateAdminAPICall("DELETE", `/api/family/${PARENT}/relationships/${row.id}`, null, [204, 404]));
+                });
             }
-            created = [];
         });
     };
 
     // A run stopped between the drop and the re-create leaves the stack without the table.
-    before(runBlock);
+    before(() => {
+        runBlock();
+        unlinkPair();
+    });
 
-    afterEach(unlinkCreated);
+    afterEach(unlinkPair);
 
     after(() => {
-        unlinkCreated();
         tableCount().then((n) => {
             if (Number(n) === 0) {
                 runBlock();
