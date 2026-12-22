@@ -1100,6 +1100,7 @@ class GivingStatementService
                 'address' => $family->getMailingAddressLines(),
                 'suggestedName' => self::canadianSuggestedName($family),
                 'gifts' => count($payments),
+                'giftRows' => self::canadianGiftRows($payments),
                 'cents' => $cents,
                 'total' => CurrencyFormatter::format($cents / 100),
                 'problems' => array_values(array_unique(array_merge(self::canadianFamilyProblems($family, $payments, null, $holders), $register))),
@@ -1108,6 +1109,25 @@ class GivingStatementService
             ];
         }
         return $families;
+    }
+
+    /**
+     * Each payment row the receipt would cover, as the review step lists it.
+     *
+     * @param Pledge[] $payments
+     *
+     * @return list<array{groupKey: string, date: string, method: string, fund: string, memo: string, amount: string}>
+     */
+    private static function canadianGiftRows(array $payments): array
+    {
+        return array_map(static fn (Pledge $payment): array => [
+            'groupKey' => (string) $payment->getGroupKey(),
+            'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
+            'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
+            'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
+            'memo' => trim((string) $payment->getComment()),
+            'amount' => CurrencyFormatter::format($payment->getAmount()),
+        ], $payments);
     }
 
     /** @return array<int, Family> the selected families by ID, in one query */

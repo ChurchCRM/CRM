@@ -94,7 +94,27 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
             <input type="hidden" name="snapshot[<?= $id ?>]" value="<?= InputUtils::escapeAttribute($review['snapshot']) ?>">
             <?php if ($changed) : ?><div class="alert alert-warning" role="status"><?= gettext('The gifts or mailing address changed since you last checked. Review them and confirm the donor again.') ?></div><?php endif; ?>
             <p><?= nl2br(InputUtils::escapeHTML($review['address'])) ?></p>
+            <?php if ($review['giftRows'] === []) : ?>
             <p class="text-secondary"><?= InputUtils::escapeHTML(sprintf(ngettext('%1$d gift totaling %2$s', '%1$d gifts totaling %2$s', (int) $review['gifts']), (int) $review['gifts'], $review['total'])) ?></p>
+            <?php else : ?>
+            <details class="mb-3" data-gift-list>
+                <summary class="text-secondary"><?= InputUtils::escapeHTML(sprintf(ngettext('%1$d gift totaling %2$s', '%1$d gifts totaling %2$s', (int) $review['gifts']), (int) $review['gifts'], $review['total'])) ?></summary>
+                <table class="table table-sm table-vcenter table-stack-md-down mt-2 mb-0">
+                    <thead><tr><th scope="col"><?= gettext('Date') ?></th><th scope="col"><?= gettext('Method') ?></th><th scope="col"><?= gettext('Fund') ?></th><th scope="col"><?= gettext('Memo') ?></th><th scope="col" class="text-lg-end"><?= gettext('Amount') ?></th></tr></thead>
+                    <tbody>
+                    <?php foreach ($review['giftRows'] as $gift) : ?>
+                    <tr data-gift-row>
+                        <td data-label="<?= InputUtils::escapeAttribute(gettext('Date')) ?>"><a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/pledge/' . rawurlencode($gift['groupKey'])) ?>" target="_blank" rel="noopener"><?= InputUtils::escapeHTML($gift['date']) ?></a></td>
+                        <td data-label="<?= InputUtils::escapeAttribute(gettext('Method')) ?>"><?= InputUtils::escapeHTML($gift['method']) ?></td>
+                        <td data-label="<?= InputUtils::escapeAttribute(gettext('Fund')) ?>"><?= InputUtils::escapeHTML($gift['fund']) ?></td>
+                        <td data-label="<?= InputUtils::escapeAttribute(gettext('Memo')) ?>" class="text-break"><?= InputUtils::escapeHTML($gift['memo']) ?></td>
+                        <td data-label="<?= InputUtils::escapeAttribute(gettext('Amount')) ?>" class="text-lg-end text-nowrap"><?= InputUtils::escapeHTML($gift['amount']) ?></td>
+                    </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </details>
+            <?php endif; ?>
             <?php if (!$ok) : ?>
             <div class="alert alert-danger" role="alert">
                 <strong><?= gettext('No receipt can be generated for this family yet') ?>:</strong>
@@ -119,7 +139,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
                 gettext('Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.'),
             ],
             'monetaryOnly' => [
-                gettext('All included rows are monetary gifts with no advantage.'),
+                gettext('Every gift listed for the included families is a monetary gift with no advantage.'),
                 gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.') . ' ' . gettext('Leave this unticked if any gift came with one, or was goods, shares or services rather than money.'),
             ],
             'receivedDatesVerified' => [
