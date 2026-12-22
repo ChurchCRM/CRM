@@ -319,8 +319,9 @@ class GivingStatementService
         );
         if ($byDeposit) {
             $query->filterByDepId($criteria['depositId']);
-        } elseif ($criteria['byDepositDate'] && self::isYearToDate($criteria['dateStart'], $criteria['dateEnd'], $criteria['asOf'])) {
-            // The deposit date alone would let a later-dated gift on today's deposit into a year in progress.
+        } elseif ($criteria['byDepositDate'] && $criteria['dateStart'] <= $criteria['asOf'] && $criteria['dateEnd'] >= $criteria['asOf']) {
+            // A run that reaches today stops at today's gifts too: the deposit date alone would let a
+            // later-dated gift on today's deposit in. A completed period keeps its deposit-date selection.
             $query->filterByDate($criteria['asOf'], Criteria::LESS_EQUAL);
         }
         if ($personId > 0) {

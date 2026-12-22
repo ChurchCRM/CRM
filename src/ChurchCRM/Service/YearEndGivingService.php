@@ -76,13 +76,13 @@ class YearEndGivingService
         );
     }
 
-    public static function openDeposits(int $year): int
+    public static function openDeposits(int $year, ?string $coveredThrough = null): int
     {
         $period = GivingStatementService::periodForYear($year);
 
         return DepositQuery::create()
             ->filterByClosed(false)
-            ->filterByDate(['min' => $period['startDate'], 'max' => $period['endDate']])
+            ->filterByDate(['min' => $period['startDate'], 'max' => $coveredThrough ?? $period['endDate']])
             ->count();
     }
 
@@ -133,7 +133,7 @@ class YearEndGivingService
             'statements' => GivingStatementService::summary($groups),
             'emailable' => $emailable,
             'mailOnly' => count($groups) - $emailable,
-            'openDeposits' => self::openDeposits($year),
+            'openDeposits' => self::openDeposits($year, $coveredThrough),
             'undeposited' => PledgeQuery::create()
                 ->filterByPledgeOrPayment('Payment')
                 ->filterByDate(['min' => $dateStart, 'max' => $coveredThrough])

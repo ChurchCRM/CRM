@@ -102,6 +102,12 @@ describe("Staff statements for the year in progress", () => {
         });
     });
 
+    it("leaves a later-dated gift off a Deposit Date run that ends today", () => {
+        cy.request(`${download}?familyId=${familyId}&DateStart=${dates.year}-01-01&DateEnd=${dates.today}&datetype=Deposit&output=csv`).then((response) => {
+            expect(response.body).to.contain(dates.today).and.not.contain(shiftDays(dates.today, 1));
+        });
+    });
+
     it("warns that a Deposit Date run leaves out a gift through today on a deposit dated after today", () => {
         cy.request(`${download.replace("/download", "/preview")}?familyId=${familyId}&year=${dates.year}&datetype=Deposit`).then(({ body }) => {
             expect(body.undepositedWarning).to.contain("on a deposit dated outside this period").and.contain("31.00");
