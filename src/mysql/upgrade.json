@@ -419,7 +419,8 @@
     "versions": ["7.9.1"],
     "scripts": [
       "/mysql/upgrade/7.9.2-family-relationships.sql",
-      "/mysql/upgrade/7.9.2-bank-transfer.sql"
+      "/mysql/upgrade/7.9.2-bank-transfer.sql",
+      "/mysql/upgrade/7.9.2-fundraiser-fields.sql"
     ],
     "dbVersion": "7.9.2"
   }
