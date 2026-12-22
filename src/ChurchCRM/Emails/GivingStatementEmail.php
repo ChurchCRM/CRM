@@ -9,14 +9,14 @@ use ChurchCRM\Utils\DateTimeUtils;
 
 class GivingStatementEmail extends BaseEmail
 {
-    public function __construct(array $toAddresses, Family $family, int $year, string $pdf, string $filename)
+    public function __construct(array $toAddresses, Family $family, int $year, string $pdf, string $filename, string $asOf)
     {
         parent::__construct($toAddresses);
 
         $churchName = ChurchMetaData::getChurchName();
         $period = GivingStatementService::periodForYear($year);
         $yearLabel = $period['label'];
-        $yearToDate = GivingStatementService::isYearToDate($period['startDate'], $period['endDate']);
+        $yearToDate = GivingStatementService::isYearToDate($period['startDate'], $period['endDate'], $asOf);
         $this->mail->Subject = sprintf($yearToDate ? gettext('%s Year-to-Date Giving Statement') : gettext('%s Giving Statement'), $yearLabel);
         $this->mail->isHTML(false);
         $people = $family->getLivingPeople();
@@ -27,7 +27,7 @@ class GivingStatementEmail extends BaseEmail
             ? sprintf(
                 gettext("Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity."),
                 $yearLabel,
-                DateTimeUtils::formatDate(DateTimeUtils::getTodayDate()),
+                DateTimeUtils::formatDate($asOf),
                 $churchName
             )
             : sprintf(

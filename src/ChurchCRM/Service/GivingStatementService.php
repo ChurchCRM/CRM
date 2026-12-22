@@ -86,7 +86,9 @@ class GivingStatementService
     /**
      * Turn untrusted query values into the criteria every other method takes.
      *
-     * @return array{dateStart: string, dateEnd: string, depositId: int, byDepositDate: bool, minimumCents: int, fundIds: int[], familyIds: int[], classificationIds: int[], remittance: bool}
+     * `asOf` is the church's today, read once so the selection, the document and the email of a run agree.
+     *
+     * @return array{dateStart: string, dateEnd: string, asOf: string, depositId: int, byDepositDate: bool, minimumCents: int, fundIds: int[], familyIds: int[], classificationIds: int[], remittance: bool}
      */
     public static function criteriaFromQuery(array $query): array
     {
@@ -120,6 +122,7 @@ class GivingStatementService
         return [
             'dateStart' => $dateStart,
             'dateEnd' => $dateEnd,
+            'asOf' => DateTimeUtils::getTodayDate(),
             'depositId' => max(0, InputUtils::filterInt(self::scalar($query['deposit'] ?? ''))),
             'byDepositDate' => self::scalar($query['datetype'] ?? 'Payment') === 'Deposit',
             'minimumCents' => max(0, (int) round(InputUtils::filterFloat(self::scalar($query['minimum'] ?? '')) * 100)),
@@ -196,11 +199,17 @@ class GivingStatementService
      * Whether a statement for the period is a year-to-date summary: the period has begun and
      * runs past today. Such a statement counts gifts through today and is titled as of today.
      */
-    public static function isYearToDate(string $dateStart, string $dateEnd): bool
+    public static function isYearToDate(string $dateStart, string $dateEnd, ?string $asOf = null): bool
     {
-        $today = DateTimeUtils::getTodayDate();
+        $today = $asOf ?? DateTimeUtils::getTodayDate();
 
         return $dateStart <= $today && $dateEnd > $today;
+    }
+
+    /** The last day a run counts: its end date, or the run's today when the period runs past it. */
+    private static function effectiveEnd(array $criteria): string
+    {
+        return min($criteria['dateEnd'], $criteria['asOf']);
     }
 
     /** The year's name in a year list: "2026", or "2026 (year to date)" while it is in progress. */
@@ -300,12 +309,9 @@ class GivingStatementService
     {
         $byDeposit = $criteria['depositId'] > 0;
         $personId = (int) ($criteria['personId'] ?? 0);
-        // A statement never counts a gift dated after today, so a year in progress stops at today.
-        $today = DateTimeUtils::getTodayDate();
-        $dateEnd = $criteria['dateEnd'] > $today ? $today : $criteria['dateEnd'];
         $query = PledgeQuery::create()->filterForTaxReport(
             $byDeposit ? '' : $criteria['dateStart'],
-            $byDeposit ? '' : $dateEnd,
+            $byDeposit ? '' : self::effectiveEnd($criteria),
             $criteria['fundIds'],
             $personId > 0 ? [] : $criteria['familyIds'],
             $criteria['classificationIds'],
@@ -313,6 +319,9 @@ class GivingStatementService
         );
         if ($byDeposit) {
             $query->filterByDepId($criteria['depositId']);
+        } elseif ($criteria['byDepositDate'] && self::isYearToDate($criteria['dateStart'], $criteria['dateEnd'], $criteria['asOf'])) {
+            // The deposit date alone would let a later-dated gift on today's deposit into a year in progress.
+            $query->filterByDate($criteria['asOf'], Criteria::LESS_EQUAL);
         }
         if ($personId > 0) {
             $query->condition('givenBy', PledgeTableMap::COL_PLG_PERID . ' = ?', $personId);
@@ -389,7 +398,7 @@ class GivingStatementService
             $outside[] = 'beforeStart';
         }
         if (!empty($criteria['dateEnd'])) {
-            $query->condition('afterEnd', DepositTableMap::COL_DEP_DATE . ' > ?', $criteria['dateEnd']);
+            $query->condition('afterEnd', DepositTableMap::COL_DEP_DATE . ' > ?', self::effectiveEnd($criteria));
             $outside[] = 'afterEnd';
         }
         $payments = iterator_to_array($query->where($outside, Criteria::LOGICAL_OR)->find());
@@ -725,12 +734,13 @@ class GivingStatementService
      *
      * @param array<int, array<string, mixed>> $families as returned by {@see self::families()}
      */
-    public static function document(array $families, string $dateStart, string $dateEnd, bool $remittance = false): array
+    public static function document(array $families, string $dateStart, string $dateEnd, bool $remittance = false, ?string $asOf = null): array
     {
         $graphic = MpdfRenderer::graphicLetterhead();
-        $yearToDate = self::isYearToDate($dateStart, $dateEnd);
+        $asOf ??= DateTimeUtils::getTodayDate();
+        $yearToDate = self::isYearToDate($dateStart, $dateEnd, $asOf);
         if ($yearToDate) {
-            $dateEnd = DateTimeUtils::getTodayDate();
+            $dateEnd = $asOf;
         }
         $start = DateTimeUtils::formatDate($dateStart);
         $end = DateTimeUtils::formatDate($dateEnd);

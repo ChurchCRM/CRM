@@ -141,7 +141,7 @@ $group->get('/giving/statement', function (Request $request, Response $response)
 
     $fileLabel = GivingStatementService::fileLabel($year, $family->getName());
 
-    $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($statements, $criteria['dateStart'], $criteria['dateEnd']));
+    $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($statements, $criteria['dateStart'], $criteria['dateEnd'], false, $criteria['asOf']));
     return PdfResponse::create($response, $pdf, $fileLabel);
 });
 
@@ -248,7 +248,7 @@ $group->get('/giving/{year:[0-9]{4}}/statement', function (Request $request, Res
     }
     $statements = GivingStatementService::families($found['groups']);
     $pdf = (new MpdfRenderer())->renderToString('tax-report', static function () use ($statements, $found): array {
-        $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd']);
+        $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd'], false, $found['asOf']);
         if ($found['summary']) {
             $document['title'] = $document['as_of'] === null ? gettext('Giving summary (not a tax statement)') : sprintf(gettext('Year-to-date giving summary as of %s (not a tax statement)'), $document['as_of']);
             $document['summary'] = true;

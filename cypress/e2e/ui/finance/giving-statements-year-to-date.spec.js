@@ -8,6 +8,7 @@ describe("Staff statements for the year in progress", () => {
     const download = "/finance/reports/giving-statements/download";
     const familyId = 7;
     const groupKeys = [];
+    const depositIds = [];
     const dates = {};
     const mailpit = (path) => cy.request(`${Cypress.mailpitUrl()}/api/v1/${path}`);
 
@@ -17,7 +18,7 @@ describe("Staff statements for the year in progress", () => {
         date.setUTCDate(date.getUTCDate() + days);
         return date.toISOString().slice(0, 10);
     };
-    const recordPayment = (amount, date) =>
+    const recordPayment = (amount, date, depositId = null) =>
         cy
             .makePrivateAdminAPICall(
                 "POST",
@@ -28,10 +29,18 @@ describe("Staff statements for the year in progress", () => {
                     Date: date,
                     FamilyID: String(familyId),
                     FundSplit: JSON.stringify([{ FundID: "1", Amount: amount, NonDeductible: 0, Comment: "" }]),
+                    ...(depositId ? { DepositID: depositId } : {}),
                 },
                 200,
             )
             .then(({ body }) => groupKeys.push(body.groupKey));
+    const createDeposit = (date) =>
+        cy
+            .makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Year to date", depositDate: date }, 200)
+            .then(({ body }) => {
+                depositIds.push(body.Id);
+                return body.Id;
+            });
     const newStatementEmail = (knownIds, attemptsLeft = 20) =>
         mailpit("messages?limit=200").then(({ body }) => {
             const message = body.messages.find((entry) => !knownIds.includes(entry.ID) && entry.Subject.includes("Giving Statement"));
@@ -52,11 +61,17 @@ describe("Staff statements for the year in progress", () => {
             recordPayment(23, shiftDays(dates.today, 1));
             recordPayment(25, `${dates.year - 1}-06-15`);
             recordPayment(27, `${dates.year + 1}-06-15`);
+            createDeposit(dates.today).then((depositId) => {
+                recordPayment(33, dates.today, depositId);
+                recordPayment(29, shiftDays(dates.today, 1), depositId);
+            });
+            createDeposit(shiftDays(dates.today, 1)).then((depositId) => recordPayment(31, dates.today, depositId));
         });
     });
 
     after(() => {
         cy.then(() => groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404])));
+        cy.then(() => depositIds.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404])));
     });
 
     beforeEach(() => cy.setupAdminSession());
@@ -78,6 +93,18 @@ describe("Staff statements for the year in progress", () => {
             expect(response.headers["content-type"]).to.include("text/csv");
             expect(response.headers["content-disposition"]).to.contain("GivingStatement-YearToDate");
             expect(response.body).to.contain(dates.today).and.not.contain(shiftDays(dates.today, 1));
+        });
+    });
+
+    it("leaves a later-dated gift off a Deposit Date run even when its deposit is dated today", () => {
+        cy.request(`${download}?familyId=${familyId}&year=${dates.year}&datetype=Deposit&output=csv`).then((response) => {
+            expect(response.body).to.contain(dates.today).and.not.contain(shiftDays(dates.today, 1));
+        });
+    });
+
+    it("warns that a Deposit Date run leaves out a gift through today on a deposit dated after today", () => {
+        cy.request(`${download.replace("/download", "/preview")}?familyId=${familyId}&year=${dates.year}&datetype=Deposit`).then(({ body }) => {
+            expect(body.undepositedWarning).to.contain("on a deposit dated outside this period").and.contain("31.00");
         });
     });
 

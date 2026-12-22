@@ -7,7 +7,6 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
-use ChurchCRM\Utils\DateTimeUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
@@ -127,7 +126,7 @@ class YearEndGivingService
             'startDate' => $dateStart,
             'endDate' => $dateEnd,
             'label' => GivingStatementService::yearLabel($year),
-            'coveredThrough' => GivingStatementService::isYearToDate($dateStart, $dateEnd) ? DateTimeUtils::getTodayDate() : $dateEnd,
+            'coveredThrough' => GivingStatementService::isYearToDate($dateStart, $dateEnd, $criteria['asOf']) ? $criteria['asOf'] : $dateEnd,
             'statements' => GivingStatementService::summary($groups),
             'emailable' => $emailable,
             'mailOnly' => count($groups) - $emailable,
