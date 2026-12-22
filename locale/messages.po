@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:20+0000\n"
+"POT-Creation-Date: 2026-12-22 01:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -370,6 +370,12 @@ msgstr ""
 #, php-format
 msgid "%d person"
 msgid_plural "%d people"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels."
+msgid_plural "%d people in this list belong to inactive families. Check before adding to the cart or printing labels."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -14034,6 +14040,9 @@ msgid "Online"
 msgstr ""
 
 msgid "Only .csv files are accepted"
+msgstr ""
+
+msgid "Only Below Threshold"
 msgstr ""
 
 msgid "Only Families with unpaid pledges"
