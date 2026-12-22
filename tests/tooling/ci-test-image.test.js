@@ -113,6 +113,19 @@ test('the CI image builds the slim ci stage and the parallel compose files use i
     assert.match(env, /^XDEBUG_MODE="off"$/m, 'docker/.env must ship Xdebug off so no compose stack forces it on');
 });
 
+test('both production Dockerfiles upgrade base packages to current Debian security releases', () => {
+    for (const file of ['docker/Dockerfile.churchcrm-apache-php8', 'docker/Dockerfile.churchcrm-fpm-php8']) {
+        const dockerfile = read(file);
+        const prodStage = dockerfile.split(/^FROM /m).find((stage) => stage.startsWith('${PHP_IMAGE} AS prod'));
+        assert.ok(prodStage, `${file} must define a prod stage`);
+        const update = prodStage.indexOf('apt-get update');
+        const upgrade = prodStage.indexOf('apt-get upgrade -y');
+        const install = prodStage.indexOf('apt-get install');
+        assert.ok(update !== -1 && upgrade > update, `${file} prod stage must upgrade installed packages after apt-get update`);
+        assert.ok(install > upgrade, `${file} prod stage must upgrade before its runtime installs, in the same layer`);
+    }
+});
+
 test('no Actions workflow or CI helper builds a webserver from the test target', () => {
     const offenders = [];
     const walk = (dir) => {
