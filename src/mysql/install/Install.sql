@@ -806,9 +806,9 @@ CREATE TABLE `userconfig_default` (
   `ucfg_name` varchar(50) NOT NULL default '',
   `ucfg_value` text,
   `ucfg_type` enum('text','number','date','boolean','textarea') NOT NULL default 'text',
-  `ucfg_tooltip` text NOT NULL,
+  `ucfg_tooltip` text NOT NULL DEFAULT (''),
   `ucfg_permission` enum('FALSE','TRUE') NOT NULL default 'FALSE',
-  `ucfg_cat` varchar(20) NOT NULL,
+  `ucfg_cat` varchar(20) NOT NULL default '',
   PRIMARY KEY  (`ucfg_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 

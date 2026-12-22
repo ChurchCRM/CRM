@@ -82,9 +82,9 @@ class PersonService
             ->find()
             ->getData();
         if ($selfRegisteredFamilyIds !== []) {
-            $query->condition('noFamily', 'Person.FamId IS NULL')
-                ->condition('otherFamily', 'Person.FamId NOT IN ?', $selfRegisteredFamilyIds)
-                ->combine(['noFamily', 'otherFamily'], Criteria::LOGICAL_OR);
+            $query->filterByFamId(null, Criteria::ISNULL)
+                ->_or()
+                ->filterByFamId($selfRegisteredFamilyIds, Criteria::NOT_IN);
         }
 
         return $query;
