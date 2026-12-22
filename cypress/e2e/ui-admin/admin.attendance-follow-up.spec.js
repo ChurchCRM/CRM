@@ -7,6 +7,7 @@ const HOUSEHOLDS = 200;
 
 describe("Staff follow up with a large congregation from the attendance report", () => {
     const lastName = `FollowUp${Date.now()}`;
+    let batchId;
     let eventId;
     let attendeeId;
 
@@ -22,38 +23,31 @@ describe("Staff follow up with a large congregation from the attendance report",
             { length: HOUSEHOLDS },
             (_, i) => `Person${i},${lastName},${i + 1},${i + 1} Main St,${lastName}ville,IL,62704`,
         );
-        cy.visit("/admin/import/people");
-        // A submit before the page binds its handler posts the form natively.
-        cy.window().should((win) => {
-            expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
+        const csv = ["FirstName,LastName,FamilyID,Address1,City,State,Zip", ...rows].join("\n");
+        cy.window().then(async (win) => {
+            const form = new win.FormData();
+            form.append("csvFile", new win.Blob([csv], { type: "text/csv" }), "households.csv");
+            const uploadRes = await win.fetch("/admin/api/import/csv/upload", {
+                method: "POST",
+                body: form,
+            });
+            expect(uploadRes.status).to.eq(200);
+            const upload = await uploadRes.json();
+            const mapping = Object.fromEntries((upload.headers || []).map((h) => [h, h]));
+            return { token: upload.token, mapping };
+        }).then(({ token, mapping }) => {
+            api("POST", "/admin/api/import/csv/execute", { token, mapping }).then(({ body }) => {
+                batchId = body.batchId;
+                expect(body.familiesCreated ?? body.families).to.eq(HOUSEHOLDS);
+            });
         });
-        cy.get("#csvFile").selectFile(
-            {
-                contents: Cypress.Buffer.from(["FirstName,LastName,FamilyID,Address1,City,State,Zip", ...rows].join("\n")),
-                fileName: "households.csv",
-                mimeType: "text/csv",
-            },
-            { force: true },
-        );
-        cy.get("#csv-import-form").submit();
-        cy.get("#mapping-card").should("be.visible");
-        cy.get("#execute-import").click();
-        cy.get("#summary-families", { timeout: 120000 }).should("have.text", String(HOUSEHOLDS));
     };
 
-    // Person search answers 15 at a time, so delete until it finds nobody.
-    const removeHouseholds = () =>
-        api("GET", `/api/persons/search/${lastName}`).then(({ body }) => {
-            if (body.length === 0) {
-                return;
-            }
-            const familyIds = [];
-            body.forEach(({ objid }) => {
-                api("GET", `/api/person/${objid}`).then(({ body: person }) => familyIds.push(person.FamId));
-            });
-            cy.then(() => cy.cleanupFamilies(familyIds));
-            cy.then(removeHouseholds);
-        });
+    const removeHouseholds = () => {
+        if (batchId) {
+            return cy.request("POST", `/admin/import/batches/${batchId}`);
+        }
+    };
 
     before(() => {
         cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
