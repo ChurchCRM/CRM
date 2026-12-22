@@ -407,7 +407,10 @@
       "/mysql/upgrade/7.9.1-api-key-hash.sql",
       "/mysql/upgrade/7.9.1-membership-note-foreign-keys-report.php",
       "/mysql/upgrade/7.9.1-membership-note-foreign-keys.sql",
-      "/mysql/upgrade/7.9.1-fundraiser-foreign-keys.php"
+      "/mysql/upgrade/7.9.1-fundraiser-foreign-keys.php",
+      "/mysql/upgrade/7.9.1-person-envelope.sql",
+      "/mysql/upgrade/7.9.1-paddle-number-unique.php",
+      "/mysql/upgrade/7.9.1-person-directory-listing.sql"
     ],
     "dbVersion": "7.9.1"
   }

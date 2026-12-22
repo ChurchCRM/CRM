@@ -336,6 +336,9 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                 $cookieParams['secure'] ? '; secure' : ''
             );
 
+            $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
+            $hasConfiguredAdminPassword = $configuredAdminPassword !== false && mb_trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
+
             return SlimUtils::renderJSON(
                 $response->withHeader('Set-Cookie', $expiredCookie),
                 [
@@ -344,7 +347,8 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                     'dropped' => $droppedCount,
                     // Provide default credentials for post-reset login (matches other UI flows)
                     'defaultUsername' => 'admin',
-                    'defaultPassword' => 'changeme'
+                    'defaultPassword' => $hasConfiguredAdminPassword ? null : 'changeme',
+                    'passwordConfiguredByHost' => $hasConfiguredAdminPassword,
                 ]
             );
         } catch (\Throwable $e) {

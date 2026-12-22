@@ -34,6 +34,7 @@ describe("2FA required for one user", () => {
     afterEach(() => {
         setRequired(false);
         setGraceDays(7);
+        cy.makePrivateAdminAPICall("POST", `/api/user/${USER_ID}/setting/ui.first.walk`, { value: "skipped" }, 200);
     });
 
     it("refuses a request that doesn't say true or false", () => {
@@ -50,11 +51,13 @@ describe("2FA required for one user", () => {
     });
 
     it("sends a required user straight to enrollment when there is no grace period", () => {
+        cy.makePrivateAdminAPICall("POST", `/api/user/${USER_ID}/setting/ui.first.walk`, { value: "0" }, 200);
         setGraceDays(0);
         setRequired(true);
 
         signInAsStandardUser();
         cy.url({ timeout: 15000 }).should("include", "/account/2fa");
+        cy.get("#firstWalk").should("not.exist");
 
         cy.visit(`/people/dashboard?next=${encodeURIComponent("/account/2fa")}`);
         cy.location("pathname").should("eq", `${basePath()}/account/2fa`);
