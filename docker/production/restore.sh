@@ -45,7 +45,7 @@ scratch=${db}_restore_check
 # Two restores would interleave their database and volume writes.
 lock=.restore.lock
 mkdir "$lock" 2>/dev/null \
-    || fail "Another restore is running from this folder. If none is, remove the $lock folder and run this again."
+    || fail "A backup or another restore is running from this folder. If none is, remove the $lock folder and run this again."
 
 # The password goes in a file the database container reads, never on a command line.
 work=$(mktemp -d)
@@ -205,7 +205,7 @@ if docker compose ps --status running --services 2>/dev/null | grep -qx web; the
 fi
 stage=saving
 docker compose stop web
-sh "$(dirname "$0")/backup.sh" "$safety" || untouched 'The current data could not be saved.'
+sh "$(dirname "$0")/backup.sh" --pre-restore "$safety" || untouched 'The current data could not be saved.'
 
 registered=$(sql -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$scratch' AND table_name = 'canadian_receipt_cdr'") \
     || untouched "The backup's receipt register could not be read."
