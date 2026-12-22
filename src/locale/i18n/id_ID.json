@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Selamat datang di ChurchCRM baru Anda. Apa yang ingin Anda lakukan pertama kali?",
   "Work through the steps below. You can change anything later.": "Kerjakan langkah-langkah di bawah ini. Anda dapat mengubah apa pun nanti.",
   "Your church data is here": "Data gereja Anda ada di sini",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Nama, alamat, dan detail kontak gereja Anda tercetak pada laporan, pernyataan pemberian, dan email."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Nama, alamat, dan detail kontak gereja Anda tercetak pada laporan, pernyataan pemberian, dan email.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Pindah dari ChurchInfo 1.2.14 atau yang lebih baru?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Gedung dan ruangan yang digunakan gereja Anda, ditambahkan sekali dan dipilih untuk acara.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Anda telah menjelajahi data contoh. Saat Anda siap menggunakan ChurchCRM untuk gereja Anda, setel ulang basis data untuk menghapusnya, lalu tambahkan jemaat Anda atau pulihkan cadangan.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Anda telah menjelajahi data contoh. Administrator Anda dapat menghapusnya saat gereja Anda siap untuk memulai."
 }

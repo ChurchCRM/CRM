@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Tere tulemast oma uude ChurchCRM-i. Mida tahaksid esimesena teha?",
   "Work through the steps below. You can change anything later.": "Tööta allolevad sammud läbi. Saad kõike hiljem muuta.",
   "Your church data is here": "Sinu koguduse andmed on siin",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Sinu koguduse nimi, aadress ja kontaktandmed prinditakse aruannetele, annetuste väljavõtetele ja e-kirjadele."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Sinu koguduse nimi, aadress ja kontaktandmed prinditakse aruannetele, annetuste väljavõtetele ja e-kirjadele.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Kas tulete ChurchInfo 1.2.14 või uuemast versioonist?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Hooned ja ruumid, mida teie kogudus kasutab – lisatakse üks kord ja valitakse sündmuste jaoks.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Olete uurinud näidisandmeid. Kui olete valmis kasutama ChurchCRM-i oma koguduse jaoks, lähtestage andmebaas, et need kustutada, ning seejärel lisage oma inimesed või taastage varukoopia.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Olete uurinud näidisandmeid. Teie administraator saab need kustutada, kui teie kogudus on alustamiseks valmis."
 }

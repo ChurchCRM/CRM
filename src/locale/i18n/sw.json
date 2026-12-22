@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Karibu kwenye ChurchCRM yako mpya. Ungependa kufanya nini kwanza?",
   "Work through the steps below. You can change anything later.": "Fanya hatua zilizo hapa chini. Unaweza kubadilisha chochote baadaye.",
   "Your church data is here": "Data ya kanisa lako iko hapa",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Jina la kanisa lako, anwani na maelezo ya mawasiliano huchapishwa kwenye ripoti, taarifa za utoaji na barua pepe."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Jina la kanisa lako, anwani na maelezo ya mawasiliano huchapishwa kwenye ripoti, taarifa za utoaji na barua pepe.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Unahamia kutoka ChurchInfo 1.2.14 au mpya zaidi?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Majengo na vyumba ambavyo kanisa lako hutumia, huongezwa mara moja na kuchaguliwa kwa matukio.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Umekuwa ukichunguza data ya mfano. Ukiwa tayari kutumia ChurchCRM kwa kanisa lako, weka upya hifadhidata ili kuifuta, kisha ongeza watu wako au rejesha nakala rudufu.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Umekuwa ukichunguza data ya mfano. Msimamizi wako anaweza kuifuta kanisa lako likiwa tayari kuanza."
 }

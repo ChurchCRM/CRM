@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Bem-vindo ao seu novo ChurchCRM. O que você gostaria de fazer primeiro?",
   "Work through the steps below. You can change anything later.": "Siga os passos abaixo. Você pode alterar qualquer coisa depois.",
   "Your church data is here": "Os dados da sua igreja estão aqui",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "O nome, o endereço e os contatos da sua igreja são impressos em relatórios, extratos de doação e e-mails."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "O nome, o endereço e os contatos da sua igreja são impressos em relatórios, extratos de doação e e-mails.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Vindo do ChurchInfo 1.2.14 ou mais recente?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Os prédios e salas que sua igreja usa, cadastrados uma vez e escolhidos para os eventos.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Você estava explorando dados de exemplo. Quando estiver pronto para usar o ChurchCRM na sua igreja, redefina o banco de dados para apagá-los e depois adicione suas pessoas ou restaure uma cópia de segurança.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Você estava explorando dados de exemplo. Seu administrador pode apagá-los quando sua igreja estiver pronta para começar."
 }

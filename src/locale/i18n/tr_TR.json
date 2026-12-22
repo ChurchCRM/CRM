@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Yeni ChurchCRM'inize hoş geldiniz. Önce ne yapmak istersiniz?",
   "Work through the steps below. You can change anything later.": "Aşağıdaki adımları izleyin. Her şeyi daha sonra değiştirebilirsiniz.",
   "Your church data is here": "Kilisenizin verileri burada",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Kilisenizin adı, adresi ve iletişim bilgileri raporlara, bağış bildirimlerine ve e-postalara basılır."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Kilisenizin adı, adresi ve iletişim bilgileri raporlara, bağış bildirimlerine ve e-postalara basılır.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "ChurchInfo 1.2.14 veya daha yeni bir sürümden mi geliyorsunuz?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Kilisenizin kullandığı binalar ve odalar; bir kez eklenir ve etkinlikler için seçilir.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Örnek verileri inceliyordunuz. ChurchCRM’i kiliseniz için kullanmaya hazır olduğunuzda, verileri temizlemek için veritabanını sıfırlayın, ardından kişilerinizi ekleyin veya bir yedeği geri yükleyin.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Örnek verileri inceliyordunuz. Kiliseniz başlamaya hazır olduğunda yöneticiniz bunları temizleyebilir."
 }
