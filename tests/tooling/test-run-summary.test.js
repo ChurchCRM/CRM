@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const { check, render, retrySync, parseJUnitFailures, readCypressFailures, readFlakyTests } = require('../../scripts/ci/test-run-summary');
 
-const groups = ['build', 'php-integration-mariadb', 'cypress'];
+const groups = ['build', 'php-integration-mysql', 'cypress'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
 test('all required test groups must pass', () => {
@@ -60,10 +60,10 @@ test('a change outside the zip and the suites passes with every group skipped, b
 test('change-filtered groups pass when skipped and listed, fail otherwise', () => {
     const needs = successful();
     needs['cypress'] = { result: 'skipped' };
-    needs['php-integration-mariadb'] = { result: 'skipped' };
-    const gated = ['php-integration-mariadb', 'cypress'];
+    needs['php-integration-mysql'] = { result: 'skipped' };
+    const gated = ['php-integration-mysql', 'cypress'];
     assert.equal(check(needs, gated).ok, true);
-    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration-mariadb, cypress/);
+    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration-mysql, cypress/);
     assert.equal(check(needs).ok, false);
     assert.equal(check(needs, ['cypress']).ok, false);
     needs['cypress'] = { result: 'failure' };
@@ -84,7 +84,7 @@ test('draft PRs pass with the Cypress groups skipped, and only then', () => {
     assert.equal(check(needs, [], true).ok, false);
     // The non-Cypress groups stay required on drafts.
     const noIntegration = successful();
-    noIntegration['php-integration-mariadb'] = { result: 'skipped' };
+    noIntegration['php-integration-mysql'] = { result: 'skipped' };
     for (const name of ['cypress']) noIntegration[name] = { result: 'skipped' };
     assert.equal(check(noIntegration, [], true).ok, false);
 });
@@ -93,7 +93,7 @@ test('draft PRs run every quick job except the Cypress groups', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     const jobIf = id => job(id).split('\n').find(line => line.trim().startsWith('if:')) ?? '';
-    for (const id of ['changes', 'build', 'php-integration-mariadb', 'semgrep', 'test-summary']) {
+    for (const id of ['changes', 'build', 'php-integration-mysql', 'semgrep', 'test-summary']) {
         assert.doesNotMatch(jobIf(id), /pull_request\.draft/, id);
     }
     for (const id of ['cypress']) {
