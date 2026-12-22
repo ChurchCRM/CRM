@@ -3,11 +3,11 @@
 /**
  * A database already on 7.9.0 has no family_relationship_famrel: the 7.9.0 script
  * that creates it was registered after that release shipped. The 7.9.1 upgrade
- * block (src/mysql/upgrade/7.9.1-family-relationships.sql, task db:upgradeBlock)
+ * block (src/mysql/upgrade/7.9.2-family-relationships.sql, task db:upgradeBlock)
  * creates the table there, and running it on a database that has the table
  * keeps the table and its links.
  */
-const BLOCK = { script: "7.9.1-family-relationships.sql", block: "family relationships table" };
+const BLOCK = { script: "7.9.2-family-relationships.sql", block: "family relationships table" };
 const PARENT = 13;
 const CHILD = 14;
 

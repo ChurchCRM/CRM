@@ -18,8 +18,10 @@ const scriptsFrom = (version) => {
 
 const creators = (version) => scriptsFrom(version).filter((script) => CREATES_TABLE.test(fs.readFileSync(path.join(src, script), 'utf8')));
 
-test('a database already on the 7.9.0 release creates family_relationship_famrel', () => {
-    assert.ok(creators('7.9.0').length > 0, `the upgrade path from 7.9.0 to ${finalVersion} never creates family_relationship_famrel`);
+test('a database already on the 7.9.0 or 7.9.1 release creates family_relationship_famrel', () => {
+    for (const version of ['7.9.0', '7.9.1']) {
+        assert.ok(creators(version).length > 0, `the upgrade path from ${version} to ${finalVersion} never creates family_relationship_famrel`);
+    }
 });
 
 test('every database before 7.9.0 creates family_relationship_famrel on its way to the current release', () => {
