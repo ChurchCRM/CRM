@@ -66,6 +66,7 @@ class FinancialService
             $newRow['Nondeductible_formatted'] = CurrencyFormatter::format($row->getNondeductible());
             $newRow['Schedule'] = $row->getSchedule();
             $newRow['Method'] = $row->getMethod();
+            $newRow['TransferReference'] = $row->getTransferReference();
             $newRow['Comment'] = InputUtils::sanitizeAndEscapeText($row->getComment() ?? '');
             $newRow['PledgeOrPayment'] = $row->getPledgeOrPayment();
             $newRow['Date'] = $row->getDate('Y-m-d');
@@ -185,6 +186,7 @@ class FinancialService
                     'fyId'            => (int) $pledge->getFyId(),
                     'method'          => $pledge->getMethod() ?? '',
                     'checkNo'         => $pledge->getCheckNo(),
+                    'transferReference' => $pledge->getTransferReference(),
                     'depositId'       => $pledge->getDepId() ? (int) $pledge->getDepId() : null,
                     'pledgeOrPayment' => $pledge->getPledgeOrPayment() ?? '',
                     'schedule'        => $pledge->getSchedule(),
@@ -307,6 +309,9 @@ class FinancialService
             return;
         }
         $method = $payment->iMethod ?? '';
+        if ($method === 'TRANSFER') {
+            return;
+        }
         $checkNumber = trim((string) ($payment->iCheckNo ?? ''));
         // Blank and 0 mean "no check number": churches that do not record numbers enter 0 for every check.
         $hasCheckNumber = ltrim($checkNumber, '0') !== '';
@@ -492,6 +497,7 @@ class FinancialService
             $payment->Date = $row->getDate('Y-m-d');
             $payment->FYID = $row->getFyId();
             $payment->iMethod = $row->getMethod();
+            $payment->transferReference = $row->getTransferReference();
             $fund = [];
             $fund['Id'] = $row->getId();
             $fund['FundID'] = $row->getFundId();
