@@ -12,7 +12,7 @@ Legend: 🤖 automated · 🧑‍💻 agent-assisted · ✋ manual
 4. **Notes:** ask an agent to "write the `<version>` release notes". It reads the `release-notes-context-<version>` artifact and applies the approved text with `gh release edit <version> --tag <version> --notes-file …` (3.2).
 5. **Check the tag, then Publish** (3.4): `gh release view <version> -R ChurchCRM/CRM --json tagName,isDraft` shows `"tagName":"<version>"`. Publish does not wait for the marketing capture or the `Start <next> release` PR.
 6. **After Publish:** let the marketing capture finish, then merge the `Start <next> release` PR (3.3).
-7. **After Publish** (Phase 4): verify `manage-milestones` automatically dates and closes the milestone, then confirm bookkeeping `sync`, `docs-release` and the release full CI run are green.
+7. **After Publish** (Phase 4): verify `manage-milestones` automatically dates and closes the milestone, then confirm bookkeeping `sync`, `docs-release` and the release full CI run are green, and merge the bookkeeping PR that `sync` opens (4.4).
 8. **After Publish:** move every still-open issue or PR on the shipped milestone to the next milestone — the next patch, or where the maintainer directed during the milestone review (2.3) — so the shipped milestone can close. Bookkeeping dates and closes it but never moves items (4.5).
 9. **After Publish:** publish every draft advisory whose patched version is this release, in the same session as the reporter notifications: request a CVE first for any advisory that lacks one, and report any that stay unpublished, with the reason (4.8). An advisory never publishes before a release containing its fix exists; it reaches draft when its fix merges, not at release time (see the lifecycle in [Security Advisory Review](../../.agents/skills/churchcrm/security-advisory-review.md)).
 10. **Marketing** (Phase 6).
@@ -83,6 +83,7 @@ Goal: the exact commit being released is built, fully tested, and its scope is c
 
 Notes:
 
+- From 7.9.2, full CI is the complete set: it covers everything Build/Test/Package (the quick suite) proves, plus the rest. A green full CI run on the release commit is by itself the release verdict; any gap where quick proves something full does not is a defect to close in the CI definitions, not a second verdict to collect. The released ZIP still comes from the package build (2.2).
 - Run 2.1 after Phase 1, because every locale PR merge moves HEAD and invalidates the full CI SHA.
 - The full CI cron is `17 3,14 * * *` in `America/Los_Angeles`; GitHub can start a scheduled run hours late, so check the run's start time, not the slot. A slot with no testable change since the last green run ends green without testing, so a commit that only changed ignored files still has a green full CI run. A manual or release-published run always tests.
 - A red full CI run blocks the release until its cause is fixed.
@@ -127,22 +128,23 @@ Include an `Upgrade Summary` section in the approved notes for each stable relea
 | 4.1 | GitHub notifies everyone watching releases on `ChurchCRM/CRM` | GitHub release notifications | 🤖 |
 | 4.2 | Every admin is told an upgrade is available on their next login | `ChurchCRMReleaseManager::checkSystemUpdateAvailable()` at login, `getCachedUpdate()` on each page (stable releases only, cached install-wide for an hour) | 🤖 |
 | 4.3 | The upgrade wizard ("What you'll gain") shows the release body from GitHub and links `changelog/<version>.md` on `master` | `ChurchCRMReleaseManager::getUpgradePreviewData()` | 🤖 |
-| 4.4 | Changelog: writes `changelog/<version>.md` from the release body and adds a row to `CHANGELOG.md`, committed to `master` as `chore(changelog): sync <version> release notes` | [`release-bookkeeping.yml`](../../.github/workflows/release-bookkeeping.yml) job `sync` → `scripts/release/release-changelog.js` | 🤖 |
+| 4.4 | Changelog: writes `changelog/<version>.md` from the release body and adds a row to `CHANGELOG.md`, delivered as a PR from `bookkeeping/<version>` titled `chore(changelog): sync <version> release notes`. The Protect master ruleset takes every change to `master` through a PR, so the sync is merged like any other PR | [`release-bookkeeping.yml`](../../.github/workflows/release-bookkeeping.yml) job `sync` → `scripts/release/release-changelog.js` | 🤖 (✋ merge the PR) |
 | 4.5 | On stable Publish, `manage-milestones` runs automatically. It creates the next milestone if missing, sets `<version>`'s due date to the release's publish date, and closes it only when it has 0 open items. A milestone with open items keeps its date and stays open. It never moves items. Manually dispatch `release-bookkeeping.yml` with `tag=<version>` only to retry or backfill | job `manage-milestones`, `release: published` or `workflow_dispatch` | 🤖 (manual retry/backfill) |
 | 4.6 | Docs release: sends `crm-released` to `ChurchCRM/docs.churchcrm.io`, whose workflow merges the release docs and moves the released version's open docs items to `Current` and keeps a milestone per upcoming version. Creating `release-docs/<next>` is manual (step 6.2) | job `docs-release`; needs the `DOCS_RELEASE_TOKEN` secret to send the dispatch | 🤖 |
 | 4.7 | Post-release full CI: the full suite, including the upgrade matrix, runs against the published release | `build-test-full.yml` on `release: published` | 🤖 |
 | 4.8 | Advisories: list every draft or triage advisory whose `patched_versions` is the released version or older, and every published advisory with no CVE. For each, request a CVE if it has none (`POST /repos/ChurchCRM/CRM/security-advisories/{ghsa}/cve`), then publish the draft. Report any that stay unpublished, with the reason | https://github.com/ChurchCRM/CRM/security/advisories; [Security Advisory Review](../../.agents/skills/churchcrm/security-advisory-review.md) | ✋ (same day) |
-| 4.9 | Docker images: `Build & Push Docker Images` (on `release: published`) is green, and on Docker Hub the `latest`, `latest-php8-apache` and `latest-php8-fpm` tags carry the same digests as `<version>-php8-apache` and `<version>-php8-fpm`. Check: `curl -s https://hub.docker.com/v2/repositories/churchcrm/crm/tags/<tag>` and compare `digest` and `last_updated`. Only the release marked latest on GitHub moves the `latest*` tags. `docker/production/compose.yaml` tracks `latest-php8-apache`, so it needs no version bump (#10892) | job `Build & Push Docker Images` | ✋ check |
+| 4.9 | Docker images (pri:p0: the release is not done until this passes): `Build & Push Docker Images` (on `release: published`) is green, the `<version>-php8-apache` and `<version>-php8-fpm` tags exist on Docker Hub, and the `latest`, `latest-php8-apache` and `latest-php8-fpm` tags carry the same digests as the version tags. Check: `curl -s https://hub.docker.com/v2/repositories/churchcrm/crm/tags/<tag>` and compare `digest` and `last_updated`. Only the release marked latest on GitHub moves the `latest*` tags. `docker/production/compose.yaml` tracks `latest-php8-apache`, so it needs no version bump (#10892) | job `Build & Push Docker Images` | ✋ check |
 | 4.10 | Review the open PRs on the docs site: `gh pr list -R ChurchCRM/docs.churchcrm.io --state open`. The `docs: ChurchCRM <version>` PR and any held docs PR for this release (for example a docs tracking issue's PR) may still need a manual merge after the 4.6 dispatch. Merge the ones that are approved, and leave a reason on the rest. The tracking issue of each merged docs PR closes then | `docs.churchcrm.io` PR list | ✋ |
 
 Notes:
 
+- The release's post-publish runs (bookkeeping, the Docker build, the post-release full CI) are watched from Publish, and a failure in any of them escalates in the same session instead of surfacing days later.
 - The in-app release notes (4.2, 4.3) are the widest-reaching copy in the release; keep them user-facing.
 - Verify that the `Publish hosted release summary` job added the release to `release-summary.json` on `External` in the same session as the hosted upgrade message in `notifications.json`. If the job fails, correct the release notes or resolve the branch update and rerun bookkeeping with `tag=<version>`. A version already in the summary is kept as published.
-- `changelog/<version>.md` appears when `release-bookkeeping.yml` finishes; the wizard link resolves after that.
+- `changelog/<version>.md` appears on `master` when the bookkeeping PR merges; the wizard link resolves after that.
 - Publishing with `prerelease=true` ships a release candidate without notifying admins.
 - Re-run a failed bookkeeping job or backfill a release with `workflow_dispatch` (`tag`). The workflow rejects non-version tags and stops if neither `master` nor a `build/<next>` branch holds a newer version.
-- The 4.4 commit touches only `.md` files, which Build/Test/Package ignores, so it starts no build.
+- The 4.4 bookkeeping PR touches only `.md` files, which Build/Test/Package ignores, so merging it starts no build.
 - Merging the `Start <next> release` PR starts a normal `master` build; it creates no draft release.
 
 ## Phase 5: Open the next cycle
@@ -163,6 +165,7 @@ Starts after Publish (3.4) and runs about a week.
 | 6.6 | Week-long marketing push | | ✋ |
 | 6.7 | Evaluate the campaign | Signals: GA4 on churchcrm.io (`utm_campaign=release-<tag>` on Discord links, `github_content` on README/CONTRIBUTING links), GitHub release ZIP download counts, PostHog `crm_version` across non-test installs (`default` lifecycle tier + `full` tier), social platform analytics | ✋ |
 | 6.8 | Softaculous: send nothing | Softaculous (Script 621) pulls new releases on its own next-day cycle — it checks daily, rebuilds, tests, and launches within about 24h — so a release-notification email changes nothing and is not sent. Contact Punit (punit@softaculous.com) only for substantive issues, such as the demo | ✋ |
+| 6.9 | Hosting providers, about five days after Publish: check that Softaculous, Installatron, PikaPods, Elestio and Weeny list or run the new version, and contact any provider that is still behind. For Softaculous, a miss at day five is a substantive issue under 6.8, since its own cycle takes about a day | Provider catalogues and app pages | ✋ check |
 
 Marketing judgment calls stay with the maintainer: which feature leads, whether a blog is warranted, and the week's cadence. An agent can draft the week's plan (launch posts, blog draft, blog share, follow-ups) from the final release notes.
 

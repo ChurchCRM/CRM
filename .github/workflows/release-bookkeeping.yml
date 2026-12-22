@@ -36,6 +36,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      pull-requests: write
     env:
       GH_TOKEN:     ${{ github.token }}
       GH_REPO:      ${{ github.repository }}
@@ -65,16 +66,29 @@ jobs:
           FORCE: ${{ github.event.inputs.force == 'true' && '--force' || '' }}
         run: node scripts/release/release-changelog.js "$TAG" $FORCE
 
-      - name: Commit and push
+      - name: Commit to a branch and open a PR
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add CHANGELOG.md "changelog/${TAG}.md"
           if git diff --cached --quiet; then
             echo "Nothing to commit — files already up to date."
+            exit 0
+          fi
+          # The Protect master ruleset takes every change to master through a
+          # PR, so the sync lands on a branch and opens one instead of pushing
+          # to master. A re-run force-pushes the same branch and updates the
+          # open PR.
+          branch="bookkeeping/${TAG}"
+          git switch -c "$branch"
+          git commit -m "chore(changelog): sync ${TAG} release notes"
+          git push --force-with-lease origin "$branch"
+          body="Automated post-release bookkeeping sync for ${TAG}: writes changelog/${TAG}.md from the published release body and adds its row to CHANGELOG.md. Opened by release-bookkeeping.yml; merge it like any other PR."
+          pr=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "chore(changelog): sync ${TAG} release notes" --body "$body"
           else
-            git commit -m "chore(changelog): sync ${TAG} release notes"
-            git push origin master
+            gh pr create --base master --head "$branch" --title "chore(changelog): sync ${TAG} release notes" --body "$body"
           fi
 
   publish-summary:
