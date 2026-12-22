@@ -37,7 +37,14 @@ foreach ([
 }
 
 $container = Propel::getServiceContainer();
-$container->setAdapterClass('default', SqliteAdapter::class);
+// SQLite compares TEXT timestamps lexicographically; match MySQL's Y-m-d H:i:s
+// precision instead of PdoAdapter's default Y-m-d H:i:s.u so exact cutoffs match.
+$container->setAdapter('default', new class extends SqliteAdapter {
+    public function getTimestampFormatter(): string
+    {
+        return 'Y-m-d H:i:s';
+    }
+});
 $manager = new ConnectionManagerSingle('default');
 $manager->setConfiguration([
     'dsn' => 'sqlite::memory:',
