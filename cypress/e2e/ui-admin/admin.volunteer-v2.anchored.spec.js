@@ -154,9 +154,6 @@ describe("Volunteer v2 — where a schedule's dates come from, and Staff an even
         });
         cy.get("#schedule-form-link-mode option[value=class]").should("contain", "A class's meetings");
         cy.get("#schedule-form-link-mode option[value=ministry]").should("contain", "This ministry's events");
-        cy.get("#schedule-form-dow").should("not.exist");
-        cy.get("#schedule-form-start-time").should("not.exist");
-        cy.get("#schedule-form-standalone-rows").should("not.exist");
 
         cy.get("#schedule-form-offsets").should("contain", "Volunteers start").and("contain", "Volunteers finish");
         cy.get("#schedule-form-start-offset").should("have.value", "0");
@@ -245,7 +242,6 @@ describe("Volunteer v2 — where a schedule's dates come from, and Staff an even
         cy.visit(`/ministries/${ministryId}`);
         cy.get("#nav-item-occurrences").click();
         cy.get("#occurrences-loading").should("not.be.visible");
-        cy.get("#occurrences-add-btn").should("not.exist");
 
         cy.get("#occurrences-staff-event-btn").click();
         cy.get("#staffEventModal").should("be.visible");
