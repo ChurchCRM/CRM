@@ -1,0 +1,206 @@
+/// <reference types="cypress" />
+
+import { pdfText } from "../../../support/pdf-text";
+import { flagAsProblem } from "../../../support/problem-payment-fixtures";
+
+// Treasurer prepares a year's statements (#13437). A payment flagged as a problem is left off
+// every US statement and named; a card payment in an open deposit and a payment on no deposit
+// stay on the statements and are listed to confirm. The Canadian checks still see all of them.
+const statements = "/finance/reports/giving-statements";
+const year = 2003;
+const kept = "380.00";
+const withProblem = "420.00";
+
+const mailpit = (path) => cy.request(`${Cypress.mailpitUrl()}/api/v1/${path}`);
+const newStatementEmail = (knownIds, attemptsLeft = 20) =>
+    mailpit("messages?limit=200").then(({ body }) => {
+        const message = body.messages.find((entry) => !knownIds.includes(entry.ID) && entry.Subject.includes("Giving Statement"));
+        if (!message) {
+            expect(attemptsLeft, "new giving statement email").to.be.greaterThan(0);
+            cy.wait(500);
+            return newStatementEmail(knownIds, attemptsLeft - 1);
+        }
+        return mailpit(`message/${message.ID}`).then(({ body: full }) => {
+            const pdf = full.Attachments.find((part) => part.ContentType === "application/pdf");
+            expect(pdf, "PDF attachment").to.exist;
+            return cy
+                .request({ url: `${Cypress.mailpitUrl()}/api/v1/message/${message.ID}/part/${pdf.PartID}`, encoding: "binary" })
+                .then((part) => pdfText(part.body))
+                .then((lines) => lines.join(" "));
+        });
+    });
+
+before(() => cy.useChurchTimeZone());
+after(() => cy.useHostTimeZone());
+
+describe("Treasurer confirms payments before sending statements", () => {
+    const run = `${Date.now()}`.slice(-6);
+    const familyName = `ConfirmSpec${run}`;
+    const keys = {};
+    const depositIds = {};
+    const saved = {};
+    let familyId;
+
+    const addPayment = (name, fields) =>
+        cy
+            .makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+                type: "Payment", iMethod: "CASH", FYID: 29, FamilyID: String(familyId),
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: fields.amount, NonDeductible: 0, Comment: "" }]),
+                ...fields,
+            }, 200)
+            .then(({ body }) => {
+                keys[name] = body.groupKey;
+            });
+    const deposit = (name, type, date) =>
+        cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: type, depositComment: `${familyName} ${name}`, depositDate: date }, 200).then(({ body }) => {
+            depositIds[name] = body.Id;
+        });
+    const pageText = (href) => cy.request({ url: href, encoding: "binary" }).then((response) => pdfText(response.body)).then((lines) => lines.join(" "));
+
+    before(() => {
+        cy.makePrivateAdminAPICall("POST", "/api/families", {
+            family: { name: familyName, address1: "12 Sample Lane", city: "Sample City", state: "MI", zip: "48000", country: "US" },
+            members: [{ firstName: "Confirm", lastName: familyName, roleId: 1, gender: 2, email: `confirm.${run}@example.com` }],
+        }, 201).then(({ body }) => {
+            familyId = body.family.id;
+        });
+        deposit("closed", "Bank", `${year}-03-03`);
+        deposit("open", "CreditCard", `${year}-12-30`);
+        cy.then(() => {
+            addPayment("clean", { Date: `${year}-03-03`, amount: 100, DepositID: depositIds.closed });
+            addPayment("problem", { Date: `${year}-03-03`, amount: 40, iMethod: "CHECK", iCheckNo: "4040", DepositID: depositIds.closed });
+            addPayment("card", { Date: `${year}-12-30`, amount: 250, iMethod: "CREDITCARD", DepositID: depositIds.open });
+            addPayment("noDeposit", { Date: `${year}-11-10`, amount: 30 });
+        });
+        cy.then(() => {
+            flagAsProblem(keys.problem);
+            cy.makePrivateAdminAPICall("POST", `/api/deposits/${depositIds.closed}`, {
+                depositType: "Bank", depositComment: `${familyName} closed`, depositDate: `${year}-03-03`, depositClosed: true,
+            }, 200);
+        });
+    });
+    beforeEach(() => cy.setupAdminSession());
+    after(() => {
+        cy.then(() => depositIds.closed && cy.reopenDeposit(depositIds.closed, [200, 409]));
+        cy.then(() => Object.values(keys).forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])));
+        cy.then(() => Object.values(depositIds).forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404])));
+        cy.then(() => familyId && cy.cleanupFamilies([familyId]));
+        cy.then(() => Object.entries(saved).forEach(([key, value]) => cy.restoreSystemConfig(key, value)));
+    });
+
+    it("leaves the flagged payment off and lists every payment to confirm on the preview page", () => {
+        cy.visit(`${statements}?preview=1&year=${year}&familyId=${familyId}`);
+        cy.get("#previewGifts").should("have.text", "3");
+        cy.get("#previewTotal").should("contain", kept);
+
+        cy.get('#paymentsToConfirm [data-confirm="problem"]').within(() => {
+            cy.get("[data-confirm-text]").should("contain", "1 payment").and("contain", "40.00").and("contain", "left off every statement");
+            cy.get("[data-confirm-statement]").should("have.text", familyName);
+            cy.get("[data-confirm-payment]").should("be.visible").and("have.length", 1)
+                .and("contain", "Check Payment #4040").and("contain", "General Fund").and("contain", "40.00");
+            cy.get("[data-confirm-payment] a").should("have.attr", "href").and("include", `/finance/pledge/${encodeURIComponent(keys.problem)}`);
+        });
+        cy.get('#paymentsToConfirm [data-confirm="openDeposit"]').within(() => {
+            cy.get("[data-confirm-text]").should("contain", "1 credit card or bank draft payment").and("contain", "250.00");
+            cy.get("[data-confirm-payment]").should("not.be.visible");
+            cy.contains("button", "Review").click();
+            cy.get("[data-confirm-payment]").should("be.visible").and("contain", "Credit Card").and("contain", "250.00");
+        });
+        cy.get('#paymentsToConfirm [data-confirm="noDeposit"]').within(() => {
+            cy.get("[data-confirm-text]").should("contain", "1 payment").and("contain", "30.00").and("contain", "not on any deposit");
+            cy.contains("button", "Review").click();
+            cy.get("[data-confirm-payment]").should("be.visible").and("contain", "Cash").and("contain", "30.00");
+            cy.get("[data-confirm-payment] a").should("have.attr", "href").and("include", encodeURIComponent(keys.noDeposit));
+        });
+        cy.get('#paymentsToConfirm [data-confirm="imported"]').should("not.exist");
+        cy.get("#paymentsToConfirm [data-confirm-payment]").should("have.length", 3);
+    });
+
+    it("lists the same payments in the preview popup", () => {
+        cy.visit(statements);
+        cy.get("#DateStart").invoke("val", `${year}-01-01`);
+        cy.get("#DateEnd").invoke("val", `${year}-12-31`);
+        cy.get("#datetypePayment").check();
+        cy.get("#previewReport").click();
+
+        cy.get("#givingPreviewModal").should("be.visible");
+        cy.get("#modalTotal").should("contain", kept);
+        cy.get("#modalConfirm").should("be.visible");
+        cy.get('#modalConfirm [data-confirm="problem"] [data-confirm-payment]').should("be.visible").and("contain", "Check Payment #4040").and("contain", "40.00");
+        cy.get('#modalConfirm [data-confirm="problem"] [data-confirm-statement]').should("have.text", familyName);
+        cy.get('#modalConfirm [data-confirm="openDeposit"]').within(() => {
+            cy.contains("button", "Review").click();
+            cy.get("[data-confirm-payment]").should("be.visible").and("contain", "Credit Card").and("contain", "250.00");
+        });
+        cy.get('#modalConfirm [data-confirm="noDeposit"] [data-confirm-text]').should("contain", "30.00");
+        cy.get('#modalConfirm [data-confirm="problem"] [data-confirm-payment] a').should("have.attr", "href").and("include", `/finance/pledge/${encodeURIComponent(keys.problem)}`);
+    });
+
+    it("names the payments to confirm in one Year-End Giving check", () => {
+        cy.visit(`/finance/reports/year-end?year=${year}`);
+        cy.get("#yearTotal").should("contain", kept);
+        cy.get("#yearConfirm").should("contain", "Payments to Confirm")
+            .and("contain", "Left off statements as a problem: 1")
+            .and("contain", "On statements, to confirm: 2")
+            .and("not.contain", "Imported");
+        cy.get("#yearChecklist").should("not.contain", "not on any deposit yet");
+        cy.get("#yearConfirmDetails").should("not.be.visible");
+        cy.get("#yearConfirmToggle").click();
+        cy.get("#yearConfirmDetails [data-confirm-payment]").should("have.length", 3).and("be.visible");
+        cy.get('#yearConfirmDetails [data-confirm="problem"]').should("contain", "Check Payment #4040");
+        cy.get('#yearConfirmDetails [data-confirm="openDeposit"]').should("contain", "Credit Card");
+        cy.get('#yearConfirmDetails [data-confirm="noDeposit"]').should("contain", "Cash");
+    });
+
+    it("gives the same totals in the PDF, the CSV and the emailed statement", () => {
+        pageText(`${statements}/download?output=pdf&year=${year}&familyId=${familyId}`).then((text) => {
+            expect(text).to.include(kept).and.not.include(withProblem).and.not.include("4040");
+        });
+        cy.request(`${statements}/download?output=csv&year=${year}&familyId=${familyId}`).then(({ body }) => {
+            const rows = String(body).trim().split(/\r?\n/).slice(1).filter((line) => line.includes(familyName));
+            expect(rows, "CSV gift rows").to.have.length(3);
+            expect(body).to.not.include("4040");
+        });
+
+        mailpit("messages?limit=200").then(({ body }) => {
+            const knownIds = body.messages.map((message) => message.ID);
+            cy.visit(`/people/family/${familyId}`);
+            cy.get('form[action$="/giving-statements/email"]')
+                .filter(`:has(input[name="year"][value="${year}"])`)
+                .find('input[name="csrf_token"]')
+                .invoke("val")
+                .then((token) => cy.request({
+                    method: "POST", url: `${statements}/email`, form: true, followRedirect: false,
+                    body: { familyId, year, csrf_token: token },
+                }))
+                .its("headers.location").should("include", `TaxEmailSent=${year}`);
+            newStatementEmail(knownIds).then((text) => {
+                expect(text).to.include(kept).and.not.include(withProblem).and.not.include("4040");
+            });
+        });
+    });
+
+    it("leaves the Canadian checks seeing the flagged payment and the payment on no deposit", () => {
+        cy.visit(`${statements}?preview=1&year=${year}&familyId=${familyId}`);
+        cy.get("#previewTotal").should("contain", kept);
+
+        ["sChurchCountry", "sCurrencySymbol"].forEach((key) => cy.getSystemConfig(key).then((value) => {
+            saved[key] = value;
+        }));
+        cy.setSystemConfig("sChurchCountry", "CA");
+        cy.setSystemConfig("sCurrencySymbol", "$");
+        cy.freshAdminFormLogin({ enabled: true });
+        cy.visit(`${statements}?template=canadian`);
+        cy.get("#calendarYear").clear().type(String(year));
+        cy.get("#canadianFamily").select(String(familyId));
+        cy.get("#canadianReview").click();
+        cy.get(`#canadianReportForm fieldset[data-family-id="${familyId}"]`)
+            .should("contain", "4 gifts totaling")
+            .and("contain", withProblem)
+            .and("contain", "A payment is marked as a problem.")
+            .and("contain", "A credit card or bank draft payment is in a deposit that is not closed yet.");
+
+        cy.visit(`/finance/receipts/import?familyId=${familyId}&year=${year}`);
+        cy.get('input[name="payments[]"]').should("have.length", 4);
+    });
+});

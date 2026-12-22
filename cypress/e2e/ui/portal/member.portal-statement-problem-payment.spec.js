@@ -1,0 +1,75 @@
+/// <reference types="cypress" />
+
+import { pdfText } from "../../../support/pdf-text";
+import { flagAsProblem } from "../../../support/problem-payment-fixtures";
+
+// A member downloads their statements from the Member Portal (#13437). A payment flagged as a
+// problem is on no statement, so the portal's statements total what staff send.
+const year = 2005;
+const kept = "130.00";
+const withProblem = "170.00";
+
+before(() => cy.useChurchTimeZone());
+after(() => cy.useHostTimeZone());
+
+describe("Member downloads statements that leave a flagged payment off", () => {
+    const run = `${Date.now()}`.slice(-6);
+    const familyName = `PortalProblem${run}`;
+    const email = `portal.problem.${run}@example.com`;
+    const keys = [];
+    let familyId;
+    let depositId;
+    let savedShowGiving;
+
+    const addPayment = (fields) =>
+        cy
+            .makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+                type: "Payment", iMethod: "CASH", FYID: 29, FamilyID: String(familyId), Date: `${year}-04-14`, DepositID: depositId,
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: fields.amount, NonDeductible: 0, Comment: "" }]),
+                ...fields,
+            }, 200)
+            .then(({ body }) => {
+                keys.push(body.groupKey);
+                return body.groupKey;
+            });
+    const statementText = (url) => cy.request({ url, encoding: "binary" }).then((response) => pdfText(response.body)).then((lines) => lines.join(" "));
+
+    before(() => {
+        cy.getSystemConfig("bPortalShowGiving").then((value) => {
+            savedShowGiving = value;
+        });
+        cy.setSystemConfig("bPortalShowGiving", "1");
+        cy.makePrivateAdminAPICall("POST", "/api/families", {
+            family: { name: familyName, address1: "14 Sample Lane", city: "Sample City", state: "MI", zip: "48000", country: "US" },
+            members: [{ firstName: "Portal", lastName: familyName, roleId: 1, gender: 2, email }],
+        }, 201).then(({ body }) => {
+            familyId = body.family.id;
+        });
+        cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: familyName, depositDate: `${year}-04-14` }, 200).then(({ body }) => {
+            depositId = body.Id;
+        });
+        cy.then(() => {
+            addPayment({ amount: 130 });
+            addPayment({ amount: 40, iMethod: "CHECK", iCheckNo: "5050" }).then((key) => flagAsProblem(key));
+        });
+    });
+    after(() => {
+        cy.then(() => keys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])));
+        cy.then(() => depositId && cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, [200, 404]));
+        cy.then(() => familyId && cy.cleanupFamilies([familyId]));
+        cy.restoreSystemConfig("bPortalShowGiving", savedShowGiving);
+    });
+
+    it("totals the household statement and the member's own statement without the flagged payment", () => {
+        cy.clearCookies();
+        cy.visit("/portal/login");
+        cy.signInAsMember(email);
+
+        statementText(`/portal/giving/statement?year=${year}`).then((text) => {
+            expect(text).to.include(familyName).and.include(kept).and.not.include(withProblem).and.not.include("5050");
+        });
+        statementText(`/portal/giving/${year}/statement`).then((text) => {
+            expect(text).to.include(kept).and.not.include(withProblem).and.not.include("5050");
+        });
+    });
+});

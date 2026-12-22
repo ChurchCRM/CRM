@@ -21,6 +21,14 @@ $setupProblems = GivingStatementService::statementSetupProblems();
 $statementsBlocked = GivingStatementService::statementsBlocked();
 $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
 
+$confirmCounts = array_map(static fn (array $list): int => $list['count'], $overview['toConfirm']);
+$toReview = $confirmCounts[GivingStatementService::CONFIRM_OPEN_DEPOSIT] + $confirmCounts[GivingStatementService::CONFIRM_NO_DEPOSIT];
+$confirmTexts = array_filter([
+    $confirmCounts[GivingStatementService::CONFIRM_PROBLEM] > 0 ? sprintf(gettext('Left off statements as a problem: %d'), $confirmCounts[GivingStatementService::CONFIRM_PROBLEM]) : '',
+    $toReview > 0 ? sprintf(gettext('On statements, to confirm: %d'), $toReview) : '',
+    $confirmCounts[GivingStatementService::CONFIRM_IMPORTED] > 0 ? sprintf(gettext('Imported, on no deposit: %d'), $confirmCounts[GivingStatementService::CONFIRM_IMPORTED]) : '',
+]);
+
 // Each step: state is ok / warn / info; the link takes the team to where it is fixed.
 $steps = [
     [
@@ -43,13 +51,15 @@ $steps = [
         'label' => gettext('View'),
     ],
     [
-        'state' => $overview['undeposited'] === 0 ? 'ok' : 'warn',
-        'title' => gettext('Payments'),
-        'text' => $overview['undeposited'] === 0
-            ? gettext('Every payment in this year is on a deposit.')
-            : sprintf(gettext('%d payments are not on any deposit yet.'), $overview['undeposited']),
-        'url' => $root . '/finance/deposit/search',
+        'id' => 'yearConfirm',
+        'state' => $toReview + $confirmCounts[GivingStatementService::CONFIRM_PROBLEM] > 0 ? 'warn' : ($confirmTexts !== [] ? 'info' : 'ok'),
+        'title' => gettext('Payments to Confirm'),
+        'text' => $confirmTexts === []
+            ? gettext('No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.')
+            : implode(' · ', $confirmTexts),
+        'url' => '',
         'label' => gettext('Review'),
+        'confirm' => $confirmTexts !== [],
     ],
     [
         'state' => $overview['unassigned'] === 0 ? 'ok' : 'info',
@@ -123,8 +133,20 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
                             </div>
                             <?php if ($step['url'] !== '') : ?>
                                 <a href="<?= InputUtils::escapeAttribute($step['url']) ?>" class="btn btn-sm btn-outline-secondary"><?= InputUtils::escapeHTML($step['label']) ?></a>
+                            <?php elseif ($step['confirm'] ?? false) : ?>
+                                <button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0" data-bs-toggle="collapse" data-bs-target="#yearConfirmDetails" aria-expanded="false" aria-controls="yearConfirmDetails" id="yearConfirmToggle"><?= InputUtils::escapeHTML($step['label']) ?></button>
                             <?php endif; ?>
                         </div>
+                        <?php if ($step['confirm'] ?? false) : ?>
+                            <div class="collapse border-top" id="yearConfirmDetails">
+                                <?php
+                                $toConfirm = $overview['toConfirm'];
+                                $confirmPrefix = 'yearConfirm';
+                                $confirmOpen = true;
+                                require __DIR__ . '/_payments-to-confirm.php';
+                                ?>
+                            </div>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 </div>
             </div>

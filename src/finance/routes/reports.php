@@ -104,10 +104,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             $query['year'] = $remembered;
         }
         $criteria = GivingStatementService::criteriaFromQuery($query);
-        $summary = ($query['preview'] ?? '') === '1'
-            ? GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
-            : null;
-        $undepositedWarning = $summary !== null ? GivingStatementService::undepositedWarning($criteria) : '';
+        $groups = ($query['preview'] ?? '') === '1' ? GivingStatementService::paymentsByStatement($criteria) : null;
+        $summary = $groups !== null ? GivingStatementService::summary($groups) : null;
+        $undepositedWarning = $groups !== null ? GivingStatementService::undepositedWarning($criteria) : '';
+        $paymentsToConfirm = $groups !== null ? GivingStatementService::paymentsToConfirm($criteria, $groups) : [];
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
@@ -135,6 +135,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             'criteria' => $criteria,
             'summary' => $summary,
             'undepositedWarning' => $undepositedWarning,
+            'paymentsToConfirm' => $paymentsToConfirm,
             'statementsBlocked' => GivingStatementService::statementsBlocked(),
             'downloadQuery' => http_build_query(array_diff_key($query, ['preview' => true, 'output' => true])),
             'classifications' => FinanceReportOptions::classifications(),
@@ -159,9 +160,12 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $input = $request->getMethod() === 'POST' ? (array) $request->getParsedBody() : $request->getQueryParams();
 
         $criteria = GivingStatementService::criteriaFromQuery($input);
+        $groups = GivingStatementService::paymentsByStatement($criteria);
 
-        return SlimUtils::renderJSON($response, GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
-            + ['undepositedWarning' => GivingStatementService::undepositedWarning($criteria)]);
+        return SlimUtils::renderJSON($response, GivingStatementService::summary($groups) + [
+            'undepositedWarning' => GivingStatementService::undepositedWarning($criteria),
+            'paymentsToConfirm' => GivingStatementService::paymentsToConfirm($criteria, $groups),
+        ]);
     });
 
     $group->get('/giving-statements/sample', function (Request $request, Response $response): Response {
