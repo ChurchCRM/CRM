@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { inOwnCookieJar } from '../../support/cookie-jar';
+import { inOwnCookieJar } from '../../../support/cookie-jar';
 
 describe('Event Type Management', () => {
     beforeEach(() => {

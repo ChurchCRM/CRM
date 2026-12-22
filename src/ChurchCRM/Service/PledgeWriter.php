@@ -71,20 +71,21 @@ final class PledgeWriter
     /**
      * Locks the person credited with a gift, family first and then person as
      * person deletion and note writes do, so the credit and a deletion of that
-     * person never interleave. Call inside the write transaction.
+     * person never interleave. The acting person, when given, is locked with the
+     * donor (FinanceAuditService::lockActor() has the order). Call inside the write transaction.
      *
      * @return ?int the person's family
      *
-     * @throws \UnexpectedValueException when the person does not exist
+     * @throws \UnexpectedValueException when the person or the acting person does not exist
      */
-    public static function lockDonor(int $personId, ConnectionInterface $con): ?int
+    public static function lockDonor(int $personId, ConnectionInterface $con, int $actorPersonId = 0): ?int
     {
         $person = PersonQuery::create()->filterById($personId)->select(['Id', 'FamId'])->findOne($con);
         if ($person === null) {
             throw new \UnexpectedValueException(gettext('Person not found'));
         }
         PersonDeletionService::lockFamily((int) $person['FamId'], $con);
-        PersonDeletionService::lockPeople([$personId], $con);
+        PersonDeletionService::lockPeople([$personId, $actorPersonId], $con);
         $locked = PersonQuery::create()->filterById($personId)->lockForUpdate()->select(['Id', 'FamId'])->findOne($con);
         if ($locked === null) {
             throw new \UnexpectedValueException(gettext('Person not found'));
@@ -95,6 +96,7 @@ final class PledgeWriter
         if ($familyId !== (int) $person['FamId']) {
             throw new \UnexpectedValueException(gettext('This person just moved to another family. Try again.'));
         }
+        FinanceAuditService::lockActor($actorPersonId, $con);
 
         return $familyId > 0 ? $familyId : null;
     }
@@ -169,6 +171,7 @@ final class PledgeWriter
             if (FamilyQuery::create()->filterById($familyIds)->orderById()->lockForUpdate()->select(['Id'])->find($con)->count() !== count($familyIds)) {
                 throw new \UnexpectedValueException(gettext('Family not found'));
             }
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
             $rows = 0;
             foreach ($this->generateGroupKeys($inputs, $con) as $i => $groupKey) {
                 $rows += count($this->insertGroup($inputs[$i], $groupKey, $con));
@@ -307,6 +310,7 @@ final class PledgeWriter
     {
         $con = $this->connection();
         $con->transaction(function () use ($groupKey, $con): void {
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
             PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->find($con);
             $before = $this->audit->snapshotGroup($groupKey, $con);
             if ($before === []) {
@@ -346,6 +350,9 @@ final class PledgeWriter
             }
             if ($input->type === Pledge::TYPE_PLEDGE && $input->depositId !== null) {
                 throw new \UnexpectedValueException(gettext('A pledge cannot be added to a deposit.'));
+            }
+            if ($input->method === 'TRANSFER' && mb_strlen($input->transferReference ?? '') > 255) {
+                throw new \UnexpectedValueException(gettext('Transfer reference must be 255 characters or fewer.'));
             }
             if (DateTimeUtils::parseIsoDate($input->date, 1) === '') {
                 throw new \UnexpectedValueException(gettext('Invalid Date'));
@@ -394,19 +401,39 @@ final class PledgeWriter
      */
     private function resolveDonor(PledgeGroupInput $input, ConnectionInterface $con): void
     {
+        $family = $this->lockParties($input, $con);
         if (!$input->personGiven || $input->personId === null) {
             $input->personId = null;
-            // Lock the family before its pledge rows, as a family merge does, so a gift cannot
-            // land on a family the merge is removing; requireGiver() then finds it gone.
-            PersonDeletionService::lockFamily((int) $input->familyId, $con);
 
             return;
         }
-        $family = self::lockDonor($input->personId, $con);
         if ($input->familyId !== null && $input->familyId !== $family) {
             throw new \UnexpectedValueException(gettext('The person giving is not in that family.'));
         }
         $input->familyId = $family;
+    }
+
+    /**
+     * Takes the locks a write of this input needs before any pledge row: the family credited,
+     * then the donor and the acting person (FinanceAuditService::lockActor() has the order).
+     * A caller that locks the group's rows before replace() calls this first.
+     *
+     * @return ?int the donor's family when a person is credited, otherwise null
+     *
+     * @throws \UnexpectedValueException when the donor or the acting person does not exist
+     */
+    public function lockParties(PledgeGroupInput $input, ConnectionInterface $con): ?int
+    {
+        if (!$input->personGiven || $input->personId === null) {
+            // Lock the family before its pledge rows, as a family merge does, so a gift cannot
+            // land on a family the merge is removing; requireGiver() then finds it gone.
+            PersonDeletionService::lockFamily((int) $input->familyId, $con);
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
+
+            return null;
+        }
+
+        return self::lockDonor($input->personId, $con, $this->actorPersonId);
     }
 
     /**
@@ -473,9 +500,10 @@ final class PledgeWriter
             ->setComment($fund['comment'])
             ->setMethod($input->method)
             ->setSchedule($input->schedule)
-            ->setCheckNo($input->checkNo)
+            ->setCheckNo($input->method === 'TRANSFER' ? null : $input->checkNo)
+            ->setTransferReference($input->method === 'TRANSFER' && $input->transferReference !== '' ? $input->transferReference : null)
             ->setScanString($input->scanString)
-            ->setAutId($input->autId ?? 0)
+            ->setAutId($input->method === 'TRANSFER' ? 0 : ($input->autId ?? 0))
             ->setDepId($input->type === Pledge::TYPE_PLEDGE ? null : $input->depositId)
             ->setInstallmentAmount($input->firstInstallment === null || $fund['installmentAmount'] === null ? null : round($fund['installmentAmount'], 2))
             ->setFirstInstallment($input->firstInstallment)
@@ -561,6 +589,7 @@ final class PledgeWriter
     private static function groupKey(PledgeGroupInput $input, int $n): string
     {
         $prefix = match ($input->method) {
+            'TRANSFER'   => 'transfer',
             'CHECK'      => $input->checkNo ?? 'check',
             'BANKDRAFT'  => $input->autId !== null ? (string) $input->autId : 'draft',
             'CREDITCARD' => $input->autId !== null ? (string) $input->autId : 'credit',

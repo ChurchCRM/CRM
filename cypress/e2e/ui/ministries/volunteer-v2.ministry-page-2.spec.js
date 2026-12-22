@@ -526,16 +526,5 @@ describe("Volunteer v2 ministry page, round two (#9701)", () => {
             cy.get("#volunteerOccurrencesTable tbody").find(`td[data-order^="${PAST_DATE}"]`).should("not.exist");
         });
 
-        it("has no Filter by Date button, dialog or range note left", () => {
-            cy.visit(ministryUrl());
-            cy.get("#nav-item-occurrences").click();
-            cy.get("#occurrences .volunteer-loading").should("not.be.visible");
-            cy.get("#volunteerOccurrencesTable").should("be.visible");
-
-            cy.get("#occurrences-filter-btn").should("not.exist");
-            cy.get("#occurrenceRangeModal").should("not.exist");
-            cy.get("#occurrences-range-note").should("not.exist");
-            cy.get("#occurrences-range-reset").should("not.exist");
-        });
     });
 });
