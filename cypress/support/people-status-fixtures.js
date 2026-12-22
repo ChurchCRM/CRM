@@ -15,3 +15,7 @@ export const deactivatePersonOnly = (personId) =>
 /** Deactivates the family and leaves its people as they are. */
 export const deactivateFamilyOnly = (familyId) =>
     db("UPDATE family_fam SET fam_DateDeactivated = CURDATE() WHERE fam_ID = ?", [familyId]);
+
+/** Reactivates the family and leaves its people as they are. */
+export const reactivateFamilyOnly = (familyId) =>
+    db("UPDATE family_fam SET fam_DateDeactivated = NULL WHERE fam_ID = ?", [familyId]);
