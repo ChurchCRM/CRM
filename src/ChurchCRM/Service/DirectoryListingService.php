@@ -71,6 +71,20 @@ final class DirectoryListingService
     /** The address columns that decide whether two addresses are the same. */
     private const ADDRESS_COLUMNS = ['Address1', 'Address2', 'City', 'State', 'Zip'];
 
+    /** Each detail as a directory note stores it, in English; Note translates it for the reader. */
+    private const NOTE_WORDS = [
+        'familyAddress' => 'family addresses',
+        'familyHomePhone' => 'family home phone',
+        'address' => 'address',
+        'homePhone' => 'home phone',
+        'cellPhone' => 'cell phone',
+        'workPhone' => 'work phone',
+        'email' => 'email',
+        'workEmail' => 'work email',
+        'birthday' => 'birthday',
+        'wedding' => 'wedding date',
+    ];
+
     /** The order the forms list the details in. */
     public const FIELD_ORDER = ['familyAddress', 'familyHomePhone', 'address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday', 'wedding'];
 
@@ -514,8 +528,9 @@ final class DirectoryListingService
     }
 
     /**
-     * Save a new choice and note it on the person, entered by `$enteredBy`. `$noteFormat` is a
-     * sprintf format whose `%s` receives describe() of the new choice.
+     * Save a new choice and note it on the person, entered by `$enteredBy`; `$viaPortal` when the
+     * person made it in the Member Portal. The note stores the choice in English (noteSentence()),
+     * and the timeline shows it in the reader's language.
      *
      * The choice is read, checked and written under row locks on the person and their family, so the
      * request merges into the choice as stored, not as it was when the person was loaded. The note
@@ -535,7 +550,7 @@ final class DirectoryListingService
      *
      * @return array{choice: Choice, changed: bool}
      */
-    public static function choose(Person $person, array $input, int $enteredBy, string $noteFormat): array
+    public static function choose(Person $person, array $input, int $enteredBy, bool $viaPortal = false): array
     {
         $show = self::validated($input);
         // The family's addresses, home phone and wedding date belong to the household the form showed.
@@ -606,7 +621,9 @@ final class DirectoryListingService
             $note->setPerId($personId);
             $note->setType(self::NOTE_TYPE);
             $note->setEntered($enteredBy);
-            $note->setText(sprintf($noteFormat, self::describe($choice)));
+            $hidden = array_values(array_intersect_key(self::NOTE_WORDS, array_filter($choice['show'], static fn (bool $shows): bool => !$shows)));
+            $sentence = self::noteSentence($viaPortal, $choice['listed'], $hidden !== []);
+            $note->setSystemText($sentence, ...($hidden === [] ? [] : [$hidden]));
             $note->save($connection);
             $connection->commit();
         } catch (Throwable $e) {
@@ -693,6 +710,21 @@ final class DirectoryListingService
         $hidden = array_values(array_intersect_key($labels, array_filter($choice['show'], static fn (bool $shows): bool => !$shows)));
 
         return $hidden === [] ? $state : sprintf(gettext('%s; hides %s'), $state, implode(', ', $hidden));
+    }
+
+    /** The English sentence a directory note stores for a choice. */
+    private static function noteSentence(bool $viaPortal, bool $listed, bool $hides): string
+    {
+        return match ([$viaPortal, $listed, $hides]) {
+            [false, true, false] => Note::DIRECTORY_LISTED,
+            [false, false, false] => Note::DIRECTORY_NOT_LISTED,
+            [false, true, true] => Note::DIRECTORY_LISTED_HIDES,
+            [false, false, true] => Note::DIRECTORY_NOT_LISTED_HIDES,
+            [true, true, false] => Note::DIRECTORY_PORTAL_LISTED,
+            [true, false, false] => Note::DIRECTORY_PORTAL_NOT_LISTED,
+            [true, true, true] => Note::DIRECTORY_PORTAL_LISTED_HIDES,
+            [true, false, true] => Note::DIRECTORY_PORTAL_NOT_LISTED_HIDES,
+        };
     }
 
     /**

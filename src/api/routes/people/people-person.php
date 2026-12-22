@@ -399,7 +399,6 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
                 $person,
                 is_array($input) ? $input : [],
                 (int) AuthenticationManager::getCurrentUser()->getId(),
-                gettext('Directory: %s')
             );
         } catch (\InvalidArgumentException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
