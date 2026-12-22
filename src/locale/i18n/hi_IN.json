@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "निर्देशिका (सदस्य पोर्टल के माध्यम से): सूचीबद्ध; %s छिपाता है",
   "Directory (via the Member Portal): Not listed; hides %s": "निर्देशिका (सदस्य पोर्टल के माध्यम से): सूचीबद्ध नहीं; %s छिपाता है",
   "Directory: Listed; hides %s": "निर्देशिका: सूचीबद्ध; %s छिपाता है",
-  "Directory: Not listed; hides %s": "निर्देशिका: सूचीबद्ध नहीं; %s छिपाता है"
+  "Directory: Not listed; hides %s": "निर्देशिका: सूचीबद्ध नहीं; %s छिपाता है",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d व्यक्ति इस सूची में एक निष्क्रिय परिवार से संबंधित है। कार्ट में जोड़ने या लेबल प्रिंट करने से पहले जांचें।",
+    "other": "%d व्यक्ति इस सूची में एक निष्क्रिय परिवार से संबंधित हैं। कार्ट में जोड़ने या लेबल प्रिंट करने से पहले जांचें।"
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "बैंक ट्रांसफ़र भुगतान एक जमा में है जो अभी बंद नहीं हुई है। भुगतान क्लियर हो जाने पर जमा बंद करें।",
+  "Bank Transfer": "बैंक ट्रांसफ़र",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "नकद, चेक, क्रेडिट कार्ड, बैंक ड्राफ़्ट और बैंक ट्रांसफ़र दर्ज किए जाते हैं। अन्य मान, जैसे Online, विधि को खाली छोड़ देते हैं।",
+  "Check Number / Transfer Reference": "चेक नंबर / ट्रांसफ़र संदर्भ",
+  "Finance changes recorded by the duplicate": "डुप्लिकेट द्वारा दर्ज किए गए वित्त परिवर्तन",
+  "Only Below Threshold": "केवल सीमा से नीचे",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "यह परिवर्तन करने वाला व्यक्ति अब मौजूद नहीं है, इसलिए यह सहेजा नहीं गया। फिर से साइन इन करें।",
+  "Transfer Reference": "ट्रांसफ़र संदर्भ",
+  "Transfer reference must be 255 characters or fewer.": "ट्रांसफ़र संदर्भ 255 वर्ण या उससे कम होना चाहिए।"
 }

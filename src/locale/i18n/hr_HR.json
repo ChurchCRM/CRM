@@ -8190,5 +8190,19 @@
   "Directory (via the Member Portal): Listed; hides %s": "Imenik (putem Portala za članove): Uvršten; skriva %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Imenik (putem Portala za članove): Nije uvršten; skriva %s",
   "Directory: Listed; hides %s": "Imenik: Uvršten; skriva %s",
-  "Directory: Not listed; hides %s": "Imenik: Nije uvršten; skriva %s"
+  "Directory: Not listed; hides %s": "Imenik: Nije uvršten; skriva %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d osoba na ovom popisu pripada neaktivnoj obitelji. Provjerite prije dodavanja u košaricu ili ispisa naljepnica.",
+    "few": "%d osobe na ovom popisu pripadaju neaktivnoj obitelji. Provjerite prije dodavanja u košaricu ili ispisa naljepnica.",
+    "other": "%d osoba na ovom popisu pripada neaktivnoj obitelji. Provjerite prije dodavanja u košaricu ili ispisa naljepnica."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Plaćanje bankovnim prijenosom nalazi se u depozitu koji još nije zatvoren. Zatvorite depozit nakon što se plaćanje podmiri.",
+  "Bank Transfer": "Bankovni prijenos",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Gotovina, ček, kreditna kartica, bankovna mjenica i bankovni prijenos se evidentiraju. Druge vrijednosti, poput Online, ostavljaju metodu praznom.",
+  "Check Number / Transfer Reference": "Broj čeka / Referenca prijenosa",
+  "Finance changes recorded by the duplicate": "Financijske promjene koje je evidentirao duplikat",
+  "Only Below Threshold": "Samo ispod praga",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Osoba koja je napravila ovu promjenu više ne postoji, pa nije spremljena. Prijavite se ponovno.",
+  "Transfer Reference": "Referenca prijenosa",
+  "Transfer reference must be 255 characters or fewer.": "Referenca prijenosa smije imati najviše 255 znakova."
 }
