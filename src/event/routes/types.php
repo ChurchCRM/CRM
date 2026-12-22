@@ -215,6 +215,8 @@ $app->get('/types/{id}', function (Request $request, Response $response, array $
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
+    $flash = FlashService::take();
+
     return $renderer->render($response, 'types-edit.php', [
         'sRootPath'        => SystemURLs::getRootPath(),
         'sPageTitle'       => gettext('Edit Event Type'),
@@ -229,6 +231,8 @@ $app->get('/types/{id}', function (Request $request, Response $response, array $
         'recurText'        => $recurText,
         'counts'           => $countsArray,
         'groups'           => $groups,
+        'sGlobalMessage'      => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
 })->add(new AddEventsRoleAuthMiddleware());
 
@@ -298,6 +302,10 @@ $app->post('/types/{id}', function (Request $request, Response $response, array 
         case 'SAVE':
             $active = isset($body['type_active']) ? 1 : 0;
             $groupId = (int) ($body['type_grpid'] ?? 0);
+            if ($groupId !== 0 && GroupQuery::create()->findPk($groupId) === null) {
+                FlashService::set(gettext('The selected Linked Group no longer exists. Choose another group or No Group.'), 'danger');
+                break;
+            }
             $eventType->setActive($active);
             $eventType->setGroupId($groupId);
             $eventType->save();

@@ -22,7 +22,7 @@ describe("API - important dates on people and families", () => {
 
     after(() => {
         cy.makePrivateAdminAPICall("POST", "/api/family/1/activate/true", null, 200);
-        for (const path of ["/api/person/2/important-dates", "/api/family/1/important-dates"]) {
+        for (const path of ["/api/person/2/important-dates", "/api/person/3/important-dates", "/api/family/1/important-dates", "/api/family/2/important-dates"]) {
             cy.makePrivateAdminAPICall("GET", path, null, 200).then(({ body }) => {
                 const ours = [personType, repeatType, familyType].filter(Boolean).map((t) => t.id);
                 for (const date of body.dates.filter((d) => ours.includes(d.typeId))) {
@@ -129,6 +129,16 @@ describe("API - important dates on people and families", () => {
             cy.makePrivateAdminAPICall("POST", "/api/family/1/activate/true", null, 200);
             cy.makePrivateAdminAPICall("DELETE", `/api/family/1/important-dates/${date.id}`, null, 200);
         });
+    });
+
+    it("blocks merges when both records have a single-date type", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/person/3/important-dates", { typeId: personType.id, month: 7, day: 1 }, 201);
+        cy.makePrivateAdminAPICall("GET", "/admin/api/person-merge/preview?winner=2&duplicate=3", null, 200)
+            .its("body.blockers").should("include", "Both records have an important date of the same single-date type. Resolve the dates before merging.");
+        cy.makePrivateAdminAPICall("POST", "/api/family/1/important-dates", { typeId: familyType.id, month: 10, day: 2 }, 201);
+        cy.makePrivateAdminAPICall("POST", "/api/family/2/important-dates", { typeId: familyType.id, month: 10, day: 3 }, 201);
+        cy.makePrivateAdminAPICall("GET", "/admin/api/family-merge/preview?winner=1&duplicate=2", null, 200)
+            .its("body.blockers").should("include", "Both records have an important date of the same single-date type. Resolve the dates before merging.");
     });
 
     it("refuses a date from a staff user without Edit Records, who can still read them", () => {

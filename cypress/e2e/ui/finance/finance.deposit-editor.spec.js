@@ -45,15 +45,8 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
     after(() => {
         cy.setupAdminSession();
         createdDeposits.forEach((id) => {
-            cy.request("POST", `/api/deposits/${id}`, {
-                depositType: "Bank",
-                depositComment: "cleanup",
-                depositDate: "2025-10-25",
-                depositClosed: false,
-            });
-            cy.request({ method: "DELETE", url: `/api/deposits/${id}`, failOnStatusCode: false })
-                .its("status")
-                .should("be.oneOf", [200, 404]);
+            cy.reopenDeposit(id, [200, 404, 409]);
+            cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]);
         });
     });
 
@@ -122,6 +115,96 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
 
             cy.wait('@saveDeposit');
             cy.request(`/api/deposits/${id}`).its("body.Closed").should("be.oneOf", [true, 1, "1"]);
+        });
+    });
+
+    it("keeps a reopen made elsewhere when a page opened on the closed deposit saves", () => {
+        createDeposit(`Stale page ${Date.now()}`).then((id) => {
+            cy.request("POST", `/api/deposits/${id}`, { depositType: "Bank", depositComment: "Closed before the page opened", depositDate: "2025-10-25", depositClosed: true });
+            cy.visit(`/finance/deposit/${id}`);
+            cy.get("#Closed").should("be.checked").and("be.disabled");
+            cy.reopenDeposit(id);
+            cy.intercept("POST", `**/api/deposits/${id}`).as("saveDeposit");
+            cy.get("#Comment").clear().type("Saved from the stale page");
+            cy.get("#saveDeposit").click();
+            cy.wait("@saveDeposit").its("response.statusCode").should("eq", 200);
+            cy.request(`/api/deposits/${id}`).its("body").should((body) => {
+                expect(body.Closed).to.be.oneOf([false, 0, "0"]);
+                expect(body.Comment).to.eq("Saved from the stale page");
+            });
+        });
+    });
+
+    it("needs the page's CSRF token to reopen from a session, and makes the reopened deposit the one payments go to", () => {
+        createDeposit(`Reopen token ${Date.now()}`).then((reopenedId) => {
+            createDeposit(`Selected ${Date.now()}`).then((otherId) => {
+                cy.request("POST", `/api/deposits/${reopenedId}`, { depositType: "Bank", depositComment: "Closed for the token check", depositDate: "2025-10-25", depositClosed: true });
+                cy.visit(`/finance/deposit/${reopenedId}`);
+                cy.window().its("depositEditorConfig.csrfToken").then((token) => {
+                    cy.visit(`/finance/deposit/${otherId}`);
+                    const reopen = (headers) =>
+                        cy.request({ method: "POST", url: `/api/deposits/${reopenedId}/reopen`, body: { reason: "Correcting a payment" }, headers, failOnStatusCode: false });
+                    reopen({}).its("status").should("eq", 403);
+                    reopen({ "X-CSRF-Token": token }).its("status").should("eq", 200);
+                    cy.visit("/finance/");
+                    cy.contains(`Open deposit #${reopenedId}`).should("be.visible");
+                });
+            });
+        });
+    });
+
+    it("reopens a closed deposit with a reason, corrects a payment, closes it again, and shows each step in History", () => {
+        cy.setSystemConfig("bEnableDepositPostedNotification", "false");
+        const reason = "Second envelope was counted twice";
+        createDeposit(`Reopen ${Date.now()}`).then((id) => {
+            addPayment(id, 1, 30);
+            addPayment(id, 1, 30);
+            cy.request("POST", `/api/deposits/${id}`, { depositType: "Bank", depositComment: "Reopen", depositDate: "2025-10-25", depositClosed: true });
+
+            cy.visit(`/finance/deposit/${id}`);
+            cy.wait("@loadPayments");
+            cy.get("#Closed").should("be.checked").and("be.disabled");
+            cy.get("#reopenDeposit").click();
+            cy.get(".bootbox-prompt .bootbox-accept").click();
+            cy.get(".bootbox-prompt").should("not.exist");
+            cy.contains("Enter a reason for reopening this deposit.");
+            cy.request(`/api/deposits/${id}`).its("body.Closed").should("be.oneOf", [true, 1, "1"]);
+
+            cy.get("#reopenDeposit").click();
+            cy.get(".bootbox-prompt .bootbox-input").type(reason);
+            cy.get(".bootbox-prompt .bootbox-accept").click();
+            cy.contains(".badge", "Open", { timeout: 10000 });
+            cy.wait("@loadPayments");
+            cy.get("#Closed").should("not.be.checked").and("not.be.disabled");
+
+            cy.get("#paymentsTable tbody .row-select").first().check();
+            cy.get("#deleteSelectedRows").should("not.be.disabled").click();
+            cy.get(".bootbox .btn-danger").click();
+            cy.wait("@loadPayments");
+            cy.get("#payment-count").should("have.text", "1");
+
+            cy.get("#Closed").check();
+            cy.get("#saveDeposit").click();
+            cy.contains(".badge", "Closed", { timeout: 10000 });
+
+            cy.get("#deposit-history .list-group-item").should("have.length", 3).then((items) => {
+                expect(items.eq(0)).to.contain.text("Closed");
+                expect(items.eq(1)).to.contain.text("Reopened");
+                expect(items.eq(1)).to.contain.text(`Reason: ${reason}`);
+                expect(items.eq(2)).to.contain.text("Closed");
+            });
+            cy.request(`/api/deposits/${id}/payments`).its("body").should("have.length", 1);
+
+            cy.get("#Comment").clear().type("Counted again");
+            cy.get("#saveDeposit").click();
+            cy.contains("Deposit saved successfully");
+            cy.request(`/api/deposits/${id}`).its("body").should((deposit) => {
+                expect(deposit.Comment).to.eq("Counted again");
+                expect(deposit.Closed).to.be.oneOf([true, 1, "1"]);
+            });
+            cy.reload();
+            cy.contains(".badge", "Closed");
+            cy.get("#deposit-history .list-group-item").should("have.length", 3);
         });
     });
 
@@ -252,16 +335,9 @@ describe("Deposit editor: a treasurer closes a deposit and keeps its payments", 
     // reopened under its own type first, as in the spec above.
     after(() => {
         cy.setupAdminSession();
-        createdDeposits.forEach(({ id, type }) => {
-            cy.request("POST", `/api/deposits/${id}`, {
-                depositType: type,
-                depositComment: "cleanup",
-                depositDate: "2025-10-25",
-                depositClosed: false,
-            });
-            cy.request({ method: "DELETE", url: `/api/deposits/${id}`, failOnStatusCode: false })
-                .its("status")
-                .should("be.oneOf", [200, 404]);
+        createdDeposits.forEach(({ id }) => {
+            cy.reopenDeposit(id, [200, 404, 409]);
+            cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]);
         });
     });
 

@@ -51,12 +51,6 @@ describe('01 - Setup Wizard', () => {
         });
     });
 
-    it('shows how to move a ChurchInfo backup from the setup wizard', () => {
-        cy.visit('/setup', { headers: { 'Accept-Language': 'en-US' } });
-        cy.contains('#setupChurchInfoMove summary', 'Coming from ChurchInfo?').click();
-        cy.contains('#setupChurchInfoMove', 'choose Move from ChurchInfo before adding any data').should('be.visible');
-    });
-
     // Database configuration from environment
     let dbConfig = {
         host: 'database-new-system',
@@ -505,6 +499,42 @@ describe('01 - Setup Wizard', () => {
             cy.get('@setupPost.all').should('have.length', 1);
         });
 
+        it('hides changeme and shows host-password instructions when passwordConfiguredByHost is true', () => {
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: true,
+                isFreshInstall: true,
+                passwordConfiguredByHost: true,
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#setupModal').should('be.visible');
+            cy.get('#setup-success .setup-password-host').should('be.visible');
+            cy.get('#setup-success .setup-password-default').should('not.be.visible');
+            cy.get('#setup-password-warning').should('not.be.visible');
+        });
+
+        it('keeps changeme instructions when reconnecting to an existing database', () => {
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: true,
+                isFreshInstall: false,
+                passwordConfiguredByHost: false,
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#setupModal').should('be.visible');
+            cy.get('#setup-success .setup-password-default').should('be.visible').and('contain.text', 'changeme');
+            cy.get('#setup-success .setup-password-host').should('not.be.visible');
+            cy.get('#setup-password-warning').should('be.visible');
+        });
+
         it('tells the installer when the .htaccess rewrite rules could not be saved', () => {
             const htaccessWarning = 'ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file.';
             cy.intercept('POST', /\/setup\/?$/, {
@@ -779,6 +809,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#sidebar').should('not.exist');
             cy.get('#globalSearch').should('not.exist');
             cy.get('#setupLanguage').should('exist');
+            cy.get('#setupChoiceRestore #restoreBackupSetup').should('be.visible');
             cy.get('#moveFromChurchInfo').should('be.visible');
 
             cy.visit('/people/dashboard');

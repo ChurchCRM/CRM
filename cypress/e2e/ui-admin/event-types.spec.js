@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { inOwnCookieJar } from '../../support/cookie-jar';
+
 describe('Event Type Management', () => {
     beforeEach(() => {
         cy.setupAdminSession();
@@ -102,4 +104,58 @@ describe('Event Type Management', () => {
         cy.get('input[name="newEvtRecurDOY"]').should('be.disabled');
     });
 
+    describe('a ministry volunteer group as an event type default (#13966)', () => {
+        const ministriesUrl = '/api/ministries/ministries';
+        const typeName = `PoolDefault ${Date.now()}`;
+        let ministryId = 0;
+        let poolGroupId = 0;
+        let typeId = 0;
+
+        const setTypeGroup = (groupId) => {
+            cy.visit(`/event/types/${typeId}`);
+            cy.get('#type_grpid').select(String(groupId));
+            cy.contains('button', 'Save Settings').click();
+            cy.get('#type_grpid').should('have.value', String(groupId));
+        };
+
+        before(() => {
+            cy.makePrivateAdminAPICall('POST', ministriesUrl, { name: typeName }, 201).then((resp) => {
+                ministryId = resp.body.ministry.id;
+                poolGroupId = Number(resp.body.poolGroupId);
+            });
+        });
+
+        after(() => {
+            if (typeId > 0) {
+                cy.request({ method: 'POST', url: `/event/types/${typeId}/delete`, form: true, body: {}, failOnStatusCode: false });
+            }
+            if (ministryId > 0) {
+                cy.makePrivateAdminAPICall('POST', `${ministriesUrl}/${ministryId}`, { active: false }, [200, 404]);
+                cy.makePrivateAdminAPICall('DELETE', `${ministriesUrl}/${ministryId}`, null, [200, 404]);
+            }
+        });
+
+        it('refuses to delete the ministry until the type default is reassigned', () => {
+            cy.visit('/event/types/new');
+            cy.get('#newEvtName').type(typeName);
+            cy.contains('button', 'Save Event Type').click();
+            cy.location('pathname', { timeout: 10000 }).should('match', /\/event\/types\/?$/);
+
+            cy.request('/api/events/types').then((resp) => {
+                const types = Object.values(resp.body).flat();
+                typeId = types.find((type) => type.Name === typeName).Id;
+            });
+            cy.then(() => setTypeGroup(poolGroupId));
+
+            inOwnCookieJar(() => {
+                cy.makePrivateAdminAPICall('POST', `${ministriesUrl}/${ministryId}`, { active: false }, 200);
+                cy.makePrivateAdminAPICall('DELETE', `${ministriesUrl}/${ministryId}`, null, 409).then((resp) => {
+                    expect(JSON.stringify(resp.body)).to.contain('default group for 1 event type');
+                });
+            });
+
+            cy.then(() => setTypeGroup(0));
+            inOwnCookieJar(() => cy.makePrivateAdminAPICall('DELETE', `${ministriesUrl}/${ministryId}`, null, 200));
+        });
+    });
 });

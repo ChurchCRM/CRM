@@ -347,6 +347,9 @@ final class PledgeWriter
             if ($input->type === Pledge::TYPE_PLEDGE && $input->depositId !== null) {
                 throw new \UnexpectedValueException(gettext('A pledge cannot be added to a deposit.'));
             }
+            if ($input->method === 'TRANSFER' && mb_strlen($input->transferReference ?? '') > 255) {
+                throw new \UnexpectedValueException(gettext('Transfer reference must be 255 characters or fewer.'));
+            }
             if (DateTimeUtils::parseIsoDate($input->date, 1) === '') {
                 throw new \UnexpectedValueException(gettext('Invalid Date'));
             }
@@ -473,9 +476,10 @@ final class PledgeWriter
             ->setComment($fund['comment'])
             ->setMethod($input->method)
             ->setSchedule($input->schedule)
-            ->setCheckNo($input->checkNo)
+            ->setCheckNo($input->method === 'TRANSFER' ? null : $input->checkNo)
+            ->setTransferReference($input->method === 'TRANSFER' && $input->transferReference !== '' ? $input->transferReference : null)
             ->setScanString($input->scanString)
-            ->setAutId($input->autId ?? 0)
+            ->setAutId($input->method === 'TRANSFER' ? 0 : ($input->autId ?? 0))
             ->setDepId($input->type === Pledge::TYPE_PLEDGE ? null : $input->depositId)
             ->setInstallmentAmount($input->firstInstallment === null || $fund['installmentAmount'] === null ? null : round($fund['installmentAmount'], 2))
             ->setFirstInstallment($input->firstInstallment)
@@ -561,6 +565,7 @@ final class PledgeWriter
     private static function groupKey(PledgeGroupInput $input, int $n): string
     {
         $prefix = match ($input->method) {
+            'TRANSFER'   => 'transfer',
             'CHECK'      => $input->checkNo ?? 'check',
             'BANKDRAFT'  => $input->autId !== null ? (string) $input->autId : 'draft',
             'CREDITCARD' => $input->autId !== null ? (string) $input->autId : 'credit',

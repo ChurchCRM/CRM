@@ -66,6 +66,9 @@ class ReportPresetService
         if ($name === '' || mb_strlen($name) > self::MAX_NAME) {
             throw new InvalidArgumentException(gettext('Enter a preset name of up to 100 characters.'));
         }
+        if ($report === 'directory') {
+            (new CustomFieldService())->refuseDirectoryPresetSaveWhenFieldsSkipped();
+        }
         $options = $this->validate($report, $input);
 
         $mine = static fn (): ReportPresetQuery => ReportPresetQuery::create()->filterByUserId($user->getId())->filterByReport($report);
@@ -207,7 +210,7 @@ class ReportPresetService
                 'output' => ['choice', ['pdf', 'csv']],
                 'sort' => ['choice', ['deposit', 'fund', 'family']],
                 'detail_level' => ['choice', ['detail', 'medium', 'summary']],
-                'method' => ['choices', ['CHECK', 'CASH', 'CREDITCARD', 'BANKDRAFT']],
+                'method' => ['choices', ['CHECK', 'CASH', 'CREDITCARD', 'BANKDRAFT', 'TRANSFER']],
             ],
             'directory' => $this->directoryFields(),
             'letters-and-labels' => [

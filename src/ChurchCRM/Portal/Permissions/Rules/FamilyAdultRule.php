@@ -108,7 +108,17 @@ final class FamilyAdultRule implements BulkPortalRule
         );
     }
 
-    private static function isAdultBy(int $roleId, int $birthYear, int $month, int $day, ?DateTimeImmutable $today = null): bool
+    /**
+     * `isAdult()` from plain column values: an adult by role and age who does not wait for
+     * staff approval as someone proposed for an existing family.
+     */
+    public static function isApprovedAdultBy(int $roleId, int $birthYear, int $month, int $day, bool $needsReview, ?int $familyEnteredBy, ?DateTimeImmutable $today = null): bool
+    {
+        return !Family::proposedMemberAwaitsReview($needsReview, $familyEnteredBy) && self::isAdultBy($roleId, $birthYear, $month, $day, $today);
+    }
+
+    /** Whether a head of household or spouse with this birth date is an adult, from plain column values. */
+    public static function isAdultBy(int $roleId, int $birthYear, int $month, int $day, ?DateTimeImmutable $today = null): bool
     {
         if (!in_array($roleId, self::headAndSpouseRoleIds(), true)) {
             return false;
@@ -142,13 +152,29 @@ final class FamilyAdultRule implements BulkPortalRule
         return array_map(static fn (string $capability): PortalRuleGrant => new PortalRuleGrant($capability, $scope, $label), self::CAPABILITIES);
     }
 
+    /** Whether the family role is one the church treats as head of household (`sDirRoleHead`). */
+    public static function isHeadRole(int $roleId): bool
+    {
+        return in_array($roleId, self::roleIds(['sDirRoleHead']), true);
+    }
+
     /**
      * @return int[]
      */
     private static function headAndSpouseRoleIds(): array
     {
+        return self::roleIds(['sDirRoleHead', 'sDirRoleSpouse']);
+    }
+
+    /**
+     * @param string[] $settings
+     *
+     * @return int[]
+     */
+    private static function roleIds(array $settings): array
+    {
         $ids = [];
-        foreach (['sDirRoleHead', 'sDirRoleSpouse'] as $setting) {
+        foreach ($settings as $setting) {
             foreach (explode(',', (string) SystemConfig::getValue($setting)) as $part) {
                 $part = trim($part);
                 if ($part !== '' && ctype_digit($part)) {

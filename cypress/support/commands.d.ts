@@ -176,6 +176,12 @@ declare namespace Cypress {
     ): Chainable<any>;
 
     /**
+     * Reopen a closed deposit as the admin, giving a reason
+     * @param expectedStatus - 200 by default; cleanup passes [200, 404, 409] for a deposit that may be open or gone
+     */
+    reopenDeposit(depositId: number, expectedStatus?: number | number[]): Chainable<any>;
+
+    /**
      * Effective value of a SystemConfig key, as a string
      * @param name - Config key, e.g. "bEnableSelfRegistration"
      */
@@ -588,6 +594,13 @@ declare namespace Cypress {
      * @param familyIds - Family ids to remove
      */
     cleanupFamilies(familyIds: Array<number | string>): Chainable<void>;
+
+    /**
+     * Delete people a spec imported, with the family the import gave each of them.
+     * Only for people imported into families of their own, never into a seeded family.
+     * @param personIds - Person ids to remove
+     */
+    cleanupImportedPeople(personIds: Array<number | string>): Chainable<void>;
 
     /**
      * Read the person id out of the current /people/view/{id} URL and push it

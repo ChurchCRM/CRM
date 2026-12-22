@@ -685,7 +685,20 @@ function initializeCalendar() {
   calendarPrintSourceState = printSettings;
   // Set by the Print button when it changes the view: printing waits until the
   // target range's feeds finish loading instead of racing them on a timer.
-  let printAfterLoad = false;
+  let printAfterLoad = null;
+  const finishPrint = () => {
+    const restore = printAfterLoad;
+    if (!restore) return;
+    printAfterLoad = null;
+    if (printSettings.hasFailedSources()) {
+      restore();
+      window.CRM.notify(i18next.t("Some events could not be loaded. Reload the page before printing."), {
+        type: "danger",
+      });
+      return;
+    }
+    window.print();
+  };
   window.CRM.fullcalendar = new Calendar(grid, {
     ...printSettings.callbacks,
     plugins: [themes[chosenTheme]],
@@ -698,6 +711,7 @@ function initializeCalendar() {
       printCalendar: {
         text: i18next.t("Print"),
         click: () => {
+          if (printAfterLoad) return;
           const printView = userSettings.printView || calendarSettings.printView;
           const printStyle = userSettings.printStyle || calendarSettings.printStyle;
           const calendar = window.CRM.fullcalendar;
@@ -712,14 +726,13 @@ function initializeCalendar() {
           if (printStyle === "compact") document.body.classList.add("crm-calendar-print-compact");
           window.addEventListener("afterprint", restore, { once: true });
           if (targetView !== originalView) calendar.changeView(targetView);
-          printAfterLoad = true;
+          printAfterLoad = restore;
           // When no fetch is in flight the current range is already loaded;
           // print promptly. Otherwise the loading callback prints once the
           // target range's feeds have all finished.
           window.setTimeout(() => {
             if (printAfterLoad && !window.CRM.isCalendarLoading) {
-              printAfterLoad = false;
-              window.print();
+              finishPrint();
             }
           }, 150);
         },
@@ -784,8 +797,7 @@ function initializeCalendar() {
       window.CRM.isCalendarLoading = isLoading;
       printSettings.callbacks.loading(isLoading);
       if (!isLoading && printAfterLoad) {
-        printAfterLoad = false;
-        window.print();
+        finishPrint();
       }
     },
   });

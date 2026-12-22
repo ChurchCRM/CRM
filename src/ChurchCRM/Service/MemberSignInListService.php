@@ -567,7 +567,7 @@ final class MemberSignInListService
         $rows = [];
         foreach ($notes as $note) {
             $confirmation = $confirmers[(int) $note->getId()] ?? null;
-            $result = $confirmation['result'] ?? (in_array((string) $note->getText(), ['No Changes', gettext('No Changes')], true)
+            $result = $confirmation['result'] ?? (in_array((string) $note->getText(), [Note::NO_CHANGES, gettext('No Changes')], true)
                 ? PortalSelfService::CONFIRM_NO_CHANGE
                 : PortalSelfService::CONFIRM_CHANGE_NEEDED);
             $method = $confirmation === null ? null : SignInMethod::tryFrom((string) $confirmation['method']);

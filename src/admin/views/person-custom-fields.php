@@ -110,6 +110,9 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                             <?php if (isset($errors[$id]['name'])) : ?>
                                 <small class="text-danger d-block mt-1"><?= InputUtils::escapeHTML($errors[$id]['name']) ?></small>
                             <?php endif; ?>
+                            <?php if ($field['invalidColumn'] ?? false) : ?>
+                                <small class="text-danger d-block mt-1"><?= gettext('This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.') ?></small>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <?php if ($field['typeId'] === 9) : ?>
