@@ -1,3 +1,47 @@
+const sqlBackup = () =>
+    cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: 2 }, timeout: 60000 }).then((response) => {
+        const backupName = response.body.BackupDownloadFileName.replace(/^.*[\\/]/, '');
+        return cy.sessionCsrfToken().then((csrfToken) =>
+            cy
+                .request({
+                    method: 'POST',
+                    url: `/admin/api/database/download/${backupName}`,
+                    form: true,
+                    body: { csrf_token: csrfToken },
+                    encoding: 'binary',
+                    timeout: 60000,
+                })
+                .then((download) => Cypress.Buffer.from(download.body, 'binary')),
+        );
+    });
+
+const submitRestore = (contents, fileName) => {
+    cy.visit('/admin/system/restore');
+    cy.get('#restoreFile').should(($input) => {
+        const win = $input[0].ownerDocument.defaultView;
+        expect(win.jQuery._data($input[0], 'events')).to.have.property('change');
+    });
+    cy.get('#restoreFile').selectFile({ contents, fileName }, { force: true });
+    cy.get('#submitRestore').click();
+};
+
+const refusesCutBackup = (cut) => {
+    cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
+    sqlBackup().then((backup) => {
+        const contents = cut(backup);
+        expect(contents.length).to.be.lessThan(backup.length);
+        cy.freshAdminFormLogin();
+        submitRestore(contents, 'Church Backup.sql');
+    });
+    cy.get('#errorMessage', { timeout: 30000 }).should('contain', 'backup file is incomplete').and('contain', 'database was not changed');
+    cy.get('@depositsBefore').then((depositsBefore) => {
+        cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
+    });
+    cy.freshAdminFormLogin();
+    cy.visit('/dashboard');
+    cy.expectStaffSignedIn();
+};
+
 describe('Admin Restore Database', () => {
     beforeEach(() => {
         cy.setupAdminSession();
@@ -92,6 +136,14 @@ describe('Admin Restore Database', () => {
         cy.expectStaffSignedIn();
     });
 
+    it('refuses a backup cut off part way through, before the database changes', () => {
+        refusesCutBackup((backup) => backup.subarray(0, Math.floor(backup.length * 0.6)));
+    });
+
+    it('refuses a backup cut off between statements, which has lost its last line', () => {
+        refusesCutBackup((backup) => backup.subarray(0, backup.lastIndexOf(';\n', Math.floor(backup.length / 2)) + 2));
+    });
+
     it('refuses a file that is not a backup type, in words that name the allowed types', () => {
         cy.intercept('POST', '**/database/restore*').as('restore');
         cy.visit('/admin/system/restore');
@@ -127,5 +179,22 @@ describe('Admin Restore Database', () => {
         cy.get('#dropzone').should('be.visible');
         cy.get('#restoreFile').should('exist');
         cy.get('#submitRestore').should('be.visible');
+    });
+
+    it('restores a complete SQL backup', () => {
+        cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
+        sqlBackup().then((backup) => {
+            cy.freshAdminFormLogin();
+            submitRestore(backup, 'Church Backup.sql');
+        });
+        cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
+        cy.location('pathname', { timeout: 30000 }).should('match', /\/session(\/begin)?\/?$/);
+        cy.freshAdminFormLogin();
+        cy.get('@depositsBefore').then((depositsBefore) => {
+            cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
+        });
+        cy.freshAdminFormLogin();
+        cy.visit('/dashboard');
+        cy.expectStaffSignedIn();
     });
 });

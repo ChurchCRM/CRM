@@ -154,6 +154,7 @@ class RestoreJob extends JobBase
     private function restoreSQLBackup(string $SQLFileInfo): void
     {
         $this->assertLooksLikeSql($SQLFileInfo);
+        SqlDumpCompleteness::assertComplete($SQLFileInfo);
         $connection = Propel::getConnection();
         $this->databaseReplaced = true;
 
@@ -371,6 +372,10 @@ class RestoreJob extends JobBase
 
         if ($ex instanceof NotSqlException) {
             return gettext('Restore failed: the file is not a SQL backup. The database was not changed.');
+        }
+
+        if ($ex instanceof IncompleteBackupException) {
+            return gettext('Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.');
         }
 
         $message = $ex->getMessage();
