@@ -50,7 +50,7 @@
                 defaultValue="0"/>
         <column name="per_fam_ID" phpName="FamId" type="SMALLINT" size="5" sqlType="smallint(5) unsigned"
                 required="true" defaultValue="0"/>
-        <column name="per_Envelope" phpName="Envelope" type="SMALLINT" size="5" sqlType="smallint(5) unsigned"/>
+        <column name="per_Envelope" phpName="Envelope" type="SMALLINT" size="9" sqlType="mediumint(9)" description="Donation envelope number. NULL or 0 means this person has no envelope."/>
         <column name="per_DateLastEdited" phpName="DateLastEdited" type="TIMESTAMP"/>
         <column name="per_DateEntered" phpName="DateEntered" type="TIMESTAMP" required="true" />
         <column name="per_EnteredBy" phpName="EnteredBy" type="SMALLINT" size="5" sqlType="smallint(5)"
@@ -94,6 +94,9 @@
         </index>
         <index name="idx_per_ExternalID">
             <index-column name="per_ExternalID"/>
+        </index>
+        <index name="idx_per_Envelope">
+            <index-column name="per_Envelope"/>
         </index>
         <foreign-key foreignTable="family_fam">
             <reference local="per_fam_ID" foreign="fam_ID"/>
@@ -1191,6 +1194,10 @@
         <column name="pn_per_ID" phpName="PnPerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <unique name="pn_ID">
             <unique-column name="pn_ID"/>
+        </unique>
+        <unique name="paddlenum_pn_fr_num_uidx">
+            <unique-column name="pn_fr_ID"/>
+            <unique-column name="pn_Num"/>
         </unique>
         <foreign-key foreignTable="fundraiser_fr" name="fk_pn_fundraiser" phpName="FundRaiser" refPhpName="PaddleNum" onDelete="restrict">
             <reference local="pn_fr_ID" foreign="fr_ID"/>

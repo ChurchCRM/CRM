@@ -46,8 +46,10 @@ use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScope;
 use ChurchCRM\model\ChurchCRM\VolunteerTeam;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
+use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Map\FundRaiserTableMap;
 use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Map\VolunteerMinistryTableMap;
 use ChurchCRM\Portal\Auth\DemoMemberSignIn;
 use ChurchCRM\Portal\PortalCalendarService;
@@ -167,7 +169,12 @@ class DemoDataService
             $this->importFinancial();
             if ($canada !== null && !$this->importResult['givingFailed']) {
                 try {
-                    $this->importResult['imported'] = array_replace($this->importResult['imported'], $canada->importDonors($today));
+                    $canadaResult = $canada->importDonors($today);
+                    foreach ($canadaResult['warnings'] as $warning) {
+                        $this->addWarning($warning);
+                    }
+                    unset($canadaResult['warnings']);
+                    $this->importResult['imported'] = array_replace($this->importResult['imported'], $canadaResult);
                 } catch (Exception $e) {
                     $this->addWarning("Canada dataset import failed: {$e->getMessage()}");
                 }
@@ -251,7 +258,11 @@ class DemoDataService
             }
 
             try {
-                SystemConfig::setValue($key, $value);
+                if ($key === 'bUseDonationEnvelopes' || $key === 'bPersonEnvelopeNumbers') {
+                    $this->applyDemoEnvelopeSetting($key, $value);
+                } else {
+                    SystemConfig::setValue($key, $value);
+                }
             } catch (Exception $e) {
                 $this->addWarning("Failed to set SystemConfig '{$key}' from demo config: {$e->getMessage()}", ['key' => $key, 'error' => $e->getMessage()]);
                 $logger->warning('Failed to set SystemConfig from demo config', ['key' => $key, 'error' => $e->getMessage()]);
@@ -268,6 +279,22 @@ class DemoDataService
         }
 
         $logger->info('Demo system config import complete', ['file' => $filePath]);
+    }
+
+    private function applyDemoEnvelopeSetting(string $key, mixed $value): void
+    {
+        $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($key, $value, $con): void {
+            EnvelopeService::lockEnvelopeSettings($con);
+            $activating = EnvelopeService::activatingPersonEnvelopes($key, $value);
+            $conflicts = $activating ? EnvelopeService::sharedGiverConflicts() : null;
+            if (!EnvelopeService::demoMayApplyEnvelopeSetting($activating, $conflicts)) {
+                $this->addWarning('Demo settings left donation envelopes off because stored envelope numbers conflict');
+
+                return;
+            }
+            SystemConfig::setValue($key, $value);
+        });
     }
 
     /**
@@ -424,7 +451,7 @@ class DemoDataService
                         $person->setHomePhone($m['phone'] ?? null);
                         $person->setCellPhone($m['cellPhone'] ?? null);
                         $person->setMembershipDate($m['membershipDate'] ?? null);
-                        $person->setEnvelope($m['envelope'] ?? null);
+                        $wantedEnvelope = ($m['envelope'] ?? null) === null ? null : (int) $m['envelope'];
                         if (!empty($m['hideAge'])) {
                             $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                         }
@@ -437,7 +464,7 @@ class DemoDataService
                         }
                         $this->applyDemoPersonStatus($person, $m, $today);
                         $this->applyDemoGrade($person, $schoolYearStart);
-                        $person->save();
+                        $this->saveDemoPerson($person, $wantedEnvelope);
                         $this->personMap[$person->getId()] = $person;
                         $this->importResult['imported']['people']++;
 
@@ -619,6 +646,70 @@ class DemoDataService
         }
     }
 
+    /**
+     * @param list<int|string|null> $memberEnvelopes
+     */
+    private function saveDemoFamily(Family $family, int $wantedEnvelope, array $memberEnvelopes): void
+    {
+        if ($wantedEnvelope <= 0) {
+            $family->setEnvelope($wantedEnvelope);
+            $family->save();
+
+            return;
+        }
+
+        $con = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($family, $wantedEnvelope, $memberEnvelopes, $con): void {
+            $assigned = $wantedEnvelope;
+            EnvelopeService::lockEnvelopeSettings($con);
+            if (EnvelopeService::personEnvelopesEnabled()) {
+                $held = $memberEnvelopes;
+                foreach (PersonQuery::create()->select('Envelope')->lockForUpdate()->find($con) as $number) {
+                    $held[] = $number;
+                }
+                $assigned = EnvelopeService::demoFamilyEnvelope($wantedEnvelope, $held, true);
+                if ($assigned > 0) {
+                    $conflict = false;
+                    try {
+                        EnvelopeService::guardFamily(0, $assigned, $con);
+                    } catch (\InvalidArgumentException) {
+                        $conflict = true;
+                    }
+                    $assigned = EnvelopeService::demoFamilyEnvelopeAfterConflict($assigned, $conflict);
+                }
+            }
+            $family->setEnvelope($assigned);
+            $family->save($con);
+        });
+    }
+
+    private function saveDemoPerson(Person $person, ?int $wantedEnvelope): void
+    {
+        if ($wantedEnvelope === null || $wantedEnvelope <= 0) {
+            $person->setEnvelope($wantedEnvelope);
+            $person->save();
+
+            return;
+        }
+
+        $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($person, $wantedEnvelope, $con): void {
+            $assigned = $wantedEnvelope;
+            EnvelopeService::lockEnvelopeSettings($con);
+            if (EnvelopeService::personEnvelopesEnabled()) {
+                $conflict = false;
+                try {
+                    EnvelopeService::guardPerson(0, $wantedEnvelope, $con);
+                } catch (\InvalidArgumentException) {
+                    $conflict = true;
+                }
+                $assigned = EnvelopeService::demoPersonEnvelopeAfterConflict($wantedEnvelope, $conflict);
+            }
+            $person->setEnvelope($assigned);
+            $person->save($con);
+        });
+    }
+
     private function importDemoFamily(array $famData, DateTimeImmutable $today, bool $firstFamily): Family
     {
         $family = new Family();
@@ -669,7 +760,10 @@ class DemoDataService
         $contact = $famData['contact'] ?? [];
         $phone = $contact['phone'] ?? [];
         $family->setHomePhone($phone['home'] ?? null);
-        $family->setEnvelope($famData['envelope'] ?? 0);
+        $memberEnvelopes = [];
+        foreach ($famData['members'] ?? [] as $member) {
+            $memberEnvelopes[] = $member['envelope'] ?? null;
+        }
 
         // Override first family's wedding date to today, otherwise use JSON data
         if ($firstFamily) {
@@ -713,7 +807,7 @@ class DemoDataService
         if (($famData['active'] ?? true) === false) {
             $family->setDateDeactivated($today);
         }
-        $family->save();
+        $this->saveDemoFamily($family, (int) ($famData['envelope'] ?? 0), $memberEnvelopes);
 
         $this->importResult['imported']['families']++;
 
@@ -1772,6 +1866,8 @@ class DemoDataService
                     ->filterById(self::OPERATING_FUND_ID)
                     ->lockForUpdate()
                     ->find($con);
+                // Lock the envelope settings before any plain read, so a person save cannot commit a number this import then reuses.
+                EnvelopeService::lockEnvelopeSettings($con);
 
                 $fundMap = $this->importDonationFunds($data['funds'] ?? [], $con);
                 $counts = (new DemoGivingService(PledgeWriter::forCurrentUser()))->import($this->familyMap, $fundMap, $today, $con);

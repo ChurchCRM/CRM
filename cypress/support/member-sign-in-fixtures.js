@@ -133,6 +133,18 @@ export const recordPastSignIn = (personId, daysAgo, method) =>
         [personId, daysAgo, method],
     );
 
+/** A member who signed in before the welcome tour existed (`walk` null) or whose tour ended (`finished`, `skipped`): only time makes that row. */
+export const recordEarlierSignIn = (personId, walk = null) =>
+    db(
+        `INSERT INTO person_signin_psi (psi_per_ID, psi_FirstSignIn, psi_LastSignIn, psi_LastMethod, psi_FirstWalk)
+         VALUES (?, NOW() - INTERVAL 30 DAY, NOW() - INTERVAL 30 DAY, 'email_code', ?)`,
+        [personId, walk],
+    );
+
+/** Reads the person's welcome tour state, which no route returns; yields the value (null when none). */
+export const welcomeTourState = (personId) =>
+    db("SELECT psi_FirstWalk AS walk FROM person_signin_psi WHERE psi_per_ID = ?", [personId]).then((rows) => (rows.length === 0 ? null : rows[0].walk));
+
 /**
  * Adds audit rows from long ago: `{ daysAgo, personId, event, method, reason, email, ip, detail }`.
  * Only time makes them; the application writes every row as it happens.

@@ -14,7 +14,7 @@ describe(
 
         // Each test imports the fixture under its own last name: a second import
         // of the same names and emails stops for duplicate review.
-        const LAST_NAMES = ["GroupTestShared", "GroupTestSeparate", "GroupTestSingle"];
+        const LAST_NAMES = ["GroupTestShared", "GroupTestSeparate", "GroupTestSingle", "GroupTestTemplate"];
 
         after(() => {
             const personIds = [];
@@ -51,20 +51,35 @@ describe(
             });
         });
 
-        function importFixture(lastName) {
+        function importCsv(csv) {
             visitPeopleImport();
-            cy.fixture("family_grouping_import.csv", "utf8").then((csv) => {
-                cy.get("#csvFile").selectFile({
-                    contents: Cypress.Buffer.from(csv.replaceAll(",GroupTest,", `,${lastName},`)),
-                    fileName: "family_grouping_import.csv",
-                    mimeType: "text/csv",
-                }, { force: true });
-            });
+            cy.get("#csvFile").selectFile({
+                contents: Cypress.Buffer.from(csv),
+                fileName: "family_grouping_import.csv",
+                mimeType: "text/csv",
+            }, { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
             cy.get("#execute-import").click();
             cy.get("#summary-card").should("be.visible");
             cy.get("#summary-imported").should("not.have.text", "0");
+        }
+
+        function importFixture(lastName) {
+            cy.fixture("family_grouping_import.csv", "utf8").then((csv) => {
+                importCsv(csv.replaceAll(",GroupTest,", `,${lastName},`));
+            });
+        }
+
+        function expectFamilyOfOne(person, lastName) {
+            expect(person.FamId, "family id").to.be.greaterThan(0);
+            cy.makePrivateAdminAPICall("GET", `/api/family/${person.FamId}`, null, 200).its("body.Name").should("eq", lastName);
+            cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
+                (body || []).forEach(({ objid }) => {
+                    if (Number(objid) === Number(person.Id)) return;
+                    cy.makePrivateAdminAPICall("GET", `/api/person/${objid}`, null, 200).its("body.FamId").should("not.eq", person.FamId);
+                });
+            });
         }
 
         function personByName(first, lastName) {
@@ -121,11 +136,19 @@ describe(
             importFixture(lastName);
             personByName("Eve", lastName).then((eve) => {
                 personByName("Alice", lastName).then((alice) => {
-                    // No FamilyID → own family, not folded into 9001.
                     expect(eve.FamId).to.not.eq(alice.FamId);
-                    expect(eve.FamId).to.not.be.null;
+                    expectFamilyOfOne(eve, lastName);
                 });
             });
+        });
+
+        it("gives the template's example row with no FamilyID a family of its own", () => {
+            const lastName = LAST_NAMES[3];
+            importCsv(
+                "FamilyID,FirstName,LastName,FamilyRole,Email,BirthDate\n" +
+                    `,Alice,${lastName},,alice.template@example.com,1990-02-02\n`,
+            );
+            personByName("Alice", lastName).then((alice) => expectFamilyOfOne(alice, lastName));
         });
     },
 );
