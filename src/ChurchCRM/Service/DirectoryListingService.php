@@ -731,17 +731,20 @@ final class DirectoryListingService
     public static function describe(array $choice): string
     {
         $state = $choice['listed'] ? gettext('Listed') : gettext('Not listed');
+        // The labels are the catalog's canonical terms, lowercased to sit mid-sentence
+        // ("Listed; hides cell phone, birthday") and to match the words a directory
+        // note stores, so the rendered English is unchanged.
         $labels = [
-            'familyAddress' => gettext('family addresses'),
-            'familyHomePhone' => gettext('family home phone'),
-            'address' => gettext('address'),
-            'homePhone' => gettext('home phone'),
-            'cellPhone' => gettext('cell phone'),
-            'workPhone' => gettext('work phone'),
-            'email' => gettext('email'),
-            'workEmail' => gettext('work email'),
-            'birthday' => gettext('birthday'),
-            'wedding' => gettext('wedding date'),
+            'familyAddress' => mb_strtolower(gettext("Family's Addresses")),
+            'familyHomePhone' => mb_strtolower(gettext('Family Home Phone')),
+            'address' => mb_strtolower(gettext('Address')),
+            'homePhone' => mb_strtolower(gettext('Home Phone')),
+            'cellPhone' => mb_strtolower(gettext('Cell Phone')),
+            'workPhone' => mb_strtolower(gettext('Work Phone')),
+            'email' => mb_strtolower(gettext('Email')),
+            'workEmail' => mb_strtolower(gettext('Work Email')),
+            'birthday' => mb_strtolower(gettext('Birthday')),
+            'wedding' => mb_strtolower(gettext('Wedding Date')),
         ];
         $hidden = array_values(array_intersect_key($labels, array_filter($choice['show'], static fn (bool $shows): bool => !$shows)));
 

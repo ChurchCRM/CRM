@@ -16,10 +16,18 @@ const signIn = () => {
 
 const currentStep = () => cy.get("#firstWalk [data-first-walk-step]:visible");
 
-const next = () => {
-    cy.get("#firstWalk [data-first-walk-next]").click();
-    cy.wait("@saveTour").its("response.statusCode").should("eq", 200);
+const move = (button, offset) => {
+    cy.get("#firstWalk").then(($panel) => {
+        const step = Number($panel.attr("data-step")) + offset;
+        const url = $panel.find(`[data-first-walk-step='${step}']`).attr("data-url");
+        cy.get(`#firstWalk [${button}]`).click();
+        cy.wait("@saveTour").its("response.statusCode").should("eq", 200);
+        if (url) cy.location("pathname").should("eq", new URL(url, window.location.origin).pathname);
+        cy.get("#firstWalk").should("have.attr", "data-step", String(step));
+    });
 };
+
+const next = () => move("data-first-walk-next", 1);
 
 const walkToTheLastStep = () => {
     cy.get("#firstWalk [data-first-walk-next]").then(($next) => {

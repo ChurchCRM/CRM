@@ -6,11 +6,13 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAudit;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
+use ChurchCRM\model\ChurchCRM\Map\FinanceAuditTableMap;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 
 /**
  * Append-only history of finance changes (finance_audit_faud).
@@ -34,18 +36,50 @@ class FinanceAuditService
         ?int $actorPersonId = null,
         ?ConnectionInterface $con = null
     ): FinanceAudit {
-        $entry = new FinanceAudit();
-        $entry
-            ->setDate(new \DateTimeImmutable())
-            ->setActorPerId($actorPersonId ?? self::currentActorId())
-            ->setAction($action)
-            ->setEntityType($entityType)
-            ->setEntityId($entityId)
-            ->setBefore($before === null ? null : json_encode($before, JSON_THROW_ON_ERROR))
-            ->setAfter($after === null ? null : json_encode($after, JSON_THROW_ON_ERROR))
-            ->save($con);
+        $con ??= Propel::getWriteConnection(FinanceAuditTableMap::DATABASE_NAME);
+        $actorPersonId ??= self::currentActorId();
 
-        return $entry;
+        return $con->transaction(function () use ($action, $entityType, $entityId, $before, $after, $actorPersonId, $con): FinanceAudit {
+            self::lockActor($actorPersonId, $con);
+            $entry = new FinanceAudit();
+            $entry
+                ->setDate(new \DateTimeImmutable())
+                ->setActorPerId($actorPersonId)
+                ->setAction($action)
+                ->setEntityType($entityType)
+                ->setEntityId($entityId)
+                ->setBefore($before === null ? null : json_encode($before, JSON_THROW_ON_ERROR))
+                ->setAfter($after === null ? null : json_encode($after, JSON_THROW_ON_ERROR))
+                ->save($con);
+
+            return $entry;
+        });
+    }
+
+    /**
+     * Locks the acting person's row for the rest of the transaction and checks they still exist.
+     *
+     * Lock order for every write that touches people, families and finance rows: family rows
+     * (ascending id), then person rows (ascending id, the acting person among them), then
+     * everything else, such as deposits, pledge rows and this history. Note writes, person
+     * deletion and person merge lock families and then people; a finance write locks the family
+     * it credits, then its donor and acting person, before any pledge row. A write that waits
+     * here holds nothing a merge or deletion of this person still needs, and is refused once the
+     * person is gone. The lock is exclusive, so a write that also credits the acting person locks
+     * that row again without an upgrade; two writes by one person run one after the other.
+     * Ids of 0 and below are the system.
+     *
+     * @throws \UnexpectedValueException when the person no longer exists
+     */
+    public static function lockActor(?int $actorPersonId, ConnectionInterface $con): void
+    {
+        $actorPersonId ??= self::currentActorId();
+        if ($actorPersonId <= 0) {
+            return;
+        }
+        if (PersonQuery::create()->filterById($actorPersonId)->select(['Id'])->lockForUpdate()->findOne($con) === null) {
+            throw new \UnexpectedValueException(gettext('The person making this change no longer exists, so it was not saved. Sign in again.'));
+        }
     }
 
     /**
@@ -106,6 +140,7 @@ class FinanceAuditService
             'lastInstallment'   => $row->getLastInstallment('Y-m-d'),
             'method'        => $row->getMethod(),
             'checkNo'       => $row->getCheckNo(),
+            'transferReference' => $row->getTransferReference(),
             'depositId'     => $row->getDepId() ? (int) $row->getDepId() : null,
             'comment'       => $row->getComment(),
         ];

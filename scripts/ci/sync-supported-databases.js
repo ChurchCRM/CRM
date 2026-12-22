@@ -24,7 +24,10 @@ for (const [name, version] of Object.entries(versions)) {
 
 // Each pattern captures (prefix)(version)(suffix); only the version is replaced.
 const targets = {
-    '.github/workflows/build-test-package.yml': [[/(start-service-database\.js --image mysql:)([\d.]+)()/g, 'mysql']],
+    '.github/workflows/build-test-package.yml': [
+        [/(start-service-database\.js --image mysql:)([\d.]+)()/g, 'mysql'],
+        [/(start-service-database\.js --image mariadb:)([\d.]+)()/g, 'mariadb'],
+    ],
     '.github/workflows/build-test-full.yml': [
         // The PHP integration job starts MariaDB through start-service-database.js.
         // Upgrade lanes pin db_image per tier on purpose and must not be rewritten.
