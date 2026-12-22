@@ -8116,5 +8116,10 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "ወደ አዲሱ ChurchCRMዎ እንኳን በደህና መጡ። መጀመሪያ ምን ማድረግ ይፈልጋሉ?",
   "Work through the steps below. You can change anything later.": "ከታች ያሉትን እርምጃዎች ይሂዱ። በኋላ ማንኛውንም ነገር መለወጥ ይችላሉ።",
   "Your church data is here": "የቤተክርስቲያንዎ ውሂብ እዚህ አለ",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "የቤተክርስቲያንዎ ስም፣ አድራሻ እና የእውቂያ ዝርዝሮች በሪፖርቶች፣ የልገሳ መግለጫዎች እና ኢሜይሎች ላይ ይታተማሉ።"
+  "Your church name, address and contact details print on reports, giving statements and emails.": "የቤተክርስቲያንዎ ስም፣ አድራሻ እና የእውቂያ ዝርዝሮች በሪፖርቶች፣ የልገሳ መግለጫዎች እና ኢሜይሎች ላይ ይታተማሉ።",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d ሰው በዚህ ዝርዝር ውስጥ ንቁ ያልሆነ ቤተሰብ አባል ነው። ወደ ጋሪው ከመጨመርዎ ወይም መለያዎችን ከማተምዎ በፊት ያረጋግጡ።",
+    "other": "%d ሰዎች በዚህ ዝርዝር ውስጥ ንቁ ያልሆነ ቤተሰብ አባላት ናቸው። ወደ ጋሪው ከመጨመርዎ ወይም መለያዎችን ከማተምዎ በፊት ያረጋግጡ።"
+  },
+  "Only Below Threshold": "ከገደቡ በታች ብቻ"
 }

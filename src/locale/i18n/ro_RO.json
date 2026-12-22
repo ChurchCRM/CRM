@@ -8161,5 +8161,11 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Bine ai venit în noul tău ChurchCRM. Ce ai vrea să faci mai întâi?",
   "Work through the steps below. You can change anything later.": "Urmează pașii de mai jos. Poți schimba orice mai târziu.",
   "Your church data is here": "Datele bisericii tale sunt aici",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Numele, adresa și datele de contact ale bisericii tale se tipăresc pe rapoarte, extrase de donații și emailuri."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Numele, adresa și datele de contact ale bisericii tale se tipăresc pe rapoarte, extrase de donații și emailuri.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d persoană din această listă aparține unei familii inactive. Verificați înainte de a adăuga în coș sau de a imprima etichete.",
+    "few": "%d persoane din această listă aparțin unei familii inactive. Verificați înainte de a adăuga în coș sau de a imprima etichete.",
+    "other": "%d de persoane din această listă aparțin unei familii inactive. Verificați înainte de a adăuga în coș sau de a imprima etichete."
+  },
+  "Only Below Threshold": "Doar sub prag"
 }

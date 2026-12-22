@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Chào mừng đến với ChurchCRM mới của bạn. Bạn muốn làm gì trước?",
   "Work through the steps below. You can change anything later.": "Thực hiện các bước dưới đây. Bạn có thể thay đổi bất cứ điều gì sau này.",
   "Your church data is here": "Dữ liệu nhà thờ của bạn ở đây",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Tên, địa chỉ và chi tiết liên hệ của nhà thờ của bạn được in trên báo cáo, sao kê quyên góp và email."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Tên, địa chỉ và chi tiết liên hệ của nhà thờ của bạn được in trên báo cáo, sao kê quyên góp và email.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "%d người trong danh sách này thuộc về một gia đình không hoạt động. Hãy kiểm tra trước khi thêm vào giỏ hàng hoặc in nhãn."
+  },
+  "Only Below Threshold": "Chỉ dưới ngưỡng"
 }

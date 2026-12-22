@@ -8116,5 +8116,10 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Καλώς ήρθατε στο νέο σας ChurchCRM. Τι θα θέλατε να κάνετε πρώτα;",
   "Work through the steps below. You can change anything later.": "Ακολουθήστε τα βήματα παρακάτω. Μπορείτε να αλλάξετε τα πάντα αργότερα.",
   "Your church data is here": "Τα δεδομένα της εκκλησίας σας είναι εδώ",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Το όνομα, η διεύθυνση και τα στοιχεία επικοινωνίας της εκκλησίας σας εκτυπώνονται σε αναφορές, καταστάσεις δωρεών και email."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Το όνομα, η διεύθυνση και τα στοιχεία επικοινωνίας της εκκλησίας σας εκτυπώνονται σε αναφορές, καταστάσεις δωρεών και email.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d άτομο σε αυτήν τη λίστα ανήκει σε ανενεργή οικογένεια. Ελέγξτε πριν από την προσθήκη στο καλάθι ή την εκτύπωση ετικετών.",
+    "other": "%d άτομα σε αυτήν τη λίστα ανήκουν σε ανενεργή οικογένεια. Ελέγξτε πριν από την προσθήκη στο καλάθι ή την εκτύπωση ετικετών."
+  },
+  "Only Below Threshold": "Μόνο κάτω από το όριο"
 }

@@ -8116,5 +8116,10 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Tere tulemast oma uude ChurchCRM-i. Mida tahaksid esimesena teha?",
   "Work through the steps below. You can change anything later.": "Tööta allolevad sammud läbi. Saad kõike hiljem muuta.",
   "Your church data is here": "Sinu koguduse andmed on siin",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Sinu koguduse nimi, aadress ja kontaktandmed prinditakse aruannetele, annetuste väljavõtetele ja e-kirjadele."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Sinu koguduse nimi, aadress ja kontaktandmed prinditakse aruannetele, annetuste väljavõtetele ja e-kirjadele.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d isik selles loendis kuulub mitteaktiivsesse perekonda. Kontrollige enne ostukorvi lisamist või siltide printimist.",
+    "other": "%d isikut selles loendis kuulub mitteaktiivsesse perekonda. Kontrollige enne ostukorvi lisamist või siltide printimist."
+  },
+  "Only Below Threshold": "Ainult lävest allpool"
 }

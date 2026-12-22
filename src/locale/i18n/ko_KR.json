@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "새 ChurchCRM에 오신 것을 환영합니다. 먼저 무엇을 하고 싶으신가요?",
   "Work through the steps below. You can change anything later.": "아래 단계를 진행하세요. 나중에 무엇이든 변경할 수 있습니다.",
   "Your church data is here": "교회 데이터가 여기에 있습니다",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "교회의 이름, 주소, 연락처는 보고서, 헌금 명세서, 이메일에 인쇄됩니다."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "교회의 이름, 주소, 연락처는 보고서, 헌금 명세서, 이메일에 인쇄됩니다.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "이 목록의 %d명이 비활성 가정에 속합니다. 장바구니에 추가하거나 라벨을 인쇄하기 전에 확인하세요."
+  },
+  "Only Below Threshold": "기준 미달만"
 }

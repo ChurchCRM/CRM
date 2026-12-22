@@ -8296,5 +8296,14 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "مرحبًا بك في ChurchCRM الجديد الخاص بك. ما الذي تريد فعله أولًا؟",
   "Work through the steps below. You can change anything later.": "اتبع الخطوات أدناه. يمكنك تغيير أي شيء لاحقًا.",
   "Your church data is here": "بيانات كنيستك هنا",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "يُطبع اسم كنيستك وعنوانها وبيانات الاتصال بها على التقارير وكشوف التبرعات ورسائل البريد الإلكتروني."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "يُطبع اسم كنيستك وعنوانها وبيانات الاتصال بها على التقارير وكشوف التبرعات ورسائل البريد الإلكتروني.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "zero": "%d أشخاص في هذه القائمة ينتمون إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات.",
+    "one": "%d شخص في هذه القائمة ينتمي إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات.",
+    "two": "%d شخصان في هذه القائمة ينتميان إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات.",
+    "few": "%d أشخاص في هذه القائمة ينتمون إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات.",
+    "many": "%d شخصًا في هذه القائمة ينتمون إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات.",
+    "other": "%d أشخاص في هذه القائمة ينتمون إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات."
+  },
+  "Only Below Threshold": "أقل من الحد فقط"
 }

@@ -8161,5 +8161,11 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Dobro došli u svoj novi ChurchCRM. Što biste prvo željeli učiniti?",
   "Work through the steps below. You can change anything later.": "Prođite korake u nastavku. Sve možete promijeniti kasnije.",
   "Your church data is here": "Podaci vaše crkve su ovdje",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Naziv, adresa i podaci za kontakt vaše crkve ispisuju se na izvješćima, izvodima donacija i e-pošti."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Naziv, adresa i podaci za kontakt vaše crkve ispisuju se na izvješćima, izvodima donacija i e-pošti.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d osoba na ovom popisu pripada neaktivnoj obitelji. Provjerite prije dodavanja u košaricu ili ispisa naljepnica.",
+    "few": "%d osobe na ovom popisu pripadaju neaktivnoj obitelji. Provjerite prije dodavanja u košaricu ili ispisa naljepnica.",
+    "other": "%d osoba na ovom popisu pripada neaktivnoj obitelji. Provjerite prije dodavanja u košaricu ili ispisa naljepnica."
+  },
+  "Only Below Threshold": "Samo ispod praga"
 }

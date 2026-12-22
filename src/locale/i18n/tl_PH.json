@@ -8116,5 +8116,10 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Maligayang pagdating sa iyong bagong ChurchCRM. Ano ang gusto mong gawin muna?",
   "Work through the steps below. You can change anything later.": "Gawin ang mga hakbang sa ibaba. Maaari mong baguhin ang anumang bagay sa ibang pagkakataon.",
   "Your church data is here": "Narito ang data ng iyong simbahan",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Nai-print ang pangalan, address at mga detalye ng contact ng iyong simbahan sa mga ulat, mga statement ng pagbibigay at mga email."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Nai-print ang pangalan, address at mga detalye ng contact ng iyong simbahan sa mga ulat, mga statement ng pagbibigay at mga email.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d tao sa listahang ito ay kabilang sa isang hindi aktibong pamilya. Suriin bago idagdag sa cart o mag-print ng mga label.",
+    "other": "%d tao sa listahang ito ay kabilang sa isang hindi aktibong pamilya. Suriin bago idagdag sa cart o mag-print ng mga label."
+  },
+  "Only Below Threshold": "Tanging mas mababa sa hangganan"
 }

@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "ยินดีต้อนรับสู่ ChurchCRM ใหม่ของคุณ คุณอยากทำอะไรก่อน?",
   "Work through the steps below. You can change anything later.": "ทำตามขั้นตอนด้านล่าง คุณสามารถเปลี่ยนอะไรก็ได้ในภายหลัง",
   "Your church data is here": "ข้อมูลคริสตจักรของคุณอยู่ที่นี่",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "ชื่อ ที่อยู่ และรายละเอียดการติดต่อของคริสตจักรของคุณจะพิมพ์ลงในรายงาน ใบแจ้งการถวาย และอีเมล"
+  "Your church name, address and contact details print on reports, giving statements and emails.": "ชื่อ ที่อยู่ และรายละเอียดการติดต่อของคริสตจักรของคุณจะพิมพ์ลงในรายงาน ใบแจ้งการถวาย และอีเมล",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "มี %d คนในรายการนี้ที่อยู่ในครอบครัวที่ไม่ใช้งาน โปรดตรวจสอบก่อนเพิ่มลงในรถเข็นหรือพิมพ์ฉลาก"
+  },
+  "Only Below Threshold": "ต่ำกว่าเกณฑ์เท่านั้น"
 }

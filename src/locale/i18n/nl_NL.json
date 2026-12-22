@@ -8116,5 +8116,10 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Welkom bij uw nieuwe ChurchCRM. Wat wilt u als eerste doen?",
   "Work through the steps below. You can change anything later.": "Werk de stappen hieronder door. U kunt later alles wijzigen.",
   "Your church data is here": "De gegevens van uw kerk staan hier",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "De naam, het adres en de contactgegevens van uw kerk worden afgedrukt op rapporten, giftoverzichten en e-mails."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "De naam, het adres en de contactgegevens van uw kerk worden afgedrukt op rapporten, giftoverzichten en e-mails.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d persoon in deze lijst behoort tot een inactieve familie. Controleer dit voordat u deze aan het winkelwagentje toevoegt of labels afdrukt.",
+    "other": "%d personen in deze lijst behoren tot een inactieve familie. Controleer dit voordat u deze aan het winkelwagentje toevoegt of labels afdrukt."
+  },
+  "Only Below Threshold": "Alleen onder de drempel"
 }

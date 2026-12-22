@@ -8116,5 +8116,10 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Tervetuloa uuteen ChurchCRM:ääsi. Mitä haluaisit tehdä ensin?",
   "Work through the steps below. You can change anything later.": "Käy alla olevat vaiheet läpi. Voit muuttaa kaikkea myöhemmin.",
   "Your church data is here": "Kirkkosi tiedot ovat täällä",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Kirkkosi nimi, osoite ja yhteystiedot tulostuvat raportteihin, lahjayhteenvetoihin ja sähköposteihin."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Kirkkosi nimi, osoite ja yhteystiedot tulostuvat raportteihin, lahjayhteenvetoihin ja sähköposteihin.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d henkilö tässä luettelossa kuuluu epäaktiiviseen perheeseen. Tarkista ennen ostoskoriin lisäämistä tai tarrojen tulostamista.",
+    "other": "%d henkilöä tässä luettelossa kuuluu epäaktiiviseen perheeseen. Tarkista ennen ostoskoriin lisäämistä tai tarrojen tulostamista."
+  },
+  "Only Below Threshold": "Vain kynnyksen alapuolella"
 }

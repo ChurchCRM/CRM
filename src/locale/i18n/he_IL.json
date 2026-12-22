@@ -8116,5 +8116,10 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "ברוכים הבאים ל-ChurchCRM החדש שלכם. מה תרצו לעשות קודם?",
   "Work through the steps below. You can change anything later.": "עברו על הצעדים למטה. תוכלו לשנות הכול מאוחר יותר.",
   "Your church data is here": "נתוני הכנסייה שלכם כאן",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "שם הכנסייה, כתובתה ופרטי הקשר שלה מודפסים על דוחות, דפי תרומות ואימיילים."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "שם הכנסייה, כתובתה ופרטי הקשר שלה מודפסים על דוחות, דפי תרומות ואימיילים.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d אדם ברשימה זו שייך למשפחה לא פעילה. בדקו לפני הוספה לעגלה או הדפסת תוויות.",
+    "other": "%d אנשים ברשימה זו שייכים למשפחה לא פעילה. בדקו לפני הוספה לעגלה או הדפסת תוויות."
+  },
+  "Only Below Threshold": "מתחת לסף בלבד"
 }

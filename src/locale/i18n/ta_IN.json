@@ -8116,5 +8116,10 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "உங்கள் புதிய ChurchCRM க்கு வரவேற்கிறோம். முதலில் என்ன செய்ய விரும்புகிறீர்கள்?",
   "Work through the steps below. You can change anything later.": "கீழே உள்ள படிகளைச் செய்யவும். பிறகு எதையும் மாற்றலாம்.",
   "Your church data is here": "உங்கள் தேவாலயத் தரவு இங்கே உள்ளது",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "உங்கள் தேவாலயத்தின் பெயர், முகவரி மற்றும் தொடர்பு விவரங்கள் அறிக்கைகள், கொடை அறிக்கைகள் மற்றும் மின்னஞ்சல்களில் அச்சிடப்படுகின்றன."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "உங்கள் தேவாலயத்தின் பெயர், முகவரி மற்றும் தொடர்பு விவரங்கள் அறிக்கைகள், கொடை அறிக்கைகள் மற்றும் மின்னஞ்சல்களில் அச்சிடப்படுகின்றன.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d நபர் இந்தப் பட்டியலில் செயலற்ற குடும்பத்தைச் சேர்ந்தவர். கூடையில் சேர்ப்பதற்கு அல்லது லேபிள்களை அச்சிடுவதற்கு முன் சரிபார்க்கவும்.",
+    "other": "%d நபர்கள் இந்தப் பட்டியலில் செயலற்ற குடும்பத்தைச் சேர்ந்தவர்கள். கூடையில் சேர்ப்பதற்கு அல்லது லேபிள்களை அச்சிடுவதற்கு முன் சரிபார்க்கவும்."
+  },
+  "Only Below Threshold": "வரம்பிற்கு கீழே மட்டும்"
 }

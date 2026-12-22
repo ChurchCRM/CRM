@@ -8116,5 +8116,10 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "आपके नए ChurchCRM में स्वागत है। आप सबसे पहले क्या करना चाहेंगे?",
   "Work through the steps below. You can change anything later.": "नीचे के चरणों को पूरा करें। आप बाद में कुछ भी बदल सकते हैं।",
   "Your church data is here": "आपके चर्च का डेटा यहाँ है",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "आपके चर्च का नाम, पता और संपर्क विवरण रिपोर्टों, दान विवरणों और ईमेल पर छपता है।"
+  "Your church name, address and contact details print on reports, giving statements and emails.": "आपके चर्च का नाम, पता और संपर्क विवरण रिपोर्टों, दान विवरणों और ईमेल पर छपता है।",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d व्यक्ति इस सूची में एक निष्क्रिय परिवार से संबंधित है। कार्ट में जोड़ने या लेबल प्रिंट करने से पहले जांचें।",
+    "other": "%d व्यक्ति इस सूची में एक निष्क्रिय परिवार से संबंधित हैं। कार्ट में जोड़ने या लेबल प्रिंट करने से पहले जांचें।"
+  },
+  "Only Below Threshold": "केवल सीमा से नीचे"
 }

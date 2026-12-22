@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "新しいChurchCRMへようこそ。まず何をしたいですか？",
   "Work through the steps below. You can change anything later.": "以下の手順を進めてください。後で何でも変更できます。",
   "Your church data is here": "教会のデータはここにあります",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "教会の名前、住所、連絡先は、レポート、献金明細、メールに印刷されます。"
+  "Your church name, address and contact details print on reports, giving statements and emails.": "教会の名前、住所、連絡先は、レポート、献金明細、メールに印刷されます。",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "このリストの %d 人は無効な家族に属しています。カートに追加したりラベルを印刷したりする前に確認してください。"
+  },
+  "Only Below Threshold": "しきい値未満のみ"
 }

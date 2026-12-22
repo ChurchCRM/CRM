@@ -8116,5 +8116,10 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Mirë se vini në ChurchCRM tuaj të ri. Çfarë dëshironi të bëni së pari?",
   "Work through the steps below. You can change anything later.": "Punoni me hapat më poshtë. Mund të ndryshoni çdo gjë më vonë.",
   "Your church data is here": "Të dhënat e kishës suaj janë këtu",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Emri, adresa dhe detajet e kontaktit të kishës suaj printohen në raporte, pasqyra dhurimesh dhe email-e."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Emri, adresa dhe detajet e kontaktit të kishës suaj printohen në raporte, pasqyra dhurimesh dhe email-e.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d person në këtë listë i përket një familjeje joaktive. Kontrolloni përpara se ta shtoni në shportë ose të printoni etiketa.",
+    "other": "%d persona në këtë listë i përkasin një familjeje joaktive. Kontrolloni përpara se t'i shtoni në shportë ose të printoni etiketa."
+  },
+  "Only Below Threshold": "Vetëm nën prag"
 }

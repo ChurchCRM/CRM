@@ -8206,5 +8206,12 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Добро пожаловать в ваш новый ChurchCRM. Что бы вы хотели сделать сначала?",
   "Work through the steps below. You can change anything later.": "Пройдите шаги ниже. Всё можно изменить позже.",
   "Your church data is here": "Данные вашей церкви здесь",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Название, адрес и контактные данные вашей церкви печатаются в отчётах, выписках пожертвований и электронных письмах."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Название, адрес и контактные данные вашей церкви печатаются в отчётах, выписках пожертвований и электронных письмах.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d человек в этом списке принадлежит к неактивной семье. Проверьте перед добавлением в корзину или печатью этикеток.",
+    "few": "%d человека в этом списке принадлежат к неактивной семье. Проверьте перед добавлением в корзину или печатью этикеток.",
+    "many": "%d человек в этом списке принадлежат к неактивной семье. Проверьте перед добавлением в корзину или печатью этикеток.",
+    "other": "%d человек в этом списке принадлежат к неактивной семье. Проверьте перед добавлением в корзину или печатью этикеток."
+  },
+  "Only Below Threshold": "Только ниже порога"
 }

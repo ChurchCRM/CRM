@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "歡迎來到您的新 ChurchCRM。您想先做什麼？",
   "Work through the steps below. You can change anything later.": "完成下面的步驟。您以後可以更改任何內容。",
   "Your church data is here": "您的教會資料在這裡",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "您的教會名稱、地址和聯絡方式會列印在報告、奉獻報表和電子郵件上。"
+  "Your church name, address and contact details print on reports, giving statements and emails.": "您的教會名稱、地址和聯絡方式會列印在報告、奉獻報表和電子郵件上。",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "此清單中有 %d 人屬於已停用的家庭。在加入購物車或列印標籤之前請檢查。"
+  },
+  "Only Below Threshold": "僅低於門檻"
 }

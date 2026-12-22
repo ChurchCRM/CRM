@@ -8206,5 +8206,12 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Vitajte vo svojom novom ChurchCRM. Čo by ste chceli urobiť najprv?",
   "Work through the steps below. You can change anything later.": "Prejdite kroky nižšie. Všetko môžete neskôr zmeniť.",
   "Your church data is here": "Údaje vašej cirkvi sú tu",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Názov, adresa a kontaktné údaje vašej cirkvi sa tlačia na správy, výpisy darov a e-maily."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Názov, adresa a kontaktné údaje vašej cirkvi sa tlačia na správy, výpisy darov a e-maily.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d osoba v tomto zozname patrí do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov.",
+    "few": "%d osoby v tomto zozname patria do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov.",
+    "many": "%d osôb v tomto zozname patrí do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov.",
+    "other": "%d osôb v tomto zozname patrí do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov."
+  },
+  "Only Below Threshold": "Len pod prahom"
 }

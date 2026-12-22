@@ -8116,5 +8116,10 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Velkommen til ditt nye ChurchCRM. Hva vil du gjøre først?",
   "Work through the steps below. You can change anything later.": "Gå gjennom trinnene nedenfor. Du kan endre alt senere.",
   "Your church data is here": "Kirkens data er her",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Kirkens navn, adresse og kontaktopplysninger skrives ut på rapporter, gaveutskrifter og e-poster."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Kirkens navn, adresse og kontaktopplysninger skrives ut på rapporter, gaveutskrifter og e-poster.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d person på denne listen tilhører en inaktiv familie. Sjekk før du legger til i handlekurven eller skriver ut etiketter.",
+    "other": "%d personer på denne listen tilhører en inaktiv familie. Sjekk før du legger til i handlekurven eller skriver ut etiketter."
+  },
+  "Only Below Threshold": "Kun under terskelen"
 }

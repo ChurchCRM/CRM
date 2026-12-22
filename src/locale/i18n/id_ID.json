@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Selamat datang di ChurchCRM baru Anda. Apa yang ingin Anda lakukan pertama kali?",
   "Work through the steps below. You can change anything later.": "Kerjakan langkah-langkah di bawah ini. Anda dapat mengubah apa pun nanti.",
   "Your church data is here": "Data gereja Anda ada di sini",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Nama, alamat, dan detail kontak gereja Anda tercetak pada laporan, pernyataan pemberian, dan email."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Nama, alamat, dan detail kontak gereja Anda tercetak pada laporan, pernyataan pemberian, dan email.",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "%d orang dalam daftar ini termasuk dalam keluarga tidak aktif. Periksa sebelum menambahkan ke keranjang atau mencetak label."
+  },
+  "Only Below Threshold": "Hanya di bawah ambang batas"
 }
