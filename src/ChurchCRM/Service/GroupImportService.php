@@ -30,6 +30,12 @@ final class GroupImportService
         foreach (GroupQuery::create()->find($connection) as $group) {
             $this->existing[self::key($group->getName())][] = $group;
         }
+        VolunteerClassLinkService::beginTeacherRoleCache();
+    }
+
+    public function __destruct()
+    {
+        VolunteerClassLinkService::endTeacherRoleCache();
     }
 
     public static function groupTypes(): array

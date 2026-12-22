@@ -36,6 +36,7 @@ foreach ($hooks as $label => $hook) {
     Assert::same([], $memo->getValue(), $label . ' clears the request memo');
 }
 
+VolunteerClassLinkService::beginTeacherRoleCache();
 $teacherMemo->setValue(null, [77 => 3, 78 => null]);
 Assert::same(3, VolunteerClassLinkService::teacherRoleId((new Group())->setRoleListId(77)), 'Remembered Teacher role');
 Assert::null(VolunteerClassLinkService::teacherRoleId((new Group())->setRoleListId(78)), 'Remembered missing Teacher role');
@@ -62,3 +63,6 @@ Assert::same([79 => 7], $teacherMemo->getValue(), 'Deleting a moved list option 
 $teacherMemo->setValue(null, []);
 VolunteerClassLinkService::forgetTeacherRoles();
 Assert::same([], $teacherMemo->getValue(), 'Forgetting all lists clears the Teacher role memo');
+
+VolunteerClassLinkService::endTeacherRoleCache();
+Assert::same([], $teacherMemo->getValue(), 'Ending the import scope clears the Teacher role memo');
