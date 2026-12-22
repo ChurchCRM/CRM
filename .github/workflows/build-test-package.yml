@@ -175,7 +175,7 @@ jobs:
       if: always()
       uses: ./.github/actions/upload-artifact
       with:
-        name: php-tests-${{ github.run_id }}
+        name: php-tests-mariadb-${{ github.run_id }}
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
 
