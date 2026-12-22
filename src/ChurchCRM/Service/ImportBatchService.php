@@ -38,6 +38,7 @@ use Propel\Runtime\Propel;
 final class ImportBatchService
 {
     public const MAX_REPORT_BYTES = 60000;
+    public const MAX_MEDIUMTEXT_REPORT_BYTES = 8 * 1024 * 1024;
 
     public static function start(string $filename, ConnectionInterface $connection): int
     {
@@ -67,17 +68,42 @@ final class ImportBatchService
                 $report[$section] = array_filter($report[$section]);
             }
         }
+        $encodedReport = null;
+        if ($report !== []) {
+            $maxBytes = isset($report['skippedRows'])
+                ? self::reportMaxBytes($connection)
+                : self::MAX_REPORT_BYTES;
+            $encodedReport = self::encodeReport($report, $maxBytes);
+        }
         ImportBatchQuery::create()->findPk($id, $connection)
             ->setRecordCounts(json_encode($counts, JSON_THROW_ON_ERROR))
-            ->setReport($report === [] ? null : self::encodeReport($report))
+            ->setReport($encodedReport)
             ->save($connection);
     }
 
+    private static function reportMaxBytes(ConnectionInterface $connection): int
+    {
+        try {
+            $stmt = $connection->prepare(
+                "SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'import_batch' AND COLUMN_NAME = 'report'"
+            );
+            $stmt->execute();
+            $type = strtolower((string) $stmt->fetchColumn());
+            if ($type === 'mediumtext' || $type === 'longtext') {
+                return self::MAX_MEDIUMTEXT_REPORT_BYTES;
+            }
+        } catch (\Throwable) {
+            // Fall back to TEXT-safe limit if metadata is unavailable.
+        }
+
+        return self::MAX_REPORT_BYTES;
+    }
 
     /**
      * Encode the batch report JSON while keeping the payload within the
-     * import_batch.report TEXT column capacity (65,535 bytes). Trims stored
-     * unusedValues entries if needed without changing unusedValuesTotal.
+     * import_batch.report column capacity. Drops the optional skippedRows CSV
+     * payload first if needed so an oversized recovery artifact never rolls back
+     * a valid import, then trims unusedValues entries without changing unusedValuesTotal.
      *
      * @param array<string, mixed> $report
      */
@@ -85,9 +111,20 @@ final class ImportBatchService
     {
         $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE;
         $encoded = json_encode($report, $flags);
+        if (strlen($encoded) <= $maxBytes) {
+            return $encoded;
+        }
+
+        if (isset($report['skippedRows'])) {
+            unset($report['skippedRows']);
+            $encoded = json_encode($report, $flags);
+            if (strlen($encoded) <= $maxBytes) {
+                return $encoded;
+            }
+        }
+
         if (
-            strlen($encoded) <= $maxBytes
-            || !isset($report['unusedValues'])
+            !isset($report['unusedValues'])
             || !is_array($report['unusedValues'])
             || $report['unusedValues'] === []
         ) {
@@ -238,11 +275,21 @@ final class ImportBatchService
             return null;
         }
         $header = [];
+        $seenHeaders = [];
         foreach ($stored['header'] as $column) {
             if (!is_scalar($column)) {
                 return null;
             }
-            $header[] = CsvExporter::escapeFormulaInjection((string) $column);
+            $escaped = CsvExporter::escapeFormulaInjection((string) $column);
+            if (isset($seenHeaders[$escaped])) {
+                $suffix = 2;
+                while (isset($seenHeaders[$escaped . ' (' . $suffix . ')'])) {
+                    ++$suffix;
+                }
+                $escaped .= ' (' . $suffix . ')';
+            }
+            $seenHeaders[$escaped] = true;
+            $header[] = $escaped;
         }
         if ($header === []) {
             return null;

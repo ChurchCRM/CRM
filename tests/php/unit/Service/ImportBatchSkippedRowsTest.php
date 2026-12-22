@@ -78,3 +78,28 @@ try {
 } finally {
     unlink($path);
 }
+
+// Formula neutralization must not turn distinct input headings into duplicate CSV headers.
+$colliding = ImportBatchService::skippedCsv([
+    'skippedRows' => [
+        'header' => ['=Note', "\t=Note", 'Email'],
+        'rows' => [2 => ['first', 'second', 'a@example.com']],
+    ],
+]);
+$collidingReader = Reader::fromString($colliding);
+$collidingReader->setHeaderOffset(0);
+$collidingReader->setEscape('');
+Assert::same(["\t=Note", "\t=Note (2)", 'Email'], $collidingReader->getHeader());
+
+// Oversized skippedRows payloads are dropped so the batch report never exceeds column capacity.
+$oversized = [
+    'rows' => 10,
+    'skipped' => ['noName' => [2, 3]],
+    'skippedRows' => [
+        'header' => ['Note'],
+        'rows' => [2 => [str_repeat('x', 2000)]],
+    ],
+];
+$bounded = json_decode(ImportBatchService::encodeReport($oversized, 500), true, flags: JSON_THROW_ON_ERROR);
+Assert::false(isset($bounded['skippedRows']));
+Assert::same([2, 3], $bounded['skipped']['noName']);

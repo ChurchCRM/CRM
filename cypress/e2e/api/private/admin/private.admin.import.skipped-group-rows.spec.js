@@ -44,18 +44,24 @@ describe("Download skipped group rows without offering a second person", () => {
         });
     }
 
-    after(() => {
+    afterEach(() => {
         cy.then(() => {
             if (ministryId) {
-                cy.makePrivateAdminAPICall("POST", `${ministries}/${ministryId}`, { active: false }, 200);
-                cy.makePrivateAdminAPICall("DELETE", `${ministries}/${ministryId}`, null, 200);
+                const id = ministryId;
+                ministryId = null;
+                cy.makePrivateAdminAPICall("POST", `${ministries}/${id}`, { active: false }, 200);
+                cy.makePrivateAdminAPICall("DELETE", `${ministries}/${id}`, null, 200);
             }
             if (classId) {
-                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${classId}`, null, 200);
+                const id = classId;
+                classId = null;
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${id}`, null, 200);
             }
         });
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${surname}`, null, 200).then(({ body }) => {
-            cy.cleanupPeople(body.map(({ objid }) => objid));
+            if (body.length > 0) {
+                cy.cleanupPeople(body.map(({ objid }) => objid));
+            }
         });
     });
 
@@ -113,8 +119,8 @@ describe("Download skipped group rows without offering a second person", () => {
                             expect(csv.replace(/\r\n/g, "\n")).to.eq([
                                 "Group,Person,GroupRole",
                                 `,${externalId},`,
-                                `${linked},${teacherExternalId},Teacher`,
-                                `${linked},nobody-${surname},Student`,
+                                `"${linked}",${teacherExternalId},Teacher`,
+                                `"${linked}",nobody-${surname},Student`,
                                 "",
                             ].join("\n"));
                         });
@@ -137,7 +143,7 @@ describe("Download skipped group rows without offering a second person", () => {
                                 expect(imported.blockedTeachers.map(({ line }) => line)).to.deep.eq([3]);
                                 cy.request(`/admin/import/batches/${imported.batchId}/skipped.csv`).its("body").should((csv) => {
                                     expect(csv.replace(/\r\n/g, "\n")).to.eq(
-                                        `FirstName,LastName,Email,Group,GroupRole\n,${surname},missing-${surname}@example.com,${linked},Student\n`,
+                                        `FirstName,LastName,Email,Group,GroupRole\n,${surname},missing-${surname}@example.com,"${linked}",Student\n`,
                                     );
                                     expect(csv).to.not.include("tess-");
                                     expect(csv).to.not.include("sam-");
