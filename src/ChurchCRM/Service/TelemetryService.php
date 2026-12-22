@@ -187,6 +187,15 @@ class TelemetryService
         }
     }
 
+    private static function baseLevel(): string
+    {
+        try {
+            return self::getLevel();
+        } catch (\Throwable) {
+            return self::LEVEL_DEFAULT;
+        }
+    }
+
     public static function getLevel(): string
     {
         return SystemConfig::getValue('sTelemetryLevel') === self::LEVEL_FULL
@@ -1120,13 +1129,15 @@ class TelemetryService
         return $properties;
     }
 
-    public static function heartbeatProperties(string $version): array
+    public static function heartbeatProperties(string $version, ?\DateTimeImmutable $now = null): array
     {
         $properties = self::lifecycleProperties($version);
-        $properties['telemetry_level'] = self::getLevel();
         $bucket = self::activeUsersBucket();
         if ($bucket !== null) {
             $properties['active_users_bucket'] = $bucket;
+        }
+        if (($now ?? new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('N') === '1') {
+            $properties += self::pluginProperties();
         }
 
         return $properties;
@@ -1162,7 +1173,7 @@ class TelemetryService
 
     private static function pluginProperties(): array
     {
-        if (!isset($_SESSION) || !SystemURLs::getDocumentRoot()) {
+        if (!SystemConfig::isInitialized() || !SystemURLs::getDocumentRoot()) {
             return [];
         }
 
@@ -1233,6 +1244,7 @@ class TelemetryService
             'memory_limit_mb' => SystemService::getMemoryLimitMb(),
             'os_family'   => explode(' ', (string) php_uname('s'), 2)[0],
             'install_path_type' => empty(SystemURLs::getRootPath()) ? 'root' : 'subdirectory',
+            'telemetry_level' => self::baseLevel(),
         ];
 
         $churchCountry = self::churchCountry();
