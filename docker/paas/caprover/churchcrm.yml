@@ -1,7 +1,7 @@
 captainVersion: 4
 services:
   $$cap_appname-db:
-    image: mariadb:11.4.5
+    image: mariadb:11.4
     environment:
       MARIADB_DATABASE: churchcrm
       MARIADB_USER: churchcrm
