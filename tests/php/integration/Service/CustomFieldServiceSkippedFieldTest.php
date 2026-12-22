@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\model\ChurchCRM\FamilyCustomMaster;
+use ChurchCRM\Service\CustomFieldDefinitionService;
 use ChurchCRM\Service\CustomFieldService;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
@@ -149,6 +150,32 @@ try {
         static fn () => $service->refuseDirectoryPresetSaveWhenFieldsSkipped(),
         InvalidArgumentException::class,
     );
+
+    // Repair: the family definition 'L1' has no physical column; the field is restored empty.
+    $definitions = new CustomFieldDefinitionService();
+    $legacy = $definitions->find('family', 'L1');
+    $repaired = $definitions->repair($legacy);
+    Assert::same(['column' => 'c2', 'carriedOver' => false], $repaired);
+    Assert::null($definitions->find('family', 'L1'));
+    Assert::same('Legacy Field', $definitions->find('family', 'c2')?->getName());
+    Assert::same(['c1', 'c2'], array_slice($db->query('SHOW COLUMNS FROM `family_custom`')->fetchAll(PDO::FETCH_COLUMN), 1));
+    Assert::same([], (new CustomFieldService())->skippedFamilyFields());
+    Assert::exception(
+        static fn () => $definitions->repair($definitions->find('family', 'c2')),
+        InvalidArgumentException::class,
+        'a healthy field is not repaired',
+    );
+
+    // Repair: the person definition has a physical old column whose values survive.
+    $db->exec("DELETE FROM `person_custom_master` WHERE `custom_Field` = ''");
+    $db->exec("INSERT INTO `person_custom_master` (`custom_Order`, `custom_Field`, `custom_Name`, `custom_FieldSec`, `type_ID`) VALUES (2, 'legacy', 'Old Note', 1, 3)");
+    $db->exec('ALTER TABLE `person_custom` ADD COLUMN `legacy` varchar(50) DEFAULT NULL');
+    $db->exec("UPDATE `person_custom` SET `legacy` = 'kept-value' WHERE `per_ID` = 1");
+    $repaired = $definitions->repair($definitions->find('person', 'legacy'));
+    Assert::same(['column' => 'c2', 'carriedOver' => true], $repaired);
+    Assert::same('kept-value', $db->query('SELECT `c2` FROM `person_custom` WHERE `per_ID` = 1')->fetchColumn());
+    Assert::same('B-7', $db->query('SELECT `c1` FROM `person_custom` WHERE `per_ID` = 1')->fetchColumn(), 'the healthy field keeps its values');
+    Assert::same('Old Note', $definitions->find('person', 'c2')?->getName());
 } finally {
     Propel::getServiceContainer()->closeConnections();
     foreach ($schemas as $schema) {
