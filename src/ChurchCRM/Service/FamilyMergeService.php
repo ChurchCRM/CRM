@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FamilyRelationshipQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
@@ -36,7 +37,7 @@ use Propel\Runtime\Propel;
  * email move log) re-points to the winner inside one transaction. The duplicate family is then
  * removed only when nothing points at it any more; otherwise the merge rolls back and both
  * families are untouched. The merge is one-way; a note on the winner records who merged which
- * family and what moved.
+ * family and what moved. A family detail either family hid from the directories stays hidden.
  *
  * The member people themselves are never merged: two records of the same human stay two
  * records in the winner, for the person merge to combine.
@@ -242,8 +243,9 @@ final class FamilyMergeService
 
             $this->mergeProfile($winner, $duplicate, $taken, $actorId, $con);
             $this->moveProperties($winnerId, $duplicateId, $taken, $con);
-            $this->moveMembers($winnerId, $duplicateId, $actorId, $con);
+            $this->moveMembers($winner, $duplicateId, $actorId, $con);
             $this->moveHistory($winnerId, $duplicateId, $actorId, $con);
+            $this->moveRelationships($winnerId, $duplicateId, $con);
             $this->applyPortalGrants($winnerId, $duplicateId, $plan, $taken, $con);
 
             $this->writeAuditNote($winner, $duplicate, $plan, $taken, $actorId, $con);
@@ -549,6 +551,14 @@ final class FamilyMergeService
                 $winner->setByName($column, $duplicate->getByName($column));
             }
         }
+        // A family detail either head of household hid from the directories stays hidden: the most
+        // private choice wins, whichever family's address or home phone is kept.
+        if ($duplicate->getDirectoryHideAddress($con)) {
+            $winner->setDirectoryHideAddress(true);
+        }
+        if ($duplicate->getDirectoryHideHomePhone($con)) {
+            $winner->setDirectoryHideHomePhone(true);
+        }
         $winner->setDateLastEdited(new \DateTimeImmutable())->setEditedBy($actorId);
         $winner->saveWithoutUpdateNote($con);
 
@@ -588,9 +598,16 @@ final class FamilyMergeService
      *
      * A person holds exactly one family (per_fam_ID), so re-keying each member row leaves every
      * person of either family with one membership, in the winner. Family roles stay as they are.
+     * A member's copy of the duplicate's hidden home phone or address that the winner does not hold
+     * would count as the member's own there, so it gets the member's own hide first.
      */
-    private function moveMembers(int $winnerId, int $duplicateId, int $actorId, ConnectionInterface $con): void
+    private function moveMembers(Family $winner, int $duplicateId, int $actorId, ConnectionInterface $con): void
     {
+        $winnerId = (int) $winner->getId();
+        $duplicateRow = DirectoryListingService::storedFamilyRow($duplicateId, $con);
+        if ($duplicateRow !== null) {
+            DirectoryListingService::keepMemberCopiesHidden($duplicateId, $duplicateRow, DirectoryListingService::contactRow($winner), $con);
+        }
         PersonQuery::create()->filterByFamId($duplicateId)->update([
             'FamId' => $winnerId,
             'DateLastEdited' => (new \DateTimeImmutable())->format('Y-m-d H:i:s'),
@@ -613,6 +630,57 @@ final class FamilyMergeService
         // eml_fam_ID cascades on delete: re-pointing keeps the history.
         EmailLogQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
         FamilyEmailMoveQuery::create()->filterByFamilyId($duplicateId)->update(['FamilyId' => $winnerId], $con);
+    }
+
+    /**
+     * Re-point related-family links from the duplicate onto the winner before
+     * ON DELETE CASCADE removes the duplicate family row.
+     */
+    private function moveRelationships(int $winnerId, int $duplicateId, ConnectionInterface $con): void
+    {
+        $rows = FamilyRelationshipQuery::create()
+            ->filterByFamilyId($duplicateId)
+            ->_or()
+            ->filterByRelatedFamilyId($duplicateId)
+            ->find($con);
+
+        foreach ($rows as $row) {
+            $famId = (int) $row->getFamilyId();
+            $relId = (int) $row->getRelatedFamilyId();
+            $type = (string) $row->getType();
+
+            if ($famId === $duplicateId) {
+                $otherId = $relId;
+                $typeFromDuplicate = $type;
+            } else {
+                $otherId = $famId;
+                $typeFromDuplicate = FamilyRelationshipService::reverseType($type);
+            }
+
+            if ($otherId === $winnerId) {
+                $row->delete($con);
+                continue;
+            }
+
+            [$firstId, $secondId, $storedType] = $winnerId < $otherId
+                ? [$winnerId, $otherId, $typeFromDuplicate]
+                : [$otherId, $winnerId, FamilyRelationshipService::reverseType($typeFromDuplicate)];
+
+            $alreadyExists = FamilyRelationshipQuery::create()
+                ->filterByFamilyId($firstId)
+                ->filterByRelatedFamilyId($secondId)
+                ->exists($con);
+
+            if ($alreadyExists) {
+                $row->delete($con);
+                continue;
+            }
+
+            $row->setFamilyId($firstId);
+            $row->setRelatedFamilyId($secondId);
+            $row->setType($storedType);
+            $row->save($con);
+        }
     }
 
     /**
@@ -640,6 +708,9 @@ final class FamilyMergeService
         }
         if (PortalGrantQuery::create()->filterByScopeType(Scope::FAMILY)->filterByScopeId($duplicateId)->exists($con)) {
             $left[] = gettext('Portal permissions');
+        }
+        if (FamilyRelationshipQuery::create()->filterByFamilyId($duplicateId)->_or()->filterByRelatedFamilyId($duplicateId)->exists($con)) {
+            $left[] = gettext('Related Families');
         }
         if ($left !== []) {
             throw new FamilyMergeBlockedException(sprintf(gettext('The merge stopped because records still point at the duplicate family: %s. Nothing was changed.'), implode(', ', $left)));

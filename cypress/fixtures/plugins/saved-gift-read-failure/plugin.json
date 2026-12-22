@@ -1,0 +1,15 @@
+{
+  "id": "saved-gift-read-failure",
+  "name": "Saved Gift Read Failure",
+  "description": "Cypress fixture plugin: once armed, cuts the database connection when the next new gift row is announced, after its save has committed.",
+  "version": "1.0.0",
+  "author": "ChurchCRM Team",
+  "type": "community",
+  "minimumCRMVersion": "7.0.0",
+  "mainClass": "ChurchCRM\\Plugins\\SavedGiftReadFailure\\SavedGiftReadFailurePlugin",
+  "dependencies": [],
+  "routesFile": "routes/routes.php",
+  "settings": [],
+  "menuItems": [],
+  "hooks": ["donation.received"]
+}

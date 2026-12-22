@@ -3,7 +3,36 @@ import { absoluteUrl, stripBasePath } from "../../support/urls";
 describe("Admin import batches", () => {
     const batchPage = "/admin/import/batches";
     const pack = "src/admin/demo/import-pack";
-    const batchRow = (file) => cy.contains("#importBatches tbody th", file).closest("tr");
+    const refusedPrefix = "Other records still use data from this import. Remove the dependent import batches or reassign those records first. Still in use: ";
+    let blockerFamilyId;
+    let blockerPledgeKey;
+    let blockerFundraiserId;
+
+    after(() => {
+        if (blockerFundraiserId) {
+            cy.makePrivateAdminAPICall("DELETE", `/api/fundraisers/${blockerFundraiserId}`, null, [200, 404]);
+        }
+        if (blockerPledgeKey) {
+            cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(blockerPledgeKey)}`, null, [200, 404]);
+        }
+        if (blockerFamilyId) {
+            cy.cleanupFamilies([blockerFamilyId]);
+        }
+    });
+
+    // Other import specs leave batches with the same file names, so only rows created after rememberBatches() count.
+    let earlierBatches = [];
+    const batchIds = (html) =>
+        Cypress.$(html).find("#importBatches tbody tr[data-batch-id]").map((_, row) => row.dataset.batchId).get();
+    const rememberBatches = () =>
+        cy.request(batchPage).then(({ body }) => {
+            earlierBatches = batchIds(body);
+        });
+    const batchRow = (file) =>
+        cy
+            .get("#importBatches tbody tr[data-batch-id]")
+            .filter((_, row) => !earlierBatches.includes(row.dataset.batchId) && row.querySelector("th").textContent.trim() === file)
+            .should("have.length", 1);
     const verifiedCount = (kind, column) =>
         cy.get(`#importBatchCounts tr[data-kind="${kind}"] [data-count="${column}"]`).invoke("text");
 
@@ -35,7 +64,7 @@ describe("Admin import batches", () => {
         cy.visit("/admin/import/finance");
         cy.get(`input[name="mode"][value="${mode}"]`).check();
         submitFinance();
-        cy.get("#finance-import-file").selectFile(`${pack}/${file}`, { force: true });
+        cy.get("#finance-import-file").selectFile(typeof file === "string" ? `${pack}/${file}` : file, { force: true });
         submitFinance();
         submitFinance();
         cy.get("#finance-family-counts").should("contain.text", "0 to review");
@@ -78,20 +107,31 @@ describe("Admin import batches", () => {
     }
 
     function removeBatch(file, kind) {
-        batchRow(file).find(`[data-kind="${kind}"]`).invoke("text").then((count) => {
-            expect(Number(count)).to.be.greaterThan(0);
-            batchRow(file).contains("Check Import").click();
-            verifiedCount(kind, "landed").should("eq", count);
+        batchRow(file).invoke("attr", "data-batch-id").then((batchId) => {
+            batchRow(file).find(`[data-kind="${kind}"]`).invoke("text").then((count) => {
+                expect(Number(count)).to.be.greaterThan(0);
+                batchRow(file).contains("Check Import").click();
+                verifiedCount(kind, "landed").should("eq", count);
+                cy.get(`#importBatchCounts tr[data-kind="${kind}"] th`).invoke("text").then((label) => {
+                    cy.contains("button", "Remove Import Batch").click();
+                    cy.get(".bootbox-confirm").should("contain", file).and("contain", `${label.trim()}: ${count}`).find(".bootbox-cancel").click();
+                    cy.get(".bootbox-confirm").should("not.exist");
+                    cy.location("pathname").should("match", new RegExp(`/admin/import/batches/${batchId}$`));
+                    verifiedCount(kind, "landed").should("eq", count);
+                });
+            });
+            cy.contains("button", "Remove Import Batch").click();
+            cy.get(".bootbox-confirm .bootbox-accept").click();
+            cy.location("pathname", { timeout: 120000 }).should("match", /\/admin\/import\/batches$/);
+            cy.contains('[role="alert"]', "Import batch removed.").should("be.visible");
+            cy.get(`#importBatches tbody tr[data-batch-id="${batchId}"]`).should("not.exist");
         });
-        cy.contains("button", "Remove Import Batch").click();
-        cy.location("pathname", { timeout: 120000 }).should("match", /\/admin\/import\/batches$/);
-        cy.contains('[role="alert"]', "Import batch removed.").should("be.visible");
-        cy.contains("#importBatches tbody th", file).should("not.exist");
     }
 
     it("returns to the original people, families, groups and funds after importing and removing the demo pack", () => {
         let importedRoleListId;
         cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        rememberBatches();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("uploadPeople");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("previewPeople");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("importPeople");
@@ -114,7 +154,11 @@ describe("Admin import batches", () => {
         cy.get("#summary-families").invoke("text").as("importedFamilies", { type: "static" });
         cy.get("#summary-check-import").click();
         cy.get("#importBatchRows").should("contain.text", "247");
-        cy.get("#importBatchMatches").should("be.visible");
+        // The demo pack has 5 "Visitor" classifications the import cannot use,
+        // so Check Import lists them instead of reporting a clean run (#13187).
+        cy.get("#importBatchMatches").should("not.exist");
+        cy.get("#importBatchUnusedNotice").should("contain.text", "could not use 5 values");
+        cy.get("#importBatchUnusedValues tbody tr").should("have.length", 5);
         expectLanded("people", 247);
         cy.get("@importedFamilies").then((families) => expectLanded("families", Number(families)));
         cy.get("@beforePeople").then((before) => {
@@ -157,7 +201,8 @@ describe("Admin import batches", () => {
 
         batchRow("people.csv").contains("Check Import").click();
         cy.contains("button", "Remove Import Batch").click();
-        cy.contains('[role="alert"]', "Other records still use data from this import.").should("be.visible");
+        cy.get(".bootbox-confirm .bootbox-accept").click();
+        cy.get('[role="alert"]').should("contain.text", `${refusedPrefix}pledges for these families, payments for these families.`);
 
         cy.visit(batchPage);
         removeBatch("pledges.csv", "pledges");
@@ -182,6 +227,138 @@ describe("Admin import batches", () => {
         });
     });
 
+    it("names the fundraiser that uses an imported fund, and removes the batch once the fundraiser is gone", () => {
+        const stamp = Date.now();
+        const fundName = `Batch Fund ${stamp}`;
+        const fileName = `batch-fund-${stamp}.csv`;
+        const title = `Batch Fundraiser ${stamp}`;
+
+        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.intercept("POST", "**/admin/import/finance").as("financeImport");
+        cy.makePrivateAdminAPICall("GET", "/api/family/2", null, 200).then(({ body: family }) => {
+            importFinance({
+                contents: Cypress.Buffer.from(
+                    `"Family Name","Date","Category","Amount"\n"${family.Name}","2024-03-10","${fundName}","40.00"\n`,
+                ),
+                fileName,
+                mimeType: "text/csv",
+            }, "Payment");
+        });
+        cy.request("/api/donation-funds").its("body.funds").then((funds) => {
+            const fund = funds.find((candidate) => candidate.name === fundName);
+            expect(fund, "the imported fund").to.exist;
+            cy.makePrivateAdminAPICall("POST", "/api/fundraisers", { title, date: "2024-03-10", fundId: fund.id }, 201).then(({ body }) => {
+                blockerFundraiserId = body.fundraiser.id;
+            });
+        });
+
+        cy.visit(batchPage);
+        batchRow(fileName).contains("Check Import").click();
+        cy.contains("button", "Remove Import Batch").click();
+        cy.get(".bootbox-confirm .bootbox-accept").click();
+        cy.get('[role="alert"]').should("contain.text", `${refusedPrefix}fundraisers that use these funds (${title}).`);
+
+        cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/api/fundraisers/${blockerFundraiserId}`, null, 200));
+        cy.visit(batchPage);
+        batchRow(fileName).contains("Check Import").click();
+        cy.contains("button", "Remove Import Batch").click();
+        cy.get(".bootbox-confirm .bootbox-accept").click();
+        cy.location("pathname", { timeout: 120000 }).should("match", /\/admin\/import\/batches$/);
+        cy.contains('[role="alert"]', "Import batch removed.").should("be.visible");
+        cy.request("/api/donation-funds").its("body.funds").should((funds) => {
+            expect(funds.map((fund) => fund.name)).not.to.include(fundName);
+        });
+    });
+
+    it("names the pledge that blocks removal and still removes the batch after email was sent", () => {
+        const stamp = Date.now();
+        const lastName = `BatchBlock${stamp}`;
+        const fileName = `batch-blockers-${stamp}.csv`;
+        const address = `batch-block-${stamp}@example.com`;
+        const date = "2024-07-08";
+        let personId;
+        let familyId;
+        let pledgeKey;
+
+        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.visit("/admin/import/people");
+        cy.window().should((win) => {
+            expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
+        });
+        cy.get("#csvFile").selectFile({
+            contents: Cypress.Buffer.from(
+                `FirstName,LastName,Email,FamilyRole,Address1,City,State,Zip,FamilyID\nAda,${lastName},${address},Head of Household,1 Import Lane,Springfield,IL,62701,1\n`,
+            ),
+            fileName,
+            mimeType: "text/csv",
+        }, { force: true });
+        cy.get("#csv-import-form").submit();
+        cy.get("#mapping-card").should("be.visible");
+        cy.get("#execute-import").click();
+        cy.get("#summary-imported").should("have.text", "1");
+
+        cy.request(`/api/persons/search/${lastName}`).then(({ body }) => {
+            expect(body).to.have.length(1);
+            personId = body[0].objid;
+            return cy.request(`/api/person/${personId}`);
+        }).then(({ body }) => {
+            familyId = body.FamId;
+            blockerFamilyId = familyId;
+            expect(body.Email).to.eq(address);
+            expect(familyId).to.be.greaterThan(0);
+
+            cy.sendComposerEmailNow({ personIds: [personId], subject: `Person ${stamp}`, body: "Sent to the imported person" }).then((sent) => {
+                expect(sent.counts).to.include({ queued: 1, skipped: 0 });
+                expect(sent.progress).to.include({ sent: 1, done: true });
+            });
+            cy.sendComposerEmailNow({ familyIds: [familyId], subject: `Family ${stamp}`, body: "Sent to the imported family" }).then((sent) => {
+                expect(sent.counts).to.include({ queued: 1, skipped: 0 });
+                expect(sent.progress).to.include({ sent: 1, done: true });
+            });
+            cy.makePrivateAdminAPICall("GET", `/api/email/log?personId=${personId}&limit=20`, null, 200).then(({ body: log }) => {
+                expect(log.total).to.eq(1);
+                expect(log.rows[0]).to.include({ personId, familyId: null, status: "sent" });
+            });
+            cy.makePrivateAdminAPICall("GET", `/api/email/log?familyId=${familyId}&limit=20`, null, 200).then(({ body: log }) => {
+                const familyMail = log.rows.find((row) => row.familyId === familyId);
+                expect(familyMail, "email history for the imported family").to.include({ personId: null, status: "sent" });
+            });
+            cy.makePrivateAdminAPICall("GET", `/api/fiscalyear?date=${date}`, null, 200).then(({ body: year }) =>
+                cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+                    type: "Pledge",
+                    iMethod: "CASH",
+                    FamilyID: familyId,
+                    Date: date,
+                    FYID: year.fyId,
+                    schedule: "Once",
+                    FundSplit: JSON.stringify([{ FundID: "2", Amount: 25, NonDeductible: 0, Comment: "" }]),
+                }, 200),
+            ).then(({ body: created }) => {
+                pledgeKey = created.groupKey;
+                blockerPledgeKey = pledgeKey;
+                expect(pledgeKey, "pledge group key").to.be.a("string").and.not.be.empty;
+
+                cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+                cy.visit(batchPage);
+                batchRow(fileName).contains("Check Import").click();
+                cy.contains("button", "Remove Import Batch").click();
+                cy.get(".bootbox-confirm .bootbox-accept").click();
+                cy.get('[role="alert"]').should("contain.text", `${refusedPrefix}pledges for these families.`);
+                cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(pledgeKey)}`, null, 200);
+                cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+                cy.visit(batchPage);
+                batchRow(fileName).contains("Check Import").click();
+                cy.contains("button", "Remove Import Batch").click();
+                cy.get(".bootbox-confirm .bootbox-accept").click();
+                cy.location("pathname", { timeout: 120000 }).should("match", /\/admin\/import\/batches$/);
+                cy.contains('[role="alert"]', "Import batch removed.").should("be.visible");
+                cy.contains("#importBatches tbody th", fileName).should("not.exist");
+                cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 404);
+                cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}`, null, 404);
+            });
+        });
+    });
+
     describe("Roster batch in an existing group", () => {
         const groupName = `Roster cleanup ${Date.now()}`;
         const memberId = 2;
@@ -196,6 +373,7 @@ describe("Admin import batches", () => {
 
         it("clears imported member values and references while keeping the group and its existing member", () => {
             cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            rememberBatches();
             cy.intercept("POST", "**/admin/api/import/roster/upload").as("uploadRoster");
             cy.intercept("POST", "**/admin/api/import/roster/preview").as("previewRoster");
             cy.intercept("POST", "**/admin/api/import/roster/execute").as("importRoster");

@@ -50,28 +50,42 @@ function driverError(err: any) {
 const FAMILY_ID_TOKEN = 'FAMILY_ID';
 
 /**
- * True when another transaction is waiting on a family_fam row lock.
- * The request under test is the only such waiter on this stack.
+ * True when a statement that locks the given family_fam row is running on
+ * another connection. While this connection holds that row FOR UPDATE, such
+ * a statement can only be waiting on it.
  */
-async function familyRowLockIsWaitedOn(connection: any): Promise<boolean> {
-  // A prepared statement often leaves trx_query empty, so a lock-table hit
+function locksHeldFamilyRow(queryText: string | null, familyId: number): boolean {
+  const text = queryText || '';
+  const onRow = new RegExp('\\bfamily_fam\\b[\\s\\S]*\\bfam_ID\\s*=\\s*[\'"]?' + familyId + '(?!\\d)', 'i');
+  return onRow.test(text) && /\b(?:FOR\s+UPDATE|FOR\s+SHARE|LOCK\s+IN\s+SHARE\s+MODE)\b/i.test(text);
+}
+
+/**
+ * True when another connection is waiting on the family_fam row this
+ * connection holds. The lock tables need PROCESS, which the app user lacks;
+ * PROCESSLIST still shows the app's own sessions because they use the same
+ * user. This connection's polling query is excluded, so it never counts itself.
+ */
+async function familyRowLockIsWaitedOn(connection: any, familyId: number): Promise<boolean> {
+  // A prepared statement often leaves trx_query empty, so a lock on the row
   // counts too. INNODB_LOCKS is MariaDB; a server without it falls through.
   try {
     const [trx] = await connection.query(
-      "SELECT trx_query AS queryText FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT'",
+      "SELECT trx_query AS queryText FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT' AND trx_mysql_thread_id <> CONNECTION_ID()",
     );
     const waiting = trx as { queryText: string | null }[];
-    if (waiting.some((row) => (row.queryText || '').includes('family_fam'))) {
+    if (waiting.some((row) => locksHeldFamilyRow(row.queryText, familyId))) {
       return true;
     }
     if (waiting.length > 0) {
       const [locks] = await connection.query(
-        `SELECT r.lock_table AS lockTable
-         FROM information_schema.INNODB_TRX t
-         JOIN information_schema.INNODB_LOCKS r ON r.lock_id = t.trx_requested_lock_id
-         WHERE t.trx_state = 'LOCK WAIT'`,
+        "SELECT r.lock_table AS lockTable, r.lock_data AS lockData FROM information_schema.INNODB_TRX t " +
+        "JOIN information_schema.INNODB_LOCKS r ON r.lock_id = t.trx_requested_lock_id " +
+        "WHERE t.trx_state = 'LOCK WAIT' AND t.trx_mysql_thread_id <> CONNECTION_ID()",
       );
-      if ((locks as { lockTable: string | null }[]).some((row) => (row.lockTable || '').includes('family_fam'))) {
+      if ((locks as { lockTable: string | null; lockData: string | null }[]).some(
+        (row) => (row.lockTable || '').includes('family_fam') && String(row.lockData ?? '').trim() === String(familyId),
+      )) {
         return true;
       }
     }
@@ -80,12 +94,71 @@ async function familyRowLockIsWaitedOn(connection: any): Promise<boolean> {
   }
   try {
     const [procs] = await connection.query(
-      "SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE INFO LIKE '%family_fam%' AND INFO LIKE '%FOR UPDATE%'",
+      "SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND COMMAND = 'Query' AND INFO LIKE '%family_fam%'",
     );
-    return (procs as { queryText: string | null }[]).length > 0;
+    return (procs as { queryText: string | null }[]).some((row) => locksHeldFamilyRow(row.queryText, familyId));
   } catch {
     return false;
   }
+}
+
+/**
+ * True when a statement is a buyer number write on this fundraiser: the lock on
+ * its fundraiser_fr row or a paddlenum_pn insert into it. pdo_mysql emulates
+ * prepares, so PROCESSLIST shows the literal values (`fr_ID=8`,
+ * `VALUES (NULL, 8, 5, 3)`), and the fundraiser id keeps another spec's writes on
+ * the shared shard database out of the count.
+ */
+function isPaddleWriteFor(queryText: string | null, fundraiserId: number): boolean {
+  const text = queryText || '';
+  const lock = new RegExp(`\\bfundraiser_fr\\b[\\s\\S]*\\bfr_ID\\s*=\\s*['"]?${fundraiserId}\\b[\\s\\S]*\\b(?:FOR\\s+UPDATE|FOR\\s+SHARE|LOCK\\s+IN\\s+SHARE\\s+MODE)\\b`, 'i');
+  if (lock.test(text)) {
+    return true;
+  }
+  const insert = /\bINSERT\s+INTO\s+`?paddlenum_pn`?\s*\(([^)]*)\)\s*VALUES\s*\(([^)]*)\)/i.exec(text);
+  if (!insert) {
+    return false;
+  }
+  const columns = insert[1].split(',').map((column) => column.replace(/`/g, '').trim().toLowerCase());
+  const values = insert[2].split(',').map((value) => value.replace(/['"]/g, '').trim());
+  return values[columns.indexOf('pn_fr_id')] === String(fundraiserId);
+}
+
+/**
+ * Waits until `count` other sessions are stuck in a buyer number write on the
+ * fundraiser. These statements finish at once unless they wait on a lock, so a
+ * running one is a waiting one. PROCESSLIST shows the app's sessions because
+ * they use the same database user.
+ */
+async function waitForPaddleWriters(connection: any, fundraiserId: number, count: number, finished: () => boolean): Promise<boolean> {
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline && !finished()) {
+    const [rows] = await connection.query(
+      'SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND INFO IS NOT NULL',
+    );
+    const waiting = (rows as { queryText: string }[]).filter((row) => isPaddleWriteFor(row.queryText, fundraiserId));
+    if (waiting.length >= count) {
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return false;
+}
+
+/** Posts a fundraiser form and follows its redirect in the same session, where the flash message shows. */
+async function postFundraiserForm(url: string, apiKey: string, body: Record<string, string>) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'x-api-key': apiKey, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(body).toString(),
+    redirect: 'manual',
+  });
+  const location = response.headers.get('location') || '';
+  const cookie = response.headers.getSetCookie().map((line) => line.split(';')[0]).join('; ');
+  const page = location === ''
+    ? await response.text()
+    : await fetch(new URL(location, url), { headers: { 'x-api-key': apiKey, Cookie: cookie } }).then((next) => next.text());
+  return { status: response.status, location, page };
 }
 
 async function closeDbConnection(connection: any) {
@@ -110,10 +183,41 @@ const SCHEMA_CHANGE = /^\s*(?:CREATE|ALTER|DROP|TRUNCATE|RENAME|GRANT|REVOKE)\b|
 
 let currentSpec: string | null = null;
 
-/** Records which spec is running, so a task knows who called it. */
-export function trackCurrentSpec(on: (event: 'before:spec', handler: (spec: { relative: string }) => void) => void) {
-  on('before:spec', (spec) => {
+/**
+ * Lists the tests that failed and then passed on retry, so test-summary can
+ * show them: the retry keeps the run green, the list keeps the flake visible.
+ * CI only, next to the JUnit reports.
+ */
+export function recordFlakyTests(on: (event: 'after:spec', handler: (spec: { relative: string }, results: any) => void) => void) {
+  on('after:spec', (spec, results) => {
+    const flaky = (results?.tests || [])
+      .filter((test: any) => test.state === 'passed' && (test.attempts || []).some((attempt: any) => attempt.state === 'failed'))
+      .map((test: any) => JSON.stringify({ spec: spec.relative, test: test.title.join(' › ') }));
+    if (!process.env.CI || !flaky.length) {
+      return;
+    }
+    const fs = require('fs');
+    const path = require('path');
+    const dir = path.resolve(__dirname, '../reports');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.appendFileSync(path.join(dir, 'flaky.jsonl'), flaky.join('\n') + '\n');
+  });
+}
+
+/**
+ * Records which spec is running, so a task knows who called it, and ends the
+ * public registration rate-limit window: every spec posts from one address, so
+ * the registrations of earlier specs would otherwise throttle later ones.
+ */
+export function trackCurrentSpec(on: (event: 'before:spec', handler: (spec: { relative: string }) => Promise<void>) => void) {
+  on('before:spec', async (spec) => {
     currentSpec = spec.relative.split('\\').join('/');
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query("DELETE FROM rate_limit_rlm WHERE rlm_Bucket = 'public-register.ip'");
+    } finally {
+      await closeDbConnection(connection);
+    }
   });
 }
 
@@ -260,6 +364,74 @@ export const dbTasks = {
     }
   },
   /**
+   * Holds the index gap the new group keys fall into while every create is sent,
+   * then lets go, so each create has locked that gap before any of them inserts.
+   */
+  async 'pledgeGroup:concurrentCreates'({ groupKeys, url, apiKey, bodies }: { groupKeys: string[]; url: string; apiKey: string; bodies: object[] }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('START TRANSACTION');
+      await connection.query('SELECT plg_plgID FROM pledge_plg WHERE plg_GroupKey IN (?) FOR UPDATE', [groupKeys]);
+      const responses = bodies.map((body) => fetch(url, {
+        method: 'POST',
+        headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).then(async (response) => ({ status: response.status, body: await response.text() })));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await connection.query('COMMIT');
+      return await Promise.all(responses);
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
+   * Holds the fundraiser's row until every buyer number write is waiting on a
+   * lock, then lets go, so the writes contend for the same numbers.
+   */
+  async 'fundraiser:paddleWritesTogether'({ fundraiserId, apiKey, requests }: { fundraiserId: number; apiKey: string; requests: { url: string; body: Record<string, string> }[] }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('START TRANSACTION');
+      await connection.query('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = ? FOR UPDATE', [fundraiserId]);
+      const settled = { count: 0 };
+      const responses = requests.map(({ url, body }) =>
+        postFundraiserForm(url, apiKey, body).finally(() => {
+          settled.count++;
+        }),
+      );
+      const waiting = await waitForPaddleWriters(connection, fundraiserId, requests.length, () => settled.count > 0);
+      await connection.query('COMMIT');
+      const results = await Promise.all(responses);
+      if (!waiting) {
+        throw new Error(`fundraiser:paddleWritesTogether: not every write waited on the fundraiser lock\n${JSON.stringify(results.map(({ status, location }) => ({ status, location })))}`);
+      }
+      return results;
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
+   * Writes a buyer number from a connection that takes no fundraiser lock and
+   * checks no foreign key, holds it uncommitted while the save runs, then commits.
+   */
+  async 'fundraiser:paddleWrittenDuringSave'({ fundraiserId, number, personId, apiKey, request }: { fundraiserId: number; number: number; personId: number; apiKey: string; request: { url: string; body: Record<string, string> } }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('SET SESSION FOREIGN_KEY_CHECKS = 0');
+      await connection.query('START TRANSACTION');
+      await connection.query('INSERT INTO paddlenum_pn (pn_fr_ID, pn_Num, pn_per_ID) VALUES (?, ?, ?)', [fundraiserId, number, personId]);
+      let done = false;
+      const response = postFundraiserForm(request.url, apiKey, request.body).finally(() => {
+        done = true;
+      });
+      const waited = await waitForPaddleWriters(connection, fundraiserId, 1, () => done);
+      await connection.query('COMMIT');
+      return { waited, ...(await response) };
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
    * Inserts a family, holds its row, and deletes that row once the request is
    * waiting on the lock, so the write sees the family disappear under it.
    * `url` and `body` contain the token FAMILY_ID, replaced with the new id.
@@ -289,18 +461,15 @@ export const dbTasks = {
       const deadline = Date.now() + 10000;
       let waited = false;
       while (settled === null && Date.now() < deadline) {
-        if (await familyRowLockIsWaitedOn(connection)) {
+        if (await familyRowLockIsWaitedOn(connection, familyId)) {
           waited = true;
           break;
         }
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
-      // The app user often cannot see another session's query text. A request
-      // still running after this hold is waiting on the only lock we have,
-      // the family row. One that already finished never took it.
-      if (!waited && settled === null) {
-        waited = true;
-      }
+      // Elapsed time proves nothing: a request still running at the deadline
+      // may be slow rather than waiting. Only an observed waiter on this row counts.
+      const pendingAtDeadline = settled === null;
       // Delete before releasing the lock so a request that never reached the
       // family lock cannot commit people or gifts onto this row either.
       await connection.query('DELETE FROM family_fam WHERE fam_ID = ?', [familyId]);
@@ -310,6 +479,7 @@ export const dbTasks = {
         const snippet = result.body.replace(/\s+/g, ' ').slice(0, 200);
         throw new Error(
           `familyRow:deleteWhileRequestWaits: the write did not wait on the family row\n` +
+          (pendingAtDeadline ? '  still running after 10 s with no waiter seen on the row\n' : '  finished without waiting on the row\n') +
           `  url: ${familyUrl}\n` +
           `  familyId: ${familyId}\n` +
           `  status: ${result.status}\n` +
@@ -667,6 +837,19 @@ export const pluginFixtureTasks = {
     fs.rmSync(path.resolve(__dirname, '../fixtures/plugin-registry'), { recursive: true, force: true });
     return null;
   }
+};
+
+/**
+ * The install's telemetry milestone record (src/Include/TelemetryMilestones.php),
+ * so a spec can prove a test install records, and so sends, no milestone.
+ */
+export const telemetryTasks = {
+  'telemetry:milestoneRecord'() {
+    const fs = require('fs');
+    const path = require('path');
+    const file = path.resolve(__dirname, '../../src/Include/TelemetryMilestones.php');
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+  },
 };
 
 export const mailTasks = {

@@ -1,0 +1,37 @@
+name: 'Checkout with retry'
+description: 'actions/checkout with up to 3 attempts and backoff, so a transient runner egress failure does not fail the job.'
+
+runs:
+  using: 'composite'
+  steps:
+    # Hosted-runner egress flakes can kill the fetch on every one of
+    # actions/checkout's own retries inside a single attempt (#13750,
+    # #13581, #13747: "Failed to connect to github.com port 443" plus TLS
+    # termination errors). A fresh attempt after a pause gets a new
+    # connection and usually succeeds. Attempts 1 and 2 are allowed to
+    # fail; attempt 3 is unguarded, so a real checkout failure still
+    # fails the job.
+    - name: Checkout (attempt 1)
+      id: attempt-1
+      continue-on-error: true
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Wait before attempt 2
+      if: ${{ steps.attempt-1.outcome == 'failure' }}
+      shell: bash
+      run: sleep 20
+
+    - name: Checkout (attempt 2)
+      id: attempt-2
+      if: ${{ steps.attempt-1.outcome == 'failure' }}
+      continue-on-error: true
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Wait before attempt 3
+      if: ${{ steps.attempt-1.outcome == 'failure' && steps.attempt-2.outcome == 'failure' }}
+      shell: bash
+      run: sleep 40
+
+    - name: Checkout (attempt 3)
+      if: ${{ steps.attempt-1.outcome == 'failure' && steps.attempt-2.outcome == 'failure' }}
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

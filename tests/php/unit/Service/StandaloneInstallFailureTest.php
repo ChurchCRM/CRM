@@ -34,3 +34,52 @@ foreach ([APP_ROOT . '/', 'church.example.org', '10.0.0.5', php_uname('n') . ' '
     Assert::notContains($private, $body);
 }
 Assert::contains('[path]/Include/Config.php', $body);
+
+// Standalone error reporting shares the test/demo/production classification.
+Assert::same('test', \standaloneInstallProfile(APP_ROOT, 'install-1', true));
+Assert::same('production', \standaloneInstallProfile(APP_ROOT, 'install-1', false));
+Assert::same('test', \standaloneInstallProfile(APP_ROOT, 'dev-churchcrm-testing', false));
+$_SERVER['HTTP_HOST'] = 'demos6.softaculous.com';
+Assert::same('demo', \standaloneInstallProfile(APP_ROOT, 'install-1', false));
+unset($_SERVER['HTTP_HOST']);
+putenv('CI=true');
+Assert::same('test', \standaloneInstallProfile(APP_ROOT, 'install-1', false));
+putenv('CI');
+
+// Standalone and TelemetryService produce the exact same fallback install ID.
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
+$fallbackId = new \ReflectionMethod(TelemetryService::class, 'unconfiguredInstallId');
+$previousScript = $_SERVER['SCRIPT_NAME'] ?? null;
+$previousScriptFile = $_SERVER['SCRIPT_FILENAME'] ?? null;
+$previousRequestUri = $_SERVER['REQUEST_URI'] ?? null;
+\ChurchCRM\dto\SystemURLs::init('/churchcrm', [], APP_ROOT);
+foreach ([
+    ['/churchcrm/errors/index.php', APP_ROOT . '/errors/index.php', '/churchcrm/errors/index.php'],
+    ['/churchcrm/index.php', APP_ROOT . '/index.php', '/churchcrm/index.php'],
+    ['/errors/index.php', APP_ROOT . '/errors/index.php', '/churchcrm/errors/index.php'],
+    ['/index.php', APP_ROOT . '/index.php', '/churchcrm/index.php'],
+] as [$scriptName, $scriptFile, $requestUri]) {
+    $_SERVER['SCRIPT_NAME'] = $scriptName;
+    $_SERVER['SCRIPT_FILENAME'] = $scriptFile;
+    $_SERVER['REQUEST_URI'] = $requestUri;
+    foreach (['grace.example.org', 'grace.example.org:8443', '[2001:db8::1]:8080', '[2001:db8::1]'] as $host) {
+        $_SERVER['HTTP_HOST'] = $host;
+        Assert::same($fallbackId->invoke(null), \standaloneUnconfiguredInstallId(APP_ROOT));
+    }
+}
+unset($_SERVER['HTTP_HOST']);
+if ($previousScript === null) {
+    unset($_SERVER['SCRIPT_NAME']);
+} else {
+    $_SERVER['SCRIPT_NAME'] = $previousScript;
+}
+if ($previousScriptFile === null) {
+    unset($_SERVER['SCRIPT_FILENAME']);
+} else {
+    $_SERVER['SCRIPT_FILENAME'] = $previousScriptFile;
+}
+if ($previousRequestUri === null) {
+    unset($_SERVER['REQUEST_URI']);
+} else {
+    $_SERVER['REQUEST_URI'] = $previousRequestUri;
+}

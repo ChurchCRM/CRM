@@ -280,4 +280,23 @@ describe("Person deletion preserves recorded history", () => {
             .then(() => cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 404));
     });
 
+    it("removes the person from their groups", () => {
+        return prepareDeletionRelationships(personId, propertyId)
+            .then((snapshot) => expect(snapshot.groups, "membership before").to.have.length(1))
+            .then(() => cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 200))
+            .then(() => cy.makePrivateAdminAPICall("GET", "/api/groups/9/members", null, 200))
+            .then((response) => expect(response.body.Person2group2roleP2g2rs.map((m) => m.PersonId)).to.not.include(personId))
+            .then(() => readDeletionRelationships(personId))
+            .then((snapshot) => {
+                expect(snapshot.groups, "memberships").to.have.length(0);
+                expect(snapshot.notes, "notes").to.have.length(0);
+            });
+    });
+
+    it("deletes a family and its members when their only notes are automatic entries", () => {
+        return cy.makePrivateAdminAPICall("DELETE", `/api/family/${familyId}?deleteMembers=true`, null, 200)
+            .then(() => cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}`, null, 404))
+            .then(() => cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 404));
+    });
+
 });

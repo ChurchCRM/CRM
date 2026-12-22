@@ -7,9 +7,12 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Property;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\PropertyTypeQuery;
+use ChurchCRM\model\ChurchCRM\Map\PropertyTableMap;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\Collection\ObjectCollection;
 use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 
 /**
  * Central access point for the property_pro / record2property_r2p tables.
@@ -82,6 +85,55 @@ class PropertyService
     }
 
     /**
+     * Counts properties and assignments for each property type.
+     *
+     * @param list<int> $propertyTypeIds
+     * @return array<int, array{properties: int, assignments: int}>
+     */
+    public static function getTypeUsageCounts(array $propertyTypeIds): array
+    {
+        $counts = [];
+        foreach ($propertyTypeIds as $propertyTypeId) {
+            $counts[(int) $propertyTypeId] = ['properties' => 0, 'assignments' => 0];
+        }
+
+        if ($counts === []) {
+            return $counts;
+        }
+
+        $propertyTypeIdsByPropertyId = [];
+        $propertyRows = PropertyQuery::create()
+            ->filterByProPrtId(array_keys($counts))
+            ->select(['ProId', 'ProPrtId'])
+            ->find();
+        foreach ($propertyRows as $row) {
+            $propertyId = (int) $row['ProId'];
+            $propertyTypeId = (int) $row['ProPrtId'];
+            $propertyTypeIdsByPropertyId[$propertyId] = $propertyTypeId;
+            $counts[$propertyTypeId]['properties']++;
+        }
+
+        if ($propertyTypeIdsByPropertyId === []) {
+            return $counts;
+        }
+
+        $assignmentRows = RecordPropertyQuery::create()
+            ->filterByPropertyId(array_keys($propertyTypeIdsByPropertyId))
+            ->withColumn('COUNT(*)', 'AssignmentCount')
+            ->groupByPropertyId()
+            ->select(['PropertyId', 'AssignmentCount'])
+            ->find();
+        foreach ($assignmentRows as $row) {
+            $propertyTypeId = $propertyTypeIdsByPropertyId[(int) $row['PropertyId']] ?? null;
+            if ($propertyTypeId !== null) {
+                $counts[$propertyTypeId]['assignments'] += (int) $row['AssignmentCount'];
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
      * Saves a property definition when the input is valid. The property keeps its class;
      * its type must belong to the same class.
      *
@@ -117,6 +169,56 @@ class PropertyService
             ->save();
 
         return [];
+    }
+
+    /**
+     * Creates one property of the given class and type per line of text, with an empty
+     * description and prompt. Blank lines, names longer than NAME_MAX_LENGTH and names
+     * already used in the class (ignoring case), in the text or in the database, are skipped.
+     *
+     * @throws \InvalidArgumentException when the type does not belong to the class
+     *
+     * @return array{created: int, skipped: int}
+     */
+    public static function createMany(string $class, int $propertyTypeId, string $text): array
+    {
+        $typeMatchesClass = PropertyTypeQuery::create()
+            ->filterByPrtId($propertyTypeId)
+            ->filterByPrtClass($class)
+            ->count() > 0;
+        if (!$typeMatchesClass) {
+            throw new \InvalidArgumentException(gettext('You must select a type'));
+        }
+
+        $taken = [];
+        foreach (PropertyQuery::create()->filterByProClass($class)->select('ProName')->find() as $existingName) {
+            $taken[mb_strtolower((string) $existingName)] = true;
+        }
+
+        $created = 0;
+        $skipped = 0;
+        $connection = Propel::getWriteConnection(PropertyTableMap::DATABASE_NAME);
+        $connection->transaction(function () use ($class, $propertyTypeId, $text, $connection, &$taken, &$created, &$skipped): void {
+            foreach (preg_split('/\R/u', $text) as $line) {
+                $name = InputUtils::sanitizeText($line);
+                $key = mb_strtolower($name);
+                if ($name === '' || mb_strlen($name) > self::NAME_MAX_LENGTH || isset($taken[$key])) {
+                    $skipped++;
+                    continue;
+                }
+                (new Property())
+                    ->setProClass($class)
+                    ->setProPrtId($propertyTypeId)
+                    ->setProName($name)
+                    ->setProDescription('')
+                    ->setProPrompt('')
+                    ->save($connection);
+                $taken[$key] = true;
+                $created++;
+            }
+        });
+
+        return ['created' => $created, 'skipped' => $skipped];
     }
 
     /**

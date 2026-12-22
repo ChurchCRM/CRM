@@ -121,6 +121,53 @@ describe("Giving statements", () => {
     });
 });
 
+describe("Giving statement preview counts inactive families", () => {
+    // Seed family 4 (Ray) is inactive; family 1 (Campbell) is active.
+    const range = "DateStart=1992-01-01&DateEnd=1992-12-31&datetype=Payment";
+    const groupKeys = [];
+
+    before(() => {
+        [1, 4].forEach((familyId) => {
+            cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+                type: "Payment", iMethod: "CASH", Date: "1992-05-01", FamilyID: String(familyId), FYID: 27,
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: 15, NonDeductible: 0, Comment: "" }]),
+            }, 200).then(({ body }) => groupKeys.push(body.groupKey));
+        });
+    });
+
+    after(() => {
+        cy.then(() => groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404])));
+    });
+
+    beforeEach(() => cy.setupAdminSession());
+
+    it("the page and the popup show how many statements go to inactive families", () => {
+        cy.visit(`${statementsPath}?preview=1&${range}`);
+        cy.get("#previewStatements").should("have.text", "2");
+        cy.get("#previewInactive").should("have.text", "Inactive 1");
+
+        cy.visit(statementsPath);
+        cy.get("#DateStart").invoke("val", "1992-01-01");
+        cy.get("#DateEnd").invoke("val", "1992-12-31");
+        cy.get("#previewReport").click();
+        cy.get("#modalStatements").should("have.text", "2");
+        cy.get("#modalInactive").should("be.visible").and("have.text", "Inactive 1");
+    });
+
+    it("shows no inactive count when every family is active", () => {
+        cy.visit(`${statementsPath}?preview=1&${seedYear}`);
+        cy.get("#previewStatements").should("not.be.empty");
+        cy.get("#previewInactive").should("not.exist");
+
+        cy.visit(statementsPath);
+        cy.get("#DateStart").invoke("val", "2018-01-01");
+        cy.get("#DateEnd").invoke("val", "2018-12-31");
+        cy.get("#previewReport").click();
+        cy.get("#modalStatements").should("not.be.empty");
+        cy.get("#modalInactive").should("not.be.visible");
+    });
+});
+
 describe("Canadian statement review form", () => {
     let previousCountry;
     before(() => {

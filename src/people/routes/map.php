@@ -55,7 +55,7 @@ function getMapView(Request $request, Response $response, array $args): Response
             foreach (ListOptionQuery::create()->filterById($group->getRoleListId())->orderByOptionSequence()->find() as $role) {
                 $legendItems[] = [
                     'id'    => (int) $role->getOptionId(),
-                    'label' => $role->getOptionName(),
+                    'label' => gettext($role->getOptionName()),
                     'color' => $markerColors[$i % count($markerColors)],
                 ];
                 $i++;
@@ -71,7 +71,7 @@ function getMapView(Request $request, Response $response, array $args): Response
         foreach ($classifications as $cls) {
             $legendItems[] = [
                 'id'    => $cls->getOptionId(),
-                'label' => $cls->getOptionName(),
+                'label' => gettext($cls->getOptionName()),
                 'color' => $markerColors[$cls->getOptionId() % count($markerColors)],
             ];
         }
@@ -154,7 +154,7 @@ function getMapNeighborsView(Request $request, Response $response, array $args):
 
     $aClassificationName = [0 => gettext('Unassigned')];
     foreach (Classification::getAll() as $classification) {
-        $aClassificationName[(int) $classification->getOptionId()] = $classification->getOptionName();
+        $aClassificationName[(int) $classification->getOptionId()] = gettext($classification->getOptionName());
     }
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');

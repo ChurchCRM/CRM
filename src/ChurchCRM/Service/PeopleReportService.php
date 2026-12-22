@@ -7,6 +7,7 @@ use ChurchCRM\dto\Classification;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
@@ -99,6 +100,7 @@ class PeopleReportService
                     'group' => ['type' => 'group', 'label' => gettext('Group'), 'placeholder' => gettext('All Groups'), 'help' => gettext('With a group chosen, events linked only to other groups are not counted.')],
                     'classification' => $classification,
                     'threshold' => ['type' => 'number', 'label' => gettext('Highlight Below (%)'), 'default' => 50, 'min' => 0, 'max' => 100],
+                    'belowOnly' => ['type' => 'checkbox', 'label' => gettext('Only Below Threshold')],
                 ],
                 'columns' => ['Name' => gettext('Name'), 'Attended' => gettext('Events Attended'), 'Total' => gettext('Total Events'), 'Percentage' => gettext('Attendance %')],
             ],
@@ -265,6 +267,9 @@ class PeopleReportService
                     $month = (int) ($raw ?? 0);
                     $values[$key] = ($month >= 1 && $month <= 12) ? $month : $this->getNextMonth();
                     break;
+                case 'checkbox':
+                    $values[$key] = $raw === '1';
+                    break;
                 case 'date':
                     $values[$key] = DateTimeUtils::parseIsoDate($raw) ?: $param['default'];
                     break;
@@ -321,11 +326,12 @@ class PeopleReportService
 
     /**
      * The attendance report with its totals and weekly counts. Everyone active and living who
-     * matches the group and classification gets a row, including those who never attended.
+     * matches the group and classification is counted, including those who never attended.
+     * 'belowOnly' narrows the rows, not the totals.
      *
      * @param array<string, mixed> $values resolved by resolveParams()
      *
-     * @return array{rows: array<int, array<string, mixed>>, totalEvents: int, attendedOnce: int, average: int, belowThreshold: int, weeks: list<array{start: string, attendees: int}>}
+     * @return array{rows: array<int, array<string, mixed>>, people: int, totalEvents: int, attendedOnce: int, average: int, belowThreshold: int, weeks: list<array{start: string, attendees: int}>}
      */
     public function attendance(array $values, bool $withWeeks = true): array
     {
@@ -343,6 +349,7 @@ class PeopleReportService
         }
         $summary = (new AttendanceService())->summarize($values['from'], $values['to'], $values['eventType'] ?? null, $values['group'] ?? null, $personIds, $withWeeks);
         $total = $summary['totalEvents'];
+        $inactiveFamilies = $this->inactiveFamilyIds($people);
 
         $rows = [];
         $attendances = 0;
@@ -360,17 +367,52 @@ class PeopleReportService
                 'Total' => $total,
                 'Percentage' => $percentage . '%',
                 'BelowThreshold' => $below,
+                'FamilyInactive' => isset($inactiveFamilies[(int) $person->getFamId()]),
             ]);
+        }
+        $peopleCount = count($rows);
+        $average = self::averageAttendancePercentage($attendances, $peopleCount, $total);
+        if (!empty($values['belowOnly'])) {
+            $rows = array_values(array_filter($rows, static fn (array $row): bool => $row['BelowThreshold']));
         }
 
         return [
             'rows' => $rows,
+            'people' => $peopleCount,
             'totalEvents' => $total,
             'attendedOnce' => $attendedOnce,
-            'average' => $rows === [] ? 0 : self::averageAttendancePercentage($attendances, count($rows), $total),
+            'average' => $average,
             'belowThreshold' => $belowThreshold,
             'weeks' => $summary['weeks'],
         ];
+    }
+
+    /**
+     * @param iterable<Person> $people
+     *
+     * @return array<int, true> keyed by the id of each deactivated family among theirs
+     */
+    private function inactiveFamilyIds(iterable $people): array
+    {
+        $familyIds = [];
+        foreach ($people as $person) {
+            $familyIds[(int) $person->getFamId()] = true;
+        }
+        if ($familyIds === []) {
+            return [];
+        }
+        $inactive = FamilyQuery::create()
+            ->filterById(array_keys($familyIds), Criteria::IN)
+            ->filterByDateDeactivated(null, Criteria::ISNOTNULL)
+            ->select(['Id'])
+            ->find();
+
+        $ids = [];
+        foreach ($inactive as $familyId) {
+            $ids[(int) $familyId] = true;
+        }
+
+        return $ids;
     }
 
     /**
@@ -490,9 +532,11 @@ class PeopleReportService
         return array_map(fn (Person $person): array => $this->row($person, ['Grade' => $names[$person->getGradeId()]]), $people);
     }
 
+    // Birthdays and Recent Friends are follow-up lists and leave deceased people out. Person by Property
+    // and the anniversary reports keep them: a property or a past anniversary stays on the record.
     private function birthdays(int $month, array $classifications): array
     {
-        $query = PersonQuery::create()->filterByBirthMonth($month)->orderByBirthDay()->orderByLastName()->orderByFirstName();
+        $query = PersonQuery::create()->filterByLiving()->filterByBirthMonth($month)->orderByBirthDay()->orderByLastName()->orderByFirstName();
         $rows = [];
         foreach ($this->applyClassification($query, $classifications)->find() as $person) {
             $rows[] = $this->row($person, ['Day' => (int) $person->getBirthDay()]);
@@ -524,6 +568,7 @@ class PeopleReportService
     {
         $cutoff = DateTimeUtils::getToday()->modify('-' . $months . ' months');
         $query = PersonQuery::create()
+            ->filterByLiving()
             ->filterByFriendDate($cutoff, Criteria::GREATER_THAN)
             ->orderByFriendDate(Criteria::DESC)
             ->orderByLastName();
@@ -574,7 +619,7 @@ class PeopleReportService
     private function birthdaysAndAnniversaries(int $month, array $classifications): array
     {
         $rows = [];
-        $query = PersonQuery::create()->filterByBirthMonth($month)->filterByBirthDay(0, Criteria::GREATER_THAN);
+        $query = PersonQuery::create()->filterByLiving()->filterByBirthMonth($month)->filterByBirthDay(0, Criteria::GREATER_THAN);
         foreach ($this->applyClassification($query, $classifications)->find() as $person) {
             $rows[] = $this->row($person, ['Type' => gettext('Birthday'), 'Day' => (int) $person->getBirthDay(), 'SortName' => $person->getLastName() . ' ' . $person->getFirstName(), 'LabelMode' => self::LABEL_PERSON]);
         }

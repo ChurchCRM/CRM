@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\CurrencyFormatter;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * Buyer statements for one fundraiser: what each buyer donated, what they bought and what they owe.
@@ -25,7 +26,7 @@ class FundRaiserStatementService
     public static function document(int $fundraiserId, ?array $paddleIds = null): array
     {
         $title = (string) FundRaiserQuery::create()->findOneById($fundraiserId)?->getTitle();
-        $query = PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->orderByPnNum();
+        $query = PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->filterByPnPerId(null, Criteria::ISNOTNULL)->orderByPnNum();
         if ($paddleIds !== null) {
             if ($paddleIds === []) {
                 return ['letterhead' => 'address', 'statements' => [], 'fundraiser_title' => $title];

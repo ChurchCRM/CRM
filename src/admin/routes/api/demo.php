@@ -1,7 +1,9 @@
 <?php
 
+use ChurchCRM\Service\DemoCanadaService;
 use ChurchCRM\Service\DemoDataService;
 use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -20,7 +22,8 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\RequestBody(required=true,
      *         @OA\JsonContent(
-     *             @OA\Property(property="force", type="boolean", default=false, description="Skip the fresh-install guard")
+     *             @OA\Property(property="force", type="boolean", default=false, description="Skip the fresh-install guard"),
+     *             @OA\Property(property="profile", type="string", enum={"", "canada"}, default="", description="Set to canada to also load the Canada-configured dataset with issued official receipts")
      *         )
      *     ),
      *     @OA\Response(response=200, description="Demo data imported successfully",
@@ -43,6 +46,7 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
 
         $body = $request->getParsedBody();
         $force = isset($body['force']) ? (bool)$body['force'] : false;
+        $profile = ($body['profile'] ?? '') === DemoCanadaService::PROFILE ? DemoCanadaService::PROFILE : '';
 
         // Retrying a failed giving import re-runs the idempotent demo import on the loaded demo.
         if (!$force && !InstallSetupService::isDemoGivingIncomplete()) {
@@ -59,7 +63,7 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
         try {
             $logger->info('Admin demo data import started');
             $demoService = new DemoDataService();
-            $result = $demoService->importDemoData($force);
+            $result = $demoService->importDemoData($force, $profile);
 
             $duration = $result['endTime'] - $result['startTime'];
 
@@ -79,6 +83,10 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
 
             // Log final counts for visibility (groups + sunday_schools plus other counters)
             $logger->info('Admin demo data import completed', ['imported' => $result['imported']]);
+
+            if ($result['success']) {
+                TelemetryService::captureDataChoice('demo');
+            }
 
             // Return 500 status code if the import failed
             $statusCode = $result['success'] ? 200 : 500;

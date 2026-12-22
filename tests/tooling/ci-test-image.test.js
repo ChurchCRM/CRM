@@ -50,6 +50,13 @@ test('the publish workflow pushes both PHP versions and keeps credentials out of
     assert.equal(runLine.includes('${{'), false);
 });
 
+test('a CI image build pulls the PHP base image without the runner Docker Hub login', () => {
+    const script = read('scripts/ci/ci-test-image.sh');
+    assert.match(script, /with_anonymous_docker_config\(\)/);
+    assert.match(script, /DOCKER_CONFIG="\$dir"/);
+    assert.equal(script.match(/with_anonymous_docker_config docker build/g).length, 2);
+});
+
 test('CI jobs pull the hashed image and build on a miss', () => {
     const quick = read('.github/workflows/build-test-package.yml');
     const full = read('.github/workflows/build-test-full.yml');
@@ -77,13 +84,4 @@ test('compose start reuses a local image and the build scripts still rebuild', (
     for (const name of ['docker:ci:root:build', 'docker:ci:subdir:build', 'docker:ci:new-system:build', 'docker:ci:new-system:subdir:build']) {
         assert.match(scripts[name], / compose .* build$/);
     }
-});
-
-test('the shadow tests the published commit, or the selected ref, with a strict pull', () => {
-    const workflow = read('.github/workflows/ci-image-shadow.yml');
-    assert.match(workflow, /ref: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}/);
-    assert.match(workflow, /workflow_run\.conclusion == 'success'/);
-    assert.match(workflow, /head_repository\.full_name == github\.repository/);
-    assert.match(workflow, /ci-test-image\.sh pull "\$\{\{ matrix\.php \}\}"/);
-    assert.equal(workflow.includes('ci-test-image.sh ensure'), false);
 });

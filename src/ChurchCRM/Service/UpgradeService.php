@@ -10,6 +10,8 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Config;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SQLUtils;
@@ -23,6 +25,17 @@ use Propel\Runtime\Propel;
 class UpgradeService
 {
     private const ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
+
+    /** A container updates by replacing the image, never in place. The image sets CHURCHCRM_CONTAINER=1; a database moved to a native host does not have it. */
+    public static function isContainerInstall(): bool
+    {
+        $value = getenv('CHURCHCRM_CONTAINER');
+        if (!is_string($value)) {
+            $value = $_SERVER['CHURCHCRM_CONTAINER'] ?? $_ENV['CHURCHCRM_CONTAINER'] ?? '';
+        }
+
+        return trim((string) $value) === '1';
+    }
 
     public static function upgradeDatabaseVersion(?bool $oneScriptPerRequest = null): bool
     {
@@ -69,6 +82,17 @@ class UpgradeService
         if ($db_version === $installed_version) {
             $logger->info('Database is already at current version, no upgrade needed');
             return true;
+        }
+
+        try {
+            $fromConfig = ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion');
+            if ($fromConfig === null || $fromConfig->getValue() === '') {
+                $fromConfig = $fromConfig ?? (new Config())->setName('sTelemetryUpgradeFromVersion');
+                $fromConfig->setValue($db_version);
+                $fromConfig->save();
+            }
+        } catch (\Throwable $e) {
+            $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage());
         }
 
         // Before the progress table, the zero-date repair, and every upgrade script.

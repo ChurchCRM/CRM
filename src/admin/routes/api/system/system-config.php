@@ -1,9 +1,14 @@
 <?php
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
+use ChurchCRM\Service\EnvelopeService;
+use Propel\Runtime\Propel;
 use ChurchCRM\Service\GradePromotionService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Service\MpdfRenderer;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -125,13 +130,45 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
         }
     }
 
+    $envelopeSetting = $configName === 'bPersonEnvelopeNumbers' || $configName === 'bUseDonationEnvelopes';
+    $envelopeConnection = null;
+    if ($envelopeSetting) {
+        $envelopeConnection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $envelopeConnection->beginTransaction();
+        EnvelopeService::lockEnvelopeSettings($envelopeConnection);
+    }
+
+    if (EnvelopeService::activatingPersonEnvelopes($configName, $value)) {
+        $conflicts = EnvelopeService::sharedGiverConflicts();
+        if ($conflicts !== null) {
+            $envelopeConnection?->rollBack();
+
+            return SlimUtils::renderErrorJSON($response, $conflicts, [], 400, null, $request);
+        }
+    }
+
     $gradeDateBefore = in_array($configName, GradePromotionService::DATE_SETTINGS, true) ? SystemConfig::getValue($configName) : null;
 
     // Sanitization is applied centrally in SystemConfig::setValue() — no duplicate call here.
-    SystemConfig::setValue($configName, $value);
+    try {
+        SystemConfig::setValue($configName, $value);
+        if ($envelopeConnection !== null && $envelopeConnection->inTransaction()) {
+            $envelopeConnection->commit();
+        }
+    } catch (\Throwable $e) {
+        if ($envelopeConnection !== null && $envelopeConnection->inTransaction()) {
+            $envelopeConnection->rollBack();
+        }
+        throw $e;
+    }
 
     if ($gradeDateBefore !== null && $gradeDateBefore !== SystemConfig::getValue($configName)) {
         GradePromotionService::recordDateSet();
+    }
+
+    // Finishing setup without demo data, an import or a restore is the empty data choice.
+    if ($configName === InstallSetupService::FINISHED_SETTING && SystemConfig::getBooleanValue($configName)) {
+        TelemetryService::captureDataChoice(InstallSetupService::isDemoDataLoaded() ? 'demo' : 'empty');
     }
 
     // Never return the saved value for password types

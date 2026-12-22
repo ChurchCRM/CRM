@@ -1,8 +1,8 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
@@ -28,6 +28,7 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
             <?php if ($memberName !== '') { ?>
             <span class="text-body-secondary ms-2"><?= InputUtils::escapeHTML($memberName) ?></span>
             <?php } ?>
+            <?php if ($member['deceased']) { ?><span class="badge bg-secondary-lt text-secondary ms-2"><?= gettext('Deceased') ?></span><?php } ?>
         </div>
         <div class="px-3 py-2">
             <div class="row g-2">
@@ -329,7 +330,7 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
             <?php } ?>
         </div>
     </div>
-    <?php if (SystemConfig::getBooleanValue('bUseDonationEnvelopes')) { ?>
+    <?php if (SystemConfig::getBooleanValue('bUseDonationEnvelopes') && AuthenticationManager::getCurrentUser()->isFinanceEnabled()) { ?>
         <div class="card clearfix">
             <div class="card-header d-flex align-items-center">
                 <h3 class="card-title"><?= gettext('Envelope Info') ?></h3>
@@ -342,6 +343,7 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                             <span class="input-group-text"><i class="fa-solid fa-envelope-open-text"></i></span>
                             <input type="text" id="Envelope" name="Envelope" class="form-control" value="<?= InputUtils::escapeAttribute((string) $form['envelope']) ?>" maxlength="50">
                         </div>
+                        <?php $fieldError($errors['envelope'] ?? null); ?>
                     </div>
                 </div>
             </div>
@@ -353,6 +355,16 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                 <h3 class="card-title"><?= gettext('Custom Fields') ?></h3>
             </div>
             <div class="card-body">
+                <?php if (!empty($skippedCustomFields)) { ?>
+                    <div class="alert alert-warning mb-3">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <?= gettext('A custom field could not be loaded and is not shown here. Its saved values are unchanged.') ?>
+                        <?php $skippedNames = array_filter(array_column($skippedCustomFields, 'name'));
+                        if ($skippedNames !== []) { ?>
+                            (<?= InputUtils::escapeHTML(implode(', ', $skippedNames)) ?>)
+                        <?php } ?>
+                    </div>
+                <?php } ?>
                 <?php foreach ($customFields as $customField) {
                     $fieldId = $customField->getField(); ?>
                     <div class="row">
@@ -400,7 +412,7 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                 <div class="col-12 col-sm-6 col-md-4">
                     <label for="ExternalID"><?= gettext('External Family ID') ?>:</label>
                     <input type="text" name="ExternalID" id="ExternalID" class="form-control"
-                        value="<?= InputUtils::escapeAttribute($form['externalId']) ?>" maxlength="<?= Family::EXTERNAL_ID_MAX_LENGTH ?>">
+                        value="<?= InputUtils::escapeAttribute($form['externalId']) ?>">
                     <?php if (isset($errors['externalId'])) { ?>
                         <span class="text-danger small" id="ExternalIDError"><?= InputUtils::escapeHTML($errors['externalId']) ?></span>
                     <?php } ?>

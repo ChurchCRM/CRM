@@ -65,14 +65,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
-    // Helper to escape HTML and prevent XSS
-    function escapeHtml(text) {
-        if (text === null || text === undefined) return '';
-        var div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
     function initializeUnsubscribedTable() {
         var dataTableConfig = {
             ajax: {
@@ -92,7 +84,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     render: function (data, type, row) {
                         // row.id is from CRM (integer), safe to use directly
                         return '<a href="' + window.CRM.root + '/people/view/' + parseInt(row.id, 10) + '" class="text-primary">' +
-                            '<i class="fa-solid fa-user me-2"></i>' + escapeHtml(data) + '</a>';
+                            '<i class="fa-solid fa-user me-2"></i>' + window.CRM.escapeHtml(data) + '</a>';
                     },
                     searchable: true
                 },
@@ -102,7 +94,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     render: function (data, type, row) {
                         if (!data || data.length === 0) return '<span class="text-body-secondary">' + i18next.t('No email') + '</span>';
                         return data.map(function(email) {
-                            var escaped = escapeHtml(email);
+                            var escaped = window.CRM.escapeHtml(email);
                             return '<a href="mailto:' + encodeURIComponent(email) + '" class="badge bg-light text-dark me-1" target="_blank" rel="noopener noreferrer">' +
                                 '<i class="fa-solid fa-envelope me-1"></i>' + escaped + '</a>';
                         }).join(' ');

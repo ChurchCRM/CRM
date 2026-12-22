@@ -38,7 +38,7 @@ PluginManager::init($pluginsPath);
 
 // Resolve theme attributes from user settings
 $currentUser = AuthenticationManager::getCurrentUser();
-// Until the church has a name, an administrator sees only the Setup Dashboard: no sidebar, a minimal top bar.
+// Until the church has a name, an administrator gets the first-run language picker and no remote announcements.
 $setupMode = $currentUser->isAdmin() && InstallSetupService::needsChurchSetup();
 $homeUrl = SystemURLs::getRootPath() . ($setupMode ? DashboardLandingService::SETUP_PATH : DashboardLandingService::ENTRY_PATH);
 // Hydrate the notification registry before the top nav renders: the
@@ -189,7 +189,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
   <!-- ============================================================ -->
   <!-- Sidebar (Tabler vertical navbar)                              -->
   <!-- ============================================================ -->
-  <?php if (!$setupMode): ?>
   <aside class="navbar navbar-vertical navbar-expand-xl d-print-none<?= $currentUser->getSettingValue(UserSetting::UI_SIDEBAR_FOLDED) === '1' ? ' navbar-folded-hover' : '' ?>" id="sidebar">
     <div class="container-fluid">
       <button class="navbar-toggler" type="button"
@@ -206,7 +205,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
       </div>
     </div>
   </aside>
-  <?php endif; ?>
 
   <!-- ============================================================ -->
   <!-- Topbar                                                        -->
@@ -214,7 +212,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
   <header class="navbar navbar-expand-md d-print-none sticky-top order-first order-xl-0" id="topbar">
     <div class="container-xl">
 
-      <?php if (!$setupMode): ?>
       <button type="button" id="menu-toggle"
               class="btn btn-ghost-secondary d-inline-flex d-xl-none align-items-center me-2"
               data-bs-toggle="collapse" data-bs-target="#sidebar-menu"
@@ -222,18 +219,14 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               aria-label="<?= InputUtils::escapeAttribute(gettext('Toggle navigation')) ?>">
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
       </button>
-      <?php endif; ?>
 
-      <?php if (!$setupMode): ?>
       <button class="navbar-toggler" type="button"
               data-bs-toggle="collapse" data-bs-target="#navbar-menu"
               aria-controls="navbar-menu" aria-expanded="false"
               aria-label="<?= gettext('Toggle search') ?>">
         <i class="fa-solid fa-search"></i>
       </button>
-      <?php endif; ?>
 
-      <?php if (!$setupMode): ?>
       <button type="button" id="desktop-sidebar-toggle"
               class="btn btn-ghost-secondary d-none d-xl-inline-flex align-items-center me-2"
               aria-controls="sidebar" aria-expanded="true"
@@ -243,11 +236,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               data-expand-label="<?= InputUtils::escapeAttribute(gettext('Expand sidebar')) ?>">
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
       </button>
-      <?php endif; ?>
-
-      <?php if ($setupMode): ?>
-      <?php include __DIR__ . '/partials/brand.php'; ?>
-      <?php endif; ?>
 
       <!-- Right-side nav items -->
       <div class="navbar-nav flex-row order-md-last ms-auto">
@@ -256,8 +244,16 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         <?php
         $updateVersion  = ChurchCRMReleaseManager::getCachedUpdate();
         $showUpdateMenu = $updateVersion !== null;
+        if ($showUpdateMenu && !$setupMode) {
+            $updateVersionLabel = $updateVersion->MAJOR . '.' . $updateVersion->MINOR . '.' . $updateVersion->PATCH;
+            if (($_SESSION['updateNoticeShownVersion'] ?? null) !== $updateVersionLabel) {
+                $_SESSION['updateNoticeShownVersion'] = $updateVersionLabel;
+                TelemetryService::captureUpdateNoticeShown($updateVersionLabel, $currentUser->isAdmin());
+            }
+        }
         ?>
-        <div class="nav-item dropdown <?= $showUpdateMenu ? '' : 'd-none' ?>" id="systemUpdateMenuItem">
+        <div class="nav-item dropdown <?= $showUpdateMenu ? '' : 'd-none' ?>" id="systemUpdateMenuItem"
+             <?php if ($showUpdateMenu && !$setupMode) { ?>data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>"<?php } ?>>
           <a class="nav-link px-0" data-bs-toggle="dropdown" href="#"
              id="upgradeMenu" title="<?= gettext('New Release') ?>">
             <i class="fa-solid fa-download"></i>
@@ -265,7 +261,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
             <?php if ($currentUser->isAdmin()) { ?>
             <a href="<?= SystemURLs::getRootPath() ?>/admin/system/upgrade" class="dropdown-item"
-               title="<?= gettext('New Release') ?>">
+               data-update-notice-target="upgrade" title="<?= gettext('New Release') ?>">
               <i class="fa-solid fa-champagne-glasses me-2"></i><?= gettext('New Release') ?>
               <?php if ($updateVersion) { ?>
                 <span id="upgradeToVersion" class="ms-1">
@@ -275,12 +271,14 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             </a>
             <?php } ?>
             <a href="https://github.com/ChurchCRM/CRM/releases/latest" target="_blank"
-               class="dropdown-item" title="<?= gettext('Release Notes') ?>">
+               class="dropdown-item" data-update-notice-target="release_notes" title="<?= gettext('Release Notes') ?>">
               <i class="fa-solid fa-book me-2"></i><?= gettext('Release Notes') ?>
             </a>
           </div>
         </div>
-
+        <?php if ($showUpdateMenu && !$setupMode) { ?>
+        <script src="<?= SystemURLs::assetVersioned('/skin/v2/update-notice.min.js') ?>" defer></script>
+        <?php } ?>
 
         <!-- Locale: flag links directly to the localization tab on the profile page -->
         <?php
@@ -294,7 +292,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         <div class="nav-item ms-1">
           <select class="form-select form-select-sm" id="setupLanguage"<?= SystemConfig::getValue('sSetupLocale') !== '' ? ' data-language-selected' : '' ?> aria-label="<?= gettext('Language') ?>">
             <?php foreach (LocaleService::getSupportedLocales() as $_localeName => $_locale): ?>
-              <option value="<?= InputUtils::escapeAttribute($_locale['locale']) ?>"<?= $_locale['locale'] === SystemConfig::getValue('sLanguage') ? ' selected' : '' ?>>
+              <option value="<?= InputUtils::escapeAttribute($_locale['locale']) ?>"<?= $_locale['locale'] === $localeInfo->getLocale() ? ' selected' : '' ?>>
                 <?= InputUtils::escapeHTML($_locale['nativeName'] ?: $_localeName) ?>
               </option>
             <?php endforeach; ?>
@@ -548,7 +546,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             </div>
           </a>
           <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-            <?php if (!$setupMode): ?>
             <a href="<?= InputUtils::escapeAttribute(Person::getViewURIForId($currentUser->getPersonId())) ?>"
                class="dropdown-item">
               <i class="fa-solid fa-user me-2"></i><?= gettext("Profile") ?>
@@ -569,7 +566,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               <i class="fa-solid fa-shield me-2"></i><?= gettext("Manage Two-Factor Authentication") ?>
             </a>
             <div class="dropdown-divider"></div>
-            <?php endif; ?>
             <a href="<?= SystemURLs::getRootPath() ?>/session/end" class="dropdown-item">
               <i class="fa-solid fa-arrow-right-from-bracket me-2"></i><?= gettext('Sign out') ?>
             </a>
@@ -578,7 +574,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
 
       </div><!-- /.navbar-nav.order-md-last -->
 
-      <?php if (!$setupMode): ?>
       <!-- Search -->
       <div class="collapse navbar-collapse" id="navbar-menu">
         <div class="global-search">
@@ -596,7 +591,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           <div id="globalSearchDropdown" class="dropdown-menu w-100 global-search-dropdown"></div>
         </div>
       </div>
-      <?php endif; ?>
 
     </div><!-- /.container-xl -->
   </header>

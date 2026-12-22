@@ -114,9 +114,10 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
     $restore = function (Request $request, Response $response): Response {
         $isChurchInfoMove = $request->getAttribute('churchInfoMove', false);
+        $signInAgain = false;
         try {
             // Constructing the job stages the upload, so a refused request must not get that far.
-            $RestoreJob = SchemaRebuildLock::run(function () use ($isChurchInfoMove): RestoreJob {
+            $RestoreJob = SchemaRebuildLock::run(function () use ($isChurchInfoMove, &$signInAgain): RestoreJob {
                 if ($isChurchInfoMove) {
                     if (!(AuthenticationManager::getAuthenticationProvider() instanceof LocalAuthentication)) {
                         throw new \RuntimeException(gettext('Log in to ChurchCRM as an administrator'), 403);
@@ -126,14 +127,33 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                     }
                 }
                 $job = new RestoreJob();
+                // Hold the setup sign-in off the session while the restore runs, without
+                // writing that account into the database. A failure before the schema is
+                // replaced puts it back so the same page can upload another file.
+                $setupProvider = $isChurchInfoMove ? AuthenticationManager::setAsideSessionProvider() : null;
+                if ($isChurchInfoMove && !$setupProvider instanceof LocalAuthentication) {
+                    throw new \RuntimeException(gettext('Log in to ChurchCRM as an administrator'), 403);
+                }
+                $wipeSession = static function (): void {
+                    $_SESSION = [];
+                    if (session_status() === PHP_SESSION_ACTIVE) {
+                        session_regenerate_id(true);
+                    }
+                };
+                try {
+                    $job->execute();
+                } catch (\Throwable $e) {
+                    if ($setupProvider instanceof LocalAuthentication && !$job->databaseWasReplaced()) {
+                        AuthenticationManager::restoreSessionProvider($setupProvider);
+                    } elseif ($isChurchInfoMove && $job->databaseWasReplaced()) {
+                        $wipeSession();
+                        $signInAgain = true;
+                    }
+                    throw $e;
+                }
                 if ($isChurchInfoMove) {
                     // The setup account must never carry over to the restored database.
-                    AuthenticationManager::endStaffSession();
-                    $_SESSION = [];
-                    session_regenerate_id(true);
-                }
-                $job->execute();
-                if ($isChurchInfoMove) {
+                    $wipeSession();
                     $_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY] = true;
                 }
 
@@ -161,7 +181,10 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
             // RestoreJob throws an actionable, translated message; fall back to a
             // generic one for anything thrown before it gets that far.
             $message = $e->getMessage() ?: gettext('Database restore failed');
-            return SlimUtils::renderErrorJSON($response, $message, [], $status, $e, $request);
+            $extra = $signInAgain
+                ? ['signIn' => SystemURLs::getRootPath() . '/session/begin']
+                : [];
+            return SlimUtils::renderErrorJSON($response, $message, $extra, $status, $e, $request);
         }
     };
     $group->post('/restore', $restore);
@@ -190,6 +213,8 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
         try {
             $droppedCount = SchemaRebuildLock::run(function () use ($connection, $logger): int {
+                $installSource = TelemetryService::installSource();
+
                 // Disable foreign key checks to avoid constraint violations during drop
                 $connection->exec('SET FOREIGN_KEY_CHECKS = 0;');
 
@@ -291,7 +316,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                     $logger->warning('Failed to clear Images directories during DB reset', ['error' => $e->getMessage()]);
                 }
 
-                TelemetryService::markStartFreshPending();
+                TelemetryService::markStartFreshPending($installSource);
 
                 return $droppedCount;
             });
@@ -311,6 +336,9 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                 $cookieParams['secure'] ? '; secure' : ''
             );
 
+            $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
+            $hasConfiguredAdminPassword = $configuredAdminPassword !== false && mb_trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
+
             return SlimUtils::renderJSON(
                 $response->withHeader('Set-Cookie', $expiredCookie),
                 [
@@ -319,7 +347,8 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                     'dropped' => $droppedCount,
                     // Provide default credentials for post-reset login (matches other UI flows)
                     'defaultUsername' => 'admin',
-                    'defaultPassword' => 'changeme'
+                    'defaultPassword' => $hasConfiguredAdminPassword ? null : 'changeme',
+                    'passwordConfiguredByHost' => $hasConfiguredAdminPassword,
                 ]
             );
         } catch (\Throwable $e) {

@@ -25,7 +25,7 @@ class ReportPresetService
 
     private const FINANCE_REPORTS = [
         'giving-statements', 'zero-givers', 'family-pledge-summary', 'pledge-comparison',
-        'missing-pledges', 'pledge-reminders', 'voting-members', 'deposits',
+        'missing-pledges', 'pledge-reminders', 'voting-members', 'deposits', 'year-end',
     ];
 
     /**
@@ -65,6 +65,9 @@ class ReportPresetService
         $name = trim($name);
         if ($name === '' || mb_strlen($name) > self::MAX_NAME) {
             throw new InvalidArgumentException(gettext('Enter a preset name of up to 100 characters.'));
+        }
+        if ($report === 'directory') {
+            (new CustomFieldService())->refuseDirectoryPresetSaveWhenFieldsSkipped();
         }
         $options = $this->validate($report, $input);
 
@@ -185,6 +188,7 @@ class ReportPresetService
                 'remittance' => ['choice', ['yes', 'no']],
             ],
             'zero-givers' => $dates + ['letterhead' => $letterhead],
+            'year-end' => ['year' => ['int']],
             'family-pledge-summary' => ['FYID' => ['int']] + $filters,
             'pledge-comparison' => ['firstFY' => ['int'], 'secondFY' => ['int']],
             'missing-pledges' => ['pledgedFY' => ['int'], 'missingFY' => ['int']],

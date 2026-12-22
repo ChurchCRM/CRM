@@ -8,7 +8,7 @@
   list covers the household), `rows` (date, givenBy, fund, method, amountText, refund,
   statementElsewhere: the statement holding a gift that no download here holds), `funds` (name,
   totalText), `totalText`, `householdStatement` and `isHousehold` (a household adult, who gets
-  master's household statement), `ownStatement`.
+  master's household statement), `ownStatement`, `statementsBlocked` (no church name: no downloads).
 #}
 
 {% block content %}
@@ -93,7 +93,9 @@
             {% endif %}
         {% endif %}
 
-        {% if householdStatement or ownStatement %}
+        {% if statementsBlocked and (householdStatement or ownStatement) %}
+            <p class="portal-card-text" data-cy="statements-unavailable">{{ gettext('Statements are not available yet. Please contact the church office if you need one.') }}</p>
+        {% elseif householdStatement or ownStatement %}
             <div class="portal-form-actions">
                 {% if householdStatement %}
                 <a class="portal-button" href="{{ url('/portal/giving/statement') }}?year={{ year }}" data-cy="household-statement">

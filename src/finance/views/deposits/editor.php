@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\InputUtils;
 
@@ -17,6 +18,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var \ChurchCRM\model\ChurchCRM\Deposit|null $nextDeposit
  * @var string[]                                $fundLabels
  * @var float[]                                 $fundData
+ * @var array                                   $history   FinanceHistoryPresenter::presentDeposit() entries, oldest first
  */
 
 $isClosed = (bool) $deposit->getClosed();
@@ -136,7 +138,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <textarea class="form-control" name="Comment" id="Comment" rows="3" placeholder="<?= InputUtils::escapeAttribute(gettext('Add any additional notes about this deposit')) ?>"><?= InputUtils::escapeHTML($deposit->getComment()) ?></textarea>
             </div>
             <label class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" name="Closed" id="Closed" value="1"<?= $isClosed ? ' checked' : '' ?>>
+              <input class="form-check-input" type="checkbox" name="Closed" id="Closed" value="1"<?= $isClosed ? ' checked disabled' : '' ?>>
               <span class="form-check-label"><?= gettext('Closed') ?></span>
             </label>
           </div>
@@ -144,7 +146,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <button type="submit" class="btn btn-primary" id="saveDeposit">
               <i class="fa-solid fa-floppy-disk me-1"></i><?= gettext('Save') ?>
             </button>
-            <?php if (!$isClosed) : ?>
+            <?php if ($isClosed) : ?>
+            <button type="button" class="btn btn-outline-warning" id="reopenDeposit">
+              <i class="fa-solid fa-lock-open me-1"></i><?= gettext('Reopen Deposit') ?>
+            </button>
+            <?php else : ?>
             <a href="<?= InputUtils::escapeAttribute($addPaymentUrl) ?>" class="btn btn-success">
               <i class="fa-solid fa-circle-plus me-1"></i><?= gettext('Add Payment') ?>
             </a>
@@ -205,6 +211,27 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
   </div>
 
+  <?php if ($history !== []) : ?>
+  <div class="card mb-3" id="deposit-history">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left me-2"></i><?= gettext('History') ?></h3>
+    </div>
+    <div class="list-group list-group-flush">
+      <?php foreach ($history as $entry) : ?>
+      <div class="list-group-item">
+        <div class="d-flex flex-wrap gap-2">
+          <span class="fw-bold"><?= InputUtils::escapeHTML($entry['label']) ?></span>
+          <span class="text-body-secondary"><?= InputUtils::escapeHTML(sprintf(gettext('%1$s by %2$s'), $entry['date'], $entry['actor'])) ?></span>
+        </div>
+        <?php foreach ($entry['lines'] as $line) : ?>
+        <div class="small text-break mt-1"><?= InputUtils::escapeHTML($line) ?></div>
+        <?php endforeach; ?>
+      </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+  <?php endif; ?>
+
 </div><!-- /.container-xl -->
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
@@ -215,6 +242,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       'canDelete' => $canDelete,
       'fundLabels' => array_values($fundLabels),
       'fundData' => array_values($fundData),
+      'csrfToken' => CSRFUtils::generateToken(),
   ]) ?>;
 </script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-deposit-editor.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>

@@ -104,7 +104,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *         @OA\JsonContent(description="Pledge or payment fields (FamilyId, FundId, Amount, Date, DepositId, etc.)")
      *     ),
      *     @OA\Response(response=200, description="Created pledge or payment record",
-     *         @OA\JsonContent(@OA\Property(property="payment", type="object"))
+     *         @OA\JsonContent(@OA\Property(property="payment", type="string", description="JSON-encoded group details: funds, totals and GroupKey. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again."))
      *     ),
      *     @OA\Response(response=400, description="Validation error (type other than Pledge or Payment, fund, check number, date, or a deposit on a pledge)"),
      *     @OA\Response(response=401, description="Unauthorized"),
@@ -232,7 +232,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
     /**
      * @OA\Get(
      *     path="/payments/givers/search/{query}",
-     *     summary="Families (by name or envelope) and, when gifts can be credited to a person, people who could have given (Finance role required)",
+     *     summary="Families (by name or envelope) and, when gifts can be credited to a person, people by name — or by envelope number when person envelopes are enabled — who could have given (Finance role required)",
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="query", in="path", required=true, @OA\Schema(type="string")),
@@ -498,7 +498,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *         description="Created pledge/payment group key and details",
      *         @OA\JsonContent(
      *             @OA\Property(property="groupKey", type="string", example="abc123"),
-     *             @OA\Property(property="payment", type="object", description="Pledge details object")
+     *             @OA\Property(property="payment", type="object", description="Pledge details object. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again.")
      *         )
      *     ),
      *     @OA\Response(response=400, description="Validation error (invalid date, fund, check number, etc.)"),
@@ -578,14 +578,14 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *         description="Updated pledge/payment group key and details",
      *         @OA\JsonContent(
      *             @OA\Property(property="groupKey", type="string", example="abc123"),
-     *             @OA\Property(property="payment", type="object", description="Pledge details object")
+     *             @OA\Property(property="payment", type="object", description="Pledge details object. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again.")
      *         )
      *     ),
      *     @OA\Response(response=400, description="Validation error (invalid date, fund, check number, etc.)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required"),
      *     @OA\Response(response=404, description="Pledge group not found"),
-     *     @OA\Response(response=409, description="Deposit is closed — payment cannot be edited")
+     *     @OA\Response(response=409, description="The payment's deposit or the deposit it would move to is closed")
      * )
      */
     $group->put('/{groupKey}', function (Request $request, Response $response, array $args): Response {

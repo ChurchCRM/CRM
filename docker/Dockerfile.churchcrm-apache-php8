@@ -65,7 +65,8 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" 2>/dev/null || t
     sed -i 's/^post_max_size.*$/post_max_size = 2G/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^memory_limit.*$/memory_limit = 256M/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini && \
-    sed -i 's/^display_errors.*$/display_errors = Off/g' $PHP_INI_DIR/php.ini
+    sed -i 's/^display_errors.*$/display_errors = Off/g' $PHP_INI_DIR/php.ini && \
+    sed -i 's/^expose_php.*$/expose_php = Off/g' $PHP_INI_DIR/php.ini
 
 # Copy Apache configuration
 COPY apache/default.conf /etc/apache2/apache2.conf
@@ -74,8 +75,13 @@ COPY apache/default.conf /etc/apache2/apache2.conf
 # Production stage: minimal runtime, no compilers, dev headers, or git
 FROM ${PHP_IMAGE} AS prod
 WORKDIR /var/www/html
+ARG CHURCHCRM_VERSION=unknown
 LABEL maintainer="ChurchCRM" \
+      org.opencontainers.image.title="ChurchCRM" \
       org.opencontainers.image.source="https://github.com/ChurchCRM/CRM" \
+      org.opencontainers.image.documentation="https://docs.churchcrm.io/installation/docker" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.version="${CHURCHCRM_VERSION}" \
       org.opencontainers.image.description="ChurchCRM with Apache (includes release code)"
 
 EXPOSE 8080
@@ -83,6 +89,8 @@ EXPOSE 8080
 # Install provenance only: read once at install time and stamped into config
 # as sInstallSource (see TelemetryService). Not application configuration.
 ENV CHURCHCRM_INSTALL_SOURCE=docker
+# The in-app updater is off in a container: the image is the update.
+ENV CHURCHCRM_CONTAINER=1
 
 # Install only runtime libraries (no dev headers, no build toolchain)
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -131,6 +139,9 @@ RUN rm -rf apache && \
     mkdir -p /var/lib/churchcrm && chown www-data:www-data /var/lib/churchcrm
 
 USER www-data
+# `GET /` answers a redirect to sign-in or setup; curl without -L counts that as up.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
+    CMD curl -fsS -o /dev/null http://127.0.0.1:8080/ || exit 1
 ENTRYPOINT ["churchcrm-entrypoint"]
 CMD ["apache2-foreground"]
 
@@ -169,11 +180,17 @@ RUN curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh -
 # CI needs no debugger: Xdebug's default develop mode roughly doubles PHP CPU time.
 ENV XDEBUG_MODE=off
 
+# Non-production image: its installs never send telemetry to the production PostHog project.
+ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
+
 WORKDIR /var/www/html
 
 
 # Dev stage: includes build tools (for developers, not production)
 FROM base AS dev
+
+# Non-production image: its installs never send telemetry to the production PostHog project.
+ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
 
 # Install development dependencies
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \

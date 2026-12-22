@@ -195,10 +195,10 @@ describe("PersonView: Update Properties for group with special props", () => {
         cy.get("body").should("not.contain.text", "Fatal error");
         cy.get("body").should("not.contain.text", "Warning:");
 
-        // The groupprop_master has a "sdfsaf" property (Year type)
+        // The groupprop_master has a "Year Joined" property (Year type)
         // so the form must render with that field
         cy.get("form[name='GroupPropEditor']").should("exist").and("be.visible");
-        cy.contains("sdfsaf").should("be.visible");
+        cy.contains("Year Joined").should("be.visible");
 
         // Cancel button (now an <a> tag — was converted from input to avoid inline onclick CSP issues)
         // Scope to the form to avoid matching the hidden IssueReportModal Cancel button
