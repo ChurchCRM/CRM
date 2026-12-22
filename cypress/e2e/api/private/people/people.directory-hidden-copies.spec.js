@@ -11,6 +11,7 @@ const suffix = Cypress._.random(1e5, 1e6);
 const CITY = "Springfield";
 const FAMILY_PHONE = "(555) 010-7700";
 const FAMILY_STREET = "7 Hidden Way";
+const MAILING_STREET = "PO Box 77";
 
 const asAdmin = (url, body) =>
     cy.request({ method: "POST", url, headers: { "content-type": "application/json", "x-api-key": Cypress.testEnv("admin.api.key") }, body });
@@ -19,6 +20,14 @@ const asAdmin = (url, body) =>
 const shows = (personId) => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/directory`, {}, 200).its("body.directory.show");
 const familyOf = (personId) =>
     cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).its("body.FamId").then(Number);
+
+/** The Member Portal directory entry that lists someone whose name includes `name`. */
+const portalEntry = (name) => {
+    cy.useMemberSession(VIEWER);
+    return cy
+        .request("/api/portal/directory")
+        .then(({ body }) => body.groups.flatMap((group) => group.entries).find((item) => item.members.some((person) => person.name.includes(name))));
+};
 
 /**
  * A family whose head hides its home phone and address, with a spouse who stores copies of both,
@@ -85,6 +94,26 @@ describe("Directory: a copy of a family's hidden home phone or address stays hid
                 familyIds.push(newFamilyId);
             });
             shows(member).should("include", { familyHomePhone: false, familyAddress: false });
+        });
+    });
+
+    it("hides a member's copy of the family's hidden mailing address when the person editor moves them out", () => {
+        const name = `Mailmove${suffix}`;
+        const head = `Mailmovehead${suffix}`;
+        const member = `Mailmovemem${suffix}`;
+        createHousehold({ name, address1: FAMILY_STREET, city: CITY, secondAddress: { address1: MAILING_STREET, city: CITY, isMailing: true } }, [
+            { firstName: head, lastName: name, roleId: HEAD },
+            { firstName: member, lastName: name, roleId: SPOUSE },
+        ]).then(({ familyId, ids }) => {
+            familyIds.push(familyId);
+            savePersonEditor(ids[member], { Address1: "po box  77", City: "springfield" }).its("status").should("eq", 302);
+            setDirectoryChoice(ids[head], { show: { familyAddress: false } });
+            shows(ids[member]).should("include", { address: true });
+            openHousehold("Mailkept").then((other) => {
+                familyIds.push(other.familyId);
+                savePersonEditor(ids[member], { Family: other.familyId, FamilyRole: SPOUSE }).its("status").should("eq", 302);
+                shows(ids[member]).should("include", { address: false });
+            });
         });
     });
 
@@ -162,12 +191,7 @@ describe("Member Portal directory: a person whose family row is gone", () => {
     const personIds = [];
     const NAME = `Strayed${suffix}`;
 
-    const entry = () => {
-        cy.useMemberSession(VIEWER);
-        return cy
-            .request("/api/portal/directory")
-            .then(({ body }) => body.groups.flatMap((group) => group.entries).find((item) => item.members.some((person) => person.name.includes(NAME))));
-    };
+    const entry = () => portalEntry(NAME);
 
     before(() => {
         asAdmin("/admin/api/member-portal/directory", { listed: [1], viewers: [1], browse: true, fields: { address: true, homePhone: true } });
@@ -195,6 +219,39 @@ describe("Member Portal directory: a person whose family row is gone", () => {
             entry().then((found) => {
                 expect(found.homePhone).to.eq("");
                 expect(found.address).to.deep.eq([]);
+            });
+        });
+    });
+});
+
+describe("Member Portal directory: a person whose address is the family's hidden mailing address", () => {
+    const familyIds = [];
+    const NAME = `Mailcopy${suffix}`;
+
+    before(() => {
+        asAdmin("/admin/api/member-portal/directory", { listed: [1], viewers: [1], browse: true, fields: { address: true, mailingAddress: true } });
+        asAdmin("/admin/api/system/config/bPortalShowDirectory", { value: "1" });
+    });
+
+    after(() => {
+        cy.cleanupFamilies(familyIds);
+        asAdmin("/admin/api/system/config/bPortalShowDirectory", { value: "0" });
+    });
+
+    it("shows it only while both the family and the person show it", () => {
+        const name = `Mailcopyfam${suffix}`;
+        createHousehold({ name, address1: "5 Front Street", city: CITY, secondAddress: { address1: MAILING_STREET, city: CITY, isMailing: true } }, [
+            { firstName: NAME, lastName: name, roleId: HEAD },
+        ]).then(({ familyId, ids }) => {
+            familyIds.push(familyId);
+            savePersonEditor(ids[NAME], { Address1: "po box 77", City: CITY }).its("status").should("eq", 302);
+            portalEntry(NAME).its("address").then((address) => expect(address.join(" ")).to.contain("po box 77"));
+            setDirectoryChoice(ids[NAME], { show: { address: false } });
+            portalEntry(NAME).its("address").should("deep.eq", []);
+            setDirectoryChoice(ids[NAME], { show: { address: true, familyAddress: false } });
+            portalEntry(NAME).then((found) => {
+                expect(found.address).to.deep.eq([]);
+                expect(found.mailingAddress).to.deep.eq([]);
             });
         });
     });

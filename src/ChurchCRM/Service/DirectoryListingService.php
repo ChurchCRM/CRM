@@ -38,7 +38,9 @@ use Throwable;
  * A home phone or address a person stores that is a copy of a value their family hides stays
  * hidden when it stops being the family's: when the person leaves the family, the families merge or
  * the family's value changes, the person's own hide is set (keepCopiesHidden(),
- * keepMemberCopiesHidden()). A family or person row that is gone shows nothing.
+ * keepMemberCopiesHidden()). A family or person row that is gone shows nothing: a person whose
+ * family row is gone shows no address or home phone, and its children, photo, anniversary and
+ * wedding date stay hidden.
  *
  * A choice is changed with choose(), by the person or by staff on their behalf; each change
  * leaves a `directory` note on the person naming the new state. A request carries only what its
@@ -70,6 +72,9 @@ final class DirectoryListingService
 
     /** The address columns that decide whether two addresses are the same. */
     private const ADDRESS_COLUMNS = ['Address1', 'Address2', 'City', 'State', 'Zip'];
+
+    /** The family's second (mailing) address columns, in ADDRESS_COLUMNS order. */
+    private const SECOND_ADDRESS_COLUMNS = ['SecondAddress1', 'SecondAddress2', 'SecondCity', 'SecondState', 'SecondZip'];
 
     /** Each detail as a directory note stores it, in English; Note translates it for the reader. */
     private const NOTE_WORDS = [
@@ -145,8 +150,10 @@ final class DirectoryListingService
         if (self::ownAddress($person) !== '') {
             return $this->personShows($person, 'address');
         }
+        // A stored copy of either family address shows only while both the family and the person allow it.
+        $familyAllows = (int) $person->getFamId() === 0 || $this->familyShows((int) $person->getFamId(), 'address');
 
-        return (int) $person->getFamId() === 0 || $this->familyShows((int) $person->getFamId(), 'address');
+        return $familyAllows && (!$person->hasOwnAddress() || $this->personShows($person, 'address'));
     }
 
     /**
@@ -195,7 +202,7 @@ final class DirectoryListingService
     {
         $this->loadHouseholds([$familyId]);
 
-        return !($this->households[$familyId]['hideWedding'] ?? false);
+        return !$this->familyRowIsGone($familyId) && !($this->households[$familyId]['hideWedding'] ?? false);
     }
 
     /** Whether the family photo and anniversary may show: only while no living member asked to be left out. */
@@ -203,22 +210,24 @@ final class DirectoryListingService
     {
         $this->loadHouseholds([$familyId]);
 
-        return !($this->households[$familyId]['anyOptOut'] ?? false);
+        return !$this->familyRowIsGone($familyId) && !($this->households[$familyId]['anyOptOut'] ?? false);
     }
 
     /**
      * A child, or anyone else not an adult, of a family whose adults all asked to be left out.
      * Adults are counted the way `FamilyAdultRule::isAdult()` counts them: someone proposed for
-     * the family who still waits for staff approval is not one of its adults.
+     * the family who still waits for staff approval is not one of its adults. A family whose row is
+     * gone counts as one whose adults all asked to be left out.
      */
     private function followsAdultsOut(Person $person): bool
     {
         $household = $this->households[(int) $person->getFamId()] ?? null;
-        if ($household === null || $household['adults'] === 0 || $household['adultsOptedOut'] < $household['adults']) {
+        $allAdultsOut = $household !== null && $household['adults'] > 0 && $household['adultsOptedOut'] >= $household['adults'];
+        if (!$allAdultsOut && !$this->familyIsGone($person)) {
             return false;
         }
 
-        return !FamilyAdultRule::isApprovedAdultBy((int) $person->getFmrId(), (int) $person->getBirthYear(), (int) $person->getBirthMonth(), (int) $person->getBirthDay(), (bool) $person->getNeedsReview(), $household['enteredBy']);
+        return !FamilyAdultRule::isApprovedAdultBy((int) $person->getFmrId(), (int) $person->getBirthYear(), (int) $person->getBirthMonth(), (int) $person->getBirthDay(), (bool) $person->getNeedsReview(), $household['enteredBy'] ?? null);
     }
 
     /** The person's own home phone when its digits differ from the family's, else ''. */
@@ -240,7 +249,7 @@ final class DirectoryListingService
             return '';
         }
         $family = $person->getFamily();
-        if ($family instanceof Family && self::addressKey(self::contactRow($person)) === self::addressKey(self::contactRow($family))) {
+        if ($family instanceof Family && self::isFamilyAddress(self::contactRow($person), self::contactRow($family))) {
             return '';
         }
 
@@ -262,11 +271,11 @@ final class DirectoryListingService
 
     /**
      * Which of a person's home phone and address are copies of a family's value that the family
-     * hides: the same digits, or the same street, city, state and zip however spaced or cased, the
-     * way ownHomePhone() and ownAddress() tell a family value from the person's own.
+     * hides: the same digits, or the same street, city, state and zip as either family address however
+     * spaced or cased, the way ownHomePhone() and ownAddress() tell a family value from the person's own.
      *
      * @param array<string, mixed> $person HomePhone and the address columns
-     * @param array<string, mixed> $family the same, with DirectoryHideHomePhone and DirectoryHideAddress
+     * @param array<string, mixed> $family the same, with the second address columns, DirectoryHideHomePhone and DirectoryHideAddress
      *
      * @return array{homePhone: bool, address: bool}
      */
@@ -277,20 +286,20 @@ final class DirectoryListingService
         return [
             'homePhone' => (bool) ($family['DirectoryHideHomePhone'] ?? false) && $phone !== '' && self::samePhone($phone, (string) ($family['HomePhone'] ?? '')),
             'address' => (bool) ($family['DirectoryHideAddress'] ?? false) && trim((string) ($person['Address1'] ?? '')) !== ''
-                && self::addressKey($person) === self::addressKey($family),
+                && self::isFamilyAddress($person, $family),
         ];
     }
 
     /**
-     * The home phone and address a person or family holds now, unsaved changes included, as
-     * hiddenFamilyCopies() reads them.
+     * The home phone and address a person holds now, or the home phone and both addresses a family
+     * holds now, unsaved changes included, as hiddenFamilyCopies() reads them.
      *
      * @return array<string, mixed>
      */
     public static function contactRow(Person|Family $subject): array
     {
         $row = ['HomePhone' => $subject->getHomePhone()];
-        foreach (self::ADDRESS_COLUMNS as $column) {
+        foreach ($subject instanceof Family ? [...self::ADDRESS_COLUMNS, ...self::SECOND_ADDRESS_COLUMNS] : self::ADDRESS_COLUMNS as $column) {
             $row[$column] = $subject->getByName($column);
         }
 
@@ -298,7 +307,7 @@ final class DirectoryListingService
     }
 
     /**
-     * The family's stored home phone, address and directory hides, read past the instance pool,
+     * The family's stored home phone, both addresses and directory hides, read past the instance pool,
      * or null when the family row is gone.
      *
      * @return array<string, mixed>|null
@@ -310,7 +319,7 @@ final class DirectoryListingService
         }
         $row = FamilyQuery::create()
             ->filterById($familyId)
-            ->select(['HomePhone', ...self::ADDRESS_COLUMNS, ...array_values(self::FAMILY_FIELDS)])
+            ->select(['HomePhone', ...self::ADDRESS_COLUMNS, ...self::SECOND_ADDRESS_COLUMNS, ...array_values(self::FAMILY_FIELDS)])
             ->findOne($con);
 
         return is_array($row) ? $row : null;
@@ -381,7 +390,7 @@ final class DirectoryListingService
      * each member's copy of a value the family hides gets the member's own hide.
      *
      * @param array<string, mixed>      $family    the family's stored row, from storedFamilyRow()
-     * @param array<string, mixed>|null $nextValue the home phone and address the members' family holds next
+     * @param array<string, mixed>|null $nextValue the home phone and both addresses the members' family holds next
      */
     public static function keepMemberCopiesHidden(int $familyId, array $family, ?array $nextValue, ?ConnectionInterface $con = null): void
     {
@@ -394,7 +403,7 @@ final class DirectoryListingService
             $copies = self::hiddenFamilyCopies($member, $family);
             $stillFamily = $nextValue === null ? ['homePhone' => false, 'address' => false] : [
                 'homePhone' => self::samePhone((string) $member['HomePhone'], (string) ($nextValue['HomePhone'] ?? '')),
-                'address' => self::addressKey($member) === self::addressKey($nextValue),
+                'address' => self::isFamilyAddress($member, $nextValue),
             ];
             if ($copies['homePhone'] && !$stillFamily['homePhone']) {
                 $hide['DirectoryHideHomePhone'][] = (int) $member['Id'];
@@ -410,6 +419,20 @@ final class DirectoryListingService
         }
     }
 
+    /**
+     * Whether a person's address is one of the family's two addresses.
+     *
+     * @param array<string, mixed> $person
+     * @param array<string, mixed> $family
+     */
+    private static function isFamilyAddress(array $person, array $family): bool
+    {
+        $key = self::addressKey($person);
+        $second = array_combine(self::ADDRESS_COLUMNS, array_map(static fn (string $column): mixed => $family[$column] ?? null, self::SECOND_ADDRESS_COLUMNS));
+
+        return $key !== '' && ($key === self::addressKey($family) || $key === self::addressKey($second));
+    }
+
     /** @param array<string, mixed> $row */
     private static function addressKey(array $row): string
     {
@@ -421,7 +444,12 @@ final class DirectoryListingService
     /** A person whose row names a family that no longer exists: whatever they hold may be its hidden values. */
     private function familyIsGone(Person $person): bool
     {
-        $familyId = (int) $person->getFamId();
+        return $this->familyRowIsGone((int) $person->getFamId());
+    }
+
+    /** Whether a family id names a row that no longer exists. */
+    private function familyRowIsGone(int $familyId): bool
+    {
         if ($familyId <= 0) {
             return false;
         }

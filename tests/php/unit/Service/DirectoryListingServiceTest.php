@@ -133,3 +133,7 @@ Assert::same(['homePhone' => true, 'address' => true], DirectoryListingService::
 Assert::same(['homePhone' => false, 'address' => false], DirectoryListingService::hiddenFamilyCopies($copy, ['DirectoryHideHomePhone' => 0, 'DirectoryHideAddress' => 0] + $hiddenFamily), 'a family that hides nothing');
 Assert::same(['homePhone' => false, 'address' => false], DirectoryListingService::hiddenFamilyCopies(['HomePhone' => '(306) 408-0000', 'Address1' => '99 Oak Ave'] + $copy, $hiddenFamily), 'values of their own');
 Assert::same(['homePhone' => false, 'address' => false], DirectoryListingService::hiddenFamilyCopies(['HomePhone' => '', 'Address1' => ''] + $copy, $hiddenFamily), 'nothing stored');
+$withMailing = ['SecondAddress1' => 'PO Box 77', 'SecondAddress2' => '', 'SecondCity' => 'Springfield', 'SecondState' => 'IL', 'SecondZip' => '62705'] + $hiddenFamily;
+$mailingCopy = ['Address1' => 'po box  77', 'Address2' => '', 'City' => 'springfield', 'State' => 'IL', 'Zip' => '62705'] + $copy;
+Assert::true(DirectoryListingService::hiddenFamilyCopies($mailingCopy, $withMailing)['address'], 'a copy of the family\'s second address');
+Assert::false(DirectoryListingService::hiddenFamilyCopies($mailingCopy, $hiddenFamily)['address'], 'a family without that second address');
