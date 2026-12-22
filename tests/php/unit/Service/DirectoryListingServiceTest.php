@@ -123,6 +123,8 @@ $member->setHomePhone('Unlisted');
 Assert::same('Unlisted', DirectoryListingService::ownHomePhone($member), 'text with no digits is not the family\'s blank phone');
 Assert::false(DirectoryListingService::samePhone('n/a', '-'), 'different words with no digits');
 Assert::true(DirectoryListingService::samePhone('Call  Alice', 'call alice'), 'the same words with no digits are a copy');
+Assert::true(DirectoryListingService::samePhone("Call\u{00A0}Alice", 'call alice'), 'a non-breaking space is a space');
+Assert::false(DirectoryListingService::samePhone("\u{00A0}", "\u{00A0}"), 'spacing alone is blank');
 Assert::false(DirectoryListingService::samePhone('', ''), 'two blanks');
 Assert::false(DirectoryListingService::samePhone('Unlisted', '(306) 408-4342'), 'words beside a number');
 $member->testFamily->setHomePhone('Unlisted');
@@ -148,3 +150,7 @@ Assert::true(DirectoryListingService::hiddenFamilyCopies($mailingCopy, $withMail
 Assert::false(DirectoryListingService::hiddenFamilyCopies($mailingCopy, $hiddenFamily)['address'], 'a family without that second address');
 $hidesWords = ['HomePhone' => 'Unlisted', 'DirectoryHideHomePhone' => 1] + $hiddenFamily;
 Assert::true(DirectoryListingService::hiddenFamilyCopies(['HomePhone' => 'unlisted'] + $copy, $hidesWords)['homePhone'], 'a copy of hidden words stays hidden');
+$nbspCopy = ['Address1' => "12\u{00A0}Elm\u{2009}St", 'City' => "\u{00A0}Springfield"] + $copy;
+Assert::true(DirectoryListingService::hiddenFamilyCopies($nbspCopy, $hiddenFamily)['address'], 'an address copy with non-breaking spaces stays hidden');
+$hidesWordsNbsp = ['HomePhone' => "call\u{00A0}alice", 'DirectoryHideHomePhone' => 1] + $hiddenFamily;
+Assert::true(DirectoryListingService::hiddenFamilyCopies(['HomePhone' => 'Call Alice'] + $copy, $hidesWordsNbsp)['homePhone'], 'a copy of hidden words with a non-breaking space stays hidden');

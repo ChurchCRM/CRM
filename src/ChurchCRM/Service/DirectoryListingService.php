@@ -272,9 +272,15 @@ final class DirectoryListingService
         if ($digits !== '') {
             return $digits === (string) preg_replace('/\D/', '', $other);
         }
-        $words = static fn (string $value): string => mb_strtolower((string) preg_replace('/\s+/', ' ', trim($value)));
+        $words = self::comparable($one);
 
-        return $words($one) !== '' && $words($one) === $words($other);
+        return $words !== '' && $words === self::comparable($other);
+    }
+
+    /** Text as two copies of one value compare: any run of spacing, non-breaking included, is one space; letter case is ignored. */
+    private static function comparable(string $value): string
+    {
+        return mb_strtolower(trim((string) preg_replace('/[\s\p{Z}]+/u', ' ', $value)));
     }
 
     /**
@@ -444,9 +450,9 @@ final class DirectoryListingService
     /** @param array<string, mixed> $row */
     private static function addressKey(array $row): string
     {
-        $parts = array_map(static fn (string $column): string => trim((string) ($row[$column] ?? '')), self::ADDRESS_COLUMNS);
+        $parts = array_map(static fn (string $column): string => (string) ($row[$column] ?? ''), self::ADDRESS_COLUMNS);
 
-        return mb_strtolower((string) preg_replace('/\s+/u', ' ', trim(implode(' ', $parts))));
+        return self::comparable(implode(' ', $parts));
     }
 
     /** A person whose row names a family that no longer exists: whatever they hold may be its hidden values. */
