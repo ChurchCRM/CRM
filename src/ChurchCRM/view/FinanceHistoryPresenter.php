@@ -44,6 +44,23 @@ final class FinanceHistoryPresenter
     }
 
     /**
+     * Deposit status changes, with the reason given for a reopen.
+     *
+     * @param array<int, array<string, mixed>> $history FinanceAuditService::history() for one deposit
+     *
+     * @return array<int, array{date: string, actor: string, label: string, lines: string[]}>
+     */
+    public function presentDeposit(array $history): array
+    {
+        return array_map(fn (array $entry): array => [
+            'date'  => DateTimeUtils::formatDate(new \DateTimeImmutable($entry['date']), true),
+            'actor' => $entry['actor']['name'],
+            'label' => $this->label($entry['action']),
+            'lines' => isset($entry['after']['reason']) ? [sprintf(gettext('Reason: %s'), $entry['after']['reason'])] : [],
+        ], $history);
+    }
+
+    /**
      * @param array<int, array<string, mixed>> $deposits FinanceAuditService::paymentsRemovedWithDeletedDeposits()
      *
      * @return array<int, array{depositId: int, date: string, actor: string, total: string, payments: array<int, array{givenBy: string, date: string, method: string, funds: string[], total: string}>}>
@@ -99,6 +116,8 @@ final class FinanceHistoryPresenter
             'attribution.family-merge'   => gettext('Moved with a family merge'),
             'attribution.family-change'  => gettext("Moved to the giver's new family"),
             'attribution.person-deleted' => gettext('Giver deleted'),
+            'deposit.reopen'             => gettext('Reopened'),
+            'deposit.close'              => gettext('Closed'),
             default                      => match (substr($action, strpos($action, '.') + 1)) {
                 'create' => gettext('Recorded'),
                 'update' => gettext('Edited'),

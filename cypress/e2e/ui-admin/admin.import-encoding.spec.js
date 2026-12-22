@@ -54,7 +54,7 @@ describe("Import CSV encoding at the shared upload step", () => {
             });
         });
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${suffix}`, null, 200).then(({ body }) => {
-            cy.cleanupPeople(body.map(({ objid }) => objid));
+            cy.cleanupImportedPeople(body.map(({ objid }) => objid));
         });
     });
 

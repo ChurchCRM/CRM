@@ -22,6 +22,7 @@ use Propel\Runtime\Connection\ConnectionInterface;
 class FinanceAuditService
 {
     public const ENTITY_PLEDGE_GROUP = 'pledge_group';
+    public const ENTITY_DEPOSIT = 'deposit';
 
     public function record(
         string $action,

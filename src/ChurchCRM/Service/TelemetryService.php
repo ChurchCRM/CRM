@@ -40,6 +40,8 @@ class TelemetryService
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
     private static ?string $milestonePath = null;
+    /** @var (\Closure(): ?string)|null */
+    private static ?\Closure $containerResolver = null;
     private static ?bool $gitCheckoutOverride = null;
     /** @var list<callable(): void> */
     private static array $deferredQueue = [];
@@ -174,7 +176,11 @@ class TelemetryService
     {
         try {
             if (SystemConfig::isInitialized() && trim((string) SystemConfig::getValue('sInstallSource')) === '') {
-                SystemConfig::setValue('sInstallSource', 'wizard');
+                $fallback = self::environmentValue(self::INSTALL_SOURCE_ENV_VAR);
+                if ($fallback === null || $fallback === '') {
+                    $fallback = self::container() ?? 'wizard';
+                }
+                SystemConfig::setValue('sInstallSource', $fallback);
             }
         } catch (\Throwable) {
             // Lifecycle provenance is best-effort during bootstrap.
@@ -1117,6 +1123,7 @@ class TelemetryService
     public static function heartbeatProperties(string $version): array
     {
         $properties = self::lifecycleProperties($version);
+        $properties['telemetry_level'] = self::getLevel();
         $bucket = self::activeUsersBucket();
         if ($bucket !== null) {
             $properties['active_users_bucket'] = $bucket;
@@ -1288,6 +1295,10 @@ class TelemetryService
     /** The container engine running this process, or null outside a container. */
     private static function container(): ?string
     {
+        if (self::$containerResolver !== null) {
+            return (self::$containerResolver)();
+        }
+
         return match (true) {
             is_file('/.dockerenv') => 'docker',
             is_file('/run/.containerenv') => 'podman',

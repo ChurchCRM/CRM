@@ -250,7 +250,7 @@ describe("Add Family wizard", () => {
             });
         });
 
-        it("reviews money with the configured separators on an English UI, including a comma-decimal amount", () => {
+        it("requires valid locale money before review and saves corrected amounts with configured display separators", () => {
             const suffix = Cypress._.random(0, 1e6);
             const smallMoneyName = `WizardMoneyEnSmall${suffix}`;
             const largeMoneyName = `WizardMoneyEnLarge${suffix}`;
@@ -287,6 +287,7 @@ describe("Add Family wizard", () => {
             addFamilyCustomField(smallMoneyName, "10");
             addFamilyCustomField(largeMoneyName, "10");
 
+            cy.intercept("POST", "**/api/families").as("createCorrectedFamily");
             cy.visit("/people/family/wizard");
             cy.get("#wizard-family-name").type(`WizardCurrency${suffix}`);
             cy.get("#wizard-next").click();
@@ -304,18 +305,40 @@ describe("Add Family wizard", () => {
 
             cy.get('[data-step="extras"]').should("be.visible");
             cy.then(() => {
-                cy.get(`#${fieldIds[smallMoneyName]}`).type("1,23");
-                cy.get(`#${fieldIds[largeMoneyName]}`).type("1.234,56");
+                const smallMoney = `#${fieldIds[smallMoneyName]}`;
+                const largeMoney = `#${fieldIds[largeMoneyName]}`;
+                cy.get(smallMoney).type("1.23").should("not.have.class", "is-invalid");
+                cy.get(largeMoney).type("100000000").should("have.class", "is-invalid");
+                cy.get("#wizard-next").click();
+                cy.get('[data-step="extras"]').should("be.visible");
+                cy.get(`${largeMoney}-error`).should("be.visible");
+                cy.get(smallMoney).clear().type("1,23").should("have.class", "is-invalid");
+                cy.get(largeMoney).clear().type("1.234,56").should("have.class", "is-invalid");
+                cy.get('[data-step-link="review"]').click();
+                cy.get('[data-step="extras"]').should("be.visible");
+                cy.get(`${smallMoney}-error`).should("be.visible").and("contain.text", "decimal separator");
+                cy.get(smallMoney).should("be.focused").clear().type("1.23").should("not.have.class", "is-invalid");
+                cy.get(largeMoney).clear().type("1234.56").should("not.have.class", "is-invalid");
+                cy.get(`${smallMoney}-error`).should("not.be.visible");
+                cy.get(`${largeMoney}-error`).should("not.be.visible");
             });
             cy.get("#wizard-next").click();
 
-            // Review only: save still parses amounts with the UI locale, so this
-            // family is not created.
             cy.get('[data-step="review"]').should("be.visible");
             cy.get("#wizard-review")
                 .should("contain.text", `${smallMoneyName}: $1,23`)
                 .and("contain.text", `${largeMoneyName}: $1.234,56`);
 
+            cy.get("#wizard-create").click();
+            cy.wait("@createCorrectedFamily").then(({ request, response }) => {
+                expect(request.body.customFields[fieldIds[smallMoneyName]]).to.eq("1.23");
+                expect(request.body.customFields[fieldIds[largeMoneyName]]).to.eq("1234.56");
+                expect(response.statusCode).to.eq(201);
+                createdFamilyIds.push(response.body.family.id);
+                cy.location("pathname").should("match", new RegExp(`/people/family/${response.body.family.id}$`));
+            });
+            cy.contains("1.23").should("exist");
+            cy.contains("1234.56").should("exist");
             cy.then(() => {
                 cy.restoreSystemConfig("sThousandsSeparator", thousandsSeparator);
                 cy.restoreSystemConfig("sDecimalSeparator", decimalSeparator);

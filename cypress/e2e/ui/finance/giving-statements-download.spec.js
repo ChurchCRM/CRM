@@ -434,7 +434,7 @@ describe("Canadian reviewed receipts", () => {
                 // list runs in reverse, so the deposit reopens before the payment is
                 // deleted (a payment on a closed deposit cannot be deleted).
                 addPayment({ Date: "2025-02-01", iMethod: method, DepositID: depositId }, [{ FundID: "1", Amount: 10, NonDeductible: 0 }])
-                    .then(() => later(() => setClosed(false)));
+                    .then(() => later(() => cy.reopenDeposit(depositId, [200, 409])));
                 cy.freshAdminFormLogin({ enabled: true });
                 refusal({}, "CanadianReceiptFixture", "not closed yet");
                 setClosed(true);

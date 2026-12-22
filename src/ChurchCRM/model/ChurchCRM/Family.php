@@ -668,25 +668,25 @@ class Family extends BaseFamily implements PhotoInterface
 
         switch ($type) {
             case 'create':
-                $note->setText(gettext('Created'));
+                $note->setText(Note::CREATED);
                 $note->setEnteredBy($this->getEnteredBy());
                 $note->setDateEntered($this->getDateEntered());
                 break;
             case 'edit':
-                $note->setText(gettext('Updated'));
+                $note->setText(Note::UPDATED);
                 $note->setEnteredBy($this->getEditedBy());
                 $note->setDateEntered($this->getDateLastEdited());
                 break;
             case 'verify':
-                $note->setText(gettext('Family Data Verified'));
+                $note->setText(Note::FAMILY_DATA_VERIFIED);
                 $note->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
                 break;
             case 'verify-link':
-                $note->setText(gettext('Verification email sent'));
+                $note->setText(Note::VERIFICATION_EMAIL_SENT);
                 $note->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
                 break;
             case 'verify-URL':
-                $note->setText(gettext('Verification URL created'));
+                $note->setText(Note::VERIFICATION_URL_CREATED);
                 $note->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
                 break;
         }
@@ -708,7 +708,7 @@ class Family extends BaseFamily implements PhotoInterface
         if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) {
             if ($this->getPhoto()->delete()) {
                 $note = new Note();
-                $note->setText(gettext('Profile Image Deleted'));
+                $note->setText(Note::PROFILE_IMAGE_DELETED);
                 $note->setType('photo');
                 $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
                 $note->setFamId($this->getId());
@@ -740,7 +740,7 @@ class Family extends BaseFamily implements PhotoInterface
     public function setImageFromBase64($base64): void
     {
         $note = new Note();
-        $note->setText(gettext('Profile Image uploaded'));
+        $note->setText(Note::PROFILE_IMAGE_UPLOADED);
         $note->setType('photo');
         $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
         $this->getPhoto()->setImageFromBase64($base64);
