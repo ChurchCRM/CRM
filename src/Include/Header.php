@@ -665,7 +665,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
 <?php
 require __DIR__ . '/PageTelemetry.php';
 
-if (TelemetryService::isEnabled()):
+if (TelemetryService::isEnabled() && TelemetryService::installProfile() !== 'test'):
 ?>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/telemetry.min.js') ?>" defer></script>
 <?php endif; ?>
