@@ -7,6 +7,8 @@ use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Plugin\ApprovedPluginRegistry;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\SystemIdentity;
@@ -1117,8 +1119,8 @@ class TelemetryService
             $properties['setup_locale'] = $setupLocale;
         }
 
-        foreach (['people_bucket' => 'person_per', 'families_bucket' => 'family_fam'] as $property => $table) {
-            $bucket = self::tableSizeBucket($table);
+        foreach (['people_bucket' => PersonQuery::class, 'families_bucket' => FamilyQuery::class] as $property => $queryClass) {
+            $bucket = self::querySizeBucket($property, $queryClass);
             if ($bucket !== null) {
                 $properties[$property] = $bucket;
             }
@@ -1140,11 +1142,12 @@ class TelemetryService
         };
     }
 
-    private static function tableSizeBucket(string $table): ?string
+    /** @param class-string<PersonQuery|FamilyQuery> $queryClass */
+    private static function querySizeBucket(string $key, string $queryClass): ?string
     {
         $validBuckets = ['0', '1-50', '51-200', '201-500', '501-1000', '1001-5000', '5000+'];
         $date = gmdate('Y-m-d');
-        $cacheFile = self::sizeBucketCachePath($table, $date);
+        $cacheFile = self::sizeBucketCachePath($key, $date);
         if ($cacheFile !== null && is_file($cacheFile)) {
             $cached = trim((string) @file_get_contents($cacheFile));
             if (in_array($cached, $validBuckets, true)) {
@@ -1153,11 +1156,7 @@ class TelemetryService
         }
 
         try {
-            $statement = Propel::getConnection()->query('SELECT COUNT(*) FROM ' . $table);
-            if ($statement === false) {
-                return null;
-            }
-            $bucket = self::sizeBucketFromCount((int) $statement->fetchColumn());
+            $bucket = self::sizeBucketFromCount((int) $queryClass::create()->count(Propel::getConnection()));
             if ($cacheFile !== null) {
                 @file_put_contents($cacheFile, $bucket, LOCK_EX);
             }
@@ -1168,13 +1167,13 @@ class TelemetryService
         }
     }
 
-    private static function sizeBucketCachePath(string $table, string $date): ?string
+    private static function sizeBucketCachePath(string $key, string $date): ?string
     {
         $directory = self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry';
         if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
             return null;
         }
-        $scope = (self::installId() ?? self::installProfile()) . '|' . $date . '|' . $table;
+        $scope = (self::installId() ?? self::installProfile()) . '|' . $date . '|' . $key;
 
         return $directory . '/size-' . sha1($scope);
     }

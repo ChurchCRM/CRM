@@ -47,9 +47,10 @@ $sqlite->exec('CREATE TABLE person_per (per_ID INTEGER PRIMARY KEY, per_FirstNam
 $sqlite->exec('CREATE TABLE family_fam (fam_ID INTEGER PRIMARY KEY, fam_Name TEXT)');
 
 $container = Propel::getServiceContainer();
-$container->setDefaultDatasource('telemetry_size_buckets');
-$container->setAdapterClass('telemetry_size_buckets', 'sqlite');
-$container->setConnection('telemetry_size_buckets', $sqlite);
+$container->setDefaultDatasource('default');
+$container->setAdapterClass('default', 'sqlite');
+$container->setConnection('default', $sqlite);
+require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
 
 $configItem = static fn (string $value) => new class($value) {
     public function __construct(private string $value) {}
@@ -110,16 +111,24 @@ $countingConnection = new class($sqlite) extends PdoConnection {
     public int $countQueries = 0;
     public function __construct(private PdoConnection $inner) {}
     public function getAttribute(int $attribute): mixed { return $this->inner->getAttribute($attribute); }
+    public function prepare(string $statement, array $driverOptions = [])
+    {
+        if (str_contains($statement, 'COUNT(') && (str_contains($statement, 'person_per') || str_contains($statement, 'family_fam'))) {
+            $this->countQueries++;
+        }
+
+        return $this->inner->prepare($statement, $driverOptions);
+    }
     public function query(string $statement, ?int $fetchMode = null, mixed ...$fetchModeArgs)
     {
-        if (str_contains($statement, 'COUNT(*)')) {
+        if (str_contains($statement, 'COUNT(') && (str_contains($statement, 'person_per') || str_contains($statement, 'family_fam'))) {
             $this->countQueries++;
         }
 
         return $this->inner->query($statement);
     }
 };
-$container->setConnection('telemetry_size_buckets', $countingConnection);
+$container->setConnection('default', $countingConnection);
 SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
 TelemetryService::syncLifecycle(static fn (): bool => false);
 Assert::same(2, $countingConnection->countQueries);
@@ -141,7 +150,7 @@ $unavailable = new class extends PdoConnection {
         throw new \RuntimeException('Database unavailable');
     }
 };
-$container->setConnection('telemetry_size_buckets', $unavailable);
+$container->setConnection('default', $unavailable);
 $fallbackEvent = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, 'church-guid', '', $currentVersion);
 Assert::false(array_key_exists('people_bucket', $fallbackEvent['properties']));
 Assert::false(array_key_exists('families_bucket', $fallbackEvent['properties']));
