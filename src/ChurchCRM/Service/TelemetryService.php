@@ -280,7 +280,7 @@ class TelemetryService
                 }
             }
 
-            // One heartbeat per UTC day lets PostHog count active installs (seen in the last 28 days).
+            // One heartbeat per UTC day records reporting presence, including container health checks.
             $today = gmdate('Y-m-d');
             $lastHeartbeat = $send === null
                 ? (ConfigQuery::create()->findOneByName('sTelemetryHeartbeatDate')?->getValue() ?? '')
@@ -1138,6 +1138,7 @@ class TelemetryService
             $count >= 6 => '6+',
             $count >= 2 => '2-5',
             $count === 1 => '1',
+            $count === 0 => '0',
             default => null,
         };
     }
@@ -1152,9 +1153,12 @@ class TelemetryService
             $statement = Propel::getConnection()->prepare(
                 'SELECT COUNT(*) FROM user_usr WHERE usr_LoginCount > 0 AND usr_LastLogin >= ?'
             );
-            $statement->execute([$cutoff]);
+            if (!$statement->execute([$cutoff])) {
+                return null;
+            }
+            $count = $statement->fetchColumn();
 
-            return self::activeUsersBucketFromCount((int) $statement->fetchColumn());
+            return $count === false ? null : self::activeUsersBucketFromCount((int) $count);
         } catch (\Throwable) {
             return null;
         }
