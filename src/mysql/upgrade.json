@@ -417,7 +417,10 @@
   },
   "current": {
     "versions": ["7.9.1"],
-    "scripts": ["/mysql/upgrade/7.9.2-family-relationships.sql"],
+    "scripts": [
+      "/mysql/upgrade/7.9.2-family-relationships.sql",
+      "/mysql/upgrade/7.9.2-bank-transfer.sql"
+    ],
     "dbVersion": "7.9.2"
   }
 }

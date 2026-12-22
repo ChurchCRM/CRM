@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "அடைவு (உறுப்பினர் போர்டல் வழியாக): பட்டியலிடப்பட்டது; %s ஐ மறைக்கிறது",
   "Directory (via the Member Portal): Not listed; hides %s": "அடைவு (உறுப்பினர் போர்டல் வழியாக): பட்டியலிடப்படவில்லை; %s ஐ மறைக்கிறது",
   "Directory: Listed; hides %s": "அடைவு: பட்டியலிடப்பட்டது; %s ஐ மறைக்கிறது",
-  "Directory: Not listed; hides %s": "அடைவு: பட்டியலிடப்படவில்லை; %s ஐ மறைக்கிறது"
+  "Directory: Not listed; hides %s": "அடைவு: பட்டியலிடப்படவில்லை; %s ஐ மறைக்கிறது",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d நபர் இந்தப் பட்டியலில் செயலற்ற குடும்பத்தைச் சேர்ந்தவர். கூடையில் சேர்ப்பதற்கு அல்லது லேபிள்களை அச்சிடுவதற்கு முன் சரிபார்க்கவும்.",
+    "other": "%d நபர்கள் இந்தப் பட்டியலில் செயலற்ற குடும்பத்தைச் சேர்ந்தவர்கள். கூடையில் சேர்ப்பதற்கு அல்லது லேபிள்களை அச்சிடுவதற்கு முன் சரிபார்க்கவும்."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "வங்கி பரிமாற்றக் கட்டணம் இன்னும் மூடப்படாத வைப்பில் உள்ளது. கட்டணம் தீர்க்கப்பட்டதும் வைப்பை மூடவும்.",
+  "Bank Transfer": "வங்கி பரிமாற்றம்",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "பணம், காசோலை, கடன் அட்டை, வங்கி வரைவு மற்றும் வங்கி பரிமாற்றம் பதிவு செய்யப்படுகின்றன. Online போன்ற பிற மதிப்புகள் முறையை காலியாக விடுகின்றன.",
+  "Check Number / Transfer Reference": "காசோலை எண் / பரிமாற்றக் குறிப்பு",
+  "Finance changes recorded by the duplicate": "நகலால் பதிவு செய்யப்பட்ட நிதி மாற்றங்கள்",
+  "Only Below Threshold": "வரம்பிற்கு கீழே மட்டும்",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "இந்த மாற்றத்தைச் செய்த நபர் இனி இல்லை, எனவே அது சேமிக்கப்படவில்லை. மீண்டும் உள்நுழையவும்.",
+  "Transfer Reference": "பரிமாற்றக் குறிப்பு",
+  "Transfer reference must be 255 characters or fewer.": "பரிமாற்றக் குறிப்பு 255 எழுத்துகள் அல்லது அதற்குக் குறைவாக இருக்க வேண்டும்."
 }

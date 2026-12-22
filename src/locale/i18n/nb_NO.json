@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "Katalog (via medlemsportalen): Oppført; skjuler %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Katalog (via medlemsportalen): Ikke oppført; skjuler %s",
   "Directory: Listed; hides %s": "Katalog: Oppført; skjuler %s",
-  "Directory: Not listed; hides %s": "Katalog: Ikke oppført; skjuler %s"
+  "Directory: Not listed; hides %s": "Katalog: Ikke oppført; skjuler %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d person på denne listen tilhører en inaktiv familie. Sjekk før du legger til i handlekurven eller skriver ut etiketter.",
+    "other": "%d personer på denne listen tilhører en inaktiv familie. Sjekk før du legger til i handlekurven eller skriver ut etiketter."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "En betaling med bankoverføring er i et innskudd som ikke er lukket ennå. Lukk innskuddet når betalingen er gjort opp.",
+  "Bank Transfer": "Bankoverføring",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Kontanter, sjekk, kredittkort, bankveksel og bankoverføring registreres. Andre verdier, som Online, lar metoden stå tom.",
+  "Check Number / Transfer Reference": "Sjekknummer / Overføringsreferanse",
+  "Finance changes recorded by the duplicate": "Finansendringer registrert av duplikatet",
+  "Only Below Threshold": "Kun under terskelen",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Personen som gjorde denne endringen finnes ikke lenger, så den ble ikke lagret. Logg inn igjen.",
+  "Transfer Reference": "Overføringsreferanse",
+  "Transfer reference must be 255 characters or fewer.": "Overføringsreferansen må være 255 tegn eller færre."
 }
