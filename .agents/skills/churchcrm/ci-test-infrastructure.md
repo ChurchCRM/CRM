@@ -76,8 +76,8 @@ A check that runs locally belongs in the commit and pre-push checkpoint first (`
 - A spec's neighbours change when specs are added, removed or re-timed. A spec that depends on data another spec leaves behind passes in one split and fails in another. Fix the coupling in the spec; do not pin the split.
 - A spec missing from the timings file gets the average duration. `npm run lint` fails on an entry for a spec that does not exist, a duplicate or an unsorted list.
 - Quick CI keeps the timings current: each passing master run records its spec durations in the Actions cache (`split-timings` job), and the build ships the newest copy to every shard of a run.
-- Cypress shards target 30 minutes; the 60-minute timeout only catches hangs. Each run's summary lists every shard's minutes and warns past 36. Do not raise the timeout: rebalance, or add a shard when the average shard nears 30 minutes.
-- To correct the timings by hand, run `node scripts/ci/split-timings.js update-run <run-id>` (needs `GH_TOKEN`, `GITHUB_REPOSITORY`) and commit the file. The cache key carries the committed file's hash, so the commit replaces the cached timings.
+- Cypress shards target 30 minutes; the 60-minute timeout only catches hangs. Each run's summary lists every shard's minutes, slowest first. Do not raise the timeout: rebalance, or add a shard when the average shard nears 30 minutes.
+- To correct the timings by hand, run `node scripts/ci/split-timings.js update-run <quick-ci-run-id>` (needs `GH_TOKEN`, `GITHUB_REPOSITORY`) and commit the file. The cache key carries the committed file's hash, so the commit replaces the cached timings.
 
 ## Install path
 

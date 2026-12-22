@@ -136,18 +136,28 @@ test('runLogs fails on an HTTP error instead of saving partial timings', async (
     await assert.rejects(runLogs('42', { repo: 'o/r', token: 't', fetchImpl }), /HTTP 403/);
 });
 
-test('shardReport lists shards slowest first and warns past 36 minutes', () => {
+test('shardReport lists shards slowest first with plain-character names', () => {
     const job = (name, minutes, conclusion = 'success') => ({
         name,
         conclusion,
         started_at: '2026-12-22T05:00:00Z',
         completed_at: new Date(Date.parse('2026-12-22T05:00:00Z') + minutes * 60000).toISOString(),
     });
-    const jobs = [job('cypress / API / root / PHP 8.4 / shard 0 / Cypress', 25), job('PHP 8.5 / root / admin-ui-shard-1', 45.3, 'cancelled'), job('build', 6)];
-    const { markdown, warn } = shardReport(jobs);
+    const jobs = [job('cypress / API / root / PHP 8.4 / shard 0 / Cypress', 25), job('PHP 8.5 / root / admin-ui-shard-1\n::error::|x', 45.3, 'cancelled'), job('build', 6)];
+    const markdown = shardReport(jobs);
     const rows = markdown.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| Shard') && !line.startsWith('| ---'));
-    assert.deepEqual(rows, ['| PHP 8.5 / root / admin-ui-shard-1 | cancelled | 45.3 | 76% |', '| cypress / API / root / PHP 8.4 / shard 0 / Cypress | success | 25.0 | 42% |']);
-    assert.match(warn, /admin-ui-shard-1 took 45\.3 minutes \(target 30, timeout 60\)/);
-    assert.equal(shardReport([job('cypress / API / root / PHP 8.4 / shard 0 / Cypress', 30)]).warn, null);
-    assert.deepEqual(shardReport([job('build', 6), { name: 'shard 9', started_at: '2026-12-22T05:00:00Z', completed_at: null }]), { markdown: '', warn: null });
+    assert.deepEqual(rows, ['| PHP 8.5 / root / admin-ui-shard-1errorx | cancelled | 45.3 | 76% |', '| cypress / API / root / PHP 8.4 / shard 0 / Cypress | success | 25.0 | 42% |']);
+    assert.equal(shardReport([job('build', 6), { name: 'shard 9', started_at: '2026-12-22T05:00:00Z', completed_at: null }]), '');
+});
+
+test('quick CI runs MySQL integration on every push and keeps the timing refresh optional', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    const job = (id) => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
+    assert.match(job('php-integration-mysql'), /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.run_integration == 'true' \}\}/);
+    const refresh = job('split-timings');
+    assert.match(refresh, /needs: cypress/);
+    assert.match(refresh, /if: \$\{\{ github\.ref == 'refs\/heads\/master' && needs\.cypress\.result == 'success' \}\}/);
+    assert.match(refresh, /continue-on-error: true/);
+    assert.match(refresh, /update-run "\$RUN_ID"/);
+    assert.doesNotMatch(job('test-summary').split('\n')[0], /split-timings/);
 });

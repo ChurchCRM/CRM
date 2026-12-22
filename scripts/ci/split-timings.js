@@ -22,7 +22,7 @@
  *
  *   node scripts/ci/split-timings.js shard-report RUN_ID
  *       Lists the run's Cypress shard durations against the 60-minute shard timeout in the
- *       step summary, and warns when the slowest passes 36 minutes.
+ *       step summary, slowest first.
  */
 
 const fs = require('fs');
@@ -165,12 +165,11 @@ function jobArea(name) {
     return JOB_AREAS.find(([label]) => name.includes(label))?.[1] ?? null;
 }
 
-// The cap is a hang guard. A balanced shard runs about 30 minutes; warn well before the cap.
+// The cap is a hang guard; a balanced shard runs about 30 minutes.
 const SHARD_CAP_MINUTES = 60;
-const SHARD_WARN_MINUTES = 36;
 
 // Markdown table of the Cypress shard jobs of a run, slowest first, against the
-// shard timeout. warn is set when the slowest shard passes SHARD_WARN_MINUTES.
+// shard timeout. Job names come from the API, so only plain characters reach the summary.
 function shardReport(jobs, cap = SHARD_CAP_MINUTES) {
     const shards = jobs
         .filter(({ name, started_at: start, completed_at: end }) => /shard/i.test(name) && start && end)
@@ -181,17 +180,12 @@ function shardReport(jobs, cap = SHARD_CAP_MINUTES) {
         }))
         .sort((a, b) => b.minutes - a.minutes);
     if (!shards.length) {
-        return { markdown: '', warn: null };
+        return '';
     }
     const rows = shards.map(
-        ({ name, conclusion, minutes }) => `| ${name} | ${conclusion} | ${minutes.toFixed(1)} | ${Math.round((minutes / cap) * 100)}% |`,
+        ({ name, conclusion, minutes }) => `| ${name.replace(/[^\w ./()-]/g, '')} | ${conclusion} | ${minutes.toFixed(1)} | ${Math.round((minutes / cap) * 100)}% |`,
     );
-    const slowest = shards[0];
-    const warn =
-        slowest.minutes > SHARD_WARN_MINUTES
-            ? `${slowest.name} took ${slowest.minutes.toFixed(1)} minutes (target 30, timeout ${cap}). Rebalance or add a shard before a slow night kills a run.`
-            : null;
-    const markdown = [
+    return [
         `### Cypress shard durations (timeout ${cap} min)`,
         '',
         '| Shard | Result | Minutes | Of timeout |',
@@ -199,7 +193,6 @@ function shardReport(jobs, cap = SHARD_CAP_MINUTES) {
         ...rows,
         '',
     ].join('\n');
-    return { markdown, warn };
 }
 
 function githubGet({ repo = process.env.GITHUB_REPOSITORY, token = process.env.GH_TOKEN, fetchImpl = fetch } = {}) {
@@ -247,18 +240,18 @@ if (require.main === module) {
         console.log(`Updated ${result.updated} specs; ${result.total} in ${timingsFile}.`);
     } else if (command === 'update-run' && rest.length === 1) {
         runLogs(rest[0]).then((logs) => {
+            if (!logs.length) {
+                throw new Error(`Run ${rest[0]} has no passing quick CI root Cypress jobs to read.`);
+            }
             const result = update(logs);
             console.log(`Read ${logs.length} job logs. Updated ${result.updated} specs; ${result.total} in ${timingsFile}.`);
         });
     } else if (command === 'shard-report' && rest.length === 1) {
         runJobs(rest[0]).then((jobs) => {
-            const { markdown, warn } = shardReport(jobs);
+            const markdown = shardReport(jobs);
             console.log(markdown);
             if (process.env.GITHUB_STEP_SUMMARY && markdown) {
                 fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
-            }
-            if (warn) {
-                console.log(`::warning title=Cypress shard near its timeout::${warn}`);
             }
         });
     } else {
