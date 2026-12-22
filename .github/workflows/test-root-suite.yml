@@ -28,8 +28,8 @@ permissions:
 
 jobs:
   test:
-    name: Cypress
-    timeout-minutes: 45
+    name: Cypress ${{ inputs.test-name }} (root, PHP ${{ inputs.php-version }})
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -76,9 +76,11 @@ jobs:
         shard-index: ${{ inputs.shard-index }}
         docker-compose-profile: ci-root
         # ci-root publishes MySQL on 3306. The guard reads this inside the action.
+        # SPLIT_FILE: the timings the build job shipped, shared by every shard of the run.
         extra-env: |
           ROW_GUARD_DB_PORT=3306
           ROW_GUARD_REQUIRED=1
+          SPLIT_FILE=temp/split-timings.json
 
     - name: Stop Docker
       if: always()
