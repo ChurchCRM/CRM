@@ -22,6 +22,8 @@ use Propel\Runtime\Connection\ConnectionInterface;
 class FinanceAuditService
 {
     public const ENTITY_PLEDGE_GROUP = 'pledge_group';
+    public const ENTITY_DEPOSIT = 'deposit';
+    public const ENTITY_PERSON = 'person';
 
     public function record(
         string $action,
@@ -44,6 +46,31 @@ class FinanceAuditService
             ->save($con);
 
         return $entry;
+    }
+
+    /**
+     * Points the entries a merged duplicate made at the person kept, the same human, so
+     * history keeps naming who made each change. This is the one update the log allows,
+     * and it is itself recorded: who merged, the removed and kept ids, and how many moved.
+     *
+     * @return int the entries moved
+     */
+    public function repointActor(int $duplicateId, int $winnerId, int $actorPersonId, ConnectionInterface $con): int
+    {
+        $moved = FinanceAuditQuery::create()->filterByActorPerId($duplicateId)->update(['ActorPerId' => $winnerId], $con);
+        if ($moved > 0) {
+            $this->record(
+                'actor.merge',
+                self::ENTITY_PERSON,
+                (string) $winnerId,
+                ['actorPersonId' => $duplicateId, 'entries' => $moved],
+                ['actorPersonId' => $winnerId, 'entries' => $moved],
+                $actorPersonId,
+                $con
+            );
+        }
+
+        return $moved;
     }
 
     /**

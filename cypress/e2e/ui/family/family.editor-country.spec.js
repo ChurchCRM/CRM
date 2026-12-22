@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-describe("Family editor country and state (#10418, #10566)", () => {
+describe("Family editor country and state (#10418, #10566, #13826)", () => {
     const LATITUDE = 39.0418;
     const LONGITUDE = -94.5418;
     const STREET = "10418 Country Test Way";
@@ -74,6 +74,32 @@ describe("Family editor country and state (#10418, #10566)", () => {
                     expect(family.Longitude).to.equal(LONGITUDE);
                 });
                 cy.contains(`${STREET} Kansas City, MO 64111 United States`);
+            });
+        });
+    });
+
+    it("keeps the stored countries and the coordinates when the form posts no Country", () => {
+        createFamilyStoredAs("United States").then((familyId) => {
+            cy.request(`/people/family/${familyId}/edit`).then((page) => {
+                const form = Cypress.$(new DOMParser().parseFromString(page.body, "text/html")).find("#familyEditor");
+                const body = new URLSearchParams();
+                form.serializeArray().forEach(({ name, value }) => body.append(name, value));
+                expect(body.has("Country")).to.equal(false);
+                expect(body.has("SecondCountry")).to.equal(false);
+                body.set("FamilySubmit", "");
+                cy.request({
+                    method: "POST",
+                    url: `/people/family/${familyId}/edit`,
+                    headers: { "content-type": "application/x-www-form-urlencoded" },
+                    body: body.toString(),
+                });
+            });
+
+            readFamily(familyId).then((family) => {
+                expect(family.Country).to.equal("United States");
+                expect(family.SecondCountry).to.equal("United States");
+                expect(family.Latitude).to.equal(LATITUDE);
+                expect(family.Longitude).to.equal(LONGITUDE);
             });
         });
     });

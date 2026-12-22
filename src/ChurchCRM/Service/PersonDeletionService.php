@@ -6,6 +6,7 @@ use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\MultibuyQuery;
 use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
@@ -50,7 +51,8 @@ final class PersonDeletionService
         $hasFamilyGiving = $familyId > 0
             && self::countFamilyMembers($familyId, $connection) === 1
             && PledgeQuery::create()->filterByFamId($familyId)->exists($connection);
-        $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection);
+        $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection)
+            || FinanceAuditQuery::create()->filterByActorPerId($personId)->exists($connection);
         if ($hasFamilyGiving || $editedFinancialRecords) {
             $categories[] = gettext('financial history');
         }

@@ -14,6 +14,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerPositionQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerQualification;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
 use ChurchCRM\Service\PersonPortalAccessService;
@@ -27,6 +28,7 @@ use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
@@ -357,6 +359,15 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         }
     }
 
+    $directorySelfOptOut = DirectoryListingService::selfOptOutDate($person);
+    $directoryListing = DirectoryListingService::present($person) + [
+        'selfOptOutDate' => $directorySelfOptOut?->format('Y-m-d') ?? '',
+        'selfOptOutDateText' => DateTimeUtils::formatDate($directorySelfOptOut),
+        'csrfToken' => $bOkToEdit ? CSRFUtils::generateToken() : null,
+        // The family whose details and wedding date the dialog shows: a save of them for another family is refused.
+        'familyId' => (int) $person->getFamId(),
+    ];
+
     $convertToFamilyCsrfToken = $currentUser->isAdmin() && (int) $person->getFamId() === 0 ? CSRFUtils::generateToken() : null;
 
     // PageInit.php (required above) took the previous request's message, e.g. why
@@ -417,6 +428,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         'loginAsPerson'          => $loginAsPerson,
         'loginAsPersonHistory'   => $loginAsPersonHistory,
         'convertToFamilyCsrfToken' => $convertToFamilyCsrfToken,
+        'directoryListing'       => $directoryListing,
         'portalAccess'           => $portalAccess,
         'portalGrantChoices'     => $portalGrantChoices,
         'sGlobalMessage'         => $sGlobalMessage ?? '',

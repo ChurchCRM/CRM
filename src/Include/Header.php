@@ -350,7 +350,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <i class="fa-solid fa-headphones"></i>
           </a>
           <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-            <a href="#" class="dropdown-item js-first-walk-restart" data-first-walk-open
+            <a href="#" class="dropdown-item d-none d-md-flex js-first-walk-restart" data-first-walk-open
                data-save-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/api/user/' . (int) $currentUser->getId() . '/setting/' . FirstWalkService::SETTING) ?>"
                data-error-message="<?= InputUtils::escapeAttribute(gettext('Your progress was not saved. Try again.')) ?>"
                data-next="<?= InputUtils::escapeAttribute(DashboardLandingService::urlFor($currentUser)) ?>">
