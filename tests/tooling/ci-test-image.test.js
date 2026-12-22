@@ -84,14 +84,47 @@ test('the CI image builds the slim ci stage and the parallel compose files use i
     const dockerfile = read('docker/Dockerfile.churchcrm-apache-php8');
     const ciStage = dockerfile.split(/^FROM /m).find((stage) => stage.startsWith('base AS ci'));
     assert.ok(ciStage, 'Dockerfile must define a ci stage');
-    assert.match(ciStage, /pecl install xdebug/);
-    for (const tooling of ['nvm', 'composer', 'python3', 'make', 'node']) {
+    for (const tooling of ['nvm', 'composer', 'python3', 'make', 'node', 'xdebug']) {
         assert.equal(ciStage.toLowerCase().includes(tooling), false, `ci stage must not install ${tooling}`);
+    }
+
+    const testStage = dockerfile.split(/^FROM /m).find((stage) => stage.startsWith('ci AS test'));
+    assert.ok(testStage, 'Dockerfile must define a test stage built on the ci stage');
+    assert.match(testStage, /pecl install xdebug/);
+    assert.match(testStage, /XDEBUG_MODE=off/);
+    for (const tooling of ['nvm', 'composer', 'python3', 'make', 'node']) {
+        assert.equal(testStage.toLowerCase().includes(tooling), false, `test stage must not install ${tooling}`);
+    }
+
+    const devStage = dockerfile.split(/^FROM /m).find((stage) => stage.startsWith('test AS dev'));
+    assert.ok(devStage, 'Dockerfile must define a dev stage built on the test stage');
+    for (const tooling of ['nvm', 'composer', 'python3', 'make']) {
+        assert.ok(devStage.toLowerCase().includes(tooling), `dev stage must install ${tooling}`);
     }
 
     const parallel = read('docker/docker-compose.parallel.yaml');
     assert.equal(parallel.includes('target: test'), false);
     assert.equal(parallel.match(/target: ci/g).length, 3);
+
+    const devCompose = read('docker/docker-compose.dev.yaml');
+    assert.ok(devCompose.includes('target: dev'), 'dev compose must build the dev stage');
+
+    const env = read('docker/.env');
+    assert.match(env, /^XDEBUG_MODE="off"$/m, 'docker/.env must ship Xdebug off so no compose stack forces it on');
+});
+
+test('no Actions workflow or CI helper builds a webserver from the test target', () => {
+    const offenders = [];
+    const walk = (dir) => {
+        for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+            const rel = `${dir}/${entry.name}`;
+            if (entry.isDirectory()) walk(rel);
+            else if (/\.(yml|yaml|js|sh)$/.test(entry.name) && /--target[ =]test\b|target:\s*test\b/.test(read(rel))) offenders.push(rel);
+        }
+    };
+    walk('.github');
+    walk('scripts/ci');
+    assert.deepEqual(offenders, [], 'Actions webservers must build the ci target, not the test target');
 });
 
 test('compose start reuses a local image and the build scripts still rebuild', () => {

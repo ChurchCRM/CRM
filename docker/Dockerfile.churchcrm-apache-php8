@@ -149,10 +149,21 @@ CMD ["apache2-foreground"]
 # CI stage: slim webserver for CI shards. CI builds the app outside the
 # container and bind-mounts it in, and no CI step runs Node, Composer,
 # python3 or make inside the webserver, so this stage is the base runtime
-# plus Xdebug and nothing else. Every shard downloads and loads this image,
-# so keeping the test stage's tooling out of it is the size win.
+# and nothing else. Every shard downloads and loads this image, so keeping
+# the test stage's tooling out of it is the size win.
 FROM base AS ci
 
+# Non-production image: its installs never send telemetry to the production PostHog project.
+ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
+
+WORKDIR /var/www/html
+
+
+# Test stage: builds on the ci stage and adds step-debugging support, off
+# by default. The local flow builds on the host and bind-mounts the app
+# in, so nothing else is added here.
+FROM ci AS test
+
 # Install Xdebug for testing
 RUN for i in 1 2 3; do pecl install xdebug && break; [ "$i" = 3 ] && exit 1; sleep 10; done && docker-php-ext-enable xdebug
 
@@ -162,51 +173,9 @@ ENV XDEBUG_MODE=off
 WORKDIR /var/www/html
 
 
-# Test stage: includes dev tools for CI testing
-FROM base AS test
-
-# Install development dependencies
-RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
-    --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    apt-get update && \
-    apt-get install -y \
-        make \
-        python3
-
-# Install Xdebug for testing
-RUN for i in 1 2 3; do pecl install xdebug && break; [ "$i" = 3 ] && exit 1; sleep 10; done && docker-php-ext-enable xdebug
-
-# Install Composer with checksum verification
-RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && \
-    php -r "if (hash_file('sha384', 'composer-setup.php') === trim(file_get_contents('https://composer.github.io/installer.sig'))) { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); exit(1); }" && \
-    php composer-setup.php --install-dir=/usr/local/bin --filename=composer && \
-    rm composer-setup.php
-
-# Install NVM and Node.js 24 (aligned with CI and package.json engines).
-# NVM lives in /usr/local/nvm so any uid can run node. /root/.nvm stays as the
-# path scripts source, and node/npm/npx are on PATH for non-interactive exec.
-RUN curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh -o /opt/node-install.sh && \
-    chmod a+x /opt/node-install.sh && \
-    mkdir -p /usr/local/nvm && NVM_DIR=/usr/local/nvm /opt/node-install.sh && \
-    rm /opt/node-install.sh && \
-    ln -s /usr/local/nvm /root/.nvm && \
-    /bin/bash -c "source /usr/local/nvm/nvm.sh && nvm install 24 && npm install -g node-gyp && \
-      for bin in node npm npx; do ln -s \"\$(dirname \"\$(nvm which 24)\")/\$bin\" /usr/local/bin/\$bin; done"
-
-# CI needs no debugger: Xdebug's default develop mode roughly doubles PHP CPU time.
-ENV XDEBUG_MODE=off
-
-# Non-production image: its installs never send telemetry to the production PostHog project.
-ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
-
-WORKDIR /var/www/html
-
-
-# Dev stage: includes build tools (for developers, not production)
-FROM base AS dev
-
-# Non-production image: its installs never send telemetry to the production PostHog project.
-ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
+# Dev stage: builds on the test stage and adds the in-container build
+# tools for local development.
+FROM test AS dev
 
 # Install development dependencies
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -222,9 +191,6 @@ COPY --from=docker:29.1-cli@sha256:931f63d7100eb6734405d92d8bd9f4aa708c587510e5c
     /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker:29.1-cli@sha256:931f63d7100eb6734405d92d8bd9f4aa708c587510e5cc673bb9ac196a3d733f \
     /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
-
-# Install Xdebug for debugging
-RUN for i in 1 2 3; do pecl install xdebug && break; [ "$i" = 3 ] && exit 1; sleep 10; done && docker-php-ext-enable xdebug
 
 # Install Composer with checksum verification
 RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && \
