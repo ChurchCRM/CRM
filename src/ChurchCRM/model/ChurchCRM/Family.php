@@ -395,7 +395,11 @@ class Family extends BaseFamily implements PhotoInterface
     {
         $this->hookDataSnapshot = null;
 
-        $contactColumns = [FamilyTableMap::COL_FAM_HOMEPHONE, FamilyTableMap::COL_FAM_ADDRESS1, FamilyTableMap::COL_FAM_ADDRESS2, FamilyTableMap::COL_FAM_CITY, FamilyTableMap::COL_FAM_STATE, FamilyTableMap::COL_FAM_ZIP];
+        $contactColumns = [
+            FamilyTableMap::COL_FAM_HOMEPHONE,
+            FamilyTableMap::COL_FAM_ADDRESS1, FamilyTableMap::COL_FAM_ADDRESS2, FamilyTableMap::COL_FAM_CITY, FamilyTableMap::COL_FAM_STATE, FamilyTableMap::COL_FAM_ZIP,
+            FamilyTableMap::COL_FAM_SECONDADDRESS1, FamilyTableMap::COL_FAM_SECONDADDRESS2, FamilyTableMap::COL_FAM_SECONDCITY, FamilyTableMap::COL_FAM_SECONDSTATE, FamilyTableMap::COL_FAM_SECONDZIP,
+        ];
         if (array_filter($contactColumns, fn (string $column): bool => $this->isColumnModified($column)) !== []) {
             $stored = DirectoryListingService::storedFamilyRow((int) $this->getId(), $con);
             if ($stored !== null) {

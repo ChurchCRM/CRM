@@ -679,6 +679,8 @@ class PersonService
             $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
             $envelopeOriginal = array_key_exists('envelopeOriginal', $fields) ? (int) $fields['envelopeOriginal'] : $currentEnvelope;
             $writesEnvelope = $editor->isFinanceEnabled() && ($isNew ? $envelopeToSave > 0 : $envelopeToSave !== $envelopeOriginal);
+            // Read before the transaction opens, so its reads start after the locks below.
+            $storedFamilyId = $createFamily && !$isNew ? (int) PersonQuery::create()->filterById($person->getId())->select('FamId')->findOne($connection) : 0;
             $turnedOff = ($lockEnvelope || $writesEnvelope) && Propel::disableInstancePooling();
             $connection->beginTransaction();
             try {
@@ -694,6 +696,11 @@ class PersonService
                     $person->setEnvelope($currentEnvelope);
                 }
                 if ($createFamily) {
+                    if (!$isNew) {
+                        // The family row first, then the person: the order merges and deletions lock in.
+                        PersonDeletionService::lockFamily($storedFamilyId, $connection);
+                        PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Id'])->find($connection);
+                    }
                     $hidden = DirectoryListingService::hiddenNow($person, $connection);
                     $family = (new Family())
                         ->setDirectoryHideAddress($hidden['address'])

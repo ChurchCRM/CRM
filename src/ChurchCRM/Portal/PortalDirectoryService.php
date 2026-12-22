@@ -221,7 +221,7 @@ final class PortalDirectoryService
         $byFamily = [];
         foreach ($people as $person) {
             $familyId = (int) $person->getFamId();
-            if ($familyId === 0) {
+            if ($familyId === 0 || $person->getFamily() === null) {
                 $entries[] = self::personEntry($person, $settings, $listing);
             } else {
                 $byFamily[$familyId][] = $person;
