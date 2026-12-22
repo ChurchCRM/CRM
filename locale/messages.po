@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 01:20+0000\n"
+"POT-Creation-Date: 2026-12-22 05:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -579,6 +579,10 @@ msgstr ""
 
 #, php-format
 msgid "%s: the same person is chosen twice as a default volunteer"
+msgstr ""
+
+#, php-format
+msgid "%s; hides %s"
 msgstr ""
 
 msgid "(No assigned family)"
@@ -4564,7 +4568,7 @@ msgstr ""
 msgid "Combine two records of the same person into the one you keep"
 msgstr ""
 
-msgid "Coming from ChurchInfo?"
+msgid "Coming from ChurchInfo 1.2.14 or newer?"
 msgstr ""
 
 msgid "Coming from another ChurchCRM server?"
@@ -6056,6 +6060,23 @@ msgstr ""
 msgid "Directory"
 msgstr ""
 
+msgid "Directory (via the Member Portal): Listed"
+msgstr ""
+
+#, php-format
+msgid "Directory (via the Member Portal): Listed; hides %s"
+msgstr ""
+
+msgid "Directory (via the Member Portal): Not listed"
+msgstr ""
+
+#, php-format
+msgid "Directory (via the Member Portal): Not listed; hides %s"
+msgstr ""
+
+msgid "Directory Listing"
+msgstr ""
+
 msgid "Directory Reports"
 msgstr ""
 
@@ -6066,6 +6087,20 @@ msgid "Directory inclusion can only be toggled for the classifications list"
 msgstr ""
 
 msgid "Directory section"
+msgstr ""
+
+msgid "Directory: Listed"
+msgstr ""
+
+#, php-format
+msgid "Directory: Listed; hides %s"
+msgstr ""
+
+msgid "Directory: Not listed"
+msgstr ""
+
+#, php-format
+msgid "Directory: Not listed; hides %s"
 msgstr ""
 
 msgid "Disable"
@@ -6519,6 +6554,9 @@ msgstr ""
 
 #. Context: countries
 msgid "Egypt (‫مصر‬‎)"
+msgstr ""
+
+msgid "Either spouse disabling the Wedding date hides it."
 msgstr ""
 
 #. Context: countries
@@ -8234,6 +8272,12 @@ msgid "Family status changed"
 msgstr ""
 
 msgid "Family verification"
+msgstr ""
+
+msgid "Family's Addresses"
+msgstr ""
+
+msgid "Family's Home Phone"
 msgstr ""
 
 msgid "FamilyID for Cart must be numeric"
@@ -10313,9 +10357,6 @@ msgstr ""
 msgid "Install ChurchCRM"
 msgstr ""
 
-msgid "Install ChurchCRM below, sign in, then choose Move from ChurchInfo before adding any data."
-msgstr ""
-
 msgid "Install Plugin from URL (Unverified)"
 msgstr ""
 
@@ -11298,7 +11339,13 @@ msgstr ""
 msgid "Links"
 msgstr ""
 
+msgid "List in the church directory (printed and in the Member Portal)"
+msgstr ""
+
 msgid "List not found"
+msgstr ""
+
+msgid "Listed"
 msgstr ""
 
 msgid "Listing"
@@ -13694,6 +13741,9 @@ msgstr ""
 msgid "Not leading a volunteer team"
 msgstr ""
 
+msgid "Not listed"
+msgstr ""
+
 msgid "Not listed here: {{total}} more"
 msgstr ""
 
@@ -13848,6 +13898,9 @@ msgid "November"
 msgstr ""
 
 msgid "Now check the recipient inbox to confirm delivery. Look for the subject"
+msgstr ""
+
+msgid "Now:"
 msgstr ""
 
 msgid "Number"
@@ -14066,6 +14119,9 @@ msgstr ""
 msgid "Only a coordinator of this ministry may staff its events"
 msgstr ""
 
+msgid "Only a head of household or spouse can hide the wedding date, and this person is not one in this family now. Reload the page and choose again."
+msgstr ""
+
 msgid "Only a volunteer manager can change this."
 msgstr ""
 
@@ -14139,6 +14195,9 @@ msgid "Only the email you sent is shown."
 msgstr ""
 
 msgid "Only the first part of a very long list is shown. Narrow the window to see the rest."
+msgstr ""
+
+msgid "Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again."
 msgstr ""
 
 msgid "Only the head of household can pledge for the household."
@@ -14847,6 +14906,10 @@ msgid "People to email when someone could not sign in to the Member Portal"
 msgstr ""
 
 msgid "People to notify when a new family or person is added"
+msgstr ""
+
+#, php-format
+msgid "People who asked not to be listed are left out: %d"
 msgstr ""
 
 msgid "People who hold it"
@@ -16544,9 +16607,6 @@ msgstr ""
 msgid "Reopen Deposit"
 msgstr ""
 
-msgid "Reopen this tour any time from the Help menu."
-msgstr ""
-
 msgid "Reopened"
 msgstr ""
 
@@ -17599,9 +17659,6 @@ msgstr ""
 msgid "See the pledges and gifts recorded to the whole family, and pledge for it."
 msgstr ""
 
-msgid "See the steps"
-msgstr ""
-
 msgid "See the whole calendar"
 msgstr ""
 
@@ -17869,6 +17926,9 @@ msgstr ""
 msgid "Send browse as true or false."
 msgstr ""
 
+msgid "Send each show setting as true or false."
+msgstr ""
+
 msgid "Send email from ChurchCRM"
 msgstr ""
 
@@ -17878,7 +17938,19 @@ msgstr ""
 msgid "Send error reports, install/upgrade events and system info so problems can be fixed. No page views, no church data."
 msgstr ""
 
+msgid "Send familyId as a number."
+msgstr ""
+
+msgid "Send familyId, the family whose addresses, home phone or wedding date the form showed."
+msgstr ""
+
+msgid "Send listed as true or false."
+msgstr ""
+
 msgid "Send mail to this address"
+msgstr ""
+
+msgid "Send show as an object of directory details."
 msgstr ""
 
 msgid "Send text message"
@@ -18103,9 +18175,6 @@ msgstr ""
 msgid "Setting up countries"
 msgstr ""
 
-msgid "Setting up your church?"
-msgstr ""
-
 msgid "Setting updated successfully"
 msgstr ""
 
@@ -18218,7 +18287,7 @@ msgstr ""
 msgid "Show in Profile"
 msgstr ""
 
-msgid "Show me"
+msgid "Show in the directory"
 msgstr ""
 
 msgid "Show more options"
@@ -19715,6 +19784,9 @@ msgstr ""
 msgid "The attached original must be a PDF file."
 msgstr ""
 
+msgid "The buildings and rooms your church uses, added once and picked for events."
+msgstr ""
+
 msgid "The buyer has no buyer number in this fundraiser. Add them to the buyer list, then record the sale."
 msgstr ""
 
@@ -19734,6 +19806,9 @@ msgid "The cart could not be added"
 msgstr ""
 
 msgid "The change could not be saved."
+msgstr ""
+
+msgid "The change is noted on the person's timeline."
 msgstr ""
 
 msgid "The charity registration number must be text."
@@ -19838,6 +19913,12 @@ msgid "The description is too long"
 msgstr ""
 
 msgid "The device is signed out."
+msgstr ""
+
+msgid "The directory setting has been saved."
+msgstr ""
+
+msgid "The directory setting was not saved."
 msgstr ""
 
 msgid "The downloaded release does not match its published checksum. Please try again."
@@ -21232,6 +21313,10 @@ msgstr ""
 msgid "This person can't be deleted because they have recorded activities. Set the person inactive instead to preserve their history."
 msgstr ""
 
+#, php-format
+msgid "This person chose on %s not to be listed. List them again only if they asked you to."
+msgstr ""
+
 msgid "This person could not be signed out."
 msgstr ""
 
@@ -21239,6 +21324,9 @@ msgid "This person has a staff account. Login as Person never opens a staff acco
 msgstr ""
 
 msgid "This person has gifts recorded with no family. Credit them to someone else before deleting the person."
+msgstr ""
+
+msgid "This person has no contact details or dates to show or hide."
 msgstr ""
 
 msgid "This person has no such passkey."
@@ -21262,6 +21350,9 @@ msgstr ""
 msgid "This person is deceased."
 msgstr ""
 
+msgid "This person is no longer in the family the form showed. Reload the page and choose again."
+msgstr ""
+
 msgid "This person is not a pending self-registration"
 msgstr ""
 
@@ -21272,6 +21363,9 @@ msgid "This person just moved to another family. Try again."
 msgstr ""
 
 msgid "This person no longer exists."
+msgstr ""
+
+msgid "This person's family changed while the choice was being saved. Reload the page and choose again."
 msgstr ""
 
 msgid "This plugin does not support connection testing."
@@ -23221,6 +23315,9 @@ msgstr ""
 msgid "Wedding Date"
 msgstr ""
 
+msgid "Wedding date"
+msgstr ""
+
 msgid "Wednesdays"
 msgstr ""
 
@@ -23549,9 +23646,6 @@ msgstr ""
 msgid "Work Phone"
 msgstr ""
 
-msgid "Work through the steps below. You can change anything later."
-msgstr ""
-
 msgid "Working..."
 msgstr ""
 
@@ -23754,6 +23848,12 @@ msgid "You have a new calendar address. The old one no longer works."
 msgstr ""
 
 msgid "You have asked to change your email too many times. Please try again later."
+msgstr ""
+
+msgid "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup."
+msgstr ""
+
+msgid "You have been exploring sample data. Your administrator can clear it when your church is ready to start."
 msgstr ""
 
 msgid "You have been scheduled to serve"
@@ -24137,6 +24237,9 @@ msgstr ""
 msgid "added to this event"
 msgstr ""
 
+msgid "address"
+msgstr ""
+
 msgid "ago"
 msgstr ""
 
@@ -24172,6 +24275,9 @@ msgstr ""
 msgid "attendance"
 msgstr ""
 
+msgid "birthday"
+msgstr ""
+
 msgid "body is required"
 msgstr ""
 
@@ -24182,6 +24288,9 @@ msgid "by the family in the portal"
 msgstr ""
 
 msgid "calendarIds must be a list of calendar IDs"
+msgstr ""
+
+msgid "cell phone"
 msgstr ""
 
 msgid "characters"
@@ -24254,6 +24363,9 @@ msgstr ""
 msgid "e.g., Visitors, Children"
 msgstr ""
 
+msgid "email"
+msgstr ""
+
 msgid "end offset"
 msgstr ""
 
@@ -24294,6 +24406,12 @@ msgid "every receipt ever numbered, cancelled ones included, with snapshots and 
 msgstr ""
 
 msgid "families"
+msgstr ""
+
+msgid "family addresses"
+msgstr ""
+
+msgid "family home phone"
 msgstr ""
 
 msgid "fields"
@@ -24358,6 +24476,9 @@ msgid "groups that use these roles"
 msgstr ""
 
 msgid "has not served yet"
+msgstr ""
+
+msgid "home phone"
 msgstr ""
 
 msgid "importPositionId must be a position ID"
@@ -24734,10 +24855,19 @@ msgstr ""
 msgid "volunteer teams for these groups"
 msgstr ""
 
+msgid "wedding date"
+msgstr ""
+
 msgid "window end"
 msgstr ""
 
 msgid "window start"
+msgstr ""
+
+msgid "work email"
+msgstr ""
+
+msgid "work phone"
 msgstr ""
 
 msgid "years"

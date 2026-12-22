@@ -31,49 +31,49 @@ if ($firstWalk === null) {
 
 $firstWalkDemo = InstallSetupService::isDemoDataLoaded();
 $firstWalkTotal = count($firstWalk['steps']) + ($firstWalkDemo ? 1 : 0);
+$firstWalkUrl = static fn (string $path): string => SystemURLs::getRootPath() . $path;
 ?>
-<div class="offcanvas offcanvas-end d-print-none" tabindex="-1" data-bs-backdrop="false" data-bs-scroll="true" id="firstWalk" aria-labelledby="firstWalkTitle"
+<div class="card shadow-lg d-none d-md-flex d-print-none" id="firstWalk" data-first-walk-dock role="complementary" aria-labelledby="firstWalkTitle"
      data-step="<?= $firstWalk['current'] ?>"
      data-save-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/api/user/' . (int) $currentUser->getId() . '/setting/' . FirstWalkService::SETTING) ?>"
      data-error-message="<?= InputUtils::escapeAttribute(gettext('Your progress was not saved. Try again.')) ?>">
-  <div class="offcanvas-header">
-    <h3 class="offcanvas-title" id="firstWalkTitle"><i class="fa-solid fa-circle-question me-2" aria-hidden="true"></i><?= gettext('Quick tour') ?> <span class="badge bg-blue-lt ms-1"><?= gettext('Help') ?></span></h3>
-    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="<?= InputUtils::escapeAttribute(gettext('Close')) ?>"></button>
-  </div>
+  <button type="button" class="btn btn-ghost-primary w-100 justify-content-start rounded-bottom-0 border-0" data-first-walk-toggle aria-expanded="true" aria-controls="firstWalkBody">
+    <i class="fa-solid fa-signs-post me-2" aria-hidden="true"></i><span id="firstWalkTitle"><?= gettext('Quick tour') ?></span>
+    <span class="badge bg-blue-lt ms-2" data-first-walk-count><?= $firstWalk['current'] + 1 ?>/<?= $firstWalkTotal ?></span>
+    <i class="fa-solid fa-chevron-down ms-auto first-walk-chevron" aria-hidden="true"></i>
+  </button>
   <div class="progress progress-sm rounded-0">
     <div class="progress-bar" data-first-walk-bar style="width: <?= (int) round(($firstWalk['current'] + 1) / $firstWalkTotal * 100) ?>%"></div>
   </div>
-  <div class="offcanvas-body" aria-live="polite">
-    <?php foreach ($firstWalk['steps'] as $firstWalkIndex => $firstWalkStep): ?>
-    <div data-first-walk-step="<?= $firstWalkIndex ?>"<?= $firstWalkIndex === $firstWalk['current'] ? '' : ' class="d-none"' ?>>
-      <div class="text-secondary small mb-1"><?= InputUtils::escapeHTML(sprintf(gettext('Step %1$d of %2$d'), $firstWalkIndex + 1, $firstWalkTotal)) ?></div>
-      <h4 class="mb-1"><i class="<?= InputUtils::escapeAttribute($firstWalkStep['icon']) ?> me-2" aria-hidden="true"></i><?= InputUtils::escapeHTML($firstWalkStep['name']) ?></h4>
-      <p class="text-secondary mb-3"><?= InputUtils::escapeHTML($firstWalkStep['description']) ?></p>
-      <?php if ($firstWalkStep['url'] !== ''): ?>
-      <a class="btn btn-outline-primary" data-first-walk-show href="<?= InputUtils::escapeAttribute($firstWalkStep['url']) ?>">
-        <i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i><?= gettext('Show me') ?>
-      </a>
+  <div id="firstWalkBody">
+    <div class="card-body p-3" aria-live="polite">
+      <?php foreach ($firstWalk['steps'] as $firstWalkIndex => $firstWalkStep): ?>
+      <div data-first-walk-step="<?= $firstWalkIndex ?>" data-url="<?= InputUtils::escapeAttribute($firstWalkStep['url']) ?>"<?= $firstWalkIndex === $firstWalk['current'] ? '' : ' class="d-none"' ?>>
+        <h4 class="mb-1"><i class="<?= InputUtils::escapeAttribute($firstWalkStep['icon']) ?> me-2" aria-hidden="true"></i><?= InputUtils::escapeHTML($firstWalkStep['name']) ?></h4>
+        <p class="text-secondary small mb-0"><?= InputUtils::escapeHTML($firstWalkStep['description']) ?></p>
+      </div>
+      <?php endforeach; ?>
+      <?php if ($firstWalkDemo): $firstWalkIndex = count($firstWalk['steps']); ?>
+      <div data-first-walk-step="<?= $firstWalkIndex ?>" data-url="<?= $currentUser->isAdmin() ? InputUtils::escapeAttribute($firstWalkUrl('/admin/')) : '' ?>"<?= $firstWalkIndex === $firstWalk['current'] ? '' : ' class="d-none"' ?>>
+        <h4 class="mb-1"><i class="fa-solid fa-flag-checkered me-2" aria-hidden="true"></i><?= gettext('Ready for your church') ?></h4>
+        <?php if ($currentUser->isAdmin()): ?>
+        <p class="text-secondary small mb-2"><?= gettext('You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.') ?></p>
+        <div class="btn-list">
+          <a class="btn btn-sm btn-outline-danger" id="firstWalkReset" href="<?= InputUtils::escapeAttribute($firstWalkUrl('/admin/system/reset')) ?>"><?= gettext('Reset Database') ?></a>
+          <a class="btn btn-sm btn-ghost-primary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/user-guide/data-import', 'first_walk')) ?>"><?= gettext('Bring your data over') ?></a>
+        </div>
+        <?php else: ?>
+        <p class="text-secondary small mb-2"><?= gettext('You have been exploring sample data. Your administrator can clear it when your church is ready to start.') ?></p>
+        <a class="btn btn-sm btn-ghost-primary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/user-guide', 'first_walk')) ?>"><?= gettext('Read the user guide') ?></a>
+        <?php endif; ?>
+      </div>
       <?php endif; ?>
     </div>
-    <?php endforeach; ?>
-    <?php if ($firstWalkDemo): $firstWalkIndex = count($firstWalk['steps']); ?>
-    <div data-first-walk-step="<?= $firstWalkIndex ?>"<?= $firstWalkIndex === $firstWalk['current'] ? '' : ' class="d-none"' ?>>
-      <div class="text-secondary small mb-1"><?= InputUtils::escapeHTML(sprintf(gettext('Step %1$d of %2$d'), $firstWalkIndex + 1, $firstWalkTotal)) ?></div>
-      <h4 class="mb-1"><?= gettext('Ready for your church') ?></h4>
-      <div class="btn-list">
-        <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/installation', 'first_walk')) ?>"><?= gettext('Start your own install') ?></a>
-        <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/user-guide/data-import', 'first_walk')) ?>"><?= gettext('Bring your data over') ?></a>
-      </div>
+    <div class="card-footer p-2 d-flex align-items-center gap-1">
+      <button type="button" class="btn btn-sm btn-link link-secondary px-1" data-first-walk-end="skipped"><?= gettext('Skip tour') ?></button>
+      <button type="button" class="btn btn-sm btn-outline-secondary ms-auto<?= $firstWalk['current'] === 0 ? ' d-none' : '' ?>" data-first-walk-back><?= gettext('Back') ?></button>
+      <button type="button" class="btn btn-sm btn-primary<?= $firstWalk['current'] === $firstWalkTotal - 1 ? ' d-none' : '' ?>" data-first-walk-next><?= gettext('Next') ?></button>
+      <button type="button" class="btn btn-sm btn-primary<?= $firstWalk['current'] === $firstWalkTotal - 1 ? '' : ' d-none' ?>" data-first-walk-end="finished"><?= gettext('Finish') ?></button>
     </div>
-    <?php endif; ?>
-  </div>
-  <div class="offcanvas-body flex-grow-0 border-top text-secondary small">
-    <i class="fa-solid fa-book me-1" aria-hidden="true"></i><a href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/user-guide', 'first_walk')) ?>" target="_blank" rel="noopener"><?= gettext('Read the user guide') ?></a>
-    <span class="d-block mt-1"><?= gettext('Reopen this tour any time from the Help menu.') ?></span>
-  </div>
-  <div class="p-3 border-top d-flex justify-content-between gap-2">
-    <button type="button" class="btn btn-ghost-secondary" data-first-walk-end="skipped"><?= gettext('Skip tour') ?></button>
-    <button type="button" class="btn btn-primary<?= $firstWalk['current'] === $firstWalkTotal - 1 ? ' d-none' : '' ?>" data-first-walk-next><?= gettext('Next') ?></button>
-    <button type="button" class="btn btn-primary<?= $firstWalk['current'] === $firstWalkTotal - 1 ? '' : ' d-none' ?>" data-first-walk-end="finished"><?= gettext('Finish') ?></button>
   </div>
 </div>

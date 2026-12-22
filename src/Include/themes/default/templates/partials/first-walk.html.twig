@@ -21,15 +21,10 @@
     </div>
     <div class="card-body" aria-live="polite">
         {% for step in walk.steps %}
-        <div data-first-walk-step="{{ loop.index0 }}"{% if loop.index0 != walk.current %} class="d-none"{% endif %}>
+        <div data-first-walk-step="{{ loop.index0 }}" data-url="{{ step.path ? url(step.path) : '' }}"{% if loop.index0 != walk.current %} class="d-none"{% endif %}>
             <div class="text-secondary small mb-1">{{ gettext('Step %1$d of %2$d')|format(loop.index, total) }}</div>
             <h3 class="mb-1"><i class="{{ step.icon }} me-2" aria-hidden="true"></i>{{ step.name }}</h3>
-            <p class="text-secondary mb-3">{{ step.description }}</p>
-            {% if step.path %}
-            <a class="btn btn-outline-primary" data-first-walk-show href="{{ url(step.path) }}">
-                <i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i>{{ gettext('Show me') }}
-            </a>
-            {% endif %}
+            <p class="text-secondary mb-0">{{ step.description }}</p>
         </div>
         {% endfor %}
         {% if walk.exits %}
@@ -46,6 +41,7 @@
     </div>
     <div class="card-footer d-flex justify-content-between gap-2">
         <button type="button" class="btn btn-ghost-secondary" data-first-walk-end="skipped">{{ gettext('Skip') }}</button>
+        <button type="button" class="btn btn-outline-secondary ms-auto{% if walk.current == 0 %} d-none{% endif %}" data-first-walk-back>{{ gettext('Back') }}</button>
         <button type="button" class="btn btn-primary{% if walk.current == total - 1 %} d-none{% endif %}" data-first-walk-next>{{ gettext('Next') }}</button>
         <button type="button" class="btn btn-primary{% if walk.current != total - 1 %} d-none{% endif %}" data-first-walk-end="finished">{{ gettext('Finish') }}</button>
     </div>

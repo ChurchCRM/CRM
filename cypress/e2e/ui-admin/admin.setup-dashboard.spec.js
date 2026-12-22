@@ -51,19 +51,20 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         [DAYS, FINISHED, PROFILE, CHURCH, LANGUAGE, EMAIL, MEMBER_SIGN_IN].forEach((key) => cy.restoreSystemConfig(key, saved[key]));
     });
 
-    it("lands an admin with no church name on setup, with the whole app open", () => {
+    it("keeps an admin with no church name on the three setup paths, until church information is saved", () => {
         cy.setSystemConfig(CHURCH, "");
         cy.freshAdminFormLogin();
         cy.location("pathname").should("match", SETUP);
-        cy.get("#sidebar").should("exist");
-        cy.get("#globalSearch").should("exist");
+        cy.get("#sidebar").should("not.exist");
+        cy.get("#globalSearch").should("not.exist");
         cy.get("#finishSetup").should("not.exist");
-        cy.get("#stepChurch a.btn-primary").should("be.visible");
 
         cy.visit("/people/dashboard");
-        cy.location("pathname").should("match", /\/people\/dashboard$/);
-        cy.visit("/admin/system/localization");
-        cy.location("pathname").should("match", /\/admin\/system\/localization$/);
+        cy.location("pathname").should("match", SETUP);
+        cy.visit("/people/person/new");
+        cy.location("pathname").should("match", SETUP);
+        cy.visit("/admin/system/restore");
+        cy.location("pathname").should("match", /\/admin\/system\/restore$/);
 
         cy.visit("/admin/setup");
         cy.get("#startChurchSetup").click();
@@ -130,7 +131,10 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
     it("lists the next steps once the church is set up, and finishes setup for good", () => {
         cy.freshAdminFormLogin();
         cy.location("pathname").should("match", SETUP);
+        cy.visit("/dashboard");
+        cy.location("pathname").should("match", STANDARD);
 
+        cy.visit("/admin/setup");
         cy.get("#finishSetup").click();
         cy.get(".bootbox .btn-primary").click();
         cy.location("pathname").should("match", STANDARD);
