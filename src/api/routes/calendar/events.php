@@ -67,6 +67,8 @@ $app->group('/events', function (RouteCollectorProxy $group): void {
         'RangeStart' => 'date?',
         'RangeEnd'   => 'date?',
     ]))->add(new AddEventsRoleAuthMiddleware());
+    $group->post('/delete-preview', 'previewEventsDelete')->add(new AddEventsRoleAuthMiddleware());
+    $group->post('/bulk-delete', 'bulkDeleteEvents')->add(new AddEventsRoleAuthMiddleware());
     $group->post('/{id}', 'updateEvent')->add(new InputSanitizationMiddleware(['Title' => 'text', 'Room' => 'text', 'Desc' => 'html', 'Text' => 'html']))->add(new AddEventsOrMinistryRoleAuthMiddleware())->add(new EventsMiddleware());
     $group->post('/{id}/time', 'setEventTime')->add(new AddEventsOrMinistryRoleAuthMiddleware())->add(new EventsMiddleware());
     $group->post('/{id}/checkin', 'checkinPerson')->add(new AddEventsRoleAuthMiddleware())->add(new EventsMiddleware());
@@ -1133,6 +1135,70 @@ function deleteEvent(Request $request, Response $response, array $args): Respons
     }
 
     return SlimUtils::renderSuccessJSON($response);
+}
+
+/**
+ * @OA\Post(
+ *     path="/events/delete-preview",
+ *     operationId="previewEventsDelete",
+ *     summary="Impact summary for deleting several events",
+ *     description="Lists each event with its attendance record count and any reason core would refuse to delete it. Nothing is deleted.",
+ *     tags={"Calendar"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\RequestBody(required=true, @OA\JsonContent(required={"ids"}, @OA\Property(property="ids", type="array", @OA\Items(type="integer")))),
+ *     @OA\Response(response=200, description="Impact summary"),
+ *     @OA\Response(response=400, description="No ids or too many"),
+ *     @OA\Response(response=403, description="AddEvents role required")
+ * )
+ */
+function previewEventsDelete(Request $request, Response $response): Response
+{
+    $ids = bulkEventIds($request);
+    if ($ids === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Select between 1 and 500 events.'), [], 400);
+    }
+
+    return SlimUtils::renderJSON($response, (new EventService())->deleteImpact($ids));
+}
+
+/**
+ * @OA\Post(
+ *     path="/events/bulk-delete",
+ *     operationId="bulkDeleteEvents",
+ *     summary="Delete several events at once",
+ *     description="All or nothing: when any selected event is refused (people checked in, kiosk assigned) none is deleted and the response is 409. Attendance records of the deleted events are deleted with them.",
+ *     tags={"Calendar"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\RequestBody(required=true, @OA\JsonContent(required={"ids"}, @OA\Property(property="ids", type="array", @OA\Items(type="integer")))),
+ *     @OA\Response(response=200, description="Events deleted", @OA\JsonContent(@OA\Property(property="deleted", type="integer"))),
+ *     @OA\Response(response=400, description="No ids or too many"),
+ *     @OA\Response(response=403, description="AddEvents role required"),
+ *     @OA\Response(response=409, description="A selected event cannot be deleted")
+ * )
+ */
+function bulkDeleteEvents(Request $request, Response $response): Response
+{
+    $ids = bulkEventIds($request);
+    if ($ids === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Select between 1 and 500 events.'), [], 400);
+    }
+
+    try {
+        $deleted = (new EventService())->deleteEvents($ids, AuthenticationManager::getCurrentUser()->getFullName());
+    } catch (EventDeleteRefusedException $e) {
+        return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
+    }
+
+    return SlimUtils::renderJSON($response, ['success' => true, 'deleted' => $deleted]);
+}
+
+/** @return int[]|null the selected event ids, or null when the selection is empty or over 500 */
+function bulkEventIds(Request $request): ?array
+{
+    $body = $request->getParsedBody();
+    $ids = is_array($body['ids'] ?? null) ? array_values(array_unique(array_filter(array_map('intval', $body['ids']), static fn (int $id): bool => $id > 0))) : [];
+
+    return $ids === [] || count($ids) > 500 ? null : $ids;
 }
 
 /**

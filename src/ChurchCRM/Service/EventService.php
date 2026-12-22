@@ -17,6 +17,7 @@ use ChurchCRM\model\ChurchCRM\LocationQuery;
 use ChurchCRM\model\ChurchCRM\Map\EventTableMap;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
+use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\Collection;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -443,6 +444,96 @@ class EventService
         }
 
         $event->delete($con);
+    }
+
+    /**
+     * What deleting these events would do: per event its title, start, attendance records
+     * that go with it, and the refusal (if any). Unknown ids are skipped.
+     *
+     * @param int[] $ids
+     *
+     * @return array{events: list<array{id: int, title: string, start: ?string, attendance: int, refusal: ?string}>, attendanceTotal: int, refusedCount: int}
+     */
+    public function deleteImpact(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        $events = [];
+        $attendanceTotal = 0;
+        $refusedCount = 0;
+
+        if ($ids !== []) {
+            foreach (EventQuery::create()->filterById($ids, Criteria::IN)->orderByStart()->find() as $event) {
+                $attendance = EventAttendQuery::create()->filterByEventId((int) $event->getId())->count();
+                $refusal = $this->deleteRefusal($event);
+                $attendanceTotal += $attendance;
+                $refusedCount += $refusal === null ? 0 : 1;
+                $events[] = [
+                    'id'         => (int) $event->getId(),
+                    'title'      => (string) $event->getTitle(),
+                    'start'      => $event->getStart('Y-m-d H:i:s'),
+                    'attendance' => $attendance,
+                    'refusal'    => $refusal,
+                ];
+            }
+        }
+
+        return ['events' => $events, 'attendanceTotal' => $attendanceTotal, 'refusedCount' => $refusedCount];
+    }
+
+    /**
+     * Delete a selection of events all-or-nothing: if any event is refused, none is deleted.
+     * Writes one audit line naming the actor and every event removed. Authorization is the caller's.
+     *
+     * @param int[] $ids
+     *
+     * @throws EventDeleteRefusedException listing the refused events
+     *
+     * @return int number of events deleted
+     */
+    public function deleteEvents(array $ids, string $actorName): int
+    {
+        $impact = $this->deleteImpact($ids);
+        if ($impact['events'] === []) {
+            return 0;
+        }
+
+        if ($impact['refusedCount'] > 0) {
+            $reasons = [];
+            foreach ($impact['events'] as $row) {
+                if ($row['refusal'] !== null) {
+                    $reasons[] = $row['title'] . ': ' . $row['refusal'];
+                }
+            }
+
+            throw new EventDeleteRefusedException(implode(' ', $reasons));
+        }
+
+        $con = Propel::getWriteConnection(EventTableMap::DATABASE_NAME);
+        $con->beginTransaction();
+
+        try {
+            $events = EventQuery::create()->filterById(array_column($impact['events'], 'id'), Criteria::IN)->find($con);
+            foreach ($events as $event) {
+                $event->delete($con);
+            }
+            $con->commit();
+        } catch (\Throwable $e) {
+            $con->rollBack();
+
+            throw $e;
+        }
+
+        LoggerUtils::getAppLogger()?->info('Events bulk deleted', [
+            'actor'      => $actorName,
+            'count'      => count($impact['events']),
+            'attendance' => $impact['attendanceTotal'],
+            'events'     => array_map(
+                static fn (array $row): string => $row['id'] . ' ' . $row['title'] . ' (' . ($row['start'] ?? 'no date') . ')',
+                $impact['events']
+            ),
+        ]);
+
+        return count($impact['events']);
     }
 
     private function linkGroup(int $eventId, int $groupId, ConnectionInterface $con): void

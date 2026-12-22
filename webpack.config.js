@@ -163,6 +163,7 @@ module.exports = {
     'groups-sundayschool-dashboard': './webpack/groups-sundayschool-dashboard',
     'groups-sundayschool-class-view': './webpack/groups-sundayschool-class-view',
     'repeat-event-editor': './webpack/repeat-event-editor',
+    'event-bulk-delete': './webpack/event-bulk-delete',
     'event-checkin': './webpack/event-checkin',
     'event-calendars': './webpack/event-calendars',
     'external-calendar': './webpack/external-calendar',

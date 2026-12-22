@@ -72,3 +72,12 @@ A full inventory of delete actions was taken before drafting this RFC. The findi
 ## Linked issues
 
 Proposal and discussion: #3761 (bulk people delete — reopened, safeguard-first), #8659 (bulk event delete — folded into this RFC), #8794 (recurring-series delete — follows this policy), #8672 (dangling note authors / audit-trail shape on user delete — decided, composes with this RFC), #10485 (login / last-admin delete guard — an input to this policy). Evidence base: a full delete-surface inventory of the current code (routes, gates, cascades per entity), taken 2026-11-06 ahead of this draft.
+
+## Decisions applied to bulk event delete (#8659)
+
+- **Safeguard path:** the dashboard previews the selection (each event, its attendance record count, any refusal), then asks one explicit confirmation naming the attendance records that go with the events.
+- **Integrity check:** the existing single-delete refusals (people checked in, kiosk assigned) apply to every selected event. The delete is all-or-nothing in one transaction: one refused event refuses the selection.
+- **Attendance:** destroyed with the event, as for a single delete, and counted in the confirmation (open question 2 stays open for archiving).
+- **Force-delete:** not offered for bulk event delete (open question 3 stays open).
+- **Audit:** one application-log entry per bulk delete with the actor, each event's id, title and date, and the attendance total; each event also fires `EVENT_DELETED`.
+- **Gate:** the `AddEvents` flag (open question 1 stays open).
