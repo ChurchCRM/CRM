@@ -22,6 +22,12 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
         $draft = $_SESSION['financeImportDraft'][$userId] ?? [];
         $error = $_SESSION['financeImportError'][$userId] ?? '';
         unset($_SESSION['financeImportError'][$userId]);
+        if (financeImportNeedsReviewRefresh($draft)) {
+            $draft = financeImportRefreshReview($draft, new FinanceImportService());
+            $draft['revision'] = bin2hex(random_bytes(16));
+            $_SESSION['financeImportDraft'][$userId] = $draft;
+            $error = gettext('The duplicate review policy changed. Review the updated preview before importing.');
+        }
 
         return renderFinanceImport($response, [
             'draft' => $draft,
@@ -164,12 +170,14 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft['fundChoices'] = $fundChoices;
                         $draft['fundNames'] = $fundNames;
                         $draft['funds'] = $service->mapFunds($draft['sources'], $draft['fundChoices'], $draft['fundNames']);
-                        $draft['overrides'] = [];
-                        $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);
-                        $draft['reviewed'] = $draft['preview']['matches'];
+                        $draft = financeImportRefreshReview($draft, $service);
                         $draft['step'] = 6;
                         break;
                     case 6:
+                        if (financeImportNeedsReviewRefresh($draft)) {
+                            $draft = financeImportRefreshReview($draft, $service);
+                            throw new InvalidArgumentException(gettext('The duplicate review policy changed. Review the updated preview before importing.'));
+                        }
                         if ($action === 'commit') {
                             $summaryId = $draft['id'];
                             try {
@@ -215,6 +223,21 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
         return renderFinanceImport($response, ['summary' => $summary]);
     });
 })->add(FinanceRoleAuthMiddleware::class);
+
+function financeImportNeedsReviewRefresh(array $draft): bool
+{
+    return ($draft['step'] ?? 1) === 6 && ($draft['duplicateReviewVersion'] ?? null) !== FinanceImportService::DUPLICATE_REVIEW_VERSION;
+}
+
+function financeImportRefreshReview(array $draft, FinanceImportService $service): array
+{
+    $draft['overrides'] = [];
+    $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);
+    $draft['reviewed'] = $draft['preview']['matches'];
+    $draft['duplicateReviewVersion'] = FinanceImportService::DUPLICATE_REVIEW_VERSION;
+
+    return $draft;
+}
 
 function renderFinanceImport(Response $response, array $args): Response
 {

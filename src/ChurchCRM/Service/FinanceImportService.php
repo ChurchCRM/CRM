@@ -20,6 +20,9 @@ use UnexpectedValueException;
 
 final class FinanceImportService
 {
+    // Increment when the duplicate-review policy changes so pending drafts require a new review.
+    public const DUPLICATE_REVIEW_VERSION = 1;
+
     public function families(): array
     {
         return FamilyQuery::create()->orderByName()->orderById()->select(['Id', 'Name', 'Envelope', 'ExternalId', 'DateDeactivated'])->find()->getData();

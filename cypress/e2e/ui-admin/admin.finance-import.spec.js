@@ -278,7 +278,21 @@ describe("Admin finance CSV import", () => {
             .and("have.attr", "data-reason", "duplicateCheck")
             .and("contain.text", `Check ${check} is already recorded for this family.`);
         cy.get('#finance-duplicates input[name="include[2]"]').check();
-        submit("preview");
+        cy.get('#finance-import-form input[name="revision"]').invoke("val").then((oldRevision) => {
+            submit("preview");
+            cy.get('#finance-import-form input[name="csrf_token"]').invoke("val").then((csrfToken) => {
+                cy.request({
+                    method: "POST",
+                    url: path,
+                    form: true,
+                    body: { revision: oldRevision, csrf_token: csrfToken, action: "commit" },
+                    followRedirect: false,
+                }).its("status").should("eq", 303);
+            });
+            readRecords(2, "Check repeat").should("be.empty");
+            cy.visit(path);
+            cy.get('[role="alert"]').should("contain.text", "Review the current step before continuing.");
+        });
         count("imported", 1);
         submit("commit");
         count("imported", 1);

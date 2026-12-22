@@ -19,6 +19,8 @@ Legend: 🤖 automated · 🧑‍💻 agent-assisted · ✋ manual
 
 To repair a release stuck on a placeholder `untagged-<hash>` tag: create the real tag on the release commit, move the release with `gh release edit untagged-… --tag <version>`, verify with `gh release view <version> --json tagName,isDraft`, then delete the stray tag. Re-run `release-bookkeeping.yml` with `tag=<version>` afterwards.
 
+When rolling back to a version that predates match-specific finance import duplicate review, cancel any active finance import drafts before the rollback and restart them from their CSV files afterward. Review the duplicate choices and totals again before committing.
+
 ---
 
 ## Hard gates and non-blocking automation
