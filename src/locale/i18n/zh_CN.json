@@ -8100,5 +8100,17 @@
   "Directory (via the Member Portal): Listed; hides %s": "目录（通过成员门户）：已列入；隐藏 %s",
   "Directory (via the Member Portal): Not listed; hides %s": "目录（通过成员门户）：未列入；隐藏 %s",
   "Directory: Listed; hides %s": "目录：已列入；隐藏 %s",
-  "Directory: Not listed; hides %s": "目录：未列入；隐藏 %s"
+  "Directory: Not listed; hides %s": "目录：未列入；隐藏 %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "此列表中有 %d 人属于已停用的家庭。在添加到购物车或打印标签之前请检查。"
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "一笔银行转账付款位于尚未关闭的存款中。付款清算后请关闭该存款。",
+  "Bank Transfer": "银行转账",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "现金、支票、信用卡、银行汇票和银行转账会被记录。其他值（例如 Online）会使付款方式留空。",
+  "Check Number / Transfer Reference": "支票号码 / 转账参考号",
+  "Finance changes recorded by the duplicate": "副本记录的财务变更",
+  "Only Below Threshold": "仅低于阈值",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "进行此变更的人已不存在，因此未保存。请重新登录。",
+  "Transfer Reference": "转账参考号",
+  "Transfer reference must be 255 characters or fewer.": "转账参考号必须为 255 个字符或更少。"
 }

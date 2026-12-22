@@ -8100,5 +8100,17 @@
   "Directory (via the Member Portal): Listed; hides %s": "名簿（メンバーポータル経由）: 掲載中; %sを非表示にします",
   "Directory (via the Member Portal): Not listed; hides %s": "名簿（メンバーポータル経由）: 未掲載; %sを非表示にします",
   "Directory: Listed; hides %s": "名簿: 掲載中; %sを非表示にします",
-  "Directory: Not listed; hides %s": "名簿: 未掲載; %sを非表示にします"
+  "Directory: Not listed; hides %s": "名簿: 未掲載; %sを非表示にします",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "このリストの %d 人は無効な家族に属しています。カートに追加したりラベルを印刷したりする前に確認してください。"
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "銀行振込の支払いが、まだクローズされていない入金に含まれています。支払いが決済されたら入金をクローズしてください。",
+  "Bank Transfer": "銀行振込",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "現金、小切手、クレジットカード、銀行為替、銀行振込が記録されます。Online などの他の値では、方法は空白のままになります。",
+  "Check Number / Transfer Reference": "小切手番号 / 振込参照",
+  "Finance changes recorded by the duplicate": "複写によって記録された財務変更",
+  "Only Below Threshold": "しきい値未満のみ",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "この変更を行った人はもう存在しないため、保存されませんでした。再度サインインしてください。",
+  "Transfer Reference": "振込参照",
+  "Transfer reference must be 255 characters or fewer.": "振込参照は255文字以下でなければなりません。"
 }

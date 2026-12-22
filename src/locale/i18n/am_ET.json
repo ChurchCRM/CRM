@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "ማውጫ (በአባላት ፖርታል በኩል)፤ ተዘርዝሯል፤ %s ይደብቃል",
   "Directory (via the Member Portal): Not listed; hides %s": "ማውጫ (በአባላት ፖርታል በኩል)፤ አልተዘረዘረም፤ %s ይደብቃል",
   "Directory: Listed; hides %s": "ማውጫ፤ ተዘርዝሯል፤ %s ይደብቃል",
-  "Directory: Not listed; hides %s": "ማውጫ፤ አልተዘረዘረም፤ %s ይደብቃል"
+  "Directory: Not listed; hides %s": "ማውጫ፤ አልተዘረዘረም፤ %s ይደብቃል",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d ሰው በዚህ ዝርዝር ውስጥ ንቁ ያልሆነ ቤተሰብ አባል ነው። ወደ ጋሪው ከመጨመርዎ ወይም መለያዎችን ከማተምዎ በፊት ያረጋግጡ።",
+    "other": "%d ሰዎች በዚህ ዝርዝር ውስጥ ንቁ ያልሆነ ቤተሰብ አባላት ናቸው። ወደ ጋሪው ከመጨመርዎ ወይም መለያዎችን ከማተምዎ በፊት ያረጋግጡ።"
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "የባንክ ዝውውር ክፍያ ገና ባልተዘጋ ተቀማጭ ገንዘብ ውስጥ ነው። ክፍያው ከተጠናቀቀ በኋላ ተቀማጩን ዝጉ።",
+  "Bank Transfer": "የባንክ ዝውውር",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "ጥሬ ገንዘብ፣ ቼክ፣ ክሬዲት ካርድ፣ የባንክ ረቂቅ እና የባንክ ዝውውር ይመዘገባሉ። እንደ Online ያሉ ሌሎች እሴቶች ዘዴውን ባዶ ያደርጉታል።",
+  "Check Number / Transfer Reference": "የቼክ ቁጥር / የዝውውር ማጣቀሻ",
+  "Finance changes recorded by the duplicate": "በተባዛው የተመዘገቡ የፋይናንስ ለውጦች",
+  "Only Below Threshold": "ከገደቡ በታች ብቻ",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "ይህን ለውጥ ያደረገው ሰው አሁን የለም፣ ስለዚህ አልተቀመጠም። እንደገና ይግቡ።",
+  "Transfer Reference": "የዝውውር ማጣቀሻ",
+  "Transfer reference must be 255 characters or fewer.": "የዝውውር ማጣቀሻ 255 ወይም ከዚያ ያነሱ ፊደላት ሊኖረው ይገባል።"
 }
