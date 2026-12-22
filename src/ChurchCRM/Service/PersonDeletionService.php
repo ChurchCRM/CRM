@@ -17,6 +17,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerResponseQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerSwapQuery;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Collection\ObjectCollection;
 use Propel\Runtime\Connection\ConnectionInterface;
 
 final class PersonDeletionService
@@ -56,7 +57,8 @@ final class PersonDeletionService
         // A locking read sees an entry committed by a writer that held this person's row
         // (FinanceAuditService::lockActor) despite an earlier REPEATABLE READ snapshot.
         $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection)
-            || FinanceAuditQuery::create()->filterByActorPerId($personId)->select(['Id'])->lockForShare()->findOne($connection) !== null;
+            || FinanceAuditQuery::create()->filterByActorPerId($personId)->select(['Id'])->lockForShare()->findOne($connection) !== null
+            || CanadianDonationReceiptService::hasActed($personId, $connection);
         if ($hasFamilyGiving || $editedFinancialRecords) {
             $categories[] = gettext('financial history');
         }
@@ -154,6 +156,31 @@ final class PersonDeletionService
             ->lockForUpdate()
             ->select(['Id'])
             ->find($connection);
+    }
+
+    /**
+     * Locks a family's members together with other people in one ascending id order, as
+     * lockPeople() does, and returns the members. Pass the member ids read before the transaction
+     * began: a read inside it would fix its snapshot before these locks wait.
+     *
+     * @param int[] $memberIds
+     * @param int[] $otherPersonIds
+     *
+     * @return ObjectCollection<Person>
+     *
+     * @throws \UnexpectedValueException when the family's members changed since $memberIds was read
+     */
+    public static function lockFamilyMembers(int $familyId, array $memberIds, array $otherPersonIds, ConnectionInterface $connection): ObjectCollection
+    {
+        self::lockPeople([...$memberIds, ...$otherPersonIds], $connection);
+        $members = PersonQuery::create()->filterByFamId($familyId)->orderById()->lockForUpdate()->find($connection);
+        $expected = array_values(array_unique(array_map('intval', $memberIds)));
+        sort($expected);
+        if (array_map(static fn (Person $member): int => (int) $member->getId(), iterator_to_array($members, false)) !== $expected) {
+            throw new \UnexpectedValueException(gettext("This family's members just changed. Try again."));
+        }
+
+        return $members;
     }
 
     /**

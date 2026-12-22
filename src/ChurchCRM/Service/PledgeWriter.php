@@ -116,11 +116,9 @@ final class PledgeWriter
             $rows = [];
             $this->resolveDonor($input, $con);
             self::requireGiver($input);
-            if ($input->type === Pledge::TYPE_PAYMENT && $input->depositId !== null && !$historical) {
-                $deposit = DepositQuery::create()->findOneById($input->depositId, $con);
-                if ($deposit !== null && $deposit->getClosed()) {
-                    throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
-                }
+            if ($input->type === Pledge::TYPE_PAYMENT && $input->depositId !== null && !$historical
+                && self::anyDepositClosed([$input->depositId], $con)) {
+                throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
             $groupKey = $this->generateGroupKeys([$input], $con)[0];
             $rows = $this->insertGroup($input, $groupKey, $con);
@@ -210,16 +208,11 @@ final class PledgeWriter
                 throw new \InvalidArgumentException('Pledge group not found');
             }
             $input->importBatchId ??= $existing->getFirst()?->getImportBatchId();
-            $onClosedDeposit = PledgeQuery::create()
-                ->filterByGroupKey($groupKey)
-                ->useDepositQuery()
-                    ->filterByClosed(true)
-                ->endUse()
-                ->exists($con);
-            if ($onClosedDeposit) {
+            $sourceDeposits = PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->select(['DepId'])->find($con)->toArray();
+            if (self::anyDepositClosed(array_map('intval', $sourceDeposits), $con)) {
                 throw new \DomainException(gettext('Cannot edit a payment in a closed deposit'));
             }
-            if ($input->depositId !== null && DepositQuery::create()->filterById($input->depositId)->filterByClosed(true)->exists($con)) {
+            if ($input->depositId !== null && self::anyDepositClosed([$input->depositId], $con)) {
                 throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
 
@@ -377,6 +370,29 @@ final class PledgeWriter
                 }
             }
         }
+    }
+
+    /**
+     * Reads the deposits with a share lock. A locking read sees a close committed while this write
+     * waited on an earlier lock, though the transaction's snapshot may predate it, and the lock keeps
+     * the deposits from closing until this write commits.
+     *
+     * @param list<int> $depositIds
+     */
+    private static function anyDepositClosed(array $depositIds, ConnectionInterface $con): bool
+    {
+        $depositIds = array_values(array_unique(array_filter($depositIds, static fn (int $id): bool => $id > 0)));
+        if ($depositIds === []) {
+            return false;
+        }
+        $deposits = DepositQuery::create()->filterById($depositIds)->orderById()->lockForShare()->select(['Id', 'Closed'])->find($con);
+        foreach ($deposits as $deposit) {
+            if ((bool) $deposit['Closed']) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

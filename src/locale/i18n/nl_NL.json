@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "Gids (via het Ledenportaal): Vermeld; verbergt %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Gids (via het Ledenportaal): Niet vermeld; verbergt %s",
   "Directory: Listed; hides %s": "Gids: Vermeld; verbergt %s",
-  "Directory: Not listed; hides %s": "Gids: Niet vermeld; verbergt %s"
+  "Directory: Not listed; hides %s": "Gids: Niet vermeld; verbergt %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d persoon in deze lijst behoort tot een inactieve familie. Controleer dit voordat u deze aan het winkelwagentje toevoegt of labels afdrukt.",
+    "other": "%d personen in deze lijst behoren tot een inactieve familie. Controleer dit voordat u deze aan het winkelwagentje toevoegt of labels afdrukt."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Een betaling per bankoverschrijving staat in een storting die nog niet is gesloten. Sluit de storting zodra de betaling is verrekend.",
+  "Bank Transfer": "Bankoverschrijving",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Contant geld, cheque, creditcard, bankwissel en bankoverschrijving worden vastgelegd. Andere waarden, zoals Online, laten de methode leeg.",
+  "Check Number / Transfer Reference": "Chequenummer / Overschrijvingsreferentie",
+  "Finance changes recorded by the duplicate": "Financiële wijzigingen vastgelegd door het duplicaat",
+  "Only Below Threshold": "Alleen onder de drempel",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "De persoon die deze wijziging heeft aangebracht bestaat niet meer, dus deze is niet opgeslagen. Meld u opnieuw aan.",
+  "Transfer Reference": "Overschrijvingsreferentie",
+  "Transfer reference must be 255 characters or fewer.": "De overschrijvingsreferentie mag maximaal 255 tekens bevatten."
 }

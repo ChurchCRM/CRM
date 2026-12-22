@@ -67,6 +67,8 @@ class FinanceAuditService
      * here holds nothing a merge or deletion of this person still needs, and is refused once the
      * person is gone. The lock is exclusive, so a write that also credits the acting person locks
      * that row again without an upgrade; two writes by one person run one after the other.
+     * A write that read anything before one of these waits makes its later checks (closed
+     * deposits, duplicate check numbers) with locking reads, which see what committed meanwhile.
      * Ids of 0 and below are the system.
      *
      * @throws \UnexpectedValueException when the person no longer exists

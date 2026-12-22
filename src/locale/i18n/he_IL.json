@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "מדריך (דרך פורטל החברים): רשום; מסתיר את %s",
   "Directory (via the Member Portal): Not listed; hides %s": "מדריך (דרך פורטל החברים): לא רשום; מסתיר את %s",
   "Directory: Listed; hides %s": "מדריך: רשום; מסתיר את %s",
-  "Directory: Not listed; hides %s": "מדריך: לא רשום; מסתיר את %s"
+  "Directory: Not listed; hides %s": "מדריך: לא רשום; מסתיר את %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d אדם ברשימה זו שייך למשפחה לא פעילה. בדקו לפני הוספה לעגלה או הדפסת תוויות.",
+    "other": "%d אנשים ברשימה זו שייכים למשפחה לא פעילה. בדקו לפני הוספה לעגלה או הדפסת תוויות."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "תשלום בהעברה בנקאית נמצא בהפקדה שעדיין לא נסגרה. סגרו את ההפקדה לאחר שהתשלום סולק.",
+  "Bank Transfer": "העברה בנקאית",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "מזומן, צ'ק, כרטיס אשראי, הוראת בנק והעברה בנקאית נרשמים. ערכים אחרים, כגון Online, משאירים את השיטה ריקה.",
+  "Check Number / Transfer Reference": "מספר צ'ק / אסמכתא להעברה",
+  "Finance changes recorded by the duplicate": "שינויי כספים שנרשמו על ידי הכפיל",
+  "Only Below Threshold": "מתחת לסף בלבד",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "האדם שביצע שינוי זה כבר אינו קיים, ולכן הוא לא נשמר. היכנסו שוב.",
+  "Transfer Reference": "אסמכתא להעברה",
+  "Transfer reference must be 255 characters or fewer.": "אסמכתת ההעברה חייבת להיות 255 תווים או פחות."
 }
