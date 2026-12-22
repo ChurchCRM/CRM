@@ -5,6 +5,7 @@ namespace ChurchCRM\Slim;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Slim\Middleware\AuthMiddleware;
+use ChurchCRM\Slim\Middleware\ChurchInfoRequiredMiddleware;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
 use ChurchCRM\Slim\Middleware\LoginAsPersonMiddleware;
 use ChurchCRM\Slim\Middleware\VersionMiddleware;
@@ -69,11 +70,12 @@ class MvcAppFactory
         }
 
         // Standard middleware stack (LIFO — last added runs first)
-        // Execution order: VersionMiddleware → AuthMiddleware → LoginAsPerson → [RoleAuth] → CorsMiddleware
+        // Execution order: VersionMiddleware → AuthMiddleware → LoginAsPerson → ChurchInfoRequiredMiddleware → [RoleAuth] → CorsMiddleware
         $app->add(new CorsMiddleware());
         if ($roleMiddleware !== null) {
             $app->add($roleMiddleware);
         }
+        $app->add(new ChurchInfoRequiredMiddleware());
         $app->add(new LoginAsPersonMiddleware());
         $app->add(AuthMiddleware::class);
         $app->add(VersionMiddleware::class);

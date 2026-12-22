@@ -403,7 +403,8 @@ class FamilyService
 
     /**
      * Make a person who belongs to no family the only member of a new family. The family takes
-     * the person's last name, address and home phone, and those fields move off the person.
+     * the person's last name, address and home phone, and those fields move off the person; what
+     * the person hid of them the family hides.
      *
      * @throws \InvalidArgumentException when the person already belongs to a family
      */
@@ -423,9 +424,12 @@ class FamilyService
                 throw new \InvalidArgumentException(gettext('Already in a family'));
             }
             $person->reload(false, $connection);
+            $hidden = DirectoryListingService::hiddenNow($person, $connection);
 
             $family = new Family();
             $family
+                ->setDirectoryHideAddress($hidden['address'])
+                ->setDirectoryHideHomePhone($hidden['homePhone'])
                 ->setName($person->getLastName())
                 ->setAddress1($person->getAddress1())
                 ->setAddress2($person->getAddress2())

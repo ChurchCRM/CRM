@@ -131,3 +131,10 @@
   input[type="text"] { min-width: 10rem; }
   select { min-width: 9rem; }
 }
+
+// Directory Listing dialog: while the person is not listed the details are disabled. The theme
+// dims a disabled label only slightly, too little to read as "off" in dark mode.
+#person-directory-fields .form-check-input:disabled ~ .form-check-label {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

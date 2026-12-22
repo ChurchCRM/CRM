@@ -74,3 +74,15 @@ test('applyShard rejects a shard index outside the count and an empty shard', ()
     assert.throws(() => applyShard(config(), { SPLIT: '2', SPLIT_INDEX: '2' }), /outside 0\.\.1/);
     assert.throws(() => applyShard(config(), { SPLIT: '2', SPLIT_INDEX: '1' }), /has no specs/);
 });
+
+test('applyShard reads SPLIT_FILE and falls back to the committed timings when it is missing', () => {
+    const specs = ['cypress/e2e/ui/a.spec.js', 'cypress/e2e/ui/b.spec.js', 'cypress/e2e/ui/c.spec.js'];
+    const weigh = (heavy) => specs.map((spec) => ({ spec, duration: spec === heavy ? 9000 : 1000 }));
+    const root = repoWith(specs, weigh(specs[0]));
+    fs.mkdirSync(path.join(root, 'temp'));
+    fs.writeFileSync(path.join(root, 'temp', 'timings.json'), JSON.stringify({ durations: weigh(specs[2]) }));
+    const first = (env) =>
+        applyShard({ projectRoot: root, specPattern: ['cypress/e2e/ui/**/*.spec.js'] }, { SPLIT: '2', SPLIT_INDEX: '0', ...env }).specPattern;
+    assert.deepEqual(first({ SPLIT_FILE: 'temp/timings.json' }), [path.join(root, specs[2])]);
+    assert.deepEqual(first({ SPLIT_FILE: 'temp/missing.json' }), [path.join(root, specs[0])]);
+});
