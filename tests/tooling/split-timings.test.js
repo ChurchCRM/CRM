@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { check, parseRunFinished, update } = require('../../scripts/ci/split-timings');
+const { check, jobArea, parseRunFinished, update } = require('../../scripts/ci/split-timings');
 
 function repoWith(specs, durations) {
     const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'split-timings-'));
@@ -95,4 +95,18 @@ test('update reads a name that exists in two folders when the folder is given', 
     assert.deepEqual(update([log], repo), { updated: 0, total: 1 });
     const written = JSON.parse(fs.readFileSync(path.join(repo, 'cypress', 'split-timings.json'), 'utf8')).durations;
     assert.deepEqual(written, [{ spec: 'cypress/e2e/api/people/a.spec.js', duration: 12000 }]);
+});
+
+test('parseRunFinished reads the ^[ escapes that gh run view --log prints', () => {
+    const log = 'job\tUNKNOWN STEP\t2026-12-22T03:20:00.8Z   (^[[4m^[[1mRun Finished^[[22m^[[24m)\n'
+        + 'job\tUNKNOWN STEP\t2026-12-22T03:20:00.9Z ^[[90m  │^[[39m ^[[32m✔^[[39m  ^[[0madmin.sidebar-nav.spec.js^[[0m                ^[[90m09:13^[[39m        ^[[0m2^[[0m        ^[[32m2^[[39m        ^[[90m-^[[39m        ^[[90m-^[[39m        ^[[90m-^[[39m ^[[90m│^[[39m';
+    assert.deepEqual(parseRunFinished(log), [{ name: 'admin.sidebar-nav.spec.js', seconds: 553 }]);
+});
+
+test('jobArea maps the quick CI root Cypress jobs to their spec folder', () => {
+    assert.equal(jobArea('cypress / API / root / PHP 8.4 / shard 0 / Cypress'), 'api');
+    assert.equal(jobArea('cypress / Admin UI / root / PHP 8.4 / shard 1 / Cypress'), 'ui-admin');
+    assert.equal(jobArea('cypress / Staff UI / root / PHP 8.4 / shard 2 / Cypress'), 'ui');
+    assert.equal(jobArea('cypress / test-new-system (8.4)'), null);
+    assert.equal(jobArea('build'), null);
 });

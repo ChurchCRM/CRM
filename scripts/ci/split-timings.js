@@ -13,8 +13,13 @@
  *       (gh run view --job <id> --log > job.log). Several logs of one spec are averaged.
  *       --area names the spec folder the following logs ran; it keeps a name that exists
  *       in two folders from being skipped as ambiguous.
+ *
+ *   node scripts/ci/split-timings.js update-run RUN_ID
+ *       The same, from the passing root Cypress jobs of one Actions run (needs gh and GH_TOKEN).
+ *       Master CI runs it after each run and caches the file for later runs to shard by.
  */
 
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -23,7 +28,8 @@ const timingsFile = path.join('cypress', 'split-timings.json');
 const AREAS = ['api', 'ui', 'ui-admin'];
 // Cypress spends about 2 s per spec file outside the spec: start-up and the row-count guard.
 const PER_SPEC_OVERHEAD_MS = 2000;
-const ANSI = /\x1b\[[0-9;]*m/g;
+// gh run view --log prints the escape byte as the two characters ^[.
+const ANSI = /(?:\x1b|\^\[)\[[0-9;]*m/g;
 
 function readIfPresent(read) {
     try {
@@ -140,6 +146,30 @@ function update(logs, repo = root) {
     return { updated: Object.keys(samples).length, total: durations.length };
 }
 
+// Quick CI job names read "cypress / Staff UI / root / PHP 8.4 / shard 0 / Cypress".
+const JOB_AREAS = [
+    ['/ API /', 'api'],
+    ['/ Admin UI /', 'ui-admin'],
+    ['/ Staff UI /', 'ui'],
+];
+
+function jobArea(name) {
+    if (!name.includes(' / root / ')) {
+        return null;
+    }
+    return JOB_AREAS.find(([label]) => name.includes(label))?.[1] ?? null;
+}
+
+function runLogs(runId, repo = process.env.GITHUB_REPOSITORY) {
+    const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    return gh('api', '--paginate', `repos/${repo}/actions/runs/${runId}/jobs?per_page=100`, '--jq', '.jobs[] | [.id, .conclusion, .name] | @tsv')
+        .trim()
+        .split('\n')
+        .map((line) => line.split('\t'))
+        .filter(([, conclusion, name]) => conclusion === 'success' && jobArea(name))
+        .map(([id, , name]) => ({ text: gh('run', 'view', '--repo', repo, '--job', id, '--log'), area: jobArea(name) }));
+}
+
 if (require.main === module) {
     const [command = 'check', ...rest] = process.argv.slice(2);
     if (command === 'check') {
@@ -158,10 +188,14 @@ if (require.main === module) {
         }
         const result = update(logs);
         console.log(`Updated ${result.updated} specs; ${result.total} in ${timingsFile}.`);
+    } else if (command === 'update-run' && rest.length === 1) {
+        const logs = runLogs(rest[0]);
+        const result = update(logs);
+        console.log(`Read ${logs.length} job logs. Updated ${result.updated} specs; ${result.total} in ${timingsFile}.`);
     } else {
-        console.error('usage: split-timings.js check | update [--area NAME] LOG...');
+        console.error('usage: split-timings.js check | update [--area NAME] LOG... | update-run RUN_ID');
         process.exit(2);
     }
 }
 
-module.exports = { check, parseRunFinished, update };
+module.exports = { check, jobArea, parseRunFinished, update };

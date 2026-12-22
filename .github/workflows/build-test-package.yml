@@ -201,6 +201,19 @@ jobs:
         docker save "churchcrm/crm:php8.4-test" | gzip > "temp/docker-image-8.4.tar.gz"
         echo "Saved: $(du -h "temp/docker-image-8.4.tar.gz" | cut -f1)"
 
+    # The split-timings job refreshes these after each master Cypress run. Every shard
+    # reads this one copy from the build artifact, so the shards agree on the split even
+    # when master saves newer timings mid-run. A cache miss keeps the committed file.
+    - name: Restore shard timings
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: cypress-split-timings-${{ github.run_id }}
+        restore-keys: cypress-split-timings-
+
+    - name: Ship shard timings with the build
+      run: cp cypress/split-timings.json temp/split-timings.json
+
     - name: Upload build artifact
       uses: ./.github/actions/upload-artifact
       with:
@@ -305,6 +318,39 @@ jobs:
       contents: read
       checks: write
     uses: ./.github/workflows/quick-cypress.yml
+
+  # Master only: records this run's spec durations so later runs shard by current timings.
+  # Pull requests only read the cache, so a branch never changes how master splits.
+  split-timings:
+    needs: cypress
+    if: ${{ github.ref == 'refs/heads/master' && needs.cypress.result == 'success' }}
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+
+    - name: Restore shard timings
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: cypress-split-timings-${{ github.run_id }}
+        restore-keys: cypress-split-timings-
+
+    - name: Update from this run's Cypress logs
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ github.run_id }}
+      run: node scripts/ci/split-timings.js update-run "$RUN_ID"
+
+    - name: Save shard timings
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: cypress-split-timings-${{ github.run_id }}
 
   # Semgrep lives here instead of its own workflow (Actions audit item 4):
   # security-analysis.yml keeps only the weekly scheduled scan and manual
