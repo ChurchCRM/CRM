@@ -65,6 +65,17 @@
         "Finance and people imports that read real-world files and explain every record they cannot use",
         "API keys shown once and stored as hashes, and public registration that protects itself"
       ]
+    },
+    {
+      "version": "7.9.2",
+      "date": "2026-12-22",
+      "security": true,
+      "headlines": [
+        "Members choose their own directory listing in the Member Portal",
+        "Bank transfer giving, with the transfer reference kept alongside the gift",
+        "Giving records can carry per-person donation envelope numbers",
+        "Family and fundraiser pages work again for churches whose earlier upgrade missed a step"
+      ]
     }
   ]
 }
