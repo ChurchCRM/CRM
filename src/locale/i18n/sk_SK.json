@@ -8235,5 +8235,20 @@
   "Directory (via the Member Portal): Listed; hides %s": "Adresár (cez členský portál): Uvedený; skrýva %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Adresár (cez členský portál): Neuvedený; skrýva %s",
   "Directory: Listed; hides %s": "Adresár: Uvedený; skrýva %s",
-  "Directory: Not listed; hides %s": "Adresár: Neuvedený; skrýva %s"
+  "Directory: Not listed; hides %s": "Adresár: Neuvedený; skrýva %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d osoba v tomto zozname patrí do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov.",
+    "few": "%d osoby v tomto zozname patria do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov.",
+    "many": "%d osôb v tomto zozname patrí do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov.",
+    "other": "%d osôb v tomto zozname patrí do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Platba bankovým prevodom je v zálohe, ktorá ešte nie je uzavretá. Zálohu uzavrite, hneď ako bude platba zúčtovaná.",
+  "Bank Transfer": "Bankový prevod",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Hotovosť, šek, kreditná karta, banková zmenka a bankový prevod sa zaznamenávajú. Iné hodnoty, napríklad Online, nechávajú metódu prázdnu.",
+  "Check Number / Transfer Reference": "Číslo šeku / Referencia prevodu",
+  "Finance changes recorded by the duplicate": "Finančné zmeny zaznamenané duplikátom",
+  "Only Below Threshold": "Len pod prahom",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Osoba, ktorá túto zmenu urobila, už neexistuje, takže nebola uložená. Prihláste sa znova.",
+  "Transfer Reference": "Referencia prevodu",
+  "Transfer reference must be 255 characters or fewer.": "Referencia prevodu smie mať najviac 255 znakov."
 }

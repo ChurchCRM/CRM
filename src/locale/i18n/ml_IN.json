@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "ഡയറക്ടറി (അംഗ പോർട്ടൽ വഴി): പട്ടികപ്പെടുത്തി; %s മറയ്ക്കുന്നു",
   "Directory (via the Member Portal): Not listed; hides %s": "ഡയറക്ടറി (അംഗ പോർട്ടൽ വഴി): പട്ടികപ്പെടുത്തിയിട്ടില്ല; %s മറയ്ക്കുന്നു",
   "Directory: Listed; hides %s": "ഡയറക്ടറി: പട്ടികപ്പെടുത്തി; %s മറയ്ക്കുന്നു",
-  "Directory: Not listed; hides %s": "ഡയറക്ടറി: പട്ടികപ്പെടുത്തിയിട്ടില്ല; %s മറയ്ക്കുന്നു"
+  "Directory: Not listed; hides %s": "ഡയറക്ടറി: പട്ടികപ്പെടുത്തിയിട്ടില്ല; %s മറയ്ക്കുന്നു",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d വ്യക്തി ഈ പട്ടികയിൽ നിഷ്ക്രിയ കുടുംബത്തിൽ ഉൾപ്പെടുന്നു. കാർട്ടിലേക്ക് ചേർക്കുന്നതിനോ ലേബലുകൾ അച്ചടിക്കുന്നതിനോ മുമ്പ് പരിശോധിക്കുക.",
+    "other": "%d വ്യക്തികൾ ഈ പട്ടികയിൽ നിഷ്ക്രിയ കുടുംബത്തിൽ ഉൾപ്പെടുന്നു. കാർട്ടിലേക്ക് ചേർക്കുന്നതിനോ ലേബലുകൾ അച്ചടിക്കുന്നതിനോ മുമ്പ് പരിശോധിക്കുക."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "ഒരു ബാങ്ക് ട്രാൻസ്ഫർ പേയ്‌മെന്റ് ഇതുവരെ അടയ്ക്കാത്ത ഒരു നിക്ഷേപത്തിലാണ്. പേയ്‌മെന്റ് ക്ലിയർ ആയാൽ നിക്ഷേപം അടയ്ക്കുക.",
+  "Bank Transfer": "ബാങ്ക് ട്രാൻസ്ഫർ",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "പണം, ചെക്ക്, ക്രെഡിറ്റ് കാർഡ്, ബാങ്ക് ഡ്രാഫ്റ്റ്, ബാങ്ക് ട്രാൻസ്ഫർ എന്നിവ രേഖപ്പെടുത്തുന്നു. Online പോലുള്ള മറ്റ് മൂല്യങ്ങൾ രീതി ശൂന്യമായി വയ്ക്കുന്നു.",
+  "Check Number / Transfer Reference": "ചെക്ക് നമ്പർ / ട്രാൻസ്ഫർ റഫറൻസ്",
+  "Finance changes recorded by the duplicate": "ഡ്യൂപ്ലിക്കേറ്റ് രേഖപ്പെടുത്തിയ ധനകാര്യ മാറ്റങ്ങൾ",
+  "Only Below Threshold": "പരിധിക്ക് താഴെ മാത്രം",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "ഈ മാറ്റം വരുത്തിയ വ്യക്തി ഇനി നിലവിലില്ല, അതിനാൽ അത് സംരക്ഷിച്ചില്ല. വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.",
+  "Transfer Reference": "ട്രാൻസ്ഫർ റഫറൻസ്",
+  "Transfer reference must be 255 characters or fewer.": "ട്രാൻസ്ഫർ റഫറൻസ് 255 അക്ഷരങ്ങളോ അതിൽ കുറവോ ആയിരിക്കണം."
 }

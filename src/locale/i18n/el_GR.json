@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "Κατάλογος (μέσω της Πύλης Μελών): Καταχωρισμένος; κρύβει %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Κατάλογος (μέσω της Πύλης Μελών): Δεν καταχωρίστηκε; κρύβει %s",
   "Directory: Listed; hides %s": "Κατάλογος: Καταχωρισμένος; κρύβει %s",
-  "Directory: Not listed; hides %s": "Κατάλογος: Δεν καταχωρίστηκε; κρύβει %s"
+  "Directory: Not listed; hides %s": "Κατάλογος: Δεν καταχωρίστηκε; κρύβει %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d άτομο σε αυτήν τη λίστα ανήκει σε ανενεργή οικογένεια. Ελέγξτε πριν από την προσθήκη στο καλάθι ή την εκτύπωση ετικετών.",
+    "other": "%d άτομα σε αυτήν τη λίστα ανήκουν σε ανενεργή οικογένεια. Ελέγξτε πριν από την προσθήκη στο καλάθι ή την εκτύπωση ετικετών."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Μια πληρωμή με τραπεζική μεταφορά βρίσκεται σε κατάθεση που δεν έχει κλείσει ακόμη. Κλείστε την κατάθεση μόλις εκκαθαριστεί η πληρωμή.",
+  "Bank Transfer": "Τραπεζική μεταφορά",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Καταγράφονται μετρητά, επιταγή, πιστωτική κάρτα, τραπεζική εντολή και τραπεζική μεταφορά. Άλλες τιμές, όπως Online, αφήνουν τη μέθοδο κενή.",
+  "Check Number / Transfer Reference": "Αριθμός επιταγής / Αναφορά μεταφοράς",
+  "Finance changes recorded by the duplicate": "Οικονομικές αλλαγές που καταγράφηκαν από το αντίγραφο",
+  "Only Below Threshold": "Μόνο κάτω από το όριο",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Το άτομο που έκανε αυτή την αλλαγή δεν υπάρχει πλέον, επομένως δεν αποθηκεύτηκε. Συνδεθείτε ξανά.",
+  "Transfer Reference": "Αναφορά μεταφοράς",
+  "Transfer reference must be 255 characters or fewer.": "Η αναφορά μεταφοράς πρέπει να έχει 255 χαρακτήρες ή λιγότερους."
 }

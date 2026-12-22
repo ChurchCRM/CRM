@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "Rehber (Üye Portalı aracılığıyla): Listelendi; %s gizler",
   "Directory (via the Member Portal): Not listed; hides %s": "Rehber (Üye Portalı aracılığıyla): Listelenmedi; %s gizler",
   "Directory: Listed; hides %s": "Rehber: Listelendi; %s gizler",
-  "Directory: Not listed; hides %s": "Rehber: Listelenmedi; %s gizler"
+  "Directory: Not listed; hides %s": "Rehber: Listelenmedi; %s gizler",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d kişi bu listede etkin olmayan bir aileye ait. Sepete eklemeden veya etiket yazdırmadan önce kontrol edin.",
+    "other": "%d kişi bu listede etkin olmayan bir aileye ait. Sepete eklemeden veya etiket yazdırmadan önce kontrol edin."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Banka havalesi ödemesi, henüz kapatılmamış bir depozito içindedir. Ödeme gerçekleştiğinde depozitoyu kapatın.",
+  "Bank Transfer": "Banka Havalesi",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Nakit, çek, kredi kartı, banka poliçesi ve banka havalesi kaydedilir. Online gibi diğer değerler yöntemi boş bırakır.",
+  "Check Number / Transfer Reference": "Çek Numarası / Havale Referansı",
+  "Finance changes recorded by the duplicate": "Yinelenen kayıt tarafından kaydedilen finans değişiklikleri",
+  "Only Below Threshold": "Yalnızca eşiğin altında",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Bu değişikliği yapan kişi artık mevcut değil, bu yüzden kaydedilmedi. Tekrar oturum açın.",
+  "Transfer Reference": "Havale Referansı",
+  "Transfer reference must be 255 characters or fewer.": "Havale referansı 255 karakter veya daha az olmalıdır."
 }
