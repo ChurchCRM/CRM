@@ -78,12 +78,12 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
                 <label for="year" class="form-label fw-bold mb-1"><?= GivingStatementService::usesCalendarYear() ? gettext('Statement Year') : gettext('Church Fiscal Year') ?></label>
                 <select name="year" id="year" class="form-select">
                     <?php foreach ($years as $option) : ?>
-                        <option value="<?= (int) $option ?>" <?= $option === $year ? 'selected' : '' ?>><?= InputUtils::escapeHTML(GivingStatementService::periodForYear($option)['label']) ?></option>
+                        <option value="<?= (int) $option ?>" <?= $option === $year ? 'selected' : '' ?>><?= InputUtils::escapeHTML(GivingStatementService::yearLabel($option)) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <button type="submit" class="btn btn-primary" id="showYear"><i class="fa-solid fa-calendar-check me-1"></i><?= gettext('Show') ?></button>
-            <span class="text-body-secondary small mb-2"><?= InputUtils::escapeHTML($overview['label']) ?> · <?= InputUtils::escapeHTML($overview['startDate']) ?> – <?= InputUtils::escapeHTML($overview['endDate']) ?></span>
+            <span class="text-body-secondary small mb-2"><?= InputUtils::escapeHTML($overview['label']) ?> · <?= InputUtils::escapeHTML($overview['startDate']) ?> – <?= InputUtils::escapeHTML($overview['coveredThrough']) ?></span>
             <?php if (substr($overview['startDate'], 5) !== '01-01') : ?>
                 <div class="w-100 text-body-secondary small" id="fiscalYearNote">
                     <i class="fa-solid fa-circle-info me-1"></i><?= gettext('Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.') ?>

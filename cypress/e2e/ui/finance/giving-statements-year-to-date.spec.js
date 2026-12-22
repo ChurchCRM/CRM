@@ -1,0 +1,126 @@
+/// <reference types="cypress" />
+
+import { pdfText } from "../../../support/pdf-text";
+
+// Seed family 7 (Stewart) has one member, Alvin Stewart.
+describe("Staff statements for the year in progress", () => {
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const download = "/finance/reports/giving-statements/download";
+    const familyId = 7;
+    const groupKeys = [];
+    const dates = {};
+    const mailpit = (path) => cy.request(`${Cypress.mailpitUrl()}/api/v1/${path}`);
+
+    const longDate = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(8, 10)} ${iso.slice(0, 4)}`;
+    const shiftDays = (iso, days) => {
+        const date = new Date(`${iso}T12:00:00Z`);
+        date.setUTCDate(date.getUTCDate() + days);
+        return date.toISOString().slice(0, 10);
+    };
+    const recordPayment = (amount, date) =>
+        cy
+            .makePrivateAdminAPICall(
+                "POST",
+                "/api/payments/pledges",
+                {
+                    type: "Payment",
+                    iMethod: "CASH",
+                    Date: date,
+                    FamilyID: String(familyId),
+                    FundSplit: JSON.stringify([{ FundID: "1", Amount: amount, NonDeductible: 0, Comment: "" }]),
+                },
+                200,
+            )
+            .then(({ body }) => groupKeys.push(body.groupKey));
+    const newStatementEmail = (knownIds, attemptsLeft = 20) =>
+        mailpit("messages?limit=200").then(({ body }) => {
+            const message = body.messages.find((entry) => !knownIds.includes(entry.ID) && entry.Subject.includes("Giving Statement"));
+            if (!message) {
+                expect(attemptsLeft, "new giving statement email").to.be.greaterThan(0);
+                cy.wait(500);
+                return newStatementEmail(knownIds, attemptsLeft - 1);
+            }
+            return mailpit(`message/${message.ID}`).its("body");
+        });
+
+    before(() => {
+        cy.useChurchTimeZone();
+        cy.getSystemConfig("sTimeZone").then((timeZone) => {
+            dates.today = new Intl.DateTimeFormat("en-CA", { timeZone: timeZone || "UTC" }).format(new Date());
+            dates.year = Number(dates.today.slice(0, 4));
+            recordPayment(21, dates.today);
+            recordPayment(23, shiftDays(dates.today, 1));
+            recordPayment(25, `${dates.year - 1}-06-15`);
+            recordPayment(27, `${dates.year + 1}-06-15`);
+        });
+    });
+
+    after(() => {
+        cy.then(() => groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404])));
+    });
+
+    beforeEach(() => cy.setupAdminSession());
+
+    it("titles this year's statement PDF as of today and leaves out later gifts", () => {
+        cy.request({ url: `${download}?familyId=${familyId}&year=${dates.year}`, encoding: "binary" }).then((response) => {
+            expect(response.headers["content-type"]).to.include("application/pdf");
+            return pdfText(response.body).then((lines) => {
+                const text = lines.join(" ");
+                expect(text).to.contain(`Year-to-date giving statement as of ${longDate(dates.today)}`);
+                expect(text).to.contain("21.00").and.not.contain("23.00");
+                expect(text).not.to.contain(`through ${longDate(`${dates.year}-12-31`)}`);
+            });
+        });
+    });
+
+    it("names this year's CSV as year to date and leaves out later gifts", () => {
+        cy.request(`${download}?familyId=${familyId}&year=${dates.year}&output=csv`).then((response) => {
+            expect(response.headers["content-type"]).to.include("text/csv");
+            expect(response.headers["content-disposition"]).to.contain("GivingStatement-YearToDate");
+            expect(response.body).to.contain(dates.today).and.not.contain(shiftDays(dates.today, 1));
+        });
+    });
+
+    it("refuses a statement for a year that has not started", () => {
+        cy.request({ url: `${download}?familyId=${familyId}&year=${dates.year + 1}`, followRedirect: false }).then((response) => {
+            expect(response.status).to.eq(302);
+            expect(response.headers["content-type"] ?? "").not.to.include("application/pdf");
+            expect(response.headers.location).to.include("/finance/reports/giving-statements?");
+        });
+    });
+
+    it("offers no later year on the family profile or on Year-End Giving, and marks this year", () => {
+        cy.visit(`/people/family/${familyId}`);
+        cy.get(`a[href*="giving-statements/download?familyId=${familyId}&year=${dates.year}"]`).should("exist");
+        cy.get(`a[href*="year=${dates.year + 1}"]`).should("not.exist");
+        cy.visit("/finance/reports/year-end");
+        cy.get(`#year option[value="${dates.year + 1}"]`).should("not.exist");
+        cy.get(`#year option[value="${dates.year}"]`).should("have.text", `${dates.year} (year to date)`);
+    });
+
+    it("emails this year's statement as a year-to-date statement", () => {
+        mailpit("messages?limit=200").then(({ body }) => {
+            const knownIds = body.messages.map((message) => message.ID);
+            cy.visit(`/people/family/${familyId}`);
+            cy.get('form[action$="/giving-statements/email"]')
+                .filter(`:has(input[name="year"][value="${dates.year}"])`)
+                .find('input[name="csrf_token"]')
+                .invoke("val")
+                .then((token) => {
+                    cy.request({
+                        method: "POST",
+                        url: "/finance/reports/giving-statements/email",
+                        form: true,
+                        body: { familyId, year: dates.year, csrf_token: token },
+                        followRedirect: false,
+                    })
+                        .its("headers.location")
+                        .should("include", `TaxEmailSent=${dates.year}`);
+                });
+            newStatementEmail(knownIds).then((message) => {
+                expect(message.Subject).to.eq(`${dates.year} Year-to-Date Giving Statement`);
+                expect(message.Text).to.contain(`year-to-date giving statement, as of ${longDate(dates.today)}`);
+            });
+        });
+    });
+});

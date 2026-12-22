@@ -59,7 +59,7 @@ final class PortalGivingHistoryService
         $funds = [];
         $total = 0.0;
         $payments = iterator_to_array($this->payments()
-            ->filterByDate(['min' => $period['startDate'], 'max' => $period['endDate']])
+            ->filterByDate(['min' => $period['startDate'], 'max' => min($period['endDate'], DateTimeUtils::getTodayDate())])
             ->leftJoinWithDonationFund()
             ->orderByDate(Criteria::DESC)
             ->orderById(Criteria::DESC)

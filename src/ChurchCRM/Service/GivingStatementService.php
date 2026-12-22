@@ -100,7 +100,8 @@ class GivingStatementService
 
         $dateStart = DateTimeUtils::parseIsoDate(DateTimeUtils::normalizeDate(self::scalar($query['DateStart'] ?? '')), self::FIRST_YEAR);
         $dateEnd = DateTimeUtils::parseIsoDate(DateTimeUtils::normalizeDate(self::scalar($query['DateEnd'] ?? '')), self::FIRST_YEAR);
-        if ($year >= self::FIRST_YEAR && $year <= $currentEndYear) {
+        // A future year keeps its own dates, so its run is empty rather than another year's.
+        if ($year >= self::FIRST_YEAR && $year <= 9999) {
             $fy = self::periodForYear($year);
             $dateStart = $fy['startDate'];
             $dateEnd = $fy['endDate'];
@@ -192,6 +193,27 @@ class GivingStatementService
     }
 
     /**
+     * Whether a statement for the period is a year-to-date summary: the period has begun and
+     * runs past today. Such a statement counts gifts through today and is titled as of today.
+     */
+    public static function isYearToDate(string $dateStart, string $dateEnd): bool
+    {
+        $today = DateTimeUtils::getTodayDate();
+
+        return $dateStart <= $today && $dateEnd > $today;
+    }
+
+    /** The year's name in a year list: "2026", or "2026 (year to date)" while it is in progress. */
+    public static function yearLabel(int $year): string
+    {
+        $period = self::periodForYear($year);
+
+        return self::isYearToDate($period['startDate'], $period['endDate'])
+            ? sprintf(gettext('%s (year to date)'), $period['label'])
+            : $period['label'];
+    }
+
+    /**
      * Payments for a statement run, grouped by statement: "family-{id}" or "person-{id}". Every
      * payment is on exactly one statement, and an anonymous payment (no family, no person) is on none.
      *
@@ -278,9 +300,12 @@ class GivingStatementService
     {
         $byDeposit = $criteria['depositId'] > 0;
         $personId = (int) ($criteria['personId'] ?? 0);
+        // A statement never counts a gift dated after today, so a year in progress stops at today.
+        $today = DateTimeUtils::getTodayDate();
+        $dateEnd = $criteria['dateEnd'] > $today ? $today : $criteria['dateEnd'];
         $query = PledgeQuery::create()->filterForTaxReport(
             $byDeposit ? '' : $criteria['dateStart'],
-            $byDeposit ? '' : $criteria['dateEnd'],
+            $byDeposit ? '' : $dateEnd,
             $criteria['fundIds'],
             $personId > 0 ? [] : $criteria['familyIds'],
             $criteria['classificationIds'],
@@ -703,13 +728,24 @@ class GivingStatementService
     public static function document(array $families, string $dateStart, string $dateEnd, bool $remittance = false): array
     {
         $graphic = MpdfRenderer::graphicLetterhead();
+        $yearToDate = self::isYearToDate($dateStart, $dateEnd);
+        if ($yearToDate) {
+            $dateEnd = DateTimeUtils::getTodayDate();
+        }
         $start = DateTimeUtils::formatDate($dateStart);
         $end = DateTimeUtils::formatDate($dateEnd);
+        $title = match (true) {
+            $yearToDate && self::isCanadianChurch() => sprintf(gettext('Year-to-date giving statement as of %s — not an official donation receipt'), $end),
+            $yearToDate => sprintf(gettext('Year-to-date giving statement as of %s'), $end),
+            self::isCanadianChurch() => gettext('Giving statement — not an official donation receipt'),
+            default => gettext('Giving Statement'),
+        };
 
         return [
             'letterhead' => $graphic !== null ? 'graphic' : 'address',
             'letterhead_image' => $graphic,
-            'title' => self::isCanadianChurch() ? gettext('Giving statement — not an official donation receipt') : gettext('Giving Statement'),
+            'title' => $title,
+            'as_of' => $yearToDate ? $end : null,
             'date_range' => $dateStart === $dateEnd ? $start : sprintf(gettext('%s through %s'), $start, $end),
             'opening' => trim(SystemConfig::getStatementWording('sGivingStatementOpening') . ' ' . ($dateStart === $dateEnd ? $start : sprintf(gettext('%s through %s'), $start, $end)) . '.'),
             'closing' => SystemConfig::getStatementWording('sGivingStatementClosing'),

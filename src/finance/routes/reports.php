@@ -199,14 +199,15 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
         }
 
+        [$dateStart, $dateEnd] = GivingStatementService::period($criteria);
         if ($csv) {
             [$headers, $rows] = GivingStatementService::csv($groups, $anonymous);
-            CsvExporter::create($headers, $rows, 'GivingStatement', 'UTF-8', true);
+            $basename = GivingStatementService::isYearToDate($dateStart, $dateEnd) ? 'GivingStatement-YearToDate' : 'GivingStatement';
+            CsvExporter::create($headers, $rows, $basename, 'UTF-8', true);
 
             return $response;
         }
 
-        [$dateStart, $dateEnd] = GivingStatementService::period($criteria);
         $families = GivingStatementService::families($groups, SystemConfig::getBooleanValue('bUseDonationEnvelopes'));
         $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance']));
 

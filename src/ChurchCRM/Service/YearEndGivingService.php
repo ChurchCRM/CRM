@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Utils\DateTimeUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
@@ -18,13 +19,14 @@ class YearEndGivingService
 {
     /**
      * Statement years with payments, each named by the calendar year it ends in, newest first.
-     * The current statement year is always offered.
+     * The current statement year is always offered; a later year, from a gift dated ahead, is not.
      *
      * @return int[]
      */
     public static function years(): array
     {
-        $years = [GivingStatementService::currentYear()];
+        $currentYear = GivingStatementService::currentYear();
+        $years = [$currentYear];
         $rows = PledgeQuery::create()
             ->filterByPledgeOrPayment('Payment')
             ->filterByDate(null, Criteria::ISNOTNULL)
@@ -37,7 +39,7 @@ class YearEndGivingService
         foreach ($rows as $row) {
             $years[] = GivingStatementService::yearForDate(sprintf('%04d-%02d-01', $row['PaymentYear'], $row['PaymentMonth']));
         }
-        $years = array_values(array_unique($years));
+        $years = array_values(array_unique(array_filter($years, static fn (int $year): bool => $year <= $currentYear)));
         rsort($years);
 
         return $years;
@@ -91,6 +93,7 @@ class YearEndGivingService
      *   startDate: string,
      *   endDate: string,
      *   label: string,
+     *   coveredThrough: string,
      *   statements: array{statements: int, gifts: int, total: string},
      *   emailable: int,
      *   mailOnly: int,
@@ -123,7 +126,8 @@ class YearEndGivingService
             'year' => $year,
             'startDate' => $dateStart,
             'endDate' => $dateEnd,
-            'label' => $period['label'],
+            'label' => GivingStatementService::yearLabel($year),
+            'coveredThrough' => GivingStatementService::isYearToDate($dateStart, $dateEnd) ? DateTimeUtils::getTodayDate() : $dateEnd,
             'statements' => GivingStatementService::summary($groups),
             'emailable' => $emailable,
             'mailOnly' => count($groups) - $emailable,
