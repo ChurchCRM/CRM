@@ -146,6 +146,22 @@ ENTRYPOINT ["churchcrm-entrypoint"]
 CMD ["apache2-foreground"]
 
 
+# CI stage: slim webserver for CI shards. CI builds the app outside the
+# container and bind-mounts it in, and no CI step runs Node, Composer,
+# python3 or make inside the webserver, so this stage is the base runtime
+# plus Xdebug and nothing else. Every shard downloads and loads this image,
+# so keeping the test stage's tooling out of it is the size win.
+FROM base AS ci
+
+# Install Xdebug for testing
+RUN for i in 1 2 3; do pecl install xdebug && break; [ "$i" = 3 ] && exit 1; sleep 10; done && docker-php-ext-enable xdebug
+
+# CI needs no debugger: Xdebug's default develop mode roughly doubles PHP CPU time.
+ENV XDEBUG_MODE=off
+
+WORKDIR /var/www/html
+
+
 # Test stage: includes dev tools for CI testing
 FROM base AS test
 

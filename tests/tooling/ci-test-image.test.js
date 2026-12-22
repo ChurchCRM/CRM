@@ -76,6 +76,24 @@ test('CI jobs pull the hashed image and build on a miss', () => {
     assert.equal(full.includes('--build-arg PHP_VERSION'), false);
 });
 
+test('the CI image builds the slim ci stage and the parallel compose files use it', () => {
+    const script = read('scripts/ci/ci-test-image.sh');
+    assert.equal(script.includes('--target test'), false);
+    assert.equal(script.match(/--target ci/g).length, 2);
+
+    const dockerfile = read('docker/Dockerfile.churchcrm-apache-php8');
+    const ciStage = dockerfile.split(/^FROM /m).find((stage) => stage.startsWith('base AS ci'));
+    assert.ok(ciStage, 'Dockerfile must define a ci stage');
+    assert.match(ciStage, /pecl install xdebug/);
+    for (const tooling of ['nvm', 'composer', 'python3', 'make', 'node']) {
+        assert.equal(ciStage.toLowerCase().includes(tooling), false, `ci stage must not install ${tooling}`);
+    }
+
+    const parallel = read('docker/docker-compose.parallel.yaml');
+    assert.equal(parallel.includes('target: test'), false);
+    assert.equal(parallel.match(/target: ci/g).length, 3);
+});
+
 test('compose start reuses a local image and the build scripts still rebuild', () => {
     const scripts = JSON.parse(read('package.json')).scripts;
     for (const name of ['docker:ci:root:start', 'docker:ci:subdir:start', 'docker:ci:new-system:start', 'docker:ci:new-system:subdir:start']) {
