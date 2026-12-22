@@ -29,7 +29,7 @@ export default defineConfig({
       'gravatar.com',
       '*.gravatar.com',
       'tile.openstreetmap.org',
-      '*.openstreetmap.org',
+      '*.tile.openstreetmap.org',
       'fonts.googleapis.com',
       'fonts.gstatic.com',
     ],
