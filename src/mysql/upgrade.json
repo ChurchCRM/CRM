@@ -741,10 +741,8 @@
     ],
     "dbVersion": "7.9.0"
   },
-  "current": {
-    "versions": [
-      "7.9.0"
-    ],
+  "pre-7.9.1": {
+    "versions": ["7.9.0"],
     "scripts": [
       "/mysql/upgrade/7.9.1-portal-calendar-token-hash.sql",
       "/mysql/upgrade/7.9.1-api-key-hash.sql",
@@ -757,5 +755,10 @@
       "/mysql/upgrade/7.9.1-family-relationships.sql"
     ],
     "dbVersion": "7.9.1"
+  },
+  "current": {
+    "versions": ["7.9.1"],
+    "scripts": [],
+    "dbVersion": "7.9.2"
   }
 }
