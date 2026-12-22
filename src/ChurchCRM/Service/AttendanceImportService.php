@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\Event;
+use ChurchCRM\model\ChurchCRM\EventAttend;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\Map\EventAttendTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -10,6 +11,7 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Exception\PropelException;
 use Propel\Runtime\Propel;
 
 class AttendanceImportService
@@ -46,22 +48,15 @@ class AttendanceImportService
 
         $checkedIn = 0;
         $alreadyCheckedIn = 0;
-        // One transaction for the whole import. Each person is written by a single atomic
-        // statement, so a check-in committed by someone else at any moment is never rewritten.
+        // Each person's write stands alone: it never rewrites a stored check-in, so an import
+        // that stops part way can simply run again.
         $con = Propel::getWriteConnection(EventAttendTableMap::DATABASE_NAME);
-        $con->beginTransaction();
-        try {
-            foreach ($personIds as $personId) {
-                if ($this->checkInIfAbsent($event, $personId, $con)) {
-                    $checkedIn++;
-                } else {
-                    $alreadyCheckedIn++;
-                }
+        foreach ($personIds as $personId) {
+            if ($this->checkInIfAbsent($event, $personId, $con)) {
+                $checkedIn++;
+            } else {
+                $alreadyCheckedIn++;
             }
-            $con->commit();
-        } catch (\Throwable $e) {
-            $con->rollBack();
-            throw $e;
         }
 
         return [
@@ -73,42 +68,57 @@ class AttendanceImportService
     }
 
     /**
-     * Record a check-in only when none is stored, in one statement: the (event_id, person_id)
-     * unique key makes a concurrent insert land as a duplicate, and the duplicate branch fills
-     * only a row with no check-in time (a row left by a bare checkout). A stored check-in keeps
-     * its time, checkout and checked-in-by. Unlike Event::checkInPerson(), which the check-in
-     * API uses to refresh the time, this never overwrites.
-     *
-     * MySQL and MariaDB report 1 affected row for an insert, 2 for a changed duplicate and 0
-     * when nothing changed (the connection does not set CLIENT_FOUND_ROWS). The assignments run
-     * left to right, so checkin_date comes last: the earlier ones still see it as NULL.
+     * Record a check-in only when none is stored. A row left by a bare checkout is filled by one
+     * conditional UPDATE; otherwise a new row is inserted, and the (event_id, person_id) unique key
+     * turns a check-in that lands in between into a duplicate, counted as already checked in.
+     * Unlike Event::checkInPerson(), which the check-in API uses to refresh the time, this never
+     * overwrites a stored check-in.
      *
      * @return bool true when this call recorded the check-in, false when one was already stored
      */
     private function checkInIfAbsent(Event $event, int $personId, ConnectionInterface $con): bool
     {
         $now = date('Y-m-d H:i:s');
-        $statement = $con->prepare(
-            'INSERT INTO ' . EventAttendTableMap::TABLE_NAME
-            . ' (event_id, person_id, checkin_date, checkin_id, checkout_date, checkout_id) VALUES (?, ?, ?, NULL, NULL, NULL)'
-            . ' ON DUPLICATE KEY UPDATE'
-            . ' checkin_id = IF(checkin_date IS NULL, NULL, checkin_id),'
-            . ' checkout_date = IF(checkin_date IS NULL, NULL, checkout_date),'
-            . ' checkout_id = IF(checkin_date IS NULL, NULL, checkout_id),'
-            . ' checkin_date = IF(checkin_date IS NULL, VALUES(checkin_date), checkin_date)'
-        );
-        $statement->execute([$event->getId(), $personId, $now]);
-        if ($statement->rowCount() === 0) {
-            return false;
+        $attendance = static fn (): EventAttendQuery => EventAttendQuery::create()
+            ->filterByEventId($event->getId())
+            ->filterByPersonId($personId);
+
+        $filled = $attendance()
+            ->filterByCheckinDate(null, Criteria::ISNULL)
+            ->update(['CheckinDate' => $now, 'CheckinId' => null, 'CheckoutDate' => null, 'CheckoutId' => null], $con);
+        if ($filled === 0) {
+            if ($attendance()->count($con) > 0) {
+                return false;
+            }
+            try {
+                (new EventAttend())
+                    ->setEventId($event->getId())
+                    ->setPersonId($personId)
+                    ->setCheckinDate($now)
+                    ->save($con);
+            } catch (PropelException $e) {
+                if (self::isDuplicateKey($e)) {
+                    return false;
+                }
+
+                throw $e;
+            }
         }
 
-        $record = EventAttendQuery::create()
-            ->filterByEventId($event->getId())
-            ->filterByPersonId($personId)
-            ->findOne($con);
-        HookManager::doAction(Hooks::EVENT_CHECKIN, $record, $event, $personId);
+        HookManager::doAction(Hooks::EVENT_CHECKIN, $attendance()->findOne($con), $event, $personId);
 
         return true;
+    }
+
+    private static function isDuplicateKey(\Throwable $e): bool
+    {
+        for (; $e !== null; $e = $e->getPrevious()) {
+            if ($e instanceof \PDOException && (int) ($e->errorInfo[1] ?? 0) === 1062) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function findPersonId(string $id, string $idNamespace): ?int
