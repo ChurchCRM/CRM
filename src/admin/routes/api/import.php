@@ -1482,7 +1482,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $decisions = csvDuplicateDecisions($duplicates, $body['duplicateDecisions'] ?? []);
 
             $peopleBySourceFamily = [];
-            foreach ($contactReview as $line => $duplicate) {
+            foreach ($duplicates as $line => $duplicate) {
                 $familyId = $duplicate['csvFamilyId'];
                 if ($decisions[$line] !== null && csvHasFamilyId($familyId, $scan['externalIds'])) {
                     $peopleBySourceFamily['id:' . $familyId][] = $decisions[$line];
