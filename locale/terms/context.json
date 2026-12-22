@@ -1,19 +1,8 @@
 {
-  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": [
-    "src/people/views/family-editor.php:359",
-    "src/people/views/person-editor.php:411"
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": [
+    "src/people/views/report.php:113"
   ],
-  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": [
-    "src/ChurchCRM/Service/CustomFieldService.php:796"
-  ],
-  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": [
-    "src/admin/views/custom-fields.php:114",
-    "src/admin/views/person-custom-fields.php:114"
-  ],
-  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": [
-    "src/ChurchCRM/Service/CustomFieldService.php:190"
-  ],
-  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": [
-    "src/ChurchCRM/Service/CustomFieldService.php:207"
+  "Only Below Threshold": [
+    "src/ChurchCRM/Service/PeopleReportService.php:103"
   ]
 }

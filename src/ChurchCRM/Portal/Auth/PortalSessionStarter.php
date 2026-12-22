@@ -3,6 +3,7 @@
 namespace ChurchCRM\Portal\Auth;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\model\ChurchCRM\Map\PersonSigninTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
@@ -12,6 +13,10 @@ use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Utils\DateTimeUtils;
 use DateTimeImmutable;
 use InvalidArgumentException;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
+use Throwable;
 
 /**
  * The shared step (member sign-in design §5): the only code that starts a
@@ -56,18 +61,29 @@ final class PortalSessionStarter
         $now = new DateTimeImmutable('now', DateTimeUtils::getConfiguredTimezone());
         if ($method->updatesSignInRecord()) {
             $state ??= (new PersonSignin())->setPersonId($personId);
-            if ($state->getFirstSignIn() === null) {
+            $firstSignIn = $state->getFirstSignIn() === null;
+            if ($firstSignIn) {
                 $state->setFirstSignIn($now);
-                // A staff sign-in has the staff tour.
-                if ($method->appliesMemberRule() && $state->getFirstWalk() === null) {
-                    $state->setFirstWalk(FirstWalkService::FIRST_STEP);
-                }
             }
             $state->setLastSignIn($now)->setLastMethod($method->value);
             if ($provenEmail !== null) {
                 $state->setProvenEmail($provenEmail)->setProvenAt($now);
             }
-            $state->save();
+            $pendingWalk = $firstSignIn || $state->getFirstWalk() === FirstWalkService::AWAITING_MEMBER;
+            // The sign-in row and its tour state commit together.
+            $connection = Propel::getWriteConnection(PersonSigninTableMap::DATABASE_NAME);
+            $connection->beginTransaction();
+            try {
+                $state->save($connection);
+                if ($pendingWalk) {
+                    self::advanceFirstWalk($personId, $method, $firstSignIn, $connection);
+                }
+                $connection->commit();
+            } catch (Throwable $e) {
+                $connection->rollBack();
+
+                throw $e;
+            }
             if ($method->appliesMemberRule() && $state->getLanguage() === null) {
                 MemberLanguage::chooseFromBrowser($personId, $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
             }
@@ -99,5 +115,26 @@ final class PortalSessionStarter
         );
 
         return $principal;
+    }
+
+    /**
+     * A staff visit is not the member's own first sign-in: the tour waits for that.
+     * Each write is conditional on the stored state, so an overlapping request can't
+     * overwrite a tour another request already started, finished or skipped.
+     */
+    private static function advanceFirstWalk(int $personId, SignInMethod $method, bool $firstSignIn, ConnectionInterface $connection): void
+    {
+        $row = static fn (): PersonSigninQuery => PersonSigninQuery::create()->filterByPersonId($personId);
+        if (!$method->appliesMemberRule()) {
+            if ($firstSignIn) {
+                $row()->filterByFirstWalk(null, Criteria::ISNULL)->update(['FirstWalk' => FirstWalkService::AWAITING_MEMBER], $connection);
+            }
+
+            return;
+        }
+        if ($firstSignIn) {
+            $row()->filterByFirstWalk(null, Criteria::ISNULL)->update(['FirstWalk' => FirstWalkService::FIRST_STEP], $connection);
+        }
+        $row()->filterByFirstWalk(FirstWalkService::AWAITING_MEMBER)->update(['FirstWalk' => FirstWalkService::FIRST_STEP], $connection);
     }
 }

@@ -1,7 +1,11 @@
 {
-  "A custom field could not be loaded and is not shown here. Its saved values are unchanged.": "",
-  "Stored custom field values cannot be verified while a field definition is damaged (%s). Repair or remove that definition first.": "",
-  "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.": "",
-  "This merge cannot run while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved values are lost.": "",
-  "This preset cannot be saved while a custom field definition is damaged (%s). Repair or remove that definition first, so no saved options are lost.": ""
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "zero": "",
+    "one": "",
+    "two": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
+  "Only Below Threshold": ""
 }
