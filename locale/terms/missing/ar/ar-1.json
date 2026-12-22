@@ -7,15 +7,13 @@
     "many": "",
     "other": ""
   },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "",
+  "Bank Transfer": "",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "",
+  "Check Number / Transfer Reference": "",
+  "Finance changes recorded by the duplicate": "",
   "Only Below Threshold": "",
-  "Wedding date": "",
-  "address": "",
-  "birthday": "",
-  "cell phone": "",
-  "email": "",
-  "family home phone": "",
-  "home phone": "",
-  "wedding date": "",
-  "work email": "",
-  "work phone": ""
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "",
+  "Transfer Reference": "",
+  "Transfer reference must be 255 characters or fewer.": ""
 }
