@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
-import { createPersonInEditor } from "../../support/person-editor";
-import { deactivateFamilyOnly } from "../../support/people-status-fixtures";
+import { createPersonInEditor } from "../../../support/person-editor";
+import { deactivateFamilyOnly } from "../../../support/people-status-fixtures";
 
 // Seed facts (cypress/data/seed.sql): July birthdays are Constance Hart (cls 1),
 // Ruben Ray (cls 2), Lorraine Diaz (cls 3), Darren Campbell (cls 5) and six
