@@ -221,7 +221,7 @@ describe("API: Person merge keeps the more private directory choice of the two r
     });
 });
 
-describe("API: Person merge keeps a home phone hidden that the duplicate's family hid", () => {
+describe("API: Person merge keeps a home phone or address hidden that the duplicate's family hid", () => {
     const suffix = Cypress._.random(1e5, 1e6);
     const FAMILY_PHONE = "(555) 010-9911";
     const HEAD_OF_HIDDEN = `Hidhead${suffix}`;
@@ -229,6 +229,12 @@ describe("API: Person merge keeps a home phone hidden that the duplicate's famil
     const PICK_DUPLICATE = `Pickdup${suffix}`;
     const FILL_KEPT = `Fillkept${suffix}`;
     const PICK_KEPT = `Pickkept${suffix}`;
+    const FILL_ADDRESS_DUPLICATE = `Filladup${suffix}`;
+    const PICK_ADDRESS_DUPLICATE = `Pickadup${suffix}`;
+    const OWN_ADDRESS_DUPLICATE = `Ownadup${suffix}`;
+    const FILL_ADDRESS_KEPT = `Fillakept${suffix}`;
+    const PICK_ADDRESS_KEPT = `Pickakept${suffix}`;
+    const OWN_ADDRESS_KEPT = `Ownakept${suffix}`;
     const familyIds = [];
     const ids = {};
     const directoryChoice = (personId) => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/directory`, {}, 200).its("body.directory");
@@ -240,10 +246,13 @@ describe("API: Person merge keeps a home phone hidden that the duplicate's famil
 
     before(() => {
         // The duplicates' family hides its home phone; each duplicate has that number, written differently.
-        createHousehold({ name: `${LAST_NAME}hid${suffix}`, homePhone: FAMILY_PHONE }, [
+        createHousehold({ name: `${LAST_NAME}hid${suffix}`, homePhone: FAMILY_PHONE, address1: "14 Quiet Row", city: "Springfield" }, [
             { firstName: HEAD_OF_HIDDEN, lastName: LAST_NAME, roleId: HEAD },
             { firstName: FILL_DUPLICATE, lastName: LAST_NAME, roleId: SPOUSE },
             { firstName: PICK_DUPLICATE, lastName: LAST_NAME, roleId: SPOUSE },
+            { firstName: FILL_ADDRESS_DUPLICATE, lastName: LAST_NAME, roleId: SPOUSE },
+            { firstName: PICK_ADDRESS_DUPLICATE, lastName: LAST_NAME, roleId: SPOUSE },
+            { firstName: OWN_ADDRESS_DUPLICATE, lastName: LAST_NAME, roleId: SPOUSE },
         ]).then((household) => {
             familyIds.push(household.familyId);
             Object.assign(ids, household.ids);
@@ -251,6 +260,9 @@ describe("API: Person merge keeps a home phone hidden that the duplicate's famil
         createHousehold({ name: `${LAST_NAME}kept${suffix}` }, [
             { firstName: FILL_KEPT, lastName: LAST_NAME, roleId: HEAD },
             { firstName: PICK_KEPT, lastName: LAST_NAME, roleId: SPOUSE },
+            { firstName: FILL_ADDRESS_KEPT, lastName: LAST_NAME, roleId: SPOUSE },
+            { firstName: PICK_ADDRESS_KEPT, lastName: LAST_NAME, roleId: SPOUSE },
+            { firstName: OWN_ADDRESS_KEPT, lastName: LAST_NAME, roleId: SPOUSE },
         ]).then((household) => {
             familyIds.push(household.familyId);
             Object.assign(ids, household.ids);
@@ -259,7 +271,12 @@ describe("API: Person merge keeps a home phone hidden that the duplicate's famil
             savePersonEditor(ids[FILL_DUPLICATE], { HomePhone: "555.010.9911", NoFormat_HomePhone: true }).its("status").should("eq", 302);
             savePersonEditor(ids[PICK_DUPLICATE], { HomePhone: "555-010-9911", NoFormat_HomePhone: true }).its("status").should("eq", 302);
             savePersonEditor(ids[PICK_KEPT], { HomePhone: "(555) 010-9922" }).its("status").should("eq", 302);
-            setDirectoryChoice(ids[HEAD_OF_HIDDEN], { show: { familyHomePhone: false } });
+            // Copies of the family's address, written another way, and one address of the duplicate's own.
+            savePersonEditor(ids[FILL_ADDRESS_DUPLICATE], { Address1: "14 quiet  row", City: "SPRINGFIELD" }).its("status").should("eq", 302);
+            savePersonEditor(ids[PICK_ADDRESS_DUPLICATE], { Address1: "14 Quiet Row", City: "Springfield" }).its("status").should("eq", 302);
+            savePersonEditor(ids[OWN_ADDRESS_DUPLICATE], { Address1: "2 Own Court", City: "Springfield" }).its("status").should("eq", 302);
+            savePersonEditor(ids[PICK_ADDRESS_KEPT], { Address1: "88 Kept Avenue", City: "Shelbyville" }).its("status").should("eq", 302);
+            setDirectoryChoice(ids[HEAD_OF_HIDDEN], { show: { familyHomePhone: false, familyAddress: false } });
         });
     });
 
@@ -279,5 +296,24 @@ describe("API: Person merge keeps a home phone hidden that the duplicate's famil
         merge(ids[PICK_KEPT], ids[PICK_DUPLICATE], { "person:HomePhone": "duplicate" });
         readPerson(ids[PICK_KEPT]).its("HomePhone").then((phone) => expect(digits(phone)).to.eq("5550109911"));
         directoryChoice(ids[PICK_KEPT]).its("show.homePhone").should("eq", false);
+    });
+
+    it("hides the address on a kept record it fills", () => {
+        directoryChoice(ids[FILL_ADDRESS_KEPT]).its("show.address").should("eq", true);
+        merge(ids[FILL_ADDRESS_KEPT], ids[FILL_ADDRESS_DUPLICATE]);
+        readPerson(ids[FILL_ADDRESS_KEPT]).its("Address1").should("eq", "14 quiet  row");
+        directoryChoice(ids[FILL_ADDRESS_KEPT]).its("show.address").should("eq", false);
+    });
+
+    it("hides the address on a kept record when staff pick it over the kept one", () => {
+        merge(ids[PICK_ADDRESS_KEPT], ids[PICK_ADDRESS_DUPLICATE], { "person:Address": "duplicate" });
+        readPerson(ids[PICK_ADDRESS_KEPT]).its("Address1").should("eq", "14 Quiet Row");
+        directoryChoice(ids[PICK_ADDRESS_KEPT]).its("show.address").should("eq", false);
+    });
+
+    it("leaves an address of the duplicate's own showing", () => {
+        merge(ids[OWN_ADDRESS_KEPT], ids[OWN_ADDRESS_DUPLICATE]);
+        readPerson(ids[OWN_ADDRESS_KEPT]).its("Address1").should("eq", "2 Own Court");
+        directoryChoice(ids[OWN_ADDRESS_KEPT]).its("show.address").should("eq", true);
     });
 });

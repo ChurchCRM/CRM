@@ -694,7 +694,10 @@ class PersonService
                     $person->setEnvelope($currentEnvelope);
                 }
                 if ($createFamily) {
+                    $hidden = DirectoryListingService::hiddenNow($person, $connection);
                     $family = (new Family())
+                        ->setDirectoryHideAddress($hidden['address'])
+                        ->setDirectoryHideHomePhone($hidden['homePhone'])
                         ->setName($fields['lastName'])
                         ->setAddress1($fields['address1'])
                         ->setAddress2($fields['address2'])

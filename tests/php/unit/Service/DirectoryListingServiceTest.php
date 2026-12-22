@@ -125,3 +125,11 @@ $member->setAddress1('12 elm st')->setCity('Springfield')->setState('IL')->setZi
 Assert::same('', DirectoryListingService::ownAddress($member), 'the family\'s address, whatever the letter case');
 $member->setAddress1('99 Oak Ave');
 Assert::contains('99 Oak Ave', DirectoryListingService::ownAddress($member), 'another address is their own');
+
+// A stored copy of a value the family hides is what stays hidden when it stops being the family's.
+$hiddenFamily = ['HomePhone' => '(306) 408-4342', 'Address1' => '12 Elm St', 'Address2' => '', 'City' => 'Springfield', 'State' => 'IL', 'Zip' => '62701', 'DirectoryHideHomePhone' => 1, 'DirectoryHideAddress' => 1];
+$copy = ['HomePhone' => '306.408.4342', 'Address1' => '12  elm st', 'Address2' => null, 'City' => 'SPRINGFIELD', 'State' => 'IL', 'Zip' => '62701'];
+Assert::same(['homePhone' => true, 'address' => true], DirectoryListingService::hiddenFamilyCopies($copy, $hiddenFamily), 'the same digits and address, written another way');
+Assert::same(['homePhone' => false, 'address' => false], DirectoryListingService::hiddenFamilyCopies($copy, ['DirectoryHideHomePhone' => 0, 'DirectoryHideAddress' => 0] + $hiddenFamily), 'a family that hides nothing');
+Assert::same(['homePhone' => false, 'address' => false], DirectoryListingService::hiddenFamilyCopies(['HomePhone' => '(306) 408-0000', 'Address1' => '99 Oak Ave'] + $copy, $hiddenFamily), 'values of their own');
+Assert::same(['homePhone' => false, 'address' => false], DirectoryListingService::hiddenFamilyCopies(['HomePhone' => '', 'Address1' => ''] + $copy, $hiddenFamily), 'nothing stored');

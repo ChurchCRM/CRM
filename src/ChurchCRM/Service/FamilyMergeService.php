@@ -243,7 +243,7 @@ final class FamilyMergeService
 
             $this->mergeProfile($winner, $duplicate, $taken, $actorId, $con);
             $this->moveProperties($winnerId, $duplicateId, $taken, $con);
-            $this->moveMembers($winnerId, $duplicateId, $actorId, $con);
+            $this->moveMembers($winner, $duplicateId, $actorId, $con);
             $this->moveHistory($winnerId, $duplicateId, $actorId, $con);
             $this->moveRelationships($winnerId, $duplicateId, $con);
             $this->applyPortalGrants($winnerId, $duplicateId, $plan, $taken, $con);
@@ -598,9 +598,16 @@ final class FamilyMergeService
      *
      * A person holds exactly one family (per_fam_ID), so re-keying each member row leaves every
      * person of either family with one membership, in the winner. Family roles stay as they are.
+     * A member's copy of the duplicate's hidden home phone or address that the winner does not hold
+     * would count as the member's own there, so it gets the member's own hide first.
      */
-    private function moveMembers(int $winnerId, int $duplicateId, int $actorId, ConnectionInterface $con): void
+    private function moveMembers(Family $winner, int $duplicateId, int $actorId, ConnectionInterface $con): void
     {
+        $winnerId = (int) $winner->getId();
+        $duplicateRow = DirectoryListingService::storedFamilyRow($duplicateId, $con);
+        if ($duplicateRow !== null) {
+            DirectoryListingService::keepMemberCopiesHidden($duplicateId, $duplicateRow, DirectoryListingService::contactRow($winner), $con);
+        }
         PersonQuery::create()->filterByFamId($duplicateId)->update([
             'FamId' => $winnerId,
             'DateLastEdited' => (new \DateTimeImmutable())->format('Y-m-d H:i:s'),
