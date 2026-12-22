@@ -15,7 +15,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * Church directory: one entry per household (two or more matching members) or per person
- * (everyone else), sorted by name, with only the details the reader switched on.
+ * (everyone else), sorted by name, with only the details the reader switched on. People who
+ * asked to be left out of the directories are never printed.
  *
  * Options:
  *  - classifications  ?int[]  classification ids to include; null for no classification filter (cart directory)
@@ -38,6 +39,8 @@ class DirectoryReportService
     /** @var array<string, bool> */
     private array $show = [];
 
+    private DirectoryListingService $listing;
+
     /** @var list<\ChurchCRM\model\ChurchCRM\PersonCustomMaster> */
     private array $customFields = [];
 
@@ -51,6 +54,7 @@ class DirectoryReportService
     public function entries(array $options): array
     {
         $this->show = (array) ($options['show'] ?? []);
+        $this->listing = new DirectoryListingService();
         $people = $this->people($options);
         $this->loadCustomFields((array) ($options['customFieldOrders'] ?? []), $people);
 
@@ -193,7 +197,7 @@ class DirectoryReportService
             $query->where('Family.DateDeactivated IS NULL');
         }
 
-        return array_values($query->find()->getArrayCopy());
+        return $this->listing->listed($query->find()->getArrayCopy());
     }
 
     /**
@@ -270,13 +274,15 @@ class DirectoryReportService
      */
     private function personalLines(Person $person): array
     {
+        $shows = fn (string $field): bool => $this->listing->personShows($person, $field);
         $lines = [];
         foreach ([
-            ['personalPhone', gettext('Phone'), $person->getHomePhone()],
-            ['personalWork', gettext('Work'), $person->getWorkPhone()],
-            ['personalCell', gettext('Cell'), $person->getCellPhone()],
-            ['personalEmail', gettext('Email'), $person->getEmail()],
-            ['personalWorkEmail', gettext('Work / Other Email'), $person->getWorkEmail()],
+            // A home phone with the family's digits is the family's, which its head of household decides on.
+            ['personalPhone', gettext('Phone'), $this->listing->homePhoneShows($person) ? $person->getHomePhone() : ''],
+            ['personalWork', gettext('Work'), $shows('workPhone') ? $person->getWorkPhone() : ''],
+            ['personalCell', gettext('Cell'), $shows('cellPhone') ? $person->getCellPhone() : ''],
+            ['personalEmail', gettext('Email'), $shows('email') ? $person->getEmail() : ''],
+            ['personalWorkEmail', gettext('Work / Other Email'), $shows('workEmail') ? $person->getWorkEmail() : ''],
         ] as [$option, $label, $value]) {
             if ($this->on($option) && (string) $value !== '') {
                 $lines[] = ['text' => $label . ': ' . $value, 'level' => 1];
@@ -288,7 +294,7 @@ class DirectoryReportService
 
     private function birthday(Person $person): string
     {
-        return $this->on('birthday') && $person->getFormattedBirthDate() ? (string) $person->getFormattedBirthDate() : '';
+        return $this->on('birthday') && $this->listing->personShows($person, 'birthday') && $person->getFormattedBirthDate() ? (string) $person->getFormattedBirthDate() : '';
     }
 
     /**
@@ -297,7 +303,8 @@ class DirectoryReportService
     private function mailingLines(Family $family): array
     {
         $lines = [];
-        if ($this->on('mailing') && $family->hasDistinctMailingAddress()) {
+        // The mailing address is the family's, whichever entry it prints in: its head of household decides.
+        if ($this->on('mailing') && $family->hasDistinctMailingAddress() && $this->listing->familyShows((int) $family->getId(), 'address')) {
             foreach (explode("\n", $family->getMailingAddressLines()) as $index => $line) {
                 $lines[] = ['text' => ($index === 0 ? gettext('Mailing Address') . ': ' : '') . $line, 'level' => 1];
             }
@@ -323,9 +330,12 @@ class DirectoryReportService
             $name .= ' ' . $this->birthday($person);
         }
 
+        // Their address and home phone may be the family's, which its head of household decides on.
+        $shows = fn (string $field): bool => $this->listing->personShows($person, $field);
+
         $lines = [];
-        if ($this->on('address')) {
-            foreach (explode("\n", $person->getResolvedAddress("\n")) as $addressLine) {
+        if ($this->on('address') && $this->listing->addressShows($person)) {
+            foreach (explode("\n", $this->listing->addressOf($person)) as $addressLine) {
                 if ($addressLine !== '') {
                     $lines[] = ['text' => $addressLine, 'level' => 0];
                 }
@@ -337,11 +347,11 @@ class DirectoryReportService
 
         $phone = $this->on('familyPhone') ? $person->getResolvedHomePhone() : (string) $person->getHomePhone();
         foreach ([
-            [$this->on('familyPhone') || $this->on('personalPhone'), gettext('Phone'), $phone],
-            [$this->on('familyWork') || $this->on('personalWork'), gettext('Work'), (string) $person->getWorkPhone()],
-            [$this->on('familyCell') || $this->on('personalCell'), gettext('Cell'), (string) $person->getCellPhone()],
-            [$this->on('personalEmail'), gettext('Email'), (string) $person->getEmail()],
-            [$this->on('personalWorkEmail'), gettext('Work / Other Email'), (string) $person->getWorkEmail()],
+            [$this->on('familyPhone') || $this->on('personalPhone'), gettext('Phone'), $this->listing->homePhoneShows($person) ? $phone : ''],
+            [$this->on('familyWork') || $this->on('personalWork'), gettext('Work'), $shows('workPhone') ? (string) $person->getWorkPhone() : ''],
+            [$this->on('familyCell') || $this->on('personalCell'), gettext('Cell'), $shows('cellPhone') ? (string) $person->getCellPhone() : ''],
+            [$this->on('personalEmail'), gettext('Email'), $shows('email') ? (string) $person->getEmail() : ''],
+            [$this->on('personalWorkEmail'), gettext('Work / Other Email'), $shows('workEmail') ? (string) $person->getWorkEmail() : ''],
         ] as [$enabled, $label, $value]) {
             if ($enabled && $value !== '') {
                 $lines[] = ['text' => $label . ': ' . $value, 'level' => 1];
@@ -397,7 +407,10 @@ class DirectoryReportService
             $lines = array_merge($lines, $this->personalLines($person), $this->customLines($person, 1));
         }
 
-        return ['sort' => (string) $family->getName(), 'name' => $name, 'lines' => $lines, 'photo' => $this->photo($family)];
+        // The photo may show someone who asked to be left out.
+        $photo = $this->listing->sharesFamilyItems((int) $family->getId()) ? $this->photo($family) : '';
+
+        return ['sort' => (string) $family->getName(), 'name' => $name, 'lines' => $lines, 'photo' => $photo];
     }
 
     /** "Last, First" for the first named person, "and First" for the second; the last name repeats only when it differs. */
@@ -436,7 +449,7 @@ class DirectoryReportService
     private function householdLines(Family $family): array
     {
         $lines = [];
-        if ($this->on('address')) {
+        if ($this->on('address') && $this->listing->familyShows((int) $family->getId(), 'address')) {
             foreach (explode("\n", Family::formatAddressBlock($family->getPrimaryAddressParts())) as $addressLine) {
                 if ($addressLine !== '') {
                     $lines[] = ['text' => $addressLine, 'level' => 0];
@@ -444,7 +457,7 @@ class DirectoryReportService
             }
             $lines = array_merge($lines, $this->mailingLines($family));
         }
-        if ($this->on('familyPhone') && (string) $family->getHomePhone() !== '') {
+        if ($this->on('familyPhone') && $this->listing->familyShows((int) $family->getId(), 'homePhone') && (string) $family->getHomePhone() !== '') {
             $lines[] = ['text' => gettext('Phone') . ': ' . $family->getHomePhone(), 'level' => 1];
         }
 
@@ -457,7 +470,14 @@ class DirectoryReportService
     private function weddingLines(Family $family): array
     {
         $wedding = $family->getWeddingdate();
-        if (!$this->on('wedding') || !$wedding instanceof \DateTimeInterface || (int) $wedding->format('Y') <= 0) {
+        // The anniversary names a marriage whose partner may have asked to be left out, or hides it.
+        if (
+            !$this->on('wedding')
+            || !$this->listing->sharesFamilyItems((int) $family->getId())
+            || !$this->listing->weddingShows((int) $family->getId())
+            || !$wedding instanceof \DateTimeInterface
+            || (int) $wedding->format('Y') <= 0
+        ) {
             return [];
         }
 
