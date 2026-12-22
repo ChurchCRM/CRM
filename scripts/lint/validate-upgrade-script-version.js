@@ -23,7 +23,10 @@
  *
  * Modes: `--staged` checks the staged changes (pre-commit); the default mode
  * diffs against the merge-base with origin/master (or master), like
- * validate-pr-gates.js, and passes quietly when neither ref exists.
+ * validate-pr-gates.js, and passes quietly when neither ref exists. While a
+ * merge is in progress the merge-base is taken with the merge being made
+ * (HEAD and MERGE_HEAD), so scripts the merge brings in from master do not
+ * count as the branch's own (#14104).
  */
 
 const { execFileSync } = require('child_process');
@@ -190,8 +193,9 @@ function stagedChanges() {
 }
 
 function branchChanges() {
+    const mergeHead = gitOrNull('rev-parse', '-q', '--verify', 'MERGE_HEAD') !== null;
     for (const ref of ['origin/master', 'master']) {
-        const base = gitOrNull('merge-base', 'HEAD', ref)?.trim();
+        const base = gitOrNull('merge-base', ref, 'HEAD', ...(mergeHead ? ['MERGE_HEAD'] : []))?.trim();
         if (!base) {
             continue;
         }

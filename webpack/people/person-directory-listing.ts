@@ -1,4 +1,5 @@
 import { notifyError, notifySuccess } from "../common/notify";
+import { formatTimeElements } from "../ministries/components/ui";
 import { escapeHtml } from "../utils/escape-html";
 
 /**
@@ -6,14 +7,16 @@ import { escapeHtml } from "../utils/escape-html";
  * opened from the Actions menu: staff with Edit Records change whether the person is listed and
  * which details show, through POST /api/person/{id}/directory. The dialog sends only what its editor
  * changed since it loaded (each input's defaultChecked), so a choice somebody else made meanwhile,
- * the person's own included, stays. The dialog's status and boxes show the saved state; the timeline
- * gets the note on the next load. Closing the dialog without saving drops its edits.
+ * the person's own included, stays. The dialog's status, warning and boxes show the saved state; the
+ * timeline gets the note on the next load. Closing the dialog without saving drops its edits.
  */
 
 interface SavedDirectory {
   listed: boolean;
   show: Record<string, boolean>;
   summary: string;
+  selfOptOutDate: string;
+  selfOptOutDateText: string;
 }
 
 interface DirectoryAnswer {
@@ -88,7 +91,21 @@ function keepSaved(form: HTMLFormElement, directory: SavedDirectory): void {
   });
 }
 
+/** The warning that the person took themselves out, while that choice stands. */
+function showSelfOptOut(directory: SavedDirectory): void {
+  const warning = document.getElementById("person-directory-self-opt-out");
+  const date = warning?.querySelector("time");
+  if (!warning || !date) {
+    return;
+  }
+  date.dateTime = directory.selfOptOutDate;
+  date.textContent = directory.selfOptOutDateText;
+  formatTimeElements(warning);
+  warning.classList.toggle("d-none", directory.selfOptOutDate === "");
+}
+
 function showSaved(directory: SavedDirectory): void {
+  showSelfOptOut(directory);
   const status = document.getElementById("person-directory-status");
   if (!status) {
     return;

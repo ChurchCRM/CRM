@@ -57,9 +57,9 @@ describe('marketing-capture-assets.yml', () => {
         assert.match(workflow.merge, /^ {4}needs: \[capture_en, capture\]$/m);
     });
 
-    it('publishes only on master, after the merge', () => {
+    it('publishes only on a release tag, after the merge', () => {
         assert.match(workflow.publish, /^ {4}needs: merge$/m);
-        assert.match(workflow.publish, /^ {4}if: github\.ref == 'refs\/heads\/master'$/m);
+        assert.match(workflow.publish, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/'\)$/m);
     });
 });
 
@@ -67,15 +67,16 @@ describe('release-publish.yml marketing capture', () => {
     const job = jobs('.github/workflows/release-publish.yml').marketing_capture;
     const script = shellLines(job, 10).join('\n');
 
-    it('dispatches marketing-capture-assets.yml on master', () => {
-        assert.match(script, /gh workflow run marketing-capture-assets\.yml --ref master/);
+    it('dispatches marketing-capture-assets.yml on the release tag', () => {
+        assert.match(script, /gh workflow run marketing-capture-assets\.yml --ref "\$RELEASE_TAG"/);
         assert.equal(script.includes('${{'), false);
         assert.match(job, /TARGET_COMMIT: \$\{\{ needs\.publish\.outputs\.target_commit \}\}/);
+        assert.match(job, /RELEASE_TAG: \$\{\{ needs\.publish\.outputs\.release_tag \}\}/);
     });
 
     it('reports a failed dispatch and leaves the release workflow green', () => {
         assert.match(job, /^ {4}continue-on-error: true$/m);
-        assert.match(script, /::warning::Could not start marketing-capture-assets\.yml on master/);
+        assert.match(script, /::warning::Could not start marketing-capture-assets\.yml on the release tag/);
         assert.match(script, /exit 1/);
     });
 });

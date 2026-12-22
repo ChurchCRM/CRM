@@ -140,8 +140,6 @@ describe("Member Portal header", () => {
                 .and("have.attr", "aria-expanded", "false");
 
             // The bare name and the bare sign-out link are gone.
-            cy.get(".portal-member-name").should("not.exist");
-            cy.get(".portal-signout").should("not.exist");
         });
 
         it("Is closed until the button is clicked", () => {

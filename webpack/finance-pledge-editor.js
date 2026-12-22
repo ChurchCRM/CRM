@@ -195,6 +195,8 @@ window.CRM.onLocalesReady(() => {
   function toggleCheckGroup() {
     if (!methodEl || !checkGroup || !checkEl) return;
 
+    document.getElementById("transferReferenceGroup")?.classList.toggle("d-none", methodEl.value !== "TRANSFER");
+
     if (methodEl.value === "CHECK") {
       checkGroup.style.display = "";
       checkEl.required = REQUIRE_CHECK_NO;
@@ -365,6 +367,7 @@ window.CRM.onLocalesReady(() => {
       type: PLEDGE_TYPE,
       iMethod: method,
       iCheckNo: checkNo || null,
+      transferReference: method === "TRANSFER" ? document.getElementById("TransferReference").value.trim() : null,
       DepositID: depId || null,
       schedule: schedule,
       amountBasis: basisEl ? basisEl.value : "total",
