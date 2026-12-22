@@ -50,6 +50,7 @@ class Bootstrapper
     private const PROPEL_CONFIG_VERSION = 2; // Perpl ORM configuration version
     private const LOCALHOST_IDENTIFIER = 'localhost';
     private const REBUILD_RETRY_SECONDS = 5;
+    private const SEEDED_ADMIN_PASSWORD = 'changeme';
     
     private static ?ConnectionManagerSingle $manager = null;
     private static ?string $dbClassName = null;
@@ -134,6 +135,9 @@ class Bootstrapper
         $isDatabaseEmpty = self::isDatabaseEmpty();
         if (SchemaRebuildLock::isHeld()) {
             self::gettingReady();
+        }
+        if ($isDatabaseEmpty && !$installedByWizard && self::operatorAdminPassword() === null) {
+            self::adminPasswordRequired();
         }
         $schemaInstalled = false;
         try {
@@ -641,8 +645,8 @@ class Bootstrapper
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
             // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
-            $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-            if ($adminPassword !== false && mb_trim($adminPassword) !== '') {
+            $adminPassword = self::operatorAdminPassword();
+            if ($adminPassword !== null) {
                 $admin = UserQuery::create()->findPk(1, $connection);
                 $admin->updatePassword($adminPassword);
                 if (self::isInstallPasswordStrong($admin, $adminPassword)) {
@@ -668,16 +672,50 @@ class Bootstrapper
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
     }
     /**
+     * The first Admin password the operator set in CHURCHCRM_ADMIN_PASSWORD, or null when
+     * it is unset, blank, or the seeded default that every install's sign-in page names.
+     */
+    public static function operatorAdminPassword(): ?string
+    {
+        $password = getenv('CHURCHCRM_ADMIN_PASSWORD');
+        if ($password === false || mb_trim($password) === '' || $password === self::SEEDED_ADMIN_PASSWORD) {
+            return null;
+        }
+
+        return $password;
+    }
+
+    /**
+     * An install the setup wizard did not start has nobody waiting to change the seeded
+     * password, so the first visitor could claim the Admin account. The database stays empty.
+     */
+    private static function adminPasswordRequired(): never
+    {
+        $message = sprintf(
+            gettext('ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard.'),
+            'CHURCHCRM_ADMIN_PASSWORD',
+            'Include/Config.php'
+        );
+        if (!SystemConfig::isInitialized()) {
+            SystemConfig::init();
+        }
+        self::$bootStrapLogger->error('Install stopped: CHURCHCRM_ADMIN_PASSWORD is unset, blank, or the default password');
+        if (PHP_SAPI === 'cli') {
+            fwrite(STDERR, $message . PHP_EOL);
+            exit(1);
+        }
+        self::systemFailure(InputUtils::escapeHTML($message), gettext('Administrator Password Required'));
+        exit();
+    }
+
+    /**
      * Only a strong operator password clears the Admin's forced first-sign-in change:
-     * the seeded default never does, and neither does a value the normal password
-     * rules reject (#12832). The rules read SystemConfig, so initialize it from the
-     * just-installed schema first, as the locale setup in installChurchCRMSchema does.
+     * a value the normal password rules reject does not (#12832). The rules read
+     * SystemConfig, so initialize it from the just-installed schema first, as the
+     * locale setup in installChurchCRMSchema does.
      */
     private static function isInstallPasswordStrong(User $admin, string $adminPassword): bool
     {
-        if ($adminPassword === 'changeme') {
-            return false;
-        }
         if (!SystemConfig::isInitialized()) {
             SystemConfig::init(ConfigQuery::create()->find());
         }

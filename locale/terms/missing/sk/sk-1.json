@@ -5,5 +5,7 @@
     "many": "",
     "other": ""
   },
+  "Administrator Password Required": "",
+  "ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard.": "",
   "Only Below Threshold": ""
 }

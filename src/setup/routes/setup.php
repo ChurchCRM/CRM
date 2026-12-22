@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\Service\AppIntegrityService;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
@@ -248,8 +249,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             }
         }
 
-        $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-        $hasConfiguredAdminPassword = $configuredAdminPassword !== false && trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
+        $hasConfiguredAdminPassword = Bootstrapper::operatorAdminPassword() !== null;
 
         $result = [
             'valid'                    => true,

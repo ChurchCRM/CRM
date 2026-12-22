@@ -1654,6 +1654,9 @@ msgstr ""
 msgid "Administrator"
 msgstr ""
 
+msgid "Administrator Password Required"
+msgstr ""
+
 msgid "Administrator permission required"
 msgstr ""
 
@@ -4351,6 +4354,10 @@ msgid "ChurchCRM tries an exact External Family ID first, then an envelope numbe
 msgstr ""
 
 msgid "ChurchCRM version"
+msgstr ""
+
+#, php-format
+msgid "ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard."
 msgstr ""
 
 msgid "City"

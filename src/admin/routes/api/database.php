@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Backup\BackupDownloader;
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\Backup\BackupJob;
 use ChurchCRM\Backup\BackupType;
 use ChurchCRM\Backup\RestoreJob;
@@ -336,8 +337,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                 $cookieParams['secure'] ? '; secure' : ''
             );
 
-            $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-            $hasConfiguredAdminPassword = $configuredAdminPassword !== false && mb_trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
+            $hasConfiguredAdminPassword = Bootstrapper::operatorAdminPassword() !== null;
 
             return SlimUtils::renderJSON(
                 $response->withHeader('Set-Cookie', $expiredCookie),
