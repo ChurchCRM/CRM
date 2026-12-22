@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Üdvözöljük az új ChurchCRM-jében. Mit szeretne először csinálni?",
   "Work through the steps below. You can change anything later.": "Menjen végig az alábbi lépéseken. Később bármit megváltoztathat.",
   "Your church data is here": "Itt vannak egyháza adatai",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Egyháza neve, címe és elérhetőségei jelentésekre, adományozási kimutatásokra és e-mailekre kerülnek nyomtatásra."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Egyháza neve, címe és elérhetőségei jelentésekre, adományozási kimutatásokra és e-mailekre kerülnek nyomtatásra.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "ChurchInfo 1.2.14-es vagy újabb verzióról érkezik?",
+  "The buildings and rooms your church uses, added once and picked for events.": "A gyülekezete által használt épületek és termek – egyszer kell felvenni őket, majd kiválaszthatók az eseményekhez.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Mintaadatokat böngészett. Amikor készen áll arra, hogy a ChurchCRM-et a gyülekezetéhez használja, állítsa vissza az adatbázist a törlésükhöz, majd vegye fel a tagjait, vagy állítson vissza egy biztonsági mentést.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Mintaadatokat böngészett. A rendszergazda törölheti őket, amikor a gyülekezete készen áll a kezdésre."
 }

@@ -8206,5 +8206,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Добро пожаловать в ваш новый ChurchCRM. Что бы вы хотели сделать сначала?",
   "Work through the steps below. You can change anything later.": "Пройдите шаги ниже. Всё можно изменить позже.",
   "Your church data is here": "Данные вашей церкви здесь",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Название, адрес и контактные данные вашей церкви печатаются в отчётах, выписках пожертвований и электронных письмах."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Название, адрес и контактные данные вашей церкви печатаются в отчётах, выписках пожертвований и электронных письмах.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Переходите с ChurchInfo 1.2.14 или новее?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Здания и помещения, которые использует ваша церковь: добавляются один раз и выбираются для мероприятий.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Вы просматривали демонстрационные данные. Когда будете готовы использовать ChurchCRM для своей церкви, сбросьте базу данных, чтобы очистить их, а затем добавьте своих людей или восстановите резервную копию.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Вы просматривали демонстрационные данные. Администратор может очистить их, когда ваша церковь будет готова начать."
 }

@@ -72,7 +72,7 @@ on:
 
 jobs:
   # One run holds at most 12 of the organization's 20 job slots (changes,
-  # build, MariaDB integration, 6 Cypress shards, the setup wizard, Semgrep,
+  # build, MySQL integration, 6 Cypress shards, the setup wizard, Semgrep,
   # summary), so two runs fit side by side. Fewer, longer shards spend less
   # slot time per run than many short ones, and slots are the scarce resource.
   # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
@@ -132,8 +132,8 @@ jobs:
 
     # A service container is pulled before any step, and that pull sends the
     # hosted runner's Docker Hub login. Start the database here instead.
-    - name: Start MySQL
-      run: node scripts/ci/start-service-database.js --image mysql:8.4
+    - name: Start MariaDB
+      run: node scripts/ci/start-service-database.js --image mariadb:10.11
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -161,8 +161,8 @@ jobs:
     - name: Lint and fast regression tests
       run: npm run lint
 
-    # Needs a database, so it is not part of `npm run lint`. This run is PHP 8.4 on MySQL 8.4;
-    # the php-integration-mariadb job below runs the same suite on MariaDB 11.8.
+    # Needs a database, so it is not part of `npm run lint`. This run is PHP 8.4 on MariaDB 10.11;
+    # the php-integration-mysql job below runs the same suite on MySQL 8.4.
     - name: Database and HTTP regressions
       env:
         PHP_TEST_DISPOSABLE_DB: '1'
@@ -179,7 +179,7 @@ jobs:
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
 
-    - name: Stop MySQL
+    - name: Stop MariaDB
       if: always()
       run: node scripts/ci/start-service-database.js --stop
 
@@ -238,12 +238,14 @@ jobs:
           done
         } >> "$GITHUB_STEP_SUMMARY"
 
-  # The MariaDB twin of the build job's database regressions: the same PHP integration
-  # suite on the fleet's most-run database (MariaDB 11.8, pinned). Quick CI's database
-  # coverage is these two pinned engines (#12746); the full tier matrix lives in
-  # build-test-full.yml. Mirrors the php-integration-mariadb job there.
-  php-integration-mariadb:
-    name: PHP 8.4 integration (MariaDB 11.8)
+  # The MySQL twin of the build job's database regressions: the same PHP integration
+  # suite on MySQL 8.4, the supported MySQL floor. The build job above runs the
+  # fleet's most-run database, MariaDB 10.11 (fleet report Dec 20, 2026: MariaDB is
+  # 85% of 674 reporting installs and 10.11 is the most-used version, 264 installs).
+  # Quick CI's database coverage is these two pinned engines (#12746); the full
+  # tier matrix lives in build-test-full.yml.
+  php-integration-mysql:
+    name: PHP 8.4 integration (MySQL 8.4)
     needs: changes
     if: ${{ needs.changes.outputs.run_integration == 'true' }}
     timeout-minutes: 10
@@ -256,9 +258,9 @@ jobs:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
 
-    # MariaDB 11.8 is pinned for this job (#12746). The supported floor is MySQL above.
-    - name: Start MariaDB
-      run: node scripts/ci/start-service-database.js --image mariadb:11.8
+    # MySQL 8.4 is pinned for this job (#12746); it is the supported MySQL floor.
+    - name: Start MySQL
+      run: node scripts/ci/start-service-database.js --image mysql:8.4
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -275,7 +277,7 @@ jobs:
         UPGRADE_TEST_PASSWORD: php-test-password
       run: npm run test:php:integration -- --junit
 
-    - name: Stop MariaDB
+    - name: Stop MySQL
       if: always()
       run: node scripts/ci/start-service-database.js --stop
 
@@ -283,7 +285,7 @@ jobs:
       if: always()
       uses: ./.github/actions/upload-artifact
       with:
-        name: php-tests-mariadb-${{ github.run_id }}
+        name: php-tests-mysql-${{ github.run_id }}
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
 
@@ -351,7 +353,7 @@ jobs:
           wait-for-processing: true
 
   test-summary:
-    needs: [build, changes, php-integration-mariadb, cypress]
+    needs: [build, changes, php-integration-mysql, cypress]
     # Not always(): a superseded run ends without taking another slot.
     # Draft PRs get a summary too: the check excuses the Cypress groups there
     # (DRAFT_PR below) and requires everything else that ran.

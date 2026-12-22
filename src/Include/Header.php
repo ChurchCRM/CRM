@@ -38,7 +38,7 @@ PluginManager::init($pluginsPath);
 
 // Resolve theme attributes from user settings
 $currentUser = AuthenticationManager::getCurrentUser();
-// Until the church has a name, an administrator gets the first-run language picker and no remote announcements.
+// Until the church has a name, an administrator sees only the Setup Dashboard: no sidebar, a minimal top bar.
 $setupMode = $currentUser->isAdmin() && InstallSetupService::needsChurchSetup();
 $homeUrl = SystemURLs::getRootPath() . ($setupMode ? DashboardLandingService::SETUP_PATH : DashboardLandingService::ENTRY_PATH);
 // Hydrate the notification registry before the top nav renders: the
@@ -189,6 +189,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
   <!-- ============================================================ -->
   <!-- Sidebar (Tabler vertical navbar)                              -->
   <!-- ============================================================ -->
+  <?php if (!$setupMode): ?>
   <aside class="navbar navbar-vertical navbar-expand-xl d-print-none<?= $currentUser->getSettingValue(UserSetting::UI_SIDEBAR_FOLDED) === '1' ? ' navbar-folded-hover' : '' ?>" id="sidebar">
     <div class="container-fluid">
       <button class="navbar-toggler" type="button"
@@ -205,6 +206,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
       </div>
     </div>
   </aside>
+  <?php endif; ?>
 
   <!-- ============================================================ -->
   <!-- Topbar                                                        -->
@@ -212,6 +214,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
   <header class="navbar navbar-expand-md d-print-none sticky-top order-first order-xl-0" id="topbar">
     <div class="container-xl">
 
+      <?php if (!$setupMode): ?>
       <button type="button" id="menu-toggle"
               class="btn btn-ghost-secondary d-inline-flex d-xl-none align-items-center me-2"
               data-bs-toggle="collapse" data-bs-target="#sidebar-menu"
@@ -219,14 +222,18 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               aria-label="<?= InputUtils::escapeAttribute(gettext('Toggle navigation')) ?>">
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
       </button>
+      <?php endif; ?>
 
+      <?php if (!$setupMode): ?>
       <button class="navbar-toggler" type="button"
               data-bs-toggle="collapse" data-bs-target="#navbar-menu"
               aria-controls="navbar-menu" aria-expanded="false"
               aria-label="<?= gettext('Toggle search') ?>">
         <i class="fa-solid fa-search"></i>
       </button>
+      <?php endif; ?>
 
+      <?php if (!$setupMode): ?>
       <button type="button" id="desktop-sidebar-toggle"
               class="btn btn-ghost-secondary d-none d-xl-inline-flex align-items-center me-2"
               aria-controls="sidebar" aria-expanded="true"
@@ -236,6 +243,11 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               data-expand-label="<?= InputUtils::escapeAttribute(gettext('Expand sidebar')) ?>">
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
       </button>
+      <?php endif; ?>
+
+      <?php if ($setupMode): ?>
+      <?php include __DIR__ . '/partials/brand.php'; ?>
+      <?php endif; ?>
 
       <!-- Right-side nav items -->
       <div class="navbar-nav flex-row order-md-last ms-auto">
@@ -338,7 +350,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <i class="fa-solid fa-headphones"></i>
           </a>
           <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-            <a href="#" class="dropdown-item js-first-walk-restart" data-first-walk-open
+            <a href="#" class="dropdown-item d-none d-md-flex js-first-walk-restart" data-first-walk-open
                data-save-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/api/user/' . (int) $currentUser->getId() . '/setting/' . FirstWalkService::SETTING) ?>"
                data-error-message="<?= InputUtils::escapeAttribute(gettext('Your progress was not saved. Try again.')) ?>"
                data-next="<?= InputUtils::escapeAttribute(DashboardLandingService::urlFor($currentUser)) ?>">
@@ -546,6 +558,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             </div>
           </a>
           <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+            <?php if (!$setupMode): ?>
             <a href="<?= InputUtils::escapeAttribute(Person::getViewURIForId($currentUser->getPersonId())) ?>"
                class="dropdown-item">
               <i class="fa-solid fa-user me-2"></i><?= gettext("Profile") ?>
@@ -566,6 +579,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               <i class="fa-solid fa-shield me-2"></i><?= gettext("Manage Two-Factor Authentication") ?>
             </a>
             <div class="dropdown-divider"></div>
+            <?php endif; ?>
             <a href="<?= SystemURLs::getRootPath() ?>/session/end" class="dropdown-item">
               <i class="fa-solid fa-arrow-right-from-bracket me-2"></i><?= gettext('Sign out') ?>
             </a>
@@ -574,6 +588,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
 
       </div><!-- /.navbar-nav.order-md-last -->
 
+      <?php if (!$setupMode): ?>
       <!-- Search -->
       <div class="collapse navbar-collapse" id="navbar-menu">
         <div class="global-search">
@@ -591,6 +606,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           <div id="globalSearchDropdown" class="dropdown-menu w-100 global-search-dropdown"></div>
         </div>
       </div>
+      <?php endif; ?>
 
     </div><!-- /.container-xl -->
   </header>

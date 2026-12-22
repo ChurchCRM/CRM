@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "ยินดีต้อนรับสู่ ChurchCRM ใหม่ของคุณ คุณอยากทำอะไรก่อน?",
   "Work through the steps below. You can change anything later.": "ทำตามขั้นตอนด้านล่าง คุณสามารถเปลี่ยนอะไรก็ได้ในภายหลัง",
   "Your church data is here": "ข้อมูลคริสตจักรของคุณอยู่ที่นี่",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "ชื่อ ที่อยู่ และรายละเอียดการติดต่อของคริสตจักรของคุณจะพิมพ์ลงในรายงาน ใบแจ้งการถวาย และอีเมล"
+  "Your church name, address and contact details print on reports, giving statements and emails.": "ชื่อ ที่อยู่ และรายละเอียดการติดต่อของคริสตจักรของคุณจะพิมพ์ลงในรายงาน ใบแจ้งการถวาย และอีเมล",
+  "Coming from ChurchInfo 1.2.14 or newer?": "ย้ายมาจาก ChurchInfo 1.2.14 หรือใหม่กว่าใช่ไหม?",
+  "The buildings and rooms your church uses, added once and picked for events.": "อาคารและห้องที่คริสตจักรของคุณใช้ เพิ่มครั้งเดียวแล้วเลือกใช้สำหรับกิจกรรม",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "คุณกำลังสำรวจข้อมูลตัวอย่าง เมื่อพร้อมใช้ ChurchCRM สำหรับคริสตจักรของคุณ ให้รีเซ็ตฐานข้อมูลเพื่อล้างข้อมูล แล้วเพิ่มสมาชิกของคุณหรือกู้คืนข้อมูลสำรอง",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "คุณกำลังสำรวจข้อมูลตัวอย่าง ผู้ดูแลระบบสามารถล้างข้อมูลได้เมื่อคริสตจักรของคุณพร้อมเริ่มต้น"
 }

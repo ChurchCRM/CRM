@@ -8296,5 +8296,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "مرحبًا بك في ChurchCRM الجديد الخاص بك. ما الذي تريد فعله أولًا؟",
   "Work through the steps below. You can change anything later.": "اتبع الخطوات أدناه. يمكنك تغيير أي شيء لاحقًا.",
   "Your church data is here": "بيانات كنيستك هنا",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "يُطبع اسم كنيستك وعنوانها وبيانات الاتصال بها على التقارير وكشوف التبرعات ورسائل البريد الإلكتروني."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "يُطبع اسم كنيستك وعنوانها وبيانات الاتصال بها على التقارير وكشوف التبرعات ورسائل البريد الإلكتروني.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "هل تنتقل من ChurchInfo 1.2.14 أو أحدث؟",
+  "The buildings and rooms your church uses, added once and picked for events.": "المباني والقاعات التي تستخدمها كنيستك، تُضاف مرة واحدة وتُختار للأحداث.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "لقد كنت تستكشف بيانات تجريبية. عندما تكون مستعدًا لاستخدام ChurchCRM لكنيستك، أعد تعيين قاعدة البيانات لمسحها، ثم أضف أفرادك أو استعد نسخة احتياطية.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "لقد كنت تستكشف بيانات تجريبية. يمكن للمسؤول مسحها عندما تكون كنيستك مستعدة للبدء."
 }
