@@ -95,7 +95,8 @@ describe("Treasurer confirms payments before sending statements", () => {
 
         cy.get('#paymentsToConfirm [data-confirm="problem"]').within(() => {
             cy.get("[data-confirm-text]").should("contain", "1 payment").and("contain", "40.00").and("contain", "left off every statement");
-            cy.get("[data-confirm-statement]").should("have.text", familyName);
+            cy.get("[data-confirm-statement]").should("have.text", familyName)
+                .find("a").should("have.attr", "href").and("match", new RegExp(`/people/family/${familyId}$`));
             cy.get("[data-confirm-payment]").should("be.visible").and("have.length", 1)
                 .and("contain", "Check Payment #4040").and("contain", "General Fund").and("contain", "40.00");
             cy.get("[data-confirm-payment] a").should("have.attr", "href").and("include", `/finance/pledge/${encodeURIComponent(keys.problem)}`);
@@ -127,7 +128,8 @@ describe("Treasurer confirms payments before sending statements", () => {
         cy.get("#modalTotal").should("contain", kept);
         cy.get("#modalConfirm").should("be.visible");
         cy.get('#modalConfirm [data-confirm="problem"] [data-confirm-payment]').should("be.visible").and("contain", "Check Payment #4040").and("contain", "40.00");
-        cy.get('#modalConfirm [data-confirm="problem"] [data-confirm-statement]').should("have.text", familyName);
+        cy.get('#modalConfirm [data-confirm="problem"] [data-confirm-statement]').should("have.text", familyName)
+            .find("a").should("have.attr", "href").and("match", new RegExp(`/people/family/${familyId}$`));
         cy.get('#modalConfirm [data-confirm="openDeposit"]').within(() => {
             cy.contains("button", "Review").click();
             cy.get("[data-confirm-payment]").should("be.visible").and("contain", "Credit Card").and("contain", "250.00");

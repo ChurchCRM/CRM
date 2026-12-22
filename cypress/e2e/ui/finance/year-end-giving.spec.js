@@ -129,6 +129,6 @@ describe("Year-End Giving counts payments saved with no deposit", () => {
     it("a payment saved without a deposit turns the Payments to Confirm step to a warning", () => {
         cy.visit(`${yearEndPath}?year=1994`);
         cy.get("#year option:selected").should("have.value", "1994");
-        cy.get("#yearConfirm").should("contain", "On statements, to confirm: 1").find(".badge").should("have.class", "bg-warning");
+        cy.get("#yearConfirm").should("contain", "On statements, to confirm: 1").find(".avatar").should("have.class", "bg-warning");
     });
 });

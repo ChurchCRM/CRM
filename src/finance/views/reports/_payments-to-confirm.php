@@ -47,7 +47,7 @@ $confirmIcons = [
                             </thead>
                             <tbody>
                                 <?php foreach ($list['statements'] as $statement) : ?>
-                                    <tr><th colspan="4" data-confirm-statement><?= InputUtils::escapeHTML($statement['name']) ?></th></tr>
+                                    <tr><th colspan="4" data-confirm-statement><?php if ($statement['url'] !== '') : ?><a href="<?= InputUtils::escapeAttribute($statement['url']) ?>"><?= InputUtils::escapeHTML($statement['name']) ?></a><?php else : ?><?= InputUtils::escapeHTML($statement['name']) ?><?php endif; ?></th></tr>
                                     <?php foreach ($statement['payments'] as $payment) : ?>
                                         <tr data-confirm-payment>
                                             <td><a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/pledge/' . rawurlencode($payment['groupKey'])) ?>"><?= InputUtils::escapeHTML($payment['date']) ?></a></td>

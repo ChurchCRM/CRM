@@ -467,7 +467,7 @@ class GivingStatementService
      *
      * @param array<string, Pledge[]> $groups the run, as paymentsByStatement() returned it
      *
-     * @return array<string, array{count: int, total: string, text: string, statements: array<int, array{name: string, payments: array<int, array{groupKey: string, date: string, method: string, fund: string, amount: string}>}>, more: int}>
+     * @return array<string, array{count: int, total: string, text: string, statements: array<int, array{name: string, url: string, payments: array<int, array{groupKey: string, date: string, method: string, fund: string, amount: string}>}>, more: int}>
      */
     public static function paymentsToConfirm(array $criteria, array $groups): array
     {
@@ -508,7 +508,7 @@ class GivingStatementService
     /**
      * @param Pledge[] $payments
      *
-     * @return array{count: int, total: string, text: string, statements: array<int, array{name: string, payments: array<int, array<string, string>>}>, more: int}
+     * @return array{count: int, total: string, text: string, statements: array<int, array{name: string, url: string, payments: array<int, array<string, string>>}>, more: int}
      */
     private static function confirmList(string $category, array $payments): array
     {
@@ -546,7 +546,7 @@ class GivingStatementService
         $keys = self::statementKeys($shown);
         foreach ($shown as $payment) {
             $key = $keys[(int) $payment->getId()] ?? 'anonymous';
-            $statements[$key] ??= ['name' => self::statementName($key, $payment), 'payments' => []];
+            $statements[$key] ??= ['name' => self::statementName($key, $payment), 'url' => self::statementUrl($key, $payment), 'payments' => []];
             $statements[$key]['payments'][] = [
                 'groupKey' => (string) $payment->getGroupKey(),
                 'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
@@ -573,6 +573,16 @@ class GivingStatementService
         }
 
         return $key === 'anonymous' ? gettext('Anonymous') : ($payment->getFamily()?->getName() ?? '');
+    }
+
+    /** The family or person page a payments-to-confirm statement links to; empty for anonymous gifts. */
+    private static function statementUrl(string $key, Pledge $payment): string
+    {
+        if (str_starts_with($key, 'person-')) {
+            return Person::getViewURIForId((int) substr($key, 7));
+        }
+
+        return $key === 'anonymous' || (int) $payment->getFamId() <= 0 ? '' : Family::getFamilyViewURIForId((int) $payment->getFamId());
     }
 
     /**

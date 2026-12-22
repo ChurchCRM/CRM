@@ -126,19 +126,19 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
                 <div class="list-group list-group-flush" id="yearChecklist">
                     <?php foreach ($steps as $step) : ?>
                         <div class="list-group-item d-flex align-items-center"<?php if (isset($step['id'])) : ?> id="<?= $step['id'] ?>"<?php endif; ?>>
-                            <span class="badge <?= $badge[$step['state']] ?> rounded-circle p-2 me-3"><i class="fa-solid <?= $icon[$step['state']] ?>"></i></span>
+                            <span class="avatar avatar-sm rounded-circle flex-shrink-0 me-3 <?= $badge[$step['state']] ?>"><i class="fa-solid <?= $icon[$step['state']] ?>"></i></span>
                             <div class="flex-grow-1">
                                 <strong><?= InputUtils::escapeHTML($step['title']) ?></strong>
                                 <p class="mb-0 small text-body-secondary"><?= InputUtils::escapeHTML($step['text']) ?></p>
                             </div>
                             <?php if ($step['url'] !== '') : ?>
-                                <a href="<?= InputUtils::escapeAttribute($step['url']) ?>" class="btn btn-sm btn-outline-secondary"><?= InputUtils::escapeHTML($step['label']) ?></a>
+                                <a href="<?= InputUtils::escapeAttribute($step['url']) ?>" class="btn btn-sm btn-outline-secondary flex-shrink-0 ms-2"><?= InputUtils::escapeHTML($step['label']) ?></a>
                             <?php elseif ($step['confirm'] ?? false) : ?>
-                                <button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0" data-bs-toggle="collapse" data-bs-target="#yearConfirmDetails" aria-expanded="false" aria-controls="yearConfirmDetails" id="yearConfirmToggle"><?= InputUtils::escapeHTML($step['label']) ?></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0 ms-2" data-bs-toggle="collapse" data-bs-target="#yearConfirmDetails" aria-expanded="false" aria-controls="yearConfirmDetails" id="yearConfirmToggle"><?= InputUtils::escapeHTML($step['label']) ?></button>
                             <?php endif; ?>
                         </div>
                         <?php if ($step['confirm'] ?? false) : ?>
-                            <div class="collapse border-top" id="yearConfirmDetails">
+                            <div class="collapse border-bottom" id="yearConfirmDetails">
                                 <?php
                                 $toConfirm = $overview['toConfirm'];
                                 $confirmPrefix = 'yearConfirm';

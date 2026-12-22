@@ -21,7 +21,7 @@ interface ConfirmPayment {
 interface ConfirmList {
   count: number;
   text: string;
-  statements: { name: string; payments: ConfirmPayment[] }[];
+  statements: { name: string; url: string; payments: ConfirmPayment[] }[];
   more: number;
 }
 
@@ -106,7 +106,12 @@ function confirmSection(category: string, list: ConfirmList, labels: DOMStringMa
   table.tHead?.append(headRow);
   const body = element("tbody");
   list.statements.forEach((statement) => {
-    const name = element("th", "", statement.name);
+    const name = element("th", "", statement.url ? "" : statement.name);
+    if (statement.url) {
+      const family = element("a", "", statement.name);
+      family.href = statement.url;
+      name.append(family);
+    }
     name.colSpan = 4;
     name.dataset.confirmStatement = "";
     body.append(element("tr"));

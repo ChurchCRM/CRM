@@ -82,6 +82,6 @@ describe("Admin checks an imported year before sending statements", () => {
 
         cy.visit(`/finance/reports/year-end?year=${year}`);
         cy.get("#yearConfirm").should("contain", "Imported, on no deposit: 2").and("not.contain", "to confirm");
-        cy.get("#yearConfirm .badge").should("have.class", "bg-blue-lt");
+        cy.get("#yearConfirm .avatar").should("have.class", "bg-blue-lt");
     });
 });
