@@ -121,7 +121,12 @@ Assert::same('', DirectoryListingService::ownHomePhone($member), 'no phone of th
 $member->testFamily->setHomePhone('');
 $member->setHomePhone('Unlisted');
 Assert::same('Unlisted', DirectoryListingService::ownHomePhone($member), 'text with no digits is not the family\'s blank phone');
-Assert::false(DirectoryListingService::samePhone('n/a', '-'), 'two values with no digits are not the same number');
+Assert::false(DirectoryListingService::samePhone('n/a', '-'), 'different words with no digits');
+Assert::true(DirectoryListingService::samePhone('Call  Alice', 'call alice'), 'the same words with no digits are a copy');
+Assert::false(DirectoryListingService::samePhone('', ''), 'two blanks');
+Assert::false(DirectoryListingService::samePhone('Unlisted', '(306) 408-4342'), 'words beside a number');
+$member->testFamily->setHomePhone('Unlisted');
+Assert::same('', DirectoryListingService::ownHomePhone($member), 'a copy of the family\'s words is the family\'s phone');
 
 // An address is the person's own only when it differs from the family's.
 $member->testFamily->setAddress1('12 Elm St')->setCity('Springfield')->setState('IL')->setZip('62701');
@@ -141,3 +146,5 @@ $withMailing = ['SecondAddress1' => 'PO Box 77', 'SecondAddress2' => '', 'Second
 $mailingCopy = ['Address1' => 'po box  77', 'Address2' => '', 'City' => 'springfield', 'State' => 'IL', 'Zip' => '62705'] + $copy;
 Assert::true(DirectoryListingService::hiddenFamilyCopies($mailingCopy, $withMailing)['address'], 'a copy of the family\'s second address');
 Assert::false(DirectoryListingService::hiddenFamilyCopies($mailingCopy, $hiddenFamily)['address'], 'a family without that second address');
+$hidesWords = ['HomePhone' => 'Unlisted', 'DirectoryHideHomePhone' => 1] + $hiddenFamily;
+Assert::true(DirectoryListingService::hiddenFamilyCopies(['HomePhone' => 'unlisted'] + $copy, $hidesWords)['homePhone'], 'a copy of hidden words stays hidden');
