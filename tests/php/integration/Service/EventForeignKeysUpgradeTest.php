@@ -36,7 +36,7 @@ try {
     SQLUtils::sqlImport(dirname(__DIR__) . '/fixtures/Install-7.8.8.sql', $legacy);
     SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $fresh);
 
-    $upgradePath = '/mysql/upgrade/7.9.1-event-foreign-keys.php';
+    $upgradePath = '/mysql/upgrade/7.9.2-event-foreign-keys.php';
     $manifest = json_decode(file_get_contents(APP_ROOT . '/mysql/upgrade.json'), true, flags: JSON_THROW_ON_ERROR);
     Assert::contains($upgradePath, $manifest['current']['scripts']);
     $upgrade = static function () use ($upgradePath): void {
