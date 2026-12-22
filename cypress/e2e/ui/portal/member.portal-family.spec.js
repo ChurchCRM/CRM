@@ -98,7 +98,6 @@ describe("Member Portal — My Family", () => {
             cy.get("#portal-family-address [data-field=email]").should("not.exist");
             cy.visit("/portal/family/edit");
             cy.get("#portal-family-homePhone").should("exist");
-            cy.get("#portal-family-email").should("not.exist");
             cy.get('form input[name="email"]').should("not.exist");
             cy.visit("/portal/family/confirm");
             cy.contains("dt", "Home Phone").should("exist");

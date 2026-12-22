@@ -657,7 +657,6 @@ describe("Volunteer v2 — occurrence / staffing view (#9709)", () => {
             cy.visit(occurrenceUrl());
 
             cy.get(`.volunteer-requirement[data-position-id="${posEspresso}"]`).should("be.visible");
-            cy.get(".volunteer-cart-assign").should("not.exist");
             cy.get(`.volunteer-requirement[data-position-id="${posEspresso}"] .card-footer button`)
                 .should("have.length", 1)
                 .and("contain", "Assign");

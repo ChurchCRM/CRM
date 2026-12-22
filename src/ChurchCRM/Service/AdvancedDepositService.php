@@ -107,6 +107,7 @@ class AdvancedDepositService
                 'depId' => (int) $pledge->getDepId(),
                 'depDate' => $depositDate,
                 'checkNo' => (string) $pledge->getCheckNo(),
+                'transferReference' => (string) $pledge->getTransferReference(),
                 'fundId' => (int) $pledge->getFundId(),
                 'fundName' => (string) ($pledge->getVirtualColumn('FundName') ?? '') ?: gettext('Undesignated'),
             ];
@@ -171,12 +172,12 @@ class AdvancedDepositService
      */
     public static function csv(array $records): array
     {
-        $headers = ['fam_ID', 'fam_Name', 'fam_Address1', 'fam_Address2', 'fam_City', 'fam_State', 'fam_Zip', 'fam_Country', 'plg_date', 'plg_amount', 'plg_method', 'plg_comment', 'plg_depID', 'plg_CheckNo', 'fun_ID', 'fun_Name', 'dep_Date'];
+        $headers = ['fam_ID', 'fam_Name', 'fam_Address1', 'fam_Address2', 'fam_City', 'fam_State', 'fam_Zip', 'fam_Country', 'plg_date', 'plg_amount', 'plg_method', 'plg_comment', 'plg_depID', 'plg_CheckNo', 'fun_ID', 'fun_Name', 'dep_Date', 'plg_TransferReference'];
         $rows = [];
         foreach ($records as $r) {
             $rows[] = [
                 $r['famId'], $r['famName'], $r['address1'], $r['address2'], $r['city'], $r['state'], $r['zip'], $r['country'],
-                $r['date'], number_format($r['cents'] / 100, 2, '.', ''), $r['method'], $r['memo'], $r['depId'] ?: '', $r['checkNo'], $r['fundId'], $r['fundName'], $r['depDate'],
+                $r['date'], number_format($r['cents'] / 100, 2, '.', ''), $r['method'], $r['memo'], $r['depId'] ?: '', $r['checkNo'], $r['fundId'], $r['fundName'], $r['depDate'], $r['transferReference'],
             ];
         }
 
@@ -273,10 +274,12 @@ class AdvancedDepositService
      */
     private static function row(array $r): array
     {
-        $isCheck = $r['method'] === 'CHECK';
-
         return [
-            'check' => $isCheck ? (string) $r['checkNo'] : (self::METHOD_LABELS[$r['method']] ?? (string) $r['method']),
+            'check' => match ($r['method']) {
+                'CHECK' => (string) $r['checkNo'],
+                'TRANSFER' => trim(gettext('Bank Transfer') . ' ' . $r['transferReference']),
+                default => self::METHOD_LABELS[$r['method']] ?? (string) $r['method'],
+            },
             'fund' => (string) $r['fundName'],
             'deposit' => $r['depId'] > 0 ? sprintf(gettext('Deposit #%d'), $r['depId']) . ' ' . DateTimeUtils::formatDate($r['depDate']) : '',
             'family' => self::label('famId', $r),

@@ -208,6 +208,12 @@ final class ImportBatchService
             if ($batch === null) {
                 return [[], []];
             }
+            // Removing the batch's payments records them in finance history: its families, then its
+            // people with the acting person, before the rest (FinanceAuditService::lockActor() has the order).
+            FamilyQuery::create()->filterByImportBatchId($id)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
+            $people = array_map('intval', PersonQuery::create()->filterByImportBatchId($id)->select(['Id'])->find($connection)->toArray());
+            PersonDeletionService::lockPeople([...$people, FinanceAuditService::currentActorId()], $connection);
+            FinanceAuditService::lockActor(null, $connection);
 
             $records = self::records($id, $connection, lock: true);
             if (!hash_equals(self::summary($id, $records, $connection, lock: true)['confirmation'], $confirmation)) {

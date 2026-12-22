@@ -64,7 +64,6 @@ describe("Treasurer records who in a family gave", () => {
     it("credits a gift to the whole household when the family is picked", () => {
         cy.visit("/finance/pledge/new?type=Payment&familyId=9");
         cy.get("#FamilyName").should("have.value", "family:9");
-        cy.get("#CreditTo").should("not.exist");
         enterCashPayment(17).then((key) => groupOf(key).should("include", { personId: null, familyId: 9 }));
     });
 

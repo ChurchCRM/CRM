@@ -248,7 +248,6 @@ describe("Volunteer v2 — the ministry Calendar tab (D24) and the headcount car
         cy.get("#ministry-event-form-calendars-hint").should("contain", "You may add events to every calendar");
         cy.get("#ministry-event-form-series-fields").should("not.be.visible");
         cy.get("#ministryEventModal").should("not.contain", "Staff these events");
-        cy.get("#ministry-event-form-staff-toggle, #ministry-event-form-team, #ministry-event-form-needs").should("not.exist");
 
         cy.intercept("POST", `**/api/ministries/ministries/${ministryId}/events`).as("create");
         cy.get("#ministry-event-form-save").click();

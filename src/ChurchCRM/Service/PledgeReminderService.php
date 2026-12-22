@@ -249,6 +249,7 @@ class PledgeReminderService
             'CASH' => gettext('Cash'),
             'CREDITCARD' => gettext('Credit Card'),
             'BANKDRAFT' => gettext('Bank Draft'),
+            'TRANSFER'   => gettext('Bank Transfer'),
             default => $method,
         };
     }
