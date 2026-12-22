@@ -23,7 +23,7 @@ $directoryLabels = [
     'email' => gettext('Email'),
     'workEmail' => gettext('Work Email'),
     'birthday' => gettext('Birthday'),
-    'wedding' => gettext('Wedding date'),
+    'wedding' => gettext('Wedding Date'),
 ];
 $directoryFieldsDisabled = $directoryListing['listed'] ? '' : ' disabled';
 ?>

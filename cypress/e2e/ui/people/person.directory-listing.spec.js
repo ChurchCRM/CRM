@@ -68,7 +68,7 @@ describe("Secretary takes a person out of the directory on their behalf", () => 
         cy.get('label[for="person-directory-show-cellPhone"]').should("have.text", `Cell: ${BLAIR_CELL}`);
         cy.get('label[for="person-directory-show-email"]').should("have.text", `Email: blair${suffix}@example.com`);
         cy.get('label[for="person-directory-show-birthday"]').should("have.text", "Birthday: 02/03/1980");
-        cy.get('label[for="person-directory-show-wedding"]').should("have.text", "Wedding date: 06/16/2001");
+        cy.get('label[for="person-directory-show-wedding"]').should("have.text", "Wedding Date: 06/16/2001");
         cy.get("#person-directory-wedding-hint").should("have.text", WEDDING_HINT);
         cy.get("#person-directory-modal").should("contain.text", "The change is noted on the person's timeline.");
     });
