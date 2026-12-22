@@ -418,6 +418,28 @@ class CustomFieldUtils
     }
 
     /**
+     * How the create wizards show dates and money on their review step and check money input.
+     *
+     * @return array{date: string, currencySymbol: string, currencyPosition: string, currencyThousandsSeparator: string, currencyDecimalSeparator: string, thousandsSeparator: string, decimalPoint: string}
+     */
+    public static function wizardFormats(): array
+    {
+        $moneyLocale = is_array($GLOBALS['aLocaleInfo'] ?? null) ? $GLOBALS['aLocaleInfo'] : [];
+
+        return [
+            'date' => DateTimeUtils::datePickerJsFormat(),
+            'currencySymbol' => (string) SystemConfig::getValue('sCurrencySymbol'),
+            'currencyPosition' => (string) SystemConfig::getValue('sCurrencyPosition'),
+            // Display separators come from the currency settings, as in CurrencyFormatter.
+            'currencyThousandsSeparator' => (string) SystemConfig::getValue('sThousandsSeparator'),
+            'currencyDecimalSeparator' => (string) SystemConfig::getValue('sDecimalSeparator'),
+            // Save parses money with localeconv (parseMoney()), not the currency display separators.
+            'thousandsSeparator' => (string) ($moneyLocale['mon_thousands_sep'] ?? ''),
+            'decimalPoint' => (string) ($moneyLocale['mon_decimal_point'] ?? '.'),
+        ];
+    }
+
+    /**
      * Plain-text form input for a custom field: tags stripped, whitespace trimmed, no SQL escaping.
      * CustomFieldService writes the values through Propel.
      */

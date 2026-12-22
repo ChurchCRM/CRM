@@ -894,6 +894,7 @@ class Family extends BaseFamily implements PhotoInterface
     {
         return [
             'Id'          => $this->getId(),
+            'name'        => $this->getName(),
             'displayName' => $this->getFamilyString(SystemConfig::getBooleanValue('bSearchIncludeFamilyHOH')),
             'uri'         => SystemURLs::getRootPath() . '/people/family/' . $this->getId(),
         ];

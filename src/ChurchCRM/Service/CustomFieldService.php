@@ -17,6 +17,7 @@ use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\PersonCustomQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\CustomFieldUtils;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use InvalidArgumentException;
 use PDO;
@@ -107,6 +108,39 @@ class CustomFieldService
         }
 
         return $visible;
+    }
+
+    /**
+     * Checks the create wizards' custom field input (dates in ISO) against the person or
+     * family fields the user may see. Fields the user may not see are dropped.
+     *
+     * @param 'person'|'family' $scope
+     * @return array{values: array<string, string>, errors: array<string, string>} both keyed by field id
+     */
+    public function checkCreateValues(string $scope, array $raw): array
+    {
+        $fields = $scope === 'person' ? $this->getVisiblePersonFields() : $this->getVisibleFamilyFields();
+        $values = [];
+        $errors = [];
+        foreach ($fields as $field) {
+            $fieldId = $field instanceof PersonCustomMaster ? $field->getId() : $field->getField();
+            if (!array_key_exists($fieldId, $raw)) {
+                continue;
+            }
+            $value = CustomFieldUtils::cleanInput($raw[$fieldId]);
+            if ((int) $field->getTypeId() === 2) {
+                if ($value !== '' && DateTimeUtils::parseIsoDate($value) === '') {
+                    $errors[$fieldId] = gettext('Not a valid date');
+                    continue;
+                }
+            } elseif (!CustomFieldUtils::validate($field->getTypeId(), $value, $fieldId, $errors)) {
+                continue;
+            }
+            unset($errors[$fieldId]);
+            $values[$fieldId] = $value;
+        }
+
+        return ['values' => $values, 'errors' => $errors];
     }
 
     /**

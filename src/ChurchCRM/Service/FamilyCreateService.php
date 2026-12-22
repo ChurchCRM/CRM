@@ -4,18 +4,12 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\Cart;
 use ChurchCRM\model\ChurchCRM\Family;
-use ChurchCRM\model\ChurchCRM\GroupQuery;
-use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
-use ChurchCRM\model\ChurchCRM\Person;
-use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\User;
-use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\DateTimeUtils;
-use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\Propel;
 
@@ -35,9 +29,6 @@ use Propel\Runtime\Propel;
  */
 final class FamilyCreateService
 {
-    public const FAMILY_ROLE_LIST = 2;
-    public const CLASSIFICATION_LIST = 1;
-
     /** @var array<string, string> field path => message */
     private array $errors = [];
 
@@ -67,12 +58,9 @@ final class FamilyCreateService
         $connection->beginTransaction();
         try {
             $family = $this->saveFamily($data['family'], $user, $connection);
-            $groupService = new GroupService();
+            $personCreate = new PersonCreateService();
             foreach ($data['members'] as $memberData) {
-                $person = $this->saveMember($memberData, $family, $user, $connection);
-                foreach ($memberData['groups'] as [$group, $roleId]) {
-                    $groupService->addMembership($group, (int) $person->getId(), $roleId, $connection);
-                }
+                $personCreate->savePerson($memberData, (int) $family->getId(), $user, $connection);
             }
 
             foreach ($data['properties'] as [$propertyId, $value]) {
@@ -117,16 +105,22 @@ final class FamilyCreateService
     {
         $family = $this->normalizeFamily(is_array($input['family'] ?? null) ? $input['family'] : []);
 
+        $personCreate = new PersonCreateService();
         $members = [];
         $rawMembers = is_array($input['members'] ?? null) ? array_values($input['members']) : [];
         foreach ($rawMembers as $index => $rawMember) {
-            $member = $this->normalizeMember(is_array($rawMember) ? $rawMember : [], $index, $family['name'], $user);
+            $member = $personCreate->normalizePerson(is_array($rawMember) ? $rawMember : [], 'members.' . $index . '.', $family['name'], $user, $this->errors);
             if ($member !== null) {
                 $members[] = $member;
             }
         }
         if ($members === []) {
             $this->errors['members'] = gettext('Add at least one family member');
+        }
+
+        $customFields = (new CustomFieldService())->checkCreateValues('family', is_array($input['customFields'] ?? null) ? $input['customFields'] : []);
+        foreach ($customFields['errors'] as $fieldId => $message) {
+            $this->errors['customFields.' . $fieldId] = $message;
         }
 
         $note = null;
@@ -142,7 +136,7 @@ final class FamilyCreateService
             'family' => $family,
             'members' => $members,
             'properties' => $this->normalizeProperties(is_array($input['properties'] ?? null) ? $input['properties'] : [], $user),
-            'customFields' => $this->normalizeCustomFields(is_array($input['customFields'] ?? null) ? $input['customFields'] : []),
+            'customFields' => $customFields['values'],
             'note' => $note,
             'addToCart' => !empty($input['addToCart']),
         ];
@@ -205,87 +199,6 @@ final class FamilyCreateService
         return $family;
     }
 
-    private function normalizeMember(array $raw, int $index, string $familyName, User $user): ?array
-    {
-        $text = static fn (string $key): string => InputUtils::sanitizeText((string) ($raw[$key] ?? ''));
-        $path = 'members.' . $index . '.';
-
-        $member = [
-            'firstName' => $text('firstName'),
-            'middleName' => $text('middleName'),
-            'lastName' => $text('lastName'),
-            'suffix' => $text('suffix'),
-            'email' => $text('email'),
-            'cellPhone' => $text('cellPhone'),
-            'roleId' => (int) ($raw['roleId'] ?? 0),
-            'gender' => (int) ($raw['gender'] ?? 0),
-            'classificationId' => (int) ($raw['classificationId'] ?? 0),
-            'gradeId' => GradeService::resolve($raw['gradeId'] ?? null),
-            'hideAge' => !empty($raw['hideAge']),
-            'birthDate' => '',
-            'groups' => [],
-        ];
-
-        if ($member['firstName'] === '') {
-            if (implode('', [$member['lastName'], $member['email'], $member['cellPhone'], (string) ($raw['birthDate'] ?? '')]) === '') {
-                return null;
-            }
-            $this->errors[$path . 'firstName'] = gettext('First name must be entered');
-        }
-        if ($member['lastName'] === '') {
-            $member['lastName'] = $familyName;
-        }
-        if (!in_array($member['gender'], [0, 1, 2], true)) {
-            $this->errors[$path . 'gender'] = gettext('Invalid gender');
-        }
-        if ($member['roleId'] !== 0 && !$this->isListOption(self::FAMILY_ROLE_LIST, $member['roleId'])) {
-            $this->errors[$path . 'roleId'] = gettext('Invalid family role');
-        }
-        if ($member['classificationId'] !== 0 && !$this->isListOption(self::CLASSIFICATION_LIST, $member['classificationId'])) {
-            $this->errors[$path . 'classificationId'] = gettext('Invalid classification');
-        }
-        if ($member['email'] !== '' && !EmailAddress::isValid($member['email'])) {
-            $this->errors[$path . 'email'] = EmailAddress::validationMessage();
-        }
-
-        $birthDate = trim((string) ($raw['birthDate'] ?? ''));
-        if ($birthDate !== '') {
-            $member['birthDate'] = DateTimeUtils::parseIsoDate($birthDate);
-            if ($member['birthDate'] === '' || $member['birthDate'] > DateTimeUtils::getTodayDate()) {
-                $this->errors[$path . 'birthDate'] = gettext('Invalid Birth Date.');
-            }
-        }
-
-        $rawGroups = is_array($raw['groups'] ?? null) ? $raw['groups'] : [];
-        if ($rawGroups !== [] && !$user->isManageGroupsEnabled()) {
-            $this->errors[$path . 'groups'] = gettext('You do not have permission to manage groups');
-            $rawGroups = [];
-        }
-        $seen = [];
-        foreach ($rawGroups as $rawGroup) {
-            $groupId = (int) ($rawGroup['groupId'] ?? 0);
-            if (isset($seen[$groupId])) {
-                continue;
-            }
-            $seen[$groupId] = true;
-            $group = GroupQuery::create()->findPk($groupId);
-            if ($group === null) {
-                $this->errors[$path . 'groups'] = gettext('Group not found');
-                continue;
-            }
-            $roleId = (int) ($rawGroup['roleId'] ?? 0);
-            if ($roleId === 0) {
-                $roleId = (int) $group->getDefaultRole();
-            } elseif (!$this->isListOption((int) $group->getRoleListId(), $roleId)) {
-                $this->errors[$path . 'groups'] = gettext('Invalid group role');
-                continue;
-            }
-            $member['groups'][] = [$group, $roleId];
-        }
-
-        return $member;
-    }
-
     /**
      * @return list<array{0: int, 1: string}>
      */
@@ -317,39 +230,6 @@ final class FamilyCreateService
         return array_values($properties);
     }
 
-    /**
-     * @return array<string, string>
-     */
-    private function normalizeCustomFields(array $raw): array
-    {
-        $values = [];
-        $errors = [];
-        foreach ((new CustomFieldService())->getVisibleFamilyFields() as $field) {
-            $fieldId = $field->getField();
-            if (!array_key_exists($fieldId, $raw)) {
-                continue;
-            }
-            $value = CustomFieldUtils::cleanInput($raw[$fieldId]);
-            if ((int) $field->getTypeId() === 2) {
-                if ($value !== '' && DateTimeUtils::parseIsoDate($value) === '') {
-                    $this->errors['customFields.' . $fieldId] = gettext('Not a valid date');
-                    continue;
-                }
-            } elseif (!CustomFieldUtils::validate($field->getTypeId(), $value, $fieldId, $errors)) {
-                $this->errors['customFields.' . $fieldId] = $errors[$fieldId];
-                continue;
-            }
-            $values[$fieldId] = $value;
-        }
-
-        return $values;
-    }
-
-    private function isListOption(int $listId, int $optionId): bool
-    {
-        return ListOptionQuery::create()->filterById($listId)->filterByOptionId($optionId)->count() > 0;
-    }
-
     private function saveFamily(array $data, User $user, $connection): Family
     {
         $second = $data['second'] ?? [];
@@ -377,32 +257,5 @@ final class FamilyCreateService
         $family->save($connection);
 
         return $family;
-    }
-
-    private function saveMember(array $data, Family $family, User $user, $connection): Person
-    {
-        $person = (new Person())
-            ->setFirstName($data['firstName'])
-            ->setMiddleName($data['middleName'])
-            ->setLastName($data['lastName'])
-            ->setSuffix($data['suffix'])
-            ->setEmail($data['email'])
-            ->setCellPhone($data['cellPhone'])
-            ->setFamId($family->getId())
-            ->setFmrId($data['roleId'])
-            ->setGender($data['gender'])
-            ->setClsId($data['classificationId'])
-            ->setGradeId($data['gradeId'])
-            ->setFlags($data['hideAge'] ? 1 : 0)
-            ->setDateEntered(new \DateTimeImmutable())
-            ->setEnteredBy($user->getId());
-        if ($data['birthDate'] !== '') {
-            [$year, $month, $day] = array_map('intval', explode('-', $data['birthDate']));
-            $person->setBirthYear($year)->setBirthMonth($month)->setBirthDay($day);
-        }
-        $person->save($connection);
-        (new PersonCustom())->setPerId($person->getId())->save($connection);
-
-        return $person;
     }
 }

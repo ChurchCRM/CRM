@@ -1,22 +1,22 @@
 import { buildAPIUrl } from "../api-utils";
 import { notifyError } from "../common/notify";
 import { escapeHtml } from "../utils/escape-html";
+import {
+  fillSelect,
+  formatDate,
+  type Option,
+  optionName,
+  t,
+  WizardCustomFields,
+  type WizardFormats,
+  type WizardGroup,
+} from "./create-wizard-fields";
 
 /**
  * The guided Add Family wizard (/people/family/wizard). Collects family details, address, members,
  * group assignments, properties, custom fields and a note, then posts everything once to
  * POST /api/families and opens the new family.
  */
-
-interface Option {
-  id: number;
-  name: string;
-}
-
-interface WizardGroup extends Option {
-  defaultRoleId: number;
-  roles: Option[];
-}
 
 interface WizardConfig {
   familyRoles: Option[];
@@ -27,15 +27,7 @@ interface WizardConfig {
   spouseRoleId: number;
   childRoleId: number;
   defaults: { city: string; state: string; zip: string; country: string };
-  formats: {
-    date: string;
-    currencySymbol: string;
-    currencyPosition: string;
-    currencyThousandsSeparator: string;
-    currencyDecimalSeparator: string;
-    thousandsSeparator: string;
-    decimalPoint: string;
-  };
+  formats: WizardFormats;
   csrfToken: string;
 }
 
@@ -43,92 +35,6 @@ interface Member {
   key: number;
   element: HTMLElement;
   groups: Map<number, number>;
-}
-
-function t(key: string): string {
-  if (typeof i18next === "undefined" || typeof i18next.t !== "function") {
-    return key;
-  }
-  const translated = i18next.t(key);
-  return translated === undefined || translated === "" ? key : translated;
-}
-
-function fillSelect(select: HTMLSelectElement, options: Option[], blankLabel: string | null, selected = 0): void {
-  select.innerHTML = "";
-  if (blankLabel !== null) {
-    select.add(new Option(blankLabel, "0"));
-  }
-  for (const option of options) {
-    select.add(new Option(option.name, String(option.id), false, option.id === selected));
-  }
-}
-
-function formatDate(iso: string, pattern: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!match) {
-    return iso;
-  }
-  const [, year, month, day] = match;
-  const tokens: Record<string, string> = {
-    yyyy: year,
-    yy: year.slice(2),
-    mm: month,
-    m: String(Number(month)),
-    dd: day,
-    d: String(Number(day)),
-  };
-  return pattern.replace(/yyyy|yy|mm|m|dd|d/g, (token) => tokens[token]);
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/** Same rules as CustomFieldUtils::parseMoney(), so the review shows the amount save stores. */
-function parseMoney(data: string, thousands: string, decimal: string): string | null {
-  if (/^[+-]?[0-9]+(?:\.[0-9]{1,2})?$/.test(data)) {
-    return data;
-  }
-  const point = decimal === "" ? "." : decimal;
-  const grouped = thousands !== "" && thousands !== point ? `|[0-9]{1,3}(?:${escapeRegExp(thousands)}[0-9]{3})+` : "";
-  const match = new RegExp(`^([+-]?(?:[0-9]+${grouped}))(?:${escapeRegExp(point)}([0-9]{1,2}))?$`).exec(data);
-  if (!match) {
-    return null;
-  }
-  const integer = thousands === "" ? match[1] : match[1].split(thousands).join("");
-  return match[2] !== undefined ? `${integer}.${match[2]}` : integer;
-}
-
-/** Same grouping as CurrencyFormatter::format(): the configured separators, two fraction digits. */
-function formatConfiguredNumber(amount: number, thousands: string, decimal: string): string {
-  const [integer, fraction] = amount.toFixed(2).split(".");
-  const sign = integer.startsWith("-") ? "-" : "";
-  const digits = sign ? integer.slice(1) : integer;
-  const grouped = thousands === "" ? digits : digits.replace(/\B(?=(\d{3})+(?!\d))/g, () => thousands);
-  return `${sign}${grouped}${decimal}${fraction}`;
-}
-
-function formatMoney(raw: string, formats: WizardConfig["formats"]): string {
-  const trimmed = raw.trim();
-  if (trimmed === "") {
-    return "";
-  }
-  // Save parses with the locale separators; also accept the configured display
-  // separators so an amount typed as it is shown elsewhere reviews correctly.
-  const canonical =
-    parseMoney(trimmed, formats.thousandsSeparator, formats.decimalPoint) ??
-    parseMoney(trimmed, formats.currencyThousandsSeparator, formats.currencyDecimalSeparator);
-  if (canonical === null) {
-    return raw;
-  }
-  const amount = Number(canonical);
-  if (!Number.isFinite(amount)) {
-    return raw;
-  }
-  const number = formatConfiguredNumber(amount, formats.currencyThousandsSeparator, formats.currencyDecimalSeparator);
-  return formats.currencyPosition === "after"
-    ? `${number} ${formats.currencySymbol}`
-    : `${formats.currencySymbol}${number}`;
 }
 
 class FamilyWizard {
@@ -140,10 +46,12 @@ class FamilyWizard {
   private nextMemberKey = 0;
   private readonly stateRequestTokens = new Map<string, number>();
   private saving = false;
+  private readonly customFields: WizardCustomFields;
 
   constructor(config: WizardConfig, form: HTMLFormElement) {
     this.config = config;
     this.form = form;
+    this.customFields = new WizardCustomFields(form, config.formats);
     this.steps = Array.from(form.querySelectorAll<HTMLElement>("[data-step]")).map((s) => s.dataset.step ?? "");
   }
 
@@ -173,10 +81,6 @@ class FamilyWizard {
           ?.querySelector(".wizard-property-value")
           ?.classList.toggle("d-none", !check.checked);
       });
-    });
-    this.form.querySelectorAll<HTMLInputElement>('[data-custom-type="10"] input').forEach((input) => {
-      input.setAttribute("aria-describedby", `${input.id}-error`);
-      input.addEventListener("input", () => this.checkMoney(input));
     });
     this.form.addEventListener("submit", (event) => event.preventDefault());
     document.getElementById("wizard-back")?.addEventListener("click", () => this.show(this.current - 1));
@@ -368,29 +272,14 @@ class FamilyWizard {
       }
     }
     if (step === "extras") {
-      const invalid = Array.from(this.form.querySelectorAll<HTMLInputElement>('[data-custom-type="10"] input')).filter(
-        (input) => !this.checkMoney(input),
-      );
-      if (invalid.length > 0) {
+      const invalid = this.customFields.firstInvalidMoney();
+      if (invalid) {
         this.show(index);
-        invalid[0].focus();
+        invalid.focus();
         return false;
       }
     }
     return true;
-  }
-
-  private checkMoney(input: HTMLInputElement): boolean {
-    const raw = input.value.trim();
-    const { thousandsSeparator, decimalPoint } = this.config.formats;
-    const parsed = parseMoney(raw, thousandsSeparator, decimalPoint);
-    const valid = raw === "" || (parsed !== null && Math.abs(Number(parsed)) <= 99_999_999.99);
-    input.classList.toggle("is-invalid", !valid);
-    input.setAttribute("aria-invalid", String(!valid));
-    const feedback = document.getElementById(`${input.id}-error`);
-    feedback?.classList.toggle("d-none", valid);
-    feedback?.classList.toggle("d-block", !valid);
-    return valid;
   }
 
   private fieldError(input: HTMLElement, message: string): void {
@@ -493,47 +382,11 @@ class FamilyWizard {
     }));
   }
 
-  private customFieldValues(): Record<string, string> {
-    const values: Record<string, string> = {};
-    this.form.querySelectorAll<HTMLElement>("[data-custom-field]").forEach((wrapper) => {
-      const id = wrapper.dataset.customField ?? "";
-      const radio = wrapper.querySelector<HTMLInputElement>(`input[type=radio][name="${id}"]:checked`);
-      const input = wrapper.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
-        `[name="${id}"]:not([type=radio])`,
-      );
-      values[id] = radio ? radio.value : (input?.value ?? "");
-    });
-    return values;
-  }
-
   private countryName(name: string): string {
     const field = this.field(name);
     return field instanceof HTMLSelectElement && field.value
       ? (field.selectedOptions[0]?.text ?? field.value)
       : field.value;
-  }
-
-  private customFieldDisplay(wrapper: HTMLElement): string {
-    const id = wrapper.dataset.customField ?? "";
-    const value = this.customFieldValues()[id] ?? "";
-    const radio = wrapper.querySelector<HTMLInputElement>(`input[type=radio][name="${id}"]:checked`);
-    if (radio) {
-      return radio.value === ""
-        ? ""
-        : (wrapper.querySelector(`label[for="${radio.id}"]`)?.textContent?.trim() ?? value);
-    }
-    const select = wrapper.querySelector<HTMLSelectElement>(`select[name="${id}"]`);
-    if (select) {
-      return value === "" || value === "0" || value === "none" ? "" : (select.selectedOptions[0]?.text ?? value);
-    }
-    const input = wrapper.querySelector<HTMLInputElement>(`input[name="${id}"]:not([type=radio])`);
-    if (input?.type === "date") {
-      return formatDate(value, this.config.formats.date);
-    }
-    if (wrapper.dataset.customType === "10") {
-      return formatMoney(value, this.config.formats);
-    }
-    return value;
   }
 
   private payload(): Record<string, unknown> {
@@ -574,7 +427,7 @@ class FamilyWizard {
         groups: this.memberName(member) ? Array.from(member.groups, ([groupId, roleId]) => ({ groupId, roleId })) : [],
       })),
       properties: this.selectedProperties().map(({ propertyId, value }) => ({ propertyId, value })),
-      customFields: this.customFieldValues(),
+      customFields: this.customFields.values(),
       note: { text: this.value("note.text"), private: this.checked("note.private") },
       addToCart: this.checked("addToCart"),
     };
@@ -585,7 +438,6 @@ class FamilyWizard {
     if (!review) {
       return;
     }
-    const optionName = (options: Option[], id: number): string => options.find((o) => o.id === id)?.name ?? "";
     const formatAddress = (prefix: string): string =>
       [
         this.value(`${prefix}.address1`),
@@ -629,13 +481,7 @@ class FamilyWizard {
     const properties = this.selectedProperties()
       .map((p) => (p.value ? `${p.name}: ${p.value}` : p.name))
       .join(", ");
-    const customFields = Array.from(this.form.querySelectorAll<HTMLElement>("[data-custom-field]"))
-      .map((wrapper) => {
-        const value = this.customFieldDisplay(wrapper);
-        return value ? `${wrapper.dataset.customLabel}: ${value}` : "";
-      })
-      .filter(Boolean)
-      .join(", ");
+    const customFields = this.customFields.summary();
 
     review.innerHTML = `
       <dl class="row mb-3">
