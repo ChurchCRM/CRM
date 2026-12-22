@@ -29,6 +29,8 @@ if (args[1] === 'ps') {
     const lastWebChange = fs.readFileSync(env.FAKE_LOG, 'utf8').trim().split('\\n')
         .map(line => JSON.parse(line).args).filter(call => /^compose (stop|start) web$/.test(call)).pop();
     process.stdout.write(lastWebChange === 'compose stop web' ? 'db\\n' : env.FAKE_RUNNING);
+} else if (joined === 'compose stop web' && env.FAKE_STOP_TERM === '1') {
+    process.kill(process.ppid, 'SIGTERM');
 } else if (joined.includes('mariadb-dump') && env.FAKE_DUMP_FAIL === '1') {
     process.exit(1);
 } else if (joined.includes('config_cfg') && !joined.includes('_restore_check') && env.FAKE_SETTING_FAIL === '1') {
@@ -285,6 +287,16 @@ test('backup stops web before the dump and restarts it after every file read', {
     const reads = result.calls.filter((call) => /czf|probe|--entrypoint cat/.test(call.args));
     assert.equal(reads.length, 10);
     assert.ok(reads.every((call) => result.calls.indexOf(call) > stop && result.calls.indexOf(call) < start));
+    assert.equal(fs.existsSync(path.join(stack, '.restore.lock')), false);
+});
+
+test('backup restarts web when interrupted while stopping it', { skip }, (t) => {
+    const { stack, run } = fixture(t, { FAKE_STOP_TERM: '1' });
+    const result = run('backup.sh', 'nightly');
+    assert.notEqual(result.status, 0);
+    assert.ok(index(result.calls, /^compose start web$/) > index(result.calls, /^compose stop web$/));
+    assert.equal(index(result.calls, /mariadb-dump/), -1);
+    assert.ok(fs.existsSync(path.join(stack, 'nightly', 'BACKUP-INCOMPLETE')));
     assert.equal(fs.existsSync(path.join(stack, '.restore.lock')), false);
 });
 

@@ -75,8 +75,8 @@ running=$(docker compose ps --status running --services) \
     || fail 'Could not check whether the web service is running.'
 if printf '%s\n' "$running" | grep -qx web; then
     [ "$owns_lock" = 1 ] || fail 'The web service must be stopped before the pre-restore backup.'
-    docker compose stop web || fail 'Could not stop the web service.'
     restart_web=1
+    docker compose stop web || fail 'Could not stop the web service.'
 fi
 
 in_web() {
