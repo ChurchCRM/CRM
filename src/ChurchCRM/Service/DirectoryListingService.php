@@ -193,8 +193,10 @@ final class DirectoryListingService
         if (self::ownHomePhone($person) !== '') {
             return $this->personShows($person, 'homePhone');
         }
+        // A stored copy of the family's number shows only while both the family and the person allow it.
+        $familyAllows = (int) $person->getFamId() === 0 || $this->familyShows((int) $person->getFamId(), 'homePhone');
 
-        return (int) $person->getFamId() === 0 || $this->familyShows((int) $person->getFamId(), 'homePhone');
+        return $familyAllows && (trim((string) $person->getHomePhone()) === '' || $this->personShows($person, 'homePhone'));
     }
 
     /** Whether the family's wedding date may show: hidden when a living head of household or spouse hides it. */

@@ -256,3 +256,31 @@ describe("Member Portal directory: a person whose address is the family's hidden
         });
     });
 });
+
+describe("Member Portal directory: a person whose home phone is the family's number", () => {
+    const familyIds = [];
+    const NAME = `Phonecopy${suffix}`;
+
+    before(() => {
+        asAdmin("/admin/api/member-portal/directory", { listed: [1], viewers: [1], browse: true, fields: { homePhone: true } });
+        asAdmin("/admin/api/system/config/bPortalShowDirectory", { value: "1" });
+    });
+
+    after(() => {
+        cy.cleanupFamilies(familyIds);
+        asAdmin("/admin/api/system/config/bPortalShowDirectory", { value: "0" });
+    });
+
+    it("shows it only while both the family and the person show it", () => {
+        const name = `Phonecopyfam${suffix}`;
+        createHousehold({ name, address1: "6 Front Street", city: CITY, homePhone: "(555) 010-7806" }, [{ firstName: NAME, lastName: name, roleId: HEAD }]).then(
+            ({ familyId, ids }) => {
+                familyIds.push(familyId);
+                savePersonEditor(ids[NAME], { HomePhone: "555.010.7806", NoFormat_HomePhone: true }).its("status").should("eq", 302);
+                portalEntry(NAME).its("homePhone").should("not.be.empty");
+                setDirectoryChoice(ids[NAME], { show: { homePhone: false } });
+                portalEntry(NAME).its("homePhone").should("eq", "");
+            },
+        );
+    });
+});
