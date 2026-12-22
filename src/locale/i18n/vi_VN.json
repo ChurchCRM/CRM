@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Chào mừng đến với ChurchCRM mới của bạn. Bạn muốn làm gì trước?",
   "Work through the steps below. You can change anything later.": "Thực hiện các bước dưới đây. Bạn có thể thay đổi bất cứ điều gì sau này.",
   "Your church data is here": "Dữ liệu nhà thờ của bạn ở đây",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Tên, địa chỉ và chi tiết liên hệ của nhà thờ của bạn được in trên báo cáo, sao kê quyên góp và email."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Tên, địa chỉ và chi tiết liên hệ của nhà thờ của bạn được in trên báo cáo, sao kê quyên góp và email.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Bạn chuyển từ ChurchInfo 1.2.14 trở lên?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Các tòa nhà và phòng mà hội thánh của bạn sử dụng, thêm một lần và chọn cho các sự kiện.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Bạn đã khám phá dữ liệu mẫu. Khi sẵn sàng dùng ChurchCRM cho hội thánh của bạn, hãy đặt lại cơ sở dữ liệu để xóa dữ liệu đó, sau đó thêm thành viên hoặc khôi phục bản sao lưu.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Bạn đã khám phá dữ liệu mẫu. Quản trị viên của bạn có thể xóa dữ liệu đó khi hội thánh sẵn sàng bắt đầu."
 }

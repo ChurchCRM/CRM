@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "ወደ አዲሱ ChurchCRMዎ እንኳን በደህና መጡ። መጀመሪያ ምን ማድረግ ይፈልጋሉ?",
   "Work through the steps below. You can change anything later.": "ከታች ያሉትን እርምጃዎች ይሂዱ። በኋላ ማንኛውንም ነገር መለወጥ ይችላሉ።",
   "Your church data is here": "የቤተክርስቲያንዎ ውሂብ እዚህ አለ",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "የቤተክርስቲያንዎ ስም፣ አድራሻ እና የእውቂያ ዝርዝሮች በሪፖርቶች፣ የልገሳ መግለጫዎች እና ኢሜይሎች ላይ ይታተማሉ።"
+  "Your church name, address and contact details print on reports, giving statements and emails.": "የቤተክርስቲያንዎ ስም፣ አድራሻ እና የእውቂያ ዝርዝሮች በሪፖርቶች፣ የልገሳ መግለጫዎች እና ኢሜይሎች ላይ ይታተማሉ።",
+  "Coming from ChurchInfo 1.2.14 or newer?": "ከChurchInfo 1.2.14 ወይም ከዚያ በኋላ ካለው ስሪት ነው የሚመጡት?",
+  "The buildings and rooms your church uses, added once and picked for events.": "ቤተ ክርስቲያንዎ የሚጠቀምባቸው ሕንፃዎችና ክፍሎች፣ አንድ ጊዜ ተጨምረው ለዝግጅቶች የሚመረጡ።",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "የናሙና ውሂብን እየቃኙ ነበር። ChurchCRMን ለቤተ ክርስቲያንዎ ለመጠቀም ሲዘጋጁ፣ ለማጽዳት የውሂብ ጎታውን ዳግም ያስጀምሩ፣ ከዚያ ሰዎችዎን ያክሉ ወይም ምትኬን ወደነበረበት ይመልሱ።",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "የናሙና ውሂብን እየቃኙ ነበር። ቤተ ክርስቲያንዎ ለመጀመር ሲዘጋጅ አስተዳዳሪዎ ሊያጸዳው ይችላል።"
 }

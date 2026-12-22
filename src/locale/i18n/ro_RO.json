@@ -8161,5 +8161,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Bine ai venit în noul tău ChurchCRM. Ce ai vrea să faci mai întâi?",
   "Work through the steps below. You can change anything later.": "Urmează pașii de mai jos. Poți schimba orice mai târziu.",
   "Your church data is here": "Datele bisericii tale sunt aici",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Numele, adresa și datele de contact ale bisericii tale se tipăresc pe rapoarte, extrase de donații și emailuri."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Numele, adresa și datele de contact ale bisericii tale se tipăresc pe rapoarte, extrase de donații și emailuri.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Veniți de la ChurchInfo 1.2.14 sau mai nou?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Clădirile și sălile pe care le folosește biserica dvs., adăugate o singură dată și alese pentru evenimente.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Ați explorat date de exemplu. Când sunteți gata să folosiți ChurchCRM pentru biserica dvs., resetați baza de date pentru a le șterge, apoi adăugați-vă oamenii sau restaurați o copie de rezervă.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Ați explorat date de exemplu. Administratorul dvs. le poate șterge când biserica dvs. este gata să înceapă."
 }

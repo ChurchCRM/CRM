@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Maligayang pagdating sa iyong bagong ChurchCRM. Ano ang gusto mong gawin muna?",
   "Work through the steps below. You can change anything later.": "Gawin ang mga hakbang sa ibaba. Maaari mong baguhin ang anumang bagay sa ibang pagkakataon.",
   "Your church data is here": "Narito ang data ng iyong simbahan",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Nai-print ang pangalan, address at mga detalye ng contact ng iyong simbahan sa mga ulat, mga statement ng pagbibigay at mga email."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Nai-print ang pangalan, address at mga detalye ng contact ng iyong simbahan sa mga ulat, mga statement ng pagbibigay at mga email.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Galing ka ba sa ChurchInfo 1.2.14 o mas bago?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Ang mga gusali at silid na ginagamit ng iyong simbahan, idinaragdag nang isang beses at pinipili para sa mga kaganapan.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Sinusubukan mo ang sample na data. Kapag handa ka nang gamitin ang ChurchCRM para sa iyong simbahan, i-reset ang database para burahin ito, pagkatapos ay idagdag ang iyong mga tao o i-restore ang isang backup.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Sinusubukan mo ang sample na data. Maaari itong burahin ng iyong administrator kapag handa nang magsimula ang iyong simbahan."
 }

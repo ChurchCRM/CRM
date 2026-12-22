@@ -8071,5 +8071,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "新しいChurchCRMへようこそ。まず何をしたいですか？",
   "Work through the steps below. You can change anything later.": "以下の手順を進めてください。後で何でも変更できます。",
   "Your church data is here": "教会のデータはここにあります",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "教会の名前、住所、連絡先は、レポート、献金明細、メールに印刷されます。"
+  "Your church name, address and contact details print on reports, giving statements and emails.": "教会の名前、住所、連絡先は、レポート、献金明細、メールに印刷されます。",
+  "Coming from ChurchInfo 1.2.14 or newer?": "ChurchInfo 1.2.14 以降から移行しますか？",
+  "The buildings and rooms your church uses, added once and picked for events.": "教会で使用する建物と部屋。一度追加すれば、イベントで選択できます。",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "サンプルデータを試しています。教会で ChurchCRM を使い始める準備ができたら、データベースをリセットしてデータを消去し、メンバーを追加するかバックアップを復元してください。",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "サンプルデータを試しています。教会の準備が整ったら、管理者がデータを消去できます。"
 }

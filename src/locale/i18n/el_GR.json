@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Καλώς ήρθατε στο νέο σας ChurchCRM. Τι θα θέλατε να κάνετε πρώτα;",
   "Work through the steps below. You can change anything later.": "Ακολουθήστε τα βήματα παρακάτω. Μπορείτε να αλλάξετε τα πάντα αργότερα.",
   "Your church data is here": "Τα δεδομένα της εκκλησίας σας είναι εδώ",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Το όνομα, η διεύθυνση και τα στοιχεία επικοινωνίας της εκκλησίας σας εκτυπώνονται σε αναφορές, καταστάσεις δωρεών και email."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Το όνομα, η διεύθυνση και τα στοιχεία επικοινωνίας της εκκλησίας σας εκτυπώνονται σε αναφορές, καταστάσεις δωρεών και email.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Έρχεστε από το ChurchInfo 1.2.14 ή νεότερο;",
+  "The buildings and rooms your church uses, added once and picked for events.": "Τα κτίρια και οι αίθουσες που χρησιμοποιεί η εκκλησία σας, προστίθενται μία φορά και επιλέγονται για εκδηλώσεις.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Εξερευνούσατε δείγματα δεδομένων. Όταν είστε έτοιμοι να χρησιμοποιήσετε το ChurchCRM για την εκκλησία σας, επαναφέρετε τη βάση δεδομένων για να τα διαγράψετε και, στη συνέχεια, προσθέστε τα άτομά σας ή επαναφέρετε ένα αντίγραφο ασφαλείας.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Εξερευνούσατε δείγματα δεδομένων. Ο διαχειριστής σας μπορεί να τα διαγράψει όταν η εκκλησία σας είναι έτοιμη να ξεκινήσει."
 }

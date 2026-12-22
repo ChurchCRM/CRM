@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Mirë se vini në ChurchCRM tuaj të ri. Çfarë dëshironi të bëni së pari?",
   "Work through the steps below. You can change anything later.": "Punoni me hapat më poshtë. Mund të ndryshoni çdo gjë më vonë.",
   "Your church data is here": "Të dhënat e kishës suaj janë këtu",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Emri, adresa dhe detajet e kontaktit të kishës suaj printohen në raporte, pasqyra dhurimesh dhe email-e."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Emri, adresa dhe detajet e kontaktit të kishës suaj printohen në raporte, pasqyra dhurimesh dhe email-e.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Po vini nga ChurchInfo 1.2.14 ose më i ri?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Ndërtesat dhe sallat që përdor kisha juaj, të shtuara një herë dhe të zgjedhura për ngjarjet.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Keni eksploruar të dhëna shembull. Kur të jeni gati të përdorni ChurchCRM për kishën tuaj, rivendosni bazën e të dhënave për t’i fshirë, pastaj shtoni njerëzit tuaj ose riktheni një kopje rezervë.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Keni eksploruar të dhëna shembull. Administratori juaj mund t’i fshijë kur kisha juaj të jetë gati të fillojë."
 }

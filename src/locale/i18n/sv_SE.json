@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Välkommen till ditt nya ChurchCRM. Vad vill du göra först?",
   "Work through the steps below. You can change anything later.": "Gå igenom stegen nedan. Du kan ändra allt senare.",
   "Your church data is here": "Din kyrkas data finns här",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "Din kyrkas namn, adress och kontaktuppgifter skrivs ut på rapporter, gåvobesked och e-post."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "Din kyrkas namn, adress och kontaktuppgifter skrivs ut på rapporter, gåvobesked och e-post.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Kommer du från ChurchInfo 1.2.14 eller senare?",
+  "The buildings and rooms your church uses, added once and picked for events.": "Byggnaderna och rummen som din församling använder, tillagda en gång och valda för evenemang.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "Du har utforskat exempeldata. När du är redo att använda ChurchCRM för din församling återställer du databasen för att rensa dem och lägger sedan till dina personer eller återställer en säkerhetskopia.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "Du har utforskat exempeldata. Din administratör kan rensa dem när din församling är redo att börja."
 }

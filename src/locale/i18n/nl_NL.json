@@ -8116,5 +8116,9 @@
   "Welcome to your new ChurchCRM. What would you like to do first?": "Welkom bij uw nieuwe ChurchCRM. Wat wilt u als eerste doen?",
   "Work through the steps below. You can change anything later.": "Werk de stappen hieronder door. U kunt later alles wijzigen.",
   "Your church data is here": "De gegevens van uw kerk staan hier",
-  "Your church name, address and contact details print on reports, giving statements and emails.": "De naam, het adres en de contactgegevens van uw kerk worden afgedrukt op rapporten, giftoverzichten en e-mails."
+  "Your church name, address and contact details print on reports, giving statements and emails.": "De naam, het adres en de contactgegevens van uw kerk worden afgedrukt op rapporten, giftoverzichten en e-mails.",
+  "Coming from ChurchInfo 1.2.14 or newer?": "Komt u van ChurchInfo 1.2.14 of nieuwer?",
+  "The buildings and rooms your church uses, added once and picked for events.": "De gebouwen en zalen die uw kerk gebruikt, eenmaal toegevoegd en gekozen voor evenementen.",
+  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": "U hebt voorbeeldgegevens verkend. Wanneer u klaar bent om ChurchCRM voor uw kerk te gebruiken, reset u de database om ze te wissen en voegt u daarna uw mensen toe of zet u een back-up terug.",
+  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": "U hebt voorbeeldgegevens verkend. Uw beheerder kan ze wissen wanneer uw kerk klaar is om te beginnen."
 }
