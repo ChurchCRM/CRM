@@ -10,7 +10,8 @@ const CASEY = `Casey${suffix}`;
 const HOME_PHONE = "(555) 010-5500";
 const OWN_DETAILS = { address: true, homePhone: true, cellPhone: true, workPhone: true, email: true, workEmail: true, birthday: true };
 const EVERYTHING_SHOWN = { familyAddress: true, familyHomePhone: true, ...OWN_DETAILS, wedding: true };
-const listing = (listed, show, summary) => ({ listed, show, summary });
+// Staff made every choice here, so none carries the warning that the person took themselves out.
+const listing = (listed, show, summary) => ({ listed, show, summary, selfOptOutDate: "", selfOptOutDateText: "" });
 const withoutValues = (directory) => Cypress._.omit(directory, "values");
 
 describe("POST /api/person/{id}/directory", () => {

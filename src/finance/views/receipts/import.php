@@ -12,12 +12,15 @@ use ChurchCRM\Utils\InputUtils;
  * @var int $familyId
  * @var int $year
  * @var \ChurchCRM\model\ChurchCRM\Pledge[] $payments the family's payments in the year, once both are chosen
+ * @var array $input the answers sent, when the form comes back with an error
  */
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $base = SystemURLs::getRootPath() . '/finance/receipts/import';
 $thisYear = (int) DateTimeUtils::getToday()->format('Y');
 require __DIR__ . '/_flash.php';
+$answer = static fn (string $key): string => is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
+$chosen = array_map('intval', array_filter((array) ($input['payments'] ?? []), 'is_scalar'));
 ?>
 
 <div class="card mb-3">
@@ -51,37 +54,37 @@ require __DIR__ . '/_flash.php';
         <div class="row g-3">
             <div class="col-12 col-md-6">
                 <label class="form-label" for="importSerial"><?= gettext('Receipt No.') ?></label>
-                <input class="form-control" id="importSerial" name="serial" maxlength="40" required>
+                <input class="form-control" id="importSerial" name="serial" value="<?= InputUtils::escapeAttribute($answer('serial')) ?>" maxlength="40" required>
             </div>
             <div class="col-12 col-md-6">
                 <label class="form-label" for="importIssueDate"><?= gettext('Issue Date') ?></label>
-                <input class="form-control" type="date" id="importIssueDate" name="issueDate" min="<?= $year ?>-01-01" max="<?= DateTimeUtils::getTodayDate() ?>" required>
+                <input class="form-control" type="date" id="importIssueDate" name="issueDate" value="<?= InputUtils::escapeAttribute($answer('issueDate')) ?>" min="<?= $year ?>-01-01" max="<?= DateTimeUtils::getTodayDate() ?>" required>
             </div>
             <div class="col-12">
                 <label class="form-label" for="importDonor"><?= gettext('Donor Name as Printed') ?></label>
-                <input class="form-control" id="importDonor" name="donorName" maxlength="300" required>
+                <input class="form-control" id="importDonor" name="donorName" value="<?= InputUtils::escapeAttribute($answer('donorName')) ?>" maxlength="300" required>
             </div>
             <div class="col-12 col-md-6">
                 <label class="form-label" for="importKind"><?= gettext('Kind') ?></label>
                 <select class="form-select" id="importKind" name="kind" required>
-                    <option value="annual"><?= gettext('Annual') ?></option>
-                    <option value="individual"><?= gettext('Individual gifts') ?></option>
+                    <option value="annual" <?= $answer('kind') === 'annual' ? 'selected' : '' ?>><?= gettext('Annual') ?></option>
+                    <option value="individual" <?= $answer('kind') === 'individual' ? 'selected' : '' ?>><?= gettext('Individual gifts') ?></option>
                 </select>
             </div>
             <div class="col-12 col-md-6">
                 <label class="form-label" for="importState"><?= gettext('State') ?></label>
                 <select class="form-select" id="importState" name="state" required>
-                    <option value="active"><?= gettext('Issued and still valid') ?></option>
-                    <option value="cancelled"><?= gettext('Cancelled') ?></option>
+                    <option value="active" <?= $answer('state') === 'active' ? 'selected' : '' ?>><?= gettext('Issued and still valid') ?></option>
+                    <option value="cancelled" <?= $answer('state') === 'cancelled' ? 'selected' : '' ?>><?= gettext('Cancelled') ?></option>
                 </select>
             </div>
             <div class="col-12">
                 <label class="form-label" for="importCancelReason"><?= gettext('Cancellation Reason (cancelled receipts only)') ?></label>
-                <input class="form-control" id="importCancelReason" name="cancelReason" maxlength="400">
+                <input class="form-control" id="importCancelReason" name="cancelReason" value="<?= InputUtils::escapeAttribute($answer('cancelReason')) ?>" maxlength="400">
             </div>
             <div class="col-12">
                 <label class="form-label" for="importEvidence"><?= gettext('Evidence') ?></label>
-                <textarea class="form-control" id="importEvidence" name="evidence" maxlength="1000" rows="2" required></textarea>
+                <textarea class="form-control" id="importEvidence" name="evidence" maxlength="1000" rows="2" required><?= InputUtils::escapeHTML($answer('evidence')) ?></textarea>
                 <div class="form-text"><?= gettext('Who issued the receipt, and where the original record is kept.') ?></div>
             </div>
             <div class="col-12">
@@ -100,7 +103,7 @@ require __DIR__ . '/_flash.php';
                     <?php if ($payments === []) : ?><tr><td colspan="4" class="text-secondary"><?= gettext('No payments for this family in this year.') ?></td></tr><?php endif; ?>
                     <?php foreach ($payments as $payment) : ?>
                     <tr>
-                        <td><input class="form-check-input" type="checkbox" name="payments[]" value="<?= (int) $payment->getId() ?>" aria-label="<?= InputUtils::escapeAttribute(gettext('Covered by this receipt')) ?>"></td>
+                        <td><input class="form-check-input" type="checkbox" name="payments[]" value="<?= (int) $payment->getId() ?>" <?= in_array((int) $payment->getId(), $chosen, true) ? 'checked' : '' ?> aria-label="<?= InputUtils::escapeAttribute(gettext('Covered by this receipt')) ?>"></td>
                         <td><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($payment->getDate('Y-m-d'))) ?></td>
                         <td><?= InputUtils::escapeHTML($payment->getDonationFund()?->getName() ?? gettext('Undesignated')) ?></td>
                         <td class="text-end"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::formatCents(GivingStatementService::cents($payment->getAmount()))) ?></td>
@@ -110,7 +113,7 @@ require __DIR__ . '/_flash.php';
             </table>
         </div>
         <div class="card-footer">
-            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="giftsOutsideLedger" value="1" id="importOutsideLedger"><span class="form-check-label"><?= gettext('This receipt covered gifts that are not recorded in ChurchCRM.') ?></span></label>
+            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="giftsOutsideLedger" value="1" id="importOutsideLedger" <?= $answer('giftsOutsideLedger') === '1' ? 'checked' : '' ?>><span class="form-check-label"><?= gettext('This receipt covered gifts that are not recorded in ChurchCRM.') ?></span></label>
         </div>
     </div>
     <button class="btn btn-primary" type="submit" id="importSubmit"><?= gettext('Add to Register') ?></button>
