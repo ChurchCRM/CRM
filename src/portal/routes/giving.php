@@ -147,7 +147,8 @@ $group->get('/giving/statement', function (Request $request, Response $response)
         if (!$portalGivingTabs($actor)) {
             return $response->withStatus(303)->withHeader('Location', SystemURLs::getRootPath() . '/portal/giving');
         }
-        $own = (new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)))->statement($year);
+        // A head of household under 18 holds the household grant but is not a household adult.
+        $own = (new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)))->statement($year, creditedOnly: true);
         if ($own !== null) {
             return $portalOwnStatement($response, $own, $year);
         }
