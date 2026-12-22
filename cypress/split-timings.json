@@ -1245,6 +1245,10 @@
       "duration": 13000
     },
     {
+      "spec": "cypress/e2e/ui-admin/admin.person-custom-fields.spec.js",
+      "duration": 40000
+    },
+    {
       "spec": "cypress/e2e/ui-admin/admin.person-merge.spec.js",
       "duration": 9000
     },
@@ -1255,6 +1259,10 @@
     {
       "spec": "cypress/e2e/ui-admin/admin.portal-staff.spec.js",
       "duration": 17000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.portal.e2e-theme.spec.js",
+      "duration": 23000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.property-add-many.spec.js",
@@ -1305,8 +1313,20 @@
       "duration": 8000
     },
     {
+      "spec": "cypress/e2e/ui-admin/admin.system-update-notice.spec.js",
+      "duration": 21000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.system-upgrade.spec.js",
+      "duration": 50000
+    },
+    {
       "spec": "cypress/e2e/ui-admin/admin.timer-jobs-staleness.spec.js",
       "duration": 7000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.upgrade-wizard-whats-new.spec.js",
+      "duration": 45000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.user-detail.spec.js",
@@ -1453,32 +1473,12 @@
       "duration": 17000
     },
     {
-      "spec": "cypress/e2e/ui-admin/person-custom-fields.spec.js",
-      "duration": 40000
-    },
-    {
       "spec": "cypress/e2e/ui-admin/portal.e2e-staff.spec.js",
       "duration": 13000
     },
     {
-      "spec": "cypress/e2e/ui-admin/portal.e2e-theme.spec.js",
-      "duration": 23000
-    },
-    {
       "spec": "cypress/e2e/ui-admin/repeat-event-editor.spec.js",
       "duration": 13000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/system-update-notice.spec.js",
-      "duration": 21000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/system-upgrade.spec.js",
-      "duration": 50000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/upgrade-wizard-whats-new.spec.js",
-      "duration": 45000
     },
     {
       "spec": "cypress/e2e/ui/avatar-click.spec.js",
