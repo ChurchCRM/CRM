@@ -3,15 +3,9 @@
     "one": "",
     "other": ""
   },
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "",
+  "Finance changes recorded by the duplicate": "",
   "Only Below Threshold": "",
-  "Wedding date": "",
-  "address": "",
-  "birthday": "",
-  "cell phone": "",
-  "email": "",
-  "family home phone": "",
-  "home phone": "",
-  "wedding date": "",
-  "work email": "",
-  "work phone": ""
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "",
+  "Transfer reference must be 255 characters or fewer.": ""
 }
