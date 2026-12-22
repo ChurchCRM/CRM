@@ -64,6 +64,7 @@ services:
       - .env
     environment:
       - CHURCHCRM_PLUGIN_FIXTURES=/home/ChurchCRM/cypress/fixtures/plugin-registry
+      - CHURCHCRM_CENTRAL_SERVICES_FIXTURES=/home/ChurchCRM/cypress/fixtures/central-services
       - CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
     depends_on:
       database-root:
@@ -99,6 +100,7 @@ services:
       - .env
     environment:
       - CHURCHCRM_PLUGIN_FIXTURES=/home/ChurchCRM/cypress/fixtures/plugin-registry
+      - CHURCHCRM_CENTRAL_SERVICES_FIXTURES=/home/ChurchCRM/cypress/fixtures/central-services
       - CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
       - CHURCHCRM_SUBDIR=churchcrm
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-changeme}
