@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
 use ChurchCRM\Slim\Middleware\VersionMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -32,4 +33,5 @@ require __DIR__ . '/routes/calendar.php';
 require __DIR__ . '/routes/system.php';
 
 // Run app
+RouteCache::configure($app);
 $app->run();

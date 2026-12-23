@@ -269,7 +269,7 @@ PHP changes are bind-mounted and normally require only a browser refresh. After 
 
 ### Debugging PHP
 
-The dev stack runs Xdebug in debug mode on port 9003. In VS Code, install the PHP Debug extension and start **Listen for Xdebug (dev container)** from `.vscode/launch.json`, then load the page. Breakpoints in `src/` map to `/var/www/html` in the container.
+Xdebug is installed in the dev image but off by default. To step-debug, set `XDEBUG_MODE="debug"` in `docker/.env`, restart the dev stack, and in VS Code install the PHP Debug extension and start **Listen for Xdebug (dev container)** from `.vscode/launch.json`, then load the page. Breakpoints in `src/` map to `/var/www/html` in the container.
 
 ### Focused tests
 

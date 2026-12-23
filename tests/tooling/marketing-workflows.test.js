@@ -57,26 +57,33 @@ describe('marketing-capture-assets.yml', () => {
         assert.match(workflow.merge, /^ {4}needs: \[capture_en, capture\]$/m);
     });
 
-    it('publishes only on master, after the merge', () => {
+    it('publishes only on a release tag, after the merge', () => {
         assert.match(workflow.publish, /^ {4}needs: merge$/m);
-        assert.match(workflow.publish, /^ {4}if: github\.ref == 'refs\/heads\/master'$/m);
+        assert.match(workflow.publish, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/'\)$/m);
     });
 });
 
-describe('release-publish.yml marketing capture', () => {
-    const job = jobs('.github/workflows/release-publish.yml').marketing_capture;
-    const script = shellLines(job, 10).join('\n');
+describe('draft-to-published release lifecycle', () => {
+    const release = read('.github/workflows/release-publish.yml');
+    const capture = read('.github/workflows/marketing-capture-assets.yml');
 
-    it('dispatches marketing-capture-assets.yml on master', () => {
-        assert.match(script, /gh workflow run marketing-capture-assets\.yml --ref master/);
-        assert.equal(script.includes('${{'), false);
-        assert.match(job, /TARGET_COMMIT: \$\{\{ needs\.publish\.outputs\.target_commit \}\}/);
+    it('creates a draft without starting a capture', () => {
+        assert.match(release, /gh release create[\s\S]*?--draft/);
+        assert.doesNotMatch(release, /marketing-capture-assets\.yml|marketing_capture:/);
+        assert.match(jobs('.github/workflows/release-publish.yml').start_next, /^ {4}needs: publish$/m);
     });
 
-    it('reports a failed dispatch and leaves the release workflow green', () => {
-        assert.match(job, /^ {4}continue-on-error: true$/m);
-        assert.match(script, /::warning::Could not start marketing-capture-assets\.yml on master/);
-        assert.match(script, /exit 1/);
+    it('starts one independent capture on publication and supports manual retries', () => {
+        assert.match(capture, /^on:\n  release:\n    types: \[published\]\n  workflow_dispatch:\n\npermissions:/m);
+    });
+
+    it('checks out the triggering release commit throughout the capture', () => {
+        const workflow = jobs('.github/workflows/marketing-capture-assets.yml');
+        for (const job of [workflow.capture_en, workflow.capture, workflow.merge]) {
+            assert.match(job, /uses: actions\/checkout@/);
+            assert.doesNotMatch(job, /^\s+ref:/m);
+        }
+        assert.match(capture, /group: marketing-capture-assets-\$\{\{ github\.ref \}\}/);
     });
 });
 

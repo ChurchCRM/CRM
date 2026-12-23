@@ -1,0 +1,78 @@
+{% extends "layout.html.twig" %}
+
+{#
+  Profile → Church directory: whether the member is listed in the printed directory
+  and the Member Portal directory. Saved by webpack/portal/portal-directory-listing.ts
+  through POST /api/portal/me/directory.
+
+  Variables: `directory` (listed, show, values), `familyId`. The save sends only what the member
+  changed, and answers with a toast. One checkbox per detail that holds a
+  value; a detail with no value keeps its stored setting.
+#}
+
+{% block content %}
+<div class="portal-profile-edit">
+
+    <section class="portal-card">
+        <h1 class="portal-page-title">{{ gettext('Church directory') }}</h1>
+        <p class="portal-card-text">
+            {{ gettext('The church prints a directory of its members, and members can look each other up in the Member Portal. You choose whether you are in them.') }}
+        </p>
+    </section>
+
+    <form class="portal-card portal-form" id="portal-directory-form" method="post"
+          action="{{ url('/api/portal/me/directory') }}" data-family-id="{{ familyId }}" novalidate>
+        {{ csrf_field() }}
+
+        <h2 class="portal-card-title">
+            <i class="fa-solid fa-address-book" aria-hidden="true"></i>
+            <span>{{ gettext('Your listing') }}</span>
+        </h2>
+
+        <div class="portal-field">
+            <label class="portal-choice" for="portal-directory-listed">
+                <input type="checkbox" name="listed" id="portal-directory-listed"{% if directory.listed %} checked{% endif %}>
+                <span>{{ gettext('List me in the church directory (printed and in the Member Portal)') }}</span>
+            </label>
+            <p class="portal-field-hint" id="portal-directory-hint">{{ gettext('When you are not listed, your name, photo and contact details are left out of both directories. The church office still has them.') }}</p>
+        </div>
+
+        {% set labels = {
+            familyAddress: gettext("My Family's Addresses"),
+            familyHomePhone: gettext("My Family's Home Phone"),
+            address: gettext('My Address'),
+            homePhone: gettext('Home Phone'),
+            cellPhone: gettext('Cell'),
+            workPhone: gettext('Work Phone'),
+            email: gettext('Email'),
+            workEmail: gettext('Work Email'),
+            birthday: gettext('Birthday'),
+            wedding: gettext('Wedding date')
+        } %}
+        <fieldset class="portal-field portal-fieldset" id="portal-directory-fields">
+            <legend class="portal-field-label">{{ gettext('Show in the directory') }}</legend>
+            {% for field, value in directory.values %}
+            <label class="portal-choice" for="portal-directory-show-{{ field }}">
+                <input type="checkbox" name="show-{{ field }}" id="portal-directory-show-{{ field }}"{% if directory.show[field] %} checked{% endif %}{% if not directory.listed %} disabled{% endif %}>
+                <span>{{ labels[field] }}: <span class="portal-choice-value">{{ value }}</span></span>
+            </label>
+            {% else %}
+            <p class="portal-field-hint" id="portal-directory-no-details">{{ gettext('You have no contact details or dates to show or hide.') }}</p>
+            {% endfor %}
+            {% if directory.values.wedding is defined %}
+            <p class="portal-field-hint" id="portal-directory-wedding-hint">{{ gettext('Either spouse disabling the Wedding date hides it.') }}</p>
+            {% endif %}
+        </fieldset>
+
+        <div class="portal-form-actions">
+            <button class="portal-button" type="submit" id="portal-directory-save">{{ gettext('Save') }}</button>
+            <a class="portal-button portal-button-quiet" href="{{ url('/portal/profile') }}">{{ gettext('Back to your profile') }}</a>
+        </div>
+    </form>
+
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{{ asset('/skin/v2/portal-directory-listing.min.js') }}"></script>
+{% endblock %}

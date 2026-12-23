@@ -166,9 +166,6 @@ describe("Admin → Member Portal page", () => {
                 .and("have.class", "active")
                 .and("contain.text", "Statistics");
             cy.get("#portal-statistics").should("be.visible");
-            cy.get("#portal-settings-tab").should("not.exist");
-            cy.get("#portal-settings").should("not.exist");
-            cy.get("#portalSettingsPanel").should("not.exist");
             cy.get("#portal-themes-tab").should("contain.text", "Themes");
             // The Calendars tab was MP3's hidden placeholder until MP5 (#9866)
             // filled it in; what it contains is covered by

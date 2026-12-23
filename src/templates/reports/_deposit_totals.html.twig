@@ -8,6 +8,7 @@
 <table class="sum">
   <tr><td>{{ gettext('Checks') }} ({{ checks_count }})</td><td class="amount">{{ checks_total }}</td></tr>
   <tr><td>{{ gettext('Cash') }}</td><td class="amount">{{ cash_total }}</td></tr>
+  {% if transfer_total|default('') %}<tr><td>{{ gettext('Bank Transfer') }}</td><td class="amount">{{ transfer_total }}</td></tr>{% endif %}
   {% if other_total %}<tr><td>{{ gettext('Other') }}</td><td class="amount">{{ other_total }}</td></tr>{% endif %}
   <tr class="total"><td>{{ gettext('Total') }}</td><td class="amount">{{ total }}</td></tr>
 </table>

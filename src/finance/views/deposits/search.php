@@ -283,7 +283,7 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
                 $tellerName   = InputUtils::escapeHTML($deposit['tellerName'] ?? '');
                 $editUrl      = InputUtils::escapeAttribute($sRootPath . '/finance/deposit/' . $depositId);
                 $addPayUrl    = InputUtils::escapeAttribute(
-                    $sRootPath . '/finance/pledge/new?type=Payment&depositId=' . $depositId
+                    $sRootPath . '/finance/payment/new?depositId=' . $depositId
                     . '&linkBack=' . urlencode('/finance/deposit/search')
                 );
               ?>

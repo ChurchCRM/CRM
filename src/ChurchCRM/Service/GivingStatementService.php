@@ -1167,6 +1167,9 @@ class GivingStatementService
             if (in_array($payment->getMethod(), ['CREDITCARD', 'BANKDRAFT'], true) && !self::depositClosed($payment)) {
                 $problems[] = gettext('A credit card or bank draft payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.');
             }
+            if ($payment->getMethod() === 'TRANSFER' && !self::depositClosed($payment)) {
+                $problems[] = gettext('A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.');
+            }
             $paidOn = $payment->getDate('Y-m-d');
             if (!is_string($paidOn)) {
                 $problems[] = gettext('A payment has no date.');
@@ -1178,7 +1181,7 @@ class GivingStatementService
     }
 
     /**
-     * Card and bank-draft gifts count as cleared once their deposit is closed.
+     * Electronic gifts count as cleared once their deposit is closed.
      */
     private static function depositClosed(Pledge $payment): bool
     {

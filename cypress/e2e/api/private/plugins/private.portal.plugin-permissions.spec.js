@@ -188,6 +188,7 @@ describe("Member Portal plugin API (portal capabilities, rules, pages and nav)",
         cy.then(() => cy.makePrivateAdminAPICall("POST", `${PLUGIN_URL}/enable`));
         status(NOTICES).should("eq", 200);
         status(ROSTERS).should("eq", 200);
+        cy.request(`/api/portal/plugins/${ID}/groups`).its("body.groupIds").should("deep.equal", [MEMBER_GROUP.id]);
     });
 
     it("deletes the plugin's given grants on uninstall, and no others", () => {
