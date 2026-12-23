@@ -420,14 +420,13 @@
     "scripts": [
       "/mysql/upgrade/7.9.2-family-relationships.sql",
       "/mysql/upgrade/7.9.2-bank-transfer.sql",
-      "/mysql/upgrade/7.9.2-fundraiser-fields.sql",
-      "/mysql/upgrade/7.9.2-device-token-family.sql"
+      "/mysql/upgrade/7.9.2-fundraiser-fields.sql"
     ],
     "dbVersion": "7.9.2"
   },
   "current": {
     "versions": ["7.9.2"],
-    "scripts": [],
+    "scripts": ["/mysql/upgrade/7.9.3-device-token-family.sql"],
     "dbVersion": "7.9.3"
   }
 }
