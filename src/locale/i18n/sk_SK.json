@@ -8027,7 +8027,6 @@
   "Add Properties": "Pridať vlastnosti",
   "Blank lines and names already on this list are skipped.": "Prázdne riadky a mená, ktoré už v tomto zozname sú, sa preskakujú.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Kanadské potvrdenky sa kontrolujú a vydávajú naraz pre toľko rodín, od 1 do 100. Znížte hodnotu, ak vydanie stránky na vašom serveri trvá príliš dlho.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "Hotovosť, šek, kreditná karta a bankové inkaso sa zaznamenávajú. Iné hodnoty, napríklad Online, nechávajú metódu prázdnu.",
   "Choose the decimal separator used in your export.": "Vyberte desatinný oddeľovač použitý vo vašom exporte.",
   "Decimal comma (1.234,56)": "Desatinná čiarka (1.234,56)",
   "Decimal point (1,234.56)": "Desatinná bodka (1,234.56)",
@@ -8233,9 +8232,23 @@
   "This person has no contact details or dates to show or hide.": "Táto osoba nemá žiadne kontaktné údaje ani dátumy na zobrazenie alebo skrytie.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Táto osoba už nie je v rodine, ktorú formulár zobrazoval. Načítajte stránku znova a vyberte znova.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "Rodina tejto osoby sa zmenila počas ukladania voľby. Načítajte stránku znova a vyberte znova.",
-  "family addresses": "adresy rodiny",
   "Directory (via the Member Portal): Listed; hides %s": "Adresár (cez členský portál): Uvedený; skrýva %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Adresár (cez členský portál): Neuvedený; skrýva %s",
   "Directory: Listed; hides %s": "Adresár: Uvedený; skrýva %s",
-  "Directory: Not listed; hides %s": "Adresár: Neuvedený; skrýva %s"
+  "Directory: Not listed; hides %s": "Adresár: Neuvedený; skrýva %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d osoba v tomto zozname patrí do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov.",
+    "few": "%d osoby v tomto zozname patria do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov.",
+    "many": "%d osôb v tomto zozname patrí do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov.",
+    "other": "%d osôb v tomto zozname patrí do neaktívnej rodiny. Skontrolujte pred pridaním do košíka alebo tlačou štítkov."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Platba bankovým prevodom je v zálohe, ktorá ešte nie je uzavretá. Zálohu uzavrite, hneď ako bude platba zúčtovaná.",
+  "Bank Transfer": "Bankový prevod",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Hotovosť, šek, kreditná karta, banková zmenka a bankový prevod sa zaznamenávajú. Iné hodnoty, napríklad Online, nechávajú metódu prázdnu.",
+  "Check Number / Transfer Reference": "Číslo šeku / Referencia prevodu",
+  "Finance changes recorded by the duplicate": "Finančné zmeny zaznamenané duplikátom",
+  "Only Below Threshold": "Len pod prahom",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Osoba, ktorá túto zmenu urobila, už neexistuje, takže nebola uložená. Prihláste sa znova.",
+  "Transfer Reference": "Referencia prevodu",
+  "Transfer reference must be 255 characters or fewer.": "Referencia prevodu smie mať najviac 255 znakov."
 }

@@ -7941,7 +7941,6 @@
   "Add Properties": "Aggiungi proprietà",
   "Blank lines and names already on this list are skipped.": "Le righe vuote e i nomi già presenti in questo elenco vengono saltati.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Le ricevute canadesi vengono esaminate ed emesse per questo numero di famiglie alla volta, da 1 a 100. Riduci il valore se l'emissione di una pagina richiede troppo tempo sul tuo server.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "Vengono registrati contanti, assegni, carte di credito e addebiti bancari. Altri valori, come Online, lasciano il metodo vuoto.",
   "Choose the decimal separator used in your export.": "Scegli il separatore decimale usato nella tua esportazione.",
   "Decimal comma (1.234,56)": "Virgola decimale (1.234,56)",
   "Decimal point (1,234.56)": "Punto decimale (1,234.56)",
@@ -8143,9 +8142,21 @@
   "This person has no contact details or dates to show or hide.": "Questa persona non ha recapiti né date da mostrare o nascondere.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Questa persona non è più nella famiglia che il modulo mostrava. Ricarica la pagina e scegli di nuovo.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "La famiglia di questa persona è cambiata mentre la scelta veniva salvata. Ricarica la pagina e scegli di nuovo.",
-  "family addresses": "indirizzi della famiglia",
   "Directory (via the Member Portal): Listed; hides %s": "Elenco (tramite il Portale dei membri): Incluso; nasconde %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Elenco (tramite il Portale dei membri): Non incluso; nasconde %s",
   "Directory: Listed; hides %s": "Elenco: Incluso; nasconde %s",
-  "Directory: Not listed; hides %s": "Elenco: Non incluso; nasconde %s"
+  "Directory: Not listed; hides %s": "Elenco: Non incluso; nasconde %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d persona in questo elenco appartiene a una famiglia inattiva. Controlla prima di aggiungere al carrello o stampare etichette.",
+    "other": "%d persone in questo elenco appartengono a una famiglia inattiva. Controlla prima di aggiungere al carrello o stampare etichette."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Un pagamento con bonifico bancario si trova in un deposito non ancora chiuso. Chiudi il deposito una volta che il pagamento è stato liquidato.",
+  "Bank Transfer": "Bonifico bancario",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Contanti, assegni, carte di credito, tratte bancarie e bonifici bancari vengono registrati. Altri valori, come Online, lasciano il metodo vuoto.",
+  "Check Number / Transfer Reference": "Numero assegno / Riferimento del bonifico",
+  "Finance changes recorded by the duplicate": "Modifiche finanziarie registrate dal duplicato",
+  "Only Below Threshold": "Solo sotto la soglia",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "La persona che ha apportato questa modifica non esiste più, quindi non è stata salvata. Accedi di nuovo.",
+  "Transfer Reference": "Riferimento del bonifico",
+  "Transfer reference must be 255 characters or fewer.": "Il riferimento del bonifico deve contenere al massimo 255 caratteri."
 }

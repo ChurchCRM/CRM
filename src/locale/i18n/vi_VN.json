@@ -7898,7 +7898,6 @@
   "Add Properties": "Thêm thuộc tính",
   "Blank lines and names already on this list are skipped.": "Các dòng trống và các tên đã có trong danh sách này sẽ bị bỏ qua.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Biên lai Canada được xem xét và cấp cho số gia đình như vậy mỗi lần, từ 1 đến 100. Giảm giá trị này nếu việc cấp một trang mất quá nhiều thời gian trên máy chủ của bạn.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "Tiền mặt, séc, thẻ tín dụng và hối phiếu ngân hàng được ghi lại. Các giá trị khác, chẳng hạn như Online, để trống phương thức.",
   "Choose the decimal separator used in your export.": "Chọn dấu phân cách thập phân được dùng trong bản xuất của bạn.",
   "Decimal comma (1.234,56)": "Dấu phẩy thập phân (1.234,56)",
   "Decimal point (1,234.56)": "Dấu chấm thập phân (1,234.56)",
@@ -8098,9 +8097,20 @@
   "This person has no contact details or dates to show or hide.": "Người này không có chi tiết liên hệ hoặc ngày nào để hiển thị hoặc ẩn.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Người này không còn trong gia đình mà biểu mẫu đã hiển thị. Tải lại trang và chọn lại.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "Gia đình của người này đã thay đổi trong khi lựa chọn đang được lưu. Tải lại trang và chọn lại.",
-  "family addresses": "địa chỉ gia đình",
   "Directory (via the Member Portal): Listed; hides %s": "Danh bạ (qua Cổng thành viên): Đã liệt kê; ẩn %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Danh bạ (qua Cổng thành viên): Chưa liệt kê; ẩn %s",
   "Directory: Listed; hides %s": "Danh bạ: Đã liệt kê; ẩn %s",
-  "Directory: Not listed; hides %s": "Danh bạ: Chưa liệt kê; ẩn %s"
+  "Directory: Not listed; hides %s": "Danh bạ: Chưa liệt kê; ẩn %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "%d người trong danh sách này thuộc về một gia đình không hoạt động. Hãy kiểm tra trước khi thêm vào giỏ hàng hoặc in nhãn."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Một khoản thanh toán chuyển khoản ngân hàng nằm trong một khoản tiền gửi chưa được đóng. Đóng khoản tiền gửi khi thanh toán đã được xử lý.",
+  "Bank Transfer": "Chuyển khoản ngân hàng",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Tiền mặt, séc, thẻ tín dụng, hối phiếu ngân hàng và chuyển khoản ngân hàng được ghi lại. Các giá trị khác, chẳng hạn như Online, sẽ để trống phương thức.",
+  "Check Number / Transfer Reference": "Số séc / Mã tham chiếu chuyển khoản",
+  "Finance changes recorded by the duplicate": "Thay đổi tài chính do bản sao ghi lại",
+  "Only Below Threshold": "Chỉ dưới ngưỡng",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Người thực hiện thay đổi này không còn tồn tại, vì vậy thay đổi chưa được lưu. Đăng nhập lại.",
+  "Transfer Reference": "Mã tham chiếu chuyển khoản",
+  "Transfer reference must be 255 characters or fewer.": "Mã tham chiếu chuyển khoản phải có 255 ký tự trở xuống."
 }

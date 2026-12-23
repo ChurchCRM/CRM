@@ -7984,7 +7984,6 @@
   "Add Properties": "Dodaj właściwości",
   "Blank lines and names already on this list are skipped.": "Puste wiersze i nazwy, które już znajdują się na tej liście, są pomijane.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Kanadyjskie pokwitowania są sprawdzane i wystawiane jednorazowo dla tylu rodzin, od 1 do 100. Zmniejsz tę wartość, jeśli wystawienie strony trwa zbyt długo na twoim serwerze.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "Gotówka, czek, karta kredytowa i polecenie zapłaty są zapisywane. Inne wartości, takie jak Online, pozostawiają metodę pustą.",
   "Choose the decimal separator used in your export.": "Wybierz separator dziesiętny używany w eksporcie.",
   "Decimal comma (1.234,56)": "Przecinek dziesiętny (1.234,56)",
   "Decimal point (1,234.56)": "Kropka dziesiętna (1,234.56)",
@@ -8188,9 +8187,22 @@
   "This person has no contact details or dates to show or hide.": "Ta osoba nie ma danych kontaktowych ani dat do pokazania lub ukrycia.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Ta osoba nie należy już do rodziny, którą pokazywał formularz. Odśwież stronę i wybierz ponownie.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "Rodzina tej osoby zmieniła się podczas zapisywania wyboru. Odśwież stronę i wybierz ponownie.",
-  "family addresses": "adresy rodziny",
   "Directory (via the Member Portal): Listed; hides %s": "Katalog (przez Portal Członków): Widoczny; ukrywa %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Katalog (przez Portal Członków): Niewidoczny; ukrywa %s",
   "Directory: Listed; hides %s": "Katalog: Widoczny; ukrywa %s",
-  "Directory: Not listed; hides %s": "Katalog: Niewidoczny; ukrywa %s"
+  "Directory: Not listed; hides %s": "Katalog: Niewidoczny; ukrywa %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d osoba na tej liście należy do nieaktywnej rodziny. Sprawdź przed dodaniem do koszyka lub drukowaniem etykiet.",
+    "few": "%d osoby na tej liście należą do nieaktywnej rodziny. Sprawdź przed dodaniem do koszyka lub drukowaniem etykiet.",
+    "other": "%d osób na tej liście należy do nieaktywnej rodziny. Sprawdź przed dodaniem do koszyka lub drukowaniem etykiet."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Płatność przelewem bankowym znajduje się w depozycie, który nie został jeszcze zamknięty. Zamknij depozyt, gdy płatność zostanie rozliczona.",
+  "Bank Transfer": "Przelew bankowy",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Gotówka, czek, karta kredytowa, trata bankowa i przelew bankowy są rejestrowane. Inne wartości, takie jak Online, pozostawiają metodę pustą.",
+  "Check Number / Transfer Reference": "Numer czeku / Numer referencyjny przelewu",
+  "Finance changes recorded by the duplicate": "Zmiany finansowe zarejestrowane przez duplikat",
+  "Only Below Threshold": "Tylko poniżej progu",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Osoba, która wprowadziła tę zmianę, już nie istnieje, więc zmiana nie została zapisana. Zaloguj się ponownie.",
+  "Transfer Reference": "Numer referencyjny przelewu",
+  "Transfer reference must be 255 characters or fewer.": "Numer referencyjny przelewu może mieć maksymalnie 255 znaków."
 }

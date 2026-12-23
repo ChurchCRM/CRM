@@ -289,7 +289,7 @@
       "duration": 2529
     },
     {
-      "spec": "cypress/e2e/api/private/admin/private.volunteer.rollout.spec.js",
+      "spec": "cypress/e2e/api/private/admin/private.volunteer.ministries-only.spec.js",
       "duration": 2550
     },
     {
@@ -1077,26 +1077,6 @@
       "duration": 10000
     },
     {
-      "spec": "cypress/e2e/ui-admin/admin.event-editor-title.spec.js",
-      "duration": 5000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.event-type-linked-group.spec.js",
-      "duration": 12000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.events.dashboard.spec.js",
-      "duration": 23000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.events.past-archiving.spec.js",
-      "duration": 23000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.export.spec.js",
-      "duration": 5000
-    },
-    {
       "spec": "cypress/e2e/ui-admin/admin.external-family-id.spec.js",
       "duration": 34000
     },
@@ -1105,16 +1085,8 @@
       "duration": 53000
     },
     {
-      "spec": "cypress/e2e/ui-admin/admin.family-conversion.spec.js",
-      "duration": 7000
-    },
-    {
       "spec": "cypress/e2e/ui-admin/admin.family-merge.spec.js",
       "duration": 14000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.family-view-sign-in-status.spec.js",
-      "duration": 13000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.feature-toggles.spec.js",
@@ -1139,10 +1111,6 @@
     {
       "spec": "cypress/e2e/ui-admin/admin.group-roster-import.spec.js",
       "duration": 20000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.group-xss.spec.js",
-      "duration": 8000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.import-batch-extra-deletions.spec.js",
@@ -1231,14 +1199,6 @@
     {
       "spec": "cypress/e2e/ui-admin/admin.people-grades.spec.js",
       "duration": 53000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.people-reports-labels.spec.js",
-      "duration": 8000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.people-reports.spec.js",
-      "duration": 18000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.people.spec.js",
@@ -1369,115 +1329,19 @@
       "duration": 20000
     },
     {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.anchored.spec.js",
-      "duration": 31000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.calendar-grants.spec.js",
-      "duration": 28000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.default-team.spec.js",
-      "duration": 18000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.event-ministry.spec.js",
-      "duration": 29000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.generate-guidance.spec.js",
-      "duration": 33000
-    },
-    {
       "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.horizon.spec.js",
       "duration": 38000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.menu.spec.js",
-      "duration": 29000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-events.spec.js",
-      "duration": 75000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-group.spec.js",
-      "duration": 21000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-lifecycle.spec.js",
-      "duration": 16000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-2.spec.js",
-      "duration": 48000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-3.spec.js",
-      "duration": 56000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-4.spec.js",
-      "duration": 41000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page.spec.js",
-      "duration": 79000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.occurrence.spec.js",
-      "duration": 64000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.rollout.spec.js",
-      "duration": 19000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.schedule-defaults.spec.js",
       "duration": 22000
     },
     {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.scopes.spec.js",
-      "duration": 30000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.staffing-labels.spec.js",
-      "duration": 30000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.staffing.spec.js",
-      "duration": 70000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.sticky-headings.spec.js",
-      "duration": 11000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.sunday-school.spec.js",
-      "duration": 28000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.team-class.spec.js",
+      "spec": "cypress/e2e/ui-admin/admin.volunteer.ministries-only.spec.js",
       "duration": 19000
     },
     {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.team-leader-view.spec.js",
-      "duration": 29000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/event-editor.spec.js",
-      "duration": 29000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/event-types.spec.js",
-      "duration": 17000
-    },
-    {
       "spec": "cypress/e2e/ui-admin/portal.e2e-staff.spec.js",
-      "duration": 13000
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/repeat-event-editor.spec.js",
       "duration": 13000
     },
     {
@@ -1581,8 +1445,32 @@
       "duration": 12000
     },
     {
+      "spec": "cypress/e2e/ui/events/event-editor-title.spec.js",
+      "duration": 5000
+    },
+    {
+      "spec": "cypress/e2e/ui/events/event-editor.spec.js",
+      "duration": 29000
+    },
+    {
       "spec": "cypress/e2e/ui/events/event-place.spec.js",
       "duration": 10000
+    },
+    {
+      "spec": "cypress/e2e/ui/events/event-type-linked-group.spec.js",
+      "duration": 12000
+    },
+    {
+      "spec": "cypress/e2e/ui/events/event-types.spec.js",
+      "duration": 17000
+    },
+    {
+      "spec": "cypress/e2e/ui/events/events.dashboard.spec.js",
+      "duration": 23000
+    },
+    {
+      "spec": "cypress/e2e/ui/events/events.past-archiving.spec.js",
+      "duration": 23000
     },
     {
       "spec": "cypress/e2e/ui/events/external.calendar.spec.js",
@@ -1603,6 +1491,10 @@
     {
       "spec": "cypress/e2e/ui/events/repeat-editor.monthly-weekday.spec.js",
       "duration": 9000
+    },
+    {
+      "spec": "cypress/e2e/ui/events/repeat-event-editor.spec.js",
+      "duration": 13000
     },
     {
       "spec": "cypress/e2e/ui/events/standard.calendar.spec.js",
@@ -1777,10 +1669,6 @@
       "duration": 14000
     },
     {
-      "spec": "cypress/e2e/ui/finance/finance.reports-index.spec.js",
-      "duration": 8000
-    },
-    {
       "spec": "cypress/e2e/ui/finance/finance.reports.spec.js",
       "duration": 14000
     },
@@ -1953,6 +1841,10 @@
       "duration": 19000
     },
     {
+      "spec": "cypress/e2e/ui/groups/group-xss.spec.js",
+      "duration": 8000
+    },
+    {
       "spec": "cypress/e2e/ui/groups/group.members-contact.spec.js",
       "duration": 15000
     },
@@ -2069,6 +1961,90 @@
       "duration": 21000
     },
     {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.anchored.spec.js",
+      "duration": 31000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.calendar-grants.spec.js",
+      "duration": 28000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.default-team.spec.js",
+      "duration": 18000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.event-ministry.spec.js",
+      "duration": 29000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.generate-guidance.spec.js",
+      "duration": 33000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.menu.spec.js",
+      "duration": 29000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.ministry-events.spec.js",
+      "duration": 75000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.ministry-group.spec.js",
+      "duration": 21000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.ministry-lifecycle.spec.js",
+      "duration": 16000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.ministry-page-2.spec.js",
+      "duration": 48000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.ministry-page-3.spec.js",
+      "duration": 56000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.ministry-page-4.spec.js",
+      "duration": 41000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.ministry-page.spec.js",
+      "duration": 79000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.occurrence.spec.js",
+      "duration": 64000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.scopes.spec.js",
+      "duration": 30000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.staffing-labels.spec.js",
+      "duration": 30000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.staffing.spec.js",
+      "duration": 70000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.sticky-headings.spec.js",
+      "duration": 11000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.sunday-school.spec.js",
+      "duration": 28000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.team-class.spec.js",
+      "duration": 19000
+    },
+    {
+      "spec": "cypress/e2e/ui/ministries/volunteer-v2.team-leader-view.spec.js",
+      "duration": 29000
+    },
+    {
       "spec": "cypress/e2e/ui/mobile/fab-overlays.spec.js",
       "duration": 7000
     },
@@ -2079,10 +2055,6 @@
     {
       "spec": "cypress/e2e/ui/navigation/install-path-requests.spec.js",
       "duration": 117000
-    },
-    {
-      "spec": "cypress/e2e/ui/navigation/page-load-health.spec.js",
-      "duration": 2001
     },
     {
       "spec": "cypress/e2e/ui/people/admin.delete-history-guard.spec.js",
@@ -2109,12 +2081,20 @@
       "duration": 6000
     },
     {
+      "spec": "cypress/e2e/ui/people/family-conversion.spec.js",
+      "duration": 7000
+    },
+    {
       "spec": "cypress/e2e/ui/people/family-email.spec.js",
       "duration": 10000
     },
     {
       "spec": "cypress/e2e/ui/people/family-status-cascade.spec.js",
       "duration": 30000
+    },
+    {
+      "spec": "cypress/e2e/ui/people/family-view-sign-in-status.spec.js",
+      "duration": 13000
     },
     {
       "spec": "cypress/e2e/ui/people/finance-disabled-core-flows.spec.js",
@@ -2335,10 +2315,6 @@
     {
       "spec": "cypress/e2e/ui/people/standard.person.search.spec.js",
       "duration": 12000
-    },
-    {
-      "spec": "cypress/e2e/ui/people/standard.person.tools.spec.js",
-      "duration": 8000
     },
     {
       "spec": "cypress/e2e/ui/people/standard.photo-gallery.spec.js",
@@ -2665,12 +2641,16 @@
       "duration": 14000
     },
     {
-      "spec": "cypress/e2e/ui/reports/pdf-report-iconv-issue.spec.js",
-      "duration": 7000
-    },
-    {
       "spec": "cypress/e2e/ui/reports/pdf-response.spec.js",
       "duration": 28000
+    },
+    {
+      "spec": "cypress/e2e/ui/reports/people-reports-labels.spec.js",
+      "duration": 8000
+    },
+    {
+      "spec": "cypress/e2e/ui/reports/people-reports.spec.js",
+      "duration": 18000
     },
     {
       "spec": "cypress/e2e/ui/reports/people-reports.staff-access.spec.js",
@@ -2687,10 +2667,6 @@
     {
       "spec": "cypress/e2e/ui/reports/standard.csv.reports.spec.js",
       "duration": 10000
-    },
-    {
-      "spec": "cypress/e2e/ui/reports/standard.reports.spec.js",
-      "duration": 7000
     },
     {
       "spec": "cypress/e2e/ui/reports/verify-email-content.spec.js",

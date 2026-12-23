@@ -714,6 +714,8 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
             return SlimUtils::renderErrorJSON($response, gettext('Pledge group not found'), [], 404);
         } catch (\DomainException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
+        } catch (\UnexpectedValueException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
         } catch (\Throwable $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Failed to delete pledge'), [], 500, $e, $request);
         }

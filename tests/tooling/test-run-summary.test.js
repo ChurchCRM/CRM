@@ -217,7 +217,7 @@ test('root jobs retain separate spec discovery, all shards, and required summary
     for (const [id, area, config, count] of [
         ['test-api-root', 'api', 'docker-api', 1],
         ['test-admin-ui-root', 'ui-admin', 'docker-admin', 2],
-        ['test-staff-ui-root', 'ui', 'docker-ui', 3],
+        ['test-staff-ui-root', 'ui', 'docker-ui', 4],
     ]) {
         const job = groupsWorkflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
         assert.doesNotMatch(job, /needs:/);
@@ -243,7 +243,7 @@ test('root jobs retain separate spec discovery, all shards, and required summary
 test('the full suite caps its concurrent jobs and keeps every shard', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-full.yml'), 'utf8');
     const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-    for (const [area, count] of [['api', 1], ['admin-ui', 3], ['ui', 3]]) {
+    for (const [area, count] of [['api', 1], ['admin-ui', 2], ['ui', 4]]) {
         const shards = [...job('test-suite').matchAll(new RegExp(`name: ${area}-shard-(\\d), .*index: '(\\d)', total: (\\d)`, 'g'))];
         assert.deepEqual(shards.map(match => match.slice(1).join()), Array.from({ length: count }, (_, i) => `${i},${i},${count}`), area);
     }
