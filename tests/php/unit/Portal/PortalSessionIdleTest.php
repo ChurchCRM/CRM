@@ -6,7 +6,7 @@ use ChurchCRM\Portal\Auth\PortalSessionMiddleware;
 use Tester\Assert;
 use Tester\TestCase;
 
-require __DIR__ . '/../../../bootstrap.php';
+require __DIR__ . '/../../bootstrap.php';
 
 class PortalSessionIdleTest extends TestCase
 {
