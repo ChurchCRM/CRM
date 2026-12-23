@@ -30,7 +30,24 @@ test('ignores force: true inside comments, strings, templates, and non-matching 
     assert.equal(countForceTrueOptions(sample), 0);
 });
 
-test('handles nested JS/TS files and exit codes below, at, and above cap', () => {
+test('handles regex literals containing unmatched quotes without hiding later options', () => {
+    const sample = `
+        const token = html.match(/name="csrf_token" value="([^"]+)"/);
+        cy.get('#submit').click({ force: true });
+        cy.get('#save').click({ "force": true });
+    `;
+    assert.equal(countForceTrueOptions(sample), 2);
+});
+
+test('scans template substitutions as code while ignoring surrounding template text', () => {
+    const sample = `
+        const s = \`literal force: true \${JSON.stringify({ force: true })} trailing force: true\`;
+        const nested = \`outer force: true \${\`inner force: true \${run({ 'force': true })}\`}\`;
+    `;
+    assert.equal(countForceTrueOptions(sample), 2);
+});
+
+test('handles nested JS/TS files, exit codes, and rejects invalid --max', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'force-true-lint-'));
     try {
         const nestedJs = path.join(tmp, 'cypress', 'e2e', 'nested', 'a.spec.js');
@@ -52,6 +69,10 @@ test('handles nested JS/TS files and exit codes below, at, and above cap', () =>
         const above = spawnSync(process.execPath, [SCRIPT, '--root', tmp, '--max', '1'], { encoding: 'utf8' });
         assert.equal(above.status, 1);
         assert.match(above.stderr, /Found 2 occurrences/);
+
+        const invalid = spawnSync(process.execPath, [SCRIPT, '--root', tmp, '--max', 'abc'], { encoding: 'utf8' });
+        assert.equal(invalid.status, 1);
+        assert.match(invalid.stderr, /Invalid --max value/);
     } finally {
         fs.rmSync(tmp, { recursive: true, force: true });
     }

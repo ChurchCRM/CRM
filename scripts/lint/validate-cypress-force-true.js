@@ -5,15 +5,24 @@
  * actions do not bypass visibility/interactability checks (#14044, #14155).
  *
  * Counts actual `force: true` option properties (including quoted `'force'`
- * and `"force"` keys) while ignoring comments and plain string literals.
+ * and `"force"` keys) while ignoring comments, plain string literals, regex
+ * literals, and template text (while still scanning `${...}` substitutions).
  */
 
 const fs = require('fs');
 const path = require('path');
 
 const defaultRoot = path.join(__dirname, '..', '..');
-const MAX_FORCE_TRUE = 341;
+const MAX_FORCE_TRUE = 351;
 const IDENT_CHAR = /[A-Za-z0-9_$]/;
+const REGEX_PRECEDING_KEYWORDS = new Set([
+    'return', 'throw', 'case', 'delete', 'void', 'typeof', 'yield', 'await',
+    'in', 'instanceof', 'new', 'of', 'do', 'else',
+]);
+const REGEX_ALLOWED_AFTER_PUNCT = new Set([
+    '(', '[', '{', ',', ';', ':', '=', '!', '&', '|', '?', '+', '-', '*', '%',
+    '^', '~', '<', '>',
+]);
 
 function isWordBoundary(source, index) {
     return index < 0 || index >= source.length || !IDENT_CHAR.test(source[index]);
@@ -47,14 +56,78 @@ function matchesColonTrue(source, afterKeyIndex) {
     return source.startsWith('true', valIdx) && isWordBoundary(source, valIdx + 4);
 }
 
+function skipRegexLiteral(source, startSlash) {
+    let i = startSlash + 1;
+    let inCharClass = false;
+    while (i < source.length) {
+        const ch = source[i];
+        if (ch === '\\' && i + 1 < source.length) {
+            i += 2;
+            continue;
+        }
+        if (ch === '[') {
+            inCharClass = true;
+            i++;
+            continue;
+        }
+        if (ch === ']') {
+            inCharClass = false;
+            i++;
+            continue;
+        }
+        if (ch === '/' && !inCharClass) {
+            i++;
+            while (i < source.length && /[A-Za-z]/.test(source[i])) i++;
+            return i;
+        }
+        if (ch === '\n' && !inCharClass) {
+            return i;
+        }
+        i++;
+    }
+    return i;
+}
+
 function countForceTrueOptions(source) {
     let count = 0;
     let i = 0;
     const len = source.length;
+    let canStartRegex = true;
+    // Stack of active `${...}` substitution brace depths inside template literals
+    const templateBraceDepths = [];
+    let inTemplateText = false;
 
     while (i < len) {
         const ch = source[i];
         const next = source[i + 1];
+
+        if (inTemplateText) {
+            if (ch === '\\' && i + 1 < len) {
+                i += 2;
+                continue;
+            }
+            if (ch === '`') {
+                inTemplateText = false;
+                canStartRegex = false;
+                i++;
+                continue;
+            }
+            if (ch === '$' && next === '{') {
+                templateBraceDepths.push(1);
+                inTemplateText = false;
+                canStartRegex = true;
+                i += 2;
+                continue;
+            }
+            i++;
+            continue;
+        }
+
+        // Skip whitespace
+        if (/\s/.test(ch)) {
+            i++;
+            continue;
+        }
 
         // Skip line comments
         if (ch === '/' && next === '/') {
@@ -68,6 +141,13 @@ function countForceTrueOptions(source) {
             i += 2;
             while (i < len && !(source[i] === '*' && source[i + 1] === '/')) i++;
             i += 2;
+            continue;
+        }
+
+        // Regex literal (must run before string branch so quotes inside regex do not invert state)
+        if (ch === '/' && canStartRegex) {
+            i = skipRegexLiteral(source, i);
+            canStartRegex = false;
             continue;
         }
 
@@ -89,32 +169,54 @@ function countForceTrueOptions(source) {
             if (value === 'force' && matchesColonTrue(source, i)) {
                 count++;
             }
+            canStartRegex = false;
             continue;
         }
 
-        // Template literals: skip content so strings containing `force: true` are ignored
+        // Template literal start
         if (ch === '`') {
+            inTemplateText = true;
             i++;
-            while (i < len && source[i] !== '`') {
-                if (source[i] === '\\' && i + 1 < len) {
-                    i += 2;
+            continue;
+        }
+
+        // Brace tracking for template literal substitutions
+        if (ch === '{') {
+            if (templateBraceDepths.length > 0) {
+                templateBraceDepths[templateBraceDepths.length - 1]++;
+            }
+            canStartRegex = true;
+            i++;
+            continue;
+        }
+        if (ch === '}') {
+            if (templateBraceDepths.length > 0) {
+                templateBraceDepths[templateBraceDepths.length - 1]--;
+                if (templateBraceDepths[templateBraceDepths.length - 1] === 0) {
+                    templateBraceDepths.pop();
+                    inTemplateText = true;
+                    i++;
                     continue;
                 }
-                i++;
             }
-            i++; // consume closing backtick
+            canStartRegex = false;
+            i++;
             continue;
         }
 
-        // Unquoted identifier `force` followed by `: true`
-        if (ch === 'f' && source.startsWith('force', i) && isWordBoundary(source, i - 1) && isWordBoundary(source, i + 5)) {
-            if (matchesColonTrue(source, i + 5)) {
+        // Identifiers (check `force: true` and update regex context)
+        if (IDENT_CHAR.test(ch)) {
+            const start = i;
+            while (i < len && IDENT_CHAR.test(source[i])) i++;
+            const ident = source.slice(start, i);
+            if (ident === 'force' && isWordBoundary(source, start - 1) && matchesColonTrue(source, i)) {
                 count++;
-                i += 5;
-                continue;
             }
+            canStartRegex = REGEX_PRECEDING_KEYWORDS.has(ident);
+            continue;
         }
 
+        canStartRegex = REGEX_ALLOWED_AFTER_PUNCT.has(ch);
         i++;
     }
 
@@ -153,9 +255,22 @@ function runCli(argv = process.argv.slice(2)) {
     for (let i = 0; i < argv.length; i++) {
         if (argv[i] === '--root' && argv[i + 1]) {
             rootDir = path.resolve(argv[++i]);
-        } else if (argv[i] === '--max' && argv[i + 1]) {
-            maxAllowed = Number(argv[++i]);
+        } else if (argv[i] === '--max' && i + 1 < argv.length) {
+            const rawMax = argv[++i];
+            if (!/^\d+$/.test(rawMax)) {
+                console.error(`✖ Invalid --max value "${rawMax}": expected a non-negative integer.`);
+                return 1;
+            }
+            maxAllowed = Number(rawMax);
+        } else if (argv[i] === '--max') {
+            console.error('✖ Missing value for --max: expected a non-negative integer.');
+            return 1;
         }
+    }
+
+    if (!Number.isInteger(maxAllowed) || maxAllowed < 0) {
+        console.error(`✖ Invalid cap "${maxAllowed}": expected a non-negative integer.`);
+        return 1;
     }
 
     const count = countInRoot(rootDir);
