@@ -193,6 +193,8 @@ final class ImportBatchService
             'differences' => $differences,
             'skipped' => self::explain($report['skipped'] ?? []),
             'notes' => self::explain($report['notes'] ?? []),
+            'updatedPeople' => self::updatedPeople((array) ($report['updatedPeople'] ?? []), $connection),
+            'updatedPeopleTotal' => (int) ($report['notes']['updated'] ?? count((array) ($report['updatedPeople'] ?? []))),
             'unusedValues' => array_values(array_filter((array) ($report['unusedValues'] ?? []), 'is_array')),
             'unusedValuesTotal' => (int) ($report['unusedValuesTotal'] ?? count((array) ($report['unusedValues'] ?? []))),
             'families' => self::sampleFamilies($records, $connection),
@@ -332,6 +334,23 @@ final class ImportBatchService
             'name' => $family->getName(),
             'url' => $family->getViewURI(),
         ], array_slice($families, 0, 5));
+    }
+
+    private static function updatedPeople(array $entries, ConnectionInterface $connection): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $entries), static fn (int $id): bool => $id > 0)));
+        if ($ids === []) {
+            return [];
+        }
+
+        return array_map(
+            static fn ($person): array => [
+                'name' => $person->getFullName(),
+                'url' => $person->getViewURI(),
+                'deceased' => $person->isDeceased(),
+            ],
+            PersonQuery::create()->filterById($ids)->orderById()->find($connection)->getData()
+        );
     }
 
     private static function queries(int $id): array
