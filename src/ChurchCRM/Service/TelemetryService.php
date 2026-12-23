@@ -293,7 +293,7 @@ class TelemetryService
                 }
             }
 
-            // One heartbeat per UTC day; the fleet counts an install active when it sent one in the last 30 days (docs/maintainers/telemetry-events.md).
+            // One heartbeat per UTC day records reporting presence, including container health checks (docs/maintainers/telemetry-events.md).
             $today = gmdate('Y-m-d');
             $lastHeartbeat = $send === null
                 ? (ConfigQuery::create()->findOneByName('sTelemetryHeartbeatDate')?->getValue() ?? '')
@@ -1305,6 +1305,7 @@ class TelemetryService
             $count >= 6 => '6+',
             $count >= 2 => '2-5',
             $count === 1 => '1',
+            $count === 0 => '0',
             default => null,
         };
     }
@@ -1316,12 +1317,14 @@ class TelemetryService
             $reference = $now !== null ? $now->setTimezone($timezone) : new \DateTimeImmutable('now', $timezone);
             $cutoff = $reference->modify('-30 days')->format('Y-m-d H:i:s');
             // UserService::createUser stamps usr_LastLogin with usr_LoginCount = 0 before first sign-in.
-            $count = UserQuery::create()
+            $result = UserQuery::create()
                 ->filterByLoginCount(0, Criteria::GREATER_THAN)
                 ->filterByLastLogin($cutoff, Criteria::GREATER_EQUAL)
-                ->count();
+                ->doCount();
+            $count = $result->fetchColumn();
+            $result->close();
 
-            return self::activeUsersBucketFromCount($count);
+            return $count === null ? null : self::activeUsersBucketFromCount((int) $count);
         } catch (\Throwable) {
             return null;
         }
