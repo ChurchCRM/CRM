@@ -81,13 +81,14 @@ jobs:
           set -euo pipefail
 
           # Green run on the tip: reuse it. Pending run: wait for it. No run:
-          # start one. Only failed runs: stop.
+          # start one. Only failed runs: stop. The oldest green run is the one that
+          # built: a later scheduled run on the same commit skips and has no zip.
           find_run() {
             gh run list --workflow="$1" --commit "$COMMIT" --limit 20 --json databaseId,status,conclusion --jq "$2"
           }
           resolve() {
             local wf="$1" id
-            id=$(find_run "$wf" '[.[]|select(.conclusion=="success")][0].databaseId // empty')
+            id=$(find_run "$wf" '[.[]|select(.conclusion=="success")][-1].databaseId // empty')
             if [ -z "$id" ]; then
               id=$(find_run "$wf" '[.[]|select(.status!="completed")][0].databaseId // empty')
             fi

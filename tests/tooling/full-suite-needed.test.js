@@ -55,3 +55,19 @@ test('an unlisted or very large change runs', () => {
     assert.strictEqual(scheduled(null).run, true);
     assert.strictEqual(scheduled(Array.from({ length: 300 }, (_, i) => `docs/${i}.md`)).run, true);
 });
+
+test('quick CI reuses the check with its own workflow and ignores pull request runs as baseline', () => {
+    const source = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts', 'ci', 'full-suite-needed.js'), 'utf8');
+    assert.match(source, /WORKFLOW = DEFAULT_WORKFLOW/);
+    assert.match(source, /run\.event !== 'pull_request'/);
+});
+
+test('the full suite runs four times a day outside the merge peaks', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'build-test-full.yml'), 'utf8');
+    assert.match(workflow, /- cron: '17 3,12,17,22 \* \* \*'\n\s+timezone: 'America\/Los_Angeles'/);
+});
+
+test('the release gate prefers the oldest green run on a commit, which built the zip', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'release-publish.yml'), 'utf8');
+    assert.match(workflow, /select\(\.conclusion=="success"\)\]\[-1\]/);
+});
