@@ -426,7 +426,11 @@
   },
   "current": {
     "versions": ["7.9.2"],
-    "scripts": ["/mysql/upgrade/7.9.3-device-token-family.sql"],
+    "scripts": [
+      "/mysql/upgrade/7.9.3-badge-count-indexes.sql",
+      "/mysql/upgrade/7.9.3-event-foreign-keys.php",
+      "/mysql/upgrade/7.9.3-device-token-family.sql"
+    ],
     "dbVersion": "7.9.3"
   }
 }

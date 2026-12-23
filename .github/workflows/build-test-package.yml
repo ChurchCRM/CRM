@@ -323,42 +323,6 @@ jobs:
       checks: write
     uses: ./.github/workflows/quick-cypress.yml
 
-  # Master only: records this run's spec durations so later runs shard by current timings.
-  # Pull requests only read the cache, so a branch never changes how master splits.
-  # A failure here leaves the run green: timings tune the split, they never gate a build.
-  split-timings:
-    needs: cypress
-    if: ${{ github.ref == 'refs/heads/master' && needs.cypress.result == 'success' }}
-    continue-on-error: true
-    timeout-minutes: 10
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
-    steps:
-    - name: Checkout
-      uses: $/.github/actions/checkout-with-retry
-
-    - name: Restore shard timings
-      id: timings
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        path: cypress/split-timings.json
-        key: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-${{ github.run_id }}
-        restore-keys: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-
-
-    - name: Update from this run's Cypress logs
-      env:
-        GH_TOKEN: ${{ github.token }}
-        RUN_ID: ${{ github.run_id }}
-      run: node scripts/ci/split-timings.js update-run "$RUN_ID"
-
-    - name: Save shard timings
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        path: cypress/split-timings.json
-        key: ${{ steps.timings.outputs.cache-primary-key }}
-
   # Semgrep lives here instead of its own workflow (Actions audit item 4):
   # security-analysis.yml keeps only the weekly scheduled scan and manual
   # dispatches, so a PR no longer starts a second workflow run for one job.
@@ -424,6 +388,39 @@ jobs:
         GH_TOKEN: ${{ github.token }}
         RUN_ID: ${{ github.run_id }}
       run: node scripts/ci/split-timings.js shard-report "$RUN_ID"
+
+    # Master only: record this run's spec durations so later runs shard by
+    # current timings. This was a standalone job until it folded in here: one
+    # less job holding a runner and the run's completion hostage. Timings
+    # tune the split, they never gate a build, so every step is
+    # continue-on-error and the gate step below neither needs nor reads them.
+    # Pull requests only read the cache, so a branch never changes how
+    # master splits.
+    - name: Restore shard timings
+      id: timings
+      if: ${{ github.ref == 'refs/heads/master' && needs.cypress.result == 'success' }}
+      continue-on-error: true
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-${{ github.run_id }}
+        restore-keys: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-
+
+    - name: Update from this run's Cypress logs
+      if: ${{ github.ref == 'refs/heads/master' && needs.cypress.result == 'success' && steps.timings.outcome == 'success' }}
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ github.run_id }}
+      run: node scripts/ci/split-timings.js update-run "$RUN_ID"
+
+    - name: Save shard timings
+      if: ${{ github.ref == 'refs/heads/master' && needs.cypress.result == 'success' && steps.timings.outcome == 'success' }}
+      continue-on-error: true
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: ${{ steps.timings.outputs.cache-primary-key }}
 
     - name: Check required test groups
       if: always()
