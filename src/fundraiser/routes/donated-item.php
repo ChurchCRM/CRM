@@ -70,11 +70,11 @@ $app->get('/{fundraiserId}/donated-items/editor[/{itemId}]', function (Request $
         $sPictureURL   = $donatedItemRecord->getPicture();
     }
 
-    // Inner join (mirrors legacy JOIN family_fam): people without a family record are excluded.
+    // People without a family are left out of the drop-down.
     $people = [];
     foreach (
         PersonQuery::create()
-            ->joinFamily()
+            ->joinFamily(null, Criteria::INNER_JOIN)
             ->orderByLastName()
             ->orderByFirstName()
             ->find() as $person

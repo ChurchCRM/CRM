@@ -47,6 +47,13 @@ jobs:
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
+      # The schedule gate reads build-test-package.yml push paths; area
+      # selection lists the Cypress specs and reads their timings.
+      with:
+        sparse-checkout: |
+          scripts/ci
+          .github/workflows
+          cypress/e2e
 
     - name: Skip a scheduled run when this tier already passed
       id: gate
@@ -359,6 +366,11 @@ jobs:
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
+      with:
+        sparse-checkout: |
+          scripts/ci
+          .github/actions
+          cypress/e2e
 
     - name: Test overview
       uses: ./.github/actions/test-run-summary

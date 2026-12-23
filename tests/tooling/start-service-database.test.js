@@ -5,6 +5,7 @@ const {
     HOST_PORT,
     PASSWORD,
     containerArgs,
+    SERVER_FLAGS,
     imageFromArgv,
     startServiceDatabase,
     stopServiceDatabase,
@@ -12,13 +13,13 @@ const {
 
 test('mysql and mariadb containers publish the integration port', () => {
     const mysql = containerArgs('mysql:8.4');
-    assert.equal(mysql.at(-1), 'mysql:8.4');
+    assert.deepEqual(mysql.slice(-3), ['mysql:8.4', '--skip-log-bin', '--innodb-flush-log-at-trx-commit=2']);
     assert.ok(mysql.includes(`127.0.0.1:${HOST_PORT}:${HOST_PORT}`));
     assert.ok(mysql.includes(`MYSQL_ROOT_PASSWORD=${PASSWORD}`));
     assert.ok(mysql.includes('mysqladmin ping -h127.0.0.1 -uroot -pphp-test-password --silent'));
 
     const mariadb = containerArgs('public.ecr.aws/docker/library/mariadb:11.8');
-    assert.equal(mariadb.at(-1), 'public.ecr.aws/docker/library/mariadb:11.8');
+    assert.deepEqual(mariadb.slice(-3), ['public.ecr.aws/docker/library/mariadb:11.8', ...SERVER_FLAGS]);
     assert.ok(mariadb.includes(`MARIADB_ROOT_PASSWORD=${PASSWORD}`));
     assert.ok(mariadb.includes('mariadb-admin ping -h127.0.0.1 -uroot -pphp-test-password --silent'));
     assert.throws(() => containerArgs('postgres:17'), /not a mysql or mariadb image/);

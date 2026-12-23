@@ -27,6 +27,10 @@ Each trigger workflow calls the pipeline with one tier: `pr-ci.yml` (pull reques
 
 Pull requests and the quick tier run the suite at the site root on PHP 8.4. The full tier adds PHP 8.5 under `/churchcrm`, the setup wizard in Portuguese, the locale sweep, the upgrade matrix and the database tier journeys, four times a day (3:17, 12:17, 17:17, 22:17 Pacific, outside the merge peaks). The quick tier runs on `master` hourly, not per merge, so a merge storm cannot flood the shared runners. A scheduled run of either ends green without testing when every file changed since the last successful run of that workflow is one `build-test-package.yml` ignores on push; a failed run is never the baseline, and manual and release runs always test. Shard counts and stacks live in `scripts/ci/test-tiers.js`; read them there.
 
+## CI databases
+
+CI databases are throwaway: they run without the features a test never uses and that cost time (`--skip-log-bin`, `--innodb-flush-log-at-trx-commit=2` in `scripts/ci/start-service-database.js` and the CI services in `docker/docker-compose.parallel.yaml`). Profiling and performance-collection flags (`performance_schema`, the slow query log, `EXPLAIN` capture) are for a local run, never CI.
+
 ## Smoke suite and area selection
 
 - `cypress/e2e/smoke/` runs on every pull request, whatever changed: each persona opens the main area of every app it reaches (`cypress/support/smoke-areas.js`) and is refused one walled area. A new app area gets a row there; a persona's reach comes from probing it on the seeded stack. Lint (`cypress smoke budget`) holds the suite to 150 tests. On a pull request, a smoke failure cancels the rest of the run (`smoke-tripwire` in `test-cypress.yml`); other runs finish every group. The tripwire inherits the caller's token: only `pr-ci.yml` grants `actions: write`. A deeper check belongs in the area's own suite.

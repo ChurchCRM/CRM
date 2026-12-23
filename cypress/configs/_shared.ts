@@ -495,7 +495,7 @@ export const dbTasks = {
           // The delete already committed, or the connection is closing.
         }
         try {
-          await connection.query('UPDATE person_per SET per_fam_ID = 0 WHERE per_fam_ID = ?', [familyId]);
+          await connection.query('UPDATE person_per SET per_fam_ID = NULL WHERE per_fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM note_nte WHERE nte_fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM family_custom WHERE fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM pledge_plg WHERE plg_FamID = ?', [familyId]);
