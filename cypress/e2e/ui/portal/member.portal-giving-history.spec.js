@@ -2,6 +2,7 @@
 
 import { clearLanguages } from "../../../support/member-sign-in-fixtures";
 import { pdfText } from "../../../support/pdf-text";
+import { isCurrentYearInProgress } from "../../../support/statement-period";
 import { absoluteUrl, stripBasePath } from "../../../support/urls";
 
 // Members sign in by emailed code. In the Campbell family (1) Alice (901) is head of
@@ -119,7 +120,8 @@ describe("Member follows their giving history in the Member Portal", () => {
                 });
             });
         statementText().then((text) => {
-            expect(text).to.contain("Year-to-date giving summary as of").and.contain("(not a tax statement)").and.contain("Total contributions $ 12.00");
+            const title = isCurrentYearInProgress(today) ? "Year-to-date giving summary as of" : "Giving summary (not a tax statement)";
+            expect(text).to.contain(title).and.contain("(not a tax statement)").and.contain("Total contributions $ 12.00");
             [...RECEIPT_ROWS, ...Object.values(letter)].forEach((receiptText) => expect(text).to.not.contain(receiptText));
         });
     });
@@ -137,7 +139,8 @@ describe("Member follows their giving history in the Member Portal", () => {
             .then((response) => pdfText(response.body))
             .then((lines) => {
                 const text = lines.join(" ");
-                expect(text, "household statement").to.contain("Year-to-date giving statement as of");
+                const title = isCurrentYearInProgress(today) ? "Year-to-date giving statement as of" : "Giving Statement";
+                expect(text, "household statement").to.contain(title);
                 expect(text).to.contain("40.00").and.contain("12.00");
                 [...RECEIPT_ROWS, ...Object.values(letter)].forEach((receiptText) => expect(text).to.contain(receiptText));
             });
