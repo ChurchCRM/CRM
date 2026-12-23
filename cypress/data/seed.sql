@@ -188,7 +188,7 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('sDefaultCountry','United States'),
 ('sDefaultState','MO'),
 ('sDirectoryDisclaimer1','Every effort was made to insure the accuracy of this directory.  If there are any errors or omissions, please contact the church office.This directory is for the use of the people of'),
-('sLogLevel','100'),
+('sLogLevel','200'),
 ('sPHPMailerSMTPSecure',''),
 ('sPledgeSummary2','as of'),
 ('sReminderSigner','Elder Joe Smith'),
