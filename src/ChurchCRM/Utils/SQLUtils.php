@@ -101,7 +101,8 @@ class SQLUtils
                 if (mb_substr($comment, 0, 2) == '/*') {
                     $closedOn = strpos($sql, '*/', $foundOn);
                     if ($closedOn !== false) {
-                        $sql = mb_substr($sql, 0, $foundOn) . mb_substr($sql, $closedOn + 2);
+                        // The server reads a comment as a space: cr/**/mrb is two words.
+                        $sql = mb_substr($sql, 0, $foundOn) . ' ' . mb_substr($sql, $closedOn + 2);
                     } else {
                         $sql = mb_substr($sql, 0, $foundOn);
                         $isMultiComment = true;

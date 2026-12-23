@@ -128,7 +128,7 @@ final class SqlDumpCompleteness
                             $i++;
                         } elseif ($versionMarker > 0) {
                             $inVersionComment = true;
-                            $statements?->gap();
+                            $statements?->versionComment();
                             $i += $versionMarker - 1;
                         } elseif ($char === '/' && $next === '*') {
                             $state = self::BLOCK_COMMENT;
@@ -203,7 +203,8 @@ final class SqlDumpCompleteness
 
     /**
      * True when the leading comment block names mysqldump, mysqldump-php or mariadb-dump.
-     * ChurchCRM's demo dumps put their own comment lines above that header.
+     * ChurchCRM's demo dumps put their own comment lines above that header, and mariadb-dump
+     * opens with its "enable the sandbox mode" line.
      *
      * @param resource $handle
      */
@@ -214,7 +215,7 @@ final class SqlDumpCompleteness
         $head = preg_replace('/^\xEF\xBB\xBF/', '', $head);
         foreach (preg_split('/\r?\n/', $head) as $line) {
             $line = trim($line);
-            if ($line === '') {
+            if ($line === '' || str_starts_with($line, '/*M!999999')) {
                 continue;
             }
             if (!str_starts_with($line, '--') && !str_starts_with($line, '#')) {

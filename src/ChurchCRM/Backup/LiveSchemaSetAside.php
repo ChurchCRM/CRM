@@ -29,6 +29,7 @@ final class LiveSchemaSetAside
     public const string PREFIX = 'crmrb_';
     private const string STATE = 'crmrb__state';
     private const string PROBE = 'crmrb__probe';
+    private const array PROBE_TABLES = [self::PROBE, self::PROBE . '_moved'];
     private const string READY = 'ready';
     private const string COMMITTED = 'committed';
 
@@ -58,7 +59,11 @@ final class LiveSchemaSetAside
     {
         $setAside = new self($connection);
         $setAside->finishAbandoned();
-        $reserved = array_filter(array_keys($setAside->allObjects()), static fn (string $name): bool => self::isReserved($name));
+        // A probe that stopped part way left its own scratch tables; the probe drops them first.
+        $reserved = array_filter(
+            array_keys($setAside->allObjects()),
+            static fn (string $name): bool => self::isReserved($name) && !in_array($name, self::PROBE_TABLES, true),
+        );
         if ($reserved !== []) {
             throw new RestoreReservedNameException('Objects use the reserved crmrb_ prefix: ' . implode(', ', $reserved));
         }
@@ -122,7 +127,7 @@ final class LiveSchemaSetAside
     }
 
     /**
-     * The record and the copies it lists, which no backup includes. Empty outside a restore.
+     * The record, the copies it lists and the privilege probe's scratch tables, which no backup includes.
      *
      * @param \PDO|\Propel\Runtime\Connection\ConnectionInterface $connection
      *
@@ -132,10 +137,10 @@ final class LiveSchemaSetAside
     {
         $setAside = new self($connection);
         if (!$setAside->exists(self::STATE)) {
-            return [];
+            return self::PROBE_TABLES;
         }
 
-        return [self::STATE, ...$setAside->copyNames()];
+        return [self::STATE, ...$setAside->copyNames(), ...self::PROBE_TABLES];
     }
 
     /**
@@ -267,8 +272,7 @@ final class LiveSchemaSetAside
      */
     private function probePrivileges(): void
     {
-        $probe = self::quote(self::PROBE);
-        $moved = self::quote(self::PROBE . '_moved');
+        [$probe, $moved] = array_map(self::quote(...), self::PROBE_TABLES);
         try {
             // The server checks DROP before it looks for the table, so a user without DROP
             // stops here, before it creates a scratch table it could not remove.
@@ -290,7 +294,7 @@ final class LiveSchemaSetAside
             try {
                 $this->connection->exec("DROP TABLE IF EXISTS $probe, $moved");
             } catch (\Throwable) {
-                // The next restore or page load drops it.
+                // The next restore's probe drops it, and backups leave it out.
             }
 
             throw new RestorePrivilegeException('The database user cannot move tables aside: ' . $e->getMessage(), 0, $e);

@@ -10,6 +10,8 @@ use ChurchCRM\Backup\RestorePrivilegeException;
 use ChurchCRM\Backup\RestoreReservedNameException;
 use ChurchCRM\Backup\RestoreRolledBackException;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SchemaRebuildLock;
+use ChurchCRM\Utils\SQLImportException;
 use ChurchCRM\Utils\SQLUtils;
 use Ifsnop\Mysqldump\Mysqldump;
 use Monolog\Handler\NullHandler;
@@ -261,6 +263,31 @@ sleep(300);
     Assert::contains('crmrb_live_only', $setAsideNames($db));
     Assert::true(LiveSchemaSetAside::recoverAbandoned());
     Assert::same($backed, $snapshot($db));
+
+    // A probe that stopped part way: backups leave its scratch tables out, and the next restore drops them.
+    $before = $snapshot($db);
+    $db->exec('CREATE TABLE `crmrb__probe` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
+    $db->exec('CREATE TABLE `crmrb__probe_moved` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
+    BackupJob::dumpDatabase($schemaDsn, $user, $password, "$dir/probe.sql");
+    Assert::false(str_contains(file_get_contents("$dir/probe.sql"), 'crmrb_'));
+    LiveSchemaSetAside::begin($db)->putBack();
+    Assert::same($before, $snapshot($db));
+
+    // A backup holds back rebuilds, not page loads.
+    $backupLock = 'churchcrm-backup-' . substr(sha1($schema), 0, 40);
+    Assert::same(1, (int) $admin->query("SELECT GET_LOCK('$backupLock', 0)")->fetchColumn());
+    Assert::false(SchemaRebuildLock::isHeld());
+    Assert::false(SchemaRebuildLock::acquire());
+    Assert::false(SchemaRebuildLock::isHeld());
+    Assert::same(409, Assert::exception(fn () => BackupJob::dumpDatabase($schemaDsn, $user, $password, "$dir/second.sql"), RuntimeException::class)->getCode());
+    $admin->query("SELECT RELEASE_LOCK('$backupLock')");
+
+    // The importer reads a comment as a space, as the server does: cr/**/mrb__state is not the record's name.
+    file_put_contents("$dir/split.sql", "DROP TABLE IF EXISTS cr/**/mrb__probe;\n");
+    $db->exec('CREATE TABLE `crmrb__probe` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
+    Assert::exception(fn () => SQLUtils::sqlImport("$dir/split.sql", $db), SQLImportException::class);
+    Assert::contains('crmrb__probe', $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN));
+    $db->exec('DROP TABLE `crmrb__probe`');
 
     // Exports from mysqldump, mariadb-dump and phpMyAdmin load as they are, on a server that has their collations.
     $imported = [];

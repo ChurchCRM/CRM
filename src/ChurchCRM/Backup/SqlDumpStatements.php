@@ -17,8 +17,7 @@ final class SqlDumpStatements
 {
     private const int FLUSH_BYTES = 65536;
     private const int NAME_BYTES = 1024;
-    // Digits straight before a letter are their own word: /*!50000DROP runs DROP.
-    private const string TOKEN = '/`([^`]*)`|([0-9]+(?=[A-Za-z_$\x80-\xFF])|[A-Za-z0-9_$\x80-\xFF]+)|\S/';
+    private const string TOKEN = '/`([^`]*)`|([A-Za-z0-9_$\x80-\xFF]+)|\S/';
     // Words that can stand between CREATE, ALTER or DROP and the kind of object.
     private const int DDL_TOKENS = 24;
     private const array ROUTINES = ['PROCEDURE', 'FUNCTION', 'EVENT', 'PACKAGE'];
@@ -31,6 +30,7 @@ final class SqlDumpStatements
     private int $ddlTokens = 0;
     private bool $orReplace = false;
     private bool $reserved = false;
+    private bool $versionNumber = false;
     /** @var array{0: string, 1: string, 2: string}|null kind, statement, database the dump names */
     private ?array $refused = null;
 
@@ -40,6 +40,11 @@ final class SqlDumpStatements
 
     public function code(string $text): void
     {
+        if ($this->versionNumber && $text !== '') {
+            // The server reads the digits after /*! or /*M! as a version, not as part of a word: /*!50000DROP runs DROP.
+            $text = ltrim($text, '0123456789');
+            $this->versionNumber = $text === '';
+        }
         $this->code .= $text;
         if (strlen($this->code) > self::FLUSH_BYTES) {
             $this->flush(false);
@@ -49,6 +54,12 @@ final class SqlDumpStatements
     public function gap(): void
     {
         $this->code .= ' ';
+    }
+
+    public function versionComment(): void
+    {
+        $this->gap();
+        $this->versionNumber = true;
     }
 
     public function value(): void
@@ -112,10 +123,6 @@ final class SqlDumpStatements
     {
         if ($kind !== 'other' && stripos($text, LiveSchemaSetAside::PREFIX) === 0) {
             $this->reserved = true;
-        }
-        // A version number opens each version comment.
-        if ($kind === 'word' && ctype_digit($text)) {
-            return;
         }
         $word = $kind === 'word' ? strtoupper($text) : null;
         $expect = $this->expect;

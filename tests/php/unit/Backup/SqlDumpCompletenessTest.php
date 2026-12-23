@@ -102,6 +102,9 @@ try {
         "DROP /* the whole thing */ DATABASE `churchcrm`;" => 'DROP DATABASE',
         "/*!40000 DROP DATABASE `churchcrm` */;" => 'DROP DATABASE',
         "CREATE DATABASE /*!32312 IF NOT EXISTS*/ `other`;" => 'CREATE DATABASE other',
+        'USE 123churchcrm;' => 'USE 123churchcrm',
+        'CREATE DATABASE 123churchcrm;' => 'CREATE DATABASE 123churchcrm',
+        '/*M!100100DROP DATABASE churchcrm*/;' => 'DROP DATABASE',
         'USE `other`;' => 'USE other',
         'USE "other";' => 'USE other',
         'USE ChurchCRM;' => 'USE ChurchCRM',
@@ -122,6 +125,10 @@ try {
     GzipFile::decompress(__DIR__ . '/fixtures/dumps/phpmyadmin-gzip.sql.gz', "$dir/phpmyadmin-gzip.sql");
     $dumps = [...glob(__DIR__ . '/fixtures/dumps/*.sql'), "$dir/phpmyadmin-gzip.sql"];
     Assert::count(22, $dumps);
+    // A MariaDB dump opens with its sandbox line before the "-- MariaDB dump" header, and still needs its footer.
+    $mariadb = file_get_contents(__DIR__ . '/fixtures/dumps/mariadb118-default.sql');
+    Assert::true(str_starts_with($mariadb, '/*M!999999'));
+    Assert::contains('footer', $check(substr($mariadb, 0, strpos($mariadb, ";\n", strpos($mariadb, 'INSERT INTO')) + 2)));
     foreach ($dumps as $path) {
         $name = basename($path, '.sql');
         $expected = match (true) {
