@@ -4,6 +4,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinanceImportCsv;
 use ChurchCRM\Service\ImportSourceProfiles;
+use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -116,17 +117,28 @@ $revision = $draft['revision'] ?? '';
                             <p class="text-secondary"><?= gettext('If your system exports separate files, import each file on its own or combine the records into one CSV and add a column with Payment or Pledge on each row.') ?></p>
                         <?php endif; ?>
                         <div id="dropzone" class="dropzone-area text-center p-5 rounded position-relative">
-                            <input type="file" id="finance-import-file" name="csv" class="position-absolute top-0 start-0 w-100 h-100 opacity-0" aria-label="<?= gettext('CSV File') ?>" accept=".csv,.tsv,text/csv,text/tab-separated-values" <?= isset($draft['csv']) ? '' : 'required' ?>>
+                            <input type="file" id="finance-import-file" name="csv" class="position-absolute top-0 start-0 w-100 h-100 opacity-0" aria-label="<?= gettext('CSV File') ?>" accept=".csv,.tsv,text/csv,text/tab-separated-values" data-max-bytes="<?= FinanceImportCsv::maxBytes() ?>" <?= isset($draft['csv']) ? '' : 'required' ?>>
                             <i class="fa-solid fa-file-arrow-up fa-4x text-body-secondary mb-3 d-block"></i>
                             <p class="mb-1 fw-bold" id="finance-file-name"><?= gettext('Drag and drop your CSV file here') ?></p>
                             <p class="text-body-secondary mb-0"><?= gettext('or click to browse') ?></p>
                         </div>
-                        <div class="form-text"><?= gettext('Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.') ?></div>
+                        <div class="form-text" id="finance-upload-limit"><?= $escape(sprintf(gettext('Use a CSV file saved as UTF-8 (in Excel, pick "CSV UTF-8"), with up to 5,000 rows and a size of %s or less. Commas, semicolons, and tabs are all supported.'), SystemService::humanFilesize(FinanceImportCsv::maxBytes()))) ?></div>
+                        <div class="alert alert-danger mt-2 d-none" id="finance-file-too-large" role="alert"><?= $escape(FinanceImportCsv::tooLargeMessage()) ?></div>
                         <?php if (isset($draft['csv'])): ?>
                             <p class="mt-2"><?= gettext('Choose a file to replace the current upload or continue with it.') ?></p>
                         <?php endif; ?>
                         <?php break;
                     case 3: ?>
+                        <?php if (!empty($draft['rowErrors'])): ?>
+                            <div class="alert alert-warning" id="finance-row-errors">
+                                <p class="mb-2"><?= gettext('These records cannot be read:') ?></p>
+                                <ul class="mb-0">
+                                    <?php foreach ($draft['rowErrors'] as $rowError): ?>
+                                        <li><?= $escape($rowError) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
                         <p><strong id="finance-import-source-name"><?= $escape(ImportSourceProfiles::options()[$importSource]) ?></strong></p>
                         <p><?= gettext('Check where each column will go in ChurchCRM. You can change any match for this import.') ?></p>
                         <div class="row mb-3">
@@ -160,7 +172,7 @@ $revision = $draft['revision'] ?? '';
                                 <div class="col-md-8">
                                     <select id="finance-map-<?= $key ?>" name="mapping[<?= $key ?>]" class="form-select"
                                             aria-describedby="finance-help-<?= $key ?>" <?= $required ? 'required' : '' ?>>
-                                        <option value=""><?= $required ? gettext('Choose a column') : gettext('Unmapped') ?></option>
+                                        <option value=""><?= $required ? gettext('Choose a column') : gettext('Needs a Match') ?></option>
                                         <?php foreach ($draft['csv']['headers'] as $index => $header): ?>
                                             <option value="<?= $index ?>" <?= $selected === $index || $selected === (string) $index ? 'selected' : '' ?>><?= $escape($header) ?> (<?= $index + 1 ?>)</option>
                                         <?php endforeach; ?>
@@ -208,7 +220,7 @@ $revision = $draft['revision'] ?? '';
                         <?php if ($unmatched > 0): ?>
                             <div class="table-responsive mb-3">
                                 <table class="table table-vcenter" id="finance-unmatched">
-                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Existing Family') ?></th></tr></thead>
+                                    <thead><tr><th><?= gettext('CSV Row') ?></th><th><?= gettext('Family in File') ?></th><th><?= gettext('Existing Family') ?></th></tr></thead>
                                     <tbody>
                                         <?php foreach ($draft['matches'] as $number => $id): ?>
                                             <?php if ($id !== null) { continue; } ?>
@@ -232,7 +244,7 @@ $revision = $draft['revision'] ?? '';
                             </div>
                             <div class="table-responsive mb-3">
                                 <table class="table table-vcenter" id="finance-overlaps">
-                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Matched Family') ?></th><th><?= gettext('Matched By') ?></th><th><?= gettext('Also Matches') ?></th><th><?= gettext('Existing Family') ?></th></tr></thead>
+                                    <thead><tr><th><?= gettext('CSV Row') ?></th><th><?= gettext('Family in File') ?></th><th><?= gettext('Matched Family') ?></th><th><?= gettext('Matched By') ?></th><th><?= gettext('Also Matches') ?></th><th><?= gettext('Existing Family') ?></th></tr></thead>
                                     <tbody>
                                         <?php foreach ($overlapping as $number => $match): ?>
                                             <tr>
@@ -262,7 +274,7 @@ $revision = $draft['revision'] ?? '';
                                 <summary><?= gettext('Review automatic matches') ?></summary>
                                 <div class="table-responsive">
                                     <table class="table table-vcenter" id="finance-matched">
-                                        <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Matched Family') ?></th><th><?= gettext('Matched By') ?></th></tr></thead>
+                                        <thead><tr><th><?= gettext('CSV Row') ?></th><th><?= gettext('Family in File') ?></th><th><?= gettext('Matched Family') ?></th><th><?= gettext('Matched By') ?></th></tr></thead>
                                         <tbody>
                                             <?php foreach ($draft['matches'] as $number => $id): ?>
                                                 <?php if ($id === null || isset($overlapping[$number])) { continue; } ?>
@@ -389,24 +401,58 @@ $revision = $draft['revision'] ?? '';
                         </div>
                         <?php if ($step === 6 && $result['duplicates'] !== []): ?>
                             <h3><?= gettext('Likely Duplicates') ?></h3>
-                            <p><?= gettext('These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.') ?></p>
+                            <p><?= gettext('These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.') ?> <?= gettext('They are skipped unless you select them and update the preview.') ?></p>
                             <div class="table-responsive">
                                 <table class="table table-vcenter" id="finance-duplicates">
-                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Date') ?></th><th class="text-end"><?= gettext('Amount') ?></th><th><?= gettext('Include') ?></th></tr></thead>
+                                    <thead><tr><th><?= gettext('CSV Row') ?></th><th class="d-none d-md-table-cell"><?= gettext('Matched Family') ?></th><th><?= gettext('Date') ?></th><th class="text-end"><?= gettext('Amount') ?></th><th><?= gettext('Reason') ?></th><th><?= gettext('Include') ?></th></tr></thead>
                                     <tbody>
                                         <?php foreach ($result['duplicates'] as $number): ?>
-                                            <tr>
+                                            <?php
+                                            $record = $draft['records'][$number];
+                                            $familyName = (string) ($families[$draft['resolved'][$number]]['Name'] ?? '');
+                                            $match = $result['matches'][$number] ?? ['reason' => 'duplicate', 'record' => 0];
+                                            $checkText = static fn (array $check): string => $check['record'] > 0
+                                                ? sprintf(gettext('Check %1$d is also on CSV record %2$d.'), $record['check'], $check['record'])
+                                                : sprintf(gettext('Check %d is already recorded for this family.'), $record['check']);
+                                            $reasonText = match (true) {
+                                                $match['reason'] === 'duplicateCheck' => $checkText($match),
+                                                $match['record'] > 0 => sprintf(gettext('Same date, amount, and fund as CSV record %d.'), $match['record']),
+                                                default => gettext('Same date, amount, and fund as a record already in ChurchCRM.'),
+                                            };
+                                            if (($match['check'] ?? null) !== null) {
+                                                $reasonText .= ' ' . $checkText($match['check']);
+                                            }
+                                            ?>
+                                            <tr data-reason="<?= $attr($match['reason']) ?>">
                                                 <th scope="row"><?= $number ?></th>
-                                                <td><?= $escape(DateTimeUtils::formatDate($draft['records'][$number]['date'])) ?></td>
-                                                <td class="text-end"><?= $escape(CurrencyFormatter::format($draft['records'][$number]['cents'] / 100)) ?></td>
+                                                <td class="d-none d-md-table-cell"><?= $escape($familyName) ?>
+                                                    <?php if (mb_strtolower(trim((string) $record['family'])) !== mb_strtolower($familyName)): ?>
+                                                        <div class="text-secondary small"><?= $escape(gettext('Family in File') . ': ' . $record['family']) ?></div>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td><?= $escape(DateTimeUtils::formatDate($record['date'])) ?></td>
+                                                <td class="text-end"><?= $escape(CurrencyFormatter::format($record['cents'] / 100)) ?></td>
+                                                <td><?= $escape($reasonText) ?></td>
                                                 <td><input class="form-check-input" type="checkbox" name="include[<?= $number ?>]" value="1"
-                                                        aria-label="<?= $attr(sprintf(gettext('Include CSV record %d'), $number)) ?>" <?= in_array($number, $draft['overrides'], true) ? 'checked' : '' ?>></td>
+                                                        aria-label="<?= $attr(sprintf(gettext('Include CSV record %d'), $number)) ?>" <?= ($draft['overrides'][$number] ?? null) === $match ? 'checked' : '' ?>></td>
                                             </tr>
                                         <?php endforeach; ?>
                                     </tbody>
                                 </table>
                             </div>
                             <button type="submit" class="btn btn-outline-primary mb-3" name="action" value="preview"><?= gettext('Update Preview') ?></button>
+                        <?php endif; ?>
+                        <?php if ($step === 7 && !empty($result['overridden'])): ?>
+                            <details class="mb-3" open>
+                                <summary><?= gettext('Imported Despite a Likely Duplicate') ?></summary>
+                                <ul class="mt-2" id="finance-import-overridden">
+                                    <?php foreach ($result['overridden'] as $number => $reasons): ?>
+                                        <?php foreach ((array) $reasons as $reason): ?>
+                                            <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, $reason === 'duplicateCheck' ? gettext('Check number already used by the family') : gettext('Likely Duplicate')) ?></li>
+                                        <?php endforeach; ?>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </details>
                         <?php endif; ?>
                         <?php if ($result['skipped'] !== []): ?>
                             <details class="mb-3" <?= $step === 7 ? 'open' : '' ?>>
@@ -415,8 +461,10 @@ $revision = $draft['revision'] ?? '';
                                     <?php foreach ($result['skipped'] as $number => $reason): ?>
                                         <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, match ($reason) {
                                             'duplicate' => gettext('Likely Duplicate'),
+                                            'duplicateCheck' => gettext('Check number already used by the family'),
                                             'refund' => gettext('Refund or negative amount'),
                                             'zero' => gettext('Zero amount'),
+                                            'invalid' => sprintf(gettext('Could not be read: %s'), $escape($result['invalidReasons'][$number] ?? '')),
                                             'refused' => gettext('The file was refused'),
                                             default => gettext('No family selected'),
                                         }) ?></li>
@@ -436,8 +484,11 @@ $revision = $draft['revision'] ?? '';
                             <button type="submit" name="action" value="back" class="btn btn-outline-secondary" formnovalidate><?= gettext('Back') ?></button>
                             <button type="submit" name="action" value="cancel" class="btn btn-ghost-secondary" formnovalidate><?= gettext('Cancel') ?></button>
                         <?php endif; ?>
+                        <?php if ($step === 3 && !empty($draft['rowErrors'])): ?>
+                            <button type="submit" name="action" value="skip-invalid" class="btn btn-outline-warning ms-auto"><?= gettext('Skip Unreadable Records') ?></button>
+                        <?php endif; ?>
                         <?php if ($step < 6): ?>
-                            <button type="submit" name="action" value="next" class="btn btn-primary ms-auto"><?= gettext('Continue') ?></button>
+                            <button type="submit" name="action" value="next" class="btn btn-primary <?= $step === 3 && !empty($draft['rowErrors']) ? '' : 'ms-auto' ?>"><?= gettext('Continue') ?></button>
                         <?php endif; ?>
                     </div>
                     </form>

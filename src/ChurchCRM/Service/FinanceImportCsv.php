@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Exceptions\ImportRowsInvalidException;
 use ChurchCRM\Utils\CsvDelimiter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -32,7 +33,7 @@ final class FinanceImportCsv
             ...($type !== 'Pledge' ? [
                 'date' => [gettext('Payment Date'), gettext('Use the date the gift was received, including the year.'), true, ['Date', 'Payment Date']],
                 'amount' => [gettext('Payment Amount'), gettext('Use the full gift amount with up to two decimal places. A currency symbol is ignored.'), true, ['Amount', 'Payment Amount']],
-                'method' => [gettext('Payment Method'), gettext('Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.'), false, ['Payment Method', 'Method']],
+                'method' => [gettext('Payment Method'), gettext('Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.'), false, ['Payment Method', 'Method']],
                 'check' => [gettext('Check Number'), gettext('Use the check number column if the export has one.'), false, ['Check #', 'Check Number']],
                 'deductible' => [gettext('Tax Deductible'), gettext('Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.'), false, ['Tax Deductible']],
             ] : []),
@@ -46,10 +47,27 @@ final class FinanceImportCsv
         ];
     }
 
+    /** This importer's cap or the server's upload limit, whichever is smaller. */
+    public static function maxBytes(): int
+    {
+        return (int) min(self::MAX_BYTES, SystemService::getMaxUploadFileSize(false));
+    }
+
+    public static function tooLargeMessage(): string
+    {
+        return sprintf(gettext('File size exceeds the server limit of %s'), SystemService::humanFilesize(self::maxBytes()));
+    }
+
     public static function read(string $csv): array
     {
-        if ($csv === '' || strlen($csv) > self::MAX_BYTES || !mb_check_encoding($csv, 'UTF-8') || str_contains($csv, "\0")) {
-            throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
+        if ($csv === '') {
+            throw new InvalidArgumentException(gettext('Please select a CSV file'));
+        }
+        if (strlen($csv) > self::MAX_BYTES) {
+            throw new InvalidArgumentException(self::tooLargeMessage());
+        }
+        if (!mb_check_encoding($csv, 'UTF-8') || str_contains($csv, "\0")) {
+            throw new InvalidArgumentException(gettext('This file is not a UTF-8 CSV. In Excel, choose File > Save As and pick "CSV UTF-8 (Comma delimited)", then upload it again.'));
         }
 
         $stream = fopen('php://temp', 'w+');
@@ -123,7 +141,7 @@ final class FinanceImportCsv
         ];
     }
 
-    public static function map(array $csv, string $mode, array $mapping, string $dateOrder = 'iso', string $decimal = '.'): array
+    public static function map(array $csv, string $mode, array $mapping, string $dateOrder = 'iso', string $decimal = '.', bool $skipInvalid = false): array
     {
         if (!isset(self::dateOrders()[$dateOrder])) {
             throw new InvalidArgumentException(gettext('Choose the date order used in your export.'));
@@ -144,6 +162,7 @@ final class FinanceImportCsv
         }
 
         $records = [];
+        $errors = [];
         foreach ($csv['rows'] as $number => $row) {
             $value = static fn (string $key): string => isset($mapping[$key]) ? $row[$mapping[$key]] : '';
             try {
@@ -169,11 +188,16 @@ final class FinanceImportCsv
                 if ($end !== null && $end < $date) {
                     throw new InvalidArgumentException(gettext('The pledge end date must be on or after its start date.'));
                 }
-                $check =$isPledge || $value('check') === '' ? null : filter_var(ltrim($value('check'), '0') ?: '0', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+                $method = $isPledge ? null : self::method($value('method'), null);
+                $transferReference = $method === 'TRANSFER' ? $value('check') : null;
+                if (mb_strlen($transferReference ?? '') > 255) {
+                    throw new InvalidArgumentException(gettext('Transfer reference must be 255 characters or fewer.'));
+                }
+                $check = $isPledge || $method === 'TRANSFER' || $value('check') === '' ? null : filter_var(ltrim($value('check'), '0') ?: '0', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
                 if ($check === false) {
                     throw new InvalidArgumentException(gettext('Enter a valid check number.'));
                 }
-                $method = $isPledge ? null : self::method($value('method'), $check);
+                $method ??= $isPledge ? null : self::method($value('method'), $check);
                 $deductible = $isPledge || self::deductible($value('deductible'));
                 $frequency = $isPledge ? $value('frequency') : '';
                 $schedule = $isPledge ? match (strtolower($frequency)) {
@@ -192,12 +216,22 @@ final class FinanceImportCsv
                 $records[$number] = [
                     'type' => $type, 'date' => $date, 'end' => $end, 'cents' => $cents, 'check' => $check,
                     'method' => $method, 'deductible' => $deductible, 'schedule' => $schedule,
+                    'transferReference' => $transferReference,
                     'fund' => $fund, 'family' => $family, 'note' => InputUtils::sanitizeText($note),
                     'skip' => null,
                 ];
             } catch (InvalidArgumentException $error) {
-                throw self::rowError($number, $error->getMessage());
+                $errors[$number] = self::rowError($number, $error->getMessage())->getMessage();
+                $records[$number] = [
+                    'type' => $mode === 'both' ? '' : $mode, 'date' => null, 'end' => null, 'cents' => 0, 'check' => null,
+                    'method' => null, 'deductible' => true, 'schedule' => null,
+                    'fund' => $value('fund'), 'family' => $value('family'), 'note' => '',
+                    'skip' => 'invalid', 'error' => $error->getMessage(),
+                ];
             }
+        }
+        if ($errors !== [] && !$skipInvalid) {
+            throw new ImportRowsInvalidException($errors);
         }
 
         return $records;
@@ -239,7 +273,8 @@ final class FinanceImportCsv
             'check', 'cheque' => 'CHECK',
             'cash' => 'CASH',
             'card', 'credit card', 'creditcard' => 'CREDITCARD',
-            'ach', 'bank draft', 'bankdraft', 'bank transfer', 'eft' => 'BANKDRAFT',
+            'ach', 'bank draft', 'bankdraft', 'eft' => 'BANKDRAFT',
+            'bank transfer', 'transfer', 'virement' => 'TRANSFER',
             default => $check > 0 ? 'CHECK' : null,
         };
     }

@@ -50,17 +50,18 @@ jobs:
       fail-fast: false
       matrix:
         php-version: ['8.4']
-        shard: ['0', '1', '2']
+        shard: ['0', '1', '2', '3']
     uses: ./.github/workflows/test-root-suite.yml
     with:
       php-version: ${{ matrix.php-version }}
       test-name: ui-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-ui.config.ts
       spec: cypress/e2e/ui/**/*.spec.js
-      shard-total: 3
+      shard-total: 4
       shard-index: ${{ matrix.shard }}
 
   test-new-system:
+    name: Setup wizard / new system / PHP ${{ matrix.php-version }}
     timeout-minutes: 60
     permissions:
       contents: read
@@ -72,7 +73,7 @@ jobs:
         php-version: ['8.4']
     steps:
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      uses: $/.github/actions/checkout-with-retry
 
     - uses: ./.github/actions/checkout-node-npm
       with:

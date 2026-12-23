@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const { check, render, retrySync, parseJUnitFailures, readCypressFailures, readFlakyTests } = require('../../scripts/ci/test-run-summary');
 
-const groups = ['build', 'php-integration-mariadb', 'cypress'];
+const groups = ['build', 'php-integration-mysql', 'php-integration-mariadb-11-8', 'cypress'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
 test('all required test groups must pass', () => {
@@ -60,10 +60,11 @@ test('a change outside the zip and the suites passes with every group skipped, b
 test('change-filtered groups pass when skipped and listed, fail otherwise', () => {
     const needs = successful();
     needs['cypress'] = { result: 'skipped' };
-    needs['php-integration-mariadb'] = { result: 'skipped' };
-    const gated = ['php-integration-mariadb', 'cypress'];
+    needs['php-integration-mysql'] = { result: 'skipped' };
+    needs['php-integration-mariadb-11-8'] = { result: 'skipped' };
+    const gated = ['php-integration-mysql', 'php-integration-mariadb-11-8', 'cypress'];
     assert.equal(check(needs, gated).ok, true);
-    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration-mariadb, cypress/);
+    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration-mysql, php-integration-mariadb-11-8, cypress/);
     assert.equal(check(needs).ok, false);
     assert.equal(check(needs, ['cypress']).ok, false);
     needs['cypress'] = { result: 'failure' };
@@ -84,7 +85,7 @@ test('draft PRs pass with the Cypress groups skipped, and only then', () => {
     assert.equal(check(needs, [], true).ok, false);
     // The non-Cypress groups stay required on drafts.
     const noIntegration = successful();
-    noIntegration['php-integration-mariadb'] = { result: 'skipped' };
+    noIntegration['php-integration-mysql'] = { result: 'skipped' };
     for (const name of ['cypress']) noIntegration[name] = { result: 'skipped' };
     assert.equal(check(noIntegration, [], true).ok, false);
 });
@@ -93,7 +94,7 @@ test('draft PRs run every quick job except the Cypress groups', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     const jobIf = id => job(id).split('\n').find(line => line.trim().startsWith('if:')) ?? '';
-    for (const id of ['changes', 'build', 'php-integration-mariadb', 'semgrep', 'test-summary']) {
+    for (const id of ['changes', 'build', 'php-integration-mysql', 'php-integration-mariadb-11-8', 'semgrep', 'test-summary']) {
         assert.doesNotMatch(jobIf(id), /pull_request\.draft/, id);
     }
     for (const id of ['cypress']) {
@@ -171,6 +172,40 @@ test('summary command writes a failing aggregate and exits nonzero', t => {
     assert.match(fs.readFileSync(report, 'utf8'), /Overall: ❌ FAILED/);
 });
 
+test('the local JUnit report is diagnostic and selects only the current test group', t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crm-local-junit-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const summary = path.join(dir, 'summary.md');
+    fs.writeFileSync(path.join(dir, 'ui-1.xml'), '<testsuite file="ui.spec.js"><testcase name="fails"><failure message="expected &lt;3&gt;"/></testcase></testsuite>');
+    fs.writeFileSync(path.join(dir, 'api-1.xml'), '<testsuite file="api.spec.js"><testcase name="passes"/></testsuite>');
+    const report = pattern => {
+        fs.writeFileSync(summary, '');
+        const result = spawnSync(process.execPath, [path.join(__dirname, '../../scripts/ci/test-run-summary.js'), 'junit', pattern, 'Test group'], {
+            cwd: dir, encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: summary },
+        });
+        assert.equal(result.status, 0, result.stderr);
+        return fs.readFileSync(summary, 'utf8');
+    };
+    assert.match(report('ui-*.xml'), /\| ui\.spec\.js \| fails \| expected &lt;3&gt; \|/);
+    assert.match(report('api-*.xml'), /No failing Cypress tests were reported/);
+    assert.match(report('missing-*.xml'), /No Cypress JUnit report files were found/);
+});
+
+test('the shared Cypress action gates on the test command and generates reports locally', () => {
+    const { parse } = require('yaml');
+    const readAction = name => parse(fs.readFileSync(path.join(__dirname, `../../.github/actions/${name}/action.yml`), 'utf8'));
+    const cypress = readAction('run-cypress-tests').runs.steps;
+    const testStep = cypress.find(step => step.id === 'cypress');
+    assert.match(testStep.run, /npx cypress run/);
+    assert.equal(testStep['continue-on-error'], undefined);
+    assert.equal(cypress.find(step => step.uses === './.github/actions/test-reporter').if, 'always()');
+    const reporting = readAction('test-reporter').runs.steps;
+    assert.deepEqual(reporting.filter(step => step.uses).map(step => step.uses), ['./.github/actions/upload-artifact']);
+    const report = reporting.find(step => step.name === 'Write test report');
+    assert.equal(report.if, 'always()');
+    assert.equal(report['continue-on-error'], true);
+});
+
 test('root jobs retain separate spec discovery, all shards, and required summary dependencies', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const groupsWorkflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/quick-cypress.yml'), 'utf8');
@@ -183,7 +218,7 @@ test('root jobs retain separate spec discovery, all shards, and required summary
     for (const [id, area, config, count] of [
         ['test-api-root', 'api', 'docker-api', 1],
         ['test-admin-ui-root', 'ui-admin', 'docker-admin', 2],
-        ['test-staff-ui-root', 'ui', 'docker-ui', 3],
+        ['test-staff-ui-root', 'ui', 'docker-ui', 4],
     ]) {
         const job = groupsWorkflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
         assert.doesNotMatch(job, /needs:/);
@@ -209,7 +244,7 @@ test('root jobs retain separate spec discovery, all shards, and required summary
 test('the full suite caps its concurrent jobs and keeps every shard', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-full.yml'), 'utf8');
     const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-    for (const [area, count] of [['api', 1], ['admin-ui', 2], ['ui', 3]]) {
+    for (const [area, count] of [['api', 1], ['admin-ui', 2], ['ui', 4]]) {
         const shards = [...job('test-suite').matchAll(new RegExp(`name: ${area}-shard-(\\d), .*index: '(\\d)', total: (\\d)`, 'g'))];
         assert.deepEqual(shards.map(match => match.slice(1).join()), Array.from({ length: count }, (_, i) => `${i},${i},${count}`), area);
     }
@@ -227,6 +262,10 @@ test('the full suite caps its concurrent jobs and keeps every shard', () => {
         assert.match(job(id), /!cancelled\(\) && needs\.build\.result == 'success'/);
     }
     const summary = workflow.split('\n  full-summary:\n')[1];
+    for (const integrationJob of ['php-integration-mariadb', 'php-integration-mariadb-11-8']) {
+        assert.ok(summary.split('    if:')[0].includes(`- ${integrationJob}`), `${integrationJob} in test-summary needs`);
+        assert.ok(summary.includes(`needs.${integrationJob}.result`), `${integrationJob} in test-summary failure condition`);
+    }
     for (const tierJob of ['tier-journey-mysql', 'tier-journey-mariadb']) {
         assert.ok(summary.split('    if:')[0].includes(`- ${tierJob}`), `${tierJob} in test-summary needs`);
         assert.ok(summary.includes(`needs.${tierJob}.result`), `${tierJob} in test-summary failure condition`);

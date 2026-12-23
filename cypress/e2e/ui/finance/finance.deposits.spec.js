@@ -150,7 +150,7 @@ describe("Finance Deposits", () => {
         cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
 
         cy.get(".btn-success").click();
-        cy.url().should("contain", "/finance/pledge/new");
+        cy.url().should("contain", "/finance/payment/new");
 
         cy.get(".fund-select").first().select(1);
         cy.get(".fund-amount").first().type("1000");
@@ -167,7 +167,7 @@ describe("Finance Deposits", () => {
         cy.contains("Payments");
 
         cy.get(".btn-success").click();
-        cy.url().should("contain", "/finance/pledge/new");
+        cy.url().should("contain", "/finance/payment/new");
 
         cy.get(".fund-select").first().select(1);
         cy.get(".fund-amount").first().type("1000");

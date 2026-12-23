@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\ImportSourceProfiles;
+use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
@@ -32,7 +33,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="card card-sm h-100">
                     <div class="card-body">
                         <h4 class="card-title text-info"><i class="fa-solid fa-table me-2"></i><?= gettext('2. Fill in your data') ?></h4>
-                        <p class="text-secondary mb-0"><?= gettext('Each row is one person. People in the same family share a FamilyID. Leave columns blank when you have no value for them.') ?></p>
+                        <p class="text-secondary mb-0"><?= gettext('Each row is one person. People in the same family share the same FamilyID number. Leave columns blank when you have no value for them.') ?></p>
                     </div>
                 </div>
             </div>
@@ -40,14 +41,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="card card-sm h-100">
                     <div class="card-body">
                         <h4 class="card-title text-success"><i class="fa-solid fa-upload me-2"></i><?= gettext('3. Upload and map') ?></h4>
-                        <p class="text-secondary mb-0"><?= gettext('ChurchCRM auto-matches each column by name. Anything it cannot match is marked as Unmapped — pick a field or leave it as Ignore.') ?></p>
+                        <p class="text-secondary mb-0"><?= gettext('ChurchCRM matches each column by name automatically. Anything it cannot match is marked Needs a Match — choose a field or leave it as Ignore.') ?></p>
                     </div>
                 </div>
             </div>
         </div>
         <details class="mt-3" id="csv-template-example">
             <summary class="fw-bold"><?= gettext('See example rows') ?></summary>
-            <p class="text-secondary mt-2 mb-2"><?= gettext('The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.') ?></p>
+            <p class="text-secondary mt-2 mb-2"><?= gettext('The template starts empty. These rows only show how to fill it in: John and Jane share the same FamilyID (1), so they become one family, and Alice has none, so she gets a family of her own.') ?></p>
             <div class="table-responsive">
                 <table class="table table-sm table-bordered mb-0">
                     <thead><tr><th>FamilyID</th><th>FirstName</th><th>LastName</th><th>FamilyRole</th><th>Email</th><th>BirthDate</th></tr></thead>
@@ -67,7 +68,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <div class="text-secondary">
                         <?= gettext('The template already includes a column for every Person/Family custom field and for every property you have defined. If you add columns manually, just use the exact name of the custom field or property as the column header and the importer will match it automatically.') ?>
                         <ul class="mb-0 mt-2">
-                            <li><?= gettext('Boolean properties/fields accept yes / no / true / false / 1 / 0.') ?></li>
+                            <li><?= gettext('Yes/no fields accept yes, no, true, false, 1, or 0.') ?></li>
                             <li><?= gettext('Date fields accept YYYY-MM-DD or M/D/YYYY. Use 0000-MM-DD or M/D for a month and day with no year.') ?></li>
                             <li><?= gettext('Custom field columns you have not configured are ignored — nothing is created on the fly.') ?></li>
                         </ul>
@@ -90,7 +91,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         ?>
     </div>
     <div class="card-body">
-        <form id="csv-import-form" enctype="multipart/form-data" data-csrf="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-import-mode="<?= $rosterImport ? 'roster' : 'csv' ?>">
+        <form id="csv-import-form" enctype="multipart/form-data" data-csrf="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-import-mode="<?= $rosterImport ? 'roster' : 'csv' ?>" data-max-bytes="<?= (int) SystemService::getMaxUploadFileSize(false) ?>" data-too-large="<?= InputUtils::escapeAttribute(sprintf(gettext('File size exceeds the server limit of %s'), SystemService::getMaxUploadFileSize())) ?>">
             <?php if ($rosterImport): ?>
                 <p><?= gettext('Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.') ?></p>
             <?php else: ?>
@@ -106,6 +107,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <p class="mb-1 fw-bold"><?= gettext('Drag and drop your CSV file here') ?></p>
                     <p class="text-body-secondary mb-0"><?= gettext('or click to browse') ?></p>
                     <small class="text-body-secondary"><?= gettext('Accepted format: .csv') ?></small>
+                    <small class="text-body-secondary d-block" id="upload-limit"><?= gettext('Maximum upload size') ?>: <?= InputUtils::escapeHTML(SystemService::getMaxUploadFileSize()) ?></small>
                 </div>
                 <div id="fileInfo" class="alert alert-success mt-3 d-none">
                     <i class="fa-solid fa-file-csv me-2"></i>
@@ -282,8 +284,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <p><?= gettext('Check where each column will go in ChurchCRM. You can change any match for this import.') ?></p>
         <?php endif; ?>
         <p class="mb-3">
-            <span class="badge bg-green-lt text-green me-2"><i class="fa-solid fa-check me-1"></i><?= gettext('Auto-mapped') ?></span><?= gettext('Column was automatically matched to a ChurchCRM field.') ?>
-            <span class="badge bg-warning text-dark ms-3 me-2"><i class="fa-solid fa-triangle-exclamation me-1"></i><?= gettext('Unmapped') ?></span><?= gettext('No match found — select a field or leave as Ignore.') ?>
+            <span class="badge bg-green-lt text-green me-2"><i class="fa-solid fa-check me-1"></i><?= gettext('Matched') ?></span><?= gettext('Matched to a ChurchCRM field automatically.') ?>
+            <span class="badge bg-warning text-dark ms-3 me-2"><i class="fa-solid fa-triangle-exclamation me-1"></i><?= gettext('Needs a Match') ?></span><?= gettext('No match found — choose a field or leave as Ignore.') ?>
         </p>
         <div class="table-responsive">
             <table class="table table-sm table-bordered mb-0">
@@ -341,7 +343,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <thead>
                     <tr>
                         <th scope="col"><?= gettext('CSV Row') ?></th>
-                        <th scope="col"><?= gettext('Person Match Value') ?></th>
+                        <th scope="col"><?= gettext('Name or ID in File') ?></th>
                         <th scope="col"><?= gettext('Group') ?></th>
                         <th scope="col"><?= gettext('Person') ?></th>
                     </tr>

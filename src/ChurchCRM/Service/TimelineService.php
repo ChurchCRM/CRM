@@ -295,6 +295,7 @@ class TimelineService
         'event'       => 'events',
         'create'      => 'system',
         'edit'        => 'system',
+        'directory'   => 'system',
         'photo'       => 'system',
         'group'       => 'system',
         'verify'      => 'system',
@@ -330,6 +331,10 @@ class TimelineService
                 break;
             case 'edit':
                 $item['style'] = 'fa-pencil';
+                $item['color'] = 'primary';
+                break;
+            case 'directory':
+                $item['style'] = 'fa-address-book';
                 $item['color'] = 'primary';
                 break;
             case 'photo':

@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\Deposit;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -26,6 +27,10 @@ final class DemoGivingService
     public const GENERAL_FUND = 'General Fund';
     private const OFFERING = 'Demo Sunday offering';
     private const ADDITIONAL_FUNDS = ['Missions & Outreach' => 30, 'Building Fund' => 24, 'Benevolence' => 18, 'Youth Ministry' => 10];
+    /** Percent of a monthly amount given each time. */
+    private const GIFT_SHARE = ['Weekly' => 23, 'Biweekly' => 46, 'Monthly' => 100];
+    /** A Sunday: bi-weekly givers alternate on the weeks counted from it. */
+    private const FORTNIGHT_START = '2000-01-02';
 
     public function __construct(private PledgeWriter $writer)
     {
@@ -46,7 +51,14 @@ final class DemoGivingService
         $currentYear = FiscalYearUtils::getFiscalYearIdForDate($today->format('Y-m-d'));
         $years = range($currentYear - 2, $currentYear);
         $households = $this->givingHouseholds($families, $funds);
-        $usedEnvelopes = array_flip(FamilyQuery::create()->select('Envelope')->distinct()->find($con)->getData());
+        $personNumbers = EnvelopeService::personEnvelopesEnabled()
+            ? PersonQuery::create()->select('Envelope')->distinct()->find($con)->getData()
+            : [];
+        $usedEnvelopes = EnvelopeService::reservedEnvelopeNumbers(
+            FamilyQuery::create()->select('Envelope')->distinct()->find($con)->getData(),
+            $personNumbers,
+            EnvelopeService::personEnvelopesEnabled(),
+        );
         $nextEnvelope = 100;
         foreach ($households as $household) {
             $family = $household['family'];
@@ -98,6 +110,7 @@ final class DemoGivingService
                 $installments[$schedule] = PledgeCommitmentService::installmentCount($schedule, $first, $last, $year);
             }
 
+            $pledges = [];
             foreach ($households as $key => &$household) {
                 $schedule = $household['schedule'];
                 $factor = self::random("$key|$year")->getInt(90, 115);
@@ -109,32 +122,38 @@ final class DemoGivingService
                 if (isset($pledged["$familyId|$year"])) {
                     continue;
                 }
+                // The pledge schedules have no bi-weekly choice: those households pledge a yearly total.
+                $commitment = $commitments[$schedule] ?? null;
                 $allocations = [];
                 foreach ($household['installments'] as $fund => $cents) {
-                    $allocations[] = self::allocation($fund, $cents * $installments[$schedule], $cents);
+                    $allocations[] = $commitment === null
+                        ? self::allocation($fund, $cents * 26)
+                        : self::allocation($fund, $cents * $installments[$schedule], $cents);
                 }
-                $this->writer->create(new PledgeGroupInput(
+                $pledges[] = new PledgeGroupInput(
                     type: Pledge::TYPE_PLEDGE,
                     familyId: $familyId,
                     date: $period['startDate'],
                     funds: $allocations,
                     fyId: $year,
                     method: $household['method'],
-                    schedule: $schedule,
-                    firstInstallment: $commitments[$schedule][0],
-                    lastInstallment: $commitments[$schedule][1],
-                ), historical: true);
-                $counts['pledges'] += count($allocations);
+                    schedule: $commitment === null ? 'Other' : $schedule,
+                    firstInstallment: $commitment[0] ?? null,
+                    lastInstallment: $commitment[1] ?? null,
+                );
             }
             unset($household);
+            $counts['pledges'] += $this->writer->createHistorical($pledges);
 
             for ($day = $firstSunday; $day <= $end && $day <= $latestSunday; $day = $day->modify('+1 week')) {
                 $date = $day->format('Y-m-d');
                 $week = intdiv((int) $day->format('j') - 1, 7) + 1;
+                $fortnight = intdiv((int) $day->diff(new DateTimeImmutable(self::FORTNIGHT_START))->days, 7) % 2;
                 $deposit = $deposits[$date] ?? null;
                 $offerings = [];
                 foreach ($households as $key => $household) {
-                    if ($household['schedule'] === 'Monthly' && $household['week'] !== $week) {
+                    if ($household['schedule'] === 'Monthly' && $household['week'] !== $week
+                        || $household['schedule'] === 'Biweekly' && $household['week'] % 2 !== $fortnight) {
                         continue;
                     }
                     $random = self::random("$key|$date");
@@ -155,9 +174,11 @@ final class DemoGivingService
                     $deposit->setDate($date)->setComment(self::OFFERING)->setType('Bank')->setClosed($day < $latestSunday)->save($con);
                     $counts['deposits']++;
                 }
+                $payments = [];
                 foreach ($offerings as [$household, $random]) {
-                    $counts['payments'] += $this->recordOffering($household, $deposit, $year, $date, $random);
+                    $payments[] = self::offering($household, $deposit, $year, $date, $random);
                 }
+                $counts['payments'] += $this->writer->createHistorical($payments);
                 if ($deposit !== null && $day < $latestSunday && !$deposit->getClosed()) {
                     $deposit->setClosed(true)->save($con);
                 }
@@ -258,9 +279,10 @@ final class DemoGivingService
             if ($random->getInt(1, 100) > 78) {
                 continue;
             }
-            $weekly = $random->getInt(0, 1) === 0;
+            $pick = $random->getInt(1, 100);
+            $schedule = $pick <= 40 ? 'Weekly' : ($pick <= 65 ? 'Biweekly' : 'Monthly');
             $monthlyDollars = $random->getInt(1, 10) === 1 ? $random->getInt(400, 900) : $random->getInt(45, 350);
-            $cents = $monthlyDollars * ($weekly ? 25 : 100);
+            $cents = $monthlyDollars * self::GIFT_SHARE[$schedule];
             $amounts = [$funds[self::GENERAL_FUND] => $cents];
             foreach (self::ADDITIONAL_FUNDS as $fund => $chance) {
                 if ($random->getInt(1, 100) <= $chance) {
@@ -270,9 +292,9 @@ final class DemoGivingService
 
             $households[$key] = [
                 'family' => $family,
-                'schedule' => $weekly ? 'Weekly' : 'Monthly',
+                'schedule' => $schedule,
                 'week' => $random->getInt(1, 4),
-                'method' => $weekly && $random->getInt(1, 100) <= 34 ? 'CASH' : 'CHECK',
+                'method' => $schedule !== 'Monthly' && $random->getInt(1, 100) <= 34 ? 'CASH' : 'CHECK',
                 'amounts' => $amounts,
             ];
         }
@@ -280,14 +302,14 @@ final class DemoGivingService
         return $households;
     }
 
-    private function recordOffering(array $household, Deposit $deposit, int $year, string $date, Randomizer $random): int
+    private static function offering(array $household, Deposit $deposit, int $year, string $date, Randomizer $random): PledgeGroupInput
     {
         $factor = $random->getInt(85, 120);
         $allocations = [];
         foreach ($household['installments'] as $fund => $cents) {
             $allocations[] = self::allocation($fund, (int) round($cents * $factor / 100));
         }
-        $this->writer->create(new PledgeGroupInput(
+        return new PledgeGroupInput(
             type: Pledge::TYPE_PAYMENT,
             familyId: (int) $household['family']->getId(),
             date: $date,
@@ -295,9 +317,7 @@ final class DemoGivingService
             fyId: $year,
             method: $household['method'],
             depositId: (int) $deposit->getId(),
-        ), historical: true);
-
-        return count($allocations);
+        );
     }
 
     /**

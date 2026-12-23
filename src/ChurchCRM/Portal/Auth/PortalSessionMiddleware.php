@@ -205,15 +205,22 @@ final class PortalSessionMiddleware implements MiddlewareInterface
         return (new Response())->withStatus(302)->withHeader('Location', $location);
     }
 
-    private function isIdle(): bool
+    public static function isIdleTimestamp(?int $lastActivity, int $idleMinutes, int $now): bool
     {
-        $lastActivity = PortalSessionStore::lastActivity();
         if ($lastActivity === null) {
             return true;
         }
-        $idleMinutes = SystemConfig::getIntValue('iPortalIdleMinutes');
 
-        return $idleMinutes > 0 && time() - $lastActivity > $idleMinutes * 60;
+        return $idleMinutes > 0 && $now - $lastActivity > $idleMinutes * 60;
+    }
+
+    private function isIdle(): bool
+    {
+        return self::isIdleTimestamp(
+            PortalSessionStore::lastActivity(),
+            SystemConfig::getIntValue('iPortalIdleMinutes'),
+            time(),
+        );
     }
 
     /**

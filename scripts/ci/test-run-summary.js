@@ -40,22 +40,25 @@ function render(jobs, artifacts, runUrl, cypressFailures = null, flakyTests = []
         const label = cell(artifact.name);
         lines.push(`| ${artifact.expired ? label : `[${label}](${runUrl}/artifacts/${artifact.id})`} | ${(artifact.size_in_bytes / 1024 / 1024).toFixed(1)} MiB | ${artifact.expired ? 'Expired' : `Expires ${cell(artifact.expires_at)}`} |`);
     }
-    if (cypressFailures !== null) {
-        lines.push('', '### Failing Cypress tests', '');
-        if (cypressFailures.length) {
-            lines.push('| Spec | Test | Failure |', '|------|------|---------|');
-            for (const failure of cypressFailures) {
-                lines.push(`| ${cell(failure.spec)} | ${cell(failure.test)} | ${cell(failure.error || '—')} |`);
-            }
-        } else {
-            lines.push('No failing Cypress tests were reported.');
-        }
-    }
+    if (cypressFailures !== null) lines.push('', ...renderCypressFailures(cypressFailures));
     if (flakyTests.length) {
         lines.push('', '### Passed only on retry', '', 'These tests failed once and passed on the retry. Fix them before they fail twice.', '', '| Spec | Test |', '|------|------|');
         for (const flaky of flakyTests) lines.push(`| ${cell(flaky.spec)} | ${cell(flaky.test)} |`);
     }
     return `${lines.join('\n')}\n`;
+}
+
+function renderCypressFailures(failures) {
+    const lines = ['### Failing Cypress tests', ''];
+    if (failures.length) {
+        lines.push('| Spec | Test | Failure |', '|------|------|---------|');
+        for (const failure of failures) {
+            lines.push(`| ${cell(failure.spec)} | ${cell(failure.test)} | ${cell(failure.error || '—')} |`);
+        }
+    } else {
+        lines.push('No failing Cypress tests were reported.');
+    }
+    return lines;
 }
 
 function xmlAttributes(tag) {
@@ -131,7 +134,7 @@ function readCypressFailures(directory) {
     return failures.sort((a, b) => `${a.spec} ${a.test}`.localeCompare(`${b.spec} ${b.test}`));
 }
 
-const required = ['build', 'php-integration-mariadb', 'cypress'];
+const required = ['build', 'php-integration-mysql', 'php-integration-mariadb-11-8', 'cypress'];
 const cypressGroups = ['cypress'];
 
 function check(needs, skipGroups = [], draftPR = false) {
@@ -174,6 +177,14 @@ function retrySync(fn, attempts = 3, delayMs = 5000, sleepFn = sleep) {
 }
 
 function main() {
+    if (process.argv[2] === 'junit') {
+        const files = fs.globSync(process.argv[3]);
+        const lines = files.length
+            ? renderCypressFailures(files.flatMap(file => parseJUnitFailures(fs.readFileSync(file, 'utf8'))))
+            : ['No Cypress JUnit report files were found.'];
+        fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n## ${cell(process.argv[4])}\n\n${lines.join('\n')}\n`);
+        return;
+    }
     if (process.argv[2] === 'check') {
         const result = check(JSON.parse(process.env.NEEDS_JSON), (process.env.SKIP_GROUPS || '').split(',').filter(Boolean), process.env.DRAFT_PR === 'true');
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n${result.summary}`);

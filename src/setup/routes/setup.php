@@ -5,6 +5,7 @@ use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\URLValidator;
 use ChurchCRM\Slim\SlimUtils;
@@ -18,20 +19,21 @@ $app->group('/', function (RouteCollectorProxy $group): void {
     $renderHandler = function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer('templates/');
         $renderPage = 'setup-steps.php';
-        
+        $errorRoot = ($GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '') . '/errors';
+
         try {
             if (version_compare(phpversion(), VersionUtils::getRequiredPhpVersion(), '<')) {
-                $renderPage = 'setup-error.php';
+                return $response->withHeader('Location', $errorRoot . '/php-error.php')->withStatus(302);
             }
-        } catch (\RuntimeException $e) {
-            // System cannot determine PHP requirements during setup - show error
-            $renderPage = 'setup-error.php';
+        } catch (\RuntimeException) {
+            return $response->withHeader('Location', $errorRoot . '/config-error.php')->withStatus(302);
         }
 
         // Use GLOBALS instead of SystemURLs (Config.php doesn't exist during setup)
         $view = ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? ''];
         if ($renderPage === 'setup-steps.php') {
             $formValues = (array) $request->getParsedBody();
+            unset($formValues['DB_PASSWORD']);
             $view['formValues'] = $formValues;
             $view['locales'] = setup_locale_catalog();
             $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
@@ -220,6 +222,13 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             ]);
         }
 
+        // Setup completing against a database that already holds an identity adopts it, the way
+        // restore does. The identity file minted during the first setup attempts must not replace
+        // the install's own ID when bootstrap next mirrors the file into sSystemID.
+        if ($connection['systemId'] !== null) {
+            SystemIdentity::adopt($connection['systemId']);
+        }
+
         // Generate correct RewriteBase in all routing .htaccess files
         // now that $sRootPath is known. See #10563.
         $htaccessFailures = [];
@@ -239,7 +248,16 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             }
         }
 
-        $result = ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning];
+        $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
+        $hasConfiguredAdminPassword = $configuredAdminPassword !== false && trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
+
+        $result = [
+            'valid'                    => true,
+            'correct'                  => true,
+            'databaseWarning'          => $databaseWarning,
+            'isFreshInstall'           => $connection['databaseEmpty'],
+            'passwordConfiguredByHost' => $connection['databaseEmpty'] && $hasConfiguredAdminPassword,
+        ];
         if ($htaccessFailures !== []) {
             $result['htaccessFailures'] = $htaccessFailures;
             $result['htaccessWarning'] = gettext('ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file.');
@@ -318,10 +336,24 @@ function connect_to_database(string $host, string $port, string $name, string $u
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
         );
 
+        $hasTables = $pdo->query('SHOW TABLES')->fetchColumn() !== false;
+
+        // A database that already belongs to an install carries that install's identity. A fresh
+        // database has no config table yet, so a failed read simply means there is nothing to adopt.
+        $storedSystemId = null;
+        try {
+            $value = $pdo->query("SELECT cfg_value FROM config_cfg WHERE cfg_name = 'sSystemID'")->fetchColumn();
+            $storedSystemId = is_string($value) && $value !== '' ? $value : null;
+        } catch (\Throwable) {
+            $storedSystemId = null;
+        }
+
         return [
-            'version' => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
-            'reason'  => null,
-            'message' => null,
+            'version'       => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
+            'systemId'      => $storedSystemId,
+            'databaseEmpty' => !$hasTables,
+            'reason'        => null,
+            'message'       => null,
         ];
     } catch (\Throwable $e) {
         $code = TelemetryService::databaseErrorCode($e);

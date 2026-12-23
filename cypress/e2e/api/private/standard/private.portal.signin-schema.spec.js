@@ -62,8 +62,6 @@ const TABLES = {
         "pdv_LastUsedAt",
         "pdv_ExpiresAt",
         "pdv_RevokedAt",
-        "pdv_PreviousTokenHash",
-        "pdv_PreviousValidUntil",
     ],
     person_passkey_ppk: [
         "ppk_ID",
@@ -216,13 +214,35 @@ describe("Member sign-in schema", () => {
         });
     });
 
-    it("indexes a device's previous token hash without making it unique", () => {
+    it("keeps a device's replaced tokens by hash, one row per hash, removed with the device", () => {
+        db("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'person_device_token_pdt'").then(
+            (rows) => {
+                expect(rows.map((row) => row.COLUMN_NAME)).to.have.members(["pdt_TokenHash", "pdt_pdv_ID", "pdt_ReplacedAt"]);
+            },
+        );
         db(
-            "SELECT INDEX_NAME, NON_UNIQUE FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'person_device_pdv' AND COLUMN_NAME = 'pdv_PreviousTokenHash'",
+            `SELECT rc.REFERENCED_TABLE_NAME AS parent, rc.DELETE_RULE AS rule
+               FROM information_schema.REFERENTIAL_CONSTRAINTS rc
+              WHERE rc.CONSTRAINT_SCHEMA = DATABASE() AND rc.TABLE_NAME = 'person_device_token_pdt'`,
         ).then((rows) => {
-            expect(rows.map((row) => row.INDEX_NAME)).to.deep.equal(["pdv_previous_token_idx"]);
-            expect(Number(rows[0].NON_UNIQUE)).to.eq(1);
+            expect(rows).to.deep.equal([{ parent: "person_device_pdv", rule: "CASCADE" }]);
         });
+        db(
+            "INSERT INTO person_device_pdv (pdv_per_ID, pdv_TokenHash, pdv_CreatedAt, pdv_ExpiresAt) VALUES (1, ?, NOW(), NOW())",
+            [HASH("i")],
+        ).then(({ insertId }) => {
+            const replaced = "INSERT INTO person_device_token_pdt (pdt_TokenHash, pdt_pdv_ID, pdt_ReplacedAt) VALUES (?, ?, UTC_TIMESTAMP())";
+            db(replaced, [HASH("j"), insertId]);
+            cy.dbQuery(replaced, [HASH("j"), insertId]).its("error.code").should("eq", "ER_DUP_ENTRY");
+            db("DELETE FROM person_device_pdv WHERE pdv_ID = ?", [insertId]);
+            db("SELECT COUNT(*) AS c FROM person_device_token_pdt WHERE pdt_pdv_ID = ?", [insertId]).its("0.c").then(Number).should("eq", 0);
+        });
+    });
+
+    it("drops the device row's single previous-token slot", () => {
+        db(
+            "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'person_device_pdv' AND COLUMN_NAME IN ('pdv_PreviousTokenHash', 'pdv_PreviousValidUntil')",
+        ).should("have.length", 0);
     });
 
     it("declares the member sign-in settings with the design's defaults", () => {

@@ -7,11 +7,15 @@ use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Plugin\ApprovedPluginRegistry;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\LogRecord;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 
 require_once __DIR__ . '/../../Include/PostHogProject.php';
@@ -35,10 +39,21 @@ class TelemetryService
     // hosting panel) uses to name the install source at install time.
     private const INSTALL_SOURCE_ENV_VAR = 'CHURCHCRM_INSTALL_SOURCE';
     private const PLUGIN_ID_LIMIT = 100;
+    private const CAPTURE_TIMEOUT_SECONDS = 5;
 
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
     private static ?string $milestonePath = null;
+    /** @var (\Closure(): ?string)|null */
+    private static ?\Closure $containerResolver = null;
+    private static ?bool $gitCheckoutOverride = null;
+    /** @var list<callable(): void> */
+    private static array $deferredQueue = [];
+    private static bool $shutdownRegistered = false;
+    /** @var array<string, true> */
+    private static array $inFlightClaims = [];
+    /** @var array{type:int,message:string,file:string,line:int}|null */
+    private static ?array $lastFatalError = null;
 
     /** Public demo hosts (Softaculous) run real installs without our demo data; classify them by host. */
     public static function isKnownDemoHost(string $host): bool
@@ -48,10 +63,10 @@ class TelemetryService
         return $host === 'softaculous.com' || str_ends_with($host, '.softaculous.com');
     }
 
-    public static function resolveInstallProfile(string $storedProfile, bool $testOverride, bool $demoHost = false, bool $devSystemId = false): string
+    public static function resolveInstallProfile(string $storedProfile, bool $testOverride, bool $demoHost = false, bool $devSystemId = false, bool $gitCheckout = false): string
     {
-        // CI sets CI or CONTINUOUS_INTEGRATION. A church server does not, so that process is a test install.
-        if ($testOverride || $devSystemId || self::isContinuousIntegration()) {
+        // CI sets CI or CONTINUOUS_INTEGRATION, and local checkouts carry .git; a shipped release has neither.
+        if ($testOverride || $devSystemId || $gitCheckout || self::isContinuousIntegration()) {
             return 'test';
         }
         if ($demoHost && $storedProfile !== 'test') {
@@ -74,9 +89,15 @@ class TelemetryService
         // Config can initialize during setup or change during a demo import in this request.
         $demoHost = self::isKnownDemoHost((string) ($_SERVER['HTTP_HOST'] ?? ''));
         $devSystemId = SystemIdentity::read() === self::DEV_SYSTEM_ID;
+        $gitCheckout = self::isGitCheckout();
         $continuousIntegration = self::isContinuousIntegration();
-        $key = ($testOverride ? 'test:' : 'stored:') . $storedProfile . ($demoHost ? ':host' : '') . ($devSystemId ? ':devid' : '') . ($continuousIntegration ? ':ci' : '');
-        return self::$installProfileCache[$key] ??= self::resolveInstallProfile($storedProfile, $testOverride, $demoHost, $devSystemId);
+        $key = ($testOverride ? 'test:' : 'stored:') . $storedProfile . ($demoHost ? ':host' : '') . ($devSystemId ? ':devid' : '') . ($gitCheckout ? ':git' : '') . ($continuousIntegration ? ':ci' : '');
+        return self::$installProfileCache[$key] ??= self::resolveInstallProfile($storedProfile, $testOverride, $demoHost, $devSystemId, $gitCheckout);
+    }
+
+    private static function isGitCheckout(): bool
+    {
+        return self::$gitCheckoutOverride ?? file_exists(dirname(__DIR__, 3) . '/.git');
     }
 
     /** True when this process is a CI runner. Empty, 0, and false are not. */
@@ -161,10 +182,23 @@ class TelemetryService
     {
         try {
             if (SystemConfig::isInitialized() && trim((string) SystemConfig::getValue('sInstallSource')) === '') {
-                SystemConfig::setValue('sInstallSource', 'wizard');
+                $fallback = self::environmentValue(self::INSTALL_SOURCE_ENV_VAR);
+                if ($fallback === null || $fallback === '') {
+                    $fallback = self::container() ?? 'wizard';
+                }
+                SystemConfig::setValue('sInstallSource', $fallback);
             }
         } catch (\Throwable) {
             // Lifecycle provenance is best-effort during bootstrap.
+        }
+    }
+
+    private static function baseLevel(): string
+    {
+        try {
+            return self::getLevel();
+        } catch (\Throwable) {
+            return self::LEVEL_DEFAULT;
         }
     }
 
@@ -205,7 +239,25 @@ class TelemetryService
             return;
         }
 
+        if ($send !== null) {
+            self::runLifecycleSync($level, $systemId, $send);
+
+            return;
+        }
+
+        self::deferTelemetry(static function () use ($level, $systemId): void {
+            self::runLifecycleSync($level, $systemId, null);
+        });
+    }
+
+    private static function runLifecycleSync(string $level, string $systemId, ?callable $send): void
+    {
+        if ($send === null && self::installId() !== $systemId) {
+            return;
+        }
+
         $connection = null;
+        $lockName = '';
         if ($send === null) {
             try {
                 $connection = Propel::getConnection();
@@ -226,23 +278,36 @@ class TelemetryService
             $coveredVersion = $send === null
                 ? (ConfigQuery::create()->findOneByName('sTelemetryLifecycleVersion')?->getValue() ?? '')
                 : SystemConfig::getValue('sTelemetryLifecycleVersion');
-            $lifecycleEvent = self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion);
+            $dbFromVersion = $send === null
+                ? (ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion')?->getValue() ?? '')
+                : SystemConfig::getValue('sTelemetryUpgradeFromVersion');
+            $lifecycleEvent = self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion, $dbFromVersion);
             if ($lifecycleEvent !== null) {
-                $acknowledged = ($send ?? self::capture(...))($lifecycleEvent['event'], $lifecycleEvent['properties']);
+                $acknowledged = $send !== null
+                    ? $send($lifecycleEvent['event'], $lifecycleEvent['properties'])
+                    : self::sendNow($lifecycleEvent['event'], $lifecycleEvent['properties'], $systemId);
                 if ($acknowledged === false) {
                     return;
                 }
                 SystemConfig::setValue('sTelemetryLifecycleVersion', $currentVersion);
+                if ($dbFromVersion !== '') {
+                    SystemConfig::setValue('sTelemetryUpgradeFromVersion', '');
+                }
             }
 
-            // One heartbeat per UTC day lets PostHog count active installs (seen in the last 28 days).
+            // One heartbeat per UTC day records reporting presence, including container health checks (docs/maintainers/telemetry-events.md).
             $today = gmdate('Y-m-d');
             $lastHeartbeat = $send === null
                 ? (ConfigQuery::create()->findOneByName('sTelemetryHeartbeatDate')?->getValue() ?? '')
                 : SystemConfig::getValue('sTelemetryHeartbeatDate');
-            if ($lastHeartbeat !== $today
-                && ($send ?? self::capture(...))('heartbeat', self::heartbeatProperties($currentVersion)) !== false) {
-                SystemConfig::setValue('sTelemetryHeartbeatDate', $today);
+            if ($lastHeartbeat !== $today) {
+                $heartbeatProps = self::heartbeatProperties($currentVersion);
+                $acknowledged = $send !== null
+                    ? $send('heartbeat', $heartbeatProps)
+                    : self::sendNow('heartbeat', $heartbeatProps, $systemId);
+                if ($acknowledged !== false) {
+                    SystemConfig::setValue('sTelemetryHeartbeatDate', $today);
+                }
             }
         } finally {
             if ($connection !== null) {
@@ -257,21 +322,29 @@ class TelemetryService
     }
 
     /** Build a lifecycle event for an installation with uncovered version state. */
-    public static function buildLifecycleEvent(string $level, string $systemId, string $coveredVersion, string $currentVersion): ?array
+    public static function buildLifecycleEvent(string $level, string $systemId, string $coveredVersion, string $currentVersion, string $dbFromVersion = ''): ?array
     {
         if (self::installProfile() === 'test' || $systemId === '' || $coveredVersion === $currentVersion) {
             return null;
         }
 
         $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
-        if ($coveredVersion === '') {
+        $recordedFrom = $dbFromVersion !== '' && $dbFromVersion !== $currentVersion ? $dbFromVersion : '';
+        if ($coveredVersion === '' && $recordedFrom === '') {
+            $unconfiguredId = self::unconfiguredInstallId();
+            if ($unconfiguredId !== null && $unconfiguredId !== $systemId) {
+                $properties['unconfigured_id'] = $unconfiguredId;
+            }
+
             return ['event' => 'install_observed', 'properties' => $properties];
         }
+
+        $fromVersion = $recordedFrom !== '' ? $recordedFrom : $coveredVersion;
 
         return [
             'event' => 'upgrade_completed',
             'properties' => array_merge($properties, [
-                'from_version' => $coveredVersion,
+                'from_version' => $fromVersion,
             ]),
         ];
     }
@@ -295,7 +368,12 @@ class TelemetryService
         if (self::hasMilestone('start_fresh_pending')) {
             self::captureStartFreshCompleted();
         } elseif ($installedByWizard) {
-            self::captureMilestone('setup_completed');
+            $properties = [];
+            $unconfiguredId = self::unconfiguredInstallId();
+            if ($unconfiguredId !== null && $unconfiguredId !== self::installId()) {
+                $properties['unconfigured_id'] = $unconfiguredId;
+            }
+            self::captureMilestone('setup_completed', $properties);
         }
     }
 
@@ -369,17 +447,38 @@ class TelemetryService
         }
     }
 
-    /** At most once per install: the milestone is claimed before the send, so a lost event is not repeated. */
+    /** At most once per install: claimed only after PostHog acknowledges the send. */
     private static function captureMilestone(string $event, array $properties = []): void
     {
         try {
-            if (self::installProfile() === 'test' || !self::claimMilestone($event)) {
+            if (self::installProfile() === 'test' || self::hasMilestone($event) || !self::isMilestoneWritable()) {
                 return;
             }
-            self::capture($event, array_replace(self::lifecycleProperties(VersionUtils::getInstalledVersion()), $properties));
+            self::capture(
+                $event,
+                array_replace(self::lifecycleProperties(VersionUtils::getInstalledVersion()), $properties),
+                null,
+                static function () use ($event): void {
+                    self::claimMilestone($event);
+                },
+                false,
+                'milestone:' . $event
+            );
         } catch (\Throwable $e) {
             error_log('TelemetryService::captureMilestone failed: ' . $e->getMessage());
         }
+    }
+
+    private static function isMilestoneWritable(): bool
+    {
+        $path = self::milestonePath();
+        if (file_exists($path)) {
+            return is_file($path) && is_writable($path);
+        }
+
+        $dir = dirname($path);
+
+        return is_dir($dir) && is_writable($dir);
     }
 
     /** Kept in a file because start fresh and restore replace the database. */
@@ -472,7 +571,7 @@ class TelemetryService
         }
         self::capture('page_view', array_merge(self::baseProperties(), [
             'route' => self::normalizePageRoute($routePattern, SystemURLs::getRootPath()),
-        ]));
+        ]), null, null, true);
     }
 
     private static function normalizePageRoute(string $route, string $rootPath): string
@@ -505,6 +604,43 @@ class TelemetryService
             ]));
         } catch (\Throwable) {
             // Telemetry must never stop an upgrade.
+        }
+    }
+
+    public const UPDATE_NOTICE_TARGETS = ['upgrade', 'release_notes'];
+
+    /** The header update notice rendered. The caller limits this to once per user session per version. */
+    public static function captureUpdateNoticeShown(string $availableVersion, bool $isAdmin): void
+    {
+        self::captureUpdateNotice('update_notice_shown', $availableVersion, $isAdmin);
+    }
+
+    /** A user followed the notice to the upgrade page or the release notes. */
+    public static function captureUpdateNoticeClicked(string $availableVersion, bool $isAdmin, string $target): void
+    {
+        if (!in_array($target, self::UPDATE_NOTICE_TARGETS, true)) {
+            return;
+        }
+        self::captureUpdateNotice('update_notice_clicked', $availableVersion, $isAdmin, ['target' => $target]);
+    }
+
+    private static function captureUpdateNotice(string $event, string $availableVersion, bool $isAdmin, array $extra = []): void
+    {
+        try {
+            if (in_array(self::installProfile(), ['test', 'demo'], true)) {
+                return;
+            }
+            self::capture($event, array_merge(
+                [
+                    '$lib' => 'churchcrm-php',
+                    'crm_version' => VersionUtils::getInstalledVersion(),
+                    'available_version' => $availableVersion,
+                    'is_admin' => $isAdmin,
+                ],
+                $extra,
+            ));
+        } catch (\Throwable $e) {
+            error_log('TelemetryService::captureUpdateNotice failed: ' . $e->getMessage());
         }
     }
 
@@ -631,12 +767,24 @@ class TelemetryService
     {
         $installId = self::installId();
         sort($failedRequirements);
-        if ($installId === null || !self::firstLogToday('requirements|' . implode('|', $failedRequirements))) {
+        $markerKey = 'requirements|' . implode('|', $failedRequirements);
+        $date = gmdate('Y-m-d');
+        $scope = self::defaultLogScope();
+        if ($installId === null || !self::canLogToday($markerKey, null, $date, $scope)) {
             return;
         }
-        self::capture('requirements_failed', array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
-            'failed_requirements' => $failedRequirements,
-        ]), $installId);
+        self::capture(
+            'requirements_failed',
+            array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
+                'failed_requirements' => $failedRequirements,
+            ]),
+            $installId,
+            static function () use ($markerKey, $date, $scope): void {
+                self::claimLogMarkerToday($markerKey, null, $date, $scope);
+            },
+            false,
+            'log:' . $date . ':' . $scope . ':' . $markerKey
+        );
     }
 
     /**
@@ -658,14 +806,24 @@ class TelemetryService
             return;
         }
         $installId = self::installId();
-        if ($installId === null || !self::firstLogToday('install_gaps', $installId)) {
+        $date = gmdate('Y-m-d');
+        if ($installId === null || !self::canLogToday('install_gaps', $installId, $date)) {
             return;
         }
-        self::capture('install_gaps', [
-            'missing_files' => $missingFiles,
-            'changed_files' => $changedFiles,
-            'unmet_checks' => $unmetChecks,
-        ], $installId);
+        self::capture(
+            'install_gaps',
+            [
+                'missing_files' => $missingFiles,
+                'changed_files' => $changedFiles,
+                'unmet_checks' => $unmetChecks,
+            ],
+            $installId,
+            static function () use ($installId, $date): void {
+                self::claimLogMarkerToday('install_gaps', $installId, $date);
+            },
+            false,
+            'log:' . $date . ':' . $installId . ':install_gaps'
+        );
     }
 
     /** @param string[] $paths
@@ -697,18 +855,30 @@ class TelemetryService
      */
     public static function captureVersionMismatch(string $dbVersion, string $state): void
     {
+        $markerKey = 'version_mismatch|' . $state . '|' . $dbVersion;
+        $date = gmdate('Y-m-d');
+        $scope = self::defaultLogScope();
         if (self::installProfile() === 'test' || !in_array($state, self::VERSION_MISMATCH_STATES, true)
-            || !self::firstLogToday('version_mismatch|' . $state . '|' . $dbVersion)) {
+            || !self::canLogToday($markerKey, null, $date, $scope)) {
             return;
         }
         $installId = self::installId();
         if ($installId === null) {
             return;
         }
-        self::capture('version_mismatch', array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
-            'db_version' => $dbVersion,
-            'mismatch_state' => $state,
-        ]), $installId);
+        self::capture(
+            'version_mismatch',
+            array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
+                'db_version' => $dbVersion,
+                'mismatch_state' => $state,
+            ]),
+            $installId,
+            static function () use ($markerKey, $date, $scope): void {
+                self::claimLogMarkerToday($markerKey, null, $date, $scope);
+            },
+            false,
+            'log:' . $date . ':' . $scope . ':' . $markerKey
+        );
     }
 
     /** The system ID file, written from sSystemID when lost; the document root hash only when the file cannot be kept. */
@@ -727,8 +897,9 @@ class TelemetryService
     }
 
     /**
-     * Hashed from the document root's device and inode, which hold no server name or path, so repeated
-     * attempts on a server that cannot write the system ID file still count as one installation.
+     * Hashed from the document root's device and inode plus host and install path, which leaks no server
+     * name or path, so repeated attempts on a server that cannot write the system ID file stay one
+     * installation without colliding across cloned images or hosting templates.
      */
     private static function unconfiguredInstallId(): ?string
     {
@@ -742,8 +913,16 @@ class TelemetryService
             $root = dirname(__DIR__, 2);
         }
         $stat = @stat($root);
+        if ($stat === false) {
+            return null;
+        }
+        $rawHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+        $host = str_starts_with($rawHost, '[')
+            ? (preg_replace('/\]:\d+$/', ']', $rawHost) ?? $rawHost)
+            : (preg_replace('/:\d+$/', '', $rawHost) ?? $rawHost);
+        $rootPath = rtrim((string) SystemURLs::getRootPath(), '/');
 
-        return $stat === false ? null : 'install-' . substr(sha1($stat['dev'] . '|' . $stat['ino']), 0, 32);
+        return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $host . '|' . $rootPath), 0, 32);
     }
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
@@ -772,7 +951,6 @@ class TelemetryService
             if (SystemConfig::getValue('sTelemetryUpgradeFailureKey') === $dedupeKey) {
                 return;
             }
-            SystemConfig::setValue('sTelemetryUpgradeFailureKey', $dedupeKey);
         } catch (\Throwable) {
             // The upgrade may be failing because the configuration table is unusable; report anyway.
         }
@@ -787,7 +965,20 @@ class TelemetryService
             $properties['upgrade_script'] = $script;
         }
 
-        self::capture('upgrade_failed', $properties);
+        self::capture(
+            'upgrade_failed',
+            $properties,
+            null,
+            static function () use ($dedupeKey): void {
+                try {
+                    SystemConfig::setValue('sTelemetryUpgradeFailureKey', $dedupeKey);
+                } catch (\Throwable) {
+                    // The upgrade may be failing because the configuration table is unusable.
+                }
+            },
+            false,
+            'upgrade_failure:' . $dedupeKey
+        );
     }
 
     /**
@@ -831,7 +1022,10 @@ class TelemetryService
         }
 
         $message = self::scrubLogMessage($record->message);
-        if (!self::firstLogToday($record->level->name . '|' . $message)) {
+        $markerKey = $record->level->name . '|' . $message;
+        $date = gmdate('Y-m-d');
+        $scope = self::defaultLogScope();
+        if (!self::canLogToday($markerKey, null, $date, $scope)) {
             return;
         }
 
@@ -849,27 +1043,163 @@ class TelemetryService
             $properties['role_flags'] = array_filter($record->context['role_flags'] ?? [], 'is_bool');
         }
 
-        self::capture('log_error', $properties);
+        self::capture(
+            'log_error',
+            $properties,
+            null,
+            static function () use ($markerKey, $date, $scope): void {
+                self::claimLogMarkerToday($markerKey, null, $date, $scope);
+            },
+            false,
+            'log:' . $date . ':' . $scope . ':' . $markerKey
+        );
+    }
+
+    public const FATAL_ERROR_TYPES = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];
+
+    public static function registerFatalErrorHandler(): void
+    {
+        static $registered = false;
+        if ($registered) {
+            return;
+        }
+        $registered = true;
+        register_shutdown_function(static function (): void {
+            try {
+                self::captureFatalError(error_get_last());
+            } catch (\Throwable) {
+                // A crashing request must never fail again while reporting.
+            }
+        });
     }
 
     /**
-     * Claim a daily event marker atomically across requests.
+     * The fatal error captured before any telemetry work ran. Later shutdown
+     * callbacks read this snapshot instead of error_get_last(), which the
+     * telemetry work itself can overwrite with a suppressed warning.
+     *
+     * @return array{type:int,message:string,file:string,line:int}|null
      */
-    private static function firstLogToday(string $key, ?string $installId = null): bool
+    public static function lastFatalError(): ?array
+    {
+        return self::$lastFatalError;
+    }
+
+    /** @param array{type:int,message:string,file:string,line:int}|null $error */
+    public static function captureFatalError(?array $error): void
+    {
+        if ($error !== null && in_array($error['type'], self::FATAL_ERROR_TYPES, true)) {
+            self::$lastFatalError = $error;
+        }
+        if ($error === null || !in_array($error['type'], self::FATAL_ERROR_TYPES, true) || !self::isEnabled()) {
+            return;
+        }
+
+        $message = self::scrubFatalMessage($error['message']);
+        $file = self::relativeSourcePath($error['file']);
+        $markerKey = 'fatal|' . $error['type'] . '|' . $message . '|' . $file . ':' . $error['line'];
+        $date = gmdate('Y-m-d');
+        $scope = self::defaultLogScope();
+        if (!self::canLogToday($markerKey, null, $date, $scope)) {
+            return;
+        }
+
+        // Sent inline: the deferred queue's own shutdown function may already have run.
+        $sent = self::sendNow('fatal_error', array_merge(self::baseProperties(), [
+            'error_type' => self::fatalErrorTypeName($error['type']),
+            'message' => $message,
+            'file' => $file,
+            'line' => $error['line'],
+        ]));
+        if ($sent) {
+            self::claimLogMarkerToday($markerKey, null, $date, $scope);
+        }
+    }
+
+    public static function fatalErrorTypeName(int $type): string
+    {
+        return match ($type) {
+            E_ERROR => 'E_ERROR',
+            E_PARSE => 'E_PARSE',
+            E_CORE_ERROR => 'E_CORE_ERROR',
+            E_COMPILE_ERROR => 'E_COMPILE_ERROR',
+            default => 'OTHER',
+        };
+    }
+
+    /** Path relative to the codebase root; a path outside it keeps only its file name. */
+    public static function relativeSourcePath(string $file, ?string $root = null): string
+    {
+        $file = str_replace('\\', '/', $file);
+        $root = rtrim(str_replace('\\', '/', $root ?? dirname(__DIR__, 2)), '/') . '/';
+        if (str_starts_with($file, $root)) {
+            return 'src/' . substr($file, strlen($root));
+        }
+
+        return basename($file);
+    }
+
+    private static function defaultLogScope(): string
+    {
+        return self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '');
+    }
+
+    private static function logMarkerPath(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): ?string
     {
         $directory = self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry';
         if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+            return null;
+        }
+        $scope = $installId ?? $scope ?? self::defaultLogScope();
+
+        return $directory . '/' . sha1(($date ?? gmdate('Y-m-d')) . '|' . $scope . '|' . $key);
+    }
+
+    private static function canLogToday(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): bool
+    {
+        $marker = self::logMarkerPath($key, $installId, $date, $scope);
+        if ($marker === null) {
             return $installId === null;
         }
-        $scope = $installId ?? (self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : ''));
-        $marker = $directory . '/' . sha1(gmdate('Y-m-d') . '|' . $scope . '|' . $key);
-        $handle = @fopen($marker, 'x');
-        if ($handle === false) {
-            return $installId === null && !file_exists($marker);
-        }
-        fclose($handle);
 
-        return true;
+        return !file_exists($marker);
+    }
+
+    private static function claimLogMarkerToday(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): void
+    {
+        $marker = self::logMarkerPath($key, $installId, $date, $scope);
+        if ($marker === null) {
+            return;
+        }
+        $handle = @fopen($marker, 'x');
+        if ($handle !== false) {
+            fclose($handle);
+        }
+    }
+
+    /**
+     * Scrub a fatal error message for telemetry or display. An uncaught
+     * error's message embeds its stack trace, whose frame arguments can carry
+     * secrets (for example the database credentials passed to
+     * Bootstrapper::init() when zend.exception_ignore_args=0), so the trace
+     * is dropped before the usual message scrubbing runs.
+     */
+    public static function scrubFatalMessage(string $message): string
+    {
+        $traceStart = strpos($message, "\nStack trace:");
+        if ($traceStart !== false) {
+            $message = substr($message, 0, $traceStart);
+        }
+        $kept = [];
+        foreach (preg_split('/\R/', $message) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '' || preg_match('/^#\d+\s/', $line) === 1 || str_starts_with($line, 'thrown in ')) {
+                continue;
+            }
+            $kept[] = $line;
+        }
+
+        return self::scrubLogMessage(implode(' ', $kept));
     }
 
     public static function scrubLogMessage(string $message): string
@@ -910,15 +1240,101 @@ class TelemetryService
             $properties['setup_locale'] = $setupLocale;
         }
 
+        // Size of the church, as buckets only. Cached per install and UTC day so
+        // failed heartbeat retries never re-query both tables.
+        foreach (['people_bucket' => PersonQuery::class, 'families_bucket' => FamilyQuery::class] as $property => $queryClass) {
+            $bucket = self::querySizeBucket($property, $queryClass);
+            if ($bucket !== null) {
+                $properties[$property] = $bucket;
+            }
+        }
+
         return $properties;
     }
 
-    public static function heartbeatProperties(string $version): array
+    /**
+     * The size bucket shared by people and families: 0, 1-50, 51-200,
+     * 201-500, 501-1000, 1001-5000, 5000+.
+     *
+     * Buckets only. An exact count is never sent: the scale is all the fleet
+     * report needs, and a count of a church's people is its own business.
+     */
+    public static function sizeBucketFromCount(int $count): string
+    {
+        return match (true) {
+            $count > 5000 => '5000+',
+            $count > 1000 => '1001-5000',
+            $count > 500 => '501-1000',
+            $count > 200 => '201-500',
+            $count > 50 => '51-200',
+            $count > 0 => '1-50',
+            default => '0',
+        };
+    }
+
+    /**
+     * A table's size bucket via Propel ORM, cached per install and UTC day.
+     * Returns null when the cache cannot be written (avoids recounting on every
+     * failed heartbeat retry) or when the count cannot be read (mid-setup, DB down).
+     *
+     * @param class-string<PersonQuery|FamilyQuery> $queryClass
+     */
+    private static function querySizeBucket(string $key, string $queryClass): ?string
+    {
+        $validBuckets = ['0', '1-50', '51-200', '201-500', '501-1000', '1001-5000', '5000+'];
+        $cacheFile = self::sizeBucketCachePath($key, gmdate('Y-m-d'));
+        if ($cacheFile === null) {
+            return null;
+        }
+        // Atomically reserve this install+day+key slot before counting.
+        // If it already exists (including an empty file after a failed write),
+        // never re-query so failed heartbeat retries stay bounded to once per day.
+        $handle = @fopen($cacheFile, 'x');
+        if ($handle === false) {
+            if (!is_file($cacheFile)) {
+                return null;
+            }
+            $contents = @file_get_contents($cacheFile, false, null, 0, 17);
+            $cached = is_string($contents) && strlen($contents) <= 16 ? trim($contents) : '';
+
+            return in_array($cached, $validBuckets, true) ? $cached : null;
+        }
+
+        try {
+            $bucket = self::sizeBucketFromCount((int) $queryClass::create()->count(Propel::getConnection()));
+            @fwrite($handle, $bucket);
+
+            return $bucket;
+        } catch (\Throwable) {
+            return null;
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    private static function sizeBucketCachePath(string $key, string $date): ?string
+    {
+        $directory = self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry';
+        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+            return null;
+        }
+        if (!is_writable($directory)) {
+            return null;
+        }
+        $scope = (self::installId() ?? self::installProfile()) . '|' . $date . '|' . $key;
+
+        return $directory . '/size-' . sha1($scope);
+    }
+
+    public static function heartbeatProperties(string $version, ?\DateTimeImmutable $now = null): array
     {
         $properties = self::lifecycleProperties($version);
         $bucket = self::activeUsersBucket();
         if ($bucket !== null) {
             $properties['active_users_bucket'] = $bucket;
+        }
+        if (($now ?? new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('N') === '1') {
+            $properties += self::pluginProperties();
         }
 
         return $properties;
@@ -930,6 +1346,7 @@ class TelemetryService
             $count >= 6 => '6+',
             $count >= 2 => '2-5',
             $count === 1 => '1',
+            $count === 0 => '0',
             default => null,
         };
     }
@@ -941,12 +1358,14 @@ class TelemetryService
             $reference = $now !== null ? $now->setTimezone($timezone) : new \DateTimeImmutable('now', $timezone);
             $cutoff = $reference->modify('-30 days')->format('Y-m-d H:i:s');
             // UserService::createUser stamps usr_LastLogin with usr_LoginCount = 0 before first sign-in.
-            $statement = Propel::getConnection()->prepare(
-                'SELECT COUNT(*) FROM user_usr WHERE usr_LoginCount > 0 AND usr_LastLogin >= ?'
-            );
-            $statement->execute([$cutoff]);
+            $result = UserQuery::create()
+                ->filterByLoginCount(0, Criteria::GREATER_THAN)
+                ->filterByLastLogin($cutoff, Criteria::GREATER_EQUAL)
+                ->doCount();
+            $count = $result->fetchColumn();
+            $result->close();
 
-            return self::activeUsersBucketFromCount((int) $statement->fetchColumn());
+            return $count === null ? null : self::activeUsersBucketFromCount((int) $count);
         } catch (\Throwable) {
             return null;
         }
@@ -954,7 +1373,7 @@ class TelemetryService
 
     private static function pluginProperties(): array
     {
-        if (!isset($_SESSION) || !SystemURLs::getDocumentRoot()) {
+        if (!SystemConfig::isInitialized() || !SystemURLs::getDocumentRoot()) {
             return [];
         }
 
@@ -1025,6 +1444,7 @@ class TelemetryService
             'memory_limit_mb' => SystemService::getMemoryLimitMb(),
             'os_family'   => explode(' ', (string) php_uname('s'), 2)[0],
             'install_path_type' => empty(SystemURLs::getRootPath()) ? 'root' : 'subdirectory',
+            'telemetry_level' => self::baseLevel(),
         ];
 
         $churchCountry = self::churchCountry();
@@ -1087,6 +1507,10 @@ class TelemetryService
     /** The container engine running this process, or null outside a container. */
     private static function container(): ?string
     {
+        if (self::$containerResolver !== null) {
+            return (self::$containerResolver)();
+        }
+
         return match (true) {
             is_file('/.dockerenv') => 'docker',
             is_file('/run/.containerenv') => 'podman',
@@ -1116,12 +1540,117 @@ class TelemetryService
         return mb_substr(preg_replace('/[\x00-\x1F\x7F]/u', ' ', $databaseError) ?? '', 0, 500);
     }
 
-    /**
-     * Fire-and-forget HTTP POST to PostHog /capture.
-     * 1-second timeout so a PostHog outage never slows down page loads.
-     */
-    private static function capture(string $event, array $properties, ?string $distinctId = null): bool
+    private static function deferTelemetry(callable $work): void
     {
+        if (PHP_SAPI === 'cli' || PHP_SAPI === 'phpdbg') {
+            try {
+                $work();
+            } catch (\Throwable $e) {
+                error_log('TelemetryService deferred work failed: ' . $e->getMessage());
+            }
+
+            return;
+        }
+
+        if (!self::$shutdownRegistered) {
+            self::$shutdownRegistered = true;
+            register_shutdown_function(self::runDeferredTelemetry(...));
+        }
+        self::$deferredQueue[] = $work;
+    }
+
+    private static function hasFatalError(): bool
+    {
+        $error = error_get_last();
+
+        return $error !== null && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR], true);
+    }
+
+    private static function runDeferredTelemetry(): void
+    {
+        ignore_user_abort(true);
+        if (function_exists('session_status') && session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        if (!self::hasFatalError()) {
+            if (function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            } elseif (function_exists('frankenphp_finish_request')) {
+                frankenphp_finish_request();
+            }
+        }
+        $queue = self::$deferredQueue;
+        self::$deferredQueue = [];
+        foreach ($queue as $work) {
+            try {
+                $work();
+            } catch (\Throwable $e) {
+                error_log('TelemetryService deferred work failed: ' . $e->getMessage());
+            }
+        }
+    }
+
+    private static function captureTimeoutSeconds(bool $isPageView = false): int
+    {
+        if ($isPageView) {
+            return 1;
+        }
+
+        return PHP_SAPI === 'cli' || PHP_SAPI === 'phpdbg'
+            || function_exists('fastcgi_finish_request')
+            || function_exists('frankenphp_finish_request')
+            ? self::CAPTURE_TIMEOUT_SECONDS
+            : 1;
+    }
+
+    /**
+     * Queue an HTTP POST to PostHog /capture after the response is sent.
+     */
+    private static function capture(
+        string $event,
+        array $properties,
+        ?string $distinctId = null,
+        ?callable $onAck = null,
+        bool $isPageView = false,
+        ?string $claimKey = null
+    ): bool {
+        if (in_array(self::installProfile(), ['test'], true)) {
+            return true;
+        }
+
+        $distinctId ??= self::installId() ?? '';
+        if ($distinctId === '') {
+            return false;
+        }
+
+        if ($claimKey !== null) {
+            if (isset(self::$inFlightClaims[$claimKey])) {
+                return true;
+            }
+            self::$inFlightClaims[$claimKey] = true;
+        }
+
+        self::deferTelemetry(static function () use ($event, $properties, $distinctId, $onAck, $isPageView, $claimKey): void {
+            try {
+                if (self::sendNow($event, $properties, $distinctId, $isPageView) && $onAck !== null) {
+                    $onAck();
+                }
+            } finally {
+                if ($claimKey !== null) {
+                    unset(self::$inFlightClaims[$claimKey]);
+                }
+            }
+        });
+
+        return true;
+    }
+
+    private static function sendNow(
+        string $event,
+        array $properties,
+        ?string $distinctId = null,
+        bool $isPageView = false
+    ): bool {
         if (in_array(self::installProfile(), ['test'], true)) {
             return true;
         }
@@ -1139,6 +1668,9 @@ class TelemetryService
             'distinct_id' => $distinctId,
             'properties'  => $properties + ['$geoip_disable' => true],
         ]);
+        if ($payload === false) {
+            return false;
+        }
 
         try {
             $ch = curl_init(self::POSTHOG_CAPTURE_ENDPOINT . '?ip=0'); // ip=0: PostHog must not store this server's address
@@ -1150,7 +1682,7 @@ class TelemetryService
                 CURLOPT_POSTFIELDS     => $payload,
                 CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
                 CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT        => 1,
+                CURLOPT_TIMEOUT        => self::captureTimeoutSeconds($isPageView),
                 CURLOPT_NOSIGNAL       => 1,
             ]);
             $response = curl_exec($ch);

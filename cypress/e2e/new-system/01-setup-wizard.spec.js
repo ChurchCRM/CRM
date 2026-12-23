@@ -51,12 +51,6 @@ describe('01 - Setup Wizard', () => {
         });
     });
 
-    it('shows how to move a ChurchInfo backup from the setup wizard', () => {
-        cy.visit('/setup', { headers: { 'Accept-Language': 'en-US' } });
-        cy.contains('#setupChurchInfoMove summary', 'Coming from ChurchInfo?').click();
-        cy.contains('#setupChurchInfoMove', 'choose Move from ChurchInfo before adding any data').should('be.visible');
-    });
-
     // Database configuration from environment
     let dbConfig = {
         host: 'database-new-system',
@@ -452,6 +446,7 @@ describe('01 - Setup Wizard', () => {
             }).as('setupPost');
             openConfigureStep();
             fillDatabase();
+            cy.get('#submit-setup').should('be.enabled');
             cy.get('#DB_PASSWORD').type('{enter}');
             cy.wait('@setupPost').its('request.body.DB_PASSWORD').should('eq', dbConfig.password);
             cy.get('#db-connection-result').should('be.visible');
@@ -496,12 +491,48 @@ describe('01 - Setup Wizard', () => {
             cy.get('#submit-setup').click();
             cy.wait('@setupPost');
             cy.get('#setupModal').should('be.visible');
-            cy.contains('#setupModal', 'Installation Complete!').should('be.visible');
+            cy.contains('#setupModal', 'Settings saved').should('be.visible');
             cy.get('#htaccess-warning').should('not.be.visible');
             cy.get('#db-version-warning').should('be.visible');
             cy.get('#db-version-message').should('contain.text', 'MySQL 8.0.36').and('contain.text', 'security risk');
             cy.get('#setupModal input[type="checkbox"]').should('not.exist');
             cy.get('@setupPost.all').should('have.length', 1);
+        });
+
+        it('hides changeme and shows host-password instructions when passwordConfiguredByHost is true', () => {
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: true,
+                isFreshInstall: true,
+                passwordConfiguredByHost: true,
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#setupModal').should('be.visible');
+            cy.get('#setup-success .setup-password-host').should('be.visible');
+            cy.get('#setup-success .setup-password-default').should('not.be.visible');
+            cy.get('#setup-password-warning').should('not.be.visible');
+        });
+
+        it('keeps changeme instructions when reconnecting to an existing database', () => {
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: true,
+                isFreshInstall: false,
+                passwordConfiguredByHost: false,
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#setupModal').should('be.visible');
+            cy.get('#setup-success .setup-password-default').should('be.visible').and('contain.text', 'changeme');
+            cy.get('#setup-success .setup-password-host').should('not.be.visible');
+            cy.get('#setup-password-warning').should('be.visible');
         });
 
         it('tells the installer when the .htaccess rewrite rules could not be saved', () => {
@@ -527,6 +558,27 @@ describe('01 - Setup Wizard', () => {
             cy.get('#htaccess-files li').last().should('have.text', 'api/.htaccess');
         });
 
+        it('restores the database password field when language navigation does not complete', () => {
+            cy.visit('/setup', { headers: { 'Accept-Language': 'en-US' } });
+            cy.get('#DB_PASSWORD').type('test-password', { log: false });
+
+            cy.get('#setup-form').then(($form) => {
+                const form = $form[0];
+                cy.stub(form, 'submit').callsFake(() => {
+                    expect(form.querySelector('#DB_PASSWORD').disabled).to.eq(true);
+                    expect(new FormData(form).has('DB_PASSWORD')).to.eq(false);
+                }).as('languageSubmit');
+            });
+
+            cy.get('#LOCALE').select('pt_BR');
+            cy.get('@languageSubmit').should('have.been.calledOnce');
+            cy.get('#DB_PASSWORD').should('be.enabled').and('have.value', 'test-password');
+
+            cy.get('#setup-form').then(($form) => {
+                expect(new FormData($form[0]).get('DB_PASSWORD')).to.eq('test-password');
+            });
+        });
+
         it('switches the wizard language and keeps the installer’s entries', () => {
             const typedPassword = 'temporary\\<"&password';
             cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
@@ -540,7 +592,11 @@ describe('01 - Setup Wizard', () => {
             cy.get('#ROOT_PATH').clear().type('/crm');
 
             cy.get('#LOCALE').should('have.value', 'en_US').select('pt_BR');
-            cy.wait('@setupLanguage').its('response.headers.cache-control').should('include', 'no-store');
+            cy.wait('@setupLanguage').then(({ request, response }) => {
+                expect(request.body).not.to.include('DB_PASSWORD');
+                expect(response.headers['cache-control']).to.include('no-store');
+                expect(response.body).not.to.include(typedPassword);
+            });
             cy.title().should('include', 'Configuração');
             cy.contains('h1', 'Instalar o ChurchCRM').should('be.visible');
             cy.contains('#submit-setup', 'Instalar o ChurchCRM').should('be.visible');
@@ -549,7 +605,8 @@ describe('01 - Setup Wizard', () => {
             cy.get('#DB_SERVER_PORT').should('have.value', '3307');
             cy.get('#DB_NAME').should('have.value', dbConfig.name);
             cy.get('#DB_USER').should('have.value', dbConfig.user);
-            cy.get('#DB_PASSWORD').should('have.value', typedPassword);
+            cy.get('#DB_PASSWORD').should('have.value', '');
+            cy.get('#DB_PASSWORD').type(typedPassword, { log: false, parseSpecialCharSequences: false });
             cy.get('#URL').should('be.visible').and('have.value', 'https://example.org/crm/');
             cy.get('#ROOT_PATH').should('have.value', '/crm');
             cy.get('#setup-url-display').should('have.text', 'https://example.org/crm/');
@@ -661,10 +718,9 @@ describe('01 - Setup Wizard', () => {
             // Wait for setup modal to appear
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
             
-            // Wait for setup to complete successfully
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
             
-            cy.contains('#setup-success h3', '¡Instalación completada!').should('be.visible');
+            cy.contains('#setup-success h3', 'Configuración guardada').should('be.visible');
             cy.contains('#setup-success code', 'admin').should('be.visible');
             cy.contains('#setup-success code', 'changeme').should('be.visible');
             
@@ -753,6 +809,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#sidebar').should('not.exist');
             cy.get('#globalSearch').should('not.exist');
             cy.get('#setupLanguage').should('exist');
+            cy.get('#setupChoiceRestore #restoreBackupSetup').should('be.visible');
             cy.get('#moveFromChurchInfo').should('be.visible');
 
             cy.visit('/people/dashboard');
@@ -800,6 +857,7 @@ describe('01 - Setup Wizard', () => {
             cy.location('pathname', { timeout: 10000 }).should('match', /\/admin\/setup$/);
             cy.contains('Church information saved successfully', { timeout: 30000 }).should('be.visible');
             cy.get('#globalSearch').should('exist');
+            cy.get('#firstWalk').should('not.exist');
         });
     });
 

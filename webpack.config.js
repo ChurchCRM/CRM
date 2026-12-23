@@ -85,6 +85,7 @@ module.exports = {
     'fundraiser-paddle-numbers': './webpack/fundraiser-paddle-numbers.js',
     'finance-pledge-detail': './webpack/finance-pledge-detail.js',
     'finance-pledge-editor': './webpack/finance-pledge-editor.js',
+    'finance-envelope-manager': './webpack/finance-envelope-manager.ts',
     'admin-logs': './webpack/admin-logs.js',
     'fundraiser-list': './webpack/fundraiser-list.js',
     'fundraiser-confirm': './webpack/fundraiser-confirm.js',
@@ -104,6 +105,7 @@ module.exports = {
     backup: './webpack/backup',
     restore: './webpack/restore',
     'csv-import': './webpack/csv-import',
+    'attendance-import': './webpack/attendance-import',
     'finance-import': './webpack/finance-import',
     'import-source-select': './webpack/import-source-select',
     'admin-dashboard': './webpack/admin-dashboard',
@@ -187,6 +189,7 @@ module.exports = {
     // Page-specific portal bundles, loaded by the templates that need them
     // (design §5.2 / #9865) rather than by every portal page.
     'portal-profile': './webpack/portal/portal-profile.ts',
+    'portal-directory-listing': './webpack/portal/portal-directory-listing.ts',
     'portal-family': './webpack/portal/portal-family.ts',
     'portal-giving': './webpack/portal/portal-giving.ts',
     'portal-giving-history': './webpack/portal/portal-giving-history.ts',
@@ -206,6 +209,7 @@ module.exports = {
     'finance-deposit-search': './webpack/finance-deposit-search',
     // The feedback page list. The nav badge stays in CRMJSOM.js.
     'community-feedback': './webpack/community-feedback',
+    'update-notice': './webpack/update-notice',
   },
   output: {
     path: path.resolve('./src/skin/v2'),

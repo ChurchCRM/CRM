@@ -7,63 +7,6 @@ if (!window.jQuery) {
   console.warn("[CRMJSOM] jQuery not available at script load time");
 }
 
-window.CRM.APIRequest = (options) => {
-  // Guard against jQuery not being available
-  if (!window.jQuery || typeof window.jQuery.ajax !== "function") {
-    console.error("[CRMJSOM.APIRequest] jQuery.ajax not available");
-    return Promise.reject(new Error("jQuery not available - cannot make API request"));
-  }
-
-  if (!options.method) {
-    options.method = "GET";
-  }
-  options.dataType = "json";
-  options.url = window.CRM.root + "/api/" + options.path;
-  options.contentType = "application/json";
-  options.beforeSend = (jqXHR, settings) => {
-    jqXHR.url = settings.url;
-  };
-  // Only install the default error handler if the caller did not supply one —
-  // otherwise the caller's handler was silently discarded.
-  if (typeof options.error !== "function") {
-    options.error = (jqXHR, textStatus, errorThrown) => {
-      window.CRM.system.handlejQAJAXError(jqXHR, textStatus, errorThrown, options.suppressErrorDialog);
-    };
-  }
-  return window.jQuery.ajax(options);
-};
-
-/**
- * Admin-only API Request wrapper
- * Used for endpoints in /admin/api/* - does NOT add /api prefix
- * Endpoint paths should be like "upgrade/download-latest-release" which becomes "/admin/api/upgrade/download-latest-release"
- */
-window.CRM.AdminAPIRequest = (options) => {
-  // Guard against jQuery not being available
-  if (!window.jQuery || typeof window.jQuery.ajax !== "function") {
-    console.error("[CRMJSOM.AdminAPIRequest] jQuery.ajax not available");
-    return Promise.reject(new Error("jQuery not available - cannot make API request"));
-  }
-
-  if (!options.method) {
-    options.method = "GET";
-  }
-  options.dataType = "json";
-  options.url = window.CRM.root + "/admin/api/" + options.path;
-  options.contentType = "application/json";
-  options.beforeSend = (jqXHR, settings) => {
-    jqXHR.url = settings.url;
-  };
-  // Only install the default error handler if the caller did not supply one —
-  // otherwise the caller's handler was silently discarded.
-  if (typeof options.error !== "function") {
-    options.error = (jqXHR, textStatus, errorThrown) => {
-      window.CRM.system.handlejQAJAXError(jqXHR, textStatus, errorThrown, options.suppressErrorDialog);
-    };
-  }
-  return window.jQuery.ajax(options);
-};
-
 window.CRM.VerifyThenLoadAPIContent = async (url, { preview = false } = {}) => {
   // Open the PDF viewer while the initiating gesture may still be active.
   const previewTab = preview ? window.open("", "_blank") : null;
@@ -453,28 +396,8 @@ window.CRM.system = {
   },
 };
 
-window.CRM.dashboard = {
-  /**
-   * Topic count for the nav badge. The feedback page renders its own list.
-   * Any signed-in staff user. Hidden when the count is zero.
-   */
-  loadCommunityFeedback: () => {
-    const badge = document.getElementById("communityFeedbackCount");
-    if (!badge || document.getElementById("communityFeedbackList")) {
-      return;
-    }
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "community-feedback",
-      suppressErrorDialog: true,
-    }).done((data) => {
-      const items = Array.isArray(data.items) ? data.items : [];
-      const count = Number(data.count) || items.length;
-      badge.innerText = String(count);
-      badge.classList.toggle("d-none", count === 0);
-    });
-  },
-};
+// Header badge loaders are installed by webpack/common/header-badges.ts.
+window.CRM.dashboard ??= {};
 
 // window.CRM.copyToClipboard is installed by the skin bundle
 // (webpack/skin-core.js), which loads before this file

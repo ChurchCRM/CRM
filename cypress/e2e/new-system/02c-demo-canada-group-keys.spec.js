@@ -2,7 +2,9 @@
 
 /**
  * Canada demo gift group keys (#13712): one key per donor month, shared by that month's
- * fund rows, and a second import fills only a missing month.
+ * fund rows, and a second import fills only a missing month. The single profile load in
+ * the first test also covers the Canadian church country and the receipt register, so
+ * no second spec loads the profile into the shared database ahead of this one.
  */
 describe('02c - Canada demo gift group keys', () => {
     // Fraser gives to a second fund in even months; the first donor's December receipt is replaced.
@@ -53,12 +55,22 @@ describe('02c - Canada demo gift group keys', () => {
             return cy.wrap(months);
         });
 
-    const setDepositClosed = (deposit, closed) =>
+    const reopenDeposit = (deposit) =>
+        cy.sessionCsrfToken().then((csrfToken) =>
+            cy.request({
+                method: 'POST',
+                url: `/api/deposits/${deposit.Id}/reopen`,
+                headers: { 'X-CSRF-Token': csrfToken },
+                body: { reason: 'Removing one month to test the second import' },
+            }),
+        );
+
+    const closeDeposit = (deposit) =>
         cy.request('POST', `/api/deposits/${deposit.Id}`, {
             depositType: deposit.Type,
             depositComment: deposit.Comment,
             depositDate: deposit.Date.slice(0, 10),
-            depositClosed: closed,
+            depositClosed: true,
         });
 
     beforeEach(() => {
@@ -69,13 +81,26 @@ describe('02c - Canada demo gift group keys', () => {
     });
 
     it('loads the Canada profile', () => {
-        loadCanada();
+        loadCanada().then((imported) => {
+            expect(imported.canadianFamilies).to.eq(10);
+            expect(imported.receipts).to.eq(9);
+            expect(imported.replacements).to.eq(1);
+        });
         cy.request(`/api/families/search/${FAMILY}`)
             .its('body.Families')
             .should('have.length', 1)
             .then(([family]) => {
                 familyId = family.Id;
             });
+    });
+
+    it('configures the Canadian church and lists the receipts in the register', () => {
+        cy.request('/admin/api/system/config/sChurchCountry')
+            .its('body.value').should('eq', 'Canada');
+        cy.request('/finance/receipts').its('body').then((html) => {
+            expect(html).to.contain('Maple Grove Community Church');
+            expect(html).to.contain('Replaced by');
+        });
     });
 
     it("gives each month its own key, shared by that month's fund rows", () => {
@@ -96,13 +121,17 @@ describe('02c - Canada demo gift group keys', () => {
             demoDeposits().then((deposits) => {
                 const deposit = deposits.find((row) => monthOf(row) === MONTH);
                 // Payments on a closed deposit cannot be deleted.
-                setDepositClosed(deposit, false);
+                reopenDeposit(deposit);
                 cy.request('DELETE', `/api/payments/${removed.GroupKey}`);
-                setDepositClosed(deposit, true);
+                closeDeposit(deposit);
             });
             giftGroupsByMonth().then((months) => expect(months[MONTH], `month ${MONTH} after the delete`).to.be.undefined);
 
-            loadCanada().its('canadianPayments').should('eq', removed.funds.length);
+            loadCanada().then((imported) => {
+                expect(imported.canadianPayments).to.eq(removed.funds.length);
+                expect(imported.receipts).to.eq(0);
+                expect(imported.replacements).to.eq(0);
+            });
             giftGroupsByMonth().should('deep.eq', before);
         });
     });

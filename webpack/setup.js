@@ -704,6 +704,14 @@ window.moment = moment;
           document.getElementById("db-version-message").textContent = response.databaseWarning;
           document.getElementById("db-version-warning").classList.remove("d-none");
         }
+        const hostConfigured = Boolean(response?.passwordConfiguredByHost);
+        document.querySelectorAll(".setup-password-host").forEach((el) => {
+          el.classList.toggle("d-none", !hostConfigured);
+        });
+        document.querySelectorAll(".setup-password-default").forEach((el) => {
+          el.classList.toggle("d-none", hostConfigured);
+        });
+        document.getElementById("setup-password-warning")?.classList.toggle("d-none", hostConfigured);
         if (response?.htaccessWarning) {
           document.getElementById("htaccess-message").textContent = response.htaccessWarning;
           document.getElementById("htaccess-files").replaceChildren(
@@ -754,7 +762,17 @@ window.moment = moment;
     if (!form) return;
 
     document.getElementById("LOCALE").addEventListener("change", () => {
-      form.submit();
+      const password = document.getElementById("DB_PASSWORD");
+      password.disabled = true;
+      try {
+        form.submit();
+      } finally {
+        password.disabled = false;
+      }
+    });
+
+    window.addEventListener("pageshow", () => {
+      document.getElementById("DB_PASSWORD").disabled = false;
     });
 
     for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {

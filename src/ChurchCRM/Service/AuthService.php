@@ -71,13 +71,11 @@ class AuthService
      */
     private static function currentUserHasRole(User $currentUser, string $role): bool
     {
-        $liveCheck = match ($role) {
+        return match ($role) {
             'bManageGroups' => $currentUser->isManageGroupsEnabled(),
             'bFinance' => $currentUser->isFinanceEnabled(),
             'bAdmin' => $currentUser->isAdmin(),
             default => false,
         };
-
-        return $liveCheck || $currentUser->isAdmin();
     }
 }

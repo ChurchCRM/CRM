@@ -36,14 +36,6 @@ require_once __DIR__ . '/header.php';
         <p class="setup-lead"><?= gettext('You need the database details from your web host, or from whoever set up your server.') ?></p>
     </div>
 
-    <details class="card setup-card mb-3" id="setupChurchInfoMove">
-        <summary class="card-body py-3 fw-semibold"><?= gettext('Coming from ChurchInfo?') ?></summary>
-        <div class="card-body pt-0">
-            <p><?= gettext('Bring your backup file and ChurchCRM will upgrade it to the current version.') ?></p>
-            <p class="mb-0"><?= gettext('Install ChurchCRM below, sign in, then choose Move from ChurchInfo before adding any data.') ?></p>
-        </div>
-    </details>
-
     <form id="setup-form" method="post" action="<?= InputUtils::escapeAttribute($rootPath . '/setup/Language') ?>" novalidate
           data-field-messages="<?= $escapeValue(json_encode(setup_field_messages())) ?>">
         <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute($setupToken) ?>">
@@ -238,7 +230,7 @@ require_once __DIR__ . '/header.php';
                     <div class="success-checkmark mb-4">
                         <i class="fa-solid fa-circle-check text-success" id="setup-status-icon" style="font-size: 4rem;"></i>
                     </div>
-                    <h3 class="mb-4" id="setup-complete-title"><?= gettext('Installation Complete!') ?></h3>
+                    <h3 class="mb-4" id="setup-complete-title"><?= gettext('Settings saved') ?></h3>
                     <h3 class="mb-4 d-none" id="setup-incomplete-title"><?= gettext('Installation Not Finished') ?></h3>
                     <div class="alert alert-danger text-start d-none" id="htaccess-warning" role="alert">
                         <h4 class="alert-title"><?= gettext('Rewrite rules not saved') ?></h4>
@@ -263,19 +255,21 @@ require_once __DIR__ . '/header.php';
                             </div>
                             <div class="d-flex justify-content-center align-items-center">
                                 <span class="text-body-secondary me-2"><?= gettext('Password') ?>:</span>
-                                <code class="h5 mb-0">changeme</code>
+                                <span class="text-body-secondary setup-password-host d-none"><?= gettext('Use the admin password configured by your host.') ?></span>
+                                <code class="h5 mb-0 setup-password-default">changeme</code>
                             </div>
                         </div>
                     </div>
-                    <div class="alert alert-warning">
+                    <div class="alert alert-warning" id="setup-password-warning">
                         <i class="fa-solid fa-triangle-exclamation me-2"></i>
                         <?= gettext('Change your password right after you sign in.') ?>
                     </div>
+                    <p class="text-body-secondary small mt-3 mb-0"><?= gettext('Finish setup creates the database tables. It may take a moment.') ?></p>
                 </div>
             </div>
             <div class="modal-footer justify-content-center border-0" id="setup-footer">
                 <button type="button" class="btn btn-lg btn-primary px-5" id="continue-to-login">
-                    <?= gettext('Go to Login') ?> <i class="fa-solid fa-arrow-right ms-2"></i>
+                    <?= gettext('Finish setup') ?> <i class="fa-solid fa-arrow-right ms-2"></i>
                 </button>
             </div>
         </div>

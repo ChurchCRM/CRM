@@ -1,4 +1,4 @@
-import { confirmAction } from "./common/confirm-action";
+import { confirmAction, promptAction } from "./common/confirm-action";
 
 /**
  * Deposit editor (/finance/deposit/{id}).
@@ -16,6 +16,7 @@ import { confirmAction } from "./common/confirm-action";
     CHECK: { cls: "bg-blue-lt text-blue", icon: "fa-money-check" },
     CASH: { cls: "bg-green-lt text-green", icon: "fa-money-bill" },
     CREDITCARD: { cls: "bg-orange-lt text-orange", icon: "fa-credit-card" },
+    TRANSFER: { cls: "bg-purple-lt text-purple", icon: "fa-building-columns" },
     BANKDRAFT: { cls: "bg-purple-lt text-purple", icon: "fa-building-columns" },
   };
 
@@ -29,7 +30,7 @@ import { confirmAction } from "./common/confirm-action";
   }
 
   function paymentUrl(groupKey, suffix) {
-    return `${window.CRM.root}/finance/pledge/${encodeURIComponent(groupKey)}${suffix}`;
+    return `${window.CRM.root}/finance/payment/${encodeURIComponent(groupKey)}${suffix}`;
   }
 
   function buildColumns() {
@@ -60,8 +61,8 @@ import { confirmAction } from "./common/confirm-action";
             : `<em class="text-body-secondary">${window.CRM.escapeHtml(i18next.t("Anonymous"))}</em>`,
       },
       {
-        title: i18next.t("Check Number"),
-        data: "CheckNo",
+        title: i18next.t("Check Number / Transfer Reference"),
+        data: (row) => (row.Method === "TRANSFER" ? row.TransferReference : row.CheckNo),
         render: (data) =>
           data ? `<code>${window.CRM.escapeHtml(String(data))}</code>` : '<span class="text-body-secondary">-</span>',
       },
@@ -93,7 +94,7 @@ import { confirmAction } from "./common/confirm-action";
         data: "Method",
         render: (data) => {
           const badge = METHOD_BADGES[data] || { cls: "bg-secondary-lt text-secondary", icon: "fa-circle-question" };
-          return `<span class="badge ${badge.cls}"><i class="fa-solid ${badge.icon} me-1"></i>${window.CRM.escapeHtml(String(data ?? ""))}</span>`;
+          return `<span class="badge ${badge.cls}"><i class="fa-solid ${badge.icon} me-1"></i>${window.CRM.escapeHtml(String(data === "TRANSFER" ? i18next.t("Bank Transfer") : (data ?? "")))}</span>`;
         },
       },
       {
@@ -261,6 +262,33 @@ import { confirmAction } from "./common/confirm-action";
         });
     });
 
+    $("#reopenDeposit").on("click", () => {
+      promptAction(
+        i18next.t("Reopen Deposit"),
+        (value) => {
+          const reason = value.trim();
+          if (!reason) {
+            window.CRM.notify(i18next.t("Enter a reason for reopening this deposit."), {
+              type: "warning",
+              delay: 5000,
+            });
+            return;
+          }
+          window.CRM.APIRequest({
+            method: "POST",
+            path: `deposits/${config.depositId}/reopen`,
+            headers: { "X-CSRF-Token": config.csrfToken },
+            data: JSON.stringify({ reason }),
+          }).done(() => window.location.reload());
+        },
+        {
+          inputType: "textarea",
+          message: i18next.t("Enter a reason for reopening this deposit."),
+          confirmLabel: i18next.t("Reopen Deposit"),
+        },
+      );
+    });
+
     $("#DepositSlipEditor").on("submit", (event) => {
       event.preventDefault();
       const date = $("#DepositDate").val();
@@ -281,8 +309,9 @@ import { confirmAction } from "./common/confirm-action";
         data: JSON.stringify({
           depositDate: date,
           depositComment: $("#Comment").val(),
-          depositClosed: $("#Closed").is(":checked"),
           depositType: config.depositType,
+          // Status goes out only to close an open deposit, so a reopen saved meanwhile stands.
+          ...($("#Closed").is(":checked:enabled") ? { depositClosed: true } : {}),
         }),
         dataType: "json",
         contentType: "application/json; charset=utf-8",

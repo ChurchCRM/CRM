@@ -11,6 +11,7 @@ use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -63,7 +64,9 @@ use Propel\Runtime\Propel;
  * Everything attached to the duplicate moves to the winner inside one transaction, then the
  * emptied duplicate is removed through the normal person deletion, whose history guard runs
  * again and rolls the merge back if anything still points at the duplicate. The merge is
- * one-way; a note on the winner records who merged which record and what moved.
+ * one-way; a note on the winner records who merged which record and what moved. The winner
+ * keeps the more private directory choice of the two: hidden details and not being listed. A
+ * home phone or address it takes over that the duplicate's family hid stays hidden as the winner's own.
  */
 final class PersonMergeService
 {
@@ -219,11 +222,12 @@ final class PersonMergeService
         Propel::disableInstancePooling();
         $con->beginTransaction();
         try {
-            // Family rows first, then people, the order note writers and deletion use.
+            // Family rows first, then people with the administrator who records the merge in
+            // finance history: the order FinanceAuditService::lockActor() describes.
             foreach ($familyIds as $familyId) {
                 PersonDeletionService::lockFamily($familyId, $con);
             }
-            PersonDeletionService::lockPeople([$winnerId, $duplicateId], $con);
+            PersonDeletionService::lockPeople([$winnerId, $duplicateId, $actorId], $con);
             $winner = PersonQuery::create()->findPk($winnerId, $con);
             $duplicate = PersonQuery::create()->findPk($duplicateId, $con);
             if ($winner === null || $duplicate === null) {
@@ -269,6 +273,8 @@ final class PersonMergeService
             $this->moveAccount($winnerId, $duplicateId, $winnerUser, $duplicateUser, $con);
             $this->movePortal($winnerId, $duplicateId, $winnerUser !== null && $duplicateUser !== null, $con);
             $this->repointActors($winnerId, $duplicateId, $con);
+            (new FinanceAuditService())->repointActor($duplicateId, $winnerId, $actorId, $con);
+            CanadianDonationReceiptService::repointActor($duplicateId, $winnerId, $actorId, $con);
 
             $this->writeAuditNote($winnerId, $duplicate, $plan['moves'], $duplicateUserName, $winnerUser !== null && $duplicateUser !== null, $actorId, $con);
 
@@ -589,6 +595,8 @@ final class PersonMergeService
                 + $count(PaddleNumQuery::create()->filterByPnPerId($id)),
             gettext('Event contacts') => $count(EventQuery::create()->filterByPrimaryContactPersonId($id)->_or()->filterBySecondaryContactPersonId($id)),
             gettext('Email History') => $count(EmailLogQuery::create()->filterByPerId($id)),
+            self::financeChangesLabel() => $count(FinanceAuditQuery::create()->filterByActorPerId($id)),
+            self::receiptActionsLabel() => CanadianDonationReceiptService::actorCount($id, $con),
             gettext('Properties') => $count(RecordPropertyQuery::create()->filterByRecordId($id)->usePropertyQuery()->filterByProClass('p')->endUse()),
             gettext('Why Came') => WhyCameQuery::create()->filterByPerId((int) $winner->getId())->exists($con) ? 0 : $count(WhyCameQuery::create()->filterByPerId($id)),
             gettext('Member portal sign-in, passkeys and devices') => $portalMoves ? $count(PersonSigninQuery::create()->filterByPersonId($id))
@@ -665,6 +673,7 @@ final class PersonMergeService
      */
     private function mergeProfile(Person $winner, Person $duplicate, array $taken, bool $takeFamilyRole, int $actorId, ConnectionInterface $con): void
     {
+        $copied = [];
         foreach ($this->personFields() as $key => [, $columns]) {
             $duplicateValue = $this->fieldValue($duplicate, $columns);
             if ($duplicateValue === '') {
@@ -676,9 +685,28 @@ final class PersonMergeService
             foreach ($key === 'Address' ? [...$columns, ...self::ADDRESS_GEOCODE_COLUMNS] : $columns as $column) {
                 $winner->setByName($column, $duplicate->getByName($column));
             }
+            $copied[] = $key;
         }
         if ($takeFamilyRole && $this->hasFamilyRolePick($winner, $duplicate)) {
             $winner->setFmrId((int) $duplicate->getFmrId());
+        }
+        // The most private directory choice wins: a detail either record hid stays hidden, and
+        // either record being left out of the directories leaves the kept one out. Staff can list
+        // someone again in one step; a detail or a name published by mistake cannot be taken back.
+        foreach (['DirectoryOptOut', ...array_values(DirectoryListingService::PERSON_FIELDS)] as $column) {
+            if ((bool) $duplicate->getByName($column)) {
+                $winner->setByName($column, true);
+            }
+        }
+        // A home phone or address taken over from the duplicate that was its family's, hidden by that
+        // family's head, becomes the winner's own: it stays hidden as one.
+        $duplicateFamily = DirectoryListingService::storedFamilyRow((int) $duplicate->getFamId(), $con);
+        $copies = $duplicateFamily === null ? [] : DirectoryListingService::hiddenFamilyCopies(DirectoryListingService::contactRow($duplicate), $duplicateFamily);
+        if (in_array('HomePhone', $copied, true) && ($copies['homePhone'] ?? false)) {
+            $winner->setDirectoryHideHomePhone(true);
+        }
+        if (in_array('Address', $copied, true) && ($copies['address'] ?? false)) {
+            $winner->setDirectoryHideAddress(true);
         }
         $winner->setDateLastEdited(new \DateTimeImmutable())->setEditedBy($actorId);
         $winner->saveWithoutUpdateNote($con);
@@ -941,10 +969,26 @@ final class PersonMergeService
     }
 
     /**
+     * The preview's count of finance history the duplicate recorded. It stays out of the
+     * merge note, which anyone who can read the person's timeline sees without the Finance role.
+     */
+    private static function financeChangesLabel(): string
+    {
+        return gettext('Finance changes recorded by the duplicate');
+    }
+
+    /** The preview's count of receipt register actions by the duplicate. Like finance history, it stays out of the merge note. */
+    private static function receiptActionsLabel(): string
+    {
+        return gettext('Canadian receipt actions by the duplicate');
+    }
+
+    /**
      * @param list<array{label: string, count: int}> $moves
      */
     private function writeAuditNote(int $winnerId, Person $duplicate, array $moves, ?string $duplicateUserName, bool $loginRemoved, int $actorId, ConnectionInterface $con): void
     {
+        $moves = array_filter($moves, static fn (array $move): bool => !in_array($move['label'], [self::financeChangesLabel(), self::receiptActionsLabel()], true));
         $actor = PersonQuery::create()->findPk($actorId, $con);
         $lines = [sprintf(
             gettext('%1$s merged the duplicate record %2$s (#%3$d) into this person.'),

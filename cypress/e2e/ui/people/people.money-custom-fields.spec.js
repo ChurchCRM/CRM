@@ -5,6 +5,11 @@ describe("Money custom fields in a locale that groups thousands with dots", () =
         cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value }, 200);
 
     const save = (path, button, destination) => {
+        // The country and state selects fill after page load; saving earlier posts them empty.
+        if (button !== "GroupPropSubmit") {
+            cy.get("#Country").should("have.value", "US");
+            cy.get("#State option").should("have.length.greaterThan", 1);
+        }
         cy.intercept({ method: "POST", pathname: `**${path.split("?")[0]}` }).as("saveMoney");
         cy.get(`[name="${button}"]`).click();
         cy.wait("@saveMoney");

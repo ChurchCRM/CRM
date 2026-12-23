@@ -33,6 +33,7 @@ final class EveryoneRule implements BulkPortalRule
     public function getCapabilityKeys(): array
     {
         return [
+            // Also lets every member leave the church directories; keep it ungated.
             CorePortalCapabilities::PROFILE_EDIT,
             CorePortalCapabilities::DEVICES_MANAGE,
             CorePortalCapabilities::FAMILY_VIEW,

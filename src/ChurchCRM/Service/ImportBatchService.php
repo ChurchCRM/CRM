@@ -203,11 +203,18 @@ final class ImportBatchService
     public function remove(int $id, string $confirmation): void
     {
         $connection = Propel::getWriteConnection(ImportBatchTableMap::DATABASE_NAME);
-        [$photos, $groupPropertyTables] = $connection->transaction(function () use ($id, $confirmation, $connection): array {
+        // Read before the transaction opens, so its snapshot starts after the person locks wait.
+        $people = array_map('intval', PersonQuery::create()->filterByImportBatchId($id)->select(['Id'])->find($connection)->toArray());
+        [$photos, $groupPropertyTables] = $connection->transaction(function () use ($id, $confirmation, $connection, $people): array {
             $batch = ImportBatchQuery::create()->filterById($id)->lockForUpdate()->findOne($connection);
             if ($batch === null) {
                 return [[], []];
             }
+            // Removing the batch's payments records them in finance history: its families, then its
+            // people with the acting person, before the rest (FinanceAuditService::lockActor() has the order).
+            FamilyQuery::create()->filterByImportBatchId($id)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
+            PersonDeletionService::lockPeople([...$people, FinanceAuditService::currentActorId()], $connection);
+            FinanceAuditService::lockActor(null, $connection);
 
             $records = self::records($id, $connection, lock: true);
             if (!hash_equals(self::summary($id, $records, $connection, lock: true)['confirmation'], $confirmation)) {
@@ -284,8 +291,12 @@ final class ImportBatchService
             'unavailablePerson' => gettext('Rows for a person who was removed or is deceased'),
             'unmatchedFamily' => gettext('Gifts with no matching family'),
             'duplicateGift' => gettext('Gifts already in ChurchCRM or repeated in the file'),
+            'duplicateCheck' => gettext('Payments whose check number the family already used'),
+            'includedDuplicateGift' => gettext('Likely duplicate gifts you chose to import'),
+            'includedDuplicateCheck' => gettext('Payments you chose to import with a check number the family already used'),
             'refundGift' => gettext('Refunds and negative amounts'),
             'zeroGift' => gettext('Gifts with a zero amount'),
+            'invalidRow' => gettext('Rows that could not be read'),
             'unmatchedPerson' => gettext('Rows that matched no person in ChurchCRM'),
             'unresolvedGroup' => gettext('Rows with no group to add the person to'),
             'existingMembership' => gettext('Group memberships already in ChurchCRM'),

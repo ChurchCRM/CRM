@@ -33,7 +33,7 @@ describe("An administrator records the church's own member numbers", () => {
 
     after(() => {
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
-            cy.cleanupPeople(body.map((hit) => hit.objid));
+            cy.cleanupImportedPeople(body.map((hit) => hit.objid));
         });
         if (importFamilyId) {
             cy.cleanupFamilies([importFamilyId]);
@@ -72,10 +72,11 @@ describe("An administrator records the church's own member numbers", () => {
     it("rejects an External Person ID over 50 characters in the editor without saving", () => {
         const fifty = "A".repeat(50);
         const multibyteFifty = "名".repeat(50);
+        // 50 characters, but 100 UTF-16 code units: an HTML maxlength would cut it short.
+        const astralFifty = "😀".repeat(50);
 
-        // Types past the input's maxlength so the server check is what stops it.
         const enterExternalId = (value) => {
-            cy.get("#ExternalID").invoke("removeAttr", "maxlength").invoke("val", value);
+            cy.get("#ExternalID").invoke("val", value);
         };
         const saveAndReturnTo = (personId) => {
             cy.get('button[name="PersonSubmit"]').click();
@@ -85,6 +86,7 @@ describe("An administrator records the church's own member numbers", () => {
         const storedExternalId = (personId) => cy.request(`/api/person/${personId}`).its("body.ExternalId");
 
         cy.visit("/people/person/new");
+        cy.get("#ExternalID").should("not.have.attr", "maxlength");
         cy.get("#FirstName").type("Limit");
         cy.get("#LastName").type(lastName);
         cy.get("#ExternalID").type("007");
@@ -126,6 +128,16 @@ describe("An administrator records the church's own member numbers", () => {
             cy.get('button[name="PersonSubmit"]').click();
             cy.get("#ExternalIDError").should("contain.text", "at most 50 characters").and("contain.text", "51");
             storedExternalId(personId).should("eq", multibyteFifty);
+
+            cy.visit(`/people/person/${personId}/edit`);
+            enterExternalId(astralFifty);
+            saveAndReturnTo(personId);
+            storedExternalId(personId).should("eq", astralFifty);
+
+            enterExternalId(`${astralFifty}😀`);
+            cy.get('button[name="PersonSubmit"]').click();
+            cy.get("#ExternalIDError").should("contain.text", "at most 50 characters").and("contain.text", "51");
+            storedExternalId(personId).should("eq", astralFifty);
         });
     });
 

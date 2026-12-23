@@ -26,6 +26,7 @@ Load the card for the task. Do not load every skill.
 |------|-------|
 | Review a PR | `maintainer-review-gates.md` → `pr-review.md` |
 | Address review comments | `.agents/skills/pr-review-fix.md` → `git-workflow.md` |
+| Get a PR to green | `/pr-merge-status <PR>` → `.agents/skills/pr-review-fix.md` |
 | Commit / PR | `git-workflow.md` |
 | UI | `frontend-development.md` |
 | i18n | `i18n-localization.md` |
