@@ -376,7 +376,7 @@ jobs:
     uses: ./.github/workflows/test-full-only.yml
 
   semgrep:
-    name: 'Semgrep (PHP/JS/Config)'
+    name: Security scan (Semgrep, CodeQL)
     needs: changes
     if: ${{ needs.changes.outputs.run_semgrep == 'true' }}
     timeout-minutes: 20
@@ -416,6 +416,15 @@ jobs:
           sarif_file: semgrep.sarif
           category: semgrep
           wait-for-processing: true
+      - name: Initialize CodeQL (JavaScript/TypeScript)
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          config-file: ./.github/codeql-config.yml
+      - name: Run CodeQL
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:javascript-typescript
 
   # The required check: the ruleset names it exactly, so it is a job of this
   # file with no name. Not always(): a superseded run ends without taking

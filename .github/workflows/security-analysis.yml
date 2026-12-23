@@ -1,4 +1,4 @@
-name: "Security: Semgrep"
+name: "Security: Semgrep and CodeQL"
 
 # Pull request and push scans run inside CI (build-test-package.yml,
 # Actions audit item 4). This workflow keeps the weekly full scan and manual
@@ -17,10 +17,9 @@ permissions:
   security-events: write
 
 jobs:
-  # CodeQL runs through the repository's code scanning default setup.
   semgrep-analysis:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
-    name: 'Semgrep (PHP/JS/Config)'
+    name: Security scan (Semgrep, CodeQL)
     timeout-minutes: 20
     runs-on: ubuntu-24.04
     permissions:
@@ -58,3 +57,12 @@ jobs:
           sarif_file: semgrep.sarif
           category: semgrep
           wait-for-processing: true
+      - name: Initialize CodeQL (JavaScript/TypeScript)
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          config-file: ./.github/codeql-config.yml
+      - name: Run CodeQL
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:javascript-typescript
