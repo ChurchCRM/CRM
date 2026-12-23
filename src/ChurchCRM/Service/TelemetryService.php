@@ -325,7 +325,8 @@ class TelemetryService
         }
 
         $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
-        if ($coveredVersion === '') {
+        $recordedFrom = $dbFromVersion !== '' && $dbFromVersion !== $currentVersion ? $dbFromVersion : '';
+        if ($coveredVersion === '' && $recordedFrom === '') {
             $unconfiguredId = self::unconfiguredInstallId();
             if ($unconfiguredId !== null && $unconfiguredId !== $systemId) {
                 $properties['unconfigured_id'] = $unconfiguredId;
@@ -334,9 +335,7 @@ class TelemetryService
             return ['event' => 'install_observed', 'properties' => $properties];
         }
 
-        $fromVersion = ($dbFromVersion !== '' && $dbFromVersion !== $currentVersion)
-            ? $dbFromVersion
-            : $coveredVersion;
+        $fromVersion = $recordedFrom !== '' ? $recordedFrom : $coveredVersion;
 
         return [
             'event' => 'upgrade_completed',
@@ -1237,7 +1236,51 @@ class TelemetryService
             $properties['setup_locale'] = $setupLocale;
         }
 
+        // Size of the church, as buckets only. The payload is built at most once a
+        // day, so the two COUNTs are cheap; nothing here is sent but the bucket.
+        $people = self::tableCount('person_per');
+        if ($people !== null) {
+            $properties['people_bucket'] = self::sizeBucketFromCount($people);
+        }
+        $families = self::tableCount('family_fam');
+        if ($families !== null) {
+            $properties['families_bucket'] = self::sizeBucketFromCount($families);
+        }
+
         return $properties;
+    }
+
+    /**
+     * The size bucket shared by people and families: 0, 1-50, 51-200,
+     * 201-500, 501-1000, 1001-5000, 5000+.
+     *
+     * Buckets only. An exact count is never sent: the scale is all the fleet
+     * report needs, and a count of a church's people is its own business.
+     */
+    public static function sizeBucketFromCount(int $count): string
+    {
+        return match (true) {
+            $count > 5000 => '5000+',
+            $count > 1000 => '1001-5000',
+            $count > 500 => '501-1000',
+            $count > 200 => '201-500',
+            $count > 50 => '51-200',
+            $count > 0 => '1-50',
+            default => '0',
+        };
+    }
+
+    /** A table's row count, or null when it cannot be read (mid-setup, database down). */
+    private static function tableCount(string $table): ?int
+    {
+        try {
+            $statement = Propel::getConnection()->prepare("SELECT COUNT(*) FROM {$table}");
+            $statement->execute();
+
+            return (int) $statement->fetchColumn();
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     public static function heartbeatProperties(string $version, ?\DateTimeImmutable $now = null): array

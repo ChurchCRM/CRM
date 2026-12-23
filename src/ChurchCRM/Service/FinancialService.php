@@ -121,9 +121,16 @@ class FinancialService
     }
         // ...existing code...
 
-    public function getPaymentViewURI(string $groupKey): string
+    /**
+     * URL of a pledge or payment group's page: /finance/payment/{groupKey} for a
+     * payment, /finance/pledge/{groupKey} for anything else, with /edit appended
+     * for the editor.
+     */
+    public static function viewUrl(string $groupKey, string $type, bool $edit = false): string
     {
-        return SystemURLs::getRootPath() . '/finance/pledge/' . urlencode($groupKey);
+        $section = $type === Pledge::TYPE_PAYMENT ? 'payment' : 'pledge';
+
+        return SystemURLs::getRootPath() . '/finance/' . $section . '/' . rawurlencode($groupKey) . ($edit ? '/edit' : '');
     }
 
     /**

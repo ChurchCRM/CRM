@@ -103,7 +103,7 @@
         },
         "cypress/support/remembered-device.js": {
             "kind": "fixture",
-            "reason": "Member sign-in (#10463): ends the one-minute grace of a remembered device's replaced token, so specs need not wait it out; the server still decides what an ended grace means."
+            "reason": "Member sign-in (#10463, #10878): ends the one-minute grace of a remembered device's replaced tokens, so specs need not wait it out, and reads the device rows and the replaced-token hashes, which no route shows."
         },
         "cypress/support/sign-in-audit-retention.js": {
             "kind": "fixture",

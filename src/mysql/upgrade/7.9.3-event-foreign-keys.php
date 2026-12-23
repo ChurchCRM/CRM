@@ -6,6 +6,16 @@ use Propel\Runtime\Propel;
 $connection = Propel::getWriteConnection('default');
 $logger = LoggerUtils::getAppLogger();
 
+$execute = static function (string $sql) use ($connection, $logger): void {
+    $start = microtime(true);
+    $connection->exec($sql);
+    $logger->info('Event FK migration statement', ['sql' => $sql, 'seconds' => microtime(true) - $start]);
+};
+
+// An audience link has no history once either parent is gone.
+$execute('DELETE a FROM event_audience a LEFT JOIN events_event e ON a.event_id = e.event_id WHERE e.event_id IS NULL');
+$execute('DELETE a FROM event_audience a LEFT JOIN group_grp g ON a.group_id = g.grp_ID WHERE g.grp_ID IS NULL');
+
 // Table, column, parent table/key, delete action, nullable, supporting index.
 $references = [
     ['event_attend', 'event_id', 'events_event', 'event_id', 'CASCADE', false, null],
@@ -89,12 +99,6 @@ foreach ($references as [$table, $column, $parent, $key, $action, $nullable, $in
     }
     $constraints[$table][] = "ADD CONSTRAINT `$constraint` FOREIGN KEY (`$column`) REFERENCES `$parent` (`$key`) ON DELETE $action";
 }
-
-$execute = static function (string $sql) use ($connection, $logger): void {
-    $start = microtime(true);
-    $connection->exec($sql);
-    $logger->info('Event FK migration statement', ['sql' => $sql, 'seconds' => microtime(true) - $start]);
-};
 
 // Group alterations on each table to limit table copies and write-lock windows.
 foreach ($modifications as $table => $clauses) {
