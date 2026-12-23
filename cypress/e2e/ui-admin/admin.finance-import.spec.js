@@ -113,6 +113,8 @@ describe("Admin finance CSV import", () => {
         deleteRecords(3, "Rollback Gift");
         deleteRecords(2, envelopeFallbackGift);
         deleteRecords(2, "Overlap changed");
+        deleteRecords(2, "Transfer import check");
+        deleteRecords(2, "Transfer import reference");
         for (const key of apiGroupKeys) {
             cy.request("DELETE", "/api/payments/" + encodeURIComponent(key));
         }
@@ -301,6 +303,32 @@ describe("Admin finance CSV import", () => {
 
         cy.get("#finance-import-check").click();
         cy.get('#importBatchNotes [data-reason="includedDuplicateCheck"]').should("have.text", "1");
+    });
+
+    it("imports a bank transfer with a reference matching a check number", () => {
+        const check = 800000 + (Date.now() % 100000);
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Payment Method,Check Number,Note",
+            `Hart,2022-10-01,40,General Fund,Check,${check},Transfer import check`,
+            `Hart,2022-10-02,41,General Fund,Bank Transfer,000${check},Transfer import reference`,
+        ].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 2);
+        count("skipped", 0);
+        submit("commit");
+        count("imported", 2);
+        readRecords(2, "Transfer import reference").then((records) => {
+            expect(records).to.have.length(1);
+            cy.request(`/api/payments/pledges/${encodeURIComponent(records[0].GroupKey)}`).its("body").should("include", {
+                method: "TRANSFER",
+                transferReference: `000${check}`,
+                checkNo: null,
+            });
+        });
     });
 
     it("flags a check number repeated for one family in the same file", () => {

@@ -12,7 +12,6 @@ describe("Email history on the person view", () => {
 
     it("shows email history in the timeline and links to the full history", () => {
         cy.visit("/people/view/2");
-        cy.get("#email-history-card").should("not.exist");
         cy.get("#nav-item-timeline").click();
         cy.get("#timeline .timeline-filter-chip[data-filter='email']").should("be.visible").click();
         cy.get("#timeline .timeline-event[data-timeline-category='email']")

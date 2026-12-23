@@ -87,6 +87,20 @@
         </dl>
     </section>
 
+    <section class="portal-card" id="portal-profile-directory">
+        <h2 class="portal-card-title">
+            <i class="fa-solid fa-address-book" aria-hidden="true"></i>
+            <span>{{ gettext('Church directory') }}</span>
+        </h2>
+        <p class="portal-card-text">{{ gettext('Choose whether you are listed in the printed directory and the Member Portal directory.') }}</p>
+        <p class="portal-card-text" id="portal-profile-directory-summary">{{ gettext('Now:') }} <strong>{{ profile.directory.summary }}</strong></p>
+        <p class="portal-action-row">
+            <a class="portal-button portal-button-quiet" href="{{ url('/portal/profile/directory') }}" id="portal-profile-directory-link">
+                {{ gettext('Change your directory listing') }}
+            </a>
+        </p>
+    </section>
+
     {% if portal.canRestartFirstWalk %}
     <section class="portal-card" id="portal-profile-tour"
              data-save-url="{{ url('/api/portal/walk') }}"

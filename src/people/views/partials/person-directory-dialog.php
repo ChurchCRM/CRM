@@ -23,7 +23,7 @@ $directoryLabels = [
     'email' => gettext('Email'),
     'workEmail' => gettext('Work Email'),
     'birthday' => gettext('Birthday'),
-    'wedding' => gettext('Wedding date'),
+    'wedding' => gettext('Wedding Date'),
 ];
 $directoryFieldsDisabled = $directoryListing['listed'] ? '' : ' disabled';
 ?>
@@ -44,14 +44,12 @@ $directoryFieldsDisabled = $directoryListing['listed'] ? '' : ' disabled';
                           class="badge <?= $directoryListing['listed'] ? 'bg-green-lt text-green' : 'bg-secondary-lt text-secondary' ?>"
                           data-listed="<?= $directoryListing['listed'] ? '1' : '0' ?>"><?= InputUtils::escapeHTML($directoryListing['summary']) ?></span>
                 </p>
-                <?php if ($directoryListing['selfOptOutDate'] !== '') : ?>
-                <div class="alert alert-warning" id="person-directory-self-opt-out">
+                <div class="alert alert-warning<?= $directoryListing['selfOptOutDate'] === '' ? ' d-none' : '' ?>" id="person-directory-self-opt-out">
                     <?= sprintf(
                         InputUtils::escapeHTML(gettext('This person chose on %s not to be listed. List them again only if they asked you to.')),
                         '<time datetime="' . InputUtils::escapeAttribute($directoryListing['selfOptOutDate']) . '" data-format="longdate">' . InputUtils::escapeHTML($directoryListing['selfOptOutDateText']) . '</time>'
                     ) ?>
                 </div>
-                <?php endif; ?>
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="person-directory-listed" name="listed"<?= $directoryListing['listed'] ? ' checked' : '' ?>>
                     <label class="form-check-label" for="person-directory-listed"><?= gettext('List in the church directory (printed and in the Member Portal)') ?></label>

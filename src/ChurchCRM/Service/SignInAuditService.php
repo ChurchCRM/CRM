@@ -183,6 +183,12 @@ final class SignInAuditService
         if ($rawDetail === RememberedDeviceService::AUDIT_PREVIOUS_TOKEN) {
             return gettext('With the token the device replaced moments ago');
         }
+        if ($rawDetail === RememberedDeviceService::AUDIT_NO_EMAIL) {
+            return gettext('No personal email');
+        }
+        if ($rawDetail === RememberedDeviceService::AUDIT_NOTICE_THROTTLED) {
+            return gettext('No email was sent: too many today.');
+        }
         $matched = self::matchedPersonIds($rawDetail);
         if ($matched !== []) {
             return sprintf(
