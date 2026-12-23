@@ -113,12 +113,12 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             }
                         }
                         $draft['familyChoices'] = $familyChoices;
-                        if (isset($body['skipRow']) && ctype_digit((string) $body['skipRow'])) {
+                        $isSkipRow = isset($body['skipRow']) && ctype_digit((string) $body['skipRow']);
+                        if ($isSkipRow) {
                             $skipRow = (int) $body['skipRow'];
                             if (array_key_exists($skipRow, $draft['matches'] ?? [])) {
                                 $draft['familyChoices'][$skipRow] = 'skip';
                             }
-                            break;
                         }
                         $previousDetails = $draft['matchDetails'] ?? [];
                         if ($details !== $previousDetails) {
@@ -134,6 +134,9 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             }
                             $draft['matchDetails'] = $details;
                             throw new InvalidArgumentException(gettext('Family matches changed while you were reviewing them. Review the updated matches before continuing.'));
+                        }
+                        if ($isSkipRow) {
+                            break;
                         }
                         // Keep refreshed rows in manual review when their need for a choice outlasts an overlap.
                         foreach (array_keys($draft['matches'], null, true) as $number) {
