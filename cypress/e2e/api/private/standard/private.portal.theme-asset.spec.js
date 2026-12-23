@@ -25,7 +25,7 @@ describe("Member Portal theme asset route", () => {
     });
 
     after(() => {
-        cy.exec(`rm -rf ${ASSET_DIR}`, { failOnNonZeroExit: false });
+        cy.shell(`rm -rf ${ASSET_DIR}`, { failOnNonZeroExit: false });
     });
 
     it("serves the default theme stylesheet with cache headers", () => {
