@@ -242,7 +242,7 @@ test('master runs on the schedules, not per push; only scheduled runs read the h
     assert.doesNotMatch(push, /- master/);
     assert.match(push, /- develop/);
     const changes = jobOf(ci, 'changes');
-    assert.match(changes, /if: \$\{\{ github\.event_name == 'schedule' \}\}/);
+    assert.match(changes, /if: \$\{\{ inputs\.scheduled \}\}/);
     assert.match(changes, /node scripts\/ci\/full-suite-needed\.js/);
     assert.match(changes, /SCHEDULE_RUN: \$\{\{ steps\.gate\.outputs\.run \}\}/);
 });

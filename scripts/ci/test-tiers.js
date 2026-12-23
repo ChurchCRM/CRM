@@ -33,17 +33,17 @@ const TIERS = {
     full: { stacks: [BASE, ['8.5', 'subdir']], images: ['8.4', '8.5'], fullOnly: true, maxParallel: 6 },
 };
 
-// The full tier's schedule in build-test-package.yml; the hourly schedule is quick.
+// The full tier's schedule in ci-schedule.yml; the hourly schedule is quick.
 const FULL_CRON = '17 3,12,17,22 * * *';
 
 /** The tier a build-test-package.yml run uses. The workflow's run-name and concurrency repeat this as an expression. */
-function tierFor({ event, schedule, ref = '', input }) {
+function tierFor({ event, ref = '', input }) {
     if (event === 'pull_request') return 'pr';
     if (event === 'workflow_dispatch') {
         tierOf(input);
         return input;
     }
-    if (event === 'release' || schedule === FULL_CRON || ref.startsWith('refs/heads/release/')) return 'full';
+    if (event === 'release' || ref.startsWith('refs/heads/release/')) return 'full';
     return 'quick';
 }
 
@@ -115,7 +115,7 @@ function requiredGroups(name) {
 }
 
 if (require.main === module) {
-    const tier = tierFor({ event: process.env.EVENT, schedule: process.env.SCHEDULE, ref: process.env.REF, input: process.env.INPUT_TIER });
+    const tier = tierFor({ event: process.env.EVENT, ref: process.env.REF, input: process.env.INPUT_TIER });
     console.log(`Tier: ${tier}`);
     if (process.env.GITHUB_OUTPUT) require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT, `tier=${tier}\n`);
 }

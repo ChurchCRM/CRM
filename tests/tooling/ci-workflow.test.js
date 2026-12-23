@@ -15,8 +15,8 @@ const HOURLY = '7 * * * *';
 const EVENTS = [
     [{ event: 'pull_request', ref: 'refs/pull/7/merge' }, 'pr'],
     [{ event: 'merge_group', ref: 'refs/heads/gh-readonly-queue/master/pr-7' }, 'quick'],
-    [{ event: 'schedule', schedule: HOURLY, ref: 'refs/heads/master' }, 'quick'],
-    [{ event: 'schedule', schedule: FULL_CRON, ref: 'refs/heads/master' }, 'full'],
+    [{ event: 'workflow_dispatch', ref: 'refs/heads/master', input: 'quick', scheduled: true }, 'quick'],
+    [{ event: 'workflow_dispatch', ref: 'refs/heads/master', input: 'full', scheduled: true }, 'full'],
     [{ event: 'push', ref: 'refs/heads/develop' }, 'quick'],
     [{ event: 'push', ref: 'refs/heads/hotfix/x' }, 'quick'],
     [{ event: 'push', ref: 'refs/heads/release/7.9.0' }, 'full'],
@@ -26,9 +26,9 @@ const EVENTS = [
 ];
 
 // Evaluates the workflow's tier expression in JavaScript: && and || return operands in both languages.
-function evaluate(expression, { event, schedule = '', ref, input = '' }) {
-    const body = expression.replace(/==/g, '===').replace(/startsWith\(([^,]+), ([^)]+)\)/g, '$1.startsWith($2)');
-    return new Function('github', 'inputs', `return ${body};`)({ event_name: event, event: { schedule }, ref }, { tier: input });
+function evaluate(expression, { event, ref, input = '', scheduled = false }) {
+    const body = expression.replace(/==/g, '===').replace(/!inputs/g, '!inputs').replace(/startsWith\(([^,]+), ([^)]+)\)/g, '$1.startsWith($2)');
+    return new Function('github', 'inputs', `return ${body};`)({ event_name: event, ref }, { tier: input, scheduled });
 }
 const tierExpression = (text) => text.match(/\$\{\{ (github\.event_name == 'pull_request' && 'pr' [^}]+) \}\}/)[1];
 
@@ -47,8 +47,28 @@ test('the run title and the concurrency group compute the same tier as tierFor',
     }
 });
 
-test('the triggers carry both schedules, the tier input and every event the mapping names', () => {
-    assert.deepEqual(entry.on.schedule, [{ cron: HOURLY }, { cron: FULL_CRON, timezone: 'America/Los_Angeles' }]);
+test('ci-schedule.yml holds both schedules and dispatches each tier as a scheduled run', () => {
+    const scheduler = parse('ci-schedule.yml');
+    assert.deepEqual(scheduler.on.schedule, [{ cron: HOURLY }, { cron: FULL_CRON, timezone: 'America/Los_Angeles' }]);
+    const step = scheduler.jobs.dispatch.steps[0];
+    const tierOfCron = (schedule) => evaluate(step.env.TIER.match(/\$\{\{ (.+) \}\}/)[1].replace(/github\.event\.schedule/g, JSON.stringify(schedule)), {});
+    assert.equal(tierOfCron(HOURLY), 'quick');
+    assert.equal(tierOfCron(FULL_CRON), 'full');
+    assert.match(step.run, /gh workflow run build-test-package\.yml --ref master -f tier="\$TIER" -f scheduled=true/);
+    assert.equal(scheduler.jobs.dispatch.permissions.actions, 'write');
+});
+
+test('the CI workflow has no schedule of its own; a scheduled dispatch runs the skip check and queues on master', () => {
+    assert.equal(entry.on.schedule, undefined);
+    assert.equal(entry.on.workflow_dispatch.inputs.scheduled.type, 'boolean');
+    const gate = entry.jobs.changes.steps.find((step) => step.id === 'gate');
+    assert.equal(gate.if, '${{ inputs.scheduled }}');
+    assert.equal(gate.env.EVENT, 'schedule');
+    // A manual quick dispatch gets its own group; a scheduled one shares master's.
+    assert.match(entry.concurrency.group, /inputs\.tier == 'quick' && !inputs\.scheduled && github\.run_id/);
+});
+
+test('the triggers carry the tier input and every event the mapping names', () => {
     assert.deepEqual(entry.on.workflow_dispatch.inputs.tier.options, ['quick', 'full']);
     assert.equal(entry.on.workflow_dispatch.inputs.tier.default, 'quick');
     assert.deepEqual(entry.on.release, { types: ['published'] });
@@ -62,14 +82,14 @@ test('the changes job picks the tier and every later job reads it from the plan'
     const steps = entry.jobs.changes.steps;
     const pick = steps.find((step) => step.id === 'tier');
     assert.equal(pick.run, 'node scripts/ci/test-tiers.js');
-    assert.deepEqual(Object.keys(pick.env), ['EVENT', 'SCHEDULE', 'REF', 'INPUT_TIER']);
+    assert.deepEqual(Object.keys(pick.env), ['EVENT', 'REF', 'INPUT_TIER']);
     assert.equal(entry.jobs.changes.outputs.tier, '${{ steps.tier.outputs.tier }}');
     for (const id of ['gate', 'classify']) assert.equal(steps.find((step) => step.id === id).env.TIER, '${{ steps.tier.outputs.tier }}', id);
 });
 
 test('concurrency: a PR cancels its older run, master and release runs finish', () => {
     assert.equal(entry.concurrency['cancel-in-progress'], "${{ github.ref != 'refs/heads/master' && github.event_name != 'release' }}");
-    assert.match(entry.concurrency.group, /github\.event\.pull_request\.number \|\| github\.event_name == 'workflow_dispatch' && inputs\.tier == 'quick' && github\.run_id \|\|/);
+    assert.match(entry.concurrency.group, /github\.event\.pull_request\.number \|\| github\.event_name == 'workflow_dispatch' && inputs\.tier == 'quick' && !inputs\.scheduled && github\.run_id \|\|/);
     assert.equal(entry.jobs.cypress.concurrency.group, '${{ needs.changes.outputs.cypress_group }}');
 });
 

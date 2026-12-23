@@ -5,14 +5,14 @@ name: 'CI: build, test and package'
 # job reads needs.changes.outputs. run-name and concurrency repeat tierFor as an
 # expression: tests/tooling/ci-workflow.test.js holds them equal.
 run-name: >-
-  CI (${{ github.event_name == 'pull_request' && 'pr' || github.event_name == 'workflow_dispatch' && inputs.tier || (github.event_name == 'release' || github.event.schedule == '17 3,12,17,22 * * *' || startsWith(github.ref, 'refs/heads/release/')) && 'full' || 'quick' }}) · ${{ github.head_ref || github.ref_name }}
+  CI (${{ github.event_name == 'pull_request' && 'pr' || github.event_name == 'workflow_dispatch' && inputs.tier || (github.event_name == 'release' || startsWith(github.ref, 'refs/heads/release/')) && 'full' || 'quick' }}) · ${{ github.head_ref || github.ref_name }}
 
-# A pull request has one group: a new head cancels the older run. A dispatch of
-# the quick tier never waits. Master and release runs finish; GitHub keeps the
+# A pull request has one group: a new head cancels the older run. A manual quick
+# dispatch never waits; a scheduled one queues behind master's last run. Master and release runs finish; GitHub keeps the
 # newest one waiting behind them. Other branches cancel their older run.
 concurrency:
   group: >-
-    ci-${{ github.event_name == 'pull_request' && 'pr' || github.event_name == 'workflow_dispatch' && inputs.tier || (github.event_name == 'release' || github.event.schedule == '17 3,12,17,22 * * *' || startsWith(github.ref, 'refs/heads/release/')) && 'full' || 'quick' }}-${{ github.event.pull_request.number || github.event_name == 'workflow_dispatch' && inputs.tier == 'quick' && github.run_id || format('{0}-{1}', github.event_name, github.ref) }}
+    ci-${{ github.event_name == 'pull_request' && 'pr' || github.event_name == 'workflow_dispatch' && inputs.tier || (github.event_name == 'release' || startsWith(github.ref, 'refs/heads/release/')) && 'full' || 'quick' }}-${{ github.event.pull_request.number || github.event_name == 'workflow_dispatch' && inputs.tier == 'quick' && !inputs.scheduled && github.run_id || format('{0}-{1}', github.event_name, github.ref) }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' && github.event_name != 'release' }}
 
 permissions:
@@ -69,12 +69,6 @@ on:
       - '.github/workflows/test-full-only.yml'
   release:
     types: [published]
-  schedule:
-    # Quick, hourly: a merge burst would otherwise flood the shared runners.
-    - cron: '7 * * * *'
-    # Full, outside the merge peaks (7-noon and 1-3 PM Pacific).
-    - cron: '17 3,12,17,22 * * *'
-      timezone: 'America/Los_Angeles'
   workflow_dispatch:
     inputs:
       tier:
@@ -82,6 +76,10 @@ on:
         type: choice
         options: [quick, full]
         default: quick
+      scheduled:
+        # Set by ci-schedule.yml: the run skips when its tier already passed this code.
+        type: boolean
+        default: false
 
 jobs:
   changes:
@@ -120,17 +118,16 @@ jobs:
       id: tier
       env:
         EVENT: ${{ github.event_name }}
-        SCHEDULE: ${{ github.event.schedule }}
         REF: ${{ github.ref }}
         INPUT_TIER: ${{ inputs.tier }}
       run: node scripts/ci/test-tiers.js
 
     - name: Skip a scheduled run when this tier already passed
       id: gate
-      if: ${{ github.event_name == 'schedule' }}
+      if: ${{ inputs.scheduled }}
       env:
         GH_TOKEN: ${{ github.token }}
-        EVENT: ${{ github.event_name }}
+        EVENT: schedule
         SHA: ${{ github.sha }}
         BRANCH: ${{ github.ref_name }}
         REPO: ${{ github.repository }}
@@ -144,7 +141,7 @@ jobs:
         SCHEDULE_RUN: ${{ steps.gate.outputs.run }}
         SCHEDULE_REASON: ${{ steps.gate.outputs.reason }}
         GH_TOKEN: ${{ github.token }}
-        EVENT: ${{ github.event_name }}
+        EVENT: ${{ inputs.scheduled && 'schedule' || github.event_name }}
         REPO: ${{ github.repository }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         BEFORE: ${{ github.event.before }}
