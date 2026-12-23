@@ -1,6 +1,7 @@
 -- Important dates: church-defined yearly dates (baptism, confirmation,
--- dedication...) recorded on people and families. Three new tables; no
--- existing column changes. Safe to run again: every statement is guarded.
+-- dedication...) recorded on people and families. Three new tables and the
+-- suggested types; no existing column changes. Safe to run again: every
+-- statement is guarded.
 
 CREATE TABLE IF NOT EXISTS `important_date_type_idt` (
   `idt_ID`             int(11)              NOT NULL AUTO_INCREMENT,
@@ -56,3 +57,13 @@ CREATE TABLE IF NOT EXISTS `family_important_date_fid` (
   CONSTRAINT `fk_fid_type` FOREIGN KEY (`fid_idt_ID`)
       REFERENCES `important_date_type_idt` (`idt_ID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Suggested types arrive turned off, so each church chooses which to use.
+INSERT IGNORE INTO `important_date_type_idt` (`idt_Key`, `idt_Name`, `idt_AppliesTo`, `idt_AllowMultiple`, `idt_ShowOnCalendar`, `idt_Active`, `idt_Order`) VALUES
+  ('baptism', 'Baptism', 'person', 0, 1, 0, 0),
+  ('dedication', 'Dedication', 'person', 0, 1, 0, 1),
+  ('confirmation', 'Confirmation', 'person', 0, 1, 0, 2),
+  ('first-communion', 'First Communion', 'person', 0, 1, 0, 3),
+  ('spiritual-birthday', 'Spiritual Birthday', 'person', 0, 1, 0, 4),
+  ('ordination', 'Ordination', 'person', 0, 1, 0, 5),
+  ('house-blessing', 'House Blessing', 'family', 0, 1, 0, 6);

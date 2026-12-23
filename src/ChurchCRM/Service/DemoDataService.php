@@ -1828,7 +1828,7 @@ class DemoDataService
     /**
      * Baptisms, dedications, confirmations and house blessings from important-dates.json.
      * Families are the named demo households, matched by external id. A missing
-     * suggested type is added first.
+     * suggested type is added first, and a turned-off one is turned on.
      */
     private function importImportantDates(): void
     {
@@ -1845,6 +1845,8 @@ class DemoDataService
                 $type = ImportantDateTypeQuery::create()->findOneByKey($key);
                 if ($type === null && isset(ImportantDateService::presets()[$key])) {
                     $type = $service->createType('', '', false, true, $key);
+                } elseif ($type !== null && !$type->getActive()) {
+                    $service->updateType($type, ['active' => true]);
                 }
                 $typeIds[$key] = $type?->getId();
             }

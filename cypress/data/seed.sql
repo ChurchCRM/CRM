@@ -1893,9 +1893,21 @@ INSERT INTO `person_important_date_pid` (`pid_ID`, `pid_per_ID`, `pid_idt_ID`, `
 (3,8,2,9,18,2016,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
 (4,14,1,5,21,NULL,'Year not recorded','2026-11-01 10:00:00',1,NULL,NULL),
 (5,16,3,5,15,2016,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
-(6,28,5,2,29,2024,NULL,'2026-11-01 10:00:00',1,NULL,NULL);
+(6,28,5,2,29,2024,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(7,9,2,1,12,2016,'Infant dedication','2026-11-01 10:00:00',1,NULL,NULL),
+(8,10,2,3,8,2015,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(9,18,1,7,19,1975,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(10,21,3,8,24,2015,'Confirmed with the youth class','2026-11-01 10:00:00',1,NULL,NULL),
+(11,26,5,11,2,2005,'Youth retreat','2026-11-01 10:00:00',1,NULL,NULL),
+(12,34,1,12,13,1990,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(13,43,1,3,30,1986,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(14,30,2,1,26,2013,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(15,23,3,12,1,2022,NULL,'2026-11-01 10:00:00',1,NULL,NULL);
 INSERT INTO `family_important_date_fid` (`fid_ID`, `fid_fam_ID`, `fid_idt_ID`, `fid_Month`, `fid_Day`, `fid_Year`, `fid_Note`, `fid_DateEntered`, `fid_EnteredBy`, `fid_DateLastEdited`, `fid_EditedBy`) VALUES
-(1,3,7,10,7,2012,NULL,'2026-11-01 10:00:00',1,NULL,NULL);
+(1,3,7,10,7,2012,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(2,5,7,3,15,2019,'New home','2026-11-01 10:00:00',1,NULL,NULL),
+(3,9,7,8,3,2021,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(4,13,7,12,20,2015,NULL,'2026-11-01 10:00:00',1,NULL,NULL);
 
 -- Next ids. family_custom and person_custom keep rows past the last family and person, so a
 -- counter left at max+1 hands a new family an id that table already holds.
@@ -1911,8 +1923,8 @@ ALTER TABLE `event_attend` AUTO_INCREMENT = 3;
 ALTER TABLE `family_fam` AUTO_INCREMENT = 46;
 ALTER TABLE `group_grp` AUTO_INCREMENT = 50;
 ALTER TABLE `important_date_type_idt` AUTO_INCREMENT = 8;
-ALTER TABLE `person_important_date_pid` AUTO_INCREMENT = 7;
-ALTER TABLE `family_important_date_fid` AUTO_INCREMENT = 2;
+ALTER TABLE `person_important_date_pid` AUTO_INCREMENT = 16;
+ALTER TABLE `family_important_date_fid` AUTO_INCREMENT = 5;
 ALTER TABLE `menu_links` AUTO_INCREMENT = 4;
 ALTER TABLE `pledge_plg` AUTO_INCREMENT = 36;
 ALTER TABLE `propertytype_prt` AUTO_INCREMENT = 5;
