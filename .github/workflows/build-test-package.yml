@@ -102,6 +102,8 @@ jobs:
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
+      with:
+        sparse-checkout: scripts/ci
 
     - name: Skip a scheduled run when master already passed
       id: gate
@@ -444,6 +446,11 @@ jobs:
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
+      with:
+        sparse-checkout: |
+          scripts/ci
+          .github/actions
+          cypress/e2e
 
     - name: Test overview
       uses: ./.github/actions/test-run-summary
