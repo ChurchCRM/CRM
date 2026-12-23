@@ -64,7 +64,7 @@ describe('composer-install.js', { skip }, () => {
         lockWith(root, 'abc', 'abc');
         const result = run(root, 'build/composer-install.js', [], { LOG: log });
         assert.equal(result.status, 0);
-        assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), ['install --no-dev']);
+        assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), ['install --no-dev --optimize-autoloader']);
     });
 
     it('fails the build when refreshing metadata fails', () => {
@@ -93,7 +93,7 @@ describe('composer-install.js', { skip }, () => {
         write(root, 'src/vendor/pkg/src/keep.php', '');
         const result = run(root, 'build/composer-install.js', [], { LOG: log });
         assert.equal(result.status, 0);
-        assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), ['validate --no-check-publish', 'install --no-dev']);
+        assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), ['validate --no-check-publish', 'install --no-dev --optimize-autoloader']);
         assert.ok(!fs.existsSync(path.join(root, 'src/vendor/pkg/tests')));
         assert.ok(!fs.existsSync(path.join(root, 'src/vendor/pkg/docs')));
         assert.ok(fs.existsSync(path.join(root, 'src/vendor/pkg/src/keep.php')));
@@ -106,7 +106,7 @@ describe('composer-install.js', { skip }, () => {
         lockWith(root, 'abc', 'def');
         const result = run(root, 'build/composer-install.js', [], { LOG: log });
         assert.equal(result.status, 0);
-        assert.match(fs.readFileSync(log, 'utf8'), /install --no-dev/);
+        assert.match(fs.readFileSync(log, 'utf8'), /install --no-dev --optimize-autoloader/);
     });
 
     it('passes composer failures through', () => {

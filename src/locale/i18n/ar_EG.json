@@ -8325,5 +8325,22 @@
   "Directory (via the Member Portal): Listed; hides %s": "الدليل (عبر بوابة الأعضاء): مُدرج؛ يخفي %s",
   "Directory (via the Member Portal): Not listed; hides %s": "الدليل (عبر بوابة الأعضاء): غير مُدرج؛ يخفي %s",
   "Directory: Listed; hides %s": "الدليل: مُدرج؛ يخفي %s",
-  "Directory: Not listed; hides %s": "الدليل: غير مُدرج؛ يخفي %s"
+  "Directory: Not listed; hides %s": "الدليل: غير مُدرج؛ يخفي %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "zero": "%d أشخاص في هذه القائمة ينتمون إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات.",
+    "one": "%d شخص في هذه القائمة ينتمي إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات.",
+    "two": "%d شخصان في هذه القائمة ينتميان إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات.",
+    "few": "%d أشخاص في هذه القائمة ينتمون إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات.",
+    "many": "%d شخصًا في هذه القائمة ينتمون إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات.",
+    "other": "%d أشخاص في هذه القائمة ينتمون إلى أسرة غير نشطة. تحقق قبل الإضافة إلى السلة أو طباعة الملصقات."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "دفعة تحويل مصرفي موجودة في إيداع لم يُغلق بعد. أغلق الإيداع بمجرد تسوية الدفعة.",
+  "Bank Transfer": "تحويل مصرفي",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "يتم تسجيل النقد والشيكات وبطاقات الائتمان والحوالة المصرفية والتحويل المصرفي. القيم الأخرى، مثل Online، تترك الطريقة فارغة.",
+  "Check Number / Transfer Reference": "رقم الشيك / مرجع التحويل",
+  "Finance changes recorded by the duplicate": "تغييرات مالية سجلها التكرار",
+  "Only Below Threshold": "أقل من الحد فقط",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "الشخص الذي أجرى هذا التغيير لم يعد موجودًا، لذلك لم يتم حفظه. سجّل الدخول مرة أخرى.",
+  "Transfer Reference": "مرجع التحويل",
+  "Transfer reference must be 255 characters or fewer.": "يجب أن يكون مرجع التحويل 255 حرفًا أو أقل."
 }

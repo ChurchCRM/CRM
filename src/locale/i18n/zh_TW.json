@@ -8100,5 +8100,17 @@
   "Directory (via the Member Portal): Listed; hides %s": "目錄（透過成員入口）：已列入；隱藏 %s",
   "Directory (via the Member Portal): Not listed; hides %s": "目錄（透過成員入口）：未列入；隱藏 %s",
   "Directory: Listed; hides %s": "目錄：已列入；隱藏 %s",
-  "Directory: Not listed; hides %s": "目錄：未列入；隱藏 %s"
+  "Directory: Not listed; hides %s": "目錄：未列入；隱藏 %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "此清單中有 %d 人屬於已停用的家庭。在加入購物車或列印標籤之前請檢查。"
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "一筆銀行轉帳付款位於尚未關閉的存款中。付款清算後請關閉該存款。",
+  "Bank Transfer": "銀行轉帳",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "現金、支票、信用卡、銀行匯票和銀行轉帳會被記錄。其他值（例如 Online）會使付款方式留空。",
+  "Check Number / Transfer Reference": "支票號碼 / 轉帳參考號",
+  "Finance changes recorded by the duplicate": "副本記錄的財務變更",
+  "Only Below Threshold": "僅低於門檻",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "進行此變更的人已不存在，因此未儲存。請重新登入。",
+  "Transfer Reference": "轉帳參考號",
+  "Transfer reference must be 255 characters or fewer.": "轉帳參考號必須為 255 個字元或更少。"
 }

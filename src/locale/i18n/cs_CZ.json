@@ -8190,5 +8190,19 @@
   "Directory (via the Member Portal): Listed; hides %s": "Adresář (přes členský portál): Uveden; skrývá %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Adresář (přes členský portál): Neuveden; skrývá %s",
   "Directory: Listed; hides %s": "Adresář: Uveden; skrývá %s",
-  "Directory: Not listed; hides %s": "Adresář: Neuveden; skrývá %s"
+  "Directory: Not listed; hides %s": "Adresář: Neuveden; skrývá %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d osoba v tomto seznamu patří do neaktivní rodiny. Zkontrolujte před přidáním do košíku nebo tiskem štítků.",
+    "few": "%d osoby v tomto seznamu patří do neaktivní rodiny. Zkontrolujte před přidáním do košíku nebo tiskem štítků.",
+    "other": "%d osob v tomto seznamu patří do neaktivní rodiny. Zkontrolujte před přidáním do košíku nebo tiskem štítků."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Platba bankovním převodem je v záloze, která ještě není uzavřena. Zálohu uzavřete, jakmile bude platba zúčtována.",
+  "Bank Transfer": "Bankovní převod",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Hotovost, šek, kreditní karta, bankovní převod a bankovní převod se zaznamenávají. Jiné hodnoty, například Online, nechávají metodu prázdnou.",
+  "Check Number / Transfer Reference": "Číslo šeku / Reference převodu",
+  "Finance changes recorded by the duplicate": "Finanční změny zaznamenané duplikátem",
+  "Only Below Threshold": "Pouze pod prahem",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Osoba, která tuto změnu provedla, již neexistuje, takže nebyla uložena. Přihlaste se znovu.",
+  "Transfer Reference": "Reference převodu",
+  "Transfer reference must be 255 characters or fewer.": "Reference převodu smí mít nejvýše 255 znaků."
 }

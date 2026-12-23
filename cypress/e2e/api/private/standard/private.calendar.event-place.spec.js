@@ -85,8 +85,10 @@ describe("API event place, room and link", () => {
                         PlaceName: church.Name,
                         PlaceLabel: `${church.Name} · Fellowship Hall`,
                     });
+                    cy.makePrivateAdminAPICall("DELETE", `/api/locations/${church.Id}`, null, 409);
+                    cy.makePrivateAdminAPICall("POST", `/api/events/${id}`, { LocationId: 2147483647 }, 400);
                     cy.makePrivateAdminAPICall("POST", `/api/events/${id}`, { LocationId: 0, Room: "", URL: "" }, 200);
-                    getEvent(id).should("include", { LocationId: 0, Room: null, URL: null, PlaceLabel: "" });
+                    getEvent(id).should("include", { LocationId: null, Room: null, URL: null, PlaceLabel: "" });
                 },
             );
         });

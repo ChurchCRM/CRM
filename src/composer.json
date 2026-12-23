@@ -3,7 +3,7 @@
   "description": "Free Church CRM Software",
   "license": "MIT",
   "type": "project",
-  "version": "7.9.2",
+  "version": "7.9.3",
   "keywords": ["church", "crm"],
   "authors": [
     {
@@ -88,6 +88,7 @@
     "allow-plugins": {
       "php-http/discovery": true
     },
+    "optimize-autoloader": true,
     "platform": {
       "php": "8.4"
     },

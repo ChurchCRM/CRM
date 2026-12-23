@@ -582,9 +582,18 @@ class ChurchCRMReleaseManager
         // an exception the client-side JS can display to the user
         // so they know it actually timed out.
         if (self::$isUpgradeInProgress) {
-            // the PHP script was stopped while an upgrade was still in progress.
             $logger = LoggerUtils::getAppLogger();
-            $logger->warning('Maximum execution time threshold exceeded: ' . ini_get('max_execution_time'));
+            // The fatal-telemetry shutdown callback runs before this one and
+            // its work can overwrite error_get_last() with a suppressed
+            // warning, so prefer the fatal snapshot it captured first.
+            $error = TelemetryService::lastFatalError() ?? error_get_last();
+            if ($error !== null && in_array($error['type'], TelemetryService::FATAL_ERROR_TYPES, true)) {
+                $reason = 'Fatal error: ' . TelemetryService::scrubFatalMessage($error['message']);
+                $logger->error('Upgrade stopped by a fatal error: ' . $error['message']);
+            } else {
+                $reason = 'Maximum execution time threshold exceeded: ' . ini_get('max_execution_time') . '.';
+                $logger->warning('Maximum execution time threshold exceeded: ' . ini_get('max_execution_time'));
+            }
 
             // Discard any output already buffered (e.g. by the do-upgrade route's
             // output-buffering guard) so this is the only thing in the response body.
@@ -594,7 +603,7 @@ class ChurchCRMReleaseManager
 
             echo \json_encode([
                 'code'    => 500,
-                'message' => 'Maximum execution time threshold exceeded: ' . ini_get('max_execution_time') . '.  This ChurchCRM installation may now be in an unstable state.  Please review the Documentation at https://docs.churchcrm.io/administration/troubleshooting',
+                'message' => $reason . '  This ChurchCRM installation may now be in an unstable state.  Please review the Documentation at https://docs.churchcrm.io/administration/troubleshooting',
             ]);
         }
     }

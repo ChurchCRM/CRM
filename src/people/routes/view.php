@@ -28,7 +28,6 @@ use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
-use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
@@ -359,10 +358,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         }
     }
 
-    $directorySelfOptOut = DirectoryListingService::selfOptOutDate($person);
-    $directoryListing = DirectoryListingService::present($person) + [
-        'selfOptOutDate' => $directorySelfOptOut?->format('Y-m-d') ?? '',
-        'selfOptOutDateText' => DateTimeUtils::formatDate($directorySelfOptOut),
+    $directoryListing = DirectoryListingService::presentForStaff($person) + [
         'csrfToken' => $bOkToEdit ? CSRFUtils::generateToken() : null,
         // The family whose details and wedding date the dialog shows: a save of them for another family is refused.
         'familyId' => (int) $person->getFamId(),
