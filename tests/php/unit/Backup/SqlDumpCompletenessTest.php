@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Backup\GzipFile;
 use ChurchCRM\Backup\IncompleteBackupException;
 use ChurchCRM\Backup\RestoreDatabaseStatementException;
 use ChurchCRM\Backup\RestoreReservedNameException;
@@ -115,10 +116,12 @@ try {
     ] as $sql => $statement) {
         Assert::contains("runs $statement:", (string) $safety($sql), $sql);
     }
-    // Real exports: mysqldump 8.4 and mariadb-dump 10.11 and 11.8 with common options, and phpMyAdmin 5.2's format.
+    // Real exports: mysqldump 8.4 and mariadb-dump 10.11 and 11.8 with common options, and phpMyAdmin 5.2.3
+    // (Quick; Custom with CREATE DATABASE / USE, for this and another database; gzip).
     // Each refusal names what to change in the export.
-    $dumps = glob(__DIR__ . '/fixtures/dumps/*.sql');
-    Assert::count(21, $dumps);
+    GzipFile::decompress(__DIR__ . '/fixtures/dumps/phpmyadmin-gzip.sql.gz', "$dir/phpmyadmin-gzip.sql");
+    $dumps = [...glob(__DIR__ . '/fixtures/dumps/*.sql'), "$dir/phpmyadmin-gzip.sql"];
+    Assert::count(22, $dumps);
     foreach ($dumps as $path) {
         $name = basename($path, '.sql');
         $expected = match (true) {

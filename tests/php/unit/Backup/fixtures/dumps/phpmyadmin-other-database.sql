@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Host: localhost
--- Generation Time: Dec 22, 2026 at 10:00 AM
--- Server version: 10.11.6-MariaDB
--- PHP Version: 8.2.12
+-- Host: crm-13859-pma-db
+-- Generation Time: Dec 23, 2026 at 01:20 AM
+-- Server version: 10.11.19-MariaDB-ubu2204
+-- PHP Version: 8.3.38
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -20,7 +20,7 @@ SET time_zone = "+00:00";
 --
 -- Database: `oldchurch`
 --
-CREATE DATABASE IF NOT EXISTS `oldchurch` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE DATABASE IF NOT EXISTS `oldchurch` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `oldchurch`;
 
 -- --------------------------------------------------------
@@ -32,7 +32,7 @@ USE `oldchurch`;
 CREATE TABLE `family` (
   `id` int(11) NOT NULL,
   `name` varchar(50) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `family`
@@ -50,7 +50,7 @@ INSERT INTO `family` (`id`, `name`) VALUES
 CREATE TABLE `person` (
   `id` int(11) NOT NULL,
   `family_id` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `person`
