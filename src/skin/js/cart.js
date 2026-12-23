@@ -412,7 +412,20 @@ export class CartManager {
           }),
         })
           .done((data) => {
-            this.showNotification("success", i18next.t("Cart emptied to group successfully"));
+            if (data?.status === "partial_success") {
+              const added = data.successCount ?? 0;
+              const failed = data.failedCount ?? data.failedPeople?.length ?? 0;
+              this.showNotification(
+                "warning",
+                i18next.t("Added {{added}} of {{total}} people to the group; {{failed}} could not be added and remain in your cart", {
+                  added: added,
+                  total: added + failed,
+                  failed: failed,
+                }),
+              );
+            } else {
+              this.showNotification("success", i18next.t("Cart emptied to group successfully"));
+            }
             this.refreshCartCount();
             this.resetAllButtons();
           })
