@@ -1,0 +1,60 @@
+{
+  "users": [
+    {
+      "email": "stephanie.scott@demo.churchcrm.io",
+      "userName": "stephanie.scott",
+      "access": "admin",
+      "state": "twoFactorRequired",
+      "lastSignInDaysAgo": 1
+    },
+    {
+      "email": "matthew.johnson@demo.churchcrm.io",
+      "userName": "matthew.johnson",
+      "permissions": ["addRecords", "editRecords", "notes"],
+      "state": "normal",
+      "lastSignInDaysAgo": 2
+    },
+    {
+      "email": "cynthia.thompson@demo.churchcrm.io",
+      "userName": "cynthia.thompson",
+      "permissions": ["finance"],
+      "state": "mustChangePassword",
+      "lastSignInDaysAgo": 9
+    },
+    {
+      "email": "kevin.thomas@demo.churchcrm.io",
+      "userName": "kevin.thomas",
+      "permissions": ["addEvent"],
+      "state": "neverSignedIn"
+    },
+    {
+      "email": "laura.lee@demo.churchcrm.io",
+      "userName": "laura.lee",
+      "permissions": ["manageGroups"],
+      "state": "locked",
+      "lastSignInDaysAgo": 6
+    },
+    {
+      "email": "steven.thompson11@demo.churchcrm.io",
+      "userName": "steven.thompson",
+      "permissions": [],
+      "placesManager": true,
+      "state": "normal",
+      "lastSignInDaysAgo": 4
+    },
+    {
+      "email": "margaret.rodriguez@demo.churchcrm.io",
+      "userName": "margaret.rodriguez",
+      "permissions": ["manageMyMinistries"],
+      "state": "normal",
+      "lastSignInDaysAgo": 3
+    },
+    {
+      "email": "donna.jackson2@demo.churchcrm.io",
+      "userName": "donna.jackson",
+      "permissions": [],
+      "state": "normal",
+      "lastSignInDaysAgo": 12
+    }
+  ]
+}
