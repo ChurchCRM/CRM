@@ -62,11 +62,28 @@ window.CRM.onLocalesReady(() => {
           i18next.t("Delete {{count}} events?", { count: impact.events.length }),
           `${summaryHtml(impact)}<p class="mb-0">${i18next.t("This also deletes {{count}} attendance records. This cannot be undone.", { count: impact.attendanceTotal })}</p>`,
           () => {
-            window.CRM.APIRequest({ method: "POST", path: "events/bulk-delete", data: JSON.stringify({ ids }) }).done(
-              () => {
-                window.location.reload();
+            window.CRM.APIRequest({
+              method: "POST",
+              path: "events/bulk-delete",
+              data: JSON.stringify({ ids }),
+              // notify() inserts the message as HTML. A 409 includes each event title.
+              error: (jqXHR, textStatus, errorThrown) => {
+                if (jqXHR.status === 401 && !window.CRM.keepPageOnSignOut) {
+                  window.location = window.CRM.root + "/session/begin";
+                  return;
+                }
+                let message = `${textStatus || ""} ${errorThrown || ""}`.trim();
+                try {
+                  const parsed = JSON.parse(jqXHR.responseText);
+                  message = (parsed && (parsed.message || parsed.error || parsed.msg)) || message;
+                } catch (_err) {
+                  // Not JSON. The status text above is the message.
+                }
+                window.CRM.notify(escapeHtml(message || i18next.t("Unknown error")), { type: "danger", delay: 6000 });
               },
-            );
+            }).done(() => {
+              window.location.reload();
+            });
           },
           {
             confirmLabel: `<i class="fa-solid fa-trash"></i> ${i18next.t("Delete")}`,
