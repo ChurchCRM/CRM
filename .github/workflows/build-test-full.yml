@@ -279,6 +279,7 @@ jobs:
         # Sharded by recorded duration (cypress/split-timings.json). Indexes are strings
         # to avoid JS falsy coercion of 0.
         suite:
+          - { name: smoke, config: cypress/configs/docker-smoke.config.ts, spec: 'cypress/e2e/smoke/**/*.spec.js', index: '0', total: 1 }
           - { name: api-shard-0, config: cypress/configs/docker-api.config.ts, spec: 'cypress/e2e/api/**/*.spec.js', index: '0', total: 1 }
           - { name: admin-ui-shard-0, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '0', total: 2 }
           - { name: admin-ui-shard-1, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '1', total: 2 }

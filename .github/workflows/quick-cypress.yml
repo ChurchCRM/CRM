@@ -1,17 +1,44 @@
 name: 'CI: quick Cypress groups'
 
 # Called by build-test-package.yml as one job, so one concurrency lane covers
-# the API, Admin UI, Staff UI and setup wizard groups together. The build
+# the smoke, API, Admin UI, Staff UI and setup wizard groups together. The build
 # artifact comes from the calling run (github.run_id is the caller's).
 
 on:
   workflow_call:
+    inputs:
+      staff_specs:
+        description: Staff UI spec patterns (comma-separated); empty skips the Staff UI group
+        required: false
+        type: string
+        default: cypress/e2e/ui/**/*.spec.js
+      admin_specs:
+        description: Admin UI spec patterns (comma-separated); empty skips the Admin UI group
+        required: false
+        type: string
+        default: cypress/e2e/ui-admin/**/*.spec.js
 
 permissions:
   contents: read
   checks: write
 
 jobs:
+  test-smoke-root:
+    name: Smoke / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.4']
+        shard: ['0']
+    uses: ./.github/workflows/test-root-suite.yml
+    with:
+      php-version: ${{ matrix.php-version }}
+      test-name: smoke
+      config-file: cypress/configs/docker-smoke.config.ts
+      spec: cypress/e2e/smoke/**/*.spec.js
+      shard-total: 1
+      shard-index: ${{ matrix.shard }}
+
   test-api-root:
     name: API / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
     strategy:
@@ -30,6 +57,7 @@ jobs:
 
   test-admin-ui-root:
     name: Admin UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
+    if: ${{ inputs.admin_specs != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -40,12 +68,13 @@ jobs:
       php-version: ${{ matrix.php-version }}
       test-name: admin-ui-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-admin.config.ts
-      spec: cypress/e2e/ui-admin/**/*.spec.js
+      spec: ${{ inputs.admin_specs }}
       shard-total: 2
       shard-index: ${{ matrix.shard }}
 
   test-staff-ui-root:
     name: Staff UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
+    if: ${{ inputs.staff_specs != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -56,7 +85,7 @@ jobs:
       php-version: ${{ matrix.php-version }}
       test-name: ui-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-ui.config.ts
-      spec: cypress/e2e/ui/**/*.spec.js
+      spec: ${{ inputs.staff_specs }}
       shard-total: 4
       shard-index: ${{ matrix.shard }}
 

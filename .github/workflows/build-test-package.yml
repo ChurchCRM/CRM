@@ -66,6 +66,9 @@ on:
       - '.github/workflows/build-test-full.yml'
       - '.github/workflows/test-root-suite.yml'
       - '.github/workflows/quick-cypress.yml'
+  merge_group:
+    # The merge queue runs the whole quick suite: quick-changes.js selects UI
+    # areas only for pull_request events (#14197).
   schedule:
     # Master is tested hourly, not per merge: a merge burst would otherwise
     # flood the shared runners. The changes job ends the run green when master
@@ -99,6 +102,9 @@ jobs:
       run_semgrep: ${{ steps.classify.outputs.run_semgrep }}
       skip_groups: ${{ steps.classify.outputs.skip_groups }}
       lane: ${{ steps.classify.outputs.lane }}
+      ui_scope: ${{ steps.classify.outputs.ui_scope }}
+      staff_specs: ${{ steps.classify.outputs.staff_specs }}
+      admin_specs: ${{ steps.classify.outputs.admin_specs }}
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
@@ -389,6 +395,12 @@ jobs:
       contents: read
       checks: write
     uses: ./.github/workflows/quick-cypress.yml
+    with:
+      # Pull requests pass only the UI specs of the areas they touch; an empty
+      # value means that UI group has nothing to run. Other events pass the
+      # whole suite.
+      staff_specs: ${{ needs.changes.outputs.staff_specs }}
+      admin_specs: ${{ needs.changes.outputs.admin_specs }}
 
   # Semgrep lives here instead of its own workflow (Actions audit item 4):
   # security-analysis.yml keeps only the weekly scheduled scan and manual
