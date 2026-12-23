@@ -1,7 +1,8 @@
 name: 'CI: pull request'
 
-# The pr tier of test-pipeline.yml: smoke, the UI areas the diff touches, API,
-# setup wizard and PHP tests (scripts/ci/test-tiers.js).
+# The pr tier of test-pipeline.yml: smoke, the UI areas the diff touches, API
+# and setup wizard when the diff reaches them, and PHP tests
+# (scripts/ci/test-tiers.js, scripts/ci/quick-changes.js).
 #
 # One group per pull request: a new head cancels the run on the old head,
 # including a draft run when the PR is marked ready.

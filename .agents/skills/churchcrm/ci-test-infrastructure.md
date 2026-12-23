@@ -35,6 +35,7 @@ CI databases are throwaway: they run without the features a test never uses and 
 
 - `cypress/e2e/smoke/` runs on every pull request, whatever changed: each persona opens the main area of every app it reaches (`cypress/support/smoke-areas.js`) and is refused one walled area. A new app area gets a row there; a persona's reach comes from probing it on the seeded stack. Lint (`cypress smoke budget`) holds the suite to 150 tests. On a pull request, a smoke failure cancels the rest of the run (`smoke-tripwire` in `test-cypress.yml`); other runs finish every group. The tripwire inherits the caller's token: only `pr-ci.yml` grants `actions: write`. A deeper check belongs in the area's own suite.
 - On `pull_request` events, `selectUiSpecs()` in `scripts/ci/quick-changes.js` narrows the Staff UI and Admin UI groups to the areas in `scripts/ci/ui-area-map.json`. Shared and unmapped paths run the whole UI suite. A new `cypress/e2e/ui*` folder goes in an area or `fullSuiteOnly`, or lint (`ui area map`) fails. A new `src/` folder is unmapped, so it runs everything until it gets an area.
+- When a pull request runs some UI areas, the API group runs only if a changed file matches `apiPaths` in the map, and the setup wizard only if one matches `setupPaths`; `summary` names the group it did not run. Its Staff UI and Admin UI groups get one shard per 20 minutes of selected spec time in `cypress/split-timings.json` (1 to 4 Staff, 1 to 2 Admin). A whole-UI-suite run starts every group at full width.
 - The quick and full tiers keep the whole UI suite.
 
 ## Concurrency budget
@@ -43,7 +44,7 @@ The organization runs 20 Actions jobs at once. Under that cap, total job-minutes
 
 | Workflow | Peak jobs | Superseded runs |
 |---|---|---|
-| Pull request (`pr-ci.yml`) | 10 | A new PR head (or marking a draft ready) cancels the older run. The `cypress` job holds one of two lanes (`quick-cypress-lane-0/1`), so two pull requests run Cypress at a time and the rest wait in arrival order; `changes`, `build`, integration and Semgrep run unqueued |
+| Pull request (`pr-ci.yml`) | 10 | A new PR head (or marking a draft ready) cancels the older run. A PR that runs the whole UI suite holds one of two lanes (`quick-cypress-lane-0/1`) for its `cypress` job, so two of them run Cypress at a time and the rest wait in arrival order. A PR that runs some UI areas takes its own group (`pr-cypress-<PR>`) and never waits for a lane; `changes`, `build`, integration and Semgrep run unqueued |
 | Quick (`build-test-package.yml`) | 10 | `master` (hourly schedule) finishes the running build and keeps only the newest pending one, and has its own lane (`quick-cypress-master`). Other branch pushes cancel their older run and share the two pull request lanes |
 | Full (`build-test-full.yml`) | 10 | Smoke, six matrix cells, the setup wizard and the two `test-full-only.yml` chains. A full run never waits for a lane. A newer dispatch on a branch or push to `release/**` cancels the older run. `master` runs finish |
 
