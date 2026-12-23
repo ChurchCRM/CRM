@@ -201,3 +201,32 @@ test('the merge queue triggers quick CI and test-summary requires the Cypress gr
     assert.match(workflow, /\n  merge_group:\n/);
     assert.ok(workflow.includes('staff_specs: ${{ needs.changes.outputs.staff_specs }}'));
 });
+
+test('plugin core files that render on every page keep the whole UI suite', () => {
+    for (const file of ['src/ChurchCRM/Plugin/PluginManager.php', 'src/ChurchCRM/Plugin/Hook/HookManager.php', 'src/ChurchCRM/Plugin/Hooks.php']) {
+        assert.equal(selectUiSpecs([file]).scope, 'all', file);
+    }
+    const plugin = selectUiSpecs(['src/plugins/core/example/plugin.php']);
+    assert.equal(plugin.scope, 'areas');
+    assert.deepEqual(plugin.areas, ['plugins']);
+});
+
+test('a UI group is skipped only when its selection is empty', () => {
+    const groups = fs.readFileSync(path.join(__dirname, '../../.github/workflows/quick-cypress.yml'), 'utf8');
+    for (const [id, input] of [['test-admin-ui-root', 'admin_specs'], ['test-staff-ui-root', 'staff_specs']]) {
+        const job = groups.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
+        const condition = job.match(/^    if: (.*)$/m);
+        assert.ok(condition, `${id} has an if`);
+        assert.equal(condition[1], `\${{ inputs.${input} != '' }}`, id);
+    }
+});
+
+test('an empty shard skips Cypress; a nonempty shard or a failed check runs it', () => {
+    const shared = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-root-suite.yml'), 'utf8');
+    const check = shared.split('- name: Check this shard has specs\n')[1].split('\n    - name:')[0];
+    assert.match(check, /id: shard/);
+    assert.match(check, /if node scripts\/ci\/shard-specs\.js shard-empty; then\n\s+echo "empty=true"/);
+    assert.match(check, /else\n\s+echo "empty=false"/);
+    const run = shared.split(/\n    - name: Run Cypress [^\n]*\n/)[1].split('\n    - name:')[0];
+    assert.match(run, /^      if: \$\{\{ steps\.shard\.outputs\.empty != 'true' \}\}\n/);
+});
