@@ -113,6 +113,13 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             }
                         }
                         $draft['familyChoices'] = $familyChoices;
+                        if (isset($body['skipRow']) && ctype_digit((string) $body['skipRow'])) {
+                            $skipRow = (int) $body['skipRow'];
+                            if (array_key_exists($skipRow, $draft['matches'] ?? [])) {
+                                $draft['familyChoices'][$skipRow] = 'skip';
+                            }
+                            break;
+                        }
                         $previousDetails = $draft['matchDetails'] ?? [];
                         if ($details !== $previousDetails) {
                             foreach ($details as $number => $detail) {
