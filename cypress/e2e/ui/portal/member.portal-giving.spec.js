@@ -265,7 +265,7 @@ describe("A church theme that overrides My Giving with the 7.8 template keeps th
 
     after(() => {
         Object.entries(saved).forEach(([name, value]) => cy.restoreSystemConfig(name, value));
-        cy.exec(`rm -rf ${themeDir}`, { failOnNonZeroExit: false });
+        cy.shell(`rm -rf ${themeDir}`, { failOnNonZeroExit: false });
     });
 
     ["0", "1"].forEach((showGiving) => {

@@ -37,7 +37,7 @@ export const writeLegacyPhoto = (type, id, extension = "png") => {
     if (extension.toLowerCase() === "png") {
         return cy.writeFile(target, Cypress.Buffer.from(PNG_BASE64, "base64"), null);
     }
-    return cy.exec(`cp ${DEMO_JPG} ${target}`);
+    return cy.shell(`cp ${DEMO_JPG} ${target}`);
 };
 
 /**
