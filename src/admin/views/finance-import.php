@@ -122,7 +122,7 @@ $revision = $draft['revision'] ?? '';
                             <p class="mb-1 fw-bold" id="finance-file-name"><?= gettext('Drag and drop your CSV file here') ?></p>
                             <p class="text-body-secondary mb-0"><?= gettext('or click to browse') ?></p>
                         </div>
-                        <div class="form-text" id="finance-upload-limit"><?= $escape(sprintf(gettext('Use a UTF-8 file with up to 5,000 records and a size of %s or less. Comma, semicolon and tab delimiters are supported.'), SystemService::humanFilesize(FinanceImportCsv::maxBytes()))) ?></div>
+                        <div class="form-text" id="finance-upload-limit"><?= $escape(sprintf(gettext('Use a CSV file saved as UTF-8 (in Excel, pick "CSV UTF-8"), with up to 5,000 rows and a size of %s or less. Commas, semicolons, and tabs are all supported.'), SystemService::humanFilesize(FinanceImportCsv::maxBytes()))) ?></div>
                         <div class="alert alert-danger mt-2 d-none" id="finance-file-too-large" role="alert"><?= $escape(FinanceImportCsv::tooLargeMessage()) ?></div>
                         <?php if (isset($draft['csv'])): ?>
                             <p class="mt-2"><?= gettext('Choose a file to replace the current upload or continue with it.') ?></p>
@@ -172,7 +172,7 @@ $revision = $draft['revision'] ?? '';
                                 <div class="col-md-8">
                                     <select id="finance-map-<?= $key ?>" name="mapping[<?= $key ?>]" class="form-select"
                                             aria-describedby="finance-help-<?= $key ?>" <?= $required ? 'required' : '' ?>>
-                                        <option value=""><?= $required ? gettext('Choose a column') : gettext('Unmapped') ?></option>
+                                        <option value=""><?= $required ? gettext('Choose a column') : gettext('Needs a Match') ?></option>
                                         <?php foreach ($draft['csv']['headers'] as $index => $header): ?>
                                             <option value="<?= $index ?>" <?= $selected === $index || $selected === (string) $index ? 'selected' : '' ?>><?= $escape($header) ?> (<?= $index + 1 ?>)</option>
                                         <?php endforeach; ?>
@@ -220,7 +220,7 @@ $revision = $draft['revision'] ?? '';
                         <?php if ($unmatched > 0): ?>
                             <div class="table-responsive mb-3">
                                 <table class="table table-vcenter" id="finance-unmatched">
-                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Existing Family') ?></th></tr></thead>
+                                    <thead><tr><th><?= gettext('CSV Row') ?></th><th><?= gettext('Family in File') ?></th><th><?= gettext('Existing Family') ?></th></tr></thead>
                                     <tbody>
                                         <?php foreach ($draft['matches'] as $number => $id): ?>
                                             <?php if ($id !== null) { continue; } ?>
@@ -244,7 +244,7 @@ $revision = $draft['revision'] ?? '';
                             </div>
                             <div class="table-responsive mb-3">
                                 <table class="table table-vcenter" id="finance-overlaps">
-                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Matched Family') ?></th><th><?= gettext('Matched By') ?></th><th><?= gettext('Also Matches') ?></th><th><?= gettext('Existing Family') ?></th></tr></thead>
+                                    <thead><tr><th><?= gettext('CSV Row') ?></th><th><?= gettext('Family in File') ?></th><th><?= gettext('Matched Family') ?></th><th><?= gettext('Matched By') ?></th><th><?= gettext('Also Matches') ?></th><th><?= gettext('Existing Family') ?></th></tr></thead>
                                     <tbody>
                                         <?php foreach ($overlapping as $number => $match): ?>
                                             <tr>
@@ -274,7 +274,7 @@ $revision = $draft['revision'] ?? '';
                                 <summary><?= gettext('Review automatic matches') ?></summary>
                                 <div class="table-responsive">
                                     <table class="table table-vcenter" id="finance-matched">
-                                        <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Matched Family') ?></th><th><?= gettext('Matched By') ?></th></tr></thead>
+                                        <thead><tr><th><?= gettext('CSV Row') ?></th><th><?= gettext('Family in File') ?></th><th><?= gettext('Matched Family') ?></th><th><?= gettext('Matched By') ?></th></tr></thead>
                                         <tbody>
                                             <?php foreach ($draft['matches'] as $number => $id): ?>
                                                 <?php if ($id === null || isset($overlapping[$number])) { continue; } ?>
@@ -404,7 +404,7 @@ $revision = $draft['revision'] ?? '';
                             <p><?= gettext('These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used.') ?> <?= gettext('They are skipped unless you select them and update the preview.') ?></p>
                             <div class="table-responsive">
                                 <table class="table table-vcenter" id="finance-duplicates">
-                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th class="d-none d-md-table-cell"><?= gettext('Matched Family') ?></th><th><?= gettext('Date') ?></th><th class="text-end"><?= gettext('Amount') ?></th><th><?= gettext('Reason') ?></th><th><?= gettext('Include') ?></th></tr></thead>
+                                    <thead><tr><th><?= gettext('CSV Row') ?></th><th class="d-none d-md-table-cell"><?= gettext('Matched Family') ?></th><th><?= gettext('Date') ?></th><th class="text-end"><?= gettext('Amount') ?></th><th><?= gettext('Reason') ?></th><th><?= gettext('Include') ?></th></tr></thead>
                                     <tbody>
                                         <?php foreach ($result['duplicates'] as $number): ?>
                                             <?php
@@ -427,7 +427,7 @@ $revision = $draft['revision'] ?? '';
                                                 <th scope="row"><?= $number ?></th>
                                                 <td class="d-none d-md-table-cell"><?= $escape($familyName) ?>
                                                     <?php if (mb_strtolower(trim((string) $record['family'])) !== mb_strtolower($familyName)): ?>
-                                                        <div class="text-secondary small"><?= $escape(gettext('Family match value') . ': ' . $record['family']) ?></div>
+                                                        <div class="text-secondary small"><?= $escape(gettext('Family in File') . ': ' . $record['family']) ?></div>
                                                     <?php endif; ?>
                                                 </td>
                                                 <td><?= $escape(DateTimeUtils::formatDate($record['date'])) ?></td>
