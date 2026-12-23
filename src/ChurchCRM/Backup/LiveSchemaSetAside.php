@@ -61,9 +61,12 @@ final class LiveSchemaSetAside
         $setAside = new self($connection);
         $setAside->finishAbandoned();
         $leftByProbe = $setAside->probeLeftovers();
+        // A live _state would be moved onto the record's own name, and _probe onto the probe's.
+        $ownNames = array_map(strtolower(...), [self::STATE, ...self::PROBE_TABLES]);
         $reserved = array_filter(
             array_keys($setAside->allObjects()),
-            static fn (string $name): bool => self::isReserved($name) && !in_array($name, $leftByProbe, true),
+            static fn (string $name): bool => (self::isReserved($name) && !in_array($name, $leftByProbe, true))
+                || in_array(strtolower(self::PREFIX . $name), $ownNames, true),
         );
         if ($reserved !== []) {
             throw new RestoreReservedNameException('Objects use the reserved crmrb_ prefix: ' . implode(', ', $reserved));

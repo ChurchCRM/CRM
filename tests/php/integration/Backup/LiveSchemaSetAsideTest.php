@@ -291,6 +291,13 @@ sleep(300);
     Assert::same(7, (int) $db->query('SELECT `id` FROM `crmrb__probe`')->fetchColumn());
     $db->exec('DROP TABLE `crmrb__probe`');
 
+    // A live table whose copy would take the record's name is refused before anything moves.
+    $db->exec('CREATE TABLE `_state` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
+    $withStateTable = $snapshot($db);
+    Assert::exception(fn () => LiveSchemaSetAside::begin($db), RestoreReservedNameException::class, '%a%: _state');
+    Assert::same($withStateTable, $snapshot($db));
+    $db->exec('DROP TABLE `_state`');
+
     // A backup holds back rebuilds, not page loads.
     $backupLock = 'churchcrm-backup-' . substr(sha1($schema), 0, 40);
     Assert::same(1, (int) $admin->query("SELECT GET_LOCK('$backupLock', 0)")->fetchColumn());

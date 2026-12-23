@@ -383,7 +383,7 @@ class RestoreJob extends JobBase
         }
 
         if ($ex instanceof RestoreReservedNameException) {
-            return gettext('Restore failed: the backup or this database has tables whose names start with crmrb_, which ChurchCRM keeps for restores. The database was not changed. Rename or remove those tables, then try again.');
+            return gettext('Restore failed: the backup or this database has tables whose names start with crmrb_, or a table named _state, _probe or _probe_moved, which ChurchCRM keeps for restores. The database was not changed. Rename or remove those tables, then try again.');
         }
 
         if ($ex instanceof RestoreDatabaseStatementException) {
