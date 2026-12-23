@@ -318,6 +318,7 @@ interface CRMNamespace {
         },
   ) => void;
   root?: string;
+  timerJobsMinIntervalMinutes?: number;
   permissions?: { editRecords?: boolean };
   localesLoaded?: boolean;
   /** ChurchCRM's configured locale, e.g. `en_US` (src/Include/Header.php). */
