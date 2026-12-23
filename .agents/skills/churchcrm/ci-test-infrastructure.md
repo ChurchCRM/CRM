@@ -27,6 +27,10 @@ Every pull request starts quick CI, so `test-summary` (the required check) alway
 
 Pull requests run the suite at the site root. The full CI workflow runs it at the root and under `/churchcrm`, plus the setup wizard, the locale sweep and the upgrade matrix, four times a day (3:17, 12:17, 17:17, 22:17 Pacific, outside the merge peaks). Quick CI runs on `master` hourly, not per merge, so a merge storm cannot flood the shared runners. A scheduled run of either workflow ends green without testing when every file changed since the last successful run is one `build-test-package.yml` ignores on push; a failed run is never the baseline, and manual and release runs always test. Shard counts and matrix cells live in `.github/workflows/build-test-package.yml` and `build-test-full.yml`; read them there.
 
+## CI databases
+
+CI databases are throwaway: they run without the features a test never uses and that cost time (`--skip-log-bin`, `--innodb-flush-log-at-trx-commit=2` in `scripts/ci/start-service-database.js` and the CI services in `docker/docker-compose.parallel.yaml`). Profiling and performance-collection flags (`performance_schema`, the slow query log, `EXPLAIN` capture) are for a local run, never CI.
+
 ## Smoke suite and area selection
 
 - `cypress/e2e/smoke/` runs on every pull request, whatever changed: each persona opens the main area of every app it reaches (`cypress/support/smoke-areas.js`) and is refused one walled area. A new app area gets a row there; a persona's reach comes from probing it on the seeded stack. Lint (`cypress smoke budget`) holds the suite to 150 tests. On a pull request, a smoke failure cancels the rest of the run (`smoke-tripwire` in `quick-cypress.yml`); master runs finish every group. A deeper check belongs in the area's own suite.
