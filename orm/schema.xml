@@ -106,6 +106,14 @@
         <index name="idx_per_Envelope">
             <index-column name="per_Envelope"/>
         </index>
+        <index name="idx_per_BirthDate">
+            <index-column name="per_BirthMonth"/>
+            <index-column name="per_BirthDay"/>
+        </index>
+        <index name="idx_per_NeedsReview_EnteredBy">
+            <index-column name="per_NeedsReview"/>
+            <index-column name="per_EnteredBy"/>
+        </index>
         <foreign-key foreignTable="family_fam" onDelete="setnull">
             <reference local="per_fam_ID" foreign="fam_ID"/>
         </foreign-key>
@@ -311,6 +319,12 @@
         <index name="idx_nte_fam_ID">
             <index-column name="nte_fam_ID"/>
         </index>
+        <index name="idx_nte_EnteredBy">
+            <index-column name="nte_EnteredBy"/>
+        </index>
+        <index name="idx_nte_EditedBy">
+            <index-column name="nte_EditedBy"/>
+        </index>
         <foreign-key foreignTable="person_per" onDelete="restrict">
             <reference local="nte_per_ID" foreign="per_ID"/>
         </foreign-key>
@@ -438,6 +452,9 @@
         <column name="dep_Closed" phpName="Closed" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
         <column name="dep_Type" phpName="Type" type="CHAR" sqlType="enum('Bank','CreditCard','BankDraft')"
                 required="true" defaultValue="Bank"/>
+        <index name="idx_dep_Closed">
+            <index-column name="dep_Closed"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -520,6 +537,10 @@
         <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
         <index name="event_attend_import_batch_idx">
             <index-column name="import_batch_id"/>
+        </index>
+        <index name="idx_event_attend_checkout_checkin">
+            <index-column name="checkout_date"/>
+            <index-column name="checkin_date"/>
         </index>
         <foreign-key foreignTable="events_event" onDelete="cascade">
             <reference local="event_id" foreign="event_id"/>
