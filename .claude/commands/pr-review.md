@@ -2,7 +2,9 @@
 
 Review a ChurchCRM pull request using the maintainer gates.
 
-**Arguments:** a PR number or URL. If omitted, use the PR already in context.
+**Arguments:** a PR number or URL. With no argument, stop and ask for one. Do not guess a PR from the branch or the conversation.
+
+First run `node scripts/dev/pr-review-prepass.js <PR>`. It makes no model calls and prints the opening line, linked issue, tests, UI-pass statement, unresolved threads, touched hard-block areas and added-line signals. Review only what it flags plus the diff; do not re-derive its facts.
 
 Read in order:
 
