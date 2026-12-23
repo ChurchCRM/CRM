@@ -20,6 +20,8 @@ $(document).ready(() => {
   const mode = $form.data("import-mode");
   const isRoster = mode === "roster";
   const headers = { "X-CSRF-Token": $form.data("csrf") };
+  let lastUploadHeaders = [];
+  let lastUploadSource = "";
 
   // --- Uppy ---
   const uppy = new Uppy({
@@ -41,7 +43,12 @@ $(document).ready(() => {
       return;
     }
     setStatus("idle");
-    showMappingStep(data.token, data.headers, data.mappings, data.fields, data.sample, data.samples);
+    lastUploadHeaders = data.headers;
+    lastUploadSource = isRoster ? "roster" : String($source.val() || "");
+    const savedMappings = loadSavedMapping(mode, lastUploadSource, lastUploadHeaders, data.fields);
+    const mergedMappings = { ...data.mappings, ...savedMappings };
+    showMappingStep(data.token, data.headers, mergedMappings, data.fields, data.sample, data.samples);
+    updateGroupMapping();
     const $groupType = $("#import-group-type").val("").find("option:not(:first)").remove().end();
     for (const [id, name] of Object.entries(data.groupTypes ?? {})) {
       $groupType.append($("<option>").val(id).text(name));
@@ -154,6 +161,14 @@ $(document).ready(() => {
         .filter((select) => select.value)
         .map((select) => [select.dataset.header, select.value]),
     );
+    if (action === "execute" && lastUploadHeaders.length > 0) {
+      const remembered = Object.fromEntries(
+        $(mappingSelects)
+          .toArray()
+          .map((select) => [select.dataset.header, select.value]),
+      );
+      saveMapping(mode, lastUploadSource, lastUploadHeaders, remembered);
+    }
     const groupType = $("#import-group-type").val();
     const resolutions = Object.fromEntries(
       $("#roster-match-rows select")
@@ -509,6 +524,37 @@ $(document).ready(() => {
 
 function showImportError(xhr) {
   notifyError(window.CRM.escapeHtml(xhr.responseJSON?.message || i18next.t("Import failed. Please try again.")));
+}
+
+function mappingStorageKey(mode, source, csvHeaders) {
+  const normalizedHeaders = [...csvHeaders].map((h) => String(h)).sort();
+  return `churchcrm.csvImportMapping.${mode}.${source}.${JSON.stringify(normalizedHeaders)}`;
+}
+
+function loadSavedMapping(mode, source, csvHeaders, fields) {
+  try {
+    const raw = window.localStorage.getItem(mappingStorageKey(mode, source, csvHeaders));
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const validFields = new Set(fields.map((f) => (typeof f === "string" ? f : f.key)));
+    const headerSet = new Set(csvHeaders);
+    return Object.fromEntries(
+      Object.entries(parsed).filter(
+        ([header, field]) => headerSet.has(header) && (field === "" || validFields.has(field)),
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function saveMapping(mode, source, csvHeaders, mapping) {
+  try {
+    window.localStorage.setItem(mappingStorageKey(mode, source, csvHeaders), JSON.stringify(mapping));
+  } catch {
+    // Ignore storage quota or disabled-storage errors; mapping recall is optional.
+  }
 }
 
 // --- Mapping step ---
