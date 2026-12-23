@@ -1,7 +1,7 @@
 name: 'CI: quick Cypress groups'
 
 # Called by build-test-package.yml as one job, so one concurrency lane covers
-# the API, Admin UI, Staff UI and setup wizard groups together. The build
+# the smoke, API, Admin UI, Staff UI and setup wizard groups together. The build
 # artifact comes from the calling run (github.run_id is the caller's).
 
 on:
@@ -23,6 +23,22 @@ permissions:
   checks: write
 
 jobs:
+  test-smoke-root:
+    name: Smoke / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.4']
+        shard: ['0']
+    uses: ./.github/workflows/test-root-suite.yml
+    with:
+      php-version: ${{ matrix.php-version }}
+      test-name: smoke
+      config-file: cypress/configs/docker-smoke.config.ts
+      spec: cypress/e2e/smoke/**/*.spec.js
+      shard-total: 1
+      shard-index: ${{ matrix.shard }}
+
   test-api-root:
     name: API / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
     strategy:
