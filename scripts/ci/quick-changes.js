@@ -301,8 +301,9 @@ function loadDurations(file = path.join(ROOT, 'cypress', 'split-timings.json')) 
 }
 
 /** UI shard counts for a pull request that runs some UI areas; {} keeps each group's own count. */
-function prShards(ui, { tier, durations = loadDurations() }) {
+function prShards(ui, { tier, durations }) {
     if (tier !== 'pr' || ui.scope === 'all') return {};
+    durations ??= loadDurations();
     const max = Object.fromEntries(GROUPS.map((group) => [group.key, group.shards]));
     const list = (value) => (value ? value.split(',') : []);
     return { staff: shardCount(list(ui.staff), durations, max.staff), admin: shardCount(list(ui.admin), durations, max.admin) };

@@ -5,8 +5,8 @@
  *
  *   pr     pull requests: smoke, the touched UI areas on shards sized to them,
  *          API and setup wizard when the diff can reach them, PHP tests
- *   quick  master hourly, release branches, merge queue: the whole quick suite at the root
- *   full   master four times a day, releases: quick, plus PHP 8.5 under /churchcrm
+ *   quick  master hourly and the merge queue: the whole quick suite at the root
+ *   full   master four times a day, releases and release branches: quick, plus PHP 8.5 under /churchcrm
  *          and the jobs in test-full-only.yml (setup locales, locale sweep,
  *          upgrades, database tier journeys)
  */
