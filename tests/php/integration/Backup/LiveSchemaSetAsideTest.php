@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\Backup\BackupJob;
 use ChurchCRM\Backup\LiveSchemaSetAside;
+use ChurchCRM\Backup\RestoreDatabaseStatementException;
 use ChurchCRM\Backup\RestoreJob;
 use ChurchCRM\Backup\RestorePrivilegeException;
 use ChurchCRM\Backup\RestoreReservedNameException;
@@ -36,7 +37,7 @@ $child = null;
 
 $quote = static fn (string $name): string => '`' . str_replace('`', '``', $name) . '`';
 
-// Every table, view and trigger as the server prints it, with each table's row count.
+// Every table, view and trigger as the server prints it, with each table's row count and each trigger's place.
 // MySQL prints a column's CHARACTER SET only when its DDL named it: the dump does, Install.sql does not.
 $snapshot = static function ($db) use ($quote): array {
     $objects = [];
@@ -48,8 +49,8 @@ $snapshot = static function ($db) use ($quote): array {
                 . "\nrows: " . $db->query('SELECT COUNT(*) FROM ' . $quote($name))->fetchColumn();
         }
     }
-    foreach ($db->query('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE()')->fetchAll(PDO::FETCH_COLUMN) as $trigger) {
-        $objects["trigger $trigger"] = $db->query('SHOW CREATE TRIGGER ' . $quote($trigger))->fetch(PDO::FETCH_ASSOC)['SQL Original Statement'];
+    foreach ($db->query('SELECT TRIGGER_NAME, EVENT_OBJECT_TABLE, ACTION_TIMING, EVENT_MANIPULATION, ACTION_ORDER, ACTION_STATEMENT FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE()')->fetchAll(PDO::FETCH_NUM) as [$trigger, $table, $timing, $event, $order, $body]) {
+        $objects["trigger $trigger"] = "$timing $event ON $table, number $order: $body";
     }
     ksort($objects);
 
@@ -98,7 +99,7 @@ try {
 
     // A crmrb_ table outside a restore is the church's data: backed up, left alone, and no restore starts over it.
     $db->exec('CREATE TABLE `crmrb_leftover` (`id` INT) ENGINE=InnoDB');
-    (new Mysqldump($schemaDsn, $user, $password, BackupJob::dumpSettings($db)))->start("$dir/leftover.sql");
+    BackupJob::dumpDatabase($schemaDsn, $user, $password, "$dir/leftover.sql");
     Assert::contains('CREATE TABLE `crmrb_leftover`', file_get_contents("$dir/leftover.sql"));
     Assert::true(LiveSchemaSetAside::recoverAbandoned());
     Assert::exception(fn () => LiveSchemaSetAside::begin($db), RestoreReservedNameException::class);
@@ -110,11 +111,15 @@ try {
     // view and trigger then claim the same names as the live ones.
     $db->exec('CREATE VIEW `family_names` AS SELECT `fam_ID`, `fam_Name` FROM `family_fam`');
     $db->exec("CREATE TRIGGER `person_note` BEFORE UPDATE ON `person_per` FOR EACH ROW SET NEW.`per_Suffix` = IF(NEW.`per_Suffix` = '', NULL, NEW.`per_Suffix`)");
+    // Two triggers on one event run in the order the live database set, which a put-back keeps.
+    $db->exec("CREATE TRIGGER `family_second` BEFORE INSERT ON `family_fam` FOR EACH ROW SET NEW.`fam_Name` = CONCAT(NEW.`fam_Name`, '2')");
+    $db->exec("CREATE TRIGGER `family_first` BEFORE INSERT ON `family_fam` FOR EACH ROW PRECEDES `family_second` SET NEW.`fam_Name` = CONCAT(NEW.`fam_Name`, '1')");
     (new Mysqldump($schemaDsn, $user, $password, BackupJob::DUMP_SETTINGS))->start("$dir/made.sql");
     $backup = "$dir/backup.sql";
     file_put_contents($backup, preg_replace('/DEFINER=`[^`]*`@`[^`]*`\s*/', '', file_get_contents("$dir/made.sql")));
     $backed = $snapshot($db);
     Assert::true(isset($backed['view family_names'], $backed['trigger person_note']));
+    Assert::contains('number 1', $backed['trigger family_first']);
     $db->exec('CREATE TABLE `live_only` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
     $live = $snapshot($db);
 
@@ -134,6 +139,20 @@ try {
     // A dump that names the restore record is refused before anything moves.
     $journal = $withCut('journal', "-- phpMyAdmin SQL Dump\nDROP TABLE IF EXISTS `crmrb__state`;\nCREATE TABLE `crmrb__state` (`id` INT);\n" . $dump);
     Assert::exception(fn () => $restoreSqlBackup($journal), RestoreReservedNameException::class);
+    Assert::same($live, $snapshot($db));
+
+    // A dump that drops this database is refused before anything moves.
+    $dropsDatabase = $withCut('drop-database', "DROP DATABASE IF EXISTS `$schema`;\nCREATE DATABASE `$schema`;\nUSE `$schema`;\n" . $dump);
+    Assert::exception(fn () => $restoreSqlBackup($dropsDatabase), RestoreDatabaseStatementException::class);
+    Assert::same($live, $snapshot($db));
+
+    // The copies hold no foreign key, CHECK or trigger while the import runs. A put-back that finds
+    // some of them back (a request stopped while it stripped them) rebuilds all of them, in order.
+    $setAside = LiveSchemaSetAside::begin($db);
+    Assert::same(0, (int) $db->query("SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE()")->fetchColumn());
+    Assert::same(0, (int) $db->query("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_TYPE = 'FOREIGN KEY'")->fetchColumn());
+    $db->exec("CREATE TRIGGER `family_second` BEFORE INSERT ON `crmrb_family_fam` FOR EACH ROW SET NEW.`fam_Name` = CONCAT(NEW.`fam_Name`, '2')");
+    $setAside->putBack();
     Assert::same($live, $snapshot($db));
 
     // A put-back whose record is gone stops instead of reporting the previous database back.
@@ -168,8 +187,8 @@ sleep(300);
     Assert::false(LiveSchemaSetAside::recoverAbandoned());
     Assert::same($whileImporting, $snapshot($db));
     Assert::contains('crmrb__state', $setAsideNames($db));
-    (new Mysqldump($schemaDsn, $user, $password, BackupJob::dumpSettings($db)))->start("$dir/during.sql");
-    Assert::false(str_contains(file_get_contents("$dir/during.sql"), 'crmrb_'));
+    $refused = Assert::exception(fn () => BackupJob::dumpDatabase($schemaDsn, $user, $password, "$dir/during.sql"), RuntimeException::class);
+    Assert::same(409, $refused->getCode());
 
     // The request dies: the server frees its lock with its connection, and the next page load puts the live schema back.
     proc_terminate($child, 9);
@@ -183,6 +202,9 @@ sleep(300);
         }
         usleep(100000);
     }
+    // A backup before that page load leaves out the restore's copies.
+    BackupJob::dumpDatabase($schemaDsn, $user, $password, "$dir/abandoned.sql");
+    Assert::false(str_contains(file_get_contents("$dir/abandoned.sql"), 'crmrb_'));
     Assert::true(LiveSchemaSetAside::recoverAbandoned());
     Assert::same($live, $snapshot($db));
     Assert::same([], $setAsideNames($db));

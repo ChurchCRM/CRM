@@ -12,6 +12,7 @@ namespace ChurchCRM\Backup;
  *   must end with the "-- Dump completed" line those tools write last. phpMyAdmin and
  *   ChurchInfo 1.x dumps have no such header and no footer, so only the first rule applies.
  *
+ * A version comment (slash, star, bang, version) runs on the server, so its text is read as statements.
  * The file is read in fixed-size chunks, so memory use does not grow with its size.
  */
 final class SqlDumpCompleteness
@@ -38,7 +39,7 @@ final class SqlDumpCompleteness
         }
 
         try {
-            $openAtEnd = self::stateAtEnd($handle);
+            $openAtEnd = self::scan($handle);
             if ($openAtEnd !== self::NORMAL && $openAtEnd !== self::LINE_COMMENT) {
                 throw new IncompleteBackupException('The dump ends inside a ' . $openAtEnd . ': ' . $path);
             }
@@ -51,11 +52,13 @@ final class SqlDumpCompleteness
     }
 
     /**
-     * A dump that names crmrb_ objects could rewrite the record a restore keeps of the live schema.
+     * A dump must not drop the database a restore keeps the live schema in, leave it for
+     * another one, or name the crmrb_ objects that record the live schema.
      *
      * @throws RestoreReservedNameException
+     * @throws RestoreDatabaseStatementException
      */
-    public static function assertNoReservedNames(string $path): void
+    public static function assertSafeToImport(string $path, string $database): void
     {
         $handle = fopen($path, 'rb');
         if ($handle === false) {
@@ -63,14 +66,9 @@ final class SqlDumpCompleteness
         }
 
         try {
-            $overlap = strlen(LiveSchemaSetAside::PREFIX) - 1;
-            $carry = '';
-            while (($chunk = fread($handle, self::CHUNK_BYTES)) !== false && $chunk !== '') {
-                if (stripos($carry . $chunk, LiveSchemaSetAside::PREFIX) !== false) {
-                    throw new RestoreReservedNameException('The dump names crmrb_ objects: ' . $path);
-                }
-                $carry = substr($carry . $chunk, -$overlap);
-            }
+            $statements = new SqlDumpStatements($database);
+            self::scan($handle, $statements);
+            $statements->assertSafe($path);
         } finally {
             fclose($handle);
         }
@@ -81,9 +79,10 @@ final class SqlDumpCompleteness
      *
      * @param resource $handle
      */
-    private static function stateAtEnd($handle): string
+    private static function scan($handle, ?SqlDumpStatements $statements = null): string
     {
         $state = self::NORMAL;
+        $inVersionComment = false;
         $buffer = '';
         do {
             $chunk = fread($handle, self::CHUNK_BYTES);
@@ -93,39 +92,66 @@ final class SqlDumpCompleteness
             $atEnd = $chunk === '';
             $buffer .= $chunk;
             $length = strlen($buffer);
-            // Two bytes of lookahead ("-- " opens a comment); keep them for the next chunk.
-            $limit = $atEnd ? $length : $length - 2;
+            // Three bytes of lookahead ("/*M!" opens a version comment); keep them for the next chunk.
+            $limit = $atEnd ? $length : $length - 3;
             $i = 0;
             while ($i < $limit) {
                 switch ($state) {
                     case self::NORMAL:
-                        $i += strcspn($buffer, "'\"`#-/", $i, $limit - $i);
+                        $span = strcspn($buffer, $inVersionComment ? "'\"`#-/*" : "'\"`#-/", $i, $limit - $i);
+                        $statements?->code(substr($buffer, $i, $span));
+                        $i += $span;
                         if ($i >= $limit) {
                             break;
                         }
                         $char = $buffer[$i];
                         $next = $buffer[$i + 1] ?? '';
+                        $versionMarker = match (true) {
+                            $char !== '/' || $next !== '*' => 0,
+                            ($buffer[$i + 2] ?? '') === '!' => 3,
+                            ($buffer[$i + 2] ?? '') === 'M' && ($buffer[$i + 3] ?? '') === '!' => 4,
+                            default => 0,
+                        };
                         if ($char === "'") {
                             $state = self::SINGLE_QUOTE;
+                            $statements?->value();
                         } elseif ($char === '"') {
                             $state = self::DOUBLE_QUOTE;
                         } elseif ($char === '`') {
                             $state = self::BACKTICK;
                         } elseif ($char === '#') {
                             $state = self::LINE_COMMENT;
+                            $statements?->gap();
                         } elseif ($char === '-' && $next === '-' && ctype_space($buffer[$i + 2] ?? ' ')) {
                             $state = self::LINE_COMMENT;
+                            $statements?->gap();
                             $i++;
+                        } elseif ($versionMarker > 0) {
+                            $inVersionComment = true;
+                            $statements?->gap();
+                            $i += $versionMarker - 1;
                         } elseif ($char === '/' && $next === '*') {
                             $state = self::BLOCK_COMMENT;
+                            $statements?->gap();
                             $i++;
+                        } elseif ($inVersionComment && $char === '*' && $next === '/') {
+                            $inVersionComment = false;
+                            $statements?->gap();
+                            $i++;
+                        } else {
+                            $statements?->code($char);
                         }
                         $i++;
                         break;
                     case self::SINGLE_QUOTE:
                     case self::DOUBLE_QUOTE:
                         $quote = $state === self::SINGLE_QUOTE ? "'" : '"';
-                        $i += strcspn($buffer, $quote . '\\', $i, $limit - $i);
+                        $span = strcspn($buffer, $quote . '\\', $i, $limit - $i);
+                        if ($state === self::DOUBLE_QUOTE) {
+                            // ANSI_QUOTES makes a double-quoted string a name.
+                            $statements?->name(substr($buffer, $i, $span));
+                        }
+                        $i += $span;
                         if ($i >= $limit) {
                             break;
                         }
@@ -133,13 +159,19 @@ final class SqlDumpCompleteness
                             // The escaped byte is skipped; a doubled quote closes and reopens.
                             $i += 2;
                         } else {
+                            if ($state === self::DOUBLE_QUOTE) {
+                                $statements?->endName();
+                            }
                             $state = self::NORMAL;
                             $i++;
                         }
                         break;
                     case self::BACKTICK:
-                        $i += strcspn($buffer, '`', $i, $limit - $i);
+                        $span = strcspn($buffer, '`', $i, $limit - $i);
+                        $statements?->name(substr($buffer, $i, $span));
+                        $i += $span;
                         if ($i < $limit) {
+                            $statements?->endName();
                             $state = self::NORMAL;
                             $i++;
                         }
@@ -166,7 +198,7 @@ final class SqlDumpCompleteness
             $buffer = (string) substr($buffer, min($i, $length));
         } while (!$atEnd);
 
-        return $state;
+        return $state === self::NORMAL && $inVersionComment ? self::BLOCK_COMMENT : $state;
     }
 
     /**

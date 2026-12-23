@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\ExecutionTime;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\VersionUtils;
 use Exception;
 use FilesystemIterator;
@@ -115,13 +116,17 @@ class BackupJob extends JobBase
     }
 
     /**
-     * A restore that stopped part way keeps the previous schema in this database until the next page load.
+     * Dump the database while no restore can move its tables. A restore that stopped part
+     * way keeps the previous schema in this database until the next page load: left out.
      *
-     * @param \PDO|\Propel\Runtime\Connection\ConnectionInterface $connection
+     * @throws \RuntimeException code 409 while a restore or upgrade runs
      */
-    public static function dumpSettings($connection): array
+    public static function dumpDatabase(string $dsn, string $user, string $password, string $path): void
     {
-        return self::DUMP_SETTINGS + ['exclude-tables' => LiveSchemaSetAside::recordedNames($connection)];
+        SchemaRebuildLock::run(static function () use ($dsn, $user, $password, $path): void {
+            $exclude = LiveSchemaSetAside::recordedNames(Propel::getConnection());
+            (new Mysqldump($dsn, $user, $password, self::DUMP_SETTINGS + ['exclude-tables' => $exclude]))->start($path);
+        });
     }
 
     private function captureSQLFile(\SplFileInfo $SqlFilePath): void
@@ -130,8 +135,7 @@ class BackupJob extends JobBase
         LoggerUtils::getAppLogger()->debug('Beginning to backup database to: ' . $SqlFilePath->getPathname());
 
         try {
-            $dump = new Mysqldump(Bootstrapper::getDSN(), $sUSER, $sPASSWORD, self::dumpSettings(Propel::getConnection()));
-            $dump->start($SqlFilePath->getPathname());
+            self::dumpDatabase(Bootstrapper::getDSN(), (string) $sUSER, (string) $sPASSWORD, $SqlFilePath->getPathname());
             LoggerUtils::getAppLogger()->debug('Finished backing up database to ' . $SqlFilePath->getPathname());
         } catch (\Exception $e) {
             $message = 'Failed to backup database to: ' . $SqlFilePath->getPathname() . ' Exception: ' . $e;

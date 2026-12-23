@@ -155,8 +155,8 @@ class RestoreJob extends JobBase
     {
         $this->assertLooksLikeSql($SQLFileInfo);
         SqlDumpCompleteness::assertComplete($SQLFileInfo);
-        SqlDumpCompleteness::assertNoReservedNames($SQLFileInfo);
         $connection = Propel::getConnection();
+        SqlDumpCompleteness::assertSafeToImport($SQLFileInfo, (string) $connection->query('SELECT DATABASE()')->fetchColumn());
 
         // A restore REPLACES the database. The live schema moves aside first, so the dump
         // imports into free names: ChurchInfo 1.x dumps and phpMyAdmin exports without
@@ -382,6 +382,10 @@ class RestoreJob extends JobBase
 
         if ($ex instanceof RestoreReservedNameException) {
             return gettext('Restore failed: the backup or this database has tables whose names start with crmrb_, which ChurchCRM keeps for restores. The database was not changed. Rename or remove those tables, then try again.');
+        }
+
+        if ($ex instanceof RestoreDatabaseStatementException) {
+            return gettext('Restore failed: the backup drops a database or switches to another one (DROP DATABASE, CREATE DATABASE or USE). The database was not changed. Make a backup of this database alone, without those statements, then try again.');
         }
 
         if ($ex instanceof RestoreRolledBackException) {

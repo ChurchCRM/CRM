@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\Backup\IncompleteBackupException;
+use ChurchCRM\Backup\RestoreDatabaseStatementException;
 use ChurchCRM\Backup\RestoreReservedNameException;
 use ChurchCRM\Backup\SqlDumpCompleteness;
 use Tester\Assert;
@@ -50,6 +51,7 @@ try {
         ['double-quoted string', 'INSERT INTO t VALUES ("cut off'],
         ['quoted name', 'CREATE TABLE `cut'],
         ['block comment', "/* never closed\nCREATE TABLE t (a int);"],
+        ['block comment', "/*!40101 SET NAMES utf8mb4;\n"],
     ] as [$state, $sql]) {
         Assert::contains("ends inside a $state", $check($sql));
     }
@@ -64,22 +66,50 @@ try {
         Assert::contains('block comment', $check($across('/*', '*', '', $shift)));
     }
 
-    // A dump that names the restore record or its copies, in any letter case, also across the read boundary
-    $reserved = static function (string $sql) use ($dir): bool {
-        file_put_contents("$dir/reserved.sql", $sql);
+    // A dump that drops this database, leaves it, or names the restore record, in its statements:
+    // values and comments do not count, version comments run on the server and do.
+    $safety = static function (string $sql) use ($dir): ?string {
+        file_put_contents("$dir/safety.sql", $sql);
         try {
-            SqlDumpCompleteness::assertNoReservedNames("$dir/reserved.sql");
+            SqlDumpCompleteness::assertSafeToImport("$dir/safety.sql", 'churchcrm');
 
-            return false;
+            return null;
         } catch (RestoreReservedNameException) {
-            return true;
+            return 'reserved';
+        } catch (RestoreDatabaseStatementException $e) {
+            return $e->getMessage();
         }
     };
-    Assert::false($reserved($ours));
-    Assert::true($reserved("-- phpMyAdmin SQL Dump\nDROP TABLE IF EXISTS `crmrb__state`;\nCREATE TABLE `crmrb__state` ("));
-    Assert::true($reserved('RENAME TABLE `CRMRB_person_per` TO `person_per`;'));
+    foreach (['churchcrm-2.10.4.sql', 'churchcrm-5.17.0.sql', 'churchcrm-6.0.0.sql', 'churchinfo-1.3.1.sql'] as $fixture) {
+        Assert::null($safety(file_get_contents("$fixtures/$fixture")), $fixture);
+    }
+    foreach ([
+        "/*M!999999\\- enable the sandbox mode */\n-- MariaDB dump 10.19\nCREATE DATABASE /*!32312 IF NOT EXISTS*/ `churchcrm`;\nUSE `churchcrm`;\n",
+        "USE churchcrm;\nSELECT * FROM t USE INDEX (i);\nDROP TABLE IF EXISTS `t`;\n",
+        "INSERT INTO `note_nte` VALUES ('DROP DATABASE churchcrm; USE other; crmrb__state');\n",
+        "-- crmrb__state, DROP DATABASE churchcrm\n/* USE other; crmrb_x */\n# CREATE DATABASE other\nSELECT 1;\n",
+    ] as $sql) {
+        Assert::null($safety($sql), $sql);
+    }
+    foreach ([
+        "DROP DATABASE IF EXISTS `churchcrm`;\nCREATE DATABASE `churchcrm`;\n" => 'DROP DATABASE',
+        'drop schema other;' => 'DROP SCHEMA',
+        "DROP /* the whole thing */ DATABASE `churchcrm`;" => 'DROP DATABASE',
+        "/*!40000 DROP DATABASE `churchcrm` */;" => 'DROP DATABASE',
+        "CREATE DATABASE /*!32312 IF NOT EXISTS*/ `other`;" => 'CREATE DATABASE other',
+        'USE `other`;' => 'USE other',
+        'USE "other";' => 'USE other',
+        'USE ChurchCRM;' => 'USE ChurchCRM',
+    ] as $sql => $statement) {
+        Assert::contains("runs $statement:", (string) $safety($sql), $sql);
+    }
+    Assert::same('reserved', $safety("-- phpMyAdmin SQL Dump\nDROP TABLE IF EXISTS `crmrb__state`;\nCREATE TABLE `crmrb__state` ("));
+    Assert::same('reserved', $safety('RENAME TABLE `CRMRB_person_per` TO `person_per`;'));
+    Assert::same('reserved', $safety("/*!40000 ALTER TABLE crmrb_person_per DISABLE KEYS */;"));
     foreach ([1, 3, 5] as $shift) {
-        Assert::true($reserved($across('', 'crmrb_', 'x', $shift)), "across the boundary, shift $shift");
+        Assert::same('reserved', $safety($across('', 'crmrb_', 'x;', $shift)), "across the boundary, shift $shift");
+        Assert::contains('runs DROP DATABASE:', (string) $safety($across('', 'DROP DATA', 'BASE x;', $shift)), "across the boundary, shift $shift");
+        Assert::contains('runs USE other:', (string) $safety($across('', '/*M!100000 USE other */', ';', $shift)), "version comment across the boundary, shift $shift");
     }
 } finally {
     foreach (glob("$dir/*") as $file) {

@@ -11,8 +11,10 @@ use Propel\Runtime\Propel;
  *
  * Every table and view moves to a crmrb_ name in one atomic RENAME TABLE, so the backup
  * imports into free names. Foreign keys, CHECK constraints and triggers keep names that are
- * unique across the database, so they are recorded and dropped first, and added back if the
- * restore fails. The record is the crmrb__state table in the same database: a request that
+ * unique across the database, so they are recorded, and dropped from the copies once nothing
+ * live can write to them. A failed restore rebuilds them on the copies, triggers in their
+ * recorded order, before one RENAME TABLE moves the copies back: no live table is ever
+ * without them. The record is the crmrb__state table in the same database: a request that
  * dies part way leaves enough behind for the next page load to finish the restore's decision.
  *
  * The record moves through three marks, each written before the step it allows:
@@ -65,13 +67,13 @@ final class LiveSchemaSetAside
         try {
             $objects = $setAside->liveObjects();
             $setAside->record($objects);
-            $setAside->dropDatabaseWideNames();
             if ($objects !== []) {
                 $connection->exec('RENAME TABLE ' . implode(', ', array_map(
                     static fn (string $name): string => self::quote($name) . ' TO ' . self::quote(self::PREFIX . $name),
                     array_keys($objects),
                 )));
             }
+            $setAside->stripCopies();
         } catch (\Throwable $e) {
             $setAside->putBack();
 
@@ -155,8 +157,8 @@ final class LiveSchemaSetAside
     }
 
     /**
-     * Drop whatever the import created and move the set-aside schema back, with its
-     * foreign keys, CHECK constraints and triggers. Safe to run again after it stops part way.
+     * Drop whatever the import created, rebuild the copies' foreign keys, CHECK constraints
+     * and triggers, and move the copies back. Safe to run again after it stops part way.
      *
      * @throws \RuntimeException when the record this restore wrote is gone
      */
@@ -180,21 +182,21 @@ final class LiveSchemaSetAside
 
         $this->connection->exec('SET FOREIGN_KEY_CHECKS = 0');
         try {
-            if ($objects === [] || $this->exists(self::PREFIX . $objects[0]['name'])) {
+            // No copies: nothing moved, or the copies are back with everything rebuilt.
+            if ($objects !== [] && $this->exists(self::PREFIX . $objects[0]['name'])) {
                 foreach ($this->liveNamesOf('VIEW') as $view) {
                     $this->connection->exec('DROP VIEW ' . self::quote($view));
                 }
                 foreach ($this->liveNamesOf('BASE TABLE') as $table) {
                     $this->connection->exec('DROP TABLE ' . self::quote($table));
                 }
-                if ($objects !== []) {
-                    $this->connection->exec('RENAME TABLE ' . implode(', ', array_map(
-                        static fn (array $row): string => self::quote(self::PREFIX . $row['name']) . ' TO ' . self::quote($row['name']),
-                        $objects,
-                    )));
-                }
+                $this->stripCopies();
+                $this->rebuildCopies($rows);
+                $this->connection->exec('RENAME TABLE ' . implode(', ', array_map(
+                    static fn (array $row): string => self::quote(self::PREFIX . $row['name']) . ' TO ' . self::quote($row['name']),
+                    $objects,
+                )));
             }
-            $this->addBackDatabaseWideNames($rows);
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
         } finally {
             $this->connection->exec('SET FOREIGN_KEY_CHECKS = 1');
@@ -327,6 +329,10 @@ final class LiveSchemaSetAside
         foreach ($objects as $name => $type) {
             $insert->execute([$type === 'VIEW' ? 'view' : 'table', $name, $name, '', null]);
         }
+        // Each definition is written for the copies: a put-back adds it to them, then moves them back.
+        $toCopy = static fn (array $match): string => isset($objects[str_replace('``', '`', $match[1])])
+            ? 'REFERENCES ' . self::quote(self::PREFIX . str_replace('``', '`', $match[1])) . ' ('
+            : $match[0];
         foreach ($objects as $table => $type) {
             if ($type !== 'BASE TABLE') {
                 continue;
@@ -338,26 +344,46 @@ final class LiveSchemaSetAside
                 if ($type === 'CHECK' && $this->isMariaDb) {
                     continue;
                 }
+                $definition = (string) preg_replace_callback('/REFERENCES `((?:[^`]|``)+)` \(/', $toCopy, $definition);
                 $insert->execute([$type === 'CHECK' ? 'check' : 'foreign key', $table, str_replace('``', '`', $name), $definition, null]);
             }
         }
-        $triggers = $this->connection->prepare('SELECT `TRIGGER_NAME`, `EVENT_OBJECT_TABLE` FROM information_schema.TRIGGERS WHERE `TRIGGER_SCHEMA` = ? ORDER BY `EVENT_OBJECT_TABLE`, `ACTION_ORDER`');
+        // In action order, and without FOLLOWS or PRECEDES: each trigger is added after the ones before it.
+        $triggers = $this->connection->prepare('SELECT `TRIGGER_NAME`, `EVENT_OBJECT_TABLE`, `ACTION_TIMING`, `EVENT_MANIPULATION`, `ACTION_STATEMENT`, `DEFINER`, `SQL_MODE` FROM information_schema.TRIGGERS WHERE `TRIGGER_SCHEMA` = ? ORDER BY `EVENT_OBJECT_TABLE`, `ACTION_TIMING`, `EVENT_MANIPULATION`, `ACTION_ORDER`');
         $triggers->execute([$this->database]);
-        foreach ($triggers->fetchAll(\PDO::FETCH_NUM) as [$trigger, $table]) {
-            $create = $this->connection->query('SHOW CREATE TRIGGER ' . self::quote($trigger))->fetch(\PDO::FETCH_ASSOC);
-            $insert->execute(['trigger', $table, $trigger, $create['SQL Original Statement'], $create['sql_mode']]);
+        foreach ($triggers->fetchAll(\PDO::FETCH_NUM) as [$trigger, $table, $timing, $event, $body, $definer, $sqlMode]) {
+            $create = 'CREATE DEFINER=' . $this->account((string) $definer) . ' TRIGGER ' . self::quote($trigger) . " $timing $event ON " . self::quote(self::PREFIX . $table) . ' FOR EACH ROW ' . $body;
+            $insert->execute(['trigger', $table, $trigger, $create, $sqlMode]);
         }
         $this->mark(self::READY);
     }
 
-    private function dropDatabaseWideNames(): void
+    /**
+     * Drop every foreign key, database-wide CHECK and trigger the copies hold, whatever the
+     * server renamed them to: RENAME TABLE renames generated names such as person_per_ibfk_1.
+     */
+    private function stripCopies(): void
     {
-        foreach ($this->stateRows(['trigger']) as $row) {
-            $this->connection->exec('DROP TRIGGER ' . self::quote($row['name']));
+        $copies = array_flip($this->copyNames());
+        $triggers = $this->connection->prepare('SELECT `TRIGGER_NAME`, `EVENT_OBJECT_TABLE` FROM information_schema.TRIGGERS WHERE `TRIGGER_SCHEMA` = ?');
+        $triggers->execute([$this->database]);
+        foreach ($triggers->fetchAll(\PDO::FETCH_NUM) as [$trigger, $table]) {
+            if (isset($copies[$table])) {
+                $this->connection->exec('DROP TRIGGER ' . self::quote($trigger));
+            }
         }
+        $constraints = $this->connection->prepare('SELECT `TABLE_NAME`, `CONSTRAINT_NAME`, `CONSTRAINT_TYPE` FROM information_schema.TABLE_CONSTRAINTS WHERE `CONSTRAINT_SCHEMA` = ?');
+        $constraints->execute([$this->database]);
         $drops = [];
-        foreach ($this->stateRows(['foreign key', 'check']) as $row) {
-            $drops[$row['tbl']][] = ($row['kind'] === 'check' ? 'DROP CHECK ' : 'DROP FOREIGN KEY ') . self::quote($row['name']);
+        foreach ($constraints->fetchAll(\PDO::FETCH_NUM) as [$table, $name, $type]) {
+            if (!isset($copies[$table])) {
+                continue;
+            }
+            if ($type === 'FOREIGN KEY') {
+                $drops[$table][] = 'DROP FOREIGN KEY ' . self::quote($name);
+            } elseif ($type === 'CHECK' && !$this->isMariaDb) {
+                $drops[$table][] = 'DROP CHECK ' . self::quote($name);
+            }
         }
         foreach ($drops as $table => $clauses) {
             $this->connection->exec('ALTER TABLE ' . self::quote($table) . ' ' . implode(', ', $clauses));
@@ -367,40 +393,28 @@ final class LiveSchemaSetAside
     /**
      * @param array<int, array<string, ?string>> $rows
      */
-    private function addBackDatabaseWideNames(array $rows): void
+    private function rebuildCopies(array $rows): void
     {
-        $present = [];
-        $statement = $this->connection->prepare('SELECT `TABLE_NAME`, `CONSTRAINT_NAME` FROM information_schema.TABLE_CONSTRAINTS WHERE `CONSTRAINT_SCHEMA` = ?');
-        $statement->execute([$this->database]);
-        foreach ($statement->fetchAll(\PDO::FETCH_NUM) as [$table, $name]) {
-            $present[$table . "\0" . $name] = true;
-        }
         $adds = [];
         foreach ($rows as $row) {
-            if (in_array($row['kind'], ['foreign key', 'check'], true) && !isset($present[$row['tbl'] . "\0" . $row['name']])) {
-                $adds[$row['tbl']][] = 'ADD ' . $row['definition'];
+            if (in_array($row['kind'], ['foreign key', 'check'], true)) {
+                $adds[self::PREFIX . $row['tbl']][] = 'ADD ' . $row['definition'];
             }
         }
-        foreach ($adds as $table => $clauses) {
-            $this->connection->exec('ALTER TABLE ' . self::quote($table) . ' ' . implode(', ', $clauses));
+        foreach ($adds as $copy => $clauses) {
+            $this->connection->exec('ALTER TABLE ' . self::quote($copy) . ' ' . implode(', ', $clauses));
         }
 
-        $existing = $this->connection->prepare('SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE `TRIGGER_SCHEMA` = ? AND `TRIGGER_NAME` = ?');
-        foreach ($rows as $row) {
-            if ($row['kind'] !== 'trigger') {
-                continue;
+        $sqlMode = $this->connection->query('SELECT @@SESSION.sql_mode')->fetchColumn();
+        try {
+            foreach ($rows as $row) {
+                if ($row['kind'] === 'trigger') {
+                    $this->connection->prepare('SET SESSION sql_mode = ?')->execute([$row['sql_mode']]);
+                    $this->connection->exec($row['definition']);
+                }
             }
-            $existing->execute([$this->database, $row['name']]);
-            if ((int) $existing->fetchColumn() > 0) {
-                continue;
-            }
-            $sqlMode = $this->connection->query('SELECT @@SESSION.sql_mode')->fetchColumn();
-            $this->connection->prepare('SET SESSION sql_mode = ?')->execute([$row['sql_mode']]);
-            try {
-                $this->connection->exec($row['definition']);
-            } finally {
-                $this->connection->prepare('SET SESSION sql_mode = ?')->execute([$sqlMode]);
-            }
+        } finally {
+            $this->connection->prepare('SET SESSION sql_mode = ?')->execute([$sqlMode]);
         }
     }
 
