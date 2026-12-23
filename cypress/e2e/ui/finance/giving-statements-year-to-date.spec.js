@@ -66,11 +66,7 @@ describe("Staff statements for the year in progress", () => {
                 recordPayment(33, dates.today, depositId);
                 recordPayment(29, shiftDays(dates.today, 1), depositId);
             });
-            createDeposit(shiftDays(dates.today, 1)).then((depositId) =>
-                recordPayment(31, dates.today, depositId).then(() => {
-                    dates.laterDepositGiftKey = groupKeys.at(-1);
-                }),
-            );
+            createDeposit(shiftDays(dates.today, 1)).then((depositId) => recordPayment(31, dates.today, depositId));
             recordPayment(35, shiftDays(dates.today, 1), null, laterOnlyFamilyId);
         });
     });
@@ -151,13 +147,19 @@ describe("Staff statements for the year in progress", () => {
     });
 
     it("counts an open deposit dated after today on Year-End Giving when it holds a gift dated through today", () => {
-        openDepositCount().then((withGift) => {
-            expect(withGift).to.be.greaterThan(0);
-            cy.visit("/finance/");
-            cy.get("#year-end-entry").contains(new RegExp(`: ${withGift} deposits? (is|are) still open`));
-            cy.makePrivateAdminAPICall("DELETE", `/api/payments/${dates.laterDepositGiftKey}`, null, 200);
-            openDepositCount().should("equal", withGift - 1);
-        });
+        createDeposit(shiftDays(dates.today, 1)).then((depositId) =>
+            recordPayment(37, dates.today, depositId).then(() => {
+                const giftKey = groupKeys.at(-1);
+                openDepositCount().then((withGift) => {
+                    expect(withGift).to.be.greaterThan(0);
+                    cy.visit("/finance/");
+                    cy.get("#year-end-entry").contains(new RegExp(`: ${withGift} deposits? (is|are) still open`));
+                    cy.makePrivateAdminAPICall("DELETE", `/api/payments/${giftKey}`, null, 200);
+                    openDepositCount().should("equal", withGift - 1);
+                    cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, 200);
+                });
+            }),
+        );
     });
 
     it("emails this year's statement as a year-to-date statement", () => {
