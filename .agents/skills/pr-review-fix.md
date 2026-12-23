@@ -28,17 +28,18 @@ CodeRabbit approves a PR itself (`request_changes_workflow` in `.coderabbit.yaml
 |------|------------------|-------------|
 | Open review threads | GraphQL `reviewThreads` (`isResolved`, `isOutdated`) | Each thread is resolved. CodeRabbit lists the ones blocking it under "Automatic approval withheld" in its summary comment |
 | Bot review state | `reviewDecision`; `reviews` by `coderabbitai` | `CHANGES_REQUESTED` stays until the bot reviews again, or until `@coderabbitai approve` |
-| Pre-merge checks | "Pre-merge checks" block in the bot's latest review | Fix the cause (title over 72 chars, issue assessment, docs) and wait for the next review |
+| Pre-merge checks | "Pre-merge checks" block in the bot's latest review | Fix the cause (title over 72 chars, issue assessment, docs) and wait for the next review. A failed check with no open threads is the usual reason a PR stays `CHANGES_REQUESTED`; `@coderabbitai approve` does not clear it. `Ui Validation Recorded` needs a PR-body statement of the light/dark and desktop/tablet/phone pass, written by whoever did it. A behavior-only JS change that touches no markup or CSS can instead state "no layout change", with the reason and the covering spec; a maintainer may also merge past it |
 | Hard blocks | `churchcrm/maintainer-review-gates.md` | A maintainer judges these; the bot's checks mirror only some |
 | CI | `gh pr checks` | Green on the current head |
 
-Procedure:
+Procedure (`/pr-merge-status <PR>` runs it):
 
-1. Read the head SHA, `reviewDecision`, the bot's latest review and summary comment, and every unresolved thread.
-2. For each unresolved thread, read the file at the head SHA. A thread marked outdated is usually fixed; confirm it, do not assume.
-3. Resolve a thread only when the head code addresses it (`resolveReviewThread`). A fixed thread nobody resolved is what usually stalls approval.
-4. Leave unfixed threads open with a reply, and fix them in one batch push.
-5. When every thread is resolved or deliberately left open, post `@coderabbitai approve` as a top-level comment. It resolves the threads CodeRabbit started and requests approval. Posting it is an outward-facing comment: ask the maintainer first.
-6. Keep the PR title under 72 characters with no conventional-commit prefix.
+1. Run `node scripts/dev/pr-merge-status.js <PR>`. It reads every gate above except hard blocks with `gh`, makes no model calls, and ends `RESULT: blocked` or `RESULT: clear`.
+2. For each open thread it lists, read the file at the head SHA and decide fixed, not fixed, or unclear. A thread marked `[outdated]` is usually fixed; confirm it.
+3. Resolve the confirmed ones: `node scripts/dev/pr-merge-status.js <PR> --resolve=ID,ID`. A fixed thread nobody resolved is what usually stalls approval.
+4. Leave unfixed threads open with a reply. A finding that only widens test coverage on a low-risk path, or restates a rule the PR already meets, can be dismissed: reply with the reason, then resolve it. The maintainer decides.
+5. Check the diff against the hard blocks in `churchcrm/maintainer-review-gates.md`. Report them; do not post a review.
+6. A failing pre-merge check is a blocker no thread resolution clears. Name what the author must change.
+7. When the result is clear and only the bot's `CHANGES_REQUESTED` remains, ask the maintainer, then run the script with `--approve`. It posts `@coderabbitai approve`, which resolves the threads CodeRabbit started and requests approval, and refuses while a gate is blocking.
 
-`/pr-merge-status <PR>` runs this procedure and reports the result. Agents never approve or merge themselves.
+Agents never approve, merge, or close, never resolve a thread whose fix they did not confirm in the head code, and never edit the PR title or branch: report what to change.

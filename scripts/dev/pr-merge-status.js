@@ -19,6 +19,10 @@ const pr = json(
     "pr", "view", number, "--json",
     "headRefOid,reviewDecision,mergeStateStatus,state,title,statusCheckRollup,reviews,comments",
 );
+if (pr.state !== "OPEN") {
+    console.log(`PR #${number} is ${pr.state}: no gates to clear.`);
+    process.exit(0);
+}
 const { owner: { login: owner }, name } = json("repo", "view", "--json", "owner,name");
 
 const threads = json(
