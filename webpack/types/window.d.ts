@@ -379,6 +379,10 @@ interface CRMNamespace {
    * "CRM.localesReady" event — the ordering hook other modules should use before
    * calling i18next.t() on page load. */
   onLocalesReady?: (callback: () => void) => void;
+  /** Created by src/skin/js/cart.js on DOM ready. */
+  cartManager?: { updateCartDropdown(personIds: number[]): void; animateCartIcon(): void };
+  /** Header badge loaders, installed by webpack/common/header-badges.ts. */
+  dashboard?: { loadEventCounters?: () => unknown; loadSelfRegisterPendingCount?: () => unknown };
   comm?: {
     emailSendingEnabled?: boolean;
     /** Closing pre-filled at the end of a new composer message ("Sincerely,\nSigner"). */

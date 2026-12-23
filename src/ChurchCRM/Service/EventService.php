@@ -11,6 +11,7 @@ use ChurchCRM\model\ChurchCRM\EventAudience;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventType;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\KioskAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\LocationQuery;
 use ChurchCRM\model\ChurchCRM\Map\EventTableMap;
@@ -104,7 +105,7 @@ class EventService
      *   rangeStart: string,
      *   rangeEnd: string,
      *   linkedGroupId?: int,
-     *   place?: array{LocationId?: int, Room?: ?string, URL?: ?string},
+     *   place?: array{LocationId?: ?int, Room?: ?string, URL?: ?string},
      *   ministryId?: int|null,
      *   pinnedCalendars?: int[],
      *   inactive?: int,
@@ -172,6 +173,9 @@ class EventService
         $ministryId = (int) ($data['ministryId'] ?? 0);
         $skipExisting = (bool) ($data['skipExisting'] ?? false);
         $typeId = (int) $type->getId();
+        if ($linkedGroupId > 0 && !GroupQuery::create()->filterById($linkedGroupId)->exists()) {
+            throw new InvalidArgumentException(gettext('Group not found'));
+        }
 
         $calendarIds = [];
         if (!empty($data['pinnedCalendars'])) {
@@ -180,6 +184,9 @@ class EventService
                 ->select('Id')
                 ->find()
                 ->toArray();
+            if (count($calendarIds) !== count(array_unique($data['pinnedCalendars']))) {
+                throw new InvalidArgumentException(gettext('invalid calendar pinning'));
+            }
         }
 
         $occurrenceDates = $this->generateOccurrenceDates(
@@ -351,7 +358,7 @@ class EventService
      * Checked place, room and link from request input. Keys the input leaves out stay out.
      * A place must be active unless the event already uses it.
      *
-     * @return array{LocationId?: int, Room?: ?string, URL?: ?string}
+     * @return array{LocationId?: ?int, Room?: ?string, URL?: ?string}
      *
      * @throws InvalidArgumentException
      */
@@ -369,7 +376,7 @@ class EventService
                     throw new InvalidArgumentException(gettext('Choose a place from the list.'));
                 }
             }
-            $fields['LocationId'] = $locationId;
+            $fields['LocationId'] = $locationId ?: null;
         }
         if (array_key_exists('Room', $input)) {
             $room = trim((string) ($input['Room'] ?? ''));
@@ -389,7 +396,7 @@ class EventService
         return $fields;
     }
 
-    /** @param array{LocationId?: int, Room?: ?string, URL?: ?string} $fields from placeFields() */
+    /** @param array{LocationId?: ?int, Room?: ?string, URL?: ?string} $fields from placeFields() */
     public function applyPlace(Event $event, array $fields): void
     {
         foreach ($fields as $field => $value) {

@@ -16,3 +16,27 @@ Assert::same('Insert failed: [database error]', TelemetryService::scrubLogMessag
 Assert::same('[database error]', TelemetryService::scrubLogMessage("SQLSTATE[42000]: Syntax error\nSELECT * FROM churchcrm_dev.email_log_eml"));
 Assert::same('[database error]', TelemetryService::scrubLogMessage('SQLSTATE[42000]: private.table failed. SQLSTATE[23000]: other.table failed.'));
 Assert::same(str_repeat('é', 500), TelemetryService::scrubLogMessage(str_repeat('é', 501)));
+
+Assert::same('src/ChurchCRM/Foo.php', TelemetryService::relativeSourcePath('/var/www/html/src/ChurchCRM/Foo.php', '/var/www/html/src'));
+Assert::same('Foo.php', TelemetryService::relativeSourcePath('/elsewhere/Foo.php', '/var/www/html/src'));
+Assert::same('E_ERROR', TelemetryService::fatalErrorTypeName(E_ERROR));
+Assert::same('OTHER', TelemetryService::fatalErrorTypeName(E_WARNING));
+Assert::noError(static fn () => TelemetryService::captureFatalError(['type' => E_WARNING, 'message' => 'x', 'file' => 'f', 'line' => 1]));
+Assert::noError(static fn () => TelemetryService::captureFatalError(null));
+
+// An uncaught error's message embeds its stack trace, and with
+// zend.exception_ignore_args=0 the Bootstrapper::init() frame carries the
+// database username and password. Neither may reach the telemetry payload:
+// captureFatalError() sends scrubFatalMessage() as the payload message.
+$fatalMessage = "Uncaught Error: Database connection failed in /var/www/html/src/Include/Bootstrapper.php:42\n"
+    . "Stack trace:\n"
+    . "#0 /var/www/html/src/Include/Bootstrapper.php(42): ChurchCRM\\Bootstrapper::init('churchcrm_user', 's3cret-db-password', 'localhost')\n"
+    . "#1 /var/www/html/src/Include/LoadConfigs.php(20): require_once('/var/www/html/src/Include/Bootstrapper.php')\n"
+    . "#2 {main}\n"
+    . '  thrown in /var/www/html/src/Include/Bootstrapper.php on line 42';
+$scrubbedFatal = TelemetryService::scrubFatalMessage($fatalMessage);
+Assert::false(str_contains($scrubbedFatal, 's3cret-db-password'));
+Assert::false(str_contains($scrubbedFatal, 'churchcrm_user'));
+Assert::false(str_contains($scrubbedFatal, 'Stack trace'));
+Assert::false(str_contains($scrubbedFatal, 'Bootstrapper::init'));
+Assert::true(str_contains($scrubbedFatal, 'Uncaught Error: Database connection failed'));

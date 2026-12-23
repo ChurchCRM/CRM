@@ -8027,7 +8027,6 @@
   "Add Properties": "Додати властивості",
   "Blank lines and names already on this list are skipped.": "Порожні рядки та імена, які вже є в цьому списку, пропускаються.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Канадські квитанції переглядаються та видаються одразу для такої кількості сімей, від 1 до 100. Зменште значення, якщо видача сторінки на вашому сервері триває надто довго.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "Готівка, чек, кредитна картка та банківське списання записуються. Інші значення, як-от Online, залишають метод порожнім.",
   "Choose the decimal separator used in your export.": "Виберіть десятковий роздільник, який використовується у вашому експорті.",
   "Decimal comma (1.234,56)": "Десяткова кома (1.234,56)",
   "Decimal point (1,234.56)": "Десяткова крапка (1,234.56)",
@@ -8233,9 +8232,23 @@
   "This person has no contact details or dates to show or hide.": "Ця особа не має контактних даних або дат, які можна показати чи приховати.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Ця особа більше не належить до родини, яку показувала форма. Перезавантажте сторінку та виберіть знову.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "Родина цієї особи змінилася під час збереження вибору. Перезавантажте сторінку та виберіть знову.",
-  "family addresses": "адреси родини",
   "Directory (via the Member Portal): Listed; hides %s": "Довідник (через Портал учасників): Включено; приховує %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Довідник (через Портал учасників): Не включено; приховує %s",
   "Directory: Listed; hides %s": "Довідник: Включено; приховує %s",
-  "Directory: Not listed; hides %s": "Довідник: Не включено; приховує %s"
+  "Directory: Not listed; hides %s": "Довідник: Не включено; приховує %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d особа в цьому списку належить до неактивної родини. Перевірте перед додаванням до кошика або друком етикеток.",
+    "few": "%d особи в цьому списку належать до неактивної родини. Перевірте перед додаванням до кошика або друком етикеток.",
+    "many": "%d осіб в цьому списку належать до неактивної родини. Перевірте перед додаванням до кошика або друком етикеток.",
+    "other": "%d осіб в цьому списку належать до неактивної родини. Перевірте перед додаванням до кошика або друком етикеток."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Платіж банківським переказом знаходиться в депозиті, який ще не закрито. Закрийте депозит після проходження платежу.",
+  "Bank Transfer": "Банківський переказ",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Готівка, чек, кредитна картка, банківський вексель і банківський переказ реєструються. Інші значення, наприклад Online, залишають спосіб порожнім.",
+  "Check Number / Transfer Reference": "Номер чека / Номер переказу",
+  "Finance changes recorded by the duplicate": "Фінансові зміни, записані дублікатом",
+  "Only Below Threshold": "Тільки нижче порога",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Особа, яка внесла цю зміну, більше не існує, тому її не було збережено. Увійдіть знову.",
+  "Transfer Reference": "Номер переказу",
+  "Transfer reference must be 255 characters or fewer.": "Номер переказу має містити не більше 255 символів."
 }

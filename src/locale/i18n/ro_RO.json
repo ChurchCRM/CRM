@@ -7984,7 +7984,6 @@
   "Add Properties": "Adaugă proprietăți",
   "Blank lines and names already on this list are skipped.": "Liniile goale și numele aflate deja în această listă sunt omise.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Chitanțele canadiene sunt revizuite și emise pentru acest număr de familii odată, de la 1 la 100. Reduceți valoarea dacă emiterea unei pagini durează prea mult pe serverul dvs.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "Se înregistrează numerarul, cecul, cardul de credit și debitul bancar. Alte valori, cum ar fi Online, lasă metoda necompletată.",
   "Choose the decimal separator used in your export.": "Alege separatorul zecimal folosit în exportul tău.",
   "Decimal comma (1.234,56)": "Virgulă zecimală (1.234,56)",
   "Decimal point (1,234.56)": "Punct zecimal (1,234.56)",
@@ -8188,9 +8187,22 @@
   "This person has no contact details or dates to show or hide.": "Această persoană nu are date de contact sau date de afișat ori de ascuns.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Această persoană nu mai este în familia pe care o arăta formularul. Reîncarcă pagina și alege din nou.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "Familia acestei persoane s-a schimbat în timp ce alegerea era salvată. Reîncarcă pagina și alege din nou.",
-  "family addresses": "adresele familiei",
   "Directory (via the Member Portal): Listed; hides %s": "Director (prin Portalul membrilor): Listat; ascunde %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Director (prin Portalul membrilor): Nelistat; ascunde %s",
   "Directory: Listed; hides %s": "Director: Listat; ascunde %s",
-  "Directory: Not listed; hides %s": "Director: Nelistat; ascunde %s"
+  "Directory: Not listed; hides %s": "Director: Nelistat; ascunde %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d persoană din această listă aparține unei familii inactive. Verificați înainte de a adăuga în coș sau de a imprima etichete.",
+    "few": "%d persoane din această listă aparțin unei familii inactive. Verificați înainte de a adăuga în coș sau de a imprima etichete.",
+    "other": "%d de persoane din această listă aparțin unei familii inactive. Verificați înainte de a adăuga în coș sau de a imprima etichete."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "O plată prin transfer bancar se află într-un depozit care nu este încă închis. Închideți depozitul după ce plata a fost decontată.",
+  "Bank Transfer": "Transfer bancar",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Numerarul, cecul, cardul de credit, cambia bancară și transferul bancar sunt înregistrate. Alte valori, precum Online, lasă metoda necompletată.",
+  "Check Number / Transfer Reference": "Număr cec / Referința transferului",
+  "Finance changes recorded by the duplicate": "Modificări financiare înregistrate de duplicat",
+  "Only Below Threshold": "Doar sub prag",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Persoana care a făcut această modificare nu mai există, așa că nu a fost salvată. Conectați-vă din nou.",
+  "Transfer Reference": "Referința transferului",
+  "Transfer reference must be 255 characters or fewer.": "Referința transferului trebuie să aibă cel mult 255 de caractere."
 }

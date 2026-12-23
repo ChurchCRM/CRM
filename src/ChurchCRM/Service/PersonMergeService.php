@@ -274,6 +274,7 @@ final class PersonMergeService
             $this->movePortal($winnerId, $duplicateId, $winnerUser !== null && $duplicateUser !== null, $con);
             $this->repointActors($winnerId, $duplicateId, $con);
             (new FinanceAuditService())->repointActor($duplicateId, $winnerId, $actorId, $con);
+            CanadianDonationReceiptService::repointActor($duplicateId, $winnerId, $actorId, $con);
 
             $this->writeAuditNote($winnerId, $duplicate, $plan['moves'], $duplicateUserName, $winnerUser !== null && $duplicateUser !== null, $actorId, $con);
 
@@ -595,6 +596,7 @@ final class PersonMergeService
             gettext('Event contacts') => $count(EventQuery::create()->filterByPrimaryContactPersonId($id)->_or()->filterBySecondaryContactPersonId($id)),
             gettext('Email History') => $count(EmailLogQuery::create()->filterByPerId($id)),
             self::financeChangesLabel() => $count(FinanceAuditQuery::create()->filterByActorPerId($id)),
+            self::receiptActionsLabel() => CanadianDonationReceiptService::actorCount($id, $con),
             gettext('Properties') => $count(RecordPropertyQuery::create()->filterByRecordId($id)->usePropertyQuery()->filterByProClass('p')->endUse()),
             gettext('Why Came') => WhyCameQuery::create()->filterByPerId((int) $winner->getId())->exists($con) ? 0 : $count(WhyCameQuery::create()->filterByPerId($id)),
             gettext('Member portal sign-in, passkeys and devices') => $portalMoves ? $count(PersonSigninQuery::create()->filterByPersonId($id))
@@ -975,12 +977,18 @@ final class PersonMergeService
         return gettext('Finance changes recorded by the duplicate');
     }
 
+    /** The preview's count of receipt register actions by the duplicate. Like finance history, it stays out of the merge note. */
+    private static function receiptActionsLabel(): string
+    {
+        return gettext('Canadian receipt actions by the duplicate');
+    }
+
     /**
      * @param list<array{label: string, count: int}> $moves
      */
     private function writeAuditNote(int $winnerId, Person $duplicate, array $moves, ?string $duplicateUserName, bool $loginRemoved, int $actorId, ConnectionInterface $con): void
     {
-        $moves = array_filter($moves, static fn (array $move): bool => $move['label'] !== self::financeChangesLabel());
+        $moves = array_filter($moves, static fn (array $move): bool => !in_array($move['label'], [self::financeChangesLabel(), self::receiptActionsLabel()], true));
         $actor = PersonQuery::create()->findPk($actorId, $con);
         $lines = [sprintf(
             gettext('%1$s merged the duplicate record %2$s (#%3$d) into this person.'),

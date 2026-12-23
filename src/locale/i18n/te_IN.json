@@ -7941,7 +7941,6 @@
   "Add Properties": "లక్షణాలను జోడించు",
   "Blank lines and names already on this list are skipped.": "ఖాళీ పంక్తులు మరియు ఈ జాబితాలో ఇప్పటికే ఉన్న పేర్లు దాటవేయబడతాయి.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "కెనడియన్ రసీదులు ఒకేసారి ఇన్ని కుటుంబాల కోసం సమీక్షించి జారీ చేయబడతాయి, 1 నుండి 100 వరకు. ఒక పేజీని జారీ చేయడానికి మీ సర్వర్‌లో చాలా సమయం పడితే దీన్ని తగ్గించండి.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "నగదు, చెక్, క్రెడిట్ కార్డ్ మరియు బ్యాంక్ డ్రాఫ్ట్ నమోదు చేయబడతాయి. Online వంటి ఇతర విలువలు పద్ధతిని ఖాళీగా వదిలివేస్తాయి.",
   "Choose the decimal separator used in your export.": "మీ ఎగుమతిలో ఉపయోగించే దశాంశ విభాజకాన్ని ఎంచుకోండి.",
   "Decimal comma (1.234,56)": "దశాంశ కామా (1.234,56)",
   "Decimal point (1,234.56)": "దశాంశ బిందువు (1,234.56)",
@@ -8143,9 +8142,21 @@
   "This person has no contact details or dates to show or hide.": "ఈ వ్యక్తికి చూపించడానికి లేదా దాచడానికి సంప్రదింపు వివరాలు లేదా తేదీలు లేవు.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "ఈ వ్యక్తి ఫారం చూపిన కుటుంబంలో ఇక లేడు. పేజీని మళ్లీ లోడ్ చేసి మళ్లీ ఎంచుకోండి.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "ఎంపిక సేవ్ అవుతున్నప్పుడు ఈ వ్యక్తి కుటుంబం మారింది. పేజీని మళ్లీ లోడ్ చేసి మళ్లీ ఎంచుకోండి.",
-  "family addresses": "కుటుంబ చిరునామాలు",
   "Directory (via the Member Portal): Listed; hides %s": "డైరెక్టరీ (సభ్య పోర్టల్ ద్వారా): జాబితా చేయబడింది; %s దాచిపెడుతుంది",
   "Directory (via the Member Portal): Not listed; hides %s": "డైరెక్టరీ (సభ్య పోర్టల్ ద్వారా): జాబితా చేయబడలేదు; %s దాచిపెడుతుంది",
   "Directory: Listed; hides %s": "డైరెక్టరీ: జాబితా చేయబడింది; %s దాచిపెడుతుంది",
-  "Directory: Not listed; hides %s": "డైరెక్టరీ: జాబితా చేయబడలేదు; %s దాచిపెడుతుంది"
+  "Directory: Not listed; hides %s": "డైరెక్టరీ: జాబితా చేయబడలేదు; %s దాచిపెడుతుంది",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d వ్యక్తి ఈ జాబితాలో నిష్క్రియ కుటుంబానికి చెందినవారు. కార్ట్‌కు జోడించే ముందు లేదా లేబుళ్లను ముద్రించే ముందు తనిఖీ చేయండి.",
+    "other": "%d మంది వ్యక్తులు ఈ జాబితాలో నిష్క్రియ కుటుంబానికి చెందినవారు. కార్ట్‌కు జోడించే ముందు లేదా లేబుళ్లను ముద్రించే ముందు తనిఖీ చేయండి."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "బ్యాంక్ బదిలీ చెల్లింపు ఇంకా మూసివేయబడని డిపాజిట్‌లో ఉంది. చెల్లింపు క్లియర్ అయిన తర్వాత డిపాజిట్‌ను మూసివేయండి.",
+  "Bank Transfer": "బ్యాంక్ బదిలీ",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "నగదు, చెక్, క్రెడిట్ కార్డ్, బ్యాంక్ డ్రాఫ్ట్ మరియు బ్యాంక్ బదిలీ నమోదు చేయబడతాయి. Online వంటి ఇతర విలువలు పద్ధతిని ఖాళీగా వదిలివేస్తాయి.",
+  "Check Number / Transfer Reference": "చెక్ నంబర్ / బదిలీ సూచన",
+  "Finance changes recorded by the duplicate": "నకిలీ ద్వారా నమోదు చేయబడిన ఆర్థిక మార్పులు",
+  "Only Below Threshold": "పరిమితి కంటే తక్కువ మాత్రమే",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "ఈ మార్పు చేసిన వ్యక్తి ఇక లేరు, కాబట్టి అది సేవ్ చేయబడలేదు. మళ్లీ సైన్ ఇన్ చేయండి.",
+  "Transfer Reference": "బదిలీ సూచన",
+  "Transfer reference must be 255 characters or fewer.": "బదిలీ సూచన 255 అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి."
 }

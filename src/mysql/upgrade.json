@@ -415,9 +415,18 @@
     ],
     "dbVersion": "7.9.1"
   },
-  "current": {
+  "pre-7.9.2": {
     "versions": ["7.9.1"],
-    "scripts": [],
+    "scripts": [
+      "/mysql/upgrade/7.9.2-family-relationships.sql",
+      "/mysql/upgrade/7.9.2-bank-transfer.sql",
+      "/mysql/upgrade/7.9.2-fundraiser-fields.sql"
+    ],
     "dbVersion": "7.9.2"
+  },
+  "current": {
+    "versions": ["7.9.2"],
+    "scripts": ["/mysql/upgrade/7.9.3-badge-count-indexes.sql", "/mysql/upgrade/7.9.3-event-foreign-keys.php"],
+    "dbVersion": "7.9.3"
   }
 }

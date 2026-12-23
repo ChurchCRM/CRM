@@ -133,7 +133,7 @@ TelemetryService::syncLifecycle(static function (string $event, array $propertie
 
 Assert::same(['install_observed', 'heartbeat'], array_column($sent, 'event'));
 Assert::false(array_key_exists('active_users_bucket', $sent[0]['properties']));
-Assert::false(array_key_exists('telemetry_level', $sent[0]['properties']));
+Assert::same('default', $sent[0]['properties']['telemetry_level']);
 Assert::same('default', $sent[1]['properties']['telemetry_level']);
 Assert::same('2-5', $sent[1]['properties']['active_users_bucket']);
 
@@ -172,3 +172,10 @@ Assert::same('full', TelemetryService::heartbeatProperties($currentVersion)['tel
 // Legacy/unrecognized level values normalize to 'default'.
 SystemConfig::setValue('sTelemetryLevel', 'none');
 Assert::same('default', TelemetryService::heartbeatProperties($currentVersion)['telemetry_level']);
+
+// Plugin lists ride on the Monday heartbeat only.
+$monday = new \DateTimeImmutable('2026-12-21 12:00:00', new \DateTimeZone('UTC'));
+$tuesday = $monday->modify('+1 day');
+Assert::false(array_key_exists('plugins_installed', TelemetryService::heartbeatProperties($currentVersion, $tuesday)));
+$mondayBeat = TelemetryService::heartbeatProperties($currentVersion, $monday);
+Assert::true(array_key_exists('plugins_installed', $mondayBeat) || !SystemConfig::isInitialized());
