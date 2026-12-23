@@ -8,10 +8,8 @@
  * A `<select data-compact-selection>` posts its chosen values the same way, as one comma-separated `selection`.
  */
 
-import { getRootPath } from "./api-utils";
-
 interface ConfirmPayment {
-  groupKey: string;
+  url: string;
   date: string;
   method: string;
   fund: string;
@@ -120,7 +118,7 @@ function confirmSection(category: string, list: ConfirmList, labels: DOMStringMa
       const row = element("tr");
       row.dataset.confirmPayment = "";
       const link = element("a", "", payment.date);
-      link.href = `${getRootPath()}/finance/pledge/${encodeURIComponent(payment.groupKey)}`;
+      link.href = payment.url;
       const date = element("td");
       date.append(link);
       row.append(

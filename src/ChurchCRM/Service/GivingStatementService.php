@@ -548,7 +548,7 @@ class GivingStatementService
             $key = $keys[(int) $payment->getId()] ?? 'anonymous';
             $statements[$key] ??= ['name' => self::statementName($key, $payment), 'url' => self::statementUrl($key, $payment), 'payments' => []];
             $statements[$key]['payments'][] = [
-                'groupKey' => (string) $payment->getGroupKey(),
+                'url' => FinancialService::viewUrl((string) $payment->getGroupKey(), Pledge::TYPE_PAYMENT),
                 'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
                 'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
                 'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
