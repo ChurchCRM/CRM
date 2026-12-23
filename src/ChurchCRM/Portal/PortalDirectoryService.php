@@ -376,8 +376,8 @@ final class PortalDirectoryService
     private static function member(Person $person, array $settings, string $entryHomePhone, DirectoryListingService $listing): array
     {
         $fields = $settings['fields'];
-        // A home phone with the family's digits is the family's, which its head of household decides on.
-        $personalPhone = $fields['personalPhone'] && $listing->homePhoneShows($person) ? trim((string) $person->getHomePhone()) : '';
+        // A home phone with the family's digits is the family's: the entry shows it, under its own switch.
+        $personalPhone = $fields['personalPhone'] && $listing->homePhoneShows($person) ? DirectoryListingService::ownHomePhone($person) : '';
 
         return [
             'id' => (int) $person->getId(),

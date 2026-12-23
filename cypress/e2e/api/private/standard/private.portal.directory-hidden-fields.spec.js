@@ -176,6 +176,17 @@ describe("Member Portal directory: details people hide", () => {
         setDirectoryChoice(ids[AVERY], { listed: true, show: { familyHomePhone: true } });
     });
 
+    it("keeps a member's copy of the family's home phone out when Family Home Phone is off", () => {
+        setOwnDetails(ids[BLAIR], { homePhone: "555.010.4400" });
+        asAdmin("POST", SETTINGS_URL, { fields: { ...EVERY_FIELD, homePhone: false } }).its("status").should("eq", 200);
+        entries().then((list) => {
+            expect(entryOf(list, AVERY).homePhone).to.eq("");
+            expect(memberOf(list, BLAIR).homePhone, "the family's number, under Personal Home Phone").to.eq("");
+        });
+        asAdmin("POST", SETTINGS_URL, { fields: EVERY_FIELD }).its("status").should("eq", 200);
+        setOwnDetails(ids[BLAIR], { homePhone: "" });
+    });
+
     it("keeps a member's own home phone to them", () => {
         setOwnDetails(ids[BLAIR], { homePhone: "(555) 010-4499" });
         setDirectoryChoice(ids[AVERY], { listed: true, show: { familyHomePhone: false } });
