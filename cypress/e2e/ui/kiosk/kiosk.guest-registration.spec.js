@@ -145,8 +145,8 @@ describe("Kiosk - walk-in guest registration in the browser", () => {
         cy.get("#guestFirstName").should("have.class", "is-invalid");
         cy.get("#guestLastName").should("have.class", "is-invalid");
 
-        cy.get("#guestFirstName").click().type("Taylor").should("have.value", "Taylor");
-        cy.get("#guestLastName").click().type(guestLastName).should("have.value", guestLastName);
+        cy.get("#guestFirstName").click().should("be.focused").type("Taylor").should("have.value", "Taylor");
+        cy.get("#guestLastName").click().should("be.focused").type(guestLastName).should("have.value", guestLastName);
         cy.get("#guestRegisterSubmitBtn").click();
         cy.get("#guestFormError").should("be.visible").and("contain", "phone number or email");
         cy.get("#guestRegistrationModal").should("have.class", "show");
