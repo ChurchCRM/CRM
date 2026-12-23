@@ -157,7 +157,7 @@ function cypressLane(runNumber) {
 
 function skipGroups(result) {
     const groups = result.class === 'none' ? ['build'] : [];
-    if (!result.runIntegration) groups.push('php-integration-mysql', 'php-integration-mariadb-11-8');
+    if (!result.runIntegration) groups.push('php-integration');
     if (!result.runCypress) groups.push(...CYPRESS_GROUPS);
     return groups;
 }

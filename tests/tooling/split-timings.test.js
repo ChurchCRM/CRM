@@ -151,11 +151,10 @@ test('shardReport lists shards slowest first with plain-character names', () => 
     assert.equal(shardReport([job('build', 6), { name: 'shard 9', started_at: '2026-12-22T05:00:00Z', completed_at: null }]), '');
 });
 
-test('quick CI runs MySQL integration on every push and folds the timing refresh into test-summary', () => {
+test('quick CI runs PHP integration on every push and folds the timing refresh into test-summary', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const job = (id) => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-    assert.match(job('php-integration-mysql'), /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.run_integration == 'true' \}\}/);
-    assert.match(job('php-integration-mariadb-11-8'), /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.run_integration == 'true' \}\}/);
+    assert.match(job('php-integration'), /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.run_integration == 'true' \}\}/);
     // The refresh is steps of test-summary now, never a standalone job, and
     // the gate's needs list must not grow it back.
     assert.doesNotMatch(workflow, /\n  split-timings:\n/);
@@ -171,4 +170,16 @@ test('quick CI runs MySQL integration on every push and folds the timing refresh
     assert.match(fold, /update-run "\$RUN_ID"/);
     assert.match(fold, /actions\/cache\/save@/);
     assert.match(fold, /key: \$\{\{ steps\.timings\.outputs\.cache-primary-key \}\}/);
+});
+
+test('a failing smoke job cancels only pull request runs, without blocking forks', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/quick-cypress.yml'), 'utf8');
+    const tripwire = workflow.split('\n  smoke-tripwire:\n')[1];
+    assert.match(tripwire, /needs: test-smoke-root/);
+    assert.match(tripwire, /if: \$\{\{ failure\(\) && github\.event_name == 'pull_request' \}\}/);
+    assert.match(tripwire, /actions: write/);
+    assert.match(tripwire, /continue-on-error: true/);
+    assert.match(tripwire, /gh run cancel "\$RUN_ID"/);
+    const caller = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8').split('\n  cypress:\n')[1].split(/\n  \S/)[0];
+    assert.match(caller, /actions: write/);
 });

@@ -7,7 +7,7 @@ const { releaseGate } = require('../../scripts/release/release-ci-gate');
 const sha = 'a'.repeat(40);
 const repo = 'ChurchCRM/CRM';
 const quick = [
-    'build', 'test-summary', 'PHP 8.4 integration (MySQL 8.4)', 'PHP 8.4 integration (MariaDB 11.8)',
+    'build', 'test-summary', 'PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)',
     'cypress / API / root', 'cypress / Admin UI / root', 'cypress / Staff UI / root', 'cypress / Setup wizard / root',
 ].map(name => ({ name, conclusion: 'success' }));
 const full = ['PHP 8.4 and 8.5 images', 'full-summary'].map(name => ({ name, conclusion: 'success' }));
@@ -53,6 +53,13 @@ test('rejects artifact-free or expired quick runs', () => {
     for (const artifacts of [{}, { 1: [{ ...artifact, expired: true }] }]) {
         assert.throws(() => releaseGate(repo, sha, fixture({ artifacts })), /valid release artifact/);
     }
+});
+
+test('accepts a quick run whose PR-only smoke tripwire skipped', () => {
+    const jobs = [...quick, { name: 'cypress / Smoke failed, cancel the run', conclusion: 'skipped' }];
+    assert.equal(releaseGate(repo, sha, fixture({ jobs: { 1: jobs, 2: full } })).quick.id, 1);
+    const suiteSkipped = quick.map(job => job.name.startsWith('cypress / Staff UI') ? { ...job, conclusion: 'skipped' } : job);
+    assert.throws(() => releaseGate(repo, sha, fixture({ jobs: { 1: suiteSkipped, 2: full } })), /build-test-package/);
 });
 
 test('rejects absent, failed, or skipped full CI', () => {
