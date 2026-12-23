@@ -3178,7 +3178,6 @@
   "Password status": "密碼狀態",
   "Re-install current version": "重新安裝目前版本",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "還原失敗，資料庫可能處於不完整狀態。請檢查應用程式日誌以了解詳情，然後在使用系統之前還原一個已知正常的備份。",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "還原失敗：備份檔案似乎不完整或不是有效的 SQL 備份。資料庫目前處於不完整狀態——請在使用系統之前還原一個已知正常的備份。",
   "Running Pre-release": "正在執行預覽版",
   "The latest stable release is {{version}}. You can reinstall it below.": "最新穩定版本為 {{version}}。您可以在下方重新安裝。",
   "This account is locked because of too many failed login attempts.": "此帳號因登入失敗次數過多而被鎖定。",

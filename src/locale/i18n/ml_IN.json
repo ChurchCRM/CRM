@@ -3189,7 +3189,6 @@
   "Password status": "പാസ്‌വേഡ് സ്ഥിതി",
   "Re-install current version": "നിലവിലെ പതിപ്പ് വീണ്ടും ഇൻസ്റ്റാൾ ചെയ്യുക",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "പുനഃസ്ഥാപനം പരാജയപ്പെട്ടു, ഡേറ്റാബേസ് അപൂർണ്ണ അവസ്ഥയിലായിരിക്കാം. വിശദാംശങ്ങൾക്ക് ആപ്ലിക്കേഷൻ ലോഗ് പരിശോധിക്കുക, തുടർന്ന് സിസ്റ്റം ഉപയോഗിക്കുന്നതിന് മുമ്പ് ഒരു നല്ല ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "പുനഃസ്ഥാപനം പരാജയപ്പെട്ടു: ബാക്കപ്പ് ഫയൽ അപൂർണ്ണമോ സാധുവായ SQL ബാക്കപ്പ് അല്ലോ ആണ്. ഡേറ്റാബേസ് ഇപ്പോൾ അപൂർണ്ണ അവസ്ഥയിലാണ് — സിസ്റ്റം ഉപയോഗിക്കുന്നതിന് മുമ്പ് ഒരു നല്ല ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക.",
   "Running Pre-release": "പ്രി-റിലീസ് പ്രവർത്തിക്കുന്നു",
   "The latest stable release is {{version}}. You can reinstall it below.": "ഏറ്റവും പുതിയ സ്ഥിര റിലീസ് {{version}} ആണ്. നിങ്ങൾക്ക് ചുവടെ അത് വീണ്ടും ഇൻസ്റ്റാൾ ചെയ്യാം.",
   "This account is locked because of too many failed login attempts.": "വളരെ കൂടുതൽ പരാജയപ്പെട്ട ലോഗിൻ ശ്രമങ്ങൾ കാരണം ഈ അക്കൗണ്ട് ലോക്ക് ചെയ്തിരിക്കുന്നു.",

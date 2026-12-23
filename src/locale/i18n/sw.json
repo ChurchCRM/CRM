@@ -3189,7 +3189,6 @@
   "Password status": "Hali ya nenosiri",
   "Re-install current version": "Sakinisha tena toleo la sasa",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Urejesho umeshindwa na hifadhidata inaweza kuwa katika hali isiyokamilika. Angalia kumbukumbu ya programu kwa maelezo, kisha rejesha nakala rudufu inayojulikana kuwa nzuri kabla ya kutumia mfumo.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Urejesho umeshindwa: faili la nakala rudufu linaonekana kutokukamilika au si nakala rudufu halali ya SQL. Hifadhidata sasa iko katika hali isiyokamilika — rejesha nakala rudufu inayojulikana kuwa nzuri kabla ya kutumia mfumo.",
   "Running Pre-release": "Inafanya kazi kwa Toleo la awali",
   "The latest stable release is {{version}}. You can reinstall it below.": "Toleo thabiti jipya zaidi ni {{version}}. Unaweza kulisanikisha tena hapa chini.",
   "This account is locked because of too many failed login attempts.": "Akaunti hii imefungwa kwa sababu ya majaribio mengi sana ya kuingia yaliyoshindwa.",

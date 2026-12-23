@@ -3233,7 +3233,6 @@
   "Password status": "حالة كلمة المرور",
   "Re-install current version": "إعادة تثبيت الإصدار الحالي",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "فشلت عملية الاستعادة وقد تكون قاعدة البيانات في حالة غير مكتملة. تحقق من سجل التطبيق للحصول على التفاصيل، ثم استعد نسخة احتياطية معروفة بصحتها قبل استخدام النظام.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "فشلت الاستعادة: يبدو أن ملف النسخ الاحتياطي غير مكتمل أو أنه ليس نسخة احتياطية SQL صالحة. قاعدة البيانات الآن في حالة غير مكتملة — استعد نسخة احتياطية معروفة بصحتها قبل استخدام النظام.",
   "Running Pre-release": "تشغيل إصدار ما قبل الإطلاق",
   "The latest stable release is {{version}}. You can reinstall it below.": "أحدث إصدار مستقر هو {{version}}. يمكنك إعادة تثبيته أدناه.",
   "This account is locked because of too many failed login attempts.": "تم قفل هذا الحساب بسبب محاولات تسجيل الدخول الفاشلة المتعددة.",

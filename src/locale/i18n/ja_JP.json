@@ -3178,7 +3178,6 @@
   "Password status": "パスワードの状態",
   "Re-install current version": "現在のバージョンを再インストール",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "復元に失敗し、データベースが不完全な状態になっている可能性があります。詳細はアプリケーションログを確認し、システムを使用する前に正常なバックアップを復元してください。",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "復元に失敗しました：バックアップファイルが不完全であるか、有効なSQLバックアップではないようです。データベースは現在不完全な状態です — システムを使用する前に正常なバックアップを復元してください。",
   "Running Pre-release": "プレリリース版を実行中",
   "The latest stable release is {{version}}. You can reinstall it below.": "最新の安定版リリースは {{version}} です。以下から再インストールできます。",
   "This account is locked because of too many failed login attempts.": "ログイン失敗が多すぎるため、このアカウントはロックされています。",

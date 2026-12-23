@@ -3189,7 +3189,6 @@
   "Password status": "Şifre durumu",
   "Re-install current version": "Mevcut sürümü yeniden yükle",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Geri yükleme başarısız oldu ve veritabanı eksik bir durumda olabilir. Ayrıntılar için uygulama günlüğünü kontrol edin, ardından sistemi kullanmadan önce bilinen iyi bir yedeği geri yükleyin.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Geri yükleme başarısız oldu: yedek dosyası eksik görünüyor veya geçerli bir SQL yedeği değil. Veritabanı şu anda eksik bir durumda — sistemi kullanmadan önce bilinen iyi bir yedeği geri yükleyin.",
   "Running Pre-release": "Ön sürüm çalışıyor",
   "The latest stable release is {{version}}. You can reinstall it below.": "En son kararlı sürüm {{version}}. Aşağıdan yeniden yükleyebilirsiniz.",
   "This account is locked because of too many failed login attempts.": "Bu hesap çok fazla başarısız giriş denemesi nedeniyle kilitlendi.",

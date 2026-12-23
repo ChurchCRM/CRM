@@ -3200,7 +3200,6 @@
   "Password status": "Starea parolei",
   "Re-install current version": "Reinstalați versiunea curentă",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Restaurarea a eșuat și baza de date poate fi într-o stare incompletă. Verificați jurnalul aplicației pentru detalii, apoi restaurați o copie de rezervă validă înainte de a utiliza sistemul.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Restaurarea a eșuat: fișierul de rezervă pare incomplet sau nu este o copie de rezervă SQL validă. Baza de date este acum într-o stare incompletă — restaurați o copie de rezervă validă înainte de a utiliza sistemul.",
   "Running Pre-release": "Se rulează o versiune pre-lansare",
   "The latest stable release is {{version}}. You can reinstall it below.": "Cea mai recentă versiune stabilă este {{version}}. O puteți reinstala mai jos.",
   "This account is locked because of too many failed login attempts.": "Acest cont este blocat din cauza prea multor încercări eșuate de autentificare.",

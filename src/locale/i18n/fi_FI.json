@@ -3189,7 +3189,6 @@
   "Password status": "Salasanan tila",
   "Re-install current version": "Asenna nykyinen versio uudelleen",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Palautus epäonnistui ja tietokanta saattaa olla epätäydellisessä tilassa. Tarkista sovelluksen lokitiedot ja palauta tunnetusti toimiva varmuuskopio ennen järjestelmän käyttöä.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Palautus epäonnistui: varmuuskopiotiedosto näyttää olevan epätäydellinen tai se ei ole kelvollinen SQL-varmuuskopio. Tietokanta on nyt epätäydellisessä tilassa — palauta tunnetusti toimiva varmuuskopio ennen järjestelmän käyttöä.",
   "Running Pre-release": "Käynnissä esijulkaisuversio",
   "The latest stable release is {{version}}. You can reinstall it below.": "Uusin vakaa julkaisu on {{version}}. Voit asentaa sen uudelleen alla.",
   "This account is locked because of too many failed login attempts.": "Tämä tili on lukittu liian monien epäonnistuneiden kirjautumisyritysten vuoksi.",

@@ -3189,7 +3189,6 @@
   "Password status": "Passwortstatus",
   "Re-install current version": "Aktuelle Version neu installieren",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Wiederherstellung fehlgeschlagen und die Datenbank befindet sich möglicherweise in einem unvollständigen Zustand. Überprüfen Sie das Anwendungsprotokoll für Details und stellen Sie dann eine bekannte funktionierende Sicherung wieder her, bevor Sie das System verwenden.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Wiederherstellung fehlgeschlagen: Die Sicherungsdatei scheint unvollständig oder keine gültige SQL-Sicherung zu sein. Die Datenbank befindet sich nun in einem unvollständigen Zustand – stellen Sie eine bekannte funktionierende Sicherung wieder her, bevor Sie das System verwenden.",
   "Running Pre-release": "Vorabversion wird ausgeführt",
   "The latest stable release is {{version}}. You can reinstall it below.": "Die neueste stabile Version ist {{version}}. Sie können sie unten neu installieren.",
   "This account is locked because of too many failed login attempts.": "Dieses Konto ist gesperrt, da zu viele Anmeldeversuche fehlgeschlagen sind.",

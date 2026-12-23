@@ -3178,7 +3178,6 @@
   "Password status": "비밀번호 상태",
   "Re-install current version": "현재 버전 재설치",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "복원에 실패했으며 데이터베이스가 불완전한 상태일 수 있습니다. 자세한 내용은 애플리케이션 로그를 확인한 후, 시스템을 사용하기 전에 정상적인 백업을 복원하십시오.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "복원 실패: 백업 파일이 불완전하거나 유효한 SQL 백업이 아닌 것 같습니다. 데이터베이스가 현재 불완전한 상태입니다 — 시스템을 사용하기 전에 정상적인 백업을 복원하십시오.",
   "Running Pre-release": "프리릴리즈 실행 중",
   "The latest stable release is {{version}}. You can reinstall it below.": "최신 안정 릴리즈는 {{version}}입니다. 아래에서 재설치할 수 있습니다.",
   "This account is locked because of too many failed login attempts.": "로그인 시도 실패가 너무 많아 이 계정이 잠겼습니다.",

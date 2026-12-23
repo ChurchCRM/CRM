@@ -3178,7 +3178,6 @@
   "Password status": "Status kata sandi",
   "Re-install current version": "Pasang ulang versi saat ini",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Pemulihan gagal dan basis data mungkin dalam keadaan tidak lengkap. Periksa log aplikasi untuk detailnya, lalu pulihkan cadangan yang diketahui baik sebelum menggunakan sistem.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Pemulihan gagal: file cadangan tampaknya tidak lengkap atau bukan cadangan SQL yang valid. Basis data kini dalam keadaan tidak lengkap — pulihkan cadangan yang diketahui baik sebelum menggunakan sistem.",
   "Running Pre-release": "Menjalankan Pra-rilis",
   "The latest stable release is {{version}}. You can reinstall it below.": "Rilis stabil terbaru adalah {{version}}. Anda dapat memasangnya kembali di bawah ini.",
   "This account is locked because of too many failed login attempts.": "Akun ini terkunci karena terlalu banyak percobaan masuk yang gagal.",
