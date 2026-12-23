@@ -18,7 +18,7 @@ const asAdmin = (url, body) =>
 // What the person's directory choice shows; POST with nothing to change answers with it.
 const shows = (personId) => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/directory`, {}, 200).its("body.directory.show");
 const familyOf = (personId) =>
-    cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).its("body.FamId").then(Number);
+    cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).then(({ body }) => body.FamId);
 
 /** The Member Portal directory entry that lists someone whose name includes `name`. */
 const portalEntry = (name) => {
@@ -120,7 +120,7 @@ describe("Directory: a copy of a family's hidden home phone or address stays hid
         hiddenHousehold("Gone").then(({ familyId, head, member }) => {
             personIds.push(head, member);
             cy.makePrivateAdminAPICall("DELETE", `/api/family/${familyId}`, null, 200);
-            familyOf(member).should("eq", 0);
+            familyOf(member).should("be.null");
             shows(member).should("include", { homePhone: false, address: false });
         });
     });
