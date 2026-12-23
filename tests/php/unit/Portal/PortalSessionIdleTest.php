@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use ChurchCRM\\Portal\\Auth\\PortalSessionMiddleware;
-use Tester\\Assert;
+use ChurchCRM\Portal\Auth\PortalSessionMiddleware;
+use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
