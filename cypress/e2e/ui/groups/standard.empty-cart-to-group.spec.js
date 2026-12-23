@@ -260,4 +260,54 @@ describe("Empty Cart to Group", () => {
         });
         cy.get('[id^="crm-group-select-modal-"] .ts-control').should("have.length", 2);
     });
+
+    it("reports partial success and keeps remaining people in the cart for retry", () => {
+        const partialMessage =
+            "1 people added successfully; 1 people could not be added and remain in the cart.";
+
+        cy.visit("/people/cart");
+        cy.window().its("CRM.localesLoaded").should("eq", true);
+        cy.get("#cart-dropdown-menu", { timeout: 5000 }).should("not.contain", "undefined");
+
+        cy.get(".nav-item.dropdown [data-bs-toggle='dropdown'] .fa-cart-shopping")
+            .closest("[data-bs-toggle='dropdown']")
+            .click();
+        cy.get("#emptyCartToGroup").should("be.visible").click();
+        cy.get(".modal.show .ts-control").first().click();
+        cy.contains(".ts-dropdown .option", "Clergy").click();
+        cy.get('[data-group-select="confirm"]', { timeout: 5000 }).should("not.be.disabled");
+
+        cy.intercept("POST", "**/api/cart/emptyToGroup", {
+            statusCode: 200,
+            body: {
+                status: "partial_success",
+                message: partialMessage,
+                successCount: 1,
+                failedCount: 1,
+                failedPeople: [TEST_PERSON_ID],
+            },
+        }).as("emptyToGroup");
+        cy.intercept("GET", "**/api/cart/", {
+            statusCode: 200,
+            body: { PeopleCart: [TEST_PERSON_ID] },
+        }).as("cartRefresh");
+
+        cy.get('[data-group-select="confirm"]').click();
+        cy.wait("@emptyToGroup");
+        cy.wait("@cartRefresh");
+
+        cy.get("#crm-toasts")
+            .should("contain.text", partialMessage)
+            .and("not.contain.text", "Cart emptied to group successfully");
+        cy.get("#iconCount").should("have.text", "1");
+        cy.get(`button[data-cart-id="${TEST_PERSON_ID}"][data-cart-type="person"]`).should(
+            "have.class",
+            "RemoveFromCart",
+        );
+
+        cy.get(".nav-item.dropdown [data-bs-toggle='dropdown'] .fa-cart-shopping")
+            .closest("[data-bs-toggle='dropdown']")
+            .click();
+        cy.get("#cart-dropdown-menu").should("contain.text", "Empty Cart to Group");
+    });
 });

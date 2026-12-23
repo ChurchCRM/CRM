@@ -412,6 +412,35 @@ export class CartManager {
           }),
         })
           .done((data) => {
+            if (data?.status === "partial_success") {
+              const failedPeople = Array.isArray(data.failedPeople) ? data.failedPeople : [];
+              const message = data.message || i18next.t("Failed to empty cart to group");
+              const syncRemainingPeople = (people) => {
+                const remainingIds = new Set(people.map(Number));
+                $('[data-cart-type="person"]').each((index, element) => {
+                  const personId = Number($(element).data("cart-id"));
+                  if (personId) {
+                    this.updateButtonState(personId, remainingIds.has(personId), "person");
+                  }
+                });
+              };
+
+              this.showNotification("warning", message);
+              this.refreshCartCount()
+                .done((cartData) => {
+                  const remaining = Array.isArray(cartData?.PeopleCart)
+                    ? cartData.PeopleCart
+                    : failedPeople;
+                  syncRemainingPeople(remaining);
+                })
+                .fail(() => {
+                  if (failedPeople.length > 0) {
+                    syncRemainingPeople(failedPeople);
+                  }
+                });
+              return;
+            }
+
             this.showNotification("success", i18next.t("Cart emptied to group successfully"));
             this.refreshCartCount();
             this.resetAllButtons();
