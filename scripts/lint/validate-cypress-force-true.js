@@ -107,8 +107,8 @@ function runCli(argv = process.argv.slice(2)) {
     }
 
     const scanDirs = ['cypress/e2e', 'cypress/support'].map((subdir) => path.join(rootDir, subdir));
-    if (!scanDirs.some((dir) => fs.existsSync(dir) && fs.statSync(dir).isDirectory())) {
-        console.error(`✖ Invalid --root directory "${rootDir}": expected cypress/e2e or cypress/support.`);
+    if (!scanDirs.every((dir) => fs.existsSync(dir) && fs.statSync(dir).isDirectory())) {
+        console.error(`✖ Invalid --root directory "${rootDir}": expected both cypress/e2e and cypress/support.`);
         return 1;
     }
 

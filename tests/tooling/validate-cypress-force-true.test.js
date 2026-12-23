@@ -90,7 +90,12 @@ test('handles nested JS/TS files, exit codes, and rejects invalid --root and --m
         try {
             const noCypressRoot = spawnSync(process.execPath, [SCRIPT, '--root', emptyRoot], { encoding: 'utf8' });
             assert.equal(noCypressRoot.status, 1);
-            assert.match(noCypressRoot.stderr, /expected cypress\/e2e or cypress\/support/);
+            assert.match(noCypressRoot.stderr, /expected both cypress\/e2e and cypress\/support/);
+
+            fs.mkdirSync(path.join(emptyRoot, 'cypress', 'e2e'), { recursive: true });
+            const partialRoot = spawnSync(process.execPath, [SCRIPT, '--root', emptyRoot], { encoding: 'utf8' });
+            assert.equal(partialRoot.status, 1);
+            assert.match(partialRoot.stderr, /expected both cypress\/e2e and cypress\/support/);
         } finally {
             fs.rmSync(emptyRoot, { recursive: true, force: true });
         }
