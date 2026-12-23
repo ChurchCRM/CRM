@@ -44,10 +44,12 @@ describe("Member chooses a contribution statement year", () => {
             savedShowGiving = value;
         });
         cy.setSystemConfig("bPortalShowGiving", "0");
+        cy.useChurchTimeZone();
     });
 
     after(() => {
         cy.restoreSystemConfig("bPortalShowGiving", savedShowGiving);
+        cy.useHostTimeZone();
     });
 
     beforeEach(() => {
