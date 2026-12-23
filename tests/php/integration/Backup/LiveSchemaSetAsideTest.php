@@ -266,12 +266,23 @@ sleep(300);
 
     // A probe that stopped part way: backups leave its scratch tables out, and the next restore drops them.
     $before = $snapshot($db);
-    $db->exec('CREATE TABLE `crmrb__probe` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
-    $db->exec('CREATE TABLE `crmrb__probe_moved` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
+    $db->exec("CREATE TABLE `crmrb__probe` (`id` INT PRIMARY KEY) ENGINE=InnoDB COMMENT='ChurchCRM restore privilege probe'");
+    $db->exec("CREATE TABLE `crmrb__probe_moved` (`id` INT PRIMARY KEY) ENGINE=InnoDB COMMENT='ChurchCRM restore privilege probe'");
     BackupJob::dumpDatabase($schemaDsn, $user, $password, "$dir/probe.sql");
     Assert::false(str_contains(file_get_contents("$dir/probe.sql"), 'crmrb_'));
     LiveSchemaSetAside::begin($db)->putBack();
     Assert::same($before, $snapshot($db));
+
+    // A church table that only shares the probe's name stays in backups, and a restore refuses it untouched.
+    $db->exec('CREATE TABLE `crmrb__probe` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
+    $db->exec('INSERT INTO `crmrb__probe` VALUES (7)');
+    BackupJob::dumpDatabase($schemaDsn, $user, $password, "$dir/church-probe.sql");
+    Assert::contains('CREATE TABLE `crmrb__probe`', file_get_contents("$dir/church-probe.sql"));
+    $withChurchTable = $snapshot($db);
+    Assert::exception(fn () => LiveSchemaSetAside::begin($db), RestoreReservedNameException::class);
+    Assert::same($withChurchTable, $snapshot($db));
+    Assert::same(7, (int) $db->query('SELECT `id` FROM `crmrb__probe`')->fetchColumn());
+    $db->exec('DROP TABLE `crmrb__probe`');
 
     // A backup holds back rebuilds, not page loads.
     $backupLock = 'churchcrm-backup-' . substr(sha1($schema), 0, 40);

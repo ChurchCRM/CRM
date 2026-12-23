@@ -125,7 +125,9 @@ class BackupJob extends JobBase
     public static function dumpDatabase(string $dsn, string $user, string $password, string $path): void
     {
         SchemaRebuildLock::runBackup(static function () use ($dsn, $user, $password, $path): void {
-            LiveSchemaSetAside::recoverAbandoned();
+            if (!LiveSchemaSetAside::recoverAbandoned()) {
+                throw new \RuntimeException(gettext('Another database rebuild is already running. Try again shortly.'), 409);
+            }
             $exclude = LiveSchemaSetAside::recordedNames(Propel::getConnection());
             (new Mysqldump($dsn, $user, $password, self::DUMP_SETTINGS + ['exclude-tables' => $exclude]))->start($path);
         });

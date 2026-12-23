@@ -30,6 +30,7 @@ final class LiveSchemaSetAside
     private const string STATE = 'crmrb__state';
     private const string PROBE = 'crmrb__probe';
     private const array PROBE_TABLES = [self::PROBE, self::PROBE . '_moved'];
+    private const string PROBE_COMMENT = 'ChurchCRM restore privilege probe';
     private const string READY = 'ready';
     private const string COMMITTED = 'committed';
 
@@ -59,10 +60,10 @@ final class LiveSchemaSetAside
     {
         $setAside = new self($connection);
         $setAside->finishAbandoned();
-        // A probe that stopped part way left its own scratch tables; the probe drops them first.
+        $leftByProbe = $setAside->probeLeftovers();
         $reserved = array_filter(
             array_keys($setAside->allObjects()),
-            static fn (string $name): bool => self::isReserved($name) && !in_array($name, self::PROBE_TABLES, true),
+            static fn (string $name): bool => self::isReserved($name) && !in_array($name, $leftByProbe, true),
         );
         if ($reserved !== []) {
             throw new RestoreReservedNameException('Objects use the reserved crmrb_ prefix: ' . implode(', ', $reserved));
@@ -127,7 +128,8 @@ final class LiveSchemaSetAside
     }
 
     /**
-     * The record, the copies it lists and the privilege probe's scratch tables, which no backup includes.
+     * The record, the copies it lists and the scratch tables a stopped privilege probe left,
+     * which no backup includes.
      *
      * @param \PDO|\Propel\Runtime\Connection\ConnectionInterface $connection
      *
@@ -137,10 +139,10 @@ final class LiveSchemaSetAside
     {
         $setAside = new self($connection);
         if (!$setAside->exists(self::STATE)) {
-            return self::PROBE_TABLES;
+            return $setAside->probeLeftovers();
         }
 
-        return [self::STATE, ...$setAside->copyNames(), ...self::PROBE_TABLES];
+        return [self::STATE, ...$setAside->copyNames(), ...$setAside->probeLeftovers()];
     }
 
     /**
@@ -277,7 +279,7 @@ final class LiveSchemaSetAside
             // The server checks DROP before it looks for the table, so a user without DROP
             // stops here, before it creates a scratch table it could not remove.
             $this->connection->exec("DROP TABLE IF EXISTS $probe, $moved");
-            $this->connection->exec("CREATE TABLE $probe (`id` INT PRIMARY KEY, `parent` INT NULL, CONSTRAINT `crmrb__probe_fk` FOREIGN KEY (`parent`) REFERENCES $probe (`id`)) ENGINE=InnoDB");
+            $this->connection->exec("CREATE TABLE $probe (`id` INT PRIMARY KEY, `parent` INT NULL, CONSTRAINT `crmrb__probe_fk` FOREIGN KEY (`parent`) REFERENCES $probe (`id`)) ENGINE=InnoDB COMMENT='" . self::PROBE_COMMENT . "'");
             $this->connection->exec("INSERT INTO $probe (`id`, `parent`) VALUES (1, NULL)");
             $this->connection->exec("ALTER TABLE $probe DROP FOREIGN KEY `crmrb__probe_fk`");
             $this->connection->exec("RENAME TABLE $probe TO $moved");
@@ -299,6 +301,20 @@ final class LiveSchemaSetAside
 
             throw new RestorePrivilegeException('The database user cannot move tables aside: ' . $e->getMessage(), 0, $e);
         }
+    }
+
+    /**
+     * Probe-named tables that carry the probe's comment. A table that only shares the name
+     * belongs to the church: begin() refuses it and backups keep it.
+     *
+     * @return string[]
+     */
+    private function probeLeftovers(): array
+    {
+        $statement = $this->connection->prepare('SELECT `TABLE_NAME` FROM information_schema.TABLES WHERE `TABLE_SCHEMA` = ? AND `TABLE_NAME` IN (?, ?) AND `TABLE_COMMENT` = ?');
+        $statement->execute([$this->database, ...self::PROBE_TABLES, self::PROBE_COMMENT]);
+
+        return $statement->fetchAll(\PDO::FETCH_COLUMN);
     }
 
     /**
