@@ -57,6 +57,7 @@ it('can replace a historical rolling branch after line-ending normalization', ()
     const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     try {
         git('init', '-b', 'master');
+        git('config', 'core.autocrlf', 'false');
         git('config', 'user.name', 'Test');
         git('config', 'user.email', 'test@example.org');
         fs.mkdirSync(path.join(cwd, 'cypress/data'), { recursive: true });
@@ -71,7 +72,7 @@ it('can replace a historical rolling branch after line-ending normalization', ()
         git('add', '--renormalize', '.');
         git('commit', '-m', 'Normalize changelog');
         const checkout = path.join(root, 'checkout');
-        git('clone', '--no-hardlinks', root, checkout);
+        git('clone', '--no-hardlinks', '--config', 'core.autocrlf=false', root, checkout);
         cwd = checkout;
         fs.writeFileSync(path.join(cwd, 'cypress/data/seed.sql'), '');
 
