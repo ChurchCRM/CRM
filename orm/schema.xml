@@ -513,8 +513,8 @@
     </table>
     <table name="event_attend" idMethod="native" phpName="EventAttend" description="this indicates which people attended which events">
         <column name="attend_id" phpName="AttendId" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
-        <column name="event_id" phpName="EventId" type="INTEGER" required="true" defaultValue="0"/>
-        <column name="person_id" phpName="PersonId" type="INTEGER" required="true" defaultValue="0"/>
+        <column name="event_id" phpName="EventId" type="INTEGER" required="true"/>
+        <column name="person_id" phpName="PersonId" type="INTEGER" sqlType="mediumint(9) unsigned" required="true"/>
         <column name="checkin_date" phpName="CheckinDate" type="TIMESTAMP"/>
         <column name="checkin_id" phpName="CheckinId" type="INTEGER"/>
         <column name="checkout_date" phpName="CheckoutDate" type="TIMESTAMP"/>
@@ -523,10 +523,10 @@
         <index name="event_attend_import_batch_idx">
             <index-column name="import_batch_id"/>
         </index>
-        <foreign-key foreignTable="events_event">
+        <foreign-key foreignTable="events_event" onDelete="cascade">
             <reference local="event_id" foreign="event_id"/>
         </foreign-key>
-        <foreign-key foreignTable="person_per">
+        <foreign-key foreignTable="person_per" onDelete="restrict">
             <reference local="person_id" foreign="per_ID"/>
         </foreign-key>
         <unique name="event_id">
@@ -536,6 +536,9 @@
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
+        <index name="event_attend_person_idx">
+            <index-column name="person_id"/>
+        </index>
     </table>
     <table name="event_types" idMethod="native" phpName="EventType">
         <column name="type_id" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
@@ -549,17 +552,20 @@
         <column name="type_defrecurDOM" phpName="DefRecurDOM" type="CHAR" size="2" required="true" defaultValue="0"/>
         <column name="type_defrecurDOY" phpName="DefRecurDOY" type="DATE" required="true" defaultValue="2016-01-01"/>
         <column name="type_active" phpName="Active" type="INTEGER" size="1" required="true" defaultValue="1"/>
-        <column name="type_grpid" phpName="GroupId" type="INTEGER" required="false" defaultValue="0"/>
-        <foreign-key foreignTable="group_grp">
+        <column name="type_grpid" phpName="GroupId" type="INTEGER" sqlType="mediumint(8) unsigned"/>
+        <foreign-key foreignTable="group_grp" onDelete="setnull">
             <reference local="type_grpid" foreign="grp_ID"/>
         </foreign-key>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
+        <index name="event_types_group_idx">
+            <index-column name="type_grpid"/>
+        </index>
     </table>
     <table name="eventcountnames_evctnm" idMethod="native" phpName="EventCountName">
         <column name="evctnm_countid" phpName="Id" type="INTEGER" size="5" primaryKey="true" autoIncrement="true" required="true"/>
-        <column name="evctnm_eventtypeid" phpName="TypeId" type="SMALLINT" size="5" required="true" defaultValue="0"/>
+        <column name="evctnm_eventtypeid" phpName="TypeId" type="INTEGER" required="true"/>
         <column name="evctnm_countname" phpName="Name" type="VARCHAR" size="20" required="true" defaultValue=""/>
         <unique name="evctnm_eventtypeid">
             <unique-column name="evctnm_eventtypeid"/>
@@ -568,10 +574,12 @@
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
+        <foreign-key foreignTable="event_types" onDelete="cascade">
+            <reference local="evctnm_eventtypeid" foreign="type_id"/>
+        </foreign-key>
     </table>
     <table name="eventcounts_evtcnt" idMethod="native" phpName="EventCounts">
-        <column name="evtcnt_eventid" phpName="EvtcntEventid" type="INTEGER" size="5" primaryKey="true" required="true"
-                defaultValue="0"/>
+        <column name="evtcnt_eventid" phpName="EvtcntEventid" type="INTEGER" primaryKey="true" required="true"/>
         <column name="evtcnt_countid" phpName="EvtcntCountid" type="INTEGER" size="5" primaryKey="true" required="true"
                 defaultValue="0"/>
         <column name="evtcnt_countname" phpName="EvtcntCountname" type="VARCHAR" size="20"/>
@@ -580,46 +588,43 @@
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
+        <foreign-key foreignTable="events_event" onDelete="cascade">
+            <reference local="evtcnt_eventid" foreign="event_id"/>
+        </foreign-key>
     </table>
     <table name="events_event" idMethod="native" phpName="Event" description="This contains events">
         <column name="event_id" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
-        <column name="event_type" phpName="Type" type="INTEGER" required="true" defaultValue="0"/>
+        <column name="event_type" phpName="Type" type="INTEGER"/>
         <column name="event_title" phpName="Title" type="VARCHAR" size="255" required="true" defaultValue=""/>
         <column name="event_desc" phpName="Desc" type="VARCHAR" size="255"/>
         <column name="event_text" phpName="Text" type="LONGVARCHAR"/>
         <column name="event_start" phpName="Start" type="TIMESTAMP" required="true"/>
         <column name="event_end" phpName="End" type="TIMESTAMP" required="true"/>
         <column name="inactive" phpName="InActive" type="INTEGER" size="1" required="true" defaultValue="0"/>
-        <column name="location_id" phpName="LocationId" type="INTEGER" required="true" defaultValue="0"/>
+        <column name="location_id" phpName="LocationId" type="INTEGER"/>
         <column name="event_room" phpName="Room" type="VARCHAR" size="100" description="Room inside the place, copied from the event type's usual room for that place"/>
-        <column name="primary_contact_person_id" phpName="PrimaryContactPersonId" type="INTEGER" required="true" defaultValue="0"/>
-        <column name="secondary_contact_person_id" phpName="SecondaryContactPersonId" type="INTEGER" required="true" defaultValue="0"/>
+        <column name="primary_contact_person_id" phpName="PrimaryContactPersonId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
+        <column name="secondary_contact_person_id" phpName="SecondaryContactPersonId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
         <column name="event_ministry_id" phpName="MinistryId" type="INTEGER" required="false"
                 description="Volunteer v2 (#9713, D9): optional owning volunteer ministry (volunteer_ministry_vmin.vmin_ID). NULL = no ministry owner; the event behaves exactly as before."/>
         <column name="event_url" phpName="URL" type="LONGVARCHAR"/>
 
-        <foreign-key foreignTable="event_types" name="EventType" refPhpName="EventType">
+        <foreign-key foreignTable="event_types" name="EventType" refPhpName="EventType" onDelete="restrict">
             <reference local="event_type" foreign="type_id"/>
         </foreign-key>
-
-        <!--
-            A REAL foreign key, unlike the PrimaryContact / SecondaryContact blocks below, which
-            carry skipSql="true" and (for PrimaryContact) map the wrong local column. ON DELETE
-            SET NULL so deleting a ministry never deletes church events (design §2.16).
-        -->
         <foreign-key foreignTable="volunteer_ministry_vmin" name="EventMinistry" phpName="Ministry"
                      refPhpName="Event" onDelete="setnull">
             <reference local="event_ministry_id" foreign="vmin_ID"/>
         </foreign-key>
 
-        <foreign-key foreignTable="person_per" name="PrimaryContact" refPhpName="PrimaryContactPerson" skipSql = "true">
+        <foreign-key foreignTable="person_per" name="PrimaryContact" refPhpName="PrimaryContactPerson" onDelete="setnull">
             <reference local="primary_contact_person_id" foreign="per_ID"/>
         </foreign-key>
 
-        <foreign-key foreignTable="person_per" name="SecondaryContact" refPhpName="SecondaryContactPerson" skipSql = "true">
+        <foreign-key foreignTable="person_per" name="SecondaryContact" refPhpName="SecondaryContactPerson" onDelete="setnull">
             <reference local="secondary_contact_person_id" foreign="per_ID"/>
         </foreign-key>
-        <foreign-key foreignTable="locations" skipSql="true">
+        <foreign-key foreignTable="locations" onDelete="restrict">
             <reference local="location_id" foreign="location_id"/>
         </foreign-key>
         <index name="event_txt">
@@ -631,6 +636,18 @@
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
+        <index name="events_event_type_idx">
+            <index-column name="event_type"/>
+        </index>
+        <index name="events_event_location_idx">
+            <index-column name="location_id"/>
+        </index>
+        <index name="events_event_primary_contact_idx">
+            <index-column name="primary_contact_person_id"/>
+        </index>
+        <index name="events_event_secondary_contact_idx">
+            <index-column name="secondary_contact_person_id"/>
+        </index>
     </table>
 
     <table name="fundraiser_fr" idMethod="native" phpName="FundRaiser">
@@ -672,7 +689,7 @@
         <column name="plg_first_installment" phpName="FirstInstallment" type="DATE"/>
         <column name="plg_last_installment" phpName="LastInstallment" type="DATE"/>
         <column name="plg_schedule" phpName="Schedule" type="CHAR" sqlType="enum('Weekly','Monthly','Quarterly','Once','Other')"/>
-        <column name="plg_method" phpName="Method" type="CHAR" sqlType="enum('CREDITCARD','CHECK','CASH','BANKDRAFT')"/>
+        <column name="plg_method" phpName="Method" type="CHAR" sqlType="enum('CREDITCARD','CHECK','CASH','BANKDRAFT','TRANSFER')"/>
         <column name="plg_comment" phpName="Comment" type="LONGVARCHAR"/>
         <column name="plg_DateLastEdited" phpName="DateLastEdited" type="DATE" required="true" defaultValue="2016-01-01"/>
         <column name="plg_EditedBy" phpName="EditedBy" type="SMALLINT" size="9" sqlType="mediumint(9)" required="true" defaultValue="0"/>
@@ -680,6 +697,7 @@
         <column name="plg_fundID" phpName="FundId" type="TINYINT" size="3" sqlType="tinyint(3) unsigned"/>
         <column name="plg_depID" phpName="DepId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <column name="plg_CheckNo" phpName="CheckNo" type="BIGINT" size="16" sqlType="bigint(16) unsigned"/>
+        <column name="plg_TransferReference" phpName="TransferReference" type="VARCHAR" size="255"/>
         <column name="plg_Problem" phpName="Problem" type="BOOLEAN" size="1"/>
         <column name="plg_scanString" phpName="ScanString" type="LONGVARCHAR"/>
         <column name="plg_aut_ID" phpName="AutId" type="SMALLINT" size="9" sqlType="mediumint(9)" required="true" defaultValue="0"/>
@@ -984,21 +1002,27 @@
 
     <table name="kioskassginment_kasm" idMethod="native" phpName="KioskAssignment">
       <column name="kasm_ID" phpName="Id" type="INTEGER" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
-      <column name="kasm_kdevId" phpName="KioskId" type="INTEGER" size="9" />
+      <column name="kasm_kdevId" phpName="KioskId" type="INTEGER" sqlType="mediumint(9) unsigned" required="true"/>
       <column name="kasm_AssignmentType" phpName="AssignmentType" type="INTEGER" size="9" description="The kiosk's current role."/>
-      <column name="kasm_EventId" phpName="EventId" type="INTEGER" size="9" description="Optional.  If the current role is for event check-in, populate this value" />
+      <column name="kasm_EventId" phpName="EventId" type="INTEGER" description="Optional.  If the current role is for event check-in, populate this value" />
       <index name="kasm_ID">
         <index-column name="kasm_ID"/>
       </index>
 
-      <foreign-key foreignTable="kioskdevice_kdev">
+      <foreign-key foreignTable="kioskdevice_kdev" onDelete="cascade">
         <reference local="kasm_kdevId" foreign="kdev_ID"/>
       </foreign-key>
 
-      <foreign-key foreignTable="events_event">
+      <foreign-key foreignTable="events_event" onDelete="restrict">
         <reference local="kasm_EventId" foreign="event_id"/>
       </foreign-key>
-     </table>
+      <index name="kiosk_assignment_device_idx">
+        <index-column name="kasm_kdevId"/>
+      </index>
+      <index name="kiosk_assignment_event_idx">
+        <index-column name="kasm_EventId"/>
+      </index>
+    </table>
 
     <table name="tokens" idMethod="native" phpName="Token">
         <column name="token" phpName="Token" type="VARCHAR" primaryKey="true" required="true"/>
@@ -1086,19 +1110,22 @@
     </table>
 
     <table name="event_audience" idMethod="native" phpName="EventAudience" isCrossRef="true" description="This is a join-table to link an event with a prospective audience for the purpose of advertising / outreach">
-        <column name="event_id" phpName="EventId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true"  primaryKey="true"/>
-        <column name="group_id" phpName="GroupId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true"  primaryKey="true"/>
+        <column name="event_id" phpName="EventId" type="INTEGER" primaryKey="true" required="true"/>
+        <column name="group_id" phpName="GroupId" type="INTEGER" sqlType="mediumint(8) unsigned" primaryKey="true" required="true"/>
 
-        <foreign-key foreignTable="events_event">
+        <foreign-key foreignTable="events_event" onDelete="cascade">
           <reference local="event_id" foreign="event_id"/>
         </foreign-key>
-        <foreign-key foreignTable="group_grp">
+        <foreign-key foreignTable="group_grp" onDelete="cascade">
           <reference local="group_id" foreign="grp_ID"/>
         </foreign-key>
 
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
+        <index name="event_audience_group_idx">
+            <index-column name="group_id"/>
+        </index>
     </table>
 
     <table name="locations" idMethod="native" phpName="Location"  description="This is a table for storing all physical locations (Church Offices, Events, etc) ">
@@ -1122,7 +1149,7 @@
     </table>
 
     <table name="calendars" idMethod="native" phpName="Calendar"  description="">
-      <column name="calendar_id" phpName="Id" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" autoIncrement="true" required="true"  primaryKey="true"/>
+      <column name="calendar_id" phpName="Id" type="INTEGER" autoIncrement="true" required="true"  primaryKey="true"/>
       <column name="name" phpName="Name" type="VARCHAR" size="99" required="true"/>
       <column name="accesstoken" phpName="AccessToken" type="VARCHAR" size="255"/>
       <column name="backgroundColor" phpName="BackgroundColor" type="VARCHAR" size="6"/>
@@ -1156,19 +1183,22 @@
     </table>
 
     <table name="calendar_events" idMethod="native" phpName="CalendarEvent" isCrossRef="true" description="This is a join-table to link an event with a calendar">
-      <column name="calendar_id" phpName="CalendarId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true"  primaryKey="true"/>
-      <column name="event_id" phpName="EventId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true"  primaryKey="true"/>
+      <column name="calendar_id" phpName="CalendarId" type="INTEGER" primaryKey="true" required="true"/>
+      <column name="event_id" phpName="EventId" type="INTEGER" primaryKey="true" required="true"/>
 
-      <foreign-key foreignTable="calendars">
+      <foreign-key foreignTable="calendars" onDelete="cascade">
         <reference local="calendar_id" foreign="calendar_id"/>
       </foreign-key>
-      <foreign-key foreignTable="events_event">
+      <foreign-key foreignTable="events_event" onDelete="cascade">
         <reference local="event_id" foreign="event_id"/>
       </foreign-key>
 
       <vendor type="mysql">
           <parameter name="Engine" value="InnoDB"/>
       </vendor>
+      <index name="calendar_events_event_idx">
+        <index-column name="event_id"/>
+      </index>
     </table>
 
 

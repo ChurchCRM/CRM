@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\StaffSignInPage;
 use ChurchCRM\Authentication\Requests\LocalTwoFactorTokenRequest;
@@ -141,4 +142,5 @@ function endSession(Request $request, Response $response, array $args): Response
     return $response;
 }
 
+RouteCache::configure($app);
 $app->run();
