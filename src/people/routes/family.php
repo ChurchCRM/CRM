@@ -236,6 +236,7 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
                 // Save parses money with localeconv (CustomFieldUtils::parseMoney), not the currency display separators.
                 'thousandsSeparator' => (string) ($moneyLocale['mon_thousands_sep'] ?? ''),
                 'decimalPoint' => (string) ($moneyLocale['mon_decimal_point'] ?? '.'),
+                'moneyGrouping' => $moneyLocale['mon_grouping'] ?? [],
             ],
             'csrfToken' => CSRFUtils::generateToken('family_wizard'),
         ],
