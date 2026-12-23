@@ -58,7 +58,7 @@ try {
     $log = new TestHandler();
     (new ReflectionProperty(LoggerUtils::class, 'appLogger'))->setValue(null, new Logger('test', [$log]));
     $report = static function (): void {
-        require APP_ROOT . '/mysql/upgrade/7.9.2-people-foreign-keys-report.php';
+        require APP_ROOT . '/mysql/upgrade/7.9.3-people-foreign-keys-report.php';
     };
     Assert::exception($report, RuntimeException::class, '%a%unresolved owner or definition references%a%');
     Assert::same('Review me', $legacy->query('SELECT c1 FROM person_custom WHERE per_ID = 99')->fetchColumn());
@@ -79,7 +79,7 @@ try {
     $legacy->exec('UPDATE person_per SET per_fam_ID = 0 WHERE per_ID = 21');
     $legacy->exec("INSERT INTO person_per (per_ID, per_FirstName, per_DateEntered) VALUES (99, 'Restored', NOW())");
     $report();
-    $upgrade = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.9.2-people-foreign-keys.sql', $legacy);
+    $upgrade = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.9.3-people-foreign-keys.sql', $legacy);
     $upgrade();
     $report();
     $upgrade();

@@ -33,15 +33,9 @@ concurrency:
 #                   to the version you typed in `next_version` and open the
 #                   "Start <next> release" PR.
 #
-#   4. marketing_capture — starts marketing-capture-assets.yml on the
-#                   release tag. It never gates the release: a failed
-#                   dispatch leaves the draft, the notes context and the
-#                   next-version PR as they are. The capture workflow
-#                   publishes the visuals because that run is on the tag.
-#
 # Review the draft release. If happy, click "Publish release" on GitHub. The
-# marketing capture and the bump PR never block it: merge the PR once the
-# capture has finished. Bookkeeping reads the next version from the PR's
+# published event starts marketing capture on the release tag. Merge the
+# bump PR once the capture has finished. Bookkeeping reads the next version from the PR's
 # build/<next> branch until then, so it needs no re-run.
 #
 # For mid-cycle re-bumps (e.g. patch → minor because a feature landed) run
@@ -366,31 +360,3 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-
-  # ───────────────────────────────────────────────────────────────────
-  # Start the marketing capture for the release commit. It runs on its own
-  # and never blocks the draft, the notes context or the next-version PR.
-  # ───────────────────────────────────────────────────────────────────
-  marketing_capture:
-    needs: publish
-    if: success()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    continue-on-error: true
-    permissions:
-      actions: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - name: Start the capture on the release tag
-        env:
-          TARGET_COMMIT: ${{ needs.publish.outputs.target_commit }}
-          RELEASE_TAG: ${{ needs.publish.outputs.release_tag }}
-        run: |
-          if gh workflow run marketing-capture-assets.yml --ref "$RELEASE_TAG"; then
-            echo "Started marketing-capture-assets.yml on the release tag $RELEASE_TAG (release commit $TARGET_COMMIT)." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::warning::Could not start marketing-capture-assets.yml on the release tag $RELEASE_TAG for release commit $TARGET_COMMIT. Run it from the Actions tab on the release tag."
-            exit 1
-          fi
