@@ -43,13 +43,16 @@ try {
     require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
     SystemURLs::init('', ['http://localhost/'], APP_ROOT);
     SystemConfig::init();
+    SystemConfig::setValue('bMemberSignIn', '1');
+    SystemConfig::setValue('sMemberSignInClassifications', '1');
     SystemConfig::setValue('iPortalIdleMinutes', '1');
 
     $person = (new Person())
         ->setFirstName('Idle')
         ->setLastName('Tester')
         ->setEmail('idle.tester@example.com')
-        ->setClsId(1);
+        ->setClsId(1)
+        ->setFmrId(1);
     $person->save();
     $personId = (int) $person->getId();
 
