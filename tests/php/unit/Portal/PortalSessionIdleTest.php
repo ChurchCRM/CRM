@@ -2,37 +2,13 @@
 
 declare(strict_types=1);
 
-use ChurchCRM\Portal\Auth\PortalSessionMiddleware;
-use Tester\Assert;
-use Tester\TestCase;
+use ChurchCRM\\Portal\\Auth\\PortalSessionMiddleware;
+use Tester\\Assert;
 
-require __DIR__ . '/../../bootstrap.php';
+require dirname(__DIR__, 2) . '/bootstrap.php';
 
-class PortalSessionIdleTest extends TestCase
-{
-    public function testNullLastActivityIsIdle(): void
-    {
-        Assert::true(PortalSessionMiddleware::isIdleTimestamp(null, 15, 1000));
-    }
-
-    public function testZeroIdleMinutesDisablesIdleTimeout(): void
-    {
-        Assert::false(PortalSessionMiddleware::isIdleTimestamp(100, 0, 100000));
-    }
-
-    public function testWithinIdleLimitIsNotIdle(): void
-    {
-        Assert::false(PortalSessionMiddleware::isIdleTimestamp(1000, 1, 1059));
-    }
-
-    public function testExactlyAtIdleLimitIsNotIdle(): void
-    {
-        Assert::false(PortalSessionMiddleware::isIdleTimestamp(1000, 1, 1060));
-    }
-
-    public function testPastIdleLimitIsIdle(): void
-    {
-        Assert::true(PortalSessionMiddleware::isIdleTimestamp(1000, 1, 1061));
-    }
-}
-
+Assert::true(PortalSessionMiddleware::isIdleTimestamp(null, 15, 1000), 'a missing last activity is idle');
+Assert::false(PortalSessionMiddleware::isIdleTimestamp(100, 0, 100000), 'zero disables the idle timeout');
+Assert::false(PortalSessionMiddleware::isIdleTimestamp(1000, 1, 1059), 'activity within the idle limit is not idle');
+Assert::false(PortalSessionMiddleware::isIdleTimestamp(1000, 1, 1060), 'activity exactly at the idle limit is not idle');
+Assert::true(PortalSessionMiddleware::isIdleTimestamp(1000, 1, 1061), 'activity past the idle limit is idle');
