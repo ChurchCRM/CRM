@@ -142,6 +142,7 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
                         <option value="CHECK"      <?= $pledgeMethod === 'CHECK'      ? 'selected' : '' ?>><?= gettext('Check Payment') ?></option>
                         <option value="CASH"       <?= $pledgeMethod === 'CASH'       ? 'selected' : '' ?>><?= gettext('Cash') ?></option>
                         <option value="CREDITCARD" <?= $pledgeMethod === 'CREDITCARD' ? 'selected' : '' ?>><?= gettext('Credit Card') ?></option>
+                        <option value="TRANSFER" <?= $pledgeMethod === 'TRANSFER' ? 'selected' : '' ?>><?= gettext('Bank Transfer') ?></option>
                         <option value="BANKDRAFT"  <?= $pledgeMethod === 'BANKDRAFT'  ? 'selected' : '' ?>><?= gettext('Bank Draft') ?></option>
                     </select>
                 </div>
@@ -150,6 +151,11 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
                 <div class="col-lg-3" id="checkNumberGroup">
                     <label class="form-label" for="CheckNo"><?= gettext('Check #') ?><?php if ($requireCheckNumber): ?> <span class="text-danger">*</span><?php endif; ?></label>
                     <input class="form-control" type="text" inputmode="numeric" pattern="[0-9]*" id="CheckNo" name="CheckNo" value="<?= InputUtils::escapeAttribute((string)$pledgeCheckNo) ?>"<?php if ($requireCheckNumber): ?> required<?php endif; ?>>
+                </div>
+
+                <div class="col-lg-3 d-none" id="transferReferenceGroup">
+                    <label class="form-label" for="TransferReference"><?= gettext('Transfer Reference') ?></label>
+                    <input class="form-control" type="text" maxlength="255" id="TransferReference" name="TransferReference" value="<?= htmlspecialchars($pledge['transferReference'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                 </div>
 
                 <!-- Deposit -->

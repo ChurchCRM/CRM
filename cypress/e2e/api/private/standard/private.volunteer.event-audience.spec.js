@@ -201,6 +201,21 @@ describe("Volunteer v2 — a coordinator's choice of event audience (#10353)", (
         cleanupFixtures();
     });
 
+    it("refuses a missing audience even for the administrator", () => {
+        api(ADMIN_KEY, "POST", "/api/events", coordinatorBody(`${FIXTURE_PREFIX} orphan`, { LinkedGroupId: 16777215 }), 400);
+    });
+
+    it("keeps an audience group until its event is gone, then deletes it", () => {
+        createGroup(`${FIXTURE_PREFIX} disposable`).then((groupId) => {
+            api(ADMIN_KEY, "POST", "/api/events", coordinatorBody(`${FIXTURE_PREFIX} group delete`, { LinkedGroupId: groupId })).then(({ body }) => {
+                api(ADMIN_KEY, "DELETE", `/api/groups/${groupId}`, null, 409);
+                api(ADMIN_KEY, "GET", `/api/events/${body.eventId}`).its("body.LinkedGroupId").should("eq", groupId);
+                api(ADMIN_KEY, "DELETE", `/api/events/${body.eventId}`);
+                api(ADMIN_KEY, "DELETE", `/api/groups/${groupId}`);
+            });
+        });
+    });
+
     it("refuses a group the ministry does not own, and leaves no event behind", () => {
         const title = `${FIXTURE_PREFIX} foreign group`;
 

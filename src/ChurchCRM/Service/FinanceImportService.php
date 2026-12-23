@@ -273,6 +273,7 @@ final class FinanceImportService
                         'DepositID' => null,
                         'iMethod' => $record['method'],
                         'iCheckNo' => $record['check'],
+                        'transferReference' => $record['transferReference'] ?? null,
                         'schedule' => $record['schedule'],
                         'firstInstallment' => $record['date'],
                         'lastInstallment' => $record['end'],

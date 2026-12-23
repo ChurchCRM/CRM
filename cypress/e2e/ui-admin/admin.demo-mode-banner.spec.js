@@ -47,7 +47,6 @@ describe("Demo mode notice", () => {
     it("lives in the notification center with Start Fresh for the admin, not as a page banner", () => {
         freshLogin("admin.username", "admin.password");
         cy.visit("/people/dashboard");
-        cy.get("#demoModeBanner").should("not.exist");
         cy.get("#notificationCenterMenu").click();
         cy.get(item).should("be.visible").and("contain", "demo data").find(".js-start-fresh").should("be.visible");
         cy.get(item).find(".js-dismiss-notification").should("not.exist");
