@@ -1,34 +1,33 @@
 #!/usr/bin/env node
 
-// A release ships the ZIP of one green full-tier run (build-test-full.yml) on
-// the exact release commit. The full tier runs everything the quick tier runs,
-// so no other run is needed.
+// A release ships the ZIP of one green full-tier run of build-test-package.yml
+// on the exact release commit. The full tier runs everything the quick tier
+// runs, so no other run is needed.
 
 const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
-const { suites } = require('../ci/test-tiers');
+const { suites, runTitlePrefix } = require('../ci/test-tiers');
 
-const FULL = 'build-test-full.yml';
+const WORKFLOW = 'build-test-package.yml';
 
+// Jobs of a called workflow read "caller job / job".
 const REQUIRED_JOBS = [
-    'full-summary',
-    'pipeline / build',
-    'pipeline / summary',
-    'pipeline / PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)',
+    'test-summary',
+    'build',
+    'PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)',
+    'cypress / Smoke / root / PHP 8.4 / shard 0',
+    'cypress / Setup wizard / new system / PHP 8.4',
+    ...suites('full').map(cell => `cypress / ${cell.name}`),
+    'full-only / PHP 8.5 / setup / root',
+    'full-only / PHP 8.5 / setup / subdir',
+    'full-only / PHP 8.5 / locale / root',
+    'full-only / PHP 8.5 / locale / subdir',
 ];
-// Job name prefixes. Nested jobs read "caller job / called job".
 const REQUIRED_PREFIXES = [
-    'pipeline / cypress / Smoke / root / PHP 8.4 /',
-    'pipeline / cypress / Setup wizard / new system / PHP 8.4',
-    ...suites('full').map(cell => `pipeline / cypress / ${cell.name} /`),
-    'pipeline / full-only / PHP 8.5 / setup / root',
-    'pipeline / full-only / PHP 8.5 / setup / subdir',
-    'pipeline / full-only / PHP 8.5 / locale / root',
-    'pipeline / full-only / PHP 8.5 / locale / subdir',
-    'pipeline / full-only / MySQL upgrade /',
-    'pipeline / full-only / MariaDB upgrade /',
-    'pipeline / full-only / MySQL tier journey',
-    'pipeline / full-only / MariaDB tier journey',
+    'full-only / MySQL upgrade /',
+    'full-only / MariaDB upgrade /',
+    'full-only / MySQL tier journey',
+    'full-only / MariaDB tier journey',
 ];
 
 function apiPages(endpoint, key) {
@@ -49,10 +48,11 @@ function passedJobs(jobs) {
 }
 
 function findPassingRun(repo, sha, getPages) {
-    const runs = getPages(`repos/${repo}/actions/workflows/${FULL}/runs?head_sha=${sha}&status=success&per_page=100`, 'workflow_runs');
+    const runs = getPages(`repos/${repo}/actions/workflows/${WORKFLOW}/runs?head_sha=${sha}&status=success&per_page=100`, 'workflow_runs');
     for (const run of runs) {
         if (run.head_sha !== sha || run.status !== 'completed' || run.conclusion !== 'success'
-            || !['schedule', 'push', 'workflow_dispatch', 'release'].includes(run.event)) {
+            || !['schedule', 'push', 'workflow_dispatch', 'release'].includes(run.event)
+            || !(run.display_title ?? '').startsWith(runTitlePrefix('full'))) {
             continue;
         }
         const jobs = getPages(`repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`, 'jobs');
@@ -61,7 +61,7 @@ function findPassingRun(repo, sha, getPages) {
         const artifact = artifacts.find(item => item.name.startsWith('ChurchCRM-') && !item.expired);
         if (artifact) return { id: run.id, artifact: artifact.name };
     }
-    throw new Error(`No completed, passing ${FULL} run with every required job and a valid release artifact for ${sha}. `
+    throw new Error(`No completed, passing full-tier ${WORKFLOW} run with every required job and a valid release artifact for ${sha}. `
         + `Start one on this exact commit (docs/maintainers/release-process.md) and retry.`);
 }
 

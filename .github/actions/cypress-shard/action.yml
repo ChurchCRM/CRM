@@ -1,51 +1,32 @@
-name: 'CI: Cypress suite shard'
+name: 'Cypress shard'
+description: 'One shard of one Cypress group on one stack (PHP version and install path), from the run''s build artifact. Run actions/checkout first.'
 
-# One shard of one Cypress group on one stack: PHP version and install path
-# (root, or under /churchcrm). Called by test-cypress.yml.
+inputs:
+  php-version:
+    description: PHP version of the CI test image
+    required: true
+  deployment:
+    description: root or subdir
+    required: true
+  test-name:
+    description: Test name for artifacts and reports
+    required: true
+  config-file:
+    description: Path to Cypress config
+    required: true
+  spec:
+    description: Cypress spec patterns
+    required: true
+  shard-total:
+    description: Total number of shards
+    required: true
+  shard-index:
+    description: Zero-based shard index
+    required: true
 
-on:
-  workflow_call:
-    inputs:
-      php-version:
-        required: true
-        type: string
-      deployment:
-        description: root or subdir
-        required: true
-        type: string
-      test-name:
-        required: true
-        type: string
-      config-file:
-        required: true
-        type: string
-      spec:
-        required: true
-        type: string
-      shard-total:
-        required: true
-        type: number
-      shard-index:
-        required: true
-        type: string
-
-permissions:
-  contents: read
-  checks: write
-
-jobs:
-  test:
-    name: Cypress ${{ inputs.test-name }} (${{ inputs.deployment }}, PHP ${{ inputs.php-version }})
-    timeout-minutes: 60
-    runs-on: ubuntu-24.04
-    env:
-      DEPLOYMENT: ${{ inputs.deployment }}
-      APP_CONFIG: ${{ inputs.deployment == 'subdir' && 'docker/Config.parallel.subdir.php' || 'docker/Config.root.php' }}
-      COMPOSE_PROFILE: ${{ inputs.deployment == 'subdir' && 'ci-subdir' || 'ci-root' }}
-    steps:
-    - name: Checkout
-      uses: $/.github/actions/checkout-with-retry
-
+runs:
+  using: 'composite'
+  steps:
     - uses: ./.github/actions/checkout-node-npm
       with:
         cache-cypress: 'true'
@@ -57,6 +38,7 @@ jobs:
         path: .
 
     - name: Load Docker image
+      shell: bash
       env:
         PHP_VERSION: ${{ inputs.php-version }}
       run: |
@@ -64,6 +46,10 @@ jobs:
         docker tag "churchcrm/crm:php${PHP_VERSION}-test" churchcrm/crm:php8-debian
 
     - name: Start Docker
+      shell: bash
+      env:
+        APP_CONFIG: ${{ inputs.deployment == 'subdir' && 'docker/Config.parallel.subdir.php' || 'docker/Config.root.php' }}
+        COMPOSE_PROFILE: ${{ inputs.deployment == 'subdir' && 'ci-subdir' || 'ci-root' }}
       run: |
         node scripts/ci/docker-config.js "$APP_CONFIG"
         node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile "$COMPOSE_PROFILE"
@@ -72,13 +58,14 @@ jobs:
       uses: ./.github/actions/wait-for-server
       with:
         url: ${{ inputs.deployment == 'subdir' && 'http://127.0.0.1:8080/churchcrm/api/public/echo' || 'http://127.0.0.1/api/public/echo' }}
-        docker-compose-profile: ${{ env.COMPOSE_PROFILE }}
+        docker-compose-profile: ${{ inputs.deployment == 'subdir' && 'ci-subdir' || 'ci-root' }}
         docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml'
 
     # A pull request can run fewer UI specs than the group has shards; a shard
     # that gets none then passes without starting Cypress (#14197).
     - name: Check this shard has specs
       id: shard
+      shell: bash
       env:
         SPLIT: ${{ inputs.shard-total }}
         SPLIT_INDEX: ${{ inputs.shard-index }}
@@ -91,7 +78,7 @@ jobs:
           echo "empty=false" >> "$GITHUB_OUTPUT"
         fi
 
-    - name: Run Cypress ${{ inputs.test-name }} tests (${{ inputs.deployment }}, PHP ${{ inputs.php-version }})
+    - name: Run Cypress
       if: ${{ steps.shard.outputs.empty != 'true' }}
       uses: ./.github/actions/run-cypress-tests
       with:
@@ -103,8 +90,8 @@ jobs:
         shard-total: ${{ inputs.shard-total }}
         shard-index: ${{ inputs.shard-index }}
         base-url: ${{ inputs.deployment == 'subdir' && 'http://127.0.0.1:8080/churchcrm/' || '' }}
-        docker-compose-profile: ${{ env.COMPOSE_PROFILE }}
-        # The root stack publishes MySQL on 3306, the subdirectory stack on 3307. The guard reads this inside the action.
+        docker-compose-profile: ${{ inputs.deployment == 'subdir' && 'ci-subdir' || 'ci-root' }}
+        # The root stack publishes MySQL on 3306, the subdirectory stack on 3307.
         # SPLIT_FILE: the timings the build job shipped, shared by every shard of the run.
         extra-env: |
           DATABASE_PORT=${{ inputs.deployment == 'subdir' && '3307' || '3306' }}
@@ -115,4 +102,7 @@ jobs:
 
     - name: Stop Docker
       if: always()
+      shell: bash
+      env:
+        DEPLOYMENT: ${{ inputs.deployment }}
       run: npm run "docker:ci:${DEPLOYMENT}:down"

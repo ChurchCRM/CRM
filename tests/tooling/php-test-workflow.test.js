@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 
-const pipeline = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-pipeline.yml'), 'utf8');
+const pipeline = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
 const build = pipeline.split('\n  build:')[1].split('\n  php-integration:')[0];
 const integration = pipeline.split('\n  php-integration:')[1].split('\n  cypress:')[0];
 

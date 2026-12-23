@@ -1,7 +1,7 @@
 /**
- * What each CI tier runs (ADR 0026). test-pipeline.yml runs one tier; the
- * changes job (quick-changes.js) turns it into the Cypress matrix and the job
- * switches below.
+ * What each CI tier runs (ADR 0026). build-test-package.yml runs one tier per
+ * run; its changes job picks it (tierFor) and quick-changes.js turns it into
+ * the Cypress matrix and the job switches below.
  *
  *   pr     pull requests: smoke, the touched UI areas on shards sized to them,
  *          API and setup wizard when the diff can reach them, PHP tests
@@ -32,6 +32,23 @@ const TIERS = {
     // full-only chains keep a full run near the 8 jobs it held before.
     full: { stacks: [BASE, ['8.5', 'subdir']], images: ['8.4', '8.5'], fullOnly: true, maxParallel: 6 },
 };
+
+// The full tier's schedule in build-test-package.yml; the hourly schedule is quick.
+const FULL_CRON = '17 3,12,17,22 * * *';
+
+/** The tier a build-test-package.yml run uses. The workflow's run-name and concurrency repeat this as an expression. */
+function tierFor({ event, schedule, ref = '', input }) {
+    if (event === 'pull_request') return 'pr';
+    if (event === 'workflow_dispatch') {
+        tierOf(input);
+        return input;
+    }
+    if (event === 'release' || schedule === FULL_CRON || ref.startsWith('refs/heads/release/')) return 'full';
+    return 'quick';
+}
+
+/** Every run's title starts with this, so the release gate and the schedule check can tell the tiers apart. */
+const runTitlePrefix = (name) => `CI (${name})`;
 
 function tierOf(name) {
     const tier = TIERS[name];
@@ -97,4 +114,10 @@ function requiredGroups(name) {
     return ['build', 'php-integration', 'cypress', ...(tierOf(name).fullOnly ? ['full-only'] : [])];
 }
 
-module.exports = { TIERS, GROUPS, ALL_STAFF, ALL_ADMIN, suites, shardCount, cypressGroup, requiredGroups, tierOf };
+if (require.main === module) {
+    const tier = tierFor({ event: process.env.EVENT, schedule: process.env.SCHEDULE, ref: process.env.REF, input: process.env.INPUT_TIER });
+    console.log(`Tier: ${tier}`);
+    if (process.env.GITHUB_OUTPUT) require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT, `tier=${tier}\n`);
+}
+
+module.exports = { TIERS, GROUPS, ALL_STAFF, ALL_ADMIN, FULL_CRON, suites, shardCount, cypressGroup, requiredGroups, tierOf, tierFor, runTitlePrefix };

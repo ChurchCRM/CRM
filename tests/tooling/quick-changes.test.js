@@ -16,10 +16,9 @@ test('app, spec and CI machinery changes run everything', () => {
         'webpack/people/map-view.js',
         'scripts/ci/docker-config.js',
         '.github/workflows/build-test-package.yml',
-        '.github/workflows/pr-ci.yml',
-        '.github/workflows/test-pipeline.yml',
-        '.github/workflows/test-cypress-suite.yml',
+        '.github/workflows/test-cypress.yml',
         '.github/workflows/test-full-only.yml',
+        '.github/actions/cypress-shard/action.yml',
         '.github/actions/run-cypress-tests/action.yml',
         'composer.json',
         'src/locale/states/US.json',
@@ -58,31 +57,11 @@ test('the locale catalog runs everything; the generated completeness file is a n
     assert.equal(classify(['src/locale/locale-stats.json', 'docs/guide.md']).class, 'none');
 });
 
-test('every pull request starts PR CI, so test-summary always reports', () => {
-    const pr = workflow('pr-ci.yml');
-    const pullRequest = pr.slice(pr.indexOf('  pull_request:'), pr.indexOf('\njobs:'));
-    assert.doesNotMatch(pullRequest, /paths:/);
-    assert.match(pullRequest, /ready_for_review/);
-    // A job in a called workflow reports as "caller / job", so the required
-    // check must be a job of the caller itself.
-    const summary = jobOf(pr, 'test-summary');
-    assert.match(summary, /needs: pipeline/);
-    assert.match(summary, /if: \$\{\{ !cancelled\(\) \}\}/);
-    assert.match(summary, /VERDICT: \$\{\{ needs\.pipeline\.outputs\.verdict \}\}/);
-    assert.doesNotMatch(summary, /^    name:/m);
-    assert.match(workflow('test-pipeline.yml'), /verdict:\n[^\n]+\n\s+value: \$\{\{ jobs\.summary\.outputs\.verdict \}\}/);
-});
-
-test('a new pull request head cancels the old run; master never cancels a started run', () => {
-    const pr = workflow('pr-ci.yml');
-    const prConcurrency = pr.slice(pr.indexOf('concurrency:'), pr.indexOf('\npermissions:'));
-    assert.match(prConcurrency, /group: pr-ci-\$\{\{ github\.event\.pull_request\.number \}\}/);
-    assert.match(prConcurrency, /cancel-in-progress: true/);
-    const quick = workflow('build-test-package.yml');
-    const concurrency = quick.slice(quick.indexOf('concurrency:'), quick.indexOf('\npermissions:'));
-    assert.match(concurrency, /cancel-in-progress: \$\{\{ github\.ref != 'refs\/heads\/master' \}\}/);
-    for (const text of [prConcurrency, concurrency]) assert.doesNotMatch(text, /queue:/);
-    for (const text of [pr, quick]) assert.doesNotMatch(text, /ci-priority|ci-bypass|bypass_lane|CI_BYPASS_PR/);
+test('the run concurrency never queues and has no bypass', () => {
+    const ci = workflow('build-test-package.yml');
+    const concurrency = ci.slice(ci.indexOf('\nconcurrency:'), ci.indexOf('\npermissions:'));
+    assert.doesNotMatch(concurrency, /queue:/);
+    assert.doesNotMatch(ci, /ci-priority|ci-bypass|bypass_lane|CI_BYPASS_PR/);
 });
 
 test('PHP test changes skip Cypress; integration runs only for integration tests', () => {
@@ -113,7 +92,7 @@ test('an unlistable change runs full', () => {
 });
 
 test('the build skips only when nothing changed inside the zip or the suites', () => {
-    const build = jobOf(workflow('test-pipeline.yml'), 'build');
+    const build = jobOf(workflow('build-test-package.yml'), 'build');
     assert.match(build, /needs: changes/);
     assert.match(build, /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.class != 'none' \}\}/);
     for (const files of [['README.md'], ['.agents/skills/churchcrm/git-workflow.md', 'CLAUDE.md'], ['.githooks/pre-push'], ['src/locale/i18n/de_DE.json', 'locale/messages.po', 'locale/terms/context.json']]) {
@@ -131,7 +110,7 @@ test('the terms PR reports test-summary itself, since bot PRs start no workflows
 });
 
 test('the Cypress lane comes from the tier plan', () => {
-    assert.match(workflow('test-pipeline.yml'), /cypress_group: \$\{\{ steps\.classify\.outputs\.cypress_group }}/);
+    assert.match(workflow('build-test-package.yml'), /cypress_group: \$\{\{ steps\.classify\.outputs\.cypress_group }}/);
 });
 
 const count = (list) => (list ? list.split(',').length : 0);
@@ -216,10 +195,10 @@ test('every cypress/e2e/ui* folder is mapped, and a new folder fails the check',
     assert.deepEqual(unmappedUiFolders(map), ['cypress/e2e/ui/finance']);
 });
 
-test('the merge queue triggers quick CI, which reports test-summary', () => {
-    const quick = workflow('build-test-package.yml');
-    assert.match(quick, /\n  merge_group:\n/);
-    assert.match(jobOf(quick, 'test-summary'), /VERDICT: \$\{\{ needs\.pipeline\.outputs\.verdict \}\}/);
+test('the merge queue triggers CI, which reports test-summary', () => {
+    const ci = workflow('build-test-package.yml');
+    assert.match(ci, /\n  merge_group:\n/);
+    assert.match(jobOf(ci, 'test-summary'), /run: node scripts\/ci\/test-run-summary\.js check/);
 });
 
 test('plugin core files that render on every page keep the whole UI suite', () => {
@@ -248,27 +227,22 @@ test('the changes job writes the tier plan, and a scheduled full run that skips 
 });
 
 test('an empty shard skips Cypress; a nonempty shard or a failed check runs it', () => {
-    const shared = workflow('test-cypress-suite.yml');
+    const shared = fs.readFileSync(path.join(__dirname, '../../.github/actions/cypress-shard/action.yml'), 'utf8');
     const check = shared.split('- name: Check this shard has specs\n')[1].split('\n    - name:')[0];
     assert.match(check, /id: shard/);
     assert.match(check, /if node scripts\/ci\/shard-specs\.js shard-empty; then\n\s+echo "empty=true"/);
     assert.match(check, /else\n\s+echo "empty=false"/);
-    const run = shared.split(/\n    - name: Run Cypress [^\n]*\n/)[1].split('\n    - name:')[0];
+    const run = shared.split(/\n    - name: Run Cypress\n/)[1].split('\n    - name:')[0];
     assert.match(run, /^      if: \$\{\{ steps\.shard\.outputs\.empty != 'true' \}\}\n/);
 });
 
-test('master runs hourly on a schedule; release branches run full only', () => {
-    const quick = workflow('build-test-package.yml');
-    const push = quick.slice(quick.indexOf('  push:'), quick.indexOf('    paths:'));
+test('master runs on the schedules, not per push; only scheduled runs read the history', () => {
+    const ci = workflow('build-test-package.yml');
+    const push = ci.slice(ci.indexOf('\n  push:'), ci.indexOf('    paths:'));
     assert.doesNotMatch(push, /- master/);
     assert.match(push, /- develop/);
-    assert.doesNotMatch(push, /release\//);
-    assert.match(workflow('build-test-full.yml'), /  push:\n[^]*?- 'release\/\*\*'/);
-    const schedule = quick.slice(quick.indexOf('  schedule:'), quick.indexOf('  workflow_dispatch:'));
-    assert.match(schedule, /- cron: '\d+ \* \* \* \*'/);
-    const changes = jobOf(workflow('test-pipeline.yml'), 'changes');
+    const changes = jobOf(ci, 'changes');
     assert.match(changes, /if: \$\{\{ github\.event_name == 'schedule' \}\}/);
-    assert.match(changes, /WORKFLOW: \$\{\{ inputs\.tier == 'full' && 'build-test-full\.yml' \|\| 'build-test-package\.yml' \}\}/);
     assert.match(changes, /node scripts\/ci\/full-suite-needed\.js/);
     assert.match(changes, /SCHEDULE_RUN: \$\{\{ steps\.gate\.outputs\.run \}\}/);
 });
@@ -290,11 +264,11 @@ test('a scheduled run is full, or none when master already passed', () => {
 });
 
 test('every master-only condition still holds for scheduled runs', () => {
-    const pipeline = workflow('test-pipeline.yml');
+    const ci = workflow('build-test-package.yml');
     // The ref is refs/heads/master for a scheduled run, so ref-keyed conditions apply to it unchanged.
-    assert.match(pipeline, /if: \$\{\{ inputs\.tier == 'quick' && github\.ref == 'refs\/heads\/master' && needs\.cypress\.result == 'success'/);
+    assert.match(ci, /if: \$\{\{ needs\.changes\.outputs\.tier == 'quick' && github\.ref == 'refs\/heads\/master' && needs\.cypress\.result == 'success'/);
     // push-gated build and integration jobs run for a schedule through the class (full) instead.
-    assert.equal(pipeline.match(/github\.event_name == 'push' \|\| needs\.changes\.outputs\.(class != 'none'|run_integration == 'true')/g).length, 2);
+    assert.equal(ci.match(/github\.event_name == 'push' \|\| needs\.changes\.outputs\.(class != 'none'|run_integration == 'true')/g).length, 2);
 });
 
 test('a checkout without the Cypress specs runs the whole UI suite, never none', () => {
@@ -312,7 +286,9 @@ test('a narrowed pull request runs API and setup wizard only when the diff reach
     assert.deepEqual(pick(['src/kiosk/routes/api/device.php']), { api: true, setup: false });
     assert.deepEqual(pick(['src/admin/views/import-batches.php']), { api: false, setup: true });
     assert.deepEqual(pick(['cypress/e2e/api/private/admin/x.spec.js']), { api: true, setup: false });
-    assert.deepEqual(pick(['cypress/e2e/new-system/01-setup-wizard.spec.js']), { api: false, setup: true });
+    // No UI specs selected: API stays, so the Cypress matrix is never empty.
+    assert.deepEqual(pick(['cypress/e2e/new-system/01-setup-wizard.spec.js']), { api: true, setup: true });
+    assert.deepEqual(pick(['cypress/e2e/smoke/office-staff.smoke.spec.js']), { api: true, setup: false });
 });
 
 test('API and setup wizard run whenever the selection cannot narrow', () => {
@@ -337,10 +313,9 @@ test('a narrowed pull request sizes its UI shards from the selected specs', () =
     assert.equal(prShards(kiosk, { tier: 'pr' }).staff, 1);
 });
 
-test('the pipeline wires selection: setup switch, named in the summary', () => {
-    const pipeline = workflow('test-pipeline.yml');
-    const cypress = jobOf(pipeline, 'cypress');
-    assert.match(cypress, /setup: \$\{\{ needs\.changes\.outputs\.run_setup != 'false' \}\}/);
-    assert.match(jobOf(pipeline, 'summary'), /UNSELECTED_GROUPS: \$\{\{ needs\.changes\.outputs\.unselected_groups \}\}/);
+test('the workflow wires selection: setup switch, named in the summary', () => {
+    const ci = workflow('build-test-package.yml');
+    assert.match(jobOf(ci, 'cypress'), /setup: \$\{\{ needs\.changes\.outputs\.run_setup != 'false' \}\}/);
+    assert.match(jobOf(ci, 'test-summary'), /UNSELECTED_GROUPS: \$\{\{ needs\.changes\.outputs\.unselected_groups \}\}/);
     assert.match(jobOf(workflow('test-cypress.yml'), 'test-new-system'), /\n    if: \$\{\{ inputs\.setup \}\}\n/);
 });

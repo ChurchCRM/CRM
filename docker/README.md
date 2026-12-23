@@ -172,7 +172,7 @@ The automated test suite runs in parallel with 3 separate test scenarios (root p
 
 Uses: `docker-compose.yaml` + `docker-compose.parallel.yaml` with `--profile ci-root`, `--profile ci-subdir`, `--profile ci-new-system`
 
-See `.github/workflows/test-pipeline.yml` for the full workflow.
+See `.github/workflows/build-test-package.yml` for the full workflow.
 
 `docker:ci:*:start` reuses a local `churchcrm/crm:php8-debian` image. The matching `docker:ci:*:build` script rebuilds it. CI pulls the prebuilt image first (`scripts/ci/ci-test-image.sh`).
 

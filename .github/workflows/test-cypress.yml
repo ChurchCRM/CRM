@@ -1,13 +1,13 @@
 name: 'CI: Cypress groups'
 
-# Called by test-pipeline.yml as one job, so one concurrency lane covers every
-# Cypress group of a run. The build artifact comes from the calling run
-# (github.run_id is the caller's). The suites matrix comes from the tier plan
-# (scripts/ci/test-tiers.js).
+# The Cypress phase of build-test-package.yml, called as its one cypress job so
+# one concurrency group covers every group of a run. Each shard's steps live in
+# .github/actions/cypress-shard; this file calls no reusable workflow.
 #
-# No top-level permissions: the smoke tripwire inherits the caller's token,
-# which carries actions: write only on pull requests (pr-ci.yml). Every other
-# job sets its own.
+# Smoke opens every area for every persona in a few minutes and goes first:
+# the other groups need it, so a smoke failure stops the run before they take
+# runners, on forks too. Jobs that can be skipped keep matrix values out of
+# their names: a job skipped before its matrix expands shows the raw expression.
 
 on:
   workflow_call:
@@ -28,42 +28,27 @@ on:
 jobs:
   test-smoke-root:
     name: Smoke / root / PHP 8.4 / shard 0
+    timeout-minutes: 60
     permissions:
       contents: read
       checks: write
-    uses: ./.github/workflows/test-cypress-suite.yml
-    with:
-      php-version: '8.4'
-      deployment: root
-      test-name: smoke
-      config-file: cypress/configs/docker-smoke.config.ts
-      spec: cypress/e2e/smoke/**/*.spec.js
-      shard-total: 1
-      shard-index: '0'
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+    - uses: ./.github/actions/cypress-shard
+      with:
+        php-version: '8.4'
+        deployment: root
+        test-name: smoke
+        config-file: cypress/configs/docker-smoke.config.ts
+        spec: cypress/e2e/smoke/**/*.spec.js
+        shard-total: 1
+        shard-index: '0'
 
   suite:
     name: ${{ matrix.name }}
-    permissions:
-      contents: read
-      checks: write
-    strategy:
-      fail-fast: false
-      max-parallel: ${{ inputs.max-parallel }}
-      matrix:
-        include: ${{ fromJSON(inputs.suites) }}
-    uses: ./.github/workflows/test-cypress-suite.yml
-    with:
-      php-version: ${{ matrix.php }}
-      deployment: ${{ matrix.deployment }}
-      test-name: ${{ matrix.test }}
-      config-file: ${{ matrix.config }}
-      spec: ${{ matrix.spec }}
-      shard-total: ${{ matrix.total }}
-      shard-index: ${{ matrix.index }}
-
-  test-new-system:
-    name: Setup wizard / new system / PHP ${{ matrix.php-version }}
-    if: ${{ inputs.setup }}
+    needs: test-smoke-root
     timeout-minutes: 60
     permissions:
       contents: read
@@ -71,8 +56,31 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
+      max-parallel: ${{ inputs.max-parallel }}
       matrix:
-        php-version: ['8.4']
+        include: ${{ fromJSON(inputs.suites) }}
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+    - uses: ./.github/actions/cypress-shard
+      with:
+        php-version: ${{ matrix.php }}
+        deployment: ${{ matrix.deployment }}
+        test-name: ${{ matrix.test }}
+        config-file: ${{ matrix.config }}
+        spec: ${{ matrix.spec }}
+        shard-total: ${{ matrix.total }}
+        shard-index: ${{ matrix.index }}
+
+  test-new-system:
+    name: Setup wizard / new system / PHP 8.4
+    needs: test-smoke-root
+    if: ${{ inputs.setup }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      checks: write
+    runs-on: ubuntu-24.04
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
@@ -89,8 +97,8 @@ jobs:
 
     - name: Load Docker image
       run: |
-        docker load < temp/docker-image-${{ matrix.php-version }}.tar.gz
-        docker tag churchcrm/crm:php${{ matrix.php-version }}-test churchcrm/crm:php8-debian
+        docker load < temp/docker-image-8.4.tar.gz
+        docker tag churchcrm/crm:php8.4-test churchcrm/crm:php8-debian
 
     - name: Generate file signatures
       run: node scripts/build/generate-signatures-node.js
@@ -107,13 +115,13 @@ jobs:
         url: 'http://127.0.0.1:8081/'
         docker-compose-profile: 'ci-new-system'
 
-    - name: Run Cypress tests (setup wizard, PHP ${{ matrix.php-version }})
+    - name: Run Cypress tests (setup wizard, PHP 8.4)
       uses: ./.github/actions/run-cypress-tests
       with:
         config-file: cypress/configs/new-system.config.ts
         spec: cypress/e2e/new-system/**/*.spec.js
         test-name: setup
-        php-version: ${{ matrix.php-version }}
+        php-version: '8.4'
         deployment: new-system
         shard-total: 1
         shard-index: '0'
@@ -122,26 +130,3 @@ jobs:
     - name: Stop Docker
       if: always()
       run: npm run docker:ci:new-system:down
-
-  # Smoke opens every area for every persona in about 3 minutes. When it
-  # fails, the run is going to fail, so on a pull request this job cancels the
-  # run and frees the other Cypress jobs' runners for other PRs. Other events
-  # finish every group, so the CI watch sees each failure.
-  # A pull request from a fork gets a read-only token: the cancel is refused
-  # there and the run finishes as before.
-  smoke-tripwire:
-    name: Smoke failed, cancel the run
-    needs: test-smoke-root
-    if: ${{ failure() && github.event_name == 'pull_request' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-    - name: Cancel this run
-      continue-on-error: true
-      env:
-        GH_TOKEN: ${{ github.token }}
-        GH_REPO: ${{ github.repository }}
-        RUN_ID: ${{ github.run_id }}
-      run: |
-        echo "Smoke failed: cancelling the rest of this run. Fix the smoke failure first." >> "$GITHUB_STEP_SUMMARY"
-        gh run cancel "$RUN_ID"

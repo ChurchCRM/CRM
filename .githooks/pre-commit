@@ -2,7 +2,7 @@
 #
 # ChurchCRM pre-commit hook — runs the same lint definition CI runs:
 # `npm run lint`, the command behind the build job's "Lint and fast
-# regression tests" step in .github/workflows/test-pipeline.yml.
+# regression tests" step in .github/workflows/build-test-package.yml.
 #
 # One definition, invoked from two places: a local green is a CI lint
 # green by construction. Never replace this call with a hand-picked

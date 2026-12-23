@@ -16,7 +16,7 @@ function duration(value) {
 }
 
 function render(jobs, artifacts, runUrl, cypressFailures = null, flakyTests = []) {
-    const visible = jobs.filter(job => !['test-summary', 'full-summary'].includes(job.name) && !job.name.endsWith(' / summary'));
+    const visible = jobs.filter(job => job.name !== 'test-summary');
     const lines = [
         '## Test overview', '',
         'Open a job for failed tests and logs. JUnit artifacts contain test results; debug artifacts contain screenshots and Docker/PHP logs.', '',

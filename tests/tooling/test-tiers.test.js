@@ -92,29 +92,18 @@ test('pull requests share two Cypress lanes, master quick runs have their own, a
     assert.equal(cypressGroup('full', { ref: 'refs/heads/master', runId: '99' }), 'full-cypress-99');
 });
 
-test('each trigger workflow calls the pipeline with its tier', () => {
-    for (const [file, tier] of [['pr-ci.yml', 'pr'], ['build-test-package.yml', 'quick'], ['build-test-full.yml', 'full']]) {
-        const pipeline = job(read(file), 'pipeline');
-        assert.match(pipeline, /uses: \.\/\.github\/workflows\/test-pipeline\.yml\n\s+with:\n\s+tier: (\w+)/, file);
-        assert.equal(pipeline.match(/tier: (\w+)/)[1], tier, file);
-    }
-    const pr = read('pr-ci.yml');
-    assert.match(pr, /\n  pull_request:\n/);
-    assert.doesNotMatch(read('build-test-package.yml'), /\n  pull_request:\n/);
-});
-
-test('the pipeline runs the tier plan as data: one Cypress matrix and one full-only job', () => {
-    const pipeline = read('test-pipeline.yml');
-    assert.match(job(pipeline, 'changes'), /TIER: \$\{\{ inputs\.tier \}\}/);
-    const cypress = job(pipeline, 'cypress');
+test('the workflow runs the tier plan as data: one Cypress matrix and one full-only job', () => {
+    const entry = read('build-test-package.yml');
+    const cypress = job(entry, 'cypress');
     assert.match(cypress, /uses: \.\/\.github\/workflows\/test-cypress\.yml/);
     assert.match(cypress, /suites: \$\{\{ needs\.changes\.outputs\.suites \}\}/);
+    assert.match(cypress, /max-parallel: \$\{\{ fromJSON\(needs\.changes\.outputs\.max_parallel\) \}\}/);
     assert.match(cypress, /group: \$\{\{ needs\.changes\.outputs\.cypress_group \}\}/);
-    const fullOnly = job(pipeline, 'full-only');
+    const fullOnly = job(entry, 'full-only');
     assert.match(fullOnly, /if: \$\{\{ needs\.changes\.outputs\.run_full_only == 'true' \}\}/);
     assert.match(fullOnly, /uses: \.\/\.github\/workflows\/test-full-only\.yml/);
-    assert.match(job(pipeline, 'build'), /IMAGES: \$\{\{ needs\.changes\.outputs\.images \}\}/);
-    assert.match(job(pipeline, 'summary'), /REQUIRED_GROUPS: \$\{\{ needs\.changes\.outputs\.required_groups \}\}/);
+    assert.match(job(entry, 'build'), /IMAGES: \$\{\{ needs\.changes\.outputs\.images \}\}/);
+    assert.match(job(entry, 'test-summary'), /REQUIRED_GROUPS: \$\{\{ needs\.changes\.outputs\.required_groups \}\}/);
 
     const groups = read('test-cypress.yml');
     const suite = job(groups, 'suite');

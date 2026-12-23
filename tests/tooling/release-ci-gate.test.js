@@ -9,15 +9,15 @@ const repo = 'ChurchCRM/CRM';
 const full = [...REQUIRED_JOBS, ...REQUIRED_PREFIXES.map(prefix => `${prefix} job`)]
     .map(name => ({ name, conclusion: 'success' }));
 const artifact = { name: 'ChurchCRM-7.9.2', expired: false };
-const run = (id, overrides = {}) => ({ id, head_sha: sha, status: 'completed', conclusion: 'success', event: 'schedule', ...overrides });
+const run = (id, overrides = {}) => ({ id, head_sha: sha, status: 'completed', conclusion: 'success', event: 'schedule', display_title: 'CI (full) · master', ...overrides });
 
-function fixture({ fullRuns = [run(2)], quickRuns = [run(1)], jobs = { 2: full }, artifacts = { 2: [artifact] } } = {}) {
+function fixture({ runs = [run(2)], jobs = { 2: full }, artifacts = { 2: [artifact] } } = {}) {
     const asked = [];
     const getPages = (endpoint, key) => {
         if (key === 'workflow_runs') {
             asked.push(endpoint);
             assert.match(endpoint, new RegExp('head_sha=' + sha));
-            return endpoint.includes('build-test-full.yml') ? fullRuns : quickRuns;
+            return runs;
         }
         const id = endpoint.match(/runs\/(\d+)\//)[1];
         return (key === 'jobs' ? jobs[id] : artifacts[id]) ?? [];
@@ -29,15 +29,15 @@ function fixture({ fullRuns = [run(2)], quickRuns = [run(1)], jobs = { 2: full }
 test('one green full run with its ZIP on the exact SHA is the whole gate', () => {
     const getPages = fixture();
     assert.deepEqual(releaseGate(repo, sha, getPages), { commit: sha, full: { id: 2, artifact: artifact.name } });
-    assert.deepEqual(getPages.asked.map(endpoint => endpoint.split('/runs?')[0]), [`repos/${repo}/actions/workflows/build-test-full.yml`]);
+    assert.deepEqual(getPages.asked.map(endpoint => endpoint.split('/runs?')[0]), [`repos/${repo}/actions/workflows/build-test-package.yml`]);
     assert.throws(() => releaseGate(repo, 'main', fixture()), /40-character/);
 });
 
-test('a green quick run never stands in for the full run', () => {
-    const jobs = { 1: full, 2: full };
-    const artifacts = { 1: [artifact] };
-    assert.throws(() => releaseGate(repo, sha, fixture({ fullRuns: [], jobs, artifacts })), /build-test-full/);
-    assert.throws(() => releaseGate(repo, sha, fixture({ jobs, artifacts })), /valid release artifact/);
+test('only a full-tier run counts, even with every job and the ZIP', () => {
+    for (const display_title of ['CI (quick) · master', 'CI (pr) · fix/x', 'CI: build, test and package (full suite)']) {
+        assert.throws(() => releaseGate(repo, sha, fixture({ runs: [run(2, { display_title })] })), /full-tier/, display_title);
+    }
+    assert.throws(() => releaseGate(repo, sha, fixture({ runs: [] })), /full-tier build-test-package\.yml/);
 });
 
 test('ignores wrong SHA, pull request, failed and pending runs', () => {
@@ -49,24 +49,32 @@ test('ignores wrong SHA, pull request, failed and pending runs', () => {
         ...Array.from({ length: 25 }, (_, i) => run(100 + i)),
         run(2),
     ];
-    assert.equal(releaseGate(repo, sha, fixture({ fullRuns })).full.id, 2);
+    assert.equal(releaseGate(repo, sha, fixture({ runs: fullRuns })).full.id, 2);
 });
 
 test('rejects a full run that skipped a required group, such as a scheduled run master had already passed', () => {
-    const skippedBuild = full.map(job => job.name === 'pipeline / build' ? { ...job, conclusion: 'skipped' } : job);
-    assert.throws(() => releaseGate(repo, sha, fixture({ jobs: { 2: skippedBuild } })), /build-test-full/);
-    for (const prefix of ['pipeline / cypress / Staff UI / subdir / PHP 8.5', 'pipeline / full-only / MariaDB tier journey', 'pipeline / cypress / Setup wizard']) {
+    const skippedBuild = full.map(job => job.name === 'build' ? { ...job, conclusion: 'skipped' } : job);
+    assert.throws(() => releaseGate(repo, sha, fixture({ jobs: { 2: skippedBuild } })), /full-tier/);
+    for (const prefix of ['cypress / Staff UI / subdir / PHP 8.5', 'full-only / MariaDB tier journey', 'cypress / Setup wizard', 'test-summary']) {
         const missing = full.filter(job => !job.name.startsWith(prefix));
-        assert.throws(() => releaseGate(repo, sha, fixture({ jobs: { 2: missing } })), /build-test-full/, prefix);
+        assert.throws(() => releaseGate(repo, sha, fixture({ jobs: { 2: missing } })), /full-tier/, prefix);
     }
-    assert.throws(() => releaseGate(repo, sha, fixture({ jobs: { 2: [{ name: 'full-summary', conclusion: 'success' }] } })), /build-test-full/);
 });
 
-test('accepts a run whose PR-only smoke tripwire skipped, and requires the quick suite inside the full tier', () => {
-    const jobs = [...full, { name: 'pipeline / cypress / Smoke failed, cancel the run', conclusion: 'skipped' }];
-    assert.equal(releaseGate(repo, sha, fixture({ jobs: { 2: jobs } })).full.id, 2);
-    for (const quickGroup of ['Smoke / root / PHP 8.4', 'API / root / PHP 8.4', 'Admin UI / root / PHP 8.4', 'Staff UI / root / PHP 8.4']) {
-        assert.ok(REQUIRED_PREFIXES.some(prefix => prefix.startsWith(`pipeline / cypress / ${quickGroup}`)), quickGroup);
+test('job names are one nesting level deep, as GitHub shows a called workflow\'s jobs', () => {
+    // "caller job / job": the entry's cypress and full-only jobs call one workflow each.
+    const names = [...REQUIRED_JOBS, ...REQUIRED_PREFIXES];
+    assert.ok(names.every(name => !name.startsWith('pipeline /') && name.split(' / ').length <= 6), names.join('\n'));
+    for (const quickGroup of ['Smoke / root / PHP 8.4 / shard 0', 'API / root / PHP 8.4 / shard 0', 'Admin UI / root / PHP 8.4 / shard 1', 'Staff UI / root / PHP 8.4 / shard 3']) {
+        assert.ok(REQUIRED_JOBS.includes(`cypress / ${quickGroup}`), quickGroup);
+    }
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-cypress.yml'), 'utf8');
+    assert.match(workflow, /\n    name: Smoke \/ root \/ PHP 8\.4 \/ shard 0\n/);
+    assert.match(workflow, /\n    name: Setup wizard \/ new system \/ PHP 8\.4\n/);
+    assert.match(workflow, /\n    name: \$\{\{ matrix\.name \}\}\n/);
+    const entry = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    for (const id of ['cypress', 'full-only', 'build', 'test-summary']) {
+        assert.doesNotMatch(entry.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0], /^    name:/m, id);
     }
 });
 

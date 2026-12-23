@@ -1,8 +1,7 @@
 name: 'CI: full-tier jobs'
 
-# The jobs only the full tier runs, called by test-pipeline.yml after its build
-# when the tier is full. The PHP 8.5 Cypress suites at the root and under
-# /churchcrm run in test-cypress.yml from the tier plan.
+# The jobs only the full tier runs, called by build-test-package.yml after its
+# build. It calls no reusable workflow: nesting stays one level deep.
 #
 # Two lanes, one job at a time each, so the full tier adds 2 jobs beside its
 # Cypress matrix:

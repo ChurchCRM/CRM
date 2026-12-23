@@ -151,7 +151,7 @@ function update(logs, repo = root) {
     return { updated: Object.keys(samples).length, total: durations.length };
 }
 
-// Job names read "pipeline / cypress / Staff UI / root / PHP 8.4 / shard 0 / Cypress".
+// Job names read "cypress / Staff UI / root / PHP 8.4 / shard 0".
 const JOB_AREAS = [
     ['/ API /', 'api'],
     ['/ Admin UI /', 'ui-admin'],

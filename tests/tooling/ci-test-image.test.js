@@ -128,7 +128,7 @@ test('a CI image build pulls the PHP base image without the runner Docker Hub lo
 });
 
 test('CI jobs pull the hashed image and build on a miss', () => {
-    const pipeline = read('.github/workflows/test-pipeline.yml');
+    const pipeline = read('.github/workflows/build-test-package.yml');
     const locale = read('.github/workflows/locale-generate-terms.yml');
     const capture = read('.github/actions/marketing-capture/action.yml');
     for (const text of [pipeline, locale, capture]) {

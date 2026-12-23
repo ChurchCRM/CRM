@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * The changes job of test-pipeline.yml runs this. It lists the files the run
+ * The changes job of build-test-package.yml runs this. It lists the files the run
  * changes and classifies them so the expensive groups only run when the change
  * can affect them, then writes the tier plan (test-tiers.js) as job outputs:
  *
@@ -69,12 +69,8 @@ const NO_APP = [
 // cannot change what CI runs or what the app does.
 const OTHER_WORKFLOW = '.github/workflows/**';
 const TEST_WORKFLOWS = [
-    '.github/workflows/pr-ci.yml',
     '.github/workflows/build-test-package.yml',
-    '.github/workflows/build-test-full.yml',
-    '.github/workflows/test-pipeline.yml',
     '.github/workflows/test-cypress.yml',
-    '.github/workflows/test-cypress-suite.yml',
     '.github/workflows/test-full-only.yml',
 ];
 
@@ -293,7 +289,8 @@ function selectUiSpecs(files, { event = 'pull_request', map = loadAreaMap(), roo
 function selectServiceGroups(files, { tier, uiScope, map = loadAreaMap() }) {
     if (tier !== 'pr' || uiScope === 'all' || !files || !files.length) return { api: true, setup: true };
     const touches = (globs) => files.some((file) => matchesAny(file, globs ?? ['**']));
-    return { api: touches(map.apiPaths), setup: touches(map.setupPaths) };
+    // With no UI specs the API group is the matrix's only cell, and an empty matrix fails the run.
+    return { api: uiScope === 'none' || touches(map.apiPaths), setup: touches(map.setupPaths) };
 }
 
 function loadDurations(file = path.join(ROOT, 'cypress', 'split-timings.json')) {

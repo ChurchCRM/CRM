@@ -1,25 +1,41 @@
-name: 'CI: build, test and package (quick)'
+name: 'CI: build, test and package'
 
-# The quick tier of test-pipeline.yml: the whole quick suite at the root
-# (scripts/ci/test-tiers.js). Pull requests run the pr tier in pr-ci.yml.
-#
-# Master keeps its running build and only the newest pending one. Master runs
-# hourly on a schedule instead of per merge. Other branch pushes cancel their
-# older run; dispatches never wait.
+# One workflow, three tiers (pr, quick, full; ADR 0026). The changes job picks
+# the tier (scripts/ci/test-tiers.js tierFor) and plans the run; every later
+# job reads needs.changes.outputs. run-name and concurrency repeat tierFor as an
+# expression: tests/tooling/ci-workflow.test.js holds them equal.
+run-name: >-
+  CI (${{ github.event_name == 'pull_request' && 'pr' || github.event_name == 'workflow_dispatch' && inputs.tier || (github.event_name == 'release' || github.event.schedule == '17 3,12,17,22 * * *' || startsWith(github.ref, 'refs/heads/release/')) && 'full' || 'quick' }}) · ${{ github.head_ref || github.ref_name }}
+
+# A pull request has one group: a new head cancels the older run. A dispatch of
+# the quick tier never waits. Master and release runs finish; GitHub keeps the
+# newest one waiting behind them. Other branches cancel their older run.
 concurrency:
-  group: quick-ci-${{ github.event_name == 'workflow_dispatch' && format('dispatch-{0}', github.run_id) || github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+  group: >-
+    ci-${{ github.event_name == 'pull_request' && 'pr' || github.event_name == 'workflow_dispatch' && inputs.tier || (github.event_name == 'release' || github.event.schedule == '17 3,12,17,22 * * *' || startsWith(github.ref, 'refs/heads/release/')) && 'full' || 'quick' }}-${{ github.event.pull_request.number || github.event_name == 'workflow_dispatch' && inputs.tier == 'quick' && github.run_id || format('{0}-{1}', github.event_name, github.ref) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' && github.event_name != 'release' }}
 
 permissions:
   contents: read
 
 on:
+  pull_request:
+    # ready_for_review starts the Cypress groups a draft run skipped. No path
+    # filter: every pull request reports test-summary, the required check.
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - master
+      - develop
+      - 'hotfix/**'
+  merge_group:
   push:
+    # Master runs on the schedules, not per merge. A release/** push is the full tier.
     branches:
       - develop
       - 'hotfix/**'
+      - 'release/**'
+    # Files CI neither tests nor ships. scripts/ci/full-suite-needed.js reads this list.
     paths:
-      # Translations are not skipped here: the build packages them.
       - '**'
       - '!**/*.md'
       - '!.github/PULL_REQUEST_TEMPLATE.md'
@@ -48,47 +64,427 @@ on:
       - '!.github/ISSUE_TEMPLATE/**'
       - '!.github/issue-comments/**'
       - '!.github/workflows/**'
-      # Re-include the test workflows.
-      - '.github/workflows/pr-ci.yml'
       - '.github/workflows/build-test-package.yml'
-      - '.github/workflows/build-test-full.yml'
-      - '.github/workflows/test-pipeline.yml'
       - '.github/workflows/test-cypress.yml'
-      - '.github/workflows/test-cypress-suite.yml'
       - '.github/workflows/test-full-only.yml'
-  merge_group:
-    # The merge queue runs the whole quick suite: UI area selection is the pr tier's.
+  release:
+    types: [published]
   schedule:
-    # Master is tested hourly, not per merge: a merge burst would otherwise
-    # flood the shared runners. The changes job ends the run green when master
-    # already passed.
+    # Quick, hourly: a merge burst would otherwise flood the shared runners.
     - cron: '7 * * * *'
+    # Full, outside the merge peaks (7-noon and 1-3 PM Pacific).
+    - cron: '17 3,12,17,22 * * *'
+      timezone: 'America/Los_Angeles'
   workflow_dispatch:
-    # A manual dispatch always runs the whole quick suite.
+    inputs:
+      tier:
+        description: Tier to run
+        type: choice
+        options: [quick, full]
+        default: quick
 
 jobs:
-  pipeline:
+  changes:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      tier: ${{ steps.tier.outputs.tier }}
+      class: ${{ steps.classify.outputs.class }}
+      run_cypress: ${{ steps.classify.outputs.run_cypress }}
+      run_integration: ${{ steps.classify.outputs.run_integration }}
+      run_semgrep: ${{ steps.classify.outputs.run_semgrep }}
+      run_full_only: ${{ steps.classify.outputs.run_full_only }}
+      skip_groups: ${{ steps.classify.outputs.skip_groups }}
+      required_groups: ${{ steps.classify.outputs.required_groups }}
+      cypress_group: ${{ steps.classify.outputs.cypress_group }}
+      images: ${{ steps.classify.outputs.images }}
+      max_parallel: ${{ steps.classify.outputs.max_parallel }}
+      suites: ${{ steps.classify.outputs.suites }}
+      run_setup: ${{ steps.classify.outputs.run_setup }}
+      unselected_groups: ${{ steps.classify.outputs.unselected_groups }}
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+      # The schedule gate reads this file's push paths; area selection lists
+      # the Cypress specs and reads their timings.
+      with:
+        sparse-checkout: |
+          scripts/ci
+          .github/workflows
+          cypress/e2e
+
+    - name: Pick the tier
+      id: tier
+      env:
+        EVENT: ${{ github.event_name }}
+        SCHEDULE: ${{ github.event.schedule }}
+        REF: ${{ github.ref }}
+        INPUT_TIER: ${{ inputs.tier }}
+      run: node scripts/ci/test-tiers.js
+
+    - name: Skip a scheduled run when this tier already passed
+      id: gate
+      if: ${{ github.event_name == 'schedule' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        EVENT: ${{ github.event_name }}
+        SHA: ${{ github.sha }}
+        BRANCH: ${{ github.ref_name }}
+        REPO: ${{ github.repository }}
+        TIER: ${{ steps.tier.outputs.tier }}
+      run: node scripts/ci/full-suite-needed.js
+
+    - name: Plan the run
+      id: classify
+      env:
+        TIER: ${{ steps.tier.outputs.tier }}
+        SCHEDULE_RUN: ${{ steps.gate.outputs.run }}
+        SCHEDULE_REASON: ${{ steps.gate.outputs.reason }}
+        GH_TOKEN: ${{ github.token }}
+        EVENT: ${{ github.event_name }}
+        REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        BEFORE: ${{ github.event.before }}
+        AFTER: ${{ github.sha }}
+      run: node scripts/ci/quick-changes.js
+
+  build:
+    # Pushes always build: the release ZIP comes from this job.
+    needs: changes
+    if: ${{ github.event_name == 'push' || needs.changes.outputs.class != 'none' }}
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: read
+    runs-on: ubuntu-24.04
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+
+    # A service container is pulled before any step, and that pull sends the
+    # hosted runner's Docker Hub login. Start the database here instead.
+    - name: Start MariaDB
+      run: node scripts/ci/start-service-database.js --image mariadb:10.11 # supported floor
+
+    - uses: ./.github/actions/checkout-node-npm
+
+    - name: Declare variables
+      id: vars
+      shell: bash
+      run: |
+        branch_name="${GITHUB_REF#refs/heads/}"
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          branch_name="pr-${{ github.event.number }}"
+        fi
+        safe_branch=$(echo "$branch_name" | sed 's/[\/\\<>:"|?*]/-/g')
+        echo "branch=$branch_name" >> $GITHUB_OUTPUT
+        echo "safe_branch=$safe_branch" >> $GITHUB_OUTPUT
+
+    - name: Get package version
+      id: package-version
+      run: echo "current-version=$(node -p 'require("./package.json").version')" >> $GITHUB_OUTPUT
+
+    - uses: ./.github/actions/composer-install
+
+    - name: Install PHP test tooling
+      run: npm run test:php:install
+
+    - name: Lint and fast regression tests
+      run: npm run lint
+
+    # Needs a database, so it is not part of `npm run lint`. php-integration
+    # runs the same suite on MySQL 8.4 and MariaDB 11.8.
+    - name: Database and HTTP regressions
+      env:
+        PHP_TEST_DISPOSABLE_DB: '1'
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
+        UPGRADE_TEST_USER: root
+        UPGRADE_TEST_PASSWORD: php-test-password
+      run: npm run test:php:integration -- --junit
+
+    - name: Upload PHP test results
+      if: always()
+      uses: ./.github/actions/upload-artifact
+      with:
+        name: php-tests-mariadb-${{ github.run_id }}
+        path: temp/php-tests/*.xml
+        if-no-files-found: ignore
+
+    - name: Stop MariaDB
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
+
+    - name: Build app
+      run: npm run package
+
+    - name: Validate PHP syntax
+      run: npm run build:php:validate -- --all
+
+    # `ensure` pulls the prebuilt image from GHCR and only compiles it on a
+    # miss (e.g. a Dockerfile change not yet published).
+    - name: Pull or build CI test images
+      env:
+        GHCR_USER: ${{ github.actor }}
+        GHCR_TOKEN: ${{ github.token }}
+        IMAGES: ${{ needs.changes.outputs.images }}
+      run: |
+        mkdir -p temp
+        for version in $IMAGES; do
+          bash scripts/ci/ci-test-image.sh ensure "$version"
+          docker save "churchcrm/crm:php${version}-test" | gzip > "temp/docker-image-${version}.tar.gz"
+          echo "Saved: $(du -h "temp/docker-image-${version}.tar.gz" | cut -f1)"
+        done
+
+    # Every shard reads this one copy from the build artifact, so the shards
+    # agree on the split even when master saves newer timings mid-run. The key
+    # carries the committed file's hash: committing a corrected file starts a
+    # new cache line from it.
+    - name: Restore shard timings
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-${{ github.run_id }}
+        restore-keys: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-
+
+    - name: Ship shard timings with the build
+      run: cp cypress/split-timings.json temp/split-timings.json
+
+    - name: Upload build artifact
+      uses: ./.github/actions/upload-artifact
+      with:
+        name: build-${{ github.run_id }}
+        path: |
+          src/
+          temp/
+          !src/logs
+        retention-days: 1
+
+    # release-publish.yml downloads this zip from the green full run on the release commit.
+    - name: Upload release artifact
+      uses: ./.github/actions/upload-artifact
+      with:
+        name: >-
+          ${{ github.ref == 'refs/heads/master' &&
+              format('ChurchCRM-{0}', steps.package-version.outputs.current-version) ||
+              (github.event_name == 'pull_request' &&
+               format('ChurchCRM-{0}-PR{1}', steps.package-version.outputs.current-version, github.event.number) ||
+               format('ChurchCRM-{0}-{1}', steps.package-version.outputs.current-version, steps.vars.outputs.safe_branch)) }}
+        path: temp/ChurchCRM-*.zip
+        retention-days: 90
+        if-no-files-found: error
+
+    - name: Build summary
+      run: |
+        {
+          echo "## Build Summary"
+          echo ""
+          echo "**Version:** ${{ steps.package-version.outputs.current-version }}"
+          echo "**Branch:** ${{ steps.vars.outputs.branch }}"
+          echo "**Commit:** ${{ github.sha }}"
+          for file in temp/ChurchCRM-*.zip; do
+            [ -f "$file" ] && echo "- \`$(basename "$file")\` ($(du -h "$file" | cut -f1))"
+          done
+        } >> "$GITHUB_STEP_SUMMARY"
+
+  # The build job runs the fleet's most-used database, MariaDB 10.11. This job
+  # adds MySQL 8.4 (the supported floor) and MariaDB 11.8: 11.6.2 and later turn
+  # on innodb_snapshot_isolation, so a locking read of a row changed since the
+  # snapshot raises error 1020 (#14109), a failure 10.11 and MySQL cannot show.
+  php-integration:
+    name: PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)
+    needs: changes
+    if: ${{ github.event_name == 'push' || needs.changes.outputs.run_integration == 'true' }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+      PHP_TEST_DISPOSABLE_DB: '1'
+      UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
+      UPGRADE_TEST_USER: root
+      UPGRADE_TEST_PASSWORD: php-test-password
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+
+    - name: Start MySQL
+      run: node scripts/ci/start-service-database.js --image mysql:8.4 # supported floor
+
+    - uses: ./.github/actions/checkout-node-npm
+
+    - uses: ./.github/actions/composer-install
+
+    - name: Install PHP test tooling
+      run: npm run test:php:install
+
+    - name: Database and HTTP regressions (MySQL 8.4)
+      run: npm run test:php:integration -- --junit && mv temp/php-tests/integration.xml temp/php-tests/integration-mysql-8.4.xml
+
+    # Starting a database replaces the running one. MariaDB still runs when
+    # MySQL failed, so one run reports both engines.
+    - name: Start MariaDB 11.8
+      if: ${{ !cancelled() }}
+      run: node scripts/ci/start-service-database.js --image mariadb:11.8
+
+    - name: Database and HTTP regressions (MariaDB 11.8)
+      if: ${{ !cancelled() }}
+      run: npm run test:php:integration -- --junit && mv temp/php-tests/integration.xml temp/php-tests/integration-mariadb-11.8.xml
+
+    - name: Stop database
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
+
+    - name: Upload PHP test results
+      if: always()
+      uses: ./.github/actions/upload-artifact
+      with:
+        name: php-tests-integration-${{ github.run_id }}
+        path: temp/php-tests/*.xml
+        if-no-files-found: ignore
+
+  # One job, so one concurrency group holds every Cypress group of a run: two
+  # lanes for whole-suite runs off master, master's own lane, a per-PR group
+  # for a narrowed pull request, and a per-run group for full (test-tiers.js
+  # cypressGroup). A job-level group on a matrix job would hold each cell
+  # instead. Drafts skip it; ready_for_review starts a fresh run.
+  cypress:
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    concurrency:
+      group: ${{ needs.changes.outputs.cypress_group }}
+      cancel-in-progress: false
+      queue: max
     permissions:
       contents: read
       checks: write
-      actions: read
-      pull-requests: read
-      packages: read
-      security-events: write
-    uses: ./.github/workflows/test-pipeline.yml
+    uses: ./.github/workflows/test-cypress.yml
     with:
-      tier: quick
+      suites: ${{ needs.changes.outputs.suites }}
+      max-parallel: ${{ fromJSON(needs.changes.outputs.max_parallel) }}
+      setup: ${{ needs.changes.outputs.run_setup != 'false' }}
 
-  # The merge queue requires test-summary, so the quick tier reports it too.
+  full-only:
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_full_only == 'true' }}
+    permissions:
+      contents: read
+      checks: write
+    uses: ./.github/workflows/test-full-only.yml
+
+  semgrep:
+    name: 'Semgrep (PHP/JS/Config)'
+    needs: changes
+    if: ${{ needs.changes.outputs.run_semgrep == 'true' }}
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: $/.github/actions/checkout-with-retry
+      - name: Install Semgrep
+        run: pip install semgrep
+      - name: Test local PHP XSS rule
+        run: semgrep --test .semgrep/
+      - name: Run Semgrep
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/owasp-top-ten \
+            --config p/php \
+            --config .semgrep/echoed-request.yml \
+            --config .semgrep/twig-templates.yml \
+            --exclude-rule php.lang.security.injection.echoed-request.echoed-request \
+            --exclude-rule generic.html-templates.security.var-in-href.var-in-href \
+            --exclude-rule generic.html-templates.security.var-in-script-tag.var-in-script-tag \
+            --exclude-rule dockerfile.security.last-user-is-root.last-user-is-root \
+            --exclude .semgrep/echoed-request.php \
+            --sarif \
+            --output semgrep.sarif \
+            --error
+        continue-on-error: true
+      - name: Upload Semgrep results to GitHub Security tab
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+          wait-for-processing: true
+
+  # The required check: the ruleset names it exactly, so it is a job of this
+  # file with no name. Not always(): a superseded run ends without taking
+  # another slot. A draft's skipped Cypress groups are excused (DRAFT_PR).
   test-summary:
-    needs: pipeline
+    needs: [build, changes, php-integration, cypress, full-only]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     steps:
-    - name: Require every required group to pass
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+      with:
+        sparse-checkout: |
+          scripts/ci
+          .github/actions
+          cypress/e2e
+
+    - name: Test overview
+      uses: ./.github/actions/test-run-summary
+
+    - name: Cypress shard durations
+      if: always()
+      continue-on-error: true
       env:
-        VERDICT: ${{ needs.pipeline.outputs.verdict }}
-      run: |
-        echo "pipeline / summary lists each group and its result."
-        test "$VERDICT" = passed
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ github.run_id }}
+      run: node scripts/ci/split-timings.js shard-report "$RUN_ID"
+
+    # Master quick runs record their spec durations so later runs shard by
+    # current timings. The full tier's PHP 8.5 shards would skew the root
+    # timings, and pull requests never change how master splits. Timings never
+    # gate a build.
+    - name: Restore shard timings
+      id: timings
+      if: ${{ needs.changes.outputs.tier == 'quick' && github.ref == 'refs/heads/master' && needs.cypress.result == 'success' }}
+      continue-on-error: true
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-${{ github.run_id }}
+        restore-keys: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-
+
+    - name: Update from this run's Cypress logs
+      if: ${{ needs.changes.outputs.tier == 'quick' && github.ref == 'refs/heads/master' && needs.cypress.result == 'success' && steps.timings.outcome == 'success' }}
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ github.run_id }}
+      run: node scripts/ci/split-timings.js update-run "$RUN_ID"
+
+    - name: Save shard timings
+      if: ${{ needs.changes.outputs.tier == 'quick' && github.ref == 'refs/heads/master' && needs.cypress.result == 'success' && steps.timings.outcome == 'success' }}
+      continue-on-error: true
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: ${{ steps.timings.outputs.cache-primary-key }}
+
+    - name: Check required test groups
+      if: always()
+      env:
+        NEEDS_JSON: ${{ toJSON(needs) }}
+        SKIP_GROUPS: ${{ needs.changes.outputs.skip_groups }}
+        UNSELECTED_GROUPS: ${{ needs.changes.outputs.unselected_groups }}
+        REQUIRED_GROUPS: ${{ needs.changes.outputs.required_groups }}
+        DRAFT_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
+        EVENT_NAME: ${{ github.event_name }}
+      run: node scripts/ci/test-run-summary.js check

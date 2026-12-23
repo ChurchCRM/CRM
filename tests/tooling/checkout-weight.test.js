@@ -44,8 +44,8 @@ const sparse = [
     ['release-bookkeeping.yml', 'manage-milestones', ['scripts/release']],
     ['release-bookkeeping.yml', 'docs-release', ['scripts/release']],
     ['release-publish.yml', 'notify_docs', ['scripts/release']],
-    ['test-pipeline.yml', 'changes', ['.github/workflows', 'cypress/e2e', 'scripts/ci']],
-    ['test-pipeline.yml', 'summary', ['.github/actions', 'cypress/e2e', 'scripts/ci']],
+    ['build-test-package.yml', 'changes', ['.github/workflows', 'cypress/e2e', 'scripts/ci']],
+    ['build-test-package.yml', 'test-summary', ['.github/actions', 'cypress/e2e', 'scripts/ci']],
 ];
 
 for (const [file, name, paths] of sparse) {

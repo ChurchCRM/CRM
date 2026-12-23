@@ -27,7 +27,7 @@ for (const [name, version] of Object.entries(versions)) {
 const targets = {
     // The upgrade lanes in test-full-only.yml pin db_image per tier on purpose:
     // none of them tracks the supported floor, so that file is not a target.
-    '.github/workflows/test-pipeline.yml': [
+    '.github/workflows/build-test-package.yml': [
         [/(start-service-database\.js --image mysql:)([\d.]+)( # supported floor)/g, 'mysql'],
         [/(start-service-database\.js --image mariadb:)([\d.]+)( # supported floor)/g, 'mariadb'],
     ],

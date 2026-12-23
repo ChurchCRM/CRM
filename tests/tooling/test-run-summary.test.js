@@ -89,17 +89,17 @@ test('draft PRs pass with the Cypress groups skipped, and only then', () => {
     assert.equal(check(noIntegration, [], true).ok, false);
 });
 
-test('draft PRs run every pipeline job except the Cypress groups', () => {
-    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-pipeline.yml'), 'utf8');
+test('draft PRs run every CI job except the Cypress groups', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     const jobIf = id => job(id).split('\n').find(line => line.trim().startsWith('if:')) ?? '';
-    for (const id of ['changes', 'build', 'php-integration', 'semgrep', 'summary']) {
+    for (const id of ['changes', 'build', 'php-integration', 'semgrep', 'test-summary']) {
         assert.doesNotMatch(jobIf(id), /pull_request\.draft/, id);
     }
     for (const id of ['cypress']) {
         assert.match(jobIf(id), /!github\.event\.pull_request\.draft/, id);
     }
-    assert.match(job('summary'), /DRAFT_PR: \$\{\{ github\.event_name == 'pull_request' && github\.event\.pull_request\.draft \}\}/);
+    assert.match(job('test-summary'), /DRAFT_PR: \$\{\{ github\.event_name == 'pull_request' && github\.event\.pull_request\.draft \}\}/);
 });
 
 test('report links failures, distinguishes skipped jobs, and ranks completed steps', () => {
@@ -113,7 +113,6 @@ test('report links failures, distinguishes skipped jobs, and ranks completed ste
         ] },
         { name: 'Staff UI', html_url: 'https://example.test/jobs/3', conclusion: 'skipped', steps: [] },
         { name: 'test-summary', conclusion: null, status: 'in_progress', steps: [] },
-        { name: 'pipeline / summary', conclusion: null, status: 'in_progress', steps: [] },
     ], [
         { name: 'cypress-junit-api', id: 42, size_in_bytes: 1048576, expired: false, expires_at: '2026-11-14T00:00:00Z' },
         { name: 'cypress-artifacts-old', id: 43, size_in_bytes: 0, expired: true },
@@ -124,7 +123,7 @@ test('report links failures, distinguishes skipped jobs, and ranks completed ste
     assert.match(report, /\[API \/ root \/ shard 0\]\(https:\/\/example.test\/jobs\/1\) \| failure \| 4m 5s/);
     assert.match(report, /Cypress &#124; &lt;failed&gt; assertion/);
     assert.match(report, /Staff UI.*skipped \| —/);
-    assert.doesNotMatch(report, /test-summary|\/ summary|build-123/);
+    assert.doesNotMatch(report, /test-summary|build-123/);
     assert.match(report, /\[cypress-junit-api\]\(https:\/\/example.test\/runs\/123\/artifacts\/42\) \| 1.0 MiB/);
     assert.match(report, /cypress-artifacts-old \| 0.0 MiB \| Expired/);
     assert.doesNotMatch(report, /artifacts\/43/);
@@ -207,7 +206,7 @@ test('the shared Cypress action gates on the test command and generates reports 
 });
 
 test('the Cypress phase holds one lane, runs every shard cell, and the summary requires every group', () => {
-    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-pipeline.yml'), 'utf8');
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const groupsWorkflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-cypress.yml'), 'utf8');
     const job = (text, id) => text.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     const cypress = job(workflow, 'cypress');
@@ -215,18 +214,17 @@ test('the Cypress phase holds one lane, runs every shard cell, and the summary r
     assert.match(cypress, /uses: .\/.github\/workflows\/test-cypress.yml/);
     assert.match(cypress, /cancel-in-progress: false\n\s+queue: max/);
     const suite = job(groupsWorkflow, 'suite');
-    assert.doesNotMatch(suite, /needs:/);
     assert.match(suite, /fail-fast: false/);
-    assert.match(suite, /uses: .\/.github\/workflows\/test-cypress-suite.yml/);
+    assert.match(suite, /uses: .\/.github\/actions\/cypress-shard/);
     for (const [input, field] of [['php-version', 'php'], ['deployment', 'deployment'], ['test-name', 'test'], ['config-file', 'config'], ['spec', 'spec'], ['shard-total', 'total'], ['shard-index', 'index']]) {
         assert.ok(suite.includes(`${input}: \${{ matrix.${field} }}`), input);
     }
     assert.match(groupsWorkflow, /\n  test-new-system:\n/);
-    const summary = job(workflow, 'summary');
+    const summary = job(workflow, 'test-summary');
     assert.match(summary, /needs: \[build, changes, php-integration, cypress, full-only\]/);
     assert.match(summary, /if: \$\{\{ !cancelled\(\)[\s\S]*NEEDS_JSON: \$\{\{ toJSON\(needs\) }}/);
-    const shared = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-cypress-suite.yml'), 'utf8');
-    assert.match(shared, /- name: Stop Docker\n      if: always\(\)\n      run: npm run "docker:ci:\$\{DEPLOYMENT\}:down"/);
+    const shared = fs.readFileSync(path.join(__dirname, '../../.github/actions/cypress-shard/action.yml'), 'utf8');
+    assert.match(shared, /- name: Stop Docker\n      if: always\(\)\n      shell: bash\n      env:\n        DEPLOYMENT: \$\{\{ inputs\.deployment \}\}\n      run: npm run "docker:ci:\$\{DEPLOYMENT\}:down"/);
     assert.match(shared, /ROW_GUARD_REQUIRED=1/);
     assert.match(shared, /ROW_GUARD_DB_PORT=\$\{\{ inputs\.deployment == 'subdir' && '3307' \|\| '3306' \}\}/);
     assert.match(shared, /shard-index: \$\{\{ inputs.shard-index }}/);
@@ -252,7 +250,7 @@ test('the full-only chains run one job at a time per lane', () => {
 });
 
 test('Docker image commands treat the reusable PHP version input as data', { skip: process.platform === 'win32' && 'the workflow step needs a POSIX shell' }, t => {
-    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-cypress-suite.yml'), 'utf8');
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/actions/cypress-shard/action.yml'), 'utf8');
     const step = workflow.split('    - name: Load Docker image\n')[1].split('\n    - name:')[0];
     assert.match(step, /PHP_VERSION: \$\{\{ inputs.php-version }}/);
     const script = step.split('      run: |\n')[1].split('\n').map(line => line.replace(/^ {8}/, '')).join('\n');

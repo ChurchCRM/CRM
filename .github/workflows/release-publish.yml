@@ -15,10 +15,9 @@ concurrency:
 #   1. publish    — requires one completed, passing full CI run on the
 #                   supplied SHA, then downloads that run's
 #                   ChurchCRM-<version>.zip and creates a draft GitHub
-#                   Release. No green full run on the commit? Push the
-#                   commit to a release/<version> branch, or dispatch
-#                   build-test-full.yml on a branch whose head is that
-#                   commit (docs/maintainers/release-process.md). The tag is read from package.json on that commit.
+#                   Release. No green full run on the commit? Dispatch
+#                   build-test-package.yml with tier=full on a branch whose
+#                   head is that commit (docs/maintainers/release-process.md). The tag is read from package.json on that commit.
 #                   If changelog/<tag>.md exists at that commit — the release
 #                   notes file agreed with the maintainer before this run was
 #                   dispatched (see the release-notes skill) — it becomes the
