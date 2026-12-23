@@ -4,7 +4,8 @@ import { pdfText } from "../../../support/pdf-text";
 import { flagAsProblem } from "../../../support/problem-payment-fixtures";
 
 // A member downloads their statements from the Member Portal (#13437). A payment flagged as a
-// problem is on no statement, so the portal's statements total what staff send.
+// problem is on no statement, so the portal's statements total what staff send, and the gift
+// list names it and totals the same.
 const year = 2005;
 const kept = "130.00";
 const withProblem = "170.00";
@@ -71,5 +72,22 @@ describe("Member downloads statements that leave a flagged payment off", () => {
         statementText(`/portal/giving/${year}/statement`).then((text) => {
             expect(text).to.include(kept).and.not.include(withProblem).and.not.include("5050");
         });
+    });
+
+    it("lists the flagged payment as not on a giving statement and leaves it out of the total", () => {
+        cy.clearCookies();
+        cy.visit("/portal/login");
+        cy.signInAsMember(email);
+        cy.visit(`/portal/giving?year=${year}`);
+
+        cy.get('[data-cy="giving-history"] tbody tr').should("have.length", 2);
+        cy.get('[data-cy="not-on-statement-row"]').should("have.length", 1).within(() => {
+            cy.get('[data-cy="not-on-statement"]').should("be.visible").and("have.text", "Not on a giving statement");
+            cy.get('[data-cy="statement-elsewhere"]').should("not.exist");
+            cy.get(".visually-hidden").should("contain.text", "not counted in the total");
+            cy.contains("40.00");
+        });
+        cy.get('[data-cy="fund-totals"] [data-field="total"]').should("contain.text", kept);
+        cy.get('[data-cy="not-on-statement-note"]').should("be.visible");
     });
 });

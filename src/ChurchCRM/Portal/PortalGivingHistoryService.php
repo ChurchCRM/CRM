@@ -48,7 +48,9 @@ final class PortalGivingHistoryService
     /**
      * The year's gifts, newest first, with fund subtotals and the total. A gift on neither the
      * member's statement nor, when the page offers it, the family's household statement names
-     * the statement it is on in `statementElsewhere`.
+     * the statement it is on in `statementElsewhere`. A gift flagged as a problem is on no
+     * statement: it stays listed with `notOnStatement`, outside the subtotals and the total, so
+     * the total matches the statements.
      *
      * @return array{rows: array<int, array<string, mixed>>, funds: array<int, array{name: string, total: float}>, total: float, dateStart: string, dateEnd: string}
      */
@@ -68,6 +70,7 @@ final class PortalGivingHistoryService
         foreach ($payments as $row) {
             $amount = (float) $row->getAmount();
             $fund = $row->getDonationFund()?->getName() ?? gettext('Undesignated');
+            $notOnStatement = (bool) $row->getProblem();
             $rows[] = [
                 'date'               => DateTimeUtils::formatDate($row->getDate('Y-m-d')),
                 'givenBy'            => $row->getDonor()?->getFullName() ?? gettext('Household'),
@@ -76,7 +79,11 @@ final class PortalGivingHistoryService
                 'amount'             => $amount,
                 'refund'             => self::isRefund($amount),
                 'statementElsewhere' => $elsewhere[(int) $row->getId()] ?? null,
+                'notOnStatement'     => $notOnStatement,
             ];
+            if ($notOnStatement) {
+                continue;
+            }
             $total += $amount;
             $funds[$fund] = ($funds[$fund] ?? 0.0) + $amount;
         }
@@ -150,6 +157,7 @@ final class PortalGivingHistoryService
         $left = array_filter(
             $payments,
             fn (Pledge $payment): bool => !isset($offered[(int) $payment->getId()])
+                && !$payment->getProblem()
                 && !($withHouseholdStatement && (int) $payment->getFamId() === $this->scope->familyId)
         );
 

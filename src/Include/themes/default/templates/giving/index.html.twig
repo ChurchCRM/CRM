@@ -6,7 +6,8 @@
   Variables: `showGifts` (the tabs, the gifts list and the member's own statement, RFC 0004
   GIV-30, D3), `years` (value, label, noGiving, hasGiving), `year`, `householdGifts` (the gifts
   list covers the household), `rows` (date, givenBy, fund, method, amountText, refund,
-  statementElsewhere: the statement holding a gift that no download here holds), `funds` (name,
+  statementElsewhere: the statement holding a gift that no download here holds, notOnStatement:
+  a gift flagged as a problem, on no statement and outside the totals), `funds` (name,
   totalText), `totalText`, `householdStatement` and `isHousehold` (a household adult, who gets
   master's household statement), `ownStatement`, `statementsBlocked` (no church name: no downloads).
 #}
@@ -60,17 +61,18 @@
                 </thead>
                 <tbody>
                     {% for row in rows %}
-                    <tr class="portal-table-row{% if row.refund %} portal-history-refund{% endif %}">
+                    <tr class="portal-table-row{% if row.refund %} portal-history-refund{% endif %}{% if row.notOnStatement %} portal-history-excluded{% endif %}"{% if row.notOnStatement %} data-cy="not-on-statement-row"{% endif %}>
                         <td class="portal-table-cell" data-label="{{ gettext('Date') }}">
                             <div class="portal-history-date">
                                 {{ row.date }}
                                 {% if row.statementElsewhere %}<div class="portal-field-hint" data-cy="statement-elsewhere">{{ row.statementElsewhere }}</div>{% endif %}
+                                {% if row.notOnStatement %}<div class="portal-field-hint" data-cy="not-on-statement">{{ gettext('Not on a giving statement') }}</div>{% endif %}
                             </div>
                         </td>
                         {% if householdGifts %}<td class="portal-table-cell" data-label="{{ gettext('Given by') }}">{{ row.givenBy }}</td>{% endif %}
                         <td class="portal-table-cell" data-label="{{ gettext('Fund') }}">{{ row.fund }}</td>
                         <td class="portal-table-cell" data-label="{{ gettext('Method') }}">{{ row.method }}</td>
-                        <td class="portal-table-cell portal-amount" data-label="{{ gettext('Amount') }}">{{ row.amountText }}</td>
+                        <td class="portal-table-cell portal-amount" data-label="{{ gettext('Amount') }}">{{ row.amountText }}{% if row.notOnStatement %}<span class="visually-hidden">, {{ gettext('not counted in the total') }}</span>{% endif %}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -88,6 +90,9 @@
                     <dd data-field="total">{{ totalText }}</dd>
                 </div>
             </dl>
+            {% if rows|filter(row => row.notOnStatement)|length > 0 %}
+                <p class="portal-giving-note" data-cy="not-on-statement-note">{{ gettext('A gift marked "Not on a giving statement" is not counted in the total or on your statements. Please contact the church office about it.') }}</p>
+            {% endif %}
             {% if rows|filter(row => row.statementElsewhere)|length > 0 %}
                 <p class="portal-giving-note" data-cy="statements-elsewhere-note">{{ gettext('A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.') }}</p>
             {% endif %}
