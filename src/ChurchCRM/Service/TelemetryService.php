@@ -7,11 +7,13 @@ use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Plugin\ApprovedPluginRegistry;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\LogRecord;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 
 require_once __DIR__ . '/../../Include/PostHogProject.php';
@@ -291,7 +293,7 @@ class TelemetryService
                 }
             }
 
-            // One heartbeat per UTC day lets PostHog count active installs (seen in the last 28 days).
+            // One heartbeat per UTC day; the fleet counts an install active when it sent one in the last 30 days (docs/maintainers/telemetry-events.md).
             $today = gmdate('Y-m-d');
             $lastHeartbeat = $send === null
                 ? (ConfigQuery::create()->findOneByName('sTelemetryHeartbeatDate')?->getValue() ?? '')
@@ -1314,12 +1316,12 @@ class TelemetryService
             $reference = $now !== null ? $now->setTimezone($timezone) : new \DateTimeImmutable('now', $timezone);
             $cutoff = $reference->modify('-30 days')->format('Y-m-d H:i:s');
             // UserService::createUser stamps usr_LastLogin with usr_LoginCount = 0 before first sign-in.
-            $statement = Propel::getConnection()->prepare(
-                'SELECT COUNT(*) FROM user_usr WHERE usr_LoginCount > 0 AND usr_LastLogin >= ?'
-            );
-            $statement->execute([$cutoff]);
+            $count = UserQuery::create()
+                ->filterByLoginCount(0, Criteria::GREATER_THAN)
+                ->filterByLastLogin($cutoff, Criteria::GREATER_EQUAL)
+                ->count();
 
-            return self::activeUsersBucketFromCount((int) $statement->fetchColumn());
+            return self::activeUsersBucketFromCount($count);
         } catch (\Throwable) {
             return null;
         }
