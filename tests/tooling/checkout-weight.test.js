@@ -40,7 +40,7 @@ const sparse = [
     ['issue-management.yml', 'security-guard', ['.github/issue-comments']],
     ['weekly-issue-metrics.yml', 'report', ['.github/actions', 'scripts/maintainer']],
     ['docker-release-check.yml', 'upgrade', ['docker', 'tests/docker']],
-    ['docker-compose-check.yml', 'compose', ['docker', 'tests/docker']],
+    ['docker-release-check.yml', 'compose', ['docker', 'tests/docker']],
     ['release-bookkeeping.yml', 'manage-milestones', ['scripts/release']],
     ['release-bookkeeping.yml', 'docs-release', ['scripts/release']],
     ['release-publish.yml', 'notify_docs', ['scripts/release']],

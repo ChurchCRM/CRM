@@ -1,4 +1,4 @@
-name: "CI: validate Docker images"
+name: "CI: validate Docker images & compose security"
 
 on:
   pull_request:
@@ -6,9 +6,6 @@ on:
       - 'docker/**'
       - 'tests/docker/**'
       - '.github/workflows/docker-release*.yml'
-      # The dev, test and CI compose files never reach an image; their security
-      # check is docker-compose-check.yml.
-      - '!docker/docker-compose*.yaml'
       # Markdown-only edits under docker/ or tests/docker/ build nothing:
       # they start no image build or compose validation.
       - '!**/*.md'
@@ -95,3 +92,15 @@ jobs:
         run: |
           docker pull "churchcrm/crm:$OLD_TAG-php8-apache"
           node tests/docker/test-upgrade.js "churchcrm/crm:$OLD_TAG-php8-apache" churchcrm-check:upgrade
+
+  compose:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docker
+            tests/docker
+          filter: blob:none
+      - run: node --test tests/docker/test-compose-security.test.js

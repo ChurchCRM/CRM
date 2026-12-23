@@ -23,13 +23,3 @@ test('the release check upgrades a populated stack from the previous release ima
     assert.match(job, /run: node tests\/docker\/test-production-compose\.js churchcrm-check:upgrade 18080 --serves-app$/m);
     assert.match(job, /run: node tests\/docker\/test-lifecycle\.js churchcrm-check:upgrade$/m);
 });
-
-test('a change to a dev, test or CI compose file runs the compose check, not the image builds', () => {
-    const images = fs.readFileSync(path.join(__dirname, '../../.github/workflows/docker-release-check.yml'), 'utf8');
-    const compose = fs.readFileSync(path.join(__dirname, '../../.github/workflows/docker-compose-check.yml'), 'utf8');
-    assert.match(images, /- '!docker\/docker-compose\*\.yaml'/);
-    assert.doesNotMatch(images, /\n  compose:\n/);
-    assert.match(compose, /- 'docker\/docker-compose\*\.yaml'/);
-    assert.match(compose, /- 'docker\/production\/\*\*'/);
-    assert.match(compose, /run: node --test tests\/docker\/test-compose-security\.test\.js/);
-});
