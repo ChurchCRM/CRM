@@ -24,34 +24,65 @@ describe("Staff follow up with a large congregation from the attendance report",
             (_, i) => `Person${i},${lastName},${i + 1},${i + 1} Main St,${lastName}ville,IL,62704`,
         );
         const csv = ["FirstName,LastName,FamilyID,Address1,City,State,Zip", ...rows].join("\n");
-        cy.window().then(async (win) => {
-            const form = new win.FormData();
-            form.append("csvFile", new win.Blob([csv], { type: "text/csv" }), "households.csv");
-            const root = win.CRM?.root || "";
-            const uploadRes = await win.fetch(`${root}/admin/api/import/csv/upload`, {
-                method: "POST",
-                body: form,
-            });
-            expect(uploadRes.status).to.eq(200);
-            const upload = await uploadRes.json();
-            const mapping = Object.fromEntries((upload.headers || []).map((h) => [h, h]));
-            return { token: upload.token, mapping };
-        }).then(({ token, mapping }) => {
-            api("POST", "/admin/api/import/csv/execute", { token, mapping }).then(({ body }) => {
-                batchId = body.batchId;
-                expect(body.familiesCreated ?? body.families).to.eq(HOUSEHOLDS);
+        cy.get("#csv-import-form").invoke("data", "csrf").then((csrf) => {
+            cy.window().then(async (win) => {
+                const form = new win.FormData();
+                form.append("csvFile", new win.Blob([csv], { type: "text/csv" }), "households.csv");
+                const root = win.CRM?.root || "";
+                const uploadRes = await win.fetch(`${root}/admin/api/import/csv/upload`, {
+                    method: "POST",
+                    headers: { "X-CSRF-Token": csrf },
+                    body: form,
+                    credentials: "same-origin",
+                });
+                expect(uploadRes.status).to.eq(200);
+                const upload = await uploadRes.json();
+                const mapping = Object.fromEntries((upload.headers || []).map((h) => [h, h]));
+                return { token: upload.token, mapping };
+            }).then(({ token, mapping }) => {
+                return api("POST", "/admin/api/import/csv/execute", { token, mapping }).then(({ body }) => {
+                    batchId = body.batchId;
+                    expect(batchId).to.be.a("number").and.to.be.greaterThan(0);
+                    expect(body.familiesCreated ?? body.families).to.eq(HOUSEHOLDS);
+                });
             });
         });
     };
 
     const removeHouseholds = () => {
-        if (batchId) {
-            return cy.request("POST", `/admin/import/batches/${batchId}`);
+        if (!batchId) {
+            return;
         }
+
+        const batchUrl = `/admin/import/batches/${batchId}`;
+        return cy.request(batchUrl).then(({ body }) => {
+            return cy.window().then((win) => {
+                const document = new win.DOMParser().parseFromString(body, "text/html");
+                const csrf = document.querySelector('input[name="csrf_token"]')?.value;
+                const confirmation = document.querySelector('input[name="confirmation"]')?.value;
+                expect(csrf, "batch removal CSRF token").to.be.a("string").and.not.be.empty;
+                expect(confirmation, "batch removal confirmation").to.be.a("string").and.not.be.empty;
+
+                return cy.request({
+                    method: "POST",
+                    url: batchUrl,
+                    form: true,
+                    followRedirect: false,
+                    body: { csrf_token: csrf, confirmation },
+                }).then((response) => {
+                    expect(response.status).to.eq(303);
+                    expect(response.headers.location).to.include("/admin/import/batches");
+                    return cy.request({ url: batchUrl, failOnStatusCode: false })
+                        .its("status")
+                        .should("eq", 404);
+                });
+            });
+        });
     };
 
     before(() => {
         cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.visit("/admin/import/people");
         importHouseholds();
         api("GET", `/api/persons/search/${lastName}`).then(({ body }) => {
             attendeeId = Number(body[0].objid);
