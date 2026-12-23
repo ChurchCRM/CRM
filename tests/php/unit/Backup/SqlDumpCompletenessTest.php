@@ -125,10 +125,15 @@ try {
     GzipFile::decompress(__DIR__ . '/fixtures/dumps/phpmyadmin-gzip.sql.gz', "$dir/phpmyadmin-gzip.sql");
     $dumps = [...glob(__DIR__ . '/fixtures/dumps/*.sql'), "$dir/phpmyadmin-gzip.sql"];
     Assert::count(22, $dumps);
-    // A MariaDB dump opens with its sandbox line before the "-- MariaDB dump" header, and still needs its footer.
-    $mariadb = file_get_contents(__DIR__ . '/fixtures/dumps/mariadb118-default.sql');
-    Assert::true(str_starts_with($mariadb, '/*M!999999'));
-    Assert::contains('footer', $check(substr($mariadb, 0, strpos($mariadb, ";\n", strpos($mariadb, 'INSERT INTO')) + 2)));
+    // Every tool's export cut between statements, after data has started, is refused.
+    // mariadb-dump opens with its sandbox line before the "-- MariaDB dump" header.
+    Assert::true(str_starts_with(file_get_contents(__DIR__ . '/fixtures/dumps/mariadb118-default.sql'), '/*M!999999'));
+    foreach ([...$dumps, "$fixtures/churchcrm-6.0.0.sql"] as $path) {
+        $sql = file_get_contents($path);
+        Assert::null($check($sql), basename($path));
+        $cut = substr($sql, 0, strpos($sql, ";\n", strpos($sql, 'INSERT INTO')) + 2);
+        Assert::contains(str_contains($sql, 'phpMyAdmin') ? 'does not end with' : 'footer', (string) $check($cut), basename($path));
+    }
     foreach ($dumps as $path) {
         $name = basename($path, '.sql');
         $expected = match (true) {

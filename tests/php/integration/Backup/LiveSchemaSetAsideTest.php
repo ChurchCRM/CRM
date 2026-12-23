@@ -146,7 +146,7 @@ try {
     Assert::same($live, $snapshot($db), 'ANSI_QUOTES');
 
     // A dump that names the restore record is refused before anything moves.
-    $journal = $withCut('journal', "-- phpMyAdmin SQL Dump\nDROP TABLE IF EXISTS `crmrb__state`;\nCREATE TABLE `crmrb__state` (`id` INT);\n" . $dump);
+    $journal = $withCut('journal', "DROP TABLE IF EXISTS `crmrb__state`;\nCREATE TABLE `crmrb__state` (`id` INT);\n" . $dump);
     Assert::exception(fn () => $restoreSqlBackup($journal), RestoreReservedNameException::class);
     Assert::same($live, $snapshot($db));
 

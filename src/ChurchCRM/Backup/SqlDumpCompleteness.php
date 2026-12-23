@@ -9,8 +9,10 @@ namespace ChurchCRM\Backup;
  * - Any dump must close what it opens: a file that ends inside a quoted string, a quoted
  *   name or a block comment was cut off.
  * - A dump whose header names mysqldump (ChurchCRM's own backups, mysqldump, mariadb-dump)
- *   must end with the "-- Dump completed" line those tools write last. phpMyAdmin and
- *   ChurchInfo 1.x dumps have no such header and no footer, so only the first rule applies.
+ *   must end with the "-- Dump completed" line those tools write last.
+ * - A phpMyAdmin export must end with the line that closes what its header opened: the
+ *   restore of the saved connection collation, or COMMIT after START TRANSACTION.
+ * - ChurchInfo 1.x dumps have no header and no last line of their own, so only the first rule applies.
  *
  * A version comment (slash, star, bang, version) runs on the server, so its text is read as statements.
  * The file is read in fixed-size chunks, so memory use does not grow with its size.
@@ -43,8 +45,12 @@ final class SqlDumpCompleteness
             if ($openAtEnd !== self::NORMAL && $openAtEnd !== self::LINE_COMMENT) {
                 throw new IncompleteBackupException('The dump ends inside a ' . $openAtEnd . ': ' . $path);
             }
-            if (self::hasMysqldumpHeader($handle) && !self::hasDumpCompletedFooter($handle)) {
+            if (self::hasMysqldumpHeader($handle) && !str_starts_with(self::lastLine($handle), '-- Dump completed')) {
                 throw new IncompleteBackupException('The mysqldump file has no "-- Dump completed" footer: ' . $path);
+            }
+            $closing = self::phpMyAdminClosing($handle);
+            if ($closing !== null && !str_contains(self::lastLine($handle), $closing)) {
+                throw new IncompleteBackupException('The phpMyAdmin export does not end with ' . $closing . ': ' . $path);
             }
         } finally {
             fclose($handle);
@@ -232,13 +238,34 @@ final class SqlDumpCompleteness
     /**
      * @param resource $handle
      */
-    private static function hasDumpCompletedFooter($handle): bool
+    private static function lastLine($handle): string
     {
         $size = fstat($handle)['size'] ?? 0;
         fseek($handle, -min($size, self::TAIL_BYTES), SEEK_END);
         $tail = rtrim((string) fread($handle, self::TAIL_BYTES));
-        $lastLine = substr($tail, (int) strrpos("\n" . $tail, "\n"));
 
-        return str_starts_with(trim($lastLine), '-- Dump completed');
+        return trim(substr($tail, (int) strrpos("\n" . $tail, "\n")));
+    }
+
+    /**
+     * The last line a phpMyAdmin export writes, from what its header opened; null for any other dump.
+     *
+     * @param resource $handle
+     */
+    private static function phpMyAdminClosing($handle): ?string
+    {
+        rewind($handle);
+        $head = preg_replace('/^\xEF\xBB\xBF/', '', (string) fread($handle, self::HEAD_BYTES));
+        if (!preg_match('/^\s*-- phpMyAdmin SQL Dump\b/', $head)) {
+            return null;
+        }
+        if (str_contains($head, 'SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION')) {
+            return 'SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION';
+        }
+        if (preg_match('/^START TRANSACTION;\s*$/m', $head)) {
+            return 'COMMIT;';
+        }
+
+        return null;
     }
 }
