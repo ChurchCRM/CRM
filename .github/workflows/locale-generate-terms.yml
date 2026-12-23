@@ -183,7 +183,7 @@ jobs:
           body-path: locale-terms-report/pr-body.md
 
       # A PR opened with the workflow token starts no pull_request workflows,
-      # so quick CI never reports test-summary on it. Quick CI skips a
+      # so pull request CI never reports test-summary on it. That CI skips a
       # translations-only locale branch anyway; this run extracted and checked
       # the terms, so it reports that verdict itself.
       - name: Report test-summary on the terms PR

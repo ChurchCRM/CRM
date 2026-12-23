@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
 /**
- * Quick CI starts with this check on push and pull_request runs. It lists the
- * files the run changes and classifies them so the expensive groups only run
- * when the change can affect them:
+ * The changes job of test-pipeline.yml runs this. It lists the files the run
+ * changes and classifies them so the expensive groups only run when the change
+ * can affect them, then writes the tier plan (test-tiers.js) as job outputs:
  *
  *   full       an app file, a Cypress spec, CI machinery or anything the
  *              classifier does not recognise changed: every group runs.
- *   php-tests  only PHP test files (plus files quick CI never exercises)
+ *   php-tests  only PHP test files (plus files CI never exercises)
  *              changed: the Cypress groups and Semgrep skip; the MariaDB
  *              integration group runs only when an integration test changed.
  *   none       only files the suite neither runs nor ships (docs, agent
@@ -16,7 +16,7 @@
  *
  * Anything the classifier cannot list or
  * does not recognise falls back to full — skipping is only ever by proof.
- * Manual dispatches always run full. A scheduled run is full too, unless
+ * Manual dispatches and the full tier always run full. A scheduled run is full too, unless
  * full-suite-needed.js found master already tested (SCHEDULE_RUN=false): then it is none.
  *
  * On pull requests that run Cypress, selectUiSpecs() narrows the UI groups to
@@ -28,7 +28,7 @@
 const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 
-// Files quick CI neither runs nor ships, mirroring the push paths: list in
+// Files CI neither runs nor ships, mirroring the push paths: list in
 // build-test-package.yml, plus the generated locale data files.
 const NO_APP = [
     '**/*.md',
@@ -63,13 +63,16 @@ const NO_APP = [
 ];
 
 // Workflow files other than the test workflows themselves: editing one
-// cannot change what quick CI runs or what the app does.
+// cannot change what CI runs or what the app does.
 const OTHER_WORKFLOW = '.github/workflows/**';
 const TEST_WORKFLOWS = [
+    '.github/workflows/pr-ci.yml',
     '.github/workflows/build-test-package.yml',
     '.github/workflows/build-test-full.yml',
-    '.github/workflows/test-root-suite.yml',
-    '.github/workflows/quick-cypress.yml',
+    '.github/workflows/test-pipeline.yml',
+    '.github/workflows/test-cypress.yml',
+    '.github/workflows/test-cypress-suite.yml',
+    '.github/workflows/test-full-only.yml',
 ];
 
 // PHP test files: the build job's fast regressions and the tooling tests in
@@ -88,10 +91,9 @@ const PHP_INTEGRATION = ['tests/php/integration/**'];
 const CYPRESS_GROUPS = ['cypress'];
 
 const path = require('node:path');
+const { ALL_STAFF, ALL_ADMIN, suites, cypressGroup, requiredGroups, tierOf } = require('./test-tiers');
 const ROOT = path.join(__dirname, '..', '..');
 const UI_ROOTS = ['cypress/e2e/ui', 'cypress/e2e/ui-admin'];
-const ALL_STAFF = 'cypress/e2e/ui/**/*.spec.js';
-const ALL_ADMIN = 'cypress/e2e/ui-admin/**/*.spec.js';
 
 function globToRegExp(glob) {
     let source = '';
@@ -150,15 +152,11 @@ function classify(files) {
     return { class: 'none', reason: 'only files the suite neither runs nor ships changed', runCypress: false, runIntegration: false, runSemgrep: false };
 }
 
-// Expressions have no modulo, so the Cypress lane is picked here.
-function cypressLane(runNumber) {
-    return (Number(runNumber) || 0) % 2;
-}
-
-function skipGroups(result) {
+function skipGroups(result, tier = 'quick') {
     const groups = result.class === 'none' ? ['build'] : [];
     if (!result.runIntegration) groups.push('php-integration');
     if (!result.runCypress) groups.push(...CYPRESS_GROUPS);
+    if (result.class === 'none' && requiredGroups(tier).includes('full-only')) groups.push('full-only');
     return groups;
 }
 
@@ -345,12 +343,16 @@ function main() {
         process.exitCode = checkAreaMap() ? 0 : 1;
         return;
     }
+    const tier = process.env.TIER || 'quick';
+    tierOf(tier);
     let result;
     let files = null;
     let ui;
     try {
         if (process.env.EVENT === 'schedule' && process.env.SCHEDULE_RUN === 'false') {
             result = { class: 'none', reason: process.env.SCHEDULE_REASON, runCypress: false, runIntegration: false, runSemgrep: false };
+        } else if (tier === 'full') {
+            result = { class: 'full', reason: 'the full tier runs every group', runCypress: true, runIntegration: true, runSemgrep: true };
         } else {
             files = changedFiles({
                 event: process.env.EVENT,
@@ -378,16 +380,19 @@ function main() {
             `run_cypress=${result.runCypress}`,
             `run_integration=${result.runIntegration}`,
             `run_semgrep=${result.runSemgrep}`,
-            `skip_groups=${skipGroups(result).join(',')}`,
+            `run_full_only=${tierOf(tier).fullOnly && result.class !== 'none'}`,
+            `skip_groups=${skipGroups(result, tier).join(',')}`,
+            `required_groups=${requiredGroups(tier).join(',')}`,
             `reason=${result.reason}`,
-            `lane=${cypressLane(process.env.GITHUB_RUN_NUMBER)}`,
+            `cypress_group=${cypressGroup(tier, { ref: process.env.GITHUB_REF, runId: process.env.GITHUB_RUN_ID, runNumber: process.env.GITHUB_RUN_NUMBER })}`,
+            `images=${tierOf(tier).images.join(' ')}`,
+            `max_parallel=${tierOf(tier).maxParallel}`,
+            `suites=${JSON.stringify(suites(tier, { staff: ui.staff, admin: ui.admin }))}`,
             `ui_scope=${ui.scope}`,
-            `staff_specs=${ui.staff}`,
-            `admin_specs=${ui.admin}`,
         ];
         fs.appendFileSync(process.env.GITHUB_OUTPUT, `${out.join('\n')}\n`);
     }
 }
 
 if (require.main === module) main();
-module.exports = { classify, skipGroups, isNoApp, cypressLane, selectUiSpecs, classifyPath, loadAreaMap, unmappedUiFolders, listSpecs };
+module.exports = { classify, skipGroups, isNoApp, selectUiSpecs, classifyPath, loadAreaMap, unmappedUiFolders, listSpecs };

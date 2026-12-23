@@ -1,0 +1,57 @@
+name: 'CI: pull request'
+
+# The pr tier of test-pipeline.yml: smoke, the UI areas the diff touches, API,
+# setup wizard and PHP tests (scripts/ci/test-tiers.js).
+#
+# One group per pull request: a new head cancels the run on the old head,
+# including a draft run when the PR is marked ready.
+concurrency:
+  group: pr-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    # ready_for_review is not a default type: without it, marking a draft ready
+    # starts no run. Draft PRs run every job except the Cypress groups, so this
+    # is the trigger that starts them the moment a PR is marked ready.
+    # No path filter: every pull request reports test-summary, the required
+    # check, and the changes job skips the groups a change cannot affect.
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - master
+      - develop
+      - 'hotfix/**'
+
+jobs:
+  pipeline:
+    # The ceiling for every job in the pipeline. actions: write lets the smoke
+    # tripwire cancel a pull request's run when smoke fails.
+    permissions:
+      contents: read
+      checks: write
+      actions: write
+      pull-requests: read
+      packages: read
+      security-events: write
+    uses: ./.github/workflows/test-pipeline.yml
+    with:
+      tier: pr
+
+  # The required check. A job in a called workflow reports as
+  # "pipeline / <job>", so the check the ruleset names is this caller job.
+  # It passes when pipeline / summary found every required group green.
+  test-summary:
+    needs: pipeline
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+    - name: Require every required group to pass
+      env:
+        VERDICT: ${{ needs.pipeline.outputs.verdict }}
+      run: |
+        echo "pipeline / summary lists each group and its result."
+        test "$VERDICT" = passed

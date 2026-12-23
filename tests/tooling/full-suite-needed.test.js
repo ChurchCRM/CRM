@@ -23,8 +23,9 @@ test('the push rules read from build-test-package.yml', () => {
     assert.ok(isTestable('src/people/routes/family-editor.php', patterns));
     assert.ok(isTestable('cypress/e2e/ui/a.spec.js', patterns));
     assert.ok(isTestable('src/locale/i18n/de_DE.json', patterns), 'a push builds translations');
-    assert.ok(isTestable('.github/workflows/build-test-full.yml', patterns), 'a later pattern re-includes the test workflows');
-    assert.ok(isTestable('.github/workflows/build-test-package.yml', patterns));
+    for (const file of ['pr-ci.yml', 'build-test-package.yml', 'build-test-full.yml', 'test-pipeline.yml', 'test-cypress.yml', 'test-cypress-suite.yml', 'test-full-only.yml']) {
+        assert.ok(isTestable(`.github/workflows/${file}`, patterns), `a later pattern re-includes ${file}`);
+    }
 });
 
 test('manual, release and push runs always run', () => {
@@ -67,8 +68,8 @@ test('the full suite runs four times a day outside the merge peaks', () => {
     assert.match(workflow, /- cron: '17 3,12,17,22 \* \* \*'\n\s+timezone: 'America\/Los_Angeles'/);
 });
 
-test('quick CI can read its scheduled run history', () => {
-    const workflow = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'build-test-package.yml'), 'utf8');
+test('the pipeline can read its scheduled run history', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'test-pipeline.yml'), 'utf8');
     const changes = workflow.split('\n  changes:\n')[1].split(/\n  \S/)[0];
     assert.match(changes, /actions: read/);
 });

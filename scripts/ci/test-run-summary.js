@@ -16,7 +16,7 @@ function duration(value) {
 }
 
 function render(jobs, artifacts, runUrl, cypressFailures = null, flakyTests = []) {
-    const visible = jobs.filter(job => !['test-summary', 'full-summary'].includes(job.name));
+    const visible = jobs.filter(job => !['test-summary', 'full-summary'].includes(job.name) && !job.name.endsWith(' / summary'));
     const lines = [
         '## Test overview', '',
         'Open a job for failed tests and logs. JUnit artifacts contain test results; debug artifacts contain screenshots and Docker/PHP logs.', '',
@@ -137,8 +137,7 @@ function readCypressFailures(directory) {
 const required = ['build', 'php-integration', 'cypress'];
 const cypressGroups = ['cypress'];
 
-function check(needs, skipGroups = [], draftPR = false) {
-    const requiredGroups = required;
+function check(needs, skipGroups = [], draftPR = false, requiredGroups = required) {
     const gated = name => needs[name]?.result === 'skipped' && skipGroups.includes(name);
     // A draft PR never starts the Cypress groups, so a skipped Cypress group
     // is the expected state there, not a failure. Marking the PR ready starts
@@ -186,7 +185,9 @@ function main() {
         return;
     }
     if (process.argv[2] === 'check') {
-        const result = check(JSON.parse(process.env.NEEDS_JSON), (process.env.SKIP_GROUPS || '').split(',').filter(Boolean), process.env.DRAFT_PR === 'true');
+        const list = value => (value || '').split(',').filter(Boolean);
+        const requiredGroups = list(process.env.REQUIRED_GROUPS);
+        const result = check(JSON.parse(process.env.NEEDS_JSON), list(process.env.SKIP_GROUPS), process.env.DRAFT_PR === 'true', requiredGroups.length ? requiredGroups : required);
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n${result.summary}`);
         process.exitCode = result.ok ? 0 : 1;
         return;
