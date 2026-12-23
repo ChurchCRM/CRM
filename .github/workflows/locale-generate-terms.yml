@@ -85,6 +85,11 @@ jobs:
         if: always()
         run: npm run docker:ci:root:down
 
+      - name: Validate the generated locale files
+        run: |
+          npm run locale:test
+          npm run locale:compile
+
       - name: Check plugin help extraction
         run: |
           if grep -q "plugin:holidays" locale/messages.po; then
@@ -147,6 +152,15 @@ jobs:
           if [ "$publishable" = "false" ]; then
             echo "Nothing publishable in the terms PR paths; the terms PR step is skipped."
           fi
+
+      - name: Prepare Git for the rolling terms branch
+        if: steps.check_publishable.outputs.publishable == 'true'
+        run: |
+          git restore -- cypress/data/seed.sql
+          # Historical branches can contain CRLF blobs under LF attributes.
+          # Preserve the stored bytes during create-pull-request's branch switches.
+          git config core.autocrlf false
+          echo '* -text !eol' >> "$(git rev-parse --git-path info/attributes)"
 
       - name: Open or update the terms PR
         id: terms_pr
