@@ -2,7 +2,7 @@
 
 // Seed a newer release through the shared fixture: it backs up the real release
 // caches, writes a 99.0.1 release, and restores the caches afterwards.
-const releaseFixture = (mode) => cy.exec(`php cypress/support/release-summary-fixture.php ${mode}`);
+const releaseFixture = (mode) => cy.shell(`php cypress/support/release-summary-fixture.php ${mode}`);
 
 function expectClick(target, selector) {
     cy.intercept("POST", "**/api/update-notice/click", { body: { success: true } }).as("noticeClick");

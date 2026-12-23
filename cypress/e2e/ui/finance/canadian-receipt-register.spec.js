@@ -496,7 +496,7 @@ describe("Canadian receipt register", () => {
                 cy.document().then((document) => document.documentElement.setAttribute("data-bs-theme", theme));
                 cy.get("#receiptRegister").should("be.visible");
                 cy.document().then((document) => expect(document.documentElement.scrollWidth).to.be.at.most(width));
-                cy.screenshot(`receipt-register-${theme}-${width}`);
+                cy.screenshot(`receipt-register-${theme}-${width}`, { capture: "viewport" });
             }
         }
     });
@@ -544,5 +544,62 @@ describe("Canadian receipt register", () => {
                 expect(String(response.headers["content-type"] || "")).to.not.include("application/pdf");
             }),
         );
+    });
+
+    it("keeps the typed receipt and the chosen gifts when an import is refused", () => {
+        const taken = `KEEP-${Date.now()}`;
+        const typed = {
+            importIssueDate: `${year}-12-15`,
+            importDonor: "Typed Donor & Family",
+            importKind: "individual",
+            importState: "cancelled",
+            importCancelReason: "Voided before it was mailed",
+            importEvidence: "Paper copy, kept in the office safe",
+        };
+        const fill = (serial) => {
+            cy.get("#importSerial").clear().type(serial);
+            Object.entries(typed).forEach(([id, value]) => {
+                if (id === "importKind" || id === "importState") cy.get(`#${id}`).select(value);
+                else cy.get(`#${id}`).clear().type(value);
+            });
+        };
+        const expectKept = (serial) => {
+            cy.get("#importSerial").should("have.value", serial);
+            Object.entries(typed).forEach(([id, value]) => cy.get(`#${id}`).should("have.value", value));
+            cy.get('#importPayments input[name="payments[]"]').eq(0).should("be.checked");
+            cy.get('#importPayments input[name="payments[]"]').eq(1).should("not.be.checked");
+            cy.get("#importOutsideLedger").should("be.checked");
+        };
+        const openForm = () => cy.visit(`${register}/import?familyId=${secondFamilyId}&year=${year}`);
+
+        openForm();
+        cy.get("#importSerial").type(taken);
+        cy.get("#importIssueDate").type(`${year}-12-15`);
+        cy.get("#importDonor").type("Earlier Donor");
+        cy.get("#importState").select("cancelled");
+        cy.get("#importCancelReason").type("Voided");
+        cy.get("#importEvidence").type("Paper copy");
+        cy.get("#importSubmit").click();
+        cy.location("pathname").should("match", /\/finance\/receipts\/\d+$/);
+
+        openForm();
+        fill(taken);
+        cy.get('#importPayments input[name="payments[]"]').eq(0).check();
+        cy.get("#importOutsideLedger").check();
+        cy.get("#importSubmit").click();
+
+        expectKept(taken);
+        cy.get("#receiptFlash").should("contain", `Receipt No. ${taken} is already in the register.`).and("not.contain", "Choose the PDF again");
+
+        cy.get("#importSerial").clear().type(`${taken}-2`);
+        cy.get("#importOriginal").selectFile({ contents: Cypress.Buffer.from("plain text"), fileName: "receipt.pdf", mimeType: "application/pdf" });
+        cy.get("#importSubmit").click();
+
+        expectKept(`${taken}-2`);
+        cy.get("#receiptFlash").should("contain", "must be a PDF file").and("contain", "Choose the PDF again");
+
+        cy.get("#importSubmit").click();
+        cy.location("pathname").should("match", /\/finance\/receipts\/\d+$/);
+        cy.contains(`Receipt No. ${taken}-2`);
     });
 });

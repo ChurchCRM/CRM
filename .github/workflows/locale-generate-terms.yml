@@ -56,6 +56,8 @@ jobs:
           ref: master
           # The terms report walks history back to the last commit that changed locale/messages.po.
           fetch-depth: 0
+          # Commits and trees only: the report reads two messages.po blobs, fetched on demand.
+          filter: blob:none
 
       - name: Set up Node.js and install dependencies
         uses: ./.github/actions/checkout-node-npm
@@ -84,6 +86,11 @@ jobs:
       - name: Stop CI Docker containers
         if: always()
         run: npm run docker:ci:root:down
+
+      - name: Validate the generated locale files
+        run: |
+          npm run locale:test
+          npm run locale:compile
 
       - name: Check plugin help extraction
         run: |
@@ -147,6 +154,15 @@ jobs:
           if [ "$publishable" = "false" ]; then
             echo "Nothing publishable in the terms PR paths; the terms PR step is skipped."
           fi
+
+      - name: Prepare Git for the rolling terms branch
+        if: steps.check_publishable.outputs.publishable == 'true'
+        run: |
+          git restore -- cypress/data/seed.sql
+          # Historical branches can contain CRLF blobs under LF attributes.
+          # Preserve the stored bytes during create-pull-request's branch switches.
+          git config core.autocrlf false
+          echo '* -text !eol' >> "$(git rev-parse --git-path info/attributes)"
 
       - name: Open or update the terms PR
         id: terms_pr

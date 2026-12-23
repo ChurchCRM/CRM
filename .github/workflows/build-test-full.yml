@@ -25,6 +25,8 @@ name: 'CI: build, test and package (full suite)'
 # test-suite (max-parallel 6), setup wizard then locale (chained, 1), upgrades (chained, 1).
 #
 # php-integration-mariadb: database and HTTP regressions on PHP 8.4, beside the build
+# php-integration-mariadb-11-8: the same regressions on MariaDB 11.8, whose
+#   snapshot isolation default (11.6.2+) changes locking-read behaviour (#14109)
 #
 # Stage 2a – PHP 8.5 full test suite
 #   • test-suite:            api (1 shard), admin-ui (2), ui (3), each at the root and subdirectory paths
@@ -34,8 +36,14 @@ name: 'CI: build, test and package (full suite)'
 #   • test-locale-subdir:    full locale sweep (subdir)
 #
 # Stage 2b – Upgrade tests, one job per database engine, every version pinned by number (#12746)
-#   • upgrade-mysql:    PHP 8.5 on MySQL 9.7 (the latest) and 8.4 LTS × ChurchInfo 1.3.1 and ChurchCRM 2.10.4
-#   • upgrade-mariadb:  PHP 8.5 on MariaDB 11.8 (the latest) and 10.11 (the Cypress default) × ChurchInfo 1.3.1 and ChurchCRM 2.10.4
+#   • upgrade-mysql:    PHP 8.5 on MySQL 8.0 and 8.4 × ChurchInfo 1.3.1 and ChurchCRM 2.10.4
+#   • upgrade-mariadb:  PHP 8.5 on MariaDB 10.11 and 11.4 × ChurchInfo 1.3.1 and ChurchCRM 2.10.4
+#     Upgrade engines are picked from the fleet, not by recency: the two most-used versions
+#     per engine in the latest fleet report (Dec 20, 2026, 674 reporting installs: MariaDB
+#     10.11 — 264 · 11.4 — 169 · 11.8 — 94 · 10.6 — 23; MySQL 8.0 — 77 · 8.4 — 19 · 5.7 — 6).
+#     MySQL 8.0 sits in the warning tier, so its cells expect the security-risk warning.
+#     The tier journeys below carry the newest engines (MySQL 9.7 / MariaDB 11.8), so no
+#     engine version loses its only coverage when the upgrade picks change.
 #   • tier-journey-mysql / tier-journey-mariadb: PHP 8.4 walks one install through the database
 #     tiers on one stack per engine. On the below-minimum engine (MySQL 5.7 / MariaDB 10.5) a
 #     fresh install stops with database_below_minimum and a configured ChurchInfo install hits
@@ -43,8 +51,8 @@ name: 'CI: build, test and package (full suite)'
 #     the warning tier (MySQL 8.0 / MariaDB 10.6), and the same data upgrades with the
 #     security-risk warning showing, followed by the smoke checks. A ChurchCRM 2.10.4 upgrade
 #     runs on the warning tier too. After a reset, both snapshots upgrade on the latest engine
-#     with no block and no warning. Cutting-edge PHP (8.5) pairs with the latest databases;
-#     the tier journeys carry the older engines on PHP 8.4.
+#     with no block and no warning. Cutting-edge PHP (8.5) pairs with the fleet's databases
+#     in the upgrade jobs; the tier journeys carry the newest and oldest engines on PHP 8.4.
 #
 # Stage 3 – Summary
 #   • full-summary: unless cancelled — job results plus Cypress artifact names
@@ -64,8 +72,8 @@ permissions:
 
 on:
   schedule:
-    # 3 AM and 2 PM Pacific, when few merges land. A slot with no testable change since the last green run costs one short job.
-    - cron: '17 3,14 * * *'
+    # 3:17 AM, 12:17 PM, 5:17 PM and 10:17 PM Pacific, outside the merge peaks (7-noon and 1-3 PM). A slot with no testable change since the last green run costs one short job.
+    - cron: '17 3,12,17,22 * * *'
       timezone: 'America/Los_Angeles'
   workflow_dispatch:
   release:
@@ -97,6 +105,12 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        sparse-checkout: |
+          scripts/ci
+          .github/workflows
+        filter: blob:none
 
     - name: Decide
       id: decide
@@ -130,7 +144,50 @@ jobs:
     # A service container is pulled before any step, and that pull sends the
     # hosted runner's Docker Hub login. Start the database here instead.
     - name: Start MariaDB
-      run: node scripts/ci/start-service-database.js --image mariadb:10.11
+      run: node scripts/ci/start-service-database.js --image mariadb:10.11 # supported floor
+
+    - uses: ./.github/actions/checkout-node-npm
+
+    - uses: ./.github/actions/composer-install
+
+    - name: Install PHP test tooling
+      run: npm run test:php:install
+
+    - name: Database and HTTP regressions
+      env:
+        PHP_TEST_DISPOSABLE_DB: '1'
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
+        UPGRADE_TEST_USER: root
+        UPGRADE_TEST_PASSWORD: php-test-password
+      run: npm run test:php:integration -- --junit
+
+    - name: Stop MariaDB
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
+
+  # Quick CI runs these on MySQL. Runs beside `build`, before the test lanes start.
+  # The MariaDB 11.8 twin of php-integration-mariadb: MariaDB 11.6.2 and later
+  # turn on innodb_snapshot_isolation by default, so a locking read of a row
+  # changed since the transaction snapshot raises error 1020 instead of
+  # returning the latest committed row (#14109). The 10.11 job cannot see it.
+  php-integration-mariadb-11-8:
+    name: PHP 8.4 integration (MariaDB 11.8)
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    # A service container is pulled before any step, and that pull sends the
+    # hosted runner's Docker Hub login. Start the database here instead.
+    - name: Start MariaDB
+      run: node scripts/ci/start-service-database.js --image mariadb:11.8
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -186,6 +243,18 @@ jobs:
           echo "Saved: $(du -h "temp/docker-image-${version}.tar.gz" | cut -f1)"
         done
 
+    # Quick CI's split-timings job keeps these current from master runs. Every shard
+    # reads this one copy, so the 12 shards agree on the split. A miss keeps the commit's file.
+    - name: Restore shard timings
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-${{ github.run_id }}
+        restore-keys: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-
+
+    - name: Ship shard timings with the build
+      run: cp cypress/split-timings.json temp/split-timings.json
+
     - name: Upload build artifact
       uses: ./.github/actions/upload-artifact
       with:
@@ -204,7 +273,7 @@ jobs:
   test-suite:
     name: PHP 8.5 / ${{ matrix.deployment.name }} / ${{ matrix.suite.name }}
     needs: build
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: read
       checks: write
@@ -216,12 +285,14 @@ jobs:
         # Sharded by recorded duration (cypress/split-timings.json). Indexes are strings
         # to avoid JS falsy coercion of 0.
         suite:
+          - { name: smoke, config: cypress/configs/docker-smoke.config.ts, spec: 'cypress/e2e/smoke/**/*.spec.js', index: '0', total: 1 }
           - { name: api-shard-0, config: cypress/configs/docker-api.config.ts, spec: 'cypress/e2e/api/**/*.spec.js', index: '0', total: 1 }
           - { name: admin-ui-shard-0, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '0', total: 2 }
           - { name: admin-ui-shard-1, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '1', total: 2 }
-          - { name: ui-shard-0, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '0', total: 3 }
-          - { name: ui-shard-1, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '1', total: 3 }
-          - { name: ui-shard-2, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '2', total: 3 }
+          - { name: ui-shard-0, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '0', total: 4 }
+          - { name: ui-shard-1, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '1', total: 4 }
+          - { name: ui-shard-2, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '2', total: 4 }
+          - { name: ui-shard-3, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '3', total: 4 }
         deployment:
           - name: root
             config: docker/Config.root.php
@@ -284,6 +355,7 @@ jobs:
           DATABASE_PORT=${{ matrix.deployment.db-port }}
           ROW_GUARD_DB_PORT=${{ matrix.deployment.db-port }}
           ROW_GUARD_REQUIRED=1
+          SPLIT_FILE=temp/split-timings.json
 
     - name: Stop Docker
       if: always()
@@ -605,7 +677,14 @@ jobs:
       max-parallel: 1
       matrix:
         php: ["8.5"]
-        db_image: ["mysql:9.7", "mysql:8.4"]
+        db_image: ["mysql:8.0", "mysql:8.4"]
+        include:
+          - db_image: "mysql:8.0"
+            expect_db_warning: 'true'
+            expect_db_block: 'false'
+          - db_image: "mysql:8.4"
+            expect_db_warning: 'false'
+            expect_db_block: 'false'
         schema: &upgrade_snapshots
           - label: ChurchInfo 1.3.1
             slug: churchinfo-1.3.1
@@ -694,7 +773,14 @@ jobs:
       max-parallel: 1
       matrix:
         php: ["8.5"]
-        db_image: ["mariadb:11.8", "mariadb:10.11"]
+        db_image: ["mariadb:10.11", "mariadb:11.4"]
+        include:
+          - db_image: "mariadb:10.11"
+            expect_db_warning: 'false'
+            expect_db_block: 'false'
+          - db_image: "mariadb:11.4"
+            expect_db_warning: 'false'
+            expect_db_block: 'false'
         schema: *upgrade_snapshots
     steps:
     - name: Checkout
@@ -1299,6 +1385,7 @@ jobs:
       - changes
       - build
       - php-integration-mariadb
+      - php-integration-mariadb-11-8
       - test-suite
       - test-new-system
       - test-new-system-subdir
@@ -1313,9 +1400,24 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        sparse-checkout: |
+          scripts/ci
+          .github/actions
+          cypress/e2e
+        filter: blob:none
 
     - name: Test overview
       uses: ./.github/actions/test-run-summary
+
+    - name: Cypress shard durations
+      if: always()
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ github.run_id }}
+      run: node scripts/ci/split-timings.js shard-report "$RUN_ID"
 
     - name: Fail the run when a group did not pass
       env:
@@ -1329,6 +1431,7 @@ jobs:
         # Non-success includes skipped and cancelled, such as when build fails.
         if [[ "${{ needs.build.result }}" != "success" || \
               "${{ needs.php-integration-mariadb.result }}" != "success" || \
+              "${{ needs.php-integration-mariadb-11-8.result }}" != "success" || \
               "${{ needs.test-suite.result }}" != "success" || \
               "${{ needs.test-new-system.result }}" != "success" || \
               "${{ needs.test-new-system-subdir.result }}" != "success" || \

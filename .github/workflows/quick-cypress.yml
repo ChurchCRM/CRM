@@ -1,17 +1,44 @@
 name: 'CI: quick Cypress groups'
 
 # Called by build-test-package.yml as one job, so one concurrency lane covers
-# the API, Admin UI, Staff UI and setup wizard groups together. The build
+# the smoke, API, Admin UI, Staff UI and setup wizard groups together. The build
 # artifact comes from the calling run (github.run_id is the caller's).
 
 on:
   workflow_call:
+    inputs:
+      staff_specs:
+        description: Staff UI spec patterns (comma-separated); empty skips the Staff UI group
+        required: false
+        type: string
+        default: cypress/e2e/ui/**/*.spec.js
+      admin_specs:
+        description: Admin UI spec patterns (comma-separated); empty skips the Admin UI group
+        required: false
+        type: string
+        default: cypress/e2e/ui-admin/**/*.spec.js
 
 permissions:
   contents: read
   checks: write
 
 jobs:
+  test-smoke-root:
+    name: Smoke / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.4']
+        shard: ['0']
+    uses: ./.github/workflows/test-root-suite.yml
+    with:
+      php-version: ${{ matrix.php-version }}
+      test-name: smoke
+      config-file: cypress/configs/docker-smoke.config.ts
+      spec: cypress/e2e/smoke/**/*.spec.js
+      shard-total: 1
+      shard-index: ${{ matrix.shard }}
+
   test-api-root:
     name: API / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
     strategy:
@@ -30,6 +57,7 @@ jobs:
 
   test-admin-ui-root:
     name: Admin UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
+    if: ${{ inputs.admin_specs != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -40,27 +68,29 @@ jobs:
       php-version: ${{ matrix.php-version }}
       test-name: admin-ui-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-admin.config.ts
-      spec: cypress/e2e/ui-admin/**/*.spec.js
+      spec: ${{ inputs.admin_specs }}
       shard-total: 2
       shard-index: ${{ matrix.shard }}
 
   test-staff-ui-root:
     name: Staff UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
+    if: ${{ inputs.staff_specs != '' }}
     strategy:
       fail-fast: false
       matrix:
         php-version: ['8.4']
-        shard: ['0', '1', '2']
+        shard: ['0', '1', '2', '3']
     uses: ./.github/workflows/test-root-suite.yml
     with:
       php-version: ${{ matrix.php-version }}
       test-name: ui-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-ui.config.ts
-      spec: cypress/e2e/ui/**/*.spec.js
-      shard-total: 3
+      spec: ${{ inputs.staff_specs }}
+      shard-total: 4
       shard-index: ${{ matrix.shard }}
 
   test-new-system:
+    name: Setup wizard / new system / PHP ${{ matrix.php-version }}
     timeout-minutes: 60
     permissions:
       contents: read
@@ -119,3 +149,28 @@ jobs:
     - name: Stop Docker
       if: always()
       run: npm run docker:ci:new-system:down
+
+  # Smoke opens every area for every persona in about 3 minutes. When it
+  # fails, the run is going to fail, so on a pull request this job cancels the
+  # run and frees the other Cypress jobs' runners for other PRs. Master and
+  # dispatched runs finish every group, so the CI watch sees each failure.
+  # A pull request from a fork gets a read-only token: the cancel is refused
+  # there and the run finishes as before.
+  smoke-tripwire:
+    name: Smoke failed, cancel the run
+    needs: test-smoke-root
+    if: ${{ failure() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+    - name: Cancel this run
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        RUN_ID: ${{ github.run_id }}
+      run: |
+        echo "Smoke failed: cancelling the rest of this run. Fix the smoke failure first." >> "$GITHUB_STEP_SUMMARY"
+        gh run cancel "$RUN_ID"

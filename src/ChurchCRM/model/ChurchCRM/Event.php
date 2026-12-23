@@ -108,38 +108,8 @@ class Event extends BaseEvent
     }
 
     /**
-     * Cascade-delete child rows that reference this event before the row
-     * itself is removed.
-     *
-     * Event child tables (all FK'd to events_event.event_id) are semantically
-     * owned by the event and have no independent meaning once the event is
-     * gone. Propel does not auto-cascade these FKs, so if we do not clean them
-     * up explicitly they become orphaned rows that break integrity reports
-     * and surface as "phantom" check-ins, audience links, etc.
-     *
-     * Handled here:
-     *  - calendar_event         (which calendars the event appears on)
-     *  - event_audience         (group audience links — cross-ref table)
-     *  - eventattend_event_attend (attendance records)
-     *  - kioskassignment_kasm    (kiosk → event pins)
-     *  - eventcounts_evtcnt      (attendance summary — no FK at DB level)
-     *
-     * DELIBERATELY NOT handled here: Volunteer v2's `volunteer_occurrence_vocc` (#9713,
-     * design §2.9/E12). A volunteer occurrence is NOT owned by the event — several
-     * occurrences from different ministries may point at the same service (UC3), and the
-     * assignments, responses and swaps hanging off one are the church's record of who
-     * actually served. Deleting the calendar entry must not erase that history.
-     *
-     * `fk_vocc_event` is declared `ON DELETE SET NULL`, so the database nulls
-     * `vocc_event_id` on its own and the occurrence survives on `vocc_OccurrenceDate`
-     * (which is populated for linked rows precisely to be that anchor). There is nothing
-     * for this method to do, and adding a `VolunteerOccurrenceQuery::...->delete()` line
-     * to the list above would destroy exactly the data the SET NULL exists to keep.
-     *
-     * `events_event.event_ministry_id` points the other way — at a ministry, not at a
-     * child row — and is likewise not this method's business.
-     *
-     * See #8670.
+     * Preserve the hook snapshot before clearing event-owned records. Volunteer
+     * occurrences survive event deletion through their SET NULL foreign key.
      */
     public function preDelete(?ConnectionInterface $con = null): bool
     {
@@ -247,9 +217,29 @@ class Event extends BaseEvent
         return SystemURLs::getRootPath() . '/event/view/' . $this->getID();
     }
 
+    public function setType($v)
+    {
+        return parent::setType((int) $v === 0 ? null : $v);
+    }
+
+    public function setLocationId($v)
+    {
+        return parent::setLocationId((int) $v === 0 ? null : $v);
+    }
+
+    public function setPrimaryContactPersonId($v)
+    {
+        return parent::setPrimaryContactPersonId((int) $v === 0 ? null : $v);
+    }
+
+    public function setSecondaryContactPersonId($v)
+    {
+        return parent::setSecondaryContactPersonId((int) $v === 0 ? null : $v);
+    }
+
     public function getPlace(): ?Location
     {
-        return (int) $this->getLocationId() === 0 ? null : $this->getLocation();
+        return $this->getLocationId() === null ? null : $this->getLocation();
     }
 
     /** Place name and room, for anyone who can see the event. */

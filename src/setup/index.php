@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Slim\Middleware\VersionMiddleware;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
@@ -123,4 +124,5 @@ $app->add(new CorsMiddleware());
 
 require __DIR__ . '/routes/setup.php';
 
+RouteCache::configure($app);
 $app->run();

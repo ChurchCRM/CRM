@@ -134,7 +134,7 @@ function readCypressFailures(directory) {
     return failures.sort((a, b) => `${a.spec} ${a.test}`.localeCompare(`${b.spec} ${b.test}`));
 }
 
-const required = ['build', 'php-integration-mariadb', 'cypress'];
+const required = ['build', 'php-integration', 'cypress'];
 const cypressGroups = ['cypress'];
 
 function check(needs, skipGroups = [], draftPR = false) {

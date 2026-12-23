@@ -28,8 +28,8 @@ permissions:
 
 jobs:
   test:
-    name: Cypress
-    timeout-minutes: 45
+    name: Cypress ${{ inputs.test-name }} (root, PHP ${{ inputs.php-version }})
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -64,7 +64,24 @@ jobs:
         docker-compose-profile: 'ci-root'
         docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml'
 
+    # A pull request can run fewer UI specs than the group has shards; a shard
+    # that gets none then passes without starting Cypress (#14197).
+    - name: Check this shard has specs
+      id: shard
+      env:
+        SPLIT: ${{ inputs.shard-total }}
+        SPLIT_INDEX: ${{ inputs.shard-index }}
+        CYPRESS_SPEC_PATTERNS: ${{ inputs.spec }}
+      run: |
+        if node scripts/ci/shard-specs.js shard-empty; then
+          echo "empty=true" >> "$GITHUB_OUTPUT"
+          echo "Shard ${SPLIT_INDEX} of ${SPLIT} has no specs in this selection; nothing to run."
+        else
+          echo "empty=false" >> "$GITHUB_OUTPUT"
+        fi
+
     - name: Run Cypress ${{ inputs.test-name }} tests (root, PHP ${{ inputs.php-version }})
+      if: ${{ steps.shard.outputs.empty != 'true' }}
       uses: ./.github/actions/run-cypress-tests
       with:
         config-file: ${{ inputs.config-file }}
@@ -76,9 +93,12 @@ jobs:
         shard-index: ${{ inputs.shard-index }}
         docker-compose-profile: ci-root
         # ci-root publishes MySQL on 3306. The guard reads this inside the action.
+        # SPLIT_FILE: the timings the build job shipped, shared by every shard of the run.
         extra-env: |
           ROW_GUARD_DB_PORT=3306
           ROW_GUARD_REQUIRED=1
+          SPLIT_FILE=temp/split-timings.json
+          CYPRESS_SPEC_PATTERNS=${{ inputs.spec }}
 
     - name: Stop Docker
       if: always()
