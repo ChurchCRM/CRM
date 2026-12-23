@@ -7,6 +7,8 @@ use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Plugin\ApprovedPluginRegistry;
 use ChurchCRM\Plugin\PluginManager;
@@ -1238,15 +1240,13 @@ class TelemetryService
             $properties['setup_locale'] = $setupLocale;
         }
 
-        // Size of the church, as buckets only. The payload is built at most once a
-        // day, so the two COUNTs are cheap; nothing here is sent but the bucket.
-        $people = self::tableCount('person_per');
-        if ($people !== null) {
-            $properties['people_bucket'] = self::sizeBucketFromCount($people);
-        }
-        $families = self::tableCount('family_fam');
-        if ($families !== null) {
-            $properties['families_bucket'] = self::sizeBucketFromCount($families);
+        // Size of the church, as buckets only. Cached per install and UTC day so
+        // failed heartbeat retries never re-query both tables.
+        foreach (['people_bucket' => PersonQuery::class, 'families_bucket' => FamilyQuery::class] as $property => $queryClass) {
+            $bucket = self::querySizeBucket($property, $queryClass);
+            if ($bucket !== null) {
+                $properties[$property] = $bucket;
+            }
         }
 
         return $properties;
@@ -1272,17 +1272,49 @@ class TelemetryService
         };
     }
 
-    /** A table's row count, or null when it cannot be read (mid-setup, database down). */
-    private static function tableCount(string $table): ?int
+    /**
+     * A table's size bucket via Propel ORM, cached per install and UTC day.
+     * Returns null when the cache cannot be written (avoids recounting on every
+     * failed heartbeat retry) or when the count cannot be read (mid-setup, DB down).
+     *
+     * @param class-string<PersonQuery|FamilyQuery> $queryClass
+     */
+    private static function querySizeBucket(string $key, string $queryClass): ?string
     {
-        try {
-            $statement = Propel::getConnection()->prepare("SELECT COUNT(*) FROM {$table}");
-            $statement->execute();
+        $validBuckets = ['0', '1-50', '51-200', '201-500', '501-1000', '1001-5000', '5000+'];
+        $cacheFile = self::sizeBucketCachePath($key, gmdate('Y-m-d'));
+        if ($cacheFile === null) {
+            return null;
+        }
+        if (is_file($cacheFile)) {
+            $cached = trim((string) @file_get_contents($cacheFile));
+            if (in_array($cached, $validBuckets, true)) {
+                return $cached;
+            }
+        }
 
-            return (int) $statement->fetchColumn();
+        try {
+            $bucket = self::sizeBucketFromCount((int) $queryClass::create()->count(Propel::getConnection()));
+            @file_put_contents($cacheFile, $bucket, LOCK_EX);
+
+            return $bucket;
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    private static function sizeBucketCachePath(string $key, string $date): ?string
+    {
+        $directory = self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry';
+        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+            return null;
+        }
+        if (!is_writable($directory)) {
+            return null;
+        }
+        $scope = (self::installId() ?? self::installProfile()) . '|' . $date . '|' . $key;
+
+        return $directory . '/size-' . sha1($scope);
     }
 
     public static function heartbeatProperties(string $version, ?\DateTimeImmutable $now = null): array

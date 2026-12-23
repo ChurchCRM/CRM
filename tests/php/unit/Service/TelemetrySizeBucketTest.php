@@ -16,6 +16,14 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
 (new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
+$cacheDir = new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory');
+$resetCache = static function () use ($cacheDir): string {
+    $dir = sys_get_temp_dir() . '/crm-size-bucket-test-' . bin2hex(random_bytes(6));
+    $cacheDir->setValue(null, $dir);
+
+    return $dir;
+};
+$resetCache();
 SystemURLs::init('', [], APP_ROOT);
 
 // Boundaries, and the value on each side of every one.
@@ -47,9 +55,10 @@ for ($id = 1; $id <= 51; $id++) {
 $insertFamily->execute([1]);
 
 $container = Propel::getServiceContainer();
-$container->setDefaultDatasource('telemetry_size');
-$container->setAdapterClass('telemetry_size', 'sqlite');
-$container->setConnection('telemetry_size', $sqlite);
+$container->setDefaultDatasource('default');
+$container->setAdapterClass('default', 'sqlite');
+$container->setConnection('default', $sqlite);
+require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
 
 $configItem = static fn (string $value) => new class($value) {
     public function __construct(private string $value) {}
@@ -81,3 +90,37 @@ foreach (['people_count', 'families_count', 'people_total', 'families_total'] as
     Assert::notContains($forbidden, $serialized);
 }
 Assert::contains('"people_bucket":"51-200"', $serialized);
+
+// Failed heartbeat retries on the same UTC day reuse cached buckets without re-querying.
+$resetCache();
+$countingConnection = new class($sqlite) extends PdoConnection {
+    public int $sizeCountQueries = 0;
+    public function __construct(private PdoConnection $inner) {}
+    public function getAttribute(int $attribute): mixed { return $this->inner->getAttribute($attribute); }
+    public function prepare(string $statement, array $driverOptions = [])
+    {
+        if (str_contains($statement, 'COUNT(') && (str_contains($statement, 'person_per') || str_contains($statement, 'family_fam'))) {
+            $this->sizeCountQueries++;
+        }
+
+        return $this->inner->prepare($statement, $driverOptions);
+    }
+};
+$container->setConnection('default', $countingConnection);
+SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
+TelemetryService::syncLifecycle(static fn (): bool => false);
+Assert::same(2, $countingConnection->sizeCountQueries);
+Assert::same('2000-01-01', SystemConfig::getValue('sTelemetryHeartbeatDate'));
+TelemetryService::syncLifecycle(static fn (): bool => false);
+Assert::same(2, $countingConnection->sizeCountQueries);
+
+// Unwritable cache path omits size buckets without running COUNT queries on retries.
+$blockingFile = $resetCache() . '-file';
+file_put_contents($blockingFile, 'not a directory');
+$cacheDir->setValue(null, $blockingFile);
+$countingConnection->sizeCountQueries = 0;
+$unwritableProps = TelemetryService::heartbeatProperties($currentVersion);
+Assert::false(array_key_exists('people_bucket', $unwritableProps));
+Assert::false(array_key_exists('families_bucket', $unwritableProps));
+Assert::same(0, $countingConnection->sizeCountQueries);
+@unlink($blockingFile);
