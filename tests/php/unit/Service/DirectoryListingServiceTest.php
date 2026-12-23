@@ -154,3 +154,13 @@ $nbspCopy = ['Address1' => "12\u{00A0}Elm\u{2009}St", 'City' => "\u{00A0}Springf
 Assert::true(DirectoryListingService::hiddenFamilyCopies($nbspCopy, $hiddenFamily)['address'], 'an address copy with non-breaking spaces stays hidden');
 $hidesWordsNbsp = ['HomePhone' => "call\u{00A0}alice", 'DirectoryHideHomePhone' => 1] + $hiddenFamily;
 Assert::true(DirectoryListingService::hiddenFamilyCopies(['HomePhone' => 'Call Alice'] + $copy, $hidesWordsNbsp)['homePhone'], 'a copy of hidden words with a non-breaking space stays hidden');
+// The same words with the accent typed as its own mark, and the same digits in another script, are one value.
+Assert::true(DirectoryListingService::samePhone("Caf\u{00E9}", "cafe\u{0301}"), 'an accent typed as its own mark is the same letter');
+Assert::true(DirectoryListingService::samePhone("\u{0660}\u{0661}\u{0662}-\u{0663}\u{0664}", "\u{0660}\u{0661}\u{0662} \u{0663}\u{0664}"), 'Arabic-Indic digits compare as digits');
+Assert::true(DirectoryListingService::samePhone("\u{0665}\u{0665}\u{0665}", '555'), 'Arabic-Indic and ASCII digits of one number match');
+Assert::true(DirectoryListingService::samePhone("\u{FF15}\u{FF15}\u{FF15}-0100", '(555) 0100'), 'full-width digits are digits');
+Assert::false(DirectoryListingService::samePhone("\u{0665}\u{0665}\u{0665}", '556'), 'different digits in another script differ');
+$hidesAccented = ['HomePhone' => "Caf\u{00E9}", 'DirectoryHideHomePhone' => 1] + $hiddenFamily;
+Assert::true(DirectoryListingService::hiddenFamilyCopies(['HomePhone' => "cafe\u{0301}"] + $copy, $hidesAccented)['homePhone'], 'a copy of hidden words with a composed accent stays hidden');
+$hidesIndic = ['HomePhone' => "\u{0660}\u{0661}\u{0662}-\u{0663}\u{0664}", 'DirectoryHideHomePhone' => 1] + $hiddenFamily;
+Assert::true(DirectoryListingService::hiddenFamilyCopies(['HomePhone' => "\u{0660}\u{0661}\u{0662} \u{0663}\u{0664}"] + $copy, $hidesIndic)['homePhone'], 'a copy of a hidden number in Arabic-Indic digits stays hidden');

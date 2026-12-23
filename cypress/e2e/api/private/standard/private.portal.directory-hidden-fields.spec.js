@@ -191,6 +191,22 @@ describe("Member Portal directory: details people hide", () => {
         setOwnDetails(ids[BLAIR], { homePhone: "" });
     });
 
+    it("shows a one-person entry's own home phone under Personal Home Phone, not Family Home Phone", () => {
+        setOwnDetails(ids[DORIAN], { homePhone: "(555) 010-4490" });
+        asAdmin("POST", SETTINGS_URL, { fields: { ...EVERY_FIELD, personalPhone: false } }).its("status").should("eq", 200);
+        entries().then((list) => {
+            expect(entryOf(list, DORIAN).kind).to.eq("person");
+            expect(entryOf(list, DORIAN).homePhone, "Dorian's own number, with Personal Home Phone off").to.eq("");
+            expect(memberOf(list, DORIAN).homePhone).to.eq("");
+        });
+        asAdmin("POST", SETTINGS_URL, { fields: { ...EVERY_FIELD, homePhone: false } }).its("status").should("eq", 200);
+        entries().then((list) => {
+            expect(entryOf(list, DORIAN).homePhone, "Dorian's own number, with Family Home Phone off").to.eq("(555) 010-4490");
+        });
+        asAdmin("POST", SETTINGS_URL, { fields: EVERY_FIELD }).its("status").should("eq", 200);
+        setOwnDetails(ids[DORIAN], { homePhone: "" });
+    });
+
     it("fills none of a person's own address, and adds no mailing address, from a family address the head of household hides", () => {
         entries().then((list) => {
             const entry = entryOf(list, EMERY);

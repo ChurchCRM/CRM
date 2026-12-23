@@ -269,22 +269,46 @@ final class DirectoryListingService
         ], ', ');
     }
 
-    /** Whether two phone values are the same: the same digits however they are written, or the same words when there are no digits. A blank value never matches. */
+    /** Whether two phone values are the same: the same digits however they are written, in any script, or the same words when there are no digits. A blank value never matches. */
     public static function samePhone(string $one, string $other): bool
     {
-        $digits = (string) preg_replace('/\D/', '', $one);
+        $digits = self::digits($one);
         if ($digits !== '') {
-            return $digits === (string) preg_replace('/\D/', '', $other);
+            return $digits === self::digits($other);
         }
         $words = self::comparable($one);
 
         return $words !== '' && $words === self::comparable($other);
     }
 
-    /** Text as two copies of one value compare: any run of spacing, non-breaking included, is one space; letter case is ignored. */
+    /** A phone value's digits, each as its ASCII digit whatever script it is written in (Arabic-Indic, full-width and so on). */
+    private static function digits(string $value): string
+    {
+        $value = self::normalized($value);
+        if (preg_match_all('/\p{Nd}/u', $value, $matches) === false) {
+            return (string) preg_replace('/\D/', '', $value);
+        }
+        $digit = static function (string $char): string {
+            $number = class_exists(\IntlChar::class) ? \IntlChar::charDigitValue($char) : null;
+
+            return is_int($number) && $number >= 0 ? (string) $number : $char;
+        };
+
+        return implode('', array_map($digit, $matches[0]));
+    }
+
+    /** Text as two copies of one value compare: the same characters however composed, any run of spacing (non-breaking included) as one space, letter case ignored. */
     private static function comparable(string $value): string
     {
-        return mb_strtolower(trim((string) preg_replace('/[\s\p{Z}]+/u', ' ', $value)));
+        return mb_strtolower(trim((string) preg_replace('/[\s\p{Z}]+/u', ' ', self::normalized($value))));
+    }
+
+    /** The value in Unicode compatibility composition (NFKC): an accent typed as its own mark and the accented letter become one, full-width forms become plain. */
+    private static function normalized(string $value): string
+    {
+        $normalized = class_exists(\Normalizer::class) ? \Normalizer::normalize($value, \Normalizer::FORM_KC) : false;
+
+        return is_string($normalized) ? $normalized : $value;
     }
 
     /**
