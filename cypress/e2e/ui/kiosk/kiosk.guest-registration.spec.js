@@ -78,6 +78,12 @@ describe("Kiosk - walk-in guest registration in the browser", () => {
         });
     });
 
+    beforeEach(() => {
+        cy.on("window:before:load", (win) => {
+            win.document.documentElement.requestFullscreen = () => Promise.resolve();
+        });
+    });
+
     after(() => {
         api("GET", "/kiosk/api/devices").then((response) => {
             (response.body.KioskDevices || [])
@@ -139,13 +145,14 @@ describe("Kiosk - walk-in guest registration in the browser", () => {
         cy.get("#guestFirstName").should("have.class", "is-invalid");
         cy.get("#guestLastName").should("have.class", "is-invalid");
 
-        cy.get("#guestFirstName").type("Taylor");
-        cy.get("#guestLastName").type(guestLastName);
+        cy.get("#guestFirstName").type("Taylor").should("have.value", "Taylor");
+        cy.get("#guestLastName").type(guestLastName).should("have.value", guestLastName);
         cy.get("#guestRegisterSubmitBtn").click();
         cy.get("#guestFormError").should("be.visible").and("contain", "phone number or email");
         cy.get("#guestRegistrationModal").should("have.class", "show");
 
         cy.get("#guestEmail").type("taylor.visitor@example.com");
+        cy.get("#guestLastName").should("have.value", guestLastName);
         cy.get("#guestRegisterSubmitBtn").click();
 
         cy.get("#guestRegistrationModal").should("not.have.class", "show");

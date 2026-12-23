@@ -16,7 +16,7 @@ const DEMO_JPG = "src/admin/demo/images/people/adult-female-1.jpg";
 /** Every Person and Family photo file on disk, as { "Person/12.png": sha256 }. */
 export const photoFiles = () =>
     cy
-        .exec(
+        .shell(
             `cd ${IMAGES_ROOT} && find Person Family -maxdepth 1 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' \\) -exec sha256sum {} +`,
         )
         .then(({ stdout }) =>
