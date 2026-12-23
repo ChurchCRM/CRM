@@ -149,3 +149,28 @@ jobs:
     - name: Stop Docker
       if: always()
       run: npm run docker:ci:new-system:down
+
+  # Smoke opens every area for every persona in about 3 minutes. When it
+  # fails, the run is going to fail, so on a pull request this job cancels the
+  # run and frees the other Cypress jobs' runners for other PRs. Master and
+  # dispatched runs finish every group, so the CI watch sees each failure.
+  # A pull request from a fork gets a read-only token: the cancel is refused
+  # there and the run finishes as before.
+  smoke-tripwire:
+    name: Smoke failed, cancel the run
+    needs: test-smoke-root
+    if: ${{ failure() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+    - name: Cancel this run
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        RUN_ID: ${{ github.run_id }}
+      run: |
+        echo "Smoke failed: cancelling the rest of this run. Fix the smoke failure first." >> "$GITHUB_STEP_SUMMARY"
+        gh run cancel "$RUN_ID"

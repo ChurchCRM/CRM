@@ -3,14 +3,14 @@
 > **BLUF**
 > CI runs in three tiers. A pull request runs the smoke suite, the UI specs of the areas it touches, and the API, setup wizard and PHP tests. Master runs the whole quick suite on a schedule instead of after every merge. The full suite runs on master a few times a day. A failing pull request then stops early and cheaply. A merge storm no longer floods the 20 shared runners, and every master commit is still covered by the next quick and full run.
 
-**Status:** Accepted by @dawoudio, 2026-12-23. Tier 1 ships in [#14203](https://github.com/ChurchCRM/CRM/pull/14203); tiers 2 and 3 in [#14204](https://github.com/ChurchCRM/CRM/pull/14204). The smoke gate follows as a separate pull request.
+**Status:** Accepted by @dawoudio, 2026-12-23. Tier 1 ships in [#14203](https://github.com/ChurchCRM/CRM/pull/14203); tiers 2 and 3 in [#14204](https://github.com/ChurchCRM/CRM/pull/14204). The smoke tripwire and the combined PHP integration job ship in a follow-up pull request.
 **Epic:** [#14012](https://github.com/ChurchCRM/CRM/issues/14012)
 
 ## Why
 
 Data from 2026-12-09 to 12-23:
 
-- **Runners are the bottleneck.** GitHub Free gives the organization 20 concurrent jobs. A quick run takes up to 13 of them, and a full run 8 for about two hours.
+- **Runners are the bottleneck.** GitHub Free gives the organization 20 concurrent jobs. A quick run takes up to 14 of them, and a full run 8 for about two hours.
 - **Merges land in storms.** Master averaged 78 merges a day, with up to 32 in one hour. Quick CI ran on master 549 times. 372 of those runs were cancelled, and the cancelled runs still burned 36% of master's runner minutes.
 - **PRs queue behind master.** PR jobs waited 0 minutes at the median, but 94 minutes at P90.
 - **The Staff UI suite is the long pole.** It is 381 specs and about 86 minutes of spec time, split over 4 shards. About one runner in three is 1.5× slower, so the slowest shard decides each run at 31 to 39 minutes.
@@ -34,7 +34,7 @@ Any tier can run by hand on any branch through `workflow_dispatch`, for a risky 
 
 ## Next
 
-1. **Smoke gate.** The smoke suite and the specs the PR changed run first, and the rest of quick CI waits on them, so a failing PR stops after a few minutes.
+1. **Smoke tripwire.** Smoke runs beside the other groups, and on a pull request a smoke failure cancels the run, so a failing PR frees its runners after a few minutes. A gate that held the other groups until smoke passed would add those minutes to every green run. A fork PR gets a read-only token, so its run finishes as before.
 2. **Watch the schedules.** Hourly master quick CI costs about the same runner minutes as a run per merge did, but starts at a fixed minute, so pull requests keep their runners during a merge storm. A broken master is noticed within about 60 minutes plus one run. Move to every two hours if master runs still crowd out pull requests; that saves about 16 runner-hours a day.
 
 ## Measures

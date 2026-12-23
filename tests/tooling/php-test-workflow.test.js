@@ -19,12 +19,11 @@ test('full CI runs the database regressions on MariaDB', () => {
 test('database regressions publish a fixed port instead of a service container', () => {
     const quick = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const full = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-full.yml'), 'utf8');
-    const quickBuild = quick.split('\n  build:')[1].split('\n  php-integration-mysql:')[0];
-    const quickMysql = quick.split('\n  php-integration-mysql:')[1].split('\n  php-integration-mariadb-11-8:')[0];
-    const quickMaria118 = quick.split('\n  php-integration-mariadb-11-8:')[1].split('\n  cypress:')[0];
+    const quickBuild = quick.split('\n  build:')[1].split('\n  php-integration:')[0];
+    const quickIntegration = quick.split('\n  php-integration:')[1].split('\n  cypress:')[0];
     const fullMaria = full.split('\n  php-integration-mariadb:')[1].split('\n  php-integration-mariadb-11-8:')[0];
     const fullMaria118 = full.split('\n  php-integration-mariadb-11-8:')[1].split('\n  build:')[0];
-    for (const job of [quickBuild, quickMysql, quickMaria118, fullMaria, fullMaria118]) {
+    for (const job of [quickBuild, quickIntegration, fullMaria, fullMaria118]) {
         assert.equal(job.includes('\n    services:'), false, job.slice(0, 80));
         assert.equal(job.includes('job.services'), false);
         assert.match(job, /start-service-database\.js --image /);
@@ -32,8 +31,9 @@ test('database regressions publish a fixed port instead of a service container',
         assert.match(job, /if: always\(\)\n\s+run: node scripts\/ci\/start-service-database\.js --stop/, 'stop the database when an earlier step fails');
     }
     assert.match(quickBuild, /--image mariadb:10\.11/);
-    assert.match(quickMysql, /--image mysql:8\.4/);
-    assert.match(quickMaria118, /--image mariadb:11\.8/);
+    // One runner tests both engines: MySQL first, then MariaDB 11.8 even when MySQL failed,
+    // each with its own JUnit file.
+    assert.match(quickIntegration, /--image mysql:8\.4[\s\S]*integration-mysql-8\.4\.xml[\s\S]*if: \$\{\{ !cancelled\(\) \}\}\n\s+run: node scripts\/ci\/start-service-database\.js --image mariadb:11\.8[\s\S]*integration-mariadb-11\.8\.xml/);
     assert.match(fullMaria, /--image mariadb:10\.11/);
     assert.match(fullMaria118, /--image mariadb:11\.8/);
 });
