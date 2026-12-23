@@ -163,7 +163,7 @@ try {
     Assert::exception(
         static fn () => $definitions->repair($definitions->find('family', 'c2')),
         InvalidArgumentException::class,
-        'a healthy field is not repaired',
+        'The custom field is not damaged: c2',
     );
 
     // Repair: the person definition has a physical old column whose values survive.
