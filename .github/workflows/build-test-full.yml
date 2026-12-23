@@ -208,6 +208,52 @@ jobs:
       if: always()
       run: node scripts/ci/start-service-database.js --stop
 
+  # PHP 8.6 runs in full CI only, never on a pull request (#14189). Allowed to
+  # fail until its integration run is proven: the unit suite passes on 8.6 with
+  # perplorm/perpl 2.10.9 and symfony/validator 6.4.53, which dropped
+  # spl_object_hash() (deprecated in 8.6). Not listed in full-summary.
+  php-8-6:
+    name: PHP 8.6 unit and integration (MariaDB)
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    continue-on-error: true
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Start MariaDB
+      run: node scripts/ci/start-service-database.js --image mariadb:11.8
+
+    - uses: ./.github/actions/checkout-node-npm
+
+    - uses: ./.github/actions/composer-install
+      with:
+        php-version: '8.6'
+
+    - name: Install PHP test tooling
+      run: npm run test:php:install
+
+    - name: Unit tests
+      run: npm run test:php
+
+    - name: Database and HTTP regressions
+      env:
+        PHP_TEST_DISPOSABLE_DB: '1'
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
+        UPGRADE_TEST_USER: root
+        UPGRADE_TEST_PASSWORD: php-test-password
+      run: npm run test:php:integration -- --junit
+
+    - name: Stop MariaDB
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
+
   build:
     name: PHP 8.4 and 8.5 images
     needs: changes

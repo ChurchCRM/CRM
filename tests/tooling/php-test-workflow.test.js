@@ -37,3 +37,17 @@ test('database regressions publish a fixed port instead of a service container',
     assert.match(fullMaria, /--image mariadb:10\.11/);
     assert.match(fullMaria118, /--image mariadb:11\.8/);
 });
+
+test('PHP 8.6 runs in full CI only', () => {
+    const dir = path.join(__dirname, '../../.github/workflows');
+    const full = fs.readFileSync(path.join(dir, 'build-test-full.yml'), 'utf8');
+    const job = full.split('\n  php-8-6:')[1].split('\n  build:')[0];
+    assert.match(job, /php-version: '8\.6'/);
+    assert.match(job, /continue-on-error: true/);
+    assert.match(job, /npm run test:php\n/);
+    assert.match(job, /npm run test:php:integration/);
+    assert.equal(/needs\.php-8-6\.result/.test(full), false, 'full-summary does not gate on 8.6');
+    for (const name of ['build-test-package.yml', 'quick-cypress.yml']) {
+        assert.equal(/8\.6/.test(fs.readFileSync(path.join(dir, name), 'utf8')), false, name);
+    }
+});
