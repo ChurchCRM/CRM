@@ -536,8 +536,8 @@ function showMappingStep(token, headers, mappings, fields, sample, samples) {
     const sampleValues = samples?.[header] ?? (sample?.[header] ? [sample[header]] : []);
     const rowClass = mapped ? "bg-success-lt" : "bg-warning-lt";
     const badge = mapped
-      ? `<span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i>${i18next.t("Auto-mapped")}</span>`
-      : `<span class="badge bg-warning-lt text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>${i18next.t("Unmapped")}</span>`;
+      ? `<span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i>${i18next.t("Matched")}</span>`
+      : `<span class="badge bg-warning-lt text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>${i18next.t("Needs a Match")}</span>`;
 
     const $select = $('<select class="form-control form-control-sm mapping-select">').attr("data-header", header);
     $select.append(
@@ -581,13 +581,13 @@ function showMappingStep(token, headers, mappings, fields, sample, samples) {
         $row
           .find(".badge")
           .replaceWith(
-            `<span class="badge bg-primary-lt text-primary"><i class="fa-solid fa-pen me-1"></i>${i18next.t("Manual")}</span>`,
+            `<span class="badge bg-primary-lt text-primary"><i class="fa-solid fa-pen me-1"></i>${i18next.t("Chosen by You")}</span>`,
           );
       } else {
         $row.addClass("bg-secondary-lt");
         $row
           .find(".badge")
-          .replaceWith(`<span class="badge bg-secondary-lt text-secondary">${i18next.t("Ignored")}</span>`);
+          .replaceWith(`<span class="badge bg-secondary-lt text-secondary">${i18next.t("Skipped")}</span>`);
       }
     });
 
