@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "Verzeichnis (über das Gemeindeportal): Aufgeführt; blendet %s aus",
   "Directory (via the Member Portal): Not listed; hides %s": "Verzeichnis (über das Gemeindeportal): Nicht aufgeführt; blendet %s aus",
   "Directory: Listed; hides %s": "Verzeichnis: Aufgeführt; blendet %s aus",
-  "Directory: Not listed; hides %s": "Verzeichnis: Nicht aufgeführt; blendet %s aus"
+  "Directory: Not listed; hides %s": "Verzeichnis: Nicht aufgeführt; blendet %s aus",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d Person in dieser Liste gehört zu einer inaktiven Familie. Prüfen Sie dies, bevor Sie sie in den Warenkorb legen oder Etiketten drucken.",
+    "other": "%d Personen in dieser Liste gehören zu einer inaktiven Familie. Prüfen Sie dies, bevor Sie sie in den Warenkorb legen oder Etiketten drucken."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Eine Zahlung per Banküberweisung befindet sich in einer Einzahlung, die noch nicht geschlossen ist. Schließen Sie die Einzahlung, sobald die Zahlung verrechnet ist.",
+  "Bank Transfer": "Banküberweisung",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Bargeld, Scheck, Kreditkarte, Bankeinzug und Banküberweisung werden erfasst. Andere Werte, wie Online, lassen die Methode leer.",
+  "Check Number / Transfer Reference": "Schecknummer / Überweisungsreferenz",
+  "Finance changes recorded by the duplicate": "Vom Duplikat erfasste Finanzänderungen",
+  "Only Below Threshold": "Nur unter dem Schwellenwert",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Die Person, die diese Änderung vorgenommen hat, existiert nicht mehr, daher wurde sie nicht gespeichert. Melden Sie sich erneut an.",
+  "Transfer Reference": "Überweisungsreferenz",
+  "Transfer reference must be 255 characters or fewer.": "Die Überweisungsreferenz darf höchstens 255 Zeichen lang sein."
 }

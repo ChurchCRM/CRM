@@ -551,6 +551,10 @@ function eventAudienceGuard(Response $response, array $input, array $currentGrou
         }
     }
 
+    if ($requested > 0 && !GroupQuery::create()->filterById($requested)->exists()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Group not found'), [], 400);
+    }
+
     return null;
 }
 
@@ -979,9 +983,17 @@ function updateEvent(Request $request, Response $response, array $args): Respons
         return $ministryId;
     }
 
+    if (array_key_exists('Type', $input)) {
+        $typeId = filter_var($input['Type'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        if ($typeId === false || ($typeId !== 0 && !EventTypeQuery::create()->filterById($typeId)->exists())) {
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid event type ID'), [], 400);
+        }
+        $Event->setType($typeId ?: null);
+    }
+
     $fields = [
         'Title' => 'setTitle', 'Desc' => 'setDesc', 'Text' => 'setText', 'Start' => 'setStart',
-        'End' => 'setEnd', 'InActive' => 'setInActive', 'Type' => 'setType',
+        'End' => 'setEnd', 'InActive' => 'setInActive',
     ];
     foreach ($fields as $key => $setter) {
         if (array_key_exists($key, $input)) {
@@ -1007,6 +1019,9 @@ function updateEvent(Request $request, Response $response, array $args): Respons
     $PinnedCalendars = $pinsRequested
         ? CalendarQuery::create()->filterById((array) $input['PinnedCalendars'], Criteria::IN)->find()
         : $Event->getCalendars();
+    if ($pinsRequested && count($PinnedCalendars) !== count(array_unique((array) $input['PinnedCalendars']))) {
+        return SlimUtils::renderErrorJSON($response, gettext('invalid calendar pinning'), [], 400);
+    }
 
     $pinRefusal = eventCalendarPinGuard($response, $currentMinistryId, $ministryId, $currentCalendarIds, $PinnedCalendars);
     if ($pinRefusal !== null) {
@@ -1187,6 +1202,9 @@ function quickCreateEvent(Request $request, Response $response, array $args): Re
     $input = $request->getParsedBody();
     $eventTypeId = InputUtils::filterInt($input['eventTypeId'] ?? 0);
     $groupId = InputUtils::filterInt($input['groupId'] ?? 0);
+    if ($groupId > 0 && !GroupQuery::create()->filterById($groupId)->exists()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Group not found'), [], 400);
+    }
 
     // 'date' is an optional, strictly validated YYYY-MM-DD field: the
     // InputSanitizationMiddleware on this route rejects anything else and
@@ -1306,7 +1324,7 @@ function quickCreateEvent(Request $request, Response $response, array $args): Re
 
     $event = new Event();
     $event->setTitle($title);
-    $event->setType($eventTypeId);
+    $event->setType($eventTypeId ?: null);
     $event->setStart($start);
     $event->setEnd($end);
     $event->setInActive(0);
@@ -1523,7 +1541,7 @@ function checkinPerson(Request $request, Response $response, array $args): Respo
 {
     $input = $request->getParsedBody();
     $personId = InputUtils::filterInt($input['personId'] ?? 0);
-    if ($personId <= 0) {
+    if ($personId <= 0 || !PersonQuery::create()->filterById($personId)->exists()) {
         return SlimUtils::renderErrorJSON($response, gettext('Invalid person ID'), [], 400);
     }
     $checkedInById = InputUtils::filterInt($input['checkedInById'] ?? 0) ?: null;
@@ -1734,6 +1752,11 @@ function checkinPeople(Request $request, Response $response, array $args): Respo
     $event = $request->getAttribute('event');
     if ((int) $event->getInActive() === 1) {
         return SlimUtils::renderErrorJSON($response, gettext('Cannot check in to an inactive event. Activate the event first.'), [], 409);
+    }
+
+    $requestedIds = array_values(array_unique(array_filter(array_map('intval', $personIds), static fn (int $id): bool => $id > 0)));
+    if (PersonQuery::create()->filterById($requestedIds)->count() !== count($requestedIds)) {
+        return SlimUtils::renderErrorJSON($response, gettext('Invalid person ID'), [], 400);
     }
 
     $checkedInCount = 0;

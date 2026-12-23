@@ -8145,5 +8145,18 @@
   "Directory (via the Member Portal): Listed; hides %s": "Kataloog (liikmeportaali kaudu): Loetletud; peidab %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Kataloog (liikmeportaali kaudu): Pole loetletud; peidab %s",
   "Directory: Listed; hides %s": "Kataloog: Loetletud; peidab %s",
-  "Directory: Not listed; hides %s": "Kataloog: Pole loetletud; peidab %s"
+  "Directory: Not listed; hides %s": "Kataloog: Pole loetletud; peidab %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d isik selles loendis kuulub mitteaktiivsesse perekonda. Kontrollige enne ostukorvi lisamist või siltide printimist.",
+    "other": "%d isikut selles loendis kuulub mitteaktiivsesse perekonda. Kontrollige enne ostukorvi lisamist või siltide printimist."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Pangaülekande makse on sissemakses, mis ei ole veel suletud. Sulgege sissemakse, kui makse on arveldatud.",
+  "Bank Transfer": "Pangaülekanne",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Sularaha, tšekk, krediitkaart, pangakorraldus ja pangaülekanne salvestatakse. Muud väärtused, näiteks Online, jätavad meetodi tühjaks.",
+  "Check Number / Transfer Reference": "Tšeki number / Ülekande viide",
+  "Finance changes recorded by the duplicate": "Koopia poolt salvestatud finantsmuudatused",
+  "Only Below Threshold": "Ainult lävest allpool",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Seda muudatust teinud isikut enam ei ole, seega seda ei salvestatud. Logige uuesti sisse.",
+  "Transfer Reference": "Ülekande viide",
+  "Transfer reference must be 255 characters or fewer.": "Ülekande viide tohib olla kuni 255 tähemärki."
 }

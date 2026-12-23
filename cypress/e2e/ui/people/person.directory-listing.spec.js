@@ -133,7 +133,7 @@ describe("Secretary takes a person out of the directory on their behalf", () => 
         cy.visit(`/people/view/${ids[BLAIR]}`);
         cy.intercept("POST", `**/api/person/${ids[BLAIR]}/directory`).as("saveDirectory");
         openDirectoryListing();
-        cy.get("#person-directory-self-opt-out").should("not.exist");
+        cy.get("#person-directory-self-opt-out").should("not.be.visible");
         cy.get("#person-directory-listed").should("not.be.checked").check();
         cy.get("#person-directory-save").click();
         cy.wait("@saveDirectory");

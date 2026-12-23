@@ -6,6 +6,7 @@ use ChurchCRM\Bootstrapper;
 use ChurchCRM\Config\ConfigLoader;
 use ChurchCRM\Utils\KeyManagerUtils;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Service\TelemetryService;
 
 /**
  * Safely loads and validates Config.php with graceful handling for missing configuration.
@@ -46,6 +47,8 @@ try {
     header("Location: {$_crm_root}/errors/config-error.php");
     exit;
 }
+
+TelemetryService::registerFatalErrorHandler();
 
 // Lock URL setting is admin-configurable via SystemConfig (defaults to false)
 $bLockURL = false;
