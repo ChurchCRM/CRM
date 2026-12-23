@@ -36,7 +36,8 @@ CREATE TABLE `deposit_dep` (
   `dep_EnteredBy` mediumint(9) unsigned default NULL,
   `dep_Closed` tinyint(1) NOT NULL default '0',
   `dep_Type` enum('Bank','CreditCard','BankDraft') NOT NULL default 'Bank',
-  PRIMARY KEY  (`dep_ID`)
+  PRIMARY KEY  (`dep_ID`),
+  INDEX `idx_dep_Closed` (`dep_Closed`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci PACK_KEYS=0 AUTO_INCREMENT=1 ;
 
 --
@@ -177,7 +178,8 @@ CREATE TABLE `event_attend` (
   PRIMARY KEY  (`attend_id`),
   UNIQUE KEY `event_id` (`event_id`,`person_id`),
   KEY `event_attend_import_batch_idx` (`import_batch_id`),
-  KEY `event_attend_person_idx` (`person_id`)
+  KEY `event_attend_person_idx` (`person_id`),
+  INDEX `idx_event_attend_checkout_checkin` (`checkout_date`,`checkin_date`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
 --
@@ -503,7 +505,9 @@ CREATE TABLE `note_nte` (
   `nte_Type` varchar(50) DEFAULT NULL,
   PRIMARY KEY  (`nte_ID`),
   INDEX `idx_nte_per_ID` (`nte_per_ID`),
-  INDEX `idx_nte_fam_ID` (`nte_fam_ID`)
+  INDEX `idx_nte_fam_ID` (`nte_fam_ID`),
+  INDEX `idx_nte_EnteredBy` (`nte_EnteredBy`),
+  INDEX `idx_nte_EditedBy` (`nte_EditedBy`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -635,6 +639,8 @@ CREATE TABLE `person_per` (
   INDEX `idx_per_grd_ID` (`per_grd_ID`),
   INDEX `idx_per_ExternalID` (`per_ExternalID`),
   INDEX `idx_per_Envelope` (`per_Envelope`),
+  INDEX `idx_per_BirthDate` (`per_BirthMonth`, `per_BirthDay`),
+  INDEX `idx_per_NeedsReview_EnteredBy` (`per_NeedsReview`, `per_EnteredBy`),
   KEY `person_per_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=2 ;
 
