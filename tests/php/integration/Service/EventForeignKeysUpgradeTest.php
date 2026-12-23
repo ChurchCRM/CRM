@@ -39,6 +39,8 @@ try {
     $upgradePath = '/mysql/upgrade/7.9.3-event-foreign-keys.php';
     $manifest = json_decode(file_get_contents(APP_ROOT . '/mysql/upgrade.json'), true, flags: JSON_THROW_ON_ERROR);
     Assert::contains($upgradePath, $manifest['current']['scripts']);
+    Assert::contains('7.9.2', $manifest['current']['versions']);
+    Assert::same('7.9.3', $manifest['current']['dbVersion']);
     $upgrade = static function () use ($upgradePath): void {
         require APP_ROOT . $upgradePath;
     };
@@ -56,11 +58,14 @@ try {
     $legacy->exec('INSERT INTO kioskdevice_kdev (kdev_ID) VALUES (100)');
     $legacy->exec('INSERT INTO kioskassginment_kasm (kasm_kdevId,kasm_EventId) VALUES (100,0)');
     $legacy->exec('INSERT INTO event_attend (event_id,person_id) VALUES (100,1),(101,9999)');
+    $legacy->exec("INSERT INTO group_grp (grp_ID,grp_Name) VALUES (100,'Audience')");
+    $legacy->exec('INSERT INTO event_audience (event_id,group_id) VALUES (100,100),(100,9999),(9999,100),(9999,9999)');
     $legacy->exec("INSERT INTO eventcounts_evtcnt (evtcnt_eventid,evtcnt_countid,evtcnt_countname,evtcnt_countcount) VALUES (100,9999,'Removed definition',42)");
     $before = $constraints($legacy);
     Assert::exception($upgrade, RuntimeException::class, '%a%DELETE FROM database_upgrade_progress WHERE target_version = \'7.9.3\' AND script_path = \'/mysql/upgrade/7.9.3-event-foreign-keys.php\'%a%event_attend.person_id%a%9999%a%');
     Assert::same($before, $constraints($legacy), 'Audit blocks before any FK is installed');
     Assert::same(2, (int) $legacy->query('SELECT COUNT(*) FROM event_attend')->fetchColumn());
+    Assert::same([[100, 100]], $legacy->query('SELECT event_id,group_id FROM event_audience')->fetchAll(PDO::FETCH_NUM));
     Assert::same(0, (int) $legacy->query('SELECT location_id FROM events_event WHERE event_id=100')->fetchColumn());
 
     // Restore the missing parent, as an administrator would after reviewing the audit.
@@ -70,6 +75,7 @@ try {
     Assert::same($constraints($fresh), $constraints($legacy));
     $upgrade();
     Assert::same($constraints($fresh), $constraints($legacy));
+    Assert::same([[100, 100]], $legacy->query('SELECT event_id,group_id FROM event_audience')->fetchAll(PDO::FETCH_NUM));
     // Resume a partially applied upgrade whose supporting index already exists.
     $legacy->exec('ALTER TABLE calendar_events DROP FOREIGN KEY fk_calendar_events_event_id');
     $upgrade();

@@ -7,10 +7,7 @@ interface HeaderBadges {
   activeFundraisers: number | null;
   selfRegister: { count: number };
   communityFeedback: number;
-  timerJobsMinIntervalMinutes: number;
 }
-
-const DEFAULT_TIMER_JOBS_MINUTES = 15;
 
 const setText = (id: string, value: number): HTMLElement | null => {
   const el = document.getElementById(id);
@@ -59,14 +56,24 @@ function runTimerJobs(intervalMinutes: number): void {
   const key = `crm.timerJobs.lastRun.${window.CRM?.root}.${window.CRM?.userId}`;
   const now = Date.now();
   try {
-    if (now - Number(localStorage.getItem(key) ?? 0) < intervalMinutes * 60_000) {
+    if (intervalMinutes > 0 && now - Number(localStorage.getItem(key) ?? 0) < intervalMinutes * 60_000) {
       return;
     }
-    localStorage.setItem(key, String(now));
   } catch {
     // Storage blocked: fall through and let the server rate limit decide.
   }
-  apiRequestV1({ method: "POST", path: "background/timerjobs", suppressErrorDialog: true });
+  apiRequestV1({
+    method: "POST",
+    path: "background/timerjobs",
+    suppressErrorDialog: true,
+    success: () => {
+      try {
+        localStorage.setItem(key, String(now));
+      } catch {
+        // Storage blocked: the server rate limiter still applies.
+      }
+    },
+  });
 }
 
 /** One request for every header count; the cart, calendar, finance, self-registration and feedback badges all read it. */
@@ -80,11 +87,9 @@ export function loadHeaderBadges(): Promise<void> {
     (apiRequestV1({ method: "GET", path: `header/badges?date=${today}`, suppressErrorDialog: true }) as JQuery.jqXHR)
       .done((badges: HeaderBadges) => {
         applyBadges(badges);
-        runTimerJobs(badges.timerJobsMinIntervalMinutes);
         resolve();
       })
       .fail(() => {
-        runTimerJobs(DEFAULT_TIMER_JOBS_MINUTES);
         Promise.resolve(window.CRM?.cartManager?.refreshCartCount()).then(
           () => resolve(),
           () => resolve(),
@@ -103,5 +108,8 @@ $(() => {
       });
     }
     loadHeaderBadges();
+    if (window.CRM?.userId) {
+      runTimerJobs(window.CRM.timerJobsMinIntervalMinutes ?? 0);
+    }
   });
 });

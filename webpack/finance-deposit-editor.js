@@ -30,7 +30,7 @@ import { confirmAction, promptAction } from "./common/confirm-action";
   }
 
   function paymentUrl(groupKey, suffix) {
-    return `${window.CRM.root}/finance/pledge/${encodeURIComponent(groupKey)}${suffix}`;
+    return `${window.CRM.root}/finance/payment/${encodeURIComponent(groupKey)}${suffix}`;
   }
 
   function buildColumns() {

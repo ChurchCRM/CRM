@@ -51,6 +51,73 @@ describe("Staff dashboard badges", () => {
         cy.get("@legacy-community-feedback").should("not.have.been.called");
     });
 
+    describe("Timer jobs on page load", () => {
+        const intervalConfig = "iTimerJobsMinIntervalMinutes";
+        let originalInterval;
+
+        before(() => cy.getSystemConfig(intervalConfig).then((value) => { originalInterval = value; }));
+        after(() => cy.restoreSystemConfig(intervalConfig, originalInterval));
+
+        it("retries interrupted and failed scheduler requests while badge loading fails", () => {
+            cy.setSystemConfig(intervalConfig, "15");
+            cy.setupAdminSession();
+            cy.clearLocalStorage();
+            let releaseBadges;
+            const badgeRelease = new Cypress.Promise((resolve) => { releaseBadges = resolve; });
+            cy.intercept("GET", "**/api/header/badges*", (req) => badgeRelease.then(() => {
+                req.reply({ statusCode: 500, body: {} });
+            })).as("failedBadges");
+            cy.intercept("POST", "**/api/background/timerjobs", { body: { ran: false } }).as("timerJobs");
+            cy.intercept({ method: "POST", url: "**/api/background/timerjobs", times: 1 }, {
+                statusCode: 500, body: {},
+            }).as("failedTimerJobs");
+            cy.intercept({ method: "POST", url: "**/api/background/timerjobs", times: 1 }, {
+                forceNetworkError: true,
+            }).as("interruptedTimerJobs");
+
+            cy.visit("/people/dashboard");
+            cy.wait("@interruptedTimerJobs").should("have.property", "error");
+            cy.then(() => releaseBadges());
+            cy.wait("@failedBadges");
+
+            cy.reload();
+            cy.wait("@failedTimerJobs").its("response.statusCode").should("eq", 500);
+            cy.wait("@failedBadges");
+
+            cy.reload();
+            cy.wait("@timerJobs").its("response.statusCode").should("eq", 200);
+            cy.window().should((win) => {
+                const key = `crm.timerJobs.lastRun.${win.CRM.root}.${win.CRM.userId}`;
+                expect(Number(win.localStorage.getItem(key))).to.be.greaterThan(0);
+            });
+            cy.wait("@failedBadges");
+
+            cy.reload();
+            cy.wait("@failedBadges");
+            cy.get("@timerJobs.all").should("have.length", 1);
+        });
+
+        it("runs on every page load when the configured interval is zero even if badges fail", () => {
+            cy.setSystemConfig(intervalConfig, "0");
+            cy.setupAdminSession();
+            cy.clearLocalStorage();
+            cy.intercept("GET", "**/api/header/badges*", { statusCode: 500, body: {} }).as("failedBadges");
+            cy.intercept("POST", "**/api/background/timerjobs", { body: { ran: true } }).as("timerJobs");
+
+            cy.visit("/people/dashboard");
+            cy.wait("@timerJobs");
+            cy.wait("@failedBadges");
+            cy.window().should((win) => {
+                const key = `crm.timerJobs.lastRun.${win.CRM.root}.${win.CRM.userId}`;
+                expect(Number(win.localStorage.getItem(key))).to.be.greaterThan(0);
+            });
+            cy.reload();
+            cy.wait("@timerJobs");
+            cy.wait("@failedBadges");
+            cy.get("@timerJobs.all").should("have.length", 2);
+        });
+    });
+
     it("keeps the cart actions available when another badge provider fails", () => {
         cy.setupAdminSession();
         cy.request("DELETE", "/api/cart/", {});
