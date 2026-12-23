@@ -1,6 +1,6 @@
 name: 'CI: build, test and package (full suite)'
 
-# The full tier of test-pipeline.yml: the quick suite, PHP 8.5 at the root and
+# The full tier of test-pipeline.yml: the quick suite, PHP 8.5
 # under /churchcrm, setup locales, the locale sweep, upgrades and the database
 # tier journeys (scripts/ci/test-tiers.js). It builds the release ZIP, so one
 # green full run on a commit is what release-publish.yml needs.

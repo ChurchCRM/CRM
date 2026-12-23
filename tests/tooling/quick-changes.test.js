@@ -257,12 +257,13 @@ test('an empty shard skips Cypress; a nonempty shard or a failed check runs it',
     assert.match(run, /^      if: \$\{\{ steps\.shard\.outputs\.empty != 'true' \}\}\n/);
 });
 
-test('master runs hourly on a schedule, not per push', () => {
+test('master runs hourly on a schedule; release branches run full only', () => {
     const quick = workflow('build-test-package.yml');
     const push = quick.slice(quick.indexOf('  push:'), quick.indexOf('    paths:'));
     assert.doesNotMatch(push, /- master/);
     assert.match(push, /- develop/);
-    assert.match(push, /- 'release\/\*\*'/);
+    assert.doesNotMatch(push, /release\//);
+    assert.match(workflow('build-test-full.yml'), /  push:\n[^]*?- 'release\/\*\*'/);
     const schedule = quick.slice(quick.indexOf('  schedule:'), quick.indexOf('  workflow_dispatch:'));
     assert.match(schedule, /- cron: '\d+ \* \* \* \*'/);
     const changes = jobOf(workflow('test-pipeline.yml'), 'changes');

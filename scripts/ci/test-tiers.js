@@ -5,9 +5,9 @@
  *
  *   pr     pull requests: smoke, the touched UI areas, API, setup wizard, PHP tests
  *   quick  master hourly, release branches, merge queue: the whole quick suite at the root
- *   full   master four times a day, releases: quick, plus PHP 8.5 at the root and
- *          under /churchcrm and the jobs in test-full-only.yml (setup locales,
- *          locale sweep, upgrades, database tier journeys)
+ *   full   master four times a day, releases: quick, plus PHP 8.5 under /churchcrm
+ *          and the jobs in test-full-only.yml (setup locales, locale sweep,
+ *          upgrades, database tier journeys)
  */
 
 const ALL_STAFF = 'cypress/e2e/ui/**/*.spec.js';
@@ -26,9 +26,10 @@ const BASE = ['8.4', 'root'];
 const TIERS = {
     pr: { stacks: [BASE], images: ['8.4'], fullOnly: false, maxParallel: 7 },
     quick: { stacks: [BASE], images: ['8.4'], fullOnly: false, maxParallel: 7 },
-    // Six matrix cells beside the full-only chains keep a full run near the 8
-    // jobs it held as a separate workflow.
-    full: { stacks: [BASE, ['8.5', 'root'], ['8.5', 'subdir']], images: ['8.4', '8.5'], fullOnly: true, maxParallel: 6 },
+    // PHP 8.5 runs once, under /churchcrm: a second 8.5 suite at the root would
+    // repeat the same specs for 8 more runners. Six matrix cells beside the
+    // full-only chains keep a full run near the 8 jobs it held before.
+    full: { stacks: [BASE, ['8.5', 'subdir']], images: ['8.4', '8.5'], fullOnly: true, maxParallel: 6 },
 };
 
 function tierOf(name) {
