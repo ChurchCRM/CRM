@@ -174,8 +174,8 @@ test('changed UI specs always run, with their area', () => {
     assert.equal(removed.scope, 'all');
 });
 
-test('only API spec changes run no UI specs', () => {
-    const result = selectUiSpecs(['cypress/e2e/api/private/admin/x.spec.js']);
+test('only API or smoke spec changes run no UI specs', () => {
+    const result = selectUiSpecs(['cypress/e2e/api/private/admin/x.spec.js', 'cypress/e2e/smoke/office-staff.smoke.spec.js']);
     assert.equal(result.scope, 'none');
     assert.equal(result.staff, '');
     assert.equal(result.admin, '');

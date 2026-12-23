@@ -241,9 +241,9 @@ function selectUiSpecs(files, { event = 'pull_request', map = loadAreaMap(), roo
 
     for (const file of files) {
         if (isNoApp(file) || matchesAny(file, PHP_TEST) || matchesAny(file, PHP_INTEGRATION)) continue;
-        // API, setup-wizard, upgrade and locale specs are not UI specs; the API
-        // and setup wizard groups always run in full.
-        if (/^cypress\/e2e\/(api|new-system|new-system-portuguese|upgrade|locale)\//.test(file)) continue;
+        // API, smoke, setup-wizard, upgrade and locale specs are not UI specs; the API,
+        // smoke and setup wizard groups always run in full.
+        if (/^cypress\/e2e\/(api|smoke|new-system|new-system-portuguese|upgrade|locale)\//.test(file)) continue;
         const uiRoot = UI_ROOTS.find((dir) => file.startsWith(`${dir}/`));
         if (uiRoot) {
             // A changed UI spec always runs, plus the specs of its area.
