@@ -19,3 +19,26 @@ CodeRabbit reads the diff and the skill cards. It finds repo-rule slips, missing
 - It reviews a limited number of times per hour and pauses after a few commits, so later commits can go unreviewed. Its pre-merge checks update only on a review: a gap you fixed stays red until the next one, and a `changes_requested` review from the bot clears the same way.
 - A bot editing a thread you resolved, a refreshed summary comment and a "thanks" reply are echoes. They need no action.
 - A required check that never started because of `paths:` in the workflow is not a failure (`ci-test-infrastructure.md`).
+
+## Getting a PR to fully green
+
+CodeRabbit approves a PR itself (`request_changes_workflow` in `.coderabbit.yaml`) only when every gate below holds. A green CodeRabbit status check is not approval.
+
+| Gate | Where to read it | Clears when |
+|------|------------------|-------------|
+| Open review threads | GraphQL `reviewThreads` (`isResolved`, `isOutdated`) | Each thread is resolved. CodeRabbit lists the ones blocking it under "Automatic approval withheld" in its summary comment |
+| Bot review state | `reviewDecision`; `reviews` by `coderabbitai` | `CHANGES_REQUESTED` stays until the bot reviews again, or until `@coderabbitai approve` |
+| Pre-merge checks | "Pre-merge checks" block in the bot's latest review | Fix the cause (title over 72 chars, issue assessment, docs) and wait for the next review |
+| Hard blocks | `churchcrm/maintainer-review-gates.md` | A maintainer judges these; the bot's checks mirror only some |
+| CI | `gh pr checks` | Green on the current head |
+
+Procedure:
+
+1. Read the head SHA, `reviewDecision`, the bot's latest review and summary comment, and every unresolved thread.
+2. For each unresolved thread, read the file at the head SHA. A thread marked outdated is usually fixed; confirm it, do not assume.
+3. Resolve a thread only when the head code addresses it (`resolveReviewThread`). A fixed thread nobody resolved is what usually stalls approval.
+4. Leave unfixed threads open with a reply, and fix them in one batch push.
+5. When every thread is resolved or deliberately left open, post `@coderabbitai approve` as a top-level comment. It resolves the threads CodeRabbit started and requests approval. Posting it is an outward-facing comment: ask the maintainer first.
+6. Keep the PR title under 72 characters with no conventional-commit prefix.
+
+`/pr-merge-status <PR>` runs this procedure and reports the result. Agents never approve or merge themselves.
