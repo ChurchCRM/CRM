@@ -2066,8 +2066,6 @@
         <column name="pdv_LastUsedAt" phpName="LastUsedAt" type="TIMESTAMP"/>
         <column name="pdv_ExpiresAt" phpName="ExpiresAt" type="TIMESTAMP" required="true"/>
         <column name="pdv_RevokedAt" phpName="RevokedAt" type="TIMESTAMP"/>
-        <column name="pdv_PreviousTokenHash" phpName="PreviousTokenHash" type="CHAR" size="64"/>
-        <column name="pdv_PreviousValidUntil" phpName="PreviousValidUntil" type="TIMESTAMP"/>
         <foreign-key foreignTable="person_per" name="PersonDevicePerson" phpName="Person"
                      refPhpName="PersonDevice" onDelete="cascade">
             <reference local="pdv_per_ID" foreign="per_ID"/>
@@ -2078,8 +2076,22 @@
         <index name="pdv_person_idx">
             <index-column name="pdv_per_ID"/>
         </index>
-        <index name="pdv_previous_token_idx">
-            <index-column name="pdv_PreviousTokenHash"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="person_device_token_pdt" idMethod="native" phpName="PersonDeviceToken"
+           description="Every token a remembered device replaced, by hash, so a replaced token used again is recognised. pdt_ReplacedAt is UTC, so the grace holds across a daylight-saving change">
+        <column name="pdt_TokenHash" phpName="TokenHash" type="CHAR" size="64" primaryKey="true" required="true"/>
+        <column name="pdt_pdv_ID" phpName="DeviceId" type="INTEGER" required="true"/>
+        <column name="pdt_ReplacedAt" phpName="ReplacedAt" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="person_device_pdv" name="PersonDeviceTokenDevice" phpName="Device"
+                     refPhpName="ReplacedToken" onDelete="cascade">
+            <reference local="pdt_pdv_ID" foreign="pdv_ID"/>
+        </foreign-key>
+        <index name="pdt_device_idx">
+            <index-column name="pdt_pdv_ID"/>
         </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
