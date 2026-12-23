@@ -45,8 +45,36 @@ describe("Staff dashboard badges", () => {
         cy.visit("/people/dashboard");
         cy.wait("@badges");
 
+        cy.get("@badges.all").should("have.length", 2);
         cy.get("@timerJobs.all").should("have.length", 1);
         cy.get("@legacy-cart/").should("not.have.been.called");
         cy.get("@legacy-community-feedback").should("not.have.been.called");
+    });
+
+    it("keeps the cart actions available when another badge provider fails", () => {
+        cy.setupAdminSession();
+        cy.request("DELETE", "/api/cart/", {});
+        cy.request("POST", "/api/cart/", { Persons: [1] });
+        cy.intercept("GET", "**/api/header/badges*", {
+            statusCode: 500,
+            body: { message: "Failed to load header badges" },
+        }).as("badges");
+        cy.intercept("GET", "**/api/cart/").as("cart");
+        cy.intercept("POST", "**/api/background/timerjobs", { body: { ran: false } });
+
+        cy.visit("/people/dashboard");
+        cy.wait("@badges");
+        cy.wait("@cart").its("response.body.PeopleCart").should("deep.equal", [1]);
+        cy.get("#iconCount").should("have.text", "1");
+        cy.get("#iconCount").closest("[data-bs-toggle='dropdown']").click();
+        cy.get("#cart-dropdown-menu").within(() => {
+            for (const action of ["View Cart", "Empty Cart", "Empty Cart to Group", "Empty Cart to Family", "Check In to Event", "Map Cart"]) {
+                cy.contains("a", action).should("be.visible");
+            }
+            cy.get("#emptyCartToGroup").click();
+        });
+        cy.get(".modal.show .modal-title").should("contain", "Group");
+        cy.get(".modal.show .btn-close").click();
+        cy.request("DELETE", "/api/cart/", {});
     });
 });

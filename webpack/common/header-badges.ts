@@ -81,9 +81,15 @@ export function loadHeaderBadges(): Promise<void> {
       .done((badges: HeaderBadges) => {
         applyBadges(badges);
         runTimerJobs(badges.timerJobsMinIntervalMinutes);
+        resolve();
       })
-      .fail(() => runTimerJobs(DEFAULT_TIMER_JOBS_MINUTES))
-      .always(() => resolve());
+      .fail(() => {
+        runTimerJobs(DEFAULT_TIMER_JOBS_MINUTES);
+        Promise.resolve(window.CRM?.cartManager?.refreshCartCount()).then(
+          () => resolve(),
+          () => resolve(),
+        );
+      });
   });
 }
 
