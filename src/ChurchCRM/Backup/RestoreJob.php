@@ -11,6 +11,7 @@ use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\SystemIdentity;
+use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\ImageSupportUtils;
 use Exception;
@@ -167,7 +168,7 @@ class RestoreJob extends JobBase
             // The importer and the scan read a backslash in a value as an escape; so must the server.
             $connection->exec("SET SESSION sql_mode = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', @@SESSION.sql_mode, ','), ',NO_BACKSLASH_ESCAPES,', ','))");
             SQLUtils::sqlImport($SQLFileInfo, $connection);
-            $setAside->confirmRestored();
+            $setAside->confirmRestored(VersionUtils::getInstalledVersion());
             $setAside->discard();
         } catch (\Throwable $importError) {
             try {
@@ -400,7 +401,16 @@ class RestoreJob extends JobBase
         }
 
         if ($ex instanceof RestoreRolledBackException) {
-            if (preg_match("/Unknown collation: '([A-Za-z0-9_]{1,64})'/", (string) $ex->getPrevious()?->getMessage(), $collation) === 1) {
+            $cause = $ex->getPrevious();
+            if ($cause instanceof RestoreNewerBackupException) {
+                return sprintf(
+                    gettext('Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.'),
+                    $cause->backupVersion,
+                    $cause->runningVersion,
+                    $cause->backupVersion,
+                );
+            }
+            if (preg_match("/Unknown collation: '([A-Za-z0-9_]{1,64})'/", (string) $cause?->getMessage(), $collation) === 1) {
                 return sprintf(
                     gettext('Restore failed: the backup uses the collation "%s", which this database server does not have. This happens when a backup from MySQL 8 is restored on MariaDB. Your previous data was put back, so ChurchCRM works as before. In the backup file, replace "%s" with "utf8mb4_unicode_ci", then try again.'),
                     $collation[1],

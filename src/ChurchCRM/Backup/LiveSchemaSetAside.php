@@ -149,22 +149,29 @@ final class LiveSchemaSetAside
     }
 
     /**
-     * The restored database must let staff sign in before the live schema is discarded.
+     * The restored database must let staff sign in before the live schema is discarded:
+     * startup reads the schema version and settings, sign-in reads a user and that user's person.
+     *
+     * @throws RestoreNewerBackupException when the backup comes from a newer ChurchCRM than $runningVersion
      */
-    public function confirmRestored(): void
+    public function confirmRestored(string $runningVersion): void
     {
         $this->resetConnection('COMMIT');
-        $users = (int) $this->connection->query('SELECT COUNT(*) FROM `user_usr`')->fetchColumn();
+        $users = (int) $this->connection->query('SELECT COUNT(*) FROM `user_usr` INNER JOIN `person_per` ON `per_ID` = `usr_per_ID`')->fetchColumn();
         $settings = (int) $this->connection->query('SELECT COUNT(*) FROM `config_cfg`')->fetchColumn();
         if ($users < 1) {
-            throw new \RuntimeException('The restored database has no user accounts');
+            throw new \RuntimeException('The restored database has no user account with a person');
         }
         if ($settings < 1) {
             throw new \RuntimeException('The restored database has no settings');
         }
-        // Startup reads the schema version before anything else; without it nobody can sign in.
-        if (!$this->exists('version_ver') || (string) $this->connection->query('SELECT `ver_version` FROM `version_ver` ORDER BY `ver_id` DESC LIMIT 1')->fetchColumn() === '') {
+        $version = $this->exists('version_ver') ? (string) $this->connection->query('SELECT `ver_version` FROM `version_ver` ORDER BY `ver_id` DESC LIMIT 1')->fetchColumn() : '';
+        if ($version === '') {
             throw new \RuntimeException('The restored database has no schema version');
+        }
+        // An older schema upgrades on the next page load; a newer one only shows the version mismatch page.
+        if (version_compare($version, $runningVersion, '>')) {
+            throw new RestoreNewerBackupException($version, $runningVersion);
         }
     }
 

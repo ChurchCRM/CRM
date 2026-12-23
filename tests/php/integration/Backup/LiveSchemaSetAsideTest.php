@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ChurchCRM\Backup\BackupJob;
 use ChurchCRM\Backup\LiveSchemaSetAside;
 use ChurchCRM\Backup\RestoreDatabaseStatementException;
+use ChurchCRM\Backup\RestoreNewerBackupException;
 use ChurchCRM\Backup\RestoreJob;
 use ChurchCRM\Backup\RestorePrivilegeException;
 use ChurchCRM\Backup\RestoreReservedNameException;
@@ -13,6 +14,7 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SQLImportException;
 use ChurchCRM\Utils\SQLUtils;
+use ChurchCRM\Utils\VersionUtils;
 use Ifsnop\Mysqldump\Mysqldump;
 use Monolog\Handler\NullHandler;
 use Monolog\Logger;
@@ -136,6 +138,7 @@ try {
         'no settings' => $withCut('no-settings', preg_replace('/^INSERT INTO `config_cfg` .*;$/m', '', $dump, -1, $removedSettings)),
         'no version rows' => $withCut('no-version', preg_replace('/^INSERT INTO `version_ver` .*;$/m', '', $dump, -1, $removedVersions)),
         'no version table' => $withCut('no-version-table', str_replace("\n-- Dump completed", "\nDROP TABLE `version_ver`;\n-- Dump completed", $dump)),
+        'no people' => $withCut('no-people', preg_replace('/^INSERT INTO `person_per` .*;$/m', '', $dump, -1, $removedPeople)),
     ] as $case => $file) {
         Assert::exception(fn () => $restoreSqlBackup($file), RestoreRolledBackException::class);
         Assert::same($live, $snapshot($db), $case);
@@ -143,6 +146,10 @@ try {
     Assert::same(1, $removed);
     Assert::true($removedSettings > 0);
     Assert::true($removedVersions > 0);
+    Assert::same(1, $removedPeople);
+    $newer = Assert::exception(fn () => $restoreSqlBackup($withCut('newer', str_replace("\n-- Dump completed", "\nINSERT INTO `version_ver` (`ver_version`) VALUES ('99.0.0');\n-- Dump completed", $dump))), RestoreRolledBackException::class);
+    Assert::type(RestoreNewerBackupException::class, $newer->getPrevious());
+    Assert::same($live, $snapshot($db));
 
     // Under ANSI_QUOTES the server quotes constraint names with double quotes; a rollback still adds every one back.
     $db->exec("SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',ANSI_QUOTES')");
@@ -269,7 +276,7 @@ sleep(300);
     $db->exec('CREATE TABLE `live_only` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
     $setAside = LiveSchemaSetAside::begin($db);
     SQLUtils::sqlImport("$dir/backup.sql", $db);
-    $setAside->confirmRestored();
+    $setAside->confirmRestored(VersionUtils::getInstalledVersion());
     (new ReflectionMethod(LiveSchemaSetAside::class, 'mark'))->invoke($setAside, 'committed');
     Assert::contains('crmrb_live_only', $setAsideNames($db));
     Assert::true(LiveSchemaSetAside::recoverAbandoned());

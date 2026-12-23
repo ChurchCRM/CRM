@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\Backup\RestoreDatabaseStatementException;
 use ChurchCRM\Backup\RestoreJob;
+use ChurchCRM\Backup\RestoreNewerBackupException;
 use ChurchCRM\Backup\RestoreRolledBackException;
 use ChurchCRM\Utils\SQLImportException;
 use Tester\Assert;
@@ -25,3 +26,7 @@ $collation = $message(new RestoreRolledBackException('Import failed', 0, new SQL
 Assert::contains('replace "utf8mb4_0900_ai_ci" with "utf8mb4_unicode_ci"', $collation);
 Assert::contains('previous data was put back', $collation);
 Assert::contains('complete ChurchCRM backup', $message(new RestoreRolledBackException('Import failed', 0, new SQLImportException('SELECT 1', 'Table missing'))));
+
+$newer = $message(new RestoreRolledBackException('Import failed', 0, new RestoreNewerBackupException('7.9.4', '7.9.3')));
+Assert::contains('backup is from ChurchCRM 7.9.4, and this server runs ChurchCRM 7.9.3', $newer);
+Assert::contains('Upgrade ChurchCRM to 7.9.4 or later', $newer);
