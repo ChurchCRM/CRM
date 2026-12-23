@@ -7941,7 +7941,6 @@
   "Add Properties": "Adicionar propriedades",
   "Blank lines and names already on this list are skipped.": "Linhas em branco e nomes que já estão nesta lista são ignorados.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Os recibos canadenses são revisados e emitidos para este número de famílias por vez, de 1 a 100. Reduza o valor se emitir uma página demorar demais no seu servidor.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "São registrados dinheiro, cheque, cartão de crédito e débito bancário. Outros valores, como Online, deixam o método em branco.",
   "Choose the decimal separator used in your export.": "Escolha o separador decimal usado na sua exportação.",
   "Decimal comma (1.234,56)": "Vírgula decimal (1.234,56)",
   "Decimal point (1,234.56)": "Ponto decimal (1,234.56)",
@@ -8143,9 +8142,21 @@
   "This person has no contact details or dates to show or hide.": "Esta pessoa não tem dados de contacto nem datas para mostrar ou ocultar.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Esta pessoa já não está na família que o formulário mostrava. Recarregue a página e escolha novamente.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "A família desta pessoa mudou enquanto a escolha estava a ser guardada. Recarregue a página e escolha novamente.",
-  "family addresses": "endereços da família",
   "Directory (via the Member Portal): Listed; hides %s": "Diretório (pelo Portal do Membro): Listado; oculta %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Diretório (pelo Portal do Membro): Não listado; oculta %s",
   "Directory: Listed; hides %s": "Diretório: Listado; oculta %s",
-  "Directory: Not listed; hides %s": "Diretório: Não listado; oculta %s"
+  "Directory: Not listed; hides %s": "Diretório: Não listado; oculta %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d pessoa nesta lista pertence a uma família inativa. Verifique antes de adicionar ao carrinho ou imprimir etiquetas.",
+    "other": "%d pessoas nesta lista pertencem a uma família inativa. Verifique antes de adicionar ao carrinho ou imprimir etiquetas."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Um pagamento por transferência bancária está em um depósito que ainda não foi fechado. Feche o depósito assim que o pagamento for compensado.",
+  "Bank Transfer": "Transferência bancária",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Dinheiro, cheque, cartão de crédito, ordem de pagamento bancária e transferência bancária são registrados. Outros valores, como Online, deixam o método em branco.",
+  "Check Number / Transfer Reference": "Número do cheque / Referência da transferência",
+  "Finance changes recorded by the duplicate": "Alterações financeiras registradas pela duplicata",
+  "Only Below Threshold": "Apenas abaixo do limite",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "A pessoa que fez esta alteração não existe mais, portanto ela não foi salva. Entre novamente.",
+  "Transfer Reference": "Referência da transferência",
+  "Transfer reference must be 255 characters or fewer.": "A referência da transferência deve ter 255 caracteres ou menos."
 }

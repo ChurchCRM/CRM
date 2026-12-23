@@ -210,7 +210,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
                 (int) $deposit->getId(),
                 isset($input['depositClosed']) ? filter_var($input['depositClosed'], FILTER_VALIDATE_BOOLEAN) : null
             );
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException | \UnexpectedValueException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
         } catch (\DomainException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
@@ -246,7 +246,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         $deposit = $request->getAttribute('deposit');
         try {
             (new DepositService())->reopenDeposit((int) $deposit->getId(), (string) ($request->getParsedBody()['reason'] ?? ''));
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException | \UnexpectedValueException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
         } catch (\DomainException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
@@ -421,7 +421,11 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         if ($deposit->getClosed()) {
             return SlimUtils::renderErrorJSON($response, gettext('Cannot delete a closed deposit'), [], 409);
         }
-        $deposit->delete();
+        try {
+            $deposit->delete();
+        } catch (\UnexpectedValueException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
+        }
         return SlimUtils::renderSuccessJSON($response);
     })->add(DepositMiddleware::class);
 

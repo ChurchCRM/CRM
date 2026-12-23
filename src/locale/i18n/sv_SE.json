@@ -7941,7 +7941,6 @@
   "Add Properties": "Lägg till egenskaper",
   "Blank lines and names already on this list are skipped.": "Tomma rader och namn som redan finns i den här listan hoppas över.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Kanadensiska kvitton granskas och utfärdas för så här många familjer åt gången, från 1 till 100. Sänk värdet om det tar för lång tid att utfärda en sida på din server.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "Kontanter, check, kreditkort och autogiro registreras. Andra värden, som Online, lämnar metoden tom.",
   "Choose the decimal separator used in your export.": "Välj decimalavgränsaren som används i din export.",
   "Decimal comma (1.234,56)": "Decimalkomma (1.234,56)",
   "Decimal point (1,234.56)": "Decimalpunkt (1,234.56)",
@@ -8143,9 +8142,21 @@
   "This person has no contact details or dates to show or hide.": "Den här personen har inga kontaktuppgifter eller datum att visa eller dölja.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Den här personen är inte längre i familjen som formuläret visade. Ladda om sidan och välj igen.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "Den här personens familj ändrades medan valet sparades. Ladda om sidan och välj igen.",
-  "family addresses": "familjeadresser",
   "Directory (via the Member Portal): Listed; hides %s": "Katalog (via medlemsportalen): Listad; döljer %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Katalog (via medlemsportalen): Inte listad; döljer %s",
   "Directory: Listed; hides %s": "Katalog: Listad; döljer %s",
-  "Directory: Not listed; hides %s": "Katalog: Inte listad; döljer %s"
+  "Directory: Not listed; hides %s": "Katalog: Inte listad; döljer %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d person i den här listan tillhör en inaktiv familj. Kontrollera innan du lägger till i kundvagnen eller skriver ut etiketter.",
+    "other": "%d personer i den här listan tillhör en inaktiv familj. Kontrollera innan du lägger till i kundvagnen eller skriver ut etiketter."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "En betalning med banköverföring finns i en insättning som ännu inte är stängd. Stäng insättningen när betalningen har reglerats.",
+  "Bank Transfer": "Banköverföring",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Kontanter, check, kreditkort, bankväxel och banköverföring registreras. Andra värden, som Online, lämnar metoden tom.",
+  "Check Number / Transfer Reference": "Checknummer / Överföringsreferens",
+  "Finance changes recorded by the duplicate": "Ekonomiska ändringar registrerade av dubbletten",
+  "Only Below Threshold": "Endast under tröskeln",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Personen som gjorde den här ändringen finns inte längre, så den sparades inte. Logga in igen.",
+  "Transfer Reference": "Överföringsreferens",
+  "Transfer reference must be 255 characters or fewer.": "Överföringsreferensen får vara högst 255 tecken."
 }

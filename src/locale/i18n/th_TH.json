@@ -7898,7 +7898,6 @@
   "Add Properties": "เพิ่มคุณสมบัติ",
   "Blank lines and names already on this list are skipped.": "บรรทัดว่างและชื่อที่มีอยู่ในรายการนี้แล้วจะถูกข้าม",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "ใบเสร็จรับเงินของแคนาดาจะได้รับการตรวจสอบและออกให้ครั้งละหลายครอบครัวเท่านี้ ตั้งแต่ 1 ถึง 100 ลดค่านี้หากการออกหนึ่งหน้าใช้เวลานานเกินไปบนเซิร์ฟเวอร์ของคุณ",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "เงินสด เช็ค บัตรเครดิต และดราฟต์ธนาคารถูกบันทึก ค่าอื่น ๆ เช่น Online จะปล่อยให้วิธีการว่างไว้",
   "Choose the decimal separator used in your export.": "เลือกตัวคั่นทศนิยมที่ใช้ในการส่งออกของคุณ",
   "Decimal comma (1.234,56)": "จุลภาคทศนิยม (1.234,56)",
   "Decimal point (1,234.56)": "จุดทศนิยม (1,234.56)",
@@ -8098,9 +8097,20 @@
   "This person has no contact details or dates to show or hide.": "บุคคลนี้ไม่มีรายละเอียดการติดต่อหรือวันที่ที่จะแสดงหรือซ่อน",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "บุคคลนี้ไม่ได้อยู่ในครอบครัวที่แบบฟอร์มแสดงอีกต่อไป โหลดหน้าใหม่และเลือกอีกครั้ง",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "ครอบครัวของบุคคลนี้เปลี่ยนไปขณะที่กำลังบันทึกตัวเลือก โหลดหน้าใหม่และเลือกอีกครั้ง",
-  "family addresses": "ที่อยู่ของครอบครัว",
   "Directory (via the Member Portal): Listed; hides %s": "ไดเรกทอรี (ผ่านพอร์ทัลสมาชิก): อยู่ในรายการ; ซ่อน %s",
   "Directory (via the Member Portal): Not listed; hides %s": "ไดเรกทอรี (ผ่านพอร์ทัลสมาชิก): ไม่อยู่ในรายการ; ซ่อน %s",
   "Directory: Listed; hides %s": "ไดเรกทอรี: อยู่ในรายการ; ซ่อน %s",
-  "Directory: Not listed; hides %s": "ไดเรกทอรี: ไม่อยู่ในรายการ; ซ่อน %s"
+  "Directory: Not listed; hides %s": "ไดเรกทอรี: ไม่อยู่ในรายการ; ซ่อน %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "มี %d คนในรายการนี้ที่อยู่ในครอบครัวที่ไม่ใช้งาน โปรดตรวจสอบก่อนเพิ่มลงในรถเข็นหรือพิมพ์ฉลาก"
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "การชำระเงินด้วยการโอนเงินผ่านธนาคารอยู่ในเงินฝากที่ยังไม่ปิด ปิดเงินฝากเมื่อการชำระเงินเคลียร์แล้ว",
+  "Bank Transfer": "โอนเงินผ่านธนาคาร",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "เงินสด เช็ค บัตรเครดิต ดราฟต์ธนาคาร และการโอนเงินผ่านธนาคารจะถูกบันทึก ค่าอื่นๆ เช่น Online จะปล่อยให้วิธีการว่างไว้",
+  "Check Number / Transfer Reference": "หมายเลขเช็ค / เลขอ้างอิงการโอน",
+  "Finance changes recorded by the duplicate": "การเปลี่ยนแปลงทางการเงินที่บันทึกโดยรายการซ้ำ",
+  "Only Below Threshold": "ต่ำกว่าเกณฑ์เท่านั้น",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "ผู้ที่ทำการเปลี่ยนแปลงนี้ไม่มีอยู่อีกต่อไป จึงไม่ได้บันทึกไว้ เข้าสู่ระบบอีกครั้ง",
+  "Transfer Reference": "เลขอ้างอิงการโอน",
+  "Transfer reference must be 255 characters or fewer.": "เลขอ้างอิงการโอนต้องมี 255 อักขระหรือน้อยกว่า"
 }

@@ -7945,7 +7945,6 @@
   "Add Properties": "Ajouter des propriétés",
   "Blank lines and names already on this list are skipped.": "Les lignes vides et les noms déjà présents dans cette liste sont ignorés.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Les reçus canadiens sont examinés et émis pour ce nombre de familles à la fois, de 1 à 100. Réduisez cette valeur si l'émission d'une page prend trop de temps sur votre serveur.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "Les espèces, les chèques, les cartes de crédit et les prélèvements bancaires sont enregistrés. D'autres valeurs, comme Online, laissent le mode de paiement vide.",
   "Choose the decimal separator used in your export.": "Choisissez le séparateur décimal utilisé dans votre exportation.",
   "Decimal comma (1.234,56)": "Virgule décimale (1.234,56)",
   "Decimal point (1,234.56)": "Point décimal (1,234.56)",
@@ -8147,9 +8146,17 @@
   "This person has no contact details or dates to show or hide.": "Cette personne n'a ni coordonnées ni dates à afficher ou à masquer.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Cette personne n'est plus dans la famille qu'affichait le formulaire. Rechargez la page et choisissez à nouveau.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "La famille de cette personne a changé pendant l'enregistrement du choix. Rechargez la page et choisissez à nouveau.",
-  "family addresses": "adresses de la famille",
   "Directory (via the Member Portal): Listed; hides %s": "Répertoire (via le Portail des fidèles) : Répertorié ; masque %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Répertoire (via le Portail des fidèles) : Non répertorié ; masque %s",
   "Directory: Listed; hides %s": "Répertoire : Répertorié ; masque %s",
-  "Directory: Not listed; hides %s": "Répertoire : Non répertorié ; masque %s"
+  "Directory: Not listed; hides %s": "Répertoire : Non répertorié ; masque %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d personne de cette liste appartient à une famille inactive. Vérifiez avant d'ajouter au panier ou d'imprimer des étiquettes.",
+    "other": "%d personnes de cette liste appartiennent à une famille inactive. Vérifiez avant d'ajouter au panier ou d'imprimer des étiquettes."
+  },
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Les espèces, les chèques, les cartes de crédit, les prélèvements bancaires et les virements bancaires sont enregistrés. D'autres valeurs, comme Online, laissent le mode de paiement vide.",
+  "Finance changes recorded by the duplicate": "Modifications financières enregistrées par le doublon",
+  "Only Below Threshold": "Uniquement sous le seuil",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "La personne qui a effectué cette modification n'existe plus, elle n'a donc pas été enregistrée. Reconnectez-vous.",
+  "Transfer reference must be 255 characters or fewer.": "La référence du virement doit comporter au maximum 255 caractères."
 }

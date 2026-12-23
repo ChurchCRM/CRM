@@ -7941,7 +7941,6 @@
   "Add Properties": "Tulajdonságok hozzáadása",
   "Blank lines and names already on this list are skipped.": "Az üres sorok és a listában már szereplő nevek kimaradnak.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "A kanadai nyugtákat egyszerre ennyi család számára ellenőrzik és állítják ki, 1-től 100-ig. Csökkentse az értéket, ha egy oldal kiállítása túl sokáig tart a szerverén.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "A készpénz, a csekk, a hitelkártya és a banki beszedés rögzítésre kerül. Más értékek, például az Online, üresen hagyják a módot.",
   "Choose the decimal separator used in your export.": "Válassza ki az exportálásban használt tizedes elválasztót.",
   "Decimal comma (1.234,56)": "Tizedesvessző (1.234,56)",
   "Decimal point (1,234.56)": "Tizedespont (1,234.56)",
@@ -8143,9 +8142,21 @@
   "This person has no contact details or dates to show or hide.": "Ennek a személynek nincsenek megjeleníthető vagy elrejthető kapcsolattartási adatai vagy dátumai.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Ez a személy már nem abban a családban van, amelyet az űrlap mutatott. Töltse újra az oldalt, és válasszon újra.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "A választás mentése közben ennek a személynek a családja megváltozott. Töltse újra az oldalt, és válasszon újra.",
-  "family addresses": "családi címek",
   "Directory (via the Member Portal): Listed; hides %s": "Címtár (a Tagportálon keresztül): Szerepel; elrejti: %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Címtár (a Tagportálon keresztül): Nem szerepel; elrejti: %s",
   "Directory: Listed; hides %s": "Címtár: Szerepel; elrejti: %s",
-  "Directory: Not listed; hides %s": "Címtár: Nem szerepel; elrejti: %s"
+  "Directory: Not listed; hides %s": "Címtár: Nem szerepel; elrejti: %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d személy ezen a listán inaktív családhoz tartozik. Ellenőrizze, mielőtt a kosárba teszi vagy címkéket nyomtat.",
+    "other": "%d személy ezen a listán inaktív családhoz tartozik. Ellenőrizze, mielőtt a kosárba teszi vagy címkéket nyomtat."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Egy banki átutalásos befizetés olyan befizetésben van, amely még nincs lezárva. Zárja le a befizetést, amint a befizetés elszámolásra került.",
+  "Bank Transfer": "Banki átutalás",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "A készpénz, csekk, hitelkártya, banki váltó és banki átutalás rögzítésre kerül. Más értékek, például az Online, üresen hagyják a módot.",
+  "Check Number / Transfer Reference": "Csekkszám / Átutalási hivatkozás",
+  "Finance changes recorded by the duplicate": "A másolat által rögzített pénzügyi változások",
+  "Only Below Threshold": "Csak küszöb alatt",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "A módosítást végző személy már nem létezik, ezért a módosítás nem lett mentve. Jelentkezzen be újra.",
+  "Transfer Reference": "Átutalási hivatkozás",
+  "Transfer reference must be 255 characters or fewer.": "Az átutalási hivatkozás legfeljebb 255 karakter lehet."
 }

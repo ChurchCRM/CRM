@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\HeaderBadgeService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EmailRoleAuthMiddleware;
@@ -172,12 +173,7 @@ $app->group('/persons', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->get('/self-register/count', function (Request $request, Response $response, array $args): Response {
-        $tally = fn (bool $needsReview): int => FamilyQuery::create()->filterByEnteredBy(Person::SELF_REGISTER)->filterByNeedsReview($needsReview)->count()
-            + PersonService::selfRegisteredPersonQuery()->filterByNeedsReview($needsReview)->count();
-        $pending = $tally(true);
-        $approved = $tally(false);
-
-        return SlimUtils::renderJSON($response, ['count' => $pending, 'approved' => $approved, 'total' => $pending + $approved]);
+        return SlimUtils::renderJSON($response, HeaderBadgeService::getSelfRegisterCounts());
     });
 
     /**

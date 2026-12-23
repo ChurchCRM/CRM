@@ -7898,7 +7898,6 @@
   "Add Properties": "プロパティを追加",
   "Blank lines and names already on this list are skipped.": "空行と、このリストにすでに含まれている名前はスキップされます。",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "カナダの領収書は、一度にこれだけの家族分が確認され発行されます（1から100）。サーバーで1ページの発行に時間がかかりすぎる場合は、この値を下げてください。",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "現金、小切手、クレジットカード、銀行為替が記録されます。Online などの他の値では、方法は空白のままになります。",
   "Choose the decimal separator used in your export.": "エクスポートで使用する小数点区切りを選択してください。",
   "Decimal comma (1.234,56)": "小数点カンマ (1.234,56)",
   "Decimal point (1,234.56)": "小数点ピリオド (1,234.56)",
@@ -8098,9 +8097,20 @@
   "This person has no contact details or dates to show or hide.": "この人には表示または非表示にする連絡先や日付がありません。",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "この人はフォームが表示した家族にはもういません。ページを再読み込みして再度選択してください。",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "選択を保存中にこの人の家族が変更されました。ページを再読み込みして再度選択してください。",
-  "family addresses": "家族の住所",
   "Directory (via the Member Portal): Listed; hides %s": "名簿（メンバーポータル経由）: 掲載中; %sを非表示にします",
   "Directory (via the Member Portal): Not listed; hides %s": "名簿（メンバーポータル経由）: 未掲載; %sを非表示にします",
   "Directory: Listed; hides %s": "名簿: 掲載中; %sを非表示にします",
-  "Directory: Not listed; hides %s": "名簿: 未掲載; %sを非表示にします"
+  "Directory: Not listed; hides %s": "名簿: 未掲載; %sを非表示にします",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "このリストの %d 人は無効な家族に属しています。カートに追加したりラベルを印刷したりする前に確認してください。"
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "銀行振込の支払いが、まだクローズされていない入金に含まれています。支払いが決済されたら入金をクローズしてください。",
+  "Bank Transfer": "銀行振込",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "現金、小切手、クレジットカード、銀行為替、銀行振込が記録されます。Online などの他の値では、方法は空白のままになります。",
+  "Check Number / Transfer Reference": "小切手番号 / 振込参照",
+  "Finance changes recorded by the duplicate": "複写によって記録された財務変更",
+  "Only Below Threshold": "しきい値未満のみ",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "この変更を行った人はもう存在しないため、保存されませんでした。再度サインインしてください。",
+  "Transfer Reference": "振込参照",
+  "Transfer reference must be 255 characters or fewer.": "振込参照は255文字以下でなければなりません。"
 }

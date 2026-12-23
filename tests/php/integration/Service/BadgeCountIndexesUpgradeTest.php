@@ -57,7 +57,7 @@ try {
         return $stmt->fetchAll(PDO::FETCH_COLUMN);
     };
 
-    // Put the tables back to the pre-7.9.2 shape.
+    // Put the tables back to the pre-7.9.3 shape.
     foreach ($expectedIndexes as $table => $indexes) {
         foreach (array_keys($indexes) as $indexName) {
             Assert::same($indexes[$indexName], $indexColumns($table, $indexName));
@@ -66,7 +66,7 @@ try {
         }
     }
 
-    $upgradePath = '/mysql/upgrade/7.9.2-badge-count-indexes.sql';
+    $upgradePath = '/mysql/upgrade/7.9.3-badge-count-indexes.sql';
     $manifest = json_decode((string) file_get_contents(APP_ROOT . '/mysql/upgrade.json'), true, flags: JSON_THROW_ON_ERROR);
     preg_match('~/mysql/upgrade/(\d+\.\d+\.\d+)-~', $upgradePath, $versionMatch);
     $stepScripts = [];
