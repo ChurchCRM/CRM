@@ -1116,12 +1116,12 @@ class GivingStatementService
      *
      * @param Pledge[] $payments
      *
-     * @return list<array{groupKey: string, date: string, method: string, fund: string, memo: string, amount: string}>
+     * @return list<array{url: string, date: string, method: string, fund: string, memo: string, amount: string}>
      */
     private static function canadianGiftRows(array $payments): array
     {
         return array_map(static fn (Pledge $payment): array => [
-            'groupKey' => (string) $payment->getGroupKey(),
+            'url' => FinancialService::viewUrl((string) $payment->getGroupKey(), Pledge::TYPE_PAYMENT),
             'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
             'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
             'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),

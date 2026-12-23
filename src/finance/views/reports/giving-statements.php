@@ -104,7 +104,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
                     <tbody>
                     <?php foreach ($review['giftRows'] as $gift) : ?>
                     <tr data-gift-row>
-                        <td data-label="<?= InputUtils::escapeAttribute(gettext('Date')) ?>"><a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/pledge/' . rawurlencode($gift['groupKey'])) ?>" target="_blank" rel="noopener"><?= InputUtils::escapeHTML($gift['date']) ?></a></td>
+                        <td data-label="<?= InputUtils::escapeAttribute(gettext('Date')) ?>"><a href="<?= InputUtils::escapeAttribute($gift['url']) ?>" target="_blank" rel="noopener"><?= InputUtils::escapeHTML($gift['date']) ?></a></td>
                         <td data-label="<?= InputUtils::escapeAttribute(gettext('Method')) ?>"><?= InputUtils::escapeHTML($gift['method']) ?></td>
                         <td data-label="<?= InputUtils::escapeAttribute(gettext('Fund')) ?>"><?= InputUtils::escapeHTML($gift['fund']) ?></td>
                         <td data-label="<?= InputUtils::escapeAttribute(gettext('Memo')) ?>" class="text-break"><?= InputUtils::escapeHTML($gift['memo']) ?></td>

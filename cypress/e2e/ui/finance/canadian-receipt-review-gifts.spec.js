@@ -70,7 +70,7 @@ describe("Treasurer checks each gift before attesting to Canadian receipts", () 
             cy.get('td[data-label="Memo"]').should(reads("Building appeal"));
             cy.get('td[data-label="Amount"]').should(reads("$ 120.50"));
             cy.get("@checkGift").then((key) => cy.get('td[data-label="Date"] a')
-                .should("have.attr", "href").and("match", new RegExp(`/finance/pledge/${key}$`)));
+                .should("have.attr", "href").and("match", new RegExp(`/finance/payment/${key}$`)));
             cy.get('td[data-label="Date"] a').invoke("text").should("match", /22/);
         });
         giftList("Many").find("tr[data-gift-row]").last().within(() => {
