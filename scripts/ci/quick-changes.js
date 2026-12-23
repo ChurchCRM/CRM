@@ -230,6 +230,7 @@ function selectUiSpecs(files, { event = 'pull_request', map = loadAreaMap(), roo
     if (!files || files.length === 0) return all('the changed files could not be listed');
 
     const specs = listSpecs(root);
+    if (!specs.length) return all('no Cypress specs were found to select from');
     const staff = new Set();
     const admin = new Set();
     const areas = new Set();

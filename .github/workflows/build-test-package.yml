@@ -108,8 +108,13 @@ jobs:
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
+      # The schedule gate reads this workflow's push paths, and area selection
+      # lists the Cypress specs.
       with:
-        sparse-checkout: scripts/ci
+        sparse-checkout: |
+          scripts/ci
+          .github/workflows
+          cypress/e2e
 
     - name: Skip a scheduled run when master already passed
       id: gate

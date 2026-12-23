@@ -275,3 +275,11 @@ test('every master-only condition still holds for scheduled runs', () => {
     // push-gated build and integration jobs run for a schedule through the class (full) instead.
     assert.equal(workflow.match(/github\.event_name == 'push' \|\| needs\.changes\.outputs\.(class != 'none'|run_integration == 'true')/g).length, 2);
 });
+
+test('a checkout without the Cypress specs runs the whole UI suite, never none', () => {
+    const { selectUiSpecs } = require('../../scripts/ci/quick-changes');
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'no-specs-'));
+    const selected = selectUiSpecs(['src/kiosk/index.php'], { root: empty });
+    assert.equal(selected.scope, 'all');
+    assert.match(selected.reason, /no Cypress specs/);
+});
