@@ -4,256 +4,47 @@
  * Caps `{ force: true }` usage in Cypress tests and support helpers so new
  * actions do not bypass visibility/interactability checks (#14044, #14155).
  *
- * Counts actual `force: true` option properties (including quoted `'force'`
- * and `"force"` keys) while ignoring comments, plain string literals, regex
- * literals, ternary expressions, and template text (while still scanning
- * `${...}` substitutions).
+ * Uses the repository's TypeScript parser to count actual `force: true`
+ * object literal property assignments (including quoted `'force'` and
+ * `"force"` keys) while ignoring comments, strings, regex literals,
+ * template text, and ternary expressions.
  */
 
 const fs = require('fs');
 const path = require('path');
+const ts = require('typescript');
 
 const defaultRoot = path.join(__dirname, '..', '..');
 const MAX_FORCE_TRUE = 351;
-const IDENT_CHAR = /[A-Za-z0-9_$]/;
-const REGEX_PRECEDING_KEYWORDS = new Set([
-    'return', 'throw', 'case', 'delete', 'void', 'typeof', 'yield', 'await',
-    'in', 'instanceof', 'new', 'of', 'do', 'else',
-]);
-const CONTROL_HEADER_KEYWORDS = new Set(['if', 'while', 'for', 'with']);
-const REGEX_ALLOWED_AFTER_PUNCT = new Set([
-    '(', '[', '{', ',', ';', ':', '=', '!', '&', '|', '?', '+', '-', '*', '%',
-    '^', '~', '<', '>',
-]);
 
-function isWordBoundary(source, index) {
-    return index < 0 || index >= source.length || !IDENT_CHAR.test(source[index]);
-}
-
-function skipWhitespaceAndComments(source, start) {
-    let i = start;
-    while (i < source.length) {
-        const ch = source[i];
-        const next = source[i + 1];
-        if (/\s/.test(ch)) {
-            i++;
-        } else if (ch === '/' && next === '/') {
-            i += 2;
-            while (i < source.length && source[i] !== '\n') i++;
-        } else if (ch === '/' && next === '*') {
-            i += 2;
-            while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) i++;
-            i += 2;
-        } else {
-            break;
-        }
+function isForcePropertyName(nameNode) {
+    if (ts.isIdentifier(nameNode)) {
+        return nameNode.text === 'force';
     }
-    return i;
-}
-
-function matchesColonTrue(source, afterKeyIndex) {
-    const colonIdx = skipWhitespaceAndComments(source, afterKeyIndex);
-    if (source[colonIdx] !== ':') return false;
-    const valIdx = skipWhitespaceAndComments(source, colonIdx + 1);
-    return source.startsWith('true', valIdx) && isWordBoundary(source, valIdx + 4);
-}
-
-function skipRegexLiteral(source, startSlash) {
-    let i = startSlash + 1;
-    let inCharClass = false;
-    while (i < source.length) {
-        const ch = source[i];
-        if (ch === '\\' && i + 1 < source.length) {
-            i += 2;
-            continue;
-        }
-        if (ch === '[') {
-            inCharClass = true;
-            i++;
-            continue;
-        }
-        if (ch === ']') {
-            inCharClass = false;
-            i++;
-            continue;
-        }
-        if (ch === '/' && !inCharClass) {
-            i++;
-            while (i < source.length && /[A-Za-z]/.test(source[i])) i++;
-            return i;
-        }
-        if (ch === '\n' && !inCharClass) {
-            return i;
-        }
-        i++;
+    if (ts.isStringLiteral(nameNode) || ts.isNoSubstitutionTemplateLiteral(nameNode)) {
+        return nameNode.text === 'force';
     }
-    return i;
+    return false;
 }
 
-function countForceTrueOptions(source) {
+function countForceTrueOptions(source, filePath = 'file.ts') {
+    const ext = path.extname(filePath).toLowerCase();
+    const scriptKind = ext === '.ts' || ext === '.mts' || ext === '.cts' ? ts.ScriptKind.TS : ts.ScriptKind.JS;
+    const sourceFile = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, scriptKind);
     let count = 0;
-    let i = 0;
-    const len = source.length;
-    let canStartRegex = true;
-    let prevToken = '';
-    // Stack of active `${...}` substitution brace depths inside template literals
-    const templateBraceDepths = [];
-    // Stack of booleans tracking whether an open `(` belongs to if/while/for/with
-    const parenIsControlHeader = [];
-    let inTemplateText = false;
 
-    while (i < len) {
-        const ch = source[i];
-        const next = source[i + 1];
-
-        if (inTemplateText) {
-            if (ch === '\\' && i + 1 < len) {
-                i += 2;
-                continue;
-            }
-            if (ch === '`') {
-                inTemplateText = false;
-                canStartRegex = false;
-                prevToken = '`';
-                i++;
-                continue;
-            }
-            if (ch === '$' && next === '{') {
-                templateBraceDepths.push(1);
-                inTemplateText = false;
-                canStartRegex = true;
-                prevToken = '{';
-                i += 2;
-                continue;
-            }
-            i++;
-            continue;
+    function visit(node) {
+        if (
+            ts.isPropertyAssignment(node) &&
+            isForcePropertyName(node.name) &&
+            node.initializer.kind === ts.SyntaxKind.TrueKeyword
+        ) {
+            count++;
         }
-
-        // Skip whitespace
-        if (/\s/.test(ch)) {
-            i++;
-            continue;
-        }
-
-        // Skip line comments
-        if (ch === '/' && next === '/') {
-            i += 2;
-            while (i < len && source[i] !== '\n') i++;
-            continue;
-        }
-
-        // Skip block comments
-        if (ch === '/' && next === '*') {
-            i += 2;
-            while (i < len && !(source[i] === '*' && source[i + 1] === '/')) i++;
-            i += 2;
-            continue;
-        }
-
-        // Regex literal (must run before string branch so quotes inside regex do not invert state)
-        if (ch === '/' && canStartRegex) {
-            i = skipRegexLiteral(source, i);
-            canStartRegex = false;
-            prevToken = 'regex';
-            continue;
-        }
-
-        // String literals: ignore content unless it is a quoted property key 'force' / "force"
-        if (ch === "'" || ch === '"') {
-            const quote = ch;
-            let value = '';
-            i++;
-            while (i < len && source[i] !== quote) {
-                if (source[i] === '\\' && i + 1 < len) {
-                    value += source[i + 1];
-                    i += 2;
-                    continue;
-                }
-                value += source[i];
-                i++;
-            }
-            i++; // consume closing quote
-            if (value === 'force' && (prevToken === '{' || prevToken === ',') && matchesColonTrue(source, i)) {
-                count++;
-            }
-            canStartRegex = false;
-            prevToken = 'string';
-            continue;
-        }
-
-        // Template literal start
-        if (ch === '`') {
-            inTemplateText = true;
-            i++;
-            continue;
-        }
-
-        // Paren tracking so `if (cond) /regex/` is recognized as a regex literal
-        if (ch === '(') {
-            parenIsControlHeader.push(CONTROL_HEADER_KEYWORDS.has(prevToken));
-            canStartRegex = true;
-            prevToken = '(';
-            i++;
-            continue;
-        }
-        if (ch === ')') {
-            const closesControlHeader = parenIsControlHeader.length > 0 ? parenIsControlHeader.pop() : false;
-            canStartRegex = closesControlHeader;
-            prevToken = ')';
-            i++;
-            continue;
-        }
-
-        // Brace tracking for template literal substitutions
-        if (ch === '{') {
-            if (templateBraceDepths.length > 0) {
-                templateBraceDepths[templateBraceDepths.length - 1]++;
-            }
-            canStartRegex = true;
-            prevToken = '{';
-            i++;
-            continue;
-        }
-        if (ch === '}') {
-            if (templateBraceDepths.length > 0) {
-                templateBraceDepths[templateBraceDepths.length - 1]--;
-                if (templateBraceDepths[templateBraceDepths.length - 1] === 0) {
-                    templateBraceDepths.pop();
-                    inTemplateText = true;
-                    i++;
-                    continue;
-                }
-            }
-            canStartRegex = false;
-            prevToken = '}';
-            i++;
-            continue;
-        }
-
-        // Identifiers (check `force: true` and update regex context)
-        if (IDENT_CHAR.test(ch)) {
-            const start = i;
-            while (i < len && IDENT_CHAR.test(source[i])) i++;
-            const ident = source.slice(start, i);
-            if (
-                ident === 'force' &&
-                (prevToken === '{' || prevToken === ',') &&
-                isWordBoundary(source, start - 1) &&
-                matchesColonTrue(source, i)
-            ) {
-                count++;
-            }
-            canStartRegex = REGEX_PRECEDING_KEYWORDS.has(ident);
-            prevToken = ident;
-            continue;
-        }
-
-        canStartRegex = REGEX_ALLOWED_AFTER_PUNCT.has(ch);
-        prevToken = ch;
-        i++;
+        ts.forEachChild(node, visit);
     }
 
+    visit(sourceFile);
     return count;
 }
 
@@ -276,7 +67,7 @@ function countInRoot(rootDir) {
         const dir = path.join(rootDir, subdir);
         if (!fs.existsSync(dir)) continue;
         for (const file of walk(dir)) {
-            count += countForceTrueOptions(fs.readFileSync(file, 'utf8'));
+            count += countForceTrueOptions(fs.readFileSync(file, 'utf8'), file);
         }
     }
     return count;
@@ -305,8 +96,19 @@ function runCli(argv = process.argv.slice(2)) {
         }
     }
 
+    if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) {
+        console.error(`✖ Invalid --root directory "${rootDir}": path does not exist or is not a directory.`);
+        return 1;
+    }
+
     if (!Number.isInteger(maxAllowed) || maxAllowed < 0) {
         console.error(`✖ Invalid cap "${maxAllowed}": expected a non-negative integer.`);
+        return 1;
+    }
+
+    const scanDirs = ['cypress/e2e', 'cypress/support'].map((subdir) => path.join(rootDir, subdir));
+    if (!scanDirs.some((dir) => fs.existsSync(dir) && fs.statSync(dir).isDirectory())) {
+        console.error(`✖ Invalid --root directory "${rootDir}": expected cypress/e2e or cypress/support.`);
         return 1;
     }
 

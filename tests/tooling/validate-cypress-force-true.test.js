@@ -5,8 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 
-const { countForceTrueOptions, countInRoot } = require('./validate-cypress-force-true');
-const SCRIPT = path.join(__dirname, 'validate-cypress-force-true.js');
+const { countForceTrueOptions, countInRoot } = require('../../scripts/lint/validate-cypress-force-true');
+const SCRIPT = path.join(__dirname, '..', '..', 'scripts', 'lint', 'validate-cypress-force-true.js');
 
 test('counts actual force: true option properties including quoted keys', () => {
     const sample = `
@@ -15,28 +15,32 @@ test('counts actual force: true option properties including quoted keys', () => 
         cy.get('#c').click({ "force": true });
         cy.get('#d').click({ force /* reason */ : true });
     `;
-    assert.equal(countForceTrueOptions(sample), 4);
+    assert.equal(countForceTrueOptions(sample, 'sample.js'), 4);
 });
 
-test('ignores force: true inside comments, strings, templates, and non-matching identifiers', () => {
+test('ignores force: true inside comments, strings, templates, ternaries, and non-matching identifiers', () => {
     const sample = `
         // Necessary because force: true bypasses overlay
         /* Avoid force: true unless justified */
         const msg = "do not use force: true here";
         const msg2 = 'also force: true';
         const tmpl = \`template force: true\`;
+        const t1 = cond ? force : true;
+        const t2 = cond ? 'force' : true;
         const obj = { myforce: true, force: trueish, force: false };
     `;
-    assert.equal(countForceTrueOptions(sample), 0);
+    assert.equal(countForceTrueOptions(sample, 'sample.js'), 0);
 });
 
-test('handles regex literals containing unmatched quotes without hiding later options', () => {
+test('handles regex literals, division after calls, and block-followed regex correctly', () => {
     const sample = `
         const token = html.match(/name="csrf_token" value="([^"]+)"/);
+        const ratio = obj.getTotal() / 2;
+        if (cond) { doWork(); } /force: true/.test(x);
         cy.get('#submit').click({ force: true });
         cy.get('#save').click({ "force": true });
     `;
-    assert.equal(countForceTrueOptions(sample), 2);
+    assert.equal(countForceTrueOptions(sample, 'sample.js'), 2);
 });
 
 test('scans template substitutions as code while ignoring surrounding template text', () => {
@@ -44,10 +48,10 @@ test('scans template substitutions as code while ignoring surrounding template t
         const s = \`literal force: true \${JSON.stringify({ force: true })} trailing force: true\`;
         const nested = \`outer force: true \${\`inner force: true \${run({ 'force': true })}\`}\`;
     `;
-    assert.equal(countForceTrueOptions(sample), 2);
+    assert.equal(countForceTrueOptions(sample, 'sample.ts'), 2);
 });
 
-test('handles nested JS/TS files, exit codes, and rejects invalid --max', () => {
+test('handles nested JS/TS files, exit codes, and rejects invalid --root and --max', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'force-true-lint-'));
     try {
         const nestedJs = path.join(tmp, 'cypress', 'e2e', 'nested', 'a.spec.js');
@@ -70,25 +74,27 @@ test('handles nested JS/TS files, exit codes, and rejects invalid --max', () => 
         assert.equal(above.status, 1);
         assert.match(above.stderr, /Found 2 occurrences/);
 
-        const invalid = spawnSync(process.execPath, [SCRIPT, '--root', tmp, '--max', 'abc'], { encoding: 'utf8' });
-        assert.equal(invalid.status, 1);
-        assert.match(invalid.stderr, /Invalid --max value/);
+        const invalidMax = spawnSync(process.execPath, [SCRIPT, '--root', tmp, '--max', 'abc'], { encoding: 'utf8' });
+        assert.equal(invalidMax.status, 1);
+        assert.match(invalidMax.stderr, /Invalid --max value/);
 
         const missingRoot = spawnSync(process.execPath, [SCRIPT, '--root'], { encoding: 'utf8' });
         assert.equal(missingRoot.status, 1);
         assert.match(missingRoot.stderr, /Missing value for --root/);
+
+        const nonexistentRoot = spawnSync(process.execPath, [SCRIPT, '--root', path.join(tmp, 'nope')], { encoding: 'utf8' });
+        assert.equal(nonexistentRoot.status, 1);
+        assert.match(nonexistentRoot.stderr, /Invalid --root directory/);
+
+        const emptyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'force-true-empty-'));
+        try {
+            const noCypressRoot = spawnSync(process.execPath, [SCRIPT, '--root', emptyRoot], { encoding: 'utf8' });
+            assert.equal(noCypressRoot.status, 1);
+            assert.match(noCypressRoot.stderr, /expected cypress\/e2e or cypress\/support/);
+        } finally {
+            fs.rmSync(emptyRoot, { recursive: true, force: true });
+        }
     } finally {
         fs.rmSync(tmp, { recursive: true, force: true });
     }
-});
-
-test('ignores ternary expressions and regex literals after control-flow headers', () => {
-    const sample = `
-        const a = cond ? force : true;
-        const b = cond ? 'force' : true;
-        if (cond) /force: true/.test(x);
-        while (ok) /"force": true/.test(y);
-        cy.get('#ok').click({ timeout: 5000, force: true });
-    `;
-    assert.equal(countForceTrueOptions(sample), 1);
 });
