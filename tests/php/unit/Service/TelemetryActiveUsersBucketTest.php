@@ -6,7 +6,11 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\Utils\VersionUtils;
+use Propel\Runtime\Adapter\Pdo\SqliteAdapter;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Connection\PdoConnection;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -32,7 +36,26 @@ foreach ([
     Assert::same($expectedBucket, TelemetryService::activeUsersBucketFromCount($count));
 }
 
-$sqlite = new PdoConnection('sqlite::memory:');
+$container = Propel::getServiceContainer();
+// SQLite compares TEXT timestamps lexicographically; match MySQL's Y-m-d H:i:s
+// precision instead of PdoAdapter's default Y-m-d H:i:s.u so exact cutoffs match.
+$container->setAdapter('default', new class extends SqliteAdapter {
+    public function getTimestampFormatter(): string
+    {
+        return 'Y-m-d H:i:s';
+    }
+});
+$manager = new ConnectionManagerSingle('default');
+$manager->setConfiguration([
+    'dsn' => 'sqlite::memory:',
+    'user' => '',
+    'password' => '',
+]);
+$container->setConnectionManager($manager);
+$container->setDefaultDatasource('default');
+$container->initDatabaseMaps(['default' => [UserTableMap::class]]);
+
+$sqlite = Propel::getConnection('default');
 $sqlite->exec(
     'CREATE TABLE user_usr (
         usr_per_ID INTEGER PRIMARY KEY,
@@ -41,11 +64,6 @@ $sqlite->exec(
         usr_LastLogin TEXT NOT NULL DEFAULT "2000-01-01 00:00:00"
     )'
 );
-
-$container = Propel::getServiceContainer();
-$container->setDefaultDatasource('telemetry_bucket');
-$container->setAdapterClass('telemetry_bucket', 'sqlite');
-$container->setConnection('telemetry_bucket', $sqlite);
 
 $configItem = static fn (string $value) => new class($value) {
     public function __construct(private string $value) {}
@@ -133,7 +151,7 @@ $unavailable = new class extends PdoConnection {
         throw new \RuntimeException('Database unavailable');
     }
 };
-$container->setConnection('telemetry_bucket', $unavailable);
+$container->setConnection('default', new ConnectionWrapper($unavailable));
 Assert::null(TelemetryService::activeUsersBucket($now));
 SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
 $fallbackBeats = [];
