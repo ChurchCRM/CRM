@@ -77,10 +77,10 @@ npm run docker:test:reset:db
 npm run test:ui-admin
 ```
 
-The PR's **Build, Test and Package** workflow runs PHP 8.4 lint/build and root-path
-Cypress shards. Inspect each job: `test-summary` can pass when a test job failed.
-The authoritative definitions are [the PR workflow](../../.github/workflows/build-test-package.yml)
-and [the full CI workflow](../../.github/workflows/build-test-full.yml).
+The PR's **CI: pull request** workflow runs PHP 8.4 lint/build and root-path
+Cypress shards. Inspect each job under `pipeline / summary`.
+The authoritative definitions are [the test pipeline](../../.github/workflows/test-pipeline.yml)
+and [the tier plan](../../scripts/ci/test-tiers.js).
 
 Before declaring rollout ready, manually run **CI: build, test and package (full suite)**
 on `feature/member-sign-in` from GitHub Actions. Scheduled full CI runs cover the

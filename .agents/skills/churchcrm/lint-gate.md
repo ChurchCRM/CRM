@@ -11,7 +11,7 @@ intent: The one lint suite CI runs, what it guards, and the couplings that make 
 npm run lint
 ```
 
-That is the whole gate. It is the exact command the build job's **Lint and fast regression tests** step runs in `.github/workflows/build-test-package.yml`, and the pre-commit hook (`.githooks/pre-commit`, enabled by `npm install` via the `prepare` script) invokes the same command on every commit and blocks a red one. The pre-push hook runs it again as a backstop.
+That is the whole gate. It is the exact command the build job's **Lint and fast regression tests** step runs in `.github/workflows/test-pipeline.yml`, and the pre-commit hook (`.githooks/pre-commit`, enabled by `npm install` via the `prepare` script) invokes the same command on every commit and blocks a red one. The pre-push hook runs it again as a backstop.
 
 One definition, invoked from every place: a local green is a CI lint green by construction. Never run a hand-picked subset of the checks and call it the gate — a subset drifts from CI, and what it misses returns as a red CI run on the PR. Before any push, run the full suite yourself and state the result in the PR body; a red suite is fixed before the push, never pushed for CI to discover.
 
@@ -42,7 +42,7 @@ Only when Docker itself is unavailable on the host is a wrong host PHP a block: 
 
 Most lint failures are couplings: an edit in one place is only half a change. The other half:
 
-- **Edit a workflow under `.github/workflows/`** → the tooling tests read the workflows as fixtures (test summary, supported databases, full-suite-needed, shard specs). The supported-databases sync derives `supported-databases.json` from the version strings in `build-test-full.yml`; change a version there and the sync script's expectations move in the same PR.
+- **Edit a workflow under `.github/workflows/`** → the tooling tests read the workflows as fixtures (test summary, supported databases, full-suite-needed, shard specs). The supported-databases sync rewrites the `# supported floor` database images in `test-pipeline.yml` from `supported-databases.json`; change a version there and the sync script's expectations move in the same PR.
 - **Edit a script under `scripts/ci/` or `scripts/lint/`** → its unit tests in `tests/tooling/` move with it, in the same PR. Example: `scripts/ci/test-run-summary.js` ↔ `tests/tooling/test-run-summary.test.js`.
 - **Edit `composer.json` (`src/` or `tests/php`)** → regenerate the matching `composer.lock` (`composer update --lock --no-install --working-dir=<dir>`) and stage both files together; the lock-pair check compares them.
 - **Change a route, a page, or any behavior** → the spec-coverage check wants a Cypress spec that exercises it (see `cypress-testing.md`). Remove or rename an element id and the PR gates check fails while a `playwright/` capture still selects it; update the capture in the same PR.
