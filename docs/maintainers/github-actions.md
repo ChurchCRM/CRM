@@ -44,7 +44,8 @@ The prefix says who made the branch and what it is for.
 | `Security: Semgrep` (`security-analysis.yml`) | push to `master`/`develop`, PR to `master`, Mondays 06:00 UTC, manual | Semgrep (PHP/JS/config). CodeQL (JS/TS, `security-extended`) runs through the repository's code scanning default setup, not a workflow file |
 | `Dependabot: PR fact-check` (`dependabot-review.yml`) | Dependabot PRs opened, updated or reopened; manual | One facts-only comment: packages bumped, major or minor, backing alert, transitive changes. Comments only; approval, merge and labels stay with maintainers |
 | `Validate Docker development boundaries` (`docker-security-check.yml`) | PR touching the compose files | Checks the development compose files keep their security boundaries |
-| `Validate production Docker images` (`docker-release-check.yml`) | PR touching `docker/**` or the docker release workflows | Archive validation and non-root startup of the production image |
+| `CI: validate Docker images` (`docker-release-check.yml`) | PR touching `docker/**` except the dev, test and CI compose files, or the docker release workflows | Archive validation and non-root startup of the production image, and the upgrade from the previous release image |
+| `CI: validate compose security` (`docker-compose-check.yml`) | PR touching `docker/docker-compose*.yaml` or `docker/production/**` | Port binds and secrets of every compose file (`tests/docker/test-compose-security.test.js`) |
 | `Build & Push Docker Images` (`docker-release.yml`) | release published, manual | Downloads and verifies the published release, builds and pushes the image to DockerHub (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`) |
 
 ### Locale
