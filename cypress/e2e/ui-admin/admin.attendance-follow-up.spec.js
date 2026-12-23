@@ -49,9 +49,24 @@ describe("Staff follow up with a large congregation from the attendance report",
         });
     };
 
+    // Recover by the run-specific surname if the import committed but its response was lost.
+    const removeHouseholdsByName = () =>
+        api("GET", `/api/persons/search/${lastName}`).then(({ body }) => {
+            if (body.length === 0) {
+                return;
+            }
+
+            const familyIds = [];
+            body.forEach(({ objid }) => {
+                api("GET", `/api/person/${objid}`).then(({ body: person }) => familyIds.push(person.FamId));
+            });
+            cy.then(() => cy.wrap(null)).then(() => cy.cleanupFamilies(familyIds));
+            cy.then(removeHouseholdsByName);
+        });
+
     const removeHouseholds = () => {
         if (!batchId) {
-            return;
+            return removeHouseholdsByName();
         }
 
         const batchUrl = `/admin/import/batches/${batchId}`;
@@ -102,9 +117,12 @@ describe("Staff follow up with a large congregation from the attendance report",
     beforeEach(() => cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 }));
 
     after(() => {
+        removeHouseholds();
+        if (eventId === undefined || attendeeId === undefined) {
+            return;
+        }
         api("DELETE", `/api/events/${eventId}/attendance/${attendeeId}`);
         cy.cleanupEvents([eventId]);
-        removeHouseholds();
     });
 
     it("filters to those below the threshold and sends only them to the cart and labels", () => {
