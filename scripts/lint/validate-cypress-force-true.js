@@ -6,7 +6,8 @@
  *
  * Counts actual `force: true` option properties (including quoted `'force'`
  * and `"force"` keys) while ignoring comments, plain string literals, regex
- * literals, and template text (while still scanning `${...}` substitutions).
+ * literals, ternary expressions, and template text (while still scanning
+ * `${...}` substitutions).
  */
 
 const fs = require('fs');
@@ -19,6 +20,7 @@ const REGEX_PRECEDING_KEYWORDS = new Set([
     'return', 'throw', 'case', 'delete', 'void', 'typeof', 'yield', 'await',
     'in', 'instanceof', 'new', 'of', 'do', 'else',
 ]);
+const CONTROL_HEADER_KEYWORDS = new Set(['if', 'while', 'for', 'with']);
 const REGEX_ALLOWED_AFTER_PUNCT = new Set([
     '(', '[', '{', ',', ';', ':', '=', '!', '&', '|', '?', '+', '-', '*', '%',
     '^', '~', '<', '>',
@@ -93,8 +95,11 @@ function countForceTrueOptions(source) {
     let i = 0;
     const len = source.length;
     let canStartRegex = true;
+    let prevToken = '';
     // Stack of active `${...}` substitution brace depths inside template literals
     const templateBraceDepths = [];
+    // Stack of booleans tracking whether an open `(` belongs to if/while/for/with
+    const parenIsControlHeader = [];
     let inTemplateText = false;
 
     while (i < len) {
@@ -109,6 +114,7 @@ function countForceTrueOptions(source) {
             if (ch === '`') {
                 inTemplateText = false;
                 canStartRegex = false;
+                prevToken = '`';
                 i++;
                 continue;
             }
@@ -116,6 +122,7 @@ function countForceTrueOptions(source) {
                 templateBraceDepths.push(1);
                 inTemplateText = false;
                 canStartRegex = true;
+                prevToken = '{';
                 i += 2;
                 continue;
             }
@@ -148,6 +155,7 @@ function countForceTrueOptions(source) {
         if (ch === '/' && canStartRegex) {
             i = skipRegexLiteral(source, i);
             canStartRegex = false;
+            prevToken = 'regex';
             continue;
         }
 
@@ -166,10 +174,11 @@ function countForceTrueOptions(source) {
                 i++;
             }
             i++; // consume closing quote
-            if (value === 'force' && matchesColonTrue(source, i)) {
+            if (value === 'force' && (prevToken === '{' || prevToken === ',') && matchesColonTrue(source, i)) {
                 count++;
             }
             canStartRegex = false;
+            prevToken = 'string';
             continue;
         }
 
@@ -180,12 +189,29 @@ function countForceTrueOptions(source) {
             continue;
         }
 
+        // Paren tracking so `if (cond) /regex/` is recognized as a regex literal
+        if (ch === '(') {
+            parenIsControlHeader.push(CONTROL_HEADER_KEYWORDS.has(prevToken));
+            canStartRegex = true;
+            prevToken = '(';
+            i++;
+            continue;
+        }
+        if (ch === ')') {
+            const closesControlHeader = parenIsControlHeader.length > 0 ? parenIsControlHeader.pop() : false;
+            canStartRegex = closesControlHeader;
+            prevToken = ')';
+            i++;
+            continue;
+        }
+
         // Brace tracking for template literal substitutions
         if (ch === '{') {
             if (templateBraceDepths.length > 0) {
                 templateBraceDepths[templateBraceDepths.length - 1]++;
             }
             canStartRegex = true;
+            prevToken = '{';
             i++;
             continue;
         }
@@ -200,6 +226,7 @@ function countForceTrueOptions(source) {
                 }
             }
             canStartRegex = false;
+            prevToken = '}';
             i++;
             continue;
         }
@@ -209,14 +236,21 @@ function countForceTrueOptions(source) {
             const start = i;
             while (i < len && IDENT_CHAR.test(source[i])) i++;
             const ident = source.slice(start, i);
-            if (ident === 'force' && isWordBoundary(source, start - 1) && matchesColonTrue(source, i)) {
+            if (
+                ident === 'force' &&
+                (prevToken === '{' || prevToken === ',') &&
+                isWordBoundary(source, start - 1) &&
+                matchesColonTrue(source, i)
+            ) {
                 count++;
             }
             canStartRegex = REGEX_PRECEDING_KEYWORDS.has(ident);
+            prevToken = ident;
             continue;
         }
 
         canStartRegex = REGEX_ALLOWED_AFTER_PUNCT.has(ch);
+        prevToken = ch;
         i++;
     }
 
@@ -253,8 +287,11 @@ function runCli(argv = process.argv.slice(2)) {
     let maxAllowed = MAX_FORCE_TRUE;
 
     for (let i = 0; i < argv.length; i++) {
-        if (argv[i] === '--root' && argv[i + 1]) {
+        if (argv[i] === '--root' && i + 1 < argv.length) {
             rootDir = path.resolve(argv[++i]);
+        } else if (argv[i] === '--root') {
+            console.error('✖ Missing value for --root: expected a directory path.');
+            return 1;
         } else if (argv[i] === '--max' && i + 1 < argv.length) {
             const rawMax = argv[++i];
             if (!/^\d+$/.test(rawMax)) {

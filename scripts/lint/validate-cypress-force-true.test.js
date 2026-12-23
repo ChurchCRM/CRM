@@ -73,7 +73,22 @@ test('handles nested JS/TS files, exit codes, and rejects invalid --max', () => 
         const invalid = spawnSync(process.execPath, [SCRIPT, '--root', tmp, '--max', 'abc'], { encoding: 'utf8' });
         assert.equal(invalid.status, 1);
         assert.match(invalid.stderr, /Invalid --max value/);
+
+        const missingRoot = spawnSync(process.execPath, [SCRIPT, '--root'], { encoding: 'utf8' });
+        assert.equal(missingRoot.status, 1);
+        assert.match(missingRoot.stderr, /Missing value for --root/);
     } finally {
         fs.rmSync(tmp, { recursive: true, force: true });
     }
+});
+
+test('ignores ternary expressions and regex literals after control-flow headers', () => {
+    const sample = `
+        const a = cond ? force : true;
+        const b = cond ? 'force' : true;
+        if (cond) /force: true/.test(x);
+        while (ok) /"force": true/.test(y);
+        cy.get('#ok').click({ timeout: 5000, force: true });
+    `;
+    assert.equal(countForceTrueOptions(sample), 1);
 });
