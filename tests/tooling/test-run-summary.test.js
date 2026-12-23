@@ -225,7 +225,14 @@ test('root jobs retain separate spec discovery, all shards, and required summary
         assert.match(job, /fail-fast: false/);
         assert.ok(job.includes(`shard: [${Array.from({ length: count }, (_, index) => `'${index}'`).join(', ')}]`));
         assert.ok(job.includes(`config-file: cypress/configs/${config}.config.ts`));
-        assert.ok(job.includes(`spec: cypress/e2e/${area}/**/*.spec.js`));
+        // The UI groups take their specs from the caller: the whole group by
+        // default, or the areas a pull request touches (#14197).
+        if (area === 'api') assert.ok(job.includes(`spec: cypress/e2e/${area}/**/*.spec.js`));
+        else {
+            const input = area === 'ui' ? 'staff_specs' : 'admin_specs';
+            assert.ok(job.includes(`spec: \${{ inputs.${input} }}`), area);
+            assert.ok(groupsWorkflow.includes(`default: cypress/e2e/${area}/**/*.spec.js`), area);
+        }
         assert.ok(job.includes(`shard-total: ${count}`));
         assert.match(job, /shard-index: \$\{\{ matrix.shard }}/);
         assert.match(job, /uses: .\/.github\/workflows\/test-root-suite.yml/);

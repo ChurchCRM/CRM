@@ -50,6 +50,7 @@ const checks = {
     'subdir-safe urls': script('lint/validate-subdir-urls.js'),
     'pr gates': script('lint/validate-pr-gates.js'),
     'cypress split timings': script('ci/split-timings.js', 'check'),
+    'ui area map': script('ci/quick-changes.js', 'check-area-map'),
     'custom field access': script('lint/validate-custom-field-access.js'),
     'date input': script('lint/validate-date-input.js'),
     'cypress db access': script('lint/validate-cypress-db-access.js'),

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { classify, skipGroups, cypressLane } = require('../../scripts/ci/quick-changes');
+const { classify, skipGroups, cypressLane, selectUiSpecs, unmappedUiFolders, loadAreaMap } = require('../../scripts/ci/quick-changes');
 
 test('app, spec and CI machinery changes run everything', () => {
     for (const file of [
@@ -64,7 +64,7 @@ test('a new pull request head cancels the old run; master never cancels a starte
     assert.match(concurrency, /format\('pr-\{0\}', github\.event\.pull_request\.number\)/);
     assert.match(concurrency, /cancel-in-progress: \$\{\{ github\.ref != 'refs\/heads\/master' \}\}/);
     assert.doesNotMatch(concurrency, /queue:/);
-    assert.doesNotMatch(workflow, /merge_group|ci-priority|ci-bypass|bypass_lane|CI_BYPASS_PR/);
+    assert.doesNotMatch(workflow, /ci-priority|ci-bypass|bypass_lane|CI_BYPASS_PR/);
 });
 
 test('PHP test changes skip Cypress; integration runs only for integration tests', () => {
@@ -119,4 +119,85 @@ test('runs alternate between the two Cypress lanes', () => {
     assert.equal(cypressLane(undefined), 0);
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     assert.match(workflow, /lane: \$\{\{ steps\.classify\.outputs\.lane }}/);
+});
+
+const count = (list) => (list ? list.split(',').length : 0);
+
+test('a finance-only pull request runs the finance UI specs', () => {
+    const result = selectUiSpecs(['src/finance/routes/deposits.php', 'src/finance/views/deposit.php']);
+    assert.equal(result.scope, 'areas');
+    assert.deepEqual(result.areas, ['finance']);
+    assert.ok(result.staff.split(',').every((spec) => spec.startsWith('cypress/e2e/ui/finance/')));
+    assert.equal(result.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js');
+});
+
+test('an admin-only pull request runs the admin UI specs of its area', () => {
+    const finance = selectUiSpecs(['src/admin/routes/finance-import.php', 'src/admin/views/finance-import.php']);
+    assert.equal(finance.scope, 'areas');
+    assert.equal(finance.staff, '');
+    assert.equal(finance.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js');
+
+    const settings = selectUiSpecs(['src/admin/views/settings.php']);
+    assert.equal(settings.scope, 'areas');
+    assert.equal(settings.staff, '');
+    assert.ok(count(settings.admin) > 20);
+    assert.ok(settings.admin.split(',').every((spec) => spec.startsWith('cypress/e2e/ui-admin/')));
+});
+
+test('shared or unmapped paths run the whole UI suite', () => {
+    for (const file of [
+        'src/ChurchCRM/model/ChurchCRM/Person.php',
+        'src/ChurchCRM/Service/DepositService.php',
+        'src/Include/Header.php',
+        'src/skin/js/x.js',
+        'webpack/common/notify.ts',
+        'src/ChurchCRM/Slim/MvcAppFactory.php',
+        'src/ChurchCRM/Authentication/AuthenticationManager.php',
+        'src/session/routes/password-reset.php',
+        '.github/workflows/quick-cypress.yml',
+        'scripts/ci/quick-changes.js',
+        'src/setup/routes/setup.php',
+    ]) {
+        assert.equal(selectUiSpecs([file]).scope, 'all', file);
+    }
+    assert.equal(selectUiSpecs(['src/finance/routes/deposits.php', 'src/Include/Header.php']).scope, 'all');
+});
+
+test('changed UI specs always run, with their area', () => {
+    const result = selectUiSpecs(['cypress/e2e/ui/finance/finance.deposits.spec.js']);
+    assert.equal(result.scope, 'areas');
+    assert.ok(result.staff.split(',').includes('cypress/e2e/ui/finance/finance.deposits.spec.js'));
+    const sweep = selectUiSpecs(['cypress/e2e/ui/dashboard.landing.spec.js']);
+    assert.equal(sweep.scope, 'areas');
+    assert.equal(sweep.staff, 'cypress/e2e/ui/dashboard.landing.spec.js');
+    const removed = selectUiSpecs(['cypress/e2e/ui/new-folder/gone.spec.js']);
+    assert.equal(removed.scope, 'all');
+});
+
+test('only API spec changes run no UI specs', () => {
+    const result = selectUiSpecs(['cypress/e2e/api/private/admin/x.spec.js']);
+    assert.equal(result.scope, 'none');
+    assert.equal(result.staff, '');
+    assert.equal(result.admin, '');
+});
+
+test('push, merge_group and dispatch runs keep the whole UI suite', () => {
+    for (const event of ['push', 'merge_group', 'workflow_dispatch']) {
+        const result = selectUiSpecs(['src/finance/routes/deposits.php'], { event });
+        assert.equal(result.scope, 'all', String(event));
+    }
+    assert.equal(selectUiSpecs(null).scope, 'all');
+});
+
+test('every cypress/e2e/ui* folder is mapped, and a new folder fails the check', () => {
+    assert.deepEqual(unmappedUiFolders(), []);
+    const map = loadAreaMap();
+    map.areas.finance.specs = map.areas.finance.specs.filter((spec) => !spec.startsWith('cypress/e2e/ui/finance'));
+    assert.deepEqual(unmappedUiFolders(map), ['cypress/e2e/ui/finance']);
+});
+
+test('the merge queue triggers quick CI and test-summary requires the Cypress groups there', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    assert.match(workflow, /\n  merge_group:\n/);
+    assert.ok(workflow.includes('staff_specs: ${{ needs.changes.outputs.staff_specs }}'));
 });

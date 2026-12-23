@@ -6,6 +6,17 @@ name: 'CI: quick Cypress groups'
 
 on:
   workflow_call:
+    inputs:
+      staff_specs:
+        description: Staff UI spec patterns (comma-separated); empty skips the Staff UI group
+        required: false
+        type: string
+        default: cypress/e2e/ui/**/*.spec.js
+      admin_specs:
+        description: Admin UI spec patterns (comma-separated); empty skips the Admin UI group
+        required: false
+        type: string
+        default: cypress/e2e/ui-admin/**/*.spec.js
 
 permissions:
   contents: read
@@ -30,6 +41,7 @@ jobs:
 
   test-admin-ui-root:
     name: Admin UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
+    if: ${{ inputs.admin_specs != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -40,12 +52,13 @@ jobs:
       php-version: ${{ matrix.php-version }}
       test-name: admin-ui-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-admin.config.ts
-      spec: cypress/e2e/ui-admin/**/*.spec.js
+      spec: ${{ inputs.admin_specs }}
       shard-total: 2
       shard-index: ${{ matrix.shard }}
 
   test-staff-ui-root:
     name: Staff UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
+    if: ${{ inputs.staff_specs != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -56,7 +69,7 @@ jobs:
       php-version: ${{ matrix.php-version }}
       test-name: ui-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-ui.config.ts
-      spec: cypress/e2e/ui/**/*.spec.js
+      spec: ${{ inputs.staff_specs }}
       shard-total: 4
       shard-index: ${{ matrix.shard }}
 
