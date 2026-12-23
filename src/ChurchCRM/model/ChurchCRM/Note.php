@@ -162,16 +162,18 @@ class Note extends BaseNote
             'ZIP Code' => gettext('ZIP Code'),
             'Country' => gettext('Country'),
             'Wedding Date' => gettext('Wedding Date'),
-            'family addresses' => gettext('family addresses'),
-            'family home phone' => gettext('family home phone'),
-            'address' => gettext('address'),
-            'home phone' => gettext('home phone'),
-            'cell phone' => gettext('cell phone'),
-            'work phone' => gettext('work phone'),
-            'email' => gettext('email'),
-            'work email' => gettext('work email'),
-            'birthday' => gettext('birthday'),
-            'wedding date' => gettext('wedding date'),
+            // Stored words stay the lowercase English below; each maps to the catalog's
+            // canonical term, lowercased so the reader sees the same mid-sentence wording.
+            'family addresses' => mb_strtolower(gettext("Family's Addresses")),
+            'family home phone' => mb_strtolower(gettext('Family Home Phone')),
+            'address' => mb_strtolower(gettext('Address')),
+            'home phone' => mb_strtolower(gettext('Home Phone')),
+            'cell phone' => mb_strtolower(gettext('Cell Phone')),
+            'work phone' => mb_strtolower(gettext('Work Phone')),
+            'email' => mb_strtolower(gettext('Email')),
+            'work email' => mb_strtolower(gettext('Work Email')),
+            'birthday' => mb_strtolower(gettext('Birthday')),
+            'wedding date' => mb_strtolower(gettext('Wedding Date')),
             default => null,
         };
     }

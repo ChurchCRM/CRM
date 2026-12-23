@@ -35,7 +35,7 @@ describe("API Search - payment with no deposit", () => {
         cy.makePrivateAdminAPICall("GET", `/api/search/${query}`, null, 200).then((resp) => {
             const result = resp.body
                 .flatMap((group) => group.children)
-                .find((child) => child.uri.endsWith(`/finance/pledge/${encodeURIComponent(groupKey)}`));
+                .find((child) => child.uri.endsWith(`/finance/payment/${encodeURIComponent(groupKey)}`));
             expect(result, "payment result").to.exist;
             expect(result.text).to.match(textPattern);
             expect(result.text).to.not.include("on Deposit");

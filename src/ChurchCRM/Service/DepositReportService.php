@@ -56,7 +56,7 @@ class DepositReportService
         $decimals = $denominations['decimals'];
         $payments = [];
         $totalCents = 0;
-        $byMethod = ['CHECK' => 0, 'CASH' => 0];
+        $byMethod = ['CHECK' => 0, 'CASH' => 0, 'TRANSFER' => 0];
         $groups = ['CHECK' => [], 'CASH' => []];
         $byFund = [];
         foreach ($pledges as $pledge) {
@@ -72,6 +72,8 @@ class DepositReportService
             $byFund[$fundId]['cents'] = ($byFund[$fundId]['cents'] ?? 0) + $cents;
             if (isset($byMethod[$method])) {
                 $byMethod[$method] += $cents;
+            }
+            if (isset($groups[$method])) {
                 $groupKey = (string) ($pledge->getGroupKey() ?: 'plg' . $pledge->getId());
                 $groups[$method][$groupKey] = [
                     'check_no' => (string) $pledge->getCheckNo(),
@@ -81,8 +83,9 @@ class DepositReportService
 
             $payments[] = [
                 'check_no' => (string) $pledge->getCheckNo(),
+                'transfer_reference' => $pledge->getTransferReference(),
                 'fund' => $fundName,
-                'method' => $method,
+                'method' => $method === 'TRANSFER' ? gettext('Bank Transfer') : $method,
                 'from' => $family !== null ? $family->getName() : gettext('Anonymous'),
                 'memo' => (string) $pledge->getComment(),
                 'amount' => self::money($cents, $decimals),
@@ -94,7 +97,7 @@ class DepositReportService
             'name' => $fund['name'], 'total' => self::money($fund['cents'], $decimals),
         ], $byFund);
 
-        $otherCents = $totalCents - $byMethod['CHECK'] - $byMethod['CASH'];
+        $otherCents = $totalCents - $byMethod['CHECK'] - $byMethod['CASH'] - $byMethod['TRANSFER'];
         $date = $deposit->getDate('Y-m-d');
         $itemCount = (count($groups['CASH']) > 0 ? 1 : 0) + count($groups['CHECK']);
 
@@ -107,6 +110,7 @@ class DepositReportService
             'checks_count' => count($groups['CHECK']),
             'checks_total' => self::money($byMethod['CHECK'], $decimals),
             'cash_total' => self::money($byMethod['CASH'], $decimals),
+            'transfer_total' => $byMethod['TRANSFER'] !== 0 ? self::money($byMethod['TRANSFER'], $decimals) : '',
             'other_total' => $otherCents !== 0 ? self::money($otherCents, $decimals) : '',
             'funds' => $funds,
             'bill_counts' => SystemConfig::getBooleanValue('bDisplayBillCounts'),

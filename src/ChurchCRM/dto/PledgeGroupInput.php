@@ -40,6 +40,7 @@ final class PledgeGroupInput
         public bool $personGiven = false,
         public bool $familyGiven = true,
         public ?int $importBatchId = null,
+        public ?string $transferReference = null,
     ) {
     }
 
@@ -82,6 +83,7 @@ final class PledgeGroupInput
             personId: empty($payment->PersonID) ? null : (int) $payment->PersonID,
             personGiven: property_exists($payment, 'PersonID'),
             familyGiven: property_exists($payment, 'FamilyID'),
+            transferReference: isset($payment->transferReference) ? trim((string) $payment->transferReference) : null,
         );
     }
 }
