@@ -18,6 +18,11 @@ use Propel\Runtime\Collection\ArrayCollection;
  */
 class KioskAssignment extends BaseKioskAssignment
 {
+    public function setEventId($v)
+    {
+        return parent::setEventId((int) $v === 0 ? null : $v);
+    }
+
     private function getActiveEvent(): ?Event
     {
         if ($this->getAssignmentType() == KioskAssignmentTypes::EVENTATTENDANCEKIOSK) {
@@ -36,6 +41,9 @@ class KioskAssignment extends BaseKioskAssignment
         if ($this->getAssignmentType() == KioskAssignmentTypes::EVENTATTENDANCEKIOSK) {
             // Get the event's linked groups
             $event = $this->getEvent();
+            if ($event === null) {
+                return new ArrayCollection();
+            }
             $groups = $event->getGroups();
             
             if ($groups->count() === 0) {
