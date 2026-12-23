@@ -45,6 +45,7 @@ The prefix says who made the branch and what it is for.
 | `Dependabot: PR fact-check` (`dependabot-review.yml`) | Dependabot PRs opened, updated or reopened; manual | One facts-only comment: packages bumped, major or minor, backing alert, transitive changes. Comments only; approval, merge and labels stay with maintainers |
 | `Validate Docker development boundaries` (`docker-security-check.yml`) | PR touching the compose files | Checks the development compose files keep their security boundaries |
 | `Validate production Docker images` (`docker-release-check.yml`) | PR touching `docker/**` or the docker release workflows | Archive validation and non-root startup of the production image |
+| `Docker: publish dev image` (`dev-image-publish.yml`) | `master` changes to the dev Dockerfile, Apache configuration or workflow; manual on `master` | Publishes `ghcr.io/churchcrm/crm-dev:latest` for Linux amd64 and arm64, then verifies anonymous pulls and the Docker CLI and Compose plugin on native runners. After the first publication, set the [package visibility](https://github.com/orgs/ChurchCRM/packages/container/crm-dev/settings) to Public and rerun the failed verification jobs. GHCR creates new packages as private by default. |
 | `Build & Push Docker Images` (`docker-release.yml`) | release published, manual | Downloads and verifies the published release, builds and pushes the image to DockerHub (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`) |
 
 ### Locale
