@@ -749,7 +749,9 @@ describe("Admin finance CSV import", () => {
             // No unmatched rows, so the overlaps are the only rows that need attention.
             cy.get("#finance-family-counts").should("have.text", "0 matched, 0 to review, 2 overlapping");
             cy.get('input[name="family[2]"]').clear().type("2");
-            cy.get('input[name="family[3]"]').clear().type("skip");
+            cy.get('button[name="skipRow"][value="3"]').click();
+            cy.get('input[name="family[2]"]').should("have.value", "2");
+            cy.get('input[name="family[3]"]').should("have.value", "skip");
             submit();
             cy.get("#finance-fund-0").select("1");
             submit();
