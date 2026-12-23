@@ -33,3 +33,11 @@ test('a change to a dev, test or CI compose file runs the compose check, not the
     assert.match(compose, /- 'docker\/production\/\*\*'/);
     assert.match(compose, /run: node --test tests\/docker\/test-compose-security\.test\.js/);
 });
+
+test('the production image is built from the latest release, checked against its recorded digest', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/docker-release-check.yml'), 'utf8');
+    const job = workflow.split('\n  production:')[1].split('\n  upgrade:')[0];
+    assert.doesNotMatch(job, /gh release download \d/);
+    assert.match(job, /tag=\$\(gh release view --repo ChurchCRM\/CRM --json tagName --jq \.tagName\)/);
+    assert.match(job, /sha256sum --check/);
+});
