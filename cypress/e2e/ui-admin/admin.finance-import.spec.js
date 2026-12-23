@@ -77,18 +77,19 @@ describe("Admin finance CSV import", () => {
         return cy.request(path).then(({ body }) => {
             const doc = parseHtml(body);
             const revision = doc.querySelector('input[name="revision"]')?.getAttribute("value") || "";
-            return { doc, html: body, revision };
+            const csrfToken = doc.querySelector('input[name="csrf_token"]')?.getAttribute("value") || "";
+            return { doc, html: body, revision, csrfToken };
         });
     }
 
     function postStep(fields) {
-        return readFormState().then(({ revision }) =>
+        return readFormState().then(({ revision, csrfToken }) =>
             cy.request({
                 method: "POST",
                 url: path,
                 form: true,
                 followRedirect: false,
-                body: { revision, action: "next", ...fields },
+                body: { revision, ...(csrfToken ? { csrf_token: csrfToken } : {}), action: "next", ...fields },
             }).then((res) => {
                 expect(res.status).to.eq(303);
                 return res.headers.location || path;
@@ -97,14 +98,17 @@ describe("Admin finance CSV import", () => {
     }
 
     function uploadCsvStep(csv) {
-        return readFormState().then(({ revision }) =>
+        return readFormState().then(({ revision, csrfToken }) =>
             cy.window().then(async (win) => {
                 const form = new win.FormData();
                 form.append("revision", revision);
+                if (csrfToken) {
+                    form.append("csrf_token", csrfToken);
+                }
                 form.append("action", "next");
                 form.append("csv", new win.Blob([csv], { type: "text/csv" }), "finance-export.csv");
-                const root = win.CRM?.root || "";
-                const res = await win.fetch(`${root}${path}`, {
+                const base = Cypress.config("baseUrl").replace(/\/$/, "");
+                const res = await win.fetch(`${base}${path}`, {
                     method: "POST",
                     body: form,
                     redirect: "manual",
@@ -112,6 +116,13 @@ describe("Admin finance CSV import", () => {
                 expect([303, 0]).to.include(res.status);
             }),
         );
+    }
+
+    function readBatchDetails(doc) {
+        const href = doc.querySelector("#finance-import-check")?.getAttribute("href");
+        expect(href).to.be.a("string").and.not.be.empty;
+        const url = new URL(href, Cypress.config("baseUrl")).toString();
+        return cy.request(url).then(({ body }) => parseHtml(body));
     }
 
     function runImportToPreview(csv, { mode = "Payment", mapping = {}, familyAction = "next", familyChoices = {}, fundChoices = { "fund[0]": "1" } } = {}) {
@@ -351,7 +362,9 @@ describe("Admin finance CSV import", () => {
         submitPreviewOrCommit("commit", [2]).then(({ doc }) => {
             expect(docCount(doc, "imported")).to.eq("1");
             expect(doc.querySelector("#finance-import-overridden")?.textContent).to.include("CSV record 2: Check number already used by the family");
-            expect(doc.querySelector('#importBatchNotes [data-reason="includedDuplicateCheck"]')?.textContent?.trim()).to.eq("1");
+            readBatchDetails(doc).then((batchDoc) => {
+                expect(batchDoc.querySelector('#importBatchNotes [data-reason="includedDuplicateCheck"]')?.textContent?.trim()).to.eq("1");
+            });
         });
         readRecords(2, "Check repeat").should("have.length", 1);
     });
@@ -397,8 +410,10 @@ describe("Admin finance CSV import", () => {
             expect(docCount(doc, "imported")).to.eq("2");
             expect(doc.querySelector("#finance-import-skipped")?.textContent).to.include("CSV record 3: Check number already used by the family");
             expect(doc.querySelector("#finance-import-overridden")).to.be.null;
-            expect(doc.querySelector('#importBatchSkipped [data-reason="duplicateCheck"]')?.textContent?.trim()).to.eq("1");
-            expect(doc.querySelector("#importBatchNotes")).to.be.null;
+            readBatchDetails(doc).then((batchDoc) => {
+                expect(batchDoc.querySelector('#importBatchSkipped [data-reason="duplicateCheck"]')?.textContent?.trim()).to.eq("1");
+                expect(batchDoc.querySelector("#importBatchNotes")).to.be.null;
+            });
         });
         readRecords(2, "File check first").should("have.length", 1);
         readRecords(2, "File check second").should("be.empty");
@@ -604,8 +619,10 @@ describe("Admin finance CSV import", () => {
             expect(doc.querySelector("#finance-import-overridden")?.textContent)
                 .to.include("CSV record 2: Likely Duplicate")
                 .and.to.include("CSV record 2: Check number already used by the family");
-            expect(doc.querySelector('#importBatchNotes [data-reason="includedDuplicateGift"]')?.textContent?.trim()).to.eq("1");
-            expect(doc.querySelector('#importBatchNotes [data-reason="includedDuplicateCheck"]')?.textContent?.trim()).to.eq("1");
+            readBatchDetails(doc).then((batchDoc) => {
+                expect(batchDoc.querySelector('#importBatchNotes [data-reason="includedDuplicateGift"]')?.textContent?.trim()).to.eq("1");
+                expect(batchDoc.querySelector('#importBatchNotes [data-reason="includedDuplicateCheck"]')?.textContent?.trim()).to.eq("1");
+            });
         });
     });
 
