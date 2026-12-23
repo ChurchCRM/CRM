@@ -67,7 +67,8 @@ test('the full suite runs four times a day outside the merge peaks', () => {
     assert.match(workflow, /- cron: '17 3,12,17,22 \* \* \*'\n\s+timezone: 'America\/Los_Angeles'/);
 });
 
-test('the release gate prefers the oldest green run on a commit, which built the zip', () => {
-    const workflow = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'release-publish.yml'), 'utf8');
-    assert.match(workflow, /select\(\.conclusion=="success"\)\]\[-1\]/);
+test('quick CI can read its scheduled run history', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'build-test-package.yml'), 'utf8');
+    const changes = workflow.split('\n  changes:\n')[1].split(/\n  \S/)[0];
+    assert.match(changes, /actions: read/);
 });

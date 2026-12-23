@@ -55,7 +55,7 @@ The prefix says who made the branch and what it is for.
 
 | Workflow (file) | Starts on | Does |
 |---|---|---|
-| `Release & Start Next` (`release-publish.yml`) | manual | Finds the latest green `master` build for the expected version, creates a **draft** release from its zip, writes the release-notes context artifact, then calls `Release: start next version` |
+| `Release & Start Next` (`release-publish.yml`) | manual | Requires passing quick and full CI on the supplied release SHA and a valid quick CI ZIP, creates a **draft** release from that ZIP, writes the release-notes context artifact, then calls `Release: start next version` |
 | `Release: start next version` (`release-prepare.yml`) | manual, or called by `Release & Start Next` | Bumps the version, pushes `build/<version>` and opens the "Start `<version>` release" PR |
 | `Release: bookkeeping` (`release-bookkeeping.yml`) | release published, manual | Stops on a placeholder tag, syncs the changelog file and `CHANGELOG.md` table, advances the CRM release milestone, then sends `crm-released` to the docs repo (`DOCS_RELEASE_TOKEN`), which owns its own milestones and merge |
 
