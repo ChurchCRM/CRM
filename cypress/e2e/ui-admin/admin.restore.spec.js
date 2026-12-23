@@ -1,5 +1,5 @@
-const sqlBackup = () =>
-    cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: 2 }, timeout: 60000 }).then((response) => {
+const sqlBackup = (backupType = 2) =>
+    cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: backupType }, timeout: 60000 }).then((response) => {
         const backupName = response.body.BackupDownloadFileName.replace(/^.*[\\/]/, '');
         return cy.sessionCsrfToken().then((csrfToken) =>
             cy
@@ -160,6 +160,17 @@ describe('Admin Restore Database', () => {
         );
     });
 
+    it('refuses a backup made for another database, in words that say how to export it again', () => {
+        cy.fixture('restore/use-another-database.sql', null).then((header) =>
+            keepsLiveDataAfter(
+                (backup) => Cypress.Buffer.concat([header, backup]),
+                'loads into a database named "oldchurch"',
+                'leave out --databases',
+                'database was not changed',
+            ),
+        );
+    });
+
     it('refuses a file that is not a backup type, in words that name the allowed types', () => {
         cy.intercept('POST', '**/database/restore*').as('restore');
         cy.visit('/admin/system/restore');
@@ -197,20 +208,25 @@ describe('Admin Restore Database', () => {
         cy.get('#submitRestore').should('be.visible');
     });
 
-    it('restores a complete SQL backup', () => {
-        cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
-        sqlBackup().then((backup) => {
+    [
+        [2, 'Church Backup.sql'],
+        [0, 'Church Backup.sql.gz'],
+    ].forEach(([backupType, fileName]) =>
+        it(`restores a complete ${fileName.replace('Church Backup', '')} backup`, () => {
+            cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
+            sqlBackup(backupType).then((backup) => {
+                cy.freshAdminFormLogin();
+                submitRestore(backup, fileName);
+            });
+            cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
+            cy.location('pathname', { timeout: 30000 }).should('match', /\/session(\/begin)?\/?$/);
             cy.freshAdminFormLogin();
-            submitRestore(backup, 'Church Backup.sql');
-        });
-        cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
-        cy.location('pathname', { timeout: 30000 }).should('match', /\/session(\/begin)?\/?$/);
-        cy.freshAdminFormLogin();
-        cy.get('@depositsBefore').then((depositsBefore) => {
-            cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
-        });
-        cy.freshAdminFormLogin();
-        cy.visit('/dashboard');
-        cy.expectStaffSignedIn();
-    });
+            cy.get('@depositsBefore').then((depositsBefore) => {
+                cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
+            });
+            cy.freshAdminFormLogin();
+            cy.visit('/dashboard');
+            cy.expectStaffSignedIn();
+        }),
+    );
 });

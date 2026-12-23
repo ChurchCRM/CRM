@@ -31,7 +31,8 @@ final class SqlDumpStatements
     private int $ddlTokens = 0;
     private bool $orReplace = false;
     private bool $reserved = false;
-    private ?string $refused = null;
+    /** @var array{0: string, 1: string, 2: string}|null kind, statement, database the dump names */
+    private ?array $refused = null;
 
     public function __construct(private readonly string $database)
     {
@@ -79,7 +80,9 @@ final class SqlDumpStatements
             throw new RestoreReservedNameException('The dump names crmrb_ objects: ' . $path);
         }
         if ($this->refused !== null) {
-            throw new RestoreDatabaseStatementException('The dump runs ' . $this->refused . ': ' . $path);
+            [$kind, $statement, $named] = $this->refused;
+
+            throw new RestoreDatabaseStatementException('The dump runs ' . $statement . ': ' . $path, $kind, $named, $this->database);
         }
     }
 
@@ -129,12 +132,12 @@ final class SqlDumpStatements
                     return;
                 }
                 if (in_array($word, self::ROUTINES, true)) {
-                    $this->refuse($this->verb . ' ' . $word);
+                    $this->refuse(RestoreDatabaseStatementException::ROUTINES, $this->verb . ' ' . $word);
                 } elseif ($word === 'DATABASE' || $word === 'SCHEMA') {
                     if ($this->verb === 'DROP') {
-                        $this->refuse('DROP ' . $word);
+                        $this->refuse(RestoreDatabaseStatementException::REPLACES_DATABASE, 'DROP ' . $word);
                     } elseif ($this->verb === 'CREATE' && $this->orReplace) {
-                        $this->refuse('CREATE OR REPLACE ' . $word);
+                        $this->refuse(RestoreDatabaseStatementException::REPLACES_DATABASE, 'CREATE OR REPLACE ' . $word);
                     } elseif ($this->verb === 'CREATE') {
                         $this->expect = 'database';
                     }
@@ -148,14 +151,14 @@ final class SqlDumpStatements
                     return;
                 }
                 if ($kind !== 'other' && $text !== $this->database) {
-                    $this->refuse('CREATE DATABASE ' . $text);
+                    $this->refuse(RestoreDatabaseStatementException::OTHER_DATABASE, 'CREATE DATABASE ' . $text, $text);
                 }
 
                 return;
             case 'use':
                 if ($kind !== 'other' && !in_array($word, ['INDEX', 'KEY'], true)) {
                     if ($text !== $this->database) {
-                        $this->refuse('USE ' . $text);
+                        $this->refuse(RestoreDatabaseStatementException::OTHER_DATABASE, 'USE ' . $text, $text);
                     }
 
                     return;
@@ -164,14 +167,14 @@ final class SqlDumpStatements
             case 'PREPARE':
             case 'CALL':
                 if ($kind !== 'other') {
-                    $this->refuse($expect);
+                    $this->refuse(RestoreDatabaseStatementException::DYNAMIC_SQL, $expect);
 
                     return;
                 }
                 break;
             case 'EXECUTE':
                 if ($word === 'IMMEDIATE') {
-                    $this->refuse('EXECUTE IMMEDIATE');
+                    $this->refuse(RestoreDatabaseStatementException::DYNAMIC_SQL, 'EXECUTE IMMEDIATE');
 
                     return;
                 }
@@ -189,8 +192,8 @@ final class SqlDumpStatements
         }
     }
 
-    private function refuse(string $statement): void
+    private function refuse(string $kind, string $statement, string $database = ''): void
     {
-        $this->refused ??= $statement;
+        $this->refused ??= [$kind, $statement, mb_substr($database, 0, 64)];
     }
 }

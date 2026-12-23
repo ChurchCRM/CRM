@@ -28,6 +28,7 @@ $admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCE
 $isMariaDb = str_contains((string) $admin->query('SELECT VERSION()')->fetchColumn(), 'MariaDB');
 $schema = 'restore_setaside_' . bin2hex(random_bytes(6));
 $scratch = $schema . '_names';
+$exports = $schema . '_exports';
 $restricted = 'crmrb_test_' . bin2hex(random_bytes(4));
 $restrictedPassword = bin2hex(random_bytes(12));
 $dir = sys_get_temp_dir() . '/crm-setaside-' . bin2hex(random_bytes(6));
@@ -260,6 +261,27 @@ sleep(300);
     Assert::contains('crmrb_live_only', $setAsideNames($db));
     Assert::true(LiveSchemaSetAside::recoverAbandoned());
     Assert::same($backed, $snapshot($db));
+
+    // Exports from mysqldump, mariadb-dump and phpMyAdmin load as they are, on a server that has their collations.
+    $imported = [];
+    foreach (glob(dirname(__DIR__, 2) . '/unit/Backup/fixtures/dumps/*-{default,databases,routines-events,create-database}.sql', GLOB_BRACE) as $path) {
+        $sql = str_replace('`churchcrm`', "`$exports`", file_get_contents($path));
+        preg_match_all('/COLLATE[ =]([a-z0-9_]+)/', $sql, $collations);
+        foreach (array_unique($collations[1]) as $collation) {
+            if ($admin->query("SHOW COLLATION LIKE '$collation'")->fetch() === false) {
+                continue 2;
+            }
+        }
+        $admin->exec("DROP DATABASE IF EXISTS `$exports`");
+        $admin->exec("CREATE DATABASE `$exports`");
+        $export = new PDO($dsn . ';dbname=' . $exports, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        file_put_contents("$dir/export.sql", $sql);
+        SQLUtils::sqlImport("$dir/export.sql", $export);
+        Assert::same("Rivera; it's -- not a comment", $export->query('SELECT f.name FROM person p JOIN family f ON f.id = p.family_id')->fetchColumn(), basename($path));
+        $export = null;
+        $imported[] = basename($path, '.sql');
+    }
+    Assert::true(count($imported) >= 9, implode(', ', $imported));
 } finally {
     if (is_resource($child)) {
         proc_terminate($child, 9);
@@ -269,6 +291,7 @@ sleep(300);
     $admin->exec("DROP USER IF EXISTS '$restricted'@'%'");
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
     $admin->exec("DROP DATABASE IF EXISTS `$scratch`");
+    $admin->exec("DROP DATABASE IF EXISTS `$exports`");
     foreach (glob("$dir/*") as $file) {
         unlink($file);
     }

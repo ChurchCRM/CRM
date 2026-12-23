@@ -115,6 +115,30 @@ try {
     ] as $sql => $statement) {
         Assert::contains("runs $statement:", (string) $safety($sql), $sql);
     }
+    // Real exports: mysqldump 8.4 and mariadb-dump 10.11 and 11.8 with common options, and phpMyAdmin 5.2's format.
+    // Each refusal names what to change in the export.
+    $dumps = glob(__DIR__ . '/fixtures/dumps/*.sql');
+    Assert::count(21, $dumps);
+    foreach ($dumps as $path) {
+        $name = basename($path, '.sql');
+        $expected = match (true) {
+            str_ends_with($name, '-add-drop-database') => RestoreDatabaseStatementException::REPLACES_DATABASE,
+            str_ends_with($name, '-other-database') => RestoreDatabaseStatementException::OTHER_DATABASE,
+            str_ends_with($name, '-has-routines') => RestoreDatabaseStatementException::ROUTINES,
+            default => null,
+        };
+        SqlDumpCompleteness::assertComplete($path);
+        try {
+            SqlDumpCompleteness::assertSafeToImport($path, 'churchcrm');
+            Assert::null($expected, $name);
+        } catch (RestoreDatabaseStatementException $e) {
+            Assert::same($expected, $e->kind, $name);
+            if ($expected === RestoreDatabaseStatementException::OTHER_DATABASE) {
+                Assert::same(['oldchurch', 'churchcrm'], [$e->backupDatabase, $e->liveDatabase], $name);
+            }
+        }
+    }
+
     Assert::same('reserved', $safety("-- phpMyAdmin SQL Dump\nDROP TABLE IF EXISTS `crmrb__state`;\nCREATE TABLE `crmrb__state` ("));
     Assert::same('reserved', $safety('RENAME TABLE `CRMRB_person_per` TO `person_per`;'));
     Assert::same('reserved', $safety("/*!40000 ALTER TABLE crmrb_person_per DISABLE KEYS */;"));

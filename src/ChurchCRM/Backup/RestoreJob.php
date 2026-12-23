@@ -385,10 +385,27 @@ class RestoreJob extends JobBase
         }
 
         if ($ex instanceof RestoreDatabaseStatementException) {
-            return gettext('Restore failed: the backup has statements a restore cannot undo: it drops a database or switches to another one, holds stored procedures, functions or events, or runs SQL with PREPARE, EXECUTE IMMEDIATE or CALL. The database was not changed. Make a backup of this database\'s tables and data only, then try again.');
+            return match ($ex->kind) {
+                RestoreDatabaseStatementException::OTHER_DATABASE => sprintf(
+                    gettext('Restore failed: the backup loads into a database named "%s", and this ChurchCRM uses "%s". This is common for a backup from another host. The database was not changed. Make the backup again without the database name: with mysqldump or mariadb-dump, leave out --databases; in phpMyAdmin, untick "Add CREATE DATABASE / USE statement". Or delete the CREATE DATABASE and USE lines near the top of the file. Then try again.'),
+                    $ex->backupDatabase,
+                    $ex->liveDatabase,
+                ),
+                RestoreDatabaseStatementException::REPLACES_DATABASE => gettext('Restore failed: the backup deletes and re-creates the whole database (DROP DATABASE). ChurchCRM keeps your current data until the backup has loaded, so it cannot run that. The database was not changed. Make the backup again without it: with mysqldump or mariadb-dump, leave out --add-drop-database; in phpMyAdmin, untick the DROP DATABASE option. Then try again.'),
+                RestoreDatabaseStatementException::ROUTINES => gettext('Restore failed: the backup contains stored procedures, functions or events. ChurchCRM does not use them, and a restore that stopped part way could not put them back. The database was not changed. Make the backup again without them: with mysqldump or mariadb-dump, leave out --routines and --events; in phpMyAdmin, untick the procedure, function and event options. Then try again.'),
+                default => gettext('Restore failed: the backup runs SQL that cannot be checked before it runs (PREPARE, EXECUTE IMMEDIATE or CALL). Backups made by ChurchCRM, mysqldump, mariadb-dump and phpMyAdmin do not do this. The database was not changed.'),
+            };
         }
 
         if ($ex instanceof RestoreRolledBackException) {
+            if (preg_match("/Unknown collation: '([A-Za-z0-9_]{1,64})'/", (string) $ex->getPrevious()?->getMessage(), $collation) === 1) {
+                return sprintf(
+                    gettext('Restore failed: the backup uses the collation "%s", which this database server does not have. This happens when a backup from MySQL 8 is restored on MariaDB. Your previous data was put back, so ChurchCRM works as before. In the backup file, replace "%s" with "utf8mb4_unicode_ci", then try again.'),
+                    $collation[1],
+                    $collation[1],
+                );
+            }
+
             return gettext('Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.');
         }
 
