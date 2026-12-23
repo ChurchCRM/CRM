@@ -51,6 +51,6 @@ final class PasskeySite
 
     public static function acceptsOrigin(string $origin): bool
     {
-        return PasskeyRelyingParty::acceptsOrigin($origin);
+        return PasskeyRelyingParty::acceptsOrigin($origin, false);
     }
 }

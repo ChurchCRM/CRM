@@ -104,11 +104,13 @@ describe("Staff passkeys", () => {
                 expect(value, "login name").to.not.be.empty;
                 loginName = value;
             });
-        cy.get('input[name="accessMode"][value="admin"]').check({ force: true }).should("be.checked");
+        cy.get('input[name="accessMode"][value="admin"]').closest("label").click();
+        cy.get('input[name="accessMode"][value="admin"]').should("be.checked");
         cy.get("#SaveButton").click();
         cy.url().should("include", "/admin/system/users").and("not.include", "/new");
         cy.visit(`/admin/system/users/${PERSON}/edit`);
-        cy.get('input[name="accessMode"][value="admin"]').check({ force: true }).should("be.checked");
+        cy.get('input[name="accessMode"][value="admin"]').closest("label").click();
+        cy.get('input[name="accessMode"][value="admin"]').should("be.checked");
         cy.get("#SaveButton").click();
         cy.visit(`/admin/system/users/${PERSON}/edit`);
         cy.get('input[name="accessMode"][value="admin"]').should("be.checked");

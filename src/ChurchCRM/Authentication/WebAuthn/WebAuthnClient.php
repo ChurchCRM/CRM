@@ -62,9 +62,9 @@ final class WebAuthnClient
         ];
     }
 
-    public static function processCreate(string $clientDataJson, string $attestationObject, string $challenge): object
+    public static function processCreate(string $clientDataJson, string $attestationObject, string $challenge, bool $strictPort = true): object
     {
-        if (!self::isOwnClientData($clientDataJson, 'webauthn.create') || strlen($attestationObject) > self::MAX_AUTHENTICATOR_BYTES) {
+        if (!self::isOwnClientData($clientDataJson, 'webauthn.create', $strictPort) || strlen($attestationObject) > self::MAX_AUTHENTICATOR_BYTES) {
             throw new RuntimeException('client data or attestation not accepted');
         }
 
@@ -82,8 +82,9 @@ final class WebAuthnClient
         string $publicKey,
         string $challenge,
         int $previousCount,
+        bool $strictPort = true,
     ): int {
-        if (!self::isOwnClientData($clientDataJson, 'webauthn.get') || strlen($authenticatorData) > self::MAX_AUTHENTICATOR_BYTES) {
+        if (!self::isOwnClientData($clientDataJson, 'webauthn.get', $strictPort) || strlen($authenticatorData) > self::MAX_AUTHENTICATOR_BYTES) {
             throw new RuntimeException('client data or authenticator data not accepted');
         }
 
@@ -120,7 +121,7 @@ final class WebAuthnClient
      * The origin is this site's host exactly (not merely ending in it), and
      * the request is neither cross-origin nor token-bound.
      */
-    public static function isOwnClientData(string $clientDataJson, string $type): bool
+    public static function isOwnClientData(string $clientDataJson, string $type, bool $strictPort = true): bool
     {
         if (strlen($clientDataJson) > self::MAX_CLIENT_DATA_BYTES) {
             return false;
@@ -133,7 +134,7 @@ final class WebAuthnClient
             return false;
         }
 
-        return is_string($clientData['origin'] ?? null) && PasskeyRelyingParty::acceptsOrigin($clientData['origin']);
+        return is_string($clientData['origin'] ?? null) && PasskeyRelyingParty::acceptsOrigin($clientData['origin'], $strictPort);
     }
 
     private static function client(): WebAuthn

@@ -62,6 +62,34 @@ final class StaffPasskeyService
         return false;
     }
 
+    /** The locked user row may still receive a passkey. */
+    public static function enrollmentAllowed(?User $user): bool
+    {
+        return $user instanceof User
+            && !$user->isLocked()
+            && $user->getSignInBlockedReason() === null
+            && !$user->getNeedPasswordChange();
+    }
+
+    /**
+     * Record a verified assertion only while that credential row still exists.
+     * A zero counter skips the sign-count write, so the last-used update is
+     * what notices a removal that committed during the assertion.
+     */
+    public static function recordAssertionUse(int $passkeyId, int $previous, int $counter): bool
+    {
+        if ($counter !== 0 && UserPasskeyQuery::create()
+            ->filterById($passkeyId)
+            ->filterBySignCount($previous)
+            ->update(['SignCount' => $counter]) !== 1) {
+            return false;
+        }
+
+        return UserPasskeyQuery::create()
+            ->filterById($passkeyId)
+            ->update(['LastUsedAt' => self::now()->format(self::DB_TIME)]) === 1;
+    }
+
     public static function rememberSignIn(User $user): void
     {
         $_SESSION[self::SESSION_SIGNED_IN_AT] = time();
@@ -201,10 +229,12 @@ final class StaffPasskeyService
         $connection->beginTransaction();
         try {
             $locked = UserQuery::create()->filterByPersonId($userId)->lockForUpdate()->findOne($connection);
-            if (!$locked instanceof User || $locked->isLocked() || $locked->getSignInBlockedReason() !== null) {
+            if (!self::enrollmentAllowed($locked)) {
                 $connection->rollBack();
 
-                return gettext('The passkey could not be added. Please try again.');
+                return $locked instanceof User && $locked->getNeedPasswordChange()
+                    ? gettext('Set a new password before managing passkeys.')
+                    : gettext('The passkey could not be added. Please try again.');
             }
             if (UserPasskeyQuery::create()->filterByCredentialHash($credentialHash)->exists($connection)) {
                 $connection->rollBack();
@@ -324,17 +354,13 @@ final class StaffPasskeyService
             return PasskeySignInOutcome::FAILED;
         }
 
-        if ($counter !== 0 && UserPasskeyQuery::create()
-            ->filterById($passkey->getId())
-            ->filterBySignCount($previous)
-            ->update(['SignCount' => $counter]) !== 1) {
+        if (!self::recordAssertionUse((int) $passkey->getId(), $previous, $counter)) {
             $failures->hit($ipKey);
-            LoggerUtils::getAuthLogger()->info('Staff passkey sign-in refused: sign count was already used', ['passkeyId' => $passkey->getId()]);
+            LoggerUtils::getAuthLogger()->info('Staff passkey sign-in refused: credential was removed or the sign count was already used', ['passkeyId' => $passkey->getId()]);
 
             return PasskeySignInOutcome::FAILED;
         }
 
-        UserPasskeyQuery::create()->filterById($passkey->getId())->update(['LastUsedAt' => self::now()->format(self::DB_TIME)]);
         $this->signedInUser = $user;
 
         return PasskeySignInOutcome::SIGNED_IN;

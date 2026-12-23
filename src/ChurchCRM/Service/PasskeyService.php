@@ -159,7 +159,7 @@ final class PasskeyService
         }
 
         try {
-            $created = WebAuthnClient::processCreate($clientDataJson, $attestationObject, $challenge['challenge']);
+            $created = WebAuthnClient::processCreate($clientDataJson, $attestationObject, $challenge['challenge'], false);
         } catch (Throwable $e) {
             LoggerUtils::getAuthLogger()->info('A passkey could not be added', ['personId' => $personId, 'exception' => $e->getMessage()]);
 
@@ -367,7 +367,8 @@ final class PasskeyService
                 $signature,
                 (string) $passkey->getPublicKey(),
                 $challenge,
-                $previous
+                $previous,
+                false
             );
         } catch (Throwable $e) {
             LoggerUtils::getAuthLogger()->info('A passkey assertion was not accepted', ['passkeyId' => $passkey->getId(), 'exception' => $e->getMessage()]);

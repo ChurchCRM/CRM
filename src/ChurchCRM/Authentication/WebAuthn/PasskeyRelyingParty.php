@@ -60,15 +60,35 @@ final class PasskeyRelyingParty
     }
 
     /**
-     * The browser origin must match the site address in Config.php: scheme,
-     * host, and port. The port comes from that address, not from the request,
-     * so a proxy cannot widen it. https defaults to 443 and http to 80.
+     * Staff passkeys match the site address in Config.php: scheme, host, and
+     * port. The port comes from that address, not from the request. https
+     * defaults to 443 and http to 80.
+     *
+     * Member Portal passkeys pass $strictPort false. A reverse proxy may
+     * publish a different public port than Config.php, and the portal
+     * availability check does not compare ports.
      */
-    public static function acceptsOrigin(string $origin): bool
+    public static function acceptsOrigin(string $origin, bool $strictPort = true): bool
     {
+        if (!$strictPort) {
+            return self::originMatchesHost($origin, self::rpId());
+        }
         $configured = self::normalizeOrigin((string) SystemURLs::getURL(), false);
 
         return $configured !== null && self::originsMatch($origin, $configured);
+    }
+
+    /** Same HTTPS host, any port. HTTP is accepted only for localhost. */
+    public static function originMatchesHost(string $origin, string $rpId): bool
+    {
+        $parts = parse_url($origin);
+        if (!is_array($parts) || isset($parts['path']) || isset($parts['user']) || isset($parts['query'])) {
+            return false;
+        }
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        $scheme = (string) ($parts['scheme'] ?? '');
+
+        return $rpId !== '' && $host === $rpId && ($scheme === 'https' || ($scheme === 'http' && $rpId === 'localhost'));
     }
 
     /**
