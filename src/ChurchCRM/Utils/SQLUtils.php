@@ -108,7 +108,10 @@ class SQLUtils
                     $offset = $delimiterOffset + strlen($delimiter);
                 } else {
                     $sql = trim($sql . ' ' . trim(mb_substr($row, 0, $delimiterOffset)));
-                    self::query($sql, $connection);
+                    // A MariaDB 11 dump ends some lines with a stripped comment and its delimiter.
+                    if ($sql !== '') {
+                        self::query($sql, $connection);
+                    }
                     $row = mb_substr($row, $delimiterOffset + strlen($delimiter));
                     $offset = 0;
                     $sql = '';
