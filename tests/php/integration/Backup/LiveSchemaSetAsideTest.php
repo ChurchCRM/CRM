@@ -80,6 +80,7 @@ try {
     $container->setDefaultDatasource('default');
     $db = Propel::getConnection();
     SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db);
+    $db->exec("INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES ('7.9.0', NOW(), NOW())");
     $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered) VALUES (10, 'Rivera', NOW())");
     $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_fam_ID, per_Suffix, per_DateEntered) VALUES (101, 'Ann', 'Rivera', 10, '', NOW()), (102, 'Ben', 'Rivera', 10, 'Jr.', NOW())");
 
@@ -133,12 +134,15 @@ try {
         'failing statement' => $withCut('failing', str_replace("\n-- Dump completed", "\nINSERT INTO `no_such_table` VALUES (1);\n-- Dump completed", $dump)),
         'no user accounts' => $withCut('no-users', preg_replace('/^INSERT INTO `user_usr` .*;$/m', '', $dump, -1, $removed)),
         'no settings' => $withCut('no-settings', preg_replace('/^INSERT INTO `config_cfg` .*;$/m', '', $dump, -1, $removedSettings)),
+        'no version rows' => $withCut('no-version', preg_replace('/^INSERT INTO `version_ver` .*;$/m', '', $dump, -1, $removedVersions)),
+        'no version table' => $withCut('no-version-table', str_replace("\n-- Dump completed", "\nDROP TABLE `version_ver`;\n-- Dump completed", $dump)),
     ] as $case => $file) {
         Assert::exception(fn () => $restoreSqlBackup($file), RestoreRolledBackException::class);
         Assert::same($live, $snapshot($db), $case);
     }
     Assert::same(1, $removed);
     Assert::true($removedSettings > 0);
+    Assert::true($removedVersions > 0);
 
     // Under ANSI_QUOTES the server quotes constraint names with double quotes; a rollback still adds every one back.
     $db->exec("SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',ANSI_QUOTES')");

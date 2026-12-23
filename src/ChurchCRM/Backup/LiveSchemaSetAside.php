@@ -162,6 +162,10 @@ final class LiveSchemaSetAside
         if ($settings < 1) {
             throw new \RuntimeException('The restored database has no settings');
         }
+        // Startup reads the schema version before anything else; without it nobody can sign in.
+        if (!$this->exists('version_ver') || (string) $this->connection->query('SELECT `ver_version` FROM `version_ver` ORDER BY `ver_id` DESC LIMIT 1')->fetchColumn() === '') {
+            throw new \RuntimeException('The restored database has no schema version');
+        }
     }
 
     /**
