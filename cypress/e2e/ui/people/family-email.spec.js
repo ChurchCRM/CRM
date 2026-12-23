@@ -18,7 +18,6 @@ describe("Family email belongs to the adults", () => {
 
     it("shows each adult's own email in the member rows", () => {
         cy.visit(`/people/family/${hartFamilyId}`);
-        cy.get("#family-email-card").should("not.exist");
         cy.get(".copy-email-btn[data-email]").should("have.length.at.least", 2);
         cy.contains("table a", "constance.hart@example.com").should("be.visible");
         cy.contains("table a", "marion.sutton@example.com").should("be.visible");

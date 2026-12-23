@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Portal\Permissions\Rules\FamilyAdultRule;
+use ChurchCRM\Utils\DateTimeUtils;
 use DateTime;
 use DateTimeInterface;
 use InvalidArgumentException;
@@ -89,6 +90,9 @@ final class DirectoryListingService
         'birthday' => 'birthday',
         'wedding' => 'wedding date',
     ];
+
+    /** The sentences of the directory notes that leave the person not listed. */
+    private const NOT_LISTED_SENTENCES = [Note::DIRECTORY_NOT_LISTED, Note::DIRECTORY_NOT_LISTED_HIDES, Note::DIRECTORY_PORTAL_NOT_LISTED, Note::DIRECTORY_PORTAL_NOT_LISTED_HIDES];
 
     /** The order the forms list the details in. */
     public const FIELD_ORDER = ['familyAddress', 'familyHomePhone', 'address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday', 'wedding'];
@@ -558,6 +562,24 @@ final class DirectoryListingService
     }
 
     /**
+     * The choice as the staff dialog shows it: present(), with the date the person chose for themselves
+     * not to be listed (ISO and as the church writes dates), or '' when selfOptOutDate() has none.
+     *
+     * @param Choice|null $choice the person's saved choice when null
+     *
+     * @return array{listed: bool, show: array<string, bool>, values: array<string, string>, summary: string, selfOptOutDate: string, selfOptOutDateText: string}
+     */
+    public static function presentForStaff(Person $person, ?array $choice = null): array
+    {
+        $selfOptOut = self::selfOptOutDate($person);
+
+        return self::present($person, $choice) + [
+            'selfOptOutDate' => $selfOptOut?->format('Y-m-d') ?? '',
+            'selfOptOutDateText' => DateTimeUtils::formatDate($selfOptOut),
+        ];
+    }
+
+    /**
      * Save a new choice and note it on the person, entered by `$enteredBy`; `$viaPortal` when the
      * person made it in the Member Portal. The note stores the choice in English (noteSentence()),
      * and the timeline shows it in the reader's language.
@@ -725,17 +747,20 @@ final class DirectoryListingService
     public static function describe(array $choice): string
     {
         $state = $choice['listed'] ? gettext('Listed') : gettext('Not listed');
+        // The labels are the catalog's canonical terms, lowercased to sit mid-sentence
+        // ("Listed; hides cell phone, birthday") and to match the words a directory
+        // note stores, so the rendered English is unchanged.
         $labels = [
-            'familyAddress' => gettext('family addresses'),
-            'familyHomePhone' => gettext('family home phone'),
-            'address' => gettext('address'),
-            'homePhone' => gettext('home phone'),
-            'cellPhone' => gettext('cell phone'),
-            'workPhone' => gettext('work phone'),
-            'email' => gettext('email'),
-            'workEmail' => gettext('work email'),
-            'birthday' => gettext('birthday'),
-            'wedding' => gettext('wedding date'),
+            'familyAddress' => mb_strtolower(gettext("Family's Addresses")),
+            'familyHomePhone' => mb_strtolower(gettext('Family Home Phone')),
+            'address' => mb_strtolower(gettext('Address')),
+            'homePhone' => mb_strtolower(gettext('Home Phone')),
+            'cellPhone' => mb_strtolower(gettext('Cell Phone')),
+            'workPhone' => mb_strtolower(gettext('Work Phone')),
+            'email' => mb_strtolower(gettext('Email')),
+            'workEmail' => mb_strtolower(gettext('Work Email')),
+            'birthday' => mb_strtolower(gettext('Birthday')),
+            'wedding' => mb_strtolower(gettext('Wedding Date')),
         ];
         $hidden = array_values(array_intersect_key($labels, array_filter($choice['show'], static fn (bool $shows): bool => !$shows)));
 
@@ -758,25 +783,41 @@ final class DirectoryListingService
     }
 
     /**
-     * When the person last chose for themselves not to be listed, or null when they are listed
-     * or the last change was made by somebody else.
+     * When the person chose for themselves not to be listed, or null when they are listed or
+     * somebody else took them out. The `directory` notes since they were last listed all say "Not
+     * listed"; the first of them took them out, and later ones changed only details.
      */
     public static function selfOptOutDate(Person $person): ?DateTimeInterface
     {
         if (self::choiceOf($person)['listed']) {
             return null;
         }
-        $note = NoteQuery::create()
+        $notes = NoteQuery::create()
             ->filterByPerId((int) $person->getId())
             ->filterByType(self::NOTE_TYPE)
             ->orderByDateEntered(Criteria::DESC)
             ->orderById(Criteria::DESC)
-            ->findOne();
-        if ($note === null || (int) $note->getEnteredBy() !== (int) $person->getId()) {
+            ->find();
+        $optOut = null;
+        foreach ($notes as $note) {
+            if (!in_array(self::storedSentence($note), self::NOT_LISTED_SENTENCES, true)) {
+                break;
+            }
+            $optOut = $note;
+        }
+        if ($optOut === null || (int) $optOut->getEnteredBy() !== (int) $person->getId()) {
             return null;
         }
 
-        return $note->getDateEntered();
+        return $optOut->getDateEntered();
+    }
+
+    /** The English sentence a `directory` note stores, or null for text that is not one. */
+    private static function storedSentence(Note $note): ?string
+    {
+        $stored = json_decode((string) $note->getText(), true);
+
+        return is_array($stored) && is_string($stored['sentence'] ?? null) ? $stored['sentence'] : null;
     }
 
     /** How many living people asked to be left out of the directories. */

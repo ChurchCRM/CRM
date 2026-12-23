@@ -11,7 +11,9 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Exceptions\DirectoryChoiceConflictException;
 use ChurchCRM\Portal\Auth\EmailChangeRefusedException;
+use ChurchCRM\Portal\Auth\LoginAsPerson;
 use ChurchCRM\Portal\Auth\PortalContext;
 use ChurchCRM\Portal\Auth\SignInAudit;
 use ChurchCRM\Portal\Auth\SignInAuditEvent;
@@ -19,10 +21,12 @@ use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
 use ChurchCRM\Portal\Permissions\Rules\FamilyAdultRule;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\ORMUtils;
 use DateTime;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use Propel\Runtime\Propel;
 use Throwable;
 
@@ -136,6 +140,7 @@ class PortalSelfService
             'hasPhoto' => $actor->getPhoto()->hasUploadedPhoto(),
             'canEditBirthday' => PortalSettings::allowsBirthdayEdit(),
             'language' => MemberLanguage::chosenBy((int) $actor->getId()) ?? '',
+            'directory' => self::getDirectoryListing($actor),
         ];
     }
 
@@ -521,6 +526,51 @@ class PortalSelfService
         // setImageFromBase64() writes its own 'photo' timeline note and stamps
         // the person as edited, so nothing further is needed here.
         $actor->setImageFromBase64($imageBase64, (int) $actor->getId());
+    }
+
+    /**
+     * Save the acting member's own directory choice (DirectoryListingService::choose()). The choice
+     * is the member's: Login as Person may not change it, even where it may change other details,
+     * because staff set it on the person page.
+     *
+     * @param array<string, mixed> $body
+     *
+     * @throws PortalSelfServiceException for a malformed body, during Login as Person, or (409) when the
+     *                                    family's details or wedding date name a family the member is no
+     *                                    longer in, or no longer may decide for
+     *
+     * @return array{directory: array<string, mixed>, changed: bool}
+     */
+    public static function updateDirectoryListing(Person $actor, array $body): array
+    {
+        if (LoginAsPerson::isActive()) {
+            throw new PortalSelfServiceException(gettext('Only the member can change their directory listing here. Use the person page instead.'), [], 403);
+        }
+        try {
+            $result = DirectoryListingService::choose($actor, $body, (int) $actor->getId(), viaPortal: true);
+        } catch (InvalidArgumentException $e) {
+            throw new PortalSelfServiceException($e->getMessage());
+        } catch (DirectoryChoiceConflictException $e) {
+            // The page showed another family, or the member's place in it changed since it opened.
+            throw new PortalSelfServiceException(match ($e->getCode()) {
+                DirectoryChoiceConflictException::NOT_HEAD => gettext("Only the head of household can hide the family's addresses and home phone, and you are not the head of your family now. Reload the page and choose again."),
+                DirectoryChoiceConflictException::NOT_PARTNER => gettext('Only a head of household or spouse can hide the wedding date, and you are not one in your family now. Reload the page and choose again.'),
+                default => gettext('Your family has changed since this page was opened. Reload the page and choose again.'),
+            }, [], 409);
+        }
+
+        return ['directory' => self::getDirectoryListing($actor), 'changed' => $result['changed']];
+    }
+
+    /**
+     * The acting member's directory choice, in the shape the Directory page and
+     * `GET /api/portal/me` render.
+     *
+     * @return array<string, mixed>
+     */
+    public static function getDirectoryListing(Person $actor): array
+    {
+        return DirectoryListingService::present($actor);
     }
 
     // -- Internals -----------------------------------------------------------

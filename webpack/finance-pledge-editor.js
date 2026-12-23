@@ -5,6 +5,7 @@ window.CRM.onLocalesReady(() => {
   const ROOT = window.CRM.root;
   const GROUP_KEY = window.CRM.pledgeEditor.groupKey;
   const PLEDGE_TYPE = window.CRM.pledgeEditor.type;
+  const URL_SECTION = PLEDGE_TYPE === "Payment" ? "payment" : "pledge";
   const LINK_BACK_RAW = window.CRM.pledgeEditor.linkBack;
   const LINK_BACK_TARGET = window.CRM.pledgeEditor.linkBackTarget;
   const REQUIRE_CHECK_NO = window.CRM.pledgeEditor.requireCheckNumber;
@@ -195,6 +196,8 @@ window.CRM.onLocalesReady(() => {
   function toggleCheckGroup() {
     if (!methodEl || !checkGroup || !checkEl) return;
 
+    document.getElementById("transferReferenceGroup")?.classList.toggle("d-none", methodEl.value !== "TRANSFER");
+
     if (methodEl.value === "CHECK") {
       checkGroup.style.display = "";
       checkEl.required = REQUIRE_CHECK_NO;
@@ -365,6 +368,7 @@ window.CRM.onLocalesReady(() => {
       type: PLEDGE_TYPE,
       iMethod: method,
       iCheckNo: checkNo || null,
+      transferReference: method === "TRANSFER" ? document.getElementById("TransferReference").value.trim() : null,
       DepositID: depId || null,
       schedule: schedule,
       amountBasis: basisEl ? basisEl.value : "total",
@@ -434,12 +438,14 @@ window.CRM.onLocalesReady(() => {
 
       if (redirectAfter === "new") {
         setTimeout(() => {
-          var newUrl = ROOT + "/finance/pledge/new?type=" + encodeURIComponent(PLEDGE_TYPE);
-          var depEl = document.getElementById("DepositID");
-          var currentDepId = depEl ? parseInt(depEl.value, 10) : 0;
-          if (currentDepId) newUrl += "&depositId=" + encodeURIComponent(currentDepId);
-          if (LINK_BACK_RAW) newUrl += "&linkBack=" + encodeURIComponent(LINK_BACK_RAW);
-          window.location.href = newUrl;
+          const params = new URLSearchParams();
+          if (PLEDGE_TYPE === "Pledge") params.set("type", "Pledge");
+          const depEl = document.getElementById("DepositID");
+          const currentDepId = depEl ? parseInt(depEl.value, 10) : 0;
+          if (currentDepId) params.set("depositId", String(currentDepId));
+          if (LINK_BACK_RAW) params.set("linkBack", LINK_BACK_RAW);
+          const query = params.toString();
+          window.location.href = `${ROOT}/finance/${URL_SECTION}/new${query ? `?${query}` : ""}`;
         }, 800);
       } else if (LINK_BACK_TARGET) {
         setTimeout(() => {
@@ -447,7 +453,7 @@ window.CRM.onLocalesReady(() => {
         }, 800);
       } else if (data && data.groupKey) {
         setTimeout(() => {
-          window.location.href = ROOT + "/finance/pledge/" + encodeURIComponent(data.groupKey);
+          window.location.href = `${ROOT}/finance/${URL_SECTION}/${encodeURIComponent(data.groupKey)}`;
         }, 800);
       } else {
         setTimeout(() => {

@@ -5,6 +5,7 @@ use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\TransactionConflict;
 use Exception;
 use Propel\Runtime\Exception\PropelException;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -129,6 +130,10 @@ class SlimUtils
      */
     public static function renderErrorJSON(Response $response, ?string $message = null, array $extra = [], int $status = 500, ?\Throwable $exception = null, ?Request $request = null): Response
     {
+        if ($status >= 500 && $exception !== null && TransactionConflict::is($exception)) {
+            $status = 409;
+            $message = TransactionConflict::message();
+        }
         $default = gettext('An error occurred. Please contact your system administrator.');
         $msg = $message ?: $default;
 
@@ -280,6 +285,8 @@ class SlimUtils
                 $statusCode = 403;
             } elseif ($exception instanceof HttpBadRequestException) {
                 $statusCode = 400;
+            } elseif (TransactionConflict::is($exception)) {
+                $statusCode = 409;
             }
 
             // Log full error details to disk for debugging (includes sensitive info)
@@ -410,6 +417,8 @@ class SlimUtils
                 $statusCode = 403;
             } elseif ($exception instanceof HttpBadRequestException) {
                 $statusCode = 400;
+            } elseif (TransactionConflict::is($exception)) {
+                $statusCode = 409;
             }
 
             // Log: info for 4xx, error for 5xx
@@ -536,6 +545,9 @@ class SlimUtils
         // set by route handlers — pass through as-is without redaction.
         if ($exception instanceof \Slim\Exception\HttpException) {
             return $exception->getMessage();
+        }
+        if (TransactionConflict::is($exception)) {
+            return TransactionConflict::message();
         }
 
         $message = $exception->getMessage();

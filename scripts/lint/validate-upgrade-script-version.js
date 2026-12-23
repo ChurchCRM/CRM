@@ -23,7 +23,10 @@
  *
  * Modes: `--staged` checks the staged changes (pre-commit); the default mode
  * diffs against the merge-base with origin/master (or master), like
- * validate-pr-gates.js, and passes quietly when neither ref exists.
+ * validate-pr-gates.js, and passes quietly when neither ref exists. While a
+ * merge is in progress the merge-base is taken with the merge being made
+ * (HEAD and MERGE_HEAD), so scripts the merge brings in from master do not
+ * count as the branch's own (#14104).
  */
 
 const { execFileSync } = require('child_process');
@@ -120,6 +123,17 @@ function checkUpgradeScriptVersions({ addedFiles, changedFiles = [], baseJson, h
     }
 
     for (const file of changedFiles) {
+        // #14133: the 7.9.2 tag predates this script (merged in #13878).
+        if (
+            file === 'src/mysql/upgrade/7.9.2-event-foreign-keys.php' &&
+            nextVersion === '7.9.3' &&
+            addedFiles.includes('src/mysql/upgrade/7.9.3-event-foreign-keys.php') &&
+            baseJson?.['pre-7.9.2']?.scripts?.includes('/mysql/upgrade/7.9.2-event-foreign-keys.php') &&
+            !headJson['pre-7.9.2']?.scripts?.includes('/mysql/upgrade/7.9.2-event-foreign-keys.php') &&
+            headJson.current.scripts?.includes('/mysql/upgrade/7.9.3-event-foreign-keys.php')
+        ) {
+            continue;
+        }
         if (file.startsWith(UPGRADE_DIR) && /\.(sql|php)$/.test(file) && versionOf(file) !== nextVersion) {
             problems.push(
                 `${file} has shipped and is frozen: installs that already ran it never run it again, so an edit forks the schema. ` +
@@ -190,8 +204,9 @@ function stagedChanges() {
 }
 
 function branchChanges() {
+    const mergeHead = gitOrNull('rev-parse', '-q', '--verify', 'MERGE_HEAD') !== null;
     for (const ref of ['origin/master', 'master']) {
-        const base = gitOrNull('merge-base', 'HEAD', ref)?.trim();
+        const base = gitOrNull('merge-base', ref, 'HEAD', ...(mergeHead ? ['MERGE_HEAD'] : []))?.trim();
         if (!base) {
             continue;
         }

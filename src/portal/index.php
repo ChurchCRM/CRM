@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Portal\Auth\PortalSessionMiddleware;
@@ -65,4 +66,5 @@ $app->group('', function (RouteCollectorProxy $group): void {
     PluginManager::registerPortalRoutes($group, PluginManager::PORTAL_PAGES);
 })->add(new CSRFMiddleware())->add(new PortalAccessMiddleware())->add(new PortalSessionMiddleware());
 
+RouteCache::configure($app);
 $app->run();

@@ -53,6 +53,19 @@ describe("API Event Check-in Endpoints", () => {
         return d.toISOString().slice(0, 10);
     };
 
+    it("refuses missing person, event type and calendar references", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/events/quick-create", { eventTypeId: 1, date: ownEventDate(100) }, 200).then((response) => {
+            trackQuickCreated(response);
+            const id = response.body.eventId;
+            cy.makePrivateAdminAPICall("POST", `/api/events/${id}/checkin`, { personId: 16777215 }, 400);
+            cy.makePrivateAdminAPICall("POST", `/api/events/${id}/checkin-people`, { personIds: [1, 16777215] }, 400);
+            cy.makePrivateAdminAPICall("POST", `/api/events/${id}`, { Type: 2147483647 }, 400);
+            cy.makePrivateAdminAPICall("POST", `/api/events/${id}`, { PinnedCalendars: [2147483647] }, 400);
+            cy.makePrivateAdminAPICall("GET", `/api/events/${id}`, null, 200).its("body.Type").should("eq", 1);
+        });
+        cy.makePrivateAdminAPICall("POST", "/api/events/quick-create", { groupId: 16777215 }, 400);
+    });
+
     describe("GET /api/events", () => {
         it("Returns the events list wrapped in an Events array", () => {
             // Make sure at least one event exists so the response shape is meaningful
