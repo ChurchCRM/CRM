@@ -181,6 +181,53 @@ if (!function_exists('gettext')) {
     }
 }
 
+/** Select a browser language using only the shipped locale metadata and catalog. */
+function standaloneActivateLocale()
+{
+    $GLOBALS['standaloneLocale'] = array('locale' => 'en_US', 'isRTL' => false);
+    if (PHP_VERSION_ID < 70400 || !extension_loaded('gettext') || !defined('LC_MESSAGES')) {
+        return;
+    }
+
+    // A separate domain keeps English source text available even in a reused worker.
+    textdomain('churchcrm-error-source');
+    $localeRoot = dirname(__DIR__) . '/locale';
+    $service = dirname(__DIR__) . '/ChurchCRM/Service/LocaleService.php';
+    if (!is_file($service) || !is_readable($localeRoot . '/locales.json')) {
+        return;
+    }
+    $locales = json_decode(@file_get_contents($localeRoot . '/locales.json'), true);
+    if (!is_array($locales)) {
+        return;
+    }
+    try {
+        require_once $service;
+        $locale = \ChurchCRM\Service\LocaleService::preferredLocale(
+            isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : '',
+            $locales
+        );
+    } catch (\Throwable $e) {
+        return;
+    }
+    if ($locale !== null && is_readable($localeRoot . '/textdomain/' . $locale . '/LC_MESSAGES/messages.mo')) {
+        $messagesLocale = setlocale(LC_MESSAGES, $locale . '.UTF-8', $locale . '.utf8', $locale);
+        if ($messagesLocale === false) {
+            // GNU gettext can use LANGUAGE with an installed non-C message locale.
+            $messagesLocale = setlocale(LC_MESSAGES, 'en_US.UTF-8', 'en_US.utf8', 'en_GB.UTF-8', 'en_GB.utf8');
+        }
+        if ($messagesLocale !== false) {
+            putenv('LC_ALL');
+            putenv('LC_MESSAGES=' . $messagesLocale);
+            putenv('LANGUAGE=' . $locale);
+            bindtextdomain('messages', $localeRoot . '/textdomain');
+            bind_textdomain_codeset('messages', 'UTF-8');
+            textdomain('messages');
+            $GLOBALS['standaloneLocale'] = array('locale' => $locale, 'isRTL' => \ChurchCRM\Service\LocaleService::isRightToLeft($locale, $locales));
+            return;
+        }
+    }
+}
+
 function standaloneEscape($text)
 {
     return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
@@ -288,9 +335,13 @@ function buildGitHubIssueBody($title, $customSections = '')
 function renderStandaloneHeader($rootPath, $title, $bodyClass = '', $refreshSeconds = 0)
 {
     $skin = $rootPath . '/skin/v2/';
+    global $localeInfo, $standaloneLocale;
+    $language = isset($standaloneLocale) ? $standaloneLocale['locale'] : (isset($localeInfo) ? $localeInfo->getLocale() : 'en_US');
+    $rtl = isset($standaloneLocale) ? $standaloneLocale['isRTL'] : (isset($localeInfo) && $localeInfo->isRTL());
+    $language = $language === 'en_US' ? 'en' : str_replace('_', '-', $language);
     ?>
 <!DOCTYPE html>
-<html lang="en" data-theme-mode="auto">
+<html lang="<?= standaloneEscape($language) ?>" dir="<?= $rtl ? 'rtl' : 'ltr' ?>" data-theme-mode="auto">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
