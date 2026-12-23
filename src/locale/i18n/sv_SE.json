@@ -3189,7 +3189,6 @@
   "Password status": "Lösenordsstatus",
   "Re-install current version": "Ominstallera nuvarande version",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Återställningen misslyckades och databasen kan vara i ett ofullständigt tillstånd. Kontrollera applikationsloggen för detaljer och återställ sedan en fungerande säkerhetskopia innan du använder systemet.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Återställningen misslyckades: säkerhetskopian verkar vara ofullständig eller är inte en giltig SQL-säkerhetskopia. Databasen är nu i ett ofullständigt tillstånd – återställ en fungerande säkerhetskopia innan du använder systemet.",
   "Running Pre-release": "Kör förhandsversion",
   "The latest stable release is {{version}}. You can reinstall it below.": "Den senaste stabila versionen är {{version}}. Du kan ominstallera den nedan.",
   "This account is locked because of too many failed login attempts.": "Det här kontot är låst på grund av för många misslyckade inloggningsförsök.",

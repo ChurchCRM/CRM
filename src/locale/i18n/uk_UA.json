@@ -3211,7 +3211,6 @@
   "Password status": "Статус пароля",
   "Re-install current version": "Перевстановити поточну версію",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Відновлення не вдалося, і база даних може перебувати в неповному стані. Перевірте журнал додатку для отримання деталей, а потім відновіть відому справну резервну копію перед використанням системи.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Відновлення не вдалося: файл резервної копії здається неповним або не є дійсною резервною копією SQL. База даних зараз перебуває в неповному стані — відновіть відому справну резервну копію перед використанням системи.",
   "Running Pre-release": "Запущено попередню версію",
   "The latest stable release is {{version}}. You can reinstall it below.": "Останній стабільний випуск — {{version}}. Ви можете перевстановити його нижче.",
   "This account is locked because of too many failed login attempts.": "Цей обліковий запис заблоковано через забагато невдалих спроб входу.",

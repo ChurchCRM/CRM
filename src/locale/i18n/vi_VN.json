@@ -3178,7 +3178,6 @@
   "Password status": "Trạng thái mật khẩu",
   "Re-install current version": "Cài đặt lại phiên bản hiện tại",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Khôi phục thất bại và cơ sở dữ liệu có thể ở trạng thái không hoàn chỉnh. Kiểm tra nhật ký ứng dụng để biết chi tiết, sau đó khôi phục bản sao lưu tốt đã biết trước khi sử dụng hệ thống.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Khôi phục thất bại: tệp sao lưu có vẻ không đầy đủ hoặc không phải là bản sao lưu SQL hợp lệ. Cơ sở dữ liệu hiện ở trạng thái không hoàn chỉnh — hãy khôi phục bản sao lưu tốt đã biết trước khi sử dụng hệ thống.",
   "Running Pre-release": "Đang chạy bản Tiền phát hành",
   "The latest stable release is {{version}}. You can reinstall it below.": "Bản phát hành ổn định mới nhất là {{version}}. Bạn có thể cài đặt lại bên dưới.",
   "This account is locked because of too many failed login attempts.": "Tài khoản này bị khóa do quá nhiều lần đăng nhập thất bại.",

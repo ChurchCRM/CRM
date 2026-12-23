@@ -3189,7 +3189,6 @@
   "Password status": "पासवर्ड स्थिति",
   "Re-install current version": "वर्तमान संस्करण पुनः इंस्टॉल करें",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "पुनर्स्थापना विफल हुई और डेटाबेस अपूर्ण स्थिति में हो सकता है। विवरण के लिए एप्लिकेशन लॉग जाँचें, फिर सिस्टम का उपयोग करने से पहले एक ज्ञात-सही बैकअप पुनर्स्थापित करें।",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "पुनर्स्थापना विफल हुई: बैकअप फ़ाइल अपूर्ण प्रतीत होती है या मान्य SQL बैकअप नहीं है। डेटाबेस अब अपूर्ण स्थिति में है — सिस्टम का उपयोग करने से पहले एक ज्ञात-सही बैकअप पुनर्स्थापित करें।",
   "Running Pre-release": "प्री-रिलीज़ चल रही है",
   "The latest stable release is {{version}}. You can reinstall it below.": "नवीनतम स्थिर रिलीज़ {{version}} है। आप इसे नीचे पुनः इंस्टॉल कर सकते हैं।",
   "This account is locked because of too many failed login attempts.": "बहुत अधिक विफल लॉगिन प्रयासों के कारण यह खाता लॉक है।",

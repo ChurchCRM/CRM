@@ -3189,7 +3189,6 @@
   "Password status": "Κατάσταση κωδικού πρόσβασης",
   "Re-install current version": "Επανεγκατάσταση τρέχουσας έκδοσης",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Η επαναφορά απέτυχε και η βάση δεδομένων μπορεί να βρίσκεται σε ελλιπή κατάσταση. Ελέγξτε το αρχείο καταγραφής εφαρμογής για λεπτομέρειες, στη συνέχεια επαναφέρετε ένα γνωστά έγκυρο αντίγραφο ασφαλείας πριν χρησιμοποιήσετε το σύστημα.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Αποτυχία επαναφοράς: το αρχείο αντιγράφου ασφαλείας φαίνεται να είναι ελλιπές ή δεν είναι έγκυρο αντίγραφο SQL. Η βάση δεδομένων βρίσκεται τώρα σε ελλιπή κατάσταση — επαναφέρετε ένα γνωστά έγκυρο αντίγραφο ασφαλείας πριν χρησιμοποιήσετε το σύστημα.",
   "Running Pre-release": "Εκτέλεση προέκδοσης",
   "The latest stable release is {{version}}. You can reinstall it below.": "Η τελευταία σταθερή έκδοση είναι η {{version}}. Μπορείτε να την επανεγκαταστήσετε παρακάτω.",
   "This account is locked because of too many failed login attempts.": "Αυτός ο λογαριασμός είναι κλειδωμένος λόγω πολλών αποτυχημένων προσπαθειών σύνδεσης.",

@@ -3189,7 +3189,6 @@
   "Password status": "Katayuan ng password",
   "Re-install current version": "I-re-install ang kasalukuyang bersyon",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Nabigo ang pag-restore at maaaring nasa hindi kumpletong estado ang database. Suriin ang application log para sa mga detalye, pagkatapos ay i-restore ang isang kilalang-magandang backup bago gamitin ang sistema.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Nabigo ang pag-restore: tila hindi kumpleto ang backup file o hindi ito isang valid na SQL backup. Nasa hindi kumpletong estado na ang database — i-restore ang isang kilalang-magandang backup bago gamitin ang sistema.",
   "Running Pre-release": "Nagpapatakbo ng Pre-release",
   "The latest stable release is {{version}}. You can reinstall it below.": "Ang pinakabagong stable na release ay {{version}}. Maaari mo itong i-reinstall sa ibaba.",
   "This account is locked because of too many failed login attempts.": "Naka-lock ang account na ito dahil sa napakaraming nabigong pagtatangkang mag-login.",

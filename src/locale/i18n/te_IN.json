@@ -3189,7 +3189,6 @@
   "Password status": "పాస్‌వర్డ్ స్థితి",
   "Re-install current version": "ప్రస్తుత వెర్షన్‌ను తిరిగి ఇన్‌స్టాల్ చేయండి",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "పునరుద్ధరణ విఫలమైంది మరియు డేటాబేస్ అసంపూర్ణ స్థితిలో ఉండవచ్చు. వివరాల కోసం అప్లికేషన్ లాగ్‌ను తనిఖీ చేయండి, తర్వాత సిస్టమ్‌ను ఉపయోగించే ముందు తెలిసిన మంచి బ్యాకప్‌ను పునరుద్ధరించండి.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "పునరుద్ధరణ విఫలమైంది: బ్యాకప్ ఫైల్ అసంపూర్ణంగా కనిపిస్తోంది లేదా చెల్లుబాటు అయ్యే SQL బ్యాకప్ కాదు. డేటాబేస్ ఇప్పుడు అసంపూర్ణ స్థితిలో ఉంది — సిస్టమ్‌ను ఉపయోగించే ముందు తెలిసిన మంచి బ్యాకప్‌ను పునరుద్ధరించండి.",
   "Running Pre-release": "ప్రీ-రిలీజ్ నడుస్తోంది",
   "The latest stable release is {{version}}. You can reinstall it below.": "తాజా స్థిరమైన విడుదల {{version}}. దీన్ని క్రింద తిరిగి ఇన్‌స్టాల్ చేయవచ్చు.",
   "This account is locked because of too many failed login attempts.": "చాలా విఫలమైన లాగిన్ ప్రయత్నాల కారణంగా ఈ ఖాతా లాక్ చేయబడింది.",

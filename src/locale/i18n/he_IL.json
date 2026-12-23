@@ -3189,7 +3189,6 @@
   "Password status": "סטטוס סיסמה",
   "Re-install current version": "התקן מחדש את הגרסה הנוכחית",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "השחזור נכשל וייתכן שמסד הנתונים במצב חלקי. בדוק את יומן היישום לפרטים, ולאחר מכן שחזר גיבוי תקין לפני השימוש במערכת.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "השחזור נכשל: קובץ הגיבוי נראה חלקי או שאינו גיבוי SQL חוקי. מסד הנתונים נמצא כעת במצב חלקי — שחזר גיבוי תקין לפני השימוש במערכת.",
   "Running Pre-release": "מריץ גרסת טרום-שחרור",
   "The latest stable release is {{version}}. You can reinstall it below.": "הגרסה היציבה האחרונה היא {{version}}. באפשרותך להתקין אותה מחדש למטה.",
   "This account is locked because of too many failed login attempts.": "חשבון זה ננעל עקב יותר מדי ניסיונות כניסה כושלים.",

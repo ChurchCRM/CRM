@@ -3211,7 +3211,6 @@
   "Password status": "Stav hesla",
   "Re-install current version": "Preinštalovať aktuálnu verziu",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Obnovenie zlyhalo a databáza môže byť v neúplnom stave. Skontrolujte protokol aplikácie pre podrobnosti, potom obnovte overenú zálohu pred použitím systému.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Obnovenie zlyhalo: záložný súbor sa zdá byť neúplný alebo nie je platnou zálohou SQL. Databáza je teraz v neúplnom stave — obnovte overenú zálohu pred použitím systému.",
   "Running Pre-release": "Spustená pred-vydaná verzia",
   "The latest stable release is {{version}}. You can reinstall it below.": "Najnovšie stabilné vydanie je {{version}}. Môžete ho preinštalovať nižšie.",
   "This account is locked because of too many failed login attempts.": "Tento účet je zablokovaný z dôvodu príliš veľa neúspešných pokusov o prihlásenie.",

@@ -3189,7 +3189,6 @@
   "Password status": "கடவுச்சொல் நிலை",
   "Re-install current version": "தற்போதைய பதிப்பை மீண்டும் நிறுவு",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "மீட்டெடுப்பு தோல்வியுற்றது மற்றும் தரவுத்தளம் முழுமையற்ற நிலையில் இருக்கலாம். விவரங்களுக்கு பயன்பாட்டு பதிவை சரிபார்க்கவும், பின்னர் கணினியை பயன்படுத்துவதற்கு முன் அறியப்பட்ட நல்ல காப்பு நகலை மீட்டெடுக்கவும்.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "மீட்டெடுப்பு தோல்வியுற்றது: காப்பு கோப்பு முழுமையற்றதாக தோன்றுகிறது அல்லது சரியான SQL காப்பு அல்ல. தரவுத்தளம் இப்போது முழுமையற்ற நிலையில் உள்ளது — கணினியை பயன்படுத்துவதற்கு முன் அறியப்பட்ட நல்ல காப்பு நகலை மீட்டெடுக்கவும்.",
   "Running Pre-release": "முன்-வெளியீட்டை இயக்குகிறது",
   "The latest stable release is {{version}}. You can reinstall it below.": "சமீபத்திய நிலையான வெளியீடு {{version}} ஆகும். கீழே மீண்டும் நிறுவலாம்.",
   "This account is locked because of too many failed login attempts.": "அதிகமான தோல்வியுற்ற உள்நுழைவு முயற்சிகள் காரணமாக இந்த கணக்கு பூட்டப்பட்டுள்ளது.",
