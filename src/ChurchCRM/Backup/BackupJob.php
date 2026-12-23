@@ -117,13 +117,15 @@ class BackupJob extends JobBase
 
     /**
      * Dump the database while no restore can move its tables. A restore that stopped part
-     * way keeps the previous schema in this database until the next page load: left out.
+     * way is finished first, so the dump holds the previous database or the restored one.
+     * Copies it could not drop yet are left out.
      *
      * @throws \RuntimeException code 409 while a restore or upgrade runs
      */
     public static function dumpDatabase(string $dsn, string $user, string $password, string $path): void
     {
         SchemaRebuildLock::run(static function () use ($dsn, $user, $password, $path): void {
+            LiveSchemaSetAside::recoverAbandoned();
             $exclude = LiveSchemaSetAside::recordedNames(Propel::getConnection());
             (new Mysqldump($dsn, $user, $password, self::DUMP_SETTINGS + ['exclude-tables' => $exclude]))->start($path);
         });

@@ -136,6 +136,12 @@ try {
     Assert::same(1, $removed);
     Assert::true($removedSettings > 0);
 
+    // Under ANSI_QUOTES the server quotes constraint names with double quotes; a rollback still adds every one back.
+    $db->exec("SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',ANSI_QUOTES')");
+    Assert::exception(fn () => $restoreSqlBackup("$dir/failing.sql"), RestoreRolledBackException::class, 'Import failed%a%');
+    $db->exec("SET SESSION sql_mode = REPLACE(@@SESSION.sql_mode, 'ANSI_QUOTES', '')");
+    Assert::same($live, $snapshot($db), 'ANSI_QUOTES');
+
     // A dump that names the restore record is refused before anything moves.
     $journal = $withCut('journal', "-- phpMyAdmin SQL Dump\nDROP TABLE IF EXISTS `crmrb__state`;\nCREATE TABLE `crmrb__state` (`id` INT);\n" . $dump);
     Assert::exception(fn () => $restoreSqlBackup($journal), RestoreReservedNameException::class);
@@ -202,9 +208,11 @@ sleep(300);
         }
         usleep(100000);
     }
-    // A backup before that page load leaves out the restore's copies.
+    // A backup before that page load finishes the restore first: it holds the previous database.
     BackupJob::dumpDatabase($schemaDsn, $user, $password, "$dir/abandoned.sql");
-    Assert::false(str_contains(file_get_contents("$dir/abandoned.sql"), 'crmrb_'));
+    $abandoned = file_get_contents("$dir/abandoned.sql");
+    Assert::false(str_contains($abandoned, 'crmrb_'));
+    Assert::contains('CREATE TABLE `live_only`', $abandoned);
     Assert::true(LiveSchemaSetAside::recoverAbandoned());
     Assert::same($live, $snapshot($db));
     Assert::same([], $setAsideNames($db));

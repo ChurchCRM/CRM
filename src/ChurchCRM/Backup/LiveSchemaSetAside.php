@@ -58,7 +58,7 @@ final class LiveSchemaSetAside
     {
         $setAside = new self($connection);
         $setAside->finishAbandoned();
-        $reserved = array_filter(array_keys($setAside->allObjects()), static fn (string $name): bool => str_starts_with($name, self::PREFIX));
+        $reserved = array_filter(array_keys($setAside->allObjects()), static fn (string $name): bool => self::isReserved($name));
         if ($reserved !== []) {
             throw new RestoreReservedNameException('Objects use the reserved crmrb_ prefix: ' . implode(', ', $reserved));
         }
@@ -103,6 +103,14 @@ final class LiveSchemaSetAside
         }
 
         return true;
+    }
+
+    /**
+     * The rule a dump is held to as well: any letter case, because names can be case-insensitive.
+     */
+    public static function isReserved(string $name): bool
+    {
+        return stripos($name, self::PREFIX) === 0;
     }
 
     /**
@@ -294,7 +302,7 @@ final class LiveSchemaSetAside
      */
     private function liveObjects(): array
     {
-        return array_filter($this->allObjects(), static fn (string $name): bool => !str_starts_with($name, self::PREFIX), ARRAY_FILTER_USE_KEY);
+        return array_filter($this->allObjects(), static fn (string $name): bool => !self::isReserved($name), ARRAY_FILTER_USE_KEY);
     }
 
     /**
@@ -330,14 +338,25 @@ final class LiveSchemaSetAside
             $insert->execute([$type === 'VIEW' ? 'view' : 'table', $name, $name, '', null]);
         }
         // Each definition is written for the copies: a put-back adds it to them, then moves them back.
+        // Under ANSI_QUOTES, and the modes that include it, SHOW CREATE TABLE quotes names with double quotes.
+        $sessionMode = (string) $this->connection->query('SELECT @@SESSION.sql_mode')->fetchColumn();
+        $backtickMode = array_diff(explode(',', $sessionMode), ['ANSI_QUOTES', 'ANSI', 'ORACLE', 'MSSQL', 'DB2', 'POSTGRESQL', 'MAXDB']);
+        $recordedConstraints = [];
         $toCopy = static fn (array $match): string => isset($objects[str_replace('``', '`', $match[1])])
             ? 'REFERENCES ' . self::quote(self::PREFIX . str_replace('``', '`', $match[1])) . ' ('
             : $match[0];
-        foreach ($objects as $table => $type) {
-            if ($type !== 'BASE TABLE') {
-                continue;
+        $this->connection->prepare('SET SESSION sql_mode = ?')->execute([implode(',', $backtickMode)]);
+        try {
+            $creates = [];
+            foreach ($objects as $table => $type) {
+                if ($type === 'BASE TABLE') {
+                    $creates[$table] = (string) $this->connection->query('SHOW CREATE TABLE ' . self::quote($table))->fetchColumn(1);
+                }
             }
-            $create = (string) $this->connection->query('SHOW CREATE TABLE ' . self::quote($table))->fetchColumn(1);
+        } finally {
+            $this->connection->prepare('SET SESSION sql_mode = ?')->execute([$sessionMode]);
+        }
+        foreach ($creates as $table => $create) {
             preg_match_all('/^\s*(CONSTRAINT `((?:[^`]|``)+)` (FOREIGN KEY|CHECK) .*?),?$/m', $create, $constraints, PREG_SET_ORDER);
             foreach ($constraints as [, $definition, $name, $type]) {
                 // MariaDB scopes CHECK names to their table; MySQL and both servers' foreign keys do not.
@@ -346,7 +365,13 @@ final class LiveSchemaSetAside
                 }
                 $definition = (string) preg_replace_callback('/REFERENCES `((?:[^`]|``)+)` \(/', $toCopy, $definition);
                 $insert->execute([$type === 'CHECK' ? 'check' : 'foreign key', $table, str_replace('``', '`', $name), $definition, null]);
+                $recordedConstraints[] = $table . "\0" . str_replace('``', '`', $name);
             }
+        }
+        // Every constraint the copies lose must be one the record can add back.
+        $missing = array_diff($this->strippableConstraints(array_keys($creates)), $recordedConstraints);
+        if ($missing !== []) {
+            throw new \RuntimeException('Constraints the restore could not record: ' . str_replace("\0", '.', implode(', ', $missing)));
         }
         // In action order, and without FOLLOWS or PRECEDES: each trigger is added after the ones before it.
         $triggers = $this->connection->prepare('SELECT `TRIGGER_NAME`, `EVENT_OBJECT_TABLE`, `ACTION_TIMING`, `EVENT_MANIPULATION`, `ACTION_STATEMENT`, `DEFINER`, `SQL_MODE` FROM information_schema.TRIGGERS WHERE `TRIGGER_SCHEMA` = ? ORDER BY `EVENT_OBJECT_TABLE`, `ACTION_TIMING`, `EVENT_MANIPULATION`, `ACTION_ORDER`');
@@ -372,22 +397,42 @@ final class LiveSchemaSetAside
                 $this->connection->exec('DROP TRIGGER ' . self::quote($trigger));
             }
         }
-        $constraints = $this->connection->prepare('SELECT `TABLE_NAME`, `CONSTRAINT_NAME`, `CONSTRAINT_TYPE` FROM information_schema.TABLE_CONSTRAINTS WHERE `CONSTRAINT_SCHEMA` = ?');
-        $constraints->execute([$this->database]);
         $drops = [];
-        foreach ($constraints->fetchAll(\PDO::FETCH_NUM) as [$table, $name, $type]) {
-            if (!isset($copies[$table])) {
-                continue;
-            }
-            if ($type === 'FOREIGN KEY') {
-                $drops[$table][] = 'DROP FOREIGN KEY ' . self::quote($name);
-            } elseif ($type === 'CHECK' && !$this->isMariaDb) {
-                $drops[$table][] = 'DROP CHECK ' . self::quote($name);
-            }
+        foreach ($this->constraintsOf(array_keys($copies)) as [$table, $name, $type]) {
+            $drops[$table][] = ($type === 'CHECK' ? 'DROP CHECK ' : 'DROP FOREIGN KEY ') . self::quote($name);
         }
         foreach ($drops as $table => $clauses) {
             $this->connection->exec('ALTER TABLE ' . self::quote($table) . ' ' . implode(', ', $clauses));
         }
+    }
+
+    /**
+     * Foreign keys, and on MySQL CHECK constraints: the names a moved table keeps database-wide.
+     *
+     * @param string[] $tables
+     *
+     * @return array<int, array{0: string, 1: string, 2: string}> table, name, type
+     */
+    private function constraintsOf(array $tables): array
+    {
+        $tables = array_flip($tables);
+        $statement = $this->connection->prepare('SELECT `TABLE_NAME`, `CONSTRAINT_NAME`, `CONSTRAINT_TYPE` FROM information_schema.TABLE_CONSTRAINTS WHERE `CONSTRAINT_SCHEMA` = ?');
+        $statement->execute([$this->database]);
+
+        return array_values(array_filter(
+            $statement->fetchAll(\PDO::FETCH_NUM),
+            fn (array $row): bool => isset($tables[$row[0]]) && ($row[2] === 'FOREIGN KEY' || ($row[2] === 'CHECK' && !$this->isMariaDb)),
+        ));
+    }
+
+    /**
+     * @param string[] $tables
+     *
+     * @return string[] table and name, joined by a NUL byte
+     */
+    private function strippableConstraints(array $tables): array
+    {
+        return array_map(static fn (array $row): string => $row[0] . "\0" . $row[1], $this->constraintsOf($tables));
     }
 
     /**

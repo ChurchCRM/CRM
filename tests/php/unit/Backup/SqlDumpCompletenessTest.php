@@ -88,6 +88,10 @@ try {
         "USE churchcrm;\nSELECT * FROM t USE INDEX (i);\nDROP TABLE IF EXISTS `t`;\n",
         "INSERT INTO `note_nte` VALUES ('DROP DATABASE churchcrm; USE other; crmrb__state');\n",
         "-- crmrb__state, DROP DATABASE churchcrm\n/* USE other; crmrb_x */\n# CREATE DATABASE other\nSELECT 1;\n",
+        "INSERT INTO `t` (`prepare`, `call`) VALUES ('PREPARE s FROM @x', 'CALL p()', 'EXECUTE IMMEDIATE x');\n",
+        "CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`%` SQL SECURITY DEFINER VIEW `v` AS SELECT `event` FROM `t`;\n",
+        "ALTER TABLE `t` DROP FOREIGN KEY `fk`, ADD CONSTRAINT `fk` FOREIGN KEY (`a`) REFERENCES `p` (`id`);\n",
+        "ALTER DATABASE `churchcrm` CHARACTER SET utf8mb4;\nCREATE TABLE `orders_crmrb_x` (`a` INT);\n",
     ] as $sql) {
         Assert::null($safety($sql), $sql);
     }
@@ -100,6 +104,14 @@ try {
         'USE `other`;' => 'USE other',
         'USE "other";' => 'USE other',
         'USE ChurchCRM;' => 'USE ChurchCRM',
+        '/*!50000DROP DATABASE churchcrm*/;' => 'DROP DATABASE',
+        'CREATE OR REPLACE DATABASE churchcrm;' => 'CREATE OR REPLACE DATABASE',
+        "DELIMITER ;;\nCREATE DEFINER=`root`@`%` PROCEDURE `p`() BEGIN END ;;\nDELIMITER ;\n" => 'CREATE PROCEDURE',
+        '/*!50106 CREATE*/ /*!50117 DEFINER=`root`@`localhost`*/ /*!50106 EVENT `e` ON SCHEDULE EVERY 1 DAY DO DELETE FROM `t` */;;' => 'CREATE EVENT',
+        'DROP FUNCTION IF EXISTS `f`;' => 'DROP FUNCTION',
+        "SET @s = 'DROP TABLE crmrb__state';\nPREPARE s FROM @s;\nEXECUTE s;\n" => 'PREPARE',
+        "EXECUTE IMMEDIATE 'DROP TABLE crmrb__state';" => 'EXECUTE IMMEDIATE',
+        'CALL `cleanup`();' => 'CALL',
     ] as $sql => $statement) {
         Assert::contains("runs $statement:", (string) $safety($sql), $sql);
     }

@@ -385,7 +385,7 @@ class RestoreJob extends JobBase
         }
 
         if ($ex instanceof RestoreDatabaseStatementException) {
-            return gettext('Restore failed: the backup drops a database or switches to another one (DROP DATABASE, CREATE DATABASE or USE). The database was not changed. Make a backup of this database alone, without those statements, then try again.');
+            return gettext('Restore failed: the backup has statements a restore cannot undo: it drops a database or switches to another one, holds stored procedures, functions or events, or runs SQL with PREPARE, EXECUTE IMMEDIATE or CALL. The database was not changed. Make a backup of this database\'s tables and data only, then try again.');
         }
 
         if ($ex instanceof RestoreRolledBackException) {

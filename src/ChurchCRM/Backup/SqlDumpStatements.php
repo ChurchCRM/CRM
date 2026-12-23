@@ -3,9 +3,12 @@
 namespace ChurchCRM\Backup;
 
 /**
- * Reads the names and keywords of a dump, without its values and comments, for the two
- * things a restore cannot undo: a statement that drops or leaves this database, and a
- * crmrb_ name that would rewrite the record of the live schema.
+ * Reads the names and keywords of a dump, without its values and comments, for what a
+ * restore cannot undo or check:
+ * - a statement that drops this database, or creates or uses another one;
+ * - a stored procedure, function or event, which the record of the live schema does not keep;
+ * - SQL run from a string (PREPARE, EXECUTE IMMEDIATE) or from a routine (CALL);
+ * - a name starting with crmrb_, which would rewrite that record.
  *
  * SqlDumpCompleteness feeds it the code between quoted values and comments; names in
  * backticks or double quotes arrive whole.
@@ -14,11 +17,19 @@ final class SqlDumpStatements
 {
     private const int FLUSH_BYTES = 65536;
     private const int NAME_BYTES = 1024;
-    private const string TOKEN = '/`([^`]*)`|([A-Za-z0-9_$\x80-\xFF]+)|\S/';
+    // Digits straight before a letter are their own word: /*!50000DROP runs DROP.
+    private const string TOKEN = '/`([^`]*)`|([0-9]+(?=[A-Za-z_$\x80-\xFF])|[A-Za-z0-9_$\x80-\xFF]+)|\S/';
+    // Words that can stand between CREATE, ALTER or DROP and the kind of object.
+    private const int DDL_TOKENS = 24;
+    private const array ROUTINES = ['PROCEDURE', 'FUNCTION', 'EVENT', 'PACKAGE'];
+    private const array OBJECTS = ['TABLE', 'VIEW', 'TRIGGER', 'INDEX', 'UNIQUE', 'FULLTEXT', 'SPATIAL', 'TEMPORARY', 'USER', 'ROLE', 'SERVER', 'SEQUENCE', 'TABLESPACE', 'DATABASE', 'SCHEMA', ...self::ROUTINES];
 
     private string $code = '';
     private string $name = '';
     private string $expect = '';
+    private string $verb = '';
+    private int $ddlTokens = 0;
+    private bool $orReplace = false;
     private bool $reserved = false;
     private ?string $refused = null;
 
@@ -96,7 +107,7 @@ final class SqlDumpStatements
 
     private function token(string $kind, string $text): void
     {
-        if ($kind !== 'other' && stripos($text, LiveSchemaSetAside::PREFIX) !== false) {
+        if ($kind !== 'other' && stripos($text, LiveSchemaSetAside::PREFIX) === 0) {
             $this->reserved = true;
         }
         // A version number opens each version comment.
@@ -107,20 +118,29 @@ final class SqlDumpStatements
         $expect = $this->expect;
         $this->expect = '';
         switch ($expect) {
-            case 'drop':
-                if ($word === 'DATABASE' || $word === 'SCHEMA') {
-                    $this->refuse('DROP ' . $word);
+            case 'object':
+                if ($text === ';' || ++$this->ddlTokens > self::DDL_TOKENS) {
+                    break;
+                }
+                if (!in_array($word, self::OBJECTS, true)) {
+                    $this->orReplace = $this->orReplace || $word === 'REPLACE';
+                    $this->expect = 'object';
 
                     return;
                 }
-                break;
-            case 'create':
-                if ($word === 'DATABASE' || $word === 'SCHEMA') {
-                    $this->expect = 'database';
-
-                    return;
+                if (in_array($word, self::ROUTINES, true)) {
+                    $this->refuse($this->verb . ' ' . $word);
+                } elseif ($word === 'DATABASE' || $word === 'SCHEMA') {
+                    if ($this->verb === 'DROP') {
+                        $this->refuse('DROP ' . $word);
+                    } elseif ($this->verb === 'CREATE' && $this->orReplace) {
+                        $this->refuse('CREATE OR REPLACE ' . $word);
+                    } elseif ($this->verb === 'CREATE') {
+                        $this->expect = 'database';
+                    }
                 }
-                break;
+
+                return;
             case 'database':
                 if (in_array($word, ['IF', 'NOT', 'EXISTS'], true)) {
                     $this->expect = 'database';
@@ -141,13 +161,32 @@ final class SqlDumpStatements
                     return;
                 }
                 break;
+            case 'PREPARE':
+            case 'CALL':
+                if ($kind !== 'other') {
+                    $this->refuse($expect);
+
+                    return;
+                }
+                break;
+            case 'EXECUTE':
+                if ($word === 'IMMEDIATE') {
+                    $this->refuse('EXECUTE IMMEDIATE');
+
+                    return;
+                }
+                break;
         }
-        $this->expect = match ($word) {
-            'DROP' => 'drop',
-            'CREATE' => 'create',
-            'USE' => 'use',
-            default => '',
-        };
+        if (in_array($word, ['CREATE', 'ALTER', 'DROP'], true)) {
+            $this->verb = $word;
+            $this->ddlTokens = 0;
+            $this->orReplace = false;
+            $this->expect = 'object';
+        } elseif ($word === 'USE') {
+            $this->expect = 'use';
+        } elseif (in_array($word, ['PREPARE', 'EXECUTE', 'CALL'], true)) {
+            $this->expect = $word;
+        }
     }
 
     private function refuse(string $statement): void
