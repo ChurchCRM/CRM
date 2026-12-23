@@ -7,6 +7,8 @@ namespace ChurchCRM\Service;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\SystemIdentity;
+use Monolog\Level;
+use Monolog\LogRecord;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -93,6 +95,33 @@ foreach (['demo', 'production'] as $index => $profile) {
 }
 Assert::same(['existing-system-id', 'existing-system-id'], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
 Assert::same(['demo', 'production'], array_column(array_column($GLOBALS['identityPayloads'], 'properties'), 'install_profile'));
+
+// Fatal, log and upgrade-failure events pass the same system ID explicitly,
+// rather than relying on capture()/sendNow() defaulting distinct_id.
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureFatalError(['type' => E_ERROR, 'message' => 'Identity fatal check', 'file' => __FILE__, 'line' => 1]);
+TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Identity log check'));
+TelemetryService::captureUpgradeFailure('7.9.9', 'sql_error');
+Assert::same(['fatal_error', 'log_error', 'upgrade_failed'], array_column($GLOBALS['identityPayloads'], 'event'));
+Assert::same(
+    ['existing-system-id', 'existing-system-id', 'existing-system-id'],
+    array_column($GLOBALS['identityPayloads'], 'distinct_id')
+);
+
+// Test profile emits nothing on those paths or version_mismatch: installId()
+// is null for test profiles and captureVersionMismatch keeps its explicit guard.
+$configs->setValue(null, [
+    'sLanguage' => $value('en_US'),
+    'sTelemetryLevel' => $value('install'),
+    'sInstallDataProfile' => $value('test'),
+    'sSystemID' => $value('existing-system-id'),
+]);
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureVersionMismatch('7.9.9', 'database_newer');
+TelemetryService::captureFatalError(['type' => E_ERROR, 'message' => 'Test profile fatal check', 'file' => __FILE__, 'line' => 2]);
+TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Test profile log check'));
+TelemetryService::captureUpgradeFailure('7.9.8', 'sql_error');
+Assert::same([], $GLOBALS['identityPayloads']);
 
 // A folder the web server cannot write: the database copy, then the host- and path-scoped fallback hash.
 $usePath($directory . '/missing/SystemID.php');

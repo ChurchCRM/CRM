@@ -454,10 +454,14 @@ class TelemetryService
             if (self::installProfile() === 'test' || self::hasMilestone($event) || !self::isMilestoneWritable()) {
                 return;
             }
+            $installId = self::installId();
+            if ($installId === null) {
+                return;
+            }
             self::capture(
                 $event,
                 array_replace(self::lifecycleProperties(VersionUtils::getInstalledVersion()), $properties),
-                null,
+                $installId,
                 static function () use ($event): void {
                     self::claimMilestone($event);
                 },
@@ -569,9 +573,13 @@ class TelemetryService
         if (!self::capturesPageViews()) {
             return;
         }
+        $installId = self::installId();
+        if ($installId === null) {
+            return;
+        }
         self::capture('page_view', array_merge(self::baseProperties(), [
             'route' => self::normalizePageRoute($routePattern, SystemURLs::getRootPath()),
-        ]), null, null, true);
+        ]), $installId, null, true);
     }
 
     private static function normalizePageRoute(string $route, string $rootPath): string
@@ -598,10 +606,14 @@ class TelemetryService
             if (self::installProfile() === 'test' || $toVersion === $fromVersion) {
                 return;
             }
+            $installId = self::installId();
+            if ($installId === null) {
+                return;
+            }
             self::capture('upgrade_started', array_merge(self::lifecycleProperties($fromVersion), [
                 'from_version' => $fromVersion,
                 'to_version' => $toVersion,
-            ]));
+            ]), $installId);
         } catch (\Throwable) {
             // Telemetry must never stop an upgrade.
         }
@@ -630,6 +642,10 @@ class TelemetryService
             if (in_array(self::installProfile(), ['test', 'demo'], true)) {
                 return;
             }
+            $installId = self::installId();
+            if ($installId === null) {
+                return;
+            }
             self::capture($event, array_merge(
                 [
                     '$lib' => 'churchcrm-php',
@@ -638,7 +654,7 @@ class TelemetryService
                     'is_admin' => $isAdmin,
                 ],
                 $extra,
-            ));
+            ), $installId);
         } catch (\Throwable $e) {
             error_log('TelemetryService::captureUpdateNotice failed: ' . $e->getMessage());
         }
@@ -650,10 +666,14 @@ class TelemetryService
             return;
         }
 
+        $installId = self::installId();
+        if ($installId === null) {
+            return;
+        }
         self::capture($completed ? 'upgrade_sql_completed' : 'upgrade_sql_failed', array_merge(self::baseProperties(), [
             'upgrade_version' => $version,
             'duration_ms' => $durationMs,
-        ]));
+        ]), $installId);
     }
 
     public static function captureUpgradeSqlError(string $version, int $durationMs, string $databaseError): void
@@ -664,11 +684,15 @@ class TelemetryService
         }
         $databaseError = self::sanitizeDatabaseError($databaseError);
 
+        $installId = self::installId();
+        if ($installId === null) {
+            return;
+        }
         self::capture('upgrade_sql_failed', array_merge(self::baseProperties(), [
             'upgrade_version' => $version,
             'duration_ms' => $durationMs,
             'database_error' => $databaseError,
-        ]));
+        ]), $installId);
     }
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
@@ -965,10 +989,14 @@ class TelemetryService
             $properties['upgrade_script'] = $script;
         }
 
+        $installId = self::installId();
+        if ($installId === null) {
+            return;
+        }
         self::capture(
             'upgrade_failed',
             $properties,
-            null,
+            $installId,
             static function () use ($dedupeKey): void {
                 try {
                     SystemConfig::setValue('sTelemetryUpgradeFailureKey', $dedupeKey);
@@ -1005,10 +1033,14 @@ class TelemetryService
         if (!self::isEnabled()) {
             return;
         }
+        $installId = self::installId();
+        if ($installId === null) {
+            return;
+        }
         self::capture('upgrade_script_interrupted', array_merge(self::baseProperties(), [
             'upgrade_version' => $version,
             'elapsed_ms' => $elapsedMs,
-        ]));
+        ]), $installId);
     }
 
     /**
@@ -1021,6 +1053,10 @@ class TelemetryService
             return;
         }
 
+        $installId = self::installId();
+        if ($installId === null) {
+            return;
+        }
         $message = self::scrubLogMessage($record->message);
         $markerKey = $record->level->name . '|' . $message;
         $date = gmdate('Y-m-d');
@@ -1046,7 +1082,7 @@ class TelemetryService
         self::capture(
             'log_error',
             $properties,
-            null,
+            $installId,
             static function () use ($markerKey, $date, $scope): void {
                 self::claimLogMarkerToday($markerKey, null, $date, $scope);
             },
@@ -1095,6 +1131,10 @@ class TelemetryService
             return;
         }
 
+        $installId = self::installId();
+        if ($installId === null) {
+            return;
+        }
         $message = self::scrubFatalMessage($error['message']);
         $file = self::relativeSourcePath($error['file']);
         $markerKey = 'fatal|' . $error['type'] . '|' . $message . '|' . $file . ':' . $error['line'];
@@ -1110,7 +1150,7 @@ class TelemetryService
             'message' => $message,
             'file' => $file,
             'line' => $error['line'],
-        ]));
+        ]), $installId);
         if ($sent) {
             self::claimLogMarkerToday($markerKey, null, $date, $scope);
         }
