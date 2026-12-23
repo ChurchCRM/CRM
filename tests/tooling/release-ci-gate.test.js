@@ -55,7 +55,7 @@ test('ignores wrong SHA, pull request, failed and pending runs', () => {
 test('rejects a full run that skipped a required group, such as a scheduled run master had already passed', () => {
     const skippedBuild = full.map(job => job.name === 'build' ? { ...job, conclusion: 'skipped' } : job);
     assert.throws(() => releaseGate(repo, sha, fixture({ jobs: { 2: skippedBuild } })), /full-tier/);
-    for (const prefix of ['cypress / Staff UI / subdir / PHP 8.5', 'full-only / MariaDB tier journey', 'cypress / Setup wizard', 'test-summary']) {
+    for (const prefix of ['E2E testing / Staff UI shard 0 (subdir, PHP 8.5)', 'full-only / MariaDB tier journey', 'E2E testing / Setup wizard', 'test-summary']) {
         const missing = full.filter(job => !job.name.startsWith(prefix));
         assert.throws(() => releaseGate(repo, sha, fixture({ jobs: { 2: missing } })), /full-tier/, prefix);
     }
@@ -65,15 +65,16 @@ test('job names are one nesting level deep, as GitHub shows a called workflow\'s
     // "caller job / job": the entry's cypress and full-only jobs call one workflow each.
     const names = [...REQUIRED_JOBS, ...REQUIRED_PREFIXES];
     assert.ok(names.every(name => !name.startsWith('pipeline /') && name.split(' / ').length <= 6), names.join('\n'));
-    for (const quickGroup of ['Smoke / root / PHP 8.4 / shard 0', 'API / root / PHP 8.4 / shard 0', 'Admin UI / root / PHP 8.4 / shard 1', 'Staff UI / root / PHP 8.4 / shard 3']) {
-        assert.ok(REQUIRED_JOBS.includes(`cypress / ${quickGroup}`), quickGroup);
+    for (const quickGroup of ['API shard 0 (root, PHP 8.4)', 'Admin UI shard 1 (root, PHP 8.4)', 'Staff UI shard 3 (root, PHP 8.4)']) {
+        assert.ok(REQUIRED_JOBS.includes(`E2E testing / ${quickGroup}`), quickGroup);
     }
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-cypress.yml'), 'utf8');
-    assert.match(workflow, /\n    name: Smoke \/ root \/ PHP 8\.4 \/ shard 0\n/);
-    assert.match(workflow, /\n    name: Setup wizard \/ new system \/ PHP 8\.4\n/);
+    assert.match(workflow, /\n    name: Smoke \(root, PHP 8\.4\)\n/);
+    assert.match(workflow, /\n    name: Setup wizard \(new system, PHP 8\.4\)\n/);
     assert.match(workflow, /\n    name: \$\{\{ matrix\.name \}\}\n/);
     const entry = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
-    for (const id of ['cypress', 'full-only', 'build', 'test-summary']) {
+    assert.match(entry.split('\n  cypress:\n')[1], /^    name: E2E testing\n/);
+    for (const id of ['full-only', 'build', 'test-summary']) {
         assert.doesNotMatch(entry.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0], /^    name:/m, id);
     }
 });

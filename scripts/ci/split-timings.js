@@ -151,19 +151,13 @@ function update(logs, repo = root) {
     return { updated: Object.keys(samples).length, total: durations.length };
 }
 
-// Job names read "cypress / Staff UI / root / PHP 8.4 / shard 0".
-const JOB_AREAS = [
-    ['/ API /', 'api'],
-    ['/ Admin UI /', 'ui-admin'],
-    ['/ Staff UI /', 'ui'],
-    ['/ Smoke /', 'smoke'],
-];
+// Job names read "E2E testing / Staff UI shard 0 (root, PHP 8.4)"; runs before December 2026
+// read "cypress / Staff UI / root / PHP 8.4 / shard 0".
+const JOB_AREAS = { API: 'api', 'Admin UI': 'ui-admin', 'Staff UI': 'ui', Smoke: 'smoke' };
 
 function jobArea(name) {
-    if (!name.includes(' / root / ')) {
-        return null;
-    }
-    return JOB_AREAS.find(([label]) => name.includes(label))?.[1] ?? null;
+    const match = name.match(/^E2E testing \/ (.+?)(?: shard \d+)? \(root, /) ?? name.match(/\/ (API|Admin UI|Staff UI|Smoke) \/ root \//);
+    return match ? JOB_AREAS[match[1]] ?? null : null;
 }
 
 // The cap is a hang guard; a balanced shard runs about 30 minutes.

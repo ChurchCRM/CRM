@@ -27,7 +27,7 @@ on:
 
 jobs:
   test-smoke-root:
-    name: Smoke / root / PHP 8.4 / shard 0
+    name: Smoke (root, PHP 8.4)
     timeout-minutes: 60
     permissions:
       contents: read
@@ -73,7 +73,7 @@ jobs:
         shard-index: ${{ matrix.index }}
 
   test-new-system:
-    name: Setup wizard / new system / PHP 8.4
+    name: Setup wizard (new system, PHP 8.4)
     needs: test-smoke-root
     if: ${{ inputs.setup }}
     timeout-minutes: 60

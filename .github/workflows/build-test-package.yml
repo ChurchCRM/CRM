@@ -351,6 +351,7 @@ jobs:
   # cypressGroup). A job-level group on a matrix job would hold each cell
   # instead. Drafts skip it; ready_for_review starts a fresh run.
   cypress:
+    name: E2E testing
     needs: [build, changes]
     if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     concurrency:

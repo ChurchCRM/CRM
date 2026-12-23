@@ -8,23 +8,23 @@ const read = (file) => fs.readFileSync(path.join(__dirname, '../../.github/workf
 const job = (workflow, id) => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
 const names = (cells) => cells.map((cell) => cell.name);
 const quickCells = [
-    'API / root / PHP 8.4 / shard 0',
-    'Admin UI / root / PHP 8.4 / shard 0',
-    'Admin UI / root / PHP 8.4 / shard 1',
-    'Staff UI / root / PHP 8.4 / shard 0',
-    'Staff UI / root / PHP 8.4 / shard 1',
-    'Staff UI / root / PHP 8.4 / shard 2',
-    'Staff UI / root / PHP 8.4 / shard 3',
+    'API shard 0 (root, PHP 8.4)',
+    'Admin UI shard 0 (root, PHP 8.4)',
+    'Admin UI shard 1 (root, PHP 8.4)',
+    'Staff UI shard 0 (root, PHP 8.4)',
+    'Staff UI shard 1 (root, PHP 8.4)',
+    'Staff UI shard 2 (root, PHP 8.4)',
+    'Staff UI shard 3 (root, PHP 8.4)',
 ];
 const php85 = (deployment) => [
-    `Smoke / ${deployment} / PHP 8.5 / shard 0`,
-    `API / ${deployment} / PHP 8.5 / shard 0`,
-    `Admin UI / ${deployment} / PHP 8.5 / shard 0`,
-    `Admin UI / ${deployment} / PHP 8.5 / shard 1`,
-    `Staff UI / ${deployment} / PHP 8.5 / shard 0`,
-    `Staff UI / ${deployment} / PHP 8.5 / shard 1`,
-    `Staff UI / ${deployment} / PHP 8.5 / shard 2`,
-    `Staff UI / ${deployment} / PHP 8.5 / shard 3`,
+    `Smoke shard 0 (${deployment}, PHP 8.5)`,
+    `API shard 0 (${deployment}, PHP 8.5)`,
+    `Admin UI shard 0 (${deployment}, PHP 8.5)`,
+    `Admin UI shard 1 (${deployment}, PHP 8.5)`,
+    `Staff UI shard 0 (${deployment}, PHP 8.5)`,
+    `Staff UI shard 1 (${deployment}, PHP 8.5)`,
+    `Staff UI shard 2 (${deployment}, PHP 8.5)`,
+    `Staff UI shard 3 (${deployment}, PHP 8.5)`,
 ];
 
 test('pr and quick run the PHP 8.4 root suite; full adds PHP 8.5 under /churchcrm only', () => {
@@ -46,26 +46,26 @@ test('pr and quick run the PHP 8.4 root suite; full adds PHP 8.5 under /churchcr
 test('every cell names its shard, config and specs; the pull request selection narrows the UI groups', () => {
     const api = suites('quick')[0];
     assert.deepEqual(api, {
-        name: 'API / root / PHP 8.4 / shard 0', test: 'api-shard-0', config: 'cypress/configs/docker-api.config.ts',
+        name: 'API shard 0 (root, PHP 8.4)', test: 'api-shard-0', config: 'cypress/configs/docker-api.config.ts',
         spec: 'cypress/e2e/api/**/*.spec.js', total: 1, index: '0', php: '8.4', deployment: 'root',
     });
     const full = suites('full');
-    assert.equal(full.find((cell) => cell.name === 'Smoke / subdir / PHP 8.5 / shard 0').test, 'smoke');
+    assert.equal(full.find((cell) => cell.name === 'Smoke shard 0 (subdir, PHP 8.5)').test, 'smoke');
     assert.ok(full.filter((cell) => cell.name.startsWith('Staff UI')).every((cell) => cell.spec === ALL_STAFF && cell.total === 4));
     assert.ok(full.filter((cell) => cell.name.startsWith('Admin UI')).every((cell) => cell.spec === ALL_ADMIN && cell.total === 2));
 
     const narrowed = suites('pr', { staff: 'cypress/e2e/ui/finance/a.spec.js', admin: '' });
     assert.deepEqual(names(narrowed), quickCells.filter((name) => !name.startsWith('Admin UI')));
     assert.ok(narrowed.filter((cell) => cell.name.startsWith('Staff UI')).every((cell) => cell.spec === 'cypress/e2e/ui/finance/a.spec.js'));
-    assert.deepEqual(names(suites('pr', { staff: '', admin: '' })), ['API / root / PHP 8.4 / shard 0']);
+    assert.deepEqual(names(suites('pr', { staff: '', admin: '' })), ['API shard 0 (root, PHP 8.4)']);
 });
 
 test('a pull request sizes its UI shards and can drop the API group', () => {
     const cells = suites('pr', { staff: 'cypress/e2e/ui/kiosk/a.spec.js', admin: '', api: false, shards: { staff: 1 } });
-    assert.deepEqual(names(cells), ['Staff UI / root / PHP 8.4 / shard 0']);
+    assert.deepEqual(names(cells), ['Staff UI shard 0 (root, PHP 8.4)']);
     assert.equal(cells[0].total, 1);
     assert.deepEqual(names(suites('pr', { shards: { staff: 2, admin: 1 } })), [
-        'API / root / PHP 8.4 / shard 0', 'Admin UI / root / PHP 8.4 / shard 0', 'Staff UI / root / PHP 8.4 / shard 0', 'Staff UI / root / PHP 8.4 / shard 1',
+        'API shard 0 (root, PHP 8.4)', 'Admin UI shard 0 (root, PHP 8.4)', 'Staff UI shard 0 (root, PHP 8.4)', 'Staff UI shard 1 (root, PHP 8.4)',
     ]);
 });
 

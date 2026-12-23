@@ -28,7 +28,7 @@ permissions:
 jobs:
   # ── New system setup wizard — root path (PHP 8.5) ────────────────────────
   test-new-system:
-    name: PHP 8.5 / setup / root
+    name: Setup wizard in Portuguese (root, PHP 8.5)
     timeout-minutes: 60
     permissions:
       contents: read
@@ -146,7 +146,7 @@ jobs:
 
   # ── New system setup wizard — subdirectory path (PHP 8.5) ────────────────
   test-new-system-subdir:
-    name: PHP 8.5 / setup / subdir
+    name: Setup wizard in Portuguese (subdir, PHP 8.5)
     needs: test-new-system
     if: ${{ !cancelled() }}
     timeout-minutes: 60
@@ -210,7 +210,7 @@ jobs:
 
   # ── Full locale sweep — root path (PHP 8.5) ─────────────────────────────
   test-locale-root:
-    name: PHP 8.5 / locale / root
+    name: Locale sweep (root, PHP 8.5)
     needs: test-new-system-subdir
     if: ${{ !cancelled() }}
     timeout-minutes: 120
@@ -266,7 +266,7 @@ jobs:
 
   # ── Full locale sweep — subdirectory path (PHP 8.5) ─────────────────────
   test-locale-subdir:
-    name: PHP 8.5 / locale / subdir
+    name: Locale sweep (subdir, PHP 8.5)
     needs: test-locale-root
     if: ${{ !cancelled() }}
     timeout-minutes: 120
@@ -326,7 +326,7 @@ jobs:
   # Engine is the job. PHP version and starting schema are the matrix.
   # ═══════════════════════════════════════════════════════════════════════════
   upgrade-mysql:
-    name: MySQL upgrade / ${{ matrix.db_image }} / PHP ${{ matrix.php }} / ${{ matrix.schema.label }}
+    name: Upgrade ${{ matrix.schema.label }} (${{ matrix.db_image }}, PHP ${{ matrix.php }})
     timeout-minutes: 40
     permissions:
       contents: read
@@ -422,7 +422,7 @@ jobs:
   upgrade-mariadb:
     needs: upgrade-mysql
     if: ${{ !cancelled() }}
-    name: MariaDB upgrade / ${{ matrix.db_image }} / PHP ${{ matrix.php }} / ${{ matrix.schema.label }}
+    name: Upgrade ${{ matrix.schema.label }} (${{ matrix.db_image }}, PHP ${{ matrix.php }})
     timeout-minutes: 40
     permissions:
       contents: read
@@ -516,7 +516,7 @@ jobs:
   tier-journey-mysql:
     needs: upgrade-mariadb
     if: ${{ !cancelled() }}
-    name: MySQL tier journey / PHP 8.4
+    name: MySQL tier journey (PHP 8.4)
     timeout-minutes: 90
     permissions:
       contents: read
@@ -783,7 +783,7 @@ jobs:
   tier-journey-mariadb:
     needs: tier-journey-mysql
     if: ${{ !cancelled() }}
-    name: MariaDB tier journey / PHP 8.4
+    name: MariaDB tier journey (PHP 8.4)
     timeout-minutes: 90
     permissions:
       contents: read

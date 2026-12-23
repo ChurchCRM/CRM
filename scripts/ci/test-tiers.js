@@ -82,7 +82,7 @@ function suites(name, { staff = ALL_STAFF, admin = ALL_ADMIN, api = true, shards
             const total = shards[group.key] ?? group.shards;
             for (let index = 0; index < total; index += 1) {
                 cells.push({
-                    name: `${group.label} / ${deployment} / PHP ${php} / shard ${index}`,
+                    name: `${group.label} shard ${index} (${deployment}, PHP ${php})`,
                     test: group.key === 'smoke' ? 'smoke' : `${group.test}-shard-${index}`,
                     config: `cypress/configs/${group.config}.config.ts`,
                     spec,

@@ -41,6 +41,8 @@
     "src/admin/views/import*.php",
     "src/admin/views/users.php",
     "src/admin/views/partials/backup-download-form.php",
+    "src/portal/routes/login.php",
+    "src/session/**",
     "src/account/**",
     "src/ChurchCRM/**",
     "src/Include/**",
