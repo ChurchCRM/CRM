@@ -44,6 +44,8 @@ jobs:
       images: ${{ steps.classify.outputs.images }}
       max_parallel: ${{ steps.classify.outputs.max_parallel }}
       suites: ${{ steps.classify.outputs.suites }}
+      run_setup: ${{ steps.classify.outputs.run_setup }}
+      unselected_groups: ${{ steps.classify.outputs.unselected_groups }}
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
@@ -285,10 +287,12 @@ jobs:
         if-no-files-found: ignore
 
   # Draft pull requests skip only this job; marking the PR ready starts a fresh run.
-  # Two lanes hold this phase for pull requests and non-master pushes, so two
-  # of them run their Cypress groups at a time (9 jobs each) and the rest wait
-  # in arrival order. Master's quick runs have their own lane; a full run never
-  # waits. Everything before this job runs unqueued.
+  # Two lanes hold this phase for whole-suite pull requests and non-master
+  # pushes, so two of them run their Cypress groups at a time and the rest wait
+  # in arrival order. A pull request that runs some UI areas has its own group
+  # (pr-cypress-N); pr-ci.yml cancels its older run on a new head. Master's quick runs
+  # have their own lane; a full run never waits. Everything before this job
+  # runs unqueued.
   cypress:
     needs: [build, changes]
     if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
@@ -300,6 +304,7 @@ jobs:
     with:
       suites: ${{ needs.changes.outputs.suites }}
       max-parallel: ${{ fromJSON(needs.changes.outputs.max_parallel) }}
+      setup: ${{ needs.changes.outputs.run_setup != 'false' }}
 
   # Setup locales, the locale sweep, upgrades and the database tier journeys.
   full-only:
@@ -420,6 +425,7 @@ jobs:
       env:
         NEEDS_JSON: ${{ toJSON(needs) }}
         SKIP_GROUPS: ${{ needs.changes.outputs.skip_groups }}
+        UNSELECTED_GROUPS: ${{ needs.changes.outputs.unselected_groups }}
         REQUIRED_GROUPS: ${{ needs.changes.outputs.required_groups }}
         DRAFT_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
         EVENT_NAME: ${{ github.event_name }}

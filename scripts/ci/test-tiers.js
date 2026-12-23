@@ -3,7 +3,8 @@
  * changes job (quick-changes.js) turns it into the Cypress matrix and the job
  * switches below.
  *
- *   pr     pull requests: smoke, the touched UI areas, API, setup wizard, PHP tests
+ *   pr     pull requests: smoke, the touched UI areas on shards sized to them,
+ *          API and setup wizard when the diff can reach them, PHP tests
  *   quick  master hourly, release branches, merge queue: the whole quick suite at the root
  *   full   master four times a day, releases: quick, plus PHP 8.5 under /churchcrm
  *          and the jobs in test-full-only.yml (setup locales, locale sweep,
@@ -38,21 +39,37 @@ function tierOf(name) {
     return tier;
 }
 
-/** Matrix cells for test-cypress.yml. An empty staff or admin selection drops that group. */
-function suites(name, { staff = ALL_STAFF, admin = ALL_ADMIN } = {}) {
+// A pull request's UI group gets one shard per this many minutes of selected specs.
+const SHARD_MINUTES = 20;
+
+/** Shards for a spec list: ceil(minutes / SHARD_MINUTES), 1 to max. A spec with no timing counts as the average. */
+function shardCount(specs, durations, max) {
+    const known = new Map(durations.map(({ spec, duration }) => [spec, duration]));
+    const average = durations.length ? durations.reduce((sum, { duration }) => sum + duration, 0) / durations.length : 0;
+    const ms = specs.reduce((sum, spec) => sum + (known.get(spec) ?? average), 0);
+    return Math.min(max, Math.max(1, Math.ceil(ms / 60000 / SHARD_MINUTES)));
+}
+
+/**
+ * Matrix cells for test-cypress.yml. An empty staff or admin selection, or
+ * api: false, drops that group; shards overrides a group's shard count.
+ */
+function suites(name, { staff = ALL_STAFF, admin = ALL_ADMIN, api = true, shards = {} } = {}) {
     const cells = [];
     for (const [php, deployment] of tierOf(name).stacks) {
         for (const group of GROUPS) {
             if (group.key === 'smoke' && php === BASE[0] && deployment === BASE[1]) continue;
+            if (group.key === 'api' && !api) continue;
             const spec = { staff, admin }[group.key] ?? group.spec;
             if (!spec) continue;
-            for (let index = 0; index < group.shards; index += 1) {
+            const total = shards[group.key] ?? group.shards;
+            for (let index = 0; index < total; index += 1) {
                 cells.push({
                     name: `${group.label} / ${deployment} / PHP ${php} / shard ${index}`,
                     test: group.key === 'smoke' ? 'smoke' : `${group.test}-shard-${index}`,
                     config: `cypress/configs/${group.config}.config.ts`,
                     spec,
-                    total: group.shards,
+                    total,
                     index: String(index),
                     php,
                     deployment,
@@ -63,13 +80,16 @@ function suites(name, { staff = ALL_STAFF, admin = ALL_ADMIN } = {}) {
     return cells;
 }
 
-// Two lanes hold the Cypress phase of pull requests and non-master pushes;
-// master's quick runs have their own. Expressions have no modulo, so the
-// group is named here. A full run never waits for a lane.
-function cypressGroup(name, { ref, runId, runNumber }) {
+// Two lanes hold the Cypress phase of whole-suite pull requests and non-master
+// pushes; master's quick runs have their own. A pull request that runs only
+// some UI areas takes its own group, so it never waits behind a whole-suite
+// run. Expressions have no modulo, so the group is named here. A full run
+// never waits for a lane.
+function cypressGroup(name, { ref, runId, runNumber, uiScope, prNumber }) {
     tierOf(name);
     if (name === 'full') return `full-cypress-${runId}`;
     if (name === 'quick' && ref === 'refs/heads/master') return 'quick-cypress-master';
+    if (name === 'pr' && uiScope !== 'all' && prNumber) return `pr-cypress-${prNumber}`;
     return `quick-cypress-lane-${(Number(runNumber) || 0) % 2}`;
 }
 
@@ -77,4 +97,4 @@ function requiredGroups(name) {
     return ['build', 'php-integration', 'cypress', ...(tierOf(name).fullOnly ? ['full-only'] : [])];
 }
 
-module.exports = { TIERS, ALL_STAFF, ALL_ADMIN, suites, cypressGroup, requiredGroups, tierOf };
+module.exports = { TIERS, GROUPS, ALL_STAFF, ALL_ADMIN, suites, shardCount, cypressGroup, requiredGroups, tierOf };

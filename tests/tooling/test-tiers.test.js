@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { suites, cypressGroup, requiredGroups, TIERS, ALL_STAFF, ALL_ADMIN } = require('../../scripts/ci/test-tiers');
+const { suites, shardCount, cypressGroup, requiredGroups, TIERS, ALL_STAFF, ALL_ADMIN } = require('../../scripts/ci/test-tiers');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '../../.github/workflows', file), 'utf8');
 const job = (workflow, id) => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
@@ -60,8 +60,33 @@ test('every cell names its shard, config and specs; the pull request selection n
     assert.deepEqual(names(suites('pr', { staff: '', admin: '' })), ['API / root / PHP 8.4 / shard 0']);
 });
 
+test('a pull request sizes its UI shards and can drop the API group', () => {
+    const cells = suites('pr', { staff: 'cypress/e2e/ui/kiosk/a.spec.js', admin: '', api: false, shards: { staff: 1 } });
+    assert.deepEqual(names(cells), ['Staff UI / root / PHP 8.4 / shard 0']);
+    assert.equal(cells[0].total, 1);
+    assert.deepEqual(names(suites('pr', { shards: { staff: 2, admin: 1 } })), [
+        'API / root / PHP 8.4 / shard 0', 'Admin UI / root / PHP 8.4 / shard 0', 'Staff UI / root / PHP 8.4 / shard 0', 'Staff UI / root / PHP 8.4 / shard 1',
+    ]);
+});
+
+test('shards are ceil(selected minutes / 20), at least 1 and at most the group maximum', () => {
+    const min = 60000;
+    const durations = [{ spec: 'a', duration: 5 * min }, { spec: 'b', duration: 30 * min }, { spec: 'c', duration: 55 * min }];
+    assert.equal(shardCount(['a'], durations, 4), 1);
+    assert.equal(shardCount(['a', 'b'], durations, 4), 2);
+    assert.equal(shardCount(['a', 'b', 'c'], durations, 4), 4);
+    assert.equal(shardCount(['b', 'c'], durations, 2), 2);
+    assert.equal(shardCount([], durations, 4), 1);
+    // An unknown spec counts as the average (30 minutes).
+    assert.equal(shardCount(['new-1'], durations, 4), 2);
+    assert.equal(shardCount(['new-1', 'new-2'], durations, 4), 3);
+});
+
 test('pull requests share two Cypress lanes, master quick runs have their own, a full run never waits', () => {
     assert.deepEqual(['7', '8'].map((runNumber) => cypressGroup('pr', { runNumber })), ['quick-cypress-lane-1', 'quick-cypress-lane-0']);
+    assert.deepEqual(['7', '8'].map((runNumber) => cypressGroup('pr', { runNumber, uiScope: 'all', prNumber: '42' })), ['quick-cypress-lane-1', 'quick-cypress-lane-0']);
+    for (const uiScope of ['areas', 'none']) assert.equal(cypressGroup('pr', { runNumber: '7', uiScope, prNumber: '42' }), 'pr-cypress-42', uiScope);
+    assert.equal(cypressGroup('quick', { ref: 'refs/heads/develop', runNumber: '7', uiScope: 'all' }), 'quick-cypress-lane-1');
     assert.equal(cypressGroup('quick', { ref: 'refs/heads/master', runNumber: '7' }), 'quick-cypress-master');
     assert.equal(cypressGroup('quick', { ref: 'refs/heads/develop', runNumber: '7' }), 'quick-cypress-lane-1');
     assert.equal(cypressGroup('full', { ref: 'refs/heads/master', runId: '99' }), 'full-cypress-99');

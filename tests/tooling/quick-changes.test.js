@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { test } = require('node:test');
-const { classify, skipGroups, selectUiSpecs, unmappedUiFolders, loadAreaMap } = require('../../scripts/ci/quick-changes');
+const { classify, skipGroups, selectUiSpecs, selectServiceGroups, prShards, unmappedUiFolders, loadAreaMap } = require('../../scripts/ci/quick-changes');
 
 const workflow = (name) => fs.readFileSync(path.join(__dirname, `../../.github/workflows/${name}`), 'utf8');
 const jobOf = (text, id) => text.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
@@ -303,4 +303,44 @@ test('a checkout without the Cypress specs runs the whole UI suite, never none',
     const selected = selectUiSpecs(['src/kiosk/index.php'], { root: empty });
     assert.equal(selected.scope, 'all');
     assert.match(selected.reason, /no Cypress specs/);
+});
+
+test('a narrowed pull request runs API and setup wizard only when the diff reaches them', () => {
+    const pick = (files, uiScope = selectUiSpecs(files).scope) => selectServiceGroups(files, { tier: 'pr', uiScope });
+    assert.deepEqual(pick(['cypress/e2e/ui/kiosk/kiosk.guest-registration.spec.js']), { api: false, setup: false });
+    assert.deepEqual(pick(['webpack/kiosk/kiosk.js']), { api: false, setup: false });
+    assert.deepEqual(pick(['src/kiosk/routes/api/device.php']), { api: true, setup: false });
+    assert.deepEqual(pick(['src/admin/views/import-batches.php']), { api: false, setup: true });
+    assert.deepEqual(pick(['cypress/e2e/api/private/admin/x.spec.js']), { api: true, setup: false });
+    assert.deepEqual(pick(['cypress/e2e/new-system/01-setup-wizard.spec.js']), { api: false, setup: true });
+});
+
+test('API and setup wizard run whenever the selection cannot narrow', () => {
+    const both = { api: true, setup: true };
+    const kiosk = ['webpack/kiosk/kiosk.js'];
+    assert.deepEqual(selectServiceGroups(kiosk, { tier: 'pr', uiScope: 'all' }), both);
+    for (const tier of ['quick', 'full']) assert.deepEqual(selectServiceGroups(kiosk, { tier, uiScope: 'areas' }), both, tier);
+    assert.deepEqual(selectServiceGroups(null, { tier: 'pr', uiScope: 'areas' }), both);
+    assert.deepEqual(selectServiceGroups(kiosk, { tier: 'pr', uiScope: 'areas', map: {} }), both);
+    // Shared paths select the whole UI suite, so they start both groups too.
+    assert.equal(selectUiSpecs(['src/ChurchCRM/Service/PersonService.php']).scope, 'all');
+});
+
+test('a narrowed pull request sizes its UI shards from the selected specs', () => {
+    const durations = [{ spec: 'cypress/e2e/ui/a.spec.js', duration: 90000 }, { spec: 'cypress/e2e/ui-admin/b.spec.js', duration: 50 * 60000 }];
+    const ui = { scope: 'areas', staff: 'cypress/e2e/ui/a.spec.js', admin: 'cypress/e2e/ui-admin/b.spec.js' };
+    assert.deepEqual(prShards(ui, { tier: 'pr', durations }), { staff: 1, admin: 2 });
+    assert.deepEqual(prShards({ ...ui, scope: 'all' }, { tier: 'pr', durations }), {});
+    assert.deepEqual(prShards(ui, { tier: 'quick', durations }), {});
+    // The committed timings: the three kiosk UI specs fit one Staff shard.
+    const kiosk = selectUiSpecs(['cypress/e2e/ui/kiosk/kiosk.guest-registration.spec.js']);
+    assert.equal(prShards(kiosk, { tier: 'pr' }).staff, 1);
+});
+
+test('the pipeline wires selection: setup switch, named in the summary', () => {
+    const pipeline = workflow('test-pipeline.yml');
+    const cypress = jobOf(pipeline, 'cypress');
+    assert.match(cypress, /setup: \$\{\{ needs\.changes\.outputs\.run_setup != 'false' \}\}/);
+    assert.match(jobOf(pipeline, 'summary'), /UNSELECTED_GROUPS: \$\{\{ needs\.changes\.outputs\.unselected_groups \}\}/);
+    assert.match(jobOf(workflow('test-cypress.yml'), 'test-new-system'), /\n    if: \$\{\{ inputs\.setup \}\}\n/);
 });

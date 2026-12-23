@@ -19,6 +19,11 @@ on:
       max-parallel:
         required: true
         type: number
+      setup:
+        description: run the setup wizard group (false on a pull request the diff cannot reach it from)
+        required: false
+        type: boolean
+        default: true
 
 jobs:
   test-smoke-root:
@@ -58,6 +63,7 @@ jobs:
 
   test-new-system:
     name: Setup wizard / new system / PHP ${{ matrix.php-version }}
+    if: ${{ inputs.setup }}
     timeout-minutes: 60
     permissions:
       contents: read

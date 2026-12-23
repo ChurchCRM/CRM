@@ -282,3 +282,10 @@ test('tests that passed only on retry are listed in the summary', () => {
     assert.match(summary, /\| ui\/a\.spec\.js \| a › opens \|/);
     assert.doesNotMatch(render([], [], 'https://example.test/run', []), /Passed only on retry/);
 });
+
+test('Cypress groups the diff cannot reach pass and are named', () => {
+    const result = check(successful(), [], false, undefined, ['API', 'Setup wizard']);
+    assert.equal(result.ok, true);
+    assert.match(result.summary, /not run: API, Setup wizard/);
+    assert.doesNotMatch(check(successful()).summary, /not run/);
+});
