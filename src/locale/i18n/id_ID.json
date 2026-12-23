@@ -7898,7 +7898,6 @@
   "Add Properties": "Tambah Properti",
   "Blank lines and names already on this list are skipped.": "Baris kosong dan nama yang sudah ada dalam daftar ini dilewati.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Kwitansi Kanada ditinjau dan diterbitkan untuk sebanyak ini keluarga sekaligus, dari 1 hingga 100. Turunkan nilai ini jika menerbitkan satu halaman memakan waktu terlalu lama di server Anda.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "Tunai, cek, kartu kredit, dan wesel bank dicatat. Nilai lain, seperti Online, membiarkan metode kosong.",
   "Choose the decimal separator used in your export.": "Pilih pemisah desimal yang digunakan dalam ekspor Anda.",
   "Decimal comma (1.234,56)": "Koma desimal (1.234,56)",
   "Decimal point (1,234.56)": "Titik desimal (1,234.56)",
@@ -8098,9 +8097,20 @@
   "This person has no contact details or dates to show or hide.": "Orang ini tidak memiliki detail kontak atau tanggal untuk ditampilkan atau disembunyikan.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Orang ini tidak lagi berada dalam keluarga yang ditampilkan formulir. Muat ulang halaman dan pilih lagi.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "Keluarga orang ini berubah saat pilihan sedang disimpan. Muat ulang halaman dan pilih lagi.",
-  "family addresses": "alamat keluarga",
   "Directory (via the Member Portal): Listed; hides %s": "Direktori (melalui Portal Anggota): Terdaftar; menyembunyikan %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Direktori (melalui Portal Anggota): Tidak terdaftar; menyembunyikan %s",
   "Directory: Listed; hides %s": "Direktori: Terdaftar; menyembunyikan %s",
-  "Directory: Not listed; hides %s": "Direktori: Tidak terdaftar; menyembunyikan %s"
+  "Directory: Not listed; hides %s": "Direktori: Tidak terdaftar; menyembunyikan %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "other": "%d orang dalam daftar ini termasuk dalam keluarga tidak aktif. Periksa sebelum menambahkan ke keranjang atau mencetak label."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Pembayaran transfer bank berada dalam setoran yang belum ditutup. Tutup setoran setelah pembayaran selesai diproses.",
+  "Bank Transfer": "Transfer Bank",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Tunai, cek, kartu kredit, wesel bank, dan transfer bank dicatat. Nilai lain, seperti Online, membiarkan metode kosong.",
+  "Check Number / Transfer Reference": "Nomor Cek / Referensi Transfer",
+  "Finance changes recorded by the duplicate": "Perubahan keuangan yang dicatat oleh duplikat",
+  "Only Below Threshold": "Hanya di bawah ambang batas",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Orang yang membuat perubahan ini tidak ada lagi, jadi perubahan tidak disimpan. Masuk lagi.",
+  "Transfer Reference": "Referensi Transfer",
+  "Transfer reference must be 255 characters or fewer.": "Referensi transfer harus 255 karakter atau kurang."
 }

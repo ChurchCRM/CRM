@@ -664,11 +664,17 @@ declare namespace Cypress {
     expireSignInThrottle(bucket: string, key?: string | number | null): Chainable<void>;
 
     /**
-     * End the grace of the tokens a person's remembered devices just replaced
+     * End the grace of the tokens a person's remembered devices replaced
      * (cypress/support/remembered-device.js).
-     * @param personId - The person whose devices' previous tokens stop signing in
+     * @param personId - The person whose devices' replaced tokens are past their grace
      */
     endDeviceTokenGrace(personId: number): Chainable<void>;
+
+    /** The person's person_device_pdv rows, oldest first (cypress/support/remembered-device.js). */
+    rememberedDevices(personId: number): Chainable<Array<Record<string, unknown>>>;
+
+    /** The person_device_token_pdt rows of the person's devices, oldest replacement first. */
+    replacedDeviceTokens(personId: number): Chainable<Array<Record<string, unknown>>>;
 
     /**
      * Wait for a toast notification with specific text

@@ -346,6 +346,61 @@ describe("Add Family wizard", () => {
         });
     });
 
+    context("in a locale that groups digits as 12,34,567", () => {
+        beforeEach(() => {
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "hi_IN" }, 200);
+            cy.setupAdminSession({ forceLogin: true });
+        });
+
+        afterEach(() => {
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+        });
+
+        it("accepts and stores an amount with that grouping", () => {
+            const suffix = Cypress._.random(0, 1e6);
+            const moneyName = `WizardMoneyHi${suffix}`;
+
+            cy.visit("/admin/people/family-custom-fields");
+            cy.get("select#newFieldType").select("10");
+            cy.get("input#newFieldName").type(moneyName);
+            cy.get('button[name="addField"]').click();
+            cy.get(`input[value="${moneyName}"]`)
+                .closest("tr")
+                .find(".js-delete-field")
+                .invoke("attr", "data-field-id")
+                .then((fieldId) => {
+                    createdCustomFieldIds.push(fieldId);
+                    const money = `#${fieldId}`;
+
+                    cy.intercept("POST", "**/api/families").as("createHindiFamily");
+                    cy.visit("/people/family/wizard");
+                    cy.get("#wizard-family-name").type(`WizardHindi${suffix}`);
+                    cy.get("#wizard-next").click();
+                    // Address step
+                    cy.get("#wizard-next").click();
+                    cy.get(".wizard-member").eq(0).find("[data-member-field=firstName]").type("Asha");
+                    cy.get("#wizard-next").click();
+                    // Optional Groups step if groups exist
+                    cy.get("body").then(($body) => {
+                        if ($body.find('[data-step="groups"]:not(.d-none)').length > 0) {
+                            cy.get("#wizard-next").click();
+                        }
+                    });
+
+                    cy.get(money).type("12,34,56").should("have.class", "is-invalid");
+                    cy.get(money).clear().type("12,34,567.89").should("not.have.class", "is-invalid");
+                    cy.get("#wizard-next").click();
+                    cy.get('[data-step="review"]').should("be.visible");
+                    cy.get("#wizard-create").click();
+                    cy.wait("@createHindiFamily").then(({ response }) => {
+                        expect(response.statusCode).to.eq(201);
+                        createdFamilyIds.push(response.body.family.id);
+                    });
+                    cy.contains("1234567.89").should("exist");
+                });
+        });
+    });
+
     context("without the Add Records permission", () => {
         it("sends the user to the access-denied page", () => {
             cy.setupPersonaSession("zero-permission-staff");

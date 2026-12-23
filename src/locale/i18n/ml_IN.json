@@ -7941,7 +7941,6 @@
   "Add Properties": "പ്രോപ്പർട്ടികൾ ചേർക്കുക",
   "Blank lines and names already on this list are skipped.": "ശൂന്യമായ വരികളും ഈ പട്ടികയിൽ ഇതിനകം ഉള്ള പേരുകളും ഒഴിവാക്കുന്നു.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "കനേഡിയൻ രസീതുകൾ ഒരു സമയം ഇത്രയും കുടുംബങ്ങൾക്കായി അവലോകനം ചെയ്ത് നൽകുന്നു, 1 മുതൽ 100 വരെ. ഒരു പേജ് നൽകാൻ നിങ്ങളുടെ സെർവറിൽ വളരെ സമയമെടുക്കുന്നെങ്കിൽ ഇത് കുറയ്ക്കുക.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "പണം, ചെക്ക്, ക്രെഡിറ്റ് കാർഡ്, ബാങ്ക് ഡ്രാഫ്റ്റ് എന്നിവ രേഖപ്പെടുത്തുന്നു. Online പോലുള്ള മറ്റ് മൂല്യങ്ങൾ രീതി ശൂന്യമായി വിടുന്നു.",
   "Choose the decimal separator used in your export.": "നിങ്ങളുടെ എക്‌സ്‌പോർട്ടിൽ ഉപയോഗിക്കുന്ന ദശാംശ വിഭാജകം തിരഞ്ഞെടുക്കുക.",
   "Decimal comma (1.234,56)": "ദശാംശ കോമ (1.234,56)",
   "Decimal point (1,234.56)": "ദശാംശ പോയിന്റ് (1,234.56)",
@@ -8143,9 +8142,21 @@
   "This person has no contact details or dates to show or hide.": "ഈ വ്യക്തിക്ക് കാണിക്കാനോ മറയ്ക്കാനോ ബന്ധപ്പെടാനുള്ള വിശദാംശങ്ങളോ തീയതികളോ ഇല്ല.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "ഈ വ്യക്തി ഫോം കാണിച്ച കുടുംബത്തിൽ ഇനി ഇല്ല. പേജ് വീണ്ടും ലോഡ് ചെയ്ത് വീണ്ടും തിരഞ്ഞെടുക്കുക.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "തിരഞ്ഞെടുപ്പ് സംരക്ഷിക്കുമ്പോൾ ഈ വ്യക്തിയുടെ കുടുംബം മാറി. പേജ് വീണ്ടും ലോഡ് ചെയ്ത് വീണ്ടും തിരഞ്ഞെടുക്കുക.",
-  "family addresses": "കുടുംബ വിലാസങ്ങൾ",
   "Directory (via the Member Portal): Listed; hides %s": "ഡയറക്ടറി (അംഗ പോർട്ടൽ വഴി): പട്ടികപ്പെടുത്തി; %s മറയ്ക്കുന്നു",
   "Directory (via the Member Portal): Not listed; hides %s": "ഡയറക്ടറി (അംഗ പോർട്ടൽ വഴി): പട്ടികപ്പെടുത്തിയിട്ടില്ല; %s മറയ്ക്കുന്നു",
   "Directory: Listed; hides %s": "ഡയറക്ടറി: പട്ടികപ്പെടുത്തി; %s മറയ്ക്കുന്നു",
-  "Directory: Not listed; hides %s": "ഡയറക്ടറി: പട്ടികപ്പെടുത്തിയിട്ടില്ല; %s മറയ്ക്കുന്നു"
+  "Directory: Not listed; hides %s": "ഡയറക്ടറി: പട്ടികപ്പെടുത്തിയിട്ടില്ല; %s മറയ്ക്കുന്നു",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d വ്യക്തി ഈ പട്ടികയിൽ നിഷ്ക്രിയ കുടുംബത്തിൽ ഉൾപ്പെടുന്നു. കാർട്ടിലേക്ക് ചേർക്കുന്നതിനോ ലേബലുകൾ അച്ചടിക്കുന്നതിനോ മുമ്പ് പരിശോധിക്കുക.",
+    "other": "%d വ്യക്തികൾ ഈ പട്ടികയിൽ നിഷ്ക്രിയ കുടുംബത്തിൽ ഉൾപ്പെടുന്നു. കാർട്ടിലേക്ക് ചേർക്കുന്നതിനോ ലേബലുകൾ അച്ചടിക്കുന്നതിനോ മുമ്പ് പരിശോധിക്കുക."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "ഒരു ബാങ്ക് ട്രാൻസ്ഫർ പേയ്‌മെന്റ് ഇതുവരെ അടയ്ക്കാത്ത ഒരു നിക്ഷേപത്തിലാണ്. പേയ്‌മെന്റ് ക്ലിയർ ആയാൽ നിക്ഷേപം അടയ്ക്കുക.",
+  "Bank Transfer": "ബാങ്ക് ട്രാൻസ്ഫർ",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "പണം, ചെക്ക്, ക്രെഡിറ്റ് കാർഡ്, ബാങ്ക് ഡ്രാഫ്റ്റ്, ബാങ്ക് ട്രാൻസ്ഫർ എന്നിവ രേഖപ്പെടുത്തുന്നു. Online പോലുള്ള മറ്റ് മൂല്യങ്ങൾ രീതി ശൂന്യമായി വയ്ക്കുന്നു.",
+  "Check Number / Transfer Reference": "ചെക്ക് നമ്പർ / ട്രാൻസ്ഫർ റഫറൻസ്",
+  "Finance changes recorded by the duplicate": "ഡ്യൂപ്ലിക്കേറ്റ് രേഖപ്പെടുത്തിയ ധനകാര്യ മാറ്റങ്ങൾ",
+  "Only Below Threshold": "പരിധിക്ക് താഴെ മാത്രം",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "ഈ മാറ്റം വരുത്തിയ വ്യക്തി ഇനി നിലവിലില്ല, അതിനാൽ അത് സംരക്ഷിച്ചില്ല. വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.",
+  "Transfer Reference": "ട്രാൻസ്ഫർ റഫറൻസ്",
+  "Transfer reference must be 255 characters or fewer.": "ട്രാൻസ്ഫർ റഫറൻസ് 255 അക്ഷരങ്ങളോ അതിൽ കുറവോ ആയിരിക്കണം."
 }
