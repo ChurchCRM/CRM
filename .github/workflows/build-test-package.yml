@@ -78,9 +78,9 @@ on:
     # A manual dispatch always runs the full suite.
 
 jobs:
-  # One run holds at most 13 of the organization's 20 job slots (changes,
-  # build, MySQL integration, MariaDB 11.8 integration, 6 Cypress shards,
-  # the setup wizard, Semgrep, summary). Fewer, longer shards spend less
+  # One run holds at most 14 of the organization's 20 job slots (changes,
+  # build, PHP integration, 8 Cypress jobs, the setup wizard, Semgrep,
+  # summary). Fewer, longer shards spend less
   # slot time per run than many short ones, and slots are the scarce resource.
   # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
   #
@@ -108,6 +108,13 @@ jobs:
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
+      # The schedule gate reads this workflow's push paths, and area selection
+      # lists the Cypress specs.
+      with:
+        sparse-checkout: |
+          scripts/ci
+          .github/workflows
+          cypress/e2e
 
     - name: Skip a scheduled run when master already passed
       id: gate
@@ -182,8 +189,7 @@ jobs:
       run: npm run lint
 
     # Needs a database, so it is not part of `npm run lint`. This run is PHP 8.4 on MariaDB 10.11;
-    # the php-integration-mysql job below runs the same suite on MySQL 8.4, and
-    # php-integration-mariadb-11-8 runs it on MariaDB 11.8.
+    # the php-integration job below runs the same suite on MySQL 8.4 and MariaDB 11.8.
     - name: Database and HTTP regressions
       env:
         PHP_TEST_DISPOSABLE_DB: '1'
@@ -273,28 +279,35 @@ jobs:
           done
         } >> "$GITHUB_STEP_SUMMARY"
 
-  # The MySQL twin of the build job's database regressions: the same PHP integration
-  # suite on MySQL 8.4, the supported MySQL floor. The build job above runs the
-  # fleet's most-run database, MariaDB 10.11 (fleet report Dec 20, 2026: MariaDB is
-  # 85% of 674 reporting installs and 10.11 is the most-used version, 264 installs).
-  # Quick CI's database coverage is these pinned engines (#12746); the full
-  # tier matrix lives in build-test-full.yml.
-  php-integration-mysql:
-    name: PHP 8.4 integration (MySQL 8.4)
+  # The build job's database regressions on two more engines, one after the
+  # other on one runner: MySQL 8.4, the supported MySQL floor, then MariaDB
+  # 11.8. The build job runs the fleet's most-run database, MariaDB 10.11
+  # (fleet report Dec 20, 2026: MariaDB is 85% of 674 reporting installs and
+  # 10.11 is the most-used version, 264 installs). MariaDB 11.6.2 and later turn
+  # on innodb_snapshot_isolation by default, so a locking read of a row changed
+  # since the transaction snapshot raises error 1020 instead of returning the
+  # latest committed row (#14109); 10.11 and MySQL cannot see that failure
+  # class. Quick CI's database coverage is these pinned engines (#12746); the
+  # full tier matrix lives in build-test-full.yml.
+  php-integration:
+    name: PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)
     needs: changes
-    # A push always builds the release ZIP, so it always proves the MySQL floor too.
+    # A push always builds the release ZIP, so it always proves both engines too.
     if: ${{ github.event_name == 'push' || needs.changes.outputs.run_integration == 'true' }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     runs-on: ubuntu-24.04
     env:
       CYPRESS_INSTALL_BINARY: '0'
+      PHP_TEST_DISPOSABLE_DB: '1'
+      UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
+      UPGRADE_TEST_USER: root
+      UPGRADE_TEST_PASSWORD: php-test-password
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
 
-    # MySQL 8.4 is pinned for this job (#12746); it is the supported MySQL floor.
     - name: Start MySQL
       run: node scripts/ci/start-service-database.js --image mysql:8.4 # supported floor
 
@@ -305,67 +318,20 @@ jobs:
     - name: Install PHP test tooling
       run: npm run test:php:install
 
-    - name: Database and HTTP regressions
-      env:
-        PHP_TEST_DISPOSABLE_DB: '1'
-        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
-        UPGRADE_TEST_USER: root
-        UPGRADE_TEST_PASSWORD: php-test-password
-      run: npm run test:php:integration -- --junit
+    - name: Database and HTTP regressions (MySQL 8.4)
+      run: npm run test:php:integration -- --junit && mv temp/php-tests/integration.xml temp/php-tests/integration-mysql-8.4.xml
 
-    - name: Stop MySQL
-      if: always()
-      run: node scripts/ci/start-service-database.js --stop
-
-    - name: Upload PHP test results
-      if: always()
-      uses: ./.github/actions/upload-artifact
-      with:
-        name: php-tests-mysql-${{ github.run_id }}
-        path: temp/php-tests/*.xml
-        if-no-files-found: ignore
-
-  # The MariaDB 11.8 twin: the same PHP integration suite on MariaDB 11.8.
-  # MariaDB 11.6.2 and later turn on innodb_snapshot_isolation by default, so a
-  # locking read of a row changed since the transaction snapshot raises error
-  # 1020 instead of returning the latest committed row (#14109). The 10.11 and
-  # MySQL jobs cannot see that failure class; this job can.
-  php-integration-mariadb-11-8:
-    name: PHP 8.4 integration (MariaDB 11.8)
-    needs: changes
-    # A push always builds the release ZIP, so it always proves MariaDB 11.8 too.
-    if: ${{ github.event_name == 'push' || needs.changes.outputs.run_integration == 'true' }}
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    runs-on: ubuntu-24.04
-    env:
-      CYPRESS_INSTALL_BINARY: '0'
-    steps:
-    - name: Checkout
-      uses: $/.github/actions/checkout-with-retry
-
-    # MariaDB 11.8 is pinned for this job (#14109); it carries the snapshot
-    # isolation behaviour MariaDB made the default in 11.6.2.
-    - name: Start MariaDB
+    # Starting a database replaces the running one. MariaDB still runs when
+    # MySQL failed, so one run reports both engines.
+    - name: Start MariaDB 11.8
+      if: ${{ !cancelled() }}
       run: node scripts/ci/start-service-database.js --image mariadb:11.8
 
-    - uses: ./.github/actions/checkout-node-npm
+    - name: Database and HTTP regressions (MariaDB 11.8)
+      if: ${{ !cancelled() }}
+      run: npm run test:php:integration -- --junit && mv temp/php-tests/integration.xml temp/php-tests/integration-mariadb-11.8.xml
 
-    - uses: ./.github/actions/composer-install
-
-    - name: Install PHP test tooling
-      run: npm run test:php:install
-
-    - name: Database and HTTP regressions
-      env:
-        PHP_TEST_DISPOSABLE_DB: '1'
-        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
-        UPGRADE_TEST_USER: root
-        UPGRADE_TEST_PASSWORD: php-test-password
-      run: npm run test:php:integration -- --junit
-
-    - name: Stop MariaDB
+    - name: Stop database
       if: always()
       run: node scripts/ci/start-service-database.js --stop
 
@@ -373,7 +339,7 @@ jobs:
       if: always()
       uses: ./.github/actions/upload-artifact
       with:
-        name: php-tests-mariadb-11-8-${{ github.run_id }}
+        name: php-tests-integration-${{ github.run_id }}
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
 
@@ -394,6 +360,8 @@ jobs:
     permissions:
       contents: read
       checks: write
+      # The smoke tripwire cancels a pull request's run when smoke fails.
+      actions: write
     uses: ./.github/workflows/quick-cypress.yml
     with:
       # Pull requests pass only the UI specs of the areas they touch; an empty
@@ -447,7 +415,7 @@ jobs:
           wait-for-processing: true
 
   test-summary:
-    needs: [build, changes, php-integration-mysql, php-integration-mariadb-11-8, cypress]
+    needs: [build, changes, php-integration, cypress]
     # Not always(): a superseded run ends without taking another slot.
     # Draft PRs get a summary too: the check excuses the Cypress groups there
     # (DRAFT_PR below) and requires everything else that ran.
@@ -456,6 +424,11 @@ jobs:
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
+      with:
+        sparse-checkout: |
+          scripts/ci
+          .github/actions
+          cypress/e2e
 
     - name: Test overview
       uses: ./.github/actions/test-run-summary

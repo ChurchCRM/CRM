@@ -39,8 +39,7 @@ test('translation, docs and agent changes skip every test group', () => {
     assert.equal(result.runSemgrep, false);
     assert.deepEqual(skipGroups(result), [
         'build',
-        'php-integration-mysql',
-        'php-integration-mariadb-11-8',
+        'php-integration',
         'cypress',
     ]);
 });
@@ -75,8 +74,7 @@ test('PHP test changes skip Cypress; integration runs only for integration tests
     assert.equal(unit.runCypress, false);
     assert.equal(unit.runIntegration, false);
     assert.deepEqual(skipGroups(unit), [
-        'php-integration-mysql',
-        'php-integration-mariadb-11-8',
+        'php-integration',
         'cypress',
     ]);
 
@@ -275,5 +273,13 @@ test('every master-only condition still holds for scheduled runs', () => {
     assert.match(workflow, /github\.ref == 'refs\/heads\/master' && 'quick-cypress-master'/);
     assert.match(workflow, /if: \$\{\{ github\.ref == 'refs\/heads\/master' && needs\.cypress\.result == 'success'/);
     // push-gated build and integration jobs run for a schedule through the class (full) instead.
-    assert.equal(workflow.match(/github\.event_name == 'push' \|\| needs\.changes\.outputs\.(class != 'none'|run_integration == 'true')/g).length, 3);
+    assert.equal(workflow.match(/github\.event_name == 'push' \|\| needs\.changes\.outputs\.(class != 'none'|run_integration == 'true')/g).length, 2);
+});
+
+test('a checkout without the Cypress specs runs the whole UI suite, never none', () => {
+    const { selectUiSpecs } = require('../../scripts/ci/quick-changes');
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'no-specs-'));
+    const selected = selectUiSpecs(['src/kiosk/index.php'], { root: empty });
+    assert.equal(selected.scope, 'all');
+    assert.match(selected.reason, /no Cypress specs/);
 });

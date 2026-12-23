@@ -15,12 +15,14 @@ function apiPages(endpoint, key) {
 }
 
 function passedJobs(jobs, workflow) {
-    const names = jobs.map(job => job.name);
+    // A job skipped by its condition (the PR-only smoke tripwire) is not a failure,
+    // but every required job must have run and passed.
+    const names = jobs.filter(job => job.conclusion === 'success').map(job => job.name);
     const required = workflow === QUICK
-        ? ['build', 'test-summary', 'PHP 8.4 integration (MySQL 8.4)', 'PHP 8.4 integration (MariaDB 11.8)']
+        ? ['build', 'test-summary', 'PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)']
         : ['PHP 8.4 and 8.5 images', 'full-summary'];
     const quickSuites = ['API /', 'Admin UI /', 'Staff UI /', 'Setup wizard /'];
-    return jobs.every(job => job.conclusion === 'success')
+    return jobs.every(job => ['success', 'skipped'].includes(job.conclusion))
         && required.every(name => names.includes(name))
         && (workflow !== QUICK || quickSuites.every(suite => names.some(name => name.startsWith('cypress / ' + suite))));
 }

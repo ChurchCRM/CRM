@@ -157,7 +157,7 @@ function cypressLane(runNumber) {
 
 function skipGroups(result) {
     const groups = result.class === 'none' ? ['build'] : [];
-    if (!result.runIntegration) groups.push('php-integration-mysql', 'php-integration-mariadb-11-8');
+    if (!result.runIntegration) groups.push('php-integration');
     if (!result.runCypress) groups.push(...CYPRESS_GROUPS);
     return groups;
 }
@@ -230,6 +230,7 @@ function selectUiSpecs(files, { event = 'pull_request', map = loadAreaMap(), roo
     if (!files || files.length === 0) return all('the changed files could not be listed');
 
     const specs = listSpecs(root);
+    if (!specs.length) return all('no Cypress specs were found to select from');
     const staff = new Set();
     const admin = new Set();
     const areas = new Set();
