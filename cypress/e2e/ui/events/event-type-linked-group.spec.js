@@ -68,7 +68,7 @@ describe('Event type Linked Group', () => {
         cy.get('#type_grpid').select('0');
         cy.contains('button', 'Save Settings').click();
         cy.get('#type_grpid').should('have.value', '0');
-        linkedGroupId().should('eq', 0);
+        linkedGroupId().should('be.null');
     });
 
     it('shows why a type that events use cannot be deleted', () => {
