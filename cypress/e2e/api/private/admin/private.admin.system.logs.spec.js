@@ -144,7 +144,7 @@ describe("API Private Admin System Logs", () => {
         // Create a temporary log file to ensure the endpoint has something to return
         const filename = 'test-download.log';
         const filePath = `src/logs/${filename}`;
-        cy.exec(`printf 'test-download-line1\nline2\n' > ${filePath}`);
+        cy.shell(`printf 'test-download-line1\nline2\n' > ${filePath}`);
 
         const url = `/admin/api/system/logs/${encodeURIComponent(filename)}/download`;
 
@@ -168,7 +168,7 @@ describe("API Private Admin System Logs", () => {
             expect(resp.body && resp.body.length, 'body non-empty').to.be.greaterThan(10);
         }).then(() => {
             // Cleanup the temporary log file
-            return cy.exec(`rm -f ${filePath}`);
+            return cy.shell(`rm -f ${filePath}`);
         });
     });
 });
