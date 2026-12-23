@@ -13,6 +13,9 @@
  */
 
 describe('03 - Backup and Restore', () => {
+    // The restore page's file input is hidden (d-none); its drop zone opens it.
+    const chooseRestoreFile = (file) => cy.get('#restoreFile').selectFile(file, { force: true });
+
     // Default admin credentials
     const adminCredentials = {
         username: 'admin',
@@ -133,8 +136,7 @@ describe('03 - Backup and Restore', () => {
         it('should restore the backup file', () => {
             cy.visit('/admin/system/restore');
 
-            // The file input is hidden, so force the upload
-            cy.get('#restoreFile').selectFile(restoreFile, { force: true });
+            chooseRestoreFile(restoreFile);
 
             // File info should show
             cy.get('#fileInfo').should('be.visible');
@@ -160,7 +162,7 @@ describe('03 - Backup and Restore', () => {
         it('restores photos only when their extension is allowed', () => {
             cy.visit('/admin/system/restore');
             cy.task('backup:withPhotoFixtures', restoreFile).then((archivePath) => {
-                cy.get('#restoreFile').selectFile(archivePath, { force: true });
+                chooseRestoreFile(archivePath);
             });
             cy.get('#submitRestore').click();
             cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
@@ -190,7 +192,7 @@ describe('03 - Backup and Restore', () => {
                 });
             });
             cy.visit('/admin/system/restore');
-            cy.get('#restoreFile').selectFile(mariaDbDump, { force: true });
+            chooseRestoreFile(mariaDbDump);
             cy.get('#submitRestore').click();
             cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
         });
