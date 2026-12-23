@@ -8,11 +8,12 @@ use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonDeviceQuery;
 use ChurchCRM\model\ChurchCRM\PersonPasskeyQuery;
-use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Portal\Auth\MemberSignInRule;
 use ChurchCRM\Portal\Auth\SignInAudit;
 use ChurchCRM\Portal\Auth\SignInAuditEvent;
@@ -71,6 +72,11 @@ final class PersonSignInService
         $connection = Propel::getWriteConnection(PersonSigninTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
+            UserQuery::create()->filterByPersonId($personId)->lockForUpdate()->findOne($connection);
+            $state = $this->stateFor($personId);
+            if ($state->getSignInDisabled()) {
+                throw new DomainException(gettext('Sign-in is already disabled for this person.'), 409);
+            }
             $state->setSignInDisabled(true)
                 ->setDisabledByUserId((int) $actor->getPersonId())
                 ->setDisabledAt($this->now())

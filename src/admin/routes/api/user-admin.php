@@ -251,7 +251,14 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
     $group->delete('/passkeys/{passkeyId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $user = $request->getAttribute('user');
         $actor = AuthenticationManager::getCurrentUser();
-        if (!(new StaffPasskeyService())->remove((int) $user->getId(), (int) $args['passkeyId'], $actor)) {
+        $service = new StaffPasskeyService();
+        if ((int) $actor->getId() === (int) $user->getId()) {
+            $problem = $service->removeBlock($actor);
+            if ($problem !== null) {
+                return SlimUtils::renderJSON($response, ['success' => false, 'message' => $problem], 403);
+            }
+        }
+        if (!$service->remove((int) $user->getId(), (int) $args['passkeyId'], $actor)) {
             return SlimUtils::renderJSON($response, ['success' => false, 'message' => gettext('That passkey is not on this account.')], 404);
         }
 

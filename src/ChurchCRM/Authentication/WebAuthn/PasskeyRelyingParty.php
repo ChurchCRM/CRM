@@ -60,25 +60,59 @@ final class PasskeyRelyingParty
     }
 
     /**
-     * The origin the browser reports must be this site's own host, exactly,
-     * over HTTPS (HTTP only for localhost). Any port is accepted: the port
-     * is not part of a relying-party id, and a proxy may hide the real one.
+     * The browser origin must match the site address in Config.php: scheme,
+     * host, and port. The port comes from that address, not from the request,
+     * so a proxy cannot widen it. https defaults to 443 and http to 80.
      */
     public static function acceptsOrigin(string $origin): bool
     {
-        return self::originMatches($origin, self::rpId());
+        $configured = self::normalizeOrigin((string) SystemURLs::getURL(), false);
+
+        return $configured !== null && self::originsMatch($origin, $configured);
     }
 
-    public static function originMatches(string $origin, string $rpId): bool
+    /**
+     * Compare a browser origin with the configured site origin. A browser
+     * origin has no path. The configured address may include the install path.
+     */
+    public static function originMatches(string $origin, string $configuredOrigin): bool
     {
-        $parts = parse_url($origin);
-        if (!is_array($parts) || isset($parts['path']) || isset($parts['user']) || isset($parts['query'])) {
-            return false;
-        }
-        $host = strtolower((string) ($parts['host'] ?? ''));
-        $scheme = (string) ($parts['scheme'] ?? '');
+        $expected = self::normalizeOrigin($configuredOrigin, false);
 
-        return $rpId !== '' && $host === $rpId && ($scheme === 'https' || ($scheme === 'http' && $rpId === 'localhost'));
+        return $expected !== null && self::originsMatch($origin, $expected);
+    }
+
+    private static function originsMatch(string $origin, string $expected): bool
+    {
+        $actual = self::normalizeOrigin($origin, true);
+
+        return $actual !== null && hash_equals($expected, $actual);
+    }
+
+    /**
+     * scheme://host:port, with the default port filled in. Null when the
+     * value is not an http(s) origin this check can use.
+     */
+    private static function normalizeOrigin(string $url, bool $browserOrigin): ?string
+    {
+        $parts = parse_url($url);
+        if (!is_array($parts) || isset($parts['user']) || isset($parts['query']) || isset($parts['fragment'])) {
+            return null;
+        }
+        if ($browserOrigin && isset($parts['path']) && $parts['path'] !== '') {
+            return null;
+        }
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if ($host === '' || ($scheme !== 'https' && $scheme !== 'http')) {
+            return null;
+        }
+        $port = isset($parts['port']) ? (int) $parts['port'] : ($scheme === 'https' ? 443 : 80);
+        if ($port < 1 || $port > 65535) {
+            return null;
+        }
+
+        return $scheme . '://' . $host . ':' . $port;
     }
 
     private static function requestIsHttps(ServerRequestInterface $request): bool

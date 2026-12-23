@@ -12,6 +12,7 @@ use ChurchCRM\Emails\users\StaffPasskeyChangedEmail;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserPasskey;
 use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Portal\Auth\PasskeySignInOutcome;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -19,6 +20,7 @@ use ChurchCRM\Utils\LoggerUtils;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
 use Psr\Http\Message\ServerRequestInterface;
 use Throwable;
 
@@ -191,27 +193,44 @@ final class StaffPasskeyService
 
         $credentialId = (string) $created->credentialId;
         $credentialHash = hash('sha256', $credentialId);
-        if (UserPasskeyQuery::create()->filterByCredentialHash($credentialHash)->exists()) {
-            return gettext('This passkey is already on record.');
-        }
-
         $now = self::now();
         $label = RememberedDeviceService::labelFor($userAgent);
         $knownTransports = WebAuthnClient::knownTransports($transports);
-        (new UserPasskey())
-            ->setUserId($userId)
-            ->setCredentialId(PasskeyCodec::toBase64Url($credentialId))
-            ->setCredentialHash($credentialHash)
-            ->setPublicKey((string) $created->credentialPublicKey)
-            ->setSignCount((string) ($created->signatureCounter ?? 0))
-            ->setUserHandle(PasskeyCodec::toBase64Url($challenge['userHandle'] ?? ''))
-            ->setTransports($knownTransports === [] ? null : implode(',', $knownTransports))
-            ->setLabel($label)
-            ->setCreatedAt($now)
-            ->save();
 
-        $user->createTimeLineNote('passkey-added', $label);
-        $this->sendNotice($user, 'added', $label, $now);
+        $connection = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
+        try {
+            $locked = UserQuery::create()->filterByPersonId($userId)->lockForUpdate()->findOne($connection);
+            if (!$locked instanceof User || $locked->isLocked() || $locked->getSignInBlockedReason() !== null) {
+                $connection->rollBack();
+
+                return gettext('The passkey could not be added. Please try again.');
+            }
+            if (UserPasskeyQuery::create()->filterByCredentialHash($credentialHash)->exists($connection)) {
+                $connection->rollBack();
+
+                return gettext('This passkey is already on record.');
+            }
+            (new UserPasskey())
+                ->setUserId($userId)
+                ->setCredentialId(PasskeyCodec::toBase64Url($credentialId))
+                ->setCredentialHash($credentialHash)
+                ->setPublicKey((string) $created->credentialPublicKey)
+                ->setSignCount((string) ($created->signatureCounter ?? 0))
+                ->setUserHandle(PasskeyCodec::toBase64Url($challenge['userHandle'] ?? ''))
+                ->setTransports($knownTransports === [] ? null : implode(',', $knownTransports))
+                ->setLabel($label)
+                ->setCreatedAt($now)
+                ->save($connection);
+            $connection->commit();
+        } catch (Throwable $e) {
+            $connection->rollBack();
+            LoggerUtils::getAuthLogger()->info('A staff passkey could not be added', ['userId' => $userId, 'exception' => $e->getMessage()]);
+
+            return gettext('The passkey could not be added. Please try again.');
+        }
+
+        $this->recordChange($user, 'passkey-added', 'added', $label, $now);
         LoggerUtils::getAuthLogger()->info('Staff passkey added', ['userId' => $userId, 'label' => $label]);
 
         return null;
@@ -366,8 +385,13 @@ final class StaffPasskeyService
         $owner = UserQuery::create()->findPk($userId);
         if ($owner instanceof User) {
             $byAdmin = (int) $actor->getId() !== $userId;
-            $owner->createTimeLineNote($byAdmin ? 'passkey-removed-admin' : 'passkey-removed', $label);
-            $this->sendNotice($owner, $byAdmin ? 'removed-by-admin' : 'removed', $label, self::now());
+            $this->recordChange(
+                $owner,
+                $byAdmin ? 'passkey-removed-admin' : 'passkey-removed',
+                $byAdmin ? 'removed-by-admin' : 'removed',
+                $label,
+                self::now(),
+            );
         }
         LoggerUtils::getAuthLogger()->info('Staff passkey removed', [
             'userId' => $userId,
@@ -399,20 +423,38 @@ final class StaffPasskeyService
         LoggerUtils::getAuthLogger()->warning('Staff passkey sign-in throttled for this address');
     }
 
-    private function sendNotice(User $user, string $kind, ?string $label, DateTimeImmutable $at): void
+    /**
+     * The passkey row is already committed. A timeline failure must not hide
+     * that, and must not skip the email. A mail failure must not fail the caller.
+     */
+    private function recordChange(User $user, string $noteType, string $kind, ?string $label, DateTimeImmutable $at): void
     {
-        if (trim((string) $user->getEmail()) === '') {
-            return;
+        try {
+            $user->createTimeLineNote($noteType, $label);
+        } catch (Throwable $e) {
+            LoggerUtils::getAppLogger()->warning('Could not record the staff passkey change', [
+                'userId' => (int) $user->getId(),
+                'exception' => $e->getMessage(),
+            ]);
         }
 
         try {
-            (new StaffPasskeyChangedEmail($user, $kind, $label, $at))->send();
+            $this->sendNotice($user, $kind, $label, $at);
         } catch (Throwable $e) {
             LoggerUtils::getAppLogger()->error('Could not send the staff passkey notice', [
                 'userId' => (int) $user->getId(),
                 'exception' => $e->getMessage(),
             ]);
         }
+    }
+
+    private function sendNotice(User $user, string $kind, ?string $label, DateTimeImmutable $at): void
+    {
+        if (trim((string) $user->getEmail()) === '') {
+            return;
+        }
+
+        (new StaffPasskeyChangedEmail($user, $kind, $label, $at))->send();
     }
 
     private static function now(): DateTimeImmutable

@@ -165,6 +165,27 @@ describe("Staff passkeys", () => {
         });
         cy.makePrivateAdminAPICall("POST", `/admin/api/person/${PERSON}/sign-in/enable`, {}, [200, 409]);
         cy.makePrivateAdminAPICall("DELETE", `/admin/api/user/${PERSON}/`, null, [200, 404]);
+        cy.clearCookies();
+        cy.request({
+            method: "POST",
+            url: "/session/begin?manual=1",
+            form: true,
+            body: { User: "admin", Password: "changeme" },
+            followRedirect: false,
+        });
+        cy.request("/api/user/current/passkeys").then(({ body }) => {
+            body.passkeys.forEach((passkey) => {
+                cy.request("/account/2fa").then(({ body: page }) => {
+                    const csrf = String(page).match(/data-csrf-token="([^"]+)"/);
+                    cy.request({
+                        method: "DELETE",
+                        url: `/api/user/current/passkeys/${passkey.id}`,
+                        headers: { "X-CSRF-Token": csrf ? csrf[1] : "" },
+                        failOnStatusCode: false,
+                    });
+                });
+            });
+        });
     });
 
     it("hides the passkey button until staff passkeys are turned on", () => {
@@ -185,8 +206,7 @@ describe("Staff passkeys", () => {
         enrollPasskey();
         cy.request("/api/user/current/2fa-status").its("body.IsEnabled").should("eq", false);
         cy.clearCookies();
-        cy.visit("/admin/", { failOnStatusCode: false });
-        cy.location("pathname").should("include", "/session/begin");
+        cy.request({ url: "/admin/", followRedirect: false }).its("status").should("eq", 302);
         cy.visit("/session/begin?manual=1");
         cy.get("#staffPasskeySignInButton").should("be.visible").click();
         cy.location("pathname", { timeout: 20000 }).should("match", /\/admin\/?$/);
@@ -334,6 +354,54 @@ describe("Staff passkeys", () => {
         cy.visit("/session/begin?manual=1");
         cy.get("#staffPasskeySignInButton").should("be.visible").click();
         cy.contains("could not be used", { timeout: 15000 }).should("be.visible");
+    });
+
+    it("requires a recent sign-in before an administrator removes their own passkey", () => {
+        cy.then(() => clearVirtualCredentials(authenticatorId));
+        cy.clearCookies();
+        cy.request({
+            method: "POST",
+            url: "/session/begin?manual=1",
+            form: true,
+            body: { User: "admin", Password: "changeme" },
+            followRedirect: false,
+        });
+        cy.request("/api/user/current/passkeys").then(({ body }) => {
+            body.passkeys.forEach((passkey) => {
+                cy.request("/account/2fa").then(({ body: page }) => {
+                    const csrf = String(page).match(/data-csrf-token="([^"]+)"/);
+                    cy.request({
+                        method: "DELETE",
+                        url: `/api/user/current/passkeys/${passkey.id}`,
+                        headers: { "X-CSRF-Token": csrf ? csrf[1] : "" },
+                    });
+                });
+            });
+        });
+        cy.visit("/account/2fa");
+        cy.get("#staff-passkeys").should("have.attr", "data-passkey-bound", "1");
+        cy.get("#staff-passkey-add").click();
+        cy.get("[data-staff-passkey-row]", { timeout: 20000 }).should("have.length", 1);
+        cy.makePrivateAdminAPICall("GET", "/admin/api/user/1/passkeys", null, 200).then(({ body }) => {
+            expect(body.passkeys).to.have.length(1);
+            const id = body.passkeys[0].id;
+            cy.clearCookies();
+            cy.makePrivateAdminAPICall("DELETE", `/admin/api/user/1/passkeys/${id}`, null, 403).then(({ body: refused }) => {
+                expect(refused.message).to.eq("Enter your password to add or remove a passkey.");
+            });
+            cy.makePrivateAdminAPICall("GET", "/admin/api/user/1/passkeys", null, 200).its("body.passkeys").should("have.length", 1);
+        });
+        cy.clearCookies();
+        cy.request({
+            method: "POST",
+            url: "/session/begin?manual=1",
+            form: true,
+            body: { User: "admin", Password: "changeme" },
+            followRedirect: false,
+        });
+        cy.visit("/account/2fa");
+        cy.get("[data-passkey-remove]").click();
+        cy.get("[data-staff-passkey-row]").should("have.length", 0);
     });
 
     it("does not open the Member Portal with a staff passkey", () => {
