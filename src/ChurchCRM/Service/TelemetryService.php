@@ -1286,20 +1286,29 @@ class TelemetryService
         if ($cacheFile === null) {
             return null;
         }
-        if (is_file($cacheFile)) {
-            $cached = trim((string) @file_get_contents($cacheFile));
-            if (in_array($cached, $validBuckets, true)) {
-                return $cached;
+        // Atomically reserve this install+day+key slot before counting.
+        // If it already exists (including an empty file after a failed write),
+        // never re-query so failed heartbeat retries stay bounded to once per day.
+        $handle = @fopen($cacheFile, 'x');
+        if ($handle === false) {
+            if (!is_file($cacheFile)) {
+                return null;
             }
+            $contents = @file_get_contents($cacheFile, false, null, 0, 17);
+            $cached = is_string($contents) && strlen($contents) <= 16 ? trim($contents) : '';
+
+            return in_array($cached, $validBuckets, true) ? $cached : null;
         }
 
         try {
             $bucket = self::sizeBucketFromCount((int) $queryClass::create()->count(Propel::getConnection()));
-            @file_put_contents($cacheFile, $bucket, LOCK_EX);
+            @fwrite($handle, $bucket);
 
             return $bucket;
         } catch (\Throwable) {
             return null;
+        } finally {
+            fclose($handle);
         }
     }
 

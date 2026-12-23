@@ -114,6 +114,29 @@ Assert::same('2000-01-01', SystemConfig::getValue('sTelemetryHeartbeatDate'));
 TelemetryService::syncLifecycle(static fn (): bool => false);
 Assert::same(2, $countingConnection->sizeCountQueries);
 
+// An existing empty reservation file (e.g. after a failed write) suppresses recounting.
+$reservedDir = $resetCache();
+mkdir($reservedDir, 0700, true);
+$scope = 'church-guid|' . gmdate('Y-m-d') . '|';
+file_put_contents($reservedDir . '/size-' . sha1($scope . 'people_bucket'), '');
+file_put_contents($reservedDir . '/size-' . sha1($scope . 'families_bucket'), '');
+$countingConnection->sizeCountQueries = 0;
+$reservedProps = TelemetryService::heartbeatProperties($currentVersion);
+Assert::false(array_key_exists('people_bucket', $reservedProps));
+Assert::false(array_key_exists('families_bucket', $reservedProps));
+Assert::same(0, $countingConnection->sizeCountQueries);
+
+// An existing oversized cache file is rejected rather than accepted via prefix truncation.
+$oversizedDir = $resetCache();
+mkdir($oversizedDir, 0700, true);
+file_put_contents($oversizedDir . '/size-' . sha1($scope . 'people_bucket'), '51-200' . str_repeat(' ', 20));
+file_put_contents($oversizedDir . '/size-' . sha1($scope . 'families_bucket'), '1-50' . str_repeat(' ', 20));
+$countingConnection->sizeCountQueries = 0;
+$oversizedProps = TelemetryService::heartbeatProperties($currentVersion);
+Assert::false(array_key_exists('people_bucket', $oversizedProps));
+Assert::false(array_key_exists('families_bucket', $oversizedProps));
+Assert::same(0, $countingConnection->sizeCountQueries);
+
 // Unwritable cache path omits size buckets without running COUNT queries on retries.
 $blockingFile = $resetCache() . '-file';
 file_put_contents($blockingFile, 'not a directory');
