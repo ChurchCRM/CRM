@@ -1,17 +1,19 @@
 /// <reference types="cypress" />
 
-import { askForEmail, resetEmailSignIn, restoreSettings, signInEmail, useMemberSignIn } from "../../../support/member-sign-in";
+import { askForEmail, mailTo, resetEmailSignIn, restoreSettings, signInEmail, useMemberSignIn } from "../../../support/member-sign-in";
 import { absoluteUrl, basePath } from "../../../support/urls";
 
 /**
- * The grace for a remembered device's replaced token (#10463,
- * docs/member-sign-in-design.md §6.2, §14): two tabs or parallel requests that
- * resume an idle session with the same cookie both get a session.
+ * The grace for a remembered device's replaced token (#10463, #10878,
+ * docs/design/member-sign-in.md §6.2, §14): two tabs or parallel requests that
+ * resume an idle session with the same cookie both get a session, and a
+ * replaced token used after its grace signs the device out.
  * Seed person 57, Jon Olson: head of household, Member, born 1981.
  */
 
 const member = { personId: 57, firstName: "Jon", email: "jon.olson@example.com" };
 const DEVICE_COOKIE = "CRM-portal-device";
+const SIGNED_OUT_SUBJECT = "A device was signed out of your Member Portal";
 
 const signInRemembered = () => {
     resetEmailSignIn([member.personId]);
@@ -41,6 +43,11 @@ const expectSignedIn = (response) => {
     expect(response.status, "the portal opens").to.eq(200);
     expect(response.body).to.include(`Hello ${member.firstName}`);
 };
+
+const expectNewestDeviceRevoked = () =>
+    cy.rememberedDevices(member.personId).then((devices) => {
+        expect(devices.at(-1).pdv_RevokedAt, "the device is signed out").to.not.be.null;
+    });
 
 const expectSignedOut = (response) => {
     expect(response.status).to.eq(302);
@@ -95,12 +102,21 @@ describe("Member Portal device token grace", () => {
                         });
 
                         resumeWith(second).then(expectSignedIn);
-                        resumeWith(first).then(expectSignedOut);
+                        resumeWith(first).then(expectSignedIn);
 
-                        deviceSignInsSince(startId).should("deep.equal", ["device:", "device:previous_token", "device:"]);
+                        deviceSignInsSince(startId).should("deep.equal", [
+                            "device:",
+                            "device:previous_token",
+                            "device:",
+                            "device:previous_token",
+                        ]);
                         auditRows().then((rows) => {
                             const grace = rows.find((row) => row.id > startId && row.detail === "previous_token");
                             expect(grace.summary).to.eq("With the token the device replaced moments ago");
+                            expect(rows.filter((row) => row.id > startId).map((row) => row.event)).to.not.include("device_token_reused");
+                        });
+                        mailTo(member.email).then((messages) => {
+                            expect(messages.filter((message) => String(message.Subject).includes(SIGNED_OUT_SUBJECT))).to.have.length(0);
                         });
                     });
             });
@@ -132,7 +148,7 @@ describe("Member Portal device token grace", () => {
         });
     });
 
-    it("refuses the replaced token once its grace has passed, and keeps the device", () => {
+    it("refuses the replaced token once its grace has passed, and revokes the device", () => {
         signInRemembered().then((first) => {
             resumeWith(first).then(expectSignedIn);
             cy.getCookie(DEVICE_COOKIE)
@@ -141,7 +157,8 @@ describe("Member Portal device token grace", () => {
                     cy.endDeviceTokenGrace(member.personId);
                     resumeWith(first).then(expectSignedOut);
                     cy.getCookie(DEVICE_COOKIE).should("be.null");
-                    resumeWith(second).then(expectSignedIn);
+                    resumeWith(second).then(expectSignedOut);
+                    expectNewestDeviceRevoked();
                 });
         });
     });
