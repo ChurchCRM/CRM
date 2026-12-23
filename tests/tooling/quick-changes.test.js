@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { test } = require('node:test');
 const { classify, skipGroups, cypressLane } = require('../../scripts/ci/quick-changes');
 
@@ -119,4 +121,43 @@ test('runs alternate between the two Cypress lanes', () => {
     assert.equal(cypressLane(undefined), 0);
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     assert.match(workflow, /lane: \$\{\{ steps\.classify\.outputs\.lane }}/);
+});
+
+test('master runs hourly on a schedule, not per push', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    const push = workflow.slice(workflow.indexOf('  push:'), workflow.indexOf('    paths:'));
+    assert.doesNotMatch(push, /- master/);
+    assert.match(push, /- develop/);
+    assert.match(push, /- 'release\/\*\*'/);
+    const schedule = workflow.slice(workflow.indexOf('  schedule:'), workflow.indexOf('  workflow_dispatch:'));
+    assert.match(schedule, /- cron: '\d+ \* \* \* \*'/);
+    const changes = workflow.split('\n  changes:\n')[1].split(/\n  \S/)[0];
+    assert.match(changes, /if: \$\{\{ github\.event_name == 'schedule' \}\}/);
+    assert.match(changes, /WORKFLOW: build-test-package\.yml/);
+    assert.match(changes, /node scripts\/ci\/full-suite-needed\.js/);
+    assert.match(changes, /SCHEDULE_RUN: \$\{\{ steps\.gate\.outputs\.run \}\}/);
+});
+
+test('a scheduled run is full, or none when master already passed', () => {
+    const script = path.join(__dirname, '../../scripts/ci/quick-changes.js');
+    const run = (env) => {
+        const out = path.join(os.tmpdir(), `quick-changes-${process.pid}-${Math.random()}`);
+        execFileSync('node', [script], { env: { ...process.env, EVENT: 'schedule', GITHUB_OUTPUT: out, ...env } });
+        const text = fs.readFileSync(out, 'utf8');
+        fs.rmSync(out);
+        return text;
+    };
+    assert.match(run({ SCHEDULE_RUN: 'true' }), /class=full/);
+    const skipped = run({ SCHEDULE_RUN: 'false', SCHEDULE_REASON: 'abc already passed' });
+    assert.match(skipped, /class=none/);
+    assert.match(skipped, /skip_groups=build/);
+});
+
+test('every master-only condition still holds for scheduled runs', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    // The ref is refs/heads/master for a scheduled run, so ref-keyed conditions apply to it unchanged.
+    assert.match(workflow, /github\.ref == 'refs\/heads\/master' && 'quick-cypress-master'/);
+    assert.match(workflow, /if: \$\{\{ github\.ref == 'refs\/heads\/master' && needs\.cypress\.result == 'success'/);
+    // push-gated build and integration jobs run for a schedule through the class (full) instead.
+    assert.equal(workflow.match(/github\.event_name == 'push' \|\| needs\.changes\.outputs\.(class != 'none'|run_integration == 'true')/g).length, 3);
 });

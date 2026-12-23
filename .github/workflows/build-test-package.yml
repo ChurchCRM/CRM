@@ -3,8 +3,8 @@ name: 'CI: build, test and package (quick)'
 concurrency:
   # One group per pull request: a new head cancels the run on the old head,
   # including a draft run when the PR is marked ready. Master keeps its
-  # running build and only the newest pending one, so a merge burst costs at
-  # most two runs. Other branch pushes behave like pull requests; dispatches
+  # running build and only the newest pending one. Master runs hourly on a
+  # schedule instead of per merge. Other branch pushes behave like pull requests; dispatches
   # never wait.
   group: quick-ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'workflow_dispatch' && format('dispatch-{0}', github.run_id) || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
@@ -28,7 +28,6 @@ on:
       - 'hotfix/**'
   push:
     branches:
-      - master
       - develop
       - 'hotfix/**'
       - 'release/**'
@@ -67,6 +66,11 @@ on:
       - '.github/workflows/build-test-full.yml'
       - '.github/workflows/test-root-suite.yml'
       - '.github/workflows/quick-cypress.yml'
+  schedule:
+    # Master is tested hourly, not per merge: a merge burst would otherwise
+    # flood the shared runners. The changes job ends the run green when master
+    # already passed.
+    - cron: '7 * * * *'
   workflow_dispatch:
     # A manual dispatch always runs the full suite.
 
@@ -87,6 +91,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      actions: read
     outputs:
       class: ${{ steps.classify.outputs.class }}
       run_cypress: ${{ steps.classify.outputs.run_cypress }}
@@ -98,9 +103,23 @@ jobs:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
 
+    - name: Skip a scheduled run when master already passed
+      id: gate
+      if: ${{ github.event_name == 'schedule' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        EVENT: ${{ github.event_name }}
+        SHA: ${{ github.sha }}
+        BRANCH: ${{ github.ref_name }}
+        REPO: ${{ github.repository }}
+        WORKFLOW: build-test-package.yml
+      run: node scripts/ci/full-suite-needed.js
+
     - name: Classify the change
       id: classify
       env:
+        SCHEDULE_RUN: ${{ steps.gate.outputs.run }}
+        SCHEDULE_REASON: ${{ steps.gate.outputs.reason }}
         GH_TOKEN: ${{ github.token }}
         EVENT: ${{ github.event_name }}
         REPO: ${{ github.repository }}
@@ -110,13 +129,8 @@ jobs:
       run: node scripts/ci/quick-changes.js
 
   build:
-    # Once a run starts, a push always builds: releases take the zip from the
-    # build run on the release commit, and translations ship in it. A push that
-    # changes only paths-filtered files (translations, for example) starts no
-    # run at all; that is safe, because release-publish.yml dispatches this
-    # workflow itself when the release commit has no run. A pull request or
-    # dispatch skips the build only when the class is none (docs, agent files,
-    # hooks, translations).
+    # Pushes always build. Scheduled runs build when the release candidate
+    # needs testing; a manual dispatch always builds the selected commit.
     needs: changes
     if: ${{ github.event_name == 'push' || needs.changes.outputs.class != 'none' }}
     timeout-minutes: 40
