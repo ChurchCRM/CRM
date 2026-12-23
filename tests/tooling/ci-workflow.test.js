@@ -144,3 +144,8 @@ test('no job that its if: can skip names itself from the matrix', () => {
         assert.deepEqual(matrixNamedSkippableJobs(parse(file)), [], file);
     }
 });
+
+test('the PR Semgrep job and the security scan run the same Semgrep command', () => {
+    const scan = (file) => fs.readFileSync(path.join(__dirname, '../../.github/workflows', file), 'utf8').match(/semgrep scan \\\n[\s\S]*?--error/)[0];
+    assert.equal(scan('build-test-package.yml'), scan('security-analysis.yml'));
+});
