@@ -163,14 +163,12 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
         for ($value = $currentYear; $value >= $firstYear; --$value) {
             $yearValues[$value] = true;
         }
-        foreach (PledgeQuery::create()->filterByFamId((int) $family->getId())->filterByPledgeOrPayment('Payment')->find() as $gift) {
-            $giftYear = GivingStatementService::yearForDate($gift->getDate('Y-m-d'));
-            $givingYears[$giftYear] = true;
-            // A gift can be dated before the family record was created.
-            $yearValues[$giftYear] = true;
-        }
     }
-    foreach ($history?->giftYears() ?? [] as $value) {
+    $familyGiftYears = $householdStatement
+        ? GivingStatementService::giftYears(PledgeQuery::create()->filterByFamId((int) $family->getId())->filterByPledgeOrPayment('Payment'))
+        : [];
+    // A gift can be dated before the family record was created, so its year joins the choices.
+    foreach (array_merge($familyGiftYears, $history?->giftYears() ?? []) as $value) {
         $yearValues[$value] = true;
         $givingYears[$value] = true;
     }
