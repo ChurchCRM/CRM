@@ -199,16 +199,17 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
         }
 
+        [$dateStart, $dateEnd] = GivingStatementService::period($criteria);
         if ($csv) {
             [$headers, $rows] = GivingStatementService::csv($groups, $anonymous);
-            CsvExporter::create($headers, $rows, 'GivingStatement', 'UTF-8', true);
+            $basename = GivingStatementService::isYearToDate($dateStart, $dateEnd, $criteria['asOf']) ? 'GivingStatement-YearToDate' : 'GivingStatement';
+            CsvExporter::create($headers, $rows, $basename, 'UTF-8', true);
 
             return $response;
         }
 
-        [$dateStart, $dateEnd] = GivingStatementService::period($criteria);
         $families = GivingStatementService::families($groups, SystemConfig::getBooleanValue('bUseDonationEnvelopes'));
-        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance']));
+        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance'], $criteria['asOf']));
 
         $label = GivingStatementService::fileLabel((int) substr($dateEnd, 0, 4), count($families) === 1 ? $families[0]['salutation'] : '');
         return PdfResponse::create($response, $pdf, $label);
@@ -270,10 +271,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
 
         $families = GivingStatementService::families($groups);
-        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $criteria['dateStart'], $criteria['dateEnd']));
+        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $criteria['dateStart'], $criteria['dateEnd'], false, $criteria['asOf']));
 
         $filename = PdfFilename::create(GivingStatementService::fileLabel($year, (string) $family->getName()));
-        $mail = new GivingStatementEmail($emails, $family, $year, $pdf, $filename);
+        $mail = new GivingStatementEmail($emails, $family, $year, $pdf, $filename, $criteria['asOf']);
 
         if ($mail->send()) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailSent=' . $year);

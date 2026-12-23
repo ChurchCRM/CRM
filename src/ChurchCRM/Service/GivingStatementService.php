@@ -86,7 +86,9 @@ class GivingStatementService
     /**
      * Turn untrusted query values into the criteria every other method takes.
      *
-     * @return array{dateStart: string, dateEnd: string, depositId: int, byDepositDate: bool, minimumCents: int, fundIds: int[], familyIds: int[], classificationIds: int[], remittance: bool}
+     * `asOf` is the church's today, read once so the selection, the document and the email of a run agree.
+     *
+     * @return array{dateStart: string, dateEnd: string, asOf: string, depositId: int, byDepositDate: bool, minimumCents: int, fundIds: int[], familyIds: int[], classificationIds: int[], remittance: bool}
      */
     public static function criteriaFromQuery(array $query): array
     {
@@ -100,7 +102,8 @@ class GivingStatementService
 
         $dateStart = DateTimeUtils::parseIsoDate(DateTimeUtils::normalizeDate(self::scalar($query['DateStart'] ?? '')), self::FIRST_YEAR);
         $dateEnd = DateTimeUtils::parseIsoDate(DateTimeUtils::normalizeDate(self::scalar($query['DateEnd'] ?? '')), self::FIRST_YEAR);
-        if ($year >= self::FIRST_YEAR && $year <= $currentEndYear) {
+        // A future year keeps its own dates, so its run is empty rather than another year's.
+        if ($year >= self::FIRST_YEAR && $year <= 9999) {
             $fy = self::periodForYear($year);
             $dateStart = $fy['startDate'];
             $dateEnd = $fy['endDate'];
@@ -119,6 +122,7 @@ class GivingStatementService
         return [
             'dateStart' => $dateStart,
             'dateEnd' => $dateEnd,
+            'asOf' => DateTimeUtils::getTodayDate(),
             'depositId' => max(0, InputUtils::filterInt(self::scalar($query['deposit'] ?? ''))),
             'byDepositDate' => self::scalar($query['datetype'] ?? 'Payment') === 'Deposit',
             'minimumCents' => max(0, (int) round(InputUtils::filterFloat(self::scalar($query['minimum'] ?? '')) * 100)),
@@ -189,6 +193,33 @@ class GivingStatementService
         return self::usesCalendarYear()
             ? (int) date('Y')
             : FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId());
+    }
+
+    /**
+     * Whether a statement for the period is a year-to-date summary: the period has begun and
+     * runs past today. Such a statement counts gifts through today and is titled as of today.
+     */
+    public static function isYearToDate(string $dateStart, string $dateEnd, ?string $asOf = null): bool
+    {
+        $today = $asOf ?? DateTimeUtils::getTodayDate();
+
+        return $dateStart <= $today && $dateEnd > $today;
+    }
+
+    /** The last day a run counts: its end date, or the run's today when the period runs past it. */
+    private static function effectiveEnd(array $criteria): string
+    {
+        return min($criteria['dateEnd'], $criteria['asOf']);
+    }
+
+    /** The year's name in a year list: "2026", or "2026 (year to date)" while it is in progress. */
+    public static function yearLabel(int $year, ?string $asOf = null): string
+    {
+        $period = self::periodForYear($year);
+
+        return self::isYearToDate($period['startDate'], $period['endDate'], $asOf)
+            ? sprintf(gettext('%s (year to date)'), $period['label'])
+            : $period['label'];
     }
 
     /**
@@ -280,7 +311,7 @@ class GivingStatementService
         $personId = (int) ($criteria['personId'] ?? 0);
         $query = PledgeQuery::create()->filterForTaxReport(
             $byDeposit ? '' : $criteria['dateStart'],
-            $byDeposit ? '' : $criteria['dateEnd'],
+            $byDeposit ? '' : self::effectiveEnd($criteria),
             $criteria['fundIds'],
             $personId > 0 ? [] : $criteria['familyIds'],
             $criteria['classificationIds'],
@@ -288,6 +319,10 @@ class GivingStatementService
         );
         if ($byDeposit) {
             $query->filterByDepId($criteria['depositId']);
+        } elseif ($criteria['byDepositDate'] && $criteria['dateStart'] <= $criteria['asOf'] && $criteria['dateEnd'] >= $criteria['asOf']) {
+            // A run that reaches today stops at today's gifts too: the deposit date alone would let a
+            // later-dated gift on today's deposit in. A completed period keeps its deposit-date selection.
+            $query->filterByDate($criteria['asOf'], Criteria::LESS_EQUAL);
         }
         if ($personId > 0) {
             $query->condition('givenBy', PledgeTableMap::COL_PLG_PERID . ' = ?', $personId);
@@ -364,7 +399,7 @@ class GivingStatementService
             $outside[] = 'beforeStart';
         }
         if (!empty($criteria['dateEnd'])) {
-            $query->condition('afterEnd', DepositTableMap::COL_DEP_DATE . ' > ?', $criteria['dateEnd']);
+            $query->condition('afterEnd', DepositTableMap::COL_DEP_DATE . ' > ?', self::effectiveEnd($criteria));
             $outside[] = 'afterEnd';
         }
         $payments = iterator_to_array($query->where($outside, Criteria::LOGICAL_OR)->find());
@@ -700,16 +735,28 @@ class GivingStatementService
      *
      * @param array<int, array<string, mixed>> $families as returned by {@see self::families()}
      */
-    public static function document(array $families, string $dateStart, string $dateEnd, bool $remittance = false): array
+    public static function document(array $families, string $dateStart, string $dateEnd, bool $remittance = false, ?string $asOf = null): array
     {
         $graphic = MpdfRenderer::graphicLetterhead();
+        $asOf ??= DateTimeUtils::getTodayDate();
+        $yearToDate = self::isYearToDate($dateStart, $dateEnd, $asOf);
+        if ($yearToDate) {
+            $dateEnd = $asOf;
+        }
         $start = DateTimeUtils::formatDate($dateStart);
         $end = DateTimeUtils::formatDate($dateEnd);
+        $title = match (true) {
+            $yearToDate && self::isCanadianChurch() => sprintf(gettext('Year-to-date giving statement as of %s — not an official donation receipt'), $end),
+            $yearToDate => sprintf(gettext('Year-to-date giving statement as of %s'), $end),
+            self::isCanadianChurch() => gettext('Giving statement — not an official donation receipt'),
+            default => gettext('Giving Statement'),
+        };
 
         return [
             'letterhead' => $graphic !== null ? 'graphic' : 'address',
             'letterhead_image' => $graphic,
-            'title' => self::isCanadianChurch() ? gettext('Giving statement — not an official donation receipt') : gettext('Giving Statement'),
+            'title' => $title,
+            'as_of' => $yearToDate ? $end : null,
             'date_range' => $dateStart === $dateEnd ? $start : sprintf(gettext('%s through %s'), $start, $end),
             'opening' => trim(SystemConfig::getStatementWording('sGivingStatementOpening') . ' ' . ($dateStart === $dateEnd ? $start : sprintf(gettext('%s through %s'), $start, $end)) . '.'),
             'closing' => SystemConfig::getStatementWording('sGivingStatementClosing'),

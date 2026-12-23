@@ -197,7 +197,7 @@ describe("Admin finance CSV import", () => {
         count("skipped", 3);
         count("imported", 0);
         cy.get("#finance-duplicates tbody tr").should("have.length", 2);
-        cy.get("#finance-duplicates tbody tr").eq(0).find("td").first().should("contain.text", "Hart").find(".text-secondary").should("have.text", "Family match value: 09600");
+        cy.get("#finance-duplicates tbody tr").eq(0).find("td").first().should("contain.text", "Hart").find(".text-secondary").should("have.text", "Family in File: 09600");
         cy.get('#finance-duplicates input[name="include[2]"]').check();
         cy.get('button[value="commit"]').should("be.disabled");
         submit("preview");

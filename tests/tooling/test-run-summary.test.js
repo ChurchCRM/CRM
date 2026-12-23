@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const { check, render, retrySync, parseJUnitFailures, readCypressFailures, readFlakyTests } = require('../../scripts/ci/test-run-summary');
 
-const groups = ['build', 'php-integration-mysql', 'cypress'];
+const groups = ['build', 'php-integration-mysql', 'php-integration-mariadb-11-8', 'cypress'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
 test('all required test groups must pass', () => {
@@ -61,9 +61,10 @@ test('change-filtered groups pass when skipped and listed, fail otherwise', () =
     const needs = successful();
     needs['cypress'] = { result: 'skipped' };
     needs['php-integration-mysql'] = { result: 'skipped' };
-    const gated = ['php-integration-mysql', 'cypress'];
+    needs['php-integration-mariadb-11-8'] = { result: 'skipped' };
+    const gated = ['php-integration-mysql', 'php-integration-mariadb-11-8', 'cypress'];
     assert.equal(check(needs, gated).ok, true);
-    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration-mysql, cypress/);
+    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration-mysql, php-integration-mariadb-11-8, cypress/);
     assert.equal(check(needs).ok, false);
     assert.equal(check(needs, ['cypress']).ok, false);
     needs['cypress'] = { result: 'failure' };
@@ -93,7 +94,7 @@ test('draft PRs run every quick job except the Cypress groups', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     const jobIf = id => job(id).split('\n').find(line => line.trim().startsWith('if:')) ?? '';
-    for (const id of ['changes', 'build', 'php-integration-mysql', 'semgrep', 'test-summary']) {
+    for (const id of ['changes', 'build', 'php-integration-mysql', 'php-integration-mariadb-11-8', 'semgrep', 'test-summary']) {
         assert.doesNotMatch(jobIf(id), /pull_request\.draft/, id);
     }
     for (const id of ['cypress']) {
@@ -261,6 +262,10 @@ test('the full suite caps its concurrent jobs and keeps every shard', () => {
         assert.match(job(id), /!cancelled\(\) && needs\.build\.result == 'success'/);
     }
     const summary = workflow.split('\n  full-summary:\n')[1];
+    for (const integrationJob of ['php-integration-mariadb', 'php-integration-mariadb-11-8']) {
+        assert.ok(summary.split('    if:')[0].includes(`- ${integrationJob}`), `${integrationJob} in test-summary needs`);
+        assert.ok(summary.includes(`needs.${integrationJob}.result`), `${integrationJob} in test-summary failure condition`);
+    }
     for (const tierJob of ['tier-journey-mysql', 'tier-journey-mariadb']) {
         assert.ok(summary.split('    if:')[0].includes(`- ${tierJob}`), `${tierJob} in test-summary needs`);
         assert.ok(summary.includes(`needs.${tierJob}.result`), `${tierJob} in test-summary failure condition`);
