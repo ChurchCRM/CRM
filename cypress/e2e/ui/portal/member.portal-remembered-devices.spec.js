@@ -194,7 +194,7 @@ describe("Member Portal remembered devices", () => {
             resetEmailSignIn([member.personId]);
             signInWithCode({ remember: true });
             lastAuditId().then((startId) => {
-                cy.clearCookie("PHPSESSID");
+                closeBrowser();
 
                 expectSignedIn();
                 auditSince(startId).then((rows) => {
@@ -202,7 +202,7 @@ describe("Member Portal remembered devices", () => {
                 });
 
                 useCookies(withoutBox);
-                cy.clearCookie("PHPSESSID");
+                closeBrowser();
                 expectSignedOut();
             });
         });
