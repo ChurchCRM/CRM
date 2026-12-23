@@ -269,10 +269,49 @@ final class DirectoryListingService
         ], ', ');
     }
 
-    /** Whether two phone numbers have the same digits, however they are written. */
+    /** Whether two phone values are the same: the same digits however they are written, in any script, or the same words when there are no digits. A blank value never matches. */
     public static function samePhone(string $one, string $other): bool
     {
-        return preg_replace('/\D/', '', $one) === preg_replace('/\D/', '', $other);
+        $digits = self::digits($one);
+        if ($digits !== '') {
+            return $digits === self::digits($other);
+        }
+        $words = self::comparable($one);
+
+        return $words !== '' && $words === self::comparable($other);
+    }
+
+    /** A phone value's digits, each as its ASCII digit whatever script it is written in (Arabic-Indic, full-width and so on). */
+    private static function digits(string $value): string
+    {
+        $value = self::normalized($value);
+        if (preg_match_all('/\p{Nd}/u', $value, $matches) === false) {
+            return (string) preg_replace('/\D/', '', $value);
+        }
+        $digit = static function (string $char): string {
+            $number = class_exists(\IntlChar::class) ? \IntlChar::charDigitValue($char) : null;
+
+            return is_int($number) && $number >= 0 ? (string) $number : $char;
+        };
+
+        return implode('', array_map($digit, $matches[0]));
+    }
+
+    /** Text as two copies of one value compare: the same characters however composed, any run of spacing (non-breaking included) as one space, letter case ignored. */
+    private static function comparable(string $value): string
+    {
+        // Full case folding: "Straße" and "STRASSE", or a final sigma and a capital one, are one spelling.
+        $folded = self::normalized(mb_convert_case(self::normalized($value), MB_CASE_FOLD));
+
+        return trim((string) preg_replace('/[\s\p{Z}]+/u', ' ', $folded));
+    }
+
+    /** The value in Unicode compatibility composition (NFKC): an accent typed as its own mark and the accented letter become one, full-width forms become plain. */
+    private static function normalized(string $value): string
+    {
+        $normalized = class_exists(\Normalizer::class) ? \Normalizer::normalize($value, \Normalizer::FORM_KC) : false;
+
+        return is_string($normalized) ? $normalized : $value;
     }
 
     /**
@@ -442,9 +481,9 @@ final class DirectoryListingService
     /** @param array<string, mixed> $row */
     private static function addressKey(array $row): string
     {
-        $parts = array_map(static fn (string $column): string => trim((string) ($row[$column] ?? '')), self::ADDRESS_COLUMNS);
+        $parts = array_map(static fn (string $column): string => (string) ($row[$column] ?? ''), self::ADDRESS_COLUMNS);
 
-        return mb_strtolower((string) preg_replace('/\s+/u', ' ', trim(implode(' ', $parts))));
+        return self::comparable(implode(' ', $parts));
     }
 
     /** A person whose row names a family that no longer exists: whatever they hold may be its hidden values. */

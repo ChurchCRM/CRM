@@ -154,6 +154,7 @@ test('quick CI runs MySQL integration on every push and folds the timing refresh
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const job = (id) => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     assert.match(job('php-integration-mysql'), /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.run_integration == 'true' \}\}/);
+    assert.match(job('php-integration-mariadb-11-8'), /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.run_integration == 'true' \}\}/);
     // The refresh is steps of test-summary now, never a standalone job, and
     // the gate's needs list must not grow it back.
     assert.doesNotMatch(workflow, /\n  split-timings:\n/);

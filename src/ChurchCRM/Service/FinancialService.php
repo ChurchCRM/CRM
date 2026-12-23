@@ -942,13 +942,14 @@ class FinancialService
         $payments = PledgeQuery::create()
             ->filterByFamId($familyId)
             ->filterByPledgeOrPayment('Payment')
-            ->filterByDate(null, Criteria::ISNOTNULL)
+            ->filterByDate(DateTimeUtils::getTodayDate(), Criteria::LESS_EQUAL)
             ->find();
 
         $years = [];
+        $currentYear = GivingStatementService::currentYear();
         foreach ($payments as $payment) {
             $endYear = GivingStatementService::yearForDate($payment->getDate('Y-m-d'));
-            if ($endYear > 1990) {
+            if ($endYear > 1990 && $endYear <= $currentYear) {
                 $years[$endYear] = true;
             }
         }
