@@ -77,6 +77,10 @@
             "kind": "fixture",
             "reason": "A gift with no fund, from older releases, written directly because the payment routes require a fund."
         },
+        "cypress/support/event-reference-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Creates stored event contacts without a contact writer, and an assigned kiosk for volunteer deletion tests."
+        },
         "cypress/support/places-fixtures.js": {
             "kind": "fixture",
             "reason": "Sets up stored event-to-place references and an events-only account for the Places API spec."
@@ -99,7 +103,7 @@
         },
         "cypress/support/remembered-device.js": {
             "kind": "fixture",
-            "reason": "Member sign-in (#10463): ends the one-minute grace of a remembered device's replaced token, so specs need not wait it out; the server still decides what an ended grace means."
+            "reason": "Member sign-in (#10463, #10878): ends the one-minute grace of a remembered device's replaced tokens, so specs need not wait it out, and reads the device rows and the replaced-token hashes, which no route shows."
         },
         "cypress/support/sign-in-audit-retention.js": {
             "kind": "fixture",
@@ -145,7 +149,7 @@
         "cypress/e2e/api/private/standard/private.volunteer.assignment.spec.js": 67,
         "cypress/e2e/api/private/standard/private.volunteer.authorization.spec.js": 45,
         "cypress/e2e/api/private/standard/private.volunteer.calendar-grants.spec.js": 43,
-        "cypress/e2e/api/private/standard/private.volunteer.class-events.spec.js": 84,
+        "cypress/e2e/api/private/standard/private.volunteer.class-events.spec.js": 82,
         "cypress/e2e/api/private/standard/private.volunteer.dashboard.spec.js": 54,
         "cypress/e2e/api/private/standard/private.volunteer.default-team.spec.js": 22,
         "cypress/e2e/api/private/standard/private.volunteer.e2e-coffee-bar.spec.js": 52,

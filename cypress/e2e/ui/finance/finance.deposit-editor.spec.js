@@ -53,10 +53,10 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
     it("retains payment defaults only for the deposit where the payment was saved", () => {
         createDeposit("Payment defaults first deposit").then((firstId) => {
             createDeposit("Payment defaults second deposit").then((secondId) => {
-                cy.visit(`/finance/pledge/new?type=Payment&depositId=${secondId}`);
+                cy.visit(`/finance/payment/new?depositId=${secondId}`);
                 cy.get("#Date").invoke("val").then((defaultDate) => {
                     cy.get("#Method").should("have.value", "CHECK");
-                    cy.visit(`/finance/pledge/new?type=Payment&depositId=${firstId}`);
+                    cy.visit(`/finance/payment/new?depositId=${firstId}`);
                     cy.get("#FamilyName-ts-control").should("exist");
                     cy.intercept("GET", "**/api/fiscalyear?date=2025-10-25").as("paymentFiscalYear");
                     cy.intercept("POST", "**/api/payments/pledges").as("savePayment");
@@ -75,12 +75,12 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
                     });
                     cy.get("#Method").should("have.value", "CASH");
 
-                    cy.visit(`/finance/pledge/new?type=Payment&depositId=${secondId}`);
+                    cy.visit(`/finance/payment/new?depositId=${secondId}`);
                     cy.get("#Date").should("have.value", defaultDate);
                     cy.get("#Method").should("have.value", "CHECK");
                     cy.get("#checkNumberGroup").should("be.visible");
 
-                    cy.visit(`/finance/pledge/new?type=Payment&depositId=${firstId}`);
+                    cy.visit(`/finance/payment/new?depositId=${firstId}`);
                     cy.get("#Date").should("have.value", "2025-10-25");
                     cy.get("@paymentFiscalYearId").then((fyId) => {
                         cy.get("#FYID").should("have.value", String(fyId));
@@ -266,7 +266,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
             cy.visit(`/finance/deposit/${id}`);
             cy.wait("@loadPayments");
             cy.contains("a.btn", "Add Payment").click();
-            cy.url().should("contain", "/finance/pledge/new");
+            cy.url().should("contain", "/finance/payment/new");
             cy.get("#FamilyName-ts-control").should("exist");
             cy.get(".fund-select").first().select(1);
             cy.get(".fund-amount").first().type("75");

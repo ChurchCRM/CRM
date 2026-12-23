@@ -16,6 +16,20 @@ test('allows edits to the next release script and to files outside the upgrade f
     assert.deepEqual(check(['src/mysql/upgrade/7.9.0-drop-fam-email.sql', 'src/mysql/install/Install.sql']), []);
 });
 
+test('allows the unreleased event foreign key script to move into 7.9.3', () => {
+    const oldScript = '/mysql/upgrade/7.9.2-event-foreign-keys.php';
+    const newScript = '/mysql/upgrade/7.9.3-event-foreign-keys.php';
+    const changes = {
+        changedFiles: [`src${oldScript}`],
+        addedFiles: [`src${newScript}`],
+        baseJson: { 'pre-7.9.2': { scripts: [oldScript] }, current: { dbVersion: '7.9.3', scripts: [] } },
+        headJson: { 'pre-7.9.2': { scripts: [] }, current: { dbVersion: '7.9.3', scripts: [newScript] } },
+    };
+    assert.deepEqual(checkUpgradeScriptVersions(changes), []);
+    assert.equal(checkUpgradeScriptVersions({ ...changes, addedFiles: [] }).length, 1);
+    assert.equal(checkUpgradeScriptVersions({ ...changes, changedFiles: [...changes.changedFiles, 'src/mysql/upgrade/7.9.2-bank-transfer.sql'] }).length, 1);
+});
+
 test('allows the restored pre-6.0.0 chain but not a new script named for a shipped 7.x release', () => {
     const base = { current: json.current };
     const head = { 'pre-3.4.0': { versions: ['3.3.2'], scripts: ['/mysql/upgrade/3.4.0.sql'], dbVersion: '3.4.0' }, current: json.current };

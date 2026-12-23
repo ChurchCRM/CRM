@@ -5,8 +5,7 @@ name: "Marketing: capture screenshots & videos"
 # (npm run marketing:check), uploads the result as a run artifact and, on a
 # release tag, publishes it to https://cdn.churchcrm.io. Capture and publish
 # are one run on a release tag. Nothing is committed to this repo. The
-# release workflow starts this on the release tag after the draft exists and
-# never waits for it.
+# published release event supplies the release tag and commit.
 #
 # Stages (each its own job, so the Actions UI shows exactly which locale or
 # stage is running or failed):
@@ -32,6 +31,8 @@ name: "Marketing: capture screenshots & videos"
 # English-only check, which never publishes, is marketing-capture-check.yml.
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:

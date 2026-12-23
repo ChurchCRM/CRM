@@ -138,7 +138,7 @@ jobs:
     # A service container is pulled before any step, and that pull sends the
     # hosted runner's Docker Hub login. Start the database here instead.
     - name: Start MariaDB
-      run: node scripts/ci/start-service-database.js --image mariadb:10.11
+      run: node scripts/ci/start-service-database.js --image mariadb:10.11 # supported floor
 
     - uses: ./.github/actions/checkout-node-npm
 
