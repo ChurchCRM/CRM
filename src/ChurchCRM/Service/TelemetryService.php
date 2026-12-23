@@ -325,7 +325,8 @@ class TelemetryService
         }
 
         $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
-        if ($coveredVersion === '') {
+        $recordedFrom = $dbFromVersion !== '' && $dbFromVersion !== $currentVersion ? $dbFromVersion : '';
+        if ($coveredVersion === '' && $recordedFrom === '') {
             $unconfiguredId = self::unconfiguredInstallId();
             if ($unconfiguredId !== null && $unconfiguredId !== $systemId) {
                 $properties['unconfigured_id'] = $unconfiguredId;
@@ -334,9 +335,7 @@ class TelemetryService
             return ['event' => 'install_observed', 'properties' => $properties];
         }
 
-        $fromVersion = ($dbFromVersion !== '' && $dbFromVersion !== $currentVersion)
-            ? $dbFromVersion
-            : $coveredVersion;
+        $fromVersion = $recordedFrom !== '' ? $recordedFrom : $coveredVersion;
 
         return [
             'event' => 'upgrade_completed',

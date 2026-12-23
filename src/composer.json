@@ -87,6 +87,7 @@
     "allow-plugins": {
       "php-http/discovery": true
     },
+    "optimize-autoloader": true,
     "platform": {
       "php": "8.4"
     },

@@ -150,14 +150,23 @@ test('shardReport lists shards slowest first with plain-character names', () => 
     assert.equal(shardReport([job('build', 6), { name: 'shard 9', started_at: '2026-12-22T05:00:00Z', completed_at: null }]), '');
 });
 
-test('quick CI runs MySQL integration on every push and keeps the timing refresh optional', () => {
+test('quick CI runs MySQL integration on every push and folds the timing refresh into test-summary', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const job = (id) => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     assert.match(job('php-integration-mysql'), /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.run_integration == 'true' \}\}/);
-    const refresh = job('split-timings');
-    assert.match(refresh, /needs: cypress/);
-    assert.match(refresh, /if: \$\{\{ github\.ref == 'refs\/heads\/master' && needs\.cypress\.result == 'success' \}\}/);
-    assert.match(refresh, /continue-on-error: true/);
-    assert.match(refresh, /update-run "\$RUN_ID"/);
-    assert.doesNotMatch(job('test-summary').split('\n')[0], /split-timings/);
+    // The refresh is steps of test-summary now, never a standalone job, and
+    // the gate's needs list must not grow it back.
+    assert.doesNotMatch(workflow, /\n  split-timings:\n/);
+    const summary = job('test-summary');
+    assert.doesNotMatch(summary.split('\n')[0], /split-timings/);
+    const fold = summary.slice(summary.indexOf('- name: Restore shard timings'), summary.indexOf('- name: Check required test groups'));
+    // Every fold step runs only on master after a green Cypress run and can
+    // never fail the gate: the condition and continue-on-error ride along.
+    const condition = /if: \$\{\{ github\.ref == 'refs\/heads\/master' && needs\.cypress\.result == 'success'/g;
+    assert.equal([...fold.matchAll(condition)].length, 3);
+    assert.equal([...fold.matchAll(/continue-on-error: true/g)].length, 3);
+    assert.match(fold, /actions\/cache\/restore@/);
+    assert.match(fold, /update-run "\$RUN_ID"/);
+    assert.match(fold, /actions\/cache\/save@/);
+    assert.match(fold, /key: \$\{\{ steps\.timings\.outputs\.cache-primary-key \}\}/);
 });

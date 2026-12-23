@@ -75,6 +75,16 @@ describe('Event Type Management', () => {
         cy.get('#eventTypesTable tbody tr', { timeout: 10000 }).should('have.length', 1).and('contain', eventTypeName);
     });
 
+    it('refuses to delete an event type with events', () => {
+        cy.visit('/event/types/1');
+        cy.request({ method: 'POST', url: '/event/types/1/delete', form: true, body: {}, followRedirect: false }).then(({ status, headers }) => {
+            expect(status).to.eq(302);
+            expect(headers.location).to.match(/\/event\/types\/1$/);
+        });
+        cy.visit('/event/types/1');
+        cy.get('#newEvtName').should('have.value', 'Church Service');
+    });
+
     it('should enable recurrence pattern dropdowns correctly', () => {
         cy.visit('/event/types/new');
 
