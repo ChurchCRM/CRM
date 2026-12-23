@@ -88,21 +88,19 @@ class YearEndGivingService
         $dated = DepositQuery::create()
             ->filterByClosed(false)
             ->filterByDate($dates)
-            ->select('Id')
             ->find()
-            ->getData();
+            ->getPrimaryKeys(false);
         $holding = DepositQuery::create()
             ->filterByClosed(false)
             ->usePledgeQuery()
                 ->filterByPledgeOrPayment('Payment')
                 ->filterByDate($dates)
             ->endUse()
-            ->select('Id')
             ->distinct()
             ->find()
-            ->getData();
+            ->getPrimaryKeys(false);
 
-        return count(array_unique(array_merge(array_column($dated, 'Id'), array_column($holding, 'Id'))));
+        return count(array_unique(array_merge($dated, $holding)));
     }
 
     /**

@@ -152,6 +152,9 @@ describe("Staff statements for the year in progress", () => {
 
     it("counts an open deposit dated after today on Year-End Giving when it holds a gift dated through today", () => {
         openDepositCount().then((withGift) => {
+            expect(withGift).to.be.greaterThan(0);
+            cy.visit("/finance/");
+            cy.get("#year-end-entry").contains(new RegExp(`: ${withGift} deposits? (is|are) still open`));
             cy.makePrivateAdminAPICall("DELETE", `/api/payments/${dates.laterDepositGiftKey}`, null, 200);
             openDepositCount().should("equal", withGift - 1);
         });
