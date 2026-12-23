@@ -56,8 +56,8 @@ const enrollPasskey = () => {
 
 const signInWithPasskeyButton = () => {
     cy.clearCookies();
-    cy.visit("/session/begin");
-    cy.get("#staffPasskeySignInButton").should("be.visible").click({ force: true });
+    cy.visit("/session/begin?manual=1");
+    cy.get("#staffPasskeySignInButton").should("be.visible").click();
 };
 
 const assertionFor = (credential, signCount) =>
@@ -186,7 +186,9 @@ describe("Staff passkeys", () => {
         cy.request("/api/user/current/2fa-status").its("body.IsEnabled").should("eq", false);
         cy.clearCookies();
         cy.visit("/admin/", { failOnStatusCode: false });
-        cy.get("#staffPasskeySignInButton").should("be.visible").click({ force: true });
+        cy.location("pathname").should("include", "/session/begin");
+        cy.visit("/session/begin?manual=1");
+        cy.get("#staffPasskeySignInButton").should("be.visible").click();
         cy.location("pathname", { timeout: 20000 }).should("match", /\/admin\/?$/);
         cy.expectStaffSignedIn();
     });
@@ -290,7 +292,7 @@ describe("Staff passkeys", () => {
         cy.request({ method: "POST", url: "/session/begin", form: true, body: { User: loginName, Password: "wrong-password" }, followRedirect: false });
         cy.clearCookies();
         cy.visit("/session/begin?manual=1");
-        cy.get("#staffPasskeySignInButton").should("be.visible").click({ force: true });
+        cy.get("#staffPasskeySignInButton").should("be.visible").click();
         cy.contains("could not be used", { timeout: 15000 }).should("be.visible");
         cy.setSystemConfig("iMaxFailedLogins", saved.iMaxFailedLogins);
         cy.makePrivateAdminAPICall("POST", `/admin/api/user/${PERSON}/login/reset`, null, 200);
@@ -303,7 +305,7 @@ describe("Staff passkeys", () => {
         });
         cy.clearCookies();
         cy.visit("/session/begin?manual=1");
-        cy.get("#staffPasskeySignInButton").should("be.visible").click({ force: true });
+        cy.get("#staffPasskeySignInButton").should("be.visible").click();
         cy.contains("could not be used", { timeout: 15000 }).should("be.visible");
         cy.makePrivateAdminAPICall("POST", `/admin/api/person/${PERSON}/sign-in/enable`, {}, 200);
     });
@@ -330,11 +332,14 @@ describe("Staff passkeys", () => {
         cy.get("[data-cy=admin-staff-passkeys]").should("contain", "No passkeys yet.");
         cy.clearCookies();
         cy.visit("/session/begin?manual=1");
-        cy.get("#staffPasskeySignInButton").should("be.visible").click({ force: true });
+        cy.get("#staffPasskeySignInButton").should("be.visible").click();
         cy.contains("could not be used", { timeout: 15000 }).should("be.visible");
     });
 
     it("does not open the Member Portal with a staff passkey", () => {
+        cy.getSystemConfig("bMemberSignIn").as("memberSignIn");
+        cy.getSystemConfig("bPortalPasskeys").as("portalPasskeys");
+        cy.setSystemConfig("bMemberSignIn", "1");
         cy.setSystemConfig("bPortalPasskeys", "1");
         enrollPasskey();
         cy.then(() => authenticatorCredentials(authenticatorId)).then(([credential]) => {
@@ -370,5 +375,7 @@ describe("Staff passkeys", () => {
                 );
             });
         });
+        cy.get("@portalPasskeys").then((value) => cy.restoreSystemConfig("bPortalPasskeys", value));
+        cy.get("@memberSignIn").then((value) => cy.restoreSystemConfig("bMemberSignIn", value));
     });
 });
