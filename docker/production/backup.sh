@@ -43,7 +43,9 @@ cleanup() {
     exit "$status"
 }
 trap cleanup EXIT
-trap 'exit 1' INT TERM
+# dash does not run the EXIT trap for an untrapped HUP, so a closed
+# terminal would leave web stopped and the lock held.
+trap 'exit 1' INT TERM HUP
 
 # restore.sh already owns the lock during its safety copy.
 if [ "${1:-}" = --pre-restore ]; then
@@ -113,6 +115,16 @@ folder_setting() {
 # Report Settings accepts any absolute folder; this backup covers the ones the
 # stack mounts. A backup that skipped issued receipts or the signature must not
 # report success.
+# An in-app restore that stopped part way keeps the previous data under crmrb_
+# names until the next page load puts it back. A dump now would save neither copy whole.
+unfinished_restore='A restore in ChurchCRM stopped before it finished. Open ChurchCRM in a browser once: that page load puts the data back. Then run the backup again.'
+pending=$(docker compose exec -T db mariadb --defaults-extra-file=/tmp/churchcrm-backup.cnf -N -B \
+    -e "SHOW TABLES LIKE 'crmrb\\_\\_state'" "$CHURCHCRM_DB_NAME") \
+    || fail 'The database could not be checked for an unfinished restore, so the backup stopped.'
+if [ -n "$(printf '%s' "$pending" | tr -d '\r')" ]; then
+    fail "$unfinished_restore"
+fi
+
 receipts_dir=$(folder_setting sCanadianReceiptArchivePath) || exit 1
 if [ -n "$receipts_dir" ] && [ "$receipts_dir" != /var/lib/churchcrm/receipts ]; then
     fail "Report Settings sets the receipt archive folder to $receipts_dir, which this backup does not cover. Move the receipts to /var/lib/churchcrm/receipts (the churchcrm-data volume), set that folder in Report Settings, and run the backup again."
@@ -126,6 +138,10 @@ docker compose exec -T db \
     mariadb-dump --defaults-extra-file=/tmp/churchcrm-backup.cnf \
     --single-transaction --routines --events --triggers \
     "$CHURCHCRM_DB_NAME" > "$target/database.sql"
+# A restore started in ChurchCRM during the dump leaves its record in it.
+if grep -q '^CREATE TABLE `crmrb__state`' "$target/database.sql"; then
+    fail "$unfinished_restore"
+fi
 
 archive='if [ -d "$1" ]; then tar czf - -C "$1" .; else tar czf - -T /dev/null; fi'
 archives='person-photos:/var/www/html/Images/Person family-photos:/var/www/html/Images/Family

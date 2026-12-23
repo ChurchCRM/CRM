@@ -31,6 +31,10 @@ if (args[1] === 'ps') {
     process.stdout.write(lastWebChange === 'compose stop web' ? 'db\\n' : env.FAKE_RUNNING);
 } else if (joined === 'compose stop web' && env.FAKE_STOP_TERM === '1') {
     process.kill(process.ppid, 'SIGTERM');
+} else if (joined === 'compose stop web' && env.FAKE_STOP_HUP === '1') {
+    process.kill(process.ppid, 'SIGHUP');
+} else if (joined.includes('SHOW TABLES LIKE')) {
+    process.stdout.write(env.FAKE_PENDING_RESTORE === '1' ? 'crmrb__state\\n' : '');
 } else if (joined.includes('mariadb-dump') && env.FAKE_DUMP_FAIL === '1') {
     process.exit(1);
 } else if (joined.includes('config_cfg') && !joined.includes('_restore_check') && env.FAKE_SETTING_FAIL === '1') {
@@ -64,7 +68,8 @@ if (args[1] === 'ps') {
 } else if (joined.includes('find . -type f')) {
     process.stdout.write(env.FAKE_ARCHIVED || '');
 } else if (joined.includes('mariadb-dump')) {
-    process.stdout.write('CREATE TABLE version_ver (ver_ID int);\\n-- Dump completed on 2026-12-15 10:00:00\\n');
+    const journal = env.FAKE_DUMP_JOURNAL === '1' ? 'CREATE TABLE \`crmrb__state\` (id int);\\n' : '';
+    process.stdout.write('CREATE TABLE version_ver (ver_ID int);\\n' + journal + '-- Dump completed on 2026-12-15 10:00:00\\n');
 } else if (joined.includes(' mariadb ') && joined.includes('version_ver')) {
     process.stdout.write(env.FAKE_SCHEMA + '\\n');
 } else if (joined.includes(' mariadb ') && !joined.includes(' -e ') && env.FAKE_IMPORT_FAIL === '1') {
@@ -209,6 +214,15 @@ test('a dump that names a database is refused', { skip }, (t) => {
     assert.equal(replacedLive(result.calls), false);
 });
 
+test('a dump made during an unfinished in-app restore is refused', { skip }, (t) => {
+    const { run, backup } = fixture(t);
+    const dump = 'CREATE TABLE `crmrb__state` (id int);\nCREATE TABLE version_ver (ver_ID int);\n-- Dump completed on 2026-12-01\n';
+    const result = run('restore.sh', backup({ 'database.sql': dump }));
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /made while a restore in ChurchCRM was unfinished/);
+    assert.equal(replacedLive(result.calls), false);
+});
+
 test('a dump that does not load leaves the live database alone and drops the scratch copy', { skip }, (t) => {
     const { run, backup } = fixture(t, { FAKE_IMPORT_FAIL: '1' });
     const result = run('restore.sh', backup());
@@ -292,6 +306,16 @@ test('backup stops web before the dump and restarts it after every file read', {
 
 test('backup restarts web when interrupted while stopping it', { skip }, (t) => {
     const { stack, run } = fixture(t, { FAKE_STOP_TERM: '1' });
+    const result = run('backup.sh', 'nightly');
+    assert.notEqual(result.status, 0);
+    assert.ok(index(result.calls, /^compose start web$/) > index(result.calls, /^compose stop web$/));
+    assert.equal(index(result.calls, /mariadb-dump/), -1);
+    assert.ok(fs.existsSync(path.join(stack, 'nightly', 'BACKUP-INCOMPLETE')));
+    assert.equal(fs.existsSync(path.join(stack, '.restore.lock')), false);
+});
+
+test('backup restarts web when a hangup interrupts the stop', { skip }, (t) => {
+    const { stack, run } = fixture(t, { FAKE_STOP_HUP: '1' });
     const result = run('backup.sh', 'nightly');
     assert.notEqual(result.status, 0);
     assert.ok(index(result.calls, /^compose start web$/) > index(result.calls, /^compose stop web$/));
@@ -415,6 +439,22 @@ test('a stopped web service without the data volume fails the backup', { skip },
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /no churchcrm-data volume/);
     assert.ok(fs.existsSync(path.join(stack, 'nightly', 'BACKUP-INCOMPLETE')));
+});
+
+test('an unfinished in-app restore stops the backup before the dump', { skip }, (t) => {
+    const { run } = fixture(t, { FAKE_PENDING_RESTORE: '1' });
+    const result = run('backup.sh', 'nightly');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /restore in ChurchCRM stopped before it finished/);
+    assert.equal(index(result.calls, /mariadb-dump/), -1);
+    assert.ok(index(result.calls, /^compose start web$/) > index(result.calls, /^compose stop web$/));
+});
+
+test('an in-app restore that starts during the dump fails the backup', { skip }, (t) => {
+    const { run } = fixture(t, { FAKE_DUMP_JOURNAL: '1' });
+    const result = run('backup.sh', 'nightly');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /restore in ChurchCRM stopped before it finished/);
 });
 
 test('a failed folder lookup stops the backup before the dump', { skip }, (t) => {
