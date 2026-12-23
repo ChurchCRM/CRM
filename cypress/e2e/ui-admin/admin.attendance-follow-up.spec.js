@@ -10,6 +10,7 @@ describe("Staff follow up with a large congregation from the attendance report",
     let batchId;
     let eventId;
     let attendeeId;
+    let familyId;
 
     const api = (method, url, body = null) => cy.makePrivateAdminAPICall(method, url, body, 200);
 
@@ -87,9 +88,11 @@ describe("Staff follow up with a large congregation from the attendance report",
                 }).then((response) => {
                     expect(response.status).to.eq(303);
                     expect(response.headers.location).to.include("/admin/import/batches");
-                    return cy.request({ url: batchUrl, failOnStatusCode: false })
-                        .its("status")
-                        .should("eq", 404);
+                    return cy.visit("/admin/import/batches").then(() => {
+                        cy.get(`#importBatches tbody tr[data-batch-id="${batchId}"]`).should("not.exist");
+                        return cy.makePrivateAdminAPICall("GET", `/api/person/${attendeeId}`, null, 404)
+                            .then(() => cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}`, null, 404));
+                    });
                 });
             });
         });
@@ -101,6 +104,9 @@ describe("Staff follow up with a large congregation from the attendance report",
         importHouseholds();
         api("GET", `/api/persons/search/${lastName}`).then(({ body }) => {
             attendeeId = Number(body[0].objid);
+            api("GET", `/api/person/${attendeeId}`).then(({ body: person }) => {
+                familyId = Number(person.FamId);
+            });
             api("POST", "/api/events", {
                 Title: `Follow up ${lastName}`,
                 Type: EVENT_TYPE,
@@ -117,12 +123,14 @@ describe("Staff follow up with a large congregation from the attendance report",
     beforeEach(() => cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 }));
 
     after(() => {
-        removeHouseholds();
-        if (eventId === undefined || attendeeId === undefined) {
-            return;
-        }
-        api("DELETE", `/api/events/${eventId}/attendance/${attendeeId}`);
-        cy.cleanupEvents([eventId]);
+        return removeHouseholds().then(() => {
+            if (eventId === undefined || attendeeId === undefined) {
+                return;
+            }
+            return api("DELETE", `/api/events/${eventId}/attendance/${attendeeId}`).then(() =>
+                cy.cleanupEvents([eventId]),
+            );
+        });
     });
 
     it("filters to those below the threshold and sends only them to the cart and labels", () => {
