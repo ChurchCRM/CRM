@@ -1,9 +1,9 @@
 # CI test tiers: pull request, hourly master, full suite
 
 > **BLUF**
-> CI runs in three tiers. A pull request runs the smoke suite, the UI specs of the areas it touches, the API and setup wizard tests when its diff reaches them, and the PHP tests. Master runs the whole quick suite on a schedule instead of after every merge. The full suite runs on master a few times a day. A failing pull request then stops early and cheaply. A merge storm no longer floods the 20 shared runners, and every master commit is still covered by the next quick and full run. One pipeline runs all three tiers, and one green full run on a commit is its release verdict.
+> CI runs in three tiers. A pull request runs the smoke suite, the UI specs of the areas it touches, the API and setup wizard tests when its diff reaches them, and the PHP tests. Master runs the whole quick suite on a schedule instead of after every merge. The full suite runs on master a few times a day. A failing pull request then stops early and cheaply. A merge storm no longer floods the 20 shared runners, and every master commit is still covered by the next quick and full run. One workflow runs all three tiers, and one green full run on a commit is its release verdict.
 
-**Status:** Accepted by @dawoudio, 2026-12-23. Tier 1 ships in [#14203](https://github.com/ChurchCRM/CRM/pull/14203); tiers 2 and 3 in [#14204](https://github.com/ChurchCRM/CRM/pull/14204). The smoke tripwire, the combined PHP integration job and the single tiered pipeline ship in follow-up pull requests.
+**Status:** Accepted by @dawoudio, 2026-12-23. Tier 1 ships in [#14203](https://github.com/ChurchCRM/CRM/pull/14203); tiers 2 and 3 in [#14204](https://github.com/ChurchCRM/CRM/pull/14204). The combined PHP integration job, narrowed pull request runs and the single CI workflow ship in [#14210](https://github.com/ChurchCRM/CRM/pull/14210) and [#14218](https://github.com/ChurchCRM/CRM/pull/14218).
 **Epic:** [#14012](https://github.com/ChurchCRM/CRM/issues/14012)
 
 ## Why
@@ -26,12 +26,14 @@ Data from 2026-12-09 to 12-23:
 
 Any tier can run by hand on any branch through `workflow_dispatch`, for a risky change before merge.
 
-## One pipeline, three triggers
+## One workflow, a tier per run
 
-- **`test-pipeline.yml` is the only test pipeline.** It takes one input, `tier`. `scripts/ci/test-tiers.js` holds what each tier runs as data: the stacks (PHP version and install path), the Cypress groups and their shard counts, the PHP images, whether the full-only jobs run, and the matrix width. The `changes` job turns it into the run's plan, so a tier change is a data change with a tooling test, not a set of per-job conditions.
-- **Thin trigger workflows own when and how a run starts.** `pr-ci.yml` is the pr tier: pull request events, one concurrency group per PR, and the `actions: write` grant the smoke tripwire needs. `build-test-package.yml` is the quick tier: master hourly, pushes to `develop` and `hotfix/**`, the merge queue and dispatches. `build-test-full.yml` is the full tier: its schedule, `release/**` pushes, published releases and dispatches. Each keeps its own concurrency and token ceiling.
-- **`test-summary` stays a job of the caller.** A job in a called workflow reports as `pipeline / <job>`, and the master ruleset requires the exact name `test-summary`. The pull request and quick callers each run a small `test-summary` job that passes when `pipeline / summary` found every required group green; the full caller runs `full-summary` the same way.
-- **One green full run releases.** The full tier runs everything the quick tier runs and builds the ZIP, so `release-publish.yml` needs one green full run on the exact release commit (`scripts/release/release-ci-gate.js`). A commit without one gets it from a push to `release/<version>` or a dispatch of `build-test-full.yml` on a branch whose head is that commit.
+- **`build-test-package.yml` is the only CI entry point.** It carries every trigger. Its `changes` job picks the tier (`tierFor()` in `scripts/ci/test-tiers.js`): pull request → `pr`; merge queue, hourly schedule and `develop`/`hotfix/**` pushes → `quick`; the full schedule, published releases and `release/**` pushes → `full`; a dispatch → its `tier` input. The run title (`CI (<tier>) · <ref>`) and the run concurrency repeat that mapping as expressions, and a tooling test holds all three equal.
+- **Tiers are data.** `scripts/ci/test-tiers.js` holds what each tier runs: the stacks (PHP version and install path), the Cypress groups and shard counts, the PHP images, whether the full-only jobs run, and the matrix width. The `changes` job turns it into the run's plan, so a tier change is a data change with a tooling test.
+- **One level of reusable workflows.** The entry calls `test-cypress.yml` (smoke, the shard matrix, the setup wizard) and `test-full-only.yml`; neither calls another. The Cypress phase is one called job so one concurrency group holds all of its groups; a job-level group on a matrix job would hold each cell instead. Each shard's steps are one composite action, `.github/actions/cypress-shard`.
+- **Smoke goes first.** The other Cypress groups need the smoke job, so a smoke failure stops the run before they take runners, on fork pull requests too.
+- **`test-summary` is a job of the entry file.** The master ruleset requires that exact name; every tier reports it.
+- **One green full run releases.** The full tier runs everything the quick tier runs and builds the ZIP, so `release-publish.yml` needs one green full-tier run on the exact release commit (`scripts/release/release-ci-gate.js` reads the run title and the job names). Start one with `gh workflow run build-test-package.yml -f tier=full --ref <branch>` on a branch whose head is that commit.
 
 ## Tier 1 in #14203
 
@@ -41,7 +43,7 @@ Any tier can run by hand on any branch through `workflow_dispatch`, for a risky 
 
 ## Next
 
-1. **Smoke tripwire.** Smoke runs beside the other groups, and on a pull request a smoke failure cancels the run, so a failing PR frees its runners after a few minutes. A gate that held the other groups until smoke passed would add those minutes to every green run. A fork PR gets a read-only token, so its run finishes as before.
+1. **Smoke first.** The lane's queue started smoke after the other cells (run 51438752985: smoke at 22:36, API and Staff at 22:27 to 22:34), so a cancel-on-failure tripwire freed nothing. The other groups now wait for smoke, which adds its few minutes to every green run and stops a failing one before it takes runners.
 2. **Narrowed runs skip the wait.** A PR that runs some UI areas has its own Cypress group, runs API and the setup wizard only when its diff reaches them, and gets one UI shard per 20 minutes of selected specs. On Dec 23, a kiosk-only PR ran its 3 specs in 1.3 to 2.3 minutes but waited about 25 minutes for a lane; API (about 21 minutes) and the setup wizard (about 16) set the wall time of every narrowed run; three empty Staff shards spent about 1.5 minutes each booting.
 3. **Watch the schedules.** Hourly master quick CI costs about the same runner minutes as a run per merge did, but starts at a fixed minute, so pull requests keep their runners during a merge storm. A broken master is noticed within about 60 minutes plus one run. Move to every two hours if master runs still crowd out pull requests; that saves about 16 runner-hours a day.
 

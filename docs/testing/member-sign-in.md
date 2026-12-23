@@ -77,12 +77,12 @@ npm run docker:test:reset:db
 npm run test:ui-admin
 ```
 
-The PR's **CI: pull request** workflow runs PHP 8.4 lint/build and root-path
-Cypress shards. Inspect each job under `pipeline / summary`.
-The authoritative definitions are [the test pipeline](../../.github/workflows/test-pipeline.yml)
+The PR's **CI: build, test and package** run (tier pr) runs PHP 8.4 lint/build and root-path
+Cypress shards. Inspect each job under `test-summary`.
+The authoritative definitions are [the CI workflow](../../.github/workflows/build-test-package.yml)
 and [the tier plan](../../scripts/ci/test-tiers.js).
 
-Before declaring rollout ready, manually run **CI: build, test and package (full suite)**
+Before declaring rollout ready, manually run **CI: build, test and package** with tier `full`
 on `feature/member-sign-in` from GitHub Actions. Scheduled full CI runs cover the
 default branch. The manual branch run covers root/subdirectory installs, PHP 8.5,
 fresh setup, locales and the upgrade matrix, with PHP 8.4/8.5 upgrade coverage.
