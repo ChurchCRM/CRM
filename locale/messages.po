@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:48+0000\n"
+"POT-Creation-Date: 2026-12-23 15:26+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -791,6 +791,9 @@ msgid "A default volunteer belongs to the schedule's staffing needs, not to one 
 msgstr ""
 
 msgid "A default volunteer can only be chosen for a position this schedule's staffing needs ask for"
+msgstr ""
+
+msgid "A device was signed out of your Member Portal"
 msgstr ""
 
 msgid "A downloadUrl is required to install a plugin."
@@ -3296,6 +3299,9 @@ msgstr ""
 msgid "Canadian official receipts require Canada as the church country on Church Info."
 msgstr ""
 
+msgid "Canadian receipt actions by the duplicate"
+msgstr ""
+
 msgid "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server."
 msgstr ""
 
@@ -3578,6 +3584,9 @@ msgid "Change the password you sign in with, or add a second step so a password 
 msgstr ""
 
 msgid "Change their own name, contact details and photo."
+msgstr ""
+
+msgid "Change your directory listing"
 msgstr ""
 
 msgid "Change your password"
@@ -4033,6 +4042,9 @@ msgstr ""
 msgid "Choose specific permissions below."
 msgstr ""
 
+msgid "Choose the PDF again."
+msgstr ""
+
 msgid "Choose the calendars you want in your own calendar app."
 msgstr ""
 
@@ -4155,6 +4167,9 @@ msgstr ""
 msgid "Choose whether the receipt was annual or for individual gifts."
 msgstr ""
 
+msgid "Choose whether you are listed in the printed directory and the Member Portal directory."
+msgstr ""
+
 msgid "Choose which records to import"
 msgstr ""
 
@@ -4230,6 +4245,9 @@ msgstr ""
 
 #, php-format
 msgid "Church default: %s"
+msgstr ""
+
+msgid "Church directory"
 msgstr ""
 
 msgid "Church email address automatically added as a removable recipient when composing emails from CRM"
@@ -7905,6 +7923,9 @@ msgstr ""
 msgid "Failed to load groups. Please refresh the page."
 msgstr ""
 
+msgid "Failed to load header badges"
+msgstr ""
+
 msgid "Failed to load neighbors."
 msgstr ""
 
@@ -7963,6 +7984,12 @@ msgid "Failed to rename kiosk"
 msgstr ""
 
 msgid "Failed to reorder donation fund"
+msgstr ""
+
+msgid "Failed to repair custom field"
+msgstr ""
+
+msgid "Failed to repair. Please try again."
 msgstr ""
 
 msgid "Failed to reset settings"
@@ -8337,6 +8364,12 @@ msgid "Field Selection"
 msgstr ""
 
 msgid "Field deleted successfully"
+msgstr ""
+
+msgid "Field repaired. It had no stored values, so it starts empty."
+msgstr ""
+
+msgid "Field repaired. Its stored values were copied to the new column."
 msgstr ""
 
 msgid "Fields"
@@ -10073,6 +10106,9 @@ msgstr ""
 msgid "If you didn't ask for this, please contact the church office."
 msgstr ""
 
+msgid "If you don't recognize this, open Sign-in and devices, sign out any device you don't know (or use Sign out every device), and contact the church office."
+msgstr ""
+
 msgid "If you have an Excel file, open it and use Save As to save a spreadsheet file in CSV format before uploading it."
 msgstr ""
 
@@ -10216,6 +10252,9 @@ msgid "Imported from CSV"
 msgstr ""
 
 msgid "Imported payments will appear on their families as undeposited giving."
+msgstr ""
+
+msgid "Importing a receipt creates its register entry; uploading a register export only repairs the PDFs of entries that already exist, and moving the entries themselves needs a database restore."
 msgstr ""
 
 msgid "Importing demo data..."
@@ -10779,6 +10818,9 @@ msgid "Its password, two-factor authentication, API key, passkeys and remembered
 msgstr ""
 
 msgid "Its plugin is not installed"
+msgstr ""
+
+msgid "Its remembered device was used twice"
 msgstr ""
 
 msgid "JS exceptions"
@@ -11352,6 +11394,9 @@ msgid "Links"
 msgstr ""
 
 msgid "List in the church directory (printed and in the Member Portal)"
+msgstr ""
+
+msgid "List me in the church directory (printed and in the Member Portal)"
 msgstr ""
 
 msgid "List not found"
@@ -12591,7 +12636,16 @@ msgstr ""
 msgid "My Account"
 msgstr ""
 
+msgid "My Address"
+msgstr ""
+
 msgid "My Family"
+msgstr ""
+
+msgid "My Family's Addresses"
+msgstr ""
+
+msgid "My Family's Home Phone"
 msgstr ""
 
 msgid "My Giving"
@@ -13090,6 +13144,9 @@ msgid "No email passed in"
 msgstr ""
 
 msgid "No email was sent."
+msgstr ""
+
+msgid "No email was sent: too many today."
 msgstr ""
 
 msgid "No emails have been sent to this record yet."
@@ -14021,6 +14078,14 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#, php-format
+msgid "On %1$s we signed out a device that you had asked the %2$s Member Portal to remember (%3$s), because its saved sign-in was used twice."
+msgstr ""
+
+#, php-format
+msgid "On %1$s we signed out a device that you had asked the %2$s Member Portal to remember, because its saved sign-in was used twice."
+msgstr ""
+
 msgid "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file."
 msgstr ""
 
@@ -14134,6 +14199,9 @@ msgstr ""
 msgid "Only a head of household or spouse can hide the wedding date, and this person is not one in this family now. Reload the page and choose again."
 msgstr ""
 
+msgid "Only a head of household or spouse can hide the wedding date, and you are not one in your family now. Reload the page and choose again."
+msgstr ""
+
 msgid "Only a volunteer manager can change this."
 msgstr ""
 
@@ -14212,7 +14280,13 @@ msgstr ""
 msgid "Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again."
 msgstr ""
 
+msgid "Only the head of household can hide the family's addresses and home phone, and you are not the head of your family now. Reload the page and choose again."
+msgstr ""
+
 msgid "Only the head of household can pledge for the household."
+msgstr ""
+
+msgid "Only the member can change their directory listing here. Use the person page instead."
 msgstr ""
 
 msgid "Only the note author or an admin may delete this note"
@@ -14991,6 +15065,12 @@ msgstr ""
 
 msgid "Person"
 msgstr ""
+
+#, php-format
+msgid "Person #%2$d was merged into person #%3$d: %1$d receipt action now names the person kept."
+msgid_plural "Person #%2$d was merged into person #%3$d: %1$d receipt actions now name the person kept."
+msgstr[0] ""
+msgstr[1] ""
 
 #, php-format
 msgid "Person %d"
@@ -16482,6 +16562,9 @@ msgstr ""
 msgid "Remembered device removed"
 msgstr ""
 
+msgid "Remembered device signed out: its sign-in was used twice"
+msgstr ""
+
 #, php-format
 msgid "Remembered devices: %d"
 msgstr ""
@@ -16620,6 +16703,12 @@ msgid "Reopen Deposit"
 msgstr ""
 
 msgid "Reopened"
+msgstr ""
+
+msgid "Repair"
+msgstr ""
+
+msgid "Repair Confirmation"
 msgstr ""
 
 msgid "Repeat events could not be created. Check the application log for details."
@@ -18706,6 +18795,9 @@ msgstr ""
 msgid "Someone could not sign in to the Member Portal"
 msgstr ""
 
+msgid "Someone else changed these records at the same time, so nothing was saved. Try again."
+msgstr ""
+
 msgid "Someone else is covering"
 msgstr ""
 
@@ -19719,6 +19811,9 @@ msgstr ""
 msgid "The External Backup plugin allows you to automatically back up your ChurchCRM database to WebDAV-compatible cloud storage services. This includes popular services like Nextcloud, ownCloud, or any server supporting WebDAV protocol."
 msgstr ""
 
+msgid "The IP address of the repeated sign-in is unknown."
+msgstr ""
+
 msgid "The Manage places role was added to your ChurchCRM account."
 msgstr ""
 
@@ -19842,6 +19937,9 @@ msgid "The church name and address are filled in for the statement letterhead."
 msgstr ""
 
 msgid "The church office has been notified. Please try again later."
+msgstr ""
+
+msgid "The church prints a directory of its members, and members can look each other up in the Member Portal. You choose whether you are in them."
 msgstr ""
 
 msgid "The class does not exist"
@@ -20048,6 +20146,9 @@ msgid "The family on this receipt no longer exists, so a replacement cannot be p
 msgstr ""
 
 msgid "The family photo could not be copied. Nothing was changed."
+msgstr ""
+
+msgid "The field is moved to a new value column and shown in the editors again. Values stored under its old column are copied over; if there are none, the field starts empty."
 msgstr ""
 
 msgid "The file contains no records."
@@ -20435,6 +20536,10 @@ msgid "The register itself is in every database backup."
 msgstr ""
 
 msgid "The release check file on this server does not match ChurchCRM. Upload the release again, or continue and ask your web host for help."
+msgstr ""
+
+#, php-format
+msgid "The repeated sign-in came from IP address %s."
 msgstr ""
 
 #, php-format
@@ -21003,6 +21108,9 @@ msgstr ""
 msgid "This calendar link is invalid or has been revoked. Ask the church for a current link."
 msgstr ""
 
+msgid "This can happen if someone else got a copy of it. Rarely, it happens when the device lost its connection at the wrong moment."
+msgstr ""
+
 msgid "This can take up to a minute."
 msgstr ""
 
@@ -21074,10 +21182,16 @@ msgstr ""
 msgid "This family is not a pending self-registration"
 msgstr ""
 
+msgid "This family's members just changed. Try again."
+msgstr ""
+
 msgid "This field has no group. Select one to use it."
 msgstr ""
 
 msgid "This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged."
+msgstr ""
+
+msgid "This field is not damaged."
 msgstr ""
 
 msgid "This field is required"
@@ -21710,6 +21824,9 @@ msgid ""
 "2. Go to Account > Extras > API Keys\n"
 "3. Create a new API key or copy an existing one\n"
 "4. Enter the API key in the plugin settings"
+msgstr ""
+
+msgid "To use the Member Portal on that device again, sign in with your email."
 msgstr ""
 
 msgid "Today"
@@ -23336,6 +23453,9 @@ msgstr ""
 msgid "Wedding Date"
 msgstr ""
 
+msgid "Wedding date"
+msgstr ""
+
 msgid "Wednesdays"
 msgstr ""
 
@@ -23521,6 +23641,9 @@ msgid "When enabled, hides the latitude/longitude fields in the Family Editor. G
 msgstr ""
 
 msgid "When someone puts you on a team, or you sign up yourself, it will show up here."
+msgstr ""
+
+msgid "When you are not listed, your name, photo and contact details are left out of both directories. The church office still has them."
 msgstr ""
 
 msgid "When you are serving, and where help is needed."
@@ -23880,6 +24003,9 @@ msgstr ""
 msgid "You have been scheduled to serve."
 msgstr ""
 
+msgid "You have no contact details or dates to show or hide."
+msgstr ""
+
 msgid "You have no items in your cart."
 msgstr ""
 
@@ -24113,6 +24239,9 @@ msgstr ""
 msgid "Your details have been saved."
 msgstr ""
 
+msgid "Your directory choice has been saved."
+msgstr ""
+
 #, php-format
 msgid "Your email address %s is not confirmed yet, so it cannot be used to sign in. We will email a link to it; using the link confirms it."
 msgstr ""
@@ -24129,8 +24258,14 @@ msgstr ""
 msgid "Your family details have been saved."
 msgstr ""
 
+msgid "Your family has changed since this page was opened. Reload the page and choose again."
+msgstr ""
+
 #, php-format
 msgid "Your fiscal year starts in %s."
+msgstr ""
+
+msgid "Your listing"
 msgstr ""
 
 msgid "Your main dashboard"
