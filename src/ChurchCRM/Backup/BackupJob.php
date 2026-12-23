@@ -142,6 +142,9 @@ class BackupJob extends JobBase
             self::dumpDatabase(Bootstrapper::getDSN(), (string) $sUSER, (string) $sPASSWORD, $SqlFilePath->getPathname());
             LoggerUtils::getAppLogger()->debug('Finished backing up database to ' . $SqlFilePath->getPathname());
         } catch (\Exception $e) {
+            if ($e->getCode() === 409) {
+                throw $e;
+            }
             $message = 'Failed to backup database to: ' . $SqlFilePath->getPathname() . ' Exception: ' . $e;
             LoggerUtils::getAppLogger()->error($message);
 

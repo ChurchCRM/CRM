@@ -117,6 +117,7 @@ try {
     // Two triggers on one event run in the order the live database set, which a put-back keeps.
     $db->exec("CREATE TRIGGER `family_second` BEFORE INSERT ON `family_fam` FOR EACH ROW SET NEW.`fam_Name` = CONCAT(NEW.`fam_Name`, '2')");
     $db->exec("CREATE TRIGGER `family_first` BEFORE INSERT ON `family_fam` FOR EACH ROW PRECEDES `family_second` SET NEW.`fam_Name` = CONCAT(NEW.`fam_Name`, '1')");
+    $db->exec("UPDATE `family_fam` SET `fam_Address2` = 'C:\\\\' ORDER BY `fam_ID` LIMIT 1");
     (new Mysqldump($schemaDsn, $user, $password, BackupJob::DUMP_SETTINGS))->start("$dir/made.sql");
     $backup = "$dir/backup.sql";
     file_put_contents($backup, preg_replace('/DEFINER=`[^`]*`@`[^`]*`\s*/', '', file_get_contents("$dir/made.sql")));
@@ -254,6 +255,12 @@ sleep(300);
     $restoreSqlBackup("$dir/backup.sql");
     Assert::same($backed, $snapshot($db));
 
+    // A server that runs with NO_BACKSLASH_ESCAPES still restores a value ending in a backslash.
+    $db->exec("SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_BACKSLASH_ESCAPES')");
+    $restoreSqlBackup($withCut('no-mode', preg_replace('/^.*SQL_MODE.*$/mi', '', $dump)));
+    Assert::same($backed, $snapshot($db));
+    Assert::same(1, (int) $db->query("SELECT COUNT(*) FROM `family_fam` WHERE `fam_Address2` = 'C:\\\\'")->fetchColumn());
+
     // A restore that stops after its commit mark keeps the restored database.
     $db->exec('CREATE TABLE `live_only` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
     $setAside = LiveSchemaSetAside::begin($db);
@@ -299,6 +306,15 @@ sleep(300);
     Assert::exception(fn () => SQLUtils::sqlImport("$dir/split.sql", $db), SQLImportException::class);
     Assert::contains('crmrb__probe', $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN));
     $db->exec('DROP TABLE `crmrb__probe`');
+
+    // The importer reads values with backslash escapes, and so does the server while it imports.
+    $db->exec('CREATE TABLE `import_check` (`v` VARCHAR(16)) ENGINE=InnoDB');
+    file_put_contents("$dir/no-escapes.sql", "SET SESSION sql_mode='NO_BACKSLASH_ESCAPES';\nSELECT 'a\\'; DROP TABLE import_check; SELECT \\'';\n");
+    Assert::exception(fn () => SQLUtils::sqlImport("$dir/no-escapes.sql", $db), SQLImportException::class);
+    file_put_contents("$dir/quoted-delimiter.sql", "DELIMITER '\nDROP TABLE import_check'\nDELIMITER ;\n");
+    Assert::exception(fn () => SQLUtils::sqlImport("$dir/quoted-delimiter.sql", $db), SQLImportException::class);
+    Assert::contains('import_check', $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN));
+    $db->exec('DROP TABLE `import_check`');
 
     // Exports from mysqldump, mariadb-dump and phpMyAdmin load as they are, on a server that has their collations.
     $imported = [];

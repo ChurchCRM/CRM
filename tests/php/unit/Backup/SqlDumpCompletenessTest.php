@@ -93,6 +93,8 @@ try {
         "CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`%` SQL SECURITY DEFINER VIEW `v` AS SELECT `event` FROM `t`;\n",
         "ALTER TABLE `t` DROP FOREIGN KEY `fk`, ADD CONSTRAINT `fk` FOREIGN KEY (`a`) REFERENCES `p` (`id`);\n",
         "ALTER DATABASE `churchcrm` CHARACTER SET utf8mb4;\nCREATE TABLE `orders_crmrb_x` (`a` INT);\n",
+        "DELIMITER ;;\n/*!50003 CREATE TRIGGER `t_bi` BEFORE INSERT ON `t` FOR EACH ROW SET NEW.a = 1 */;;\nDELIMITER ;\n",
+        "USE /*!50000*/ churchcrm;\n",
     ] as $sql) {
         Assert::null($safety($sql), $sql);
     }
@@ -103,6 +105,9 @@ try {
         "/*!40000 DROP DATABASE `churchcrm` */;" => 'DROP DATABASE',
         "CREATE DATABASE /*!32312 IF NOT EXISTS*/ `other`;" => 'CREATE DATABASE other',
         'USE 123churchcrm;' => 'USE 123churchcrm',
+        'USE /*!50000*/123churchcrm;' => 'USE 123churchcrm',
+        "DELIMITER '\nDROP TABLE crmrb__state'\nDELIMITER ;\nSELECT * FROM restore_missing;\n" => 'DELIMITER set to a quote',
+        "DELIMITER \"\nDROP TABLE crmrb__state\"\nDELIMITER ;\n" => 'DELIMITER set to a quote',
         'CREATE DATABASE 123churchcrm;' => 'CREATE DATABASE 123churchcrm',
         '/*M!100100DROP DATABASE churchcrm*/;' => 'DROP DATABASE',
         'USE `other`;' => 'USE other',

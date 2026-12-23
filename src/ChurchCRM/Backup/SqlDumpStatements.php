@@ -8,6 +8,7 @@ namespace ChurchCRM\Backup;
  * - a statement that drops this database, or creates or uses another one;
  * - a stored procedure, function or event, which the record of the live schema does not keep;
  * - SQL run from a string (PREPARE, EXECUTE IMMEDIATE) or from a routine (CALL);
+ * - a DELIMITER set to a quote, which the importer reads as a delimiter and this scan as a value;
  * - a name starting with crmrb_, which would rewrite that record.
  *
  * SqlDumpCompleteness feeds it the code between quoted values and comments; names in
@@ -53,6 +54,7 @@ final class SqlDumpStatements
 
     public function gap(): void
     {
+        $this->versionNumber = false;
         $this->code .= ' ';
     }
 
@@ -179,6 +181,13 @@ final class SqlDumpStatements
                     return;
                 }
                 break;
+            case 'DELIMITER':
+                if ($kind === 'name' || $text === "'") {
+                    $this->refuse(RestoreDatabaseStatementException::DYNAMIC_SQL, 'DELIMITER set to a quote');
+
+                    return;
+                }
+                break;
             case 'EXECUTE':
                 if ($word === 'IMMEDIATE') {
                     $this->refuse(RestoreDatabaseStatementException::DYNAMIC_SQL, 'EXECUTE IMMEDIATE');
@@ -194,7 +203,7 @@ final class SqlDumpStatements
             $this->expect = 'object';
         } elseif ($word === 'USE') {
             $this->expect = 'use';
-        } elseif (in_array($word, ['PREPARE', 'EXECUTE', 'CALL'], true)) {
+        } elseif (in_array($word, ['PREPARE', 'EXECUTE', 'CALL', 'DELIMITER'], true)) {
             $this->expect = $word;
         }
     }

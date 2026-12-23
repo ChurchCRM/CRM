@@ -42,6 +42,9 @@ class SQLUtils
             // 3. parse delimiter row
             if (preg_match('/^DELIMITER\s+[^ ]+/sUi', $row)) {
                 $delimiter = preg_replace('/^DELIMITER\s+([^ ]+)$/sUi', '$1', $row);
+                if (strpbrk($delimiter, '\'"`\\') !== false) {
+                    throw new SQLImportException($row, 'A delimiter with a quote or backslash cannot be told apart from a value.');
+                }
                 continue;
             }
 
@@ -56,6 +59,7 @@ class SQLUtils
                     // A MariaDB 11 dump ends some lines with a stripped comment and its delimiter.
                     if ($sql !== '') {
                         self::query($sql, $connection);
+                        self::assertBackslashEscapes($sql, $connection);
                     }
                     $row = mb_substr($row, $delimiterOffset + strlen($delimiter));
                     $offset = 0;
@@ -66,9 +70,25 @@ class SQLUtils
         }
         if (strlen($sql) > 0) {
             self::query($sql, $connection);
+            self::assertBackslashEscapes($sql, $connection);
         }
 
         fclose($fileHandle);
+    }
+
+    /**
+     * The splitter reads a backslash in a quoted value as an escape, so the server must too:
+     * under NO_BACKSLASH_ESCAPES 'a\'; DROP ...; \'' would run the DROP it read as a value.
+     */
+    private static function assertBackslashEscapes(string $sql, $connection): void
+    {
+        if (stripos($sql, 'sql_mode') === false) {
+            return;
+        }
+        $mode = (string) $connection->query('SELECT @@SESSION.sql_mode')->fetchColumn();
+        if (stripos($mode, 'NO_BACKSLASH_ESCAPES') !== false) {
+            throw new SQLImportException($sql, 'The file turns off backslash escapes, which the importer reads values with.');
+        }
     }
 
     /**

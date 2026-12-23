@@ -164,6 +164,8 @@ class RestoreJob extends JobBase
         $setAside = LiveSchemaSetAside::begin($connection);
         try {
             LoggerUtils::getAppLogger()->debug('Restoring SQL file from: ' . $SQLFileInfo);
+            // The importer and the scan read a backslash in a value as an escape; so must the server.
+            $connection->exec("SET SESSION sql_mode = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', @@SESSION.sql_mode, ','), ',NO_BACKSLASH_ESCAPES,', ','))");
             SQLUtils::sqlImport($SQLFileInfo, $connection);
             $setAside->confirmRestored();
             $setAside->discard();
@@ -393,7 +395,7 @@ class RestoreJob extends JobBase
                 ),
                 RestoreDatabaseStatementException::REPLACES_DATABASE => gettext('Restore failed: the backup deletes and re-creates the whole database (DROP DATABASE). ChurchCRM keeps your current data until the backup has loaded, so it cannot run that. The database was not changed. Make the backup again without it: with mysqldump or mariadb-dump, leave out --add-drop-database; in phpMyAdmin, untick the DROP DATABASE option. Then try again.'),
                 RestoreDatabaseStatementException::ROUTINES => gettext('Restore failed: the backup contains stored procedures, functions or events. ChurchCRM does not use them, and a restore that stopped part way could not put them back. The database was not changed. Make the backup again without them: with mysqldump or mariadb-dump, leave out --routines and --events; in phpMyAdmin, untick the procedure, function and event options. Then try again.'),
-                default => gettext('Restore failed: the backup runs SQL that cannot be checked before it runs (PREPARE, EXECUTE IMMEDIATE or CALL). Backups made by ChurchCRM, mysqldump, mariadb-dump and phpMyAdmin do not do this. The database was not changed.'),
+                default => gettext('Restore failed: the backup runs SQL that cannot be checked before it runs (PREPARE, EXECUTE IMMEDIATE, CALL, or a DELIMITER set to a quote). Backups made by ChurchCRM, mysqldump, mariadb-dump and phpMyAdmin do not do this. The database was not changed.'),
             };
         }
 
