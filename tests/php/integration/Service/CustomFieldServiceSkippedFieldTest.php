@@ -168,10 +168,10 @@ try {
 
     // Repair: the person definition has a physical old column whose values survive.
     $db->exec("DELETE FROM `person_custom_master` WHERE `custom_Field` = ''");
-    $db->exec("INSERT INTO `person_custom_master` (`custom_Order`, `custom_Field`, `custom_Name`, `custom_FieldSec`, `type_ID`) VALUES (2, 'legacy', 'Old Note', 1, 3)");
-    $db->exec('ALTER TABLE `person_custom` ADD COLUMN `legacy` varchar(50) DEFAULT NULL');
-    $db->exec("UPDATE `person_custom` SET `legacy` = 'kept-value' WHERE `per_ID` = 1");
-    $repaired = $definitions->repair($definitions->find('person', 'legacy'));
+    $db->exec("INSERT INTO `person_custom_master` (`custom_Order`, `custom_Field`, `custom_Name`, `custom_FieldSec`, `type_ID`) VALUES (2, 'old', 'Old Note', 1, 3)");
+    $db->exec('ALTER TABLE `person_custom` ADD COLUMN `old` varchar(50) DEFAULT NULL');
+    $db->exec("UPDATE `person_custom` SET `old` = 'kept-value' WHERE `per_ID` = 1");
+    $repaired = $definitions->repair($definitions->find('person', 'old'));
     Assert::same(['column' => 'c2', 'carriedOver' => true], $repaired);
     Assert::same('kept-value', $db->query('SELECT `c2` FROM `person_custom` WHERE `per_ID` = 1')->fetchColumn());
     Assert::same('B-7', $db->query('SELECT `c1` FROM `person_custom` WHERE `per_ID` = 1')->fetchColumn(), 'the healthy field keeps its values');
