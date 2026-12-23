@@ -26,7 +26,7 @@ export const expectRenders = (page, landmark) => {
     });
 
     cy.visit(page);
-    cy.location("pathname").should("not.include", "/v2/access-denied");
+    cy.location("pathname").should((pathname) => expect(pathname.endsWith(page), `stayed on ${page}, ended on ${pathname}`).to.equal(true));
     cy.get(landmark).should("be.visible");
     cy.then(() => expect(problems, `problems while loading ${page}`).to.deep.equal([]));
 };
