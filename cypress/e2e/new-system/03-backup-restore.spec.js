@@ -170,6 +170,30 @@ describe('03 - Backup and Restore', () => {
             });
             cy.readFile('src/Images/Person/cypress-restore-photo.bin', null, { timeout: 1000 }).should('not.exist');
         });
+
+        it('restores a MariaDB 11 dump, whose version comments leave empty statements', () => {
+            const mariaDbDump = `${Cypress.config('downloadsFolder')}/mariadb-11-backup.sql`;
+            cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: 2 }, timeout: 60000 }).then((response) => {
+                const backupName = response.body.BackupDownloadFileName.replace(/^.*[\\/]/, '');
+                cy.sessionCsrfToken().then((csrfToken) => cy.request({
+                    method: 'POST',
+                    url: `/admin/api/database/download/${backupName}`,
+                    form: true,
+                    body: { csrf_token: csrfToken },
+                    encoding: 'binary',
+                    timeout: 30000
+                })).then((download) => {
+                    const lines = download.body.split('\n');
+                    lines.splice(lines.findLastIndex((line) => line.startsWith('-- Dump completed')), 0, '/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;');
+                    lines.splice(lines.findIndex((line) => /^(DROP|CREATE) TABLE/.test(line)), 0, '/*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;');
+                    cy.writeFile(mariaDbDump, ['/*M!999999\\- enable the sandbox mode */ ', ...lines].join('\n'), 'binary');
+                });
+            });
+            cy.visit('/admin/system/restore');
+            cy.get('#restoreFile').selectFile(mariaDbDump, { force: true });
+            cy.get('#submitRestore').click();
+            cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
+        });
     });
 
     describe('Step 8: Verify Restored Data', () => {
