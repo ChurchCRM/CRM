@@ -300,7 +300,10 @@ final class DirectoryListingService
     /** Text as two copies of one value compare: the same characters however composed, any run of spacing (non-breaking included) as one space, letter case ignored. */
     private static function comparable(string $value): string
     {
-        return mb_strtolower(trim((string) preg_replace('/[\s\p{Z}]+/u', ' ', self::normalized($value))));
+        // Full case folding: "Straße" and "STRASSE", or a final sigma and a capital one, are one spelling.
+        $folded = self::normalized(mb_convert_case(self::normalized($value), MB_CASE_FOLD));
+
+        return trim((string) preg_replace('/[\s\p{Z}]+/u', ' ', $folded));
     }
 
     /** The value in Unicode compatibility composition (NFKC): an accent typed as its own mark and the accented letter become one, full-width forms become plain. */
