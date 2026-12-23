@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:48+0000\n"
+"POT-Creation-Date: 2026-12-23 04:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3296,6 +3296,9 @@ msgstr ""
 msgid "Canadian official receipts require Canada as the church country on Church Info."
 msgstr ""
 
+msgid "Canadian receipt actions by the duplicate"
+msgstr ""
+
 msgid "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server."
 msgstr ""
 
@@ -3578,6 +3581,9 @@ msgid "Change the password you sign in with, or add a second step so a password 
 msgstr ""
 
 msgid "Change their own name, contact details and photo."
+msgstr ""
+
+msgid "Change your directory listing"
 msgstr ""
 
 msgid "Change your password"
@@ -4033,6 +4039,9 @@ msgstr ""
 msgid "Choose specific permissions below."
 msgstr ""
 
+msgid "Choose the PDF again."
+msgstr ""
+
 msgid "Choose the calendars you want in your own calendar app."
 msgstr ""
 
@@ -4155,6 +4164,9 @@ msgstr ""
 msgid "Choose whether the receipt was annual or for individual gifts."
 msgstr ""
 
+msgid "Choose whether you are listed in the printed directory and the Member Portal directory."
+msgstr ""
+
 msgid "Choose which records to import"
 msgstr ""
 
@@ -4230,6 +4242,9 @@ msgstr ""
 
 #, php-format
 msgid "Church default: %s"
+msgstr ""
+
+msgid "Church directory"
 msgstr ""
 
 msgid "Church email address automatically added as a removable recipient when composing emails from CRM"
@@ -7905,6 +7920,9 @@ msgstr ""
 msgid "Failed to load groups. Please refresh the page."
 msgstr ""
 
+msgid "Failed to load header badges"
+msgstr ""
+
 msgid "Failed to load neighbors."
 msgstr ""
 
@@ -10218,6 +10236,9 @@ msgstr ""
 msgid "Imported payments will appear on their families as undeposited giving."
 msgstr ""
 
+msgid "Importing a receipt creates its register entry; uploading a register export only repairs the PDFs of entries that already exist, and moving the entries themselves needs a database restore."
+msgstr ""
+
 msgid "Importing demo data..."
 msgstr ""
 
@@ -11352,6 +11373,9 @@ msgid "Links"
 msgstr ""
 
 msgid "List in the church directory (printed and in the Member Portal)"
+msgstr ""
+
+msgid "List me in the church directory (printed and in the Member Portal)"
 msgstr ""
 
 msgid "List not found"
@@ -12591,7 +12615,16 @@ msgstr ""
 msgid "My Account"
 msgstr ""
 
+msgid "My Address"
+msgstr ""
+
 msgid "My Family"
+msgstr ""
+
+msgid "My Family's Addresses"
+msgstr ""
+
+msgid "My Family's Home Phone"
 msgstr ""
 
 msgid "My Giving"
@@ -14134,6 +14167,9 @@ msgstr ""
 msgid "Only a head of household or spouse can hide the wedding date, and this person is not one in this family now. Reload the page and choose again."
 msgstr ""
 
+msgid "Only a head of household or spouse can hide the wedding date, and you are not one in your family now. Reload the page and choose again."
+msgstr ""
+
 msgid "Only a volunteer manager can change this."
 msgstr ""
 
@@ -14212,7 +14248,13 @@ msgstr ""
 msgid "Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again."
 msgstr ""
 
+msgid "Only the head of household can hide the family's addresses and home phone, and you are not the head of your family now. Reload the page and choose again."
+msgstr ""
+
 msgid "Only the head of household can pledge for the household."
+msgstr ""
+
+msgid "Only the member can change their directory listing here. Use the person page instead."
 msgstr ""
 
 msgid "Only the note author or an admin may delete this note"
@@ -14991,6 +15033,12 @@ msgstr ""
 
 msgid "Person"
 msgstr ""
+
+#, php-format
+msgid "Person #%2$d was merged into person #%3$d: %1$d receipt action now names the person kept."
+msgid_plural "Person #%2$d was merged into person #%3$d: %1$d receipt actions now name the person kept."
+msgstr[0] ""
+msgstr[1] ""
 
 #, php-format
 msgid "Person %d"
@@ -18706,6 +18754,9 @@ msgstr ""
 msgid "Someone could not sign in to the Member Portal"
 msgstr ""
 
+msgid "Someone else changed these records at the same time, so nothing was saved. Try again."
+msgstr ""
+
 msgid "Someone else is covering"
 msgstr ""
 
@@ -19842,6 +19893,9 @@ msgid "The church name and address are filled in for the statement letterhead."
 msgstr ""
 
 msgid "The church office has been notified. Please try again later."
+msgstr ""
+
+msgid "The church prints a directory of its members, and members can look each other up in the Member Portal. You choose whether you are in them."
 msgstr ""
 
 msgid "The class does not exist"
@@ -21072,6 +21126,9 @@ msgid "This family is inactive, so it is not sent verification emails."
 msgstr ""
 
 msgid "This family is not a pending self-registration"
+msgstr ""
+
+msgid "This family's members just changed. Try again."
 msgstr ""
 
 msgid "This field has no group. Select one to use it."
@@ -23336,6 +23393,9 @@ msgstr ""
 msgid "Wedding Date"
 msgstr ""
 
+msgid "Wedding date"
+msgstr ""
+
 msgid "Wednesdays"
 msgstr ""
 
@@ -23521,6 +23581,9 @@ msgid "When enabled, hides the latitude/longitude fields in the Family Editor. G
 msgstr ""
 
 msgid "When someone puts you on a team, or you sign up yourself, it will show up here."
+msgstr ""
+
+msgid "When you are not listed, your name, photo and contact details are left out of both directories. The church office still has them."
 msgstr ""
 
 msgid "When you are serving, and where help is needed."
@@ -23880,6 +23943,9 @@ msgstr ""
 msgid "You have been scheduled to serve."
 msgstr ""
 
+msgid "You have no contact details or dates to show or hide."
+msgstr ""
+
 msgid "You have no items in your cart."
 msgstr ""
 
@@ -24113,6 +24179,9 @@ msgstr ""
 msgid "Your details have been saved."
 msgstr ""
 
+msgid "Your directory choice has been saved."
+msgstr ""
+
 #, php-format
 msgid "Your email address %s is not confirmed yet, so it cannot be used to sign in. We will email a link to it; using the link confirms it."
 msgstr ""
@@ -24129,8 +24198,14 @@ msgstr ""
 msgid "Your family details have been saved."
 msgstr ""
 
+msgid "Your family has changed since this page was opened. Reload the page and choose again."
+msgstr ""
+
 #, php-format
 msgid "Your fiscal year starts in %s."
+msgstr ""
+
+msgid "Your listing"
 msgstr ""
 
 msgid "Your main dashboard"

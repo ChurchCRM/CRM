@@ -1,0 +1,30 @@
+{
+  "Canadian receipt actions by the duplicate": "",
+  "Change your directory listing": "",
+  "Choose the PDF again.": "",
+  "Choose whether you are listed in the printed directory and the Member Portal directory.": "",
+  "Church directory": "",
+  "Failed to load header badges": "",
+  "Importing a receipt creates its register entry; uploading a register export only repairs the PDFs of entries that already exist, and moving the entries themselves needs a database restore.": "",
+  "List me in the church directory (printed and in the Member Portal)": "",
+  "My Address": "",
+  "My Family's Addresses": "",
+  "My Family's Home Phone": "",
+  "Only a head of household or spouse can hide the wedding date, and you are not one in your family now. Reload the page and choose again.": "",
+  "Only the head of household can hide the family's addresses and home phone, and you are not the head of your family now. Reload the page and choose again.": "",
+  "Only the member can change their directory listing here. Use the person page instead.": "",
+  "Person #%2$d was merged into person #%3$d: %1$d receipt action now names the person kept.": {
+    "one": "",
+    "many": "",
+    "other": ""
+  },
+  "Someone else changed these records at the same time, so nothing was saved. Try again.": "",
+  "The church prints a directory of its members, and members can look each other up in the Member Portal. You choose whether you are in them.": "",
+  "This family's members just changed. Try again.": "",
+  "Wedding date": "",
+  "When you are not listed, your name, photo and contact details are left out of both directories. The church office still has them.": "",
+  "You have no contact details or dates to show or hide.": "",
+  "Your directory choice has been saved.": "",
+  "Your family has changed since this page was opened. Reload the page and choose again.": "",
+  "Your listing": ""
+}
