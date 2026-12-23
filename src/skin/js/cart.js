@@ -658,18 +658,4 @@ $(document).ready(() => {
     window.CRM = {};
   }
   window.CRM.cartManager = new CartManager();
-
-  // Wait for locales to be ready before refreshing cart count
-  // (because refreshCartCount calls updateCartDropdown which uses i18next.t)
-  const initializeCart = () => {
-    window.CRM.cartManager.refreshCartCount().catch(() => {
-      // APIRequest not available yet, skip initialization
-    });
-  };
-
-  if (window.CRM && window.CRM.localesLoaded) {
-    initializeCart();
-  } else {
-    window.addEventListener("CRM.localesReady", initializeCart);
-  }
 });

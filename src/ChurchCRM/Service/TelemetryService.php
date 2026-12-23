@@ -48,6 +48,8 @@ class TelemetryService
     private static bool $shutdownRegistered = false;
     /** @var array<string, true> */
     private static array $inFlightClaims = [];
+    /** @var array{type:int,message:string,file:string,line:int}|null */
+    private static ?array $lastFatalError = null;
 
     /** Public demo hosts (Softaculous) run real installs without our demo data; classify them by host. */
     public static function isKnownDemoHost(string $host): bool
@@ -187,6 +189,15 @@ class TelemetryService
         }
     }
 
+    private static function baseLevel(): string
+    {
+        try {
+            return self::getLevel();
+        } catch (\Throwable) {
+            return self::LEVEL_DEFAULT;
+        }
+    }
+
     public static function getLevel(): string
     {
         return SystemConfig::getValue('sTelemetryLevel') === self::LEVEL_FULL
@@ -314,7 +325,8 @@ class TelemetryService
         }
 
         $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
-        if ($coveredVersion === '') {
+        $recordedFrom = $dbFromVersion !== '' && $dbFromVersion !== $currentVersion ? $dbFromVersion : '';
+        if ($coveredVersion === '' && $recordedFrom === '') {
             $unconfiguredId = self::unconfiguredInstallId();
             if ($unconfiguredId !== null && $unconfiguredId !== $systemId) {
                 $properties['unconfigured_id'] = $unconfiguredId;
@@ -323,9 +335,7 @@ class TelemetryService
             return ['event' => 'install_observed', 'properties' => $properties];
         }
 
-        $fromVersion = ($dbFromVersion !== '' && $dbFromVersion !== $currentVersion)
-            ? $dbFromVersion
-            : $coveredVersion;
+        $fromVersion = $recordedFrom !== '' ? $recordedFrom : $coveredVersion;
 
         return [
             'event' => 'upgrade_completed',
@@ -1041,6 +1051,90 @@ class TelemetryService
         );
     }
 
+    public const FATAL_ERROR_TYPES = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];
+
+    public static function registerFatalErrorHandler(): void
+    {
+        static $registered = false;
+        if ($registered) {
+            return;
+        }
+        $registered = true;
+        register_shutdown_function(static function (): void {
+            try {
+                self::captureFatalError(error_get_last());
+            } catch (\Throwable) {
+                // A crashing request must never fail again while reporting.
+            }
+        });
+    }
+
+    /**
+     * The fatal error captured before any telemetry work ran. Later shutdown
+     * callbacks read this snapshot instead of error_get_last(), which the
+     * telemetry work itself can overwrite with a suppressed warning.
+     *
+     * @return array{type:int,message:string,file:string,line:int}|null
+     */
+    public static function lastFatalError(): ?array
+    {
+        return self::$lastFatalError;
+    }
+
+    /** @param array{type:int,message:string,file:string,line:int}|null $error */
+    public static function captureFatalError(?array $error): void
+    {
+        if ($error !== null && in_array($error['type'], self::FATAL_ERROR_TYPES, true)) {
+            self::$lastFatalError = $error;
+        }
+        if ($error === null || !in_array($error['type'], self::FATAL_ERROR_TYPES, true) || !self::isEnabled()) {
+            return;
+        }
+
+        $message = self::scrubFatalMessage($error['message']);
+        $file = self::relativeSourcePath($error['file']);
+        $markerKey = 'fatal|' . $error['type'] . '|' . $message . '|' . $file . ':' . $error['line'];
+        $date = gmdate('Y-m-d');
+        $scope = self::defaultLogScope();
+        if (!self::canLogToday($markerKey, null, $date, $scope)) {
+            return;
+        }
+
+        // Sent inline: the deferred queue's own shutdown function may already have run.
+        $sent = self::sendNow('fatal_error', array_merge(self::baseProperties(), [
+            'error_type' => self::fatalErrorTypeName($error['type']),
+            'message' => $message,
+            'file' => $file,
+            'line' => $error['line'],
+        ]));
+        if ($sent) {
+            self::claimLogMarkerToday($markerKey, null, $date, $scope);
+        }
+    }
+
+    public static function fatalErrorTypeName(int $type): string
+    {
+        return match ($type) {
+            E_ERROR => 'E_ERROR',
+            E_PARSE => 'E_PARSE',
+            E_CORE_ERROR => 'E_CORE_ERROR',
+            E_COMPILE_ERROR => 'E_COMPILE_ERROR',
+            default => 'OTHER',
+        };
+    }
+
+    /** Path relative to the codebase root; a path outside it keeps only its file name. */
+    public static function relativeSourcePath(string $file, ?string $root = null): string
+    {
+        $file = str_replace('\\', '/', $file);
+        $root = rtrim(str_replace('\\', '/', $root ?? dirname(__DIR__, 2)), '/') . '/';
+        if (str_starts_with($file, $root)) {
+            return 'src/' . substr($file, strlen($root));
+        }
+
+        return basename($file);
+    }
+
     private static function defaultLogScope(): string
     {
         return self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '');
@@ -1077,6 +1171,31 @@ class TelemetryService
         if ($handle !== false) {
             fclose($handle);
         }
+    }
+
+    /**
+     * Scrub a fatal error message for telemetry or display. An uncaught
+     * error's message embeds its stack trace, whose frame arguments can carry
+     * secrets (for example the database credentials passed to
+     * Bootstrapper::init() when zend.exception_ignore_args=0), so the trace
+     * is dropped before the usual message scrubbing runs.
+     */
+    public static function scrubFatalMessage(string $message): string
+    {
+        $traceStart = strpos($message, "\nStack trace:");
+        if ($traceStart !== false) {
+            $message = substr($message, 0, $traceStart);
+        }
+        $kept = [];
+        foreach (preg_split('/\R/', $message) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '' || preg_match('/^#\d+\s/', $line) === 1 || str_starts_with($line, 'thrown in ')) {
+                continue;
+            }
+            $kept[] = $line;
+        }
+
+        return self::scrubLogMessage(implode(' ', $kept));
     }
 
     public static function scrubLogMessage(string $message): string
@@ -1117,16 +1236,62 @@ class TelemetryService
             $properties['setup_locale'] = $setupLocale;
         }
 
+        // Size of the church, as buckets only. The payload is built at most once a
+        // day, so the two COUNTs are cheap; nothing here is sent but the bucket.
+        $people = self::tableCount('person_per');
+        if ($people !== null) {
+            $properties['people_bucket'] = self::sizeBucketFromCount($people);
+        }
+        $families = self::tableCount('family_fam');
+        if ($families !== null) {
+            $properties['families_bucket'] = self::sizeBucketFromCount($families);
+        }
+
         return $properties;
     }
 
-    public static function heartbeatProperties(string $version): array
+    /**
+     * The size bucket shared by people and families: 0, 1-50, 51-200,
+     * 201-500, 501-1000, 1001-5000, 5000+.
+     *
+     * Buckets only. An exact count is never sent: the scale is all the fleet
+     * report needs, and a count of a church's people is its own business.
+     */
+    public static function sizeBucketFromCount(int $count): string
+    {
+        return match (true) {
+            $count > 5000 => '5000+',
+            $count > 1000 => '1001-5000',
+            $count > 500 => '501-1000',
+            $count > 200 => '201-500',
+            $count > 50 => '51-200',
+            $count > 0 => '1-50',
+            default => '0',
+        };
+    }
+
+    /** A table's row count, or null when it cannot be read (mid-setup, database down). */
+    private static function tableCount(string $table): ?int
+    {
+        try {
+            $statement = Propel::getConnection()->prepare("SELECT COUNT(*) FROM {$table}");
+            $statement->execute();
+
+            return (int) $statement->fetchColumn();
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public static function heartbeatProperties(string $version, ?\DateTimeImmutable $now = null): array
     {
         $properties = self::lifecycleProperties($version);
-        $properties['telemetry_level'] = self::getLevel();
         $bucket = self::activeUsersBucket();
         if ($bucket !== null) {
             $properties['active_users_bucket'] = $bucket;
+        }
+        if (($now ?? new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('N') === '1') {
+            $properties += self::pluginProperties();
         }
 
         return $properties;
@@ -1162,7 +1327,7 @@ class TelemetryService
 
     private static function pluginProperties(): array
     {
-        if (!isset($_SESSION) || !SystemURLs::getDocumentRoot()) {
+        if (!SystemConfig::isInitialized() || !SystemURLs::getDocumentRoot()) {
             return [];
         }
 
@@ -1233,6 +1398,7 @@ class TelemetryService
             'memory_limit_mb' => SystemService::getMemoryLimitMb(),
             'os_family'   => explode(' ', (string) php_uname('s'), 2)[0],
             'install_path_type' => empty(SystemURLs::getRootPath()) ? 'root' : 'subdirectory',
+            'telemetry_level' => self::baseLevel(),
         ];
 
         $churchCountry = self::churchCountry();

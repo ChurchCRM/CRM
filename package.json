@@ -1,6 +1,6 @@
 {
     "name": "churchcrm",
-    "version": "7.9.1",
+    "version": "7.9.3",
     "description": "Free Church CRM Software",
     "repository": {
         "type": "git",
@@ -149,7 +149,7 @@
         "i18next-cli": "^1.98.0",
         "i18next-conv": "^17.0.0",
         "mini-css-extract-plugin": "^2.10.2",
-        "minimatch": "11.0.1",
+        "minimatch": "11.0.7",
         "mysql2": "^3.27.0",
         "picomatch": "4.0.7",
         "pngjs": "^7.0.0",
@@ -164,11 +164,11 @@
         "archiver": {
             "archiver-utils": {
                 "glob": {
-                    "minimatch": "11.0.1"
+                    "minimatch": "11.0.7"
                 }
             },
             "readdir-glob": {
-                "minimatch": "11.0.1",
+                "minimatch": "11.0.7",
                 "brace-expansion": "2.1.4"
             }
         },
@@ -179,6 +179,6 @@
         "svgicons2svgfont": {
             "brace-expansion": "5.0.9"
         },
-        "minimatch": "11.0.1"
+        "minimatch": "11.0.7"
     }
 }

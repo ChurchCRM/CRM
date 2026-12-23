@@ -41,6 +41,7 @@ $methodLabels = [
     'CASH'       => gettext('Cash'),
     'CREDITCARD' => gettext('Credit Card'),
     'BANKDRAFT'  => gettext('Bank Draft'),
+    'TRANSFER'   => gettext('Bank Transfer'),
 ];
 $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledge['method']);
 
@@ -59,7 +60,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                 </span>
             </h3>
             <div class="card-options">
-                <a href="<?= $sRootPath ?>/finance/pledge/<?= urlencode($pledge['groupKey']) ?>/edit"
+                <a href="<?= InputUtils::escapeAttribute(FinancialService::viewUrl($pledge['groupKey'], $pledge['pledgeOrPayment'], true)) ?>"
                    class="btn btn-sm btn-light">
                     <i class="fa-solid fa-pencil me-1"></i><?= gettext('Edit') ?>
                 </a>
@@ -113,6 +114,13 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                 <div class="col-sm-6 col-lg-3">
                     <div class="text-muted small mb-1"><?= gettext('Check #') ?></div>
                     <div class="fw-bold"><?= InputUtils::escapeHTML((string) $pledge['checkNo']) ?></div>
+                </div>
+                <?php endif; ?>
+
+                <?php if ($pledge['method'] === 'TRANSFER' && ($pledge['transferReference'] ?? '') !== ''): ?>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="text-muted small mb-1"><?= gettext('Transfer Reference') ?></div>
+                    <div class="fw-bold"><?= htmlspecialchars($pledge['transferReference'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div>
                 </div>
                 <?php endif; ?>
 
@@ -225,7 +233,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                 <?php if ($entry['lines'] !== []): ?>
                 <ul class="list-unstyled small mb-0 mt-1">
                     <?php foreach ($entry['lines'] as $line): ?>
-                    <li><?= InputUtils::escapeHTML($line) ?></li>
+                    <li><?= htmlspecialchars($line, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></li>
                     <?php endforeach; ?>
                 </ul>
                 <?php endif; ?>
@@ -238,7 +246,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
     <!-- Action Buttons -->
     <div class="card mb-3">
         <div class="card-body d-flex gap-2">
-            <a href="<?= $sRootPath ?>/finance/pledge/<?= urlencode($pledge['groupKey']) ?>/edit"
+            <a href="<?= InputUtils::escapeAttribute(FinancialService::viewUrl($pledge['groupKey'], $pledge['pledgeOrPayment'], true)) ?>"
                class="btn btn-primary">
                 <i class="fa-solid fa-pencil me-1"></i><?= gettext('Edit') ?>
             </a>

@@ -103,7 +103,7 @@ describe("Treasurer uses a person's envelope number", () => {
         cy.contains(`Envelope #${PERSON_ENVELOPE}`).should("exist");
         cy.request(`/api/person/${personId}`).its("body.Envelope").should("eq", PERSON_ENVELOPE);
 
-        cy.visit("/finance/pledge/new?type=Payment");
+        cy.visit("/finance/payment/new");
         cy.get("#anonymousGiverNote").should("be.visible");
         cy.get("#FamilyName-ts-control").type(`00${PERSON_ENVELOPE}`);
         cy.get(".ts-dropdown .option").contains(`#${PERSON_ENVELOPE}`).click();
@@ -119,7 +119,7 @@ describe("Treasurer uses a person's envelope number", () => {
         cy.setFamilyEnvelope(familyId, FAMILY_ENVELOPE);
         cy.setupAdminSession();
 
-        cy.visit("/finance/pledge/new?type=Payment");
+        cy.visit("/finance/payment/new");
         cy.get("#FamilyName-ts-control").type(String(FAMILY_ENVELOPE));
         cy.get(".ts-dropdown .option").contains(`#${FAMILY_ENVELOPE}`).click();
         cy.get("#FamilyName").should("have.value", `family:${familyId}`);
@@ -193,7 +193,7 @@ describe("Treasurer uses a person's envelope number", () => {
         cy.visit(`/people/person/${personId}/edit`);
         cy.get("#EnvID").should("not.exist");
         cy.intercept("GET", `**/givers/search/${PERSON_ENVELOPE}`).as("givers");
-        cy.visit("/finance/pledge/new?type=Payment");
+        cy.visit("/finance/payment/new");
         cy.get("#FamilyName-ts-control").type(String(PERSON_ENVELOPE));
         cy.wait("@givers");
         cy.get(".ts-dropdown").should("not.contain", `#${PERSON_ENVELOPE}`);
