@@ -396,28 +396,8 @@ window.CRM.system = {
   },
 };
 
-window.CRM.dashboard = {
-  /**
-   * Topic count for the nav badge. The feedback page renders its own list.
-   * Any signed-in staff user. Hidden when the count is zero.
-   */
-  loadCommunityFeedback: () => {
-    const badge = document.getElementById("communityFeedbackCount");
-    if (!badge || document.getElementById("communityFeedbackList")) {
-      return;
-    }
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "community-feedback",
-      suppressErrorDialog: true,
-    }).done((data) => {
-      const items = Array.isArray(data.items) ? data.items : [];
-      const count = Number(data.count) || items.length;
-      badge.innerText = String(count);
-      badge.classList.toggle("d-none", count === 0);
-    });
-  },
-};
+// Header badge loaders are installed by webpack/common/header-badges.ts.
+window.CRM.dashboard ??= {};
 
 // window.CRM.copyToClipboard is installed by the skin bundle
 // (webpack/skin-core.js), which loads before this file

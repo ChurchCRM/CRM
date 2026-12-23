@@ -155,7 +155,7 @@ export const cleanupDeletionFixture = (personId, propertyId) =>
         .then(() => query("DELETE FROM volunteer_ministry_vmin WHERE vmin_Name = ?", [FIXTURE_MINISTRY]));
 
 // Remove the history rows that block deleting test people, so a spec that leaves
-// photos, grades, kiosk check-ins or logins behind can still clean up through HTTP.
+// photos, grades, kiosk check-ins, logins or finance history behind can still clean up through HTTP.
 export const clearPersonHistory = (personIds, familyIds = []) => {
     const people = [...personIds].map(Number).filter(Number.isFinite);
     const families = [...familyIds].map(Number).filter(Number.isFinite);
@@ -185,6 +185,7 @@ export const clearPersonHistory = (personIds, familyIds = []) => {
             .then(() => query(`DELETE FROM whycame_why WHERE why_per_ID IN (${m})`, ids))
             .then(() => query(`DELETE FROM multibuy_mb WHERE mb_per_ID IN (${m})`, ids))
             .then(() => query(`DELETE FROM paddlenum_pn WHERE pn_per_ID IN (${m})`, ids))
-            .then(() => query(`DELETE FROM volunteer_notification_vntf WHERE vntf_per_ID IN (${m})`, ids));
+            .then(() => query(`DELETE FROM volunteer_notification_vntf WHERE vntf_per_ID IN (${m})`, ids))
+            .then(() => query(`DELETE FROM finance_audit_faud WHERE faud_ActorPerId IN (${m})`, ids));
     });
 };

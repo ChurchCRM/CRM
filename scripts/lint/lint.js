@@ -44,6 +44,8 @@ const checks = {
     'agent config secrets': npx('gglint', 'secrets'),
     'cypress api keys': script('lint/validate-cypress-api-keys.js'),
     'cypress commands': script('lint/validate-cypress-commands.js'),
+    'cypress ui-admin naming': script('lint/validate-ui-admin-specs.js'),
+    'cypress force true': script('lint/validate-cypress-force-true.js'),
     'cypress spec coverage': script('lint/validate-cypress-spec-coverage.js'),
     'subdir-safe urls': script('lint/validate-subdir-urls.js'),
     'pr gates': script('lint/validate-pr-gates.js'),

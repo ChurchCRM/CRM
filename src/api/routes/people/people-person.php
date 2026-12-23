@@ -380,7 +380,9 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
      *                 @OA\Property(property="listed", type="boolean"),
      *                 @OA\Property(property="show", type="object"),
      *                 @OA\Property(property="summary", type="string", example="Listed; hides work phone, family home phone"),
-     *                 @OA\Property(property="values", type="object", description="The value each detail the person may set holds now; a detail with no value is left out", example={"cellPhone": "(555) 123-4567"})
+     *                 @OA\Property(property="values", type="object", description="The value each detail the person may set holds now; a detail with no value is left out", example={"cellPhone": "(555) 123-4567"}),
+     *                 @OA\Property(property="selfOptOutDate", type="string", description="The date (Y-m-d) the person chose for themselves not to be listed, while that choice stands; empty otherwise"),
+     *                 @OA\Property(property="selfOptOutDateText", type="string", description="selfOptOutDate as the church writes dates; empty when it is")
      *             ),
      *             @OA\Property(property="changed", type="boolean")
      *         )
@@ -408,7 +410,7 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         return SlimUtils::renderJSON($response, [
             'success' => true,
-            'directory' => DirectoryListingService::present($person, $result['choice']),
+            'directory' => DirectoryListingService::presentForStaff($person, $result['choice']),
             'changed' => $result['changed'],
         ]);
     })->add(new CSRFMiddleware())->add(new EditRecordsRoleAuthMiddleware());

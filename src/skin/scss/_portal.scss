@@ -521,6 +521,12 @@ html {
     flex: 1 1 auto;
 }
 
+.portal-member-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+}
+
 .portal-member-fullname {
     font-weight: 600;
 }
@@ -717,6 +723,35 @@ textarea.portal-input {
 .portal-choice input {
     inline-size: 1.15rem;
     block-size: 1.15rem;
+}
+
+/* The current value moves to its own line as a whole rather than breaking a phone number at its hyphen. */
+.portal-choice-value {
+    display: inline-block;
+    color: var(--portal-muted);
+    overflow-wrap: anywhere;
+}
+
+/* On a narrow screen a wrapped label must not squeeze its checkbox. */
+#portal-directory-form .portal-choice input {
+    flex-shrink: 0;
+}
+
+/* A detail while the member is not listed: kept as chosen, shown grayed out. */
+.portal-choice:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.portal-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+}
+
+.portal-fieldset legend {
+    padding: 0;
 }
 
 // Family registration --------------------------------------------------------

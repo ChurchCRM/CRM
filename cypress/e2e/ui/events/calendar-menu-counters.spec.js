@@ -5,7 +5,7 @@ const noPermSession = () => cy.setupLoginSession("calendar-counters-noperm", "no
 
 const interceptPageInit = () => {
     cy.intercept("POST", "**/api/background/timerjobs").as("timerJobs");
-    cy.intercept("GET", "**/api/calendar/events-counters*").as("counters");
+    cy.intercept("GET", "**/api/header/badges*").as("counters");
 };
 
 describe("Calendar menu counters", () => {
@@ -36,12 +36,11 @@ describe("Calendar menu counters", () => {
 
         beforeEach(noPermSession);
 
-        it("loads pages without requesting the counters", () => {
+        it("loads pages without the calendar counters", () => {
             interceptPageInit();
             cy.visit("/people/dashboard");
-            cy.wait("@timerJobs");
+            cy.wait("@counters").its("response.body.events").should("eq", null);
             cy.get("#BirthdateNumber").should("not.exist");
-            cy.get("@counters.all").should("have.length", 0);
         });
     });
 });

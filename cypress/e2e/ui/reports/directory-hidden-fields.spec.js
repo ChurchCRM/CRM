@@ -20,7 +20,7 @@ const WEDDING_BRENNICK = "09/09/1999";
 
 const MEMBERS = [["sDirClassifications[]", "1"]];
 
-const printDirectory = (scope = MEMBERS, options = []) =>
+const printDirectory = (scope = MEMBERS, options = [], without = []) =>
     cy
         .request({
             method: "POST",
@@ -44,7 +44,7 @@ const printDirectory = (scope = MEMBERS, options = []) =>
                 ["PageSize", "letter"],
                 ["FSize", "10"],
                 ...options,
-            ]).toString(),
+            ].filter(([name]) => !without.includes(name))).toString(),
         })
         .then((response) => pdfText(response.body).then((lines) => lines.join("\n")));
 
@@ -123,6 +123,22 @@ describe("Secretary prints the church directory without the details people hide"
             expect(text).to.contain("010-4403");
         });
         setDirectoryChoice(ids[AVERY], { listed: true, show: { familyHomePhone: true } });
+    });
+
+    it("prints each home phone under the option for whose number it is", () => {
+        const personalOnly = [["bDirPersonalPhone", "1"]];
+        setOwnDetails(ids[DORIAN], { homePhone: "555-010-4490" });
+        setOwnDetails(ids[BLAIR], { homePhone: "555.010.4400" });
+        printDirectory().then((text) => {
+            expect(text, "Dorian's own number, with only Family Home Phone on").to.not.contain("010-4490");
+        });
+        printDirectory(MEMBERS, personalOnly, ["bDirFamilyPhone"]).then((text) => {
+            expect(text).to.contain("010-4490");
+            expect(text, "Blair's copy of the family's number, with only Personal Home Phone on").to.not.contain("010.4400");
+            expect(text).to.not.contain("010-4400");
+        });
+        setOwnDetails(ids[DORIAN], { homePhone: "" });
+        setOwnDetails(ids[BLAIR], { homePhone: "" });
     });
 
     it("leaves out the family's address when the head of household who left the directory hides it", () => {
