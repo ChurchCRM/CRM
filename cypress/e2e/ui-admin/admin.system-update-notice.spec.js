@@ -22,7 +22,7 @@ const csrfFrom = (html) => {
     return match[1];
 };
 
-const releaseFixture = (mode) => cy.exec(`php cypress/support/release-summary-fixture.php ${mode}`);
+const releaseFixture = (mode) => cy.shell(`php cypress/support/release-summary-fixture.php ${mode}`);
 const updateNotice = '[data-notification-id="system-update-available"]';
 
 // The releases page is server-rendered from the same preview payload the
