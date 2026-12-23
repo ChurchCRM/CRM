@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 
 /**
- * cypress/split-timings.json holds one duration per sharded spec (api, ui, ui-admin). scripts/ci/shard-specs.js reads it
+ * cypress/split-timings.json holds one duration per spec of the CI suites (api, ui, ui-admin, smoke). scripts/ci/shard-specs.js reads it
  * to give every shard about the same run time.
  *
  *   node scripts/ci/split-timings.js check
  *       Fails on a malformed file, a duplicate, an unsorted list, or an entry whose spec no
  *       longer exists. A spec missing from the file is fine: it gets the average duration.
  *
- *   node scripts/ci/split-timings.js update [--area api|ui|ui-admin] LOG...
+ *   node scripts/ci/split-timings.js update [--area api|ui|ui-admin|smoke] LOG...
  *       Rewrites the file from the "Run Finished" tables of Cypress job logs
  *       (gh run view --job <id> --log > job.log). Several logs of one spec are averaged.
  *       --area names the spec folder the following logs ran; it keeps a name that exists
@@ -30,7 +30,7 @@ const path = require('path');
 
 const root = path.join(__dirname, '..', '..');
 const timingsFile = path.join('cypress', 'split-timings.json');
-const AREAS = ['api', 'ui', 'ui-admin'];
+const AREAS = ['api', 'ui', 'ui-admin', 'smoke'];
 // Cypress spends about 2 s per spec file outside the spec: start-up and the row-count guard.
 const PER_SPEC_OVERHEAD_MS = 2000;
 // gh run view --log prints the escape byte as the two characters ^[.
@@ -156,6 +156,7 @@ const JOB_AREAS = [
     ['/ API /', 'api'],
     ['/ Admin UI /', 'ui-admin'],
     ['/ Staff UI /', 'ui'],
+    ['/ Smoke /', 'smoke'],
 ];
 
 function jobArea(name) {
