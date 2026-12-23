@@ -60,7 +60,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                 </span>
             </h3>
             <div class="card-options">
-                <a href="<?= $sRootPath ?>/finance/pledge/<?= urlencode($pledge['groupKey']) ?>/edit"
+                <a href="<?= InputUtils::escapeAttribute(FinancialService::viewUrl($pledge['groupKey'], $pledge['pledgeOrPayment'], true)) ?>"
                    class="btn btn-sm btn-light">
                     <i class="fa-solid fa-pencil me-1"></i><?= gettext('Edit') ?>
                 </a>
@@ -246,7 +246,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
     <!-- Action Buttons -->
     <div class="card mb-3">
         <div class="card-body d-flex gap-2">
-            <a href="<?= $sRootPath ?>/finance/pledge/<?= urlencode($pledge['groupKey']) ?>/edit"
+            <a href="<?= InputUtils::escapeAttribute(FinancialService::viewUrl($pledge['groupKey'], $pledge['pledgeOrPayment'], true)) ?>"
                class="btn btn-primary">
                 <i class="fa-solid fa-pencil me-1"></i><?= gettext('Edit') ?>
             </a>
