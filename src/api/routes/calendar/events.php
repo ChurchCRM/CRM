@@ -1147,7 +1147,7 @@ function deleteEvent(Request $request, Response $response, array $args): Respons
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\RequestBody(required=true, @OA\JsonContent(required={"ids"}, @OA\Property(property="ids", type="array", @OA\Items(type="integer")))),
  *     @OA\Response(response=200, description="Impact summary"),
- *     @OA\Response(response=400, description="No ids or too many"),
+ *     @OA\Response(response=400, description="No ids, too many, or an id that is not a positive integer"),
  *     @OA\Response(response=403, description="AddEvents role required")
  * )
  */
@@ -1171,7 +1171,7 @@ function previewEventsDelete(Request $request, Response $response): Response
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\RequestBody(required=true, @OA\JsonContent(required={"ids"}, @OA\Property(property="ids", type="array", @OA\Items(type="integer")))),
  *     @OA\Response(response=200, description="Events deleted", @OA\JsonContent(@OA\Property(property="deleted", type="integer"))),
- *     @OA\Response(response=400, description="No ids or too many"),
+ *     @OA\Response(response=400, description="No ids, too many, or an id that is not a positive integer"),
  *     @OA\Response(response=403, description="AddEvents role required"),
  *     @OA\Response(response=409, description="A selected event cannot be deleted")
  * )
@@ -1192,13 +1192,46 @@ function bulkDeleteEvents(Request $request, Response $response): Response
     return SlimUtils::renderJSON($response, ['success' => true, 'deleted' => $deleted]);
 }
 
-/** @return int[]|null the selected event ids, or null when the selection is empty or over 500 */
+/**
+ * Selected event ids, or null when the selection is empty, over 500, or any element
+ * is not a positive integer. A bad element rejects the whole selection: intval() would
+ * turn an array into 1 and a string such as "12abc" into 12.
+ *
+ * @return int[]|null
+ */
 function bulkEventIds(Request $request): ?array
 {
     $body = $request->getParsedBody();
-    $ids = is_array($body['ids'] ?? null) ? array_values(array_unique(array_filter(array_map('intval', $body['ids']), static fn (int $id): bool => $id > 0))) : [];
+    $raw = is_array($body) ? ($body['ids'] ?? null) : null;
+    if (!is_array($raw) || $raw === []) {
+        return null;
+    }
 
-    return $ids === [] || count($ids) > 500 ? null : $ids;
+    $ids = [];
+    foreach ($raw as $value) {
+        $id = positiveEventId($value);
+        if ($id === null) {
+            return null;
+        }
+        $ids[$id] = $id;
+    }
+
+    return count($ids) > 500 ? null : array_values($ids);
+}
+
+function positiveEventId(mixed $value): ?int
+{
+    if (is_int($value)) {
+        return $value > 0 ? $value : null;
+    }
+
+    if (is_string($value) && preg_match('/^[1-9]\d*$/', $value) === 1) {
+        $id = (int) $value;
+
+        return (string) $id === $value ? $id : null;
+    }
+
+    return null;
 }
 
 /**

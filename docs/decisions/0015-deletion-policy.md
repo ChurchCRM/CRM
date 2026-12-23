@@ -76,7 +76,7 @@ Proposal and discussion: #3761 (bulk people delete — reopened, safeguard-first
 ## Decisions applied to bulk event delete (#8659)
 
 - **Safeguard path:** the dashboard previews the selection (each event, its attendance record count, any refusal), then asks one explicit confirmation naming the attendance records that go with the events.
-- **Integrity check:** the existing single-delete refusals (people checked in, kiosk assigned) apply to every selected event. The delete is all-or-nothing in one transaction: one refused event refuses the selection.
+- **Integrity check:** the existing single-delete refusals (people checked in, kiosk assigned) apply to every selected event. The delete is all-or-nothing in one transaction: one refused event refuses the selection. The refusal is decided again inside that transaction while the event rows are locked. Check-in and kiosk assignment take that same lock before they write, so a check-in or assignment already accepted is not deleted with the event.
 - **Attendance:** destroyed with the event, as for a single delete, and counted in the confirmation (open question 2 stays open for archiving).
 - **Force-delete:** not offered for bulk event delete (open question 3 stays open).
 - **Audit:** one application-log entry per bulk delete with the actor, each event's id, title and date, and the attendance total; each event also fires `EVENT_DELETED`.

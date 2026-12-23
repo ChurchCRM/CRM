@@ -31,6 +31,22 @@ describe("API Event bulk delete", () => {
         cy.makePrivateAdminAPICall("POST", "/api/events/bulk-delete", { ids: [] }, 400);
     });
 
+    it("rejects a selection that contains a non-integer id and deletes nothing", () => {
+        createEvent("Bulk delete kept").then((id) => {
+            const badSelections = [["abc", id], [true, id], ["12abc", id], [{ id: 1 }, id]];
+            badSelections.forEach((ids) => {
+                cy.makePrivateAdminAPICall("POST", "/api/events/delete-preview", { ids }, 400);
+                cy.makePrivateAdminAPICall("POST", "/api/events/bulk-delete", { ids }, 400);
+            });
+            cy.makePrivateAdminAPICall("GET", `/api/events/${id}`, null, 200);
+
+            cy.makePrivateAdminAPICall("POST", "/api/events/bulk-delete", { ids: [String(id)] }, 200).then((res) => {
+                expect(res.body.deleted).to.equal(1);
+            });
+            cy.makePrivateAdminAPICall("GET", `/api/events/${id}`, null, 404);
+        });
+    });
+
     it("previews the impact, then deletes every selected event", () => {
         createEvent("Bulk delete A").then((a) => {
             createEvent("Bulk delete B").then((b) => {
