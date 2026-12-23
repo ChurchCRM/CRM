@@ -3,7 +3,7 @@
 > **BLUF**
 > CI runs in three tiers. A pull request runs the smoke suite, the UI specs of the areas it touches, and the API, setup wizard and PHP tests. Master runs the whole quick suite on a schedule instead of after every merge. The full suite runs on master a few times a day. A failing pull request then stops early and cheaply. A merge storm no longer floods the 20 shared runners, and every master commit is still covered by the next quick and full run.
 
-**Status:** Accepted by @dawoudio, 2026-12-23. Tier 1 ships in [#14203](https://github.com/ChurchCRM/CRM/pull/14203). The smoke gate and the master schedules follow as separate pull requests.
+**Status:** Accepted by @dawoudio, 2026-12-23. Tier 1 ships in [#14203](https://github.com/ChurchCRM/CRM/pull/14203); tiers 2 and 3 in [#14204](https://github.com/ChurchCRM/CRM/pull/14204). The smoke gate follows as a separate pull request.
 **Epic:** [#14012](https://github.com/ChurchCRM/CRM/issues/14012)
 
 ## Why
@@ -21,8 +21,8 @@ Data from 2026-12-09 to 12-23:
 | Tier | Runs on | Runs | Catches |
 |---|---|---|---|
 | 1. Pull request | every PR push | smoke suite; the UI specs of the touched areas (whole UI suite when shared or unmapped code changes); API; setup wizard; PHP tests | a broken page, a JavaScript error, or a permission wall in any area, for any persona; regressions in the areas the PR changed |
-| 2. Master quick | master, on a schedule, skipped when master has not changed | the whole quick suite | a break between areas that tier 1 narrowed away; a bad interaction between merges |
-| 3. Master full | master, a few times a day, skipped when nothing testable changed | everything, at the root and under `/churchcrm`; PHP 8.4 and 8.5; locales; upgrades | install-path, locale, upgrade, and PHP-version breaks |
+| 2. Master quick | master, hourly at :07, skipped when master already passed | the whole quick suite | a break between areas that tier 1 narrowed away; a bad interaction between merges |
+| 3. Master full | master, 03:17, 12:17, 17:17 and 22:17 Pacific, skipped when nothing testable changed | everything, at the root and under `/churchcrm`; PHP 8.4 and 8.5; locales; upgrades | install-path, locale, upgrade, and PHP-version breaks |
 
 Any tier can run by hand on any branch through `workflow_dispatch`, for a risky change before merge.
 
@@ -35,12 +35,7 @@ Any tier can run by hand on any branch through `workflow_dispatch`, for a risky 
 ## Next
 
 1. **Smoke gate.** The smoke suite and the specs the PR changed run first, and the rest of quick CI waits on them, so a failing PR stops after a few minutes.
-2. **Master quick on a schedule.** It replaces the run after each merge. Before the move:
-   - the jobs gated on `github.event_name == 'push'` must accept `schedule`;
-   - a skip-when-unchanged step must be added;
-   - the release gate in `release-publish.yml` must still find, or dispatch, a green run on the release commit.
-   An hourly run costs about the same runner minutes as today; every two hours saves about 16 runner-hours a day. Either way master work starts at a fixed minute, so PRs keep their runners during a storm. A broken master is noticed within the interval plus one run, instead of about 45 minutes.
-3. **Full suite four times a day** on master, at times that avoid the 07:00 to 11:59 and 13:00 to 14:59 Pacific merge peaks.
+2. **Watch the schedules.** Hourly master quick CI costs about the same runner minutes as a run per merge did, but starts at a fixed minute, so pull requests keep their runners during a merge storm. A broken master is noticed within about 60 minutes plus one run. Move to every two hours if master runs still crowd out pull requests; that saves about 16 runner-hours a day.
 
 ## Measures
 

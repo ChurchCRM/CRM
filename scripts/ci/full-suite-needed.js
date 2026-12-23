@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 
 /**
- * A scheduled full CI run starts with this check. It runs the suite only when something the suite
- * tests or ships changed since the last successful full CI run on the branch. Otherwise the run
+ * A scheduled CI run (full, or quick via WORKFLOW) starts with this check. It runs the suite only
+ * when something the suite tests or ships changed since the last successful run of that workflow
+ * on the branch. Otherwise the run
  * ends green without starting the test jobs.
  *
  * "Tested or shipped" is the push `paths:` list of build-test-package.yml, so the two workflows
@@ -12,14 +13,14 @@
  * testing only when every file changed since that baseline is ignorable. A failed run is never the
  * baseline, so a failed commit keeps getting retried.
  *
- * Manual, release and release-branch runs always run.
+ * Pull request runs never count as a baseline. Manual, release and release-branch runs always run.
  */
 
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const WORKFLOW = 'build-test-full.yml';
+const DEFAULT_WORKFLOW = 'build-test-full.yml';
 const PACKAGE_WORKFLOW = path.join(__dirname, '..', '..', '.github', 'workflows', 'build-test-package.yml');
 // The compare API returns at most 300 files; a bigger change is treated as testable.
 const MAX_COMPARE_FILES = 300;
@@ -87,15 +88,15 @@ function gh(args) {
 }
 
 function main() {
-    const { EVENT, SHA, BRANCH, REPO } = process.env;
+    const { EVENT, SHA, BRANCH, REPO, WORKFLOW = DEFAULT_WORKFLOW } = process.env;
     let decision;
     try {
         const patterns = pushPatterns(fs.readFileSync(PACKAGE_WORKFLOW, 'utf8'));
         let lastSha = null;
         let changedFiles = null;
         if (EVENT === 'schedule') {
-            const runs = gh([`repos/${REPO}/actions/workflows/${WORKFLOW}/runs?branch=${BRANCH}&status=success&per_page=1`]);
-            lastSha = runs.workflow_runs[0]?.head_sha ?? null;
+            const runs = gh([`repos/${REPO}/actions/workflows/${WORKFLOW}/runs?branch=${BRANCH}&status=success&per_page=20`]);
+            lastSha = runs.workflow_runs.find((run) => run.event !== 'pull_request')?.head_sha ?? null;
             if (lastSha && lastSha !== SHA) {
                 try {
                     changedFiles = gh([`repos/${REPO}/compare/${lastSha}...${SHA}`]).files.map((file) => file.filename);

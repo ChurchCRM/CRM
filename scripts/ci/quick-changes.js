@@ -16,11 +16,12 @@
  *
  * Anything the classifier cannot list or
  * does not recognise falls back to full — skipping is only ever by proof.
- * Manual dispatches always run full.
+ * Manual dispatches always run full. A scheduled run is full too, unless
+ * full-suite-needed.js found master already tested (SCHEDULE_RUN=false): then it is none.
  *
  * On pull requests that run Cypress, selectUiSpecs() narrows the UI groups to
  * the areas the change touches, using the checked-in map ui-area-map.json
- * (#14197, part of #14012). Push, merge_group and dispatch runs keep the
+ * (#14197, part of #14012). Push, schedule, merge_group and dispatch runs keep the
  * whole UI suite.
  */
 
@@ -348,14 +349,18 @@ function main() {
     let files = null;
     let ui;
     try {
-        files = changedFiles({
-            event: process.env.EVENT,
-            repo: process.env.REPO,
-            prNumber: process.env.PR_NUMBER,
-            before: process.env.BEFORE,
-            after: process.env.AFTER,
-        });
-        result = classify(files);
+        if (process.env.EVENT === 'schedule' && process.env.SCHEDULE_RUN === 'false') {
+            result = { class: 'none', reason: process.env.SCHEDULE_REASON, runCypress: false, runIntegration: false, runSemgrep: false };
+        } else {
+            files = changedFiles({
+                event: process.env.EVENT,
+                repo: process.env.REPO,
+                prNumber: process.env.PR_NUMBER,
+                before: process.env.BEFORE,
+                after: process.env.AFTER,
+            });
+            result = classify(files);
+        }
     } catch (error) {
         files = null;
         result = { class: 'full', reason: `classification failed (${error.message}); running full`, runCypress: true, runIntegration: true, runSemgrep: true };

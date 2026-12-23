@@ -72,8 +72,8 @@ permissions:
 
 on:
   schedule:
-    # 3 AM and 2 PM Pacific, when few merges land. A slot with no testable change since the last green run costs one short job.
-    - cron: '17 3,14 * * *'
+    # 3:17 AM, 12:17 PM, 5:17 PM and 10:17 PM Pacific, outside the merge peaks (7-noon and 1-3 PM). A slot with no testable change since the last green run costs one short job.
+    - cron: '17 3,12,17,22 * * *'
       timezone: 'America/Los_Angeles'
   workflow_dispatch:
   release:
