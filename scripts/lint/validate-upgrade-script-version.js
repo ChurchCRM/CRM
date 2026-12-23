@@ -123,6 +123,17 @@ function checkUpgradeScriptVersions({ addedFiles, changedFiles = [], baseJson, h
     }
 
     for (const file of changedFiles) {
+        // #14133: the 7.9.2 tag predates this script (merged in #13878).
+        if (
+            file === 'src/mysql/upgrade/7.9.2-event-foreign-keys.php' &&
+            nextVersion === '7.9.3' &&
+            addedFiles.includes('src/mysql/upgrade/7.9.3-event-foreign-keys.php') &&
+            baseJson?.['pre-7.9.2']?.scripts?.includes('/mysql/upgrade/7.9.2-event-foreign-keys.php') &&
+            !headJson['pre-7.9.2']?.scripts?.includes('/mysql/upgrade/7.9.2-event-foreign-keys.php') &&
+            headJson.current.scripts?.includes('/mysql/upgrade/7.9.3-event-foreign-keys.php')
+        ) {
+            continue;
+        }
         if (file.startsWith(UPGRADE_DIR) && /\.(sql|php)$/.test(file) && versionOf(file) !== nextVersion) {
             problems.push(
                 `${file} has shipped and is frozen: installs that already ran it never run it again, so an edit forks the schema. ` +
