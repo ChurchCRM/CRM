@@ -311,8 +311,10 @@ final class PortalDirectoryService
         // Their address and home phone may be the family's, which its head of household decides on.
         $showsAddress = $fields['address'] && $listing->addressShows($person);
         // The phone shown is the person's own or the family's: each follows its own field switch.
-        $phoneField = DirectoryListingService::ownHomePhone($person) !== '' ? 'personalPhone' : 'homePhone';
-        $homePhone = $fields[$phoneField] && $listing->homePhoneShows($person) ? $person->getResolvedHomePhone() : '';
+        $ownPhone = DirectoryListingService::ownHomePhone($person);
+        $phoneField = $ownPhone !== '' ? 'personalPhone' : 'homePhone';
+        $phone = $ownPhone !== '' ? $ownPhone : trim((string) $family?->getHomePhone());
+        $homePhone = $fields[$phoneField] && $listing->homePhoneShows($person) ? $phone : '';
 
         return [
             'kind' => 'person',

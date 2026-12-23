@@ -27,6 +27,7 @@ const DORIAN = `Dorian${suffix}`;
 const OWN_FAMILY = `Pellam${suffix}`;
 const EMERY = `Emery${suffix}`;
 const HOME_PHONE = "(555) 010-4400";
+const SINGLE_HOME_PHONE = "(555) 010-4480";
 const BLAIR_WORK = "(555) 010-4412";
 
 const asAdmin = (method, url, body) =>
@@ -68,7 +69,7 @@ describe("Member Portal directory: details people hide", () => {
             Object.assign(ids, household.ids);
             setOwnDetails(household.ids[BLAIR], { workPhone: BLAIR_WORK });
         });
-        createHousehold({ name: SINGLE_FAMILY, address1: "3 Birch Lane", city: "Springfield" }, [
+        createHousehold({ name: SINGLE_FAMILY, address1: "3 Birch Lane", city: "Springfield", homePhone: SINGLE_HOME_PHONE }, [
             { firstName: DORIAN, lastName: SINGLE_FAMILY, roleId: HEAD, email: `dorian${suffix}@example.com`, cellPhone: "(555) 010-4404" },
         ]).then((household) => {
             familyIds.push(household.familyId);
@@ -203,6 +204,12 @@ describe("Member Portal directory: details people hide", () => {
         entries().then((list) => {
             expect(entryOf(list, DORIAN).homePhone, "Dorian's own number, with Family Home Phone off").to.eq("(555) 010-4490");
         });
+        setOwnDetails(ids[DORIAN], { homePhone: "0" });
+        setDirectoryChoice(ids[DORIAN], { listed: true, show: { familyHomePhone: false } });
+        entries().then((list) => {
+            expect(entryOf(list, DORIAN).homePhone, "Dorian's own \"0\", never the hidden family number").to.eq("0");
+        });
+        setDirectoryChoice(ids[DORIAN], { listed: true, show: { familyHomePhone: true } });
         asAdmin("POST", SETTINGS_URL, { fields: EVERY_FIELD }).its("status").should("eq", 200);
         setOwnDetails(ids[DORIAN], { homePhone: "" });
     });
