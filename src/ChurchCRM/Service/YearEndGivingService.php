@@ -76,14 +76,33 @@ class YearEndGivingService
         );
     }
 
+    /**
+     * Open deposits dated in the period, and open deposits of any date that hold a gift dated in it:
+     * statements select gifts by their own date, so a later-dated deposit can still hold one.
+     */
     public static function openDeposits(int $year, ?string $coveredThrough = null): int
     {
         $period = GivingStatementService::periodForYear($year);
+        $dates = ['min' => $period['startDate'], 'max' => $coveredThrough ?? $period['endDate']];
 
-        return DepositQuery::create()
+        $dated = DepositQuery::create()
             ->filterByClosed(false)
-            ->filterByDate(['min' => $period['startDate'], 'max' => $coveredThrough ?? $period['endDate']])
-            ->count();
+            ->filterByDate($dates)
+            ->select('Id')
+            ->find()
+            ->getData();
+        $holding = DepositQuery::create()
+            ->filterByClosed(false)
+            ->usePledgeQuery()
+                ->filterByPledgeOrPayment('Payment')
+                ->filterByDate($dates)
+            ->endUse()
+            ->select('Id')
+            ->distinct()
+            ->find()
+            ->getData();
+
+        return count(array_unique(array_merge(array_column($dated, 'Id'), array_column($holding, 'Id'))));
     }
 
     /**

@@ -935,7 +935,7 @@ class FinancialService
         $payments = PledgeQuery::create()
             ->filterByFamId($familyId)
             ->filterByPledgeOrPayment('Payment')
-            ->filterByDate(null, Criteria::ISNOTNULL)
+            ->filterByDate(DateTimeUtils::getTodayDate(), Criteria::LESS_EQUAL)
             ->find();
 
         $years = [];

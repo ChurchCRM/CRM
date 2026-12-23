@@ -2,11 +2,12 @@
 
 import { pdfText } from "../../../support/pdf-text";
 
-// Seed family 7 (Stewart) has one member, Alvin Stewart.
+// Seed families 7 (Stewart) and 5 have no gifts this year; family 7 has one member, Alvin Stewart.
 describe("Staff statements for the year in progress", () => {
     const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const download = "/finance/reports/giving-statements/download";
     const familyId = 7;
+    const laterOnlyFamilyId = 5;
     const groupKeys = [];
     const depositIds = [];
     const dates = {};
@@ -18,7 +19,7 @@ describe("Staff statements for the year in progress", () => {
         date.setUTCDate(date.getUTCDate() + days);
         return date.toISOString().slice(0, 10);
     };
-    const recordPayment = (amount, date, depositId = null) =>
+    const recordPayment = (amount, date, depositId = null, family = familyId) =>
         cy
             .makePrivateAdminAPICall(
                 "POST",
@@ -27,7 +28,7 @@ describe("Staff statements for the year in progress", () => {
                     type: "Payment",
                     iMethod: "CASH",
                     Date: date,
-                    FamilyID: String(familyId),
+                    FamilyID: String(family),
                     FundSplit: JSON.stringify([{ FundID: "1", Amount: amount, NonDeductible: 0, Comment: "" }]),
                     ...(depositId ? { DepositID: depositId } : {}),
                 },
@@ -65,7 +66,12 @@ describe("Staff statements for the year in progress", () => {
                 recordPayment(33, dates.today, depositId);
                 recordPayment(29, shiftDays(dates.today, 1), depositId);
             });
-            createDeposit(shiftDays(dates.today, 1)).then((depositId) => recordPayment(31, dates.today, depositId));
+            createDeposit(shiftDays(dates.today, 1)).then((depositId) =>
+                recordPayment(31, dates.today, depositId).then(() => {
+                    dates.laterDepositGiftKey = groupKeys.at(-1);
+                }),
+            );
+            recordPayment(35, shiftDays(dates.today, 1), null, laterOnlyFamilyId);
         });
     });
 
@@ -75,6 +81,14 @@ describe("Staff statements for the year in progress", () => {
     });
 
     beforeEach(() => cy.setupAdminSession());
+
+    const openDepositCount = () => {
+        cy.visit(`/finance/reports/year-end?year=${dates.year}`);
+        return cy
+            .contains(/open deposits are dated in this year or hold its gifts|Every deposit dated in this year or holding its gifts is closed/)
+            .invoke("text")
+            .then((text) => Number(text.match(/(\d+) open deposits/)?.[1] ?? 0));
+    };
 
     it("titles this year's statement PDF as of today and leaves out later gifts", () => {
         cy.request({ url: `${download}?familyId=${familyId}&year=${dates.year}`, encoding: "binary" }).then((response) => {
@@ -129,6 +143,18 @@ describe("Staff statements for the year in progress", () => {
         cy.visit("/finance/reports/year-end");
         cy.get(`#year option[value="${dates.year + 1}"]`).should("not.exist");
         cy.get(`#year option[value="${dates.year}"]`).should("have.text", `${dates.year} (year to date)`);
+    });
+
+    it("offers no statement year on the family profile for a family whose only gift this year is dated after today", () => {
+        cy.visit(`/people/family/${laterOnlyFamilyId}`);
+        cy.get(`a[href*="giving-statements/download?familyId=${laterOnlyFamilyId}&year=${dates.year}"]`).should("not.exist");
+    });
+
+    it("counts an open deposit dated after today on Year-End Giving when it holds a gift dated through today", () => {
+        openDepositCount().then((withGift) => {
+            cy.makePrivateAdminAPICall("DELETE", `/api/payments/${dates.laterDepositGiftKey}`, null, 200);
+            openDepositCount().should("equal", withGift - 1);
+        });
     });
 
     it("emails this year's statement as a year-to-date statement", () => {
