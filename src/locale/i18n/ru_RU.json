@@ -8027,7 +8027,6 @@
   "Add Properties": "Добавить свойства",
   "Blank lines and names already on this list are skipped.": "Пустые строки и имена, которые уже есть в этом списке, пропускаются.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Канадские квитанции проверяются и выдаются сразу для такого количества семей, от 1 до 100. Уменьшите значение, если выдача страницы на вашем сервере занимает слишком много времени.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "Наличные, чек, кредитная карта и банковское списание записываются. Другие значения, например Online, оставляют метод пустым.",
   "Choose the decimal separator used in your export.": "Выберите десятичный разделитель, используемый в вашем экспорте.",
   "Decimal comma (1.234,56)": "Десятичная запятая (1.234,56)",
   "Decimal point (1,234.56)": "Десятичная точка (1,234.56)",
@@ -8233,9 +8232,23 @@
   "This person has no contact details or dates to show or hide.": "У этого человека нет контактных данных или дат, которые можно показать или скрыть.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Этот человек больше не входит в семью, которую показывала форма. Перезагрузите страницу и выберите снова.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "Семья этого человека изменилась во время сохранения выбора. Перезагрузите страницу и выберите снова.",
-  "family addresses": "адреса семьи",
   "Directory (via the Member Portal): Listed; hides %s": "Справочник (через Портал участников): Включён; скрывает %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Справочник (через Портал участников): Не включён; скрывает %s",
   "Directory: Listed; hides %s": "Справочник: Включён; скрывает %s",
-  "Directory: Not listed; hides %s": "Справочник: Не включён; скрывает %s"
+  "Directory: Not listed; hides %s": "Справочник: Не включён; скрывает %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d человек в этом списке принадлежит к неактивной семье. Проверьте перед добавлением в корзину или печатью этикеток.",
+    "few": "%d человека в этом списке принадлежат к неактивной семье. Проверьте перед добавлением в корзину или печатью этикеток.",
+    "many": "%d человек в этом списке принадлежат к неактивной семье. Проверьте перед добавлением в корзину или печатью этикеток.",
+    "other": "%d человек в этом списке принадлежат к неактивной семье. Проверьте перед добавлением в корзину или печатью этикеток."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Платёж банковским переводом находится в депозите, который ещё не закрыт. Закройте депозит после прохождения платежа.",
+  "Bank Transfer": "Банковский перевод",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Наличные, чек, кредитная карта, банковский вексель и банковский перевод регистрируются. Другие значения, например Online, оставляют способ пустым.",
+  "Check Number / Transfer Reference": "Номер чека / Номер перевода",
+  "Finance changes recorded by the duplicate": "Финансовые изменения, записанные дубликатом",
+  "Only Below Threshold": "Только ниже порога",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Человек, внёсший это изменение, больше не существует, поэтому оно не было сохранено. Войдите снова.",
+  "Transfer Reference": "Номер перевода",
+  "Transfer reference must be 255 characters or fewer.": "Номер перевода должен содержать не более 255 символов."
 }

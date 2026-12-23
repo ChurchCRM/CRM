@@ -191,7 +191,7 @@ if ($person->isMale()) {
                     <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Pledge&amp;personId=<?= (int) $iPersonID ?>">
                         <i class="fa-solid fa-hand-holding-dollar me-2"></i><?= gettext('Add Pledge') ?>
                     </a>
-                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Payment&amp;personId=<?= (int) $iPersonID ?>">
+                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/payment/new?personId=<?= (int) $iPersonID ?>">
                         <i class="fa-solid fa-money-bill-wave me-2"></i><?= gettext('Add Payment') ?>
                     </a>
                     <?php } ?>

@@ -25,6 +25,8 @@ name: 'CI: build, test and package (full suite)'
 # test-suite (max-parallel 6), setup wizard then locale (chained, 1), upgrades (chained, 1).
 #
 # php-integration-mariadb: database and HTTP regressions on PHP 8.4, beside the build
+# php-integration-mariadb-11-8: the same regressions on MariaDB 11.8, whose
+#   snapshot isolation default (11.6.2+) changes locking-read behaviour (#14109)
 #
 # Stage 2a – PHP 8.5 full test suite
 #   • test-suite:            api (1 shard), admin-ui (2), ui (3), each at the root and subdirectory paths
@@ -136,7 +138,50 @@ jobs:
     # A service container is pulled before any step, and that pull sends the
     # hosted runner's Docker Hub login. Start the database here instead.
     - name: Start MariaDB
-      run: node scripts/ci/start-service-database.js --image mariadb:10.11
+      run: node scripts/ci/start-service-database.js --image mariadb:10.11 # supported floor
+
+    - uses: ./.github/actions/checkout-node-npm
+
+    - uses: ./.github/actions/composer-install
+
+    - name: Install PHP test tooling
+      run: npm run test:php:install
+
+    - name: Database and HTTP regressions
+      env:
+        PHP_TEST_DISPOSABLE_DB: '1'
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
+        UPGRADE_TEST_USER: root
+        UPGRADE_TEST_PASSWORD: php-test-password
+      run: npm run test:php:integration -- --junit
+
+    - name: Stop MariaDB
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
+
+  # Quick CI runs these on MySQL. Runs beside `build`, before the test lanes start.
+  # The MariaDB 11.8 twin of php-integration-mariadb: MariaDB 11.6.2 and later
+  # turn on innodb_snapshot_isolation by default, so a locking read of a row
+  # changed since the transaction snapshot raises error 1020 instead of
+  # returning the latest committed row (#14109). The 10.11 job cannot see it.
+  php-integration-mariadb-11-8:
+    name: PHP 8.4 integration (MariaDB 11.8)
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    # A service container is pulled before any step, and that pull sends the
+    # hosted runner's Docker Hub login. Start the database here instead.
+    - name: Start MariaDB
+      run: node scripts/ci/start-service-database.js --image mariadb:11.8
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -235,12 +280,12 @@ jobs:
         # to avoid JS falsy coercion of 0.
         suite:
           - { name: api-shard-0, config: cypress/configs/docker-api.config.ts, spec: 'cypress/e2e/api/**/*.spec.js', index: '0', total: 1 }
-          - { name: admin-ui-shard-0, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '0', total: 3 }
-          - { name: admin-ui-shard-1, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '1', total: 3 }
-          - { name: admin-ui-shard-2, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '2', total: 3 }
-          - { name: ui-shard-0, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '0', total: 3 }
-          - { name: ui-shard-1, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '1', total: 3 }
-          - { name: ui-shard-2, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '2', total: 3 }
+          - { name: admin-ui-shard-0, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '0', total: 2 }
+          - { name: admin-ui-shard-1, config: cypress/configs/docker-admin.config.ts, spec: 'cypress/e2e/ui-admin/**/*.spec.js', index: '1', total: 2 }
+          - { name: ui-shard-0, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '0', total: 4 }
+          - { name: ui-shard-1, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '1', total: 4 }
+          - { name: ui-shard-2, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '2', total: 4 }
+          - { name: ui-shard-3, config: cypress/configs/docker-ui.config.ts, spec: 'cypress/e2e/ui/**/*.spec.js', index: '3', total: 4 }
         deployment:
           - name: root
             config: docker/Config.root.php
@@ -1333,6 +1378,7 @@ jobs:
       - changes
       - build
       - php-integration-mariadb
+      - php-integration-mariadb-11-8
       - test-suite
       - test-new-system
       - test-new-system-subdir
@@ -1371,6 +1417,7 @@ jobs:
         # Non-success includes skipped and cancelled, such as when build fails.
         if [[ "${{ needs.build.result }}" != "success" || \
               "${{ needs.php-integration-mariadb.result }}" != "success" || \
+              "${{ needs.php-integration-mariadb-11-8.result }}" != "success" || \
               "${{ needs.test-suite.result }}" != "success" || \
               "${{ needs.test-new-system.result }}" != "success" || \
               "${{ needs.test-new-system-subdir.result }}" != "success" || \

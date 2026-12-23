@@ -119,6 +119,6 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
     {
         return $payment->getDepId()
             ? SystemURLs::getRootPath() . '/finance/deposit/' . $payment->getDepId()
-            : (new FinancialService())->getPaymentViewURI($payment->getGroupKey());
+            : FinancialService::viewUrl($payment->getGroupKey(), Pledge::TYPE_PAYMENT);
     }
 }

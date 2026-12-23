@@ -7941,7 +7941,6 @@
   "Add Properties": "Magdagdag ng mga Katangian",
   "Blank lines and names already on this list are skipped.": "Ang mga blangkong linya at mga pangalang nasa listahang ito na ay nilalaktawan.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "Ang mga resibo ng Canada ay sinusuri at iniisyu para sa ganitong karaming pamilya sa isang pagkakataon, mula 1 hanggang 100. Bawasan ito kung masyadong matagal ang pag-isyu ng isang pahina sa iyong server.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "Naitatala ang cash, tseke, credit card, at bank draft. Ang ibang mga halaga, gaya ng Online, ay nag-iiwan ng blangko sa paraan.",
   "Choose the decimal separator used in your export.": "Piliin ang decimal separator na ginamit sa iyong export.",
   "Decimal comma (1.234,56)": "Decimal na kuwit (1.234,56)",
   "Decimal point (1,234.56)": "Decimal na tuldok (1,234.56)",
@@ -8143,9 +8142,21 @@
   "This person has no contact details or dates to show or hide.": "Walang mga detalye ng contact o petsa ang taong ito na ipapakita o itatago.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "Wala na ang taong ito sa pamilyang ipinakita ng form. I-reload ang pahina at pumili ulit.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "Nagbago ang pamilya ng taong ito habang sine-save ang pinili. I-reload ang pahina at pumili ulit.",
-  "family addresses": "mga address ng pamilya",
   "Directory (via the Member Portal): Listed; hides %s": "Direktoryo (sa pamamagitan ng Member Portal): Nakalista; itinatago ang %s",
   "Directory (via the Member Portal): Not listed; hides %s": "Direktoryo (sa pamamagitan ng Member Portal): Hindi nakalista; itinatago ang %s",
   "Directory: Listed; hides %s": "Direktoryo: Nakalista; itinatago ang %s",
-  "Directory: Not listed; hides %s": "Direktoryo: Hindi nakalista; itinatago ang %s"
+  "Directory: Not listed; hides %s": "Direktoryo: Hindi nakalista; itinatago ang %s",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d tao sa listahang ito ay kabilang sa isang hindi aktibong pamilya. Suriin bago idagdag sa cart o mag-print ng mga label.",
+    "other": "%d tao sa listahang ito ay kabilang sa isang hindi aktibong pamilya. Suriin bago idagdag sa cart o mag-print ng mga label."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "Ang isang bayad sa bank transfer ay nasa isang deposito na hindi pa sarado. Isara ang deposito kapag na-clear na ang bayad.",
+  "Bank Transfer": "Bank Transfer",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "Cash, tseke, credit card, bank draft, at bank transfer ang naitatala. Ang ibang mga halaga, gaya ng Online, ay nag-iiwan ng blangko sa paraan.",
+  "Check Number / Transfer Reference": "Numero ng Tseke / Sanggunian ng Transfer",
+  "Finance changes recorded by the duplicate": "Mga pagbabago sa pananalapi na naitala ng duplicate",
+  "Only Below Threshold": "Tanging mas mababa sa hangganan",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "Ang taong gumawa ng pagbabagong ito ay wala na, kaya hindi ito na-save. Mag-sign in muli.",
+  "Transfer Reference": "Sanggunian ng Transfer",
+  "Transfer reference must be 255 characters or fewer.": "Ang sanggunian ng transfer ay dapat 255 character o mas kaunti."
 }

@@ -1335,7 +1335,7 @@ class Person extends BasePerson implements PhotoInterface
 
     public function getResolvedHomePhone(): string
     {
-        if (!empty(parent::getHomePhone())) {
+        if (trim((string) parent::getHomePhone()) !== '') {
             return parent::getHomePhone();
         }
         $family = $this->getFamily();

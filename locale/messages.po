@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 05:31+0000\n"
+"POT-Creation-Date: 2026-12-22 17:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -728,6 +728,9 @@ msgid "A ChurchCRM account was created for you"
 msgstr ""
 
 msgid "A Sunday School group can't be modified except in these two cases"
+msgstr ""
+
+msgid "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared."
 msgstr ""
 
 msgid "A birthday cannot be in the future."
@@ -2853,6 +2856,9 @@ msgstr ""
 msgid "Bank Draft"
 msgstr ""
 
+msgid "Bank Transfer"
+msgstr ""
+
 msgid "Baptism, electoral-roll applications, residence, communicant status, attendance, good standing, and local exceptions must be checked separately where your bylaws require them. Membership duration is not proof of attendance."
 msgstr ""
 
@@ -3465,7 +3471,7 @@ msgstr ""
 msgid "Cash"
 msgstr ""
 
-msgid "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank."
+msgid "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank."
 msgstr ""
 
 msgid "Catalog"
@@ -3681,6 +3687,9 @@ msgid "Check In to Event"
 msgstr ""
 
 msgid "Check Number"
+msgstr ""
+
+msgid "Check Number / Transfer Reference"
 msgstr ""
 
 msgid "Check Out"
@@ -8458,6 +8467,9 @@ msgid "Finance Settings"
 msgstr ""
 
 msgid "Finance access"
+msgstr ""
+
+msgid "Finance changes recorded by the duplicate"
 msgstr ""
 
 msgid "Finance is turned off for this church"
@@ -20283,6 +20295,9 @@ msgstr ""
 msgid "The person loses this permission in the Member Portal at once."
 msgstr ""
 
+msgid "The person making this change no longer exists, so it was not saved. Sign in again."
+msgstr ""
+
 msgid "The person was saved, but one or more group assignments failed. Select the groups below and retry."
 msgstr ""
 
@@ -21868,6 +21883,12 @@ msgstr ""
 msgid "Track family pledges and fund contributions by fiscal year"
 msgstr ""
 
+msgid "Transfer Reference"
+msgstr ""
+
+msgid "Transfer reference must be 255 characters or fewer."
+msgstr ""
+
 msgid "Translating missing strings to improve coverage"
 msgstr ""
 
@@ -23315,9 +23336,6 @@ msgstr ""
 msgid "Wedding Date"
 msgstr ""
 
-msgid "Wedding date"
-msgstr ""
-
 msgid "Wednesdays"
 msgstr ""
 
@@ -24237,9 +24255,6 @@ msgstr ""
 msgid "added to this event"
 msgstr ""
 
-msgid "address"
-msgstr ""
-
 msgid "ago"
 msgstr ""
 
@@ -24275,9 +24290,6 @@ msgstr ""
 msgid "attendance"
 msgstr ""
 
-msgid "birthday"
-msgstr ""
-
 msgid "body is required"
 msgstr ""
 
@@ -24288,9 +24300,6 @@ msgid "by the family in the portal"
 msgstr ""
 
 msgid "calendarIds must be a list of calendar IDs"
-msgstr ""
-
-msgid "cell phone"
 msgstr ""
 
 msgid "characters"
@@ -24363,9 +24372,6 @@ msgstr ""
 msgid "e.g., Visitors, Children"
 msgstr ""
 
-msgid "email"
-msgstr ""
-
 msgid "end offset"
 msgstr ""
 
@@ -24406,12 +24412,6 @@ msgid "every receipt ever numbered, cancelled ones included, with snapshots and 
 msgstr ""
 
 msgid "families"
-msgstr ""
-
-msgid "family addresses"
-msgstr ""
-
-msgid "family home phone"
 msgstr ""
 
 msgid "fields"
@@ -24476,9 +24476,6 @@ msgid "groups that use these roles"
 msgstr ""
 
 msgid "has not served yet"
-msgstr ""
-
-msgid "home phone"
 msgstr ""
 
 msgid "importPositionId must be a position ID"
@@ -24855,19 +24852,10 @@ msgstr ""
 msgid "volunteer teams for these groups"
 msgstr ""
 
-msgid "wedding date"
-msgstr ""
-
 msgid "window end"
 msgstr ""
 
 msgid "window start"
-msgstr ""
-
-msgid "work email"
-msgstr ""
-
-msgid "work phone"
 msgstr ""
 
 msgid "years"

@@ -27,6 +27,7 @@ const DORIAN = `Dorian${suffix}`;
 const OWN_FAMILY = `Pellam${suffix}`;
 const EMERY = `Emery${suffix}`;
 const HOME_PHONE = "(555) 010-4400";
+const SINGLE_HOME_PHONE = "(555) 010-4480";
 const BLAIR_WORK = "(555) 010-4412";
 
 const asAdmin = (method, url, body) =>
@@ -68,7 +69,7 @@ describe("Member Portal directory: details people hide", () => {
             Object.assign(ids, household.ids);
             setOwnDetails(household.ids[BLAIR], { workPhone: BLAIR_WORK });
         });
-        createHousehold({ name: SINGLE_FAMILY, address1: "3 Birch Lane", city: "Springfield" }, [
+        createHousehold({ name: SINGLE_FAMILY, address1: "3 Birch Lane", city: "Springfield", homePhone: SINGLE_HOME_PHONE }, [
             { firstName: DORIAN, lastName: SINGLE_FAMILY, roleId: HEAD, email: `dorian${suffix}@example.com`, cellPhone: "(555) 010-4404" },
         ]).then((household) => {
             familyIds.push(household.familyId);
@@ -175,6 +176,17 @@ describe("Member Portal directory: details people hide", () => {
         setDirectoryChoice(ids[AVERY], { listed: true, show: { familyHomePhone: true } });
     });
 
+    it("keeps a member's copy of the family's home phone out when Family Home Phone is off", () => {
+        setOwnDetails(ids[BLAIR], { homePhone: "555.010.4400" });
+        asAdmin("POST", SETTINGS_URL, { fields: { ...EVERY_FIELD, homePhone: false } }).its("status").should("eq", 200);
+        entries().then((list) => {
+            expect(entryOf(list, AVERY).homePhone).to.eq("");
+            expect(memberOf(list, BLAIR).homePhone, "the family's number, under Personal Home Phone").to.eq("");
+        });
+        asAdmin("POST", SETTINGS_URL, { fields: EVERY_FIELD }).its("status").should("eq", 200);
+        setOwnDetails(ids[BLAIR], { homePhone: "" });
+    });
+
     it("keeps a member's own home phone to them", () => {
         setOwnDetails(ids[BLAIR], { homePhone: "(555) 010-4499" });
         setDirectoryChoice(ids[AVERY], { listed: true, show: { familyHomePhone: false } });
@@ -189,6 +201,28 @@ describe("Member Portal directory: details people hide", () => {
         setDirectoryChoice(ids[BLAIR], { listed: true, show: { homePhone: true } });
         setDirectoryChoice(ids[AVERY], { listed: true, show: { familyHomePhone: true } });
         setOwnDetails(ids[BLAIR], { homePhone: "" });
+    });
+
+    it("shows a one-person entry's own home phone under Personal Home Phone, not Family Home Phone", () => {
+        setOwnDetails(ids[DORIAN], { homePhone: "(555) 010-4490" });
+        asAdmin("POST", SETTINGS_URL, { fields: { ...EVERY_FIELD, personalPhone: false } }).its("status").should("eq", 200);
+        entries().then((list) => {
+            expect(entryOf(list, DORIAN).kind).to.eq("person");
+            expect(entryOf(list, DORIAN).homePhone, "Dorian's own number, with Personal Home Phone off").to.eq("");
+            expect(memberOf(list, DORIAN).homePhone).to.eq("");
+        });
+        asAdmin("POST", SETTINGS_URL, { fields: { ...EVERY_FIELD, homePhone: false } }).its("status").should("eq", 200);
+        entries().then((list) => {
+            expect(entryOf(list, DORIAN).homePhone, "Dorian's own number, with Family Home Phone off").to.eq("(555) 010-4490");
+        });
+        setOwnDetails(ids[DORIAN], { homePhone: "0" });
+        setDirectoryChoice(ids[DORIAN], { listed: true, show: { familyHomePhone: false } });
+        entries().then((list) => {
+            expect(entryOf(list, DORIAN).homePhone, "Dorian's own \"0\", never the hidden family number").to.eq("0");
+        });
+        setDirectoryChoice(ids[DORIAN], { listed: true, show: { familyHomePhone: true } });
+        asAdmin("POST", SETTINGS_URL, { fields: EVERY_FIELD }).its("status").should("eq", 200);
+        setOwnDetails(ids[DORIAN], { homePhone: "" });
     });
 
     it("fills none of a person's own address, and adds no mailing address, from a family address the head of household hides", () => {

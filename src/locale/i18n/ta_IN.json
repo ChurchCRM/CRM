@@ -7941,7 +7941,6 @@
   "Add Properties": "பண்புகளைச் சேர்",
   "Blank lines and names already on this list are skipped.": "வெற்று வரிகளும் இந்தப் பட்டியலில் ஏற்கனவே உள்ள பெயர்களும் தவிர்க்கப்படும்.",
   "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server.": "கனடிய ரசீதுகள் ஒரு நேரத்தில் இத்தனை குடும்பங்களுக்கு மதிப்பாய்வு செய்யப்பட்டு வழங்கப்படுகின்றன, 1 முதல் 100 வரை. ஒரு பக்கத்தை வழங்க உங்கள் சேவையகத்தில் அதிக நேரம் எடுத்தால் இதைக் குறைக்கவும்.",
-  "Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.": "பணம், காசோலை, கிரெடிட் கார்டு மற்றும் வங்கி வரைவு ஆகியவை பதிவு செய்யப்படுகின்றன. Online போன்ற பிற மதிப்புகள் முறையை காலியாக விடுகின்றன.",
   "Choose the decimal separator used in your export.": "உங்கள் ஏற்றுமதியில் பயன்படுத்தப்படும் தசம பிரிப்பானைத் தேர்ந்தெடுக்கவும்.",
   "Decimal comma (1.234,56)": "தசம காற்புள்ளி (1.234,56)",
   "Decimal point (1,234.56)": "தசம புள்ளி (1,234.56)",
@@ -8143,9 +8142,21 @@
   "This person has no contact details or dates to show or hide.": "இந்த நபருக்கு காட்ட அல்லது மறைக்க தொடர்பு விவரங்களோ தேதிகளோ இல்லை.",
   "This person is no longer in the family the form showed. Reload the page and choose again.": "இந்த நபர் படிவம் காட்டிய குடும்பத்தில் இனி இல்லை. பக்கத்தை மீண்டும் ஏற்றி மீண்டும் தேர்ந்தெடுக்கவும்.",
   "This person's family changed while the choice was being saved. Reload the page and choose again.": "தேர்வு சேமிக்கப்படும்போது இந்த நபரின் குடும்பம் மாறிவிட்டது. பக்கத்தை மீண்டும் ஏற்றி மீண்டும் தேர்ந்தெடுக்கவும்.",
-  "family addresses": "குடும்ப முகவரிகள்",
   "Directory (via the Member Portal): Listed; hides %s": "அடைவு (உறுப்பினர் போர்டல் வழியாக): பட்டியலிடப்பட்டது; %s ஐ மறைக்கிறது",
   "Directory (via the Member Portal): Not listed; hides %s": "அடைவு (உறுப்பினர் போர்டல் வழியாக): பட்டியலிடப்படவில்லை; %s ஐ மறைக்கிறது",
   "Directory: Listed; hides %s": "அடைவு: பட்டியலிடப்பட்டது; %s ஐ மறைக்கிறது",
-  "Directory: Not listed; hides %s": "அடைவு: பட்டியலிடப்படவில்லை; %s ஐ மறைக்கிறது"
+  "Directory: Not listed; hides %s": "அடைவு: பட்டியலிடப்படவில்லை; %s ஐ மறைக்கிறது",
+  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": {
+    "one": "%d நபர் இந்தப் பட்டியலில் செயலற்ற குடும்பத்தைச் சேர்ந்தவர். கூடையில் சேர்ப்பதற்கு அல்லது லேபிள்களை அச்சிடுவதற்கு முன் சரிபார்க்கவும்.",
+    "other": "%d நபர்கள் இந்தப் பட்டியலில் செயலற்ற குடும்பத்தைச் சேர்ந்தவர்கள். கூடையில் சேர்ப்பதற்கு அல்லது லேபிள்களை அச்சிடுவதற்கு முன் சரிபார்க்கவும்."
+  },
+  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": "வங்கி பரிமாற்றக் கட்டணம் இன்னும் மூடப்படாத வைப்பில் உள்ளது. கட்டணம் தீர்க்கப்பட்டதும் வைப்பை மூடவும்.",
+  "Bank Transfer": "வங்கி பரிமாற்றம்",
+  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": "பணம், காசோலை, கடன் அட்டை, வங்கி வரைவு மற்றும் வங்கி பரிமாற்றம் பதிவு செய்யப்படுகின்றன. Online போன்ற பிற மதிப்புகள் முறையை காலியாக விடுகின்றன.",
+  "Check Number / Transfer Reference": "காசோலை எண் / பரிமாற்றக் குறிப்பு",
+  "Finance changes recorded by the duplicate": "நகலால் பதிவு செய்யப்பட்ட நிதி மாற்றங்கள்",
+  "Only Below Threshold": "வரம்பிற்கு கீழே மட்டும்",
+  "The person making this change no longer exists, so it was not saved. Sign in again.": "இந்த மாற்றத்தைச் செய்த நபர் இனி இல்லை, எனவே அது சேமிக்கப்படவில்லை. மீண்டும் உள்நுழையவும்.",
+  "Transfer Reference": "பரிமாற்றக் குறிப்பு",
+  "Transfer reference must be 255 characters or fewer.": "பரிமாற்றக் குறிப்பு 255 எழுத்துகள் அல்லது அதற்குக் குறைவாக இருக்க வேண்டும்."
 }

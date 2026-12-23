@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Portal\Permissions\Rules\FamilyAdultRule;
+use ChurchCRM\Utils\DateTimeUtils;
 use DateTime;
 use DateTimeInterface;
 use InvalidArgumentException;
@@ -89,6 +90,9 @@ final class DirectoryListingService
         'birthday' => 'birthday',
         'wedding' => 'wedding date',
     ];
+
+    /** The sentences of the directory notes that leave the person not listed. */
+    private const NOT_LISTED_SENTENCES = [Note::DIRECTORY_NOT_LISTED, Note::DIRECTORY_NOT_LISTED_HIDES, Note::DIRECTORY_PORTAL_NOT_LISTED, Note::DIRECTORY_PORTAL_NOT_LISTED_HIDES];
 
     /** The order the forms list the details in. */
     public const FIELD_ORDER = ['familyAddress', 'familyHomePhone', 'address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday', 'wedding'];
@@ -265,10 +269,49 @@ final class DirectoryListingService
         ], ', ');
     }
 
-    /** Whether two phone numbers have the same digits, however they are written. */
+    /** Whether two phone values are the same: the same digits however they are written, in any script, or the same words when there are no digits. A blank value never matches. */
     public static function samePhone(string $one, string $other): bool
     {
-        return preg_replace('/\D/', '', $one) === preg_replace('/\D/', '', $other);
+        $digits = self::digits($one);
+        if ($digits !== '') {
+            return $digits === self::digits($other);
+        }
+        $words = self::comparable($one);
+
+        return $words !== '' && $words === self::comparable($other);
+    }
+
+    /** A phone value's digits, each as its ASCII digit whatever script it is written in (Arabic-Indic, full-width and so on). */
+    private static function digits(string $value): string
+    {
+        $value = self::normalized($value);
+        if (preg_match_all('/\p{Nd}/u', $value, $matches) === false) {
+            return (string) preg_replace('/\D/', '', $value);
+        }
+        $digit = static function (string $char): string {
+            $number = class_exists(\IntlChar::class) ? \IntlChar::charDigitValue($char) : null;
+
+            return is_int($number) && $number >= 0 ? (string) $number : $char;
+        };
+
+        return implode('', array_map($digit, $matches[0]));
+    }
+
+    /** Text as two copies of one value compare: the same characters however composed, any run of spacing (non-breaking included) as one space, letter case ignored. */
+    private static function comparable(string $value): string
+    {
+        // Full case folding: "Straße" and "STRASSE", or a final sigma and a capital one, are one spelling.
+        $folded = self::normalized(mb_convert_case(self::normalized($value), MB_CASE_FOLD));
+
+        return trim((string) preg_replace('/[\s\p{Z}]+/u', ' ', $folded));
+    }
+
+    /** The value in Unicode compatibility composition (NFKC): an accent typed as its own mark and the accented letter become one, full-width forms become plain. */
+    private static function normalized(string $value): string
+    {
+        $normalized = class_exists(\Normalizer::class) ? \Normalizer::normalize($value, \Normalizer::FORM_KC) : false;
+
+        return is_string($normalized) ? $normalized : $value;
     }
 
     /**
@@ -438,9 +481,9 @@ final class DirectoryListingService
     /** @param array<string, mixed> $row */
     private static function addressKey(array $row): string
     {
-        $parts = array_map(static fn (string $column): string => trim((string) ($row[$column] ?? '')), self::ADDRESS_COLUMNS);
+        $parts = array_map(static fn (string $column): string => (string) ($row[$column] ?? ''), self::ADDRESS_COLUMNS);
 
-        return mb_strtolower((string) preg_replace('/\s+/u', ' ', trim(implode(' ', $parts))));
+        return self::comparable(implode(' ', $parts));
     }
 
     /** A person whose row names a family that no longer exists: whatever they hold may be its hidden values. */
@@ -555,6 +598,24 @@ final class DirectoryListingService
         $choice ??= self::choiceOf($person);
 
         return $choice + ['values' => self::valuesOf($person), 'summary' => self::describe($choice)];
+    }
+
+    /**
+     * The choice as the staff dialog shows it: present(), with the date the person chose for themselves
+     * not to be listed (ISO and as the church writes dates), or '' when selfOptOutDate() has none.
+     *
+     * @param Choice|null $choice the person's saved choice when null
+     *
+     * @return array{listed: bool, show: array<string, bool>, values: array<string, string>, summary: string, selfOptOutDate: string, selfOptOutDateText: string}
+     */
+    public static function presentForStaff(Person $person, ?array $choice = null): array
+    {
+        $selfOptOut = self::selfOptOutDate($person);
+
+        return self::present($person, $choice) + [
+            'selfOptOutDate' => $selfOptOut?->format('Y-m-d') ?? '',
+            'selfOptOutDateText' => DateTimeUtils::formatDate($selfOptOut),
+        ];
     }
 
     /**
@@ -761,25 +822,41 @@ final class DirectoryListingService
     }
 
     /**
-     * When the person last chose for themselves not to be listed, or null when they are listed
-     * or the last change was made by somebody else.
+     * When the person chose for themselves not to be listed, or null when they are listed or
+     * somebody else took them out. The `directory` notes since they were last listed all say "Not
+     * listed"; the first of them took them out, and later ones changed only details.
      */
     public static function selfOptOutDate(Person $person): ?DateTimeInterface
     {
         if (self::choiceOf($person)['listed']) {
             return null;
         }
-        $note = NoteQuery::create()
+        $notes = NoteQuery::create()
             ->filterByPerId((int) $person->getId())
             ->filterByType(self::NOTE_TYPE)
             ->orderByDateEntered(Criteria::DESC)
             ->orderById(Criteria::DESC)
-            ->findOne();
-        if ($note === null || (int) $note->getEnteredBy() !== (int) $person->getId()) {
+            ->find();
+        $optOut = null;
+        foreach ($notes as $note) {
+            if (!in_array(self::storedSentence($note), self::NOT_LISTED_SENTENCES, true)) {
+                break;
+            }
+            $optOut = $note;
+        }
+        if ($optOut === null || (int) $optOut->getEnteredBy() !== (int) $person->getId()) {
             return null;
         }
 
-        return $note->getDateEntered();
+        return $optOut->getDateEntered();
+    }
+
+    /** The English sentence a `directory` note stores, or null for text that is not one. */
+    private static function storedSentence(Note $note): ?string
+    {
+        $stored = json_decode((string) $note->getText(), true);
+
+        return is_array($stored) && is_string($stored['sentence'] ?? null) ? $stored['sentence'] : null;
     }
 
     /** How many living people asked to be left out of the directories. */
