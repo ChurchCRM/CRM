@@ -228,6 +228,7 @@ describe("Admin finance CSV import", () => {
         cy.visit("/admin/import");
         cy.get(`a[href$="${path}"]`).should("be.visible").click();
         upload(payments);
+        cy.get('label[for="finance-map-family"]').should("have.text", "Family in File");
         cy.get("#finance-map-family").select("14");
         submit();
         cy.get('[role="alert"]').should("contain.text", "1 record cannot be read");
@@ -278,6 +279,7 @@ describe("Admin finance CSV import", () => {
 
         cy.contains("a", "Close Summary").click();
         upload(payments);
+        cy.get('label[for="finance-map-family"]').should("have.text", "Family in File");
         cy.get("#finance-map-family").select("14");
         cy.get("#finance-date-order").select("mdy");
         submit();
