@@ -16,9 +16,9 @@ describe("CSV import remembers column mappings for a source and header set", () 
     ].join("\n");
 
     const attach = (csv, fileName) => {
-        cy.get("#csvFile").selectFile(
+        cy.get("#dropzone").selectFile(
             { contents: Cypress.Buffer.from(csv), fileName, mimeType: "text/csv" },
-            { force: true },
+            { action: "drag-drop" },
         );
         cy.get("#csv-import-form").submit();
     };

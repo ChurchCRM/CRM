@@ -44,7 +44,6 @@ $(document).ready(() => {
     }
     setStatus("idle");
     lastUploadHeaders = data.headers;
-    lastUploadSource = isRoster ? "roster" : String($source.val() || "");
     const savedMappings = loadSavedMapping(mode, lastUploadSource, lastUploadHeaders, data.fields);
     const mergedMappings = { ...data.mappings, ...savedMappings };
     showMappingStep(data.token, data.headers, mergedMappings, data.fields, data.sample, data.samples);
@@ -132,12 +131,13 @@ $(document).ready(() => {
       setStatus("error", $form.data("too-large"));
       return;
     }
+    lastUploadSource = isRoster ? "roster" : String($source.val() || "");
     $("#people-import-source-name").text($source.find(":selected").text());
     uppy.addFile({
       name: file.name,
       type: file.type || "text/csv",
       data: file,
-      meta: isRoster ? {} : { source: $source.val() },
+      meta: isRoster ? {} : { source: lastUploadSource },
     });
     setStatus("running");
     uppy.upload();
