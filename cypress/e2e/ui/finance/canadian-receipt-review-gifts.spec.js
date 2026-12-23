@@ -102,4 +102,40 @@ describe("Treasurer checks each gift before attesting to Canadian receipts", () 
         cy.get('#canadianReportForm input[name="monetaryOnly"]').parent()
             .should("contain", "Every gift listed for the included families is a monetary gift with no advantage.");
     });
+
+    it("opens a changed family's gifts and asks for the gift ticks again when a gift changes before issuing", () => {
+        const csrf = (page) => String(page).match(/name="csrf_token" value="([^"]+)"/)[1];
+        const ids = Object.values(families).map(String);
+        const answers = {
+            template: "canadian", calendarYear: String(year), family: ids,
+            donorNames: Object.fromEntries(ids.map((id) => [id, "Donor Gifts"])),
+            donorVerified: Object.fromEntries(ids.map((id) => [id, "1"])),
+            mixedDonors: Object.fromEntries(ids.map((id) => [id, "no"])),
+            signerAuthorized: "1", monetaryOnly: "1", receivedDatesVerified: "1", includeMemo: "1",
+        };
+        cy.request(`${statements}?template=canadian`).then(({ body: page }) =>
+            cy.request({ method: "POST", url: `${statements}?template=canadian`, body: { ...answers, review: "1", csrf_token: csrf(page) } }),
+        ).then(({ body: html }) => {
+            const snapshot = {};
+            for (const [, id, value] of String(html).matchAll(/name="snapshot\[(\d+)\]" value="([a-f0-9]+)"/g)) snapshot[id] = value;
+            cy.then(() => cy.makePrivateAdminAPICall("PUT", `/api/payments/${paymentKeys[0]}`, {
+                type: "Payment", iMethod: "CHECK", iCheckNo: "4472", FYID: 28, FamilyID: String(families.Many), Date: `${year}-02-06`,
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: 120.5, NonDeductible: 0, Comment: "Building appeal" }]),
+            }, 200));
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${statements}?template=canadian`).then(({ body: page }) => cy.request({
+                method: "POST", url: `${statements}/issue`, failOnStatusCode: false,
+                body: { ...answers, snapshot, idempotencyKey: `stale${run}`, csrf_token: csrf(page) },
+            })).then((response) => {
+                expect(response.status).to.eq(400);
+                const $page = Cypress.$("<div>").html(response.body);
+                const fieldset = (label) => $page.find(`fieldset[data-family-id="${families[label]}"]`);
+                expect(fieldset("Many").find("[data-gift-list]").prop("open"), "changed family").to.eq(true);
+                expect(fieldset("One").find("[data-gift-list]").prop("open"), "unchanged family").to.eq(false);
+                expect(fieldset("Many").find(`input[name="donorVerified[${families.Many}]"]`).prop("checked")).to.eq(false);
+                ["monetaryOnly", "receivedDatesVerified", "includeMemo"].forEach((name) => expect($page.find(`input[name="${name}"]`).prop("checked"), name).to.eq(false));
+                expect($page.find('input[name="signerAuthorized"]').prop("checked")).to.eq(true);
+            });
+        });
+    });
 });
