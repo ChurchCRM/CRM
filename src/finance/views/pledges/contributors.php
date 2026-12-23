@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -239,7 +240,7 @@ $statusClasses = [
                                         </button>
                                         <div class="dropdown-menu dropdown-menu-end">
                                             <a class="dropdown-item contributor-view-link"
-                                               href="<?= $sRootPathEsc ?>/finance/pledge/<?= urlencode($groupKey) ?>">
+                                               href="<?= InputUtils::escapeAttribute(FinancialService::viewUrl($groupKey, $contributor['status'] === 'payment-only' ? Pledge::TYPE_PAYMENT : Pledge::TYPE_PLEDGE)) ?>">
                                                 <i class="fa-solid fa-eye me-2"></i><?= $contributor['status'] === 'payment-only' ? gettext('View Payment') : gettext('View Pledge') ?>
                                             </a>
                                         </div>

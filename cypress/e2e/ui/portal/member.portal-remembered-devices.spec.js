@@ -163,9 +163,12 @@ describe("Member Portal remembered devices", () => {
 
                 cy.getCookie(DEVICE_COOKIE).its("value").should("not.eq", first.value);
                 devicesOf(member.personId).then(([device]) => {
-                    expect(device.pdv_PreviousTokenHash, "the replaced token's hash").to.match(/^[0-9a-f]{64}$/);
-                    expect(device.pdv_PreviousValidUntil).to.not.be.null;
                     expect(JSON.stringify(device)).to.not.include(first.value);
+                });
+                cy.replacedDeviceTokens(member.personId).then((tokens) => {
+                    expect(tokens, "the replaced token is kept").to.have.length(1);
+                    expect(tokens[0].pdt_TokenHash, "as its hash").to.match(/^[0-9a-f]{64}$/);
+                    expect(JSON.stringify(tokens)).to.not.include(first.value);
                 });
                 auditSince(startId).then((rows) => {
                     expect(events(rows)).to.deep.equal(["signed_in:device:"]);
@@ -179,6 +182,7 @@ describe("Member Portal remembered devices", () => {
                 cy.setCookie(DEVICE_COOKIE, first.value, { path: `${basePath()}/portal`, httpOnly: true });
                 expectSignedOut();
                 cy.getCookie(DEVICE_COOKIE).should("be.null");
+                devicesOf(member.personId).its("0.pdv_RevokedAt").should("not.be.null");
             });
         });
     });
@@ -335,8 +339,6 @@ describe("Member Portal remembered devices", () => {
         cy.getCookie(DEVICE_COOKIE).should("be.null");
         devicesOf(member.personId).then(([device]) => {
             expect(device.pdv_RevokedAt).to.not.be.null;
-            expect(device.pdv_PreviousTokenHash, "the replaced token is forgotten too").to.be.null;
-            expect(device.pdv_PreviousValidUntil).to.be.null;
         });
     });
 
@@ -419,17 +421,23 @@ describe("Member Portal remembered devices", () => {
             closeBrowser();
             cy.visit("/portal/profile");
             cy.get("#portal-account-toggle").should("contain.text", `Hello ${member.firstName}`);
-            devicesOf(member.personId).its("0.pdv_PreviousTokenHash").should("match", /^[0-9a-f]{64}$/);
+            cy.replacedDeviceTokens(member.personId).should("have.length", 1);
 
             cy.clearCookies();
             cy.task("mail:clear");
             askForEmail(spouse.email);
             signInEmail(spouse.email).then(({ link }) => {
-                useCookies(beforeRotation);
-                cy.visit(link);
-                cy.get("#portalSignInConfirmSubmit").click();
-                cy.location("pathname").should("match", /\/portal\/$/);
-                devicesOf(member.personId).its("0.pdv_RevokedAt").should("not.be.null");
+                lastAuditId().then((startId) => {
+                    useCookies(beforeRotation);
+                    cy.visit(link);
+                    cy.get("#portalSignInConfirmSubmit").click();
+                    cy.location("pathname").should("match", /\/portal\/$/);
+                    devicesOf(member.personId).its("0.pdv_RevokedAt").should("not.be.null");
+                    auditSince(startId).then((rows) => {
+                        expect(events(rows)).to.include("device_removed::replaced");
+                        expect(events(rows)).to.not.include("device_token_reused:device:");
+                    });
+                });
             });
         });
     });

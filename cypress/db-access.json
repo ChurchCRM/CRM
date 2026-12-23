@@ -25,6 +25,10 @@
             "kind": "schema",
             "reason": "Migration spec for the 7.8.3 block that retires bPortalShowCalendar: the application no longer reads or writes the switch, so its pre-upgrade config row and the upgrade block are reached in SQL."
         },
+        "cypress/e2e/api/private/admin/private.admin.family-relationships-upgrade.spec.js": {
+            "kind": "schema",
+            "reason": "Migration spec for the 7.9.1 block that creates family_relationship_famrel on databases already on 7.9.0 (#13977): a database without the table can only be set up, and the table's presence read, in SQL."
+        },
         "cypress/e2e/api/private/admin/private.admin.portal-calendar-token-hash.spec.js": {
             "kind": "schema",
             "reason": "Storage spec for the hashed portal calendar feed token and its 7.9.0 upgrade block: the stored value and the pre-upgrade plain token have no HTTP surface, so they are reached in SQL."
@@ -73,6 +77,10 @@
             "kind": "fixture",
             "reason": "A gift with no fund, from older releases, written directly because the payment routes require a fund."
         },
+        "cypress/support/event-reference-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Creates stored event contacts without a contact writer, and an assigned kiosk for volunteer deletion tests."
+        },
         "cypress/support/places-fixtures.js": {
             "kind": "fixture",
             "reason": "Sets up stored event-to-place references and an events-only account for the Places API spec."
@@ -95,7 +103,7 @@
         },
         "cypress/support/remembered-device.js": {
             "kind": "fixture",
-            "reason": "Member sign-in (#10463): ends the one-minute grace of a remembered device's replaced token, so specs need not wait it out; the server still decides what an ended grace means."
+            "reason": "Member sign-in (#10463, #10878): ends the one-minute grace of a remembered device's replaced tokens, so specs need not wait it out, and reads the device rows and the replaced-token hashes, which no route shows."
         },
         "cypress/support/sign-in-audit-retention.js": {
             "kind": "fixture",
@@ -141,7 +149,7 @@
         "cypress/e2e/api/private/standard/private.volunteer.assignment.spec.js": 67,
         "cypress/e2e/api/private/standard/private.volunteer.authorization.spec.js": 45,
         "cypress/e2e/api/private/standard/private.volunteer.calendar-grants.spec.js": 43,
-        "cypress/e2e/api/private/standard/private.volunteer.class-events.spec.js": 84,
+        "cypress/e2e/api/private/standard/private.volunteer.class-events.spec.js": 82,
         "cypress/e2e/api/private/standard/private.volunteer.dashboard.spec.js": 54,
         "cypress/e2e/api/private/standard/private.volunteer.default-team.spec.js": 22,
         "cypress/e2e/api/private/standard/private.volunteer.e2e-coffee-bar.spec.js": 52,

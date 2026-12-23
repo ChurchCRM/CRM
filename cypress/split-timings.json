@@ -289,7 +289,7 @@
       "duration": 2529
     },
     {
-      "spec": "cypress/e2e/api/private/admin/private.volunteer.rollout.spec.js",
+      "spec": "cypress/e2e/api/private/admin/private.volunteer.ministries-only.spec.js",
       "duration": 2550
     },
     {
@@ -1333,12 +1333,12 @@
       "duration": 38000
     },
     {
-      "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.rollout.spec.js",
-      "duration": 19000
-    },
-    {
       "spec": "cypress/e2e/ui-admin/admin.volunteer-v2.schedule-defaults.spec.js",
       "duration": 22000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.volunteer.ministries-only.spec.js",
+      "duration": 19000
     },
     {
       "spec": "cypress/e2e/ui-admin/portal.e2e-staff.spec.js",
