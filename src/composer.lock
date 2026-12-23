@@ -1902,16 +1902,16 @@
         },
         {
             "name": "perplorm/perpl",
-            "version": "v2.7.0",
+            "version": "v2.10.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/perplorm/perpl.git",
-                "reference": "6e25ba3dcbdfe8f3397635df763d8f1aa7f79fb9"
+                "reference": "a4c6febd24efc0b20bf7982581e2365c72a6aebe"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/perplorm/perpl/zipball/6e25ba3dcbdfe8f3397635df763d8f1aa7f79fb9",
-                "reference": "6e25ba3dcbdfe8f3397635df763d8f1aa7f79fb9",
+                "url": "https://api.github.com/repos/perplorm/perpl/zipball/a4c6febd24efc0b20bf7982581e2365c72a6aebe",
+                "reference": "a4c6febd24efc0b20bf7982581e2365c72a6aebe",
                 "shasum": ""
             },
             "require": {
@@ -1941,7 +1941,7 @@
                 "phpstan/extension-installer": "^1.4",
                 "phpstan/phpstan": "^2.0",
                 "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpunit/phpunit": "^9.5.0",
+                "phpunit/phpunit": "^10.0",
                 "psalm/phar": "^6",
                 "spryker/code-sniffer": "^0.17.2"
             },
@@ -1986,9 +1986,10 @@
             ],
             "support": {
                 "issues": "https://github.com/perplorm/perpl/issues",
-                "source": "https://github.com/perplorm/perpl/tree/v2.7.0"
+                "source": "https://github.com/perplorm/perpl/tree/v2.10.9"
             },
-            "time": "2026-03-11T08:32:53+00:00"
+            "time": "2026-12-12T07:25:45+00:00",
+            "published-time": "2026-12-12T07:25:49+00:00"
         },
         {
             "name": "php-http/cache-plugin",
@@ -5054,16 +5055,16 @@
         },
         {
             "name": "symfony/validator",
-            "version": "v6.4.37",
+            "version": "v6.4.53",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/validator.git",
-                "reference": "72cfcf7925746d9950bbdab1362f6bda3b4046cf"
+                "reference": "7754448abace7fc8e4f97f722efb9c38e6988c79"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/validator/zipball/72cfcf7925746d9950bbdab1362f6bda3b4046cf",
-                "reference": "72cfcf7925746d9950bbdab1362f6bda3b4046cf",
+                "url": "https://api.github.com/repos/symfony/validator/zipball/7754448abace7fc8e4f97f722efb9c38e6988c79",
+                "reference": "7754448abace7fc8e4f97f722efb9c38e6988c79",
                 "shasum": ""
             },
             "require": {
@@ -5131,7 +5132,7 @@
             "description": "Provides tools to validate values",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/validator/tree/v6.4.37"
+                "source": "https://github.com/symfony/validator/tree/v6.4.53"
             },
             "funding": [
                 {
@@ -5151,7 +5152,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-29T06:33:37+00:00"
+            "time": "2026-12-09T22:28:20+00:00",
+            "published-time": "2026-12-16T08:18:35+00:00"
         },
         {
             "name": "symfony/yaml",
