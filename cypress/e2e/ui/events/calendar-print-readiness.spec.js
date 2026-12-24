@@ -113,6 +113,20 @@ describe("Calendar print readiness", () => {
         });
     });
 
+    it("refuses to print when a selected calendar feed failed", () => {
+        openCalendar((request) => {
+            request.alias = "failedPrintPreload";
+            request.reply({ statusCode: 500 });
+        });
+        showFailedMonth();
+        cy.get('#calendarSidebar [data-bs-dismiss="offcanvas"]').click();
+        cy.get("#calendarSidebar").should("not.have.class", "show");
+        cy.window().then((win) => cy.stub(win, "print").as("printCalendar"));
+        cy.get("#calendar").contains("button", "Print").click();
+        cy.get("body").should("not.have.class", "crm-calendar-printing");
+        cy.get("@printCalendar").should("not.have.been.called");
+    });
+
     it("reports ready again once the failed calendar is unselected", () => {
         openCalendar((request) => {
             request.alias = "failedPrintPreload";

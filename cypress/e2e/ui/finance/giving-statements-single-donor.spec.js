@@ -76,7 +76,7 @@ describe("Giving statements single donor across families (#13439)", () => {
         }).then(() => {
             // Move donor into Family B through the person editor form.
             cy.visit(`/people/person/${personId}/edit`);
-            cy.get("#familyId").select(String(familyB), { force: true });
+            cy.tomSelectByValue("#familyId", String(familyB));
             cy.get('button[name="PersonSubmit"]').click();
             cy.location("pathname").should("include", `/people/view/${personId}`);
         }).then(() => {

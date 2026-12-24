@@ -8061,7 +8061,6 @@
   "Skip Unreadable Records": "Preskoči nečitljive zapise",
   "These records cannot be read:": "Ove zapise nije moguće pročitati:",
   "This can take up to a minute.": "To može potrajati do minute.",
-  "Finish setup creates the database tables. It may take a moment.": "Dovršetak postavljanja stvara tablice baze podataka. To može potrajati trenutak.",
   "ChurchCRM releases carry security and bug fixes.": "Izdanja ChurchCRM-a sadrže sigurnosne ispravke i ispravke pogrešaka.",
   "Email Admins About Updates": "Pošalji administratorima e-poštu o ažuriranjima",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Vaš ChurchCRM koristi verziju %1$s. Trenutno izdanje je %2$s.",
