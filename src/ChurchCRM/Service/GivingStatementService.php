@@ -506,7 +506,7 @@ class GivingStatementService
             return 'person-' . $personId;
         }
         $heads = $recipients['heads'][$familyId] ?? [];
-        if (isset($recipients['deceased'][$personId])) {
+        if (isset($recipients['deceased'][$personId]) && $personId !== $explicitPersonId) {
             $personId = 0;
         }
         if ($mode === self::MODE_INDIVIDUAL) {
@@ -721,10 +721,10 @@ class GivingStatementService
     {
         $person = str_starts_with($key, 'person-') ? PersonQuery::create()->findPk((int) substr($key, 7)) : null;
         $deceasedName = $person !== null && $person->getDateDeceased() !== null ? $person->getFullName() : null;
-        if ($deceasedName !== null) {
+        $family = $person !== null ? $person->getFamily() : $payments[0]->getFamily();
+        if ($deceasedName !== null && !($family instanceof Family)) {
             $person = null;
         }
-        $family = $person !== null ? $person->getFamily() : $payments[0]->getFamily();
 
         if ($person !== null) {
             $address = (string) $person->getAddress1() === '' && $family instanceof Family ? $family->getMailingAddressParts() : [
