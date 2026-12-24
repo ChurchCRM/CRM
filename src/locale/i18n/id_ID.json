@@ -8255,7 +8255,6 @@
   "Default calendar view on desktop": "Tampilan kalender default di desktop",
   "Default calendar view on phones": "Tampilan kalender default di ponsel",
   "Delete date type": "Hapus jenis tanggal",
-  "Delete selected": "Hapus yang dipilih",
   "Delete {{count}} events?": {
     "one": "Hapus {{count}} acara?",
     "other": "Hapus {{count}} acara?"
@@ -8307,7 +8306,6 @@
   "Remove {{label}} ({{date}})?": "Hapus {{label}} ({{date}})?",
   "Rename date type": "Ganti nama jenis tanggal",
   "Select %s": "Pilih %s",
-  "Select all": "Pilih semua",
   "Select between 1 and 500 events.": "Pilih antara 1 dan 500 acara.",
   "Set up date types": "Siapkan jenis tanggal",
   "Several per record": "Beberapa per catatan",

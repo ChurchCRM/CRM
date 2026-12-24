@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Kalendri vaikevaade arvutis",
   "Default calendar view on phones": "Kalendri vaikevaade telefonides",
   "Delete date type": "Kustuta kuupäevatüüp",
-  "Delete selected": "Kustuta valitud",
   "Delete {{count}} events?": {
     "one": "Kustutada {{count}} sündmus?",
     "other": "Kustutada {{count}} sündmust?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Eemaldada {{label}} ({{date}})?",
   "Rename date type": "Nimeta kuupäevatüüp ümber",
   "Select %s": "Vali %s",
-  "Select all": "Vali kõik",
   "Select between 1 and 500 events.": "Valige 1 kuni 500 sündmust.",
   "Set up date types": "Seadista kuupäevatüübid",
   "Several per record": "Mitu kirje kohta",

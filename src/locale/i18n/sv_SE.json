@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Standardvy för kalender på dator",
   "Default calendar view on phones": "Standardvy för kalender på telefoner",
   "Delete date type": "Radera datumtyp",
-  "Delete selected": "Radera markerade",
   "Delete {{count}} events?": {
     "one": "Radera {{count}} händelse?",
     "other": "Radera {{count}} händelser?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Ta bort {{label}} ({{date}})?",
   "Rename date type": "Byt namn på datumtyp",
   "Select %s": "Välj %s",
-  "Select all": "Välj alla",
   "Select between 1 and 500 events.": "Välj mellan 1 och 500 händelser.",
   "Set up date types": "Ställ in datumtyper",
   "Several per record": "Flera per post",

@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Standard kalendervisning på datamaskin",
   "Default calendar view on phones": "Standard kalendervisning på telefoner",
   "Delete date type": "Slett datotype",
-  "Delete selected": "Slett valgte",
   "Delete {{count}} events?": {
     "one": "Slett {{count}} hendelse?",
     "other": "Slett {{count}} hendelser?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Fjern {{label}} ({{date}})?",
   "Rename date type": "Gi datotype nytt navn",
   "Select %s": "Velg %s",
-  "Select all": "Velg alle",
   "Select between 1 and 500 events.": "Velg mellom 1 og 500 hendelser.",
   "Set up date types": "Sett opp datotyper",
   "Several per record": "Flere per oppføring",

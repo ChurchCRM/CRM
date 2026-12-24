@@ -8353,7 +8353,6 @@
   "Default calendar view on desktop": "Vizualizare calendar implicită pe desktop",
   "Default calendar view on phones": "Vizualizare calendar implicită pe telefoane",
   "Delete date type": "Șterge tipul de dată",
-  "Delete selected": "Șterge selecția",
   "Delete {{count}} events?": {
     "one": "Ștergeți {{count}} eveniment?",
     "other": "Ștergeți {{count}} evenimente?"
@@ -8405,7 +8404,6 @@
   "Remove {{label}} ({{date}})?": "Eliminați {{label}} ({{date}})?",
   "Rename date type": "Redenumiți tipul de dată",
   "Select %s": "Selectați %s",
-  "Select all": "Selectați tot",
   "Select between 1 and 500 events.": "Selectați între 1 și 500 de evenimente.",
   "Set up date types": "Configurați tipurile de date",
   "Several per record": "Mai multe per înregistrare",

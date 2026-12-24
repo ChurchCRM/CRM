@@ -8255,7 +8255,6 @@
   "Default calendar view on desktop": "Chế độ xem lịch mặc định trên máy tính để bàn",
   "Default calendar view on phones": "Chế độ xem lịch mặc định trên điện thoại",
   "Delete date type": "Xóa loại ngày",
-  "Delete selected": "Xóa mục đã chọn",
   "Delete {{count}} events?": {
     "one": "Xóa {{count}} sự kiện?",
     "other": "Xóa {{count}} sự kiện?"
@@ -8307,7 +8306,6 @@
   "Remove {{label}} ({{date}})?": "Xóa {{label}} ({{date}})?",
   "Rename date type": "Đổi tên loại ngày",
   "Select %s": "Chọn %s",
-  "Select all": "Chọn tất cả",
   "Select between 1 and 500 events.": "Chọn từ 1 đến 500 sự kiện.",
   "Set up date types": "Thiết lập các loại ngày",
   "Several per record": "Nhiều cho mỗi hồ sơ",

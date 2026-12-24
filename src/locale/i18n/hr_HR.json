@@ -8353,7 +8353,6 @@
   "Default calendar view on desktop": "Zadani prikaz kalendara na računalu",
   "Default calendar view on phones": "Zadani prikaz kalendara na telefonima",
   "Delete date type": "Obriši vrstu datuma",
-  "Delete selected": "Obriši odabrano",
   "Delete {{count}} events?": {
     "one": "Izbrisati {{count}} događaj?",
     "other": "Izbrisati {{count}} događaja?"
@@ -8405,7 +8404,6 @@
   "Remove {{label}} ({{date}})?": "Ukloniti {{label}} ({{date}})?",
   "Rename date type": "Preimenuj vrstu datuma",
   "Select %s": "Odaberi %s",
-  "Select all": "Odaberi sve",
   "Select between 1 and 500 events.": "Odaberite između 1 i 500 događaja.",
   "Set up date types": "Postavi vrste datuma",
   "Several per record": "Nekoliko po zapisu",

@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "ഡെസ്ക്ടോപ്പിലെ ഡിഫോൾട്ട് കലണ്ടർ കാഴ്ച",
   "Default calendar view on phones": "ഫോണുകളിലെ ഡിഫോൾട്ട് കലണ്ടർ കാഴ്ച",
   "Delete date type": "തീയതി തരം ഇല്ലാതാക്കുക",
-  "Delete selected": "തിരഞ്ഞെടുത്തത് ഇല്ലാതാക്കുക",
   "Delete {{count}} events?": {
     "one": "{{count}} ഇവന്റ് ഇല്ലാതാക്കണോ?",
     "other": "{{count}} ഇവന്റുകൾ ഇല്ലാതാക്കണോ?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}}) നീക്കം ചെയ്യണോ?",
   "Rename date type": "തീയതി തരം പുനർനാമകരണം ചെയ്യുക",
   "Select %s": "%s തിരഞ്ഞെടുക്കുക",
-  "Select all": "എല്ലാം തിരഞ്ഞെടുക്കുക",
   "Select between 1 and 500 events.": "1 മുതൽ 500 വരെ ഇവന്റുകൾ തിരഞ്ഞെടുക്കുക.",
   "Set up date types": "തീയതി തരങ്ങൾ സജ്ജീകരിക്കുക",
   "Several per record": "ഓരോ റെക്കോർഡിലും നിരവധി",

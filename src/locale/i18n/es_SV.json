@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Vista de calendario predeterminada en el escritorio",
   "Default calendar view on phones": "Vista de calendario predeterminada en los teléfonos",
   "Delete date type": "Eliminar tipo de fecha",
-  "Delete selected": "Eliminar seleccionados",
   "Delete {{count}} events?": {
     "one": "¿Eliminar {{count}} evento?",
     "other": "¿Eliminar {{count}} eventos?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "¿Eliminar {{label}} ({{date}})?",
   "Rename date type": "Renombrar tipo de fecha",
   "Select %s": "Seleccionar %s",
-  "Select all": "Seleccionar todo",
   "Select between 1 and 500 events.": "Seleccione entre 1 y 500 eventos.",
   "Set up date types": "Configurar tipos de fecha",
   "Several per record": "Varias por registro",

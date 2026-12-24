@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Default na view ng kalendaryo sa desktop",
   "Default calendar view on phones": "Default na view ng kalendaryo sa mga telepono",
   "Delete date type": "I-delete ang uri ng petsa",
-  "Delete selected": "I-delete ang napili",
   "Delete {{count}} events?": {
     "one": "I-delete ang {{count}} kaganapan?",
     "other": "I-delete ang {{count}} kaganapan?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Alisin ang {{label}} ({{date}})?",
   "Rename date type": "Palitan ang pangalan ng uri ng petsa",
   "Select %s": "Pumili ng %s",
-  "Select all": "Piliin lahat",
   "Select between 1 and 500 events.": "Pumili sa pagitan ng 1 at 500 kaganapan.",
   "Set up date types": "I-set up ang mga uri ng petsa",
   "Several per record": "Ilan sa bawat rekord",

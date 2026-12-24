@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Mwonekano chaguo-msingi wa kalenda kwenye kompyuta ya mezani",
   "Default calendar view on phones": "Mwonekano chaguo-msingi wa kalenda kwenye simu",
   "Delete date type": "Futa aina ya tarehe",
-  "Delete selected": "Futa zilizochaguliwa",
   "Delete {{count}} events?": {
     "one": "Futa tukio {{count}}?",
     "other": "Futa matukio {{count}}?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Ondoa {{label}} ({{date}})?",
   "Rename date type": "Badilisha jina la aina ya tarehe",
   "Select %s": "Chagua %s",
-  "Select all": "Chagua zote",
   "Select between 1 and 500 events.": "Chagua kati ya matukio 1 na 500.",
   "Set up date types": "Sanidi aina za tarehe",
   "Several per record": "Kadhaa kwa kila rekodi",

@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Pamja e parazgjedhur e kalendarit në desktop",
   "Default calendar view on phones": "Pamja e parazgjedhur e kalendarit në telefona",
   "Delete date type": "Fshi llojin e datës",
-  "Delete selected": "Fshi të zgjedhurat",
   "Delete {{count}} events?": {
     "one": "Të fshihet {{count}} ngjarje?",
     "other": "Të fshihen {{count}} ngjarje?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Të hiqet {{label}} ({{date}})?",
   "Rename date type": "Riemërto llojin e datës",
   "Select %s": "Zgjidh %s",
-  "Select all": "Zgjidh të gjitha",
   "Select between 1 and 500 events.": "Zgjidhni midis 1 dhe 500 ngjarjeve.",
   "Set up date types": "Konfiguro llojet e datave",
   "Several per record": "Disa për regjistrim",
