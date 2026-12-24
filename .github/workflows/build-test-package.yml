@@ -15,6 +15,9 @@ concurrency:
     ci-${{ github.event_name == 'pull_request' && 'pr' || github.event_name == 'workflow_dispatch' && inputs.tier || (github.event_name == 'release' || startsWith(github.ref, 'refs/heads/release/')) && 'full' || 'quick' }}-${{ github.event.pull_request.number || github.event_name == 'workflow_dispatch' && inputs.tier == 'quick' && !inputs.scheduled && github.run_id || format('{0}-{1}', github.event_name, github.ref) }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' && github.event_name != 'release' }}
 
+# Public image pulls log in as the project Docker Hub account (scripts/ci/docker-pull.js);
+# a fork pull request gets no secrets and pulls anonymously.
+
 permissions:
   contents: read
 
@@ -167,6 +170,9 @@ jobs:
     # hosted runner's Docker Hub login. Start the database here instead.
     - name: Start MariaDB
       run: node scripts/ci/start-service-database.js --image mariadb:10.11 # supported floor
+      env:
+        DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -215,6 +221,9 @@ jobs:
     - name: Stop MariaDB
       if: always()
       run: node scripts/ci/start-service-database.js --stop
+      env:
+        DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
     - name: Build app
       run: npm run package
@@ -312,6 +321,9 @@ jobs:
 
     - name: Start MySQL
       run: node scripts/ci/start-service-database.js --image mysql:8.4 # supported floor
+      env:
+        DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -328,6 +340,9 @@ jobs:
     - name: Start MariaDB 11.8
       if: ${{ !cancelled() }}
       run: node scripts/ci/start-service-database.js --image mariadb:11.8
+      env:
+        DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
     - name: Database and HTTP regressions (MariaDB 11.8)
       if: ${{ !cancelled() }}
@@ -336,6 +351,9 @@ jobs:
     - name: Stop database
       if: always()
       run: node scripts/ci/start-service-database.js --stop
+      env:
+        DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
     - name: Upload PHP test results
       if: always()
@@ -362,6 +380,9 @@ jobs:
       contents: read
       checks: write
     uses: ./.github/workflows/test-cypress.yml
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     with:
       suites: ${{ needs.changes.outputs.suites }}
       max-parallel: ${{ fromJSON(needs.changes.outputs.max_parallel) }}
@@ -374,6 +395,9 @@ jobs:
       contents: read
       checks: write
     uses: ./.github/workflows/test-full-only.yml
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   semgrep:
     name: 'Semgrep (PHP/JS/Config)'

@@ -2,10 +2,10 @@
 
 const { execFileSync } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
-const { anonymousDockerConfig, removeDockerConfig, pullPublicImage } = require('./docker-pull');
+const { pullDockerConfig, removeDockerConfig, pullPublicImage } = require('./docker-pull');
 
 async function startTestCompose(args, run = execFileSync, wait = delay) {
-    const dockerConfig = anonymousDockerConfig();
+    const dockerConfig = pullDockerConfig();
     const env = { ...process.env, DOCKER_CONFIG: dockerConfig };
     try {
         const config = run('docker', ['compose', ...args, 'config', '--format', 'json'], {

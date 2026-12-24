@@ -2,7 +2,7 @@
 
 const { execFileSync } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
-const { anonymousDockerConfig, removeDockerConfig, pullPublicImage, failureText } = require('./docker-pull');
+const { pullDockerConfig, removeDockerConfig, pullPublicImage, failureText } = require('./docker-pull');
 
 // A service container is pulled before any job step runs, so it sends the
 // hosted runner's Docker Hub login. This step pulls with an empty client
@@ -85,7 +85,7 @@ async function waitUntilHealthy(run, wait) {
 
 async function startServiceDatabase(image, run = execFileSync, wait = delay) {
     engineOf(image);
-    const dockerConfig = anonymousDockerConfig();
+    const dockerConfig = pullDockerConfig();
     try {
         await pullPublicImage(image, run, wait, dockerConfig);
     } finally {

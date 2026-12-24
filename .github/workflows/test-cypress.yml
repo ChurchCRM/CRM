@@ -11,6 +11,11 @@ name: 'CI: Cypress groups'
 
 on:
   workflow_call:
+    secrets:
+      DOCKERHUB_USERNAME:
+        required: false
+      DOCKERHUB_TOKEN:
+        required: false
     inputs:
       suites:
         description: JSON matrix cells from scripts/ci/test-tiers.js
@@ -24,6 +29,9 @@ on:
         required: false
         type: boolean
         default: true
+
+# Public image pulls log in as the project Docker Hub account (scripts/ci/docker-pull.js);
+# a fork pull request gets no secrets and pulls anonymously.
 
 jobs:
   test-smoke-root:
@@ -45,6 +53,9 @@ jobs:
         spec: cypress/e2e/smoke/**/*.spec.js
         shard-total: 1
         shard-index: '0'
+      env:
+        DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   suite:
     name: ${{ matrix.name }}
@@ -71,6 +82,9 @@ jobs:
         spec: ${{ matrix.spec }}
         shard-total: ${{ matrix.total }}
         shard-index: ${{ matrix.index }}
+      env:
+        DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   test-new-system:
     name: Setup wizard (new system, PHP 8.4)
@@ -108,6 +122,9 @@ jobs:
 
     - name: Start Docker (new system)
       run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system
+      env:
+        DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
     - name: Wait for server (new system)
       uses: ./.github/actions/wait-for-server
