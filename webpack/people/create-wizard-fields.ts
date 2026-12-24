@@ -180,7 +180,12 @@ export class WizardCustomFields {
 
   private checkMoney(input: HTMLInputElement): boolean {
     const raw = input.value.trim();
-    const parsed = parseMoney(raw, this.formats.thousandsSeparator, this.formats.decimalPoint);
+    const parsed = parseMoney(
+      raw,
+      this.formats.thousandsSeparator,
+      this.formats.decimalPoint,
+      this.formats.moneyGrouping,
+    );
     const valid = raw === "" || (parsed !== null && Math.abs(Number(parsed)) <= 99_999_999.99);
     input.classList.toggle("is-invalid", !valid);
     input.setAttribute("aria-invalid", String(!valid));
