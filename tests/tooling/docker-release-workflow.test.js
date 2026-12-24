@@ -31,7 +31,7 @@ function publishReadmeCheckout(readme) {
 }
 
 test('no image is pushed until the release candidate passes the gate', () => {
-    assert.match(publish, /^    needs: gate$/m);
+    assert.match(publish, /^    needs: \[resolve, gate\]$/m);
     assert.doesNotMatch(gate, /push: true/);
     assert.match(gate, /load: true/);
     assert.match(publish, /push: true/);
@@ -66,7 +66,7 @@ test('the Docker Hub readme checkout uses a directory accepted by cone mode', ()
 
 test('the Docker Hub readme is published after the images, for the latest release only', () => {
     const readme = workflow.split('\n  publish-readme:')[1] || '';
-    assert.match(readme, /^    needs: build-and-push$/m);
+    assert.match(readme, /^    needs: \[resolve, build-and-push\]$/m);
     assert.match(readme, /readme-filepath: docker\/DOCKERHUB-README\.md/);
     assert.match(readme, /if: steps\.latest\.outputs\.publish == 'true'/);
 });

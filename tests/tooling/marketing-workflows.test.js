@@ -96,6 +96,11 @@ describe('marketing-capture-check.yml', () => {
         assert.match(text, /workflow_dispatch:/);
     });
 
+    it('skips draft pull requests', () => {
+        assert.match(text, /types: \[opened, reopened, synchronize, ready_for_review\]/);
+        assert.match(workflow.capture_en, /github\.event\.pull_request\.draft != true/);
+    });
+
     it('captures English only and never publishes', () => {
         assert.deepEqual(Object.keys(workflow), ['capture_en']);
         assert.match(workflow.capture_en, /locale: en/);
