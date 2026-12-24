@@ -148,7 +148,7 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                 <i class="fa-solid fa-cog text-azure fs-4" title="<?= gettext('Custom permissions') ?>"></i>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-center"><?= $user->getLastLogin(SystemConfig::getValue('sDateTimeFormat')) ?></td>
+                            <td class="text-center"><?= (int) $user->getLoginCount() === 0 ? '<span class="text-body-secondary">' . gettext('Never') . '</span>' : $user->getLastLogin(SystemConfig::getValue('sDateTimeFormat')) ?></td>
                             <td class="text-center">
                                 <?php if ($user->getFailedLogins() > 0) { ?>
                                     <span class="badge text-white <?= $user->isLocked() ? 'bg-danger' : 'bg-warning' ?>"><?= $user->getFailedLogins() ?></span>

@@ -293,15 +293,16 @@ class UserService
      *
      * Validates username length (3-50 chars) and uniqueness, then creates the
      * account with a random password. Sends a NewAccountEmail when email is
-     * configured.
+     * configured and $sendWelcomeEmail is true.
      *
-     * @param int    $personId Person this account belongs to
-     * @param array  $perms    Normalized perms from normalizeAccessMode()
-     * @param string $userName Desired login name
+     * @param int    $personId         Person this account belongs to
+     * @param array  $perms            Normalized perms from normalizeAccessMode()
+     * @param string $userName         Desired login name
+     * @param bool   $sendWelcomeEmail False for accounts nobody is told about, such as demo data
      * @return User The newly created user
      * @throws \RuntimeException on validation failure (duplicate username, too short/long)
      */
-    public function createUser(int $personId, array $perms, string $userName): User
+    public function createUser(int $personId, array $perms, string $userName, bool $sendWelcomeEmail = true): User
     {
         if ($personId <= 0) {
             throw new \RuntimeException(gettext('A valid person must be selected.'));
@@ -365,7 +366,7 @@ class UserService
             throw $e;
         }
 
-        if (SystemConfig::isEmailEnabled()) {
+        if ($sendWelcomeEmail && SystemConfig::isEmailEnabled()) {
             $email = new NewAccountEmail($newUser, $rawPassword);
             if (!$email->send()) {
                 LoggerUtils::getAppLogger()->warning(
