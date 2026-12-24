@@ -9,7 +9,6 @@ use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Slim\MvcAppFactory;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
-use ChurchCRM\Slim\Middleware\Request\Auth\PermissionRoleAuthMiddleware;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
 use Slim\Routing\RouteCollectorProxy;
 // A signed-in person who is not an administrator has no Admin Dashboard.
@@ -33,7 +32,7 @@ PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
 
 require __DIR__ . '/routes/csv-export.php';
 require __DIR__ . '/routes/email-log.php';
-$app->get('/api/database/people/export/chmeetings', 'exportChMeetings')->add(new PermissionRoleAuthMiddleware('export.people'));
+require __DIR__ . '/routes/api/people-export.php';
 
 $app->group('', function (RouteCollectorProxy $app): void {
     require __DIR__ . '/routes/dashboard.php';
