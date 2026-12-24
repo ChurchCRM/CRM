@@ -199,6 +199,14 @@ $app->group('/', function (RouteCollectorProxy $group): void {
                 . escape_php_single_quoted($locale) . '\';',
         ]);
 
+        // One request at a time, so a request that loses the race cannot replace the winner's SystemID.php.
+        $lock = fopen($docRoot . '/Include/Config.php.example', 'r');
+        flock($lock, LOCK_EX);
+        clearstatcache(true, $configFile);
+        if (file_exists($configFile)) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'reason' => 'setup_already_complete'], 403);
+        }
+
         // Adopt the retained database's identity before writing Include/Config.php so
         // bootstrap cannot mirror a provisional SystemID.php into sSystemID if setup
         // stops between the two writes.

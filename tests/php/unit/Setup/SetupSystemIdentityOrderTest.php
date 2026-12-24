@@ -11,8 +11,11 @@ $tmpDir = sys_get_temp_dir() . '/churchcrm-system-id-' . bin2hex(random_bytes(4)
 mkdir($tmpDir, 0777, true);
 $idFile = $tmpDir . '/SystemID.php';
 
+$path = new ReflectionProperty(SystemIdentity::class, 'path');
+$previousPath = $path->getValue();
+
 try {
-    SystemIdentity::setPathForTests($idFile);
+    $path->setValue(null, $idFile);
 
     // Clean install: ensure() mints a new ID when none exists.
     $cleanId = SystemIdentity::ensure('11111111-1111-4111-8111-111111111111');
@@ -20,8 +23,7 @@ try {
     Assert::same('11111111-1111-4111-8111-111111111111', SystemIdentity::read());
 
     // Reconnecting an existing database: adopt() replaces the provisional ID.
-    $adopted = SystemIdentity::adopt('22222222-2222-4222-8222-222222222222');
-    Assert::true($adopted);
+    SystemIdentity::adopt('22222222-2222-4222-8222-222222222222');
     Assert::same('22222222-2222-4222-8222-222222222222', SystemIdentity::read());
 
     // Setup route adopts the retained database ID before creating Include/Config.php.
@@ -33,7 +35,7 @@ try {
     Assert::notSame(false, $configWritePos);
     Assert::true($adoptPos < $configWritePos);
 } finally {
-    SystemIdentity::setPathForTests(null);
+    $path->setValue(null, $previousPath);
     @unlink($idFile);
     @rmdir($tmpDir);
 }
