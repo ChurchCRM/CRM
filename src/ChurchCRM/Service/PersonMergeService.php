@@ -25,6 +25,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonDeviceQuery;
 use ChurchCRM\model\ChurchCRM\PersonEmailChangeQuery;
+use ChurchCRM\model\ChurchCRM\PersonImportantDateQuery;
 use ChurchCRM\model\ChurchCRM\PersonPasskeyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
@@ -491,6 +492,16 @@ final class PersonMergeService
             $blockers[] = gettext("The duplicate is the only member of a family with pledges or payments. Merge the two families first, so that giving is not left on a family with no members.");
         }
 
+        $winnerTypes = PersonImportantDateQuery::create()->filterByPersonId($winner->getId())->select(['TypeId'])->find($con)->getData();
+        if ($winnerTypes !== [] && PersonImportantDateQuery::create()
+            ->filterByPersonId($duplicate->getId())
+            ->filterByTypeId($winnerTypes)
+            ->useTypeQuery()->filterByAllowMultiple(false)->endUse()
+            ->exists($con)
+        ) {
+            $blockers[] = gettext('Both records have an important date of the same single-date type. Resolve the dates before merging.');
+        }
+
         return $blockers;
     }
 
@@ -582,6 +593,7 @@ final class PersonMergeService
 
         $kinds = [
             gettext('Notes') => $count(NoteQuery::create()->filterByPerId($id)),
+            gettext('Important Dates') => $count(PersonImportantDateQuery::create()->filterByPersonId($id)),
             gettext('Attendance and check-ins') => $count(EventAttendQuery::create()->filterByPersonId($id)),
             gettext('Group Memberships') => $count(Person2group2roleP2g2rQuery::create()->filterByPersonId($id)),
             gettext('Volunteer assignments') => $count(VolunteerAssignmentQuery::create()->filterByPersonId($id)),
@@ -780,6 +792,7 @@ final class PersonMergeService
     private function moveHistory(int $winnerId, int $duplicateId, ConnectionInterface $con): void
     {
         NoteQuery::create()->filterByPerId($duplicateId)->update(['PerId' => $winnerId], $con);
+        PersonImportantDateQuery::create()->filterByPersonId($duplicateId)->update(['PersonId' => $winnerId], $con);
         FamilyEmailMoveQuery::create()->filterByPersonId($duplicateId)->update(['PersonId' => $winnerId], $con);
 
         // One attendance row per event and person: the earliest check-in and the latest check-out survive.

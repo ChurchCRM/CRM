@@ -144,6 +144,16 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                             <dd class="col-3 col-sm-4 text-end text-sm-start" data-reason="<?= InputUtils::escapeAttribute($reason) ?>"><?= (int) $item['count'] ?></dd>
                         <?php } ?>
                     </dl>
+                    <?php if ($section === 'notes' && $verification['updatedPeople'] !== []) { ?>
+                        <?php if ($verification['updatedPeopleTotal'] > count($verification['updatedPeople'])) { ?>
+                            <p class="mt-3 mb-2" id="importBatchUpdatedShown"><?= sprintf(gettext('Showing the first %1$d of %2$d.'), count($verification['updatedPeople']), $verification['updatedPeopleTotal']) ?></p>
+                        <?php } ?>
+                        <ul class="mt-3 mb-0" id="importBatchUpdatedPeople">
+                            <?php foreach ($verification['updatedPeople'] as $person) { ?>
+                                <li><a href="<?= InputUtils::escapeAttribute($person['url']) ?>"><?= InputUtils::escapeHTML($person['name']) ?></a><?php if ($person['deceased']) { ?><span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Deceased') ?></span><?php } ?></li>
+                            <?php } ?>
+                        </ul>
+                    <?php } ?>
                 </div>
             </div>
         <?php } ?>

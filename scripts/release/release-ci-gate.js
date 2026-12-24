@@ -22,6 +22,7 @@ const REQUIRED_JOBS = [
     'full-only / Setup wizard (subdir, PHP 8.5)',
     'full-only / Locale sweep (root, PHP 8.5)',
     'full-only / Locale sweep (subdir, PHP 8.5)',
+    'full-only / Lint on Windows',
 ];
 const REQUIRED_PREFIXES = [
     'full-only / Upgrade ChurchInfo 1.3.1 (mysql:',

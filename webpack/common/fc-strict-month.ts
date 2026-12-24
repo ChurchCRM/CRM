@@ -191,5 +191,5 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
     });
   };
 
-  return { callbacks, attach, ...sourceState };
+  return { callbacks, attach, ...sourceState, hasFailedSources: () => failedSources.size > 0 || untrackedFailure };
 }

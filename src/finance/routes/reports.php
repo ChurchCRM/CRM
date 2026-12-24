@@ -105,7 +105,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
         $criteria = GivingStatementService::criteriaFromQuery($query);
         $summary = ($query['preview'] ?? '') === '1'
-            ? GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
+            ? GivingStatementService::summary(
+                GivingStatementService::paymentsByStatement($criteria),
+                GivingStatementService::anonymousPayments($criteria)
+            )
             : null;
         $undepositedWarning = $summary !== null ? GivingStatementService::undepositedWarning($criteria) : '';
 
@@ -160,8 +163,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
 
         $criteria = GivingStatementService::criteriaFromQuery($input);
 
-        return SlimUtils::renderJSON($response, GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
-            + ['undepositedWarning' => GivingStatementService::undepositedWarning($criteria)]);
+        return SlimUtils::renderJSON($response, GivingStatementService::summary(
+            GivingStatementService::paymentsByStatement($criteria),
+            GivingStatementService::anonymousPayments($criteria)
+        ) + ['undepositedWarning' => GivingStatementService::undepositedWarning($criteria)]);
     });
 
     $group->get('/giving-statements/sample', function (Request $request, Response $response): Response {

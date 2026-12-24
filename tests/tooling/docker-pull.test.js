@@ -32,7 +32,7 @@ test('a docker hub image is pulled from the mirror and tagged', async () => {
     ]);
 });
 
-test('a mirror miss falls back to docker hub and retries a rate limit', async () => {
+test('a mirror rate limit retries, then falls back to docker hub and retries there', async () => {
     const calls = [];
     const waits = [];
     let mirrorAttempts = 0;
@@ -89,4 +89,59 @@ test('an image that already names a registry is pulled as given', async () => {
     };
     await pullPublicImage('ghcr.io/churchcrm/crm:php8-debian', run, async () => {}, '/tmp/unused');
     assert.deepEqual(calls, [['pull', 'ghcr.io/churchcrm/crm:php8-debian']]);
+});
+
+function failing(stderr) {
+    const error = new Error('pull failed');
+    error.stderr = stderr;
+    return error;
+}
+
+test('a mirror miss falls back to docker hub at once without waiting', async () => {
+    const calls = [];
+    const waits = [];
+    const run = (_command, parameters) => {
+        calls.push(parameters);
+        if (parameters[1].startsWith('mirror.gcr.io/')) {
+            throw failing('Error response from daemon: manifest for mirror.gcr.io/library/mysql:9.9 not found: manifest unknown\n');
+        }
+        return '';
+    };
+    await pullPublicImage('mysql:9.9', run, async milliseconds => waits.push(milliseconds), '/tmp/unused');
+    assert.deepEqual(calls, [
+        ['pull', 'mirror.gcr.io/library/mysql:9.9'],
+        ['pull', 'mysql:9.9'],
+    ]);
+    assert.deepEqual(waits, []);
+});
+
+test('a mirror auth rejection falls back to docker hub once', async () => {
+    const calls = [];
+    const run = (_command, parameters) => {
+        calls.push(parameters);
+        if (parameters[1].startsWith('mirror.gcr.io/')) {
+            throw failing('unauthorized: authentication required\n');
+        }
+        return '';
+    };
+    await pullPublicImage('mariadb:11.8', run, async () => {}, '/tmp/unused');
+    assert.deepEqual(calls, [
+        ['pull', 'mirror.gcr.io/library/mariadb:11.8'],
+        ['pull', 'mariadb:11.8'],
+    ]);
+});
+
+test('a transient mirror error still retries before the fallback', async () => {
+    const calls = [];
+    const waits = [];
+    const run = (_command, parameters) => {
+        calls.push(parameters);
+        if (parameters[1].startsWith('mirror.gcr.io/') && calls.length < 3) {
+            throw failing('net/http: TLS handshake timeout\n');
+        }
+        return '';
+    };
+    await pullPublicImage('mariadb:11.8', run, async milliseconds => waits.push(milliseconds), '/tmp/unused');
+    assert.deepEqual(waits, [20000, 40000]);
+    assert.deepEqual(calls.at(-1), ['tag', 'mirror.gcr.io/library/mariadb:11.8', 'mariadb:11.8']);
 });

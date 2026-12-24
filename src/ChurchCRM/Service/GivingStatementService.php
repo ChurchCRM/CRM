@@ -846,22 +846,98 @@ class GivingStatementService
      * its gifts and their total.
      *
      * @param array<string, Pledge[]> $groups
-     * @return array{statements: int, inactive: int, gifts: int, total: string}
+     * @param Pledge[] $anonymous
+     * @return array{statements: int, inactive: int, gifts: int, allocations: int, total: string, anonymous: array{gifts: int, allocations: int, total: string}, csvGifts: int, csvAllocations: int, csvTotal: string, recipients: array<int, array{key: string, name: string, inactive: bool, deceased: bool, gifts: int, allocations: int, total: string}>}
      */
-    public static function summary(array $groups): array
+    public static function summary(array $groups, array $anonymous = []): array
     {
-        $gifts = 0;
-        $cents = 0;
-        $inactive = 0;
-        foreach ($groups as $payments) {
-            $gifts += count($payments);
-            $cents += self::totals($payments)['total'];
-            if ($payments[0]->getFamily()?->isActive() === false) {
-                $inactive++;
+        $personIds = [];
+        foreach (array_keys($groups) as $key) {
+            if (str_starts_with((string) $key, 'person-')) {
+                $personIds[] = (int) substr((string) $key, 7);
+            }
+        }
+        $personNames = [];
+        $personDeceased = [];
+        if ($personIds !== []) {
+            foreach (PersonQuery::create()->filterById($personIds)->find() as $person) {
+                $pid = (int) $person->getId();
+                $personNames[$pid] = $person->getFullName();
+                $personDeceased[$pid] = $person->isDeceased();
             }
         }
 
-        return ['statements' => count($groups), 'inactive' => $inactive, 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
+        $gifts = 0;
+        $allocations = 0;
+        $cents = 0;
+        $inactive = 0;
+        $recipients = [];
+        foreach ($groups as $key => $payments) {
+            $counts = self::countGiftsAndAllocations($payments);
+            $rowCents = self::totals($payments)['total'];
+            $isInactive = $payments[0]->getFamily()?->isActive() === false;
+            $keyStr = (string) $key;
+            $isPerson = str_starts_with($keyStr, 'person-');
+            $personId = $isPerson ? (int) substr($keyStr, 7) : 0;
+            $name = $isPerson
+                ? ($personNames[$personId] ?? $keyStr)
+                : ($payments[0]->getFamily()?->getName() ?? $keyStr);
+            $isDeceased = $isPerson && ($personDeceased[$personId] ?? false);
+
+            $gifts += $counts['gifts'];
+            $allocations += $counts['allocations'];
+            $cents += $rowCents;
+            if ($isInactive) {
+                $inactive++;
+            }
+            $recipients[] = [
+                'key' => $keyStr,
+                'name' => $name,
+                'inactive' => $isInactive,
+                'deceased' => $isDeceased,
+                'gifts' => $counts['gifts'],
+                'allocations' => $counts['allocations'],
+                'total' => CurrencyFormatter::format($rowCents / 100),
+            ];
+        }
+        usort($recipients, static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+
+        $anonCounts = self::countGiftsAndAllocations($anonymous);
+        $anonCents = $anonymous !== [] ? self::totals($anonymous)['total'] : 0;
+
+        return [
+            'statements' => count($groups),
+            'inactive' => $inactive,
+            'gifts' => $gifts,
+            'allocations' => $allocations,
+            'total' => CurrencyFormatter::format($cents / 100),
+            'anonymous' => [
+                'gifts' => $anonCounts['gifts'],
+                'allocations' => $anonCounts['allocations'],
+                'total' => CurrencyFormatter::format($anonCents / 100),
+            ],
+            'csvGifts' => $gifts + $anonCounts['gifts'],
+            'csvAllocations' => $allocations + $anonCounts['allocations'],
+            'csvTotal' => CurrencyFormatter::format(($cents + $anonCents) / 100),
+            'recipients' => $recipients,
+        ];
+    }
+
+    /**
+     * Count distinct gifts (grouped by group key, falling back to row id) and total fund-split allocations.
+     *
+     * @param Pledge[] $payments
+     * @return array{gifts: int, allocations: int}
+     */
+    private static function countGiftsAndAllocations(array $payments): array
+    {
+        $giftKeys = [];
+        foreach ($payments as $payment) {
+            $groupKey = (string) $payment->getGroupKey();
+            $giftKeys[$groupKey !== '' ? $groupKey : 'id:' . $payment->getId()] = true;
+        }
+
+        return ['gifts' => count($giftKeys), 'allocations' => count($payments)];
     }
 
     public static function canadianSampleDocument(): array

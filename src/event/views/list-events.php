@@ -164,6 +164,21 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
   </div>
 </div>
 
+<?php if ($canEditEvents && ($hasAnyEvents = !empty($undatedEvents) || !empty($monthlyData))): ?>
+<div class="card mb-3" id="eventBulkBar">
+  <div class="card-body py-2 d-flex align-items-center gap-3">
+    <label class="form-check mb-0">
+      <input type="checkbox" class="form-check-input" id="eventSelectAll">
+      <span class="form-check-label"><?= gettext('Select all') ?></span>
+    </label>
+    <span class="text-body-secondary" id="eventSelectedCount" aria-live="polite"></span>
+    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" id="eventBulkDelete" disabled>
+      <i class="fa-solid fa-trash me-1"></i><?= gettext('Delete selected') ?>
+    </button>
+  </div>
+</div>
+<?php endif; ?>
+
 <?php if (!empty($undatedEvents)): ?>
 <div class="card mb-3" id="undated-events">
   <div class="card-header d-flex align-items-center">
@@ -483,6 +498,10 @@ foreach ($monthlyData as $monthData):
     });
   })();
 </script>
+
+<?php if ($canEditEvents): ?>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/event-bulk-delete.min.js') ?>"></script>
+<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

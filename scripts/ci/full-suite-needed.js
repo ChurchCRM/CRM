@@ -13,6 +13,9 @@
  * testing only when every file changed since that baseline is ignorable. A failed run is never the
  * baseline, so a failed commit keeps getting retried.
  *
+ * A scheduled quick run also skips while a full run on the branch is queued or in progress: the
+ * full run covers it, and the next quick run compares against the full run's SHA.
+ *
  * Pull request runs never count as a baseline. Manual, release and release-branch runs always run.
  */
 
@@ -71,9 +74,17 @@ function isBaseline(run, tier) {
     return run.event !== 'pull_request' && tiers.some((name) => (run.display_title ?? '').startsWith(runTitlePrefix(name)));
 }
 
-function decide({ event, sha, lastSha, changedFiles, patterns }) {
+// A queued or running full run on the branch: it covers a quick run, which would only compete for runners.
+function isActiveFull(run) {
+    return run.event !== 'pull_request' && (run.display_title ?? '').startsWith(runTitlePrefix('full'));
+}
+
+function decide({ event, sha, lastSha, changedFiles, patterns, tier = 'full', fullActive = false }) {
     if (event !== 'schedule') {
         return { run: true, reason: `${event} runs always run` };
+    }
+    if (tier === 'quick' && fullActive) {
+        return { run: false, reason: 'a full run is queued or in progress and covers quick' };
     }
     if (!lastSha) {
         return { run: true, reason: 'no earlier successful run to compare with' };
@@ -102,7 +113,13 @@ function main() {
         const patterns = pushPatterns(fs.readFileSync(PACKAGE_WORKFLOW, 'utf8'));
         let lastSha = null;
         let changedFiles = null;
+        let fullActive = false;
         if (EVENT === 'schedule') {
+            if (TIER === 'quick') {
+                fullActive = ['in_progress', 'queued'].some((status) =>
+                    gh([`repos/${REPO}/actions/workflows/${WORKFLOW}/runs?branch=${BRANCH}&status=${status}&per_page=50`]).workflow_runs.some(isActiveFull)
+                );
+            }
             const runs = gh([`repos/${REPO}/actions/workflows/${WORKFLOW}/runs?branch=${BRANCH}&status=success&per_page=50`]);
             lastSha = runs.workflow_runs.find((run) => isBaseline(run, TIER))?.head_sha ?? null;
             if (lastSha && lastSha !== SHA) {
@@ -113,7 +130,7 @@ function main() {
                 }
             }
         }
-        decision = decide({ event: EVENT, sha: SHA, lastSha, changedFiles, patterns });
+        decision = decide({ event: EVENT, sha: SHA, lastSha, changedFiles, patterns, tier: TIER, fullActive });
     } catch (error) {
         decision = { run: true, reason: `check failed (${error.message}); running` };
     }
@@ -128,4 +145,4 @@ if (require.main === module) {
     main();
 }
 
-module.exports = { decide, globToRegExp, isBaseline, isTestable, pushPatterns };
+module.exports = { decide, isActiveFull, globToRegExp, isBaseline, isTestable, pushPatterns };

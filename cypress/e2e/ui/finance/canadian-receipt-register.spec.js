@@ -524,7 +524,6 @@ describe("Canadian receipt register", () => {
                 cy.document().then((document) => document.documentElement.setAttribute("data-bs-theme", theme));
                 cy.get("#receiptRegister").should("be.visible");
                 cy.document().then((document) => expect(document.documentElement.scrollWidth).to.be.at.most(width));
-                cy.screenshot(`receipt-register-${theme}-${width}`, { capture: "viewport" });
             }
         }
     });

@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfReadingText } from "../../../support/pdf-text";
+import { isCurrentYearInProgress } from "../../../support/statement-period";
 import { absoluteUrl } from "../../../support/urls";
 
 // Links are browser paths and already include the install root. Cypress
@@ -43,10 +44,12 @@ describe("Member chooses a contribution statement year", () => {
             savedShowGiving = value;
         });
         cy.setSystemConfig("bPortalShowGiving", "0");
+        cy.useChurchTimeZone();
     });
 
     after(() => {
         cy.restoreSystemConfig("bPortalShowGiving", savedShowGiving);
+        cy.useHostTimeZone();
     });
 
     beforeEach(() => {
@@ -203,7 +206,8 @@ describe("Member downloads statements from the Giving tab while pledges are on",
         cy.get('[data-cy="household-statement"]').should("contain", "Household statement");
         cy.get('[data-cy="history-statement"]').should("contain", "My gifts");
         pdfLines('[data-cy="history-statement"]').then((lines) => {
-            expect(lines.join(" ")).to.contain("Year-to-date giving summary as of");
+            const title = isCurrentYearInProgress(today) ? "Year-to-date giving summary as of" : "Giving summary (not a tax statement)";
+            expect(lines.join(" ")).to.contain(title);
             expect(lines.join(" ")).to.contain("15.00");
         });
         statementLines(2018).then((lines) => {
@@ -218,7 +222,8 @@ describe("Member downloads statements from the Giving tab while pledges are on",
         cy.get('[data-cy="household-statement"]').should("exist");
         cy.get('[data-cy="history-statement"]').should("contain", "My gifts");
         pdfLines('[data-cy="history-statement"]').then((lines) => {
-            expect(lines.join(" ")).to.contain("Year-to-date giving statement as of").and.contain("40.00");
+            const title = isCurrentYearInProgress(today) ? "Year-to-date giving statement as of" : "Giving Statement";
+            expect(lines.join(" ")).to.contain(title).and.contain("40.00");
         });
         cy.setSystemConfig("sGivingStatementMode", "household");
     });

@@ -331,6 +331,7 @@ $(document).ready(() => {
       $row.append($("<td>").append($matches), $("<td>").append($select));
       $rows.append($row);
     }
+    $("#duplicate-update-warning").toggleClass("d-none", !duplicates.some((duplicate) => duplicate.exact));
     $("#duplicate-review").toggleClass("d-none", duplicates.length === 0);
     updateDuplicateReview();
   }
