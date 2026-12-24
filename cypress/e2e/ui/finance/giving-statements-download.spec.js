@@ -418,6 +418,21 @@ describe("Canadian reviewed receipts", () => {
             });
         });
     });
+    it("refuses a receipt when a payment's check number changed after the review", () => {
+        const split = [{ FundID: "1", Amount: 10, NonDeductible: 0 }];
+        const check = (number) => ({ type: "Payment", iMethod: "CHECK", iCheckNo: number, FYID: 29, FamilyID: String(familyId), Date: "2025-02-01", FundSplit: JSON.stringify(split) });
+        addPayment({ Date: "2025-02-01", iMethod: "CHECK", iCheckNo: "1111" }, split).then((key) => {
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request("/finance/reports/giving-statements?template=canadian").then(({ body: page }) => {
+                const token = page.match(/name="csrf_token" value="([^"]+)"/)[1];
+                reviewSnapshots(token).then((stale) => {
+                    cy.makePrivateAdminAPICall("PUT", `/api/payments/${key}`, check("2222"), 200);
+                    cy.freshAdminFormLogin({ enabled: true });
+                    refusal({ snapshot: stale }, "CanadianReceiptFixture", "changed since the review");
+                });
+            });
+        });
+    });
     it("rejects an advantage without silently skipping it", () => {
         addPayment({ Date: "2025-02-01" }, [{ FundID: "1", Amount: 10, NonDeductible: 1 }]);
         cy.freshAdminFormLogin({ enabled: true });

@@ -418,11 +418,11 @@ export class CartManager {
             } else {
               this.showNotification("success", i18next.t("Cart emptied to group successfully"));
               this.refreshCartCount();
-            this.resetAllButtons();
-        }
-      })
-      .fail((error) => {
-        this.showNotification("danger", i18next.t("Failed to empty cart to group"));
+              this.resetAllButtons();
+            }
+          })
+          .fail((error) => {
+            this.showNotification("danger", i18next.t("Failed to empty cart to group"));
           });
       },
     );

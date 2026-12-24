@@ -210,12 +210,13 @@ $revision = $draft['revision'] ?? '';
                             ? sprintf(gettext('%1$d matched, %2$d to review'), count($draft['matches']) - $unmatched, $unmatched)
                             : sprintf(gettext('%1$d matched, %2$d to review, %3$d overlapping'), count($draft['matches']) - $unmatched - count($overlapping), $unmatched, count($overlapping)) ?></p>
                         <?php if ($unmatched > 0 || $overlapping !== []): ?>
+                            <button type="submit" class="visually-hidden" tabindex="-1" aria-hidden="true"></button>
                             <datalist id="finance-family-options">
                                 <?php foreach ($families as $family): ?>
                                     <option value="<?= (int) $family['Id'] ?>"><?= $escape($family['Name']) ?><?php if ($family['DateDeactivated'] !== null): ?> (<?= $escape(gettext('Inactive')) ?>)<?php endif; ?></option>
                                 <?php endforeach; ?>
                             </datalist>
-                            <p class="text-secondary"><?= gettext('Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.') ?></p>
+                            <p class="text-secondary"><?= gettext('Type a family name to find its ID, enter the ID directly, or click Skip to leave a row out.') ?></p>
                         <?php endif; ?>
                         <?php if ($unmatched > 0): ?>
                             <div class="table-responsive mb-3">
@@ -228,8 +229,12 @@ $revision = $draft['revision'] ?? '';
                                                 <th scope="row" id="finance-family-row-<?= $number ?>"><?= $number ?></th>
                                                 <td><?= $escape($draft['records'][$number]['family']) ?></td>
                                                 <td>
-                                                    <input type="text" class="form-control" name="family[<?= $number ?>]" list="finance-family-options"
-                                                           aria-labelledby="finance-family-row-<?= $number ?>" value="<?= $attr($draft['familyChoices'][$number] ?? '') ?>">
+                                                    <div class="d-flex gap-2 align-items-center">
+                                                        <input type="text" class="form-control" name="family[<?= $number ?>]" list="finance-family-options"
+                                                               aria-labelledby="finance-family-row-<?= $number ?>" value="<?= $attr($draft['familyChoices'][$number] ?? '') ?>">
+                                                        <button type="submit" name="skipRow" value="<?= $number ?>" class="btn btn-outline-secondary btn-sm flex-shrink-0"
+                                                                aria-label="<?= $attr(sprintf(gettext('Skip row %d'), $number)) ?>"><?= gettext('Skip') ?></button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
@@ -260,8 +265,12 @@ $revision = $draft['revision'] ?? '';
                                                     <?php endforeach; ?>
                                                 </td>
                                                 <td>
-                                                    <input type="text" class="form-control" name="family[<?= $number ?>]" list="finance-family-options"
-                                                           aria-labelledby="finance-family-row-<?= $number ?>" value="<?= $attr($draft['familyChoices'][$number] ?? $match['id']) ?>">
+                                                    <div class="d-flex gap-2 align-items-center">
+                                                        <input type="text" class="form-control" name="family[<?= $number ?>]" list="finance-family-options"
+                                                               aria-labelledby="finance-family-row-<?= $number ?>" value="<?= $attr($draft['familyChoices'][$number] ?? $match['id']) ?>">
+                                                        <button type="submit" name="skipRow" value="<?= $number ?>" class="btn btn-outline-secondary btn-sm flex-shrink-0"
+                                                                aria-label="<?= $attr(sprintf(gettext('Skip row %d'), $number)) ?>"><?= gettext('Skip') ?></button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
