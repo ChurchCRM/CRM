@@ -1,3 +1,18 @@
 {
-  "Giving is hidden during Login as Person.": ""
+  "Accept Selected": "",
+  "Address Suggestions": "",
+  "Address suggestions to review: {{total}}": "",
+  "Address updated from a geocoding suggestion": "",
+  "All donors": "",
+  "Filter by Donor": "",
+  "Geocoding matched a different address. Nothing changes until you accept it.": "",
+  "Includes all gifts credited to this donor across all families, matching their individual portal statement.": "",
+  "Matched by %s": "",
+  "No address suggestions to review.": "",
+  "Suggest address corrections from geocoding": "",
+  "Suggested address correction": "",
+  "The address suggestion could not be saved": "",
+  "This address suggestion is no longer pending": "",
+  "Update {{total}} addresses with the suggested values?": "",
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": ""
 }

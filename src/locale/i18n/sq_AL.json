@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Futni një emër prej 1 deri në 30 karaktere për çdo fond të ri.",
   "Enter a valid check number.": "Futni një numër të vlefshëm çeku.",
   "Existing Family": "Familje ekzistuese",
-  "Family match value": "Vlera e përputhjes së familjes",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Përputhjet e familjeve ndryshuan ndërsa po i shqyrtonit. Shqyrtoni përputhjet e përditësuara para se të vazhdoni.",
   "Frequency": "Frekuenca",
   "Funds Created": "Fondet e krijuara",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "Jo-pjesëmarrës",
   "Non-Attender (staff)": "Jo-pjesëmarrës (staf)",
   "Other Relative": "I afërm tjetër",
-  "Person Match Value": "Vlera e përputhjes së personit",
   "Regular Attender": "Pjesëmarrës i rregullt",
   "Resolve Unmatched People": "Zgjidhni njerëzit e papërputhur",
   "Review Person Matches": "Rishikoni përputhjet e personave",
@@ -8304,7 +8302,6 @@
   "Default calendar view on desktop": "Pamja e parazgjedhur e kalendarit në desktop",
   "Default calendar view on phones": "Pamja e parazgjedhur e kalendarit në telefona",
   "Delete date type": "Fshi llojin e datës",
-  "Delete selected": "Fshi të zgjedhurat",
   "Delete {{count}} events?": {
     "one": "Të fshihet {{count}} ngjarje?",
     "other": "Të fshihen {{count}} ngjarje?"
@@ -8356,7 +8353,6 @@
   "Remove {{label}} ({{date}})?": "Të hiqet {{label}} ({{date}})?",
   "Rename date type": "Riemërto llojin e datës",
   "Select %s": "Zgjidh %s",
-  "Select all": "Zgjidh të gjitha",
   "Select between 1 and 500 events.": "Zgjidhni midis 1 dhe 500 ngjarjeve.",
   "Set up date types": "Konfiguro llojet e datave",
   "Several per record": "Disa për regjistrim",
@@ -8395,5 +8391,6 @@
     "one": "{{count}} i zgjedhur",
     "other": "{{count}} të zgjedhur"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} dhurata, {{allocations}} ndarje)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} dhurata, {{allocations}} ndarje)",
+  "Giving is hidden during Login as Person.": "Dhënia është e fshehur gjatë Hyrjes si person."
 }

@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "הזינו שם של 1 עד 30 תווים עבור כל קרן חדשה.",
   "Enter a valid check number.": "הזינו מספר צ'ק תקין.",
   "Existing Family": "משפחה קיימת",
-  "Family match value": "ערך התאמת משפחה",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "התאמות המשפחות השתנו בזמן שבדקתם אותן. בדקו את ההתאמות המעודכנות לפני שתמשיכו.",
   "Frequency": "תדירות",
   "Funds Created": "קרנות שנוצרו",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "לא משתתף",
   "Non-Attender (staff)": "לא משתתף (צוות)",
   "Other Relative": "קרוב משפחה אחר",
-  "Person Match Value": "ערך התאמת אדם",
   "Regular Attender": "משתתף קבוע",
   "Resolve Unmatched People": "פתור אנשים לא מותאמים",
   "Review Person Matches": "סקור התאמות אנשים",
@@ -8304,7 +8302,6 @@
   "Default calendar view on desktop": "תצוגת לוח שנה כברירת מחדל במחשב",
   "Default calendar view on phones": "תצוגת לוח שנה כברירת מחדל בטלפונים",
   "Delete date type": "מחיקת סוג תאריך",
-  "Delete selected": "מחיקת הנבחרים",
   "Delete {{count}} events?": {
     "one": "למחוק {{count}} אירוע?",
     "other": "למחוק {{count}} אירועים?"
@@ -8356,7 +8353,6 @@
   "Remove {{label}} ({{date}})?": "להסיר את {{label}} ({{date}})?",
   "Rename date type": "שינוי שם סוג תאריך",
   "Select %s": "בחירת %s",
-  "Select all": "בחירת הכל",
   "Select between 1 and 500 events.": "בחרו בין 1 ל-500 אירועים.",
   "Set up date types": "הגדרת סוגי תאריכים",
   "Several per record": "מספר לכל רשומה",
@@ -8395,5 +8391,6 @@
     "one": "{{count}} נבחר",
     "other": "{{count}} נבחרו"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} תרומות, {{allocations}} הקצאות)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} תרומות, {{allocations}} הקצאות)",
+  "Giving is hidden during Login as Person.": "הנתינה מוסתרת במהלך התחברות כאדם."
 }

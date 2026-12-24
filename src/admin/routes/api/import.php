@@ -619,7 +619,7 @@ function csvRosterFieldCatalog(): array
     $group = gettext('Group Roster');
     return [
         ['key' => 'Group', 'label' => gettext('Group'), 'group' => $group],
-        ['key' => 'Person', 'label' => gettext('Person Match Value'), 'group' => $group],
+        ['key' => 'Person', 'label' => gettext('Name or ID in File'), 'group' => $group],
         ['key' => 'GroupRole', 'label' => gettext('Group Role'), 'group' => $group],
     ];
 }

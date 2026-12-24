@@ -6824,7 +6824,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Masukkan nama 1 hingga 30 karakter untuk setiap dana baru.",
   "Enter a valid check number.": "Masukkan nomor cek yang valid.",
   "Existing Family": "Keluarga yang Ada",
-  "Family match value": "Nilai pencocokan keluarga",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Pencocokan keluarga berubah saat Anda meninjaunya. Tinjau pencocokan yang diperbarui sebelum melanjutkan.",
   "Frequency": "Frekuensi",
   "Funds Created": "Dana yang Dibuat",
@@ -7074,7 +7073,6 @@
   "Non-Attender": "Bukan Penghadir",
   "Non-Attender (staff)": "Bukan Penghadir (staf)",
   "Other Relative": "Kerabat Lain",
-  "Person Match Value": "Nilai Pencocokan Orang",
   "Regular Attender": "Penghadir Tetap",
   "Resolve Unmatched People": "Selesaikan Orang yang Tidak Cocok",
   "Review Person Matches": "Tinjau Pencocokan Orang",
@@ -8255,7 +8253,6 @@
   "Default calendar view on desktop": "Tampilan kalender default di desktop",
   "Default calendar view on phones": "Tampilan kalender default di ponsel",
   "Delete date type": "Hapus jenis tanggal",
-  "Delete selected": "Hapus yang dipilih",
   "Delete {{count}} events?": {
     "one": "Hapus {{count}} acara?",
     "other": "Hapus {{count}} acara?"
@@ -8307,7 +8304,6 @@
   "Remove {{label}} ({{date}})?": "Hapus {{label}} ({{date}})?",
   "Rename date type": "Ganti nama jenis tanggal",
   "Select %s": "Pilih %s",
-  "Select all": "Pilih semua",
   "Select between 1 and 500 events.": "Pilih antara 1 dan 500 acara.",
   "Set up date types": "Siapkan jenis tanggal",
   "Several per record": "Beberapa per catatan",
@@ -8345,5 +8341,6 @@
     "one": "{{count}} dipilih",
     "other": "{{count}} dipilih"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} pemberian, {{allocations}} alokasi)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} pemberian, {{allocations}} alokasi)",
+  "Giving is hidden during Login as Person.": "Pemberian disembunyikan selama Masuk sebagai Orang."
 }

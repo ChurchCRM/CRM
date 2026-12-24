@@ -229,7 +229,7 @@ $(document).ready(() => {
     $("#roster-match-card").removeClass("d-none");
   }
 
-  function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes }) {
+  function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes, hasUnresolvedGroups = false }) {
     const $rows = $("#preview-people-review-rows").empty();
     const repeatedName = i18next.t("Name repeated in the file. Row will be skipped.");
     const existingName = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
@@ -265,8 +265,10 @@ $(document).ready(() => {
       }
       $rows.append($row);
     }
-    $("#preview-people-review").toggleClass("d-none", people.length === 0);
-    $("#preview-ambiguous-people-help").toggleClass("d-none", ambiguousPeople.length === 0);
+    const hasRetryGuidance = ambiguousPeople.length > 0 || newNamesakes.length > 0 || hasUnresolvedGroups;
+    $("#preview-people-review").toggleClass("d-none", people.length === 0 && !hasRetryGuidance);
+    $("#preview-people-review-table").toggleClass("d-none", people.length === 0);
+    $("#preview-ambiguous-people-help").toggleClass("d-none", !hasRetryGuidance);
     $("#preview-repeated-name-help").toggleClass(
       "d-none",
       ambiguousPeople.every(({ inChurchCRM }) => inChurchCRM),
@@ -394,6 +396,7 @@ $(document).ready(() => {
         reusedPeople: (data.reusedPeople ?? []).filter(({ line }) => !exactLines.has(line)),
         ambiguousPeople: data.ambiguousPeople ?? [],
         newNamesakes: data.newNamesakes ?? [],
+        hasUnresolvedGroups: unresolved.length > 0,
       });
       showDuplicateReview(duplicates);
     }
@@ -474,6 +477,7 @@ $(document).ready(() => {
         setStatus("idle");
         $("#summary-imported").text(data.imported);
         $("#summary-updated").text(data.updated ?? 0);
+        $("#summary-household-notice").toggleClass("d-none", !(data.updated > 0));
         $("#summary-families").text(data.families);
         $("#summary-skipped").text(data.skipped ?? 0);
         $("#group-summary").toggleClass("d-none", data.membershipsAdded === undefined);

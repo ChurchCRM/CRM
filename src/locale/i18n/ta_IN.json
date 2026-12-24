@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "ஒவ்வொரு புதிய நிதிக்கும் 1 முதல் 30 எழுத்துகள் கொண்ட பெயரை உள்ளிடவும்.",
   "Enter a valid check number.": "செல்லுபடியாகும் காசோலை எண்ணை உள்ளிடவும்.",
   "Existing Family": "ஏற்கனவே உள்ள குடும்பம்",
-  "Family match value": "குடும்பப் பொருத்த மதிப்பு",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "நீங்கள் குடும்பப் பொருத்தங்களை மதிப்பாய்வு செய்யும்போது அவை மாறின. தொடர்வதற்கு முன் புதுப்பிக்கப்பட்ட பொருத்தங்களை மதிப்பாய்வு செய்யவும்.",
   "Frequency": "அதிர்வெண்",
   "Funds Created": "உருவாக்கப்பட்ட நிதிகள்",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "வருகை தராதவர்",
   "Non-Attender (staff)": "வருகை தராதவர் (பணியாளர்)",
   "Other Relative": "மற்ற உறவினர்",
-  "Person Match Value": "நபர் பொருத்த மதிப்பு",
   "Regular Attender": "வழக்கமான வருகையாளர்",
   "Resolve Unmatched People": "பொருந்தாத நபர்களைத் தீர்க்கவும்",
   "Review Person Matches": "நபர் பொருத்தங்களை மதிப்பாய்வு செய்யவும்",
@@ -8304,7 +8302,6 @@
   "Default calendar view on desktop": "டெஸ்க்டாப்பில் இயல்புநிலை நாட்காட்டி காட்சி",
   "Default calendar view on phones": "தொலைபேசிகளில் இயல்புநிலை நாட்காட்டி காட்சி",
   "Delete date type": "தேதி வகையை நீக்கு",
-  "Delete selected": "தேர்ந்தெடுத்தவற்றை நீக்கு",
   "Delete {{count}} events?": {
     "one": "{{count}} நிகழ்வை நீக்கவா?",
     "other": "{{count}} நிகழ்வுகளை நீக்கவா?"
@@ -8356,7 +8353,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}}) ஐ நீக்கவா?",
   "Rename date type": "தேதி வகைக்கு மறுபெயரிடு",
   "Select %s": "%s ஐத் தேர்ந்தெடுக்கவும்",
-  "Select all": "அனைத்தையும் தேர்ந்தெடுக்கவும்",
   "Select between 1 and 500 events.": "1 முதல் 500 வரையிலான நிகழ்வுகளைத் தேர்ந்தெடுக்கவும்.",
   "Set up date types": "தேதி வகைகளை அமைக்கவும்",
   "Several per record": "ஒரு பதிவிற்கு பல",
@@ -8395,5 +8391,6 @@
     "one": "{{count}} தேர்ந்தெடுக்கப்பட்டது",
     "other": "{{count}} தேர்ந்தெடுக்கப்பட்டது"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} காணிக்கைகள், {{allocations}} ஒதுக்கீடுகள்)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} காணிக்கைகள், {{allocations}} ஒதுக்கீடுகள்)",
+  "Giving is hidden during Login as Person.": "நபராக உள்நுழையும்போது வழங்குதல் மறைக்கப்பட்டுள்ளது."
 }

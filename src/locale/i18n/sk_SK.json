@@ -6929,7 +6929,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Pre každý nový fond zadajte názov s dĺžkou 1 až 30 znakov.",
   "Enter a valid check number.": "Zadajte platné číslo šeku.",
   "Existing Family": "Existujúca rodina",
-  "Family match value": "Hodnota na párovanie rodiny",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Zhody rodín sa počas vašej kontroly zmenili. Pred pokračovaním skontrolujte aktualizované zhody.",
   "Frequency": "Frekvencia",
   "Funds Created": "Vytvorené fondy",
@@ -7179,7 +7178,6 @@
   "Non-Attender": "Osoba, ktorá sa nezúčastňuje",
   "Non-Attender (staff)": "Osoba, ktorá sa nezúčastňuje (zamestnanci)",
   "Other Relative": "Iný príbuzný",
-  "Person Match Value": "Hodnota párovania osoby",
   "Regular Attender": "Pravidelný účastník",
   "Resolve Unmatched People": "Vyriešiť nespárované osoby",
   "Review Person Matches": "Skontrolovať párovania osôb",
@@ -8402,7 +8400,6 @@
   "Default calendar view on desktop": "Predvolené zobrazenie kalendára na počítači",
   "Default calendar view on phones": "Predvolené zobrazenie kalendára v telefónoch",
   "Delete date type": "Odstrániť typ dátumu",
-  "Delete selected": "Odstrániť vybrané",
   "Delete {{count}} events?": {
     "one": "Odstrániť {{count}} udalosť?",
     "other": "Odstrániť {{count}} udalostí?"
@@ -8454,7 +8451,6 @@
   "Remove {{label}} ({{date}})?": "Odstrániť {{label}} ({{date}})?",
   "Rename date type": "Premenovať typ dátumu",
   "Select %s": "Vybrať %s",
-  "Select all": "Vybrať všetko",
   "Select between 1 and 500 events.": "Vyberte od 1 do 500 udalostí.",
   "Set up date types": "Nastaviť typy dátumov",
   "Several per record": "Niekoľko pri jednom zázname",
@@ -8495,5 +8491,6 @@
     "one": "{{count}} vybraná",
     "other": "{{count}} vybraných"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} darov, {{allocations}} alokácií)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} darov, {{allocations}} alokácií)",
+  "Giving is hidden during Login as Person.": "Počas prihlásenia ako osoba je dávanie skryté."
 }

@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Εισαγάγετε ένα όνομα από 1 έως 30 χαρακτήρες για κάθε νέο κεφάλαιο.",
   "Enter a valid check number.": "Εισαγάγετε έναν έγκυρο αριθμό επιταγής.",
   "Existing Family": "Υπάρχουσα οικογένεια",
-  "Family match value": "Τιμή αντιστοίχισης οικογένειας",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Οι αντιστοιχίσεις οικογενειών άλλαξαν ενώ τις ελέγχατε. Ελέγξτε τις ενημερωμένες αντιστοιχίσεις πριν συνεχίσετε.",
   "Frequency": "Συχνότητα",
   "Funds Created": "Κεφάλαια που δημιουργήθηκαν",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "Μη τακτικός παρευρισκόμενος",
   "Non-Attender (staff)": "Μη τακτικός παρευρισκόμενος (προσωπικό)",
   "Other Relative": "Άλλος συγγενής",
-  "Person Match Value": "Τιμή αντιστοίχισης προσώπου",
   "Regular Attender": "Τακτικός παρευρισκόμενος",
   "Resolve Unmatched People": "Επίλυση μη αντιστοιχισμένων προσώπων",
   "Review Person Matches": "Έλεγχος αντιστοιχίσεων προσώπων",
@@ -8304,7 +8302,6 @@
   "Default calendar view on desktop": "Προεπιλεγμένη προβολή ημερολογίου σε υπολογιστή",
   "Default calendar view on phones": "Προεπιλεγμένη προβολή ημερολογίου σε τηλέφωνα",
   "Delete date type": "Διαγραφή τύπου ημερομηνίας",
-  "Delete selected": "Διαγραφή επιλεγμένων",
   "Delete {{count}} events?": {
     "one": "Διαγραφή {{count}} συμβάντος;",
     "other": "Διαγραφή {{count}} συμβάντων;"
@@ -8356,7 +8353,6 @@
   "Remove {{label}} ({{date}})?": "Αφαίρεση {{label}} ({{date}});",
   "Rename date type": "Μετονομασία τύπου ημερομηνίας",
   "Select %s": "Επιλογή %s",
-  "Select all": "Επιλογή όλων",
   "Select between 1 and 500 events.": "Επιλέξτε μεταξύ 1 και 500 συμβάντων.",
   "Set up date types": "Ρύθμιση τύπων ημερομηνιών",
   "Several per record": "Πολλές ανά εγγραφή",
@@ -8395,5 +8391,6 @@
     "one": "{{count}} επιλεγμένο",
     "other": "{{count}} επιλεγμένα"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} δώρα, {{allocations}} κατανομές)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} δώρα, {{allocations}} κατανομές)",
+  "Giving is hidden during Login as Person.": "Η Προσφορά είναι κρυφή κατά τη Σύνδεση ως άτομο."
 }

@@ -1,5 +1,55 @@
 {
-  "Giving is hidden during Login as Person.": [
-    "src/Include/themes/default/templates/giving/index.html.twig:117"
+  "Accept Selected": [
+    "src/people/views/address-suggestions.php:17",
+    "webpack/people/address-suggestions.js:79"
+  ],
+  "Address Suggestions": [
+    "src/people/routes/address-suggestions.php:17",
+    "src/people/routes/address-suggestions.php:21",
+    "src/people/routes/map.php:106"
+  ],
+  "Address suggestions to review: {{total}}": [
+    "webpack/people/map-view.js:73"
+  ],
+  "Address updated from a geocoding suggestion": [
+    "src/ChurchCRM/Service/AddressSuggestionService.php:226"
+  ],
+  "All donors": [
+    "src/finance/views/reports/giving-statements.php:320"
+  ],
+  "Filter by Donor": [
+    "src/finance/views/reports/giving-statements.php:318"
+  ],
+  "Geocoding matched a different address. Nothing changes until you accept it.": [
+    "src/people/routes/address-suggestions.php:18"
+  ],
+  "Includes all gifts credited to this donor across all families, matching their individual portal statement.": [
+    "src/finance/views/reports/giving-statements.php:325"
+  ],
+  "Matched by %s": [
+    "src/people/views/address-suggestions.php:35",
+    "src/people/views/partials/address-suggestion-banner.php:17"
+  ],
+  "No address suggestions to review.": [
+    "src/people/views/address-suggestions.php:49"
+  ],
+  "Suggest address corrections from geocoding": [
+    "src/admin/routes/people.php:67"
+  ],
+  "Suggested address correction": [
+    "src/people/views/partials/address-suggestion-banner.php:16"
+  ],
+  "The address suggestion could not be saved": [
+    "src/api/routes/people/address-suggestions.php:95",
+    "webpack/people/address-suggestions.js:16"
+  ],
+  "This address suggestion is no longer pending": [
+    "src/api/routes/people/address-suggestions.php:99"
+  ],
+  "Update {{total}} addresses with the suggested values?": [
+    "webpack/people/address-suggestions.js:80"
+  ],
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": [
+    "src/ChurchCRM/dto/SystemConfig.php:177"
   ]
 }

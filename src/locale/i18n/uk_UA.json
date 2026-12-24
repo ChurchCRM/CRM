@@ -6929,7 +6929,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Для кожного нового фонду введіть назву довжиною від 1 до 30 символів.",
   "Enter a valid check number.": "Введіть дійсний номер чека.",
   "Existing Family": "Наявна сім'я",
-  "Family match value": "Значення для зіставлення сім'ї",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Зіставлення сімей змінилися, поки ви їх переглядали. Перед продовженням перегляньте оновлені зіставлення.",
   "Frequency": "Частота",
   "Funds Created": "Створені фонди",
@@ -7179,7 +7178,6 @@
   "Non-Attender": "Особа, яка не відвідує",
   "Non-Attender (staff)": "Особа, яка не відвідує (персонал)",
   "Other Relative": "Інший родич",
-  "Person Match Value": "Значення зіставлення особи",
   "Regular Attender": "Регулярний відвідувач",
   "Resolve Unmatched People": "Вирішити незбіги людей",
   "Review Person Matches": "Переглянути зіставлення людей",
@@ -8402,7 +8400,6 @@
   "Default calendar view on desktop": "Вигляд календаря за замовчуванням на комп'ютері",
   "Default calendar view on phones": "Вигляд календаря за замовчуванням на телефонах",
   "Delete date type": "Видалити тип дати",
-  "Delete selected": "Видалити вибране",
   "Delete {{count}} events?": {
     "one": "Видалити {{count}} подію?",
     "other": "Видалити {{count}} подій?"
@@ -8454,7 +8451,6 @@
   "Remove {{label}} ({{date}})?": "Видалити {{label}} ({{date}})?",
   "Rename date type": "Перейменувати тип дати",
   "Select %s": "Виберіть %s",
-  "Select all": "Виберіть усе",
   "Select between 1 and 500 events.": "Виберіть від 1 до 500 подій.",
   "Set up date types": "Налаштувати типи дат",
   "Several per record": "Кілька на один запис",
@@ -8495,5 +8491,6 @@
     "one": "{{count}} вибрану",
     "other": "{{count}} вибраних"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} пожертв, {{allocations}} розподілів)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} пожертв, {{allocations}} розподілів)",
+  "Giving is hidden during Login as Person.": "Під час входу від імені особи давання приховано."
 }

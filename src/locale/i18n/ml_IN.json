@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "ഓരോ പുതിയ ഫണ്ടിനും 1 മുതൽ 30 വരെ അക്ഷരങ്ങളുള്ള ഒരു പേര് നൽകുക.",
   "Enter a valid check number.": "സാധുവായ ഒരു ചെക്ക് നമ്പർ നൽകുക.",
   "Existing Family": "നിലവിലുള്ള കുടുംബം",
-  "Family match value": "കുടുംബ പൊരുത്ത മൂല്യം",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "നിങ്ങൾ കുടുംബ പൊരുത്തങ്ങൾ അവലോകനം ചെയ്യുമ്പോൾ അവ മാറി. തുടരുന്നതിന് മുമ്പ് അപ്‌ഡേറ്റ് ചെയ്ത പൊരുത്തങ്ങൾ അവലോകനം ചെയ്യുക.",
   "Frequency": "ആവൃത്തി",
   "Funds Created": "സൃഷ്ടിച്ച ഫണ്ടുകൾ",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "ഹാജരാകാത്തയാൾ",
   "Non-Attender (staff)": "ഹാജരാകാത്തയാൾ (ജീവനക്കാർ)",
   "Other Relative": "മറ്റ് ബന്ധു",
-  "Person Match Value": "വ്യക്തി പൊരുത്ത മൂല്യം",
   "Regular Attender": "സ്ഥിരമായി ഹാജരാകുന്നയാൾ",
   "Resolve Unmatched People": "പൊരുത്തപ്പെടാത്ത ആളുകളെ പരിഹരിക്കുക",
   "Review Person Matches": "വ്യക്തി പൊരുത്തങ്ങൾ അവലോകനം ചെയ്യുക",
@@ -8304,7 +8302,6 @@
   "Default calendar view on desktop": "ഡെസ്ക്ടോപ്പിലെ ഡിഫോൾട്ട് കലണ്ടർ കാഴ്ച",
   "Default calendar view on phones": "ഫോണുകളിലെ ഡിഫോൾട്ട് കലണ്ടർ കാഴ്ച",
   "Delete date type": "തീയതി തരം ഇല്ലാതാക്കുക",
-  "Delete selected": "തിരഞ്ഞെടുത്തത് ഇല്ലാതാക്കുക",
   "Delete {{count}} events?": {
     "one": "{{count}} ഇവന്റ് ഇല്ലാതാക്കണോ?",
     "other": "{{count}} ഇവന്റുകൾ ഇല്ലാതാക്കണോ?"
@@ -8356,7 +8353,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}}) നീക്കം ചെയ്യണോ?",
   "Rename date type": "തീയതി തരം പുനർനാമകരണം ചെയ്യുക",
   "Select %s": "%s തിരഞ്ഞെടുക്കുക",
-  "Select all": "എല്ലാം തിരഞ്ഞെടുക്കുക",
   "Select between 1 and 500 events.": "1 മുതൽ 500 വരെ ഇവന്റുകൾ തിരഞ്ഞെടുക്കുക.",
   "Set up date types": "തീയതി തരങ്ങൾ സജ്ജീകരിക്കുക",
   "Several per record": "ഓരോ റെക്കോർഡിലും നിരവധി",
@@ -8395,5 +8391,6 @@
     "one": "{{count}} തിരഞ്ഞെടുത്തു",
     "other": "{{count}} തിരഞ്ഞെടുത്തു"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} സംഭാവനകൾ, {{allocations}} വിഭജനങ്ങൾ)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} സംഭാവനകൾ, {{allocations}} വിഭജനങ്ങൾ)",
+  "Giving is hidden during Login as Person.": "വ്യക്തിയായി ലോഗിൻ ചെയ്യുമ്പോൾ നൽകൽ മറച്ചിരിക്കുന്നു."
 }

@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "ప్రతి కొత్త నిధికి 1 నుండి 30 అక్షరాల పేరును నమోదు చేయండి.",
   "Enter a valid check number.": "చెల్లుబాటు అయ్యే చెక్ నంబర్‌ను నమోదు చేయండి.",
   "Existing Family": "ఇప్పటికే ఉన్న కుటుంబం",
-  "Family match value": "కుటుంబ సరిపోలిక విలువ",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "మీరు కుటుంబ సరిపోలికలను సమీక్షిస్తున్నప్పుడు అవి మారాయి. కొనసాగించే ముందు నవీకరించబడిన సరిపోలికలను సమీక్షించండి.",
   "Frequency": "పౌనఃపున్యం",
   "Funds Created": "సృష్టించబడిన నిధులు",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "హాజరు కానివారు",
   "Non-Attender (staff)": "హాజరు కానివారు (సిబ్బంది)",
   "Other Relative": "ఇతర బంధువు",
-  "Person Match Value": "వ్యక్తి సరిపోలిక విలువ",
   "Regular Attender": "క్రమం తప్పకుండా హాజరయ్యేవారు",
   "Resolve Unmatched People": "సరిపోలని వ్యక్తులను పరిష్కరించండి",
   "Review Person Matches": "వ్యక్తి సరిపోలికలను సమీక్షించండి",
@@ -8304,7 +8302,6 @@
   "Default calendar view on desktop": "డెస్క్‌టాప్‌లో డిఫాల్ట్ క్యాలెండర్ వీక్షణ",
   "Default calendar view on phones": "ఫోన్‌లలో డిఫాల్ట్ క్యాలెండర్ వీక్షణ",
   "Delete date type": "తేదీ రకాన్ని తొలగించండి",
-  "Delete selected": "ఎంచుకున్నవి తొలగించండి",
   "Delete {{count}} events?": {
     "one": "{{count}} ఈవెంట్‌ను తొలగించాలా?",
     "other": "{{count}} ఈవెంట్‌లను తొలగించాలా?"
@@ -8356,7 +8353,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}})ను తీసివేయాలా?",
   "Rename date type": "తేదీ రకం పేరు మార్చండి",
   "Select %s": "%sను ఎంచుకోండి",
-  "Select all": "అన్నీ ఎంచుకోండి",
   "Select between 1 and 500 events.": "1 మరియు 500 మధ్య ఈవెంట్‌లను ఎంచుకోండి.",
   "Set up date types": "తేదీ రకాలను సెటప్ చేయండి",
   "Several per record": "ప్రతి రికార్డ్‌కు అనేకం",
@@ -8395,5 +8391,6 @@
     "one": "{{count}} ఎంచుకోబడింది",
     "other": "{{count}} ఎంచుకోబడింది"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} కానుకలు, {{allocations}} కేటాయింపులు)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} కానుకలు, {{allocations}} కేటాయింపులు)",
+  "Giving is hidden during Login as Person.": "వ్యక్తిగా లాగిన్ సమయంలో ఇవ్వడం దాచబడింది."
 }

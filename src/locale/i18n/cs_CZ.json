@@ -6894,7 +6894,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Pro každý nový fond zadejte název o délce 1 až 30 znaků.",
   "Enter a valid check number.": "Zadejte platné číslo šeku.",
   "Existing Family": "Existující rodina",
-  "Family match value": "Hodnota pro párování rodiny",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Shody rodin se během vaší kontroly změnily. Před pokračováním zkontrolujte aktualizované shody.",
   "Frequency": "Frekvence",
   "Funds Created": "Vytvořené fondy",
@@ -7144,7 +7143,6 @@
   "Non-Attender": "Osoba, která se neúčastní",
   "Non-Attender (staff)": "Osoba, která se neúčastní (zaměstnanci)",
   "Other Relative": "Jiný příbuzný",
-  "Person Match Value": "Hodnota párování osoby",
   "Regular Attender": "Pravidelný účastník",
   "Resolve Unmatched People": "Vyřešit nespárované osoby",
   "Review Person Matches": "Zkontrolovat párování osob",
@@ -8353,7 +8351,6 @@
   "Default calendar view on desktop": "Výchozí zobrazení kalendáře na počítači",
   "Default calendar view on phones": "Výchozí zobrazení kalendáře v telefonech",
   "Delete date type": "Smazat typ data",
-  "Delete selected": "Smazat vybrané",
   "Delete {{count}} events?": {
     "one": "Smazat {{count}} událost?",
     "other": "Smazat {{count}} událostí?"
@@ -8405,7 +8402,6 @@
   "Remove {{label}} ({{date}})?": "Odstranit {{label}} ({{date}})?",
   "Rename date type": "Přejmenovat typ data",
   "Select %s": "Vybrat %s",
-  "Select all": "Vybrat vše",
   "Select between 1 and 500 events.": "Vyberte od 1 do 500 událostí.",
   "Set up date types": "Nastavit typy dat",
   "Several per record": "Několik u jednoho záznamu",
@@ -8445,5 +8441,6 @@
     "one": "{{count}} vybraná",
     "other": "{{count}} vybraných"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} darů, {{allocations}} alokací)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} darů, {{allocations}} alokací)",
+  "Giving is hidden during Login as Person.": "Dávání je během přihlášení jako osoba skryto."
 }

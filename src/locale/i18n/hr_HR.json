@@ -6894,7 +6894,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Za svaki novi fond unesite naziv od 1 do 30 znakova.",
   "Enter a valid check number.": "Unesite valjani broj čeka.",
   "Existing Family": "Postojeća obitelj",
-  "Family match value": "Vrijednost za uparivanje obitelji",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Uparivanja obitelji promijenila su se dok ste ih pregledavali. Prije nastavka pregledajte ažurirana uparivanja.",
   "Frequency": "Učestalost",
   "Funds Created": "Stvoreni fondovi",
@@ -7144,7 +7143,6 @@
   "Non-Attender": "Osoba koja ne dolazi",
   "Non-Attender (staff)": "Osoba koja ne dolazi (osoblje)",
   "Other Relative": "Drugi rođak",
-  "Person Match Value": "Vrijednost uparivanja osobe",
   "Regular Attender": "Redoviti posjetitelj",
   "Resolve Unmatched People": "Riješi neuparene osobe",
   "Review Person Matches": "Pregledaj uparivanja osoba",
@@ -8353,7 +8351,6 @@
   "Default calendar view on desktop": "Zadani prikaz kalendara na računalu",
   "Default calendar view on phones": "Zadani prikaz kalendara na telefonima",
   "Delete date type": "Obriši vrstu datuma",
-  "Delete selected": "Obriši odabrano",
   "Delete {{count}} events?": {
     "one": "Izbrisati {{count}} događaj?",
     "other": "Izbrisati {{count}} događaja?"
@@ -8405,7 +8402,6 @@
   "Remove {{label}} ({{date}})?": "Ukloniti {{label}} ({{date}})?",
   "Rename date type": "Preimenuj vrstu datuma",
   "Select %s": "Odaberi %s",
-  "Select all": "Odaberi sve",
   "Select between 1 and 500 events.": "Odaberite između 1 i 500 događaja.",
   "Set up date types": "Postavi vrste datuma",
   "Several per record": "Nekoliko po zapisu",
@@ -8445,5 +8441,6 @@
     "one": "{{count}} odabran",
     "other": "{{count}} odabranih"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} darova, {{allocations}} alokacija)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} darova, {{allocations}} alokacija)",
+  "Giving is hidden during Login as Person.": "Davanje je skriveno tijekom prijave kao osoba."
 }

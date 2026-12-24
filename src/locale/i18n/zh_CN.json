@@ -6824,7 +6824,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "为每个新基金输入 1 到 30 个字符的名称。",
   "Enter a valid check number.": "请输入有效的支票号码。",
   "Existing Family": "现有家庭",
-  "Family match value": "家庭匹配值",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "您审核家庭匹配时，匹配结果已发生变化。继续前请审核更新后的匹配。",
   "Frequency": "频率",
   "Funds Created": "已创建的基金",
@@ -7074,7 +7073,6 @@
   "Non-Attender": "非出席者",
   "Non-Attender (staff)": "非出席者（工作人员）",
   "Other Relative": "其他亲属",
-  "Person Match Value": "人员匹配值",
   "Regular Attender": "定期出席者",
   "Resolve Unmatched People": "解决未匹配的人员",
   "Review Person Matches": "查看人员匹配",
@@ -8255,7 +8253,6 @@
   "Default calendar view on desktop": "桌面上的默认日历视图",
   "Default calendar view on phones": "手机上的默认日历视图",
   "Delete date type": "删除日期类型",
-  "Delete selected": "删除所选",
   "Delete {{count}} events?": {
     "one": "删除 {{count}} 个活动？",
     "other": "删除 {{count}} 个活动？"
@@ -8307,7 +8304,6 @@
   "Remove {{label}} ({{date}})?": "移除 {{label}}（{{date}}）？",
   "Rename date type": "重命名日期类型",
   "Select %s": "选择 %s",
-  "Select all": "全选",
   "Select between 1 and 500 events.": "选择 1 到 500 个活动。",
   "Set up date types": "设置日期类型",
   "Several per record": "每个记录多个",
@@ -8345,5 +8341,6 @@
     "one": "已选择 {{count}} 个",
     "other": "已选择 {{count}} 个"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（{{gifts}} 笔捐赠，{{allocations}} 笔分配）"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（{{gifts}} 笔捐赠，{{allocations}} 笔分配）",
+  "Giving is hidden during Login as Person.": "在以该人员身份登录期间，奉献已隐藏。"
 }

@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Insira um nome de 1 a 30 caracteres para cada novo fundo.",
   "Enter a valid check number.": "Insira um número de cheque válido.",
   "Existing Family": "Família existente",
-  "Family match value": "Valor de correspondência da família",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "As correspondências de famílias mudaram enquanto você as revisava. Revise as correspondências atualizadas antes de continuar.",
   "Frequency": "Frequência",
   "Funds Created": "Fundos criados",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "Não frequentador",
   "Non-Attender (staff)": "Não frequentador (equipe)",
   "Other Relative": "Outro familiar",
-  "Person Match Value": "Valor de correspondência da pessoa",
   "Regular Attender": "Frequentador regular",
   "Resolve Unmatched People": "Resolver pessoas sem correspondência",
   "Review Person Matches": "Revisar correspondências de pessoas",
@@ -8304,7 +8302,6 @@
   "Default calendar view on desktop": "Visualização de calendário padrão no computador",
   "Default calendar view on phones": "Visualização de calendário padrão nos celulares",
   "Delete date type": "Excluir tipo de data",
-  "Delete selected": "Excluir selecionados",
   "Delete {{count}} events?": {
     "one": "Excluir {{count}} evento?",
     "other": "Excluir {{count}} eventos?"
@@ -8356,7 +8353,6 @@
   "Remove {{label}} ({{date}})?": "Remover {{label}} ({{date}})?",
   "Rename date type": "Renomear tipo de data",
   "Select %s": "Selecionar %s",
-  "Select all": "Selecionar tudo",
   "Select between 1 and 500 events.": "Selecione entre 1 e 500 eventos.",
   "Set up date types": "Configurar tipos de data",
   "Several per record": "Várias por registro",
@@ -8395,5 +8391,6 @@
     "one": "{{count}} selecionado",
     "other": "{{count}} selecionados"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} doações, {{allocations}} alocações)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} doações, {{allocations}} alocações)",
+  "Giving is hidden during Login as Person.": "As doações estão ocultas durante Entrar como pessoa."
 }

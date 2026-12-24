@@ -6824,7 +6824,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "新しい基金ごとに 1 から 30 文字の名前を入力してください。",
   "Enter a valid check number.": "有効な小切手番号を入力してください。",
   "Existing Family": "既存の家族",
-  "Family match value": "家族の一致値",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "家族の一致を確認している間に、一致が変更されました。続行する前に、更新された一致を確認してください。",
   "Frequency": "頻度",
   "Funds Created": "作成された基金",
@@ -7074,7 +7073,6 @@
   "Non-Attender": "出席していない人",
   "Non-Attender (staff)": "出席していない人（スタッフ）",
   "Other Relative": "その他の親族",
-  "Person Match Value": "人の一致値",
   "Regular Attender": "定期的な出席者",
   "Resolve Unmatched People": "一致していない人を解決する",
   "Review Person Matches": "人の一致を確認する",
@@ -8255,7 +8253,6 @@
   "Default calendar view on desktop": "デスクトップでのデフォルトのカレンダー表示",
   "Default calendar view on phones": "スマートフォンでのデフォルトのカレンダー表示",
   "Delete date type": "日付タイプを削除",
-  "Delete selected": "選択したものを削除",
   "Delete {{count}} events?": {
     "one": "{{count}} 件のイベントを削除しますか？",
     "other": "{{count}} 件のイベントを削除しますか？"
@@ -8307,7 +8304,6 @@
   "Remove {{label}} ({{date}})?": "{{label}}（{{date}}）を削除しますか？",
   "Rename date type": "日付タイプの名前を変更",
   "Select %s": "%s を選択",
-  "Select all": "すべて選択",
   "Select between 1 and 500 events.": "1件から500件のイベントを選択してください。",
   "Set up date types": "日付タイプを設定",
   "Several per record": "レコードごとに複数",
@@ -8345,5 +8341,6 @@
     "one": "{{count}} 件選択済み",
     "other": "{{count}} 件選択済み"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（献金 {{gifts}} 件、配分 {{allocations}} 件）"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（献金 {{gifts}} 件、配分 {{allocations}} 件）",
+  "Giving is hidden during Login as Person.": "人物としてログイン中は、献金は非表示になっています。"
 }

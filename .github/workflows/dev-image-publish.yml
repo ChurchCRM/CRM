@@ -1,0 +1,78 @@
+name: "Docker: publish dev image"
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'docker/Dockerfile.churchcrm-apache-php8'
+      - 'docker/apache/default.conf'
+      - '.github/workflows/dev-image-publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-image-publish
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/churchcrm/crm-dev:latest
+
+jobs:
+  publish:
+    if: github.repository == 'ChurchCRM/CRM' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use anonymous credentials for public base images
+        run: |
+          config=$(mktemp -d)
+          printf '%s\n' '{"auths":{}}' > "$config/config.json"
+          echo "DOCKER_CONFIG=$config" >> "$GITHUB_ENV"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: docker
+          file: docker/Dockerfile.churchcrm-apache-php8
+          target: dev
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ env.IMAGE }}
+          labels: org.opencontainers.image.source=https://github.com/ChurchCRM/CRM
+
+  verify:
+    needs: publish
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - name: Verify anonymous pull and bundled Docker tools
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          export DOCKER_CONFIG=$(mktemp -d)
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s\n' '{"auths":{}}' > "$DOCKER_CONFIG/config.json"
+          docker pull --platform "$PLATFORM" "$IMAGE"
+          docker run --rm --platform "$PLATFORM" --entrypoint docker "$IMAGE" --version
+          docker run --rm --platform "$PLATFORM" --entrypoint docker "$IMAGE" compose version
