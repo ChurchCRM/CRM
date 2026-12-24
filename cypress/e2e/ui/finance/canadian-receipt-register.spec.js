@@ -245,6 +245,34 @@ describe("Canadian receipt register", () => {
         cy.request({ method: "POST", url: issueUrl, body: answers([familyId], ["x"]), failOnStatusCode: false }).its("status").should("eq", 403);
     });
 
+    it("lists the gifts on the replacement form and asks for the gift ticks again when a gift changes before it is sent", () => {
+        cy.request(`${register}/${firstReceipt}/replace`).then(({ body: page }) => {
+            const html = Cypress.$("<div>").html(page);
+            expect(html.find("[data-gift-list]").prop("open")).to.eq(false);
+            const listed = Number(html.find("[data-gift-list] summary").text().trim().match(/^\d+/)[0]);
+            expect(html.find("[data-gift-list] tr[data-gift-row]").length).to.eq(listed).and.be.above(0);
+            const stale = html.find(`[name="snapshot[${familyId}]"]`).val();
+            cy.makePrivateAdminAPICall("PUT", `/api/payments/${paymentKeys[0]}`, {
+                type: "Payment", iMethod: "CASH", FYID: 28, FamilyID: String(familyId), Date: `${year}-02-10`,
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: 100, NonDeductible: 0, Comment: "Changed while replacing" }]),
+            }, 200);
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${register}/${firstReceipt}/replace`).then(({ body: fresh }) => cy.request({
+                method: "POST", url: `${register}/${firstReceipt}/replace`, failOnStatusCode: false,
+                body: { ...answers([familyId], ["Élodie Marie Tremblay"]), includeMemo: "1", snapshot: { [familyId]: stale }, reason: "Gift changed", idempotencyKey: newKey(), csrf_token: csrf(fresh) },
+            })).then((response) => {
+                expect(response.status).to.eq(400);
+                const $page = Cypress.$("<div>").html(response.body);
+                expect($page.find("#replaceGiftsChanged").length).to.eq(1);
+                expect($page.find("[data-gift-list]").prop("open")).to.eq(true);
+                expect($page.find("[data-gift-list]").text()).to.include("Changed while replacing");
+                [`donorVerified[${familyId}]`, "monetaryOnly", "receivedDatesVerified", "includeMemo"].forEach((name) => expect($page.find(`input[name="${name}"]`).prop("checked"), name).to.eq(false));
+                expect($page.find('input[name="signerAuthorized"]').prop("checked")).to.eq(true);
+                expect($page.find(`[name="snapshot[${familyId}]"]`).val()).to.not.eq(stale);
+            });
+        });
+    });
+
     it("replaces a receipt with a new number that names the old one, and keeps both originals", () => {
         cy.request(`${register}/${firstReceipt}/replace`).then(({ body: page }) => {
             const html = Cypress.$("<div>").html(page);
@@ -496,7 +524,6 @@ describe("Canadian receipt register", () => {
                 cy.document().then((document) => document.documentElement.setAttribute("data-bs-theme", theme));
                 cy.get("#receiptRegister").should("be.visible");
                 cy.document().then((document) => expect(document.documentElement.scrollWidth).to.be.at.most(width));
-                cy.screenshot(`receipt-register-${theme}-${width}`);
             }
         }
     });

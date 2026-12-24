@@ -600,9 +600,14 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                 // their notes have no family and take no family-row lock. The
                 // acting person is locked in the same ascending order: the
                 // deletion guard records released giving in finance history.
-                $membersToDelete = [];
                 if ($deleteMembers) {
-                    $membersToDelete = PersonDeletionService::lockFamilyMembers((int) $familyId, $memberIds, [FinanceAuditService::currentActorId()], $con);
+                    $members = PersonDeletionService::lockFamilyMembers((int) $familyId, $memberIds, [FinanceAuditService::currentActorId()], $con);
+                } else {
+                    $members = PersonQuery::create()
+                        ->filterByFamId($familyId)
+                        ->orderById()
+                        ->lockForUpdate()
+                        ->find($con);
                 }
                 PersonDeletionService::assertFamilyNotesCanBeDeleted((int) $familyId, $con);
 
@@ -617,7 +622,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                 }
 
                 if ($deleteMembers) {
-                    foreach ($membersToDelete as $member) {
+                    foreach ($members as $member) {
                         PersonDeletionService::assertCanDelete($member, $con);
                     }
                 }
@@ -630,17 +635,14 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                 PropertyService::deleteAssignments(PropertyService::CLASS_FAMILY, $familyId, $con);
 
                 if ($deleteMembers) {
-                    foreach ($membersToDelete as $member) {
+                    foreach ($members as $member) {
                         $memberPhotos[] = $member->getPhoto();
                     }
-                    $membersToDelete->delete($con);
+                    $members->delete($con);
                 } else {
                     // Unlink members from the family
-                    $members = \ChurchCRM\model\ChurchCRM\PersonQuery::create()
-                        ->filterByFamId($familyId)
-                        ->find($con);
                     foreach ($members as $member) {
-                        $member->setFamId(0);
+                        $member->setFamId(null);
                         $member->save($con);
                     }
                 }

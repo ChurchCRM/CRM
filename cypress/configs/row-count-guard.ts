@@ -19,8 +19,7 @@
  *   docker-compose.parallel.yaml --profile ci-subdir DATABASE_SUBDIR_PORT 3307
  *
  * so every CI job sets ROW_GUARD_DB_PORT to the port its database is actually
- * published on (see .github/workflows/build-test-package.yml and
- * build-test-full.yml). Locally DATABASE_PORT is honoured as a fallback
+ * published on (see .github/actions/cypress-shard/action.yml). Locally DATABASE_PORT is honoured as a fallback
  * because that is the variable the compose files themselves read.
  *
  * The guard is fail-hard by default: a snapshot that cannot be taken fails the
