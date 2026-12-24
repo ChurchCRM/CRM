@@ -110,6 +110,9 @@ function run(name, [command, args]) {
             console.log(`${result.ok ? '✓' : '✖'} ${name} (${result.seconds.toFixed(1)}s)`);
             if (!result.ok) {
                 failed.push(result);
+            } else {
+                const tips = result.output.split('\n').filter((line) => line.startsWith('  Tip:'));
+                for (const tip of tips) console.log(tip);
             }
         }),
     );

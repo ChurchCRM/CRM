@@ -44,8 +44,6 @@ const sparse = [
     ['release-bookkeeping.yml', 'manage-milestones', ['scripts/release']],
     ['release-bookkeeping.yml', 'docs-release', ['scripts/release']],
     ['release-publish.yml', 'notify_docs', ['scripts/release']],
-    ['build-test-full.yml', 'changes', ['.github/workflows', 'scripts/ci']],
-    ['build-test-full.yml', 'full-summary', ['.github/actions', 'cypress/e2e', 'scripts/ci']],
     ['build-test-package.yml', 'changes', ['.github/workflows', 'cypress/e2e', 'scripts/ci']],
     ['build-test-package.yml', 'test-summary', ['.github/actions', 'cypress/e2e', 'scripts/ci']],
 ];
