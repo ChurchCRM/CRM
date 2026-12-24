@@ -21,6 +21,7 @@ use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\PersonDeletionService;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\CustomFieldUtils;
@@ -971,15 +972,7 @@ class Person extends BasePerson implements PhotoInterface
             $user->delete($con);
         }
 
-        // Onboarding answers are profile data rather than protected history.
-        // The legacy whycame_why table has no physical FK on person_per.
-        \ChurchCRM\model\ChurchCRM\WhyCameQuery::create()->filterByPerId($this->getId())->delete($con);
-
-        PropertyQuery::create()
-            ->filterByProClass('p')
-            ->useRecordPropertyQuery()
-            ->filterByRecordId($this->getId())
-            ->delete($con);
+        PropertyService::deleteAssignments(PropertyService::CLASS_PERSON, (int) $this->getId(), $con ?? Propel::getWriteConnection(PersonTableMap::DATABASE_NAME));
 
         NoteQuery::create()->filterByPerson($this)->delete($con);
 

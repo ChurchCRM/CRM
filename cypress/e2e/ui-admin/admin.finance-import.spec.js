@@ -280,7 +280,21 @@ describe("Admin finance CSV import", () => {
             .and("have.attr", "data-reason", "duplicateCheck")
             .and("contain.text", `Check ${check} is already recorded for this family.`);
         cy.get('#finance-duplicates input[name="include[2]"]').check();
-        submit("preview");
+        cy.get('#finance-import-form input[name="revision"]').invoke("val").then((oldRevision) => {
+            submit("preview");
+            cy.get('#finance-import-form input[name="csrf_token"]').invoke("val").then((csrfToken) => {
+                cy.request({
+                    method: "POST",
+                    url: path,
+                    form: true,
+                    body: { revision: oldRevision, csrf_token: csrfToken, action: "commit" },
+                    followRedirect: false,
+                }).its("status").should("eq", 303);
+            });
+            readRecords(2, "Check repeat").should("be.empty");
+            cy.visit(path);
+            cy.get('[role="alert"]').should("contain.text", "Review the current step before continuing.");
+        });
         count("imported", 1);
         submit("commit");
         count("imported", 1);
@@ -749,7 +763,9 @@ describe("Admin finance CSV import", () => {
             // No unmatched rows, so the overlaps are the only rows that need attention.
             cy.get("#finance-family-counts").should("have.text", "0 matched, 0 to review, 2 overlapping");
             cy.get('input[name="family[2]"]').clear().type("2");
-            cy.get('input[name="family[3]"]').clear().type("skip");
+            cy.get('button[name="skipRow"][value="3"]').click();
+            cy.get('input[name="family[2]"]').should("have.value", "2");
+            cy.get('input[name="family[3]"]').should("have.value", "skip");
             submit();
             cy.get("#finance-fund-0").select("1");
             submit();

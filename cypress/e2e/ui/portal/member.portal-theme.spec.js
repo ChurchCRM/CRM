@@ -57,7 +57,7 @@ describe("Member Portal — church theme", () => {
 
     after(() => {
         setPortalTheme("default");
-        cy.exec(`rm -rf ${THEME_DIR}`, { failOnNonZeroExit: false });
+        cy.shell(`rm -rf ${THEME_DIR}`, { failOnNonZeroExit: false });
     });
 
     it("theme.css alone recolours the portal", () => {
@@ -103,7 +103,7 @@ describe("Member Portal — church theme", () => {
     });
 
     it("Removing the override restores the default home page", () => {
-        cy.exec(`rm -f ${THEME_DIR}/templates/home.html.twig`, { failOnNonZeroExit: false });
+        cy.shell(`rm -f ${THEME_DIR}/templates/home.html.twig`, { failOnNonZeroExit: false });
         loginAsMember();
         cy.get(".portal-home").should("exist");
         cy.get("#theme-override").should("not.exist");

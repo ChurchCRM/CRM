@@ -121,7 +121,7 @@ describe("Member Portal — Profile", () => {
         login();
         cy.visit("/portal/profile/edit");
         cy.get("#portal-photo-button").click();
-        cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
+        cy.get(".uppy-Dashboard--modal .uppy-Dashboard-inner", { timeout: 10000 }).should("be.visible");
         cy.get(".uppy-Dashboard-input").first().selectFile("cypress/downloads/portal-photo-upload.png", { force: true });
         cy.get(".uppy-DashboardContent-save", { timeout: 10000 }).should("not.be.disabled").click();
         cy.get(".uppy-StatusBar-actionBtn--upload", { timeout: 10000 }).click();

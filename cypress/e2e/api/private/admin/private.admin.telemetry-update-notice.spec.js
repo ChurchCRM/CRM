@@ -32,7 +32,7 @@ TelemetryService::captureUpdateNoticeClicked('99.0.0', false, 'elsewhere');
 @unlink($idPath);
 echo json_encode($GLOBALS['captures']);`;
     const command = `php -r 'eval(base64_decode("${btoa(script)}"));'`;
-    return cy.exec(`if [ "$GITHUB_ACTIONS" = "true" ]; then
+    return cy.shell(`if [ "$GITHUB_ACTIONS" = "true" ]; then
         docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml exec -T -w /home/ChurchCRM "webserver-$DEPLOYMENT" ${command}
     else
         ${command}
