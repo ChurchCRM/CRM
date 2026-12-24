@@ -48,8 +48,7 @@
                 defaultValue="0"/>
         <column name="per_cls_ID" phpName="ClsId" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true"
                 defaultValue="0"/>
-        <column name="per_fam_ID" phpName="FamId" type="SMALLINT" size="5" sqlType="smallint(5) unsigned"
-                required="true" defaultValue="0"/>
+        <column name="per_fam_ID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <column name="per_Envelope" phpName="Envelope" type="SMALLINT" size="9" sqlType="mediumint(9)" description="Donation envelope number. NULL or 0 means this person has no envelope."/>
         <column name="per_DateLastEdited" phpName="DateLastEdited" type="TIMESTAMP"/>
         <column name="per_DateEntered" phpName="DateEntered" type="TIMESTAMP" required="true" />
@@ -115,7 +114,7 @@
             <index-column name="per_NeedsReview"/>
             <index-column name="per_EnteredBy"/>
         </index>
-        <foreign-key foreignTable="family_fam">
+        <foreign-key foreignTable="family_fam" onDelete="setnull">
             <reference local="per_fam_ID" foreign="fam_ID"/>
         </foreign-key>
         <vendor type="mysql">
@@ -151,12 +150,13 @@
     <table name="whycame_why" idMethod="native" phpName="WhyCame" description="This contains the comments related to why people came">
         <column name="why_ID" phpName="Id" type="SMALLINT" size="9" primaryKey="true" autoIncrement="true"
                 required="true"/>
-        <column name="why_per_ID" phpName="PerId" type="SMALLINT" size="9" required="true" defaultValue="0"/>
+        <column name="why_per_ID" phpName="PerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
         <column name="why_join" phpName="Join" type="LONGVARCHAR" required="true"/>
         <column name="why_come" phpName="Come" type="LONGVARCHAR" required="true"/>
         <column name="why_suggest" phpName="Suggest" type="LONGVARCHAR" required="true"/>
         <column name="why_hearOfUs" phpName="HearOfUs" type="LONGVARCHAR" required="true"/>
-        <foreign-key foreignTable="person_per">
+        <index name="why_person_idx"><index-column name="why_per_ID"/></index>
+        <foreign-key foreignTable="person_per" onDelete="cascade">
             <reference local="why_per_ID" foreign="per_ID"/>
         </foreign-key>
         <vendor type="mysql">
@@ -164,9 +164,8 @@
         </vendor>
     </table>
     <table name="person_custom" idMethod="native" phpName="PersonCustom" description="Person custom fields">
-        <column name="per_ID" phpName="PerId" type="SMALLINT" size="9" primaryKey="true" required="true"
-                defaultValue="0"/>
-        <foreign-key foreignTable="person_per">
+        <column name="per_ID" phpName="PerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <foreign-key foreignTable="person_per" onDelete="cascade">
             <reference local="per_ID" foreign="per_ID"/>
         </foreign-key>
         <vendor type="mysql">
@@ -290,9 +289,8 @@
         </vendor>
     </table>
     <table name="family_custom" idMethod="native" phpName="FamilyCustom">
-        <column name="fam_ID" phpName="FamId" type="SMALLINT" size="9" primaryKey="true" required="true"
-                defaultValue="0"/>
-        <foreign-key foreignTable="family_fam">
+        <column name="fam_ID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <foreign-key foreignTable="family_fam" onDelete="cascade">
           <reference local="fam_ID" foreign="fam_ID"/>
         </foreign-key>
         <vendor type="mysql">
@@ -905,7 +903,7 @@
         <unique name="usr_PortalCalendarToken">
             <unique-column name="usr_PortalCalendarToken"/>
         </unique>
-        <foreign-key foreignTable="person_per">
+        <foreign-key foreignTable="person_per" onDelete="cascade">
             <reference local="usr_per_ID" foreign="per_ID"/>
         </foreign-key>
         <vendor type="mysql">
@@ -984,9 +982,24 @@
         <column name="ucfg_permission" phpName="Permission" type="CHAR" sqlType="enum('FALSE','TRUE')" required="true" defaultValue="FALSE"/>
         <column name="ucfg_cat" phpName="Cat" type="VARCHAR" size="20" required="true"/>
 
-        <foreign-key foreignTable="user_usr">
+        <foreign-key foreignTable="user_usr" onDelete="cascade">
             <reference local="ucfg_per_id" foreign="usr_per_ID"/>
         </foreign-key>
+
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="userconfig_default" idMethod="native" phpName="UserConfigDefault">
+        <column name="ucfg_id" phpName="Id" type="INTEGER" primaryKey="true" required="true" defaultValue="0"/>
+        <column name="ucfg_name" phpName="Name" type="VARCHAR" size="50" required="true" defaultValue=""/>
+        <column name="ucfg_value" phpName="Value" type="LONGVARCHAR"/>
+        <column name="ucfg_type" phpName="Type" type="CHAR" sqlType="enum('text','number','date','boolean','textarea')" required="true" defaultValue="text"/>
+        <column name="ucfg_tooltip" phpName="Tooltip" type="LONGVARCHAR" required="true" defaultValue=""/>
+        <column name="ucfg_permission" phpName="Permission" type="CHAR" sqlType="enum('FALSE','TRUE')" required="true" defaultValue="FALSE"/>
+        <column name="ucfg_cat" phpName="Cat" type="VARCHAR" size="20" required="true" defaultValue=""/>
+
 
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
@@ -1083,7 +1096,8 @@
         <index name="record2property_r2p_import_batch_idx">
             <index-column name="import_batch_id"/>
         </index>
-        <foreign-key foreignTable="property_pro" description="This contains the definition of all person, family, and group properties">
+        <index name="r2p_property_idx"><index-column name="r2p_pro_ID"/></index>
+        <foreign-key foreignTable="property_pro" onDelete="cascade" description="This contains the definition of all person, family, and group properties">
             <reference local="r2p_pro_ID" foreign="pro_ID"/>
         </foreign-key>
 
@@ -1096,11 +1110,12 @@
         <column name="pro_ID" phpName="ProId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" primaryKey="true"
         autoIncrement="true" required="true"/>
         <column name="pro_Class" phpName="ProClass" type="VARCHAR" size="10" required="true" defaultValue=""/>
-        <column name="pro_prt_ID" phpName="ProPrtId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true" defaultValue="0"/>
+        <column name="pro_prt_ID" phpName="ProPrtId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
         <column name="pro_Name" phpName="ProName" type="VARCHAR" size="200" required="true" defaultValue="0"/>
         <column name="pro_Description" phpName="ProDescription" type="LONGVARCHAR" required="true"/>
         <column name="pro_Prompt" phpName="ProPrompt" type="VARCHAR" size="255"/>
-        <foreign-key foreignTable="propertytype_prt">
+        <index name="property_type_idx"><index-column name="pro_prt_ID"/></index>
+        <foreign-key foreignTable="propertytype_prt" onDelete="restrict">
             <reference local="pro_prt_ID" foreign="prt_ID"/>
         </foreign-key>
         <index name="pro_ID_2">
@@ -1115,7 +1130,7 @@
     </table>
 
     <table name="propertytype_prt" idMethod="native" phpName="PropertyType" description="This contains all the defined property types">
-        <column name="prt_ID" phpName="PrtId" type="SMALLINT" size="9" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="prt_ID" phpName="PrtId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="prt_Class" phpName="PrtClass" type="VARCHAR" size="10" required="true" defaultValue=""/>
         <column name="prt_Name" phpName="PrtName" type="VARCHAR" size="50" required="true" defaultValue=""/>
         <column name="prt_Description" phpName="PrtDescription" type="LONGVARCHAR" required="true"/>
@@ -2066,8 +2081,6 @@
         <column name="pdv_LastUsedAt" phpName="LastUsedAt" type="TIMESTAMP"/>
         <column name="pdv_ExpiresAt" phpName="ExpiresAt" type="TIMESTAMP" required="true"/>
         <column name="pdv_RevokedAt" phpName="RevokedAt" type="TIMESTAMP"/>
-        <column name="pdv_PreviousTokenHash" phpName="PreviousTokenHash" type="CHAR" size="64"/>
-        <column name="pdv_PreviousValidUntil" phpName="PreviousValidUntil" type="TIMESTAMP"/>
         <foreign-key foreignTable="person_per" name="PersonDevicePerson" phpName="Person"
                      refPhpName="PersonDevice" onDelete="cascade">
             <reference local="pdv_per_ID" foreign="per_ID"/>
@@ -2078,8 +2091,22 @@
         <index name="pdv_person_idx">
             <index-column name="pdv_per_ID"/>
         </index>
-        <index name="pdv_previous_token_idx">
-            <index-column name="pdv_PreviousTokenHash"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="person_device_token_pdt" idMethod="native" phpName="PersonDeviceToken"
+           description="Every token a remembered device replaced, by hash, so a replaced token used again is recognised. pdt_ReplacedAt is UTC, so the grace holds across a daylight-saving change">
+        <column name="pdt_TokenHash" phpName="TokenHash" type="CHAR" size="64" primaryKey="true" required="true"/>
+        <column name="pdt_pdv_ID" phpName="DeviceId" type="INTEGER" required="true"/>
+        <column name="pdt_ReplacedAt" phpName="ReplacedAt" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="person_device_pdv" name="PersonDeviceTokenDevice" phpName="Device"
+                     refPhpName="ReplacedToken" onDelete="cascade">
+            <reference local="pdt_pdv_ID" foreign="pdv_ID"/>
+        </foreign-key>
+        <index name="pdt_device_idx">
+            <index-column name="pdt_pdv_ID"/>
         </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>

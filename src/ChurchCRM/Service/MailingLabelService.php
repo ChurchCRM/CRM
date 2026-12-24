@@ -178,7 +178,7 @@ class MailingLabelService
             $row = self::row($person);
             foreach ($entries[$row['per_ID']] as $mode) {
                 if ($mode === 'fam') {
-                    if ($row['per_fam_ID'] === 0 || isset($doneFamilies[$row['per_fam_ID']])) {
+                    if ($row['per_fam_ID'] === null || isset($doneFamilies[$row['per_fam_ID']])) {
                         continue;
                     }
 
@@ -300,7 +300,7 @@ class MailingLabelService
 
         return [
             'per_ID' => (int) $person->getId(),
-            'per_fam_ID' => (int) $person->getFamId(),
+            'per_fam_ID' => $person->getFamId(),
             'per_fmr_ID' => (int) $person->getFmrId(),
             'per_Title' => (string) $person->getTitle(),
             'per_FirstName' => (string) $person->getFirstName(),

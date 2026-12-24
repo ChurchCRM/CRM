@@ -66,11 +66,26 @@ const addPasskeyOnDevicesPage = () => {
     cy.get("#portal-passkeys-table [data-passkey-row]").should("have.length", 1);
 };
 
-const signInWithPasskey = () => {
+const openPasskeyLogin = () => {
     cy.clearCookies();
-    cy.visit("/portal/login");
+    cy.visit("/portal/login", {
+        onBeforeLoad(win) {
+            // The virtual authenticator can answer autofill before Cypress clicks the sign-in button.
+            cy.stub(win.PublicKeyCredential, "isConditionalMediationAvailable").resolves(false);
+        },
+    });
+    cy.location("pathname").should("match", /\/portal\/login$/);
     cy.get("#portalPasskeySignIn").should("be.visible");
+};
+
+const clickPasskeySignIn = () => {
+    cy.get("#portalPasskeySignInButton").should("be.visible").and("be.enabled");
     cy.get("#portalPasskeySignInButton").click();
+};
+
+const signInWithPasskey = () => {
+    openPasskeyLogin();
+    clickPasskeySignIn();
 };
 
 const expectPasskeyRefused = () => {
@@ -458,12 +473,14 @@ describe("Member Portal passkeys", () => {
     it("fails for a person who may no longer sign in, keeps the passkey, and works again once they may", () => {
         signInWithCode({ remember: false });
         addPasskeyOnDevicesPage();
+        openPasskeyLogin();
+        setConfig("sMemberSignInClassifications", "2");
         lastAuditId().then((startId) => {
-            setConfig("sMemberSignInClassifications", "2");
-            signInWithPasskey();
+            clickPasskeySignIn();
             expectPasskeyRefused();
             auditSince(startId).then((rows) => {
-                expect(events(rows)).to.deep.equal(["refused:passkey:classification"]);
+                expect(events(rows), JSON.stringify(events(rows))).to.deep.equal(["refused:passkey:classification"]);
+                expect(rows[0].psa_per_ID).to.eq(member.personId);
             });
             passkeysOf(member.personId).should("have.length", 1);
 

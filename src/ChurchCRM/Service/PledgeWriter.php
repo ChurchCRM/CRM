@@ -61,13 +61,11 @@ final class PledgeWriter
 
     /**
      * The family a person's gift is credited to: null for someone with no family
-     * (person_per.per_fam_ID stores 0 for "none").
+     * (person_per.per_fam_ID stores NULL for "none").
      */
     public static function familyOf(Person $person): ?int
     {
-        $familyId = (int) $person->getFamId();
-
-        return $familyId > 0 ? $familyId : null;
+        return $person->getFamId();
     }
 
     /**
@@ -165,6 +163,7 @@ final class PledgeWriter
                 if ($input->familyId === null || $input->personGiven || $input->checkNo !== null || $input->autId !== null) {
                     throw new \InvalidArgumentException('A historical batch holds unnumbered family gifts only');
                 }
+                $input->personId = null;
                 $familyIds[$input->familyId] = true;
             }
             $familyIds = array_keys($familyIds);

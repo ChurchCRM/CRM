@@ -30,7 +30,7 @@ import "../src/skin/js/notifier.js";
 // Import cart management module
 import "../src/skin/js/cart.js";
 
-// One request fills the header badges and cart, then runs the timer-jobs fallback
+// Load the header badges and cart, and trigger the timer-jobs fallback
 import "./common/header-badges";
 
 // Import avatar loader (for person and family photos with client-side initials/gravatar)

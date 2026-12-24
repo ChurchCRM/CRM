@@ -1,4 +1,4 @@
-name: "CI: validate Docker images & compose security"
+name: "CI: validate Docker images"
 
 on:
   pull_request:
@@ -6,6 +6,9 @@ on:
       - 'docker/**'
       - 'tests/docker/**'
       - '.github/workflows/docker-release*.yml'
+      # The dev, test and CI compose files never reach an image; their security
+      # check is docker-compose-check.yml.
+      - '!docker/docker-compose*.yaml'
       # Markdown-only edits under docker/ or tests/docker/ build nothing:
       # they start no image build or compose validation.
       - '!**/*.md'
@@ -25,13 +28,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Prepare a known release fixture
+      # The newest release, checked against the digest GitHub records for it.
+      - name: Prepare the latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download 7.7.0 --repo ChurchCRM/CRM --pattern ChurchCRM-7.7.0.zip
-          echo '46a06cb130335187696e205afe37b6abbdaa74ad4d2d465bb0b3691c3041c4a5  ChurchCRM-7.7.0.zip' | sha256sum --check
-          node docker/prepare-release-context.js ChurchCRM-7.7.0.zip build-context
+          tag=$(gh release view --repo ChurchCRM/CRM --json tagName --jq .tagName)
+          zip="ChurchCRM-$tag.zip"
+          gh release download "$tag" --repo ChurchCRM/CRM --pattern "$zip"
+          digest=$(gh release view "$tag" --repo ChurchCRM/CRM --json assets --jq ".assets[] | select(.name == \"$zip\") | .digest")
+          test -n "$digest"
+          echo "${digest#sha256:}  $zip" | sha256sum --check
+          node docker/prepare-release-context.js "$zip" build-context
           mkdir -p build-context/apache
           cp docker/apache/* build-context/apache/
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -64,6 +72,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: |
+            docker
+            tests/docker
+          filter: blob:none
       - name: Pick the previous published image and the newest release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -88,11 +100,3 @@ jobs:
         run: |
           docker pull "churchcrm/crm:$OLD_TAG-php8-apache"
           node tests/docker/test-upgrade.js "churchcrm/crm:$OLD_TAG-php8-apache" churchcrm-check:upgrade
-
-  compose:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: node --test tests/docker/test-compose-security.test.js
