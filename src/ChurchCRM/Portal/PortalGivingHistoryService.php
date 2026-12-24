@@ -88,10 +88,11 @@ final class PortalGivingHistoryService
     /**
      * The statement the member would be mailed for the year under sGivingStatementMode,
      * or, when that mode gives them none, a summary of the gifts credited to them.
+     * With $creditedOnly, a statement only when it holds every gift credited to them and no other.
      *
      * @return array{groups: array<string, Pledge[]>, summary: bool, dateStart: string, dateEnd: string, asOf: string}|null
      */
-    public function statement(int $year): ?array
+    public function statement(int $year, bool $creditedOnly = false): ?array
     {
         $period = GivingStatementService::periodForYear($year);
         $criteria = [
@@ -101,13 +102,18 @@ final class PortalGivingHistoryService
         ] + GivingStatementService::criteriaFromQuery(['familyId' => $this->scope->familyId ?? 0]);
         $own = 'person-' . $this->scope->personId;
         $keys = [$own];
-        if ($this->receivesHouseholdStatement()) {
+        if (!$creditedOnly && $this->receivesHouseholdStatement()) {
             $keys[] = 'family-' . $this->scope->familyId;
         }
 
+        $isCredited = fn (Pledge $payment): bool => (int) $payment->getPerId() === $this->scope->personId;
         $groups = GivingStatementService::paymentsByStatement($criteria);
+        $holdsExactlyCredited = static fn (string $key): bool => array_all(
+            $groups,
+            static fn (array $payments, string $group): bool => array_all($payments, static fn (Pledge $payment): bool => $isCredited($payment) === ($group === $key))
+        );
         foreach ($keys as $key) {
-            if (isset($groups[$key])) {
+            if (isset($groups[$key]) && (!$creditedOnly || $holdsExactlyCredited($key))) {
                 return ['groups' => [$key => $groups[$key]], 'summary' => false, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd'], 'asOf' => $criteria['asOf']];
             }
         }
@@ -116,7 +122,7 @@ final class PortalGivingHistoryService
         // head of household the family's uncredited gifts, which need the household grant.
         $credited = array_values(array_filter(
             GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_INDIVIDUAL)[$own] ?? [],
-            fn (Pledge $payment): bool => (int) $payment->getPerId() === $this->scope->personId
+            $isCredited
         ));
 
         return $credited !== []
