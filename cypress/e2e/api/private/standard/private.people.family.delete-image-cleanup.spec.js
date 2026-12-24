@@ -27,7 +27,7 @@ describe("API Private - Family delete cleans up image files (#1697)", () => {
     let personId;
 
     before(() => {
-        cy.setupStandardSession();
+        cy.setupStandardApiSession();
 
         // Create a temp family with one member via the legacy editor form.
         cy.visit("/people/family/new");

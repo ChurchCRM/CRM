@@ -64,7 +64,7 @@ describe("API Private Admin - School grades", () => {
     before(() => {
         SETTINGS.forEach((name) => cy.getSystemConfig(name).then((value) => (saved[name] = value)));
         cy.getSystemConfig("sTimeZone").then((value) => (timeZone = value || "America/Detroit"));
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         gradeOptions().then((options) => {
             if (options.length === 0) {
                 return;
@@ -91,7 +91,7 @@ describe("API Private Admin - School grades", () => {
         createPerson("none", null);
     });
 
-    beforeEach(() => cy.setupAdminSession());
+    beforeEach(() => cy.setupAdminApiSession());
 
     after(() => {
         applyPreset("us").then(() => {

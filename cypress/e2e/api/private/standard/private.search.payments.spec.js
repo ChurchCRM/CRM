@@ -98,7 +98,7 @@ describe("API Search - payment on a deposit", () => {
     });
 
     it("shows the same label on the full results page", () => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.visit(`/v2/search?q=${checkNo}`);
         cy.contains("a", `Check ${checkNo} on Deposit ${depositId}`).should("have.attr", "href").and("match", new RegExp(`/finance/deposit/${depositId}$`));
     });

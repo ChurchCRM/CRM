@@ -111,6 +111,17 @@ declare namespace Cypress {
      */
     setupManageGroupsOnlySession(options?: { forceLogin?: boolean }): Chainable<void>;
 
+    /** Cached cookie session signed in with a form POST to /session/begin; for API specs. */
+    setupAdminApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupStandardApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupNoFinanceApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupNoManageFundraisersApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupFinanceOnlyApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupManageGroupsOnlyApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupPersonaApiSession(persona: string, options?: { forceLogin?: boolean }): Chainable<void>;
+    setupRequestSession(name: string, username: string, password: string, options?: { forceLogin?: boolean; validate?: () => void }): Chainable<void>;
+    freshAdminApiLogin(): Chainable<void>;
+
     /**
      * Log in with arbitrary credentials in a dedicated cached session.
      * Set expectSuccess to false to skip the CRM cookie validation when the

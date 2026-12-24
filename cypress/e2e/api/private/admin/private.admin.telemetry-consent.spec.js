@@ -160,7 +160,7 @@ describe("Admin chooses whether to share page usage", () => {
 
     it("persists the single toggle; both tiers send errors and only Full sends page views", () => {
         cy.setSystemConfig("sTelemetryLevel", "default");
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         const events = [];
         const scripts = [];
         cy.intercept("https://us.i.posthog.com/**", async (request) => {
@@ -269,7 +269,7 @@ describe("Admin chooses whether to share page usage", () => {
     it("keeps Default active when the admin declines page usage", () => {
         cy.setSystemConfig("sTelemetryLevel", "default");
         cy.setSystemConfig("sTelemetryAskedVersion", "");
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.visit("/admin/");
         cy.get("#notificationCenterMenu").click();
         cy.get('[data-notification-id="telemetry-consent"] .js-telemetry-decline').click({ force: true });
@@ -283,7 +283,7 @@ describe("Admin chooses whether to share page usage", () => {
     it("enables page usage from the notification center toggle", () => {
         cy.setSystemConfig("sTelemetryLevel", "default");
         cy.setSystemConfig("sTelemetryAskedVersion", "");
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.visit("/admin/");
         cy.get("#notificationCenterMenu").click();
         cy.get("#telemetry-consent-toggle").should("not.be.checked").check({ force: true });

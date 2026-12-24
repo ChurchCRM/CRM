@@ -30,7 +30,7 @@ describe("API Private Admin - Background Timer Jobs release the session", () => 
                 req.reply({ ran: false });
             }
         });
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.visit("/people/dashboard");
 
         inOwnCookieJar(() => {

@@ -33,7 +33,7 @@ describe("Gifts credited to a person (#9313)", () => {
     const reattribute = (k, body, status = 200) => cy.makePrivateAdminAPICall("PATCH", `/api/payments/${key(k)}/attribution`, body, status);
 
     const createPerson = (lastName, familyId = null) => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.visit("/people/person/new");
         cy.get("#FirstName").type("Giver");
         cy.get("#LastName").type(lastName);
@@ -57,7 +57,7 @@ describe("Gifts credited to a person (#9313)", () => {
         });
     });
 
-    beforeEach(() => cy.setupAdminSession());
+    beforeEach(() => cy.setupAdminApiSession());
 
     after(() => {
         createdKeys.forEach((k) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key(k)}`, null, [200, 404]));
@@ -140,7 +140,7 @@ describe("Gifts credited to a person (#9313)", () => {
 
     it("counts each donor family once on the finance dashboard, a person with no family once, and no anonymous gift", () => {
         const donors = () => {
-            cy.setupAdminSession();
+            cy.setupAdminApiSession();
             cy.visit(`/finance/?fyid=${fyId}`);
             return cy.contains(".text-body-secondary", "Donor Families").siblings(".fw-medium").invoke("text").then((text) => Number(text.replace(/\D/g, "")));
         };
@@ -218,7 +218,7 @@ describe("Gifts credited to a person (#9313)", () => {
             const number = String(check++);
             record(payment({ iCheckNo: number }));
             record(payment({ PersonID: mover })).then(({ groupKey }) => {
-                cy.setupAdminSession();
+                cy.setupAdminApiSession();
                 cy.visit(`/people/person/${mover}/edit`);
                 cy.get("#familyId").select("1", { force: true });
                 cy.get("button[name='PersonSubmit']").click();

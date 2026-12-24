@@ -29,7 +29,7 @@ describe("Admin API Database Endpoints", () => {
         it("fills the Grade column with each person's grade name (#10189)", () => {
             const cells = (line) => line.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map((cell) => cell.replace(/,$/, "").replace(/^"|"$/g, ""));
             let personId;
-            cy.setupAdminSession();
+            cy.setupAdminApiSession();
             cy.visit("/people/person/new");
             cy.get("#FirstName").type("Gil");
             cy.get("#LastName").type("ChmGrade");

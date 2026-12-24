@@ -9,7 +9,7 @@
  */
 describe("API Private Admin - MVC Error Page Status Codes", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     describe("v2 404 — unknown route", () => {

@@ -34,7 +34,7 @@ describe("Deleting a user keeps the person's name on what they did (#8672)", () 
         });
 
         // Give the person an administrator login through the User Editor.
-        cy.setupAdminSession({ forceLogin: true });
+        cy.setupAdminApiSession({ forceLogin: true });
         cy.visit(`admin/system/users/new?personId=${STAFF}`);
         cy.get("input[name=csrf_token]")
             .invoke("val")

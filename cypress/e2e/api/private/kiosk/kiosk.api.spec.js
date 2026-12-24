@@ -9,7 +9,7 @@
 
 describe("Kiosk API - Admin Operations", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     describe("GET /kiosk/api/devices", () => {
@@ -177,7 +177,7 @@ describe("Kiosk Device Registration and Visibility (Regression)", () => {
 
     before(() => {
         // Snapshot existing device IDs so we can identify the newly created one
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request({ method: "GET", url: "/kiosk/api/devices" }).then((before) => {
             const existingIds = new Set((before.body.KioskDevices || []).map((k) => k.Id));
 
@@ -194,7 +194,7 @@ describe("Kiosk Device Registration and Visibility (Regression)", () => {
             cy.request({ method: "GET", url: "/kiosk/device/heartbeat", failOnStatusCode: false });
 
             // Re-establish admin session and identify the newly created device
-            cy.setupAdminSession({ forceLogin: true });
+            cy.setupAdminApiSession({ forceLogin: true });
             cy.request({ method: "GET", url: "/kiosk/api/devices" }).then((after) => {
                 const newDevice = (after.body.KioskDevices || []).find((k) => !existingIds.has(k.Id));
                 expect(newDevice, "A new kiosk device should have been created during the registration window").to.not.be.undefined;
@@ -205,7 +205,7 @@ describe("Kiosk Device Registration and Visibility (Regression)", () => {
 
     after(() => {
         if (createdKioskId) {
-            cy.setupAdminSession({ forceLogin: true });
+            cy.setupAdminApiSession({ forceLogin: true });
             cy.request({
                 method: "DELETE",
                 url: `/kiosk/api/devices/${createdKioskId}`,
@@ -217,7 +217,7 @@ describe("Kiosk Device Registration and Visibility (Regression)", () => {
 
     it("GET /kiosk/api/devices returns the registered kiosk device (not an empty list)", () => {
         expect(createdKioskId, "createdKioskId must be set by before() hook").to.not.be.null;
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request({
             method: "GET",
             url: "/kiosk/api/devices",
@@ -233,17 +233,17 @@ describe("Kiosk Device Registration and Visibility (Regression)", () => {
     });
 
     it("refuses an unknown event and accepts the legacy zero unassignment", () => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         const url = `/kiosk/api/devices/${createdKioskId}/assignment`;
         cy.request({ method: "POST", url, body: { assignmentType: 1, eventId: 2147483647 }, failOnStatusCode: false }).its("status").should("eq", 400);
         cy.makePrivateAdminAPICall("POST", "/api/events", {
             Title: "Assigned kiosk FK13867", Type: 1, Start: "2030-02-03T09:00:00", End: "2030-02-03T10:00:00", PinnedCalendars: [],
         }, 200).then(({ body }) => {
             assignedEventId = body.eventId;
-            cy.setupAdminSession();
+            cy.setupAdminApiSession();
             cy.request({ method: "POST", url, body: { assignmentType: 1, eventId: assignedEventId } }).its("status").should("eq", 200);
             cy.makePrivateAdminAPICall("DELETE", `/api/events/${assignedEventId}`, null, 409);
-            cy.setupAdminSession();
+            cy.setupAdminApiSession();
             cy.request({ method: "POST", url, body: { assignmentType: 1, eventId: 0 } }).its("status").should("eq", 200);
             cy.makePrivateAdminAPICall("DELETE", `/api/events/${assignedEventId}`, null, 200);
             cy.then(() => { assignedEventId = null; });
@@ -252,7 +252,7 @@ describe("Kiosk Device Registration and Visibility (Regression)", () => {
 
     it("registered kiosk has the expected properties in the device list", () => {
         expect(createdKioskId, "createdKioskId must be set by before() hook").to.not.be.null;
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request({
             method: "GET",
             url: "/kiosk/api/devices",
@@ -271,7 +271,7 @@ describe("Kiosk Registration Window - Disabled State", () => {
     beforeEach(() => {
         // Explicitly close the registration window so the test doesn't depend
         // on ambient DB state from a previous spec.
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request({
             method: "POST",
             url: "/admin/api/system/config/sKioskVisibilityTimestamp",
@@ -318,7 +318,7 @@ describe("Kiosk API - Access Control", () => {
             // the ManageGroupsRoleAuthMiddleware added in #9476 — use the
             // nofinance session (judith.matthews: ManageGroups=0, Finance=0, Admin=0)
             // to correctly exercise the non-ManageGroups denial path.
-            cy.setupNoFinanceSession();
+            cy.setupNoFinanceApiSession();
         });
 
         it("should deny GET /kiosk/api/devices for non-ManageGroups user", () => {
@@ -414,7 +414,7 @@ describe("Kiosk Device Endpoint - Acceptance Enforcement", () => {
     const extraKioskIds = [];
 
     const registerExtraKiosk = () => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request({ method: "GET", url: "/kiosk/api/devices" }).then((before) => {
             const existingIds = new Set((before.body.KioskDevices || []).map((k) => k.Id));
             cy.request({ method: "POST", url: "/kiosk/api/allowRegistration" });
@@ -422,7 +422,7 @@ describe("Kiosk Device Endpoint - Acceptance Enforcement", () => {
             cy.visit("/kiosk/", { failOnStatusCode: false });
             cy.getCookie("kioskCookie").then((cookie) => {
                 cy.clearCookies();
-                cy.setupAdminSession({ forceLogin: true });
+                cy.setupAdminApiSession({ forceLogin: true });
                 cy.request({ method: "GET", url: "/kiosk/api/devices" }).then((after) => {
                     (after.body.KioskDevices || []).filter((k) => !existingIds.has(k.Id)).forEach((k) => extraKioskIds.push(k.Id));
                 });
@@ -434,7 +434,7 @@ describe("Kiosk Device Endpoint - Acceptance Enforcement", () => {
 
     before(() => {
         // Register a new unaccepted kiosk device via the proper flow
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
 
         // Snapshot existing IDs
         cy.request({ method: "GET", url: "/kiosk/api/devices" }).then((before) => {
@@ -449,7 +449,7 @@ describe("Kiosk Device Endpoint - Acceptance Enforcement", () => {
 
             // Re-login as admin to find the new device
             cy.clearCookies();
-            cy.setupAdminSession({ forceLogin: true });
+            cy.setupAdminApiSession({ forceLogin: true });
             cy.request({ method: "GET", url: "/kiosk/api/devices" }).then((after) => {
                 const newDevice = (after.body.KioskDevices || []).find((k) => !existingIds.has(k.Id));
                 if (newDevice) {
@@ -460,7 +460,7 @@ describe("Kiosk Device Endpoint - Acceptance Enforcement", () => {
     });
 
     after(() => {
-        cy.setupAdminSession({ forceLogin: true });
+        cy.setupAdminApiSession({ forceLogin: true });
         [createdKioskId, ...extraKioskIds].filter(Boolean).forEach((id) => {
             cy.request({ method: "DELETE", url: `/kiosk/api/devices/${id}`, failOnStatusCode: false });
         });
@@ -468,7 +468,7 @@ describe("Kiosk Device Endpoint - Acceptance Enforcement", () => {
 
     it("newly registered kiosk should not be accepted", () => {
         expect(createdKioskId, "kiosk was created").to.not.be.null;
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request({ method: "GET", url: "/kiosk/api/devices" }).then((response) => {
             const kiosk = (response.body.KioskDevices || []).find((k) => k.Id === createdKioskId);
             expect(kiosk).to.not.be.undefined;
@@ -479,7 +479,7 @@ describe("Kiosk Device Endpoint - Acceptance Enforcement", () => {
     it("unaccepted kiosk device endpoints should deny access", () => {
         // Use the kiosk cookie by visiting the kiosk page first, then
         // verify device endpoints return 401/403 (not 200/500)
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request({ method: "POST", url: "/kiosk/api/allowRegistration" });
         cy.clearCookies();
         cy.visit("/kiosk/", { failOnStatusCode: false });
@@ -551,7 +551,7 @@ describe("Kiosk Device - Guardian Photo and checkedInBy", () => {
     };
 
     before(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request({ method: "GET", url: "/kiosk/api/devices" }).then((before) => {
             const existingIds = new Set((before.body.KioskDevices || []).map((k) => k.Id));
 
@@ -565,7 +565,7 @@ describe("Kiosk Device - Guardian Photo and checkedInBy", () => {
             });
 
             cy.clearCookies();
-            cy.setupAdminSession({ forceLogin: true });
+            cy.setupAdminApiSession({ forceLogin: true });
             cy.request({ method: "GET", url: "/kiosk/api/devices" }).then((after) => {
                 const device = (after.body.KioskDevices || []).find((k) => !existingIds.has(k.Id));
                 expect(device, "registered kiosk").to.not.be.undefined;
@@ -604,7 +604,7 @@ describe("Kiosk Device - Guardian Photo and checkedInBy", () => {
     });
 
     after(() => {
-        cy.setupAdminSession({ forceLogin: true });
+        cy.setupAdminApiSession({ forceLogin: true });
         if (kioskId) {
             cy.request({ method: "DELETE", url: `/kiosk/api/devices/${kioskId}`, failOnStatusCode: false });
         }

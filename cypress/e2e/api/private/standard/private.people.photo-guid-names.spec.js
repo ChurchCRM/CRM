@@ -45,7 +45,7 @@ describe("API Private Photo - GUID file names", () => {
     after(cleanUp);
 
     beforeEach(() => {
-        cy.setupStandardSession();
+        cy.setupStandardApiSession();
     });
 
     it("stores an uploaded person photo under the person's GUID, not the record id", () => {

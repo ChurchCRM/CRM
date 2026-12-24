@@ -50,7 +50,7 @@ describe("API People - deleting a person with a login is guarded", () => {
     };
 
     before(() => {
-        cy.setupStandardSession();
+        cy.setupStandardApiSession();
         createPerson(`Plain${tag}`, "plain");
         createFamilyWithMember(`Login${tag}`);
 
