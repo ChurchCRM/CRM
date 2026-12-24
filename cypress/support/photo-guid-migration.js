@@ -16,7 +16,7 @@ const DEMO_JPG = "src/admin/demo/images/people/adult-female-1.jpg";
 /** Every Person and Family photo file on disk, as { "Person/12.png": sha256 }. */
 export const photoFiles = () =>
     cy
-        .exec(
+        .shell(
             `cd ${IMAGES_ROOT} && find Person Family -maxdepth 1 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' \\) -exec sha256sum {} +`,
         )
         .then(({ stdout }) =>
@@ -37,7 +37,7 @@ export const writeLegacyPhoto = (type, id, extension = "png") => {
     if (extension.toLowerCase() === "png") {
         return cy.writeFile(target, Cypress.Buffer.from(PNG_BASE64, "base64"), null);
     }
-    return cy.exec(`cp ${DEMO_JPG} ${target}`);
+    return cy.shell(`cp ${DEMO_JPG} ${target}`);
 };
 
 /**

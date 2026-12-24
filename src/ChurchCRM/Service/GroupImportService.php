@@ -36,7 +36,7 @@ final class GroupImportService
     {
         $types = [];
         foreach (ListOptionQuery::create()->filterById(self::GROUP_TYPE_LIST)->orderByOptionSequence()->find() as $type) {
-            $types[$type->getOptionId()] = $type->getOptionName();
+            $types[$type->getOptionId()] = gettext($type->getOptionName());
         }
         return $types;
     }

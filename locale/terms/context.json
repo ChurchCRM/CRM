@@ -1,20 +1,87 @@
 {
-  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": [
-    "src/people/views/report.php:113"
+  "Ask your hosting provider to grant them, then try again.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:383"
   ],
-  "Coming from ChurchInfo 1.2.14 or newer?": [
-    "src/admin/views/setup.php:129"
+  "Backups made by ChurchCRM, mysqldump, mariadb-dump and phpMyAdmin do not do this.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:399"
   ],
-  "Only Below Threshold": [
-    "src/ChurchCRM/Service/PeopleReportService.php:103"
+  "ChurchCRM does not use them, and a restore that stopped part way could not put them back.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:398"
   ],
-  "The buildings and rooms your church uses, added once and picked for events.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:106"
+  "ChurchCRM keeps your current data until the backup has loaded, so it cannot run that.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:397"
   ],
-  "You have been exploring sample data. When you are ready to use ChurchCRM for your church, reset the database to clear it, then add your people or restore a backup.": [
-    "src/Include/partials/first-walk.php:60"
+  "If this message comes back, contact your hosting provider and do not delete those tables.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:425"
   ],
-  "You have been exploring sample data. Your administrator can clear it when your church is ready to start.": [
-    "src/Include/partials/first-walk.php:66"
+  "In the backup file, replace \"%s\" with \"utf8mb4_unicode_ci\", then try again.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
+  ],
+  "It is kept in this database in tables whose names start with crmrb_.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:425"
+  ],
+  "It needs the ALTER, CREATE, DROP, INSERT and REFERENCES privileges on this database.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:383"
+  ],
+  "Make the backup again without it: with mysqldump or mariadb-dump, leave out --add-drop-database; in phpMyAdmin, untick the DROP DATABASE option.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:397"
+  ],
+  "Make the backup again without the database name: with mysqldump or mariadb-dump, leave out --databases; in phpMyAdmin, untick \"Add CREATE DATABASE / USE statement\".": [
+    "src/ChurchCRM/Backup/RestoreJob.php:393"
+  ],
+  "Make the backup again without them: with mysqldump or mariadb-dump, leave out --routines and --events; in phpMyAdmin, untick the procedure, function and event options.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:398"
+  ],
+  "Or delete the CREATE DATABASE and USE lines near the top of the file.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:393"
+  ],
+  "Reload ChurchCRM: it puts the data back when the page loads.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:425"
+  ],
+  "Rename or remove those tables, then try again.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:387"
+  ],
+  "Restore failed, and the previous data could not be put back yet.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:425"
+  ],
+  "Restore failed: the backup contains stored procedures, functions or events.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:398"
+  ],
+  "Restore failed: the backup deletes and re-creates the whole database (DROP DATABASE).": [
+    "src/ChurchCRM/Backup/RestoreJob.php:397"
+  ],
+  "Restore failed: the backup loads into a database named \"%s\", and this ChurchCRM uses \"%s\".": [
+    "src/ChurchCRM/Backup/RestoreJob.php:393"
+  ],
+  "Restore failed: the backup or this database has tables whose names start with crmrb_, or a table named _state, _probe or _probe_moved, which ChurchCRM keeps for restores.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:387"
+  ],
+  "Restore failed: the backup runs SQL that cannot be checked before it runs (PREPARE, EXECUTE IMMEDIATE, CALL, or a DELIMITER set to a quote).": [
+    "src/ChurchCRM/Backup/RestoreJob.php:399"
+  ],
+  "Restore failed: the backup uses the collation \"%s\", which this database server does not have.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
+  ],
+  "Restore failed: the database user cannot move tables aside during a restore.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:383"
+  ],
+  "The database was not changed.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:383",
+    "src/ChurchCRM/Backup/RestoreJob.php:387",
+    "src/ChurchCRM/Backup/RestoreJob.php:393"
+  ],
+  "Then try again.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:393",
+    "src/ChurchCRM/Backup/RestoreJob.php:397",
+    "src/ChurchCRM/Backup/RestoreJob.php:398"
+  ],
+  "This happens when a backup from MySQL 8 is restored on MariaDB.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
+  ],
+  "This is common for a backup from another host.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:393"
+  ],
+  "Your previous data was put back, so ChurchCRM works as before.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ]
 }

@@ -11,6 +11,7 @@ use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -32,6 +33,7 @@ use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\PortalGrantQuery;
 use ChurchCRM\model\ChurchCRM\PortalSigninAuditQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use ChurchCRM\model\ChurchCRM\ReportPresetQuery;
 use ChurchCRM\model\ChurchCRM\TokenQuery;
 use ChurchCRM\model\ChurchCRM\Token;
 use ChurchCRM\model\ChurchCRM\User;
@@ -221,11 +223,12 @@ final class PersonMergeService
         Propel::disableInstancePooling();
         $con->beginTransaction();
         try {
-            // Family rows first, then people, the order note writers and deletion use.
+            // Family rows first, then people with the administrator who records the merge in
+            // finance history: the order FinanceAuditService::lockActor() describes.
             foreach ($familyIds as $familyId) {
                 PersonDeletionService::lockFamily($familyId, $con);
             }
-            PersonDeletionService::lockPeople([$winnerId, $duplicateId], $con);
+            PersonDeletionService::lockPeople([$winnerId, $duplicateId, $actorId], $con);
             $winner = PersonQuery::create()->findPk($winnerId, $con);
             $duplicate = PersonQuery::create()->findPk($duplicateId, $con);
             if ($winner === null || $duplicate === null) {
@@ -272,6 +275,7 @@ final class PersonMergeService
             $this->movePortal($winnerId, $duplicateId, $winnerUser !== null && $duplicateUser !== null, $con);
             $this->repointActors($winnerId, $duplicateId, $con);
             (new FinanceAuditService())->repointActor($duplicateId, $winnerId, $actorId, $con);
+            CanadianDonationReceiptService::repointActor($duplicateId, $winnerId, $actorId, $con);
 
             $this->writeAuditNote($winnerId, $duplicate, $plan['moves'], $duplicateUserName, $winnerUser !== null && $duplicateUser !== null, $actorId, $con);
 
@@ -592,6 +596,8 @@ final class PersonMergeService
                 + $count(PaddleNumQuery::create()->filterByPnPerId($id)),
             gettext('Event contacts') => $count(EventQuery::create()->filterByPrimaryContactPersonId($id)->_or()->filterBySecondaryContactPersonId($id)),
             gettext('Email History') => $count(EmailLogQuery::create()->filterByPerId($id)),
+            self::financeChangesLabel() => $count(FinanceAuditQuery::create()->filterByActorPerId($id)),
+            self::receiptActionsLabel() => CanadianDonationReceiptService::actorCount($id, $con),
             gettext('Properties') => $count(RecordPropertyQuery::create()->filterByRecordId($id)->usePropertyQuery()->filterByProClass('p')->endUse()),
             gettext('Why Came') => WhyCameQuery::create()->filterByPerId((int) $winner->getId())->exists($con) ? 0 : $count(WhyCameQuery::create()->filterByPerId($id)),
             gettext('Member portal sign-in, passkeys and devices') => $portalMoves ? $count(PersonSigninQuery::create()->filterByPersonId($id))
@@ -868,14 +874,21 @@ final class PersonMergeService
         }
 
         if ($winnerUser === null) {
-            // user_settings and user_role_uro hold foreign keys on the login's id, so they are
-            // set aside while the login row is re-keyed and written back under the winner's id.
-            $settings = UserSettingQuery::create()->filterByUserId($duplicateId)->find($con);
-            $roles = UserRoleQuery::create()->filterByUserId($duplicateId)->find($con);
+            // Rows keyed by the login's id hold foreign keys without ON UPDATE, so they are set
+            // aside while the login row is re-keyed and written back under the winner's id. The
+            // reads lock the rows so a concurrent User Editor commit is not overwritten.
+            $settings = UserSettingQuery::create()->filterByUserId($duplicateId)->lockForUpdate()->find($con);
+            $roles = UserRoleQuery::create()->filterByUserId($duplicateId)->lockForUpdate()->find($con);
+            $configs = UserConfigQuery::create()->filterByPeronId($duplicateId)->lockForUpdate()->find($con);
+            $presets = ReportPresetQuery::create()->filterByUserId($duplicateId)->lockForUpdate()->find($con);
             $settingCopies = array_map(fn ($setting) => $setting->copy(), iterator_to_array($settings));
             $roleCopies = array_map(fn ($role) => $role->copy(), iterator_to_array($roles));
+            $configCopies = array_map(fn ($config) => $config->copy(), iterator_to_array($configs));
+            $presetCopies = array_map(fn ($preset) => $preset->copy(), iterator_to_array($presets));
             UserSettingQuery::create()->filterByUserId($duplicateId)->delete($con);
             UserRoleQuery::create()->filterByUserId($duplicateId)->delete($con);
+            UserConfigQuery::create()->filterByPeronId($duplicateId)->delete($con);
+            ReportPresetQuery::create()->filterByUserId($duplicateId)->delete($con);
 
             UserQuery::create()->filterByPersonId($duplicateId)->update(['PersonId' => $winnerId], $con);
             foreach ($settingCopies as $setting) {
@@ -884,7 +897,12 @@ final class PersonMergeService
             foreach ($roleCopies as $role) {
                 $role->setUserId($winnerId)->save($con);
             }
-            UserConfigQuery::create()->filterByPeronId($duplicateId)->update(['PeronId' => $winnerId], $con);
+            foreach ($configCopies as $config) {
+                $config->setPeronId($winnerId)->save($con);
+            }
+            foreach ($presetCopies as $preset) {
+                $preset->setUserId($winnerId)->save($con);
+            }
         } else {
             UserConfigQuery::create()->filterByPeronId($duplicateId)->delete($con);
         }
@@ -964,10 +982,26 @@ final class PersonMergeService
     }
 
     /**
+     * The preview's count of finance history the duplicate recorded. It stays out of the
+     * merge note, which anyone who can read the person's timeline sees without the Finance role.
+     */
+    private static function financeChangesLabel(): string
+    {
+        return gettext('Finance changes recorded by the duplicate');
+    }
+
+    /** The preview's count of receipt register actions by the duplicate. Like finance history, it stays out of the merge note. */
+    private static function receiptActionsLabel(): string
+    {
+        return gettext('Canadian receipt actions by the duplicate');
+    }
+
+    /**
      * @param list<array{label: string, count: int}> $moves
      */
     private function writeAuditNote(int $winnerId, Person $duplicate, array $moves, ?string $duplicateUserName, bool $loginRemoved, int $actorId, ConnectionInterface $con): void
     {
+        $moves = array_filter($moves, static fn (array $move): bool => !in_array($move['label'], [self::financeChangesLabel(), self::receiptActionsLabel()], true));
         $actor = PersonQuery::create()->findPk($actorId, $con);
         $lines = [sprintf(
             gettext('%1$s merged the duplicate record %2$s (#%3$d) into this person.'),
