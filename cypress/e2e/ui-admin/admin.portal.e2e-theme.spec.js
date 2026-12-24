@@ -145,7 +145,7 @@ describe("Member Portal e2e — #9869 scenario 4, a church themes the portal", (
         setConfig("sMemberPortalTheme", "default");
         setConfig("bPortalDeveloperMode", "0");
         cy.then(() => cy.shareMemberPortalCalendars(savedCalendars));
-        cy.exec(`rm -rf ${GOOD_DIR} ${BROKEN_DIR}`, { failOnNonZeroExit: false });
+        cy.shell(`rm -rf ${GOOD_DIR} ${BROKEN_DIR}`, { failOnNonZeroExit: false });
     });
 
     it("finds the uploaded folder on Admin → Member Portal and says it is valid", () => {
@@ -206,7 +206,7 @@ describe("Member Portal e2e — #9869 scenario 4, a church themes the portal", (
         cy.get("#e2e-theme-home").should("not.exist");
         cy.get(".portal-header").should("have.css", "background-color", THEME_TEAL);
 
-        cy.exec(`rm -f ${GOOD_DIR}/templates/home.html.twig`, {
+        cy.shell(`rm -f ${GOOD_DIR}/templates/home.html.twig`, {
             failOnNonZeroExit: false,
         });
     });

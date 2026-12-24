@@ -962,8 +962,8 @@ $(document).ready(function() {
     // ─────────────────────────────────────────────────────────────
     function approvedActionHtml(entry) {
         const installed = entry.installedVersion;
-        const id = $('<div>').text(entry.id || '').html();
-        const url = $('<div>').text(entry.downloadUrl || '').html();
+        const id = window.CRM.escapeAttribute(entry.id || '');
+        const url = window.CRM.escapeAttribute(entry.downloadUrl || '');
         if (installed && !entry.upgradeAvailable) {
             return '<span class="badge bg-green-lt text-green"><?= addslashes(gettext('Installed')) ?></span>';
         }
@@ -988,7 +988,7 @@ $(document).ready(function() {
             const perms = entry.permissions || [];
             const permsHtml = perms.length
                 ? '<div class="mt-2">' + perms.map(function(p) {
-                      return '<span class="badge bg-secondary-lt text-secondary me-1">' + $('<div>').text(p).html() + '</span>';
+                      return '<span class="badge bg-secondary-lt text-secondary me-1">' + window.CRM.escapeHtml(p) + '</span>';
                   }).join('') + '</div>'
                 : '';
             const author = (entry.author || '').trim();
@@ -996,24 +996,24 @@ $(document).ready(function() {
             const homepageLink = /^https:\/\//i.test(homepageUrl)
                 ? $('<a target="_blank" rel="noopener noreferrer"></a>').attr('href', homepageUrl).text('<?= addslashes(gettext('Homepage')) ?>').prop('outerHTML')
                 : '';
-            const metaParts = [author ? $('<div>').text(author).html() : '', homepageLink].filter(Boolean);
+            const metaParts = [author ? window.CRM.escapeHtml(author) : '', homepageLink].filter(Boolean);
             const metaHtml = metaParts.length
                 ? '<div class="mt-1 small text-body-secondary">' + metaParts.join(' · ') + '</div>'
                 : '';
             const notesHtml = entry.notes
-                ? '<div class="mt-2 small text-body-secondary fst-italic">' + $('<div>').text(entry.notes).html() + '</div>'
+                ? '<div class="mt-2 small text-body-secondary fst-italic">' + window.CRM.escapeHtml(entry.notes) + '</div>'
                 : '';
             return '' +
-                '<div class="card" data-approved-plugin-id="' + $('<div>').text(entry.id || '').html() + '">' +
+                '<div class="card" data-approved-plugin-id="' + window.CRM.escapeAttribute(entry.id || '') + '">' +
                 '  <div class="card-body">' +
                 '    <div class="d-flex align-items-start gap-3">' +
                 '      <div class="flex-grow-1">' +
                 '        <div class="d-flex align-items-center flex-wrap gap-1 mb-1">' +
-                '          <strong>' + $('<div>').text(entry.name || entry.id).html() + '</strong>' +
-                '          <span class="badge bg-azure-lt text-azure">v' + $('<div>').text(entry.version || '').html() + '</span>' +
-                '          <span class="badge ' + riskClass + '">' + $('<div>').text(risk).html() + ' <?= addslashes(gettext('risk')) ?></span>' +
+                '          <strong>' + window.CRM.escapeHtml(entry.name || entry.id) + '</strong>' +
+                '          <span class="badge bg-azure-lt text-azure">v' + window.CRM.escapeHtml(entry.version || '') + '</span>' +
+                '          <span class="badge ' + riskClass + '">' + window.CRM.escapeHtml(risk) + ' <?= addslashes(gettext('risk')) ?></span>' +
                 '        </div>' +
-                '        <div>' + $('<div>').text(entry.riskSummary || '').html() + '</div>' +
+                '        <div>' + window.CRM.escapeHtml(entry.riskSummary || '') + '</div>' +
                 permsHtml +
                 metaHtml +
                 notesHtml +
@@ -1136,7 +1136,7 @@ $(document).ready(function() {
                 const msg = (xhr.responseJSON && xhr.responseJSON.message)
                     ? xhr.responseJSON.message
                     : "<?= addslashes(gettext('Install failed')) ?>";
-                $('#installFromUrlResult').html('<div class="alert alert-danger">' + $('<div>').text(msg).html() + '</div>');
+                $('#installFromUrlResult').html('<div class="alert alert-danger">' + window.CRM.escapeHtml(msg) + '</div>');
                 $btn.prop('disabled', false).html('<i class="fa-solid fa-download me-1"></i><?= addslashes(gettext('Install Unverified')) ?>');
             }
         });

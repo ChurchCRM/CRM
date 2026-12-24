@@ -2005,10 +2005,12 @@ textarea.portal-input {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
+    max-inline-size: 100%;
 }
 
 .portal-giving-year .portal-input {
     inline-size: auto;
+    max-inline-size: 100%;
 }
 
 .portal-amount {

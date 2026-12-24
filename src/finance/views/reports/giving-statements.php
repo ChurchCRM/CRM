@@ -62,6 +62,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
     <?php
     $blocked = array_filter($canadianReview, static fn (array $review): bool => $review['problems'] !== [] && $review['issued'] === null);
     $open = array_filter($canadianReview, static fn (array $review): bool => $review['problems'] === []);
+    $giftsChanged = array_filter($canadianReview, static fn (array $review): bool => $review['issued'] === null && !in_array($perFamily('snapshot', (int) $review['id']), ['', $review['snapshot']], true)) !== [];
     ?>
     <?php if ($blocked !== []) : ?>
     <div class="alert alert-warning" role="status" id="canadianBlocked"><?= InputUtils::escapeHTML(sprintf(ngettext('%d family cannot get a receipt yet and is left out. Fix the problem listed under it, then choose Check Again.', '%d families cannot get a receipt yet and are left out. Fix the problems listed under them, then choose Check Again.', count($blocked)), count($blocked))) ?></div>
@@ -94,7 +95,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
             <input type="hidden" name="snapshot[<?= $id ?>]" value="<?= InputUtils::escapeAttribute($review['snapshot']) ?>">
             <?php if ($changed) : ?><div class="alert alert-warning" role="status"><?= gettext('The gifts or mailing address changed since you last checked. Review them and confirm the donor again.') ?></div><?php endif; ?>
             <p><?= nl2br(InputUtils::escapeHTML($review['address'])) ?></p>
-            <p class="text-secondary"><?= InputUtils::escapeHTML(sprintf(ngettext('%1$d gift totaling %2$s', '%1$d gifts totaling %2$s', (int) $review['gifts']), (int) $review['gifts'], $review['total'])) ?></p>
+            <?php $giftListOpen = $changed; require __DIR__ . '/../receipts/_gift-list.php'; ?>
             <?php if (!$ok) : ?>
             <div class="alert alert-danger" role="alert">
                 <strong><?= gettext('No receipt can be generated for this family yet') ?>:</strong>
@@ -119,7 +120,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
                 gettext('Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.'),
             ],
             'monetaryOnly' => [
-                gettext('All included rows are monetary gifts with no advantage.'),
+                gettext('Every gift listed for the included families is a monetary gift with no advantage.'),
                 gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.') . ' ' . gettext('Leave this unticked if any gift came with one, or was goods, shares or services rather than money.'),
             ],
             'receivedDatesVerified' => [
@@ -128,11 +129,11 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
             ],
         ] as $key => [$label, $help]) : ?>
         <div class="mb-2">
-            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required aria-describedby="<?= InputUtils::escapeAttribute($key) ?>Help" <?= $checked($kept($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
+            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required aria-describedby="<?= InputUtils::escapeAttribute($key) ?>Help" <?= $checked($kept($key) === '1' && !($giftsChanged && $key !== 'signerAuthorized')) ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
             <div class="form-text ms-4" id="<?= InputUtils::escapeAttribute($key) ?>Help"><?= InputUtils::escapeHTML($help) ?></div>
         </div>
         <?php endforeach; ?>
-        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($kept('includeMemo') === '1') ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
+        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($kept('includeMemo') === '1' && !$giftsChanged) ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
         <input type="hidden" name="idempotencyKey" value="<?= InputUtils::escapeAttribute($idempotencyKey) ?>">
         <?php if ($canadianIssueProblems !== []) : ?>
         <div class="alert alert-warning" role="status" id="canadianIssueBlocked">
