@@ -129,6 +129,24 @@ class UserService
     }
 
     /**
+     * User names of the logins that would lose a permission in Roles Only mode.
+     *
+     * @return list<string>
+     */
+    public function getLoginsRelyingOnLegacyPermissions(): array
+    {
+        $authorization = new AuthorizationService();
+        $userNames = [];
+        foreach (UserQuery::create()->orderByUserName()->find() as $user) {
+            if ($user->canSignIn() && $authorization->reliesOnLegacyPermissions($user)) {
+                $userNames[] = $user->getUserName();
+            }
+        }
+
+        return $userNames;
+    }
+
+    /**
      * True when deleting this administrator's login would leave no
      * administrator, or none who can sign in. Shared by Delete User and by
      * deleting a person who has a login.

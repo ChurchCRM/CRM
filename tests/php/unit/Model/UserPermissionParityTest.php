@@ -127,6 +127,11 @@ foreach (PermissionRegistry::keys() as $permission) {
     Assert::true($authorization->can($legacy, $permission), $permission);
 }
 Assert::false($authorization->can($legacy, 'system.admin', false));
+foreach ([$legacy, $legacySwitches, $coreAdmin, $editor, $placesManager] as $switchHolder) {
+    Assert::true($authorization->reliesOnLegacyPermissions($switchHolder));
+}
+Assert::false($authorization->reliesOnLegacyPermissions($owner));
+Assert::false($authorization->reliesOnLegacyPermissions((new User())->setPersonId(107)->setIsOwner(false)));
 
 applyModules(['sAuthorizationMode' => 'roles-only', 'bEnabledFinance' => true, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
 Assert::true($coreAdmin->isAdmin());

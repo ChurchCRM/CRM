@@ -3,6 +3,7 @@
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\UserService;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -124,6 +125,7 @@ $app->get('/settings', function (Request $request, Response $response): Response
 
     return $renderer->render($response, 'settings.php', [
         'sRootPath'    => SystemURLs::getRootPath(),
+        'csrfToken'    => CSRFUtils::generateToken(),
         'sPageTitle'   => gettext('Settings'),
         'sPageSubtitle' => gettext('Every settings page in one place, and the settings that apply to the whole system'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([

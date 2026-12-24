@@ -58,6 +58,18 @@ final class AuthorizationService
         ), $permission)->allowed;
     }
 
+    /** True when a permission switch, not a role, is the only source of one of the user's permissions. */
+    public function reliesOnLegacyPermissions(User $user): bool
+    {
+        foreach (PermissionRegistry::keys() as $permission) {
+            if ($this->can($user, $permission) && !$this->can($user, $permission, false)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function canUseSecuritySetting(User $user, string $name): bool
     {
         $permission = match ($name) {

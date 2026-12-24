@@ -92,6 +92,14 @@ try {
     Assert::false($users->isLastSignInCapableAdmin(2));
     Assert::false($users->isLastAdmin(1));
 
+    Assert::same(['legacy.admin'], $users->getLoginsRelyingOnLegacyPermissions());
+    $db['fresh']->exec('INSERT INTO person_signin_psi (psi_per_ID, psi_SignInDisabled) VALUES (2, 1)');
+    Assert::same([], $users->getLoginsRelyingOnLegacyPermissions());
+    $db['fresh']->exec('DELETE FROM person_signin_psi WHERE psi_per_ID = 2');
+    $db['fresh']->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 2, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'legacy-administrator'");
+    Assert::same([], $users->getLoginsRelyingOnLegacyPermissions());
+    $db['fresh']->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 2');
+
     SystemConfig::setValue('sAuthorizationMode', 'roles-only');
     Assert::true($users->isLastSignInCapableAdmin(1));
     Assert::true($users->isLastAdmin(1));
