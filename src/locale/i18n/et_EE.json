@@ -8393,5 +8393,6 @@
     "one": "{{count}} valitud",
     "other": "{{count}} valitud"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} annetust, {{allocations}} eraldist)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} annetust, {{allocations}} eraldist)",
+  "Giving is hidden during Login as Person.": "Andmine on isikuna sisselogimise ajal peidetud."
 }

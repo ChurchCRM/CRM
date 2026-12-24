@@ -8443,5 +8443,6 @@
     "one": "{{count}} odabran",
     "other": "{{count}} odabranih"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} darova, {{allocations}} alokacija)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} darova, {{allocations}} alokacija)",
+  "Giving is hidden during Login as Person.": "Davanje je skriveno tijekom prijave kao osoba."
 }

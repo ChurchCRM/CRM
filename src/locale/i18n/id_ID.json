@@ -8343,5 +8343,6 @@
     "one": "{{count}} dipilih",
     "other": "{{count}} dipilih"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} pemberian, {{allocations}} alokasi)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} pemberian, {{allocations}} alokasi)",
+  "Giving is hidden during Login as Person.": "Pemberian disembunyikan selama Masuk sebagai Orang."
 }

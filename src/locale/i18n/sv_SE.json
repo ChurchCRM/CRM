@@ -8393,5 +8393,6 @@
     "one": "{{count}} vald",
     "other": "{{count}} valda"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} gåvor, {{allocations}} tilldelningar)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} gåvor, {{allocations}} tilldelningar)",
+  "Giving is hidden during Login as Person.": "Givande är dolt under Logga in som person."
 }

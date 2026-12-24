@@ -8393,5 +8393,6 @@
     "one": "{{count}} seçildi",
     "other": "{{count}} seçildi"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} bağış, {{allocations}} tahsis)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} bağış, {{allocations}} tahsis)",
+  "Giving is hidden during Login as Person.": "Kişi olarak oturum aç sırasında Bağış gizlidir."
 }

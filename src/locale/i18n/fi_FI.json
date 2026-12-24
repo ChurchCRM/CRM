@@ -8393,5 +8393,6 @@
     "one": "{{count}} valittu",
     "other": "{{count}} valittua"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} lahjoitusta, {{allocations}} kohdistusta)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} lahjoitusta, {{allocations}} kohdistusta)",
+  "Giving is hidden during Login as Person.": "Antaminen on piilotettu henkilönä kirjautumisen aikana."
 }

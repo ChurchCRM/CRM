@@ -8343,5 +8343,6 @@
     "one": "เลือกแล้ว {{count}} รายการ",
     "other": "เลือกแล้ว {{count}} รายการ"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} (ของขวัญ {{gifts}} รายการ, การจัดสรร {{allocations}} รายการ)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} (ของขวัญ {{gifts}} รายการ, การจัดสรร {{allocations}} รายการ)",
+  "Giving is hidden during Login as Person.": "การให้ถูกซ่อนระหว่างเข้าสู่ระบบในฐานะบุคคล"
 }

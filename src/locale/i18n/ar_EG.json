@@ -8593,5 +8593,6 @@
     "one": "{{count}} محدد",
     "other": "{{count}} محددة"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} عطايا، {{allocations}} تخصيصات)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} عطايا، {{allocations}} تخصيصات)",
+  "Giving is hidden during Login as Person.": "العطاء مخفي أثناء تسجيل الدخول بصفة شخص."
 }

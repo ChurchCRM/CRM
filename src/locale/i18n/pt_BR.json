@@ -8393,5 +8393,6 @@
     "one": "{{count}} selecionado",
     "other": "{{count}} selecionados"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} doações, {{allocations}} alocações)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} doações, {{allocations}} alocações)",
+  "Giving is hidden during Login as Person.": "As doações estão ocultas durante Entrar como pessoa."
 }

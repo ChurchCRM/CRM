@@ -8393,5 +8393,6 @@
     "one": "{{count}} चुना गया",
     "other": "{{count}} चुने गए"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} दान, {{allocations}} आवंटन)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} दान, {{allocations}} आवंटन)",
+  "Giving is hidden during Login as Person.": "व्यक्ति के रूप में लॉगिन के दौरान देना छिपा हुआ है।"
 }

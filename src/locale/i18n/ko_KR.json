@@ -8343,5 +8343,6 @@
     "one": "{{count}}개 선택됨",
     "other": "{{count}}개 선택됨"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} (헌금 {{gifts}}건, 배분 {{allocations}}건)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} (헌금 {{gifts}}건, 배분 {{allocations}}건)",
+  "Giving is hidden during Login as Person.": "다른 사람으로 로그인하는 동안에는 헌금이 숨겨져 있습니다."
 }

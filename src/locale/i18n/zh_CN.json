@@ -8343,5 +8343,6 @@
     "one": "已选择 {{count}} 个",
     "other": "已选择 {{count}} 个"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（{{gifts}} 笔捐赠，{{allocations}} 笔分配）"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（{{gifts}} 笔捐赠，{{allocations}} 笔分配）",
+  "Giving is hidden during Login as Person.": "在以该人员身份登录期间，奉献已隐藏。"
 }

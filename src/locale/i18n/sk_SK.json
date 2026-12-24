@@ -8493,5 +8493,6 @@
     "one": "{{count}} vybraná",
     "other": "{{count}} vybraných"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} darov, {{allocations}} alokácií)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} darov, {{allocations}} alokácií)",
+  "Giving is hidden during Login as Person.": "Počas prihlásenia ako osoba je dávanie skryté."
 }

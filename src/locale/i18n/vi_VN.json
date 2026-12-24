@@ -8343,5 +8343,6 @@
     "one": "{{count}} đã chọn",
     "other": "{{count}} đã chọn"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} món quà, {{allocations}} phân bổ)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} món quà, {{allocations}} phân bổ)",
+  "Giving is hidden during Login as Person.": "Dâng hiến bị ẩn khi đang Đăng nhập với tư cách người này."
 }
