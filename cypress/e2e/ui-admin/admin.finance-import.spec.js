@@ -125,11 +125,22 @@ describe("Admin finance CSV import", () => {
         return cy.request(url).then(({ body }) => parseHtml(body));
     }
 
+    function readDefaultMapping(doc) {
+        const fields = {};
+        for (const el of doc.querySelectorAll('select[name^="mapping["], select[name="dateOrder"], select[name="decimal"], input[name^="mapping["]')) {
+            const name = el.getAttribute("name");
+            if (name && el.value !== undefined) {
+                fields[name] = el.value;
+            }
+        }
+        return fields;
+    }
+
     function runImportToPreview(csv, { mode = "Payment", mapping = {}, familyAction = "next", familyChoices = {}, fundChoices = { "fund[0]": "1" } } = {}) {
         return postStep({ action: "cancel" })
             .then(() => postStep({ mode }))
             .then(() => uploadCsvStep(csv))
-            .then(() => postStep(mapping))
+            .then(() => readFormState().then(({ doc }) => postStep({ ...readDefaultMapping(doc), ...mapping })))
             .then(() => postStep({ action: familyAction, ...familyChoices }))
             .then(() => postStep(fundChoices))
             .then(() => readFormState());
