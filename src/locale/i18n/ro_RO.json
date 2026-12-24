@@ -8443,5 +8443,6 @@
     "one": "{{count}} selectat",
     "other": "{{count}} selectate"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} daruri, {{allocations}} alocări)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} daruri, {{allocations}} alocări)",
+  "Giving is hidden during Login as Person.": "Dărnicia este ascunsă în timpul autentificării ca persoană."
 }

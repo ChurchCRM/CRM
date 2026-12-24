@@ -8393,5 +8393,6 @@
     "one": "{{count}} ተመርጧል",
     "other": "{{count}} ተመርጠዋል"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} ስጦታዎች፣ {{allocations}} ድልድሎች)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} ስጦታዎች፣ {{allocations}} ድልድሎች)",
+  "Giving is hidden during Login as Person.": "በእንደ ሰው መግባት ወቅት መስጠት ተደብቋል።"
 }

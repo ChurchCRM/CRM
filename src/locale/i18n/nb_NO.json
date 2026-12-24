@@ -8393,5 +8393,6 @@
     "one": "{{count}} valgt",
     "other": "{{count}} valgte"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} gaver, {{allocations}} tildelinger)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} gaver, {{allocations}} tildelinger)",
+  "Giving is hidden during Login as Person.": "Giving er skjult under Logg inn som person."
 }

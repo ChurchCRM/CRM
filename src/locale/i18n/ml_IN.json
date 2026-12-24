@@ -8393,5 +8393,6 @@
     "one": "{{count}} തിരഞ്ഞെടുത്തു",
     "other": "{{count}} തിരഞ്ഞെടുത്തു"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} സംഭാവനകൾ, {{allocations}} വിഭജനങ്ങൾ)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} സംഭാവനകൾ, {{allocations}} വിഭജനങ്ങൾ)",
+  "Giving is hidden during Login as Person.": "വ്യക്തിയായി ലോഗിൻ ചെയ്യുമ്പോൾ നൽകൽ മറച്ചിരിക്കുന്നു."
 }

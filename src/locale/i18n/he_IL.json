@@ -8393,5 +8393,6 @@
     "one": "{{count}} נבחר",
     "other": "{{count}} נבחרו"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} תרומות, {{allocations}} הקצאות)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} תרומות, {{allocations}} הקצאות)",
+  "Giving is hidden during Login as Person.": "הנתינה מוסתרת במהלך התחברות כאדם."
 }

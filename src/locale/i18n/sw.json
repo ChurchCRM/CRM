@@ -8393,5 +8393,6 @@
     "one": "{{count}} imechaguliwa",
     "other": "{{count}} zimechaguliwa"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} (zawadi {{gifts}}, mgao {{allocations}})"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} (zawadi {{gifts}}, mgao {{allocations}})",
+  "Giving is hidden during Login as Person.": "Utoaji umefichwa wakati wa Kuingia kama Mtu."
 }

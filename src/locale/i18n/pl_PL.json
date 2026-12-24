@@ -8443,5 +8443,6 @@
     "one": "{{count}} wybrane",
     "other": "{{count}} wybranych"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} datków, {{allocations}} przydziałów)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} datków, {{allocations}} przydziałów)",
+  "Giving is hidden during Login as Person.": "Podczas logowania jako osoba dawanie jest ukryte."
 }

@@ -8393,5 +8393,6 @@
     "one": "{{count}} gekies",
     "other": "{{count}} gekies"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} gawes, {{allocations}} toekennings)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} gawes, {{allocations}} toekennings)",
+  "Giving is hidden during Login as Person.": "Gee is versteek tydens Aanmeld as persoon."
 }

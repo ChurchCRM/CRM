@@ -8493,5 +8493,6 @@
     "one": "{{count}} вибрану",
     "other": "{{count}} вибраних"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} пожертв, {{allocations}} розподілів)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} пожертв, {{allocations}} розподілів)",
+  "Giving is hidden during Login as Person.": "Під час входу від імені особи давання приховано."
 }

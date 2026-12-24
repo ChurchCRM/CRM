@@ -8393,5 +8393,6 @@
     "one": "{{count}} ausgewählt",
     "other": "{{count}} ausgewählt"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} Gaben, {{allocations}} Zuordnungen)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} Gaben, {{allocations}} Zuordnungen)",
+  "Giving is hidden during Login as Person.": "Geben ist während „Als Person anmelden“ verborgen."
 }

@@ -8393,5 +8393,6 @@
     "one": "{{count}} kiválasztva",
     "other": "{{count}} kiválasztva"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} adomány, {{allocations}} felosztás)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} adomány, {{allocations}} felosztás)",
+  "Giving is hidden during Login as Person.": "Az adakozás rejtve van a személyként való bejelentkezés alatt."
 }

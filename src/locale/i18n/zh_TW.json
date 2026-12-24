@@ -8343,5 +8343,6 @@
     "one": "已選擇 {{count}} 個",
     "other": "已選擇 {{count}} 個"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（{{gifts}} 筆捐贈，{{allocations}} 筆分配）"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（{{gifts}} 筆捐贈，{{allocations}} 筆分配）",
+  "Giving is hidden during Login as Person.": "以該會友身分登入期間，奉獻已隱藏。"
 }

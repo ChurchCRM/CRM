@@ -8393,5 +8393,6 @@
     "one": "{{count}} επιλεγμένο",
     "other": "{{count}} επιλεγμένα"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} δώρα, {{allocations}} κατανομές)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} δώρα, {{allocations}} κατανομές)",
+  "Giving is hidden during Login as Person.": "Η Προσφορά είναι κρυφή κατά τη Σύνδεση ως άτομο."
 }

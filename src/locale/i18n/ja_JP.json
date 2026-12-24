@@ -8343,5 +8343,6 @@
     "one": "{{count}} 件選択済み",
     "other": "{{count}} 件選択済み"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（献金 {{gifts}} 件、配分 {{allocations}} 件）"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（献金 {{gifts}} 件、配分 {{allocations}} 件）",
+  "Giving is hidden during Login as Person.": "人物としてログイン中は、献金は非表示になっています。"
 }

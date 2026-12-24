@@ -8393,5 +8393,6 @@
     "one": "{{count}} ఎంచుకోబడింది",
     "other": "{{count}} ఎంచుకోబడింది"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} కానుకలు, {{allocations}} కేటాయింపులు)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} కానుకలు, {{allocations}} కేటాయింపులు)",
+  "Giving is hidden during Login as Person.": "వ్యక్తిగా లాగిన్ సమయంలో ఇవ్వడం దాచబడింది."
 }
