@@ -158,3 +158,18 @@ test('the PR security job skips CodeQL unless run_codeql is set, and on drafts',
         assert.equal(steps.find((step) => step.name === name)?.if, guard);
     }
 });
+
+test('the tier workflows request no permission a fork or bot pull request token cannot grant', () => {
+    const writes = [];
+    for (const file of ['build-test-package.yml', 'test-cypress.yml', 'test-full-only.yml']) {
+        const wf = parse(file);
+        const blocks = [['workflow', wf.permissions], ...Object.entries(wf.jobs).map(([id, job]) => [id, job.permissions])];
+        for (const [where, perms] of blocks) {
+            for (const [scope, level] of Object.entries(perms ?? {})) {
+                if (level === 'write') writes.push(`${file} ${where}: ${scope}`);
+            }
+        }
+    }
+    const allowed = ['build-test-package.yml semgrep: security-events'];
+    assert.deepEqual(writes.filter((w) => !allowed.includes(w)), []);
+});

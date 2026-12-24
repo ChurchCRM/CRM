@@ -23,7 +23,6 @@ on:
 
 permissions:
   contents: read
-  checks: write
 
 jobs:
   # The node-only lint checks and tooling tests on Windows, for a path separator,
@@ -49,7 +48,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -111,7 +109,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -177,7 +174,6 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -233,7 +229,6 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -291,7 +286,6 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     env:
       MYSQL_IMAGE: ${{ matrix.db_image }}
@@ -387,7 +381,6 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     env:
       MARIADB_IMAGE: ${{ matrix.db_image }}
@@ -481,7 +474,6 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -748,7 +740,6 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout

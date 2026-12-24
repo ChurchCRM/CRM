@@ -8,11 +8,31 @@
  * A `<select data-compact-selection>` posts its chosen values the same way, as one comma-separated `selection`.
  */
 
+interface PreviewRecipient {
+  key: string;
+  name: string;
+  inactive: boolean;
+  deceased: boolean;
+  gifts: number;
+  allocations: number;
+  total: string;
+}
+
 interface PreviewSummary {
   statements: number;
   inactive: number;
   gifts: number;
+  allocations: number;
   total: string;
+  anonymous?: {
+    gifts: number;
+    allocations: number;
+    total: string;
+  };
+  csvGifts?: number;
+  csvAllocations?: number;
+  csvTotal?: string;
+  recipients?: PreviewRecipient[];
   undepositedWarning?: string;
 }
 function enhance(select: HTMLSelectElement): void {
@@ -36,7 +56,7 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
   if (!modal) {
     return;
   }
-  const has = summary.gifts > 0;
+  const has = summary.gifts > 0 || (summary.anonymous?.allocations ?? 0) > 0;
   document.getElementById("modalSummary")?.classList.toggle("d-none", !has);
   document.getElementById("modalEmpty")?.classList.toggle("d-none", has);
   const text = (id: string, value: string): void => {
@@ -49,7 +69,67 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
   text("modalInactiveCount", String(summary.inactive));
   document.getElementById("modalInactive")?.classList.toggle("d-none", summary.inactive === 0);
   text("modalGifts", String(summary.gifts));
+  text("modalAllocations", String(summary.allocations ?? summary.gifts));
   text("modalTotal", summary.total);
+  const anon = summary.anonymous;
+  const hasAnon = (anon?.allocations ?? 0) > 0;
+  document.getElementById("modalAnonymous")?.classList.toggle("d-none", !hasAnon);
+  document.getElementById("modalCsvReconcile")?.classList.toggle("d-none", !hasAnon);
+  if (hasAnon && anon) {
+    text(
+      "modalAnonymousText",
+      i18next.t("{{total}} ({{gifts}} gifts, {{allocations}} allocations)", {
+        total: anon.total,
+        gifts: anon.gifts,
+        allocations: anon.allocations,
+        interpolation: { escapeValue: false },
+      }),
+    );
+    text(
+      "modalCsvReconcile",
+      i18next.t("CSV Total: {{total}} ({{gifts}} gifts, {{allocations}} allocations)", {
+        total: summary.csvTotal ?? summary.total,
+        gifts: summary.csvGifts ?? summary.gifts,
+        allocations: summary.csvAllocations ?? summary.allocations,
+        interpolation: { escapeValue: false },
+      }),
+    );
+  }
+  const recipientsWrap = document.getElementById("modalRecipientsWrap");
+  const recipientsBody = document.getElementById("modalRecipientsBody");
+  const recipients = summary.recipients ?? [];
+  recipientsWrap?.classList.toggle("d-none", recipients.length === 0);
+  if (recipientsBody) {
+    recipientsBody.replaceChildren();
+    for (const r of recipients) {
+      const tr = document.createElement("tr");
+      const nameTd = document.createElement("td");
+      nameTd.textContent = r.name;
+      if (r.inactive) {
+        const badge = document.createElement("span");
+        badge.className = "badge bg-secondary-lt text-secondary ms-1";
+        badge.textContent = i18next.t("Inactive");
+        nameTd.append(badge);
+      }
+      if (r.deceased) {
+        const badge = document.createElement("span");
+        badge.className = "badge bg-secondary-lt text-secondary ms-1";
+        badge.textContent = i18next.t("Deceased");
+        nameTd.append(badge);
+      }
+      const giftsTd = document.createElement("td");
+      giftsTd.className = "text-end";
+      giftsTd.textContent = String(r.gifts);
+      const allocTd = document.createElement("td");
+      allocTd.className = "text-end";
+      allocTd.textContent = String(r.allocations);
+      const totalTd = document.createElement("td");
+      totalTd.className = "text-end";
+      totalTd.textContent = r.total;
+      tr.append(nameTd, giftsTd, allocTd, totalTd);
+      recipientsBody.append(tr);
+    }
+  }
   // A Deposit Date run leaves out payments on no deposit; say so before generation (#13186).
   const undeposited = summary.undepositedWarning ?? "";
   document.getElementById("modalUndeposited")?.classList.toggle("d-none", undeposited === "");
@@ -57,6 +137,7 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
   const download = document.getElementById("modalDownload");
   if (download) {
     download.classList.toggle("d-none", !has);
+    document.getElementById("modalPdf")?.classList.toggle("d-none", summary.statements === 0);
     download.querySelectorAll("input[data-filter]").forEach((input) => input.remove());
     filters.forEach((value, key) => {
       const input = document.createElement("input");
