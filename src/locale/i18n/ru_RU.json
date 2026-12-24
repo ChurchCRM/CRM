@@ -8106,7 +8106,6 @@
   "Skip Unreadable Records": "Пропустить нечитаемые записи",
   "These records cannot be read:": "Эти записи не могут быть прочитаны:",
   "This can take up to a minute.": "Это может занять до минуты.",
-  "Finish setup creates the database tables. It may take a moment.": "Завершение установки создаёт таблицы базы данных. Это может занять некоторое время.",
   "ChurchCRM releases carry security and bug fixes.": "Выпуски ChurchCRM содержат исправления безопасности и ошибок.",
   "Email Admins About Updates": "Отправлять администраторам письма об обновлениях",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Ваш ChurchCRM работает на версии %1$s. Текущий выпуск — %2$s.",
