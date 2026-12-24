@@ -14,11 +14,8 @@
  * within ~1 km. Every lookup that reaches a service is a live call; the settings
  * are restored afterwards. GeocoderChain retries a service that times out or rate-limits (#10791).
  *
- * Full CI only (#14031): this is the one spec that calls the live services on
- * purpose, so it lives under cypress/e2e/full/ and runs only in
- * build-test-full.yml (docker-full.config.ts). The test seed leaves
- * `sGeocoderProviders` blank, which turns geocoding off, so quick CI makes no
- * geocoding calls; every test here picks its ranking explicitly first.
+ * The test seed leaves `sGeocoderProviders` blank, which turns geocoding off,
+ * so every test here picks its ranking first.
  */
 describe("API Private Geocoder — provider chain (#9848)", () => {
     const CONFIG = (name) => `/admin/api/system/config/${name}`;

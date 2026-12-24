@@ -15,8 +15,7 @@ use Psr\Log\NullLogger;
  * (just "Nominatim" by default; US Census is opt-in). Unknown names are logged and
  * ignored; a list that names no known provider falls back to Nominatim. A blank
  * setting turns geocoding off: no provider is asked and every lookup answers
- * "not found" without a network call. The test seed leaves it blank, so the
- * test stack never calls the live services (#14031).
+ * "unavailable", so stored coordinates are kept.
  *
  * results() is lazy: a provider is only called when the caller asks for the next
  * result, so stopping at the first usable one never contacts the rest.
@@ -169,11 +168,15 @@ class GeocoderChain
 
     /**
      * The first provider's answer that found the address. Otherwise unavailable when
-     * any provider that was asked could not answer (the address may resolve later),
-     * else not found.
+     * any provider that was asked could not answer (the address may resolve later) or
+     * geocoding is off, else not found.
      */
     public function lookup(string $street, ?string $city, ?string $state, ?string $zip, ?string $country): GeocodeOutcome
     {
+        if ($this->providers === []) {
+            return GeocodeOutcome::unavailable();
+        }
+
         $unavailable = false;
         foreach ($this->outcomes($street, $city, $state, $zip, $country) as $outcome) {
             if ($outcome->isFound()) {

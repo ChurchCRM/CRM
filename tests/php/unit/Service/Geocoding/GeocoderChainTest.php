@@ -115,13 +115,12 @@ $outcome = $lookup(new TestGeocoderChain([new StandInProvider('Down', GeocodeOut
 Assert::true($outcome->isUnavailable());
 Assert::same(LogLevel::WARNING, end($logger->levels), 'No provider could answer stays a warning');
 
-// A blank ranking turns geocoding off (#14031): no providers, and a lookup
-// asks none of them, so it answers not-found without a network call. The test
-// seed relies on this to keep CI off the live geocoders.
+// A blank ranking turns geocoding off (#14031). Nothing was asked, so the answer is
+// "unavailable": a not-found answer would clear stored coordinates.
 Assert::same([], GeocoderChain::resolveProviders(''), 'Blank ranking resolves to no providers');
 Assert::same([], GeocoderChain::resolveProviders('  '), 'Whitespace-only ranking resolves to no providers');
 $outcome = $lookup(new TestGeocoderChain([], new NullLogger()));
-Assert::false($outcome->isFound() || $outcome->isUnavailable(), 'No providers is a not-found outcome');
+Assert::true($outcome->isUnavailable(), 'Geocoding turned off is not a miss');
 
 // A ranking that names no known provider still falls back to Nominatim.
 Assert::same(1, count(GeocoderChain::resolveProviders('Nowhere')), 'Unknown-only ranking falls back to one provider');

@@ -142,7 +142,8 @@ class FamilyService
      *   'no_result'          — Nominatim returned no usable coordinates (address
      *                          exists but could not be matched, or API was unreachable)
      *   'unavailable'        — no geocoding provider could answer (timeout, rate limit,
-     *                          5xx); the family stays retryable
+     *                          5xx, geocoding turned off), or the record changed during
+     *                          the lookup; the family stays retryable
      *   'error'              — an unexpected exception was thrown
      *
      * A definitive answer (coordinates, no match, incomplete address) is stored on the record, so a
@@ -196,13 +197,14 @@ class FamilyService
                 $this->logger->warning(
                     'geocodeWithReason: no result from any geocoding provider for family ' . $family->getId()
                 );
-                $family->recordGeocode(null);
-                $family->saveWithoutUpdateNote();
-                return ['success' => false, 'reason' => 'no_result'];
+                $stored = $family->storeGeocodeIfUnchanged(null);
+                return ['success' => false, 'reason' => $stored ? 'no_result' : 'unavailable'];
             }
 
-            $family->recordGeocode(['Latitude' => $lat, 'Longitude' => $lng]);
-            $family->saveWithoutUpdateNote();
+            if (!$family->storeGeocodeIfUnchanged(['Latitude' => $lat, 'Longitude' => $lng])) {
+                $this->logger->info('geocodeWithReason: address changed during the lookup, answer dropped for family ' . $family->getId());
+                return ['success' => false, 'reason' => 'unavailable'];
+            }
             (new AddressSuggestionService())->record($family, $outcome->result);
 
             $this->logger->info(

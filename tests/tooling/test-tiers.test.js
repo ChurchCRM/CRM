@@ -25,6 +25,7 @@ const php85 = (deployment) => [
     `Staff UI shard 1 (${deployment}, PHP 8.5)`,
     `Staff UI shard 2 (${deployment}, PHP 8.5)`,
     `Staff UI shard 3 (${deployment}, PHP 8.5)`,
+    `Live services shard 0 (${deployment}, PHP 8.5)`,
 ];
 
 test('pr and quick run the PHP 8.4 root suite; full adds PHP 8.5 at the root and under /churchcrm', () => {
@@ -58,6 +59,15 @@ test('every cell names its shard, config and specs; the pull request selection n
     assert.deepEqual(names(narrowed), quickCells.filter((name) => !name.startsWith('Admin UI')));
     assert.ok(narrowed.filter((cell) => cell.name.startsWith('Staff UI')).every((cell) => cell.spec === 'cypress/e2e/ui/finance/a.spec.js'));
     assert.deepEqual(names(suites('pr', { staff: '', admin: '' })), ['API shard 0 (root, PHP 8.4)']);
+});
+
+test('specs that call live services run on the full tier only, at the root and under /churchcrm', () => {
+    const live = (tier) => suites(tier).filter((cell) => cell.spec.includes('cypress/e2e/full/'));
+    assert.deepEqual([...live('pr'), ...live('quick')], []);
+    assert.deepEqual(live('full').map((cell) => [cell.config, cell.spec, cell.deployment]), [
+        ['cypress/configs/docker-full.config.ts', 'cypress/e2e/full/**/*.spec.js', 'root'],
+        ['cypress/configs/docker-full.config.ts', 'cypress/e2e/full/**/*.spec.js', 'subdir'],
+    ]);
 });
 
 test('a pull request sizes its UI shards and can drop the API group', () => {

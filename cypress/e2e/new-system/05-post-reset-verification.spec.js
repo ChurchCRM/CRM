@@ -70,6 +70,9 @@ describe('05 - Post-Reset Verification', () => {
                 cy.tomSelectByValue('#sChurchState', 'IL');
                 cy.get('#sChurchState').should('have.value', 'IL');
                 cy.get('#sChurchZip').clear().type('62701');
+                // Entered coordinates keep the save off the live geocoder.
+                cy.get('#iChurchLatitude').clear().type('39.8');
+                cy.get('#iChurchLongitude').clear().type('-89.65');
                 cy.get('#church-info-form').submit();
                 cy.location('pathname', { timeout: 10000 }).should('match', /\/admin\/setup$/);
             }

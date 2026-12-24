@@ -3,6 +3,8 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use DateTimeImmutable;
+use Propel\Runtime\ActiveQuery\PropelQuery;
+use Propel\Runtime\Propel;
 
 /**
  * Stored geocode of a Family or Person address.
@@ -36,6 +38,43 @@ trait GeocodedAddress
         $this->setLatitude($coordinates['Latitude'] ?? null);
         $this->setLongitude($coordinates['Longitude'] ?? null);
         $this->setGeocodeTriedAt(new DateTimeImmutable());
+    }
+
+    /**
+     * Stores a lookup's answer, unless the address or coordinates changed while the service was asked:
+     * a lookup can take seconds, and a later save must win over an answer for the old address.
+     *
+     * @param array{Latitude: float|int|string, Longitude: float|int|string}|null $coordinates null records "tried, no match"
+     * @return bool false when the record changed or is gone and nothing was stored
+     */
+    public function storeGeocodeIfUnchanged(?array $coordinates): bool
+    {
+        $connection = Propel::getWriteConnection($this->buildPkeyCriteria()->getDbName());
+
+        return $connection->transaction(function () use ($connection, $coordinates): bool {
+            $stored = PropelQuery::from(self::class)
+                ->select(['Address1', 'Address2', 'City', 'State', 'Zip', 'Country', 'Latitude', 'Longitude'])
+                ->filterByPrimaryKey($this->getPrimaryKey())
+                ->lockForUpdate()
+                ->findOne($connection);
+            if ($stored === null) {
+                return false;
+            }
+            foreach ($stored as $column => $value) {
+                $current = $this->getByName($column);
+                $same = in_array($column, ['Latitude', 'Longitude'], true)
+                    ? (float) $value === (float) $current
+                    : trim((string) $value) === trim((string) $current);
+                if (!$same) {
+                    return false;
+                }
+            }
+
+            $this->recordGeocode($coordinates);
+            $this->saveWithoutUpdateNote($connection);
+
+            return true;
+        });
     }
 
     /** Back to untried when an address column changed and the caller set no geocode column itself. */

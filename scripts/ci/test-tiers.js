@@ -19,6 +19,8 @@ const GROUPS = [
     { key: 'api', label: 'API', test: 'api', config: 'docker-api', spec: 'cypress/e2e/api/**/*.spec.js', shards: 1 },
     { key: 'admin', label: 'Admin UI', test: 'admin-ui', config: 'docker-admin', spec: ALL_ADMIN, shards: 2 },
     { key: 'staff', label: 'Staff UI', test: 'ui', config: 'docker-ui', spec: ALL_STAFF, shards: 4 },
+    // Specs that call live external services (geocoders, #14031): the full tier's PHP 8.5 stacks only.
+    { key: 'live', label: 'Live services', test: 'live', config: 'docker-full', spec: 'cypress/e2e/full/**/*.spec.js', shards: 1 },
 ];
 
 // Stacks are [PHP, install path]. PHP 8.4 at the root runs its smoke group as
@@ -75,7 +77,7 @@ function suites(name, { staff = ALL_STAFF, admin = ALL_ADMIN, api = true, shards
     const cells = [];
     for (const [php, deployment] of tierOf(name).stacks) {
         for (const group of GROUPS) {
-            if (group.key === 'smoke' && php === BASE[0] && deployment === BASE[1]) continue;
+            if (['smoke', 'live'].includes(group.key) && php === BASE[0] && deployment === BASE[1]) continue;
             if (group.key === 'api' && !api) continue;
             const spec = { staff, admin }[group.key] ?? group.spec;
             if (!spec) continue;
