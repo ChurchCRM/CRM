@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:48+0000\n"
+"POT-Creation-Date: 2026-12-24 19:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6057,9 +6057,6 @@ msgstr ""
 msgid "Delete schedule"
 msgstr ""
 
-msgid "Delete selected"
-msgstr ""
-
 msgid "Delete team"
 msgstr ""
 
@@ -8504,9 +8501,6 @@ msgstr ""
 msgid "Family is inactive"
 msgstr ""
 
-msgid "Family match value"
-msgstr ""
-
 msgid "Family matches changed while you were reviewing them. Review the updated matches before continuing."
 msgstr ""
 
@@ -9542,6 +9536,9 @@ msgid "Giving by Person"
 msgstr ""
 
 msgid "Giving history and pledges"
+msgstr ""
+
+msgid "Giving is hidden during Login as Person."
 msgstr ""
 
 msgid "Giving is not available in the Member Portal."
@@ -15484,9 +15481,6 @@ msgstr ""
 msgid "Person Listing"
 msgstr ""
 
-msgid "Person Match Value"
-msgstr ""
-
 msgid "Person Name"
 msgstr ""
 
@@ -18325,9 +18319,6 @@ msgid "Select a valid deposit."
 msgstr ""
 
 msgid "Select a valid group type."
-msgstr ""
-
-msgid "Select all"
 msgstr ""
 
 msgid "Select an Action"
@@ -24945,9 +24936,6 @@ msgid "ago"
 msgstr ""
 
 msgid "all members"
-msgstr ""
-
-msgid "allocations"
 msgstr ""
 
 msgid "already in cart"
