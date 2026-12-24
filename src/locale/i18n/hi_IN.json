@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "डेस्कटॉप पर डिफ़ॉल्ट कैलेंडर दृश्य",
   "Default calendar view on phones": "फ़ोन पर डिफ़ॉल्ट कैलेंडर दृश्य",
   "Delete date type": "तिथि प्रकार हटाएँ",
-  "Delete selected": "चुने हुए हटाएँ",
   "Delete {{count}} events?": {
     "one": "{{count}} कार्यक्रम हटाएँ?",
     "other": "{{count}} कार्यक्रम हटाएँ?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}}) हटाएँ?",
   "Rename date type": "तिथि प्रकार का नाम बदलें",
   "Select %s": "%s चुनें",
-  "Select all": "सभी चुनें",
   "Select between 1 and 500 events.": "1 से 500 के बीच कार्यक्रम चुनें।",
   "Set up date types": "तिथि प्रकार सेट करें",
   "Several per record": "प्रति रिकॉर्ड कई",

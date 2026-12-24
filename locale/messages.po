@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:18+0000\n"
+"POT-Creation-Date: 2026-12-24 17:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6037,9 +6037,6 @@ msgid "Delete role"
 msgstr ""
 
 msgid "Delete schedule"
-msgstr ""
-
-msgid "Delete selected"
 msgstr ""
 
 msgid "Delete team"
@@ -18307,9 +18304,6 @@ msgid "Select a valid deposit."
 msgstr ""
 
 msgid "Select a valid group type."
-msgstr ""
-
-msgid "Select all"
 msgstr ""
 
 msgid "Select an Action"

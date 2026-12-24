@@ -8353,7 +8353,6 @@
   "Default calendar view on desktop": "Výchozí zobrazení kalendáře na počítači",
   "Default calendar view on phones": "Výchozí zobrazení kalendáře v telefonech",
   "Delete date type": "Smazat typ data",
-  "Delete selected": "Smazat vybrané",
   "Delete {{count}} events?": {
     "one": "Smazat {{count}} událost?",
     "other": "Smazat {{count}} událostí?"
@@ -8405,7 +8404,6 @@
   "Remove {{label}} ({{date}})?": "Odstranit {{label}} ({{date}})?",
   "Rename date type": "Přejmenovat typ data",
   "Select %s": "Vybrat %s",
-  "Select all": "Vybrat vše",
   "Select between 1 and 500 events.": "Vyberte od 1 do 500 událostí.",
   "Set up date types": "Nastavit typy dat",
   "Several per record": "Několik u jednoho záznamu",

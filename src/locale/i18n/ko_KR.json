@@ -8255,7 +8255,6 @@
   "Default calendar view on desktop": "데스크톱의 기본 달력 보기",
   "Default calendar view on phones": "휴대전화의 기본 달력 보기",
   "Delete date type": "날짜 유형 삭제",
-  "Delete selected": "선택 항목 삭제",
   "Delete {{count}} events?": {
     "one": "행사 {{count}}개를 삭제하시겠습니까?",
     "other": "행사 {{count}}개를 삭제하시겠습니까?"
@@ -8307,7 +8306,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}})을(를) 제거하시겠습니까?",
   "Rename date type": "날짜 유형 이름 변경",
   "Select %s": "%s 선택",
-  "Select all": "모두 선택",
   "Select between 1 and 500 events.": "1개에서 500개 사이의 행사를 선택하세요.",
   "Set up date types": "날짜 유형 설정",
   "Several per record": "기록당 여러 개",

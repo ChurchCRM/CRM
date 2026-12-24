@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Standaard kalenderweergave op desktop",
   "Default calendar view on phones": "Standaard kalenderweergave op telefoons",
   "Delete date type": "Datumtype verwijderen",
-  "Delete selected": "Selectie verwijderen",
   "Delete {{count}} events?": {
     "one": "{{count}} gebeurtenis verwijderen?",
     "other": "{{count}} gebeurtenissen verwijderen?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}}) verwijderen?",
   "Rename date type": "Datumtype hernoemen",
   "Select %s": "Selecteer %s",
-  "Select all": "Alles selecteren",
   "Select between 1 and 500 events.": "Selecteer tussen 1 en 500 gebeurtenissen.",
   "Set up date types": "Datumtypen instellen",
   "Several per record": "Meerdere per record",

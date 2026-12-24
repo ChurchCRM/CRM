@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Προεπιλεγμένη προβολή ημερολογίου σε υπολογιστή",
   "Default calendar view on phones": "Προεπιλεγμένη προβολή ημερολογίου σε τηλέφωνα",
   "Delete date type": "Διαγραφή τύπου ημερομηνίας",
-  "Delete selected": "Διαγραφή επιλεγμένων",
   "Delete {{count}} events?": {
     "one": "Διαγραφή {{count}} συμβάντος;",
     "other": "Διαγραφή {{count}} συμβάντων;"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Αφαίρεση {{label}} ({{date}});",
   "Rename date type": "Μετονομασία τύπου ημερομηνίας",
   "Select %s": "Επιλογή %s",
-  "Select all": "Επιλογή όλων",
   "Select between 1 and 500 events.": "Επιλέξτε μεταξύ 1 και 500 συμβάντων.",
   "Set up date types": "Ρύθμιση τύπων ημερομηνιών",
   "Several per record": "Πολλές ανά εγγραφή",

@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "டெஸ்க்டாப்பில் இயல்புநிலை நாட்காட்டி காட்சி",
   "Default calendar view on phones": "தொலைபேசிகளில் இயல்புநிலை நாட்காட்டி காட்சி",
   "Delete date type": "தேதி வகையை நீக்கு",
-  "Delete selected": "தேர்ந்தெடுத்தவற்றை நீக்கு",
   "Delete {{count}} events?": {
     "one": "{{count}} நிகழ்வை நீக்கவா?",
     "other": "{{count}} நிகழ்வுகளை நீக்கவா?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}}) ஐ நீக்கவா?",
   "Rename date type": "தேதி வகைக்கு மறுபெயரிடு",
   "Select %s": "%s ஐத் தேர்ந்தெடுக்கவும்",
-  "Select all": "அனைத்தையும் தேர்ந்தெடுக்கவும்",
   "Select between 1 and 500 events.": "1 முதல் 500 வரையிலான நிகழ்வுகளைத் தேர்ந்தெடுக்கவும்.",
   "Set up date types": "தேதி வகைகளை அமைக்கவும்",
   "Several per record": "ஒரு பதிவிற்கு பல",

@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Kalenterin oletusnäkymä tietokoneella",
   "Default calendar view on phones": "Kalenterin oletusnäkymä puhelimissa",
   "Delete date type": "Poista päivämäärätyyppi",
-  "Delete selected": "Poista valitut",
   "Delete {{count}} events?": {
     "one": "Poistetaanko {{count}} tapahtuma?",
     "other": "Poistetaanko {{count}} tapahtumaa?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Poistetaanko {{label}} ({{date}})?",
   "Rename date type": "Nimeä päivämäärätyyppi uudelleen",
   "Select %s": "Valitse %s",
-  "Select all": "Valitse kaikki",
   "Select between 1 and 500 events.": "Valitse 1–500 tapahtumaa.",
   "Set up date types": "Määritä päivämäärätyypit",
   "Several per record": "Useita tietuetta kohden",

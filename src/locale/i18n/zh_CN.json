@@ -8255,7 +8255,6 @@
   "Default calendar view on desktop": "桌面上的默认日历视图",
   "Default calendar view on phones": "手机上的默认日历视图",
   "Delete date type": "删除日期类型",
-  "Delete selected": "删除所选",
   "Delete {{count}} events?": {
     "one": "删除 {{count}} 个活动？",
     "other": "删除 {{count}} 个活动？"
@@ -8307,7 +8306,6 @@
   "Remove {{label}} ({{date}})?": "移除 {{label}}（{{date}}）？",
   "Rename date type": "重命名日期类型",
   "Select %s": "选择 %s",
-  "Select all": "全选",
   "Select between 1 and 500 events.": "选择 1 到 500 个活动。",
   "Set up date types": "设置日期类型",
   "Several per record": "每个记录多个",

@@ -8402,7 +8402,6 @@
   "Default calendar view on desktop": "Вигляд календаря за замовчуванням на комп'ютері",
   "Default calendar view on phones": "Вигляд календаря за замовчуванням на телефонах",
   "Delete date type": "Видалити тип дати",
-  "Delete selected": "Видалити вибране",
   "Delete {{count}} events?": {
     "one": "Видалити {{count}} подію?",
     "other": "Видалити {{count}} подій?"
@@ -8454,7 +8453,6 @@
   "Remove {{label}} ({{date}})?": "Видалити {{label}} ({{date}})?",
   "Rename date type": "Перейменувати тип дати",
   "Select %s": "Виберіть %s",
-  "Select all": "Виберіть усе",
   "Select between 1 and 500 events.": "Виберіть від 1 до 500 подій.",
   "Set up date types": "Налаштувати типи дат",
   "Several per record": "Кілька на один запис",
