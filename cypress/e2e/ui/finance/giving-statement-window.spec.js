@@ -16,7 +16,7 @@ const LETTERHEAD_URL = "/admin/api/system/letterhead";
 const CAMPBELL = 1;
 
 const setEnvelope = (familyId, envelope) => {
-    cy.freshAdminFormLogin({ enabled: true });
+    cy.adminRequestLogin();
     cy.request("/finance/envelopes").then(({ body: page }) => {
         const token = page.match(/name="csrf_token" value="([^"]+)"/)[1];
         cy.request({ method: "POST", url: "/finance/envelopes", form: true, body: { csrf_token: token, action: "save", [`envelopes[${familyId}]`]: String(envelope) } });
@@ -25,7 +25,7 @@ const setEnvelope = (familyId, envelope) => {
 
 const letterFirstPages = () =>
     cy
-        .request({ url: "/finance/reports/giving-statements/download?DateStart=2000-01-01&DateEnd=2030-12-31&datetype=Payment", encoding: "binary" })
+        .request({ url: "/finance/reports/giving-statements/download?DateStart=2000-01-01&DateEnd=2025-12-31&datetype=Payment", encoding: "binary" })
         .then((response) => pdfPages(response.body))
         .then((pages) => pages.filter((items) => items.some(({ text }) => text === "Giving Statement")));
 

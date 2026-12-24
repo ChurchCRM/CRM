@@ -143,6 +143,82 @@ describe("Add Family wizard", () => {
             }).its("status").should("eq", 403);
         });
 
+        context("reviewing dates in the church's format and language", () => {
+            let originalFormat;
+            let originalLanguage;
+
+            beforeEach(() => {
+                cy.getSystemConfig("sDatePickerFormat").then((value) => { originalFormat = value; });
+                cy.getSystemConfig("sLanguage").then((value) => { originalLanguage = value; });
+                cy.setSystemConfig("sLanguage", "de_DE");
+                cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+                cy.freshAdminFormLogin({ enabled: true });
+            });
+
+            afterEach(() => {
+                cy.restoreSystemConfig("sDatePickerFormat", originalFormat);
+                cy.restoreSystemConfig("sLanguage", originalLanguage);
+            });
+
+            [
+                { format: "d/m/Y", wedding: "07/03/2020", custom: "01/12/2021" },
+                { format: "l, d F Y", wedding: "Samstag, 07 März 2020", custom: "Mittwoch, 01 Dezember 2021" },
+                { format: "D, j M y", wedding: "Sa, 7 Mär 20", custom: "Mi, 1 Dez 21" },
+            ].forEach(({ format, wedding, custom }) => {
+                it(`reviews ${format} and saves the original calendar dates`, () => {
+                    const suffix = Cypress._.random(0, 1e6);
+                    const fieldName = `WizardDate${suffix}`;
+                    let fieldId;
+
+                    cy.visit("/admin/people/family-custom-fields");
+                    cy.get("select#newFieldType").select("2");
+                    cy.get("input#newFieldName").type(fieldName);
+                    cy.get('button[name="addField"]').click();
+                    cy.get(`input[value="${fieldName}"]`).closest("tr").find(".js-delete-field")
+                        .invoke("attr", "data-field-id").then((id) => {
+                            fieldId = id;
+                            createdCustomFieldIds.push(id);
+                        });
+
+                    cy.setSystemConfig("sDatePickerFormat", format);
+                    cy.freshAdminFormLogin({ enabled: true });
+                    cy.intercept("POST", "**/api/families").as("createDateFamily");
+                    cy.visit("/people/family/wizard");
+                    cy.get("#wizard-family-name").type(`WizardDates${suffix}`);
+                    cy.get("#wizard-family-weddingDate").type("2020-03-07");
+                    cy.get("#wizard-next").click();
+                    cy.get("#wizard-next").click();
+                    cy.get(".wizard-member").eq(0).find("[data-member-field=firstName]").type("Alex");
+                    cy.get("#wizard-next").click();
+                    cy.get("body").then(($body) => {
+                        if ($body.find('[data-step="groups"]:not(.d-none)').length > 0) {
+                            cy.get("#wizard-next").click();
+                        }
+                    });
+                    cy.get('[data-step="extras"]').should("be.visible");
+                    cy.then(() => cy.get(`#${fieldId}`).type("2021-12-01"));
+                    cy.get("#wizard-next").click();
+                    cy.get("#wizard-review dt").contains("Wedding Date").next("dd").should("have.text", wedding);
+                    cy.get("#wizard-review dt").contains("Custom Fields").next("dd").should("contain.text", `${fieldName}: ${custom}`);
+
+                    cy.get("#wizard-create").click();
+                    cy.wait("@createDateFamily").then(({ request, response }) => {
+                        expect(request.body.family.weddingDate).to.eq("2020-03-07");
+                        expect(request.body.customFields[fieldId]).to.eq("2021-12-01");
+                        expect(response.statusCode).to.eq(201);
+                        const familyId = response.body.family.id;
+                        createdFamilyIds.push(familyId);
+                        cy.location("pathname").should("match", new RegExp(`/people/family/${familyId}$`));
+                        cy.setSystemConfig("sDatePickerFormat", "Y-m-d");
+                        cy.freshAdminFormLogin({ enabled: true });
+                        cy.visit(`/people/family/${familyId}/edit`);
+                        cy.get("#WeddingDate").should("have.value", "2020-03-07");
+                        cy.get(`#${fieldId}`).should("have.value", "2021-12-01");
+                    });
+                });
+            });
+        });
+
         it("shows custom-field option labels on review and stores normalized comma-decimal money amounts", () => {
             const suffix = Cypress._.random(0, 1e6);
             const yesNoName = `WizardYesNo${suffix}`;
@@ -185,7 +261,7 @@ describe("Add Family wizard", () => {
             cy.setSystemConfig("sDecimalSeparator", ",");
 
             cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "de_DE" }, 200);
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
 
             cy.intercept("POST", "**/api/families").as("createCustomFamily");
             cy.visit("/people/family/wizard");
@@ -343,6 +419,61 @@ describe("Add Family wizard", () => {
                 cy.restoreSystemConfig("sThousandsSeparator", thousandsSeparator);
                 cy.restoreSystemConfig("sDecimalSeparator", decimalSeparator);
             });
+        });
+    });
+
+    context("in a locale that groups digits as 12,34,567", () => {
+        beforeEach(() => {
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "hi_IN" }, 200);
+            cy.setupAdminSession({ forceLogin: true });
+        });
+
+        afterEach(() => {
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+        });
+
+        it("accepts and stores an amount with that grouping", () => {
+            const suffix = Cypress._.random(0, 1e6);
+            const moneyName = `WizardMoneyHi${suffix}`;
+
+            cy.visit("/admin/people/family-custom-fields");
+            cy.get("select#newFieldType").select("10");
+            cy.get("input#newFieldName").type(moneyName);
+            cy.get('button[name="addField"]').click();
+            cy.get(`input[value="${moneyName}"]`)
+                .closest("tr")
+                .find(".js-delete-field")
+                .invoke("attr", "data-field-id")
+                .then((fieldId) => {
+                    createdCustomFieldIds.push(fieldId);
+                    const money = `#${fieldId}`;
+
+                    cy.intercept("POST", "**/api/families").as("createHindiFamily");
+                    cy.visit("/people/family/wizard");
+                    cy.get("#wizard-family-name").type(`WizardHindi${suffix}`);
+                    cy.get("#wizard-next").click();
+                    // Address step
+                    cy.get("#wizard-next").click();
+                    cy.get(".wizard-member").eq(0).find("[data-member-field=firstName]").type("Asha");
+                    cy.get("#wizard-next").click();
+                    // Optional Groups step if groups exist
+                    cy.get("body").then(($body) => {
+                        if ($body.find('[data-step="groups"]:not(.d-none)').length > 0) {
+                            cy.get("#wizard-next").click();
+                        }
+                    });
+
+                    cy.get(money).type("12,34,56").should("have.class", "is-invalid");
+                    cy.get(money).clear().type("12,34,567.89").should("not.have.class", "is-invalid");
+                    cy.get("#wizard-next").click();
+                    cy.get('[data-step="review"]').should("be.visible");
+                    cy.get("#wizard-create").click();
+                    cy.wait("@createHindiFamily").then(({ response }) => {
+                        expect(response.statusCode).to.eq(201);
+                        createdFamilyIds.push(response.body.family.id);
+                    });
+                    cy.contains("1234567.89").should("exist");
+                });
         });
     });
 

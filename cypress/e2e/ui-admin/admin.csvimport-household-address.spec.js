@@ -28,7 +28,7 @@ describe("CSV import puts a shared household address on the family only", () => 
         });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
     });
 
     after(() => {

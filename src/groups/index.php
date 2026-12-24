@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Slim\MvcAppFactory;
 use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
 
@@ -22,4 +23,5 @@ require __DIR__ . '/routes/member-properties.php';
 require __DIR__ . '/routes/member-role.php';
 require __DIR__ . '/routes/cart.php';
 
+RouteCache::configure($app);
 $app->run();

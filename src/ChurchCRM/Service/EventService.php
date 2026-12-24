@@ -11,11 +11,13 @@ use ChurchCRM\model\ChurchCRM\EventAudience;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventType;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\KioskAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\LocationQuery;
 use ChurchCRM\model\ChurchCRM\Map\EventTableMap;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
+use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\Collection;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -104,7 +106,7 @@ class EventService
      *   rangeStart: string,
      *   rangeEnd: string,
      *   linkedGroupId?: int,
-     *   place?: array{LocationId?: int, Room?: ?string, URL?: ?string},
+     *   place?: array{LocationId?: ?int, Room?: ?string, URL?: ?string},
      *   ministryId?: int|null,
      *   pinnedCalendars?: int[],
      *   inactive?: int,
@@ -172,6 +174,9 @@ class EventService
         $ministryId = (int) ($data['ministryId'] ?? 0);
         $skipExisting = (bool) ($data['skipExisting'] ?? false);
         $typeId = (int) $type->getId();
+        if ($linkedGroupId > 0 && !GroupQuery::create()->filterById($linkedGroupId)->exists()) {
+            throw new InvalidArgumentException(gettext('Group not found'));
+        }
 
         $calendarIds = [];
         if (!empty($data['pinnedCalendars'])) {
@@ -180,6 +185,9 @@ class EventService
                 ->select('Id')
                 ->find()
                 ->toArray();
+            if (count($calendarIds) !== count(array_unique($data['pinnedCalendars']))) {
+                throw new InvalidArgumentException(gettext('invalid calendar pinning'));
+            }
         }
 
         $occurrenceDates = $this->generateOccurrenceDates(
@@ -351,7 +359,7 @@ class EventService
      * Checked place, room and link from request input. Keys the input leaves out stay out.
      * A place must be active unless the event already uses it.
      *
-     * @return array{LocationId?: int, Room?: ?string, URL?: ?string}
+     * @return array{LocationId?: ?int, Room?: ?string, URL?: ?string}
      *
      * @throws InvalidArgumentException
      */
@@ -369,7 +377,7 @@ class EventService
                     throw new InvalidArgumentException(gettext('Choose a place from the list.'));
                 }
             }
-            $fields['LocationId'] = $locationId;
+            $fields['LocationId'] = $locationId ?: null;
         }
         if (array_key_exists('Room', $input)) {
             $room = trim((string) ($input['Room'] ?? ''));
@@ -389,7 +397,7 @@ class EventService
         return $fields;
     }
 
-    /** @param array{LocationId?: int, Room?: ?string, URL?: ?string} $fields from placeFields() */
+    /** @param array{LocationId?: ?int, Room?: ?string, URL?: ?string} $fields from placeFields() */
     public function applyPlace(Event $event, array $fields): void
     {
         foreach ($fields as $field => $value) {
@@ -401,7 +409,7 @@ class EventService
      * Why core refuses to delete this event, or null: people are still checked in to it
      * while it is open, or a kiosk is assigned to it.
      */
-    public function deleteRefusal(Event $event): ?string
+    public function deleteRefusal(Event $event, ?ConnectionInterface $con = null): ?string
     {
         $eventId = (int) $event->getId();
 
@@ -410,13 +418,13 @@ class EventService
                 ->filterByEventId($eventId)
                 ->filterByCheckinDate(null, Criteria::NOT_EQUAL)
                 ->filterByCheckoutDate(null, Criteria::EQUAL)
-                ->count();
+                ->count($con);
             if ($checkedInCount > 0) {
                 return sprintf(gettext('Cannot delete event: %d people are currently checked in.'), $checkedInCount);
             }
         }
 
-        if (KioskAssignmentQuery::create()->filterByEventId($eventId)->exists()) {
+        if (KioskAssignmentQuery::create()->filterByEventId($eventId)->exists($con)) {
             return gettext('Cannot delete event: event is currently assigned to a kiosk.');
         }
 
@@ -426,16 +434,171 @@ class EventService
     /**
      * Delete an event the way `DELETE /api/events/{id}` does. Authorization is the caller's.
      *
+     * The event row is locked for the check and the delete. Check-in and kiosk
+     * assignment take that same lock, so a write they have already accepted is
+     * still there when the refusal runs.
+     *
      * @throws EventDeleteRefusedException carrying `deleteRefusal()`'s reason
      */
     public function deleteEvent(Event $event, ?ConnectionInterface $con = null): void
     {
-        $refusal = $this->deleteRefusal($event);
-        if ($refusal !== null) {
-            throw new EventDeleteRefusedException($refusal);
+        $ownTransaction = $con === null;
+        if ($ownTransaction) {
+            $con = Propel::getWriteConnection(EventTableMap::DATABASE_NAME);
+            $con->beginTransaction();
         }
 
-        $event->delete($con);
+        try {
+            $locked = EventQuery::create()
+                ->filterById((int) $event->getId())
+                ->lockForUpdate()
+                ->findOne($con);
+            if ($locked === null) {
+                if ($ownTransaction) {
+                    $con->commit();
+                }
+
+                return;
+            }
+
+            $refusal = $this->deleteRefusal($locked, $con);
+            if ($refusal !== null) {
+                if ($ownTransaction) {
+                    $con->rollBack();
+                }
+
+                throw new EventDeleteRefusedException($refusal);
+            }
+
+            $locked->delete($con);
+            if ($ownTransaction) {
+                $con->commit();
+            }
+        } catch (EventDeleteRefusedException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            if ($ownTransaction) {
+                $con->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * What deleting these events would do: per event its title, start, attendance records
+     * that go with it, and the refusal (if any). Unknown ids are skipped.
+     *
+     * @param int[] $ids
+     *
+     * @return array{events: list<array{id: int, title: string, start: ?string, attendance: int, refusal: ?string}>, attendanceTotal: int, refusedCount: int}
+     */
+    public function deleteImpact(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        $events = [];
+        $attendanceTotal = 0;
+        $refusedCount = 0;
+
+        if ($ids !== []) {
+            foreach (EventQuery::create()->filterById($ids, Criteria::IN)->orderByStart()->find() as $event) {
+                $attendance = EventAttendQuery::create()->filterByEventId((int) $event->getId())->count();
+                $refusal = $this->deleteRefusal($event);
+                $attendanceTotal += $attendance;
+                $refusedCount += $refusal === null ? 0 : 1;
+                $events[] = [
+                    'id'         => (int) $event->getId(),
+                    'title'      => (string) $event->getTitle(),
+                    'start'      => $event->getStart('Y-m-d H:i:s'),
+                    'attendance' => $attendance,
+                    'refusal'    => $refusal,
+                ];
+            }
+        }
+
+        return ['events' => $events, 'attendanceTotal' => $attendanceTotal, 'refusedCount' => $refusedCount];
+    }
+
+    /**
+     * Delete a selection of events all-or-nothing: if any event is refused, none is deleted.
+     * Writes one audit line naming the actor and every event removed. Authorization is the caller's.
+     *
+     * @param int[] $ids
+     *
+     * @throws EventDeleteRefusedException listing the refused events
+     *
+     * @return int number of events deleted
+     */
+    public function deleteEvents(array $ids, string $actorName): int
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        sort($ids);
+        if ($ids === []) {
+            return 0;
+        }
+
+        $auditEvents = [];
+        $attendanceTotal = 0;
+        $con = Propel::getWriteConnection(EventTableMap::DATABASE_NAME);
+        $con->beginTransaction();
+
+        try {
+            // Id order matches check-in and kiosk assignment, so the locks cannot deadlock.
+            $events = EventQuery::create()
+                ->filterById($ids, Criteria::IN)
+                ->orderById()
+                ->lockForUpdate()
+                ->find($con);
+
+            $reasons = [];
+            foreach ($events as $event) {
+                $refusal = $this->deleteRefusal($event, $con);
+                $attendanceTotal += EventAttendQuery::create()
+                    ->filterByEventId((int) $event->getId())
+                    ->count($con);
+                if ($refusal !== null) {
+                    $reasons[] = $event->getTitle() . ': ' . $refusal;
+                }
+                $auditEvents[] = [
+                    'id'    => (int) $event->getId(),
+                    'title' => (string) $event->getTitle(),
+                    'start' => $event->getStart('Y-m-d H:i:s'),
+                ];
+            }
+
+            if ($reasons !== []) {
+                $con->rollBack();
+
+                throw new EventDeleteRefusedException(implode(' ', $reasons));
+            }
+
+            foreach ($events as $event) {
+                $event->delete($con);
+            }
+            $con->commit();
+        } catch (EventDeleteRefusedException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            $con->rollBack();
+
+            throw $e;
+        }
+
+        if ($auditEvents === []) {
+            return 0;
+        }
+
+        LoggerUtils::getAppLogger()?->info('Events bulk deleted', [
+            'actor'      => $actorName,
+            'count'      => count($auditEvents),
+            'attendance' => $attendanceTotal,
+            'events'     => array_map(
+                static fn (array $row): string => $row['id'] . ' ' . $row['title'] . ' (' . ($row['start'] ?? 'no date') . ')',
+                $auditEvents
+            ),
+        ]);
+
+        return count($auditEvents);
     }
 
     private function linkGroup(int $eventId, int $groupId, ConnectionInterface $con): void

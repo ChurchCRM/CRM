@@ -28,7 +28,7 @@ describe("First-use milestones on a test install", () => {
     it("signs in, imports people and finishes setup without recording a milestone", () => {
         expectNoMilestoneRecord();
 
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         expectNoMilestoneRecord();
 
         cy.visit("/admin/import/people");

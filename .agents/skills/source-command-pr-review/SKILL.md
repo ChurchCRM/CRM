@@ -13,9 +13,9 @@ Use this skill when the user asks to run the migrated source command `pr-review`
 
 Review a ChurchCRM pull request using the maintainer gates.
 
-**Arguments:** a PR number or URL. If omitted, use the PR already in context.
+**Arguments:** a PR number or URL. With no argument, stop and ask for one. Do not guess a PR from the branch or the conversation.
 
-Read in order:
+Run `node scripts/dev/pr-review-prepass.js <PR>` first (Token discipline, rule 4, in `pr-review.md`). Then read in order:
 
 1. `.agents/skills/churchcrm/maintainer-review-gates.md`
 2. `.agents/skills/churchcrm/pr-review.md`
@@ -24,12 +24,13 @@ Read in order:
 ## Rules
 
 - Draft in chat first. Do not post until a maintainer says to post.
-- Every draft includes the church-user impact line from `pr-review.md` Phase 6.
 - Do not approve. Do not merge.
 - Hard blocks → Request changes. Everything else → Comment.
+- Every draft includes the church-user impact line from `pr-review.md` Phase 6.
 - UI changes: require a tablet/mobile manual pass. Ask for screenshots if they exist. Do not block only because shots are missing.
+- UI changes: check `playwright/` for anything the diff removes or renames (ids, routes, settings, labels). Request changes if a spec or video would break; a missing new capture is only a follow-up.
 - Dates, times, numbers, currency, timezone: follow `timezone-handling.md`. API/storage is ISO or naive `sTimeZone` wall-clock. Display settings are not parse formats. Wrong contract is Request changes.
 - Posted reviews include a checkbox list of what is still open.
-- Token discipline: follow the Token discipline section in `pr-review.md` — cheapest-model exploration subagents, mid-model review pass, delta re-reviews keyed to the recorded head SHA, one fresh session per PR, and never poll CI with an agent loop.
 - Do not ask for `locale:build`.
 - Be thankful. Do not nitpick.
+- Token discipline: follow the Token discipline section in `pr-review.md`.

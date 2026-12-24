@@ -1,0 +1,106 @@
+name: 'CI: Cypress groups'
+
+# The Cypress phase of build-test-package.yml, called as its one cypress job so
+# one concurrency group covers every group of a run. Each shard's steps live in
+# .github/actions/cypress-shard; this file calls no reusable workflow.
+#
+# Smoke runs before this workflow, outside its concurrency lane (build-test-package.yml).
+# Jobs that can be skipped keep matrix values out of their names: a job skipped before its matrix expands shows the raw expression.
+
+on:
+  workflow_call:
+    inputs:
+      suites:
+        description: JSON matrix cells from scripts/ci/test-tiers.js
+        required: true
+        type: string
+      max-parallel:
+        required: true
+        type: number
+      setup:
+        description: run the setup wizard group (false on a pull request the diff cannot reach it from)
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  suite:
+    name: ${{ matrix.name }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ inputs.max-parallel }}
+      matrix:
+        include: ${{ fromJSON(inputs.suites) }}
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+    - uses: ./.github/actions/cypress-shard
+      with:
+        php-version: ${{ matrix.php }}
+        deployment: ${{ matrix.deployment }}
+        test-name: ${{ matrix.test }}
+        config-file: ${{ matrix.config }}
+        spec: ${{ matrix.spec }}
+        shard-total: ${{ matrix.total }}
+        shard-index: ${{ matrix.index }}
+
+  test-new-system:
+    name: Setup wizard (new system, PHP 8.4)
+    if: ${{ inputs.setup }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+
+    - uses: ./.github/actions/checkout-node-npm
+      with:
+        cache-cypress: 'true'
+
+    - name: Download build artifact
+      uses: ./.github/actions/download-artifact
+      with:
+        name: build-${{ github.run_id }}
+        path: .
+
+    - name: Load Docker image
+      run: |
+        docker load < temp/docker-image-8.4.tar.gz
+        docker tag churchcrm/crm:php8.4-test churchcrm/crm:php8-debian
+
+    - name: Generate file signatures
+      run: node scripts/build/generate-signatures-node.js
+
+    - name: Prepare fresh install (docker-config.js --remove)
+      run: node scripts/ci/docker-config.js --remove
+
+    - name: Start Docker (new system)
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system
+
+    - name: Wait for server (new system)
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: 'http://127.0.0.1:8081/'
+        docker-compose-profile: 'ci-new-system'
+
+    - name: Run Cypress tests (setup wizard, PHP 8.4)
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/new-system.config.ts
+        spec: cypress/e2e/new-system/**/*.spec.js
+        test-name: setup
+        php-version: '8.4'
+        deployment: new-system
+        shard-total: 1
+        shard-index: '0'
+        docker-compose-profile: ci-new-system
+
+    - name: Stop Docker
+      if: always()
+      run: npm run docker:ci:new-system:down

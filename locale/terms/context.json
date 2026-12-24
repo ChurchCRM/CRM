@@ -1,153 +1,55 @@
 {
-  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": [
-    "src/people/views/report.php:113"
+  "Accept Selected": [
+    "src/people/views/address-suggestions.php:17",
+    "webpack/people/address-suggestions.js:79"
   ],
-  "%s; hides %s": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:742"
+  "Address Suggestions": [
+    "src/people/routes/address-suggestions.php:17",
+    "src/people/routes/address-suggestions.php:21",
+    "src/people/routes/map.php:106"
   ],
-  "address": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:731",
-    "src/ChurchCRM/Service/GivingStatementService.php:672",
-    "src/ChurchCRM/Service/GivingStatementService.php:761"
+  "Address suggestions to review: {{total}}": [
+    "webpack/people/map-view.js:73"
   ],
-  "birthday": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:737",
-    "src/ChurchCRM/model/ChurchCRM/Note.php:173"
+  "Address updated from a geocoding suggestion": [
+    "src/ChurchCRM/Service/AddressSuggestionService.php:226"
   ],
-  "cell phone": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:733",
-    "src/ChurchCRM/model/ChurchCRM/Note.php:169"
+  "All donors": [
+    "src/finance/views/reports/giving-statements.php:320"
   ],
-  "Directory (via the Member Portal): Listed": [
-    "src/ChurchCRM/model/ChurchCRM/Note.php:133"
+  "Filter by Donor": [
+    "src/finance/views/reports/giving-statements.php:318"
   ],
-  "Directory (via the Member Portal): Listed; hides %s": [
-    "src/ChurchCRM/model/ChurchCRM/Note.php:135"
+  "Geocoding matched a different address. Nothing changes until you accept it.": [
+    "src/people/routes/address-suggestions.php:18"
   ],
-  "Directory (via the Member Portal): Not listed": [
-    "src/ChurchCRM/model/ChurchCRM/Note.php:134"
+  "Includes all gifts credited to this donor across all families, matching their individual portal statement.": [
+    "src/finance/views/reports/giving-statements.php:325"
   ],
-  "Directory (via the Member Portal): Not listed; hides %s": [
-    "src/ChurchCRM/model/ChurchCRM/Note.php:136"
+  "Matched by %s": [
+    "src/people/views/address-suggestions.php:35",
+    "src/people/views/partials/address-suggestion-banner.php:17"
   ],
-  "Directory Listing": [
-    "src/people/views/partials/person-directory-dialog.php:37",
-    "src/people/views/person-view.php:224"
+  "No address suggestions to review.": [
+    "src/people/views/address-suggestions.php:49"
   ],
-  "Directory: Listed": [
-    "src/ChurchCRM/model/ChurchCRM/Note.php:129"
+  "Suggest address corrections from geocoding": [
+    "src/admin/routes/people.php:67"
   ],
-  "Directory: Listed; hides %s": [
-    "src/ChurchCRM/model/ChurchCRM/Note.php:131"
+  "Suggested address correction": [
+    "src/people/views/partials/address-suggestion-banner.php:16"
   ],
-  "Directory: Not listed": [
-    "src/ChurchCRM/model/ChurchCRM/Note.php:130"
+  "The address suggestion could not be saved": [
+    "src/api/routes/people/address-suggestions.php:95",
+    "webpack/people/address-suggestions.js:16"
   ],
-  "Directory: Not listed; hides %s": [
-    "src/ChurchCRM/model/ChurchCRM/Note.php:132"
+  "This address suggestion is no longer pending": [
+    "src/api/routes/people/address-suggestions.php:99"
   ],
-  "Either spouse disabling the Wedding date hides it.": [
-    "src/people/views/partials/person-directory-dialog.php:71"
+  "Update {{total}} addresses with the suggested values?": [
+    "webpack/people/address-suggestions.js:80"
   ],
-  "email": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:735",
-    "src/ChurchCRM/Service/DirectoryReportService.php:284",
-    "src/ChurchCRM/Service/DirectoryReportService.php:353"
-  ],
-  "family addresses": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:729",
-    "src/ChurchCRM/model/ChurchCRM/Note.php:165"
-  ],
-  "family home phone": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:730",
-    "src/ChurchCRM/model/ChurchCRM/Note.php:166"
-  ],
-  "Family's Addresses": [
-    "src/people/views/partials/person-directory-dialog.php:17"
-  ],
-  "Family's Home Phone": [
-    "src/people/views/partials/person-directory-dialog.php:18"
-  ],
-  "home phone": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:732",
-    "src/ChurchCRM/model/ChurchCRM/Note.php:168"
-  ],
-  "List in the church directory (printed and in the Member Portal)": [
-    "src/people/views/partials/person-directory-dialog.php:57"
-  ],
-  "Listed": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:727"
-  ],
-  "Not listed": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:727"
-  ],
-  "Now:": [
-    "src/people/views/partials/person-directory-dialog.php:42"
-  ],
-  "Only a head of household or spouse can hide the wedding date, and this person is not one in this family now. Reload the page and choose again.": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:623"
-  ],
-  "Only Below Threshold": [
-    "src/ChurchCRM/Service/PeopleReportService.php:103"
-  ],
-  "Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again.": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:620"
-  ],
-  "People who asked not to be listed are left out: %d": [
-    "src/people/views/reports/directory.php:20"
-  ],
-  "Send each show setting as true or false.": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:714"
-  ],
-  "Send familyId as a number.": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:703"
-  ],
-  "Send familyId, the family whose addresses, home phone or wedding date the form showed.": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:589"
-  ],
-  "Send listed as true or false.": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:700"
-  ],
-  "Send show as an object of directory details.": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:707"
-  ],
-  "Show in the directory": [
-    "src/people/views/partials/person-directory-dialog.php:60"
-  ],
-  "The change is noted on the person's timeline.": [
-    "src/people/views/partials/person-directory-dialog.php:74"
-  ],
-  "The directory setting has been saved.": [
-    "webpack/people/person-directory-listing.ts:127"
-  ],
-  "The directory setting was not saved.": [
-    "webpack/people/person-directory-listing.ts:105"
-  ],
-  "This person chose on %s not to be listed. List them again only if they asked you to.": [
-    "src/people/views/partials/person-directory-dialog.php:50"
-  ],
-  "This person has no contact details or dates to show or hide.": [
-    "src/people/views/partials/person-directory-dialog.php:68"
-  ],
-  "This person is no longer in the family the form showed. Reload the page and choose again.": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:617"
-  ],
-  "This person's family changed while the choice was being saved. Reload the page and choose again.": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:605"
-  ],
-  "wedding date": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:738",
-    "src/ChurchCRM/model/ChurchCRM/Note.php:174"
-  ],
-  "Wedding date": [
-    "src/people/views/partials/person-directory-dialog.php:26"
-  ],
-  "work email": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:736",
-    "src/ChurchCRM/model/ChurchCRM/Note.php:172"
-  ],
-  "work phone": [
-    "src/ChurchCRM/Service/DirectoryListingService.php:734",
-    "src/ChurchCRM/model/ChurchCRM/Note.php:170"
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": [
+    "src/ChurchCRM/dto/SystemConfig.php:177"
   ]
 }

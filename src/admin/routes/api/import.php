@@ -619,7 +619,7 @@ function csvRosterFieldCatalog(): array
     $group = gettext('Group Roster');
     return [
         ['key' => 'Group', 'label' => gettext('Group'), 'group' => $group],
-        ['key' => 'Person', 'label' => gettext('Person Match Value'), 'group' => $group],
+        ['key' => 'Person', 'label' => gettext('Name or ID in File'), 'group' => $group],
         ['key' => 'GroupRole', 'label' => gettext('Group Role'), 'group' => $group],
     ];
 }
@@ -1384,6 +1384,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         $imported = 0;
         $updated = 0;
+        $updatedPeopleIds = [];
         $skips = array_fill_keys(['noName', 'ambiguousPerson', 'usedExisting', 'existingPerson', 'unavailablePerson'], 0);
         $createdFamilyIds = [];
         $claimedFamilyIds = [];
@@ -1482,7 +1483,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $decisions = csvDuplicateDecisions($duplicates, $body['duplicateDecisions'] ?? []);
 
             $peopleBySourceFamily = [];
-            foreach ($contactReview as $line => $duplicate) {
+            foreach ($duplicates as $line => $duplicate) {
                 $familyId = $duplicate['csvFamilyId'];
                 if ($decisions[$line] !== null && csvHasFamilyId($familyId, $scan['externalIds'])) {
                     $peopleBySourceFamily['id:' . $familyId][] = $decisions[$line];
@@ -1924,7 +1925,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
                 if (!empty($data['FamilyRole'])) {
                     $roleKey = strtolower($data['FamilyRole']);
-                    if (!($person->getFamId() > 0)) {
+                    if ($person->getFamId() === null) {
                         $unused->add(csvCoreFieldLabels()['FamilyRole'], (string) $data['FamilyRole'], gettext('The person is not in a family'));
                     } elseif (isset($familyRoleMap[$roleKey])) {
                         $person->setFmrId($familyRoleMap[$roleKey]);
@@ -1971,6 +1972,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 writeProperties($con, $person->getId(), $personProps, $personPropPrompts, $batchId);
                 if (!$isNew) {
                     $updated++;
+                    if (count($updatedPeopleIds) < 100) {
+                        $updatedPeopleIds[] = $person->getId();
+                    }
                     continue;
                 }
 
@@ -1996,6 +2000,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 ] : []),
                 'skipped' => $skips + ($withGroups ? GroupImportService::skipReasons($groupSummary) : []),
                 'notes' => ['updated' => $updated, 'keptSeparate' => $keptSeparate],
+                'updatedPeople' => $updatedPeopleIds,
                 'unusedValues' => $unused->items,
                 'unusedValuesTotal' => $unused->total,
             ]);

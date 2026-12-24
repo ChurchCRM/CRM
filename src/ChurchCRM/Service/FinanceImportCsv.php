@@ -25,7 +25,7 @@ final class FinanceImportCsv
     public static function fields(string $type): array
     {
         return [
-            'family' => [gettext('Family match value'), gettext('Use the External Family ID, ChurchCRM envelope number, or exact family name.'), true, ['External Family ID', 'ExternalFamilyID', 'Envelope Number', 'Envelope', 'Family Name']],
+            'family' => [gettext('Family in File'), gettext('Use the External Family ID, ChurchCRM envelope number, or exact family name.'), true, ['External Family ID', 'ExternalFamilyID', 'Envelope Number', 'Envelope', 'Family Name']],
             'fund' => [gettext('Fund'), gettext('Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.'), false, ['Category', 'Campaign', 'Fund']],
             ...($type === 'both' ? [
                 'type' => [gettext('Record type'), gettext('Each row must say Payment or Pledge. Use a single CSV with a header row.'), true, ['Type', 'Record Type']],
@@ -33,7 +33,7 @@ final class FinanceImportCsv
             ...($type !== 'Pledge' ? [
                 'date' => [gettext('Payment Date'), gettext('Use the date the gift was received, including the year.'), true, ['Date', 'Payment Date']],
                 'amount' => [gettext('Payment Amount'), gettext('Use the full gift amount with up to two decimal places. A currency symbol is ignored.'), true, ['Amount', 'Payment Amount']],
-                'method' => [gettext('Payment Method'), gettext('Cash, check, credit card, and bank draft are recorded. Other values, such as Online, leave the method blank.'), false, ['Payment Method', 'Method']],
+                'method' => [gettext('Payment Method'), gettext('Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.'), false, ['Payment Method', 'Method']],
                 'check' => [gettext('Check Number'), gettext('Use the check number column if the export has one.'), false, ['Check #', 'Check Number']],
                 'deductible' => [gettext('Tax Deductible'), gettext('Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.'), false, ['Tax Deductible']],
             ] : []),
@@ -188,11 +188,16 @@ final class FinanceImportCsv
                 if ($end !== null && $end < $date) {
                     throw new InvalidArgumentException(gettext('The pledge end date must be on or after its start date.'));
                 }
-                $check =$isPledge || $value('check') === '' ? null : filter_var(ltrim($value('check'), '0') ?: '0', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+                $method = $isPledge ? null : self::method($value('method'), null);
+                $transferReference = $method === 'TRANSFER' ? $value('check') : null;
+                if (mb_strlen($transferReference ?? '') > 255) {
+                    throw new InvalidArgumentException(gettext('Transfer reference must be 255 characters or fewer.'));
+                }
+                $check = $isPledge || $method === 'TRANSFER' || $value('check') === '' ? null : filter_var(ltrim($value('check'), '0') ?: '0', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
                 if ($check === false) {
                     throw new InvalidArgumentException(gettext('Enter a valid check number.'));
                 }
-                $method = $isPledge ? null : self::method($value('method'), $check);
+                $method ??= $isPledge ? null : self::method($value('method'), $check);
                 $deductible = $isPledge || self::deductible($value('deductible'));
                 $frequency = $isPledge ? $value('frequency') : '';
                 $schedule = $isPledge ? match (strtolower($frequency)) {
@@ -211,6 +216,7 @@ final class FinanceImportCsv
                 $records[$number] = [
                     'type' => $type, 'date' => $date, 'end' => $end, 'cents' => $cents, 'check' => $check,
                     'method' => $method, 'deductible' => $deductible, 'schedule' => $schedule,
+                    'transferReference' => $transferReference,
                     'fund' => $fund, 'family' => $family, 'note' => InputUtils::sanitizeText($note),
                     'skip' => null,
                 ];
@@ -267,7 +273,8 @@ final class FinanceImportCsv
             'check', 'cheque' => 'CHECK',
             'cash' => 'CASH',
             'card', 'credit card', 'creditcard' => 'CREDITCARD',
-            'ach', 'bank draft', 'bankdraft', 'bank transfer', 'eft' => 'BANKDRAFT',
+            'ach', 'bank draft', 'bankdraft', 'eft' => 'BANKDRAFT',
+            'bank transfer', 'transfer', 'virement' => 'TRANSFER',
             default => $check > 0 ? 'CHECK' : null,
         };
     }

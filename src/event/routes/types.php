@@ -307,7 +307,7 @@ $app->post('/types/{id}', function (Request $request, Response $response, array 
                 break;
             }
             $eventType->setActive($active);
-            $eventType->setGroupId($groupId);
+            $eventType->setGroupId($groupId ?: null);
             $eventType->save();
             break;
     }

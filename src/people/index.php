@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Slim\MvcAppFactory;
 
 $app = MvcAppFactory::create('/people', [
@@ -26,5 +27,8 @@ require __DIR__ . '/routes/reports.php';
 require __DIR__ . '/routes/labels.php';
 require __DIR__ . '/routes/sign-in-email.php';
 require __DIR__ . '/routes/properties.php';
+require __DIR__ . '/routes/address-suggestions.php';
+require __DIR__ . '/routes/important-dates.php';
 
+RouteCache::configure($app);
 $app->run();

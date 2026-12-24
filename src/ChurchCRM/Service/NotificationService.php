@@ -7,17 +7,19 @@ use ChurchCRM\dto\Notification\UiNotification;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Remote\CentralServices;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
+use ChurchCRM\Utils\InstallCache;
 use ChurchCRM\Utils\LoggerUtils;
 
 /**
  * Generic notification registry.
  *
- * On login, AuthenticationManager refreshes the shared release cache and stores
- * $_SESSION['SystemNotifications'] (remote GitHub JSON fetch).
+ * Remote notifications are cached install-wide (InstallCache), like the
+ * release summary in ChurchCRMReleaseManager: one fetch serves every user
+ * until the payload's TTL expires. Sign-in never fetches them; the first
+ * read after the cache expires does.
  *
  * On every page load, Header.php calls loadSessionNotifications() which
  * hydrates the in-memory registry from both sources.
- * No external HTTP calls happen in the render path.
  */
 class NotificationService
 {
@@ -200,31 +202,71 @@ class NotificationService
         ));
     }
 
-    // ─── Source 2: Remote GitHub JSON (session set at login) ────────────
+    // ─── Source 2: Remote GitHub JSON (install-wide cache) ─────────────
+
+    private const REMOTE_CACHE = 'remote-notifications';
+    private const REMOTE_DEFAULT_TTL = 300;
 
     /**
-     * Fetch notifications from the remote GitHub-hosted JSON file.
-     * Called ONCE on login by AuthenticationManager — never in the render path.
-     * Results are stored in $_SESSION['SystemNotifications'].
+     * Where remote notifications are read from. When
+     * CHURCHCRM_CENTRAL_SERVICES_FIXTURES is set, a notifications.json in
+     * that directory stands in for the remote file (the same fixture
+     * pattern as CHURCHCRM_PLUGIN_FIXTURES for the plugin registry), so
+     * the test stack makes no outbound call. Production never sets it.
      */
-    public static function fetchRemoteNotifications(): void
+    public static function notificationsSource(): string
     {
-        try {
-            $url = CentralServices::NOTIFICATIONS_URL;
-            // Runs inside the sign-in request, so never let a slow remote host hold up the redirect.
-            $context = stream_context_create(['http' => ['timeout' => 5]]);
-            $contents = @file_get_contents($url, false, $context);
-            if ($contents === false) {
-                LoggerUtils::getAppLogger()->warning('Failed to fetch remote notifications', ['url' => $url]);
+        $dir = getenv('CHURCHCRM_CENTRAL_SERVICES_FIXTURES');
 
-                return;
+        return $dir !== false && is_file($dir . '/notifications.json') ? $dir . '/notifications.json' : CentralServices::NOTIFICATIONS_URL;
+    }
+
+    /**
+     * Fetch notifications from the remote GitHub-hosted JSON file into the
+     * install-wide cache. Called lazily on first read when the cache is
+     * missing or expired — never from sign-in and never per session, so
+     * two users signing in within the TTL cause one fetch. A failed fetch
+     * caches an empty payload for the default TTL so a down remote host
+     * is not retried on every page load. An invalid payload is cached the
+     * same way.
+     *
+     * @return array<mixed>|null the payload, even when the cache cannot be written
+     */
+    public static function fetchRemoteNotifications(): ?array
+    {
+        $source = self::notificationsSource();
+        $cached = InstallCache::get(self::REMOTE_CACHE, $source);
+        if ($cached !== null) {
+            return $cached;
+        }
+        $empty = ['TTL' => self::REMOTE_DEFAULT_TTL, 'messages' => []];
+
+        try {
+            $context = stream_context_create(['http' => ['timeout' => 5]]);
+            $contents = @file_get_contents($source, false, $context);
+            if ($contents === false) {
+                LoggerUtils::getAppLogger()->warning('Failed to fetch remote notifications', ['url' => $source]);
+                InstallCache::put(self::REMOTE_CACHE, $empty, self::REMOTE_DEFAULT_TTL, $source);
+
+                return $empty;
             }
-            $data = json_decode($contents, null, 512);
-            if (isset($data->TTL)) {
-                $_SESSION['SystemNotifications'] = $data;
+            $data = json_decode($contents, true);
+            if (!is_array($data) || !isset($data['TTL'])) {
+                InstallCache::put(self::REMOTE_CACHE, $empty, self::REMOTE_DEFAULT_TTL, $source);
+
+                return $empty;
             }
+            $ttl = is_numeric($data['TTL']) && (int) $data['TTL'] > 0 ? (int) $data['TTL'] : self::REMOTE_DEFAULT_TTL;
+            if (!isset($data['messages']) || !is_array($data['messages'])) {
+                $data['messages'] = [];
+            }
+            InstallCache::put(self::REMOTE_CACHE, $data, $ttl, $source);
+
+            return $data;
         } catch (\Exception $e) {
             LoggerUtils::getAppLogger()->warning('Error processing remote notifications', ['error' => $e->getMessage()]);
+
+            return null;
         }
     }
 
@@ -233,33 +275,54 @@ class NotificationService
      */
     private static function loadRemoteNotifications(): void
     {
-        if (!isset($_SESSION['SystemNotifications']->messages)) {
+        $cached = InstallCache::get(self::REMOTE_CACHE, self::notificationsSource());
+        if ($cached === null) {
+            // Legacy sessions populated before the install-wide cache still render.
+            if (isset($_SESSION['SystemNotifications']->messages)) {
+                $cached = ['messages' => array_map(
+                    static fn ($message): array => is_object($message) ? get_object_vars($message) : (array) $message,
+                    (array) $_SESSION['SystemNotifications']->messages
+                )];
+            } else {
+                $cached = self::fetchRemoteNotifications();
+            }
+        }
+        if ($cached === null || !isset($cached['messages']) || !is_array($cached['messages'])) {
             return;
         }
 
         $currentUser = AuthenticationManager::getCurrentUser();
         $installedVersion = $_SESSION['sSoftwareInstalledVersion'] ?? '';
 
-        foreach ($_SESSION['SystemNotifications']->messages as $message) {
-            $pattern = $message->targetVersionPattern ?? $message->targetVersion ?? '';
-            if ($pattern !== '' && !self::matchesVersionPattern($pattern, $installedVersion)) {
+        foreach ($cached['messages'] as $message) {
+            if (is_object($message)) {
+                $message = get_object_vars($message);
+            }
+            if (!is_array($message)) {
                 continue;
             }
-            if (!empty($message->adminOnly) && !$currentUser->isAdmin()) {
+            $pattern = $message['targetVersionPattern'] ?? $message['targetVersion'] ?? '';
+            if (!is_string($pattern)) {
+                $pattern = '';
+            }
+            if ($pattern !== '' && !self::matchesVersionPattern($pattern, is_string($installedVersion) ? $installedVersion : '')) {
+                continue;
+            }
+            if (!empty($message['adminOnly']) && !$currentUser->isAdmin()) {
                 continue;
             }
 
-            $id = $message->id ?? '';
+            $id = isset($message['id']) && is_string($message['id']) ? $message['id'] : '';
             $dismissKey = self::dismissalSettingKey($id);
 
             self::add(new UiNotification(
                 $id,
                 $dismissKey,
-                $message->title ?? '',
-                $message->message ?? '',
-                $message->link ?? '',
-                $message->type ?? 'info',
-                self::iconForRemote($message->icon ?? ''),
+                isset($message['title']) && is_string($message['title']) ? $message['title'] : '',
+                isset($message['message']) && is_string($message['message']) ? $message['message'] : '',
+                isset($message['link']) && is_string($message['link']) ? $message['link'] : '',
+                isset($message['type']) && is_string($message['type']) ? $message['type'] : 'info',
+                self::iconForRemote(isset($message['icon']) && is_string($message['icon']) ? $message['icon'] : ''),
             ));
         }
     }

@@ -641,7 +641,7 @@ class PeopleReportService
     {
         $query = PersonQuery::create()
             ->filterByFmrId([self::FAMILY_ROLE_HEAD, self::FAMILY_ROLE_SPOUSE])
-            ->useFamilyQuery()
+            ->useFamilyQuery(null, Criteria::INNER_JOIN)
                 ->filterByWeddingDate(null, Criteria::ISNOTNULL)
                 ->where('MONTH(' . FamilyTableMap::COL_FAM_WEDDINGDATE . ') = ?', $month, \PDO::PARAM_INT)
             ->endUse()

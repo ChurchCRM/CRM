@@ -43,7 +43,7 @@ describe("Treasurer records who in a family gave", () => {
     });
 
     it("credits a cash gift to one member picked by name, who then sees it on the family's history and their own card", () => {
-        cy.visit("/finance/pledge/new?type=Payment");
+        cy.visit("/finance/payment/new");
         cy.get("#anonymousGiverNote").should("be.visible");
         pickGiver("Rhonda", "Rhonda Diaz");
         cy.get("#anonymousGiverNote").should("not.be.visible");
@@ -62,23 +62,22 @@ describe("Treasurer records who in a family gave", () => {
     });
 
     it("credits a gift to the whole household when the family is picked", () => {
-        cy.visit("/finance/pledge/new?type=Payment&familyId=9");
+        cy.visit("/finance/payment/new?familyId=9");
         cy.get("#FamilyName").should("have.value", "family:9");
-        cy.get("#CreditTo").should("not.exist");
         enterCashPayment(17).then((key) => groupOf(key).should("include", { personId: null, familyId: 9 }));
     });
 
     it("records a gift with no giver as anonymous", () => {
-        cy.visit("/finance/pledge/new?type=Payment");
+        cy.visit("/finance/payment/new");
         cy.get("#anonymousGiverNote").should("be.visible");
         enterCashPayment(18).then((key) => groupOf(key).should("include", { personId: null, familyId: 0 }));
     });
 
     it("keeps a gift with the person it is credited to while Show Given by is off, and says so", () => {
-        cy.visit("/finance/pledge/new?type=Payment&personId=44");
+        cy.visit("/finance/payment/new?personId=44");
         enterCashPayment(24).then((key) => {
             cy.setSystemConfig("bFinanceShowGivenBy", "0");
-            cy.visit(`/finance/pledge/${encodeURIComponent(key)}/edit`);
+            cy.visit(`/finance/payment/${encodeURIComponent(key)}/edit`);
             cy.get("#FamilyName").should("be.disabled");
             cy.get("#FamilyName-ts-control").closest(".ts-wrapper").should("contain", "Rhonda Diaz");
             cy.get("#lockedGiverNote").should("be.visible");
@@ -182,7 +181,7 @@ describe("Treasurer records who in a family gave", () => {
                 const personId = Number(pathname.split("/").pop());
                 createdPeople.push(personId);
 
-                cy.visit(`/finance/pledge/new?type=Payment&personId=${personId}`);
+                cy.visit(`/finance/payment/new?personId=${personId}`);
                 cy.get("#FamilyName").should("have.value", `person:${personId}`);
                 cy.get("#anonymousGiverNote").should("not.be.visible");
                 enterCashPayment(21).then((key) => groupOf(key).should("include", { personId, familyId: 0 }));
@@ -229,7 +228,7 @@ describe("Treasurer records who in a family gave", () => {
                 const personId = Number(pathname.split("/").pop());
                 createdPeople.push(personId);
 
-                cy.visit(`/finance/pledge/new?type=Payment&personId=${personId}`);
+                cy.visit(`/finance/payment/new?personId=${personId}`);
                 enterCashPayment(23).then((key) => {
                     cy.visit(`/people/person/${personId}/edit`);
                     cy.get("#familyId").select("1", { force: true });

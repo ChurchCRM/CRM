@@ -22,6 +22,23 @@ describe("API Public - Standalone error pages", () => {
         });
     });
 
+    [
+        { preference: "fr-FR", lang: "fr-FR", dir: "ltr", title: "Page introuvable", guidance: "La page demandée est introuvable." },
+        { preference: "ar-EG", lang: "ar-EG", dir: "rtl", title: "الصفحة غير موجودة", guidance: "تعذر العثور على الصفحة المطلوبة." },
+        { preference: "zz-ZZ", lang: "en", dir: "ltr", title: "Page Not Found", guidance: "The page you requested could not be found." },
+    ].forEach(({ preference, lang, dir, title, guidance }) => {
+        it(`renders direct 404 guidance for ${preference}`, () => {
+            cy.visit("/errors/not-found.php?path=old-page.php", {
+                failOnStatusCode: false,
+                headers: { "Accept-Language": preference },
+            });
+            cy.get("html").should("have.attr", "lang", lang);
+            cy.get("html").should("have.attr", "dir", dir);
+            cy.contains("h1", title).should("be.visible");
+            cy.contains(guidance).should("be.visible");
+        });
+    });
+
     it("config error page ignores a message supplied in the URL", () => {
         const crafted = "Call 555-0100 to restore your account";
         cy.request({ url: `/errors/config-error.php?error=${encodeURIComponent(crafted)}`, failOnStatusCode: false }).then((response) => {

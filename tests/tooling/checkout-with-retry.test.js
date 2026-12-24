@@ -8,8 +8,7 @@ const action = fs.readFileSync(path.join(repoRoot, '.github/actions/checkout-wit
 
 const expectedCallSites = [
     { file: '.github/workflows/build-test-package.yml', expectedCount: 6 },
-    { file: '.github/workflows/quick-cypress.yml', expectedCount: 1 },
-    { file: '.github/workflows/test-root-suite.yml', expectedCount: 1 },
+    { file: '.github/workflows/test-cypress.yml', expectedCount: 2 },
 ];
 
 test('all eight workflow call sites reference the same-repository action with $/', () => {

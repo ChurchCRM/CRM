@@ -10,11 +10,11 @@
  * browser holds. The browser's cart is always empty when cy.visit() is called.
  *
  * Fix: addToCart and cart state checks use cy.request() (no X-API-Key) so the
- * browser's session is used consistently. No second cy.freshAdminFormLogin() is needed
+ * browser's session is used consistently. No second cy.adminRequestLogin() is needed
  * after addToCart because the session auth state is not corrupted.
  *
  * Seed data used:
- *   Free persons (per_fam_ID = 0):
+ *   Free persons (per_fam_ID IS NULL):
  *     - 27  Isaac Murry
  *     - 36  Kathryn Robertson (used for non-destructive tests first)
  *     - 37  Wayne Robertson
@@ -32,7 +32,7 @@
  * in the database and persons 27/36/37 kept their new per_fam_ID, so the spec
  * only passed once per seeded database and every run added a family (#9769).
  * after() now deletes the created families *without* deleteMembers — which
- * unlinks their members back to per_fam_ID = 0 — and puts person 37 back to
+ * unlinks their members back to per_fam_ID IS NULL — and puts person 37 back to
  * "Unassigned" through the person editor, since no API moves a person between
  * families.
  */
@@ -79,9 +79,9 @@ describe("Cart to Family — UI", () => {
         });
 
     beforeEach(() => {
-        // cy.freshAdminFormLogin() creates a new PHP session, which always starts with
+        // cy.adminRequestLogin() creates a new PHP session, which always starts with
         // an empty cart — no separate emptyCart() call is needed.
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
     });
 
     after(() => {
@@ -96,7 +96,7 @@ describe("Cart to Family — UI", () => {
         // Person 37 was moved into the seeded Campbell family (fam_ID 1), which
         // no endpoint can undo — put it back through the editor form.
         REASSIGNED_PERSON_IDS.forEach((personId) => {
-            cy.freshAdminFormLogin();
+            cy.adminRequestLogin();
             cy.visit(`/people/person/${personId}/edit`);
             cy.get("#familyId").select("0", { force: true });
             cy.get("#FamilyRole").select("0", { force: true });
@@ -124,7 +124,7 @@ describe("Cart to Family — UI", () => {
     });
 
     // ── T2: Cart with 1 person → form displayed ─────────────────────────────
-    it("T2 — shows role select for a cart person (per_fam_ID = 0)", () => {
+    it("T2 — shows role select for a cart person (per_fam_ID IS NULL)", () => {
         addToCart([36]);
         cy.visit(ROUTE);
         cy.get("#cartToFamilyForm").should("be.visible");
@@ -197,7 +197,7 @@ describe("Cart to Family — UI", () => {
 
     // ── T6: Mixed cart regression (#5647/#5971) ──────────────────────────────
     it("T6 — assigns free person, skips already-assigned person, no 500", () => {
-        // Person 27 is free (per_fam_ID = 0), person 28 is in family 6
+        // Person 27 is free (per_fam_ID IS NULL), person 28 is in family 6
         addToCart([27, 28]);
         cy.visit(ROUTE);
         cy.get("#cartToFamilyForm").should("be.visible");
