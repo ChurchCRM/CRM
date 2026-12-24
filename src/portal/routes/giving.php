@@ -97,8 +97,11 @@ $portalPledgesPage = static function (Response $response, Person $actor): Respon
     ], PortalNav::GIVING);
 };
 
-$group->get('/giving/statement', function (Request $request, Response $response) use ($portalGivingActor): Response {
+$group->get('/giving/statement', function (Request $request, Response $response) use ($portalGivingActor, $portalGivingTabs): Response {
     $actor = $portalGivingActor($request);
+    if (LoginAsPerson::isActive() && !$portalGivingTabs($actor)) {
+        throw new HttpNotFoundException($request);
+    }
     if (!$actor || !$actor->getFamily()) {
         return PortalTwig::render(
             $response,
@@ -147,11 +150,13 @@ $group->get('/giving/statement', function (Request $request, Response $response)
 
 // My Giving: the Giving tab, and the whole page while the tabs are off. The gifts and the
 // member's own statement (RFC 0004 GIV-30, D3) follow the tabs; master's household statement
-// stays with every household adult, head and spouse, whatever the tabs.
+// stays with every household adult, head and spouse, whatever the tabs, except during Login as
+// Person, where it follows the tabs too.
 $portalGivingPage = static function (Request $request, Response $response, ?Person $actor) use ($portalGivingTabs): Response {
     $showGifts = $portalGivingTabs($actor);
     $family = $actor?->getFamily();
-    $householdStatement = $family !== null && PortalSelfService::isAdultOf($family, $actor);
+    $givingHidden = LoginAsPerson::isActive() && !$showGifts;
+    $householdStatement = !$givingHidden && $family !== null && PortalSelfService::isAdultOf($family, $actor);
     $currentYear = GivingStatementService::currentYear();
     $previousYear = $currentYear - 1;
     $history = $showGifts ? new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)) : null;
@@ -209,6 +214,7 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
             'isHousehold'        => $householdStatement,
             'householdGifts'     => $history?->isHousehold() ?? false,
             'householdStatement' => $householdStatement,
+            'givingHidden'       => $givingHidden,
             'ownStatement'       => $own !== null && !$ownIsHousehold,
             'statementsBlocked'  => GivingStatementService::statementsBlocked(),
             'rows'               => array_map(static fn (array $row): array => $row + ['amountText' => $money($row['amount'])], $data['rows'] ?? []),

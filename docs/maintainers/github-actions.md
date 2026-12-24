@@ -42,7 +42,7 @@ Every row lists what starts the workflow, what it runs, and what depends on it. 
 | `CI: validate compose security` (`docker-compose-check.yml`) | PR touching `docker/docker-compose*.yaml`, `docker/production/**`, `tests/docker/test-compose-security.test.js` or itself; dispatch | `compose` job: port binds and secrets of every compose file | — |
 | `CI: publish prebuilt test image` (`ci-image-publish.yml`) | Push to `master` touching the test image Dockerfile, `docker/apache/default.conf`, `scripts/ci/ci-test-image.sh` or itself; dispatch | `publish` job (one per PHP version): builds and pushes the prebuilt test image through `scripts/ci/ci-test-image.sh` | `scripts/ci/ci-test-image.sh`, used by `build-test-package.yml` |
 | `CI: newcomer path` (`newcomer-path.yml`) | cron `37 6 * * *` UTC [22:37 Pacific]; dispatch | Walks the first-PR path on a runner with only Docker on `PATH`: `bash scripts/dev/setup-dev.sh --docker`, then `bash scripts/dev/pr-check.sh` with one spec and one page. Writes the validation block to the run summary and uploads the screenshots (7 days). A red run means a newcomer's setup is broken | — |
-| `Docs: generate & publish OpenAPI specs` (`docs.yml`) | PR and push to `master` touching `src/api/routes/**`, `src/admin/routes/api/**`, `src/kiosk/routes/api/**`, `src/plugins/routes/api/**` or `docs/openapi/**` (not `docs/openapi/generated/**`) | `validate` (pull requests only): generates the public and private OpenAPI specs and validates them. `publish` (master push only): regenerates them and pushes to `master` as `github-actions[bot]`. The master ruleset rejects that push, so `publish` fails | — |
+| `Docs: OpenAPI specs` (`docs.yml`) | PR touching `src/api/routes/**`, `src/admin/routes/api/**`, `src/kiosk/routes/api/**`, `src/plugins/routes/api/**` or `docs/openapi/**` (not `docs/openapi/generated/**`); dispatch | `validate` (pull requests): generates the public and private OpenAPI specs and validates them. `specs-pr` (dispatch on `master`): regenerates them, opens or updates the `docs/openapi-specs` PR and reports `test-summary` on it | [release-process.md](release-process.md) (Phase 1, 1.7) |
 
 ### Security and Docker
 
@@ -67,8 +67,8 @@ Every row lists what starts the workflow, what it runs, and what depends on it. 
 |---|---|---|---|
 | `Release: publish & start next` (`release-publish.yml`) | Dispatch: `release_sha` (40 characters) and `next_version` | `publish` job requires a passing full CI run on the SHA (`scripts/release/release-ci-gate.js`), creates a **draft** release from that run's ZIP, writes the release-notes context artifact, then calls `Release: start next version` | Release gate `scripts/release/release-ci-gate.js`; [release-process.md](release-process.md) |
 | `Release: start next version` (`release-prepare.yml`) | Dispatch with `version`; `workflow_call` from `Release: publish & start next` | Bumps the version, pushes `build/<version>` and opens the "Start `<version>` release" PR | `release-publish.yml` |
-| `Release: build & push Docker images` (`docker-release.yml`) | Release published (the `gate` job skips prereleases); dispatch with `release_tag` | `gate` verifies the published release, `build-and-push` builds and pushes the image to DockerHub (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`), `publish-readme` updates the DockerHub description | [release-process.md](release-process.md) (Docker images step) |
-| `Release: bookkeeping` (`release-bookkeeping.yml`) | Release published (jobs skip prereleases); dispatch with `tag` | `publish-summary` publishes the hosted release summary, `manage-milestones` advances the CRM release milestone, `docs-release` sends the release to the docs repo (`DOCS_RELEASE_TOKEN`). The changelog sync is agent-run, not a job here | — |
+| `Release: build & push Docker images` (`docker-release.yml`) | Release published (the `gate` job skips prereleases); dispatch with `release_tag` | `resolve` waits for the real tag when the event carries an `untagged-` placeholder, `gate` verifies the published release, `build-and-push` builds and pushes the image to DockerHub (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`), `publish-readme` updates the DockerHub description | [release-process.md](release-process.md) (Docker images step) |
+| `Release: bookkeeping` (`release-bookkeeping.yml`) | Release published (jobs skip prereleases); dispatch with `tag` | `resolve` waits for the real tag when the event carries an `untagged-` placeholder, `publish-summary` publishes the hosted release summary, `manage-milestones` advances the CRM release milestone, `docs-release` sends the release to the docs repo (`DOCS_RELEASE_TOKEN`). The changelog sync is agent-run, not a job here | — |
 
 A published release also starts the full tier of `build-test-package.yml`, `Release: build & push Docker images`, `Release: bookkeeping` and `Marketing: capture screenshots & videos`.
 
@@ -77,7 +77,7 @@ A published release also starts the full tier of `build-test-package.yml`, `Rele
 | Workflow (file) | Starts on | Does | Needed by |
 |---|---|---|---|
 | `Issues: hygiene` (`issue-management.yml`) | Issue opened | `security-guard` job: security guard on new issues | — |
-| `Issues: merge close-out` (`merge-close-out.yml`) | PR closed (acts when merged); dispatch with `pr_number` | Puts the merged PR and every issue it `Fixes` on the PR milestone, or on the `package.json` version when the PR has none, and closes those issues if they are still open. Strips the AI factory `agent:*` labels from both, and `safe-to-merge` / `not-safe` from the PR. Only `Fixes` counts; a mention does not | — |
+| `Issues: merge close-out` (`merge-close-out.yml`) | PR closed, on `pull_request_target` so fork PRs get a write token (acts when merged); dispatch with `pr_number` | Puts the merged PR and every issue it `Fixes` on the PR milestone, or on the `package.json` version when the PR has none, and closes those issues if they are still open. Strips the AI factory `agent:*` labels from both, and `safe-to-merge` / `not-safe` from the PR. Only `Fixes` counts; a mention does not | — |
 | `PR close: cancel leftover runs` (`pr-close-cancel.yml`) | PR closed | Cancels queued and running runs for the closed PR | — |
 | `Issues: weekly metrics` (`weekly-issue-metrics.yml`) | cron `0 0 * * 1` UTC [Sunday 4 PM Pacific]; dispatch with an optional `milestone` | Responsiveness for issues created in the past 30 days, open-backlog metrics, age buckets and the ten oldest issues, written to the run summary and a `weekly-issue-metrics.md` artifact (90 days). Excludes `automated-report` issues; read-only permissions | — |
 | `Branches: delete branches without open PRs` (`branch-cleanup.yml`) | cron `17 2 * * *` UTC [6:17 PM Pacific]; dispatch | `delete-branches` job deletes branches without open PRs (`contents: write`) | — |
@@ -103,7 +103,7 @@ Release   Release: publish & start next ─► draft release + build/<next> PR
 
 | Merge or event | Starts | Does not start | Why |
 |---|---|---|---|
-| `Docs: generate & publish OpenAPI specs` (`publish`) pushes to `master` | nothing | itself | push made with `GITHUB_TOKEN`; `docs/openapi/generated/**` is excluded |
+| `Docs: OpenAPI specs` opens the `docs/openapi-specs` PR | nothing | itself | PR opened with `GITHUB_TOKEN`; the job reports `test-summary` on it |
 | draft release created | nothing | Docker, bookkeeping | `published` fires only when a person publishes |
 
 ## Planned
