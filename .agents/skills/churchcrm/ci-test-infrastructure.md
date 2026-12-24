@@ -29,7 +29,7 @@ Pull requests and the quick tier run the suite at the site root on PHP 8.4. The 
 
 ## CI databases
 
-CI databases are throwaway: they run without the features a test never uses and that cost time (`--skip-log-bin`, `--innodb-flush-log-at-trx-commit=2` in `scripts/ci/start-service-database.js` and the CI services in `docker/docker-compose.parallel.yaml`). Profiling and performance-collection flags (`performance_schema`, the slow query log, `EXPLAIN` capture) are for a local run, never CI.
+CI databases are throwaway: they run without the features a test never uses and that cost time (`--skip-log-bin`, `--innodb-flush-log-at-trx-commit=0`, `--innodb-doublewrite=0`, `--innodb-file-per-table=0` in `scripts/ci/start-service-database.js` and the CI services in `docker/docker-compose.parallel.yaml`, plus `ALTER INSTANCE DISABLE INNODB REDO_LOG` on MySQL in `scripts/ci/start-service-database.js`). Profiling and performance-collection flags (`performance_schema`, the slow query log, `EXPLAIN` capture) are for a local run, never CI.
 
 ## Smoke suite and area selection
 
