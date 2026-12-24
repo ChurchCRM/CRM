@@ -29,7 +29,7 @@ describe("An administrator records the church's own member numbers", () => {
     };
 
     beforeEach(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
     });
 
     after(() => {
@@ -64,7 +64,7 @@ describe("An administrator records the church's own member numbers", () => {
             expect(people.Imported.ExternalId).to.eq("0001078");
             expect(people.Edited.ExternalId).to.eq("0001042");
 
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             cy.visit(`/people/person/${people.Edited.Id}/edit`);
             cy.get("#ExternalID").should("have.value", "0001042").clear();
             cy.get('button[name="PersonSubmit"]').click();
@@ -231,7 +231,7 @@ describe("An administrator records the church's own member numbers", () => {
             importFamilyId = Original.FamId;
             expect(importFamilyId).to.be.greaterThan(0);
             expect(Sibling.FamId).to.eq(importFamilyId);
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             uploadCsv("revised-household.csv", [
                 headers,
                 `Renamed,${householdName},${primaryId},household,`,
@@ -244,6 +244,7 @@ describe("An administrator records the church's own member numbers", () => {
             cy.wait("@execute").its("response.statusCode").should("eq", 200);
             cy.get("#summary-imported").should("have.text", "0");
             cy.get("#summary-updated").should("have.text", "2");
+            cy.get("#summary-household-notice").should("be.visible");
             cy.get("#summary-families").should("have.text", "0");
             cy.request(`/api/persons/search/${householdName}`).its("body").should((matches) => {
                 expect(matches.map(({ objid }) => Number(objid))).to.have.members([Original.Id, Sibling.Id]);
@@ -269,7 +270,7 @@ describe("An administrator records the church's own member numbers", () => {
         cy.get("#summary-imported").should("have.text", "1");
 
         peopleByFirstName(surname).then(({ Kept }) => {
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             uploadCsv("blank-name-again.csv", [
                 "FirstName,LastName,ExternalPersonID,Email,Group",
                 `,,${externalId},blank-name@example.com,${group}`,
@@ -315,7 +316,7 @@ describe("An administrator records the church's own member numbers", () => {
 
         peopleByFirstName(surname).then((people) => {
             const [saved] = Object.values(people);
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             uploadCsv("blank-first.csv", [
                 "FirstName,LastName,ExternalPersonID,Email,Group",
                 `,${surname},${externalId},no-first@example.com,${group}`,
@@ -363,7 +364,7 @@ describe("An administrator records the church's own member numbers", () => {
         cy.wait("@execute").its("response.statusCode").should("eq", 200);
 
         peopleByFirstName(surname).then(({ Solo }) => {
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             uploadCsv("solo-blank.csv", `FirstName,LastName,ExternalPersonID\n,,${externalId}\n`);
             cy.get("#execute-import").click();
             cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", `Solo ${surname}`);

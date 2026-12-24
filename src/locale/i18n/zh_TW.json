@@ -6824,7 +6824,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "為每個新基金輸入 1 到 30 個字元的名稱。",
   "Enter a valid check number.": "請輸入有效的支票號碼。",
   "Existing Family": "現有家庭",
-  "Family match value": "家庭配對值",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "您審核家庭配對時，配對結果已變更。繼續前請審核更新後的配對。",
   "Frequency": "頻率",
   "Funds Created": "已建立的基金",
@@ -7074,7 +7073,6 @@
   "Non-Attender": "非出席者",
   "Non-Attender (staff)": "非出席者（工作人員）",
   "Other Relative": "其他親屬",
-  "Person Match Value": "人員比對值",
   "Regular Attender": "定期出席者",
   "Resolve Unmatched People": "解決未比對的人員",
   "Review Person Matches": "查看人員比對",
@@ -8343,5 +8341,6 @@
     "one": "已選擇 {{count}} 個",
     "other": "已選擇 {{count}} 個"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（{{gifts}} 筆捐贈，{{allocations}} 筆分配）"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}}（{{gifts}} 筆捐贈，{{allocations}} 筆分配）",
+  "Giving is hidden during Login as Person.": "以該會友身分登入期間，奉獻已隱藏。"
 }

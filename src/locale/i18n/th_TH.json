@@ -6824,7 +6824,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "ป้อนชื่อที่มีความยาว 1 ถึง 30 ตัวอักษรสำหรับกองทุนใหม่แต่ละกองทุน",
   "Enter a valid check number.": "ป้อนหมายเลขเช็คที่ถูกต้อง",
   "Existing Family": "ครอบครัวที่มีอยู่",
-  "Family match value": "ค่าการจับคู่ครอบครัว",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "การจับคู่ครอบครัวเปลี่ยนแปลงในขณะที่คุณกำลังตรวจสอบ โปรดตรวจสอบการจับคู่ที่อัปเดตก่อนดำเนินการต่อ",
   "Frequency": "ความถี่",
   "Funds Created": "กองทุนที่สร้างแล้ว",
@@ -7074,7 +7073,6 @@
   "Non-Attender": "ผู้ไม่เข้าร่วม",
   "Non-Attender (staff)": "ผู้ไม่เข้าร่วม (เจ้าหน้าที่)",
   "Other Relative": "ญาติอื่น",
-  "Person Match Value": "ค่าการจับคู่บุคคล",
   "Regular Attender": "ผู้เข้าร่วมเป็นประจำ",
   "Resolve Unmatched People": "แก้ไขผู้คนที่ยังไม่ได้จับคู่",
   "Review Person Matches": "ตรวจสอบการจับคู่บุคคล",
@@ -8343,5 +8341,6 @@
     "one": "เลือกแล้ว {{count}} รายการ",
     "other": "เลือกแล้ว {{count}} รายการ"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} (ของขวัญ {{gifts}} รายการ, การจัดสรร {{allocations}} รายการ)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} (ของขวัญ {{gifts}} รายการ, การจัดสรร {{allocations}} รายการ)",
+  "Giving is hidden during Login as Person.": "การให้ถูกซ่อนระหว่างเข้าสู่ระบบในฐานะบุคคล"
 }

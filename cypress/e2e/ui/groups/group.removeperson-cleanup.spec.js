@@ -41,7 +41,7 @@ describe("Removing a group member clears the values that belong to them", () => 
     });
 
     it("clears their group-specific values and the group values that name them", () => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.request("POST", "/api/groups/", { groupName: `Rmcleanup ${suffix}` }).its("body.Id").then((id) => {
             groupId = id;
             cy.request("POST", `/api/groups/${id}/setGroupSpecificPropertyStatus`, { GroupSpecificPropertyStatus: true })

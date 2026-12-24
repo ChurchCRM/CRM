@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\model\ChurchCRM\Calendar;
 use ChurchCRM\model\ChurchCRM\CalendarQuery;
 use ChurchCRM\model\ChurchCRM\DonatedItem;
@@ -31,6 +32,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2r;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerAssignment;
 use ChurchCRM\model\ChurchCRM\VolunteerAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
@@ -94,6 +96,9 @@ class DemoDataService
 
     private const DIRECTORY_CLASSIFICATION = 'Demo Directory Member';
 
+    /** A demo account shown as locked stays locked until an administrator unlocks it. */
+    private const DEMO_LOCKOUT_SECONDS = 10 * 365 * 24 * 60 * 60;
+
     private array $importResult = [
         'success' => false,
         'imported' => [
@@ -118,6 +123,7 @@ class DemoDataService
             'occurrences' => 0,
             'assignments' => 0,
             'important_dates' => 0,
+            'users' => 0,
         ],
         'warnings' => [],
         'errors' => [],
@@ -170,6 +176,10 @@ class DemoDataService
             $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
             $connection->transaction(fn () => $this->importEvents($calendars, $connection));
             $this->importVolunteers($emailMap);
+            // Accounts with staff access are only added where every person is demo data.
+            if ($isFreshInstall) {
+                $this->importUsers($emailMap, $today);
+            }
             $this->importFinancial();
             if ($canada !== null && !$this->importResult['givingFailed']) {
                 try {
@@ -1823,6 +1833,76 @@ class DemoDataService
             ->filterById($lastNotificationId, Criteria::GREATER_THAN)
             ->filterByStatus(VolunteerNotification::STATUS_PENDING)
             ->update(['Status' => VolunteerNotification::STATUS_SKIPPED, 'LastError' => self::DEMO_NOTIFICATION_REASON]);
+    }
+
+    /**
+     * Sign-in accounts for demo people from users.json, one per access type and
+     * account state. Each gets a random password and no welcome email. A person
+     * who already has an account, or a login name already in use, is skipped,
+     * so a reload neither duplicates nor changes accounts.
+     */
+    private function importUsers(array $emailMap, DateTimeImmutable $today): void
+    {
+        $data = $this->loadJsonFile('users.json');
+        if ($data === null) {
+            $this->addWarning('User account import skipped: users.json missing or invalid');
+
+            return;
+        }
+
+        $userService = new UserService();
+        $actor = AuthenticationManager::getCurrentUser();
+        foreach ($data['users'] ?? [] as $account) {
+            $email = strtolower($account['email']);
+            $personId = $emailMap[$email] ?? null;
+            if ($personId === null) {
+                $this->addWarning("Demo user '{$account['userName']}' skipped: {$email} is not in people.json");
+                continue;
+            }
+            if (UserQuery::create()->findPk($personId) !== null
+                || UserQuery::create()->filterByUserName($account['userName'])->exists()) {
+                continue;
+            }
+
+            try {
+                $perms = array_fill_keys(['addRecords', 'editRecords', 'deleteRecords', 'manageGroups', 'finance', 'manageFundraisers', 'manageMinistries', 'manageMyMinistries', 'notes', 'addEvent'], 0);
+                foreach ($account['permissions'] ?? [] as $permission) {
+                    $perms[$permission] = 1;
+                }
+                $perms['admin'] = ($account['access'] ?? '') === 'admin' ? 1 : 0;
+
+                // One transaction, so a failed step leaves no half-configured account for a reload to skip.
+                Propel::getWriteConnection(GroupTableMap::DATABASE_NAME)->transaction(function () use ($userService, $actor, $personId, $perms, $account, $today): void {
+                    $user = $userService->createUser($personId, $perms, $account['userName'], false);
+                    $this->applyDemoUserState($user, $account, $today);
+                    if ($account['placesManager'] ?? false) {
+                        (new PlacesRoleService())->changeAssignment($actor, $user, true, false);
+                    }
+                });
+                $this->importResult['imported']['users']++;
+            } catch (\Throwable $e) {
+                $this->addWarning("Demo user '{$account['userName']}' import failed: {$e->getMessage()}");
+            }
+        }
+    }
+
+    private function applyDemoUserState(User $user, array $account, DateTimeImmutable $today): void
+    {
+        $state = $account['state'] ?? 'normal';
+        if ($state !== 'neverSignedIn') {
+            $daysAgo = (int) ($account['lastSignInDaysAgo'] ?? 1);
+            $user->setLastLogin($today->modify("-{$daysAgo} days")->setTime(9, 30)->format('Y-m-d H:i:s'))
+                ->setLoginCount(20 + $daysAgo)
+                ->setNeedPasswordChange($state === 'mustChangePassword');
+        }
+        if ($state === 'twoFactorRequired') {
+            $user->setTwoFactorAuthRequired(true);
+        }
+        $user->save();
+
+        if ($state === 'locked') {
+            SignInThrottle::lockAccount($user, self::DEMO_LOCKOUT_SECONDS);
+        }
     }
 
     /**

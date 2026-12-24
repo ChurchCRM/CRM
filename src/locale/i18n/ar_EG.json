@@ -6999,7 +6999,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "أدخل اسمًا من 1 إلى 30 حرفًا لكل صندوق جديد.",
   "Enter a valid check number.": "أدخل رقم شيك صالحًا.",
   "Existing Family": "أسرة موجودة",
-  "Family match value": "قيمة مطابقة الأسرة",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "تغيّرت مطابقات الأسر أثناء مراجعتك لها. راجع المطابقات المحدّثة قبل المتابعة.",
   "Frequency": "التكرار",
   "Funds Created": "الصناديق التي تم إنشاؤها",
@@ -7249,7 +7248,6 @@
   "Non-Attender": "غير حاضر",
   "Non-Attender (staff)": "غير حاضر (موظفون)",
   "Other Relative": "قريب آخر",
-  "Person Match Value": "قيمة مطابقة الشخص",
   "Regular Attender": "حاضر منتظم",
   "Resolve Unmatched People": "حل الأشخاص غير المطابقين",
   "Review Person Matches": "مراجعة مطابقات الأشخاص",
@@ -8593,5 +8591,6 @@
     "one": "{{count}} محدد",
     "other": "{{count}} محددة"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} عطايا، {{allocations}} تخصيصات)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} عطايا، {{allocations}} تخصيصات)",
+  "Giving is hidden during Login as Person.": "العطاء مخفي أثناء تسجيل الدخول بصفة شخص."
 }

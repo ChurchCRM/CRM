@@ -107,14 +107,17 @@ Assert::same(1, count($sentEvents));
 
 SystemConfig::setValue('sTelemetryLifecycleVersion', '7.8.2');
 TelemetryService::syncLifecycle($sender);
-Assert::same('upgrade_completed', $sentEvents[1]['event']);
+Assert::same('upgrade_started', $sentEvents[1]['event']);
 Assert::same('7.8.2', $sentEvents[1]['properties']['from_version']);
-Assert::same($currentVersion, $sentEvents[1]['properties']['crm_version']);
+Assert::same($currentVersion, $sentEvents[1]['properties']['to_version']);
+Assert::same('upgrade_completed', $sentEvents[2]['event']);
+Assert::same('7.8.2', $sentEvents[2]['properties']['from_version']);
+Assert::same($currentVersion, $sentEvents[2]['properties']['crm_version']);
 
 SystemConfig::setValue('sTelemetryLifecycleVersion', '');
 SystemConfig::setValue('sTelemetryLevel', 'none');
 TelemetryService::syncLifecycle($sender);
-Assert::same(3, count($sentEvents));
+Assert::same(4, count($sentEvents));
 Assert::same($currentVersion, SystemConfig::getValue('sTelemetryLifecycleVersion'));
 SystemConfig::setValue('sTelemetryLifecycleVersion', '');
 

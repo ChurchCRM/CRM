@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Skriv inn et navn på 1 til 30 tegn for hvert nye fond.",
   "Enter a valid check number.": "Skriv inn et gyldig sjekknummer.",
   "Existing Family": "Eksisterende familie",
-  "Family match value": "Familiematchverdi",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Familiematchene endret seg mens du gjennomgikk dem. Gjennomgå de oppdaterte matchene før du fortsetter.",
   "Frequency": "Frekvens",
   "Funds Created": "Fond opprettet",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "Ikke-deltaker",
   "Non-Attender (staff)": "Ikke-deltaker (ansatte)",
   "Other Relative": "Annen Slektning",
-  "Person Match Value": "Verdi for Persontreff",
   "Regular Attender": "Regelmessig Deltaker",
   "Resolve Unmatched People": "Løs Personer uten Treff",
   "Review Person Matches": "Se gjennom Persontreff",
@@ -8393,5 +8391,6 @@
     "one": "{{count}} valgt",
     "other": "{{count}} valgte"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} gaver, {{allocations}} tildelinger)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} gaver, {{allocations}} tildelinger)",
+  "Giving is hidden during Login as Person.": "Giving er skjult under Logg inn som person."
 }

@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Geben Sie für jeden neuen Fonds einen Namen mit 1 bis 30 Zeichen ein.",
   "Enter a valid check number.": "Geben Sie eine gültige Schecknummer ein.",
   "Existing Family": "Vorhandene Familie",
-  "Family match value": "Zuordnungswert für die Familie",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Die Familienzuordnungen haben sich geändert, während Sie sie geprüft haben. Prüfen Sie die aktualisierten Zuordnungen, bevor Sie fortfahren.",
   "Frequency": "Häufigkeit",
   "Funds Created": "Erstellte Fonds",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "Nicht-Teilnehmer",
   "Non-Attender (staff)": "Nicht-Teilnehmer (Mitarbeiter)",
   "Other Relative": "Anderer Verwandter",
-  "Person Match Value": "Abgleichwert der Person",
   "Regular Attender": "Regelmäßiger Teilnehmer",
   "Resolve Unmatched People": "Nicht übereinstimmende Personen klären",
   "Review Person Matches": "Personenübereinstimmungen prüfen",
@@ -8393,5 +8391,6 @@
     "one": "{{count}} ausgewählt",
     "other": "{{count}} ausgewählt"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} Gaben, {{allocations}} Zuordnungen)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} Gaben, {{allocations}} Zuordnungen)",
+  "Giving is hidden during Login as Person.": "Geben ist während „Als Person anmelden“ verborgen."
 }

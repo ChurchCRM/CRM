@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Inserisci un nome da 1 a 30 caratteri per ogni nuovo fondo.",
   "Enter a valid check number.": "Inserisci un numero di assegno valido.",
   "Existing Family": "Famiglia esistente",
-  "Family match value": "Valore di abbinamento della famiglia",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Gli abbinamenti delle famiglie sono cambiati mentre li stavi rivedendo. Rivedi gli abbinamenti aggiornati prima di continuare.",
   "Frequency": "Frequenza",
   "Funds Created": "Fondi creati",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "Non frequentante",
   "Non-Attender (staff)": "Non frequentante (personale)",
   "Other Relative": "Altro parente",
-  "Person Match Value": "Valore di corrispondenza della persona",
   "Regular Attender": "Frequentante regolare",
   "Resolve Unmatched People": "Risolvi le persone senza corrispondenza",
   "Review Person Matches": "Rivedi le corrispondenze delle persone",
@@ -8393,5 +8391,6 @@
     "one": "{{count}} selezionato",
     "other": "{{count}} selezionati"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} donazioni, {{allocations}} allocazioni)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} donazioni, {{allocations}} allocazioni)",
+  "Giving is hidden during Login as Person.": "Le donazioni sono nascoste durante l'accesso come persona."
 }
