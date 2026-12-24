@@ -175,13 +175,6 @@ describe("Admin finance CSV import", () => {
     }
 
     let decimalSeparator;
-    const givingExternalId = "09600";
-    const givingCaseId = `Giving-${Date.now()}`;
-    const sharedExternalId = `Shared-${Date.now()}`;
-    const malformedShared = `Malformed-${Date.now()}`;
-    let givingExternalIdFamily;
-    let givingNameFamily;
-    let overlapExternalIdFamily;
 
     before(() => {
         cy.setFamilyEnvelope(2, 9600);
@@ -189,20 +182,6 @@ describe("Admin finance CSV import", () => {
         cy.getSystemConfig("sDecimalSeparator").then((value) => {
             decimalSeparator = value;
         });
-        createFamily("External ID Giving Family", givingExternalId).then((id) => {
-            givingExternalIdFamily = id;
-        });
-        createFamily(givingExternalId, givingCaseId).then((id) => {
-            givingNameFamily = id;
-        });
-        createFamily("Overlap External Family", "9600").then((id) => {
-            overlapExternalIdFamily = id;
-        });
-        createFamily("Shared ID Family One", sharedExternalId);
-        createFamily("Shared ID Family Two", sharedExternalId);
-        createFamily(malformedShared, `${malformedShared}-own`);
-        createFamily("Malformed External Family", malformedShared);
-        createFamily("Refresh External Family", "9601");
     });
 
     beforeEach(() => {
@@ -762,7 +741,34 @@ describe("Admin finance CSV import", () => {
         });
     });
 
-    it("imports giving by exact External Family ID before envelope number and family name", () => {
+    describe("external ID and overlap matching", () => {
+        const givingExternalId = "09600";
+        const givingCaseId = `Giving-${Date.now()}`;
+        const sharedExternalId = `Shared-${Date.now()}`;
+        const malformedShared = `Malformed-${Date.now()}`;
+        let givingExternalIdFamily;
+        let givingNameFamily;
+        let overlapExternalIdFamily;
+
+        before(() => {
+            cy.setupAdminSession();
+            createFamily("External ID Giving Family", givingExternalId).then((id) => {
+                givingExternalIdFamily = id;
+            });
+            createFamily(givingExternalId, givingCaseId).then((id) => {
+                givingNameFamily = id;
+            });
+            createFamily("Overlap External Family", "9600").then((id) => {
+                overlapExternalIdFamily = id;
+            });
+            createFamily("Shared ID Family One", sharedExternalId);
+            createFamily("Shared ID Family Two", sharedExternalId);
+            createFamily(malformedShared, `${malformedShared}-own`);
+            createFamily("Malformed External Family", malformedShared);
+            createFamily("Refresh External Family", "9601");
+        });
+
+        it("imports giving by exact External Family ID before envelope number and family name", () => {
         const externalId = givingExternalId;
         const caseSensitiveId = givingCaseId;
         const externalIdFamily = givingExternalIdFamily;
@@ -969,6 +975,7 @@ describe("Admin finance CSV import", () => {
         count("imported", 0);
         count("skipped", 1);
         submit("cancel");
+    });
     });
 
     it("does not give SimpleChurchCRM instructions on the upload step", () => {
