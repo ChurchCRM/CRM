@@ -411,8 +411,7 @@
       "/mysql/upgrade/7.9.1-bank-transfer.sql",
       "/mysql/upgrade/7.9.1-person-envelope.sql",
       "/mysql/upgrade/7.9.1-paddle-number-unique.php",
-      "/mysql/upgrade/7.9.1-person-directory-listing.sql",
-      "/mysql/upgrade/7.9.1-address-suggestions.sql"
+      "/mysql/upgrade/7.9.1-person-directory-listing.sql"
     ],
     "dbVersion": "7.9.1"
   },
@@ -428,7 +427,7 @@
   },
   "current": {
     "versions": ["7.9.2"],
-    "scripts": [],
+    "scripts": ["/mysql/upgrade/7.9.3-address-suggestions.sql"],
     "dbVersion": "7.9.3"
   }
 }
