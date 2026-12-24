@@ -8255,7 +8255,6 @@
   "Default calendar view on desktop": "デスクトップでのデフォルトのカレンダー表示",
   "Default calendar view on phones": "スマートフォンでのデフォルトのカレンダー表示",
   "Delete date type": "日付タイプを削除",
-  "Delete selected": "選択したものを削除",
   "Delete {{count}} events?": {
     "one": "{{count}} 件のイベントを削除しますか？",
     "other": "{{count}} 件のイベントを削除しますか？"
@@ -8307,7 +8306,6 @@
   "Remove {{label}} ({{date}})?": "{{label}}（{{date}}）を削除しますか？",
   "Rename date type": "日付タイプの名前を変更",
   "Select %s": "%s を選択",
-  "Select all": "すべて選択",
   "Select between 1 and 500 events.": "1件から500件のイベントを選択してください。",
   "Set up date types": "日付タイプを設定",
   "Several per record": "レコードごとに複数",
@@ -8327,7 +8325,6 @@
   "View used when printing the calendar": "カレンダーを印刷するときに使用される表示",
   "Week": "週",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "洗礼や献児式など、教会が個人や家族について記録する毎年の日付",
-  "allocations": "配分",
   "already recorded": "記録済み",
   "e.g. Commissioning": "例: 任命式",
   "in %d day": {

@@ -8500,7 +8500,6 @@
   "Default calendar view on desktop": "عرض التقويم الافتراضي على سطح المكتب",
   "Default calendar view on phones": "عرض التقويم الافتراضي على الهواتف",
   "Delete date type": "حذف نوع التاريخ",
-  "Delete selected": "حذف المحدد",
   "Delete {{count}} events?": {
     "one": "حذف {{count}} حدث؟",
     "other": "حذف {{count}} أحداث؟"
@@ -8552,7 +8551,6 @@
   "Remove {{label}} ({{date}})?": "إزالة {{label}} ({{date}})؟",
   "Rename date type": "إعادة تسمية نوع التاريخ",
   "Select %s": "اختيار %s",
-  "Select all": "تحديد الكل",
   "Select between 1 and 500 events.": "حدد بين 1 و500 حدث.",
   "Set up date types": "إعداد أنواع التواريخ",
   "Several per record": "عدة لكل سجل",
@@ -8572,7 +8570,6 @@
   "View used when printing the calendar": "العرض المستخدم عند طباعة التقويم",
   "Week": "الأسبوع",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "التواريخ السنوية التي تسجلها كنيستك على الأشخاص والعائلات، مثل المعموديات والتكريسات",
-  "allocations": "التخصيصات",
   "already recorded": "مسجل بالفعل",
   "e.g. Commissioning": "مثال: التكليف",
   "in %d day": {

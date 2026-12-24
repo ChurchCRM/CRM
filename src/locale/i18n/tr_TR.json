@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Masaüstünde varsayılan takvim görünümü",
   "Default calendar view on phones": "Telefonlarda varsayılan takvim görünümü",
   "Delete date type": "Tarih türünü sil",
-  "Delete selected": "Seçilenleri sil",
   "Delete {{count}} events?": {
     "one": "{{count}} etkinlik silinsin mi?",
     "other": "{{count}} etkinlik silinsin mi?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}}) kaldırılsın mı?",
   "Rename date type": "Tarih türünü yeniden adlandır",
   "Select %s": "%s seç",
-  "Select all": "Tümünü seç",
   "Select between 1 and 500 events.": "1 ile 500 arasında etkinlik seçin.",
   "Set up date types": "Tarih türlerini ayarla",
   "Several per record": "Kayıt başına birden çok",
@@ -8376,7 +8374,6 @@
   "View used when printing the calendar": "Takvim yazdırılırken kullanılan görünüm",
   "Week": "Hafta",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Kilisenizin kişiler ve aileler üzerinde kaydettiği, vaftizler ve adamalar gibi yıllık tarihler",
-  "allocations": "tahsisler",
   "already recorded": "zaten kaydedilmiş",
   "e.g. Commissioning": "örn. Görevlendirme",
   "in %d day": {

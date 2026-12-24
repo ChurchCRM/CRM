@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Visualização de calendário padrão no computador",
   "Default calendar view on phones": "Visualização de calendário padrão nos celulares",
   "Delete date type": "Excluir tipo de data",
-  "Delete selected": "Excluir selecionados",
   "Delete {{count}} events?": {
     "one": "Excluir {{count}} evento?",
     "other": "Excluir {{count}} eventos?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Remover {{label}} ({{date}})?",
   "Rename date type": "Renomear tipo de data",
   "Select %s": "Selecionar %s",
-  "Select all": "Selecionar tudo",
   "Select between 1 and 500 events.": "Selecione entre 1 e 500 eventos.",
   "Set up date types": "Configurar tipos de data",
   "Several per record": "Várias por registro",
@@ -8376,7 +8374,6 @@
   "View used when printing the calendar": "Visualização usada ao imprimir o calendário",
   "Week": "Semana",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Datas anuais que a sua igreja registra em pessoas e famílias, como batismos e dedicações",
-  "allocations": "alocações",
   "already recorded": "já registrado",
   "e.g. Commissioning": "p. ex. Comissionamento",
   "in %d day": {

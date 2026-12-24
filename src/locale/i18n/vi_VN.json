@@ -8255,7 +8255,6 @@
   "Default calendar view on desktop": "Chế độ xem lịch mặc định trên máy tính để bàn",
   "Default calendar view on phones": "Chế độ xem lịch mặc định trên điện thoại",
   "Delete date type": "Xóa loại ngày",
-  "Delete selected": "Xóa mục đã chọn",
   "Delete {{count}} events?": {
     "one": "Xóa {{count}} sự kiện?",
     "other": "Xóa {{count}} sự kiện?"
@@ -8307,7 +8306,6 @@
   "Remove {{label}} ({{date}})?": "Xóa {{label}} ({{date}})?",
   "Rename date type": "Đổi tên loại ngày",
   "Select %s": "Chọn %s",
-  "Select all": "Chọn tất cả",
   "Select between 1 and 500 events.": "Chọn từ 1 đến 500 sự kiện.",
   "Set up date types": "Thiết lập các loại ngày",
   "Several per record": "Nhiều cho mỗi hồ sơ",
@@ -8327,7 +8325,6 @@
   "View used when printing the calendar": "Chế độ xem dùng khi in lịch",
   "Week": "Tuần",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Các ngày hằng năm hội thánh của bạn ghi trên người và gia đình, như phép rửa và lễ dâng",
-  "allocations": "phân bổ",
   "already recorded": "đã ghi",
   "e.g. Commissioning": "ví dụ Lễ Bổ Nhiệm",
   "in %d day": {

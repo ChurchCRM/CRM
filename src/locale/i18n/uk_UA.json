@@ -8402,7 +8402,6 @@
   "Default calendar view on desktop": "Вигляд календаря за замовчуванням на комп'ютері",
   "Default calendar view on phones": "Вигляд календаря за замовчуванням на телефонах",
   "Delete date type": "Видалити тип дати",
-  "Delete selected": "Видалити вибране",
   "Delete {{count}} events?": {
     "one": "Видалити {{count}} подію?",
     "other": "Видалити {{count}} подій?"
@@ -8454,7 +8453,6 @@
   "Remove {{label}} ({{date}})?": "Видалити {{label}} ({{date}})?",
   "Rename date type": "Перейменувати тип дати",
   "Select %s": "Виберіть %s",
-  "Select all": "Виберіть усе",
   "Select between 1 and 500 events.": "Виберіть від 1 до 500 подій.",
   "Set up date types": "Налаштувати типи дат",
   "Several per record": "Кілька на один запис",
@@ -8474,7 +8472,6 @@
   "View used when printing the calendar": "Вигляд, що використовується під час друку календаря",
   "Week": "Тиждень",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Щорічні дати, які ваша церква записує для людей і сімей, наприклад хрещення та посвячення",
-  "allocations": "розподіли",
   "already recorded": "уже записано",
   "e.g. Commissioning": "наприклад, Призначення на служіння",
   "in %d day": {

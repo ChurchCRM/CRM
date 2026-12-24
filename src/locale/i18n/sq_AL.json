@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Pamja e parazgjedhur e kalendarit në desktop",
   "Default calendar view on phones": "Pamja e parazgjedhur e kalendarit në telefona",
   "Delete date type": "Fshi llojin e datës",
-  "Delete selected": "Fshi të zgjedhurat",
   "Delete {{count}} events?": {
     "one": "Të fshihet {{count}} ngjarje?",
     "other": "Të fshihen {{count}} ngjarje?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Të hiqet {{label}} ({{date}})?",
   "Rename date type": "Riemërto llojin e datës",
   "Select %s": "Zgjidh %s",
-  "Select all": "Zgjidh të gjitha",
   "Select between 1 and 500 events.": "Zgjidhni midis 1 dhe 500 ngjarjeve.",
   "Set up date types": "Konfiguro llojet e datave",
   "Several per record": "Disa për regjistrim",
@@ -8376,7 +8374,6 @@
   "View used when printing the calendar": "Pamja e përdorur kur printohet kalendari",
   "Week": "Java",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Data vjetore që kisha juaj regjistron për persona dhe familje, si pagëzimet dhe përkushtimet",
-  "allocations": "ndarje",
   "already recorded": "tashmë i regjistruar",
   "e.g. Commissioning": "p.sh. Komisionimi",
   "in %d day": {

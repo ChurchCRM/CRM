@@ -773,150 +773,168 @@ describe("Admin finance CSV import", () => {
         });
     });
 
-    it("imports giving by exact External Family ID before envelope number and family name", () => {
-        const externalId = "09600";
-        const caseSensitiveId = `Giving-${Date.now()}`;
-        createFamily("External ID Giving Family", externalId).then((externalIdFamily) => {
-            createFamily(externalId, caseSensitiveId).then((nameFamily) => {
-                postStep({ action: "cancel" })
-                    .then(() => postStep({ mode: "Payment" }))
-                    .then(() =>
-                        uploadCsvStep([
-                            "External Family ID,Date,Amount,Fund,Note",
-                            `${externalId},2022-07-01,42.50,General Fund,${externalIdGift}`,
-                            `009600,2022-07-02,12.50,General Fund,${envelopeFallbackGift}`,
-                            `${caseSensitiveId.toLowerCase()},2022-07-03,15.50,General Fund,Case mismatch`,
-                        ].join("\n")),
-                    )
-                    .then(() => readFormState())
-                    .then(({ doc }) => postStep(readDefaultMapping(doc)))
-                    .then(() => readFormState())
-                    .then(({ doc }) => {
-                        expect(doc.querySelector("#finance-family-counts")?.textContent?.trim()).to.eq("1 matched, 1 to review, 1 overlapping");
-                        expect(doc.querySelector("#finance-unmatched")?.textContent).to.include(caseSensitiveId.toLowerCase());
-                        const overlapRows = doc.querySelectorAll("#finance-overlaps tbody tr");
-                        expect(overlapRows).to.have.length(1);
-                        expect(overlapRows[0].textContent)
-                            .to.include("External ID Giving Family")
-                            .and.to.include("External Family ID")
-                            .and.to.include("Hart (2): Envelope Number")
-                            .and.to.include(`${externalId} (${nameFamily}): Family Name`);
-                        expect(doc.querySelector('#finance-overlaps input[name="family[2]"]')?.getAttribute("value")).to.eq(String(externalIdFamily));
-                        const matchedRows = doc.querySelectorAll("#finance-matched tbody tr");
-                        expect(matchedRows).to.have.length(1);
-                        expect(matchedRows[0].textContent).to.include("Hart").and.to.include("Envelope Number");
-                        return postStep({ action: "skip-unmatched" });
-                    })
-                    .then(() => postStep({ "fund[0]": "1" }))
-                    .then(() => submitPreviewOrCommit("commit"))
-                    .then(({ doc }) => {
-                        expect(docCount(doc, "imported")).to.eq("2");
-                        expect(docCount(doc, "skipped")).to.eq("1");
-                    });
+    describe("external ID and overlap matching", () => {
+        const givingExternalId = "09600";
+        const givingCaseId = `Giving-${Date.now()}`;
+        const sharedExternalId = `Shared-${Date.now()}`;
+        const malformedShared = `Malformed-${Date.now()}`;
+        let givingExternalIdFamily;
+        let givingNameFamily;
+        let overlapExternalIdFamily;
 
-                readRecords(externalIdFamily, externalIdGift).should("have.length", 1);
-                readRecords(2, envelopeFallbackGift).should("have.length", 1);
-                readRecords(2, externalIdGift).should("be.empty");
-                readRecords(nameFamily, externalIdGift).should("be.empty");
+        before(() => {
+            cy.setupAdminSession();
+            createFamily("External ID Giving Family", givingExternalId).then((id) => {
+                givingExternalIdFamily = id;
             });
+            createFamily(givingExternalId, givingCaseId).then((id) => {
+                givingNameFamily = id;
+            });
+            createFamily("Overlap External Family", "9600").then((id) => {
+                overlapExternalIdFamily = id;
+            });
+            createFamily("Shared ID Family One", sharedExternalId);
+            createFamily("Shared ID Family Two", sharedExternalId);
+            createFamily(malformedShared, `${malformedShared}-own`);
+            createFamily("Malformed External Family", malformedShared);
+            createFamily("Refresh External Family", "9601");
         });
+
+        it("imports giving by exact External Family ID before envelope number and family name", () => {
+        const externalId = givingExternalId;
+        const caseSensitiveId = givingCaseId;
+        const externalIdFamily = givingExternalIdFamily;
+        const nameFamily = givingNameFamily;
+        postStep({ action: "cancel" })
+            .then(() => postStep({ mode: "Payment" }))
+            .then(() =>
+                uploadCsvStep([
+                    "External Family ID,Date,Amount,Fund,Note",
+                    `${externalId},2022-07-01,42.50,General Fund,${externalIdGift}`,
+                    `009600,2022-07-02,12.50,General Fund,${envelopeFallbackGift}`,
+                    `${caseSensitiveId.toLowerCase()},2022-07-03,15.50,General Fund,Case mismatch`,
+                ].join("\n")),
+            )
+            .then(() => readFormState())
+            .then(({ doc }) => postStep(readDefaultMapping(doc)))
+            .then(() => readFormState())
+            .then(({ doc }) => {
+                expect(doc.querySelector("#finance-family-counts")?.textContent?.trim()).to.eq("1 matched, 1 to review, 1 overlapping");
+                expect(doc.querySelector("#finance-unmatched")?.textContent).to.include(caseSensitiveId.toLowerCase());
+                const overlapRows = doc.querySelectorAll("#finance-overlaps tbody tr");
+                expect(overlapRows).to.have.length(1);
+                expect(overlapRows[0].textContent)
+                    .to.include("External ID Giving Family")
+                    .and.to.include("External Family ID")
+                    .and.to.include("Hart (2): Envelope Number")
+                    .and.to.include(`${externalId} (${nameFamily}): Family Name`);
+                expect(doc.querySelector('#finance-overlaps input[name="family[2]"]')?.getAttribute("value")).to.eq(String(externalIdFamily));
+                const matchedRows = doc.querySelectorAll("#finance-matched tbody tr");
+                expect(matchedRows).to.have.length(1);
+                expect(matchedRows[0].textContent).to.include("Hart").and.to.include("Envelope Number");
+                return postStep({ action: "skip-unmatched" });
+            })
+            .then(() => postStep({ "fund[0]": "1" }))
+            .then(() => submitPreviewOrCommit("commit"))
+            .then(({ doc }) => {
+                expect(docCount(doc, "imported")).to.eq("2");
+                expect(docCount(doc, "skipped")).to.eq("1");
+            });
+
+        readRecords(externalIdFamily, externalIdGift).should("have.length", 1);
+        readRecords(2, envelopeFallbackGift).should("have.length", 1);
+        readRecords(2, externalIdGift).should("be.empty");
+        readRecords(nameFamily, externalIdGift).should("be.empty");
     });
 
     it("lets the treasurer change or skip an overlapping match", () => {
         const changed = "Overlap changed";
         const skipped = "Overlap skipped";
-        createFamily("Overlap External Family", "9600").then((externalIdFamily) => {
-            cy.visit(path);
-            cy.get('input[name="mode"][value="Payment"]').check();
-            submit();
-            cy.get("#finance-import-file").selectFile({
-                contents: Cypress.Buffer.from([
-                    "External Family ID,Date,Amount,Fund,Note",
-                    `9600,2022-08-01,11,General Fund,${changed}`,
-                    `9600,2022-08-02,12,General Fund,${skipped}`,
-                ].join("\n")),
-                fileName: "finance-export.csv",
-                mimeType: "text/csv",
-            }, { force: true });
-            submit();
-            cy.get("#finance-help-family").should("contain.text", "only when it is stored as the External Family ID");
-            submit();
+        const externalIdFamily = overlapExternalIdFamily;
+        cy.visit(path);
+        cy.get('input[name="mode"][value="Payment"]').check();
+        submit();
+        cy.get("#finance-import-file").selectFile({
+            contents: Cypress.Buffer.from([
+                "External Family ID,Date,Amount,Fund,Note",
+                `9600,2022-08-01,11,General Fund,${changed}`,
+                `9600,2022-08-02,12,General Fund,${skipped}`,
+            ].join("\n")),
+            fileName: "finance-export.csv",
+            mimeType: "text/csv",
+        }, { force: true });
+        submit();
+        cy.get("#finance-help-family").should("contain.text", "only when it is stored as the External Family ID");
+        submit();
 
-            cy.get("#finance-overlaps tbody tr").should("have.length", 2);
-            // No unmatched rows, so the overlaps are the only rows that need attention.
-            cy.get("#finance-family-counts").should("have.text", "0 matched, 0 to review, 2 overlapping");
-            cy.get('input[name="family[2]"]').clear().type("2");
-            cy.get('button[name="skipRow"][value="3"]').click();
-            cy.get('input[name="family[2]"]').should("have.value", "2");
-            cy.get('input[name="family[3]"]').should("have.value", "skip");
-            submit();
-            cy.get("#finance-fund-0").select("1");
-            submit();
-            count("imported", 1);
-            count("skipped", 1);
-            submit("commit");
-            count("imported", 1);
+        cy.get("#finance-overlaps tbody tr").should("have.length", 2);
+        // No unmatched rows, so the overlaps are the only rows that need attention.
+        cy.get("#finance-family-counts").should("have.text", "0 matched, 0 to review, 2 overlapping");
+        cy.get('input[name="family[2]"]').clear().type("2");
+        cy.get('button[name="skipRow"][value="3"]').click();
+        cy.get('input[name="family[2]"]').should("have.value", "2");
+        cy.get('input[name="family[3]"]').should("have.value", "skip");
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 1);
+        count("skipped", 1);
+        submit("commit");
+        count("imported", 1);
 
-            readRecords(2, changed).should("have.length", 1);
-            readRecords(externalIdFamily, changed).should("be.empty");
-            readRecords(externalIdFamily, skipped).should("be.empty");
-            readRecords(2, skipped).should("be.empty");
-        });
+        readRecords(2, changed).should("have.length", 1);
+        readRecords(externalIdFamily, changed).should("be.empty");
+        readRecords(externalIdFamily, skipped).should("be.empty");
+        readRecords(2, skipped).should("be.empty");
     });
 
     it("keeps a value shared by two External Family IDs in review", () => {
-        const sharedId = `Shared-${Date.now()}`;
-        createFamily("Shared ID Family One", sharedId);
-        createFamily("Shared ID Family Two", sharedId).then(() => {
-            cy.visit(path);
-            upload(["External Family ID,Date,Amount,Fund", `${sharedId},2022-08-03,13,General Fund`].join("\n"));
-            submit();
+        const sharedId = sharedExternalId;
+        cy.visit(path);
+        upload(["External Family ID,Date,Amount,Fund", `${sharedId},2022-08-03,13,General Fund`].join("\n"));
+        submit();
 
-            cy.get("#finance-family-counts").should("have.text", "0 matched, 1 to review");
-            cy.get("#finance-unmatched").should("contain.text", sharedId);
-            cy.get("#finance-matched").should("not.exist");
-            submit();
-            cy.get('[role="alert"]').should("contain.text", "Choose an existing family or skip CSV record 2");
-            submit("cancel");
-        });
+        cy.get("#finance-family-counts").should("have.text", "0 matched, 1 to review");
+        cy.get("#finance-unmatched").should("contain.text", sharedId);
+        cy.get("#finance-matched").should("not.exist");
+        submit();
+        cy.get('[role="alert"]').should("contain.text", "Choose an existing family or skip CSV record 2");
+        submit("cancel");
     });
 
     it("refuses a malformed family choice and keeps the review editable", () => {
         // One family's name is another family's External Family ID, so that row overlaps.
-        const shared = `Malformed-${Date.now()}`;
-        createFamily(shared, `${shared}-own`);
-        createFamily("Malformed External Family", shared).then(() => {
-            cy.visit(path);
-            upload([
-                "External Family ID,Date,Amount,Fund",
-                `${shared},2022-08-05,14,General Fund`,
-                `Nobody-${Date.now()},2022-08-06,15,General Fund`,
-            ].join("\n"));
-            submit();
-            cy.get("#finance-overlaps tbody tr").should("have.length", 1);
-            cy.get("#finance-unmatched tbody tr").should("have.length", 1);
+        const shared = malformedShared;
+        cy.visit(path);
+        upload([
+            "External Family ID,Date,Amount,Fund",
+            `${shared},2022-08-05,14,General Fund`,
+            `Nobody-${Date.now()},2022-08-06,15,General Fund`,
+        ].join("\n"));
+        submit();
+        cy.get("#finance-overlaps tbody tr").should("have.length", 1);
+        cy.get("#finance-unmatched tbody tr").should("have.length", 1);
 
-            // A family choice sent as a list instead of one value, for the overlapping and the unmatched row.
-            cy.get('input[name="csrf_token"]').invoke("val").then((csrf) => {
-                cy.get('input[name="revision"]').invoke("val").then((revision) => {
-                    cy.request({
-                        method: "POST",
-                        url: path,
-                        form: true,
-                        followRedirect: false,
-                        body: { csrf_token: csrf, revision, action: "next", "family[2][]": "2", "family[3][]": "skip" },
-                    }).its("status").should("eq", 303);
-                });
+        // A family choice sent as a list instead of one value, for the overlapping and the unmatched row.
+        cy.get('input[name="csrf_token"]').invoke("val").then((csrf) => {
+            cy.get('input[name="revision"]').invoke("val").then((revision) => {
+                cy.request({
+                    method: "POST",
+                    url: path,
+                    form: true,
+                    followRedirect: false,
+                    body: { csrf_token: csrf, revision, action: "next", "family[2][]": "2", "family[3][]": "skip" },
+                }).its("status").should("eq", 303);
             });
-
-            cy.visit(path);
-            cy.get('[role="alert"]').should("contain.text", "Choose an existing family or skip CSV record 2");
-            cy.get('#finance-overlaps input[name="family[2]"]').clear().type("2");
-            cy.get('#finance-unmatched input[name="family[3]"]').clear().type("skip");
-            submit();
-            cy.get("#finance-fund-0").should("exist");
-            submit("cancel");
         });
+
+        cy.visit(path);
+        cy.get('[role="alert"]').should("contain.text", "Choose an existing family or skip CSV record 2");
+        cy.get('#finance-overlaps input[name="family[2]"]').clear().type("2");
+        cy.get('#finance-unmatched input[name="family[3]"]').clear().type("skip");
+        submit();
+        cy.get("#finance-fund-0").should("exist");
+        submit("cancel");
     });
 
     it("refuses a malformed fund choice or name and keeps the fund step editable", () => {
@@ -971,7 +989,6 @@ describe("Admin finance CSV import", () => {
     it("keeps an explicit skip when the overlapping envelope changes", () => {
         cy.setFamilyEnvelope(2, 9601);
         cy.setupAdminSession();
-        createFamily("Refresh External Family", "9601");
         cy.visit(path);
         upload([
             "External Family ID,Date,Amount,Fund",
@@ -1000,6 +1017,7 @@ describe("Admin finance CSV import", () => {
         count("imported", 0);
         count("skipped", 1);
         submit("cancel");
+    });
     });
 
     it("does not give SimpleChurchCRM instructions on the upload step", () => {

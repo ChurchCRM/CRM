@@ -8255,7 +8255,6 @@
   "Default calendar view on desktop": "มุมมองปฏิทินเริ่มต้นบนเดสก์ท็อป",
   "Default calendar view on phones": "มุมมองปฏิทินเริ่มต้นบนโทรศัพท์",
   "Delete date type": "ลบประเภทวัน",
-  "Delete selected": "ลบที่เลือก",
   "Delete {{count}} events?": {
     "one": "ลบกิจกรรม {{count}} รายการ?",
     "other": "ลบกิจกรรม {{count}} รายการ?"
@@ -8307,7 +8306,6 @@
   "Remove {{label}} ({{date}})?": "ลบ {{label}} ({{date}})?",
   "Rename date type": "เปลี่ยนชื่อประเภทวัน",
   "Select %s": "เลือก %s",
-  "Select all": "เลือกทั้งหมด",
   "Select between 1 and 500 events.": "เลือกระหว่าง 1 ถึง 500 กิจกรรม",
   "Set up date types": "ตั้งค่าประเภทวัน",
   "Several per record": "หลายรายการต่อระเบียน",
@@ -8327,7 +8325,6 @@
   "View used when printing the calendar": "มุมมองที่ใช้เมื่อพิมพ์ปฏิทิน",
   "Week": "สัปดาห์",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "วันประจำปีที่คริสตจักรของคุณบันทึกในผู้คนและครอบครัว เช่น บัพติศมาและการถวายตัว",
-  "allocations": "การจัดสรร",
   "already recorded": "บันทึกแล้ว",
   "e.g. Commissioning": "เช่น การมอบหมาย",
   "in %d day": {

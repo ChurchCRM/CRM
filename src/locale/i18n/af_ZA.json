@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Verstek-kalenderaansig op rekenaar",
   "Default calendar view on phones": "Verstek-kalenderaansig op fone",
   "Delete date type": "Skrap datumtipe",
-  "Delete selected": "Skrap geselekteerdes",
   "Delete {{count}} events?": {
     "one": "Skrap {{count}} gebeurtenis?",
     "other": "Skrap {{count}} gebeurtenisse?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Verwyder {{label}} ({{date}})?",
   "Rename date type": "Hernoem datumtipe",
   "Select %s": "Kies %s",
-  "Select all": "Kies alles",
   "Select between 1 and 500 events.": "Kies tussen 1 en 500 gebeurtenisse.",
   "Set up date types": "Stel datumtipes op",
   "Several per record": "Verskeie per rekord",
@@ -8376,7 +8374,6 @@
   "View used when printing the calendar": "Aansig wat gebruik word wanneer die kalender gedruk word",
   "Week": "Week",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Jaarlikse datums wat jou kerk op mense en gesinne aanteken, soos dope en toewydings",
-  "allocations": "toekennings",
   "already recorded": "reeds aangeteken",
   "e.g. Commissioning": "bv. Opdraggewing",
   "in %d day": {

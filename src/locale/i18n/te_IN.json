@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "డెస్క్‌టాప్‌లో డిఫాల్ట్ క్యాలెండర్ వీక్షణ",
   "Default calendar view on phones": "ఫోన్‌లలో డిఫాల్ట్ క్యాలెండర్ వీక్షణ",
   "Delete date type": "తేదీ రకాన్ని తొలగించండి",
-  "Delete selected": "ఎంచుకున్నవి తొలగించండి",
   "Delete {{count}} events?": {
     "one": "{{count}} ఈవెంట్‌ను తొలగించాలా?",
     "other": "{{count}} ఈవెంట్‌లను తొలగించాలా?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}})ను తీసివేయాలా?",
   "Rename date type": "తేదీ రకం పేరు మార్చండి",
   "Select %s": "%sను ఎంచుకోండి",
-  "Select all": "అన్నీ ఎంచుకోండి",
   "Select between 1 and 500 events.": "1 మరియు 500 మధ్య ఈవెంట్‌లను ఎంచుకోండి.",
   "Set up date types": "తేదీ రకాలను సెటప్ చేయండి",
   "Several per record": "ప్రతి రికార్డ్‌కు అనేకం",
@@ -8376,7 +8374,6 @@
   "View used when printing the calendar": "క్యాలెండర్‌ను ముద్రించేటప్పుడు ఉపయోగించే వీక్షణ",
   "Week": "వారం",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "బాప్తిస్మాలు మరియు సమర్పణల వంటి, మీ చర్చి వ్యక్తులు మరియు కుటుంబాలపై నమోదు చేసే వార్షిక తేదీలు",
-  "allocations": "కేటాయింపులు",
   "already recorded": "ఇప్పటికే నమోదు చేయబడింది",
   "e.g. Commissioning": "ఉదా. నియామకం",
   "in %d day": {

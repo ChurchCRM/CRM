@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "Alapértelmezett naptárnézet asztali gépen",
   "Default calendar view on phones": "Alapértelmezett naptárnézet telefonokon",
   "Delete date type": "Dátumtípus törlése",
-  "Delete selected": "Kijelöltek törlése",
   "Delete {{count}} events?": {
     "one": "Törli a(z) {{count}} eseményt?",
     "other": "Törli a(z) {{count}} eseményt?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "Eltávolítja ezt: {{label}} ({{date}})?",
   "Rename date type": "Dátumtípus átnevezése",
   "Select %s": "%s kiválasztása",
-  "Select all": "Összes kiválasztása",
   "Select between 1 and 500 events.": "Válasszon 1 és 500 közötti számú eseményt.",
   "Set up date types": "Dátumtípusok beállítása",
   "Several per record": "Több rekordonként",
@@ -8376,7 +8374,6 @@
   "View used when printing the calendar": "A naptár nyomtatásakor használt nézet",
   "Week": "Hét",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Évenkénti dátumok, amelyeket a gyülekezete személyekről és családokról rögzít, például keresztelők és bemutatások",
-  "allocations": "felosztások",
   "already recorded": "már rögzítve",
   "e.g. Commissioning": "pl. Megbízatás",
   "in %d day": {

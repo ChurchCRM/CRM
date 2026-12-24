@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "תצוגת לוח שנה כברירת מחדל במחשב",
   "Default calendar view on phones": "תצוגת לוח שנה כברירת מחדל בטלפונים",
   "Delete date type": "מחיקת סוג תאריך",
-  "Delete selected": "מחיקת הנבחרים",
   "Delete {{count}} events?": {
     "one": "למחוק {{count}} אירוע?",
     "other": "למחוק {{count}} אירועים?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "להסיר את {{label}} ({{date}})?",
   "Rename date type": "שינוי שם סוג תאריך",
   "Select %s": "בחירת %s",
-  "Select all": "בחירת הכל",
   "Select between 1 and 500 events.": "בחרו בין 1 ל-500 אירועים.",
   "Set up date types": "הגדרת סוגי תאריכים",
   "Several per record": "מספר לכל רשומה",
@@ -8376,7 +8374,6 @@
   "View used when printing the calendar": "תצוגה המשמשת בעת הדפסת לוח השנה",
   "Week": "שבוע",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "תאריכים שנתיים שהכנסייה שלכם רושמת על אנשים ומשפחות, כגון טבילות והקדשות",
-  "allocations": "הקצאות",
   "already recorded": "כבר נרשם",
   "e.g. Commissioning": "למשל מינוי לתפקיד",
   "in %d day": {

@@ -8304,7 +8304,6 @@
   "Default calendar view on desktop": "ഡെസ്ക്ടോപ്പിലെ ഡിഫോൾട്ട് കലണ്ടർ കാഴ്ച",
   "Default calendar view on phones": "ഫോണുകളിലെ ഡിഫോൾട്ട് കലണ്ടർ കാഴ്ച",
   "Delete date type": "തീയതി തരം ഇല്ലാതാക്കുക",
-  "Delete selected": "തിരഞ്ഞെടുത്തത് ഇല്ലാതാക്കുക",
   "Delete {{count}} events?": {
     "one": "{{count}} ഇവന്റ് ഇല്ലാതാക്കണോ?",
     "other": "{{count}} ഇവന്റുകൾ ഇല്ലാതാക്കണോ?"
@@ -8356,7 +8355,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}}) നീക്കം ചെയ്യണോ?",
   "Rename date type": "തീയതി തരം പുനർനാമകരണം ചെയ്യുക",
   "Select %s": "%s തിരഞ്ഞെടുക്കുക",
-  "Select all": "എല്ലാം തിരഞ്ഞെടുക്കുക",
   "Select between 1 and 500 events.": "1 മുതൽ 500 വരെ ഇവന്റുകൾ തിരഞ്ഞെടുക്കുക.",
   "Set up date types": "തീയതി തരങ്ങൾ സജ്ജീകരിക്കുക",
   "Several per record": "ഓരോ റെക്കോർഡിലും നിരവധി",
@@ -8376,7 +8374,6 @@
   "View used when printing the calendar": "കലണ്ടർ പ്രിന്റ് ചെയ്യുമ്പോൾ ഉപയോഗിക്കുന്ന കാഴ്ച",
   "Week": "ആഴ്ച",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "സ്നാനങ്ങളും സമർപ്പണങ്ങളും പോലെ, നിങ്ങളുടെ പള്ളി ആളുകളിലും കുടുംബങ്ങളിലും രേഖപ്പെടുത്തുന്ന വാർഷിക തീയതികൾ",
-  "allocations": "വിഭജനങ്ങൾ",
   "already recorded": "ഇതിനകം രേഖപ്പെടുത്തി",
   "e.g. Commissioning": "ഉദാ. നിയോഗം",
   "in %d day": {
