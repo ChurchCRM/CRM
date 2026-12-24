@@ -84,7 +84,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
             );
         } catch (\Throwable $e) {
             $status = $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
-            return SlimUtils::renderErrorJSON($response, gettext('Backup failed'), [], $status, $e, $request);
+            return SlimUtils::renderErrorJSON($response, $status === 409 ? gettext('Another database rebuild is already running. Try again shortly.') : gettext('Backup failed'), [], $status, $e, $request);
         }
     });
 

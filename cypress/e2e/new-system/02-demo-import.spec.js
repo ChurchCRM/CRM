@@ -97,12 +97,20 @@ describe('02 - Demo Data Import', () => {
             cy.location('pathname').should('match', /\/admin\/setup$/);
             cy.get('[data-notification-id="demo-mode"]').should('not.exist');
 
-            cy.intercept('POST', '**/admin/api/demo/load').as('loadDemo');
+            cy.intercept('POST', '**/admin/api/demo/load', (req) => {
+                req.continue((res) => res.setDelay(3000));
+            }).as('loadDemo');
             cy.get('#importDemoDataSetup').click();
             cy.get('#demoImportModal', { timeout: 5000 }).should('be.visible');
             cy.get('#demoImportConfirmBtn').click();
             cy.get('#demoImportProgress').should('be.visible').and('contain.text', 'This can take up to a minute.');
-            cy.get('#demoImportElapsed').should(($elapsed) => expect($elapsed.text()).to.match(/^0:0[1-9]$/));
+            cy.get('#demoImportElapsed').should(($elapsed) => expect($elapsed.text()).to.match(/^0:0[1-9]$/)).then(($elapsed) => {
+                const first = Number($elapsed.text().split(':')[1]);
+                cy.get('#demoImportElapsed').should(($later) => {
+                    const [minutes, seconds] = $later.text().split(':').map(Number);
+                    expect(minutes * 60 + seconds).to.be.greaterThan(first);
+                });
+            });
             cy.wait('@loadDemo', { responseTimeout: 300000 }).then(({ response }) => {
                 expect(response.statusCode).to.eq(200);
                 expect(response.body.success).to.eq(true);
@@ -134,6 +142,16 @@ describe('02 - Demo Data Import', () => {
 
             cy.request('/people/family').its('body').then((html) => {
                 expect(Cypress.$(html).find('#families tbody tr').length).to.be.at.least(300);
+            });
+        });
+
+        it("records important dates under the installed common types", () => {
+            cy.request("/admin/api/important-date-types").its("body.types").then((types) => {
+                const byKey = Object.fromEntries(types.map((t) => [t.key, t]));
+                expect(Object.keys(byKey)).to.include.members(["baptism", "dedication", "confirmation", "first-communion", "spiritual-birthday", "ordination", "house-blessing"]);
+                expect(byKey.baptism.usage).to.be.greaterThan(0);
+                expect(byKey.dedication.usage).to.be.greaterThan(0);
+                expect(byKey["house-blessing"].usage).to.be.greaterThan(0);
             });
         });
 

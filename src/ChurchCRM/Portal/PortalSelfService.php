@@ -11,7 +11,9 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Exceptions\DirectoryChoiceConflictException;
 use ChurchCRM\Portal\Auth\EmailChangeRefusedException;
+use ChurchCRM\Portal\Auth\LoginAsPerson;
 use ChurchCRM\Portal\Auth\PortalContext;
 use ChurchCRM\Portal\Auth\SignInAudit;
 use ChurchCRM\Portal\Auth\SignInAuditEvent;
@@ -19,10 +21,12 @@ use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
 use ChurchCRM\Portal\Permissions\Rules\FamilyAdultRule;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\ORMUtils;
 use DateTime;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use Propel\Runtime\Propel;
 use Throwable;
 
@@ -136,6 +140,7 @@ class PortalSelfService
             'hasPhoto' => $actor->getPhoto()->hasUploadedPhoto(),
             'canEditBirthday' => PortalSettings::allowsBirthdayEdit(),
             'language' => MemberLanguage::chosenBy((int) $actor->getId()) ?? '',
+            'directory' => self::getDirectoryListing($actor),
         ];
     }
 
@@ -434,7 +439,7 @@ class PortalSelfService
         $note->setFamily($family);
         $note->setType(self::VERIFY_NOTE_TYPE);
         $note->setEntered(Person::SELF_VERIFY);
-        $note->setText(gettext('No Changes'));
+        $note->setText(Note::NO_CHANGES);
         if ($result === self::CONFIRM_CHANGE_NEEDED) {
             $note->setText(InputUtils::escapeHTML($comment));
         }
@@ -523,6 +528,51 @@ class PortalSelfService
         $actor->setImageFromBase64($imageBase64, (int) $actor->getId());
     }
 
+    /**
+     * Save the acting member's own directory choice (DirectoryListingService::choose()). The choice
+     * is the member's: Login as Person may not change it, even where it may change other details,
+     * because staff set it on the person page.
+     *
+     * @param array<string, mixed> $body
+     *
+     * @throws PortalSelfServiceException for a malformed body, during Login as Person, or (409) when the
+     *                                    family's details or wedding date name a family the member is no
+     *                                    longer in, or no longer may decide for
+     *
+     * @return array{directory: array<string, mixed>, changed: bool}
+     */
+    public static function updateDirectoryListing(Person $actor, array $body): array
+    {
+        if (LoginAsPerson::isActive()) {
+            throw new PortalSelfServiceException(gettext('Only the member can change their directory listing here. Use the person page instead.'), [], 403);
+        }
+        try {
+            $result = DirectoryListingService::choose($actor, $body, (int) $actor->getId(), viaPortal: true);
+        } catch (InvalidArgumentException $e) {
+            throw new PortalSelfServiceException($e->getMessage());
+        } catch (DirectoryChoiceConflictException $e) {
+            // The page showed another family, or the member's place in it changed since it opened.
+            throw new PortalSelfServiceException(match ($e->getCode()) {
+                DirectoryChoiceConflictException::NOT_HEAD => gettext("Only the head of household can hide the family's addresses and home phone, and you are not the head of your family now. Reload the page and choose again."),
+                DirectoryChoiceConflictException::NOT_PARTNER => gettext('Only a head of household or spouse can hide the wedding date, and you are not one in your family now. Reload the page and choose again.'),
+                default => gettext('Your family has changed since this page was opened. Reload the page and choose again.'),
+            }, [], 409);
+        }
+
+        return ['directory' => self::getDirectoryListing($actor), 'changed' => $result['changed']];
+    }
+
+    /**
+     * The acting member's directory choice, in the shape the Directory page and
+     * `GET /api/portal/me` render.
+     *
+     * @return array<string, mixed>
+     */
+    public static function getDirectoryListing(Person $actor): array
+    {
+        return DirectoryListingService::present($actor);
+    }
+
     // -- Internals -----------------------------------------------------------
 
     /**
@@ -576,7 +626,7 @@ class PortalSelfService
         }
         $note->setType(self::PORTAL_NOTE_TYPE);
         $note->setEntered((int) $actor->getId());
-        $note->setText(sprintf(gettext('Edited via the Member Portal: %s'), implode(', ', $names)));
+        $note->setSystemText(Note::EDITED_IN_MEMBER_PORTAL, $names);
         $note->save();
     }
 
@@ -586,18 +636,18 @@ class PortalSelfService
     private static function personFieldLabels(): array
     {
         return [
-            'title' => gettext('Title'),
-            'firstName' => gettext('First Name'),
-            'middleName' => gettext('Middle Name'),
-            'lastName' => gettext('Last Name'),
-            'suffix' => gettext('Suffix'),
-            'email' => gettext('Email'),
-            'workEmail' => gettext('Work Email'),
-            'homePhone' => gettext('Home Phone'),
-            'cellPhone' => gettext('Mobile Phone'),
-            'workPhone' => gettext('Work Phone'),
-            'birthday' => gettext('Birthday'),
-            'language' => gettext('Language'),
+            'title' => 'Title',
+            'firstName' => 'First Name',
+            'middleName' => 'Middle Name',
+            'lastName' => 'Last Name',
+            'suffix' => 'Suffix',
+            'email' => 'Email',
+            'workEmail' => 'Work Email',
+            'homePhone' => 'Home Phone',
+            'cellPhone' => 'Mobile Phone',
+            'workPhone' => 'Work Phone',
+            'birthday' => 'Birthday',
+            'language' => 'Language',
         ];
     }
 
@@ -607,14 +657,14 @@ class PortalSelfService
     private static function familyFieldLabels(): array
     {
         return [
-            'address1' => gettext('Address'),
-            'address2' => gettext('Address Line 2'),
-            'city' => gettext('City'),
-            'state' => gettext('State'),
-            'zip' => gettext('ZIP Code'),
-            'country' => gettext('Country'),
-            'homePhone' => gettext('Home Phone'),
-            'weddingDate' => gettext('Wedding Date'),
+            'address1' => 'Address',
+            'address2' => 'Address Line 2',
+            'city' => 'City',
+            'state' => 'State',
+            'zip' => 'ZIP Code',
+            'country' => 'Country',
+            'homePhone' => 'Home Phone',
+            'weddingDate' => 'Wedding Date',
         ];
     }
 

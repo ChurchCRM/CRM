@@ -33,7 +33,7 @@ try {
     // The same valid records in both databases: family 10, people 20 and 21, groups 30 and 31.
     foreach ($db as $connection) {
         $connection->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered) VALUES (10, 'Keys', NOW())");
-        $connection->exec("INSERT INTO person_per (per_ID, per_FirstName, per_fam_ID, per_DateEntered) VALUES (20, 'Member', 10, NOW()), (21, 'Other', 0, NOW())");
+        $connection->exec("INSERT INTO person_per (per_ID, per_FirstName, per_fam_ID, per_DateEntered) VALUES (20, 'Member', 10, NOW()), (21, 'Other', " . ($connection === $legacy ? '0' : 'NULL') . ", NOW())");
         $connection->exec("INSERT INTO group_grp (grp_ID, grp_Name) VALUES (30, 'Choir'), (31, 'Ushers')");
         $connection->exec('INSERT INTO person2group2role_p2g2r (p2g2r_per_ID, p2g2r_grp_ID, p2g2r_rle_ID) VALUES (20, 30, 1), (21, 31, 1)');
         $connection->exec("INSERT INTO groupprop_master (grp_ID, prop_ID, prop_Field, prop_Name) VALUES (30, 1, 'c1', 'Check-in')");

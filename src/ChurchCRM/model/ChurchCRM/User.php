@@ -7,7 +7,6 @@ use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\Emails\users\OwnerChangedEmail;
 use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Utils\KeyManagerUtils;
@@ -640,6 +639,14 @@ class User extends BaseUser
             $setting->setValue($value);
         }
         $setting->save();
+    }
+
+    public function clearSetting(string $name): void
+    {
+        $setting = $this->getSetting($name);
+        if ($setting !== null) {
+            $setting->delete();
+        }
     }
 
     public function getSettingValue($name)

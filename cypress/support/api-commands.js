@@ -21,6 +21,10 @@ function privateApiCall(keyName) {
 
 Cypress.Commands.add("makePrivateAdminAPICall", privateApiCall("admin.api.key"));
 
+Cypress.Commands.add("reopenDeposit", (depositId, expectedStatus = 200) =>
+    cy.makePrivateAdminAPICall("POST", `/api/deposits/${depositId}/reopen`, { reason: "Correcting a payment" }, expectedStatus),
+);
+
 // POST /api/email/send only queues (#10356). Send the batch through the way the composer does
 // and yield the send response with the batch's final progress as `progress`.
 const sendEmailBatch = (batch) =>
@@ -176,6 +180,10 @@ Cypress.Commands.add(
 // was refused (ER_DUP_ENTRY, ER_NO_REFERENCED_ROW_2, ...) without failing the
 // test run. It runs only for the files cypress/db-access.json lets use the
 // database (#10377); a fixture in cypress/support/ names its own file.
+Cypress.Commands.add("shell", (command, { failOnNonZeroExit = true } = {}) => {
+    return cy.task("shell", { command, failOnNonZeroExit });
+});
+
 Cypress.Commands.add("dbQuery", (sql, params = [], { fixture = null } = {}) => {
     return cy.task("db:query", { sql, params, spec: Cypress.spec.relative, fixture }, { log: false });
 });
@@ -320,6 +328,23 @@ Cypress.Commands.add("cleanupFamilies", (familyIds) => {
         cleanupRequest(label, "DELETE", `/api/family/${familyId}?deleteMembers=true`);
         assertGone(label, `/api/family/${familyId}`);
     });
+});
+
+/**
+ * Delete people a spec imported, with the family the import gave each of them.
+ * Only for people imported into families of their own, never into a seeded family.
+ *
+ * @param {Array<number|string>} personIds
+ */
+Cypress.Commands.add("cleanupImportedPeople", (personIds) => {
+    const familyIds = new Set();
+    numericIds(personIds).forEach((personId) => {
+        cleanupRequest(`person ${personId}`, "GET", `/api/person/${personId}`).then((resp) => {
+            if (Number(resp.body?.FamId) > 0) familyIds.add(Number(resp.body.FamId));
+        });
+    });
+    cy.then(() => cy.cleanupFamilies([...familyIds]));
+    cy.cleanupPeople(personIds);
 });
 
 /**

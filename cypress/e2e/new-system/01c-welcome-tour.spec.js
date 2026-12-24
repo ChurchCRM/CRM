@@ -16,11 +16,11 @@ describe("01c - Welcome tour on an empty install", () => {
         cy.get("#firstWalk").should("not.exist");
 
         cy.visit("/people/dashboard");
-        cy.get("#firstWalk").should("have.attr", "data-step", "0").and("have.class", "show");
+        cy.get("#firstWalk").should("have.attr", "data-step", "0").and("be.visible");
         cy.get("#firstWalk").then(($panel) => {
-            const topbar = $panel[0].ownerDocument.getElementById("topbar");
-            expect($panel[0].getBoundingClientRect().top).to.be.at.least(topbar.getBoundingClientRect().bottom - 1);
-            expect(Number(getComputedStyle($panel[0]).zIndex)).to.be.lessThan(Number(getComputedStyle(topbar).zIndex));
+            const card = $panel[0].getBoundingClientRect();
+            const sidebar = $panel[0].ownerDocument.getElementById("sidebar").getBoundingClientRect();
+            expect(card.right, "docked over the sidebar").to.be.at.most(sidebar.right);
         });
 
         cy.intercept("POST", "**/api/user/*/setting/ui.first.walk").as("saveTour");

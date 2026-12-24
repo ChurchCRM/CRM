@@ -254,7 +254,7 @@ Every plugin is held to this contract. Capability tags match `ApprovedPluginRegi
 - Shipping symlinks, hidden files (except `.editorconfig` / `.gitattributes`), or entries with `..` / absolute paths (`assertSafeZipEntry()`)
 - `eval()`, `create_function()`, `assert()` with string arguments, `preg_replace(..., '/e')`, `include $userInput`, `passthru`, `shell_exec`, `proc_open`, `system`, `pcntl_exec`, `extract($_POST)`, `parse_str($_POST)`, `unserialize` on attacker-reachable input. `plugin-security-scan.md` greps for these sinks; each hit needs a documented reason
 - `base64_decode()` of a bundled blob to rebuild code at runtime
-- Unauthenticated write routes. Every plugin route inherits `AuthMiddleware`, `ChurchInfoRequiredMiddleware`, and `VersionMiddleware` from the plugins entry point; mutating routes stay behind them. Public GET endpoints (status, webhooks) are fine
+- Unauthenticated write routes. Every plugin route inherits `AuthMiddleware` and `VersionMiddleware` from the plugins entry point; mutating routes stay behind them. Public GET endpoints (status, webhooks) are fine
 - Secrets outside `plugin.{id}.{key}` SystemConfig entries (no env files, JSON files, or hardcoded constants). Password-type settings are masked in the admin UI automatically
 
 When in doubt, re-read `plugin-security-scan.md` and run its ripgrep commands against the plugin before opening a PR.

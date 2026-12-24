@@ -398,15 +398,8 @@ describe("GET /api/groups/:id/emails", () => {
             cy.setSystemConfig('sToEmailAddress', "churchcrm@example.com");
             cy.setupAdminSession();
             testDepositIds.forEach((id) => {
-                cy.request("POST", `/api/deposits/${id}`, {
-                    depositType: "Bank",
-                    depositComment: "cleanup",
-                    depositDate: "2025-10-25",
-                    depositClosed: false,
-                });
-                cy.request({ method: "DELETE", url: `/api/deposits/${id}`, failOnStatusCode: false })
-                    .its("status")
-                    .should("be.oneOf", [200, 404]);
+                cy.reopenDeposit(id, [200, 404, 409]);
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]);
             });
         });
     });

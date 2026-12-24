@@ -29,9 +29,9 @@ The spec is the single source of truth for capture metadata (title, category, `u
 
 ### How visuals reach the website
 
-`Marketing: capture screenshots & videos` (`marketing-capture-assets.yml`) is one run with back-to-back jobs: English first (it also records the videos), the other seven locales after it, a merge and check, and on `master` a last job that starts `Publish visuals` in `ChurchCRM/visuals`. The artifact is `marketing-visuals-<run id>` (30 day retention). `Publish visuals` downloads it and replaces the repo with that set (one release, one orphan commit), served at https://cdn.churchcrm.io/. Images live at `https://cdn.churchcrm.io/<relativePath from manifest.json>` next to `manifest.json` (with a `release` field) and `release.json`. churchcrm.io and docs.churchcrm.io read from there. It opens no PR.
+`Marketing: capture screenshots & videos` (`marketing-capture-assets.yml`) is one run with back-to-back jobs: English first (it also records the videos), the other seven locales after it, a merge and check, and on release tags a last job that starts `Publish visuals` in `ChurchCRM/visuals`. The artifact is `marketing-visuals-<run id>` (30 day retention). `Publish visuals` downloads it and replaces the repo with that set (one release, one orphan commit), served at https://cdn.churchcrm.io/. Images live at `https://cdn.churchcrm.io/<relativePath from manifest.json>` next to `manifest.json` (with a `release` field) and `release.json`. churchcrm.io and docs.churchcrm.io read from there. It opens no PR.
 
-Run the workflow on `master` only. A run on another branch captures and checks but does not publish. `Release & Start Next` starts it on `master` after the draft exists and never waits for it. The publish job needs `DOCS_RELEASE_TOKEN` (Actions: write on `ChurchCRM/visuals`) and fails without it.
+Publishing a release starts the workflow on its tag. Use the release tag for manual retries. Branch runs capture and check without publishing. The publish job needs `DOCS_RELEASE_TOKEN` (Actions: write on `ChurchCRM/visuals`) and fails without it.
 
 ### When a capture earns its place
 
@@ -80,7 +80,7 @@ rather than expect every capture in every locale.
 
 A broken locator fails the same test in every locale, and serial specs skip the tests behind it, so one failure can hide several more.
 
-- Run the capture workflow on `master` only. Do not dispatch it on a branch, and do not start a second run while one is queued.
+- Run the capture workflow on the release tag, once the preceding run has finished.
 - A run's log downloads only after the run finishes. While it runs, read the `marketing-failure-<locale>-<run id>` artifact (kept 14 days): each failed test has `error-context.md` and `test-failed-*.png`. Open the screenshot first; a page that renders correctly means the locator is stale.
 - Locators must not use English text. Captures run in 8 locales and FullCalendar translates its aria-labels. Videos run in `en` only.
 - Verify locally before another CI run, in a worktree, following "Adding a capture in a feature PR". Start the stack once, then run only the failed tests with `npx playwright test --config=playwright/playwright.config.ts --project=screenshots --no-deps --grep "<name>|<name>"`, and run a second locale through the `locale-set` project. Repeat until they pass.
@@ -111,7 +111,7 @@ The screenshot shot list maps to `playwright/workflows/*.spec.ts` (`playwright/R
   - The "System Update Available" banner is dismissed once after first login through `POST /api/user/{id}/setting/notification.dismissed.system-update-available` in `setup/bootstrap.setup.ts`; the dismissal persists per user for the run
   - The calendar's "Browser time zone differs" warning never appears because `use.timezoneId: 'America/Chicago'` matches the demo `sTimeZone` (`src/admin/demo/config.json`)
   - Demo data includes inactive groups and families, so a first row may be unpresentable; `groups-ministry.spec.ts` walks rows until `window.CRM.groupIsActive === true`
-  - Church info typed in `setup-church-info` is replaced by the demo import's `sChurchName` (`src/admin/demo/config.json`); that step exists to satisfy `ChurchInfoRequiredMiddleware`
+  - Church info typed in `setup-church-info` is replaced by the demo import's `sChurchName` (`src/admin/demo/config.json`); that step records the first-run church information flow
 - **Sandboxed runs** need these hosts allowed: `deb.debian.org` (webserver image `apt-get`), `tile.openstreetmap.org` (map tiles), `download.cypress.io` (else `CYPRESS_INSTALL_BINARY=0 npm ci`). `composer:install` needs PHP `ext-bcmath`. If `playwright install` stalls, set `BROWSER_CHANNEL=chrome` or point `PLAYWRIGHT_BROWSERS_PATH` at a preinstalled Chromium
 
 ## Recorded-workflow tests

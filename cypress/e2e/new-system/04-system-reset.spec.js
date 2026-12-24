@@ -82,6 +82,31 @@ describe('04 - System Reset', () => {
     });
 
     describe('Step 10b: Perform System Reset', () => {
+        it('should show host-password instructions when reset returns passwordConfiguredByHost true', () => {
+            manualLogin();
+            cy.visit('/admin/system/reset');
+            cy.intercept('DELETE', '**/admin/api/database/reset', {
+                statusCode: 200,
+                body: {
+                    success: true,
+                    msg: 'The database has been cleared.',
+                    dropped: 1,
+                    defaultUsername: 'admin',
+                    defaultPassword: null,
+                    passwordConfiguredByHost: true,
+                },
+            }).as('resetDb');
+
+            cy.get('#confirmInput', { timeout: 15000 }).type('RESET');
+            cy.get('#resetBtn').should('not.be.disabled').click();
+            cy.get('.bootbox .btn-danger', { timeout: 10000 }).should('be.visible').click();
+            cy.wait('@resetDb');
+            cy.get('.bootbox', { timeout: 15000 }).should('be.visible')
+                .and('contain.text', 'admin')
+                .and('contain.text', 'Use the admin password configured by your host.')
+                .and('not.contain.text', 'changeme');
+        });
+
         it('should reset the database via API', () => {
             manualLogin();
 

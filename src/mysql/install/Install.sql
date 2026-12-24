@@ -36,7 +36,8 @@ CREATE TABLE `deposit_dep` (
   `dep_EnteredBy` mediumint(9) unsigned default NULL,
   `dep_Closed` tinyint(1) NOT NULL default '0',
   `dep_Type` enum('Bank','CreditCard','BankDraft') NOT NULL default 'Bank',
-  PRIMARY KEY  (`dep_ID`)
+  PRIMARY KEY  (`dep_ID`),
+  INDEX `idx_dep_Closed` (`dep_Closed`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci PACK_KEYS=0 AUTO_INCREMENT=1 ;
 
 --
@@ -77,7 +78,7 @@ INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Descrip
 
 CREATE TABLE `eventcountnames_evctnm` (
   `evctnm_countid` int(5) NOT NULL auto_increment,
-  `evctnm_eventtypeid` smallint(5) NOT NULL default '0',
+  `evctnm_eventtypeid` INT NOT NULL,
   `evctnm_countname` varchar(20) NOT NULL default '',
   UNIQUE KEY `evctnm_countid` (`evctnm_countid`),
   UNIQUE KEY `evctnm_eventtypeid` (`evctnm_eventtypeid`,`evctnm_countname`)
@@ -100,7 +101,7 @@ INSERT INTO `eventcountnames_evctnm` (`evctnm_countid`, `evctnm_eventtypeid`, `e
 --
 
 CREATE TABLE `eventcounts_evtcnt` (
-  `evtcnt_eventid` int(5) NOT NULL default '0',
+  `evtcnt_eventid` INT NOT NULL,
   `evtcnt_countid` int(5) NOT NULL default '0',
   `evtcnt_countname` varchar(20) default NULL,
   `evtcnt_countcount` int(6) default NULL,
@@ -120,7 +121,7 @@ CREATE TABLE `eventcounts_evtcnt` (
 
 CREATE TABLE `events_event` (
   `event_id` int(11) NOT NULL auto_increment,
-  `event_type` int(11) NOT NULL default '0',
+  `event_type` INT DEFAULT NULL,
   `event_title` varchar(255) NOT NULL default '',
   `event_desc` varchar(255) default NULL,
   `event_text` text,
@@ -129,15 +130,19 @@ CREATE TABLE `events_event` (
   `inactive` int(1) NOT NULL default '0',
   `location_id` INT DEFAULT NULL,
   `event_room` varchar(100) DEFAULT NULL,
-  `primary_contact_person_id` INT DEFAULT NULL,
-  `secondary_contact_person_id` INT DEFAULT NULL,
+  `primary_contact_person_id` MEDIUMINT(9) UNSIGNED DEFAULT NULL,
+  `secondary_contact_person_id` MEDIUMINT(9) UNSIGNED DEFAULT NULL,
   -- Volunteer v2 (#9713, D9): optional owning volunteer ministry. The FOREIGN KEY is added
   -- further down, after volunteer_ministry_vmin is created — this table is declared long
   -- before it and MySQL will not accept a forward reference.
   `event_ministry_id` int(11) DEFAULT NULL,
   `event_url` text,
   PRIMARY KEY  (`event_id`),
-  KEY `event_ministry_idx` (`event_ministry_id`)
+  KEY `event_ministry_idx` (`event_ministry_id`),
+  KEY `events_event_type_idx` (`event_type`),
+  KEY `events_event_location_idx` (`location_id`),
+  KEY `events_event_primary_contact_idx` (`primary_contact_person_id`),
+  KEY `events_event_secondary_contact_idx` (`secondary_contact_person_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1;
 
 --
@@ -152,8 +157,9 @@ CREATE TABLE `events_event` (
 
 CREATE TABLE `event_audience` (
   `event_id` INT NOT NULL,
-  `group_id` INT NOT NULL,
-  PRIMARY KEY (`event_id`,`group_id`)
+  `group_id` MEDIUMINT(8) UNSIGNED NOT NULL,
+  PRIMARY KEY (`event_id`,`group_id`),
+  KEY `event_audience_group_idx` (`group_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
 --
@@ -162,8 +168,8 @@ CREATE TABLE `event_audience` (
 
 CREATE TABLE `event_attend` (
   `attend_id` int(11) NOT NULL auto_increment,
-  `event_id` int(11) NOT NULL default '0',
-  `person_id` int(11) NOT NULL default '0',
+  `event_id` INT NOT NULL,
+  `person_id` MEDIUMINT(9) UNSIGNED NOT NULL,
   `checkin_date` datetime default NULL,
   `checkin_id` int(11) default NULL,
   `checkout_date` datetime default NULL,
@@ -171,7 +177,9 @@ CREATE TABLE `event_attend` (
   `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`attend_id`),
   UNIQUE KEY `event_id` (`event_id`,`person_id`),
-  KEY `event_attend_import_batch_idx` (`import_batch_id`)
+  KEY `event_attend_import_batch_idx` (`import_batch_id`),
+  KEY `event_attend_person_idx` (`person_id`),
+  INDEX `idx_event_attend_checkout_checkin` (`checkout_date`,`checkin_date`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
 --
@@ -193,9 +201,10 @@ CREATE TABLE `event_types` (
   `type_defrecurDOM` char(2) NOT NULL default '0',
   `type_defrecurDOY` date NOT NULL default '2000-01-01',
   `type_active` int(1) NOT NULL default '1',
-  `type_grpid` mediumint(9),
+  `type_grpid` MEDIUMINT(8) UNSIGNED DEFAULT NULL,
 
-  PRIMARY KEY  (`type_id`)
+  PRIMARY KEY  (`type_id`),
+  KEY `event_types_group_idx` (`type_grpid`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=3 ;
 
 --
@@ -242,7 +251,8 @@ INSERT INTO `config_cfg` (`cfg_name`,`cfg_value`) VALUES
 CREATE TABLE `calendar_events` (
   `calendar_id` INT NOT NULL,
   `event_id` INT NOT NULL,
-  PRIMARY KEY (`calendar_id`,`event_id`)
+  PRIMARY KEY (`calendar_id`,`event_id`),
+  KEY `calendar_events_event_idx` (`event_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
 --
@@ -250,7 +260,7 @@ CREATE TABLE `calendar_events` (
 --
 
 CREATE TABLE `family_custom` (
-  `fam_ID` mediumint(9) NOT NULL default '0',
+  `fam_ID` mediumint(9) unsigned NOT NULL,
   PRIMARY KEY  (`fam_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -317,6 +327,8 @@ CREATE TABLE `family_fam` (
   `fam_ExternalID` varchar(50) default NULL,
   `fam_Guid` char(36) CHARACTER SET ascii DEFAULT NULL,
   `import_batch_id` int(10) unsigned DEFAULT NULL,
+  `fam_DirectoryHideAddress` tinyint(1) unsigned NOT NULL default '0',
+  `fam_DirectoryHideHomePhone` tinyint(1) unsigned NOT NULL default '0',
   PRIMARY KEY  (`fam_ID`),
   UNIQUE KEY `fam_guid_uidx` (`fam_Guid`),
   INDEX `idx_fam_ExternalID` (`fam_ExternalID`),
@@ -493,7 +505,9 @@ CREATE TABLE `note_nte` (
   `nte_Type` varchar(50) DEFAULT NULL,
   PRIMARY KEY  (`nte_ID`),
   INDEX `idx_nte_per_ID` (`nte_per_ID`),
-  INDEX `idx_nte_fam_ID` (`nte_fam_ID`)
+  INDEX `idx_nte_fam_ID` (`nte_fam_ID`),
+  INDEX `idx_nte_EnteredBy` (`nte_EnteredBy`),
+  INDEX `idx_nte_EditedBy` (`nte_EditedBy`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -528,7 +542,7 @@ CREATE TABLE `person2group2role_p2g2r` (
 --
 
 CREATE TABLE `person_custom` (
-  `per_ID` mediumint(9) NOT NULL default '0',
+  `per_ID` mediumint(9) unsigned NOT NULL,
   PRIMARY KEY  (`per_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -588,8 +602,8 @@ CREATE TABLE `person_per` (
   `per_Gender` tinyint(1) unsigned NOT NULL default '0',
   `per_fmr_ID` tinyint(3) unsigned NOT NULL default '0',
   `per_cls_ID` tinyint(3) unsigned NOT NULL default '0',
-  `per_fam_ID` smallint(5) unsigned NOT NULL default '0',
-  `per_Envelope` smallint(5) unsigned default NULL,
+  `per_fam_ID` mediumint(9) unsigned DEFAULT NULL,
+  `per_Envelope` mediumint(9) default NULL,
   `per_DateLastEdited` datetime default NULL,
   `per_DateEntered` datetime NOT NULL,
   `per_EnteredBy` smallint(5)  NOT NULL default '0',
@@ -608,6 +622,15 @@ CREATE TABLE `person_per` (
   `per_ExternalID` varchar(50) default NULL,
   `per_Guid` char(36) CHARACTER SET ascii DEFAULT NULL,
   `import_batch_id` int(10) unsigned DEFAULT NULL,
+  `per_DirectoryOptOut` tinyint(1) unsigned NOT NULL default '0',
+  `per_DirectoryHideAddress` tinyint(1) unsigned NOT NULL default '0',
+  `per_DirectoryHideHomePhone` tinyint(1) unsigned NOT NULL default '0',
+  `per_DirectoryHideCellPhone` tinyint(1) unsigned NOT NULL default '0',
+  `per_DirectoryHideWorkPhone` tinyint(1) unsigned NOT NULL default '0',
+  `per_DirectoryHideEmail` tinyint(1) unsigned NOT NULL default '0',
+  `per_DirectoryHideWorkEmail` tinyint(1) unsigned NOT NULL default '0',
+  `per_DirectoryHideBirthday` tinyint(1) unsigned NOT NULL default '0',
+  `per_DirectoryHideWedding` tinyint(1) unsigned NOT NULL default '0',
   PRIMARY KEY  (`per_ID`),
   UNIQUE KEY `per_guid_uidx` (`per_Guid`),
   INDEX `idx_per_fam_ID` (`per_fam_ID`),
@@ -615,6 +638,9 @@ CREATE TABLE `person_per` (
   INDEX `idx_per_fmr_ID` (`per_fmr_ID`),
   INDEX `idx_per_grd_ID` (`per_grd_ID`),
   INDEX `idx_per_ExternalID` (`per_ExternalID`),
+  INDEX `idx_per_Envelope` (`per_Envelope`),
+  INDEX `idx_per_BirthDate` (`per_BirthMonth`, `per_BirthDay`),
+  INDEX `idx_per_NeedsReview_EnteredBy` (`per_NeedsReview`, `per_EnteredBy`),
   KEY `person_per_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=2 ;
 
@@ -623,7 +649,7 @@ CREATE TABLE `person_per` (
 --
 
 INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleName`, `per_LastName`, `per_Suffix`, `per_Address1`, `per_Address2`, `per_City`, `per_State`, `per_Zip`, `per_Country`, `per_HomePhone`, `per_WorkPhone`, `per_CellPhone`, `per_Email`, `per_WorkEmail`, `per_BirthMonth`, `per_BirthDay`, `per_BirthYear`, `per_MembershipDate`, `per_Gender`, `per_fmr_ID`, `per_cls_ID`, `per_fam_ID`, `per_Envelope`, `per_DateLastEdited`, `per_DateEntered`, `per_EnteredBy`, `per_EditedBy`, `per_FriendDate`, `per_Flags`) VALUES
-  (1, NULL, 'Church', NULL, 'Admin', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0000, NULL, 0, 0, 0, 0, NULL, NULL, '2004-08-25 18:00:00', 1, 0, NULL, 0);
+  (1, NULL, 'Church', NULL, 'Admin', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0000, NULL, 0, 0, 0, NULL, NULL, NULL, '2004-08-25 18:00:00', 1, 0, NULL, 0);
 
 -- --------------------------------------------------------
 
@@ -642,7 +668,7 @@ CREATE TABLE `pledge_plg` (
   `plg_first_installment` date DEFAULT NULL,
   `plg_last_installment` date DEFAULT NULL,
   `plg_schedule` enum('Weekly', 'Monthly','Quarterly','Once','Other') default NULL,
-  `plg_method` enum('CREDITCARD','CHECK','CASH','BANKDRAFT') default NULL,
+  `plg_method` enum('CREDITCARD','CHECK','CASH','BANKDRAFT','TRANSFER') default NULL,
   `plg_comment` text,
   `plg_DateLastEdited` date NOT NULL default '2016-01-01',
   `plg_EditedBy` mediumint(9) NOT NULL default '0',
@@ -650,6 +676,7 @@ CREATE TABLE `pledge_plg` (
   `plg_fundID` tinyint(3) unsigned default NULL,
   `plg_depID` mediumint(9) unsigned default NULL,
   `plg_CheckNo` bigint(16) unsigned default NULL,
+  `plg_TransferReference` varchar(255) DEFAULT NULL,
   `plg_Problem` tinyint(1) default NULL,
   `plg_scanString` text,
   `plg_aut_ID` mediumint(9) NOT NULL default '0',
@@ -679,7 +706,7 @@ CREATE TABLE `pledge_plg` (
 --
 
 CREATE TABLE `propertytype_prt` (
-  `prt_ID` mediumint(9) NOT NULL auto_increment,
+  `prt_ID` mediumint(9) unsigned NOT NULL auto_increment,
   `prt_Class` varchar(10) NOT NULL default '',
   `prt_Name` varchar(50) NOT NULL default '',
   `prt_Description` text NOT NULL,
@@ -704,11 +731,12 @@ INSERT INTO `propertytype_prt` (`prt_ID`, `prt_Class`, `prt_Name`, `prt_Descript
 CREATE TABLE `property_pro` (
   `pro_ID` mediumint(8) unsigned NOT NULL auto_increment,
   `pro_Class` varchar(10) NOT NULL default '',
-  `pro_prt_ID` mediumint(8) unsigned NOT NULL default '0',
+  `pro_prt_ID` mediumint(9) unsigned NOT NULL,
   `pro_Name` varchar(200) NOT NULL default '0',
   `pro_Description` text NOT NULL,
   `pro_Prompt` varchar(255) default NULL,
-  PRIMARY KEY  (`pro_ID`)
+  PRIMARY KEY  (`pro_ID`),
+  KEY `property_type_idx` (`pro_prt_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=4 ;
 
 --
@@ -732,7 +760,8 @@ CREATE TABLE `record2property_r2p` (
   `r2p_record_ID` mediumint(8) unsigned NOT NULL default '0',
   `r2p_Value` text NOT NULL,
   `import_batch_id` int(10) unsigned DEFAULT NULL,
-  KEY `record2property_r2p_import_batch_idx` (`import_batch_id`)
+  KEY `record2property_r2p_import_batch_idx` (`import_batch_id`),
+  KEY `r2p_property_idx` (`r2p_pro_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 --
@@ -787,14 +816,26 @@ CREATE TABLE `userconfig_ucfg` (
   PRIMARY KEY  (`ucfg_per_id`,`ucfg_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+CREATE TABLE `userconfig_default` (
+  `ucfg_id` int(11) NOT NULL default '0',
+  `ucfg_name` varchar(50) NOT NULL default '',
+  `ucfg_value` text,
+  `ucfg_type` enum('text','number','date','boolean','textarea') NOT NULL default 'text',
+  `ucfg_tooltip` text NOT NULL DEFAULT (''),
+  `ucfg_permission` enum('FALSE','TRUE') NOT NULL default 'FALSE',
+  `ucfg_cat` varchar(20) NOT NULL default '',
+  PRIMARY KEY  (`ucfg_id`)
+) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 --
 -- Dumping data for table `userconfig_ucfg`
 --
 
-INSERT INTO `userconfig_ucfg` (`ucfg_per_id`, `ucfg_id`, `ucfg_name`, `ucfg_value`, `ucfg_type`, `ucfg_tooltip`, `ucfg_permission`, `ucfg_cat`) VALUES
+INSERT INTO `userconfig_default` (`ucfg_id`, `ucfg_name`, `ucfg_value`, `ucfg_type`, `ucfg_tooltip`, `ucfg_permission`, `ucfg_cat`) VALUES
+  (0, 'bEmailMailto', '1', 'boolean', 'User permission to send email via mailto: links', 'TRUE', ''),
+  (10, 'bAddEvent', '0', 'boolean', 'Allow user to add new event', 'FALSE', 'SECURITY');
 
-  (0, 0, 'bEmailMailto', '1', 'boolean', 'User permission to send email via mailto: links', 'TRUE', ''),
-  (0, 10, 'bAddEvent', '0', 'boolean', 'Allow user to add new event', 'FALSE', 'SECURITY'),
+INSERT INTO `userconfig_ucfg` (`ucfg_per_id`, `ucfg_id`, `ucfg_name`, `ucfg_value`, `ucfg_type`, `ucfg_tooltip`, `ucfg_permission`, `ucfg_cat`) VALUES
   (1, 0, 'bEmailMailto', '1', 'boolean', 'User permission to send email via mailto: links', 'TRUE', '');
 
 -- --------------------------------------------------------
@@ -895,12 +936,13 @@ ALTER TABLE `user_settings`
 
 CREATE TABLE `whycame_why` (
   `why_ID` mediumint(9) NOT NULL auto_increment,
-  `why_per_ID` mediumint(9) NOT NULL default '0',
+  `why_per_ID` mediumint(9) unsigned NOT NULL,
   `why_join` text NOT NULL,
   `why_come` text NOT NULL,
   `why_suggest` text NOT NULL,
   `why_hearOfUs` text NOT NULL,
-  PRIMARY KEY  (`why_ID`)
+  PRIMARY KEY  (`why_ID`),
+  KEY `why_person_idx` (`why_per_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -913,6 +955,7 @@ CREATE TABLE `paddlenum_pn` (
   `pn_Num` mediumint(9) unsigned,
   `pn_per_ID` mediumint(9) unsigned DEFAULT NULL,
   PRIMARY KEY  (`pn_ID`),
+  UNIQUE KEY `paddlenum_pn_fr_num_uidx` (`pn_fr_ID`, `pn_Num`),
   KEY `paddlenum_pn_pn_fr_ID_idx` (`pn_fr_ID`),
   KEY `paddlenum_pn_pn_per_ID_idx` (`pn_per_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci AUTO_INCREMENT=1 ;
@@ -989,12 +1032,14 @@ CREATE TABLE `kioskdevice_kdev` (
 
 CREATE TABLE `kioskassginment_kasm` (
   `kasm_ID` mediumint(9) unsigned NOT NULL AUTO_INCREMENT,
-  `kasm_kdevId` mediumint(9) DEFAULT NULL,
+  `kasm_kdevId` MEDIUMINT(9) UNSIGNED NOT NULL,
   `kasm_AssignmentType` mediumint(9) DEFAULT NULL,
-`kasm_EventId` mediumint(9) DEFAULT 0,
+  `kasm_EventId` INT DEFAULT NULL,
 
   PRIMARY KEY  (`kasm_ID`),
-  UNIQUE KEY `kasm_ID` (`kasm_ID`)
+  UNIQUE KEY `kasm_ID` (`kasm_ID`),
+  KEY `kiosk_assignment_device_idx` (`kasm_kdevId`),
+  KEY `kiosk_assignment_event_idx` (`kasm_EventId`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
 CREATE TABLE `tokens` (
@@ -1653,14 +1698,21 @@ CREATE TABLE `person_device_pdv` (
   `pdv_LastUsedAt` datetime                         DEFAULT NULL,
   `pdv_ExpiresAt`  datetime                NOT NULL,
   `pdv_RevokedAt`  datetime                         DEFAULT NULL,
-  `pdv_PreviousTokenHash`  char(64)                 DEFAULT NULL,
-  `pdv_PreviousValidUntil` datetime                 DEFAULT NULL,
   PRIMARY KEY (`pdv_ID`),
   UNIQUE KEY `pdv_token_uidx` (`pdv_TokenHash`),
   KEY `pdv_person_idx`        (`pdv_per_ID`),
-  KEY `pdv_previous_token_idx` (`pdv_PreviousTokenHash`),
   CONSTRAINT `fk_pdv_person` FOREIGN KEY (`pdv_per_ID`)
       REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `person_device_token_pdt` (
+  `pdt_TokenHash`  char(64)  NOT NULL,
+  `pdt_pdv_ID`     int(11)   NOT NULL,
+  `pdt_ReplacedAt` datetime  NOT NULL,
+  PRIMARY KEY (`pdt_TokenHash`),
+  KEY `pdt_device_idx` (`pdt_pdv_ID`),
+  CONSTRAINT `fk_pdt_device` FOREIGN KEY (`pdt_pdv_ID`)
+      REFERENCES `person_device_pdv` (`pdv_ID`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `person_passkey_ppk` (
@@ -1792,6 +1844,70 @@ CREATE TABLE `role_audit_rau` (
   PRIMARY KEY (`rau_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `important_date_type_idt` (
+  `idt_ID`             int(11)              NOT NULL AUTO_INCREMENT,
+  `idt_Key`            varchar(50)          NOT NULL,
+  `idt_Name`           varchar(100)         NOT NULL,
+  `idt_AppliesTo`      varchar(10)          NOT NULL,
+  `idt_AllowMultiple`  tinyint(1) unsigned  NOT NULL DEFAULT 0,
+  `idt_ShowOnCalendar` tinyint(1) unsigned  NOT NULL DEFAULT 1,
+  `idt_Active`         tinyint(1) unsigned  NOT NULL DEFAULT 1,
+  `idt_Order`          smallint(5)          NOT NULL DEFAULT 0,
+  PRIMARY KEY (`idt_ID`),
+  UNIQUE KEY `idt_key_uidx` (`idt_Key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `important_date_type_idt` (`idt_ID`, `idt_Key`, `idt_Name`, `idt_AppliesTo`, `idt_AllowMultiple`, `idt_ShowOnCalendar`, `idt_Active`, `idt_Order`) VALUES
+  (1, 'baptism', 'Baptism', 'person', 0, 1, 1, 0),
+  (2, 'dedication', 'Dedication', 'person', 0, 1, 1, 1),
+  (3, 'confirmation', 'Confirmation', 'person', 0, 1, 1, 2),
+  (4, 'first-communion', 'First Communion', 'person', 0, 1, 0, 3),
+  (5, 'spiritual-birthday', 'Spiritual Birthday', 'person', 0, 1, 0, 4),
+  (6, 'ordination', 'Ordination', 'person', 0, 1, 0, 5),
+  (7, 'house-blessing', 'House Blessing', 'family', 0, 1, 0, 6);
+
+CREATE TABLE `person_important_date_pid` (
+  `pid_ID`             int(11)               NOT NULL AUTO_INCREMENT,
+  `pid_per_ID`         mediumint(9) unsigned NOT NULL,
+  `pid_idt_ID`         int(11)               NOT NULL,
+  `pid_Month`          tinyint(3) unsigned   NOT NULL,
+  `pid_Day`            tinyint(3) unsigned   NOT NULL,
+  `pid_Year`           smallint(5) unsigned           DEFAULT NULL,
+  `pid_Note`           varchar(255)                   DEFAULT NULL,
+  `pid_DateEntered`    datetime              NOT NULL,
+  `pid_EnteredBy`      mediumint(9) unsigned          DEFAULT NULL,
+  `pid_DateLastEdited` datetime                       DEFAULT NULL,
+  `pid_EditedBy`       mediumint(9) unsigned          DEFAULT NULL,
+  PRIMARY KEY (`pid_ID`),
+  KEY `pid_owner_type_idx` (`pid_per_ID`, `pid_idt_ID`),
+  KEY `pid_type_month_day_idx` (`pid_idt_ID`, `pid_Month`, `pid_Day`),
+  CONSTRAINT `fk_pid_person` FOREIGN KEY (`pid_per_ID`)
+      REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE,
+  CONSTRAINT `fk_pid_type` FOREIGN KEY (`pid_idt_ID`)
+      REFERENCES `important_date_type_idt` (`idt_ID`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `family_important_date_fid` (
+  `fid_ID`             int(11)               NOT NULL AUTO_INCREMENT,
+  `fid_fam_ID`         mediumint(9) unsigned NOT NULL,
+  `fid_idt_ID`         int(11)               NOT NULL,
+  `fid_Month`          tinyint(3) unsigned   NOT NULL,
+  `fid_Day`            tinyint(3) unsigned   NOT NULL,
+  `fid_Year`           smallint(5) unsigned           DEFAULT NULL,
+  `fid_Note`           varchar(255)                   DEFAULT NULL,
+  `fid_DateEntered`    datetime              NOT NULL,
+  `fid_EnteredBy`      mediumint(9) unsigned          DEFAULT NULL,
+  `fid_DateLastEdited` datetime                       DEFAULT NULL,
+  `fid_EditedBy`       mediumint(9) unsigned          DEFAULT NULL,
+  PRIMARY KEY (`fid_ID`),
+  KEY `fid_owner_type_idx` (`fid_fam_ID`, `fid_idt_ID`),
+  KEY `fid_type_month_day_idx` (`fid_idt_ID`, `fid_Month`, `fid_Day`),
+  CONSTRAINT `fk_fid_family` FOREIGN KEY (`fid_fam_ID`)
+      REFERENCES `family_fam` (`fam_ID`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fid_type` FOREIGN KEY (`fid_idt_ID`)
+      REFERENCES `important_date_type_idt` (`idt_ID`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`)
 VALUES ('places-manager', 'Manage places', 'builtin');
 
@@ -1893,5 +2009,30 @@ CREATE TABLE `canadian_receipt_year_cdry` (
   `cdry_Note`         varchar(1000) DEFAULT NULL,
   PRIMARY KEY (`cdry_Year`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE `person_per` ADD CONSTRAINT `fk_person_family` FOREIGN KEY (`per_fam_ID`) REFERENCES `family_fam` (`fam_ID`) ON DELETE SET NULL;
+ALTER TABLE `person_custom` ADD CONSTRAINT `fk_person_custom_owner` FOREIGN KEY (`per_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE;
+ALTER TABLE `family_custom` ADD CONSTRAINT `fk_family_custom_owner` FOREIGN KEY (`fam_ID`) REFERENCES `family_fam` (`fam_ID`) ON DELETE CASCADE;
+ALTER TABLE `whycame_why` ADD CONSTRAINT `fk_why_person` FOREIGN KEY (`why_per_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE;
+ALTER TABLE `property_pro` ADD CONSTRAINT `fk_property_type` FOREIGN KEY (`pro_prt_ID`) REFERENCES `propertytype_prt` (`prt_ID`) ON DELETE RESTRICT;
+ALTER TABLE `record2property_r2p` ADD CONSTRAINT `fk_assignment_property` FOREIGN KEY (`r2p_pro_ID`) REFERENCES `property_pro` (`pro_ID`) ON DELETE CASCADE;
+ALTER TABLE `user_usr` ADD CONSTRAINT `fk_user_person` FOREIGN KEY (`usr_per_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE;
+ALTER TABLE `userconfig_ucfg` ADD CONSTRAINT `fk_userconfig_user` FOREIGN KEY (`ucfg_per_id`) REFERENCES `user_usr` (`usr_per_ID`) ON DELETE CASCADE;
+-- Event relationships. Count IDs are historical snapshot identifiers.
+ALTER TABLE `event_attend` ADD CONSTRAINT `fk_event_attend_event_id` FOREIGN KEY (`event_id`) REFERENCES `events_event` (`event_id`) ON DELETE CASCADE;
+ALTER TABLE `event_attend` ADD CONSTRAINT `fk_event_attend_person_id` FOREIGN KEY (`person_id`) REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT;
+ALTER TABLE `event_audience` ADD CONSTRAINT `fk_event_audience_event_id` FOREIGN KEY (`event_id`) REFERENCES `events_event` (`event_id`) ON DELETE CASCADE;
+ALTER TABLE `event_audience` ADD CONSTRAINT `fk_event_audience_group_id` FOREIGN KEY (`group_id`) REFERENCES `group_grp` (`grp_ID`) ON DELETE CASCADE;
+ALTER TABLE `calendar_events` ADD CONSTRAINT `fk_calendar_events_calendar_id` FOREIGN KEY (`calendar_id`) REFERENCES `calendars` (`calendar_id`) ON DELETE CASCADE;
+ALTER TABLE `calendar_events` ADD CONSTRAINT `fk_calendar_events_event_id` FOREIGN KEY (`event_id`) REFERENCES `events_event` (`event_id`) ON DELETE CASCADE;
+ALTER TABLE `events_event` ADD CONSTRAINT `fk_events_event_event_type` FOREIGN KEY (`event_type`) REFERENCES `event_types` (`type_id`) ON DELETE RESTRICT;
+ALTER TABLE `events_event` ADD CONSTRAINT `fk_events_event_location_id` FOREIGN KEY (`location_id`) REFERENCES `locations` (`location_id`) ON DELETE RESTRICT;
+ALTER TABLE `events_event` ADD CONSTRAINT `fk_events_event_primary_contact_person_id` FOREIGN KEY (`primary_contact_person_id`) REFERENCES `person_per` (`per_ID`) ON DELETE SET NULL;
+ALTER TABLE `events_event` ADD CONSTRAINT `fk_events_event_secondary_contact_person_id` FOREIGN KEY (`secondary_contact_person_id`) REFERENCES `person_per` (`per_ID`) ON DELETE SET NULL;
+ALTER TABLE `event_types` ADD CONSTRAINT `fk_event_types_type_grpid` FOREIGN KEY (`type_grpid`) REFERENCES `group_grp` (`grp_ID`) ON DELETE SET NULL;
+ALTER TABLE `kioskassginment_kasm` ADD CONSTRAINT `fk_kioskassginment_kasm_kasm_kdevId` FOREIGN KEY (`kasm_kdevId`) REFERENCES `kioskdevice_kdev` (`kdev_ID`) ON DELETE CASCADE;
+ALTER TABLE `kioskassginment_kasm` ADD CONSTRAINT `fk_kioskassginment_kasm_kasm_EventId` FOREIGN KEY (`kasm_EventId`) REFERENCES `events_event` (`event_id`) ON DELETE RESTRICT;
+ALTER TABLE `eventcountnames_evctnm` ADD CONSTRAINT `fk_eventcountnames_evctnm_evctnm_eventtypeid` FOREIGN KEY (`evctnm_eventtypeid`) REFERENCES `event_types` (`type_id`) ON DELETE CASCADE;
+ALTER TABLE `eventcounts_evtcnt` ADD CONSTRAINT `fk_eventcounts_evtcnt_evtcnt_eventid` FOREIGN KEY (`evtcnt_eventid`) REFERENCES `events_event` (`event_id`) ON DELETE CASCADE;
 
 update version_ver set ver_update_end = now();
