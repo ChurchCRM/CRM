@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:44+0000\n"
+"POT-Creation-Date: 2026-12-24 19:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8483,9 +8483,6 @@ msgstr ""
 msgid "Family is inactive"
 msgstr ""
 
-msgid "Family match value"
-msgstr ""
-
 msgid "Family matches changed while you were reviewing them. Review the updated matches before continuing."
 msgstr ""
 
@@ -15461,9 +15458,6 @@ msgid "Person Editor"
 msgstr ""
 
 msgid "Person Listing"
-msgstr ""
-
-msgid "Person Match Value"
 msgstr ""
 
 msgid "Person Name"
