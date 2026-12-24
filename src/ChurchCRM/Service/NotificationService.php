@@ -227,35 +227,46 @@ class NotificationService
      * missing or expired — never from sign-in and never per session, so
      * two users signing in within the TTL cause one fetch. A failed fetch
      * caches an empty payload for the default TTL so a down remote host
-     * is not retried on every page load.
+     * is not retried on every page load. An invalid payload is cached the
+     * same way.
+     *
+     * @return array<mixed>|null the payload, even when the cache cannot be written
      */
-    public static function fetchRemoteNotifications(): void
+    public static function fetchRemoteNotifications(): ?array
     {
         $source = self::notificationsSource();
-        if (InstallCache::get(self::REMOTE_CACHE, $source) !== null) {
-            return;
+        $cached = InstallCache::get(self::REMOTE_CACHE, $source);
+        if ($cached !== null) {
+            return $cached;
         }
+        $empty = ['TTL' => self::REMOTE_DEFAULT_TTL, 'messages' => []];
 
         try {
             $context = stream_context_create(['http' => ['timeout' => 5]]);
             $contents = @file_get_contents($source, false, $context);
             if ($contents === false) {
                 LoggerUtils::getAppLogger()->warning('Failed to fetch remote notifications', ['url' => $source]);
-                InstallCache::put(self::REMOTE_CACHE, ['TTL' => self::REMOTE_DEFAULT_TTL, 'messages' => []], self::REMOTE_DEFAULT_TTL, $source);
+                InstallCache::put(self::REMOTE_CACHE, $empty, self::REMOTE_DEFAULT_TTL, $source);
 
-                return;
+                return $empty;
             }
             $data = json_decode($contents, true);
             if (!is_array($data) || !isset($data['TTL'])) {
-                return;
+                InstallCache::put(self::REMOTE_CACHE, $empty, self::REMOTE_DEFAULT_TTL, $source);
+
+                return $empty;
             }
             $ttl = is_numeric($data['TTL']) && (int) $data['TTL'] > 0 ? (int) $data['TTL'] : self::REMOTE_DEFAULT_TTL;
             if (!isset($data['messages']) || !is_array($data['messages'])) {
                 $data['messages'] = [];
             }
             InstallCache::put(self::REMOTE_CACHE, $data, $ttl, $source);
+
+            return $data;
         } catch (\Exception $e) {
             LoggerUtils::getAppLogger()->warning('Error processing remote notifications', ['error' => $e->getMessage()]);
+
+            return null;
         }
     }
 
@@ -273,8 +284,7 @@ class NotificationService
                     (array) $_SESSION['SystemNotifications']->messages
                 )];
             } else {
-                self::fetchRemoteNotifications();
-                $cached = InstallCache::get(self::REMOTE_CACHE, self::notificationsSource());
+                $cached = self::fetchRemoteNotifications();
             }
         }
         if ($cached === null || !isset($cached['messages']) || !is_array($cached['messages'])) {

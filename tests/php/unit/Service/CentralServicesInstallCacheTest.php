@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Service\CommunityFeedbackService;
 use ChurchCRM\Service\NotificationService;
+use ChurchCRM\Utils\InstallCache;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -82,6 +83,12 @@ try {
     $load->invoke(null);
     Assert::count(1, NotificationService::getNotifications());
     Assert::same('cache-test-notice', NotificationService::getNotifications()[0]->getId());
+
+    // An invalid payload is cached as empty, so it is not fetched again within the TTL.
+    InstallCache::forget('remote-notifications');
+    file_put_contents($root . '/notifications.json', 'not json');
+    Assert::same([], NotificationService::fetchRemoteNotifications()['messages']);
+    Assert::same([], InstallCache::get('remote-notifications', NotificationService::notificationsSource())['messages']);
 
     // Community feedback shares the same install-wide cache, not the session.
     $payload = CommunityFeedbackService::getPayload();
