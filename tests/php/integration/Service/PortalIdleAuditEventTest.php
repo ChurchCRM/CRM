@@ -52,7 +52,8 @@ try {
         ->setLastName('Tester')
         ->setEmail('idle.tester@example.com')
         ->setClsId(1)
-        ->setFmrId(1);
+        ->setFmrId(1)
+        ->setDateEntered(new DateTimeImmutable('now'));
     $person->save();
     $personId = (int) $person->getId();
 
