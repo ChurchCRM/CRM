@@ -1,6 +1,12 @@
 {
+  "{{count}} attendance records": [
+    "webpack/event-bulk-delete.js:40"
+  ],
   "{{count}} recorded": [
     "webpack/admin-important-dates.js:44"
+  ],
+  "{{count}} selected": [
+    "webpack/event-bulk-delete.js:20"
   ],
   "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": [
     "webpack/finance-report-options.ts:81"
@@ -187,11 +193,20 @@
   "Default View": [
     "src/account/views/account.php:377"
   ],
+  "Delete {{count}} events?": [
+    "webpack/event-bulk-delete.js:62"
+  ],
   "Delete {{name}}?": [
     "webpack/admin-important-dates.js:144"
   ],
   "Delete date type": [
     "webpack/admin-important-dates.js:143"
+  ],
+  "Delete selected": [
+    "src/event/views/list-events.php:176"
+  ],
+  "Deselect the events that are refused, then try again. Nothing was deleted.": [
+    "webpack/event-bulk-delete.js:56"
   ],
   "e.g. Commissioning": [
     "src/admin/views/important-date-types.php:59"
@@ -210,6 +225,9 @@
   ],
   "February 28": [
     "src/admin/views/localization.php:195"
+  ],
+  "Finish setup creates the database tables. It may take a moment. Then sign in with the admin account above.": [
+    "src/setup/templates/setup-steps.php:267"
   ],
   "First Communion": [
     "src/ChurchCRM/Service/ImportantDateService.php:40"
@@ -340,6 +358,16 @@
   "Rename date type": [
     "webpack/admin-important-dates.js:131"
   ],
+  "Select %s": [
+    "src/event/views/partials/event-row.php:21"
+  ],
+  "Select all": [
+    "src/event/views/list-events.php:172"
+  ],
+  "Select between 1 and 500 events.": [
+    "src/api/routes/calendar/events.php:1158",
+    "src/api/routes/calendar/events.php:1183"
+  ],
   "Set up date types": [
     "src/people/views/important-dates.php:59",
     "webpack/important-dates.js:122"
@@ -363,6 +391,12 @@
   ],
   "Suggested Types": [
     "src/admin/views/important-date-types.php:43"
+  ],
+  "These events cannot be deleted": [
+    "webpack/event-bulk-delete.js:55"
+  ],
+  "This also deletes {{count}} attendance records. This cannot be undone.": [
+    "webpack/event-bulk-delete.js:63"
   ],
   "turning %d": [
     "src/ChurchCRM/Service/ImportantDateService.php:462"

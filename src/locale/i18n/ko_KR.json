@@ -7971,7 +7971,6 @@
   "Skip Unreadable Records": "읽을 수 없는 레코드 건너뛰기",
   "These records cannot be read:": "다음 레코드는 읽을 수 없습니다:",
   "This can take up to a minute.": "최대 1분까지 걸릴 수 있습니다.",
-  "Finish setup creates the database tables. It may take a moment.": "설정을 완료하면 데이터베이스 테이블이 생성됩니다. 잠시 시간이 걸릴 수 있습니다.",
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM 릴리스에는 보안 및 버그 수정이 포함되어 있습니다.",
   "Email Admins About Updates": "업데이트에 대해 관리자에게 이메일 보내기",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "사용 중인 ChurchCRM은 버전 %1$s를 실행하고 있습니다. 현재 릴리스는 %2$s입니다.",
