@@ -30,19 +30,13 @@ final class PortalGivingHistoryService
     }
 
     /**
-     * Statement years with gifts in scope.
+     * Statement years with gifts in scope dated through the church's today.
      *
      * @return int[]
      */
     public function giftYears(): array
     {
-        $years = [];
-        foreach ($this->payments()->select(['Date'])->find() as $date) {
-            $iso = $date instanceof \DateTimeInterface ? $date->format('Y-m-d') : (string) $date;
-            $years[GivingStatementService::yearForDate($iso)] = true;
-        }
-
-        return array_keys($years);
+        return GivingStatementService::giftYears($this->payments());
     }
 
     /**
