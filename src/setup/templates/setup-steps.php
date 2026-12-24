@@ -255,13 +255,15 @@ require_once __DIR__ . '/header.php';
                                 <span class="text-body-secondary me-2"><?= gettext('Username') ?>:</span>
                                 <code class="h5 mb-0">admin</code>
                             </div>
-                            <div class="d-flex justify-content-center align-items-center">
+                            <div class="d-flex justify-content-center align-items-center" id="setup-default-password-row">
                                 <span class="text-body-secondary me-2"><?= gettext('Password') ?>:</span>
                                 <code class="h5 mb-0">changeme</code>
                             </div>
+                            <p class="text-body-secondary mb-0 d-none" id="setup-host-password-note"><?= gettext('Use the admin password configured by your host.') ?></p>
+                            <p class="text-body-secondary mb-0 d-none" id="setup-existing-db-note"><?= gettext('Sign in with the password already stored in that database.') ?></p>
                         </div>
                     </div>
-                    <div class="alert alert-warning">
+                    <div class="alert alert-warning" id="setup-change-password-warning">
                         <i class="fa-solid fa-triangle-exclamation me-2"></i>
                         <?= gettext('Change your password right after you sign in.') ?>
                     </div>

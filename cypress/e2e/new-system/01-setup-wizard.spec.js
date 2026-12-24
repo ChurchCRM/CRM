@@ -503,6 +503,48 @@ describe('01 - Setup Wizard', () => {
             cy.get('@setupPost.all').should('have.length', 1);
         });
 
+        it('shows the stored-password message on reconnect to an existing database', () => {
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: true,
+                databaseEmpty: false,
+                passwordConfiguredByHost: false,
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#setupModal').should('be.visible');
+            cy.get('#setup-existing-db-note')
+                .should('be.visible')
+                .and('contain.text', 'Sign in with the password already stored in that database.');
+            cy.get('#setup-default-password-row').should('not.be.visible');
+            cy.get('#setup-host-password-note').should('not.be.visible');
+            cy.get('#setup-change-password-warning').should('not.be.visible');
+        });
+
+        it('shows the host-password message when installing into an empty database with host password', () => {
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: true,
+                databaseEmpty: true,
+                passwordConfiguredByHost: true,
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#setupModal').should('be.visible');
+            cy.get('#setup-host-password-note')
+                .should('be.visible')
+                .and('contain.text', 'Use the admin password configured by your host.');
+            cy.get('#setup-default-password-row').should('not.be.visible');
+            cy.get('#setup-existing-db-note').should('not.be.visible');
+            cy.get('#setup-change-password-warning').should('not.be.visible');
+        });
+
         it('switches the wizard language and keeps the installer’s entries', () => {
             const typedPassword = 'temporary\\<"&password';
             cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');

@@ -699,6 +699,16 @@ window.moment = moment;
           document.getElementById("db-version-message").textContent = response.databaseWarning;
           document.getElementById("db-version-warning").classList.remove("d-none");
         }
+        const databaseEmpty = response?.databaseEmpty !== false;
+        const passwordConfiguredByHost = databaseEmpty && Boolean(response?.passwordConfiguredByHost);
+        document
+          .getElementById("setup-default-password-row")
+          ?.classList.toggle("d-none", !databaseEmpty || passwordConfiguredByHost);
+        document
+          .getElementById("setup-change-password-warning")
+          ?.classList.toggle("d-none", !databaseEmpty || passwordConfiguredByHost);
+        document.getElementById("setup-host-password-note")?.classList.toggle("d-none", !passwordConfiguredByHost);
+        document.getElementById("setup-existing-db-note")?.classList.toggle("d-none", databaseEmpty);
         $("#continue-to-login")
           .off("click")
           .on("click", () => {
