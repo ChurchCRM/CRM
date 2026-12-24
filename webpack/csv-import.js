@@ -193,6 +193,17 @@ $(document).ready(() => {
     });
   }
 
+  // Start Over or a new upload changes the token, so a preview sent before that never settles.
+  function previewRequest(action, reviewUnmatched) {
+    const token = $("#mapping-token").val();
+    const isCurrent = () => $("#mapping-token").val() === token;
+    const preview = $.Deferred();
+    importRequest(action, reviewUnmatched)
+      .done((data) => isCurrent() && preview.resolve(data))
+      .fail((xhr) => isCurrent() && preview.reject(xhr));
+    return preview.promise();
+  }
+
   function clearRosterMatches() {
     for (const select of $("#roster-match-rows select")) {
       select.tomselect?.destroy();
@@ -395,7 +406,7 @@ $(document).ready(() => {
     const $button = $(this).prop("disabled", true);
     const resolved = this.id === "preview-resolved-roster";
     if (!resolved) clearRosterMatches();
-    importRequest(isRoster ? "preview" : "preview-groups", resolved)
+    previewRequest(isRoster ? "preview" : "preview-groups", resolved)
       .done((data) => {
         if (isRoster && !resolved && data.unmatched.length > 0) {
           showRosterMatches(data.unmatched);
@@ -438,7 +449,7 @@ $(document).ready(() => {
 
     const $button = $(this).prop("disabled", true);
     if (this.id === "execute-import") {
-      importRequest("preview-groups")
+      previewRequest("preview-groups")
         .done((data) => {
           if (data.duplicates?.length) {
             showGroupPreview(data);
@@ -510,6 +521,8 @@ $(document).ready(() => {
   function resetImport() {
     $.ajax({ url: buildAdminAPIUrl(`import/${mode}/discard`), type: "POST", headers });
     uppy.cancelAll();
+    $("#mapping-token").val("");
+    $("#execute-import, #preview-import, #preview-resolved-roster").prop("disabled", false);
     clearRosterMatches();
     $("#duplicate-review-rows").empty();
     $fileInput.val("");

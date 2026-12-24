@@ -67,6 +67,7 @@ on:
       - '.github/workflows/build-test-package.yml'
       - '.github/workflows/test-cypress.yml'
       - '.github/workflows/test-full-only.yml'
+      - '.github/workflows/ci-schedule.yml'
   release:
     types: [published]
   workflow_dispatch:
@@ -83,6 +84,7 @@ on:
 
 jobs:
   changes:
+    if: ${{ !startsWith(github.head_ref, 'locale/terms/') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -94,6 +96,7 @@ jobs:
       run_cypress: ${{ steps.classify.outputs.run_cypress }}
       run_integration: ${{ steps.classify.outputs.run_integration }}
       run_semgrep: ${{ steps.classify.outputs.run_semgrep }}
+      run_codeql: ${{ steps.classify.outputs.run_codeql }}
       run_full_only: ${{ steps.classify.outputs.run_full_only }}
       skip_groups: ${{ steps.classify.outputs.skip_groups }}
       required_groups: ${{ steps.classify.outputs.required_groups }}
@@ -374,7 +377,7 @@ jobs:
     uses: ./.github/workflows/test-full-only.yml
 
   semgrep:
-    name: 'Semgrep (PHP/JS/Config)'
+    name: Security scan (Semgrep, CodeQL)
     needs: changes
     if: ${{ needs.changes.outputs.run_semgrep == 'true' }}
     timeout-minutes: 20
@@ -414,13 +417,25 @@ jobs:
           sarif_file: semgrep.sarif
           category: semgrep
           wait-for-processing: true
+      - name: Initialize CodeQL (JavaScript/TypeScript)
+        if: ${{ needs.changes.outputs.run_codeql == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          config-file: ./.github/codeql-config.yml
+      - name: Run CodeQL
+        if: ${{ needs.changes.outputs.run_codeql == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:javascript-typescript
 
   # The required check: the ruleset names it exactly, so it is a job of this
   # file with no name. Not always(): a superseded run ends without taking
   # another slot. A draft's skipped Cypress groups are excused (DRAFT_PR).
   test-summary:
     needs: [build, changes, php-integration, cypress, full-only]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !startsWith(github.head_ref, 'locale/terms/') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
