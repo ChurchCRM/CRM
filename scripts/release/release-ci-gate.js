@@ -18,8 +18,8 @@ const REQUIRED_JOBS = [
     'E2E testing / Smoke (root, PHP 8.4)',
     'E2E testing / Setup wizard (new system, PHP 8.4)',
     ...suites('full').map(cell => `E2E testing / ${cell.name}`),
-    'full-only / Setup wizard in Portuguese (root, PHP 8.5)',
-    'full-only / Setup wizard in Portuguese (subdir, PHP 8.5)',
+    'full-only / Setup wizard (root, PHP 8.5)',
+    'full-only / Setup wizard (subdir, PHP 8.5)',
     'full-only / Locale sweep (root, PHP 8.5)',
     'full-only / Locale sweep (subdir, PHP 8.5)',
 ];
