@@ -8209,5 +8209,12 @@
   "You have no contact details or dates to show or hide.": "Du har inga kontaktuppgifter eller datum att visa eller dölja.",
   "Your directory choice has been saved.": "Ditt katalogval har sparats.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Din familj har ändrats sedan den här sidan öppnades. Ladda om sidan och välj igen.",
-  "Your listing": "Din post"
+  "Your listing": "Din post",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "En databasåterställning pågår eller har ännu inte kunnat slutföras. Den här sidan försöker igen om några sekunder.",
+  "Database restore in progress": "Databasåterställning pågår",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Om du har några frågor, vänligen kontakta kyrkans kontor.\n\nTack för din generositet.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Bifogat till detta e-postmeddelande finns ditt %s gåvosammandrag för året hittills, per %s, från %s. Året är ännu inte slut, så detta är inte ditt slutliga sammandrag.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Återställningen misslyckades: säkerhetskopian kunde inte läsas in. Dina tidigare data har lagts tillbaka, så ChurchCRM fungerar som tidigare. Kontrollera att filen är en komplett ChurchCRM-säkerhetskopia och försök sedan igen.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Återställningen misslyckades: säkerhetskopieringsfilen är ofullständig. Databasen ändrades inte. Använd en komplett kopia av säkerhetskopian, eller skapa en ny.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Återställningen misslyckades: säkerhetskopian kommer från ChurchCRM %s, och den här servern kör ChurchCRM %s. Dina tidigare data har lagts tillbaka, så ChurchCRM fungerar som tidigare. Uppgradera ChurchCRM till %s eller senare och försök sedan igen."
 }

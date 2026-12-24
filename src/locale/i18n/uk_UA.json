@@ -8303,5 +8303,12 @@
   "You have no contact details or dates to show or hide.": "У вас немає контактних даних або дат, які можна показати чи приховати.",
   "Your directory choice has been saved.": "Ваш вибір щодо каталогу збережено.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Ваша сім'я змінилася відтоді, як цю сторінку було відкрито. Перезавантажте сторінку та виберіть знову.",
-  "Your listing": "Ваш запис"
+  "Your listing": "Ваш запис",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Відновлення бази даних виконується або ще не могло завершитися. Ця сторінка повторить спробу за кілька секунд.",
+  "Database restore in progress": "Виконується відновлення бази даних",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Якщо у вас є запитання, зверніться до офісу церкви.\n\nДякуємо за вашу щедрість.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "До цього листа додано вашу виписку пожертв %s з початку року станом на %s від %s. Рік ще не закінчився, тож це не остаточна виписка.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Відновлення не вдалося: резервну копію не вдалося завантажити. Ваші попередні дані повернуто, тому ChurchCRM працює як раніше. Перевірте, чи є файл повною резервною копією ChurchCRM, і повторіть спробу.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Відновлення не вдалося: файл резервної копії неповний. Базу даних не було змінено. Використайте повну копію резервної копії або створіть нову.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Відновлення не вдалося: резервна копія походить із ChurchCRM %s, а на цьому сервері працює ChurchCRM %s. Ваші попередні дані повернуто, тому ChurchCRM працює як раніше. Оновіть ChurchCRM до %s або новішої версії та повторіть спробу."
 }
