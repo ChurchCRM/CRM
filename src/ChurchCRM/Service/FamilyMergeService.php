@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\EmailLogQuery;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
+use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FamilyRelationshipQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
@@ -33,7 +34,7 @@ use Propel\Runtime\Propel;
  * Merges two family records that are the same household into one surviving family.
  *
  * The duplicate family's members move into the winner and everything keyed to the duplicate
- * family (pledges and payments, notes, properties, custom fields, email history, the family
+ * family (pledges and payments, notes, properties, custom fields, important dates, email history, the family
  * email move log) re-points to the winner inside one transaction. The duplicate family is then
  * removed only when nothing points at it any more; otherwise the merge rolls back and both
  * families are untouched. The merge is one-way; a note on the winner records who merged which
@@ -126,7 +127,7 @@ final class FamilyMergeService
         $plan = [
             'winner' => $this->summary($winner, count($winnerMembers)),
             'duplicate' => $this->summary($duplicate, count($duplicateMembers)),
-            'blockers' => $this->blockers($winner, $duplicate),
+            'blockers' => $this->blockers($winner, $duplicate, $con),
             'conflicts' => $conflicts,
             'fills' => $fills,
             'members' => array_map(fn (Person $member): array => [
@@ -383,13 +384,25 @@ final class FamilyMergeService
      *
      * @return list<string>
      */
-    private function blockers(Family $winner, Family $duplicate): array
+    private function blockers(Family $winner, Family $duplicate, ?ConnectionInterface $con): array
     {
         if ((int) $winner->getId() === (int) $duplicate->getId()) {
             return [gettext('Choose two different families to merge.')];
         }
 
-        return [];
+        $blockers = [];
+
+        $winnerTypes = FamilyImportantDateQuery::create()->filterByFamilyId($winner->getId())->select(['TypeId'])->find($con)->getData();
+        if ($winnerTypes !== [] && FamilyImportantDateQuery::create()
+            ->filterByFamilyId($duplicate->getId())
+            ->filterByTypeId($winnerTypes)
+            ->useTypeQuery()->filterByAllowMultiple(false)->endUse()
+            ->exists($con)
+        ) {
+            $blockers[] = gettext('Both records have an important date of the same single-date type. Resolve the dates before merging.');
+        }
+
+        return $blockers;
     }
 
     /**
@@ -461,6 +474,7 @@ final class FamilyMergeService
             gettext('Members') => count($duplicateMembers),
             gettext('Pledges and payments') => PledgeQuery::create()->filterByFamId($id)->count($con),
             gettext('Notes') => NoteQuery::create()->filterByFamId($id)->count($con),
+            gettext('Important Dates') => FamilyImportantDateQuery::create()->filterByFamilyId($id)->count($con),
             gettext('Properties') => count($this->familyProperties($id, $con)),
             gettext('Email History') => EmailLogQuery::create()->filterByFamId($id)->count($con),
             gettext('Family email moves') => FamilyEmailMoveQuery::create()->filterByFamilyId($id)->count($con),
@@ -627,6 +641,7 @@ final class FamilyMergeService
             'EditedBy' => $actorId,
         ], $con);
         NoteQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
+        FamilyImportantDateQuery::create()->filterByFamilyId($duplicateId)->update(['FamilyId' => $winnerId], $con);
         // eml_fam_ID cascades on delete: re-pointing keeps the history.
         EmailLogQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
         FamilyEmailMoveQuery::create()->filterByFamilyId($duplicateId)->update(['FamilyId' => $winnerId], $con);
@@ -698,6 +713,9 @@ final class FamilyMergeService
         }
         if (NoteQuery::create()->filterByFamId($duplicateId)->exists($con)) {
             $left[] = gettext('Notes');
+        }
+        if (FamilyImportantDateQuery::create()->filterByFamilyId($duplicateId)->exists($con)) {
+            $left[] = gettext('Important Dates');
         }
         if ($this->familyProperties($duplicateId, $con) !== []) {
             $left[] = gettext('Properties');
