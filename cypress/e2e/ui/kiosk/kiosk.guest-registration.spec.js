@@ -138,7 +138,8 @@ describe("Kiosk - walk-in guest registration in the browser", () => {
             .and("include", "/Images/");
 
         cy.get("#registerGuestBtn", { timeout: 15000 }).should("be.visible").click();
-        cy.get("#guestRegistrationModal.show").should("be.visible");
+        // Bootstrap focuses the dialog when the fade ends, which takes focus from a field clicked earlier.
+        cy.get("#guestRegistrationModal.show").should("be.visible").and("be.focused");
 
         // Names alone are not enough: a phone number or email is required.
         cy.get("#guestRegisterSubmitBtn").click();
