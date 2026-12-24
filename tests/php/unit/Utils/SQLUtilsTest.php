@@ -76,6 +76,18 @@ try {
         ['ALTER TABLE a ADD COLUMN b int', 'ALTER TABLE c ADD COLUMN d int'],
         $recorder->queries,
     );
+
+    $recorder->queries = [];
+    SQLUtils::sqlImport($sqlFile, $recorder, true);
+    Assert::same(
+        [
+            'SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0',
+            'ALTER TABLE a ADD COLUMN b int',
+            'ALTER TABLE c ADD COLUMN d int',
+            'SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS',
+        ],
+        $recorder->queries,
+    );
 } finally {
     unlink($sqlFile);
 }

@@ -10,7 +10,7 @@ class SQLUtils
      *
      * @param string $fileName path to sql file
      */
-    public static function sqlImport(string $fileName, $connection): void
+    public static function sqlImport(string $fileName, $connection, bool $disableForeignKeyChecks = false): void
     {
         $delimiter = ';';
         $fileHandle = fopen($fileName, 'r');
@@ -22,58 +22,67 @@ class SQLUtils
             throw new \Exception(gettext('Unable to open file') . ': ' . $fileName);
         }
 
-        while (!feof($fileHandle)) {
-            $row = fgets($fileHandle);
+        if ($disableForeignKeyChecks) {
+            self::query('SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0', $connection);
+        }
 
-            // remove BOM for utf-8 encoded file
-            if ($isFirstRow) {
-                $row = preg_replace('/^\x{EF}\x{BB}\x{BF}/', '', $row);
-                $isFirstRow = false;
-            }
+        try {
+            while (!feof($fileHandle)) {
+                $row = fgets($fileHandle);
 
-            // 1. ignore empty string and comment row
-            if (trim($row) === '' || preg_match('/^\s*(#|--\s)/sUi', $row)) {
-                continue;
-            }
-
-            // 2. clear comments
-            $row = trim(self::clearSQL($row, $isMultiLineComment));
-
-            // 3. parse delimiter row
-            if (preg_match('/^DELIMITER\s+[^ ]+/sUi', $row)) {
-                $delimiter = preg_replace('/^DELIMITER\s+([^ ]+)$/sUi', '$1', $row);
-                if (strpbrk($delimiter, '\'"`\\') !== false) {
-                    throw new SQLImportException($row, 'A delimiter with a quote or backslash cannot be told apart from a value.');
+                // remove BOM for utf-8 encoded file
+                if ($isFirstRow) {
+                    $row = preg_replace('/^\x{EF}\x{BB}\x{BF}/', '', $row);
+                    $isFirstRow = false;
                 }
-                continue;
-            }
 
-            // 4. separate sql queries by delimiter
-            $offset = 0;
-            while (strpos($row, (string) $delimiter, $offset) !== false) {
-                $delimiterOffset = strpos($row, (string) $delimiter, $offset);
-                if (self::isQuoted($delimiterOffset, $row)) {
-                    $offset = $delimiterOffset + strlen($delimiter);
-                } else {
-                    $sql = trim($sql . ' ' . trim(mb_substr($row, 0, $delimiterOffset)));
-                    // A MariaDB 11 dump ends some lines with a stripped comment and its delimiter.
-                    if ($sql !== '') {
-                        self::query($sql, $connection);
-                        self::assertBackslashEscapes($sql, $connection);
+                // 1. ignore empty string and comment row
+                if (trim($row) === '' || preg_match('/^\s*(#|--\s)/sUi', $row)) {
+                    continue;
+                }
+
+                // 2. clear comments
+                $row = trim(self::clearSQL($row, $isMultiLineComment));
+
+                // 3. parse delimiter row
+                if (preg_match('/^DELIMITER\s+[^ ]+/sUi', $row)) {
+                    $delimiter = preg_replace('/^DELIMITER\s+([^ ]+)$/sUi', '$1', $row);
+                    if (strpbrk($delimiter, '\'"`\\') !== false) {
+                        throw new SQLImportException($row, 'A delimiter with a quote or backslash cannot be told apart from a value.');
                     }
-                    $row = mb_substr($row, $delimiterOffset + strlen($delimiter));
-                    $offset = 0;
-                    $sql = '';
+                    continue;
                 }
-            }
-            $sql = trim($sql . ' ' . $row);
-        }
-        if (strlen($sql) > 0) {
-            self::query($sql, $connection);
-            self::assertBackslashEscapes($sql, $connection);
-        }
 
-        fclose($fileHandle);
+                // 4. separate sql queries by delimiter
+                $offset = 0;
+                while (strpos($row, (string) $delimiter, $offset) !== false) {
+                    $delimiterOffset = strpos($row, (string) $delimiter, $offset);
+                    if (self::isQuoted($delimiterOffset, $row)) {
+                        $offset = $delimiterOffset + strlen($delimiter);
+                    } else {
+                        $sql = trim($sql . ' ' . trim(mb_substr($row, 0, $delimiterOffset)));
+                        // A MariaDB 11 dump ends some lines with a stripped comment and its delimiter.
+                        if ($sql !== '') {
+                            self::query($sql, $connection);
+                            self::assertBackslashEscapes($sql, $connection);
+                        }
+                        $row = mb_substr($row, $delimiterOffset + strlen($delimiter));
+                        $offset = 0;
+                        $sql = '';
+                    }
+                }
+                $sql = trim($sql . ' ' . $row);
+            }
+            if (strlen($sql) > 0) {
+                self::query($sql, $connection);
+                self::assertBackslashEscapes($sql, $connection);
+            }
+        } finally {
+            if ($disableForeignKeyChecks) {
+                self::query('SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS', $connection);
+            }
+            fclose($fileHandle);
+        }
     }
 
     /**
