@@ -28,11 +28,13 @@ Assert::null(GivingStatementService::statementMode($negativeCriteria));
 
 $singleDonor = GivingStatementService::criteriaFromQuery(['personId' => '42']);
 Assert::same(42, $singleDonor['personId']);
+Assert::same(42, $singleDonor['singleDonorId']);
 Assert::same(GivingStatementService::MODE_INDIVIDUAL, GivingStatementService::statementMode($singleDonor));
 
 $donorWithFamily = GivingStatementService::criteriaFromQuery(['personId' => '42', 'familyId' => '7']);
 Assert::same(42, $donorWithFamily['personId']);
 Assert::same([7], $donorWithFamily['familyIds']);
+Assert::same(0, $donorWithFamily['singleDonorId']);
 Assert::null(GivingStatementService::statementMode($donorWithFamily));
 
 $giftA = new Pledge();
