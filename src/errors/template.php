@@ -185,7 +185,9 @@ if (!function_exists('gettext')) {
 function standaloneActivateLocale()
 {
     $GLOBALS['standaloneLocale'] = array('locale' => 'en_US', 'isRTL' => false);
-    if (PHP_VERSION_ID < 70400 || !extension_loaded('gettext') || !defined('LC_MESSAGES')) {
+    // disable_functions can remove any of these with the extension still loaded.
+    $callable = function_exists('textdomain') && function_exists('bindtextdomain') && function_exists('bind_textdomain_codeset') && function_exists('putenv');
+    if (PHP_VERSION_ID < 70400 || !extension_loaded('gettext') || !$callable || !defined('LC_MESSAGES')) {
         return;
     }
 
