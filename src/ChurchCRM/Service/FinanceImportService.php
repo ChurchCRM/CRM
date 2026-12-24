@@ -136,7 +136,9 @@ final class FinanceImportService
      * @param array<int, array> $overrides CSV record number => the match the reviewer saw when including it; a row that
      *                                     matches anything else at commit is skipped
      * @param array<int, array> $reviewed  the matches the reviewer was shown; a row among them that was not included stays
-     *                                     skipped even when it no longer matches
+     *                                     skipped even when it no longer matches; a match marked 'gone' is a row an
+     *                                     upgrade refresh kept for review after its match disappeared, skipped until a
+     *                                     new choice includes it
      */
     public function preview(array $records, array $matches, array $funds, array $overrides = [], ?ConnectionInterface $connection = null, array $reviewed = []): array
     {
@@ -196,11 +198,22 @@ final class FinanceImportService
                 $checkMatch !== null => ['reason' => 'duplicateCheck', ...$checkMatch, 'check' => null],
                 default => null,
             };
-            if ($match === null && isset($overrides[$number])) {
+            // A refresh kept this row for review after the match it was reviewed against disappeared.
+            // It stays listed and skipped until the reviewer makes a new row-level choice.
+            $goneMatch = $match === null && ($reviewed[$number]['gone'] ?? false) === true ? $reviewed[$number] : null;
+            if ($goneMatch !== null) {
+                $result['duplicates'][] = $number;
+                $result['matches'][$number] = $goneMatch;
+                if (($overrides[$number] ?? null) !== $goneMatch) {
+                    $result['skipped'][$number] = $goneMatch['reason'];
+                    continue;
+                }
+            }
+            if ($goneMatch === null && $match === null && isset($overrides[$number])) {
                 $result['skipped'][$number] = $overrides[$number]['reason'];
                 continue;
             }
-            if ($match === null && isset($reviewed[$number])) {
+            if ($goneMatch === null && $match === null && isset($reviewed[$number])) {
                 $result['skipped'][$number] = $reviewed[$number]['reason'];
                 continue;
             }

@@ -241,12 +241,53 @@ function financeImportNeedsReviewRefresh(array $draft): bool
 
 function financeImportRefreshReview(array $draft, FinanceImportService $service): array
 {
+    $priorReview = financeImportPriorReview($draft);
     $draft['overrides'] = [];
-    $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);
-    $draft['reviewed'] = $draft['preview']['matches'];
+    $preview = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);
+    $reviewed = $preview['matches'];
+    // A row reviewed against a match that has since disappeared would otherwise leave the duplicate
+    // list and join the import totals. Keep it for review until the treasurer makes a new choice.
+    foreach ($priorReview as $number => $match) {
+        if (!isset($reviewed[$number]) && in_array($number, $preview['included'], true)) {
+            $reviewed[$number] = ['reason' => $match['reason'] ?? 'duplicate', 'record' => 0, 'payments' => [], 'check' => null, 'gone' => true];
+        }
+    }
+    if ($reviewed !== $preview['matches']) {
+        $preview = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], [], reviewed: $reviewed);
+    }
+    $draft['preview'] = $preview;
+    $draft['reviewed'] = $reviewed;
     $draft['duplicateReviewVersion'] = FinanceImportService::DUPLICATE_REVIEW_VERSION;
 
     return $draft;
+}
+
+/**
+ * The duplicate matches a pending step-six draft was reviewed against, keyed by CSV record number.
+ * Drafts from before match-specific review kept them only in the stored preview.
+ */
+function financeImportPriorReview(array $draft): array
+{
+    $prior = [];
+    foreach ([$draft['reviewed'] ?? null, $draft['preview']['matches'] ?? null] as $matches) {
+        if (is_array($matches)) {
+            foreach ($matches as $number => $match) {
+                if (is_array($match)) {
+                    $prior[$number] ??= $match;
+                }
+            }
+        }
+    }
+    foreach ((array) ($draft['overrides'] ?? []) as $number => $match) {
+        $prior[$number] ??= is_array($match) ? $match : [];
+    }
+    foreach ((array) ($draft['preview']['duplicates'] ?? []) as $number) {
+        if (is_int($number)) {
+            $prior[$number] ??= [];
+        }
+    }
+
+    return $prior;
 }
 
 function renderFinanceImport(Response $response, array $args): Response
