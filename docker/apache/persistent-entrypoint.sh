@@ -87,8 +87,44 @@ for theme in "$data"/themes/*/; do
     ln -sfn "${theme%/}" "$app/Include/themes/$name"
 done
 
+# ConfigLoader requires a trailing slash, and this image serves ChurchCRM at /.
+# A value the app would reject stops the container here, naming the variable.
+normalize_churchcrm_url() {
+    case $CHURCHCRM_URL in
+        */) ;;
+        *) CHURCHCRM_URL="$CHURCHCRM_URL/" ;;
+    esac
+    export CHURCHCRM_URL
+    case $CHURCHCRM_URL in
+        [Hh][Tt][Tt][Pp]://?*|[Hh][Tt][Tt][Pp][Ss]://?*) ;;
+        *)
+            echo "ChurchCRM: CHURCHCRM_URL must start with http:// or https:// (got '$CHURCHCRM_URL')." >&2
+            exit 1
+            ;;
+    esac
+    if printf '%s\n' "$CHURCHCRM_URL" | grep -Eq '[[:space:]]'; then
+        echo "ChurchCRM: CHURCHCRM_URL must not contain spaces (got '$CHURCHCRM_URL')." >&2
+        exit 1
+    fi
+    url_host=${CHURCHCRM_URL#*://}
+    url_host=${url_host%%/*}
+    if [ -z "$url_host" ]; then
+        echo "ChurchCRM: CHURCHCRM_URL must include a host name (got '$CHURCHCRM_URL')." >&2
+        exit 1
+    fi
+    url_path=${CHURCHCRM_URL#*://}
+    url_path=${url_path#*/}
+    if [ -n "$url_path" ]; then
+        echo "ChurchCRM: CHURCHCRM_URL must be the site root with no path after the host (got '$CHURCHCRM_URL'). This image serves ChurchCRM at /, so give it its own host name such as https://crm.example.org/." >&2
+        exit 1
+    fi
+}
+
 # Hosting platforms can supply the configuration instead of using the setup wizard.
 # It is rewritten on every start, so the environment stays the source of truth.
+# CHURCHCRM_URL on its own updates the site address in an existing Config.php
+# and leaves the database settings. A missing file waits for the setup wizard,
+# which pre-fills the same value.
 if [ -n "${CHURCHCRM_DB_HOST:-}" ]; then
     : "${CHURCHCRM_DB_NAME:?must be set with CHURCHCRM_DB_HOST}"
     : "${CHURCHCRM_DB_USER:?must be set with CHURCHCRM_DB_HOST}"
@@ -135,37 +171,7 @@ if [ -n "${CHURCHCRM_DB_HOST:-}" ]; then
             ;;
     esac
 
-    # ConfigLoader requires a trailing slash, so add one rather than rejecting
-    # an origin a hosting platform supplied without it.
-    case $CHURCHCRM_URL in
-        */) ;;
-        *) CHURCHCRM_URL="$CHURCHCRM_URL/" ;;
-    esac
-    export CHURCHCRM_URL
-    case $CHURCHCRM_URL in
-        [Hh][Tt][Tt][Pp]://?*|[Hh][Tt][Tt][Pp][Ss]://?*) ;;
-        *)
-            echo "ChurchCRM: CHURCHCRM_URL must start with http:// or https:// (got '$CHURCHCRM_URL')." >&2
-            exit 1
-            ;;
-    esac
-    if printf '%s\n' "$CHURCHCRM_URL" | grep -Eq '[[:space:]]'; then
-        echo "ChurchCRM: CHURCHCRM_URL must not contain spaces (got '$CHURCHCRM_URL')." >&2
-        exit 1
-    fi
-    url_host=${CHURCHCRM_URL#*://}
-    url_host=${url_host%%/*}
-    if [ -z "$url_host" ]; then
-        echo "ChurchCRM: CHURCHCRM_URL must include a host name (got '$CHURCHCRM_URL')." >&2
-        exit 1
-    fi
-    # The image serves ChurchCRM at the site root, and the config below is written for it.
-    url_path=${CHURCHCRM_URL#*://}
-    url_path=${url_path#*/}
-    if [ -n "$url_path" ]; then
-        echo "ChurchCRM: CHURCHCRM_URL must be the site root with no path after the host (got '$CHURCHCRM_URL'). This image serves ChurchCRM at /, so give it its own host name such as https://crm.example.org/." >&2
-        exit 1
-    fi
+    normalize_churchcrm_url
 
     # Same substitution and escaping as the setup wizard (src/setup/routes/setup.php).
     php -r '
@@ -184,6 +190,32 @@ if [ -n "${CHURCHCRM_DB_HOST:-}" ]; then
         }
     ' "$app"
     if [ "$(id -u)" = 0 ]; then
+        chown 33:33 "$app/Include/Config.php"
+    fi
+elif [ -n "${CHURCHCRM_URL:-}" ]; then
+    normalize_churchcrm_url
+    # Follows the persistent-disk symlink. Only the $URL[0] assignment changes.
+    php -r '
+        $path = $argv[1] . "/Include/Config.php";
+        if (!is_file($path)) {
+            fwrite(STDERR, "ChurchCRM: CHURCHCRM_URL is set. Include/Config.php does not exist yet, so the setup wizard will use this address.\n");
+            exit(0);
+        }
+        $config = file_get_contents($path);
+        $q = "\x27";
+        $escaped = addcslashes((string) getenv("CHURCHCRM_URL"), "\x27\\");
+        $pattern = "/^\\\$URL\\[0\\]\\s*=\\s*\\x27.*\\x27;$/m";
+        if ($config === false || preg_match($pattern, $config, $match, PREG_OFFSET_CAPTURE) !== 1) {
+            fwrite(STDERR, "ChurchCRM: CHURCHCRM_URL is set but Include/Config.php has no \$URL[0] assignment to update.\n");
+            exit(1);
+        }
+        $updated = substr_replace($config, "\$URL[0] = " . $q . $escaped . $q . ";", $match[0][1], strlen($match[0][0]));
+        if (file_put_contents($path, $updated, LOCK_EX) === false || !chmod($path, 0600)) {
+            fwrite(STDERR, "ChurchCRM: could not update the site URL in Include/Config.php.\n");
+            exit(1);
+        }
+    ' "$app"
+    if [ "$(id -u)" = 0 ] && [ -f "$app/Include/Config.php" ]; then
         chown 33:33 "$app/Include/Config.php"
     fi
 fi

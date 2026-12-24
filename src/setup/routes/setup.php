@@ -6,6 +6,7 @@ use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\SystemIdentity;
+use ChurchCRM\Utils\RequestUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\URLValidator;
 use ChurchCRM\Slim\SlimUtils;
@@ -314,6 +315,26 @@ function activate_setup_locale(string $locale): string
     textdomain('messages');
 
     return $locale;
+}
+
+// A CHURCHCRM_URL that is already a config URL is the address the deployer set.
+// Otherwise the scheme follows RequestUtils::isHttps(), so a trusted proxy counts and port 443 alone does not.
+function setup_detected_url(string $rootPath, array $server, ?string $configuredUrl = null, ?string $trustedProxies = null): string
+{
+    if (is_string($configuredUrl) && $configuredUrl !== '') {
+        if (!str_ends_with($configuredUrl, '/')) {
+            $configuredUrl .= '/';
+        }
+        if (URLValidator::isValidConfigURL($configuredUrl)) {
+            return $configuredUrl;
+        }
+    }
+
+    $scheme = RequestUtils::isHttps($server, $trustedProxies) ? 'https' : 'http';
+    $normalizedRootPath = rtrim($rootPath, '/');
+    $host = $server['HTTP_HOST'] ?? 'localhost';
+
+    return $scheme . '://' . $host . ($normalizedRootPath === '' ? '' : $normalizedRootPath) . '/';
 }
 
 // Config.php.example puts every value in a single-quoted PHP string; strtr() also stops a value containing another placeholder from being re-substituted

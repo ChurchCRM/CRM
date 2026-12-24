@@ -150,6 +150,73 @@ test('environment configuration requires the full database connection', { skip }
     assert.match(result.stderr, /CHURCHCRM_DB_NAME/);
 });
 
+test('CHURCHCRM_URL alone updates the saved site address and leaves the database settings', { skip }, (t) => {
+    if (spawnSync('php', ['-v']).error) {
+        t.skip('php is not installed');
+        return;
+    }
+    const { app, run } = fixture(t);
+    const configPath = path.join(app, 'Include/Config.php');
+    const original = [
+        '<?php',
+        "$sPASSWORD = 'it\\'s\\\\secret';",
+        "$URL[0] = 'http://localhost/';",
+        "$URL[1] = 'http://other.example/';",
+        '$installedByWizard = true;',
+        '',
+    ].join('\n');
+    fs.writeFileSync(configPath, original);
+    const env = { CHURCHCRM_URL: 'https://crm.example.org' };
+    const updated = run('0', env);
+    assert.equal(updated.status, 0, updated.stderr);
+    const once = fs.readFileSync(configPath, 'utf8');
+    assert.ok(once.includes("$URL[0] = 'https://crm.example.org/';"));
+    assert.ok(once.includes("$URL[1] = 'http://other.example/';"));
+    assert.ok(once.includes("$sPASSWORD = 'it\\'s\\\\secret';"));
+    assert.ok(once.includes('$installedByWizard = true;'));
+    assert.equal(fs.statSync(configPath).mode & 0o777, 0o600);
+    assert.equal(run('0', env).status, 0);
+    assert.equal(fs.readFileSync(configPath, 'utf8'), once);
+
+    const missing = fixture(t);
+    const pending = missing.run('0', env);
+    assert.equal(pending.status, 0, pending.stderr);
+    assert.match(pending.stderr, /does not exist yet/);
+    assert.equal(fs.existsSync(path.join(missing.app, 'Include/Config.php')), false);
+
+    fs.writeFileSync(configPath, "<?php\n$sPASSWORD = 'secret';\n");
+    const unmatched = run('0', env);
+    assert.notEqual(unmatched.status, 0);
+    assert.match(unmatched.stderr, /\$URL\[0\]/);
+    assert.equal(fs.readFileSync(configPath, 'utf8'), "<?php\n$sPASSWORD = 'secret';\n");
+});
+
+test('CHURCHCRM_URL alone updates the config on the persistent disk', { skip }, (t) => {
+    if (spawnSync('php', ['-v']).error) {
+        t.skip('php is not installed');
+        return;
+    }
+    const { app, data, run } = fixture(t);
+    assert.equal(run('1').status, 0);
+    const target = path.join(data, 'Config.php');
+    fs.writeFileSync(target, "<?php\n$sDATABASE = 'crm';\n$URL[0] = 'http://localhost/';\n");
+    const result = run('1', { CHURCHCRM_URL: 'https://crm.example.org/' });
+    assert.equal(result.status, 0, result.stderr);
+    const config = fs.readFileSync(target, 'utf8');
+    assert.ok(config.includes("$URL[0] = 'https://crm.example.org/';"));
+    assert.ok(config.includes("$sDATABASE = 'crm';"));
+    assert.equal(fs.readFileSync(path.join(app, 'Include/Config.php'), 'utf8'), config);
+});
+
+test('CHURCHCRM_URL alone rejects a value the app would reject', { skip }, (t) => {
+    const { run } = fixture(t);
+    for (const value of ['ftp://crm.example.org/', 'https://crm.example.org/churchcrm/', 'not a url']) {
+        const result = run('0', { CHURCHCRM_URL: value });
+        assert.notEqual(result.status, 0, value);
+        assert.match(result.stderr, /CHURCHCRM_URL/, value);
+    }
+});
+
 test('a URL without a trailing slash is completed instead of failing on the first request', { skip }, (t) => {
     if (spawnSync('php', ['-v']).error) {
         t.skip('php is not installed');
