@@ -8209,5 +8209,12 @@
   "You have no contact details or dates to show or hide.": "കാണിക്കാനോ മറയ്ക്കാനോ നിങ്ങൾക്ക് ബന്ധപ്പെടാനുള്ള വിവരങ്ങളോ തീയതികളോ ഇല്ല.",
   "Your directory choice has been saved.": "നിങ്ങളുടെ ഡയറക്ടറി തിരഞ്ഞെടുപ്പ് സംരക്ഷിച്ചു.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "ഈ പേജ് തുറന്നതിനുശേഷം നിങ്ങളുടെ കുടുംബം മാറി. പേജ് വീണ്ടും ലോഡ് ചെയ്ത് വീണ്ടും തിരഞ്ഞെടുക്കുക.",
-  "Your listing": "നിങ്ങളുടെ ലിസ്റ്റിംഗ്"
+  "Your listing": "നിങ്ങളുടെ ലിസ്റ്റിംഗ്",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "ഒരു ഡാറ്റാബേസ് പുനഃസ്ഥാപനം നടക്കുകയാണ് അല്ലെങ്കിൽ ഇതുവരെ പൂർത്തിയാക്കാൻ കഴിഞ്ഞിട്ടില്ല. ഈ പേജ് കുറച്ച് സെക്കൻഡുകൾക്കുള്ളിൽ വീണ്ടും ശ്രമിക്കും.",
+  "Database restore in progress": "ഡാറ്റാബേസ് പുനഃസ്ഥാപനം പുരോഗമിക്കുന്നു",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "എന്തെങ്കിലും ചോദ്യങ്ങളുണ്ടെങ്കിൽ, ദയവായി സഭാ ഓഫീസുമായി ബന്ധപ്പെടുക.\n\nനിങ്ങളുടെ ഉദാരതയ്ക്ക് നന്ദി.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "ഈ ഇമെയിലിനൊപ്പം %s-ൽ നിന്നുള്ള, %s വരെയുള്ള നിങ്ങളുടെ %s വർഷാരംഭം മുതലുള്ള ദാന പ്രസ്താവന ചേർത്തിട്ടുണ്ട്. വർഷം ഇതുവരെ കഴിഞ്ഞിട്ടില്ല, അതിനാൽ ഇത് നിങ്ങളുടെ അന്തിമ പ്രസ്താവനയല്ല.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "പുനഃസ്ഥാപനം പരാജയപ്പെട്ടു: ബാക്കപ്പ് ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. നിങ്ങളുടെ മുൻ ഡാറ്റ തിരികെ വെച്ചിട്ടുണ്ട്, അതിനാൽ ChurchCRM മുമ്പത്തെപ്പോലെ പ്രവർത്തിക്കുന്നു. ഫയൽ ഒരു പൂർണ്ണ ChurchCRM ബാക്കപ്പാണെന്ന് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "പുനഃസ്ഥാപനം പരാജയപ്പെട്ടു: ബാക്കപ്പ് ഫയൽ അപൂർണ്ണമാണ്. ഡാറ്റാബേസ് മാറ്റിയിട്ടില്ല. ബാക്കപ്പിന്റെ പൂർണ്ണ പകർപ്പ് ഉപയോഗിക്കുക, അല്ലെങ്കിൽ പുതിയത് ഉണ്ടാക്കുക.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "പുനഃസ്ഥാപനം പരാജയപ്പെട്ടു: ബാക്കപ്പ് ChurchCRM %s-ൽ നിന്നുള്ളതാണ്, ഈ സെർവർ ChurchCRM %s ആണ് പ്രവർത്തിപ്പിക്കുന്നത്. നിങ്ങളുടെ മുൻ ഡാറ്റ തിരികെ വെച്ചിട്ടുണ്ട്, അതിനാൽ ChurchCRM മുമ്പത്തെപ്പോലെ പ്രവർത്തിക്കുന്നു. ChurchCRM %s-ലേക്കോ അതിനു ശേഷമുള്ളതിലേക്കോ അപ്‌ഗ്രേഡ് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക."
 }

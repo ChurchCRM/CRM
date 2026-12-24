@@ -8209,5 +8209,12 @@
   "You have no contact details or dates to show or hide.": "Du har ingen kontaktopplysninger eller datoer å vise eller skjule.",
   "Your directory choice has been saved.": "Katalogvalget ditt er lagret.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Familien din har endret seg siden denne siden ble åpnet. Last inn siden på nytt og velg igjen.",
-  "Your listing": "Oppføringen din"
+  "Your listing": "Oppføringen din",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "En databasegjenoppretting kjører eller kunne ennå ikke fullføres. Denne siden prøver igjen om noen sekunder.",
+  "Database restore in progress": "Databasegjenoppretting pågår",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Hvis du har spørsmål, ta kontakt med kirkekontoret.\n\nTakk for din raushet.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Vedlagt denne e-posten finner du din %s givertjeneste-oversikt for året så langt, per %s, fra %s. Året er ikke over ennå, så dette er ikke den endelige oversikten din.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Gjenoppretting mislyktes: sikkerhetskopien kunne ikke lastes inn. De tidligere dataene dine ble satt tilbake, så ChurchCRM fungerer som før. Kontroller at filen er en komplett ChurchCRM-sikkerhetskopi, og prøv deretter igjen.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Gjenoppretting mislyktes: sikkerhetskopifilen er ufullstendig. Databasen ble ikke endret. Bruk en komplett kopi av sikkerhetskopien, eller lag en ny.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Gjenoppretting mislyktes: sikkerhetskopien er fra ChurchCRM %s, og denne serveren kjører ChurchCRM %s. De tidligere dataene dine ble satt tilbake, så ChurchCRM fungerer som før. Oppgrader ChurchCRM til %s eller nyere, og prøv deretter igjen."
 }

@@ -8209,5 +8209,12 @@
   "You have no contact details or dates to show or hide.": "Sie haben keine Kontaktdaten oder Daten zum Anzeigen oder Verbergen.",
   "Your directory choice has been saved.": "Ihre Verzeichniswahl wurde gespeichert.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Ihre Familie hat sich geändert, seit diese Seite geöffnet wurde. Laden Sie die Seite neu und wählen Sie erneut.",
-  "Your listing": "Ihr Eintrag"
+  "Your listing": "Ihr Eintrag",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Eine Datenbankwiederherstellung läuft oder konnte noch nicht abgeschlossen werden. Diese Seite versucht es in wenigen Sekunden erneut.",
+  "Database restore in progress": "Datenbankwiederherstellung läuft",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Wenn Sie Fragen haben, wenden Sie sich bitte an das Gemeindebüro.\n\nVielen Dank für Ihre Großzügigkeit.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Anbei finden Sie Ihre Spendenbescheinigung %s für das laufende Jahr, Stand %s, von %s als Anhang zu dieser E-Mail. Das Jahr ist noch nicht vorbei, dies ist daher nicht Ihre endgültige Bescheinigung.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Wiederherstellung fehlgeschlagen: Die Sicherung konnte nicht geladen werden. Ihre vorherigen Daten wurden zurückgespielt, sodass ChurchCRM wie zuvor funktioniert. Prüfen Sie, ob die Datei eine vollständige ChurchCRM-Sicherung ist, und versuchen Sie es dann erneut.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Wiederherstellung fehlgeschlagen: Die Sicherungsdatei ist unvollständig. Die Datenbank wurde nicht geändert. Verwenden Sie eine vollständige Kopie der Sicherung oder erstellen Sie eine neue.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Wiederherstellung fehlgeschlagen: Die Sicherung stammt von ChurchCRM %s, und auf diesem Server läuft ChurchCRM %s. Ihre vorherigen Daten wurden zurückgespielt, sodass ChurchCRM wie zuvor funktioniert. Aktualisieren Sie ChurchCRM auf %s oder neuer und versuchen Sie es dann erneut."
 }
