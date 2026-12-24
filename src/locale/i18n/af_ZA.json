@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Voer 'n naam van 1 tot 30 karakters in vir elke nuwe fonds.",
   "Enter a valid check number.": "Voer 'n geldige tjeknommer in.",
   "Existing Family": "Bestaande gesin",
-  "Family match value": "Gesinspaswaarde",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Gesinspassings het verander terwyl jy dit nagegaan het. Gaan die bygewerkte passings na voordat jy voortgaan.",
   "Frequency": "Frekwensie",
   "Funds Created": "Fondse geskep",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "Nie-bywoner",
   "Non-Attender (staff)": "Nie-bywoner (personeel)",
   "Other Relative": "Ander Familielid",
-  "Person Match Value": "Persoonpassingwaarde",
   "Regular Attender": "Gereelde Bywoner",
   "Resolve Unmatched People": "Los Ongepasde Mense Op",
   "Review Person Matches": "Hersien Persoonpassings",
@@ -8304,7 +8302,6 @@
   "Default calendar view on desktop": "Verstek-kalenderaansig op rekenaar",
   "Default calendar view on phones": "Verstek-kalenderaansig op fone",
   "Delete date type": "Skrap datumtipe",
-  "Delete selected": "Skrap geselekteerdes",
   "Delete {{count}} events?": {
     "one": "Skrap {{count}} gebeurtenis?",
     "other": "Skrap {{count}} gebeurtenisse?"
@@ -8356,7 +8353,6 @@
   "Remove {{label}} ({{date}})?": "Verwyder {{label}} ({{date}})?",
   "Rename date type": "Hernoem datumtipe",
   "Select %s": "Kies %s",
-  "Select all": "Kies alles",
   "Select between 1 and 500 events.": "Kies tussen 1 en 500 gebeurtenisse.",
   "Set up date types": "Stel datumtipes op",
   "Several per record": "Verskeie per rekord",
@@ -8376,7 +8372,6 @@
   "View used when printing the calendar": "Aansig wat gebruik word wanneer die kalender gedruk word",
   "Week": "Week",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Jaarlikse datums wat jou kerk op mense en gesinne aanteken, soos dope en toewydings",
-  "allocations": "toekennings",
   "already recorded": "reeds aangeteken",
   "e.g. Commissioning": "bv. Opdraggewing",
   "in %d day": {
@@ -8396,5 +8391,6 @@
     "one": "{{count}} gekies",
     "other": "{{count}} gekies"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} gawes, {{allocations}} toekennings)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} gawes, {{allocations}} toekennings)",
+  "Giving is hidden during Login as Person.": "Gee is versteek tydens Aanmeld as persoon."
 }

@@ -169,11 +169,11 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
   <div class="card-body py-2 d-flex align-items-center gap-3">
     <label class="form-check mb-0">
       <input type="checkbox" class="form-check-input" id="eventSelectAll">
-      <span class="form-check-label"><?= gettext('Select all') ?></span>
+      <span class="form-check-label"><?= gettext('Select All') ?></span>
     </label>
     <span class="text-body-secondary" id="eventSelectedCount" aria-live="polite"></span>
     <button type="button" class="btn btn-sm btn-outline-danger ms-auto" id="eventBulkDelete" disabled>
-      <i class="fa-solid fa-trash me-1"></i><?= gettext('Delete selected') ?>
+      <i class="fa-solid fa-trash me-1"></i><?= gettext('Delete Selected') ?>
     </button>
   </div>
 </div>
