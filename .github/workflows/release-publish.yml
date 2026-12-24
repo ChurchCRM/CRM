@@ -201,8 +201,17 @@ jobs:
             echo "Using agreed release notes from changelog/$TAG.md."
           fi
 
+          # The demo import pack ships as release assets so the docs and the
+          # import wizard share one download location per release.
+          mkdir -p import-pack
+          for f in people giving-detail pledges; do
+            gh api "repos/$GH_REPO/contents/src/admin/demo/import-pack/$f.csv?ref=$TARGET_COMMIT" \
+              -H "Accept: application/vnd.github.raw" > "import-pack/$f.csv"
+            [ -s "import-pack/$f.csv" ] || { echo "::error::Import pack file $f.csv is empty or missing at $TARGET_COMMIT."; exit 1; }
+          done
+
           echo "Creating draft release $TAG targeting $TARGET_COMMIT."
-          gh release create "$TAG" "$ZIP_NAME" \
+          gh release create "$TAG" "$ZIP_NAME" import-pack/people.csv import-pack/giving-detail.csv import-pack/pledges.csv \
             --title "$TAG" \
             --target "$TARGET_COMMIT" \
             "${notes_args[@]}" \
@@ -210,6 +219,11 @@ jobs:
             echo "::error::Failed to create release. Check token permissions."
             exit 1
           }
+
+          assets=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          for f in people.csv giving-detail.csv pledges.csv; do
+            grep -qFx -- "$f" <<<"$assets" || { echo "::error::Release $TAG is missing import pack asset $f."; exit 1; }
+          done
 
           release_url=$(gh release view "$TAG" --json url --jq .url)
           echo "release_url=$release_url" >> "$GITHUB_OUTPUT"

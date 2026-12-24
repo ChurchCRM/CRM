@@ -7,3 +7,13 @@ These three CSVs use the same congregation as the bundled demo data. From the re
 3. Use **Category** for the fund on both imports. Match existing funds or create the missing ones in the finance import preview. Select ISO date format if prompted.
 
 The pack represents people, household links, group memberships, gifts, and pledges. The full demo loader also supplies group roles and types, deposit batches, fundraising, events, photos, and volunteer schedules.
+
+## Public download
+
+Each release attaches the three files as assets. The docs moving-in guide links these stable URLs, which always resolve to the newest release:
+
+- `https://github.com/ChurchCRM/CRM/releases/latest/download/people.csv`
+- `https://github.com/ChurchCRM/CRM/releases/latest/download/giving-detail.csv`
+- `https://github.com/ChurchCRM/CRM/releases/latest/download/pledges.csv`
+
+`release-publish.yml` uploads them and fails the release if any asset is missing.
