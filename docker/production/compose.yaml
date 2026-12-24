@@ -54,13 +54,13 @@ services:
       - no-new-privileges:true
 
   web:
-    image: churchcrm/crm:latest-php8-apache
+    image: &churchcrm-image churchcrm/crm:latest-php8-apache
     restart: unless-stopped
     logging: *logging
     depends_on:
       db:
         condition: service_healthy
-    environment:
+    environment: &churchcrm-env
       # The entrypoint writes Include/Config.php from these on every start, so
       # a replaced or upgraded container keeps the install and the setup
       # wizard stays closed. Needs a 7.9.0 or later image; older images ignore
@@ -119,6 +119,32 @@ services:
       - no-new-privileges:true
     # Leave the root filesystem writable (no `read_only: true`): the entrypoint
     # writes Include/Config.php on every start.
+
+  # Runs the timed background jobs (reminders, queued email, scheduled tasks)
+  # hourly. Without it they only run when someone loads a page. Same image,
+  # environment and volumes as web, no published port.
+  scheduler:
+    image: *churchcrm-image
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      web:
+        condition: service_healthy
+    environment: *churchcrm-env
+    volumes:
+      - person-photos:/var/www/html/Images/Person
+      - family-photos:/var/www/html/Images/Family
+      - churchcrm-data:/var/lib/churchcrm
+      - community-plugins:/var/www/html/plugins/community
+      - tax-signatures:/var/www/html/Images/TaxSignatures
+    command:
+      - sh
+      - -c
+      - 'while true; do php /var/www/html/cli/timerjobs.php || true; sleep 3600; done'
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
 
 volumes:
   db-data:
