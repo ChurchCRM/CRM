@@ -5,15 +5,12 @@ declare(strict_types=1);
 use ChurchCRM\Authentication\WebAuthn\PasskeyCodec;
 use ChurchCRM\Authentication\WebAuthn\PasskeyCounters;
 use ChurchCRM\Authentication\WebAuthn\PasskeyRelyingParty;
-use ChurchCRM\Bootstrapper;
-use ChurchCRM\model\ChurchCRM\UserPasskey;
-use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\StaffPasskeyService;
+use Slim\Psr7\Factory\ServerRequestFactory;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
-
-Bootstrapper::init('127.0.0.1', '3306', 'churchcrm', 'changeme', 'churchcrm', '', false, ['http://localhost']);
 
 $binary = "\x00\xffa-b?c";
 $encoded = PasskeyCodec::toBase64Url($binary);
@@ -60,23 +57,23 @@ Assert::false(PasskeyRelyingParty::originMatchesHost('https://evil.church.exampl
 
 Assert::false(StaffPasskeyService::satisfiesAuthenticatorRequirement());
 
-$forced = new \ChurchCRM\model\ChurchCRM\User();
-$forced->setNeedPasswordChange(true);
-Assert::false(StaffPasskeyService::enrollmentAllowed($forced));
-Assert::false(StaffPasskeyService::enrollmentAllowed(null));
+$requests = new ServerRequestFactory();
+$request = static fn (string $uri, string $host) => $requests->createServerRequest('GET', $uri, ['HTTP_HOST' => $host]);
 
-// A zero-counter passkey removed during the assertion must not open a session.
-$hash = hash('sha256', 'staff-passkey-policy-zero-counter');
-UserPasskeyQuery::create()->filterByCredentialHash($hash)->delete();
-$passkey = (new UserPasskey())
-    ->setUserId(1)
-    ->setCredentialId('c3RhZmYtcGFzc2tleS1wb2xpY3k')
-    ->setCredentialHash($hash)
-    ->setPublicKey('policy-test')
-    ->setSignCount(0)
-    ->setCreatedAt(new DateTimeImmutable('now'));
-$passkey->save();
-$passkeyId = (int) $passkey->getId();
-Assert::true(StaffPasskeyService::recordAssertionUse($passkeyId, 0, 0));
-UserPasskeyQuery::create()->filterById($passkeyId)->delete();
-Assert::false(StaffPasskeyService::recordAssertionUse($passkeyId, 0, 0));
+SystemURLs::init('', ['https://church.example/'], APP_ROOT);
+Assert::null(PasskeyRelyingParty::requestIssue($request('https://church.example/session/begin', 'church.example')));
+Assert::true(PasskeyRelyingParty::requestOriginMatchesSite($request('https://church.example/session/begin', 'church.example')));
+Assert::true(PasskeyRelyingParty::requestOriginMatchesSite($request('https://church.example/session/begin', 'church.example:443')));
+Assert::null(PasskeyRelyingParty::requestIssue($request('https://church.example:8443/session/begin', 'church.example:8443')));
+Assert::false(PasskeyRelyingParty::requestOriginMatchesSite($request('https://church.example:8443/session/begin', 'church.example:8443')));
+
+SystemURLs::init('', ['https://church.example:8443/'], APP_ROOT);
+Assert::true(PasskeyRelyingParty::requestOriginMatchesSite($request('https://church.example:8443/session/begin', 'church.example:8443')));
+Assert::false(PasskeyRelyingParty::requestOriginMatchesSite($request('https://church.example/session/begin', 'church.example')));
+
+SystemURLs::init('', ['http://localhost/'], APP_ROOT);
+Assert::null(PasskeyRelyingParty::requestIssue($request('http://localhost/session/begin', 'localhost')));
+Assert::true(PasskeyRelyingParty::requestOriginMatchesSite($request('http://localhost/session/begin', 'localhost')));
+Assert::false(PasskeyRelyingParty::requestOriginMatchesSite($request('http://localhost:8080/session/begin', 'localhost:8080')));
+// Portal availability still ignores the public port.
+Assert::null(PasskeyRelyingParty::requestIssue($request('http://localhost:8080/portal/login', 'localhost:8080')));

@@ -18,7 +18,12 @@ final class StaffPasskeySite
 
     public static function requestProblem(ServerRequestInterface $request): ?string
     {
-        return match (PasskeyRelyingParty::requestIssue($request)) {
+        $issue = PasskeyRelyingParty::requestIssue($request);
+        if ($issue === null && !PasskeyRelyingParty::requestOriginMatchesSite($request)) {
+            $issue = PasskeyRelyingParty::ISSUE_WRONG_HOST;
+        }
+
+        return match ($issue) {
             null => null,
             PasskeyRelyingParty::ISSUE_WRONG_HOST => sprintf(gettext('Passkeys work only at %s.'), PasskeyRelyingParty::rpId()),
             PasskeyRelyingParty::ISSUE_INSECURE => gettext('Passkeys need a secure (HTTPS) connection to this site.'),

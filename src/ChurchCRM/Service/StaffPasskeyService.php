@@ -401,12 +401,33 @@ final class StaffPasskeyService
      */
     public function remove(int $userId, int $passkeyId, User $actor): bool
     {
-        $passkey = UserPasskeyQuery::create()->filterByUserId($userId)->findPk($passkeyId);
-        if (!$passkey instanceof UserPasskey) {
-            return false;
+        $connection = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
+        try {
+            UserQuery::create()->filterByPersonId($userId)->lockForUpdate()->findOne($connection);
+            $passkey = UserPasskeyQuery::create()
+                ->filterByUserId($userId)
+                ->filterById($passkeyId)
+                ->lockForUpdate()
+                ->findOne($connection);
+            if (!$passkey instanceof UserPasskey) {
+                $connection->rollBack();
+
+                return false;
+            }
+            $label = $passkey->getLabel();
+            // A concurrent person merge can re-key this row. Delete only while
+            // it still belongs to this user, and report success only then.
+            if (UserPasskeyQuery::create()->filterByUserId($userId)->filterById($passkeyId)->delete($connection) !== 1) {
+                $connection->rollBack();
+
+                return false;
+            }
+            $connection->commit();
+        } catch (Throwable $e) {
+            $connection->rollBack();
+            throw $e;
         }
-        $label = $passkey->getLabel();
-        $passkey->delete();
 
         $owner = UserQuery::create()->findPk($userId);
         if ($owner instanceof User) {

@@ -60,6 +60,18 @@ final class PasskeyRelyingParty
     }
 
     /**
+     * Staff availability uses the public host and port the browser sent.
+     * A reverse proxy's backend port is not that port. Member Portal
+     * availability keeps requestIssue(), which does not compare ports.
+     */
+    public static function requestOriginMatchesSite(ServerRequestInterface $request): bool
+    {
+        $origin = self::publicRequestOrigin($request);
+
+        return $origin !== null && self::acceptsOrigin($origin);
+    }
+
+    /**
      * Staff passkeys match the site address in Config.php: scheme, host, and
      * port. The port comes from that address, not from the request. https
      * defaults to 443 and http to 80.
@@ -138,5 +150,26 @@ final class PasskeyRelyingParty
     private static function requestIsHttps(ServerRequestInterface $request): bool
     {
         return $request->getUri()->getScheme() === 'https' || RequestUtils::isHttps($request->getServerParams());
+    }
+
+    /**
+     * scheme://host[:port] from the Host header the browser sent. A Host
+     * without a port means the scheme's default port. Null when the request
+     * names no host.
+     */
+    private static function publicRequestOrigin(ServerRequestInterface $request): ?string
+    {
+        $scheme = self::requestIsHttps($request) ? 'https' : 'http';
+        $hostHeader = trim((string) ($request->getServerParams()['HTTP_HOST'] ?? ''));
+        if ($hostHeader === '') {
+            $host = $request->getUri()->getHost();
+            if ($host === '') {
+                return null;
+            }
+            $port = $request->getUri()->getPort();
+            $hostHeader = $port === null ? $host : $host . ':' . $port;
+        }
+
+        return $scheme . '://' . $hostHeader;
     }
 }
