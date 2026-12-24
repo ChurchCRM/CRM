@@ -1,9 +1,7 @@
 /// <reference types="cypress" />
 
 describe("Giving statements single donor across families (#13439)", () => {
-    const suffix = Date.now();
     const donorFirst = "Moved";
-    const donorLast = `Donor${suffix}`;
     const familyIds = [];
     const personIds = [];
     const groupKeys = [];
@@ -54,8 +52,10 @@ describe("Giving statements single donor across families (#13439)", () => {
     });
 
     it("combines one donor's credited gifts across two families into one individual statement", () => {
+        const suffix = Date.now();
+        const donorLast = `Donor${suffix}`;
         cy.getSystemConfig("sGivingStatementMode").then((val) => {
-            modeBefore = val;
+            modeBefore ??= val;
         });
         cy.setSystemConfig("sGivingStatementMode", "household");
 
@@ -76,7 +76,7 @@ describe("Giving statements single donor across families (#13439)", () => {
         }).then(() => {
             // Move donor into Family B through the person editor form.
             cy.visit(`/people/person/${personId}/edit`);
-            cy.get("#familyId").select(String(familyB));
+            cy.get("#familyId").select(String(familyB), { force: true });
             cy.get('button[name="PersonSubmit"]').click();
             cy.location("pathname").should("include", `/people/view/${personId}`);
         }).then(() => {
