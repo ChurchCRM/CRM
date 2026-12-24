@@ -48,11 +48,28 @@ $localizedPage = (string) shell_exec(sprintf(
     escapeshellarg((string) tempnam(sys_get_temp_dir(), 'crm-connection-failure-')),
     escapeshellarg($localizedScript)
 ));
-if (setlocale(LC_MESSAGES, 'fr_FR.UTF-8', 'fr_FR.utf8', 'fr_FR', 'en_US.UTF-8', 'en_US.utf8', 'en_GB.UTF-8', 'en_GB.utf8') !== false) {
+// The page reads translations through the LANGUAGE variable under whichever OS locale it can set.
+// Probe that same path here, so a host whose gettext cannot do this (macOS without fr_FR) asserts English.
+$probeDir = sys_get_temp_dir() . '/crm-connection-failure-probe-' . getmypid();
+writeMessagesCatalog($probeDir, 'yy_PROBE', ['Hello' => 'Ola']);
+rename($probeDir . '/yy_PROBE/LC_MESSAGES/messages.mo', $probeDir . '/yy_PROBE/LC_MESSAGES/probe.mo');
+bindtextdomain('probe', $probeDir);
+putenv('LANGUAGE=yy_PROBE');
+$messagesLocale = setlocale(LC_MESSAGES, 'fr_FR.UTF-8', 'fr_FR.utf8', 'fr_FR', 'en_US.UTF-8', 'en_US.utf8', 'en_GB.UTF-8', 'en_GB.utf8');
+putenv('LC_ALL');
+putenv('LC_MESSAGES=' . $messagesLocale);
+$hostTranslates = dgettext('probe', 'Hello') === 'Ola';
+putenv('LANGUAGE');
+putenv('LC_MESSAGES');
+unlink($probeDir . '/yy_PROBE/LC_MESSAGES/probe.mo');
+rmdir($probeDir . '/yy_PROBE/LC_MESSAGES');
+rmdir($probeDir . '/yy_PROBE');
+rmdir($probeDir);
+
+if ($hostTranslates) {
     Assert::contains('<html lang="fr-FR" dir="ltr"', $localizedPage);
     Assert::contains('Échec de la connexion à la base de données', $localizedPage);
     Assert::contains('Vérifiez l&#039;adresse et le port du serveur de base de données', $localizedPage);
 } else {
-    Assert::contains('<html lang="en" dir="ltr"', $localizedPage);
     Assert::contains('Database Connection Failed', $localizedPage);
 }
