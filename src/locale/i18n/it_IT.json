@@ -8016,7 +8016,6 @@
   "Skip Unreadable Records": "Salta record illeggibili",
   "These records cannot be read:": "Questi record non possono essere letti:",
   "This can take up to a minute.": "L'operazione può richiedere fino a un minuto.",
-  "Finish setup creates the database tables. It may take a moment.": "Il completamento dell'installazione crea le tabelle del database. L'operazione potrebbe richiedere un momento.",
   "ChurchCRM releases carry security and bug fixes.": "Le versioni di ChurchCRM includono correzioni di sicurezza e dei bug.",
   "Email Admins About Updates": "Invia email agli amministratori sugli aggiornamenti",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Il tuo ChurchCRM utilizza la versione %1$s. La versione attuale è %2$s.",

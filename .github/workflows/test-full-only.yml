@@ -3,8 +3,8 @@ name: 'CI: full-tier jobs'
 # The jobs only the full tier runs, called by build-test-package.yml after its
 # build. It calls no reusable workflow: nesting stays one level deep.
 #
-# Two lanes, one job at a time each, so the full tier adds 2 jobs beside its
-# Cypress matrix:
+# Two lanes, one job at a time each, plus the Windows lint, so the full tier adds
+# 3 jobs beside its Cypress matrix:
 #   setup and locale: test-new-system (PHP 8.5) ->
 #     test-new-system-subdir -> test-locale-root -> test-locale-subdir
 #   upgrades: upgrade-mysql -> upgrade-mariadb -> tier-journey-mysql -> tier-journey-mariadb
@@ -25,6 +25,23 @@ permissions:
   contents: read
 
 jobs:
+  # The node-only lint checks and tooling tests on Windows, for a path separator,
+  # spawned process or CRLF checkout that breaks only there. Few contributors use
+  # Windows, so a break found on master within a few hours is soon enough.
+  lint-windows:
+    name: Lint on Windows
+    timeout-minutes: 15
+    runs-on: windows-latest
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js and install dependencies
+        uses: ./.github/actions/checkout-node-npm
+      - name: Run the lint checks that need only Node
+        run: node scripts/lint/lint.js --node-only
+
   # ── New system setup wizard — root path (PHP 8.5) ────────────────────────
   test-new-system:
     name: Setup wizard (root, PHP 8.5)

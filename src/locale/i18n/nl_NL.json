@@ -8016,7 +8016,6 @@
   "Skip Unreadable Records": "Onleesbare records overslaan",
   "These records cannot be read:": "Deze records kunnen niet worden gelezen:",
   "This can take up to a minute.": "Dit kan tot een minuut duren.",
-  "Finish setup creates the database tables. It may take a moment.": "Bij het voltooien van de installatie worden de databasetabellen aangemaakt. Dit kan even duren.",
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM-releases bevatten beveiligings- en bugfixes.",
   "Email Admins About Updates": "Beheerders e-mailen over updates",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Uw ChurchCRM draait versie %1$s. De huidige release is %2$s.",
