@@ -322,6 +322,8 @@ describe("Admin finance CSV import", () => {
             .and("not.contain.text", "Inactive")
             .find(".small")
             .should("have.text", "Family in File: Manual Giving Match");
+        // Drop the draft so the next visit starts at step 1.
+        submit("cancel");
     });
 
     it("shows the resolved family and CSV identity for an External Family ID duplicate", () => {
@@ -346,6 +348,8 @@ describe("Admin finance CSV import", () => {
                 .and("not.contain.text", "Inactive")
                 .find(".small")
                 .should("have.text", `Family in File: ${externalId}`);
+            // Drop the draft so the next visit starts at step 1.
+            submit("cancel");
         });
     });
 
