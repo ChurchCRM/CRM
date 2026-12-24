@@ -34,7 +34,7 @@ The prefix says who made the branch and what it is for.
 | `CI: build, test and package` (`build-test-package.yml`) | Pull request to `master`/`develop`/`hotfix/**` (opened, synchronize, reopened, ready for review; no path filter): tier `pr`. Merge queue, push to `develop`/`hotfix/**`: tier `quick`. Release published, push to `release/**`: tier `full`. Dispatch: choose `quick` or `full`; `CI: schedule` dispatches `master` hourly at :07 (`quick`) and at 3:17, 12:17, 17:17 and 22:17 Pacific (`full`) with `scheduled=true`. A scheduled run ends green without testing when nothing tested changed since the last green run of its tier (`scripts/ci/full-suite-needed.js`). A push skips docs, agent files, Playwright artifacts, tooling config and other workflow files | The one CI workflow; the run title is `CI (<tier>) · <ref>`. `changes` picks the tier (`scripts/ci/test-tiers.js`) and plans the run (`scripts/ci/quick-changes.js`). `build` runs lint, the PHP tests on MariaDB 10.11 and packaging, and uploads `ChurchCRM-<version>.zip`. `php-integration` runs the PHP integration suite on MySQL 8.4, then MariaDB 11.8. `cypress` calls `test-cypress.yml` under one concurrency lane: smoke first, then the tier's shard matrix and the setup wizard (each shard is `.github/actions/cypress-shard`). `full-only` calls `test-full-only.yml` on the full tier, which also runs the node-only lint checks on Windows. Semgrep runs beside them. `test-summary`, the required check, links failures and timings and fails when a required group did not pass. On a pull request: the UI areas the diff touches on shards sized to them, API and setup wizard only when the diff reaches them; a draft skips Cypress. One green full run on a commit is what a release needs ([concurrency budget](../../.agents/skills/churchcrm/ci-test-infrastructure.md#concurrency-budget)) |
 | `CI: schedule` (`ci-schedule.yml`) | `master` hourly at :07 and at 3:17, 12:17, 17:17 and 22:17 Pacific | Dispatches `build-test-package.yml` on `master` with tier `quick` (hourly) or `full`, and `scheduled=true`. The schedules live here because the hourly cron in `build-test-package.yml` never fired |
 | `CI — Typecheck, Lint & Format` (`code-quality.yml`) | push to `master`/`develop`/`hotfix/**`; PRs | `npm run lint` (`scripts/lint/lint.js`): `tsc`, Biome format and lint, UI, icon and Cypress checks, seed data only, install-path URLs, shard timings, MySQL upgrade syntax, locale script tests |
-| `Documentation` (`docs.yml`) | push or PR touching API routes or `docs/openapi/**` | Generates and validates the OpenAPI specs; on `master` it commits the regenerated specs back (its own output paths are excluded from the trigger) |
+| `Documentation` (`docs.yml`) | PR touching API routes or `docs/openapi/**`; manual dispatch | A PR generates and validates the OpenAPI specs. A dispatch on `master` regenerates them and opens or updates the `docs/openapi-specs` PR (release Phase 1, 1.7) |
 | `CI: newcomer path` (`newcomer-path.yml`) | 06:37 UTC daily, manual | Walks the first-PR path on a runner with only Docker on `PATH`: `bash scripts/dev/setup-dev.sh --docker`, then `bash scripts/dev/pr-check.sh` with one spec and one page. Writes the validation block to the run summary and uploads the screenshots (7 days). A red run means a newcomer's setup is broken |
 
 ### Security and Docker
@@ -47,7 +47,7 @@ The prefix says who made the branch and what it is for.
 | `CI: validate Docker images` (`docker-release-check.yml`) | PR touching `docker/**` except the dev, test and CI compose files, or the docker release workflows | Archive validation and non-root startup of the production image, and the upgrade from the previous release image |
 | `CI: validate compose security` (`docker-compose-check.yml`) | PR touching `docker/docker-compose*.yaml` or `docker/production/**` | Port binds and secrets of every compose file (`tests/docker/test-compose-security.test.js`) |
 | `Docker: publish dev image` (`dev-image-publish.yml`) | `master` changes to the dev Dockerfile, Apache configuration or workflow; manual on `master` | Publishes `ghcr.io/churchcrm/crm-dev:latest` for Linux amd64 and arm64, then verifies anonymous pulls and the Docker CLI and Compose plugin on native runners. After the first publication, set the [package visibility](https://github.com/orgs/ChurchCRM/packages/container/crm-dev/settings) to Public and rerun the failed verification jobs. GHCR creates new packages as private by default. |
-| `Build & Push Docker Images` (`docker-release.yml`) | release published, manual | Downloads and verifies the published release, builds and pushes the image to DockerHub (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`) |
+| `Build & Push Docker Images` (`docker-release.yml`) | release published, manual | Waits up to 5 minutes for the real tag when the event still carries a placeholder `untagged-` tag. Downloads and verifies the published release, builds and pushes the image to DockerHub (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`) |
 
 ### Locale
 
@@ -59,7 +59,7 @@ The prefix says who made the branch and what it is for.
 |---|---|---|
 | `Release & Start Next` (`release-publish.yml`) | manual | Requires one passing full CI run on the supplied release SHA with its ZIP, creates a **draft** release from that ZIP, writes the release-notes context artifact, then calls `Release: start next version` |
 | `Release: start next version` (`release-prepare.yml`) | manual, or called by `Release & Start Next` | Bumps the version, pushes `build/<version>` and opens the "Start `<version>` release" PR |
-| `Release: bookkeeping` (`release-bookkeeping.yml`) | release published, manual | Stops on a placeholder tag, syncs the changelog file and `CHANGELOG.md` table, advances the CRM release milestone, then sends `crm-released` to the docs repo (`DOCS_RELEASE_TOKEN`), which owns its own milestones and merge |
+| `Release: bookkeeping` (`release-bookkeeping.yml`) | release published, manual | Waits up to 5 minutes for the real tag when the event still carries a placeholder `untagged-` tag, syncs the changelog file and `CHANGELOG.md` table, advances the CRM release milestone, then sends `crm-released` to the docs repo (`DOCS_RELEASE_TOKEN`), which owns its own milestones and merge |
 
 Publishing the draft is a person's click. That `release: published` event then starts `Build & Push Docker Images`, `Release: bookkeeping` and the full CI upgrade tests.
 
@@ -88,7 +88,7 @@ Release   Release & Start Next ─► draft release + build/<next> PR
 
 | Merge or event | Starts | Does not start | Why |
 |---|---|---|---|
-| `Documentation` commits specs | nothing | itself | commit made with `GITHUB_TOKEN`, and `docs/openapi/generated/**` is excluded |
+| `Documentation` opens the `docs/openapi-specs` PR | nothing | itself | PR opened with `GITHUB_TOKEN`; the job reports `test-summary` on it |
 | draft release created | nothing | docker, bookkeeping | `published` fires only when a person publishes |
 
 ## Planned
