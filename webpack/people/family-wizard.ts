@@ -72,8 +72,14 @@ function formatDate(iso: string, { date: pattern, dateLocale }: WizardConfig["fo
   }
   const [, year, month, day] = match;
   const date = new Date(`${iso}T00:00:00Z`);
+  let locale = "en-US";
+  try {
+    [locale = locale] = Intl.getCanonicalLocales(dateLocale);
+  } catch {
+    // sLanguage accepts any string; a malformed tag must not break the Review step.
+  }
   const name = (options: Intl.DateTimeFormatOptions): string =>
-    new Intl.DateTimeFormat(dateLocale, { ...options, calendar: "gregory", timeZone: "UTC" }).format(date);
+    new Intl.DateTimeFormat(locale, { ...options, calendar: "gregory", timeZone: "UTC" }).format(date);
   const tokens: Record<string, string> = {
     Y: year,
     y: year.slice(2),
