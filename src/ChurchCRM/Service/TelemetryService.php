@@ -1064,15 +1064,15 @@ class TelemetryService
 
     /**
      * The exception in a log context, logged as a Throwable or as its class name with details beside it.
+     * Its message is left out: exception text can hold any record value, such as a birth date.
      *
-     * @return array{exception_class?:string,exception_message?:string,exception_file?:string,exception_line?:int,exception_trace?:string}
+     * @return array{exception_class?:string,exception_file?:string,exception_line?:int,exception_trace?:string}
      */
     private static function exceptionProperties(array $context): array
     {
         $exception = $context['exception'] ?? $context['exception_class'] ?? null;
         if ($exception instanceof \Throwable) {
             $context = [
-                'message' => $exception->getMessage(),
                 'file' => $exception->getFile(),
                 'line' => $exception->getLine(),
                 'trace' => $exception->getTraceAsString(),
@@ -1092,23 +1092,10 @@ class TelemetryService
         return array_filter([
             // An anonymous class name carries its full file path after a null byte.
             'exception_class' => explode("\0", $exception, 2)[0],
-            'exception_message' => self::scrubPaths(self::scrubFatalMessage((string) ($context['message'] ?? $context['error'] ?? ''))),
             'exception_file' => self::relativeSourcePath((string) ($context['file'] ?? '')),
             'exception_line' => (int) ($context['line'] ?? 0),
             'exception_trace' => implode("\n", $trace),
         ]);
-    }
-
-    /** Replace absolute Unix, Windows and UNC paths. Folder names may hold spaces, so a path can swallow a few words after it. */
-    private static function scrubPaths(string $message): string
-    {
-        $char = '(?:[^\/\\\\\r\n\x27"<>:|]|\x27(?=\w))';
-
-        return preg_replace(
-            '~(?:(?<![\w.\]/<])/(?=[^\s/])|\b[A-Z]:[\\\\/]|(?<![\w\\\\])\\\\\\\\(?=\w))(?:' . $char . '*[\\\\/])*(?:' . $char . '*?\.\w{1,5}\b|[^\s\x27"<>:,;)]*)~i',
-            '[path]',
-            $message
-        ) ?? '';
     }
 
     public const FATAL_ERROR_TYPES = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];

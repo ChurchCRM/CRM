@@ -6,6 +6,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\MiscUtils;
 use Monolog\Level;
 use Monolog\LogRecord;
 use Tester\Assert;
@@ -60,11 +61,10 @@ $context = [
 [$properties] = $send('MVC error', $context);
 Assert::same('MVC error', $properties['message']);
 Assert::same('RuntimeException', $properties['exception_class']);
-Assert::same('Field c7 is missing for [email]', $properties['exception_message']);
 Assert::same('src/ChurchCRM/Service/CustomFieldService.php', $properties['exception_file']);
 Assert::same(42, $properties['exception_line']);
 Assert::same("src/ChurchCRM/Service/CustomFieldService.php:42\nindex.php:7", $properties['exception_trace']);
-foreach (['Ann Example', 's3cret', '/srv/private', '/people/family/321'] as $private) {
+foreach (['Field c7', 'Ann Example', 's3cret', '/srv/private', '/people/family/321'] as $private) {
     Assert::notContains($private, json_encode($properties, JSON_UNESCAPED_SLASHES));
 }
 
@@ -81,29 +81,21 @@ Assert::count(1, $send('MVC error', ['line' => 43] + $context));
     'trace' => implode("\n", array_map(static fn (int $i): string => "#$i $file($i): save()", range(0, 99))),
 ]);
 Assert::same('PDOException', $properties['exception_class']);
-Assert::same('[database error]', $properties['exception_message']);
+Assert::notContains('Duplicate entry', json_encode($properties));
 Assert::count(20, explode("\n", $properties['exception_trace']));
 
 // A Throwable logged as it is.
 $error = new \LogicException('Broken');
 [$properties] = $send('Export failed', ['exception' => $error]);
 Assert::same('LogicException', $properties['exception_class']);
-Assert::same('Broken', $properties['exception_message']);
 Assert::same($error->getLine(), $properties['exception_line']);
 
-// Absolute paths in a message can name the host's folders or a member's file.
-foreach ([
-    'A retained original could not be staged at /tmp/receipts-ab12/7.pdf' => 'A retained original could not be staged at [path]',
-    "rename('/tmp/a b/x','/srv/O'Brien/y'): Permission denied" => "rename('[path]','[path]'): Permission denied",
-    'Unable to read C:\Users\Ann Example\Ann Example.sql' => 'Unable to read [path]',
-    'Unable to read D:/crm/dump.sql: denied' => 'Unable to read [path]: denied',
-    'Unable to read \\\\nas\share\dump.sql' => 'Unable to read [path]',
-    'Unable to read ' . APP_ROOT . '/Include/x.php' => 'Unable to read [path]/Include/x.php',
-    'Class ChurchCRM\Service\Foo has no and/or value on 12/24' => 'Class ChurchCRM\Service\Foo has no and/or value on 12/24',
-] as $raw => $clean) {
-    [$properties] = $send($raw, ['exception' => \RuntimeException::class, 'message' => $raw]);
-    Assert::same($clean, $properties['exception_message']);
-}
+// The exception's own text can hold any record value, here a stored birth date, so it is never sent.
+$error = Assert::exception(static fn () => MiscUtils::birthDate('2010', '13', '45'), \Exception::class);
+Assert::contains('2010-13-45', $error->getMessage());
+[$properties] = $send("Failed to retrieve student's age", ['exception' => $error]);
+Assert::same(['exception_class', 'exception_file', 'exception_line', 'exception_trace'], $exceptionKeys($properties));
+Assert::notContains('2010-13-45', json_encode($properties));
 
 // Only the class was logged, so only the class is sent.
 Assert::same(['exception_class'], $exceptionKeys($send('Import failed', ['exception' => \RuntimeException::class])[0]));
