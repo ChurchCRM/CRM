@@ -5,6 +5,9 @@
   "Database restore in progress": [
     "src/ChurchCRM/Bootstrapper.php:517"
   ],
+  "Every gift listed for the included families is a monetary gift with no advantage.": [
+    "src/finance/views/reports/giving-statements.php:123"
+  ],
   "If you have any questions, please contact the church office.\n\nThank you for your generosity.": [
     "src/ChurchCRM/Emails/GivingStatementEmail.php:32",
     "src/ChurchCRM/Emails/GivingStatementEmail.php:34"
