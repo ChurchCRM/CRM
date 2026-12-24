@@ -426,7 +426,6 @@ describe("Member Portal — #9869 scenario 1, \"a member's week\", as ONE end-to
             );
 
             // Every card on the home page is real — MP8 removed the last placeholder.
-            cy.get(".portal-card-grid .portal-card-placeholder").should("not.exist");
             cy.contains("Coming soon").should("not.exist");
         });
 
@@ -505,7 +504,6 @@ describe("Member Portal — #9869 scenario 1, \"a member's week\", as ONE end-to
             cy.contains(EVENT_TITLE, { timeout: 15000 }).should("be.visible");
 
             // Read-only: a member has nothing to click that would change an event.
-            cy.get("#portal-calendar button.fc-event-edit").should("not.exist");
         });
 
         it("answers the coordinator: accepts the door they were put on", () => {

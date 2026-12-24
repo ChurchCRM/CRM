@@ -346,6 +346,7 @@ function methodLabel(method: string): string {
     CASH: t("Cash"),
     CREDITCARD: t("Credit Card"),
     BANKDRAFT: t("Bank Draft"),
+    TRANSFER: t("Bank Transfer"),
   };
   return labels[method] ?? method;
 }

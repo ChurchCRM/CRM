@@ -418,27 +418,44 @@ describe("Canadian reviewed receipts", () => {
             });
         });
     });
+    it("refuses a receipt when a payment's check number changed after the review", () => {
+        const split = [{ FundID: "1", Amount: 10, NonDeductible: 0 }];
+        const check = (number) => ({ type: "Payment", iMethod: "CHECK", iCheckNo: number, FYID: 29, FamilyID: String(familyId), Date: "2025-02-01", FundSplit: JSON.stringify(split) });
+        addPayment({ Date: "2025-02-01", iMethod: "CHECK", iCheckNo: "1111" }, split).then((key) => {
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request("/finance/reports/giving-statements?template=canadian").then(({ body: page }) => {
+                const token = page.match(/name="csrf_token" value="([^"]+)"/)[1];
+                reviewSnapshots(token).then((stale) => {
+                    cy.makePrivateAdminAPICall("PUT", `/api/payments/${key}`, check("2222"), 200);
+                    cy.freshAdminFormLogin({ enabled: true });
+                    refusal({ snapshot: stale }, "CanadianReceiptFixture", "changed since the review");
+                });
+            });
+        });
+    });
     it("rejects an advantage without silently skipping it", () => {
         addPayment({ Date: "2025-02-01" }, [{ FundID: "1", Amount: 10, NonDeductible: 1 }]);
         cy.freshAdminFormLogin({ enabled: true });
         refusal({}, "CanadianReceiptFixture", "non-deductible amount", "No receipt was generated");
     });
-    it("receipts a card payment only once its deposit is closed", () => {
-        cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Canadian receipt fixture", depositDate: "2025-02-03" }, 200).then(({ body: deposit }) => {
-            const depositId = deposit.Id;
-            const close = () => cy.makePrivateAdminAPICall("POST", `/api/deposits/${depositId}`,
-                { depositType: "Bank", depositComment: "Canadian receipt fixture", depositDate: "2025-02-03", depositClosed: true }, 200);
-            later(() => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, [200, 404]));
-            // Register the reopen after addPayment registers its delete: the undo
-            // list runs in reverse, so the deposit reopens before the payment is
-            // deleted (a payment on a closed deposit cannot be deleted).
-            addPayment({ Date: "2025-02-01", iMethod: "CREDITCARD", DepositID: depositId }, [{ FundID: "1", Amount: 10, NonDeductible: 0 }])
-                .then(() => later(() => cy.reopenDeposit(depositId, [200, 409])));
-            cy.freshAdminFormLogin({ enabled: true });
-            refusal({}, "CanadianReceiptFixture", "not closed yet");
-            close();
-            cy.freshAdminFormLogin({ enabled: true });
-            receipt().then((response) => pdfText(response.body)).then((lines) => expect(lines.join(" ")).to.include("160.00"));
+    ["CREDITCARD", "TRANSFER"].forEach((method) => {
+        it(`receipts a ${method} payment only once its deposit is closed`, () => {
+            cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Canadian receipt fixture", depositDate: "2025-02-03" }, 200).then(({ body: deposit }) => {
+                const depositId = deposit.Id;
+                const setClosed = (closed) => cy.makePrivateAdminAPICall("POST", `/api/deposits/${depositId}`,
+                    { depositType: "Bank", depositComment: "Canadian receipt fixture", depositDate: "2025-02-03", depositClosed: closed }, 200);
+                later(() => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, [200, 404]));
+                // Register the reopen after addPayment registers its delete: the undo
+                // list runs in reverse, so the deposit reopens before the payment is
+                // deleted (a payment on a closed deposit cannot be deleted).
+                addPayment({ Date: "2025-02-01", iMethod: method, DepositID: depositId }, [{ FundID: "1", Amount: 10, NonDeductible: 0 }])
+                    .then(() => later(() => cy.reopenDeposit(depositId, [200, 409])));
+                cy.freshAdminFormLogin({ enabled: true });
+                refusal({}, "CanadianReceiptFixture", "not closed yet");
+                setClosed(true);
+                cy.freshAdminFormLogin({ enabled: true });
+                receipt().then((response) => pdfText(response.body)).then((lines) => expect(lines.join(" ")).to.include("160.00"));
+            });
         });
     });
     it("keeps one-, forty- and 150-row schedules readable with literal memos and a DRAFT mark on every page", () => {

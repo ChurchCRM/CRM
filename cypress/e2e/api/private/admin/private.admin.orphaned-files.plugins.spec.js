@@ -38,20 +38,20 @@ describe("API Private Admin Orphaned Files — community plugin exclusion", () =
         // Stage a fake community plugin on disk. We intentionally create both
         // a .php and a .js file because the scanner only flags those two
         // extensions — anything else would be a false-negative test.
-        cy.exec(`mkdir -p ${pluginDir}/src ${pluginDir}/web`);
-        cy.exec(
+        cy.shell(`mkdir -p ${pluginDir}/src ${pluginDir}/web`);
+        cy.shell(
             `printf '{"id":"${pluginId}","name":"Test Orphan Exclusion","version":"0.0.1","type":"community","mainClass":"ChurchCRM\\\\Plugins\\\\TestOrphanExclusion\\\\TestOrphanExclusionPlugin"}' > ${pluginDir}/plugin.json`,
         );
-        cy.exec(
+        cy.shell(
             `printf '<?php\nnamespace ChurchCRM\\\\Plugins\\\\TestOrphanExclusion;\n// orphan-scan fixture — should be ignored\nclass TestOrphanExclusionPlugin {}\n' > ${pluginDir}/src/TestOrphanExclusionPlugin.php`,
         );
-        cy.exec(
+        cy.shell(
             `printf '// orphan-scan fixture — should be ignored\nconsole.log("${pluginId}");\n' > ${pluginDir}/web/test-widget.js`,
         );
     });
 
     after(() => {
-        cy.exec(`rm -rf ${pluginDir}`, { failOnNonZeroExit: false });
+        cy.shell(`rm -rf ${pluginDir}`, { failOnNonZeroExit: false });
     });
 
     it("does not flag files under src/plugins/community/ as orphans", () => {
