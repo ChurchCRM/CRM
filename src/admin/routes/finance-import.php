@@ -253,10 +253,28 @@ function financeImportRefreshReview(array $draft, FinanceImportService $service)
         }
     }
     if ($reviewed !== $preview['matches']) {
-        $preview = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], [], reviewed: $reviewed);
+        // Withholding an earlier gone row can remove the provisional CSV-duplicate match of a later
+        // identical row that was also reviewed. Keep every such previously reviewed row listed and
+        // selectable as gone, recomputing until no further reviewed row drops out of the list.
+        do {
+            $preview = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], [], reviewed: $reviewed);
+            $added = false;
+            foreach ($priorReview as $number => $match) {
+                if (isset($preview['matches'][$number]) || ($reviewed[$number]['gone'] ?? false) === true) {
+                    continue;
+                }
+                if (!in_array($preview['skipped'][$number] ?? null, ['duplicate', 'duplicateCheck'], true)) {
+                    continue;
+                }
+                $reviewed[$number] = ['reason' => $match['reason'] ?? 'duplicate', 'record' => 0, 'payments' => [], 'check' => null, 'gone' => true];
+                $added = true;
+            }
+        } while ($added);
     }
     $draft['preview'] = $preview;
-    $draft['reviewed'] = $reviewed;
+    // Keep the evidence for every row the refreshed preview actually lists, including matches that
+    // became visible only on the later preview, so Commit sees the same review the treasurer saw.
+    $draft['reviewed'] = $preview['matches'] + $reviewed;
     $draft['duplicateReviewVersion'] = FinanceImportService::DUPLICATE_REVIEW_VERSION;
 
     return $draft;
