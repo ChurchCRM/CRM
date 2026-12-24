@@ -8162,5 +8162,12 @@
   "You have no contact details or dates to show or hide.": "Bạn không có chi tiết liên hệ hoặc ngày nào để hiển thị hoặc ẩn.",
   "Your directory choice has been saved.": "Lựa chọn danh mục của bạn đã được lưu.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Gia đình của bạn đã thay đổi kể từ khi trang này được mở. Tải lại trang và chọn lại.",
-  "Your listing": "Mục niêm yết của bạn"
+  "Your listing": "Mục niêm yết của bạn",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Quá trình khôi phục cơ sở dữ liệu đang chạy hoặc chưa thể hoàn tất. Trang này sẽ thử lại sau vài giây.",
+  "Database restore in progress": "Đang khôi phục cơ sở dữ liệu",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Nếu bạn có bất kỳ câu hỏi nào, vui lòng liên hệ văn phòng nhà thờ.\n\nCảm ơn sự rộng lượng của bạn.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Đính kèm email này là bản sao kê đóng góp %s từ đầu năm của bạn, tính đến %s, từ %s. Năm vẫn chưa kết thúc, vì vậy đây không phải là bản sao kê cuối cùng của bạn.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Khôi phục thất bại: không thể tải bản sao lưu. Dữ liệu trước đây của bạn đã được đặt lại, vì vậy ChurchCRM hoạt động như trước. Hãy kiểm tra tệp là bản sao lưu ChurchCRM đầy đủ, rồi thử lại.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Khôi phục thất bại: tệp sao lưu không đầy đủ. Cơ sở dữ liệu không bị thay đổi. Hãy dùng một bản sao đầy đủ của bản sao lưu, hoặc tạo bản mới.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Khôi phục thất bại: bản sao lưu đến từ ChurchCRM %s, và máy chủ này chạy ChurchCRM %s. Dữ liệu trước đây của bạn đã được đặt lại, vì vậy ChurchCRM hoạt động như trước. Hãy nâng cấp ChurchCRM lên %s hoặc mới hơn, rồi thử lại."
 }

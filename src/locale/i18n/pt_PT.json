@@ -8209,5 +8209,12 @@
   "You have no contact details or dates to show or hide.": "Não tem dados de contacto nem datas para mostrar ou ocultar.",
   "Your directory choice has been saved.": "A sua escolha para o diretório foi guardada.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "A sua família mudou desde que esta página foi aberta. Recarregue a página e escolha novamente.",
-  "Your listing": "A sua inclusão"
+  "Your listing": "A sua inclusão",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Está em curso um restauro da base de dados ou ainda não foi possível concluí-lo. Esta página tentará novamente dentro de alguns segundos.",
+  "Database restore in progress": "Restauro da base de dados em curso",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Se tiver alguma dúvida, contacte o escritório da igreja.\n\nObrigado pela sua generosidade.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Em anexo a este e-mail encontra o seu extrato de donativos %s do ano até à data, em %s, de %s. O ano ainda não terminou, pelo que este não é o seu extrato final.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "O restauro falhou: não foi possível carregar a cópia de segurança. Os seus dados anteriores foram repostos, pelo que o ChurchCRM funciona como antes. Verifique se o ficheiro é uma cópia de segurança completa do ChurchCRM e tente novamente.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "O restauro falhou: o ficheiro de cópia de segurança está incompleto. A base de dados não foi alterada. Utilize uma cópia completa da cópia de segurança, ou crie uma nova.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "O restauro falhou: a cópia de segurança é do ChurchCRM %s e este servidor executa o ChurchCRM %s. Os seus dados anteriores foram repostos, pelo que o ChurchCRM funciona como antes. Atualize o ChurchCRM para %s ou posterior e tente novamente."
 }

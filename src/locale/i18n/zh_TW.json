@@ -8162,5 +8162,12 @@
   "You have no contact details or dates to show or hide.": "您沒有可顯示或隱藏的聯絡方式或日期。",
   "Your directory choice has been saved.": "您的目錄選擇已儲存。",
   "Your family has changed since this page was opened. Reload the page and choose again.": "自此頁面開啟以來，您的家庭已發生變化。請重新載入頁面並重新選擇。",
-  "Your listing": "您的條目"
+  "Your listing": "您的條目",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "資料庫還原正在執行，或尚未能完成。此頁面將在幾秒鐘後重試。",
+  "Database restore in progress": "資料庫還原進行中",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "如有任何疑問，請聯絡教會辦公室。\n\n感謝您的慷慨奉獻。",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "本電子郵件隨附了您來自 %s、截至 %s 的 %s 年初至今捐贈報表。今年尚未結束，因此這不是您的最終報表。",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "還原失敗：無法載入備份。您先前的資料已放回，因此 ChurchCRM 仍像以前一樣運作。請檢查該檔案是完整的 ChurchCRM 備份，然後重試。",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "還原失敗：備份檔案不完整。資料庫未變更。請使用備份的完整副本，或建立新備份。",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "還原失敗：備份來自 ChurchCRM %s，而此伺服器執行 ChurchCRM %s。您先前的資料已放回，因此 ChurchCRM 仍像以前一樣運作。請將 ChurchCRM 升級至 %s 或更高版本，然後重試。"
 }

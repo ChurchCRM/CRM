@@ -8162,5 +8162,12 @@
   "You have no contact details or dates to show or hide.": "표시하거나 숨길 연락처나 날짜가 없습니다.",
   "Your directory choice has been saved.": "명부 선택이 저장되었습니다.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "이 페이지를 연 이후 가족이 변경되었습니다. 페이지를 새로고침하고 다시 선택하세요.",
-  "Your listing": "내 등록 정보"
+  "Your listing": "내 등록 정보",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "데이터베이스 복원이 실행 중이거나 아직 완료되지 못했습니다. 이 페이지는 몇 초 후에 다시 시도합니다.",
+  "Database restore in progress": "데이터베이스 복원 진행 중",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "궁금한 점이 있으시면 교회 사무실로 연락해 주십시오.\n\n너그러운 후원에 감사합니다.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "이 이메일에 %s에서 보낸, %s 기준 %s 연초부터 현재까지의 기부 명세서가 첨부되어 있습니다. 연도가 아직 끝나지 않았으므로 최종 명세서가 아닙니다.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "복원 실패: 백업을 불러올 수 없습니다. 이전 데이터가 복원되었으므로 ChurchCRM은 이전과 같이 작동합니다. 파일이 완전한 ChurchCRM 백업인지 확인한 후 다시 시도하세요.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "복원 실패: 백업 파일이 완전하지 않습니다. 데이터베이스는 변경되지 않았습니다. 백업의 완전한 복사본을 사용하거나 새로 만드세요.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "복원 실패: 백업은 ChurchCRM %s의 것이고, 이 서버는 ChurchCRM %s를 실행하고 있습니다. 이전 데이터가 복원되었으므로 ChurchCRM은 이전과 같이 작동합니다. ChurchCRM을 %s 이상으로 업그레이드한 후 다시 시도하세요."
 }

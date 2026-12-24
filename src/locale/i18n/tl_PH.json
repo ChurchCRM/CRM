@@ -8209,5 +8209,12 @@
   "You have no contact details or dates to show or hide.": "Wala kang mga detalye sa pakikipag-ugnayan o mga petsa na ipapakita o itatago.",
   "Your directory choice has been saved.": "Na-save na ang iyong piniling direktoryo.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Nagbago ang iyong pamilya mula nang buksan ang pahinang ito. I-reload ang pahina at pumili muli.",
-  "Your listing": "Ang iyong listahan"
+  "Your listing": "Ang iyong listahan",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "May pagpapanumbalik ng database na tumatakbo o hindi pa natatapos. Susubukan muli ng pahinang ito sa loob ng ilang segundo.",
+  "Database restore in progress": "Isinasagawa ang pagpapanumbalik ng database",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Kung mayroon kang anumang mga tanong, mangyaring makipag-ugnayan sa opisina ng simbahan.\n\nSalamat sa iyong kabutihang-loob.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Kalakip ng email na ito ang iyong %s na pahayag ng pagbibigay mula simula ng taon, hanggang %s, mula sa %s. Hindi pa tapos ang taon, kaya hindi ito ang iyong panghuling pahayag.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Nabigo ang pagpapanumbalik: hindi mai-load ang backup. Ibinalik ang iyong nakaraang data, kaya gumagana ang ChurchCRM gaya ng dati. Suriin na ang file ay isang kumpletong backup ng ChurchCRM, pagkatapos ay subukan muli.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Nabigo ang pagpapanumbalik: hindi kumpleto ang backup file. Hindi binago ang database. Gumamit ng kumpletong kopya ng backup, o gumawa ng bago.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Nabigo ang pagpapanumbalik: ang backup ay mula sa ChurchCRM %s, at ang server na ito ay nagpapatakbo ng ChurchCRM %s. Ibinalik ang iyong nakaraang data, kaya gumagana ang ChurchCRM gaya ng dati. I-upgrade ang ChurchCRM sa %s o mas bago, pagkatapos ay subukan muli."
 }
