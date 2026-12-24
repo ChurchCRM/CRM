@@ -74,7 +74,7 @@ npm run test:php                # fast PHP regression suite
 
 Dev stack: `npm run docker:dev:start`, `docker:dev:stop`, `docker:dev:logs`. Compose profiles: `test` and `ci` in `docker/docker-compose.yaml`; `ci-root`, `ci-subdir` and `ci-new-system` in `docker/docker-compose.parallel.yaml`; the dev stack in `docker/docker-compose.dev.yaml`. CI runs the `docker:ci:*` scripts from `package.json`.
 
-Public image pulls in CI use an empty Docker client config (`scripts/ci/docker-pull.js`, and the CI test image build). The hosted runner's preconfigured Docker Hub login stays out of the request. A pull Docker Hub rejects as unauthorized fails once. Database regressions start MySQL or MariaDB from a job step (`scripts/ci/start-service-database.js`) on port 3306, because a service container is pulled before any step runs.
+Public image pulls in CI use an empty Docker client config (`scripts/ci/docker-pull.js`, and the CI test image build). The hosted runner's preconfigured Docker Hub login stays out of the request. A Docker Hub name is pulled from `mirror.gcr.io` and tagged back to the name Compose expects, so the pull does not spend the shared anonymous quota. A miss falls back to Docker Hub. A pull Docker Hub rejects as unauthorized fails once. Database regressions start MySQL or MariaDB from a job step (`scripts/ci/start-service-database.js`) on port 3306, because a service container is pulled before any step runs.
 
 Artifacts: `cypress-artifacts-{run_id}` (logs, screenshots, videos) and `cypress-reports-{branch}`, under Actions, workflow run, Artifacts. `cypress-terminal-report` writes browser console output to `cypress/logs/`.
 
