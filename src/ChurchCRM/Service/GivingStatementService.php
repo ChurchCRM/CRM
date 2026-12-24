@@ -88,7 +88,7 @@ class GivingStatementService
      *
      * `asOf` is the church's today, read once so the selection, the document and the email of a run agree.
      *
-     * @return array{dateStart: string, dateEnd: string, asOf: string, depositId: int, byDepositDate: bool, minimumCents: int, fundIds: int[], familyIds: int[], classificationIds: int[], remittance: bool}
+     * @return array{dateStart: string, dateEnd: string, asOf: string, depositId: int, byDepositDate: bool, minimumCents: int, fundIds: int[], familyIds: int[], personId: int, classificationIds: int[], remittance: bool}
      */
     public static function criteriaFromQuery(array $query): array
     {
@@ -128,9 +128,21 @@ class GivingStatementService
             'minimumCents' => max(0, (int) round(InputUtils::filterFloat(self::scalar($query['minimum'] ?? '')) * 100)),
             'fundIds' => self::intList($query['funds'] ?? []),
             'familyIds' => array_values(array_unique($familyIds)),
+            'personId' => max(0, InputUtils::filterInt(self::scalar($query['personId'] ?? ''))),
             'classificationIds' => self::intList($query['classList'] ?? []),
             'remittance' => self::scalar($query['remittance'] ?? 'no') === 'yes',
         ];
+    }
+
+    /**
+     * When staff filter a statement run to one donor (with no family filter), group all of
+     * that donor's credited gifts across families into a single individual statement.
+     */
+    public static function statementMode(array $criteria): ?string
+    {
+        return (int) ($criteria['personId'] ?? 0) > 0 && ($criteria['familyIds'] ?? []) === []
+            ? self::MODE_INDIVIDUAL
+            : null;
     }
 
     /**
