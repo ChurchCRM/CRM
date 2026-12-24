@@ -43,6 +43,16 @@ test('handles regex literals, division after calls, and block-followed regex cor
     assert.equal(countForceTrueOptions(sample, 'sample.js'), 2);
 });
 
+test('counts force: true after member calls named for, while, if, or with', () => {
+    const sample = `
+        const a = obj.for(x) / 2; cy.get('#a').click({ force: true });
+        const b = obj.while(y) / 2; cy.get('#b').click({ force: true });
+        const c = obj.if(z) / 2; cy.get('#c').click({ force: true });
+        const d = obj.with(w) / 2; cy.get('#d').click({ force: true });
+    `;
+    assert.equal(countForceTrueOptions(sample, 'sample.js'), 4);
+});
+
 test('scans template substitutions as code while ignoring surrounding template text', () => {
     const sample = `
         const s = \`literal force: true \${JSON.stringify({ force: true })} trailing force: true\`;
