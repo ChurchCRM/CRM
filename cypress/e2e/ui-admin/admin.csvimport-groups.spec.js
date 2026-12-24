@@ -147,6 +147,8 @@ describe("Import people and their groups", () => {
         ].join("\n"));
         preview();
         cy.get("#preview-unresolved-groups").should("be.visible");
+        cy.get("#preview-ambiguous-people-help").should("be.visible");
+        cy.get("#preview-people-review-table").should("not.be.visible");
         execute();
         cy.get("#summary-imported").should("have.text", "2");
 
