@@ -20,7 +20,7 @@ const EMPTY_CLASSIFICATION_ID = 4;
 const settings = () => cy.makePrivateAdminAPICall("GET", SETTINGS_URL, null, 200).its("body");
 
 const openSignInTab = () => {
-    cy.freshAdminFormLogin();
+    cy.adminRequestLogin();
     cy.intercept("POST", "**/admin/api/member-portal/sign-in").as("saveSignIn");
     cy.visit("/admin/member-portal#portal-signin");
     cy.get("#portal-signin").should("have.class", "active");
@@ -272,14 +272,14 @@ describe("Admin → Member Portal → Sign-in", () => {
 
     it("can't turn member sign-in on while email is off, and says why", () => {
         cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bEnabledEmail", { value: "0" }, 200);
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/admin/member-portal#portal-signin");
         cy.get("#bMemberSignIn").should("be.disabled").and("not.be.checked");
         cy.get("#memberSignInEmailProblem").should("be.visible").find("a").should("have.attr", "href").and("include", "/admin/email");
     });
 
     it("lets an administrator disable and enable a person's sign-in from the person page", () => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/people/view/${PERSON_ID}#portal-signin-card`);
         cy.get("#portal-signin-card").should("be.visible");
         cy.get("#portal-signin-disabled").should("not.exist");

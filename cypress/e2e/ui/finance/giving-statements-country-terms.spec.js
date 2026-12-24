@@ -37,7 +37,7 @@ describe("Giving statement terms by country", () => {
     beforeEach(() => cy.setupAdminSession());
 
     const statementText = () => {
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         return cy.request({ url: day(date), encoding: "binary" }).then((response) => {
             expect(response.status).to.eq(200);
             expect(response.headers["content-type"]).to.include("application/pdf");

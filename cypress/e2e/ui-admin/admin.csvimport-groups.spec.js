@@ -60,7 +60,7 @@ describe("Import people and their groups", () => {
             `Jordan,${lastName},,${newGroup},`,
         ].join("\n");
 
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
@@ -199,7 +199,7 @@ describe("Import people and their groups", () => {
             `Sean,O'${lastName},${lastName}-sean,${newGroup}`,
         ].join("\n");
 
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
