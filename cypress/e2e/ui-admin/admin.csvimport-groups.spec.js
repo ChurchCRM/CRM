@@ -1,5 +1,12 @@
 import { checkImportLayout } from "../../support/import-layout";
 
+const selectCsvFile = (csv, fileName) => {
+    cy.get("#csvFile").selectFile(
+        { contents: Cypress.Buffer.from(csv), fileName, mimeType: "text/csv" },
+        { force: true },
+    );
+};
+
 describe("Import people and their groups", () => {
     const lastName = `RosterPeople${Date.now()}`;
     const existingGroup = `${lastName} Class`;
@@ -7,10 +14,7 @@ describe("Import people and their groups", () => {
     let existingGroupId;
 
     const upload = (csv) => {
-        cy.get("#csvFile").selectFile(
-            { contents: Cypress.Buffer.from(csv), fileName: "people-groups.csv", mimeType: "text/csv" },
-            { force: true },
-        );
+        selectCsvFile(csv, "people-groups.csv");
         cy.contains("#csv-import-form button", "Upload CSV").click();
         cy.wait("@upload");
         cy.get("#mapping-card").should("be.visible");
@@ -229,13 +233,10 @@ describe("Translated CSV import group types", () => {
             ).to.have.property("submit");
         });
 
-        cy.get('#csv-import-form input[type="file"]').selectFile({
-            contents: Cypress.Buffer.from(
-                "FirstName,LastName,Group\nCamille,TranslationTest,NewStudyGroup"
-            ),
-            fileName: "translated-groups.csv",
-            mimeType: "text/csv",
-        }, { force: true });
+        selectCsvFile(
+            "FirstName,LastName,Group\nCamille,TranslationTest,NewStudyGroup",
+            "translated-groups.csv",
+        );
 
         cy.get('#csv-import-form button[type="submit"]').click();
         cy.wait("@upload").its("response.statusCode").should("eq", 200);
