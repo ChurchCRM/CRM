@@ -8,11 +8,10 @@ const action = fs.readFileSync(path.join(repoRoot, '.github/actions/checkout-wit
 
 const expectedCallSites = [
     { file: '.github/workflows/build-test-package.yml', expectedCount: 5 },
-    { file: '.github/workflows/quick-cypress.yml', expectedCount: 1 },
-    { file: '.github/workflows/test-root-suite.yml', expectedCount: 1 },
+    { file: '.github/workflows/test-cypress.yml', expectedCount: 3 },
 ];
 
-test('all seven workflow call sites reference the same-repository action with $/', () => {
+test('all eight workflow call sites reference the same-repository action with $/', () => {
     const workflowsDir = path.join(repoRoot, '.github/workflows');
     const workflowFiles = fs.readdirSync(workflowsDir).filter((name) => name.endsWith('.yml') || name.endsWith('.yaml')).sort();
 
@@ -30,7 +29,7 @@ test('all seven workflow call sites reference the same-repository action with $/
         }
     }
 
-    assert.equal(total, 7, 'expected exactly seven checkout-with-retry workflow call sites');
+    assert.equal(total, 8, 'expected exactly eight checkout-with-retry workflow call sites');
     assert.deepEqual(found, expectedCallSites);
 });
 

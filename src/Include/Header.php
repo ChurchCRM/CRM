@@ -143,6 +143,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           'locale' => $localeInfo->getLocale(),
           'shortLocale' => $localeInfo->getShortLocale(),
           'timeZone' => SystemConfig::getValue('sTimeZone'),
+          'timerJobsMinIntervalMinutes' => SystemService::getTimerJobsMinIntervalMinutes(),
           'maxUploadSize' => SystemService::getMaxUploadFileSize(true),
           'maxUploadSizeBytes' => (string) SystemService::getMaxUploadFileSize(false),
           'datePickerformat' => DateTimeUtils::datePickerJsFormat(),

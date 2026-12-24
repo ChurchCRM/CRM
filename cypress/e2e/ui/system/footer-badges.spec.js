@@ -45,8 +45,103 @@ describe("Staff dashboard badges", () => {
         cy.visit("/people/dashboard");
         cy.wait("@badges");
 
+        cy.get("@badges.all").should("have.length", 2);
         cy.get("@timerJobs.all").should("have.length", 1);
         cy.get("@legacy-cart/").should("not.have.been.called");
         cy.get("@legacy-community-feedback").should("not.have.been.called");
+    });
+
+    describe("Timer jobs on page load", () => {
+        const intervalConfig = "iTimerJobsMinIntervalMinutes";
+        let originalInterval;
+
+        before(() => cy.getSystemConfig(intervalConfig).then((value) => { originalInterval = value; }));
+        after(() => cy.restoreSystemConfig(intervalConfig, originalInterval));
+
+        it("retries interrupted and failed scheduler requests while badge loading fails", () => {
+            cy.setSystemConfig(intervalConfig, "15");
+            cy.setupAdminSession();
+            cy.clearLocalStorage();
+            let releaseBadges;
+            const badgeRelease = new Cypress.Promise((resolve) => { releaseBadges = resolve; });
+            cy.intercept("GET", "**/api/header/badges*", (req) => badgeRelease.then(() => {
+                req.reply({ statusCode: 500, body: {} });
+            })).as("failedBadges");
+            cy.intercept("POST", "**/api/background/timerjobs", { body: { ran: false } }).as("timerJobs");
+            cy.intercept({ method: "POST", url: "**/api/background/timerjobs", times: 1 }, {
+                statusCode: 500, body: {},
+            }).as("failedTimerJobs");
+            cy.intercept({ method: "POST", url: "**/api/background/timerjobs", times: 1 }, {
+                forceNetworkError: true,
+            }).as("interruptedTimerJobs");
+
+            cy.visit("/people/dashboard");
+            cy.wait("@interruptedTimerJobs").should("have.property", "error");
+            cy.then(() => releaseBadges());
+            cy.wait("@failedBadges");
+
+            cy.reload();
+            cy.wait("@failedTimerJobs").its("response.statusCode").should("eq", 500);
+            cy.wait("@failedBadges");
+
+            cy.reload();
+            cy.wait("@timerJobs").its("response.statusCode").should("eq", 200);
+            cy.window().should((win) => {
+                const key = `crm.timerJobs.lastRun.${win.CRM.root}.${win.CRM.userId}`;
+                expect(Number(win.localStorage.getItem(key))).to.be.greaterThan(0);
+            });
+            cy.wait("@failedBadges");
+
+            cy.reload();
+            cy.wait("@failedBadges");
+            cy.get("@timerJobs.all").should("have.length", 1);
+        });
+
+        it("runs on every page load when the configured interval is zero even if badges fail", () => {
+            cy.setSystemConfig(intervalConfig, "0");
+            cy.setupAdminSession();
+            cy.clearLocalStorage();
+            cy.intercept("GET", "**/api/header/badges*", { statusCode: 500, body: {} }).as("failedBadges");
+            cy.intercept("POST", "**/api/background/timerjobs", { body: { ran: true } }).as("timerJobs");
+
+            cy.visit("/people/dashboard");
+            cy.wait("@timerJobs");
+            cy.wait("@failedBadges");
+            cy.window().should((win) => {
+                const key = `crm.timerJobs.lastRun.${win.CRM.root}.${win.CRM.userId}`;
+                expect(Number(win.localStorage.getItem(key))).to.be.greaterThan(0);
+            });
+            cy.reload();
+            cy.wait("@timerJobs");
+            cy.wait("@failedBadges");
+            cy.get("@timerJobs.all").should("have.length", 2);
+        });
+    });
+
+    it("keeps the cart actions available when another badge provider fails", () => {
+        cy.setupAdminSession();
+        cy.request("DELETE", "/api/cart/", {});
+        cy.request("POST", "/api/cart/", { Persons: [1] });
+        cy.intercept("GET", "**/api/header/badges*", {
+            statusCode: 500,
+            body: { message: "Failed to load header badges" },
+        }).as("badges");
+        cy.intercept("GET", "**/api/cart/").as("cart");
+        cy.intercept("POST", "**/api/background/timerjobs", { body: { ran: false } });
+
+        cy.visit("/people/dashboard");
+        cy.wait("@badges");
+        cy.wait("@cart").its("response.body.PeopleCart").should("deep.equal", [1]);
+        cy.get("#iconCount").should("have.text", "1");
+        cy.get("#iconCount").closest("[data-bs-toggle='dropdown']").click();
+        cy.get("#cart-dropdown-menu").within(() => {
+            for (const action of ["View Cart", "Empty Cart", "Empty Cart to Group", "Empty Cart to Family", "Check In to Event", "Map Cart"]) {
+                cy.contains("a", action).should("be.visible");
+            }
+            cy.get("#emptyCartToGroup").click();
+        });
+        cy.get(".modal.show .modal-title").should("contain", "Group");
+        cy.get(".modal.show .btn-close").click();
+        cy.request("DELETE", "/api/cart/", {});
     });
 });

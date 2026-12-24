@@ -86,7 +86,9 @@ class PersonService
             ->find()
             ->getData();
         if ($selfRegisteredFamilyIds !== []) {
-            $query->filterByFamId($selfRegisteredFamilyIds, Criteria::NOT_IN);
+            $query->filterByFamId(null, Criteria::ISNULL)
+                ->_or()
+                ->filterByFamId($selfRegisteredFamilyIds, Criteria::NOT_IN);
         }
 
         return $query;
@@ -284,7 +286,6 @@ class PersonService
 
         $persons = PersonQuery::create()->filterByActive()
             ->filterByFamId(null, Criteria::ISNOTNULL)
-            ->filterByFamId(0, Criteria::NOT_EQUAL)
             ->leftJoinWithFamily()
             ->useQuery('Family')
                 ->filterByDateDeactivated(null)
@@ -455,7 +456,6 @@ class PersonService
         $headPersons = PersonQuery::create()
             ->filterByFmrId($headRoles)
             ->filterByFamId(null, Criteria::ISNOTNULL)
-            ->filterByFamId(0, Criteria::NOT_EQUAL)
             ->orderByFamId()
             ->find();
 
@@ -513,7 +513,6 @@ class PersonService
             ->filterByFmrId(0)
             ->filterById(1, Criteria::NOT_EQUAL)
             ->filterByFamId(null, Criteria::ISNOTNULL)
-            ->filterByFamId(0, Criteria::NOT_EQUAL)
             ->count();
     }
 
@@ -652,7 +651,7 @@ class PersonService
             ->setBirthYear($birthYear >= 1000 && $birthYear <= 9999 ? $birthYear : null)
             ->setBirthMonth((int) $fields['birthMonth'])
             ->setBirthDay((int) $fields['birthDay'])
-            ->setFamId($createFamily ? 0 : $familyId)
+            ->setFamId($familyId > 0 ? $familyId : null)
             ->setFmrId($familyRoleId)
             ->setClsId((int) $fields['classificationId'])
             ->setGradeId($fields['gradeId'])

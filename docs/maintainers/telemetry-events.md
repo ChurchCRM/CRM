@@ -2,11 +2,12 @@
 
 Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php`, browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule, and bump the version below.
 
-**Catalogue version: 1**
+**Catalogue version: 2**
 
 | Version | Change |
 |---------|--------|
 | 1 | First catalogue. |
+| 2 | 7.9.3: heartbeat reports an explicit zero active-user bucket. |
 
 ## Day basis
 
@@ -33,7 +34,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 |-------|---------|----------------------------|-------|--------|
 | `install_observed` | First lifecycle sync of an install with no covered version | lifecycle + `plugins_installed`, `plugins_active`, `plugins_custom_count`, `unconfigured_id` (when it differs from the install ID) | every level | Once per version change; acknowledged send stores `sTelemetryLifecycleVersion` |
 | `upgrade_completed` | Lifecycle sync finds the installed version differs from the covered version | lifecycle + plugin properties + `from_version` | every level | Same as above |
-| `heartbeat` | Lifecycle sync on a request | lifecycle + `telemetry_level`, `active_users_bucket` (`1`, `2-5`, `6+`; absent for 0) | every level | One per UTC day (`sTelemetryHeartbeatDate`), claimed after acknowledgement |
+| `heartbeat` | Lifecycle sync on a request | lifecycle + `telemetry_level`, `active_users_bucket` (`0`, `1`, `2-5`, `6+`; absent when the count is unavailable) | every level | One per UTC day (`sTelemetryHeartbeatDate`), claimed after acknowledgement |
 | `setup_started` | Setup wizard first render | lifecycle + `locale` (rendered locale) | every level | Once per install (milestone file) |
 | `setup_completed` | Schema built by the wizard | lifecycle + `unconfigured_id` | every level | Once per install |
 | `start_fresh_completed` | Schema built after Start Fresh | lifecycle | every level | Once per install |

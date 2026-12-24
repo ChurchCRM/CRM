@@ -59,7 +59,7 @@ final class PortalGivingHistoryService
         $funds = [];
         $total = 0.0;
         $payments = iterator_to_array($this->payments()
-            ->filterByDate(['min' => $period['startDate'], 'max' => $period['endDate']])
+            ->filterByDate(['min' => $period['startDate'], 'max' => min($period['endDate'], DateTimeUtils::getTodayDate())])
             ->leftJoinWithDonationFund()
             ->orderByDate(Criteria::DESC)
             ->orderById(Criteria::DESC)
@@ -95,7 +95,7 @@ final class PortalGivingHistoryService
      * The statement the member would be mailed for the year under sGivingStatementMode,
      * or, when that mode gives them none, a summary of the gifts credited to them.
      *
-     * @return array{groups: array<string, Pledge[]>, summary: bool, dateStart: string, dateEnd: string}|null
+     * @return array{groups: array<string, Pledge[]>, summary: bool, dateStart: string, dateEnd: string, asOf: string}|null
      */
     public function statement(int $year): ?array
     {
@@ -114,7 +114,7 @@ final class PortalGivingHistoryService
         $groups = GivingStatementService::paymentsByStatement($criteria);
         foreach ($keys as $key) {
             if (isset($groups[$key])) {
-                return ['groups' => [$key => $groups[$key]], 'summary' => false, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd']];
+                return ['groups' => [$key => $groups[$key]], 'summary' => false, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd'], 'asOf' => $criteria['asOf']];
             }
         }
 
@@ -126,7 +126,7 @@ final class PortalGivingHistoryService
         ));
 
         return $credited !== []
-            ? ['groups' => [$own => $credited], 'summary' => true, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd']]
+            ? ['groups' => [$own => $credited], 'summary' => true, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd'], 'asOf' => $criteria['asOf']]
             : null;
     }
 
