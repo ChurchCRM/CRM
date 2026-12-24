@@ -78,7 +78,7 @@ Assert::same(['OWNER_EMAIL'], $rejected(['OWNER_EMAIL' => 'grace.owner']));
 Assert::same(['OWNER_USERNAME'], $rejected(['OWNER_USERNAME' => 'gr']));
 Assert::same(['OWNER_USERNAME'], $rejected(['OWNER_USERNAME' => 'grace owner']));
 Assert::same(['OWNER_PASSWORD_CONFIRM'], $rejected(['OWNER_PASSWORD_CONFIRM' => 'Setup-Owner-2027']));
-foreach (['short', 'changeme', 'Password', 'grace.owner@example.org', 'GRACEOWNERX'] as $password) {
+foreach (['        ', 'short', 'changeme', 'Password', 'grace.owner@example.org', 'GRACEOWNERX'] as $password) {
     $changes = ['OWNER_PASSWORD' => $password, 'OWNER_PASSWORD_CONFIRM' => $password];
     if ($password === 'GRACEOWNERX') {
         $changes['OWNER_USERNAME'] = 'graceownerx';
