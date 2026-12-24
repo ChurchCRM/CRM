@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ChurchCRM\Authentication\WebAuthn\PasskeyCodec;
 use ChurchCRM\Authentication\WebAuthn\PasskeyCounters;
 use ChurchCRM\Authentication\WebAuthn\PasskeyRelyingParty;
+use ChurchCRM\Authentication\WebAuthn\StaffPasskeySite;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\StaffPasskeyService;
 use Slim\Psr7\Factory\ServerRequestFactory;
@@ -77,3 +78,14 @@ Assert::true(PasskeyRelyingParty::requestOriginMatchesSite($request('http://loca
 Assert::false(PasskeyRelyingParty::requestOriginMatchesSite($request('http://localhost:8080/session/begin', 'localhost:8080')));
 // Portal availability still ignores the public port.
 Assert::null(PasskeyRelyingParty::requestIssue($request('http://localhost:8080/portal/login', 'localhost:8080')));
+
+SystemURLs::init('', ['http://church.example/'], APP_ROOT);
+Assert::same(gettext('Passkeys need the site to be served over HTTPS. Staff are not offered passkeys until it is.'), StaffPasskeySite::configProblem());
+SystemURLs::init('', ['https://192.0.2.10/'], APP_ROOT);
+Assert::same(gettext('Passkeys need a host name, not an IP address, in the site address.'), StaffPasskeySite::configProblem());
+SystemURLs::init('', [''], APP_ROOT);
+Assert::same(gettext('Passkeys need the site address to be set in Config.php.'), StaffPasskeySite::configProblem());
+SystemURLs::init('', ['https://church.example/'], APP_ROOT);
+Assert::null(StaffPasskeySite::configProblem());
+SystemURLs::init('', ['http://localhost/'], APP_ROOT);
+Assert::null(StaffPasskeySite::configProblem());
