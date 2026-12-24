@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Voer voor elk nieuw fonds een naam van 1 tot 30 tekens in.",
   "Enter a valid check number.": "Voer een geldig chequenummer in.",
   "Existing Family": "Bestaand gezin",
-  "Family match value": "Koppelwaarde voor gezin",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "De gezinskoppelingen zijn gewijzigd terwijl u ze controleerde. Controleer de bijgewerkte koppelingen voordat u verdergaat.",
   "Frequency": "Frequentie",
   "Funds Created": "Aangemaakte fondsen",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "Niet-bezoeker",
   "Non-Attender (staff)": "Niet-bezoeker (personeel)",
   "Other Relative": "Ander familielid",
-  "Person Match Value": "Koppelwaarde van de persoon",
   "Regular Attender": "Regelmatige bezoeker",
   "Resolve Unmatched People": "Niet-gekoppelde personen oplossen",
   "Review Person Matches": "Persoonskoppelingen controleren",
@@ -8304,7 +8302,6 @@
   "Default calendar view on desktop": "Standaard kalenderweergave op desktop",
   "Default calendar view on phones": "Standaard kalenderweergave op telefoons",
   "Delete date type": "Datumtype verwijderen",
-  "Delete selected": "Selectie verwijderen",
   "Delete {{count}} events?": {
     "one": "{{count}} gebeurtenis verwijderen?",
     "other": "{{count}} gebeurtenissen verwijderen?"
@@ -8356,7 +8353,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}}) verwijderen?",
   "Rename date type": "Datumtype hernoemen",
   "Select %s": "Selecteer %s",
-  "Select all": "Alles selecteren",
   "Select between 1 and 500 events.": "Selecteer tussen 1 en 500 gebeurtenissen.",
   "Set up date types": "Datumtypen instellen",
   "Several per record": "Meerdere per record",
@@ -8376,7 +8372,6 @@
   "View used when printing the calendar": "Weergave die wordt gebruikt bij het afdrukken van de kalender",
   "Week": "Week",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Jaarlijkse datums die uw kerk vastlegt voor mensen en gezinnen, zoals dopen en opdrachten",
-  "allocations": "toewijzingen",
   "already recorded": "al vastgelegd",
   "e.g. Commissioning": "bijv. Inzegening",
   "in %d day": {
@@ -8396,5 +8391,6 @@
     "one": "{{count}} geselecteerd",
     "other": "{{count}} geselecteerd"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} giften, {{allocations}} toewijzingen)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} giften, {{allocations}} toewijzingen)",
+  "Giving is hidden during Login as Person.": "Geven is verborgen tijdens Aanmelden als persoon."
 }

@@ -124,8 +124,22 @@ Setup does not change application behavior or install real church data.
 The container path provisions PHP, Composer, and Node using the existing
 [docker/Dockerfile.churchcrm-apache-php8](docker/Dockerfile.churchcrm-apache-php8)
 and [dev Compose stack](docker/docker-compose.dev.yaml). It leaves the dev stack
-running. Run its tools inside the container (see below). Native setup uses the
-host's installed runtimes; it never changes OS repositories or uses sudo to
+running. Run its tools inside the container (see below).
+
+To skip the local image build, use the public prebuilt dev image from GHCR.
+Docker selects the native Linux architecture (`amd64` or `arm64`) automatically.
+No registry login is required.
+
+```bash
+docker pull ghcr.io/churchcrm/crm-dev:latest
+bash scripts/dev/setup-dev.sh --docker-prebuilt
+```
+
+The setup command pulls the image, tags it for the existing dev Compose stack
+and `pr-check.sh`, then installs the checkout's dependencies inside it. Use
+`--docker` to rebuild locally when changing the Dockerfile or Apache configuration.
+
+Native setup uses the host's installed runtimes; it never changes OS repositories or uses sudo to
 replace them. Missing prerequisites stop setup with a diagnostic.
 
 Editors that support dev containers, such as VS Code with the Dev Containers

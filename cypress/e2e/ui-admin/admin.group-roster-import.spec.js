@@ -82,6 +82,7 @@ describe("Import a season of group rosters", () => {
         const preview = (checkLayout = false) => {
             upload(csv, "@upload");
             cy.get('.mapping-select[data-header="Small Group"]').select("Group");
+            cy.get('.mapping-select[data-header="Legacy Match"] option[value="Person"]').should("have.text", "Name or ID in File");
             cy.get('.mapping-select[data-header="Legacy Match"]').select("Person");
             cy.get('.mapping-select[data-header="Position"]').select("GroupRole");
             cy.get("#import-group-type").select("Sunday School Class");

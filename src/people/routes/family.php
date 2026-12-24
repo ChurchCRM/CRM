@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\PeopleCustomField;
 use ChurchCRM\dto\SystemConfig;
@@ -14,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
+use ChurchCRM\Service\AddressSuggestionService;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\FamilyCreateService;
@@ -227,7 +229,8 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
                 'country' => Countries::toISO(AddressDefaults::country()),
             ],
             'formats' => [
-                'date' => DateTimeUtils::datePickerJsFormat(),
+                'date' => DateTimeUtils::datePickerFormat(),
+                'dateLocale' => str_replace('_', '-', Bootstrapper::churchLocale()),
                 'currencySymbol' => SystemConfig::getValue('sCurrencySymbol'),
                 'currencyPosition' => SystemConfig::getValue('sCurrencyPosition'),
                 // Display separators come from the currency settings, as in CurrencyFormatter.
@@ -349,6 +352,11 @@ function viewFamily(Request $request, Response $response, array $args): Response
         })(),
         'taxYears' => [],
     ];
+
+    if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()) {
+        $pageArgs['addressSuggestion'] = (new AddressSuggestionService())->pendingFor($family);
+        $pageArgs['addressSuggestionToken'] = CSRFUtils::generateToken();
+    }
 
     // Sign-in status under each member, for staff who edit records
     if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled() && SystemConfig::getBooleanValue('bMemberSignIn')) {

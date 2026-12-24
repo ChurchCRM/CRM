@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Weka jina la herufi 1 hadi 30 kwa kila mfuko mpya.",
   "Enter a valid check number.": "Weka nambari sahihi ya hundi.",
   "Existing Family": "Familia Iliyopo",
-  "Family match value": "Thamani ya kufananisha familia",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Mifanano ya familia ilibadilika ulipokuwa ukiikagua. Kagua mifanano iliyosasishwa kabla ya kuendelea.",
   "Frequency": "Marudio",
   "Funds Created": "Mifuko Iliyoundwa",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "Asiyehudhuria",
   "Non-Attender (staff)": "Asiyehudhuria (wafanyakazi)",
   "Other Relative": "Ndugu Mwingine",
-  "Person Match Value": "Thamani ya Ulinganisho wa Mtu",
   "Regular Attender": "Mhudhuriaji wa Kawaida",
   "Resolve Unmatched People": "Tatua Watu Ambao Hawakulingana",
   "Review Person Matches": "Kagua Ulinganisho wa Watu",
@@ -8304,7 +8302,6 @@
   "Default calendar view on desktop": "Mwonekano chaguo-msingi wa kalenda kwenye kompyuta ya mezani",
   "Default calendar view on phones": "Mwonekano chaguo-msingi wa kalenda kwenye simu",
   "Delete date type": "Futa aina ya tarehe",
-  "Delete selected": "Futa zilizochaguliwa",
   "Delete {{count}} events?": {
     "one": "Futa tukio {{count}}?",
     "other": "Futa matukio {{count}}?"
@@ -8356,7 +8353,6 @@
   "Remove {{label}} ({{date}})?": "Ondoa {{label}} ({{date}})?",
   "Rename date type": "Badilisha jina la aina ya tarehe",
   "Select %s": "Chagua %s",
-  "Select all": "Chagua zote",
   "Select between 1 and 500 events.": "Chagua kati ya matukio 1 na 500.",
   "Set up date types": "Sanidi aina za tarehe",
   "Several per record": "Kadhaa kwa kila rekodi",
@@ -8376,7 +8372,6 @@
   "View used when printing the calendar": "Mwonekano unaotumika wakati wa kuchapisha kalenda",
   "Week": "Wiki",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Tarehe za kila mwaka ambazo kanisa lako hurekodi kwa watu na familia, kama vile ubatizo na wakfu",
-  "allocations": "mgao",
   "already recorded": "tayari imerekodiwa",
   "e.g. Commissioning": "k.m. Kuteuliwa",
   "in %d day": {
@@ -8396,5 +8391,6 @@
     "one": "{{count}} imechaguliwa",
     "other": "{{count}} zimechaguliwa"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} (zawadi {{gifts}}, mgao {{allocations}})"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} (zawadi {{gifts}}, mgao {{allocations}})",
+  "Giving is hidden during Login as Person.": "Utoaji umefichwa wakati wa Kuingia kama Mtu."
 }

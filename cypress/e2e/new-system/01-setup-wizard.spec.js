@@ -518,7 +518,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#setup-password-warning').should('not.be.visible');
         });
 
-        it('keeps changeme instructions when reconnecting to an existing database', () => {
+        it('points to the stored password when reconnecting to an existing database', () => {
             cy.intercept('POST', /\/setup\/?$/, {
                 valid: true,
                 correct: true,
@@ -531,9 +531,11 @@ describe('01 - Setup Wizard', () => {
             cy.get('#submit-setup').click();
             cy.wait('@setupPost');
             cy.get('#setupModal').should('be.visible');
-            cy.get('#setup-success .setup-password-default').should('be.visible').and('contain.text', 'changeme');
-            cy.get('#setup-success .setup-password-host').should('not.be.visible');
-            cy.get('#setup-password-warning').should('be.visible');
+            cy.get('#setup-existing-db-note')
+                .should('be.visible')
+                .and('contain.text', 'Sign in with the password already stored in that database.');
+            cy.get('#setup-default-password-row').should('not.be.visible');
+            cy.get('#setup-password-warning').should('not.be.visible');
         });
 
         it('tells the installer when the .htaccess rewrite rules could not be saved', () => {

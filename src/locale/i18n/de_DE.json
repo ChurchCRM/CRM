@@ -6859,7 +6859,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Geben Sie für jeden neuen Fonds einen Namen mit 1 bis 30 Zeichen ein.",
   "Enter a valid check number.": "Geben Sie eine gültige Schecknummer ein.",
   "Existing Family": "Vorhandene Familie",
-  "Family match value": "Zuordnungswert für die Familie",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Die Familienzuordnungen haben sich geändert, während Sie sie geprüft haben. Prüfen Sie die aktualisierten Zuordnungen, bevor Sie fortfahren.",
   "Frequency": "Häufigkeit",
   "Funds Created": "Erstellte Fonds",
@@ -7109,7 +7108,6 @@
   "Non-Attender": "Nicht-Teilnehmer",
   "Non-Attender (staff)": "Nicht-Teilnehmer (Mitarbeiter)",
   "Other Relative": "Anderer Verwandter",
-  "Person Match Value": "Abgleichwert der Person",
   "Regular Attender": "Regelmäßiger Teilnehmer",
   "Resolve Unmatched People": "Nicht übereinstimmende Personen klären",
   "Review Person Matches": "Personenübereinstimmungen prüfen",
@@ -8304,7 +8302,6 @@
   "Default calendar view on desktop": "Standard-Kalenderansicht auf dem Desktop",
   "Default calendar view on phones": "Standard-Kalenderansicht auf Telefonen",
   "Delete date type": "Datumstyp löschen",
-  "Delete selected": "Auswahl löschen",
   "Delete {{count}} events?": {
     "one": "{{count}} Ereignis löschen?",
     "other": "{{count}} Ereignisse löschen?"
@@ -8356,7 +8353,6 @@
   "Remove {{label}} ({{date}})?": "{{label}} ({{date}}) entfernen?",
   "Rename date type": "Datumstyp umbenennen",
   "Select %s": "%s auswählen",
-  "Select all": "Alle auswählen",
   "Select between 1 and 500 events.": "Wählen Sie zwischen 1 und 500 Ereignissen.",
   "Set up date types": "Datumstypen einrichten",
   "Several per record": "Mehrere pro Datensatz",
@@ -8376,7 +8372,6 @@
   "View used when printing the calendar": "Ansicht, die beim Drucken des Kalenders verwendet wird",
   "Week": "Woche",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Jährliche Daten, die Ihre Kirche für Personen und Familien erfasst, wie Taufen und Einsegnungen",
-  "allocations": "Zuordnungen",
   "already recorded": "bereits erfasst",
   "e.g. Commissioning": "z. B. Beauftragung",
   "in %d day": {
@@ -8396,5 +8391,6 @@
     "one": "{{count}} ausgewählt",
     "other": "{{count}} ausgewählt"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} Gaben, {{allocations}} Zuordnungen)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} Gaben, {{allocations}} Zuordnungen)",
+  "Giving is hidden during Login as Person.": "Geben ist während „Als Person anmelden“ verborgen."
 }
