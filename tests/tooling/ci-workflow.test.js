@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const YAML = require('yaml');
+const { REQUIRED_JOBS } = require('../../scripts/release/release-ci-gate');
 const { tierFor, FULL_CRON, runTitlePrefix } = require('../../scripts/ci/test-tiers');
 
 const dir = path.join(__dirname, '../../.github/workflows');
@@ -176,6 +177,14 @@ test('the tier workflows request no permission a fork or bot pull request token 
     }
     const allowed = ['build-test-package.yml semgrep: security-events'];
     assert.deepEqual(writes.filter((w) => !allowed.includes(w)), []);
+});
+
+test('the release preflight job is read-only and never blocks the full tier', () => {
+    const job = parse('test-full-only.yml').jobs['release-preflight'];
+    assert.equal(job['continue-on-error'], true);
+    assert.deepEqual(job.permissions, { contents: 'read' });
+    assert.ok(job.steps.some((step) => step.run === 'npm run release:preflight'));
+    assert.ok(!REQUIRED_JOBS.some((name) => name.includes('Release preflight')));
 });
 
 test('the bot terms PR branch skips the workflows it cannot start; human branches still run', () => {
