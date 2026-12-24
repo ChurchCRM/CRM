@@ -6894,7 +6894,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Introduceți un nume de 1 până la 30 de caractere pentru fiecare fond nou.",
   "Enter a valid check number.": "Introduceți un număr de cec valid.",
   "Existing Family": "Familie existentă",
-  "Family match value": "Valoarea de potrivire a familiei",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Potrivirile familiilor s-au schimbat în timp ce le revizuiți. Revizuiți potrivirile actualizate înainte de a continua.",
   "Frequency": "Frecvență",
   "Funds Created": "Fonduri create",
@@ -7144,7 +7143,6 @@
   "Non-Attender": "Neparticipant",
   "Non-Attender (staff)": "Neparticipant (personal)",
   "Other Relative": "Altă rudă",
-  "Person Match Value": "Valoarea de potrivire a persoanei",
   "Regular Attender": "Participant regulat",
   "Resolve Unmatched People": "Rezolvați persoanele fără potrivire",
   "Review Person Matches": "Verificați potrivirile persoanelor",
@@ -8353,7 +8351,6 @@
   "Default calendar view on desktop": "Vizualizare calendar implicită pe desktop",
   "Default calendar view on phones": "Vizualizare calendar implicită pe telefoane",
   "Delete date type": "Șterge tipul de dată",
-  "Delete selected": "Șterge selecția",
   "Delete {{count}} events?": {
     "one": "Ștergeți {{count}} eveniment?",
     "other": "Ștergeți {{count}} evenimente?"
@@ -8405,7 +8402,6 @@
   "Remove {{label}} ({{date}})?": "Eliminați {{label}} ({{date}})?",
   "Rename date type": "Redenumiți tipul de dată",
   "Select %s": "Selectați %s",
-  "Select all": "Selectați tot",
   "Select between 1 and 500 events.": "Selectați între 1 și 500 de evenimente.",
   "Set up date types": "Configurați tipurile de date",
   "Several per record": "Mai multe per înregistrare",
@@ -8425,7 +8421,6 @@
   "View used when printing the calendar": "Vizualizarea folosită la imprimarea calendarului",
   "Week": "Săptămână",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Date anuale pe care biserica dvs. le înregistrează pentru persoane și familii, cum ar fi botezurile și dedicările",
-  "allocations": "alocări",
   "already recorded": "deja înregistrat",
   "e.g. Commissioning": "de ex. Trimitere în slujire",
   "in %d day": {
@@ -8446,5 +8441,6 @@
     "one": "{{count}} selectat",
     "other": "{{count}} selectate"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} daruri, {{allocations}} alocări)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} daruri, {{allocations}} alocări)",
+  "Giving is hidden during Login as Person.": "Dărnicia este ascunsă în timpul autentificării ca persoană."
 }

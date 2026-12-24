@@ -15,20 +15,18 @@ const REQUIRED_JOBS = [
     'test-summary',
     'build',
     'PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)',
-    'E2E testing / Smoke (root, PHP 8.4)',
+    'Smoke (root, PHP 8.4)',
     'E2E testing / Setup wizard (new system, PHP 8.4)',
     ...suites('full').map(cell => `E2E testing / ${cell.name}`),
     'full-only / Setup wizard (root, PHP 8.5)',
     'full-only / Setup wizard (subdir, PHP 8.5)',
     'full-only / Locale sweep (root, PHP 8.5)',
     'full-only / Locale sweep (subdir, PHP 8.5)',
+    'full-only / Upgrades on MySQL (8.0, 8.4; PHP 8.5)',
+    'full-only / Upgrades on MariaDB (10.11, 11.4; PHP 8.5)',
     'full-only / Lint on Windows',
 ];
 const REQUIRED_PREFIXES = [
-    'full-only / Upgrade ChurchInfo 1.3.1 (mysql:',
-    'full-only / Upgrade ChurchCRM 2.10.4 (mysql:',
-    'full-only / Upgrade ChurchInfo 1.3.1 (mariadb:',
-    'full-only / Upgrade ChurchCRM 2.10.4 (mariadb:',
     'full-only / MySQL tier journey',
     'full-only / MariaDB tier journey',
 ];

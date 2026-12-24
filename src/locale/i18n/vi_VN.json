@@ -6824,7 +6824,6 @@
   "Enter a name of 1 to 30 characters for each new fund.": "Nhập tên từ 1 đến 30 ký tự cho mỗi quỹ mới.",
   "Enter a valid check number.": "Nhập số séc hợp lệ.",
   "Existing Family": "Gia đình Hiện có",
-  "Family match value": "Giá trị khớp gia đình",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Các khớp gia đình đã thay đổi trong khi bạn đang xem xét chúng. Hãy xem xét các khớp đã cập nhật trước khi tiếp tục.",
   "Frequency": "Tần suất",
   "Funds Created": "Quỹ Đã Tạo",
@@ -7074,7 +7073,6 @@
   "Non-Attender": "Không tham dự",
   "Non-Attender (staff)": "Không tham dự (nhân viên)",
   "Other Relative": "Họ hàng Khác",
-  "Person Match Value": "Giá trị Khớp Thành viên",
   "Regular Attender": "Người tham dự Thường xuyên",
   "Resolve Unmatched People": "Giải quyết Thành viên Chưa khớp",
   "Review Person Matches": "Xem lại các Khớp Thành viên",
@@ -8255,7 +8253,6 @@
   "Default calendar view on desktop": "Chế độ xem lịch mặc định trên máy tính để bàn",
   "Default calendar view on phones": "Chế độ xem lịch mặc định trên điện thoại",
   "Delete date type": "Xóa loại ngày",
-  "Delete selected": "Xóa mục đã chọn",
   "Delete {{count}} events?": {
     "one": "Xóa {{count}} sự kiện?",
     "other": "Xóa {{count}} sự kiện?"
@@ -8307,7 +8304,6 @@
   "Remove {{label}} ({{date}})?": "Xóa {{label}} ({{date}})?",
   "Rename date type": "Đổi tên loại ngày",
   "Select %s": "Chọn %s",
-  "Select all": "Chọn tất cả",
   "Select between 1 and 500 events.": "Chọn từ 1 đến 500 sự kiện.",
   "Set up date types": "Thiết lập các loại ngày",
   "Several per record": "Nhiều cho mỗi hồ sơ",
@@ -8327,7 +8323,6 @@
   "View used when printing the calendar": "Chế độ xem dùng khi in lịch",
   "Week": "Tuần",
   "Yearly dates your church records on people and families, such as baptisms and dedications": "Các ngày hằng năm hội thánh của bạn ghi trên người và gia đình, như phép rửa và lễ dâng",
-  "allocations": "phân bổ",
   "already recorded": "đã ghi",
   "e.g. Commissioning": "ví dụ Lễ Bổ Nhiệm",
   "in %d day": {
@@ -8346,5 +8341,6 @@
     "one": "{{count}} đã chọn",
     "other": "{{count}} đã chọn"
   },
-  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} món quà, {{allocations}} phân bổ)"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": "{{total}} ({{gifts}} món quà, {{allocations}} phân bổ)",
+  "Giving is hidden during Login as Person.": "Dâng hiến bị ẩn khi đang Đăng nhập với tư cách người này."
 }
