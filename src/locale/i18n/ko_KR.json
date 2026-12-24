@@ -8169,5 +8169,6 @@
   "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "이 이메일에 %s에서 보낸, %s 기준 %s 연초부터 현재까지의 기부 명세서가 첨부되어 있습니다. 연도가 아직 끝나지 않았으므로 최종 명세서가 아닙니다.",
   "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "복원 실패: 백업을 불러올 수 없습니다. 이전 데이터가 복원되었으므로 ChurchCRM은 이전과 같이 작동합니다. 파일이 완전한 ChurchCRM 백업인지 확인한 후 다시 시도하세요.",
   "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "복원 실패: 백업 파일이 완전하지 않습니다. 데이터베이스는 변경되지 않았습니다. 백업의 완전한 복사본을 사용하거나 새로 만드세요.",
-  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "복원 실패: 백업은 ChurchCRM %s의 것이고, 이 서버는 ChurchCRM %s를 실행하고 있습니다. 이전 데이터가 복원되었으므로 ChurchCRM은 이전과 같이 작동합니다. ChurchCRM을 %s 이상으로 업그레이드한 후 다시 시도하세요."
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "복원 실패: 백업은 ChurchCRM %s의 것이고, 이 서버는 ChurchCRM %s를 실행하고 있습니다. 이전 데이터가 복원되었으므로 ChurchCRM은 이전과 같이 작동합니다. ChurchCRM을 %s 이상으로 업그레이드한 후 다시 시도하세요.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "포함된 가족에 대해 나열된 모든 헌금은 이익이 없는 금전 헌금입니다."
 }
