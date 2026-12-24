@@ -44,23 +44,44 @@ describe("00 - Setup error page and missing vendor page", () => {
         });
     });
 
-    it("renders a friendly incomplete-upload page for missing vendor", () => {
-        cy.visit(`/${root}/errors/missing-vendor.php`, { failOnStatusCode: false });
-        cy.get("h1").should("have.text", "Incomplete Upload");
-        cy.get("body").should("contain.text", "vendor folder");
-        cy.get("body").should("contain.text", "Upload the complete ChurchCRM release package again");
+    afterEach(() => {
+        cy.task("isolatedSetup:vendor", "restored");
     });
 
-    it("returns a 503 JSON payload for missing vendor when JSON is requested", () => {
-        cy.request({
-            url: `/${root}/errors/missing-vendor.php`,
-            headers: { Accept: "application/json" },
-            failOnStatusCode: false,
-        }).then((resp) => {
-            expect(resp.status).to.eq(503);
-            expect(resp.headers["content-type"]).to.include("application/json");
-            expect(resp.body).to.include({ code: 503 });
-            expect(resp.body.error).to.include("vendor folder");
-        });
+    it("renders a friendly incomplete-upload page through both entry points when vendor is missing", () => {
+        cy.task("isolatedSetup:vendor", "missing");
+
+        for (const entry of [`/${root}/index.php`, setupPath()]) {
+            cy.request({
+                url: entry,
+                headers: { Accept: "text/html" },
+                failOnStatusCode: false,
+            }).then((resp) => {
+                expect(resp.status, entry).to.eq(503);
+                expect(resp.headers["content-type"], entry).to.include("text/html");
+            });
+
+            cy.visit(entry, { failOnStatusCode: false });
+            cy.get("h1").should("have.text", "Incomplete Upload");
+            cy.get("body").should("contain.text", "vendor folder");
+            cy.get("body").should("contain.text", "Upload the complete ChurchCRM release package again");
+        }
+    });
+
+    it("returns a 503 JSON payload through both entry points when vendor is missing and JSON is requested", () => {
+        cy.task("isolatedSetup:vendor", "missing");
+
+        for (const entry of [`/${root}/index.php`, setupPath()]) {
+            cy.request({
+                url: entry,
+                headers: { Accept: "application/json" },
+                failOnStatusCode: false,
+            }).then((resp) => {
+                expect(resp.status, entry).to.eq(503);
+                expect(resp.headers["content-type"], entry).to.include("application/json");
+                expect(resp.body, entry).to.include({ code: 503 });
+                expect(resp.body.error, entry).to.include("vendor folder");
+            });
+        }
     });
 });
