@@ -54,10 +54,10 @@ describe("Member Portal statements for the year in progress", () => {
         });
         cy.makePrivateAdminAPICall("POST", "/finance/api/funds", { name: fund.name }, 201).then(({ body }) => {
             fund.id = body.fund.id;
-            recordPayment({ FamilyID: 1 }, 41, dates.today);
-            recordPayment({ FamilyID: 1 }, 43, dates.tomorrow);
-            recordPayment({ PersonID: 4 }, 17, dates.today);
-            recordPayment({ PersonID: 4 }, 19, dates.nextYear);
+            recordPayment({ FamilyID: 1 }, 41.37, dates.today);
+            recordPayment({ FamilyID: 1 }, 43.59, dates.tomorrow);
+            recordPayment({ PersonID: 4 }, 17.23, dates.today);
+            recordPayment({ PersonID: 4 }, 19.81, dates.nextYear);
         });
     });
 
@@ -78,13 +78,13 @@ describe("Member Portal statements for the year in progress", () => {
     it("titles the household statement for this year as of today and leaves out later gifts", () => {
         cy.signInAsMember(901);
         cy.visit(`/portal/giving?year=${dates.year}`);
-        cy.get('[data-cy="giving-history"]').should("contain", "41.00").and("not.contain", "43.00");
+        cy.get('[data-cy="giving-history"]').should("contain", "41.37").and("not.contain", "43.59");
         pdfAt(`/portal/giving/statement?year=${dates.year}`).then((text) => {
             const start = `${dates.year}-01-01`;
             const range = start === dates.today ? longDate(dates.today) : `${longDate(start)} through ${longDate(dates.today)}`;
             expect(text).to.contain(`Year-to-date giving statement as of ${longDate(dates.today)}`);
             expect(text).to.contain(range);
-            expect(text).to.contain("41.00").and.not.contain("43.00");
+            expect(text).to.contain("41.37").and.not.contain("43.59");
             expect(text).not.to.contain(`through ${longDate(`${dates.year}-12-31`)}`);
         });
     });
@@ -93,7 +93,7 @@ describe("Member Portal statements for the year in progress", () => {
         cy.signInAsMember(4);
         pdfAt(`/portal/giving/${dates.year}/statement`).then((text) => {
             expect(text).to.contain(`Year-to-date giving summary as of ${longDate(dates.today)} (not a tax statement)`);
-            expect(text).to.contain("17.00").and.not.contain("19.00");
+            expect(text).to.contain("17.23").and.not.contain("19.81");
         });
     });
 
