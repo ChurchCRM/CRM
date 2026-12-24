@@ -1,3 +1,5 @@
+import { absoluteUrl } from "../../support/urls";
+
 describe("Admin finance CSV import", () => {
     const path = "/admin/import/finance";
     const headers = "User ID,Last Name,First Name,Date,Category,Campaign,Source,Batch,Details,Note,Check #,Amount,Tax Deductible,Fee,Family ID";
@@ -97,8 +99,8 @@ describe("Admin finance CSV import", () => {
         );
     }
 
-    function absoluteUrl(targetPath) {
-        return new URL(targetPath, Cypress.config("baseUrl")).toString();
+    function originUrl(serverPath) {
+        return new URL(serverPath, Cypress.config("baseUrl")).toString();
     }
 
     function uploadCsvStep(csv) {
@@ -124,7 +126,7 @@ describe("Admin finance CSV import", () => {
     function readBatchDetails(doc) {
         const href = doc.querySelector("#finance-import-check")?.getAttribute("href");
         expect(href).to.be.a("string").and.not.be.empty;
-        return cy.request(absoluteUrl(href)).then(({ body }) => parseHtml(body));
+        return cy.request(originUrl(href)).then(({ body }) => parseHtml(body));
     }
 
     function readDefaultMapping(doc) {
@@ -154,7 +156,7 @@ describe("Admin finance CSV import", () => {
             fields[`include[${row}]`] = "1";
         }
         return postStep(fields).then((location) => {
-            const url = absoluteUrl(location);
+            const url = originUrl(location);
             return cy.request(url).then(({ body }) => ({ doc: parseHtml(body), html: body, location: url }));
         });
     }
@@ -755,9 +757,19 @@ describe("Admin finance CSV import", () => {
             cy.request("/api/donation-funds").its("body.funds").should((funds) => {
                 expect(funds.map((fund) => fund.name)).not.to.include("Rollback Fund");
             });
-            cy.request(location).then(({ body }) => {
-                expect(parseHtml(body).querySelector('[role="alert"]')?.textContent).to.include("CSV record 3");
-            });
+            const summaryPathname = new URL(location).pathname;
+            postStep({ action: "cancel" })
+                .then(() => readFormState())
+                .then(({ doc: listDoc }) => {
+                    const savedHref = [...listDoc.querySelectorAll("a[href]")]
+                        .map((a) => a.getAttribute("href"))
+                        .find((href) => href && href.endsWith(summaryPathname));
+                    expect(savedHref).to.be.a("string");
+                    return cy.request(originUrl(savedHref));
+                })
+                .then(({ body }) => {
+                    expect(parseHtml(body).querySelector('[role="alert"]')?.textContent).to.include("CSV record 3");
+                });
         });
     });
 
@@ -1065,6 +1077,11 @@ describe("Admin finance CSV import", () => {
         it("shows July fiscal-year totals beside the calendar-year totals", () => {
             // July fiscal year: 2022-03-15 is 2021/22; 2022-08-01 and 2023-01-15 are 2022/23.
             const note = "Fiscal year split";
+            const findRowText = (doc, tableSelector, label) => {
+                const row = [...doc.querySelectorAll(`${tableSelector} tr`)].find((tr) => tr.textContent?.includes(label));
+                expect(row, `${tableSelector} row ${label}`).to.exist;
+                return row.textContent || "";
+            };
             runImportToPreview(
                 [
                     "Family Name,Date,Amount,Fund,Method,Note",
@@ -1078,16 +1095,21 @@ describe("Admin finance CSV import", () => {
                 expect(docCount(doc, "matched")).to.eq("3");
                 expect(docCount(doc, "unmatched")).to.eq("1");
                 expect(docCount(doc, "imported")).to.eq("3");
-                const byYear = doc.querySelector('[data-totals="byYear"]')?.textContent || "";
-                const byFiscal = doc.querySelector('[data-totals="byFiscalYear"]')?.textContent || "";
-                expect(byYear).to.include("140.30").and.to.include("25.30").and.not.to.include("999.99");
-                expect(byFiscal).to.include("100.10").and.to.include("65.50").and.to.include("Giving History").and.not.to.include("999.99");
+                const headings = [...doc.querySelectorAll("h3")].map((h) => h.textContent?.trim());
+                expect(headings).to.include("Totals by Fiscal Year").and.to.include("Totals by Calendar Year");
+                expect(findRowText(doc, '[data-totals="byYear"]', "2022")).to.include("140.30");
+                expect(findRowText(doc, '[data-totals="byYear"]', "2023")).to.include("25.30");
+                expect(findRowText(doc, '[data-totals="byFiscalYear"]', "2021/22")).to.include("100.10").and.to.include("Giving History");
+                expect(findRowText(doc, '[data-totals="byFiscalYear"]', "2022/23")).to.include("65.50").and.to.include("Giving History");
+                expect(doc.querySelector('[data-totals="byYear"]')?.textContent).to.not.include("999.99");
+                expect(doc.querySelector('[data-totals="byFiscalYear"]')?.textContent).to.not.include("999.99");
             });
 
             submitPreviewOrCommit("commit").then(({ doc }) => {
                 expect(docCount(doc, "imported")).to.eq("3");
-                expect(doc.querySelector('[data-totals="byYear"]')?.textContent).to.include("140.30");
-                expect(doc.querySelector('[data-totals="byFiscalYear"]')?.textContent).to.include("100.10").and.to.include("65.50");
+                expect(findRowText(doc, '[data-totals="byYear"]', "2022")).to.include("140.30");
+                expect(findRowText(doc, '[data-totals="byFiscalYear"]', "2021/22")).to.include("100.10");
+                expect(findRowText(doc, '[data-totals="byFiscalYear"]', "2022/23")).to.include("65.50");
             });
             readRecords(2, note).should("have.length", 3);
         });
