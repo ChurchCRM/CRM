@@ -7971,7 +7971,6 @@
   "Skip Unreadable Records": "略過無法讀取的記錄",
   "These records cannot be read:": "以下記錄無法讀取：",
   "This can take up to a minute.": "這可能需要最多一分鐘。",
-  "Finish setup creates the database tables. It may take a moment.": "完成設定將建立資料庫表。這可能需要一點時間。",
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM 版本包含安全性修正和錯誤修正。",
   "Email Admins About Updates": "透過電子郵件向管理員傳送更新通知",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "您的 ChurchCRM 正在執行版本 %1$s。目前版本是 %2$s。",

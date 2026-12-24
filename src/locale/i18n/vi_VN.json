@@ -7971,7 +7971,6 @@
   "Skip Unreadable Records": "Bỏ qua bản ghi không đọc được",
   "These records cannot be read:": "Các bản ghi này không thể đọc được:",
   "This can take up to a minute.": "Việc này có thể mất tới một phút.",
-  "Finish setup creates the database tables. It may take a moment.": "Hoàn tất cài đặt sẽ tạo các bảng cơ sở dữ liệu. Việc này có thể mất một lúc.",
   "ChurchCRM releases carry security and bug fixes.": "Các bản phát hành ChurchCRM bao gồm các bản sửa lỗi bảo mật và lỗi.",
   "Email Admins About Updates": "Gửi email cho quản trị viên về các bản cập nhật",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM của bạn đang chạy phiên bản %1$s. Bản phát hành hiện tại là %2$s.",
