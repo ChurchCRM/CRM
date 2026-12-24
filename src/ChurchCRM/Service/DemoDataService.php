@@ -20,6 +20,8 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiser;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\Group;
+use ChurchCRM\Exceptions\ImportantDateRefusedException;
+use ChurchCRM\model\ChurchCRM\ImportantDateTypeQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -120,6 +122,7 @@ class DemoDataService
             'schedules' => 0,
             'occurrences' => 0,
             'assignments' => 0,
+            'important_dates' => 0,
             'users' => 0,
         ],
         'warnings' => [],
@@ -167,13 +170,14 @@ class DemoDataService
             $emailMap = $this->importCongregation($today, $reloadingDemo, $isFreshInstall);
             $this->personEmailToId = $emailMap;
 
+            $this->importImportantDates();
             $this->importGroups($emailMap, $today);
             $calendars = $this->importCalendars();
             $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
             $connection->transaction(fn () => $this->importEvents($calendars, $connection));
             $this->importVolunteers($emailMap);
             // Accounts with staff access are only added where every person is demo data.
-            if ($isFreshInstall || $reloadingDemo) {
+            if ($isFreshInstall) {
                 $this->importUsers($emailMap, $today);
             }
             $this->importFinancial();
@@ -1867,11 +1871,14 @@ class DemoDataService
                 }
                 $perms['admin'] = ($account['access'] ?? '') === 'admin' ? 1 : 0;
 
-                $user = $userService->createUser($personId, $perms, $account['userName'], false);
-                $this->applyDemoUserState($user, $account, $today);
-                if ($account['placesManager'] ?? false) {
-                    (new PlacesRoleService())->changeAssignment($actor, $user, true, false);
-                }
+                // One transaction, so a failed step leaves no half-configured account for a reload to skip.
+                Propel::getWriteConnection(GroupTableMap::DATABASE_NAME)->transaction(function () use ($userService, $actor, $personId, $perms, $account, $today): void {
+                    $user = $userService->createUser($personId, $perms, $account['userName'], false);
+                    $this->applyDemoUserState($user, $account, $today);
+                    if ($account['placesManager'] ?? false) {
+                        (new PlacesRoleService())->changeAssignment($actor, $user, true, false);
+                    }
+                });
                 $this->importResult['imported']['users']++;
             } catch (\Throwable $e) {
                 $this->addWarning("Demo user '{$account['userName']}' import failed: {$e->getMessage()}");
@@ -1895,6 +1902,77 @@ class DemoDataService
 
         if ($state === 'locked') {
             SignInThrottle::lockAccount($user, self::DEMO_LOCKOUT_SECONDS);
+        }
+    }
+
+    /**
+     * Baptisms, dedications, confirmations and house blessings from important-dates.json.
+     * Families are the named demo households, matched by external id. A missing
+     * suggested type is added first, and a turned-off one is turned on.
+     */
+    private function importImportantDates(): void
+    {
+        $data = $this->loadJsonFile('important-dates.json');
+        $user = AuthenticationManager::getCurrentUser();
+        if ($data === null || $user === null) {
+            return;
+        }
+
+        $service = new ImportantDateService();
+        $typeIds = [];
+        $typeId = function (string $key) use ($service, &$typeIds): ?int {
+            if (!array_key_exists($key, $typeIds)) {
+                $type = ImportantDateTypeQuery::create()->findOneByKey($key);
+                if ($type === null && isset(ImportantDateService::presets()[$key])) {
+                    $type = $service->createType('', '', false, true, $key);
+                } elseif ($type !== null && !$type->getActive()) {
+                    $service->updateType($type, ['active' => true]);
+                }
+                $typeIds[$key] = $type?->getId();
+            }
+
+            return $typeIds[$key];
+        };
+        $date = static fn (array $entry, ?int $id): array => [
+            'typeId' => $id,
+            'month'  => $entry['month'] ?? null,
+            'day'    => $entry['day'] ?? null,
+            'year'   => $entry['year'] ?? null,
+            'note'   => $entry['note'] ?? null,
+        ];
+        $familyFor = static function (array $entry): ?Family {
+            $externalId = trim((string) ($entry['externalId'] ?? ''));
+
+            return $externalId === '' ? null : FamilyQuery::create()->findOneByExternalId($externalId);
+        };
+
+        foreach ($data['people'] ?? [] as $entry) {
+            $family = $familyFor($entry);
+            $people = $family === null ? [] : PersonQuery::create()->filterByFamId($family->getId())->filterByFirstName($entry['firstName'] ?? '')->find();
+            if (count($people) !== 1) {
+                $this->addWarning("Important date skipped: {$entry['firstName']} in '{$entry['externalId']}' not found once");
+                continue;
+            }
+            try {
+                $service->addPersonDate($people[0], $date($entry, $typeId((string) $entry['type'])), $user);
+                $this->importResult['imported']['important_dates']++;
+            } catch (ImportantDateRefusedException $e) {
+                $this->addWarning("Important date skipped for {$entry['firstName']}: {$e->getMessage()}");
+            }
+        }
+
+        foreach ($data['families'] ?? [] as $entry) {
+            $family = $familyFor($entry);
+            if ($family === null) {
+                $this->addWarning("Important date skipped: family '{$entry['externalId']}' not found");
+                continue;
+            }
+            try {
+                $service->addFamilyDate($family, $date($entry, $typeId((string) $entry['type'])), $user);
+                $this->importResult['imported']['important_dates']++;
+            } catch (ImportantDateRefusedException $e) {
+                $this->addWarning("Important date skipped for family '{$entry['externalId']}': {$e->getMessage()}");
+            }
         }
     }
 

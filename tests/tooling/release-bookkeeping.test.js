@@ -23,3 +23,35 @@ describe('release-bookkeeping.yml changelog sync', () => {
         assert.doesNotMatch(workflow, /release-changelog\.js/);
     });
 });
+
+describe('release event placeholder tag', () => {
+    const { resolveTag } = require('../../scripts/release/resolve-release-tag.js');
+    const noWait = () => {};
+
+    it('waits until the release reports its real tag', () => {
+        const reads = ['untagged-abc', '7.8.0'];
+        const tag = resolveTag({ eventTag: 'untagged-abc', readTag: () => reads.shift(), wait: noWait });
+        assert.equal(tag, '7.8.0');
+    });
+
+    it('returns a real event tag without reading the release', () => {
+        const tag = resolveTag({ eventTag: '7.8.0', readTag: () => assert.fail('read'), wait: noWait });
+        assert.equal(tag, '7.8.0');
+    });
+
+    it('gives up after the bounded number of attempts', () => {
+        let reads = 0;
+        const tag = resolveTag({ eventTag: 'untagged-abc', readTag: () => (++reads, 'untagged-abc'), attempts: 3, wait: noWait });
+        assert.equal(tag, 'untagged-abc');
+        assert.equal(reads, 3);
+    });
+
+    for (const file of ['docker-release.yml', 'release-bookkeeping.yml']) {
+        it(`${file} reads the tag from the resolve job only`, () => {
+            const text = fs.readFileSync(path.join(root, '.github/workflows', file), 'utf8');
+            assert.match(text, /^ {2}resolve:\n/m);
+            assert.match(text, /run: node scripts\/release\/resolve-release-tag\.js/);
+            assert.doesNotMatch(text.slice(text.indexOf('\njobs:')).replace(/(EVENT|INPUT)_TAG: .*/g, ''), /github\.event\.release\.tag_name|inputs\.release_tag|github\.event\.inputs\.tag/);
+        });
+    }
+});

@@ -12,9 +12,11 @@ on:
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
-  # Any pull request, from any branch, that changes the capture specs or the
-  # shared capture action.
+  # Ready (non-draft) pull requests that change the capture specs or the
+  # shared capture action. Drafts re-push often and cancel each other; run the
+  # workflow by hand on a draft branch when needed.
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
     paths:
       - "playwright/**"
       - ".github/actions/marketing-capture/**"
@@ -32,7 +34,7 @@ concurrency:
 jobs:
   capture_en:
     name: "Capture (en)"
-    if: github.repository == 'ChurchCRM/CRM'
+    if: github.repository == 'ChurchCRM/CRM' && github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

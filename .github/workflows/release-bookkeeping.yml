@@ -30,8 +30,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  resolve:
+    if: (github.event_name == 'release' && !github.event.release.prerelease) || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/release
+          persist-credentials: false
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_ID: ${{ github.event.release.id }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: node scripts/release/resolve-release-tag.js
+
   publish-summary:
     if: (github.event_name == 'release' && !github.event.release.prerelease) || github.event_name == 'workflow_dispatch'
+    needs: resolve
     name: Publish hosted release summary
     runs-on: ubuntu-24.04
     permissions:
@@ -39,7 +62,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
+      TAG: ${{ needs.resolve.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,6 +93,7 @@ jobs:
   # Run on stable publication; manual dispatch supports retries and backfills.
   manage-milestones:
     if: (github.event_name == 'release' && !github.event.release.prerelease) || github.event_name == 'workflow_dispatch'
+    needs: resolve
     name: Advance CRM release milestone
     timeout-minutes: 10
     runs-on: ubuntu-24.04
@@ -79,11 +103,14 @@ jobs:
     env:
       GH_TOKEN:     ${{ github.token }}
       GH_REPO:      ${{ github.repository }}
-      CURRENT_TAG:  ${{ github.event.release.tag_name || github.event.inputs.tag }}
+      CURRENT_TAG:  ${{ needs.resolve.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: master
+          persist-credentials: false
+          sparse-checkout: scripts/release
+          filter: blob:none
 
       - name: Determine next version
         id: next_version
@@ -132,6 +159,7 @@ jobs:
 
   docs-release:
     if: (github.event_name == 'release' && !github.event.release.prerelease) || github.event_name == 'workflow_dispatch'
+    needs: resolve
     name: Publish the docs
     timeout-minutes: 10
     runs-on: ubuntu-24.04
@@ -139,13 +167,16 @@ jobs:
       contents: read
     env:
       DOCS_REPO:    ChurchCRM/docs.churchcrm.io
-      CURRENT_TAG:  ${{ github.event.release.tag_name || github.event.inputs.tag }}
+      CURRENT_TAG:  ${{ needs.resolve.outputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # A dispatch on a pull request validates that revision. A release keeps using master.
           ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || 'master' }}
+          persist-credentials: false
+          sparse-checkout: scripts/release
+          filter: blob:none
 
       - name: Determine next version
         id: next_version
