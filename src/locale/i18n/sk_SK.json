@@ -8106,7 +8106,6 @@
   "Skip Unreadable Records": "Preskočiť nečitateľné záznamy",
   "These records cannot be read:": "Tieto záznamy nie je možné prečítať:",
   "This can take up to a minute.": "Môže to trvať až minútu.",
-  "Finish setup creates the database tables. It may take a moment.": "Dokončenie nastavenia vytvorí tabuľky databázy. Môže to chvíľu trvať.",
   "ChurchCRM releases carry security and bug fixes.": "Vydania ChurchCRM obsahujú bezpečnostné opravy a opravy chýb.",
   "Email Admins About Updates": "Posielať správcom e-maily o aktualizáciách",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Váš ChurchCRM používa verziu %1$s. Aktuálne vydanie je %2$s.",

@@ -8016,7 +8016,6 @@
   "Skip Unreadable Records": "Hopp over uleselige poster",
   "These records cannot be read:": "Disse postene kan ikke leses:",
   "This can take up to a minute.": "Dette kan ta opptil ett minutt.",
-  "Finish setup creates the database tables. It may take a moment.": "Når du fullfører oppsettet, opprettes databasetabellene. Dette kan ta et øyeblikk.",
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM-utgivelser inneholder sikkerhets- og feilrettinger.",
   "Email Admins About Updates": "Send e-post til administratorer om oppdateringer",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Din ChurchCRM kjører versjon %1$s. Gjeldende utgivelse er %2$s.",
