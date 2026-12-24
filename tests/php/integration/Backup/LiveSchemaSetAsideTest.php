@@ -321,6 +321,17 @@ sleep(300);
     Assert::contains('crmrb_live_only', $setAsideNames($db));
     Assert::true(LiveSchemaSetAside::recoverAbandoned());
     Assert::same($backed, $snapshot($db, false));
+    // A put-back after the commit mark only cleans up: the imported database keeps its own defaults.
+    $setAside = LiveSchemaSetAside::begin($db);
+    SQLUtils::sqlImport("$dir/backup.sql", $db);
+    $db->exec("ALTER DATABASE `$schema` COLLATE utf8mb4_unicode_ci");
+    (new ReflectionMethod(LiveSchemaSetAside::class, 'mark'))->invoke($setAside, 'committed');
+    Assert::exception(fn () => $setAside->putBack(), RuntimeException::class, '%a%already kept%a%');
+    Assert::same([], $setAsideNames($db));
+    Assert::same('utf8mb4 utf8mb4_unicode_ci', $snapshot($db, false)['database defaults']);
+    [$backedCharset, $backedCollation] = explode(' ', $backed['database defaults']);
+    $db->exec("ALTER DATABASE `$schema` CHARACTER SET $backedCharset COLLATE $backedCollation");
+    Assert::same($backed, $snapshot($db, false));
 
     // A probe that stopped part way: backups leave its scratch tables out, and the next restore drops them.
     $before = $snapshot($db);

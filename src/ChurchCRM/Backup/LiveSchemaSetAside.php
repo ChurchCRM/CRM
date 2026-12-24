@@ -194,7 +194,7 @@ final class LiveSchemaSetAside
      * Drop whatever the import created, rebuild the copies' foreign keys, CHECK constraints
      * and triggers, and move the copies back. Safe to run again after it stops part way.
      *
-     * @throws \RuntimeException when the record this restore wrote is gone
+     * @throws \RuntimeException when the record this restore wrote is gone, or the restore was already kept
      */
     public function putBack(): void
     {
@@ -211,6 +211,12 @@ final class LiveSchemaSetAside
         $columns->execute([$this->database, self::STATE, 'context']);
         $context = (int) $columns->fetchColumn() === 1 ? '`context`' : 'NULL AS `context`';
         $rows = $this->connection->query("SELECT `kind`, `tbl`, `name`, `definition`, `sql_mode`, $context FROM " . self::quote(self::STATE) . ' ORDER BY `id`')->fetchAll(\PDO::FETCH_ASSOC);
+        // A kept restore is only cleaned up: the imported database, its defaults included, stays.
+        if (in_array(self::COMMITTED, array_column($rows, 'kind'), true)) {
+            $this->dropCommitted();
+
+            throw new \RuntimeException('The restore was already kept; the previous database is gone');
+        }
         if (!in_array(self::READY, array_column($rows, 'kind'), true)) {
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
 
