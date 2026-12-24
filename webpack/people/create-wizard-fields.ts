@@ -17,6 +17,7 @@ export interface WizardGroup extends Option {
 /** CustomFieldUtils::wizardFormats() */
 export interface WizardFormats {
   date: string;
+  dateLocale: string;
   currencySymbol: string;
   currencyPosition: string;
   currencyThousandsSeparator: string;
@@ -53,21 +54,34 @@ export function optionName(options: Option[], id: number): string {
   return options.find((o) => o.id === id)?.name ?? "";
 }
 
-export function formatDate(iso: string, pattern: string): string {
+export function formatDate(iso: string, { date: pattern, dateLocale }: WizardFormats): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!match) {
     return iso;
   }
   const [, year, month, day] = match;
+  const date = new Date(`${iso}T00:00:00Z`);
+  let locale = "en-US";
+  try {
+    [locale = locale] = Intl.getCanonicalLocales(dateLocale);
+  } catch {
+    // sLanguage accepts any string; a malformed tag must not break the Review step.
+  }
+  const name = (options: Intl.DateTimeFormatOptions): string =>
+    new Intl.DateTimeFormat(locale, { ...options, calendar: "gregory", timeZone: "UTC" }).format(date);
   const tokens: Record<string, string> = {
-    yyyy: year,
-    yy: year.slice(2),
-    mm: month,
-    m: String(Number(month)),
-    dd: day,
-    d: String(Number(day)),
+    Y: year,
+    y: year.slice(2),
+    m: month,
+    n: String(Number(month)),
+    d: day,
+    j: String(Number(day)),
+    M: name({ month: "short" }),
+    F: name({ month: "long" }),
+    D: name({ weekday: "short" }),
+    l: name({ weekday: "long" }),
   };
-  return pattern.replace(/yyyy|yy|mm|m|dd|d/g, (token) => tokens[token]);
+  return pattern.replace(/\\.|[YymndjMFDl]/g, (token) => (token.startsWith("\\") ? token.slice(1) : tokens[token]));
 }
 
 function escapeRegExp(value: string): string {
@@ -209,7 +223,7 @@ export class WizardCustomFields {
     }
     const input = wrapper.querySelector<HTMLInputElement>(`input[name="${id}"]:not([type=radio])`);
     if (input?.type === "date") {
-      return formatDate(value, this.formats.date);
+      return formatDate(value, this.formats);
     }
     if (wrapper.dataset.customType === "10") {
       return formatMoney(value, this.formats);

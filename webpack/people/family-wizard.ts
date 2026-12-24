@@ -487,7 +487,7 @@ class FamilyWizard {
       <dl class="row mb-3">
         ${row(t("Family Name"), this.value("family.name"))}
         ${row(t("Home Phone"), this.value("family.homePhone"))}
-        ${row(t("Wedding Date"), formatDate(this.value("family.weddingDate"), this.config.formats.date))}
+        ${row(t("Wedding Date"), formatDate(this.value("family.weddingDate"), this.config.formats))}
         ${addressRow(t("Address"), address, !secondIsMailing)}
         ${addressRow(t("Second Address"), secondAddress, secondIsMailing)}
         ${row(t("Properties"), properties)}

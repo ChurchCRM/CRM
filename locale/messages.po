@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 19:32+0000\n"
+"POT-Creation-Date: 2026-12-24 20:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1189,6 +1189,9 @@ msgstr ""
 msgid "Accept All Recommendations"
 msgstr ""
 
+msgid "Accept Selected"
+msgstr ""
+
 msgid "Accepted"
 msgstr ""
 
@@ -1709,6 +1712,9 @@ msgstr ""
 msgid "Address Status"
 msgstr ""
 
+msgid "Address Suggestions"
+msgstr ""
+
 msgid "Address changed since coordinates were last set."
 msgstr ""
 
@@ -1722,6 +1728,12 @@ msgid "Address is incomplete (missing city, state, and ZIP)"
 msgstr ""
 
 msgid "Address is required"
+msgstr ""
+
+msgid "Address suggestions to review: {{total}}"
+msgstr ""
+
+msgid "Address updated from a geocoding suggestion"
 msgstr ""
 
 #. plugin:holidays:summary
@@ -1929,6 +1941,9 @@ msgid "All date types"
 msgstr ""
 
 msgid "All deposits within date range"
+msgstr ""
+
+msgid "All donors"
 msgstr ""
 
 msgid "All email sends failed. Please check your SMTP settings in System Settings."
@@ -8701,6 +8716,9 @@ msgstr ""
 msgid "Filter by Deposit"
 msgstr ""
 
+msgid "Filter by Donor"
+msgstr ""
+
 msgid "Filter by Event Type"
 msgstr ""
 
@@ -9318,6 +9336,9 @@ msgid "Geocoding families… this can take a few minutes. You can keep this page
 msgstr ""
 
 msgid "Geocoding families… {{done}} of {{total}} processed, {{geocoded}} located."
+msgstr ""
+
+msgid "Geocoding matched a different address. Nothing changes until you accept it."
 msgstr ""
 
 msgid "Geocoding request failed. Please try again."
@@ -10637,6 +10658,9 @@ msgid "Include your API key in requests using the x-api-key header"
 msgstr ""
 
 msgid "Included"
+msgstr ""
+
+msgid "Includes all gifts credited to this donor across all families, matching their individual portal statement."
 msgstr ""
 
 msgid "Includes database and all uploaded photos. Larger file size."
@@ -12257,6 +12281,10 @@ msgid "Matched Records"
 msgstr ""
 
 #, php-format
+msgid "Matched by %s"
+msgstr ""
+
+#, php-format
 msgid "Matched to %d payment in ChurchCRM."
 msgid_plural "Matched to %d payments in ChurchCRM."
 msgstr[0] ""
@@ -13367,6 +13395,9 @@ msgid "No additional filters applied."
 msgstr ""
 
 msgid "No address on file"
+msgstr ""
+
+msgid "No address suggestions to review."
 msgstr ""
 
 msgid "No attendance records found."
@@ -19697,7 +19728,13 @@ msgstr ""
 msgid "Suffix"
 msgstr ""
 
+msgid "Suggest address corrections from geocoding"
+msgstr ""
+
 msgid "Suggested Types"
+msgstr ""
+
+msgid "Suggested address correction"
 msgstr ""
 
 msgid "Suggesting better phrasing for existing translations"
@@ -20345,6 +20382,9 @@ msgid "The active theme folder is missing"
 msgstr ""
 
 msgid "The address is selected — copy it with your keyboard."
+msgstr ""
+
+msgid "The address suggestion could not be saved"
 msgstr ""
 
 msgid "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided."
@@ -21581,6 +21621,9 @@ msgid "This address could not be changed. Open Fix shared emails again to see wh
 msgstr ""
 
 msgid "This address is no longer shared by people who may sign in."
+msgstr ""
+
+msgid "This address suggestion is no longer pending"
 msgstr ""
 
 msgctxt "one"
@@ -23029,6 +23072,9 @@ msgstr ""
 msgid "Update your family details"
 msgstr ""
 
+msgid "Update {{total}} addresses with the suggested values?"
+msgstr ""
+
 msgid "Updated"
 msgstr ""
 
@@ -24158,6 +24204,9 @@ msgid "When enabled, hides the address field for people not assigned to a family
 msgstr ""
 
 msgid "When enabled, hides the latitude/longitude fields in the Family Editor. Geocoding still runs in the background."
+msgstr ""
+
+msgid "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically."
 msgstr ""
 
 msgid "When someone puts you on a team, or you sign up yourself, it will show up here."

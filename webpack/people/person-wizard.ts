@@ -321,7 +321,7 @@ class PersonWizard {
       <dl class="row mb-0">
         ${row(t("Name"), this.fullName())}
         ${row(t("Gender"), gender === 1 ? t("Male") : gender === 2 ? t("Female") : "")}
-        ${row(t("Birth Date"), formatDate(this.value("birthDate"), this.config.formats.date))}
+        ${row(t("Birth Date"), formatDate(this.value("birthDate"), this.config.formats))}
         ${row(t("Email"), this.value("email"))}
         ${row(t("Mobile Phone"), this.value("cellPhone"))}
         ${row(t("Home Phone"), this.value("homePhone"))}

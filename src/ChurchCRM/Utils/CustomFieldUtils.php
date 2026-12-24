@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Utils;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
@@ -438,7 +439,8 @@ class CustomFieldUtils
         $moneyLocale = is_array($GLOBALS['aLocaleInfo'] ?? null) ? $GLOBALS['aLocaleInfo'] : [];
 
         return [
-            'date' => DateTimeUtils::datePickerJsFormat(),
+            'date' => DateTimeUtils::datePickerFormat(),
+            'dateLocale' => str_replace('_', '-', Bootstrapper::churchLocale()),
             'currencySymbol' => (string) SystemConfig::getValue('sCurrencySymbol'),
             'currencyPosition' => (string) SystemConfig::getValue('sCurrencyPosition'),
             // Display separators come from the currency settings, as in CurrencyFormatter.
