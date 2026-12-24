@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:48+0000\n"
+"POT-Creation-Date: 2026-12-24 17:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9524,6 +9524,9 @@ msgid "Giving by Person"
 msgstr ""
 
 msgid "Giving history and pledges"
+msgstr ""
+
+msgid "Giving is hidden during Login as Person."
 msgstr ""
 
 msgid "Giving is not available in the Member Portal."
@@ -24921,9 +24924,6 @@ msgid "ago"
 msgstr ""
 
 msgid "all members"
-msgstr ""
-
-msgid "allocations"
 msgstr ""
 
 msgid "already in cart"
