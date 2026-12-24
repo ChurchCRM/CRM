@@ -153,6 +153,7 @@ try {
         'no version table' => $withCut('no-version-table', str_replace("\n-- Dump completed", "\nDROP TABLE `version_ver`;\n-- Dump completed", $dump)),
         'no people' => $withCut('no-people', preg_replace('/^INSERT INTO `person_per` .*;$/m', '', $dump, -1, $removedPeople)),
         'changed database defaults' => $withCut('defaults', str_replace("\n-- Dump completed", "\nALTER DATABASE `$schema` CHARACTER SET latin1 COLLATE latin1_swedish_ci;\nINSERT INTO `no_such_table` VALUES (1);\n-- Dump completed", $dump)),
+        'other character set' => $withCut('charset', str_replace("\n-- Dump completed", "\nSET NAMES koi8r;\nINSERT INTO `no_such_table` VALUES (1);\n-- Dump completed", $dump)),
     ] as $case => $file) {
         Assert::exception(fn () => $restoreSqlBackup($file), RestoreRolledBackException::class);
         Assert::same($live, $snapshot($db), $case);
@@ -179,6 +180,13 @@ try {
     Assert::exception(fn () => $restoreSqlBackup("$dir/failing.sql"), RestoreRolledBackException::class, '%a%family_cyrillic was created with character set cp1251%a%');
     Assert::same($withCyrillic, $snapshot($db));
     $db->exec('DROP TRIGGER `family_cyrillic`');
+    $db->exec('SET NAMES latin1');
+    $db->exec("CREATE TRIGGER `family_kyiv` BEFORE UPDATE ON `family_fam` FOR EACH ROW SET NEW.`fam_City` = IF(NEW.`fam_City` = _utf8mb4'Киев', 'Kyiv', NEW.`fam_City`)");
+    $restoreSession->execute($session);
+    $withKyiv = $snapshot($db);
+    Assert::exception(fn () => $restoreSqlBackup("$dir/failing.sql"), RestoreRolledBackException::class, '%a%family_kyiv was created with character set latin1%a%');
+    Assert::same($withKyiv, $snapshot($db));
+    $db->exec('DROP TRIGGER `family_kyiv`');
 
     // A dump that names the restore record is refused before anything moves.
     $journal = $withCut('journal', "DROP TABLE IF EXISTS `crmrb__state`;\nCREATE TABLE `crmrb__state` (`id` INT);\n" . $dump);
@@ -257,6 +265,11 @@ sleep(300);
 
     // A request that dies while it writes the record has moved nothing: the next page load keeps the live schema.
     $db->exec('CREATE TABLE `crmrb__state` (`id` INT AUTO_INCREMENT PRIMARY KEY, `kind` VARCHAR(16) NOT NULL, `tbl` VARCHAR(64) NOT NULL, `name` VARCHAR(64) NOT NULL, `definition` LONGTEXT NOT NULL, `sql_mode` TEXT NULL, `context` TEXT NULL) ENGINE=InnoDB');
+    Assert::true(LiveSchemaSetAside::recoverAbandoned());
+    Assert::same($live, $snapshot($db));
+    // The same for a record an earlier version wrote, without the context column.
+    $db->exec('CREATE TABLE `crmrb__state` (`id` INT AUTO_INCREMENT PRIMARY KEY, `kind` VARCHAR(16) NOT NULL, `tbl` VARCHAR(64) NOT NULL, `name` VARCHAR(64) NOT NULL, `definition` LONGTEXT NOT NULL, `sql_mode` TEXT NULL) ENGINE=InnoDB');
+    $db->exec("INSERT INTO `crmrb__state` (`kind`, `tbl`, `name`, `definition`) VALUES ('ready', '', '', '')");
     Assert::true(LiveSchemaSetAside::recoverAbandoned());
     Assert::same($live, $snapshot($db));
 

@@ -36,7 +36,7 @@ final class LiveSchemaSetAside
     private const string READY = 'ready';
     private const string COMMITTED = 'committed';
     private const string DEFAULTS = 'database';
-    // A trigger's text is read in the connection's character set and sent back in the one it was created with.
+    // A rollback reads a trigger's text in UTF-8 and sends it back in the character set it was created with.
     private const array ENCODINGS = ['utf8mb4' => 'UTF-8', 'utf8mb3' => 'UTF-8', 'utf8' => 'UTF-8', 'latin1' => 'Windows-1252', 'ascii' => 'ASCII'];
 
     private string $database;
@@ -206,7 +206,11 @@ final class LiveSchemaSetAside
 
             return;
         }
-        $rows = $this->connection->query('SELECT `kind`, `tbl`, `name`, `definition`, `sql_mode`, `context` FROM ' . self::quote(self::STATE) . ' ORDER BY `id`')->fetchAll(\PDO::FETCH_ASSOC);
+        // A record from an earlier version has no context column; its triggers come back under the saved SQL mode only.
+        $columns = $this->connection->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE `TABLE_SCHEMA` = ? AND `TABLE_NAME` = ? AND `COLUMN_NAME` = ?');
+        $columns->execute([$this->database, self::STATE, 'context']);
+        $context = (int) $columns->fetchColumn() === 1 ? '`context`' : 'NULL AS `context`';
+        $rows = $this->connection->query("SELECT `kind`, `tbl`, `name`, `definition`, `sql_mode`, $context FROM " . self::quote(self::STATE) . ' ORDER BY `id`')->fetchAll(\PDO::FETCH_ASSOC);
         if (!in_array(self::READY, array_column($rows, 'kind'), true)) {
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
 
@@ -433,7 +437,7 @@ final class LiveSchemaSetAside
         $readAs = $this->encoding((string) $this->connection->query('SELECT @@SESSION.character_set_results')->fetchColumn());
         foreach ($triggers->fetchAll(\PDO::FETCH_NUM) as [$trigger, $table, $timing, $event, $body, $definer, $sqlMode, $client, $connectionCollation, $databaseCollation]) {
             $create = 'CREATE DEFINER=' . $this->account((string) $definer) . ' TRIGGER ' . self::quote($trigger) . " $timing $event ON " . self::quote(self::PREFIX . $table) . ' FOR EACH ROW ' . $body;
-            if (!mb_check_encoding($create, 'ASCII') && ($readAs === null || $this->encoding((string) $client) === null)) {
+            if (!mb_check_encoding($create, 'ASCII') && !$this->canResend($create, $readAs, $this->encoding((string) $client))) {
                 throw new \RuntimeException('Trigger ' . $trigger . ' was created with character set ' . $client . ', which a rollback cannot send its text in');
             }
             $context = ['client' => $client, 'collation' => $connectionCollation, 'database' => $databaseCollation];
@@ -511,25 +515,30 @@ final class LiveSchemaSetAside
 
         // Each trigger comes back under the session and database collation it was created with:
         // the server keeps them with the trigger and compares strings by them.
-        $session = $this->connection->query('SELECT @@SESSION.sql_mode, @@SESSION.character_set_client, @@SESSION.collation_connection, @@SESSION.character_set_results')->fetch(\PDO::FETCH_NUM);
-        $readAs = $this->encoding((string) $session[3]);
+        // The record is read in UTF-8, the character set resetConnection() set.
+        $session = $this->connection->query('SELECT @@SESSION.sql_mode, @@SESSION.character_set_client, @@SESSION.collation_connection')->fetch(\PDO::FETCH_NUM);
         $set = $this->connection->prepare('SET SESSION sql_mode = ?, character_set_client = ?, collation_connection = ?');
-        try {
-            foreach ($rows as $row) {
-                if ($row['kind'] === 'trigger') {
-                    $context = json_decode((string) $row['context'], true, 4, JSON_THROW_ON_ERROR);
-                    $set->execute([$row['sql_mode'], $context['client'], $context['collation']]);
-                    $this->setDefaults(null, $context['database']);
-                    $sendAs = $this->encoding($context['client']);
-                    $definition = $row['definition'];
-                    if ($readAs !== null && $sendAs !== null && $sendAs !== $readAs) {
-                        $definition = mb_convert_encoding($definition, $sendAs, $readAs);
-                    }
-                    $this->connection->exec($definition);
-                }
+        foreach ($rows as $row) {
+            if ($row['kind'] !== 'trigger') {
+                continue;
             }
-        } finally {
-            $set->execute(array_slice($session, 0, 3));
+            $definition = (string) $row['definition'];
+            if ($row['context'] === null) {
+                $set->execute([$row['sql_mode'], $session[1], $session[2]]);
+            } else {
+                $context = json_decode((string) $row['context'], true, 4, JSON_THROW_ON_ERROR);
+                $this->setDefaults(null, $context['database']);
+                $sendAs = $this->encoding($context['client']);
+                if ($sendAs !== null && $sendAs !== 'UTF-8') {
+                    $definition = mb_convert_encoding($definition, $sendAs, 'UTF-8');
+                }
+                $set->execute([$row['sql_mode'], $context['client'], $context['collation']]);
+            }
+            try {
+                $this->connection->exec($definition);
+            } finally {
+                $set->execute($session);
+            }
         }
     }
 
@@ -562,6 +571,19 @@ final class LiveSchemaSetAside
         $this->connection->exec('ALTER DATABASE ' . self::quote($this->database)
             . ($charset === null ? '' : ' CHARACTER SET ' . $this->connection->quote($charset))
             . ' COLLATE ' . $this->connection->quote($collation));
+    }
+
+    /**
+     * Whether text read in $readAs comes back unchanged after a rollback sends it in $sendAs.
+     */
+    private function canResend(string $text, ?string $readAs, ?string $sendAs): bool
+    {
+        if ($readAs === null || $sendAs === null) {
+            return false;
+        }
+        $unicode = mb_convert_encoding($text, 'UTF-8', $readAs);
+
+        return mb_convert_encoding(mb_convert_encoding($unicode, $sendAs, 'UTF-8'), 'UTF-8', $sendAs) === $unicode;
     }
 
     private function encoding(string $charset): ?string
@@ -599,13 +621,14 @@ final class LiveSchemaSetAside
 
     /**
      * A dump leaves its session behind: an open transaction, LOCK TABLES, autocommit off,
-     * even another database selected with USE.
+     * another character set, even another database selected with USE.
      */
     private function resetConnection(string $transactionEnd): void
     {
         $this->connection->exec($transactionEnd);
         $this->connection->exec('UNLOCK TABLES');
         $this->connection->exec('SET autocommit = 1');
+        $this->connection->exec('SET NAMES utf8mb4');
         $this->connection->exec('USE ' . self::quote($this->database));
     }
 
