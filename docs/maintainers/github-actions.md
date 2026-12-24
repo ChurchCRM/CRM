@@ -46,7 +46,7 @@ The prefix says who made the branch and what it is for.
 | `Validate Docker development boundaries` (`docker-security-check.yml`) | PR touching the compose files | Checks the development compose files keep their security boundaries |
 | `CI: validate Docker images` (`docker-release-check.yml`) | PR touching `docker/**` except the dev, test and CI compose files, or the docker release workflows | Archive validation and non-root startup of the production image, and the upgrade from the previous release image |
 | `CI: validate compose security` (`docker-compose-check.yml`) | PR touching `docker/docker-compose*.yaml` or `docker/production/**` | Port binds and secrets of every compose file (`tests/docker/test-compose-security.test.js`) |
-| `Build & Push Docker Images` (`docker-release.yml`) | release published, manual | Downloads and verifies the published release, builds and pushes the image to DockerHub (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`) |
+| `Build & Push Docker Images` (`docker-release.yml`) | release published, manual | Waits up to 5 minutes for the real tag when the event still carries a placeholder `untagged-` tag. Downloads and verifies the published release, builds and pushes the image to DockerHub (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`) |
 
 ### Locale
 
@@ -58,7 +58,7 @@ The prefix says who made the branch and what it is for.
 |---|---|---|
 | `Release & Start Next` (`release-publish.yml`) | manual | Requires one passing full CI run on the supplied release SHA with its ZIP, creates a **draft** release from that ZIP, writes the release-notes context artifact, then calls `Release: start next version` |
 | `Release: start next version` (`release-prepare.yml`) | manual, or called by `Release & Start Next` | Bumps the version, pushes `build/<version>` and opens the "Start `<version>` release" PR |
-| `Release: bookkeeping` (`release-bookkeeping.yml`) | release published, manual | Stops on a placeholder tag, syncs the changelog file and `CHANGELOG.md` table, advances the CRM release milestone, then sends `crm-released` to the docs repo (`DOCS_RELEASE_TOKEN`), which owns its own milestones and merge |
+| `Release: bookkeeping` (`release-bookkeeping.yml`) | release published, manual | Waits up to 5 minutes for the real tag when the event still carries a placeholder `untagged-` tag, syncs the changelog file and `CHANGELOG.md` table, advances the CRM release milestone, then sends `crm-released` to the docs repo (`DOCS_RELEASE_TOKEN`), which owns its own milestones and merge |
 
 Publishing the draft is a person's click. That `release: published` event then starts `Build & Push Docker Images`, `Release: bookkeeping` and the full CI upgrade tests.
 
