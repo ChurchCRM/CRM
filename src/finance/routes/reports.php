@@ -81,14 +81,20 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $canadianEnabled = GivingStatementService::isCanadianChurch();
         $canadian = ($query['template'] ?? '') === 'canadian' && $canadianEnabled;
         $canadianReview = [];
-        if ($canadian && (($query['review'] ?? '') === '1' || $canadianError !== '')) {
-            // Check Again and a failed download re-check every reviewed family, not only the included ones.
-            $reviewQuery = $query;
-            if (!empty($query['reviewed'])) {
-                $reviewQuery['family'] = $query['reviewed'];
-            }
+        $canadianPage = null;
+        $canadianFresh = false;
+        if (is_scalar($query['toPage'] ?? null)) {
+            $query['page'] = (string) $query['toPage'];
+        }
+        $reviewing = ($query['review'] ?? '') === '1' || isset($query['toPage']);
+        if ($canadian && ($reviewing || $canadianError !== '')) {
+            // Check Again and a failed download re-check every family on the page, not only the included ones.
+            $canadianPage = GivingStatementService::canadianPage($query);
+            $reviewed = array_map('intval', array_filter(explode(',', is_scalar($query['reviewed'] ?? null) ? (string) $query['reviewed'] : '')));
+            // A first review, or a new page, starts from the suggestions; Check Again keeps the answers.
+            $canadianFresh = $reviewing && $reviewed !== $canadianPage['familyIds'];
             try {
-                $canadianReview = GivingStatementService::canadianReview(GivingStatementService::canadianOptions($reviewQuery));
+                $canadianReview = GivingStatementService::canadianReview(GivingStatementService::canadianOptions(['family' => $canadianPage['familyIds']] + $query));
             } catch (InvalidArgumentException $error) {
                 $canadianError = $canadianError !== '' ? $canadianError : $error->getMessage();
             }
@@ -99,7 +105,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
         $criteria = GivingStatementService::criteriaFromQuery($query);
         $summary = ($query['preview'] ?? '') === '1'
-            ? GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
+            ? GivingStatementService::summary(
+                GivingStatementService::paymentsByStatement($criteria),
+                GivingStatementService::anonymousPayments($criteria)
+            )
             : null;
         $undepositedWarning = $summary !== null ? GivingStatementService::undepositedWarning($criteria) : '';
 
@@ -120,6 +129,8 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             'canadianEnabled' => $canadianEnabled,
             'canadian' => $canadian,
             'canadianReview' => $canadianReview,
+            'canadianPage' => $canadianPage,
+            'canadianFresh' => $canadianFresh,
             'canadianError' => $canadianError,
             'canadianIssueProblems' => $canadianReview !== [] ? CanadianDonationReceiptService::issuanceProblems((int) ($query['calendarYear'] ?? 0)) : [],
             'idempotencyKey' => bin2hex(random_bytes(16)),
@@ -139,7 +150,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
     // Giving Statements: choose filters, preview the result, then download.
     $group->map(['GET', 'POST'], '/giving-statements', function (Request $request, Response $response) use ($renderStatements): Response {
         $query = $request->getMethod() === 'POST' ? (array) $request->getParsedBody() : $request->getQueryParams();
-        if (($query['review'] ?? '') === '1' && !CSRFUtils::verifyRequest($query)) {
+        if ((($query['review'] ?? '') === '1' || isset($query['toPage'])) && !CSRFUtils::verifyRequest($query)) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid or missing CSRF token'), [], 403);
         }
 
@@ -152,8 +163,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
 
         $criteria = GivingStatementService::criteriaFromQuery($input);
 
-        return SlimUtils::renderJSON($response, GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
-            + ['undepositedWarning' => GivingStatementService::undepositedWarning($criteria)]);
+        return SlimUtils::renderJSON($response, GivingStatementService::summary(
+            GivingStatementService::paymentsByStatement($criteria),
+            GivingStatementService::anonymousPayments($criteria)
+        ) + ['undepositedWarning' => GivingStatementService::undepositedWarning($criteria)]);
     });
 
     $group->get('/giving-statements/sample', function (Request $request, Response $response): Response {
@@ -191,16 +204,17 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
         }
 
+        [$dateStart, $dateEnd] = GivingStatementService::period($criteria);
         if ($csv) {
             [$headers, $rows] = GivingStatementService::csv($groups, $anonymous);
-            CsvExporter::create($headers, $rows, 'GivingStatement', 'UTF-8', true);
+            $basename = GivingStatementService::isYearToDate($dateStart, $dateEnd, $criteria['asOf']) ? 'GivingStatement-YearToDate' : 'GivingStatement';
+            CsvExporter::create($headers, $rows, $basename, 'UTF-8', true);
 
             return $response;
         }
 
-        [$dateStart, $dateEnd] = GivingStatementService::period($criteria);
         $families = GivingStatementService::families($groups, SystemConfig::getBooleanValue('bUseDonationEnvelopes'));
-        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance']));
+        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance'], $criteria['asOf']));
 
         $label = GivingStatementService::fileLabel((int) substr($dateEnd, 0, 4), count($families) === 1 ? $families[0]['salutation'] : '');
         return PdfResponse::create($response, $pdf, $label);
@@ -227,6 +241,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             ]),
             'results' => $results,
             'year' => (int) ($input['calendarYear'] ?? 0),
+            'page' => GivingStatementService::canadianPage($input),
         ]);
     })->add(new CSRFMiddleware());
 
@@ -261,10 +276,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
 
         $families = GivingStatementService::families($groups);
-        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $criteria['dateStart'], $criteria['dateEnd']));
+        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $criteria['dateStart'], $criteria['dateEnd'], false, $criteria['asOf']));
 
         $filename = PdfFilename::create(GivingStatementService::fileLabel($year, (string) $family->getName()));
-        $mail = new GivingStatementEmail($emails, $family, $year, $pdf, $filename);
+        $mail = new GivingStatementEmail($emails, $family, $year, $pdf, $filename, $criteria['asOf']);
 
         if ($mail->send()) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailSent=' . $year);

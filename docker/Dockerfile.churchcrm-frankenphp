@@ -54,7 +54,8 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && \
     sed -i 's/^upload_max_filesize.*$/upload_max_filesize = 64M/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^post_max_size.*$/post_max_size = 2G/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^memory_limit.*$/memory_limit = 256M/g' $PHP_INI_DIR/php.ini && \
-    sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini
+    sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini && \
+    sed -i 's/^expose_php.*$/expose_php = Off/g' $PHP_INI_DIR/php.ini
 
 # Create non-root user
 RUN groupadd -r www && useradd -r -g www www
@@ -65,6 +66,10 @@ COPY ./frankenphp/Caddyfile /etc/caddy/Caddyfile
 
 # Production stage - minimal runtime
 FROM base AS prod
+
+# Install provenance only: read once at install time and stamped into config
+# as sInstallSource (see TelemetryService). Not application configuration.
+ENV CHURCHCRM_INSTALL_SOURCE=docker
 
 # Use non-root user
 USER www

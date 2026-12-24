@@ -49,9 +49,9 @@ class Menu
             'Calendar'     => self::getCalendarMenu($canViewEvents),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
-            'SundaySchool' => self::getSundaySchoolMenu($isAdmin, $isManageGroups),
+            'SundaySchool' => self::getSundaySchoolMenu($isManageGroups),
             'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin),
-            'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents()),
+            'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents(), $isAdmin),
             'Places'       => new MenuItem(gettext('Places'), 'locations/', $currentUser->isManagePlacesEnabled(), 'fa-location-dot'),
             // No "Volunteer" heading: the member surface lives only in the
             // Member Portal now (#9867, Member Portal design P16). "Ministries"
@@ -116,6 +116,7 @@ class Menu
         $peopleMenu->addSubMenu(new MenuItem(gettext('Add New Family'), 'people/family/wizard', $isAddRecordsEnabled, 'fa-people-roof'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Listing'), 'people/family', true, 'fa-people-roof'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Map'), 'people/map', true, 'fa-map'));
+        $peopleMenu->addSubMenu(new MenuItem(gettext('Important Dates'), 'people/important-dates', true, 'fa-calendar-day'));
         $selfRegisterItem = new MenuItem(gettext('Self Registrations'), 'people/self-register', true, 'fa-user-clock');
         // Count loads from the API after page load in Footer.js so the menu adds no query.
         $selfRegisterItem->addCounter(new MenuCounter('selfRegisterPending', 'bg-warning text-dark d-none', 0, gettext('Pending review')));
@@ -207,9 +208,9 @@ class Menu
         return $groupMenu;
     }
 
-    private static function getSundaySchoolMenu(bool $isAdmin, bool $isManageGroups): MenuItem
+    private static function getSundaySchoolMenu(bool $isManageGroups): MenuItem
     {
-        $isEnabled = SystemConfig::getBooleanValue('bEnabledSundaySchool') && ($isAdmin || $isManageGroups);
+        $isEnabled = SystemConfig::getBooleanValue('bEnabledSundaySchool') && $isManageGroups;
         $sundaySchoolMenu = new MenuItem(gettext('Sunday School'), '', $isEnabled, 'fa-school');
         if (!$isEnabled) {
             // Sunday School pages live under /groups/sundayschool, behind ManageGroupRoleAuthMiddleware.
@@ -310,7 +311,7 @@ class Menu
      *                                gated by AddEventsOrMinistryRoleAuthMiddleware, which asks
      *                                exactly this question.
      */
-    private static function getEventsMenu(bool $isAddEventEnabled, bool $canViewEvents, bool $canWriteEvents): MenuItem
+    private static function getEventsMenu(bool $isAddEventEnabled, bool $canViewEvents, bool $canWriteEvents, bool $isAdmin): MenuItem
     {
         $eventsMenu = new MenuItem(gettext('Events'), '', $canViewEvents, 'fa-ticket');
         $eventsMenu->addSubMenu(new MenuItem(gettext('Events Dashboard'), 'event/dashboard', true, 'fa-gauge'));
@@ -320,6 +321,7 @@ class Menu
         if ($isAddEventEnabled) {
             $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
             $adminMenu->addSubMenu(new MenuItem(gettext('Event Types'), 'event/types', true, 'fa-tags'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Import Attendance CSV'), 'admin/import/attendance', $isAdmin, 'fa-file-csv'));
             $eventsMenu->addSubMenu($adminMenu);
         }
 
@@ -441,7 +443,6 @@ class Menu
 
     private static function getDepositsMenu(bool $isAdmin, bool $isFinanceEnabled): MenuItem
     {
-        // $isFinanceEnabled already includes admin bypass and checks bEnabledFinance
         $depositsMenu = new MenuItem(gettext('Finance'), '', $isFinanceEnabled, 'fa-cash-register');
 
         // Footer.js loads the open-deposit count after page load.

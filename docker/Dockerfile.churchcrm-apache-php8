@@ -65,7 +65,8 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" 2>/dev/null || t
     sed -i 's/^post_max_size.*$/post_max_size = 2G/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^memory_limit.*$/memory_limit = 256M/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini && \
-    sed -i 's/^display_errors.*$/display_errors = Off/g' $PHP_INI_DIR/php.ini
+    sed -i 's/^display_errors.*$/display_errors = Off/g' $PHP_INI_DIR/php.ini && \
+    sed -i 's/^expose_php.*$/expose_php = Off/g' $PHP_INI_DIR/php.ini
 
 # Copy Apache configuration
 COPY apache/default.conf /etc/apache2/apache2.conf
@@ -74,8 +75,13 @@ COPY apache/default.conf /etc/apache2/apache2.conf
 # Production stage: minimal runtime, no compilers, dev headers, or git
 FROM ${PHP_IMAGE} AS prod
 WORKDIR /var/www/html
+ARG CHURCHCRM_VERSION=unknown
 LABEL maintainer="ChurchCRM" \
+      org.opencontainers.image.title="ChurchCRM" \
       org.opencontainers.image.source="https://github.com/ChurchCRM/CRM" \
+      org.opencontainers.image.documentation="https://docs.churchcrm.io/installation/docker" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.version="${CHURCHCRM_VERSION}" \
       org.opencontainers.image.description="ChurchCRM with Apache (includes release code)"
 
 EXPOSE 8080
@@ -83,11 +89,17 @@ EXPOSE 8080
 # Install provenance only: read once at install time and stamped into config
 # as sInstallSource (see TelemetryService). Not application configuration.
 ENV CHURCHCRM_INSTALL_SOURCE=docker
+# The in-app updater is off in a container: the image is the update.
+ENV CHURCHCRM_CONTAINER=1
 
-# Install only runtime libraries (no dev headers, no build toolchain)
+# Install only runtime libraries (no dev headers, no build toolchain).
+# Upgrade the base image's own packages first: the published image must
+# carry the current Debian security releases of packages like apache2,
+# openssl and shadow, not the versions the base image was built with.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     apt-get update && \
+    apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
         libcurl4t64 \
         libfreetype6 \
@@ -131,43 +143,19 @@ RUN rm -rf apache && \
     mkdir -p /var/lib/churchcrm && chown www-data:www-data /var/lib/churchcrm
 
 USER www-data
+# `GET /` answers a redirect to sign-in or setup; curl without -L counts that as up.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
+    CMD curl -fsS -o /dev/null http://127.0.0.1:8080/ || exit 1
 ENTRYPOINT ["churchcrm-entrypoint"]
 CMD ["apache2-foreground"]
 
 
-# Test stage: includes dev tools for CI testing
-FROM base AS test
-
-# Install development dependencies
-RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
-    --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    apt-get update && \
-    apt-get install -y \
-        make \
-        python3
-
-# Install Xdebug for testing
-RUN for i in 1 2 3; do pecl install xdebug && break; [ "$i" = 3 ] && exit 1; sleep 10; done && docker-php-ext-enable xdebug
-
-# Install Composer with checksum verification
-RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && \
-    php -r "if (hash_file('sha384', 'composer-setup.php') === trim(file_get_contents('https://composer.github.io/installer.sig'))) { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); exit(1); }" && \
-    php composer-setup.php --install-dir=/usr/local/bin --filename=composer && \
-    rm composer-setup.php
-
-# Install NVM and Node.js 24 (aligned with CI and package.json engines).
-# NVM lives in /usr/local/nvm so any uid can run node. /root/.nvm stays as the
-# path scripts source, and node/npm/npx are on PATH for non-interactive exec.
-RUN curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh -o /opt/node-install.sh && \
-    chmod a+x /opt/node-install.sh && \
-    mkdir -p /usr/local/nvm && NVM_DIR=/usr/local/nvm /opt/node-install.sh && \
-    rm /opt/node-install.sh && \
-    ln -s /usr/local/nvm /root/.nvm && \
-    /bin/bash -c "source /usr/local/nvm/nvm.sh && nvm install 24 && npm install -g node-gyp && \
-      for bin in node npm npx; do ln -s \"\$(dirname \"\$(nvm which 24)\")/\$bin\" /usr/local/bin/\$bin; done"
-
-# CI needs no debugger: Xdebug's default develop mode roughly doubles PHP CPU time.
-ENV XDEBUG_MODE=off
+# CI stage: slim webserver for CI shards. CI builds the app outside the
+# container and bind-mounts it in, and no CI step runs Node, Composer,
+# python3 or make inside the webserver, so this stage is the base runtime
+# and nothing else. Every shard downloads and loads this image, so keeping
+# the test stage's tooling out of it is the size win.
+FROM base AS ci
 
 # Non-production image: its installs never send telemetry to the production PostHog project.
 ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
@@ -175,11 +163,23 @@ ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
 WORKDIR /var/www/html
 
 
-# Dev stage: includes build tools (for developers, not production)
-FROM base AS dev
+# Test stage: builds on the ci stage and adds step-debugging support, off
+# by default. The local flow builds on the host and bind-mounts the app
+# in, so nothing else is added here.
+FROM ci AS test
 
-# Non-production image: its installs never send telemetry to the production PostHog project.
-ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
+# Install Xdebug for testing
+RUN for i in 1 2 3; do pecl install xdebug && break; [ "$i" = 3 ] && exit 1; sleep 10; done && docker-php-ext-enable xdebug
+
+# CI needs no debugger: Xdebug's default develop mode roughly doubles PHP CPU time.
+ENV XDEBUG_MODE=off
+
+WORKDIR /var/www/html
+
+
+# Dev stage: builds on the test stage and adds the in-container build
+# tools for local development.
+FROM test AS dev
 
 # Install development dependencies
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -195,9 +195,6 @@ COPY --from=docker:29.1-cli@sha256:931f63d7100eb6734405d92d8bd9f4aa708c587510e5c
     /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker:29.1-cli@sha256:931f63d7100eb6734405d92d8bd9f4aa708c587510e5cc673bb9ac196a3d733f \
     /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
-
-# Install Xdebug for debugging
-RUN for i in 1 2 3; do pecl install xdebug && break; [ "$i" = 3 ] && exit 1; sleep 10; done && docker-php-ext-enable xdebug
 
 # Install Composer with checksum verification
 RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && \

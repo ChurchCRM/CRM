@@ -505,7 +505,7 @@ final class MemberSignInListService
         return [
             'personId' => (int) $person->getId(),
             'name' => $person->getFullName(),
-            'familyId' => $person->getFamId() === null || (int) $person->getFamId() === 0 ? null : (int) $person->getFamId(),
+            'familyId' => $person->getFamId(),
             'familyName' => (string) $person->getVirtualColumn('FamilyName'),
             'email' => (string) $person->getEmail(),
             'lastSignIn' => self::moment($person->getVirtualColumn('SignInLast')),
@@ -567,7 +567,7 @@ final class MemberSignInListService
         $rows = [];
         foreach ($notes as $note) {
             $confirmation = $confirmers[(int) $note->getId()] ?? null;
-            $result = $confirmation['result'] ?? (in_array((string) $note->getText(), ['No Changes', gettext('No Changes')], true)
+            $result = $confirmation['result'] ?? (in_array((string) $note->getText(), [Note::NO_CHANGES, gettext('No Changes')], true)
                 ? PortalSelfService::CONFIRM_NO_CHANGE
                 : PortalSelfService::CONFIRM_CHANGE_NEEDED);
             $method = $confirmation === null ? null : SignInMethod::tryFrom((string) $confirmation['method']);

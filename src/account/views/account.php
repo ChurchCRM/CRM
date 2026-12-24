@@ -57,6 +57,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <a href="#tab-appearance" class="list-group-item list-group-item-action d-flex align-items-center" data-bs-toggle="list">
             <i class="fa-solid fa-palette me-2"></i><?= gettext("Appearance") ?>
           </a>
+          <a href="#tab-calendar" class="list-group-item list-group-item-action d-flex align-items-center" data-bs-toggle="list">
+            <i class="fa-solid fa-calendar me-2"></i><?= gettext("Calendar") ?>
+          </a>
           <a href="#tab-localization" class="list-group-item list-group-item-action d-flex align-items-center" data-bs-toggle="list">
             <i class="fa-solid fa-language me-2"></i><?= gettext("Localization") ?>
           </a>
@@ -365,6 +368,35 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
           </div>
 
+          <!-- =============== CALENDAR =============== -->
+          <div class="tab-pane" id="tab-calendar">
+            <h3 class="card-title"><?= gettext("Calendar") ?></h3>
+            <p class="text-body-secondary"><?= gettext("Personal calendar preferences override the system defaults") ?></p>
+            <?php
+            $calendarSettings = [
+                'ui.calendar.view' => ['label' => gettext('Default View'), 'system' => gettext('System default'), 'choices' => ['dayGridMonth' => gettext('Month'), 'timeGridWeek' => gettext('Week'), 'timeGridDay' => gettext('Day'), 'listMonth' => gettext('Agenda')]],
+                'ui.calendar.theme' => ['label' => gettext('Calendar Style'), 'system' => gettext('System default'), 'choices' => ['forma' => gettext('Forma'), 'classic' => gettext('Classic'), 'breezy' => gettext('Breezy'), 'monarch' => gettext('Monarch'), 'pulse' => gettext('Pulse')]],
+                'ui.calendar.printView' => ['label' => gettext('Print View'), 'system' => gettext('System default'), 'choices' => ['current' => gettext('Current View'), 'dayGridMonth' => gettext('Month'), 'timeGridWeek' => gettext('Week'), 'listMonth' => gettext('Agenda')]],
+                'ui.calendar.printStyle' => ['label' => gettext('Print Layout'), 'system' => gettext('System default'), 'choices' => ['standard' => gettext('Standard'), 'compact' => gettext('Compact')]],
+            ];
+            foreach ($calendarSettings as $settingName => $setting):
+                $currentValue = $user->getSettingValue($settingName);
+                $id = 'setting-' . str_replace('.', '-', $settingName);
+            ?>
+            <div class="row mb-3">
+              <label class="col-sm-3 col-form-label" for="<?= $id ?>"><?= InputUtils::escapeHTML($setting['label']) ?></label>
+              <div class="col-sm-9">
+                <select id="<?= $id ?>" class="form-select" data-user-setting="<?= $settingName ?>">
+                  <option value=""<?= $currentValue === '' ? ' selected' : '' ?>><?= InputUtils::escapeHTML($setting['system']) ?></option>
+                  <?php foreach ($setting['choices'] as $value => $label): ?>
+                  <option value="<?= $value ?>"<?= $currentValue === $value ? ' selected' : '' ?>><?= InputUtils::escapeHTML($label) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+            </div>
+            <?php endforeach; ?>
+          </div>
+
           <!-- =============== LOCALIZATION =============== -->
           <div class="tab-pane" id="tab-localization">
             <h3 class="card-title"><?= gettext("Localization") ?></h3>
@@ -439,12 +471,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <label class="col-sm-3 col-form-label"><?= gettext("API Key") ?></label>
               <div class="col-sm-9">
                 <div class="input-group">
-                  <input id="apiKey" type="text" class="form-control font-monospace" value="<?= InputUtils::escapeAttribute($user->getApiKey()) ?>" readonly>
+                  <input id="apiKey" type="text" class="form-control font-monospace" value="<?= InputUtils::escapeAttribute($user->getApiKeyPrefix() ? $user->getApiKeyPrefix() . '…' : gettext('No API key')) ?>" readonly>
                   <button id="regenApiKey" class="btn btn-warning" type="button" title="<?= gettext("Regenerate") ?>">
                     <i class="fa-solid fa-arrows-rotate me-1"></i><?= gettext("Regenerate") ?>
                   </button>
                 </div>
-                <small class="form-text"><?= gettext("Use this key to authenticate API requests. Regenerating will invalidate the current key.") ?></small>
+                <small class="form-text"><?= gettext("Use this key to authenticate API requests. Regenerating will invalidate the current key.") ?> <?= gettext("The full key is shown only once, when it is generated.") ?></small>
               </div>
             </div>
 
@@ -452,7 +484,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
             <h4 class="mb-3"><?= gettext("Usage") ?></h4>
             <p class="text-body-secondary"><?= gettext("Include your API key in requests using the x-api-key header") ?>:</p>
-            <pre class="p-3 rounded"><code>curl -H "x-api-key: <?= InputUtils::escapeHTML(substr($user->getApiKey(), 0, 8)) ?>..." \
+            <pre class="p-3 rounded"><code>curl -H "x-api-key: <?= InputUtils::escapeHTML($user->getApiKeyPrefix() ?? '') ?>..." \
      <?= SystemURLs::getURL() ?>/api/person/1</code></pre>
           </div>
 

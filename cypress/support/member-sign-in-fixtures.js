@@ -27,6 +27,10 @@ export const addPasskey = (personId, { label = null } = {}) => {
     ).its("insertId");
 };
 
+/** Removes the person's calendar feed; the subscribe API refuses an empty selection, so no route can. */
+export const removeCalendarFeed = (personId) =>
+    db("UPDATE person_signin_psi SET psi_CalendarToken = NULL, psi_CalendarSelection = NULL WHERE psi_per_ID = ?", [personId]);
+
 /** Sets the signature counter stored for the person's passkeys, as their last sign-in left it. */
 export const setPasskeySignCount = (personId, signCount) =>
     db("UPDATE person_passkey_ppk SET ppk_SignCount = ? WHERE ppk_per_ID = ?", [signCount, personId]);
@@ -129,6 +133,18 @@ export const recordPastSignIn = (personId, daysAgo, method) =>
         [personId, daysAgo, method],
     );
 
+/** A member who signed in before the welcome tour existed (`walk` null) or whose tour ended (`finished`, `skipped`): only time makes that row. */
+export const recordEarlierSignIn = (personId, walk = null) =>
+    db(
+        `INSERT INTO person_signin_psi (psi_per_ID, psi_FirstSignIn, psi_LastSignIn, psi_LastMethod, psi_FirstWalk)
+         VALUES (?, NOW() - INTERVAL 30 DAY, NOW() - INTERVAL 30 DAY, 'email_code', ?)`,
+        [personId, walk],
+    );
+
+/** Reads the person's welcome tour state, which no route returns; yields the value (null when none). */
+export const welcomeTourState = (personId) =>
+    db("SELECT psi_FirstWalk AS walk FROM person_signin_psi WHERE psi_per_ID = ?", [personId]).then((rows) => (rows.length === 0 ? null : rows[0].walk));
+
 /**
  * Adds audit rows from long ago: `{ daysAgo, personId, event, method, reason, email, ip, detail }`.
  * Only time makes them; the application writes every row as it happens.
@@ -154,6 +170,6 @@ export const ageFamilyConfirmations = (familyId, text, days) =>
 /** A confirmation an emailed link recorded before those links were retired (#11145): the verify note, written by no route today. */
 export const recordLinkConfirmation = (familyId, text) =>
     db(
-        "INSERT INTO note_nte (nte_per_ID, nte_fam_ID, nte_Private, nte_Text, nte_DateEntered, nte_EnteredBy, nte_Type) VALUES (0, ?, 0, ?, NOW(), -2, 'verify')",
+        "INSERT INTO note_nte (nte_per_ID, nte_fam_ID, nte_Private, nte_Text, nte_DateEntered, nte_EnteredBy, nte_Type) VALUES (NULL, ?, 0, ?, NOW(), -2, 'verify')",
         [familyId, text],
     );

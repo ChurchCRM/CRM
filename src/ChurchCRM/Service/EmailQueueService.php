@@ -393,10 +393,6 @@ class EmailQueueService
         if ($resolved['recipients'] === []) {
             return $resolved['skipped'][0]['reason'] ?? EmailComposerService::SKIP_NOT_FOUND;
         }
-        // The composer does not skip a deactivated person yet (#12773); the queue must not mail one.
-        if ($personId !== null && PersonQuery::create()->findPk($personId)?->isActive() === false) {
-            return EmailComposerService::SKIP_INACTIVE;
-        }
 
         $row->setAddress(mb_substr($resolved['recipients'][0]['email'], 0, 255));
 

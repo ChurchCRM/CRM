@@ -24,6 +24,7 @@ function curl_exec($handle) { return 'Ok'; }
 function curl_getinfo($handle, $option) { return 200; }
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 ini_set('memory_limit', '${level === "default" ? "128M" : "-1"}');
 \ChurchCRM\dto\SystemURLs::init('', [], realpath('src'));
 \ChurchCRM\dto\SystemConfig::init();
@@ -75,7 +76,7 @@ rmdir($dedupeDirectory);
 echo json_encode($GLOBALS['captures']);`;
     const command = `php -r 'eval(base64_decode("${btoa(script)}"));'`;
     // CI's host PHP differs from the application runtime in the selected Compose service.
-    return cy.exec(`if [ "$GITHUB_ACTIONS" = "true" ]; then
+    return cy.shell(`if [ "$GITHUB_ACTIONS" = "true" ]; then
         docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml exec -T -w /home/ChurchCRM "webserver-$DEPLOYMENT" ${command}
     else
         ${command}
@@ -93,6 +94,7 @@ function curl_exec($handle) { return 'Ok'; }
 function curl_getinfo($handle, $option) { return 200; }
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 \ChurchCRM\dto\SystemURLs::init('', [], realpath('src'));
 \ChurchCRM\dto\SystemConfig::init();
 $fixtures = sys_get_temp_dir() . '/cypress-registry-' . bin2hex(random_bytes(8));
@@ -120,7 +122,7 @@ TelemetryService::syncLifecycle(static fn ($event, $properties) => $capture->inv
 \ChurchCRM\Utils\InstallCache::forget('plugin-registry');
 echo json_encode($GLOBALS['captures']);`;
     const command = `php -r 'eval(base64_decode(\"${btoa(script)}\"));'`;
-    return cy.exec(`if [ "$GITHUB_ACTIONS" = "true" ]; then
+    return cy.shell(`if [ "$GITHUB_ACTIONS" = "true" ]; then
         docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml exec -T -w /home/ChurchCRM "webserver-$DEPLOYMENT" ${command}
     else
         ${command}

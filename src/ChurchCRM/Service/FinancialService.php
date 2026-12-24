@@ -23,10 +23,13 @@ use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\TransactionConflict;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\DonationFundService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 
@@ -65,6 +68,7 @@ class FinancialService
             $newRow['Nondeductible_formatted'] = CurrencyFormatter::format($row->getNondeductible());
             $newRow['Schedule'] = $row->getSchedule();
             $newRow['Method'] = $row->getMethod();
+            $newRow['TransferReference'] = $row->getTransferReference();
             $newRow['Comment'] = InputUtils::sanitizeAndEscapeText($row->getComment() ?? '');
             $newRow['PledgeOrPayment'] = $row->getPledgeOrPayment();
             $newRow['Date'] = $row->getDate('Y-m-d');
@@ -117,9 +121,16 @@ class FinancialService
     }
         // ...existing code...
 
-    public function getPaymentViewURI(string $groupKey): string
+    /**
+     * URL of a pledge or payment group's page: /finance/payment/{groupKey} for a
+     * payment, /finance/pledge/{groupKey} for anything else, with /edit appended
+     * for the editor.
+     */
+    public static function viewUrl(string $groupKey, string $type, bool $edit = false): string
     {
-        return SystemURLs::getRootPath() . '/finance/pledge/' . urlencode($groupKey);
+        $section = $type === Pledge::TYPE_PAYMENT ? 'payment' : 'pledge';
+
+        return SystemURLs::getRootPath() . '/finance/' . $section . '/' . rawurlencode($groupKey) . ($edit ? '/edit' : '');
     }
 
     /**
@@ -184,6 +195,7 @@ class FinancialService
                     'fyId'            => (int) $pledge->getFyId(),
                     'method'          => $pledge->getMethod() ?? '',
                     'checkNo'         => $pledge->getCheckNo(),
+                    'transferReference' => $pledge->getTransferReference(),
                     'depositId'       => $pledge->getDepId() ? (int) $pledge->getDepId() : null,
                     'pledgeOrPayment' => $pledge->getPledgeOrPayment() ?? '',
                     'schedule'        => $pledge->getSchedule(),
@@ -264,15 +276,12 @@ class FinancialService
         if (count($FundSplit) >= 1 && $FundSplit[0]->FundID !== 'None') { // split
             $nonZeroFundAmountEntered = 0;
             foreach ($FundSplit as $fund) {
-                //$fun_active = $fundActive[$fun_id];
+                // Zero marks an unused allocation; a negative amount is refused, not dropped.
+                if ((float) $fund->Amount < 0) {
+                    throw new \UnexpectedValueException(sprintf(gettext('Each amount must be between %s and %s.'), '0.01', number_format(PledgeWriter::MAX_AMOUNT, 2)));
+                }
                 if ($fund->Amount > 0) {
                     $nonZeroFundAmountEntered++;
-                }
-                if (SystemConfig::getBooleanValue('bEnableNonDeductible') && isset($fund->NonDeductible)) {
-                    //Validate the NonDeductible Amount
-                    if ($fund->NonDeductible > $fund->Amount) { //Validate the NonDeductible Amount
-                        throw new \Exception(gettext("NonDeductible amount can't be greater than total amount."));
-                    }
                 }
             } // end foreach
             if (!$nonZeroFundAmountEntered) {
@@ -283,7 +292,12 @@ class FinancialService
         }
     }
 
-    public function locateFamilyCheck(string $checkNumber, string $fam_ID, ?string $excludeGroupKey = null)
+    /**
+     * Counts with a share lock: a locking read sees a gift committed while the caller's transaction
+     * waited on an earlier lock, though its snapshot may predate it, and holds the family's check
+     * numbers until that transaction commits.
+     */
+    public function locateFamilyCheck(string $checkNumber, string $fam_ID, ?string $excludeGroupKey = null, ?ConnectionInterface $con = null)
     {
         AuthService::requireUserGroupMembership('bFinance');
 
@@ -295,20 +309,24 @@ class FinancialService
             $query->filterByGroupKey($excludeGroupKey, Criteria::NOT_EQUAL);
         }
 
-        return $query->count();
+        return $query->lockForShare()->select(['Id'])->find($con)->count();
     }
 
     /**
      * @param ?string $excludeGroupKey when editing an existing pledge/payment, exclude its own
      *                                  rows from the duplicate-check-number lookup
+     * @param ?ConnectionInterface $con the caller's write transaction, when it checks under its locks
      */
-    public function validateChecks(object $payment, ?string $excludeGroupKey = null, bool $historical = false): void
+    public function validateChecks(object $payment, ?string $excludeGroupKey = null, bool $historical = false, ?ConnectionInterface $con = null): void
     {
         AuthService::requireUserGroupMembership('bFinance');
         if (empty($payment->type) || $payment->type !== 'Payment') {
             return;
         }
         $method = $payment->iMethod ?? '';
+        if ($method === 'TRANSFER') {
+            return;
+        }
         $checkNumber = trim((string) ($payment->iCheckNo ?? ''));
         // Blank and 0 mean "no check number": churches that do not record numbers enter 0 for every check.
         $hasCheckNumber = ltrim($checkNumber, '0') !== '';
@@ -322,8 +340,8 @@ class FinancialService
         if ($method === 'CASH') {
             throw new \UnexpectedValueException(gettext("Check number not valid for 'CASH' payment"));
         }
-        $familyId = $method === 'CHECK' && !$historical ? $this->checkFamilyId($payment, $excludeGroupKey) : null;
-        if ($familyId !== null && $this->locateFamilyCheck($checkNumber, (string) $familyId, $excludeGroupKey)) {
+        $familyId = $method === 'CHECK' && !$historical ? $this->checkFamilyId($payment, $excludeGroupKey, $con) : null;
+        if ($familyId !== null && $this->locateFamilyCheck($checkNumber, (string) $familyId, $excludeGroupKey, $con)) {
             throw new \Exception("Check number '" . $checkNumber . "' for selected family already exists.");
         }
     }
@@ -332,11 +350,11 @@ class FinancialService
      * The family a payment will be recorded for, as PledgeWriter::replace()
      * decides it: an edit that names or keeps the person a group is credited to,
      * or sends no family, keeps the group's family; otherwise the family sent,
-     * else the giving person's.
+     * else the giving person's. Locking reads, so the answer is current inside a transaction.
      */
-    private function checkFamilyId(object $payment, ?string $groupKey): ?int
+    private function checkFamilyId(object $payment, ?string $groupKey, ?ConnectionInterface $con): ?int
     {
-        $row = $groupKey === null ? null : PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->select(['FamId', 'PerId'])->findOne();
+        $row = $groupKey === null ? null : PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForShare()->select(['FamId', 'PerId'])->findOne($con);
         if (!empty($payment->PersonID) && $row !== null && (int) $row['PerId'] === (int) $payment->PersonID
             && (empty($payment->FamilyID) || (int) $payment->FamilyID === (int) $row['FamId'])) {
             return (int) $row['FamId'] > 0 ? (int) $row['FamId'] : null;
@@ -345,9 +363,9 @@ class FinancialService
             return (int) $payment->FamilyID;
         }
         if (!empty($payment->PersonID)) {
-            $person = PersonQuery::create()->findPk((int) $payment->PersonID);
+            $familyId = PersonQuery::create()->filterById((int) $payment->PersonID)->lockForShare()->select(['FamId'])->findOne($con);
 
-            return $person === null ? null : PledgeWriter::familyOf($person);
+            return (int) $familyId > 0 ? (int) $familyId : null;
         }
         if ($row === null) {
             return null;
@@ -385,7 +403,7 @@ class FinancialService
 
     public function submitPledgeOrPayment(object $payment): string
     {
-        return $this->getPledgeorPayment($this->recordPledgeOrPayment($payment));
+        return $this->savedGroup($this->recordPledgeOrPayment($payment));
     }
 
     public function recordPledgeOrPayment(object $payment, bool $historical = false, ?int $batchId = null): string
@@ -424,11 +442,15 @@ class FinancialService
         $this->validateDate($payment);
 
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
-        $writer = PledgeWriter::forCurrentUser();
-        $con->transaction(function () use ($payment, $groupKey, $con, $writer): void {
+        $writer = TransactionConflict::retry($con, function () use ($payment, $groupKey, $con): PledgeWriter {
+            $payment = clone $payment;
+            $writer = PledgeWriter::forCurrentUser();
+            // The family, donor and acting person before the group's rows (FinanceAuditService::lockActor()
+            // has the order), so an edit that waits on a person merge or deletion holds nothing it needs.
+            $writer->lockParties(PledgeGroupInput::fromPayload($payment), $con);
             $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
             // Checked under the group lock, so a family-change move cannot land between the check and the save.
-            $this->validateChecks($payment, $groupKey);
+            $this->validateChecks($payment, $groupKey, con: $con);
             foreach ($rows as $row) {
                 if (!isset($payment->amountBasis) && $row->getInstallmentAmount() !== null) {
                     throw new \DomainException(gettext('Specify the amount basis when editing a recurring pledge.'));
@@ -454,10 +476,33 @@ class FinancialService
                     throw $e;
                 }
             }
+
+            return $writer;
         });
         $writer->releaseHooks();
 
-        return $this->getPledgeorPayment($groupKey);
+        return $this->savedGroup($groupKey);
+    }
+
+    /**
+     * The group a save just committed. A failure to read it back answers with the
+     * group key alone: the save stands, and reporting it as failed invites a retry
+     * that records the gift twice.
+     */
+    private function savedGroup(string $groupKey): string
+    {
+        try {
+            return $this->getPledgeorPayment($groupKey);
+        } catch (\Throwable $e) {
+            try {
+                // The group key, also in the edit URL, carries the family, fund, date and check number.
+                LoggerUtils::getAppLogger()->error('Saved pledge group could not be read back', ['exception' => $e, LoggerUtils::OMIT_URL => true]);
+            } catch (\Throwable) {
+                // The gift is committed: a failed log write must not report it as failed, or the caller saves it again.
+            }
+
+            return json_encode(['GroupKey' => $groupKey]);
+        }
     }
 
     public function getPledgeorPayment(string $GroupKey): string
@@ -473,6 +518,7 @@ class FinancialService
             $payment->Date = $row->getDate('Y-m-d');
             $payment->FYID = $row->getFyId();
             $payment->iMethod = $row->getMethod();
+            $payment->transferReference = $row->getTransferReference();
             $fund = [];
             $fund['Id'] = $row->getId();
             $fund['FundID'] = $row->getFundId();
@@ -896,13 +942,14 @@ class FinancialService
         $payments = PledgeQuery::create()
             ->filterByFamId($familyId)
             ->filterByPledgeOrPayment('Payment')
-            ->filterByDate(null, Criteria::ISNOTNULL)
+            ->filterByDate(DateTimeUtils::getTodayDate(), Criteria::LESS_EQUAL)
             ->find();
 
         $years = [];
+        $currentYear = GivingStatementService::currentYear();
         foreach ($payments as $payment) {
             $endYear = GivingStatementService::yearForDate($payment->getDate('Y-m-d'));
-            if ($endYear > 1990) {
+            if ($endYear > 1990 && $endYear <= $currentYear) {
                 $years[$endYear] = true;
             }
         }

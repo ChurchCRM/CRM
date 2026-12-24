@@ -55,16 +55,37 @@ const signInWithCode = ({ remember }) => {
 const addPasskeyOnDevicesPage = () => {
     cy.visit("/portal/devices");
     cy.get("#portal-passkey-warning").should("contain.text", "never on a shared or public one");
+    // The button is in the HTML before its listener; a click before that is lost.
+    cy.get("[data-passkey-add]").should("have.attr", "data-passkey-bound", "1");
+    cy.intercept("POST", /\/portal\/devices\/passkeys$/).as("addPasskey");
+    cy.intercept("GET", /\/portal\/devices\/?$/).as("devicesAfterAdd");
     cy.get("#portal-passkey-add").click();
-    cy.get(".portal-flash").should("contain.text", "Your passkey was added.");
+    cy.wait("@addPasskey").its("response.statusCode").should("eq", 200);
+    // The toast timer starts at DOMContentLoaded and Cypress resumes at load, so the node can already be gone.
+    cy.wait("@devicesAfterAdd").its("response.body").should("include", "Your passkey was added.");
     cy.get("#portal-passkeys-table [data-passkey-row]").should("have.length", 1);
 };
 
-const signInWithPasskey = () => {
+const openPasskeyLogin = () => {
     cy.clearCookies();
-    cy.visit("/portal/login");
+    cy.visit("/portal/login", {
+        onBeforeLoad(win) {
+            // The virtual authenticator can answer autofill before Cypress clicks the sign-in button.
+            cy.stub(win.PublicKeyCredential, "isConditionalMediationAvailable").resolves(false);
+        },
+    });
+    cy.location("pathname").should("match", /\/portal\/login$/);
     cy.get("#portalPasskeySignIn").should("be.visible");
+};
+
+const clickPasskeySignIn = () => {
+    cy.get("#portalPasskeySignInButton").should("be.visible").and("be.enabled");
     cy.get("#portalPasskeySignInButton").click();
+};
+
+const signInWithPasskey = () => {
+    openPasskeyLogin();
+    clickPasskeySignIn();
 };
 
 const expectPasskeyRefused = () => {
@@ -452,12 +473,14 @@ describe("Member Portal passkeys", () => {
     it("fails for a person who may no longer sign in, keeps the passkey, and works again once they may", () => {
         signInWithCode({ remember: false });
         addPasskeyOnDevicesPage();
+        openPasskeyLogin();
+        setConfig("sMemberSignInClassifications", "2");
         lastAuditId().then((startId) => {
-            setConfig("sMemberSignInClassifications", "2");
-            signInWithPasskey();
+            clickPasskeySignIn();
             expectPasskeyRefused();
             auditSince(startId).then((rows) => {
-                expect(events(rows)).to.deep.equal(["refused:passkey:classification"]);
+                expect(events(rows), JSON.stringify(events(rows))).to.deep.equal(["refused:passkey:classification"]);
+                expect(rows[0].psa_per_ID).to.eq(member.personId);
             });
             passkeysOf(member.personId).should("have.length", 1);
 

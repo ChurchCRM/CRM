@@ -12,14 +12,25 @@ function stages(file) {
 }
 
 for (const file of fs.readdirSync(docker).filter((f) => f.startsWith('Dockerfile.churchcrm-'))) {
-    test(`${file}: dev and test stages disable production telemetry, prod does not`, () => {
+    test(`${file}: ci, test and dev stages disable production telemetry, prod does not`, () => {
+        const byName = new Map();
         for (const stage of stages(file)) {
-            const name = /\sAS\s+(\w+)/.exec(stage.split('\n')[0])[1];
-            const sets = new RegExp(`^ENV ${flag}=1$`, 'm').test(stage);
-            if (name === 'dev' || name === 'test') {
-                assert.ok(sets, `${file} stage ${name} must set ${flag}=1`);
+            const [, parent, name] = /^FROM\s+(\S+)\s+AS\s+(\w+)/.exec(stage.split('\n')[0]);
+            byName.set(name, { parent, sets: new RegExp(`^ENV ${flag}=1$`, 'm').test(stage) });
+        }
+        // A stage disables telemetry when it sets the flag itself or inherits
+        // it from the stage it builds on (the apache chain is ci -> test -> dev).
+        const disables = (name, seen = new Set()) => {
+            const stage = byName.get(name);
+            if (!stage || seen.has(name)) return false;
+            seen.add(name);
+            return stage.sets || disables(stage.parent, seen);
+        };
+        for (const name of byName.keys()) {
+            if (name === 'ci' || name === 'test' || name === 'dev') {
+                assert.ok(disables(name), `${file} stage ${name} must set or inherit ${flag}=1`);
             } else {
-                assert.ok(!stage.includes(flag), `${file} stage ${name} must not set ${flag}`);
+                assert.ok(!disables(name), `${file} stage ${name} must not set or inherit ${flag}`);
             }
         }
     });

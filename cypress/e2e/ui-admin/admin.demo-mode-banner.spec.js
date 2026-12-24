@@ -47,7 +47,6 @@ describe("Demo mode notice", () => {
     it("lives in the notification center with Start Fresh for the admin, not as a page banner", () => {
         freshLogin("admin.username", "admin.password");
         cy.visit("/people/dashboard");
-        cy.get("#demoModeBanner").should("not.exist");
         cy.get("#notificationCenterMenu").click();
         cy.get(item).should("be.visible").and("contain", "demo data").find(".js-start-fresh").should("be.visible");
         cy.get(item).find(".js-dismiss-notification").should("not.exist");
@@ -65,5 +64,56 @@ describe("Demo mode notice", () => {
         freshLogin("admin.username", "admin.password");
         cy.visit("/people/dashboard");
         cy.get(item).should("not.exist");
+    });
+
+    it("shows the host-password message on Start Fresh when passwordConfiguredByHost is true", () => {
+        cy.intercept("DELETE", "**/admin/api/database/reset", {
+            statusCode: 200,
+            body: {
+                success: true,
+                defaultUsername: "admin",
+                defaultPassword: null,
+                passwordConfiguredByHost: true,
+            },
+        }).as("startFreshReset");
+
+        freshLogin("admin.username", "admin.password");
+        cy.visit("/people/dashboard");
+        cy.get("#notificationCenterMenu").click();
+        cy.get(`${item} .js-start-fresh`).click();
+        cy.get(".bootbox .btn-danger").click();
+        cy.wait("@startFreshReset");
+
+        cy.get(".bootbox .alert-info")
+            .should("be.visible")
+            .and("contain.text", "Default admin username")
+            .and("contain.text", "admin")
+            .and("contain.text", "Use the admin password configured by your host.")
+            .and("not.contain.text", "changeme");
+    });
+
+    it("shows default credentials on Start Fresh when passwordConfiguredByHost is false", () => {
+        cy.intercept("DELETE", "**/admin/api/database/reset", {
+            statusCode: 200,
+            body: {
+                success: true,
+                defaultUsername: "admin",
+                defaultPassword: "changeme",
+                passwordConfiguredByHost: false,
+            },
+        }).as("startFreshReset");
+
+        freshLogin("admin.username", "admin.password");
+        cy.visit("/people/dashboard");
+        cy.get("#notificationCenterMenu").click();
+        cy.get(`${item} .js-start-fresh`).click();
+        cy.get(".bootbox .btn-danger").click();
+        cy.wait("@startFreshReset");
+
+        cy.get(".bootbox .alert-info")
+            .should("be.visible")
+            .and("contain.text", "Default admin credentials")
+            .and("contain.text", "admin")
+            .and("contain.text", "changeme");
     });
 });

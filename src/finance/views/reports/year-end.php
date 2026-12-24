@@ -37,8 +37,8 @@ $steps = [
         'state' => $overview['openDeposits'] === 0 ? 'ok' : 'warn',
         'title' => gettext('Close All Deposits'),
         'text' => $overview['openDeposits'] === 0
-            ? gettext('Every deposit dated in this year is closed.')
-            : sprintf(gettext('%d open deposits dated in this year. Close them so every gift is final before statements go out.'), $overview['openDeposits']),
+            ? gettext('Every deposit dated in this year or holding its gifts is closed.')
+            : sprintf(gettext('%d open deposits are dated in this year or hold its gifts. Close them so every gift is final before statements go out.'), $overview['openDeposits']),
         'url' => $root . '/finance/deposit/search',
         'label' => gettext('View'),
     ],
@@ -66,18 +66,24 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
 ?>
 
 <div class="container-fluid">
+    <?php
+    $presetReport = 'year-end';
+    $presetForm = 'yearForm';
+    require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+    ?>
+
     <form method="GET" class="card mb-3" id="yearForm">
         <div class="card-body d-flex flex-wrap align-items-end gap-3">
             <div>
                 <label for="year" class="form-label fw-bold mb-1"><?= GivingStatementService::usesCalendarYear() ? gettext('Statement Year') : gettext('Church Fiscal Year') ?></label>
                 <select name="year" id="year" class="form-select">
                     <?php foreach ($years as $option) : ?>
-                        <option value="<?= (int) $option ?>" <?= $option === $year ? 'selected' : '' ?>><?= InputUtils::escapeHTML(GivingStatementService::periodForYear($option)['label']) ?></option>
+                        <option value="<?= (int) $option ?>" <?= $option === $year ? 'selected' : '' ?>><?= InputUtils::escapeHTML(GivingStatementService::yearLabel($option)) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <button type="submit" class="btn btn-primary" id="showYear"><i class="fa-solid fa-calendar-check me-1"></i><?= gettext('Show') ?></button>
-            <span class="text-body-secondary small mb-2"><?= InputUtils::escapeHTML($overview['label']) ?> · <?= InputUtils::escapeHTML($overview['startDate']) ?> – <?= InputUtils::escapeHTML($overview['endDate']) ?></span>
+            <span class="text-body-secondary small mb-2"><?= InputUtils::escapeHTML($overview['label']) ?> · <?= InputUtils::escapeHTML($overview['startDate']) ?> – <?= InputUtils::escapeHTML($overview['coveredThrough']) ?></span>
             <?php if (substr($overview['startDate'], 5) !== '01-01') : ?>
                 <div class="w-100 text-body-secondary small" id="fiscalYearNote">
                     <i class="fa-solid fa-circle-info me-1"></i><?= gettext('Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.') ?>

@@ -98,7 +98,8 @@ export function initFamilyGivingTable() {
           data: "GroupKey",
           className: "all no-export",
           render: (_data, _type, row) => {
-            const editUrl = `${window.CRM.root}/finance/pledge/${encodeURIComponent(row.GroupKey)}/edit`;
+            const section = row.PledgeOrPayment === "Payment" ? "payment" : "pledge";
+            const editUrl = `${window.CRM.root}/finance/${section}/${encodeURIComponent(row.GroupKey)}/edit`;
             return (
               '<div class="dropdown">' +
               '<button class="btn btn-sm btn-ghost-secondary" data-bs-toggle="dropdown" data-bs-display="static"><i class="fa-solid fa-ellipsis-vertical"></i></button>' +
@@ -250,12 +251,14 @@ export function initFamilyGivingTable() {
           fetch(`${window.CRM.root}/api/payments/${encodeURIComponent(groupKey)}`, {
             method: "DELETE",
           })
-            .then((res) => {
+            .then(async (res) => {
               if (res.ok) {
                 window.CRM.notify(i18next.t("Deleted successfully"), { type: "success" });
                 setTimeout(() => window.location.reload(), 800);
               } else {
-                window.CRM.notify(i18next.t("Delete failed"), { type: "danger" });
+                const data = await res.json().catch(() => ({}));
+                const msg = data?.error || data?.message || i18next.t("Delete failed");
+                window.CRM.notify(window.CRM.escapeHtml(msg), { type: "danger" });
               }
             })
             .catch(() => {

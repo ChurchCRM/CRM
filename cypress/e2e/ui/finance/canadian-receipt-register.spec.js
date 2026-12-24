@@ -245,9 +245,47 @@ describe("Canadian receipt register", () => {
         cy.request({ method: "POST", url: issueUrl, body: answers([familyId], ["x"]), failOnStatusCode: false }).its("status").should("eq", 403);
     });
 
+    it("lists the gifts on the replacement form and asks for the gift ticks again when a gift changes before it is sent", () => {
+        cy.request(`${register}/${firstReceipt}/replace`).then(({ body: page }) => {
+            const html = Cypress.$("<div>").html(page);
+            expect(html.find("[data-gift-list]").prop("open")).to.eq(false);
+            const listed = Number(html.find("[data-gift-list] summary").text().trim().match(/^\d+/)[0]);
+            expect(html.find("[data-gift-list] tr[data-gift-row]").length).to.eq(listed).and.be.above(0);
+            const stale = html.find(`[name="snapshot[${familyId}]"]`).val();
+            cy.makePrivateAdminAPICall("PUT", `/api/payments/${paymentKeys[0]}`, {
+                type: "Payment", iMethod: "CASH", FYID: 28, FamilyID: String(familyId), Date: `${year}-02-10`,
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: 100, NonDeductible: 0, Comment: "Changed while replacing" }]),
+            }, 200);
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${register}/${firstReceipt}/replace`).then(({ body: fresh }) => cy.request({
+                method: "POST", url: `${register}/${firstReceipt}/replace`, failOnStatusCode: false,
+                body: { ...answers([familyId], ["Élodie Marie Tremblay"]), includeMemo: "1", snapshot: { [familyId]: stale }, reason: "Gift changed", idempotencyKey: newKey(), csrf_token: csrf(fresh) },
+            })).then((response) => {
+                expect(response.status).to.eq(400);
+                const $page = Cypress.$("<div>").html(response.body);
+                expect($page.find("#replaceGiftsChanged").length).to.eq(1);
+                expect($page.find("[data-gift-list]").prop("open")).to.eq(true);
+                expect($page.find("[data-gift-list]").text()).to.include("Changed while replacing");
+                [`donorVerified[${familyId}]`, "monetaryOnly", "receivedDatesVerified", "includeMemo"].forEach((name) => expect($page.find(`input[name="${name}"]`).prop("checked"), name).to.eq(false));
+                expect($page.find('input[name="signerAuthorized"]').prop("checked")).to.eq(true);
+                expect($page.find(`[name="snapshot[${familyId}]"]`).val()).to.not.eq(stale);
+            });
+        });
+    });
+
     it("replaces a receipt with a new number that names the old one, and keeps both originals", () => {
         cy.request(`${register}/${firstReceipt}/replace`).then(({ body: page }) => {
             const html = Cypress.$("<div>").html(page);
+            const help = {
+                signerAuthorized: "authorized to sign official receipts",
+                monetaryOnly: "anything the donor got back for the gift",
+                receivedDatesVerified: "counts from its postmark date",
+            };
+            Object.entries(help).forEach(([name, phrase]) => {
+                const describedBy = html.find(`input[name="${name}"]`).attr("aria-describedby");
+                expect(describedBy, name).to.eq(`${name}Help`);
+                expect(html.find(`#${describedBy}`).text(), name).to.include(phrase);
+            });
             const snapshot = html.find(`[name="snapshot[${familyId}]"]`).val();
             const key = html.find('[name="idempotencyKey"]').val();
             const form = { ...answers([familyId], ["Élodie Marie Tremblay"]), snapshot: { [familyId]: snapshot }, reason: "Gift found after issue", idempotencyKey: key, csrf_token: csrf(page) };
@@ -486,9 +524,41 @@ describe("Canadian receipt register", () => {
                 cy.document().then((document) => document.documentElement.setAttribute("data-bs-theme", theme));
                 cy.get("#receiptRegister").should("be.visible");
                 cy.document().then((document) => expect(document.documentElement.scrollWidth).to.be.at.most(width));
-                cy.screenshot(`receipt-register-${theme}-${width}`);
             }
         }
+    });
+
+    it("resolves receipt closing and questions wording in the church locale when staff locale differs", () => {
+        createFamily("LocaleFixture", "Lucie").then((localeFamilyId) => {
+            addPayment(localeFamilyId, `${year}-06-15`, 75);
+            setEnvelope(localeFamilyId, secondEnvelope + 1);
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "fr_CA" }, 200);
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
+                const token = csrf(page);
+                cy.request({
+                    method: "POST",
+                    url: `${statements}?template=canadian`,
+                    body: { ...answers([localeFamilyId], ["Lucie LocaleFixture"]), review: "1", csrf_token: token },
+                }).then(({ body: html }) => {
+                    const snapshot = { [localeFamilyId]: String(html).match(new RegExp(`name="snapshot\\[${localeFamilyId}\\]" value="([a-f0-9]+)"`))[1] };
+                    cy.request({
+                        method: "POST",
+                        url: `${statements}/download`,
+                        encoding: "binary",
+                        body: { ...answers([localeFamilyId], ["Lucie LocaleFixture"]), snapshot, csrf_token: token },
+                    }).then((response) => {
+                        expect(response.status).to.eq(200);
+                        expect(response.headers["content-type"]).to.include("application/pdf");
+                        return pdfText(response.body);
+                    }).then((lines) => {
+                        const text = lines.join(" ");
+                        expect(text).to.include("Thank you for your help in making a difference");
+                    });
+                });
+            });
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+        });
     });
 
     it("keeps receipts and originals from users without Finance access", () => {
@@ -501,5 +571,62 @@ describe("Canadian receipt register", () => {
                 expect(String(response.headers["content-type"] || "")).to.not.include("application/pdf");
             }),
         );
+    });
+
+    it("keeps the typed receipt and the chosen gifts when an import is refused", () => {
+        const taken = `KEEP-${Date.now()}`;
+        const typed = {
+            importIssueDate: `${year}-12-15`,
+            importDonor: "Typed Donor & Family",
+            importKind: "individual",
+            importState: "cancelled",
+            importCancelReason: "Voided before it was mailed",
+            importEvidence: "Paper copy, kept in the office safe",
+        };
+        const fill = (serial) => {
+            cy.get("#importSerial").clear().type(serial);
+            Object.entries(typed).forEach(([id, value]) => {
+                if (id === "importKind" || id === "importState") cy.get(`#${id}`).select(value);
+                else cy.get(`#${id}`).clear().type(value);
+            });
+        };
+        const expectKept = (serial) => {
+            cy.get("#importSerial").should("have.value", serial);
+            Object.entries(typed).forEach(([id, value]) => cy.get(`#${id}`).should("have.value", value));
+            cy.get('#importPayments input[name="payments[]"]').eq(0).should("be.checked");
+            cy.get('#importPayments input[name="payments[]"]').eq(1).should("not.be.checked");
+            cy.get("#importOutsideLedger").should("be.checked");
+        };
+        const openForm = () => cy.visit(`${register}/import?familyId=${secondFamilyId}&year=${year}`);
+
+        openForm();
+        cy.get("#importSerial").type(taken);
+        cy.get("#importIssueDate").type(`${year}-12-15`);
+        cy.get("#importDonor").type("Earlier Donor");
+        cy.get("#importState").select("cancelled");
+        cy.get("#importCancelReason").type("Voided");
+        cy.get("#importEvidence").type("Paper copy");
+        cy.get("#importSubmit").click();
+        cy.location("pathname").should("match", /\/finance\/receipts\/\d+$/);
+
+        openForm();
+        fill(taken);
+        cy.get('#importPayments input[name="payments[]"]').eq(0).check();
+        cy.get("#importOutsideLedger").check();
+        cy.get("#importSubmit").click();
+
+        expectKept(taken);
+        cy.get("#receiptFlash").should("contain", `Receipt No. ${taken} is already in the register.`).and("not.contain", "Choose the PDF again");
+
+        cy.get("#importSerial").clear().type(`${taken}-2`);
+        cy.get("#importOriginal").selectFile({ contents: Cypress.Buffer.from("plain text"), fileName: "receipt.pdf", mimeType: "application/pdf" });
+        cy.get("#importSubmit").click();
+
+        expectKept(`${taken}-2`);
+        cy.get("#receiptFlash").should("contain", "must be a PDF file").and("contain", "Choose the PDF again");
+
+        cy.get("#importSubmit").click();
+        cy.location("pathname").should("match", /\/finance\/receipts\/\d+$/);
+        cy.contains(`Receipt No. ${taken}-2`);
     });
 });

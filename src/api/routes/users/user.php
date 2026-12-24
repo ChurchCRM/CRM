@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserConfig;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
+use ChurchCRM\model\ChurchCRM\UserConfigDefaultQuery;
 use ChurchCRM\Slim\Middleware\Api\UserMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -30,11 +31,11 @@ $app->group('/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): void
 function genAPIKey(Request $request, Response $response, array $args): Response
 {
     $user = $request->getAttribute('user');
-    $user->setApiKey(User::randomApiKey());
+    $key = $user->issueApiKey();
     $user->save();
     $user->createTimeLineNote('api-key-regen');
 
-    return SlimUtils::renderJSON($response, ['apiKey' => $user->getApiKey()]);
+    return SlimUtils::renderJSON($response, ['apiKey' => $key]);
 }
 
 /**
@@ -76,8 +77,7 @@ function updateUserConfig(Request $request, Response $response, array $args): Re
         // Clone the default when the per-user row does not exist, but
         // authorize BEFORE cloning so a denied request cannot create a new
         // security-sensitive setting.
-        $default = UserConfigQuery::create()
-            ->filterByPeronId(0)
+        $default = UserConfigDefaultQuery::create()
             ->filterByName($name)
             ->findOne();
         if ($default === null) {

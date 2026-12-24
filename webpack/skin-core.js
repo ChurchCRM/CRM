@@ -37,6 +37,9 @@ import "../src/skin/js/notifier.js";
 // Import cart management module
 import "../src/skin/js/cart.js";
 
+// Load the header badges and cart, and trigger the timer-jobs fallback
+import "./common/header-badges";
+
 // Import avatar loader (for person and family photos with client-side initials/gravatar)
 import "./avatar-loader";
 
@@ -49,12 +52,19 @@ import "../src/skin/js/form-utils.js";
 import { notifyAPIError } from "./api-utils";
 import { alertAction, confirmAction, promptAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
-import { buildActionMenu } from "./common/crm-helpers";
+import { installActionMenus } from "./common/crm-helpers";
 import { showNoInvitationNotice } from "./common/no-invitation-notice";
 // Shared AJAX person-search TomSelect (#9819)
 import { initAllPersonSelects, initPersonSelect } from "./common/person-select";
 import { installPageConfig } from "./crm-bootstrap";
-import { addGroup, addPersonToGroup, getGroupRoles, getGroups, removePersonFromGroup } from "./groups/group-api";
+import {
+  addGroup,
+  addPersonToGroup,
+  createGroup,
+  getGroupRoles,
+  getGroups,
+  removePersonFromGroup,
+} from "./groups/group-api";
 import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 // Row/dropdown menus escape overflow-clipping containers
@@ -113,12 +123,13 @@ if (typeof window !== "undefined") {
   window.CRM.confirmAction = confirmAction;
   window.CRM.alertAction = alertAction;
   window.CRM.promptAction = promptAction;
-  window.CRM.buildActionMenu = buildActionMenu;
+  installActionMenus();
   window.CRM.groups = {
     get: getGroups,
     getRoles: getGroupRoles,
     addPerson: addPersonToGroup,
     removePerson: removePersonFromGroup,
+    create: createGroup,
     addGroup,
   };
 

@@ -266,6 +266,7 @@ $app->get('/editor[/{fundraiserId}]', function (Request $request, Response $resp
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
+    $flash = FlashService::take();
     return $renderer->render($response, 'fundraiser-editor.php', [
         'sRootPath'     => SystemURLs::getRootPath(),
         'sPageTitle'    => $sPageTitle,
@@ -289,6 +290,8 @@ $app->get('/editor[/{fundraiserId}]', function (Request $request, Response $resp
         'personMap'     => $personMap,
         'sDateError'    => '',
         'sFieldError'   => '',
+        'sGlobalMessage' => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
 });
 
@@ -431,8 +434,11 @@ $app->post('/{fundraiserId}/delete', function (Request $request, Response $respo
     if ($fundraiserId > 0) {
         $fundraiser = FundRaiserQuery::create()->findPk($fundraiserId);
         if ($fundraiser) {
-            $itemCount = (new FundRaiserService())->deleteIfEmpty($fundraiserId);
-            if ($itemCount > 0) {
+            $service = new FundRaiserService();
+            $blocker = $service->getDeleteBlocker($fundraiserId);
+            if ($blocker !== null) {
+                FlashService::set($blocker, 'danger');
+            } elseif (($itemCount = $service->deleteIfEmpty($fundraiserId)) > 0) {
                 FlashService::set(
                     sprintf(
                         gettext('Cannot delete fundraiser: %d donated items are still associated. Remove the items first.'),

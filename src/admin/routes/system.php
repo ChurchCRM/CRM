@@ -8,6 +8,7 @@ use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -21,11 +22,13 @@ use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
 use ChurchCRM\Service\PlacesRoleService;
+use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserPermissionsService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -35,8 +38,6 @@ use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
-use Slim\Exception\HttpBadRequestException;
-use Slim\Exception\HttpForbiddenException;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
@@ -353,6 +354,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'latestGitHubVersion'   => $latestGitHubVersion,
             'isUpdateAvailable'     => $isUpdateAvailable,
             'isAheadOfStable'       => $isAheadOfStable,
+            'isContainerInstall'    => UpgradeService::isContainerInstall(),
         ];
 
         return $renderer->render($response, 'upgrade.php', $pageArgs);
@@ -658,6 +660,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'sLanguage'              => SystemConfig::getValue('sLanguage'),
             'sTimeZone'              => SystemConfig::getValue('sTimeZone'),
             'sDistanceUnit'          => SystemConfig::getValue('sDistanceUnit') ?: 'miles',
+            // Dates
+            'sFeb29Observance'         => AnnualDate::observance(),
             // Date & Time Formats — fall back to declared defaults when unset.
             'sDateFormatLong'        => SystemConfig::getValue('sDateFormatLong')        ?: SystemConfig::getConfigItem('sDateFormatLong')->getDefault(),
             'sDateFormatNoYear'      => SystemConfig::getValue('sDateFormatNoYear')      ?: SystemConfig::getConfigItem('sDateFormatNoYear')->getDefault(),
@@ -729,6 +733,11 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             ];
         }
 
+        $feb29Counts = [
+            'people'   => PersonQuery::create()->filterByLiving()->filterByBirthMonth(2)->filterByBirthDay(29)->count(),
+            'families' => FamilyQuery::create()->filterByActive()->filterByWeddingMonthDay(2, 29)->count(),
+        ];
+
         $pageArgs = [
             'sRootPath'          => SystemURLs::getRootPath(),
             'sPageTitle'         => gettext('Localization & Formats'),
@@ -738,6 +747,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 [gettext('Localization & Formats')],
             ]),
             'localeSettings'     => $localeSettings,
+            'feb29Counts'        => $feb29Counts,
             'localeStats'        => $localeStats,
             'systemCheckEnabled' => $systemCheckEnabled,
             'messagesFallback'   => LocaleInfo::hasMessagesFallback(),
@@ -760,6 +770,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         SystemConfig::setValue('sTimeZone', in_array($tz, timezone_identifiers_list(), true) ? $tz : date_default_timezone_get());
         $distanceUnit = $body['sDistanceUnit'] ?? 'miles';
         SystemConfig::setValue('sDistanceUnit', in_array($distanceUnit, ['miles', 'kilometers'], true) ? $distanceUnit : 'miles');
+
+        // Dates — an unknown observance falls back to the default.
+        $feb29 = (string) ($body['sFeb29Observance'] ?? '');
+        SystemConfig::setValue('sFeb29Observance', in_array($feb29, [AnnualDate::FEB28, AnnualDate::MAR1, AnnualDate::LEAP], true) ? $feb29 : SystemConfig::getConfigItem('sFeb29Observance')->getDefault());
 
         // Date & Time Formats — fall back to each key's declared default when
         // empty/whitespace. An empty string passed to PHP's date() produces
@@ -817,6 +831,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         'sLanguage'       => 'text',
         'sTimeZone'       => 'text',
         'sDistanceUnit'   => 'text',
+        'sFeb29Observance' => 'text',
         'sDateFormatLong'      => 'text',
         'sDateFormatNoYear'    => 'text',
         'sDateTimeFormat'      => 'text',
@@ -857,7 +872,6 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
     // User editor — edit existing user (GET shows form, POST processes it)
     $group->get('/users/{personId:[0-9]+}/edit', 'adminUserEditorEdit');
     $group->post('/users/{personId:[0-9]+}/edit', 'adminUserEditorEdit')->add(new CSRFMiddleware('user_editor'));
-    $group->post('/users/{personId:[0-9]+}/places-role', 'adminChangePlacesRole')->add(new CSRFMiddleware('places_role'));
 
 });
 
@@ -980,6 +994,9 @@ function adminUserEditorNew(Request $request, Response $response): Response
 {
     $renderer    = new PhpRenderer(__DIR__ . '/../views/');
     $userService = new UserService();
+    $placesRole = new PlacesRoleService();
+    $actor = AuthenticationManager::getCurrentUser();
+    $canAssignPlacesRole = $placesRole->canAssign($actor);
 
     // Common page args
     $pageArgs = [
@@ -998,10 +1015,15 @@ function adminUserEditorNew(Request $request, Response $response): Response
         'configRows'   => [],
         'bEmailEnabled'  => SystemConfig::isEmailEnabled(),
         'eventsEnabled'  => User::isEventsEnabled(),
+        'placesRoleAssigned' => $canAssignPlacesRole ? false : null,
     ];
 
     if ($request->getMethod() === 'POST') {
         $body       = (array) $request->getParsedBody();
+        $assignPlaces = $canAssignPlacesRole && isset($body['placesRole']);
+        if ($canAssignPlacesRole) {
+            $pageArgs['placesRoleAssigned'] = $assignPlaces;
+        }
         $personId   = (int) ($body['PersonID'] ?? 0);
         $userName   = InputUtils::sanitizeText((string) ($body['UserName'] ?? ''));
         $perms      = $userService->normalizeAccessMode($body);
@@ -1033,7 +1055,10 @@ function adminUserEditorNew(Request $request, Response $response): Response
         }
 
         try {
-            $userService->createUser($personId, $perms, $userName);
+            $newUser = $userService->createUser($personId, $perms, $userName);
+            if ($assignPlaces) {
+                $placesRole->changeAssignment($actor, $newUser, true);
+            }
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
             \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed: ' . $e->getMessage(), [
@@ -1142,6 +1167,10 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
 
         $pageArgs['sUserName'] = $userName;
         $pageArgs['perms']     = $perms;
+        $assignPlaces = isset($body['placesRole']);
+        if ($showPlacesRole) {
+            $pageArgs['placesRoleAssigned'] = $assignPlaces;
+        }
         // configRows is initialised to [] here so the template always has the
         // key; getUserConfigRows() is called inside the try so that a DB error
         // during the load is also caught and surfaced via sErrorText.
@@ -1153,6 +1182,9 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
             $newPermission = (array) ($body['new_permission'] ?? []);
             $types         = (array) ($body['type'] ?? []);
             $userService->updateUserWithConfig($personId, $perms, $userName, $newValue, $newPermission, $types);
+            if ($showPlacesRole) {
+                $placesRole->changeAssignment(AuthenticationManager::getCurrentUser(), $user, $assignPlaces);
+            }
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
             $pageArgs['sErrorText'] = $e->getMessage();
@@ -1180,25 +1212,3 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
     return $renderer->render($response, 'user-editor.php', $pageArgs);
 }
 
-function adminChangePlacesRole(Request $request, Response $response, array $args): Response
-{
-    $target = UserQuery::create()->findPk((int) $args['personId']);
-    if ($target === null) {
-        throw new HttpNotFoundException($request, gettext('User not found'));
-    }
-
-    $actor = AuthenticationManager::getCurrentUser();
-    $service = new PlacesRoleService();
-    if (!$service->canChangeAssignment($actor, $target)) {
-        throw new HttpForbiddenException($request);
-    }
-
-    $assignment = $request->getParsedBody()['placesRole'] ?? null;
-    if (!in_array($assignment, ['assigned', 'unassigned'], true)) {
-        throw new HttpBadRequestException($request);
-    }
-
-    $service->changeAssignment($actor, $target, $assignment === 'assigned');
-
-    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users/' . $target->getId() . '/edit');
-}

@@ -189,7 +189,7 @@ A person may start a portal session when **all** of these hold. The shared step 
 // The only code that creates a member session.
 PortalSessionStarter::start(
     int $personId,
-    SignInMethod $method,   // EMAIL_LINK, EMAIL_CODE, DEVICE, PASSKEY, STAFF, ASSISTED; later GOOGLE, MICROSOFT, APP
+    SignInMethod $method,   // EMAIL_LINK, EMAIL_CODE, DEVICE, PASSKEY, STAFF, ASSISTED, DEMO; later GOOGLE, MICROSOFT, APP
     ?User $actor = null     // the administrator, for ASSISTED (Login as Person) only
 ): PortalPrincipal;
 ```
@@ -257,10 +257,13 @@ Requests over a limit get the same answer screen and no email. They are audited 
   - Without it, nothing is kept on the device. The session ends after the idle time (A5) or when the browser closes.
 - When the member ticks the box, ChurchCRM sets a long-lived cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, path `/portal`). The cookie carries a random token, and only its hash is stored.
 - When the portal session has gone idle, the cookie starts a new one through the shared step, with method `DEVICE`. The rule is checked again. The token is replaced at each use, and it lasts the set number of days (default 14), counted from the day the box was ticked.
-- **Two tabs.** Two tabs, or two requests at once, can arrive with the same cookie. So the previous token stays good for 60 seconds after it is replaced, on that device only.
+- **Two tabs.** Two tabs, or two requests at once, can arrive with the same cookie. So each replaced token stays good for 60 seconds after it is replaced, on that device only.
   - A request using it gets a session through the shared step, with every check, but doesn't replace the token again.
-  - After the 60 seconds it signs nothing in.
   - Removing the device ends it at once.
+- **Reused tokens (#10878).** Every token a device replaced is kept, as its hash, for as long as the device row.
+  - A replaced token used after its 60 seconds means two browsers hold the cookie. The device is signed out for both, and so is every session it started or was kept on. The member's other sessions and devices stay.
+  - Only the request that signs the device out writes the audit and emails the member, in their portal language, even when they are marked Do Not Email. The email names the device, the time and the IP address of the repeated sign-in, and links to Sign-in and devices. At most 3 a day per person.
+  - A new sign-in on a browser that holds such a token signs the device out the same way.
 - Members see their devices and passkeys on a new **Sign-in and devices** portal page, reached from the account menu under their name (with Email History and Sign out). Each device shows a browser and system label, when it was added and when it was last used. A member can sign out one device, or every device.
 - Disable sign-in, "sign out everywhere", and an email change made by someone else (§9) remove all remembered devices.
 
@@ -329,6 +332,18 @@ Login as Person lets an administrator see the Member Portal exactly as a member 
 - A provider's claim doesn't prove that this person controls that exact mailbox. Microsoft's proves only the domain. So the first time a Google or Microsoft account is used, ChurchCRM emails a code to that address, as in §6.1, and links the account to the person only when the code is typed. Later sign-ins match the linked account (Google's `sub`, Microsoft's `tid` and `oid`), not the email.
 - The verified email goes through the same email rule as §4, and then the shared step with `GOOGLE` or `MICROSOFT`.
 - The detailed design is left to its own issue. It needs a second library.
+
+### 6.7 Demo sign-in
+
+- **Maintainer approval:** Demo sign-in was merged in #12366 (superseding the closed #12193 proposal) as a bounded exception for the live demo profile (uses a static published code so evaluators can sign into the member portal without working email delivery); design documentation is submitted in #13692 (pending maintainer sign-off).
+- **When it is offered:** Only when all three conditions hold (`DemoMemberSignIn::isAvailable()`):
+  1. the site is running with demo data loaded (`isDemoDataLoaded()`);
+  2. member sign-in (`bMemberSignIn`) is turned on; and
+  3. `aDemoPortalMembers` has seeded entries populated during a fresh-install demo import (`DemoDataService::import()` passes `$isFreshInstall ? $this->personMap : []` to `DemoMemberSignIn::seed()`).
+- **Which accounts it reaches:** `POST /portal/login/demo` accepts the static demo code (`121040`) for the two seeded non-staff demo member accounts (`nancy.hernandez@demo.churchcrm.io` and `richard.scott2@demo.churchcrm.io`). `aDemoPortalMembers` binds each entry by person ID and family ID, and `PortalSignInRules::refusalReason()` enforces `DemoMemberSignIn::allows($person)` both at sign-in and on every subsequent portal request alongside living, active, non-staff, and family rules.
+- **What it cannot do:**
+  - **Remembered devices:** `SignInMethod::DEMO->isEmail()` is `false` and `POST /portal/login/demo` passes `$chosen = false` to `PortalSignInPages::rememberDevice()`, so demo sessions never set a remembered-device cookie.
+  - **Passkey enrollment:** `PasskeyService::isRecentEmailSignIn()` requires an email sign-in method (`isEmail()`), so demo sessions never receive the post-sign-in passkey offer and cannot enroll a passkey on `/portal/devices`.
 
 ## 7. Sign-in pages
 
@@ -582,7 +597,7 @@ The Member Portal page sits at People → People Settings → Member Portal. Its
   - families confirmed in the last 30 days;
   - family emails not moved (one time, after the upgrade).
 - **Audit**, filterable by person and date. Each row has a time, the person, the event, the method and, for staff actions, who did it.
-  - Events: email requested, signed in (with the method), refused (with the reason), throttled, session ended (with the reason), device added or removed, passkey added or removed, email changed or confirmed, sign-in disabled or enabled, grant added or removed, Login as Person started and stopped, family confirmed.
+  - Events: email requested, signed in (with the method), refused (with the reason), throttled, session ended (with the reason), device added or removed, device signed out because its sign-in was used twice, passkey added or removed, email changed or confirmed, sign-in disabled or enabled, grant added or removed, Login as Person started and stopped, family confirmed.
   - "Family confirmed" records which member confirmed. Today's confirmation note doesn't.
   - The audit never stores a code, link, token, password or passkey secret.
   - It replaces the 3-day `auth.log` file as the record for member sign-in. The file keeps logging, as today.
@@ -640,6 +655,7 @@ New tables. All are keyed by `per_ID` with `ON DELETE CASCADE`, except the capab
 | `person_signin_psi` | one row per person who has signed in or has a setting: Disable sign-in (with who, when and why), session version, proven email and when, an unconfirmed email and why (§9), first and last sign-in, last activity, calendar feed token and selection (moved from `user_usr`), and the portal language (empty for the church's) |
 | `person_signin_request_psr` | pending email requests: hashed link token, hashed code, browser binding hash, expiry, attempts, used at |
 | `person_device_pdv` | remembered devices, and later app tokens: hashed token, kind (`browser` or `app`), label, created, last used, expiry, revoked |
+| `person_device_token_pdt` | every token a device replaced: hash, device, when it was replaced (UTC); removed with its device |
 | `person_passkey_ppk` | passkeys: credential id, public key, sign counter, label, created, last used |
 | `portal_grant_pgr` | given portal grants: person, capability key, scope type, scope id, ends, reason, granted by and when |
 | `portal_signin_audit_psa` | the audit in §11.2 |
@@ -676,7 +692,8 @@ New tables. All are keyed by `per_ID` with `ON DELETE CASCADE`, except the capab
   - only when the member says the device is their own (§6.2, §6.3);
   - the relying-party id is the site host;
   - user verification is required;
-  - adding one needs an email sign-in in the last 15 minutes.
+  - adding one needs an email sign-in in the last 15 minutes;
+  - a device token used again after its grace signs the device out and emails the member (§6.2).
 - **Login as Person:** administrators only, off by default, read-only by default, refused while member sign-in is off, never into a staff account, every write recorded with both people.
 - **Portal permissions:** deny by default; whole grants; scope checked on the loaded record; 404 for someone else's scope.
 - **Library:** passkeys add one WebAuthn library to `src/composer.json`. It is chosen on the passkey issue (D12).
@@ -776,8 +793,9 @@ This work does not wait for #10511's F0, as George said on 10-10. It is built so
   - without it, closing the browser or going idle ends the session, and nothing is kept on the device;
   - with it, the session comes back after idling;
   - the token is replaced at each use;
-  - the previous token still signs in for 60 seconds without replacing the token again, then fails;
-  - removing a device stops it, previous token included;
+  - a replaced token still signs in for 60 seconds without replacing the token again;
+  - after that, using it signs the device out for every holder and emails the member once;
+  - removing a device stops it, replaced tokens included;
   - Disable sign-in removes all of them.
 - **Passkeys:**
   - the offer after sign-in appears only when the member ticked **This is my own device**;

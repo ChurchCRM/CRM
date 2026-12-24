@@ -112,7 +112,7 @@ if ($person->isMale()) {
                     <?php if ((string) $person->getExternalId() !== '') : ?>
                     <span id="personExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External ID') ?>: <?= InputUtils::escapeHTML($person->getExternalId()) ?></span>
                     <?php endif; ?>
-                    <?php if ($sEnvelope !== gettext('Not assigned')) : ?>
+                    <?php if ($sEnvelope !== gettext('Not assigned') && AuthenticationManager::getCurrentUser()->isFinanceEnabled()) : ?>
                     <span><i class="fa-solid fa-envelope me-1"></i><?= gettext('Envelope') ?> #<?= $sEnvelope ?></span>
                     <?php endif; ?>
                 </div>
@@ -191,7 +191,7 @@ if ($person->isMale()) {
                     <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Pledge&amp;personId=<?= (int) $iPersonID ?>">
                         <i class="fa-solid fa-hand-holding-dollar me-2"></i><?= gettext('Add Pledge') ?>
                     </a>
-                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Payment&amp;personId=<?= (int) $iPersonID ?>">
+                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/payment/new?personId=<?= (int) $iPersonID ?>">
                         <i class="fa-solid fa-money-bill-wave me-2"></i><?= gettext('Add Payment') ?>
                     </a>
                     <?php } ?>
@@ -219,6 +219,9 @@ if ($person->isMale()) {
                     <?php } ?>
                     <?php if ($fam_ID !== '' && $familyHasCoords) { ?>
                         <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/map/neighbors?familyId=<?= $fam_ID ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext("Find Neighbors") ?></a>
+                    <?php } ?>
+                    <?php if ($directoryListing['csrfToken'] !== null) { ?>
+                        <a class="dropdown-item" href="#" id="person-directory-edit" data-bs-toggle="modal" data-bs-target="#person-directory-modal"><i class="fa-solid fa-address-book me-2"></i><?= gettext('Directory Listing') ?></a>
                     <?php } ?>
                     <?php if ($bOkToEdit) { ?>
                         <div class="dropdown-divider"></div>
@@ -457,6 +460,8 @@ if ($person->isMale()) {
         </div>
         <?php endif; ?>
 
+        <?php include __DIR__ . '/partials/person-directory-dialog.php'; ?>
+
         <!--
             person-view.js bundle (map, refresh-coordinates, group manager, timeline
             filter, attendance history) — loaded unconditionally. It must NOT be
@@ -512,6 +517,8 @@ if ($person->isMale()) {
         <?php if ($canSendEmail) : ?>
         <script src="<?= SystemURLs::assetVersioned('/skin/v2/email-composer.min.js') ?>" defer nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
         <?php endif; ?>
+
+        <?php $importantDatesOwner = 'person'; $importantDatesOwnerId = (int) $person->getId(); include __DIR__ . '/partials/important-dates-card.php'; ?>
 
         <!-- Tabbed Content -->
         <div class="card">

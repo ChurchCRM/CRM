@@ -19,6 +19,8 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiser;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\Group;
+use ChurchCRM\Exceptions\ImportantDateRefusedException;
+use ChurchCRM\model\ChurchCRM\ImportantDateTypeQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -46,8 +48,10 @@ use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScope;
 use ChurchCRM\model\ChurchCRM\VolunteerTeam;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
+use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Map\FundRaiserTableMap;
 use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Map\VolunteerMinistryTableMap;
 use ChurchCRM\Portal\Auth\DemoMemberSignIn;
 use ChurchCRM\Portal\PortalCalendarService;
@@ -113,6 +117,7 @@ class DemoDataService
             'schedules' => 0,
             'occurrences' => 0,
             'assignments' => 0,
+            'important_dates' => 0,
         ],
         'warnings' => [],
         'errors' => [],
@@ -134,7 +139,7 @@ class DemoDataService
         $this->logger = LoggerUtils::getAppLogger();
     }
 
-    public function importDemoData(bool $force = false): array
+    public function importDemoData(bool $force = false, string $profile = ''): array
     {
         $this->importResult['startTime'] = microtime(true);
 
@@ -149,6 +154,8 @@ class DemoDataService
 
             // Load demo system configuration (if present) before importing data
             $this->importSystemConfig();
+            $canada = $profile === DemoCanadaService::PROFILE ? new DemoCanadaService() : null;
+            $canada?->configure();
             SystemConfig::setValue('sInstallDataProfile', 'demo');
 
             VolunteerEventService::addOtherEventType();
@@ -157,12 +164,25 @@ class DemoDataService
             $emailMap = $this->importCongregation($today, $reloadingDemo, $isFreshInstall);
             $this->personEmailToId = $emailMap;
 
+            $this->importImportantDates();
             $this->importGroups($emailMap, $today);
             $calendars = $this->importCalendars();
             $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
             $connection->transaction(fn () => $this->importEvents($calendars, $connection));
             $this->importVolunteers($emailMap);
             $this->importFinancial();
+            if ($canada !== null && !$this->importResult['givingFailed']) {
+                try {
+                    $canadaResult = $canada->importDonors($today);
+                    foreach ($canadaResult['warnings'] as $warning) {
+                        $this->addWarning($warning);
+                    }
+                    unset($canadaResult['warnings']);
+                    $this->importResult['imported'] = array_replace($this->importResult['imported'], $canadaResult);
+                } catch (Exception $e) {
+                    $this->addWarning("Canada dataset import failed: {$e->getMessage()}");
+                }
+            }
             $this->spreadDashboardActivity();
             $this->shortenDashboardTables();
             DemoMemberSignIn::seed($isFreshInstall ? $this->personMap : []);
@@ -242,7 +262,11 @@ class DemoDataService
             }
 
             try {
-                SystemConfig::setValue($key, $value);
+                if ($key === 'bUseDonationEnvelopes' || $key === 'bPersonEnvelopeNumbers') {
+                    $this->applyDemoEnvelopeSetting($key, $value);
+                } else {
+                    SystemConfig::setValue($key, $value);
+                }
             } catch (Exception $e) {
                 $this->addWarning("Failed to set SystemConfig '{$key}' from demo config: {$e->getMessage()}", ['key' => $key, 'error' => $e->getMessage()]);
                 $logger->warning('Failed to set SystemConfig from demo config', ['key' => $key, 'error' => $e->getMessage()]);
@@ -259,6 +283,22 @@ class DemoDataService
         }
 
         $logger->info('Demo system config import complete', ['file' => $filePath]);
+    }
+
+    private function applyDemoEnvelopeSetting(string $key, mixed $value): void
+    {
+        $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($key, $value, $con): void {
+            EnvelopeService::lockEnvelopeSettings($con);
+            $activating = EnvelopeService::activatingPersonEnvelopes($key, $value);
+            $conflicts = $activating ? EnvelopeService::sharedGiverConflicts() : null;
+            if (!EnvelopeService::demoMayApplyEnvelopeSetting($activating, $conflicts)) {
+                $this->addWarning('Demo settings left donation envelopes off because stored envelope numbers conflict');
+
+                return;
+            }
+            SystemConfig::setValue($key, $value);
+        });
     }
 
     /**
@@ -415,7 +455,7 @@ class DemoDataService
                         $person->setHomePhone($m['phone'] ?? null);
                         $person->setCellPhone($m['cellPhone'] ?? null);
                         $person->setMembershipDate($m['membershipDate'] ?? null);
-                        $person->setEnvelope($m['envelope'] ?? null);
+                        $wantedEnvelope = ($m['envelope'] ?? null) === null ? null : (int) $m['envelope'];
                         if (!empty($m['hideAge'])) {
                             $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                         }
@@ -428,7 +468,7 @@ class DemoDataService
                         }
                         $this->applyDemoPersonStatus($person, $m, $today);
                         $this->applyDemoGrade($person, $schoolYearStart);
-                        $person->save();
+                        $this->saveDemoPerson($person, $wantedEnvelope);
                         $this->personMap[$person->getId()] = $person;
                         $this->importResult['imported']['people']++;
 
@@ -610,6 +650,70 @@ class DemoDataService
         }
     }
 
+    /**
+     * @param list<int|string|null> $memberEnvelopes
+     */
+    private function saveDemoFamily(Family $family, int $wantedEnvelope, array $memberEnvelopes): void
+    {
+        if ($wantedEnvelope <= 0) {
+            $family->setEnvelope($wantedEnvelope);
+            $family->save();
+
+            return;
+        }
+
+        $con = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($family, $wantedEnvelope, $memberEnvelopes, $con): void {
+            $assigned = $wantedEnvelope;
+            EnvelopeService::lockEnvelopeSettings($con);
+            if (EnvelopeService::personEnvelopesEnabled()) {
+                $held = $memberEnvelopes;
+                foreach (PersonQuery::create()->select('Envelope')->lockForUpdate()->find($con) as $number) {
+                    $held[] = $number;
+                }
+                $assigned = EnvelopeService::demoFamilyEnvelope($wantedEnvelope, $held, true);
+                if ($assigned > 0) {
+                    $conflict = false;
+                    try {
+                        EnvelopeService::guardFamily(0, $assigned, $con);
+                    } catch (\InvalidArgumentException) {
+                        $conflict = true;
+                    }
+                    $assigned = EnvelopeService::demoFamilyEnvelopeAfterConflict($assigned, $conflict);
+                }
+            }
+            $family->setEnvelope($assigned);
+            $family->save($con);
+        });
+    }
+
+    private function saveDemoPerson(Person $person, ?int $wantedEnvelope): void
+    {
+        if ($wantedEnvelope === null || $wantedEnvelope <= 0) {
+            $person->setEnvelope($wantedEnvelope);
+            $person->save();
+
+            return;
+        }
+
+        $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($person, $wantedEnvelope, $con): void {
+            $assigned = $wantedEnvelope;
+            EnvelopeService::lockEnvelopeSettings($con);
+            if (EnvelopeService::personEnvelopesEnabled()) {
+                $conflict = false;
+                try {
+                    EnvelopeService::guardPerson(0, $wantedEnvelope, $con);
+                } catch (\InvalidArgumentException) {
+                    $conflict = true;
+                }
+                $assigned = EnvelopeService::demoPersonEnvelopeAfterConflict($wantedEnvelope, $conflict);
+            }
+            $person->setEnvelope($assigned);
+            $person->save($con);
+        });
+    }
+
     private function importDemoFamily(array $famData, DateTimeImmutable $today, bool $firstFamily): Family
     {
         $family = new Family();
@@ -660,7 +764,10 @@ class DemoDataService
         $contact = $famData['contact'] ?? [];
         $phone = $contact['phone'] ?? [];
         $family->setHomePhone($phone['home'] ?? null);
-        $family->setEnvelope($famData['envelope'] ?? 0);
+        $memberEnvelopes = [];
+        foreach ($famData['members'] ?? [] as $member) {
+            $memberEnvelopes[] = $member['envelope'] ?? null;
+        }
 
         // Override first family's wedding date to today, otherwise use JSON data
         if ($firstFamily) {
@@ -704,7 +811,7 @@ class DemoDataService
         if (($famData['active'] ?? true) === false) {
             $family->setDateDeactivated($today);
         }
-        $family->save();
+        $this->saveDemoFamily($family, (int) ($famData['envelope'] ?? 0), $memberEnvelopes);
 
         $this->importResult['imported']['families']++;
 
@@ -1718,6 +1825,77 @@ class DemoDataService
             ->update(['Status' => VolunteerNotification::STATUS_SKIPPED, 'LastError' => self::DEMO_NOTIFICATION_REASON]);
     }
 
+    /**
+     * Baptisms, dedications, confirmations and house blessings from important-dates.json.
+     * Families are the named demo households, matched by external id. A missing
+     * suggested type is added first, and a turned-off one is turned on.
+     */
+    private function importImportantDates(): void
+    {
+        $data = $this->loadJsonFile('important-dates.json');
+        $user = AuthenticationManager::getCurrentUser();
+        if ($data === null || $user === null) {
+            return;
+        }
+
+        $service = new ImportantDateService();
+        $typeIds = [];
+        $typeId = function (string $key) use ($service, &$typeIds): ?int {
+            if (!array_key_exists($key, $typeIds)) {
+                $type = ImportantDateTypeQuery::create()->findOneByKey($key);
+                if ($type === null && isset(ImportantDateService::presets()[$key])) {
+                    $type = $service->createType('', '', false, true, $key);
+                } elseif ($type !== null && !$type->getActive()) {
+                    $service->updateType($type, ['active' => true]);
+                }
+                $typeIds[$key] = $type?->getId();
+            }
+
+            return $typeIds[$key];
+        };
+        $date = static fn (array $entry, ?int $id): array => [
+            'typeId' => $id,
+            'month'  => $entry['month'] ?? null,
+            'day'    => $entry['day'] ?? null,
+            'year'   => $entry['year'] ?? null,
+            'note'   => $entry['note'] ?? null,
+        ];
+        $familyFor = static function (array $entry): ?Family {
+            $externalId = trim((string) ($entry['externalId'] ?? ''));
+
+            return $externalId === '' ? null : FamilyQuery::create()->findOneByExternalId($externalId);
+        };
+
+        foreach ($data['people'] ?? [] as $entry) {
+            $family = $familyFor($entry);
+            $people = $family === null ? [] : PersonQuery::create()->filterByFamId($family->getId())->filterByFirstName($entry['firstName'] ?? '')->find();
+            if (count($people) !== 1) {
+                $this->addWarning("Important date skipped: {$entry['firstName']} in '{$entry['externalId']}' not found once");
+                continue;
+            }
+            try {
+                $service->addPersonDate($people[0], $date($entry, $typeId((string) $entry['type'])), $user);
+                $this->importResult['imported']['important_dates']++;
+            } catch (ImportantDateRefusedException $e) {
+                $this->addWarning("Important date skipped for {$entry['firstName']}: {$e->getMessage()}");
+            }
+        }
+
+        foreach ($data['families'] ?? [] as $entry) {
+            $family = $familyFor($entry);
+            if ($family === null) {
+                $this->addWarning("Important date skipped: family '{$entry['externalId']}' not found");
+                continue;
+            }
+            try {
+                $service->addFamilyDate($family, $date($entry, $typeId((string) $entry['type'])), $user);
+                $this->importResult['imported']['important_dates']++;
+            } catch (ImportantDateRefusedException $e) {
+                $this->addWarning("Important date skipped for family '{$entry['externalId']}': {$e->getMessage()}");
+            }
+        }
+    }
+
     private function loadJsonFile(string $filename): ?array
     {
         $filepath = self::DATA_PATH . '/' . $filename;
@@ -1763,9 +1941,11 @@ class DemoDataService
                     ->filterById(self::OPERATING_FUND_ID)
                     ->lockForUpdate()
                     ->find($con);
+                // Lock the envelope settings before any plain read, so a person save cannot commit a number this import then reuses.
+                EnvelopeService::lockEnvelopeSettings($con);
 
                 $fundMap = $this->importDonationFunds($data['funds'] ?? [], $con);
-                $counts = (new DemoGivingService())->import($this->familyMap, $fundMap, $today, $con);
+                $counts = (new DemoGivingService(PledgeWriter::forCurrentUser()))->import($this->familyMap, $fundMap, $today, $con);
 
                 return [$fundMap, $counts];
             });
@@ -1873,8 +2053,8 @@ class DemoDataService
                         continue;
                     }
                     $buyerEmail = (string) ($item['buyer'] ?? '');
-                    $buyerId = $buyerEmail === '' ? 0 : $this->demoPersonId($buyerEmail);
-                    if ($buyerId === null) {
+                    $buyerId = $buyerEmail === '' ? null : $this->demoPersonId($buyerEmail);
+                    if ($buyerEmail !== '' && $buyerId === null) {
                         continue;
                     }
                     $donated = new DonatedItem();

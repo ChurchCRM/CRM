@@ -151,6 +151,7 @@ describe('Upgrade via Restore', () => {
                 expect(body.message).to.include('MySQL 8.0');
                 expect(body.message).to.include('MariaDB 10.6');
                 expect(body.message).to.include('unchanged');
+                expect(body.message).to.include('Ask your host for MySQL 8.4+ or MariaDB 10.11+');
             });
 
             cy.get('#db-connection-result').should('be.visible').and('contain.text', 'unchanged');
@@ -190,10 +191,10 @@ describe('Upgrade via Restore', () => {
             cy.get('#submit-setup').click();
             cy.wait('@setupPost').its('response.body.correct').should('eq', true);
 
-            // Wait for setup to complete
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
-            cy.contains('Installation Complete!').should('be.visible');
+            cy.contains('#setup-success h3', 'Settings saved').should('be.visible');
+            cy.get('#continue-to-login').should('contain.text', 'Finish setup');
 
             // Database tier assertion (#12746): a below-floor database must surface the
             // security-risk warning on the completion screen; a supported one must not.
@@ -210,6 +211,38 @@ describe('Upgrade via Restore', () => {
             cy.location('pathname', { timeout: 10000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
             cy.get('.login-form-title h1').should('contain.text', 'Log in to your account');
+        });
+
+        describe('Unfinished database setup', () => {
+            let version;
+
+            const restoreVersion = () => {
+                if (version) {
+                    cy.dbQuery('UPDATE version_ver SET ver_version = ? WHERE ver_ID = ?', [version.ver_version, version.ver_ID])
+                        .then(({ error }) => {
+                            expect(error).to.be.null;
+                            version = null;
+                        });
+                }
+            };
+
+            afterEach(restoreVersion);
+
+            it('refreshes the sign-in page until the installation has a version', () => {
+                cy.dbQuery('SELECT ver_ID, ver_version FROM version_ver ORDER BY ver_ID DESC LIMIT 1').then(({ rows, error }) => {
+                    expect(error).to.be.null;
+                    version = rows[0];
+                    cy.dbQuery("UPDATE version_ver SET ver_version = '' WHERE ver_ID = ?", [version.ver_ID])
+                        .its('error').should('be.null');
+                });
+
+                cy.visit('/session/begin', { failOnStatusCode: false });
+                cy.contains('h1', 'Installation in progress').should('be.visible');
+                cy.get('[role="alert"]').should('contain.text', 'This page will continue on its own.');
+                cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
+                cy.then(restoreVersion);
+                cy.get('input[name=User]', { timeout: 15000 }).should('be.visible');
+            });
         });
 
         it('should complete forced password change', () => {

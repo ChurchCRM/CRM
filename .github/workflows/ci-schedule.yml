@@ -1,0 +1,32 @@
+name: 'CI: schedule'
+
+# Starts master's scheduled CI tiers by dispatching build-test-package.yml with
+# scheduled=true; that run ends green early when its tier already passed the code.
+# The schedules live here because the hourly cron in build-test-package.yml never
+# fired after it was added (December 2026), while dispatches of that file run.
+
+on:
+  schedule:
+    # Quick, hourly: a merge burst would otherwise flood the shared runners.
+    - cron: '7 * * * *'
+    # Full, outside the merge peaks (7-noon and 1-3 PM Pacific).
+    - cron: '17 3,12,17,22 * * *'
+      timezone: 'America/Los_Angeles'
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    name: Start the scheduled CI tier
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+    - name: Dispatch build-test-package.yml
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        TIER: ${{ github.event.schedule == '17 3,12,17,22 * * *' && 'full' || 'quick' }}
+      run: gh workflow run build-test-package.yml --ref master -f tier="$TIER" -f scheduled=true

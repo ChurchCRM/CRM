@@ -9,6 +9,7 @@ use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\KeyManagerUtils;
 use ChurchCRM\model\ChurchCRM\Base\User as BaseUser;
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\MiscUtils;
@@ -307,7 +308,7 @@ class User extends BaseUser
 
     /**
      * Update password using secure bcrypt hashing.
-     * Also rotates the API key so that any previously-stolen key is revoked
+     * Also revokes the API key so that any previously-stolen key stops working
      * (GHSA-f2fq-4rmp-9x8c: password reset must invalidate compromised API keys).
      * Callers are responsible for calling save() to persist both changes.
      *
@@ -320,7 +321,12 @@ class User extends BaseUser
         }
 
         $this->setPassword($this->hashPassword($password));
-        $this->setApiKey(self::randomApiKey());
+        // Revoke rather than reissue: a key nobody was shown would only clutter the account page.
+        $this->setApiKey(null);
+        $this->setApiKeyPrefix(null);
+        // A null setter on a keyless loaded user is a no-op; force the columns into the UPDATE so a key issued since load is still revoked.
+        $this->modifiedColumns[UserTableMap::COL_USR_APIKEY] = true;
+        $this->modifiedColumns[UserTableMap::COL_USR_APIKEYPREFIX] = true;
     }
 
     /**
@@ -484,6 +490,40 @@ class User extends BaseUser
         return MiscUtils::randomToken();
     }
 
+    public static function hashApiKey(string $key): string
+    {
+        return hash('sha256', $key);
+    }
+
+    /**
+     * Generate a new API key, store only its hash plus a display prefix, and return the plain key.
+     * Callers must save() and show the returned key once; it cannot be recovered later.
+     */
+    public function issueApiKey(): string
+    {
+        $key = self::randomApiKey();
+        $this->setApiKey(self::hashApiKey($key));
+        $this->setApiKeyPrefix(substr($key, 0, 8));
+
+        return $key;
+    }
+
+    /**
+     * Issues a key only while the stored password is the one this login verified,
+     * so a login checked before a password reset cannot issue a key after it.
+     * Returns null when the password changed since this user was loaded.
+     */
+    public function issueApiKeyForVerifiedPassword(): ?string
+    {
+        $key = self::randomApiKey();
+        $issued = UserQuery::create()
+            ->filterByPersonId($this->getPersonId())
+            ->filterByPassword($this->getPassword())
+            ->update(['ApiKey' => self::hashApiKey($key), 'ApiKeyPrefix' => substr($key, 0, 8)]);
+
+        return $issued === 1 ? $key : null;
+    }
+
     public function postInsert(?ConnectionInterface $con = null): void
     {
         $this->createTimeLineNote('created');
@@ -585,6 +625,14 @@ class User extends BaseUser
             $setting->setValue($value);
         }
         $setting->save();
+    }
+
+    public function clearSetting(string $name): void
+    {
+        $setting = $this->getSetting($name);
+        if ($setting !== null) {
+            $setting->delete();
+        }
     }
 
     public function getSettingValue($name)

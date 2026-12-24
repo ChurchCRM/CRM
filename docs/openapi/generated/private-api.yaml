@@ -9,7 +9,7 @@ info:
   license:
     name: MIT
     url: 'https://opensource.org/licenses/MIT'
-  version: 7.9.1
+  version: 7.9.2
 servers:
   -
     url: '{scheme}://{host}{basePath}'
@@ -69,7 +69,7 @@ paths:
             application/json:
               schema:
                 properties:
-                  payment: { type: object }
+                  payment: { description: 'JSON-encoded group details: funds, totals and GroupKey. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again.', type: string }
                 type: object
         '400':
           description: 'Validation error (type other than Pledge or Payment, fund, check number, date, or a deposit on a pledge)'
@@ -188,7 +188,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: 'Families (by name or envelope) and, when gifts can be credited to a person, people who could have given (Finance role required)'
+      summary: 'Families (by name or envelope) and, when gifts can be credited to a person, people by name — or by envelope number when person envelopes are enabled — who could have given (Finance role required)'
       parameters:
         -
           name: query
@@ -492,7 +492,7 @@ paths:
               schema:
                 properties:
                   groupKey: { type: string, example: abc123 }
-                  payment: { description: 'Pledge details object', type: object }
+                  payment: { description: 'Pledge details object. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again.', type: object }
                 type: object
         '400':
           description: 'Validation error (invalid date, fund, check number, etc.)'
@@ -574,7 +574,7 @@ paths:
               schema:
                 properties:
                   groupKey: { type: string, example: abc123 }
-                  payment: { description: 'Pledge details object', type: object }
+                  payment: { description: 'Pledge details object. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again.', type: object }
                 type: object
         '400':
           description: 'Validation error (invalid date, fund, check number, etc.)'
@@ -897,6 +897,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Finance role required'
+        '409':
+          description: 'depositClosed is false for a closed deposit; reopen it through /deposits/{id}/reopen'
       security:
         -
           ApiKeyAuth: []
@@ -920,6 +922,45 @@ paths:
           description: 'Finance role required'
         '409':
           description: 'Deposit is closed'
+      security:
+        -
+          ApiKeyAuth: []
+  '/api/deposits/{id}/reopen':
+    post:
+      tags:
+        - Finance
+      summary: 'Reopen a closed deposit so its payments can be corrected; the reason goes to the deposit history (Finance role required)'
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+              type: object
+      responses:
+        '200':
+          description: 'Reopened deposit object'
+        '400':
+          description: 'Reason is missing or blank'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Finance role required'
+        '404':
+          description: 'Deposit not found'
+        '409':
+          description: 'Deposit is already open'
       security:
         -
           ApiKeyAuth: []
@@ -1210,7 +1251,7 @@ paths:
         '404':
           description: 'Fundraiser not found'
         '409':
-          description: 'Fundraiser still has associated donated items'
+          description: 'Fundraiser still has donated items or buyer numbers'
         '401':
           description: Unauthorized
         '403':
@@ -1856,7 +1897,7 @@ paths:
       tags:
         - 'Member Portal'
       summary: "The signed-in member's calendar subscription"
-      description: 'Returns the calendars the church shares with members, which of them this member has subscribed to, and the address their calendar app should use. `url` and `webcalUrl` are null until the member saves a selection for the first time — the token is minted then. Session only; API keys are refused.'
+      description: 'Returns the calendars the church shares with members, which of them this member has subscribed to, and whether they have a feed. `url` and `webcalUrl` are always null here: only the hash of the feed token is stored, so the address is returned once, by the save that mints it and by a reset. Session only; API keys are refused.'
       operationId: getPortalCalendarSubscription
       responses:
         '200':
@@ -1871,7 +1912,7 @@ paths:
       tags:
         - 'Member Portal'
       summary: "Choose which shared calendars the member's feed carries"
-      description: "Stores the member's selection and mints their feed token the first time. Every id must name a calendar the administrator currently shares with members; anything else is a 400, with the same message whether the calendar does not exist or is simply not shared. At least one calendar is required — a feed of nothing is not a useful thing to hand a calendar app."
+      description: "Stores the member's selection. The first save mints the feed token and returns its address in `url`, the only time it is shown; later saves return a null `url` and keep the same address working. Every id must name a calendar the administrator currently shares with members; anything else is a 400, with the same message whether the calendar does not exist or is simply not shared. At least one calendar is required — a feed of nothing is not a useful thing to hand a calendar app."
       operationId: putPortalCalendarSubscription
       requestBody:
         required: true
@@ -1900,7 +1941,7 @@ paths:
       tags:
         - 'Member Portal'
       summary: 'Issue the member a new feed address'
-      description: "Rotates the member's feed token, keeping their calendar selection. The previous address stops answering immediately — this is what a member does when they have shared the old one by accident."
+      description: "Rotates the member's feed token, keeping their calendar selection, and returns the new address in `url`, the only time it is shown. The previous address stops answering immediately — this is what a member does when they have shared the old one by accident."
       operationId: resetPortalCalendarSubscription
       responses:
         '200':
@@ -2361,6 +2402,32 @@ paths:
                 type: object
         '401':
           description: 'Not signed in'
+      security:
+        -
+          ApiKeyAuth: []
+  /api/update-notice/click:
+    post:
+      tags:
+        - System
+      summary: 'Record that the header update notice was followed'
+      description: 'Any signed-in staff user: the header update notice is shown to everyone.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                target:
+                  type: string
+                  enum: [upgrade, release_notes]
+              type: object
+      responses:
+        '200':
+          description: Recorded
+        '400':
+          description: 'Unknown target'
+        '403':
+          description: 'Missing or invalid CSRF token on a session request'
       security:
         -
           ApiKeyAuth: []
@@ -6003,7 +6070,7 @@ paths:
             application/json:
               schema:
                 properties:
-                  notes: { type: array, items: { properties: { id: { type: integer }, perId: { type: integer }, famId: { type: integer }, text: { type: string }, private: { type: boolean }, type: { type: string }, dateEntered: { type: string, format: date-time }, dateLastEdited: { type: string, format: date-time, nullable: true }, enteredBy: { type: integer }, editedBy: { type: integer } }, type: object } }
+                  notes: { type: array, items: { properties: { id: { type: integer }, perId: { type: integer }, famId: { type: integer, nullable: true }, text: { type: string }, private: { type: boolean }, type: { type: string }, dateEntered: { type: string, format: date-time }, dateLastEdited: { type: string, format: date-time, nullable: true }, enteredBy: { type: integer }, editedBy: { type: integer } }, type: object } }
                 type: object
         '401':
           description: Unauthorized
@@ -6087,7 +6154,7 @@ paths:
             application/json:
               schema:
                 properties:
-                  notes: { type: array, items: { properties: { id: { type: integer }, famId: { type: integer }, text: { type: string }, private: { type: boolean }, dateEntered: { type: string, format: date-time }, dateLastEdited: { type: string, format: date-time, nullable: true }, enteredBy: { type: integer }, editedBy: { type: integer } }, type: object } }
+                  notes: { type: array, items: { properties: { id: { type: integer }, perId: { type: integer, nullable: true }, famId: { type: integer }, text: { type: string }, private: { type: boolean }, dateEntered: { type: string, format: date-time }, dateLastEdited: { type: string, format: date-time, nullable: true }, enteredBy: { type: integer }, editedBy: { type: integer } }, type: object } }
                 type: object
         '401':
           description: Unauthorized
@@ -6544,6 +6611,61 @@ paths:
           description: 'Cannot deactivate yourself, the only administrator who can sign in, or EditRecords role required'
         '404':
           description: 'Person not found'
+      security:
+        -
+          ApiKeyAuth: []
+  '/api/person/{personId}/directory':
+    post:
+      tags:
+        - People
+      summary: 'Set whether a person is listed in the church directories (EditRecords role required)'
+      description: "Staff set the person's directory choice on their behalf. It applies to the Member Portal directory and the printed, cart and group directories. Send only what changed: a setting left out keeps its current value, so a form opened before somebody else's change does not undo it, and a request with nothing in it answers with the current choice. The request is merged into the choice as stored, read and written under row locks on the person and their family; the timeline note and the answer describe the choice written. A change writes a 'directory' timeline note naming the new state, together with the change or not at all; an unchanged choice writes nothing."
+      operationId: setPersonDirectoryListing
+      parameters:
+        -
+          name: personId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 42
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                listed:
+                  description: 'False leaves the person out of every directory; left out, the person stays as they are'
+                  type: boolean
+                familyId:
+                  description: 'The family whose addresses, home phone and wedding date the form showed. Required when show carries familyAddress, familyHomePhone or wedding.'
+                  type: integer
+                  example: 7
+                show:
+                  description: 'Details shown while listed (true) or hidden (false); one left out keeps its setting. A detail the person may not set is refused.'
+                  properties: { familyAddress: { description: "The family's addresses; head of household only", type: boolean }, familyHomePhone: { description: "The family's home phone; head of household only", type: boolean }, address: { description: "The person's own address, where it differs from the family's", type: boolean }, homePhone: { description: "The person's own home phone, where its digits differ from the family's", type: boolean }, cellPhone: { type: boolean }, workPhone: { type: boolean }, email: { type: boolean }, workEmail: { type: boolean }, birthday: { type: boolean }, wedding: { description: "The family's wedding date; head of household or spouse only", type: boolean } }
+                  type: object
+              type: object
+      responses:
+        '200':
+          description: 'The saved choice'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success: { type: boolean, example: true }
+                  directory: { properties: { listed: { type: boolean }, show: { type: object }, summary: { type: string, example: 'Listed; hides work phone, family home phone' }, values: { description: 'The value each detail the person may set holds now; a detail with no value is left out', type: object, example: { cellPhone: '(555) 123-4567' } } }, type: object }
+                  changed: { type: boolean }
+                type: object
+        '400':
+          description: "An unknown setting, a value that is not true or false, a familyId that is not a number, or the family's addresses, home phone or wedding date sent without familyId"
+        '403':
+          description: 'EditRecords role required, or an invalid CSRF token'
+        '404':
+          description: 'Person not found'
+        '409':
+          description: "The family's addresses or home phone were sent for a family the person is not in or does not head now, or the wedding date for a family the person is not in or not an adult head of household or spouse of now (also when nothing would change); nothing was saved"
       security:
         -
           ApiKeyAuth: []
@@ -12776,6 +12898,56 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  /admin/api/properties/definitions:
+    post:
+      tags:
+        - Admin
+      summary: 'Create many property definitions of one record type and property type, one name per line'
+      description: 'Blank lines, names over 200 characters and names already used for that record type (ignoring case) are skipped.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - class
+                - propertyTypeId
+                - names
+              properties:
+                class:
+                  description: 'Record type: person, family or group'
+                  type: string
+                  example: p
+                  enum: [p, f, g]
+                propertyTypeId:
+                  description: 'Property type of the same record type'
+                  type: integer
+                  example: 1
+                names:
+                  description: 'One property name per line'
+                  type: string
+                  example: 'Speaks Spanish\nNeeds a ride'
+              type: object
+      responses:
+        '200':
+          description: 'Properties created'
+          content:
+            application/json:
+              schema:
+                properties:
+                  created: { type: integer, example: 2 }
+                  skipped: { type: integer, example: 0 }
+                  msg: { type: string, example: 'Properties created: 2. Lines skipped: 0' }
+                type: object
+        '400':
+          description: 'Unknown record type, or a property type of another record type'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Forbidden: admin only'
+      security:
+        -
+          ApiKeyAuth: []
   '/admin/api/properties/definition/{propertyId}':
     delete:
       tags:
@@ -12862,6 +13034,47 @@ paths:
           description: Unauthorized
         '403':
           description: 'Admin role required'
+      security:
+        -
+          ApiKeyAuth: []
+  /admin/api/import/csv/attendance:
+    post:
+      tags:
+        - Import
+      summary: 'Check people in to an event from a CSV of IDs (Admin role required)'
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                eventId:
+                  type: integer
+                csvFile:
+                  type: string
+                  format: binary
+              type: object
+      responses:
+        '200':
+          description: 'Counts of checked-in, already checked-in and unmatched IDs'
+          content:
+            application/json:
+              schema:
+                properties:
+                  checkedIn: { type: integer }
+                  alreadyCheckedIn: { type: integer }
+                  notFound: { type: integer }
+                  unmatchedIds: { type: array, items: { type: string } }
+                type: object
+        '400':
+          description: 'Invalid file or no ID column'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required, or the CSRF token is missing'
+        '404':
+          description: 'Event not found'
+        '409':
+          description: 'Event is inactive'
       security:
         -
           ApiKeyAuth: []
@@ -13166,6 +13379,11 @@ paths:
                   description: 'Skip the fresh-install guard'
                   type: boolean
                   default: false
+                profile:
+                  description: 'Set to canada to also load the Canada-configured dataset with issued official receipts'
+                  type: string
+                  default: ''
+                  enum: ['', canada]
               type: object
       responses:
         '200':
@@ -13529,6 +13747,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Forbidden — Admin role required, or the CSRF token is missing'
+        '409':
+          description: 'This installation runs in a container; update by replacing the image'
       security:
         -
           ApiKeyAuth: []
@@ -13558,6 +13778,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Forbidden — Admin role required, or the CSRF token is missing'
+        '409':
+          description: 'This installation runs in a container; update by replacing the image'
         '500':
           description: 'Error applying upgrade'
       security:
@@ -15058,7 +15280,11 @@ components:
           description: 'The name a calendar app shows for the feed'
           type: string
           example: 'Main St. Cathedral Calendar'
+        subscribed:
+          description: 'Whether the member has a feed. Its address is not shown again; a reset issues a new one'
+          type: boolean
         url:
+          description: 'Set only by the save that mints the token and by a reset'
           type: string
           example: 'https://church.example/api/public/portal-calendar/ab12…/calendar.ics'
           nullable: true

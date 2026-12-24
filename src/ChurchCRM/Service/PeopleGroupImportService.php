@@ -44,18 +44,19 @@ final class PeopleGroupImportService
             $externalId = isset($columns['ExternalPersonID'])
                 ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? ''))
                 : '';
-            ['FirstName' => $first, 'LastName' => $last] = $people->withSavedName([
+            $cells = [
                 'FirstName' => InputUtils::sanitizeText(trim((string) ($row[$columns['FirstName']] ?? ''))),
                 'LastName' => InputUtils::sanitizeText(trim((string) ($row[$columns['LastName']] ?? ''))),
                 'ExternalPersonID' => $externalId,
-            ]);
-            if (empty($first) || empty($last)) {
+            ];
+            if ($people->lacksName($cells)) {
                 if ($group !== '') {
                     $unresolved[] = $line;
                 }
                 continue;
             }
-            $name = $first . ' ' . $last;
+            ['FirstName' => $first, 'LastName' => $last] = $people->withSavedName($cells);
+            $name = trim($first . ' ' . $last);
             if ($externalId === '') {
                 $key = ImportPersonMatcher::nameKey($name);
                 $namesWithoutId[$key] = ($namesWithoutId[$key] ?? 0) + 1;
