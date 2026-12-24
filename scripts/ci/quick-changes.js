@@ -87,7 +87,7 @@ const PHP_TEST = [
 ];
 const PHP_INTEGRATION = ['tests/php/integration/**'];
 
-const CYPRESS_GROUPS = ['cypress'];
+const CYPRESS_GROUPS = ['smoke', 'cypress'];
 
 const path = require('node:path');
 const { GROUPS, ALL_STAFF, ALL_ADMIN, suites, shardCount, cypressGroup, requiredGroups, tierOf } = require('./test-tiers');

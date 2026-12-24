@@ -363,6 +363,34 @@ jobs:
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
 
+  # Smoke opens every area for every persona in a few minutes. It runs outside the
+  # lane so a broken run fails in minutes whatever the queue, and cypress needs it
+  # so a failing run never takes a lane. Drafts skip it with the rest.
+  smoke:
+    name: Smoke (root, PHP 8.4)
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      checks: write
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+    - uses: ./.github/actions/cypress-shard
+      with:
+        php-version: '8.4'
+        deployment: root
+        test-name: smoke
+        config-file: cypress/configs/docker-smoke.config.ts
+        spec: cypress/e2e/smoke/**/*.spec.js
+        shard-total: 1
+        shard-index: '0'
+      env:
+        DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
   # One job, so one concurrency group holds every Cypress group of a run: two
   # lanes for whole-suite runs off master, master's own lane, a per-PR group
   # for a narrowed pull request, and a per-run group for full (test-tiers.js
@@ -370,7 +398,7 @@ jobs:
   # instead. Drafts skip it; ready_for_review starts a fresh run.
   cypress:
     name: E2E testing
-    needs: [build, changes]
+    needs: [build, changes, smoke]
     if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     concurrency:
       group: ${{ needs.changes.outputs.cypress_group }}
@@ -445,7 +473,7 @@ jobs:
   # file with no name. Not always(): a superseded run ends without taking
   # another slot. A draft's skipped Cypress groups are excused (DRAFT_PR).
   test-summary:
-    needs: [build, changes, php-integration, cypress, full-only]
+    needs: [build, changes, php-integration, smoke, cypress, full-only]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     permissions:

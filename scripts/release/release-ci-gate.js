@@ -15,7 +15,7 @@ const REQUIRED_JOBS = [
     'test-summary',
     'build',
     'PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)',
-    'E2E testing / Smoke (root, PHP 8.4)',
+    'Smoke (root, PHP 8.4)',
     'E2E testing / Setup wizard (new system, PHP 8.4)',
     ...suites('full').map(cell => `E2E testing / ${cell.name}`),
     'full-only / Setup wizard in Portuguese (root, PHP 8.5)',
