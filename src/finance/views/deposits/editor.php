@@ -28,7 +28,7 @@ $cashCount = (int) $deposit->getCountCash();
 $checkCount = (int) $deposit->getCountChecks();
 $paymentCount = $cashCount + $checkCount;
 
-$addPaymentUrl = $sRootPath . '/finance/pledge/new?type=Payment&depositId=' . $depositId
+$addPaymentUrl = $sRootPath . '/finance/payment/new?depositId=' . $depositId
     . '&linkBack=' . urlencode('/finance/deposit/' . $depositId);
 
 ob_start();

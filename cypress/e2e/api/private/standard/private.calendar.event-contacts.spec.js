@@ -12,7 +12,38 @@
  * Seed data: event 3 ("Summer Camp") has primary contact per_ID 1 and
  * secondary contact per_ID 2. Events 1 and 2 have neither.
  */
+import { assignEventContacts } from "../../../../support/event-reference-fixtures";
+
 describe("API Private Calendar Event Contacts", () => {
+    let eventId;
+    let personId;
+
+    after(() => {
+        if (eventId) cy.cleanupEvents([eventId]);
+        if (personId) cy.cleanupPeople([personId]);
+    });
+
+    it("clears both optional references when their contact is deleted", () => {
+        cy.setupAdminSession();
+        cy.createPersonWithBirthday({ name: "EventContact", lastName: "FK13867" }).then((id) => { personId = id; });
+        cy.makePrivateAdminAPICall("POST", "/api/events", {
+            Title: "Contact FK13867", Type: 1, Start: "2030-02-03T09:00:00", End: "2030-02-03T10:00:00", PinnedCalendars: [],
+        }, 200).then(({ body }) => {
+            eventId = body.eventId;
+            assignEventContacts(eventId, personId);
+            cy.makePrivateAdminAPICall("GET", `/api/events/${eventId}/primarycontact`, null, 200).its("body.Id").should("eq", personId);
+            cy.makePrivateAdminAPICall("POST", `/api/events/${eventId}/checkin`, { personId }, 200);
+            cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 403);
+            cy.makePrivateAdminAPICall("GET", `/api/events/${eventId}/primarycontact`, null, 200).its("body.Id").should("eq", personId);
+            cy.makePrivateAdminAPICall("DELETE", `/api/events/${eventId}/attendance/${personId}`, null, 200);
+            cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 200);
+            cy.makePrivateAdminAPICall("GET", `/api/events/${eventId}`, null, 200).its("body").should("include", { PrimaryContactPersonId: null, SecondaryContactPersonId: null });
+            cy.makePrivateAdminAPICall("GET", `/api/events/${eventId}/primarycontact`, null, 404);
+            cy.makePrivateAdminAPICall("GET", `/api/events/${eventId}/secondarycontact`, null, 404);
+            cy.then(() => { personId = null; });
+        });
+    });
+
     const EVENT_WITH_CONTACTS = 3;
     const EVENT_WITHOUT_CONTACTS = 1;
 

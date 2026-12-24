@@ -1,7 +1,6 @@
 /// <reference types="cypress" />
 
 import { createHousehold, HEAD, SPOUSE, setDirectoryChoice } from "../../../../support/directory-listing";
-import { pointAtMissingFamily } from "../../../../support/directory-listing-fixtures";
 import { saveFamilyEditor } from "../../../../support/family-editor";
 import { createPersonInEditor, savePersonEditor } from "../../../../support/person-editor";
 
@@ -19,7 +18,7 @@ const asAdmin = (url, body) =>
 // What the person's directory choice shows; POST with nothing to change answers with it.
 const shows = (personId) => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/directory`, {}, 200).its("body.directory.show");
 const familyOf = (personId) =>
-    cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).its("body.FamId").then(Number);
+    cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).then(({ body }) => body.FamId);
 
 /** The Member Portal directory entry that lists someone whose name includes `name`. */
 const portalEntry = (name) => {
@@ -121,7 +120,7 @@ describe("Directory: a copy of a family's hidden home phone or address stays hid
         hiddenHousehold("Gone").then(({ familyId, head, member }) => {
             personIds.push(head, member);
             cy.makePrivateAdminAPICall("DELETE", `/api/family/${familyId}`, null, 200);
-            familyOf(member).should("eq", 0);
+            familyOf(member).should("be.null");
             shows(member).should("include", { homePhone: false, address: false });
         });
     });
@@ -182,44 +181,6 @@ describe("Directory: a copy of a family's hidden home phone or address stays hid
             });
             cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/role/${HEAD}`, null, 200);
             shows(personId).should("include", { familyHomePhone: false, familyAddress: false });
-        });
-    });
-});
-
-describe("Member Portal directory: a person whose family row is gone", () => {
-    const familyIds = [];
-    const personIds = [];
-    const NAME = `Strayed${suffix}`;
-
-    const entry = () => portalEntry(NAME);
-
-    before(() => {
-        asAdmin("/admin/api/member-portal/directory", { listed: [1], viewers: [1], browse: true, fields: { address: true, homePhone: true } });
-        asAdmin("/admin/api/system/config/bPortalShowDirectory", { value: "1" });
-    });
-
-    after(() => {
-        cy.cleanupPeople(personIds);
-        cy.cleanupFamilies(familyIds);
-        asAdmin("/admin/api/system/config/bPortalShowDirectory", { value: "0" });
-    });
-
-    it("shows none of the address or home phone they hold", () => {
-        createHousehold({ name: `Strayfam${suffix}`, address1: "3 Former Street", city: CITY, homePhone: "(555) 010-7804" }, [
-            { firstName: NAME, lastName: `Strayfam${suffix}`, roleId: HEAD },
-        ]).then(({ familyId, ids }) => {
-            familyIds.push(familyId);
-            personIds.push(ids[NAME]);
-            savePersonEditor(ids[NAME], { HomePhone: "(555) 010-7805", Address1: "12 Own Street", City: CITY }).its("status").should("eq", 302);
-            entry().then((found) => {
-                expect(found.homePhone).to.eq("(555) 010-7805");
-                expect(found.address.join(" ")).to.contain("12 Own Street");
-            });
-            pointAtMissingFamily(ids[NAME]);
-            entry().then((found) => {
-                expect(found.homePhone).to.eq("");
-                expect(found.address).to.deep.eq([]);
-            });
         });
     });
 });

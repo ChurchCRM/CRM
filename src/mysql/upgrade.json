@@ -426,7 +426,13 @@
   },
   "current": {
     "versions": ["7.9.2"],
-    "scripts": [],
+    "scripts": [
+      "/mysql/upgrade/7.9.3-badge-count-indexes.sql",
+      "/mysql/upgrade/7.9.3-event-foreign-keys.php",
+      "/mysql/upgrade/7.9.3-device-token-family.sql",
+      "/mysql/upgrade/7.9.3-people-foreign-keys-report.php",
+      "/mysql/upgrade/7.9.3-people-foreign-keys.sql"
+    ],
     "dbVersion": "7.9.3"
   }
 }

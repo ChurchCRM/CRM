@@ -173,6 +173,7 @@ describe("Kiosk API - Admin Operations", () => {
  */
 describe("Kiosk Device Registration and Visibility (Regression)", () => {
     let createdKioskId = null;
+    let assignedEventId = null;
 
     before(() => {
         // Snapshot existing device IDs so we can identify the newly created one
@@ -211,6 +212,7 @@ describe("Kiosk Device Registration and Visibility (Regression)", () => {
                 failOnStatusCode: false,
             });
         }
+        if (assignedEventId) cy.cleanupEvents([assignedEventId]);
     });
 
     it("GET /kiosk/api/devices returns the registered kiosk device (not an empty list)", () => {
@@ -227,6 +229,24 @@ describe("Kiosk Device Registration and Visibility (Regression)", () => {
             // The specific device created in before() must be present
             const ids = (response.body.KioskDevices || []).map((k) => k.Id);
             expect(ids).to.include(createdKioskId);
+        });
+    });
+
+    it("refuses an unknown event and accepts the legacy zero unassignment", () => {
+        cy.setupAdminSession();
+        const url = `/kiosk/api/devices/${createdKioskId}/assignment`;
+        cy.request({ method: "POST", url, body: { assignmentType: 1, eventId: 2147483647 }, failOnStatusCode: false }).its("status").should("eq", 400);
+        cy.makePrivateAdminAPICall("POST", "/api/events", {
+            Title: "Assigned kiosk FK13867", Type: 1, Start: "2030-02-03T09:00:00", End: "2030-02-03T10:00:00", PinnedCalendars: [],
+        }, 200).then(({ body }) => {
+            assignedEventId = body.eventId;
+            cy.setupAdminSession();
+            cy.request({ method: "POST", url, body: { assignmentType: 1, eventId: assignedEventId } }).its("status").should("eq", 200);
+            cy.makePrivateAdminAPICall("DELETE", `/api/events/${assignedEventId}`, null, 409);
+            cy.setupAdminSession();
+            cy.request({ method: "POST", url, body: { assignmentType: 1, eventId: 0 } }).its("status").should("eq", 200);
+            cy.makePrivateAdminAPICall("DELETE", `/api/events/${assignedEventId}`, null, 200);
+            cy.then(() => { assignedEventId = null; });
         });
     });
 

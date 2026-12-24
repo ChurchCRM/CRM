@@ -32,6 +32,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: |
+            .github/actions
+            scripts/maintainer
+          filter: blob:none
       - uses: ./.github/actions/setup-node
         with:
           node-version-file: .nvmrc

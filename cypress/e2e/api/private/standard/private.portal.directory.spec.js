@@ -122,6 +122,17 @@ describe("Member Portal directory API", () => {
         });
     });
 
+    it("hides a member's home phone that is the family's number typed another way", () => {
+        getAs(MEMBER, DIRECTORY_URL).then(({ body }) => {
+            const campbell = entriesOf(body).find((entry) => entry.kind === "family" && entry.id === CAMPBELL_FAMILY);
+            expect(campbell.homePhone).to.eq("(728) 139-0768");
+            // Mathew's own number is "(728)-139-0768": the same digits.
+            expect(personOf(body, MEMBER).homePhone).to.eq("");
+            // Albert's is a different number, so it stays.
+            expect(personOf(body, ALBERT_CAMPBELL).homePhone).to.eq("(389) 860-7800");
+        });
+    });
+
     it("groups a family with two or more listed members, head first", () => {
         getAs(MEMBER, DIRECTORY_URL).then(({ body }) => {
             const campbell = entriesOf(body).find((entry) => entry.kind === "family" && entry.id === CAMPBELL_FAMILY);
