@@ -91,7 +91,7 @@ pauses the lane until its reset.
 
 ## PR contract
 
-- CI quick (`build-test-package`) is the shipping gate.
+- Pull request CI (`build-test-package.yml`, check `test-summary`) is the shipping gate.
 - The lane watches its own PR after opening it. On red CI it makes at
   most two fix attempts on the same branch; after that the issue goes
   `agent:blocked` with the failing checks named.
