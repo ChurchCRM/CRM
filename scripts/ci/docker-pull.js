@@ -14,6 +14,8 @@ const path = require('node:path');
 // Cypress jobs exhaust it pulling the same database image. mirror.gcr.io serves
 // a cache of public Docker Hub images outside that quota. A miss falls back.
 const AUTH_FAILURE = /unauthorized|incorrect username or password|authentication required|too many failed login attempts/i;
+// A mirror that lacks a tag answers not found; retrying cannot change that.
+const NOT_FOUND = /manifest unknown|not found|name unknown|repository does not exist|no such manifest/i;
 const MIRROR_HOST = 'mirror.gcr.io';
 
 function anonymousDockerConfig() {
@@ -66,7 +68,7 @@ function dockerHubMirror(image) {
     return `${MIRROR_HOST}/${name}`;
 }
 
-async function pullRef(image, run, wait, configDir) {
+async function pullRef(image, run, wait, configDir, mirror = false) {
     console.error(`Pulling ${image}`);
     for (let attempt = 1; attempt <= 3; attempt++) {
         try {
@@ -80,6 +82,11 @@ async function pullRef(image, run, wait, configDir) {
             const text = failureText(error);
             if (text) {
                 process.stderr.write(text.endsWith('\n') ? text : `${text}\n`);
+            }
+            // The mirror is anonymous and best effort: a miss or an auth-style
+            // rejection there says nothing about Docker Hub, so fall back at once.
+            if (mirror && (NOT_FOUND.test(text) || isPullAuthFailure(error))) {
+                throw new Error(`${image} is not served by the mirror`, { cause: error });
             }
             if (isPullAuthFailure(error)) {
                 throw new Error(
@@ -101,7 +108,7 @@ async function pullPublicImage(image, run, wait, configDir) {
     const mirror = dockerHubMirror(image);
     if (mirror) {
         try {
-            await pullRef(mirror, run, wait, configDir);
+            await pullRef(mirror, run, wait, configDir, true);
             run('docker', ['tag', mirror, image], pullEnv(configDir));
             console.error(`Tagged ${mirror} as ${image}`);
             return;
