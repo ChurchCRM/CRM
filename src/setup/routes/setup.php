@@ -193,6 +193,13 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
         $databaseWarning = DatabaseVersionService::getSecurityRiskMessage($connection['version']);
 
+        // Held until the request ends, so a racing install cannot swap the first account under this Config.php.
+        $setupLock = fopen($docRoot . '/Include/Config.php.example', 'r');
+        flock($setupLock, LOCK_EX);
+        if (file_exists($configFile)) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'reason' => 'setup_already_complete'], 403);
+        }
+
         // An empty database gets its first account from the wizard; a database that already
         // holds an install keeps its own accounts. Saved before Config.php, so a failure leaves setup open.
         if (!$connection['databaseEmpty']) {
@@ -440,7 +447,8 @@ function is_valid_owner_password(string $value, array $setupData): bool
         }
     }
 
-    return strlen($value) >= 8 && !in_array(mb_strtolower($value), $obvious, true);
+    // User::isPasswordValid() never accepts a blank password.
+    return mb_trim($value) !== '' && strlen($value) >= 8 && !in_array(mb_strtolower($value), $obvious, true);
 }
 
 function sanitize_db_field($value)

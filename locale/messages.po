@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 14:59+0000\n"
+"POT-Creation-Date: 2026-12-24 15:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6039,6 +6039,9 @@ msgstr ""
 msgid "Delete schedule"
 msgstr ""
 
+msgid "Delete selected"
+msgstr ""
+
 msgid "Delete team"
 msgstr ""
 
@@ -6068,6 +6071,14 @@ msgstr ""
 
 #, php-format
 msgid "Delete what the import of %1$s created? %2$s. This cannot be undone."
+msgstr ""
+
+msgctxt "one"
+msgid "Delete {{count}} events?"
+msgstr ""
+
+msgctxt "other"
+msgid "Delete {{count}} events?"
 msgstr ""
 
 msgctxt "one"
@@ -6236,6 +6247,9 @@ msgid "Describe the issue"
 msgstr ""
 
 msgid "Description"
+msgstr ""
+
+msgid "Deselect the events that are refused, then try again. Nothing was deleted."
 msgstr ""
 
 msgid "Destination Fund"
@@ -8806,7 +8820,7 @@ msgstr ""
 msgid "Finish setup"
 msgstr ""
 
-msgid "Finish setup creates the database tables. It may take a moment."
+msgid "Finish setup creates the database tables. It may take a moment. Then sign in with the admin account above."
 msgstr ""
 
 #, php-format
@@ -18201,6 +18215,10 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
+#, php-format
+msgid "Select %s"
+msgstr ""
+
 msgid "Select All"
 msgstr ""
 
@@ -18291,6 +18309,9 @@ msgstr ""
 msgid "Select a valid group type."
 msgstr ""
 
+msgid "Select all"
+msgstr ""
+
 msgid "Select an Action"
 msgstr ""
 
@@ -18301,6 +18322,9 @@ msgid "Select at least one classification to include in the directory."
 msgstr ""
 
 msgid "Select at least one member."
+msgstr ""
+
+msgid "Select between 1 and 500 events."
 msgstr ""
 
 msgid "Select calendars..."
@@ -21371,6 +21395,9 @@ msgstr ""
 msgid "These events are not one series: they differ in title, type or class"
 msgstr ""
 
+msgid "These events cannot be deleted"
+msgstr ""
+
 msgid "These families are already related"
 msgstr ""
 
@@ -21542,6 +21569,14 @@ msgid "This address could not be changed. Open Fix shared emails again to see wh
 msgstr ""
 
 msgid "This address is no longer shared by people who may sign in."
+msgstr ""
+
+msgctxt "one"
+msgid "This also deletes {{count}} attendance records. This cannot be undone."
+msgstr ""
+
+msgctxt "other"
+msgid "This also deletes {{count}} attendance records. This cannot be undone."
 msgstr ""
 
 msgid "This applies to Year-End Giving, family statements, emailed statements and the Member Portal."
@@ -25532,6 +25567,14 @@ msgid "{{added}} added, {{alreadyMembers}} were already volunteers here"
 msgstr ""
 
 msgctxt "one"
+msgid "{{count}} attendance records"
+msgstr ""
+
+msgctxt "other"
+msgid "{{count}} attendance records"
+msgstr ""
+
+msgctxt "one"
 msgid "{{count}} could not be assigned"
 msgstr ""
 
@@ -25569,6 +25612,14 @@ msgstr ""
 
 msgctxt "other"
 msgid "{{count}} recorded"
+msgstr ""
+
+msgctxt "one"
+msgid "{{count}} selected"
+msgstr ""
+
+msgctxt "other"
+msgid "{{count}} selected"
 msgstr ""
 
 msgctxt "one"
