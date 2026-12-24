@@ -277,8 +277,8 @@ class DirectoryReportService
         $shows = fn (string $field): bool => $this->listing->personShows($person, $field);
         $lines = [];
         foreach ([
-            // A home phone with the family's digits is the family's, which its head of household decides on.
-            ['personalPhone', gettext('Phone'), $this->listing->homePhoneShows($person) ? $person->getHomePhone() : ''],
+            // A home phone with the family's digits is the family's: the family line prints it, under its own option.
+            ['personalPhone', gettext('Phone'), $this->listing->homePhoneShows($person) ? DirectoryListingService::ownHomePhone($person) : ''],
             ['personalWork', gettext('Work'), $shows('workPhone') ? $person->getWorkPhone() : ''],
             ['personalCell', gettext('Cell'), $shows('cellPhone') ? $person->getCellPhone() : ''],
             ['personalEmail', gettext('Email'), $shows('email') ? $person->getEmail() : ''],
@@ -345,7 +345,11 @@ class DirectoryReportService
             }
         }
 
-        $phone = $this->on('familyPhone') ? $person->getResolvedHomePhone() : (string) $person->getHomePhone();
+        // The phone printed is the person's own or the family's: each follows its own option.
+        $ownPhone = DirectoryListingService::ownHomePhone($person);
+        $phone = $ownPhone !== ''
+            ? ($this->on('personalPhone') ? $ownPhone : '')
+            : ($this->on('familyPhone') ? trim((string) $family?->getHomePhone()) : '');
         foreach ([
             [$this->on('familyPhone') || $this->on('personalPhone'), gettext('Phone'), $this->listing->homePhoneShows($person) ? $phone : ''],
             [$this->on('familyWork') || $this->on('personalWork'), gettext('Work'), $shows('workPhone') ? (string) $person->getWorkPhone() : ''],

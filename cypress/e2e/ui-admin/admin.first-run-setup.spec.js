@@ -40,7 +40,9 @@ describe("Admin unlocks the dashboard on first run", () => {
             cy.get(`#${key}`).clear().type(value);
         });
         cy.get("#sChurchCountry").siblings(".ts-wrapper").should("exist");
+        cy.intercept("GET", "**/api/public/data/countries/us/states").as("usStates");
         cy.tomSelectByValue("#sChurchCountry", "US");
+        cy.wait("@usStates");
         cy.get("#sChurchState").siblings(".ts-wrapper").should("exist");
         cy.tomSelectByValue("#sChurchState", "IL");
         cy.get("#church-info-form button[type=submit]").click();

@@ -45,10 +45,13 @@ const checks = {
     'cypress api keys': script('lint/validate-cypress-api-keys.js'),
     'cypress commands': script('lint/validate-cypress-commands.js'),
     'cypress ui-admin naming': script('lint/validate-ui-admin-specs.js'),
+    'cypress smoke budget': script('lint/validate-smoke-budget.js'),
+    'cypress force true': script('lint/validate-cypress-force-true.js'),
     'cypress spec coverage': script('lint/validate-cypress-spec-coverage.js'),
     'subdir-safe urls': script('lint/validate-subdir-urls.js'),
     'pr gates': script('lint/validate-pr-gates.js'),
     'cypress split timings': script('ci/split-timings.js', 'check'),
+    'ui area map': script('ci/quick-changes.js', 'check-area-map'),
     'custom field access': script('lint/validate-custom-field-access.js'),
     'date input': script('lint/validate-date-input.js'),
     'cypress db access': script('lint/validate-cypress-db-access.js'),
@@ -107,6 +110,9 @@ function run(name, [command, args]) {
             console.log(`${result.ok ? '✓' : '✖'} ${name} (${result.seconds.toFixed(1)}s)`);
             if (!result.ok) {
                 failed.push(result);
+            } else {
+                const tips = result.output.split('\n').filter((line) => line.startsWith('  Tip:'));
+                for (const tip of tips) console.log(tip);
             }
         }),
     );

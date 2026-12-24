@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-// Judith Kennedy (person 95, the nofinance login) has per_fam_ID = 0: she belongs to no family (#10932).
+// Judith Kennedy (person 95, the nofinance login) has per_fam_ID IS NULL: she belongs to no family (#10932).
 const JUDITH = 95;
 const PUBLIC_CALENDAR = { type: "calendar", id: 1 };
 

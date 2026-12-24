@@ -14,10 +14,7 @@ const dir = path.join(root, 'cypress', 'e2e', 'ui-admin');
 // Specs tracked for relocation out of ui-admin/ in follow-up work for #14045.
 const LEGACY_ALLOWLIST = new Set([
     'admin-page-load-health.spec.js',
-    'event-editor.spec.js',
-    'event-types.spec.js',
     'portal.e2e-staff.spec.js',
-    'repeat-event-editor.spec.js',
 ]);
 
 const invalid = fs

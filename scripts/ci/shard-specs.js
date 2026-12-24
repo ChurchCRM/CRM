@@ -61,7 +61,29 @@ function findSpecs(root, patterns) {
     return found.sort();
 }
 
+// Pull request CI passes the specs a pull request runs as comma-separated patterns in
+// CYPRESS_SPEC_PATTERNS (#14197). Without it, the config's own specPattern applies.
+function specPatterns(config, env = process.env) {
+    const selected = (env.CYPRESS_SPEC_PATTERNS || '').split(',').map((pattern) => pattern.trim()).filter(Boolean);
+    return selected.length ? selected : [].concat(config.specPattern);
+}
+
+// True when this shard has no specs but the selection itself is not empty, which
+// happens when a pull request runs fewer specs than the group has shards.
+function shardIsEmpty(root, env = process.env) {
+    const total = Number(env.SPLIT || 0);
+    if (!(total > 1)) return false;
+    const index = Number(env.SPLIT_INDEX || 0);
+    const specs = findSpecs(root, specPatterns({ specPattern: [] }, env));
+    if (!specs.length) return false;
+    return partition(specs, {}, total, index).specs.length === 0;
+}
+
 function applyShard(config, env = process.env) {
+    const selected = specPatterns(config, env);
+    if (selected !== config.specPattern && (env.CYPRESS_SPEC_PATTERNS || '').trim()) {
+        config.specPattern = selected;
+    }
     const total = Number(env.SPLIT || 0);
     if (!(total > 1)) {
         return config;
@@ -74,6 +96,9 @@ function applyShard(config, env = process.env) {
     const root = config.projectRoot;
     const patterns = [].concat(config.specPattern);
     const specs = findSpecs(root, patterns);
+    if (!specs.length) {
+        throw new Error(`No specs matched ${patterns.join(', ')}`);
+    }
     const timings = [env.SPLIT_FILE, DEFAULT_TIMINGS].filter(Boolean).map((file) => path.join(root, file));
     const durations = readDurations(timings.find((file) => fs.existsSync(file)) ?? timings.at(-1));
     const matched = specs.filter((spec) => spec in durations).length;
@@ -90,4 +115,8 @@ function applyShard(config, env = process.env) {
     return config;
 }
 
-module.exports = { applyShard, findSpecs, partition, readDurations };
+if (require.main === module && process.argv[2] === 'shard-empty') {
+    process.exitCode = shardIsEmpty(process.cwd()) ? 0 : 1;
+}
+
+module.exports = { applyShard, findSpecs, partition, readDurations, shardIsEmpty };
