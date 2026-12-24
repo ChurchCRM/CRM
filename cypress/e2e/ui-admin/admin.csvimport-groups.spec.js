@@ -1,5 +1,12 @@
 import { checkImportLayout } from "../../support/import-layout";
 
+const selectCsvFile = (csv, fileName) => {
+    cy.get("#csvFile").selectFile(
+        { contents: Cypress.Buffer.from(csv), fileName, mimeType: "text/csv" },
+        { force: true },
+    );
+};
+
 describe("Import people and their groups", () => {
     const lastName = `RosterPeople${Date.now()}`;
     const existingGroup = `${lastName} Class`;
@@ -7,10 +14,7 @@ describe("Import people and their groups", () => {
     let existingGroupId;
 
     const upload = (csv) => {
-        cy.get("#csvFile").selectFile(
-            { contents: Cypress.Buffer.from(csv), fileName: "people-groups.csv", mimeType: "text/csv" },
-            { force: true },
-        );
+        selectCsvFile(csv, "people-groups.csv");
         cy.contains("#csv-import-form button", "Upload CSV").click();
         cy.wait("@upload");
         cy.get("#mapping-card").should("be.visible");
@@ -167,5 +171,93 @@ describe("Import people and their groups", () => {
             cy.get("#preview-people-review-rows tr").should("have.length", 1)
                 .find("td").eq(2).should("have.text", `${name} (person ID ${matches[0].objid})`);
         });
+    });
+});
+
+describe("Translated CSV import group types", () => {
+    const customName = `CustomImportType${Date.now()}`;
+    let customOptionId;
+    let originalLocale;
+
+    const setAdminLanguage = (value) =>
+        cy.makePrivateAdminAPICall(
+            "POST", "/api/user/1/setting/ui.locale", { value }, 200
+        );
+
+    after(() => {
+        if (originalLocale !== undefined) {
+            setAdminLanguage(originalLocale);
+        }
+
+        if (customOptionId !== undefined) {
+            cy.freshAdminFormLogin({ timeout: 10000 });
+            cy.sessionCsrfToken().then((csrf) => {
+                cy.request({
+                    method: "DELETE",
+                    url: `/admin/api/options/3/${customOptionId}`,
+                    headers: { "X-CSRF-Token": csrf },
+                });
+            });
+        }
+    });
+
+    it("translates seeded group types and preserves custom labels and option IDs", () => {
+        cy.makePrivateAdminAPICall("GET", "/api/user/1/setting/ui.locale", null, 200)
+            .then(({ body }) => {
+                originalLocale = body.value;
+            });
+
+        setAdminLanguage("fr_FR");
+        cy.freshAdminFormLogin({ timeout: 10000 });
+
+        cy.sessionCsrfToken().then((csrf) => {
+            cy.request({
+                method: "POST",
+                url: "/admin/api/options/3",
+                headers: { "X-CSRF-Token": csrf },
+                body: { name: customName },
+            }).then(({ body }) => {
+                customOptionId = body.optionId;
+                expect(body.optionName).to.eq(customName);
+            });
+        });
+
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+        cy.visit("/admin/import/people");
+
+        cy.window().should((win) => {
+            expect(
+                win.jQuery._data(
+                    win.document.querySelector("#csv-import-form"), "events"
+                )
+            ).to.have.property("submit");
+        });
+
+        selectCsvFile(
+            "FirstName,LastName,Group\nCamille,TranslationTest,NewStudyGroup",
+            "translated-groups.csv",
+        );
+
+        cy.get('#csv-import-form button[type="submit"]').click();
+        cy.wait("@upload").its("response.statusCode").should("eq", 200);
+
+        cy.get('.mapping-select[data-header="Group"]')
+            .should("have.value", "Group");
+
+        cy.get("#import-group-type")
+            .select("Étude biblique")
+            .should("have.value", "3");
+
+        cy.get("#import-group-type option:selected")
+            .should("have.text", "Étude biblique");
+
+        cy.get("#import-group-type")
+            .select(customName)
+            .then(($select) => {
+                expect($select.val()).to.eq(String(customOptionId));
+            });
+
+        cy.get("#import-group-type option:selected")
+            .should("have.text", customName);
     });
 });
