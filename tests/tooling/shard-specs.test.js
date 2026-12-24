@@ -86,3 +86,18 @@ test('applyShard reads SPLIT_FILE and falls back to the committed timings when i
     assert.deepEqual(first({ SPLIT_FILE: 'temp/timings.json' }), [path.join(root, specs[2])]);
     assert.deepEqual(first({ SPLIT_FILE: 'temp/missing.json' }), [path.join(root, specs[0])]);
 });
+
+test('shard-empty reports empty shards, nonempty shards, and errors as not empty', () => {
+    const { spawnSync } = require('node:child_process');
+    const root = path.join(__dirname, '../..');
+    const run = (env) => spawnSync(process.execPath, ['scripts/ci/shard-specs.js', 'shard-empty'], { cwd: root, env: { ...process.env, ...env } }).status;
+    const one = 'cypress/e2e/ui/places/**';
+    const results = ['0', '1', '2', '3'].map((index) => run({ SPLIT: '4', SPLIT_INDEX: index, CYPRESS_SPEC_PATTERNS: one }));
+    assert.equal(results.filter((status) => status === 0).length, 3, 'three of four shards get no places spec');
+    assert.equal(results.filter((status) => status === 1).length, 1, 'one shard runs the places spec');
+    for (const index of ['0', '1', '2', '3']) {
+        assert.equal(run({ SPLIT: '4', SPLIT_INDEX: index, CYPRESS_SPEC_PATTERNS: 'cypress/e2e/ui/**/*.spec.js' }), 1, 'full suite fills every shard');
+    }
+    // A selection that matches nothing is an error for Cypress, not an empty shard.
+    assert.equal(run({ SPLIT: '4', SPLIT_INDEX: '0', CYPRESS_SPEC_PATTERNS: 'cypress/e2e/ui/does-not-exist/**' }), 1);
+});

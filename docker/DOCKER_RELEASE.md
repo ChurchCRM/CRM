@@ -193,7 +193,7 @@ The production Compose mounts work independently of this opt-in.
 
 ```bash
 node --test tests/docker/test-release-context.test.js
-node docker/prepare-release-context.js ChurchCRM-7.7.0.zip build-context
+node docker/prepare-release-context.js ChurchCRM-<version>.zip build-context
 mkdir -p build-context/apache
 cp docker/apache/* build-context/apache/
 docker build --target prod -f docker/Dockerfile.churchcrm-apache-php8 -t churchcrm-check:apache build-context

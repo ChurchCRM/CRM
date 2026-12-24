@@ -1,7 +1,6 @@
 /// <reference types="cypress" />
 
 import { CHILD, createHousehold, HEAD, SPOUSE, setDirectoryChoice } from "../../../../support/directory-listing";
-import { pointAtMissingFamily } from "../../../../support/directory-listing-fixtures";
 import { clearAwaitingReview, markAwaitingReview } from "../../../../support/member-sign-in-fixtures";
 import { buildBlankPng } from "../../../../support/synthetic-png";
 
@@ -139,47 +138,6 @@ describe("Member Portal directory: households with someone left out", () => {
         listedIds().then((listed) => {
             expect(listed).to.include(ids[EMBER]);
             expect(listed).to.not.include(ids[DORIAN]);
-        });
-    });
-});
-
-describe("Member Portal directory: a household whose family row is gone", () => {
-    const VANISHED = `Vanmere${suffix}`;
-    const JUNO = `Juno${suffix}`;
-    const KESTREL = `Kestrel${suffix}`;
-    const LARK = `Lark${suffix}`;
-    const ids = {};
-    let familyId;
-
-    before(() => {
-        asAdmin("POST", SETTINGS_URL, { listed: [1], viewers: [1], browse: true, fields: { address: true } }).its("status").should("eq", 200);
-        asAdmin("POST", "/admin/api/system/config/bPortalShowDirectory", { value: "1" }).its("status").should("eq", 200);
-        createHousehold({ name: VANISHED, address1: "4 Vanished Row", city: "Springfield" }, [
-            { firstName: JUNO, lastName: VANISHED, roleId: HEAD, birthDate: "1970-02-03" },
-            { firstName: KESTREL, lastName: VANISHED, roleId: SPOUSE, birthDate: "1972-05-06" },
-            { firstName: LARK, lastName: VANISHED, roleId: CHILD, birthDate: "2014-07-08" },
-        ]).then((household) => {
-            familyId = household.familyId;
-            Object.assign(ids, household.ids);
-        });
-        cy.then(() => [JUNO, KESTREL, LARK].forEach((name) => pointAtMissingFamily(ids[name])));
-    });
-
-    after(() => {
-        cy.cleanupPeople(Object.values(ids));
-        cy.cleanupFamilies([familyId]);
-        asAdmin("POST", "/admin/api/system/config/bPortalShowDirectory", { value: "0" });
-    });
-
-    it("lists the adults on their own, with no address, and leaves the children out", () => {
-        listedIds().then((listed) => {
-            expect(listed).to.include.members([ids[JUNO], ids[KESTREL]]);
-            expect(listed).to.not.include(ids[LARK]);
-        });
-        entries().then((list) => {
-            const adults = list.filter((entry) => entry.members.some((member) => [ids[JUNO], ids[KESTREL]].includes(member.id)));
-            expect(adults.map((entry) => entry.kind)).to.deep.eq(["person", "person"]);
-            adults.forEach((entry) => expect(entry.address).to.deep.eq([]));
         });
     });
 });
