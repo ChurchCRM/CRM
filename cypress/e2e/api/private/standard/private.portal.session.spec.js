@@ -701,6 +701,8 @@ describe("Member sign-in schema", () => {
     });
 
     it("declares the member sign-in settings with the design's defaults", () => {
+        // cy.signInAsMember opens the member rule until the root after() hook.
+        db("DELETE FROM config_cfg WHERE cfg_name IN ('bMemberSignIn', 'sMemberSignInFamilyRoles', 'sMemberSignInClassifications', 'iMemberSignInMinAge')");
         Object.entries(SETTINGS).forEach(([name, value]) => {
             cy.getSystemConfig(name).should("eq", value);
         });
