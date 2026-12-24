@@ -15,6 +15,7 @@ describe("Giving statements preview reconciliation (#13440)", () => {
         cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
             type: "Payment",
             iMethod: "CHECK",
+            iCheckNo: "1001",
             Date: date,
             FamilyID: 1,
             FYID: 29,

@@ -137,6 +137,7 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
   const download = document.getElementById("modalDownload");
   if (download) {
     download.classList.toggle("d-none", !has);
+    document.getElementById("modalPdf")?.classList.toggle("d-none", summary.statements === 0);
     download.querySelectorAll("input[data-filter]").forEach((input) => input.remove());
     filters.forEach((value, key) => {
       const input = document.createElement("input");

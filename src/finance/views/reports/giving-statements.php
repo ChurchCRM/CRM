@@ -161,7 +161,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
     <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/deposit/search') ?>"><?= gettext('Review') ?></a>
 </div>
 <?php endif; ?>
-<?php if ($summary !== null && $summary['gifts'] === 0) : ?>
+<?php if ($summary !== null && $summary['gifts'] === 0 && ($summary['anonymous']['allocations'] ?? 0) === 0) : ?>
 <div class="alert alert-warning" role="alert">
     <i class="fa-solid fa-triangle-exclamation me-1"></i>
     <strong><?= gettext('No Data Found') ?></strong>
@@ -191,7 +191,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
                 <?php endif; ?>
             </div>
             <div class="col-12 col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
-                <?php if (!$statementsBlocked) : ?>
+                <?php if (!$statementsBlocked && $summary['statements'] > 0) : ?>
                 <a class="btn btn-primary" id="downloadPdf" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute($base . '/download?output=pdf&' . $downloadQuery) ?>">
                     <i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?>
                 </a>
