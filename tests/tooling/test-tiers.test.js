@@ -27,10 +27,10 @@ const php85 = (deployment) => [
     `Staff UI shard 3 (${deployment}, PHP 8.5)`,
 ];
 
-test('pr and quick run the PHP 8.4 root suite; full adds PHP 8.5 under /churchcrm only', () => {
+test('pr and quick run the PHP 8.4 root suite; full adds PHP 8.5 at the root and under /churchcrm', () => {
     assert.deepEqual(names(suites('pr')), quickCells);
     assert.deepEqual(names(suites('quick')), quickCells);
-    assert.deepEqual(names(suites('full')), [...quickCells, ...php85('subdir')]);
+    assert.deepEqual(names(suites('full')), [...quickCells, ...php85('root'), ...php85('subdir')]);
     assert.deepEqual(TIERS.full.images, ['8.4', '8.5']);
     for (const tier of ['pr', 'quick']) {
         assert.deepEqual(TIERS[tier].images, ['8.4'], tier);
