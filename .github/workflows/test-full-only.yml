@@ -23,7 +23,6 @@ on:
 
 permissions:
   contents: read
-  checks: write
 
 jobs:
   # ── New system setup wizard — root path (PHP 8.5) ────────────────────────
@@ -32,7 +31,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -94,7 +92,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -160,7 +157,6 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -216,7 +212,6 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -274,7 +269,6 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     env:
       MYSQL_IMAGE: ${{ matrix.db_image }}
@@ -370,7 +364,6 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     env:
       MARIADB_IMAGE: ${{ matrix.db_image }}
@@ -464,7 +457,6 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -731,7 +723,6 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
