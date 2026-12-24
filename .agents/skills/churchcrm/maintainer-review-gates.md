@@ -30,7 +30,7 @@ Count every pull request they opened here, including closed ones. Skip the welco
 
 ## Comment Resolution
 
-Read every review thread on the PR (inline threads and review summaries, from people and bots) before you review or report on it. Resolve a thread when the current PR code addresses it (question answered, bug fixed, design decision made). Leave it open, with a reply, when it is not addressed. A bot's `CHANGES_REQUESTED` review stays until that bot reviews again, so a green check does not mean approval: report the unresolved threads and each bot's latest review state.
+Read every review thread on the PR (inline threads and review summaries, from people and bots) before you review or report on it. Resolve a thread when the current PR code addresses it (question answered, bug fixed, design decision made). Leave it open, with a reply, when it is not addressed. A bot's `CHANGES_REQUESTED` review stays until that bot reviews again or is asked to approve, so a green check does not mean approval: report the unresolved threads and each bot's latest review state. Clearing them is "Getting a PR to fully green" in `../pr-review-fix.md`.
 
 ## Review Format: No Hard Blocks
 

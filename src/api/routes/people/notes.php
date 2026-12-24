@@ -25,7 +25,7 @@ function noteToArray(Note $note): array
         'id'             => $note->getId(),
         'perId'          => $note->getPerId(),
         'famId'          => $note->getFamId(),
-        'text'           => $note->getText(),
+        'text'           => $note->getDisplayText(),
         'private'        => $note->isPrivate(),
         'type'           => $note->getType(),
         'dateEntered'    => $note->getDateEntered('Y-m-d H:i:s'),
@@ -399,7 +399,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
         $authorId = $note->getEnteredBy();
 
         $authorPerson = PersonQuery::create()->findPk($authorId);
-        $authorName   = $authorPerson !== null ? $authorPerson->getFullName() : gettext('Unknown');
+        $authorName   = $authorPerson !== null ? (string) $authorPerson->getFullName() : ['Unknown'];
 
         try {
             $note->delete();
@@ -413,7 +413,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
                 $audit->setFamId($famId);
             }
             $audit->setType('delete-note');
-            $audit->setText(sprintf(gettext('Note by %s deleted'), $authorName));
+            $audit->setSystemText(Note::NOTE_DELETED, $authorName);
             $audit->setEntered($currentUser->getId());
             $audit->save();
 

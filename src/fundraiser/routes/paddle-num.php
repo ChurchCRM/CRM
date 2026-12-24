@@ -13,6 +13,7 @@ use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\PageHeader;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -133,12 +134,11 @@ $app->get('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reques
         ];
     }
 
-    // Get people for drop-down. Inner join (mirrors legacy JOIN family_fam):
-    // people without a family record are excluded.
+    // People without a family are left out of the drop-down.
     $people = [];
     foreach (
         PersonQuery::create()
-            ->joinFamily()
+            ->joinFamily(null, Criteria::INNER_JOIN)
             ->orderByLastName()
             ->orderByFirstName()
             ->find() as $person
@@ -195,12 +195,12 @@ $app->post('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reque
 
     $_SESSION['iCurrentFundraiser'] = $fundraiserId;
 
-    $con = Propel::getWriteConnection('default');
-    return $con->transaction(function () use ($fundraiserId, $body, $response, $con, $paddleId): Response {
+    $iNum = (int) InputUtils::sanitizeText($body['Num'] ?? '0');
+    $con  = Propel::getWriteConnection('default');
+    $save = function () use ($fundraiserId, $body, $response, $con, $paddleId, $iNum): Response {
         if (!FundRaiserService::lockForPaddleChange($fundraiserId, $con)) {
             return $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/')->withStatus(302);
         }
-        $iNum   = (int) InputUtils::sanitizeText($body['Num'] ?? '0');
         $iPerID = (int) InputUtils::sanitizeText($body['PerID'] ?? '0');
 
         // An unassigned paddle can be reserved before its buyer is known.
@@ -339,7 +339,20 @@ $app->post('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reque
             'statement' => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/reports/statement?paddleId=' . $paddleId)->withStatus(302),
             default     => $response->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers')->withStatus(302),
         };
-    });
+    };
+
+    try {
+        return $con->transaction($save);
+    } catch (\Throwable $error) {
+        if (!FundRaiserService::isPaddleNumberConflict($error)) {
+            throw $error;
+        }
+        FlashService::set(sprintf(gettext('Buyer number %d is already taken in this fundraiser.'), $iNum), 'danger');
+
+        return $response
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : ''))
+            ->withStatus(302);
+    }
 });
 
 // POST /fundraiser/{fundraiserId}/paddle-numbers/{paddleId}/delete — delete a paddle number

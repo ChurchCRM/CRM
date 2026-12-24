@@ -6,6 +6,7 @@ use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\MultibuyQuery;
 use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
@@ -16,16 +17,13 @@ use ChurchCRM\model\ChurchCRM\VolunteerAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerResponseQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerSwapQuery;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Collection\ObjectCollection;
 use Propel\Runtime\Connection\ConnectionInterface;
 
 final class PersonDeletionService
 {
     public static function assertCanDelete(Person $person, ?ConnectionInterface $connection = null): void
     {
-        $blockedReason = $person->getLoginDeletionBlockedReason();
-        if ($blockedReason !== null) {
-            throw new PersonDeletionBlockedException($blockedReason . ' ' . gettext('Set the person inactive instead of deleting them.'));
-        }
         $personId = (int) $person->getId();
         $familyId = (int) $person->getFamId();
         $categories = [];
@@ -34,9 +32,19 @@ final class PersonDeletionService
         // (Note::preSave), so a note saved while this deletion runs waits for
         // it instead of being read as absent here and then deleted with the
         // person. The family lock also makes two removals from one family see
-        // each other before the last-member giving check below.
+        // each other before the last-member giving check below. The acting person
+        // is locked with the person, before the giving release records them in
+        // finance history (FinanceAuditService::lockActor() has the order).
+        // The locks come before the first plain read, so the snapshot starts after
+        // a write this deletion waited on has committed: MariaDB 11.6.2+ refuses a
+        // locking read of a row changed after the snapshot.
         self::lockFamily($familyId, $connection);
-        self::lockPeople([$personId], $connection);
+        self::lockPeople([$personId, FinanceAuditService::currentActorId()], $connection);
+
+        $blockedReason = $person->getLoginDeletionBlockedReason();
+        if ($blockedReason !== null) {
+            throw new PersonDeletionBlockedException($blockedReason . ' ' . gettext('Set the person inactive instead of deleting them.'));
+        }
 
         $givingReason = GivingAttributionService::deletionBlockedReason($personId, $connection);
         if ($givingReason !== null) {
@@ -50,7 +58,11 @@ final class PersonDeletionService
         $hasFamilyGiving = $familyId > 0
             && self::countFamilyMembers($familyId, $connection) === 1
             && PledgeQuery::create()->filterByFamId($familyId)->exists($connection);
-        $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection);
+        // A locking read sees an entry committed by a writer that held this person's row
+        // (FinanceAuditService::lockActor) despite an earlier REPEATABLE READ snapshot.
+        $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection)
+            || FinanceAuditQuery::create()->filterByActorPerId($personId)->select(['Id'])->lockForShare()->findOne($connection) !== null
+            || CanadianDonationReceiptService::hasActed($personId, $connection);
         if ($hasFamilyGiving || $editedFinancialRecords) {
             $categories[] = gettext('financial history');
         }
@@ -148,6 +160,31 @@ final class PersonDeletionService
             ->lockForUpdate()
             ->select(['Id'])
             ->find($connection);
+    }
+
+    /**
+     * Locks a family's members together with other people in one ascending id order, as
+     * lockPeople() does, and returns the members. Pass the member ids read before the transaction
+     * began: a read inside it would fix its snapshot before these locks wait.
+     *
+     * @param int[] $memberIds
+     * @param int[] $otherPersonIds
+     *
+     * @return ObjectCollection<Person>
+     *
+     * @throws \UnexpectedValueException when the family's members changed since $memberIds was read
+     */
+    public static function lockFamilyMembers(int $familyId, array $memberIds, array $otherPersonIds, ConnectionInterface $connection): ObjectCollection
+    {
+        self::lockPeople([...$memberIds, ...$otherPersonIds], $connection);
+        $members = PersonQuery::create()->filterByFamId($familyId)->orderById()->lockForUpdate()->find($connection);
+        $expected = array_values(array_unique(array_map('intval', $memberIds)));
+        sort($expected);
+        if (array_map(static fn (Person $member): int => (int) $member->getId(), iterator_to_array($members, false)) !== $expected) {
+            throw new \UnexpectedValueException(gettext("This family's members just changed. Try again."));
+        }
+
+        return $members;
     }
 
     /**

@@ -113,6 +113,8 @@ describe("Admin finance CSV import", () => {
         deleteRecords(3, "Rollback Gift");
         deleteRecords(2, envelopeFallbackGift);
         deleteRecords(2, "Overlap changed");
+        deleteRecords(2, "Transfer import check");
+        deleteRecords(2, "Transfer import reference");
         for (const key of apiGroupKeys) {
             cy.request("DELETE", "/api/payments/" + encodeURIComponent(key));
         }
@@ -195,7 +197,7 @@ describe("Admin finance CSV import", () => {
         count("skipped", 3);
         count("imported", 0);
         cy.get("#finance-duplicates tbody tr").should("have.length", 2);
-        cy.get("#finance-duplicates tbody tr").eq(0).find("td").first().should("contain.text", "Hart").find(".text-secondary").should("have.text", "Family match value: 09600");
+        cy.get("#finance-duplicates tbody tr").eq(0).find("td").first().should("contain.text", "Hart").find(".text-secondary").should("have.text", "Family in File: 09600");
         cy.get('#finance-duplicates input[name="include[2]"]').check();
         cy.get('button[value="commit"]').should("be.disabled");
         submit("preview");
@@ -278,7 +280,21 @@ describe("Admin finance CSV import", () => {
             .and("have.attr", "data-reason", "duplicateCheck")
             .and("contain.text", `Check ${check} is already recorded for this family.`);
         cy.get('#finance-duplicates input[name="include[2]"]').check();
-        submit("preview");
+        cy.get('#finance-import-form input[name="revision"]').invoke("val").then((oldRevision) => {
+            submit("preview");
+            cy.get('#finance-import-form input[name="csrf_token"]').invoke("val").then((csrfToken) => {
+                cy.request({
+                    method: "POST",
+                    url: path,
+                    form: true,
+                    body: { revision: oldRevision, csrf_token: csrfToken, action: "commit" },
+                    followRedirect: false,
+                }).its("status").should("eq", 303);
+            });
+            readRecords(2, "Check repeat").should("be.empty");
+            cy.visit(path);
+            cy.get('[role="alert"]').should("contain.text", "Review the current step before continuing.");
+        });
         count("imported", 1);
         submit("commit");
         count("imported", 1);
@@ -287,6 +303,32 @@ describe("Admin finance CSV import", () => {
 
         cy.get("#finance-import-check").click();
         cy.get('#importBatchNotes [data-reason="includedDuplicateCheck"]').should("have.text", "1");
+    });
+
+    it("imports a bank transfer with a reference matching a check number", () => {
+        const check = 800000 + (Date.now() % 100000);
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Payment Method,Check Number,Note",
+            `Hart,2022-10-01,40,General Fund,Check,${check},Transfer import check`,
+            `Hart,2022-10-02,41,General Fund,Bank Transfer,000${check},Transfer import reference`,
+        ].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 2);
+        count("skipped", 0);
+        submit("commit");
+        count("imported", 2);
+        readRecords(2, "Transfer import reference").then((records) => {
+            expect(records).to.have.length(1);
+            cy.request(`/api/payments/pledges/${encodeURIComponent(records[0].GroupKey)}`).its("body").should("include", {
+                method: "TRANSFER",
+                transferReference: `000${check}`,
+                checkNo: null,
+            });
+        });
     });
 
     it("flags a check number repeated for one family in the same file", () => {
@@ -721,7 +763,9 @@ describe("Admin finance CSV import", () => {
             // No unmatched rows, so the overlaps are the only rows that need attention.
             cy.get("#finance-family-counts").should("have.text", "0 matched, 0 to review, 2 overlapping");
             cy.get('input[name="family[2]"]').clear().type("2");
-            cy.get('input[name="family[3]"]').clear().type("skip");
+            cy.get('button[name="skipRow"][value="3"]').click();
+            cy.get('input[name="family[2]"]').should("have.value", "2");
+            cy.get('input[name="family[3]"]').should("have.value", "skip");
             submit();
             cy.get("#finance-fund-0").select("1");
             submit();

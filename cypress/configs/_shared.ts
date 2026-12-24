@@ -102,6 +102,65 @@ async function familyRowLockIsWaitedOn(connection: any, familyId: number): Promi
   }
 }
 
+/**
+ * True when a statement is a buyer number write on this fundraiser: the lock on
+ * its fundraiser_fr row or a paddlenum_pn insert into it. pdo_mysql emulates
+ * prepares, so PROCESSLIST shows the literal values (`fr_ID=8`,
+ * `VALUES (NULL, 8, 5, 3)`), and the fundraiser id keeps another spec's writes on
+ * the shared shard database out of the count.
+ */
+function isPaddleWriteFor(queryText: string | null, fundraiserId: number): boolean {
+  const text = queryText || '';
+  const lock = new RegExp(`\\bfundraiser_fr\\b[\\s\\S]*\\bfr_ID\\s*=\\s*['"]?${fundraiserId}\\b[\\s\\S]*\\b(?:FOR\\s+UPDATE|FOR\\s+SHARE|LOCK\\s+IN\\s+SHARE\\s+MODE)\\b`, 'i');
+  if (lock.test(text)) {
+    return true;
+  }
+  const insert = /\bINSERT\s+INTO\s+`?paddlenum_pn`?\s*\(([^)]*)\)\s*VALUES\s*\(([^)]*)\)/i.exec(text);
+  if (!insert) {
+    return false;
+  }
+  const columns = insert[1].split(',').map((column) => column.replace(/`/g, '').trim().toLowerCase());
+  const values = insert[2].split(',').map((value) => value.replace(/['"]/g, '').trim());
+  return values[columns.indexOf('pn_fr_id')] === String(fundraiserId);
+}
+
+/**
+ * Waits until `count` other sessions are stuck in a buyer number write on the
+ * fundraiser. These statements finish at once unless they wait on a lock, so a
+ * running one is a waiting one. PROCESSLIST shows the app's sessions because
+ * they use the same database user.
+ */
+async function waitForPaddleWriters(connection: any, fundraiserId: number, count: number, finished: () => boolean): Promise<boolean> {
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline && !finished()) {
+    const [rows] = await connection.query(
+      'SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND INFO IS NOT NULL',
+    );
+    const waiting = (rows as { queryText: string }[]).filter((row) => isPaddleWriteFor(row.queryText, fundraiserId));
+    if (waiting.length >= count) {
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return false;
+}
+
+/** Posts a fundraiser form and follows its redirect in the same session, where the flash message shows. */
+async function postFundraiserForm(url: string, apiKey: string, body: Record<string, string>) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'x-api-key': apiKey, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(body).toString(),
+    redirect: 'manual',
+  });
+  const location = response.headers.get('location') || '';
+  const cookie = response.headers.getSetCookie().map((line) => line.split(';')[0]).join('; ');
+  const page = location === ''
+    ? await response.text()
+    : await fetch(new URL(location, url), { headers: { 'x-api-key': apiKey, Cookie: cookie } }).then((next) => next.text());
+  return { status: response.status, location, page };
+}
+
 async function closeDbConnection(connection: any) {
   // A rejected await inside finally would replace the value returned
   // above, so never let end() reject; destroy() cannot.
@@ -326,6 +385,53 @@ export const dbTasks = {
     }
   },
   /**
+   * Holds the fundraiser's row until every buyer number write is waiting on a
+   * lock, then lets go, so the writes contend for the same numbers.
+   */
+  async 'fundraiser:paddleWritesTogether'({ fundraiserId, apiKey, requests }: { fundraiserId: number; apiKey: string; requests: { url: string; body: Record<string, string> }[] }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('START TRANSACTION');
+      await connection.query('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = ? FOR UPDATE', [fundraiserId]);
+      const settled = { count: 0 };
+      const responses = requests.map(({ url, body }) =>
+        postFundraiserForm(url, apiKey, body).finally(() => {
+          settled.count++;
+        }),
+      );
+      const waiting = await waitForPaddleWriters(connection, fundraiserId, requests.length, () => settled.count > 0);
+      await connection.query('COMMIT');
+      const results = await Promise.all(responses);
+      if (!waiting) {
+        throw new Error(`fundraiser:paddleWritesTogether: not every write waited on the fundraiser lock\n${JSON.stringify(results.map(({ status, location }) => ({ status, location })))}`);
+      }
+      return results;
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
+   * Writes a buyer number from a connection that takes no fundraiser lock and
+   * checks no foreign key, holds it uncommitted while the save runs, then commits.
+   */
+  async 'fundraiser:paddleWrittenDuringSave'({ fundraiserId, number, personId, apiKey, request }: { fundraiserId: number; number: number; personId: number; apiKey: string; request: { url: string; body: Record<string, string> } }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('SET SESSION FOREIGN_KEY_CHECKS = 0');
+      await connection.query('START TRANSACTION');
+      await connection.query('INSERT INTO paddlenum_pn (pn_fr_ID, pn_Num, pn_per_ID) VALUES (?, ?, ?)', [fundraiserId, number, personId]);
+      let done = false;
+      const response = postFundraiserForm(request.url, apiKey, request.body).finally(() => {
+        done = true;
+      });
+      const waited = await waitForPaddleWriters(connection, fundraiserId, 1, () => done);
+      await connection.query('COMMIT');
+      return { waited, ...(await response) };
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
    * Inserts a family, holds its row, and deletes that row once the request is
    * waiting on the lock, so the write sees the family disappear under it.
    * `url` and `body` contain the token FAMILY_ID, replaced with the new id.
@@ -389,7 +495,7 @@ export const dbTasks = {
           // The delete already committed, or the connection is closing.
         }
         try {
-          await connection.query('UPDATE person_per SET per_fam_ID = 0 WHERE per_fam_ID = ?', [familyId]);
+          await connection.query('UPDATE person_per SET per_fam_ID = NULL WHERE per_fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM note_nte WHERE nte_fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM family_custom WHERE fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM pledge_plg WHERE plg_FamID = ?', [familyId]);
@@ -737,6 +843,21 @@ export const pluginFixtureTasks = {
  * The install's telemetry milestone record (src/Include/TelemetryMilestones.php),
  * so a spec can prove a test install records, and so sends, no milestone.
  */
+/** Runs a shell command from the repository root, behind cy.shell(). */
+export const shellTasks = {
+  shell({ command, failOnNonZeroExit = true }: { command: string; failOnNonZeroExit?: boolean }) {
+    const { spawnSync } = require('child_process');
+    const path = require('path');
+    const result = spawnSync('sh', ['-c', command], { cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: 60000 });
+    const code = result.status ?? 1;
+    const { stdout = '', stderr = '' } = result;
+    if (code !== 0 && failOnNonZeroExit) {
+      throw new Error(`cy.shell failed (exit ${code}): ${command}\n${stderr || stdout}`);
+    }
+    return { code, stdout, stderr };
+  },
+};
+
 export const telemetryTasks = {
   'telemetry:milestoneRecord'() {
     const fs = require('fs');
@@ -802,7 +923,7 @@ export function setupCommonNodeEvents(on: any, config: any, extraTasks = {}) {
 
   // Every task must be registered in a single on('task', ...) call — a second
   // registration replaces the first rather than merging with it.
-  const tasks: Record<string, any> = { ...dbTasks, ...rebuildTasks, ...mailTasks, ...htaccessTasks, ...pluginFixtureTasks, ...gateCoverageTasks, ...extraTasks };
+  const tasks: Record<string, any> = { ...dbTasks, ...rebuildTasks, ...mailTasks, ...htaccessTasks, ...pluginFixtureTasks, ...gateCoverageTasks, ...shellTasks, ...extraTasks };
 
   // Register download verification tasks if available
   try {

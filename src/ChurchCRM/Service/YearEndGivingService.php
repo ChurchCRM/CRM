@@ -18,13 +18,14 @@ class YearEndGivingService
 {
     /**
      * Statement years with payments, each named by the calendar year it ends in, newest first.
-     * The current statement year is always offered.
+     * The current statement year is always offered; a later year, from a gift dated ahead, is not.
      *
      * @return int[]
      */
     public static function years(): array
     {
-        $years = [GivingStatementService::currentYear()];
+        $currentYear = GivingStatementService::currentYear();
+        $years = [$currentYear];
         $rows = PledgeQuery::create()
             ->filterByPledgeOrPayment('Payment')
             ->filterByDate(null, Criteria::ISNOTNULL)
@@ -37,7 +38,7 @@ class YearEndGivingService
         foreach ($rows as $row) {
             $years[] = GivingStatementService::yearForDate(sprintf('%04d-%02d-01', $row['PaymentYear'], $row['PaymentMonth']));
         }
-        $years = array_values(array_unique($years));
+        $years = array_values(array_unique(array_filter($years, static fn (int $year): bool => $year <= $currentYear)));
         rsort($years);
 
         return $years;
@@ -75,14 +76,31 @@ class YearEndGivingService
         );
     }
 
-    public static function openDeposits(int $year): int
+    /**
+     * Open deposits dated in the period, and open deposits of any date that hold a gift dated in it:
+     * statements select gifts by their own date, so a later-dated deposit can still hold one.
+     */
+    public static function openDeposits(int $year, ?string $coveredThrough = null): int
     {
         $period = GivingStatementService::periodForYear($year);
+        $dates = ['min' => $period['startDate'], 'max' => $coveredThrough ?? $period['endDate']];
 
-        return DepositQuery::create()
+        $dated = DepositQuery::create()
             ->filterByClosed(false)
-            ->filterByDate(['min' => $period['startDate'], 'max' => $period['endDate']])
-            ->count();
+            ->filterByDate($dates)
+            ->find()
+            ->getPrimaryKeys(false);
+        $holding = DepositQuery::create()
+            ->filterByClosed(false)
+            ->usePledgeQuery()
+                ->filterByPledgeOrPayment('Payment')
+                ->filterByDate($dates)
+            ->endUse()
+            ->distinct()
+            ->find()
+            ->getPrimaryKeys(false);
+
+        return count(array_unique(array_merge($dated, $holding)));
     }
 
     /**
@@ -91,6 +109,7 @@ class YearEndGivingService
      *   startDate: string,
      *   endDate: string,
      *   label: string,
+     *   coveredThrough: string,
      *   statements: array{statements: int, gifts: int, total: string},
      *   emailable: int,
      *   mailOnly: int,
@@ -108,6 +127,9 @@ class YearEndGivingService
         $criteria = GivingStatementService::criteriaFromQuery(['DateStart' => $dateStart, 'DateEnd' => $dateEnd]);
         $groups = GivingStatementService::paymentsByStatement($criteria);
         $unassigned = GivingStatementService::anonymousPaymentCount($criteria);
+        // One as-of date for the label, the covered-through date and the checklist counts.
+        $yearToDate = GivingStatementService::isYearToDate($dateStart, $dateEnd, $criteria['asOf']);
+        $coveredThrough = $yearToDate ? $criteria['asOf'] : $dateEnd;
 
         $emailable = 0;
         foreach (array_keys($groups) as $key) {
@@ -123,14 +145,15 @@ class YearEndGivingService
             'year' => $year,
             'startDate' => $dateStart,
             'endDate' => $dateEnd,
-            'label' => $period['label'],
+            'label' => GivingStatementService::yearLabel($year, $criteria['asOf']),
+            'coveredThrough' => $coveredThrough,
             'statements' => GivingStatementService::summary($groups),
             'emailable' => $emailable,
             'mailOnly' => count($groups) - $emailable,
-            'openDeposits' => self::openDeposits($year),
+            'openDeposits' => self::openDeposits($year, $coveredThrough),
             'undeposited' => PledgeQuery::create()
                 ->filterByPledgeOrPayment('Payment')
-                ->filterByDate(['min' => $dateStart, 'max' => $dateEnd])
+                ->filterByDate(['min' => $dateStart, 'max' => $coveredThrough])
                 // A payment saved with no deposit has a NULL deposit id; 0 is the legacy form.
                 ->condition('noDeposit', 'Pledge.DepId IS NULL')
                 ->condition('zeroDeposit', 'Pledge.DepId = ?', 0)

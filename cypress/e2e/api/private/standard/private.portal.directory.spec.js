@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { storedDirectoryNotes } from "../../../../support/directory-listing-fixtures";
+
 /**
  * GET /api/portal/directory and the directory photos, plus the admin settings behind them.
  *
@@ -117,6 +119,17 @@ describe("Member Portal directory API", () => {
             const ids = peopleOf(body).map((person) => person.id);
             expect(ids).to.not.include(MEMBER);
             expect(ids).to.not.include(AWAITING_REVIEW);
+        });
+    });
+
+    it("hides a member's home phone that is the family's number typed another way", () => {
+        getAs(MEMBER, DIRECTORY_URL).then(({ body }) => {
+            const campbell = entriesOf(body).find((entry) => entry.kind === "family" && entry.id === CAMPBELL_FAMILY);
+            expect(campbell.homePhone).to.eq("(728) 139-0768");
+            // Mathew's own number is "(728)-139-0768": the same digits.
+            expect(personOf(body, MEMBER).homePhone).to.eq("");
+            // Albert's is a different number, so it stays.
+            expect(personOf(body, ALBERT_CAMPBELL).homePhone).to.eq("(389) 860-7800");
         });
     });
 
@@ -241,5 +254,119 @@ describe("Member Portal directory settings API", () => {
         cy.request({ url: SETTINGS_URL, headers: { "x-api-key": Cypress.testEnv("user.api.key") }, failOnStatusCode: false })
             .its("status")
             .should("be.oneOf", [401, 403]);
+    });
+});
+
+describe("A member's own directory listing API", () => {
+    const choose = (body) => {
+        cy.useMemberSession(REGULAR_ATTENDER);
+        return cy.request("/portal/profile/directory").then(({ body: page }) =>
+            cy.request({
+                method: "POST",
+                url: "/api/portal/me/directory",
+                body,
+                failOnStatusCode: false,
+                headers: { "content-type": "application/json", "X-CSRF-Token": page.match(/name="csrf_token"\s+value="([a-f0-9]+)"/i)[1] },
+            }),
+        );
+    };
+    const savedChoice = () => getAs(REGULAR_ATTENDER, "/api/portal/me").its("body.profile.directory");
+
+    after(() => {
+        choose({ listed: true });
+    });
+
+    it("refuses an API key", () => {
+        asAdmin("POST", "/api/portal/me/directory", { listed: false }).its("status").should("eq", 403);
+    });
+
+    it("saves the member's choice and reports it on their profile", () => {
+        // Lena is a spouse: her own details and the wedding date, not the family's address or home phone.
+        const everythingShown = { address: true, homePhone: true, cellPhone: true, workPhone: true, email: true, workEmail: true, birthday: true, wedding: true };
+        savedChoice().then((directory) => {
+            expect(Cypress._.omit(directory, "values")).to.deep.eq({ listed: true, show: everythingShown, summary: "Listed" });
+            expect(directory.values).to.be.an("object");
+        });
+        choose({ listed: false }).then(({ status, body }) => {
+            expect(status).to.eq(200);
+            expect(body.success).to.eq(true);
+            expect(body.changed).to.eq(true);
+            expect(Cypress._.omit(body.directory, "values")).to.deep.eq({ listed: false, show: everythingShown, summary: "Not listed" });
+        });
+        savedChoice().its("listed").should("eq", false);
+        choose({ listed: false }).its("body.changed").should("eq", false);
+        choose({ listed: true }).its("body.directory.listed").should("eq", true);
+        choose({ listed: true, show: { email: false } }).its("body.directory.summary").should("eq", "Listed; hides email");
+        choose({ listed: true, show: { email: true, birthday: false, workPhone: false } })
+            .its("body.directory.summary")
+            .should("eq", "Listed; hides work phone, birthday");
+        choose({ listed: true, show: { birthday: true, workPhone: true } }).its("body.directory.summary").should("eq", "Listed");
+        // Each change is noted on her timeline as an English sentence and English detail words.
+        storedDirectoryNotes(REGULAR_ATTENDER)
+            .invoke("slice", -5)
+            .should("deep.eq", [
+                { sentence: "Directory (via the Member Portal): Not listed", values: [] },
+                { sentence: "Directory (via the Member Portal): Listed", values: [] },
+                { sentence: "Directory (via the Member Portal): Listed; hides %s", values: [["email"]] },
+                { sentence: "Directory (via the Member Portal): Listed; hides %s", values: [["work phone", "birthday"]] },
+                { sentence: "Directory (via the Member Portal): Listed", values: [] },
+            ]);
+    });
+
+    it("answers a request with nothing in it with the current choice, and keeps what a request leaves out", () => {
+        choose({ listed: false }).its("body.changed").should("eq", true);
+        choose({}).then(({ status, body }) => {
+            expect(status).to.eq(200);
+            expect(body.changed).to.eq(false);
+            expect(body.directory.listed).to.eq(false);
+        });
+        // A page opened before that change sends only the birthday the member changed.
+        choose({ show: { birthday: false } }).its("body.directory.summary").should("eq", "Not listed; hides birthday");
+        choose({ listed: true, show: { birthday: true } }).its("body.directory.summary").should("eq", "Listed");
+    });
+
+    it("answers 409 to the family's details from someone who is not the head of household, and saves nothing", () => {
+        cy.makePrivateAdminAPICall("GET", `/api/person/${REGULAR_ATTENDER}`, null, 200).then(({ body: person }) => {
+            choose({ show: { familyHomePhone: false }, familyId: Number(person.FamId) }).then(({ status, body }) => {
+                expect(status).to.eq(409);
+                expect(body.message).to.contain("you are not the head of your family now");
+            });
+            choose({ show: { familyHomePhone: false }, familyId: Number(person.FamId) + 1 }).then(({ status, body }) => {
+                expect(status).to.eq(409);
+                expect(body.message).to.eq("Your family has changed since this page was opened. Reload the page and choose again.");
+            });
+        });
+        savedChoice().its("summary").should("eq", "Listed");
+    });
+
+    it("binds the wedding date to the family the page showed", () => {
+        cy.makePrivateAdminAPICall("GET", `/api/person/${REGULAR_ATTENDER}`, null, 200).then(({ body: person }) => {
+            choose({ show: { wedding: false } }).then(({ status, body }) => {
+                expect(status).to.eq(400);
+                expect(body.message).to.contain("Send familyId");
+            });
+            // The stored value from another family: nothing would change, and it is still refused.
+            choose({ show: { wedding: true }, familyId: Number(person.FamId) + 1 }).then(({ status, body }) => {
+                expect(status).to.eq(409);
+                expect(body.message).to.eq("Your family has changed since this page was opened. Reload the page and choose again.");
+            });
+            choose({ show: { wedding: false }, familyId: Number(person.FamId) }).its("body.directory.summary").should("eq", "Listed; hides wedding date");
+            choose({ show: { wedding: true }, familyId: Number(person.FamId) }).its("body.directory.summary").should("eq", "Listed");
+        });
+    });
+
+    [
+        ["listed that is not true or false", { listed: "no" }],
+        ["a setting for someone else", { listed: false, personId: MEMBER }],
+        ["a show value that is not true or false", { listed: false, show: { birthday: 0 } }],
+        ["the old phone setting", { listed: false, show: { phone: false } }],
+        ["the family's home phone without the family", { listed: false, show: { familyHomePhone: false } }],
+        ["the family's addresses without the family", { listed: false, show: { familyAddress: false } }],
+        ["a familyId that is not a number", { listed: false, show: { familyAddress: false }, familyId: "1" }],
+    ].forEach(([what, body]) => {
+        it(`refuses ${what} and saves nothing`, () => {
+            choose(body).its("status").should("eq", 400);
+            savedChoice().its("listed").should("eq", true);
+        });
     });
 });

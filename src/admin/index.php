@@ -2,8 +2,10 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Slim\MvcAppFactory;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
@@ -23,6 +25,10 @@ $app = MvcAppFactory::create('/admin', [
     'dashboardText' => gettext('Back to Admin Dashboard'),
     'roleMiddleware' => AdminRoleAuthMiddleware::class,
 ]);
+
+// Initialize plugin system so hook-based plugins have their listeners registered
+// on the admin API routes too (e.g. Hooks::EVENT_CHECKIN from the attendance import)
+PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
 
 // Register routes
 require __DIR__ . '/routes/dashboard.php';
@@ -70,4 +76,5 @@ require __DIR__ . '/routes/member-portal.php';
 require __DIR__ . '/routes/ministry-settings.php';
 require __DIR__ . '/routes/property-types.php';
 
+RouteCache::configure($app);
 $app->run();

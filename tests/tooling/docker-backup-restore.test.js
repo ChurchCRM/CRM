@@ -26,6 +26,8 @@ fs.appendFileSync(env.FAKE_LOG, JSON.stringify({ args: joined, input: input.leng
 const setting = (live, backup) => (joined.includes('_restore_check') ? env[backup] : env[live]) || '';
 if (args[1] === 'ps') {
     process.stdout.write(env.FAKE_RUNNING);
+} else if (joined.includes('SHOW TABLES LIKE')) {
+    process.stdout.write(env.FAKE_PENDING_RESTORE === '1' ? 'crmrb__state\\n' : '');
 } else if (joined.includes('mariadb-dump') && env.FAKE_DUMP_FAIL === '1') {
     process.exit(1);
 } else if (joined.includes('config_cfg') && !joined.includes('_restore_check') && env.FAKE_SETTING_FAIL === '1') {
@@ -35,13 +37,32 @@ if (args[1] === 'ps') {
 } else if (joined.includes('sTaxSignatureStoragePath')) {
     process.stdout.write(setting('FAKE_SIGNATURE_PATH', 'FAKE_BACKUP_SIGNATURE_PATH') + '\\n');
 } else if (joined.includes('information_schema')) {
-    process.stdout.write((env.FAKE_REGISTER ?? '1') + '\\n');
+    process.stdout.write(((joined.includes('_restore_check') ? env.FAKE_REGISTER : env.FAKE_LIVE_REGISTER) ?? '1') + '\\n');
+} else if (joined.includes('SELECT live.cdr_Year')) {
+    if (env.FAKE_REGISTER_COMPARE_FAIL === '1') process.exit(1);
+    const { DatabaseSync } = require('node:sqlite');
+    const db = new DatabaseSync(':memory:');
+    for (const [schema, present, rows] of [
+        ['churchcrm', env.FAKE_LIVE_REGISTER, env.FAKE_LIVE_RECEIPTS],
+        ['churchcrm_restore_check', env.FAKE_REGISTER, env.FAKE_BACKUP_RECEIPTS],
+    ]) {
+        if (present === '0') continue;
+        db.exec('ATTACH DATABASE \":memory:\" AS ' + schema);
+        db.exec('CREATE TABLE ' + schema + '.canadian_receipt_cdr (cdr_Year INT, cdr_Serial TEXT, cdr_State TEXT, cdr_PdfRef TEXT)');
+        const insert = db.prepare('INSERT INTO ' + schema + '.canadian_receipt_cdr VALUES (?, ?, ?, ?)');
+        for (const row of JSON.parse(rows || '[]')) insert.run(...row);
+    }
+    for (const row of db.prepare(args[args.indexOf('-e') + 1]).all()) {
+        process.stdout.write(Object.values(row).join('\\t') + '\\n');
+    }
+    db.close();
 } else if (joined.includes('cdr_PdfRef')) {
     process.stdout.write(env.FAKE_REGISTERED || '');
 } else if (joined.includes('find . -type f')) {
     process.stdout.write(env.FAKE_ARCHIVED || '');
 } else if (joined.includes('mariadb-dump')) {
-    process.stdout.write('CREATE TABLE version_ver (ver_ID int);\\n-- Dump completed on 2026-12-15 10:00:00\\n');
+    const journal = env.FAKE_DUMP_JOURNAL === '1' ? 'CREATE TABLE \`crmrb__state\` (id int);\\n' : '';
+    process.stdout.write('CREATE TABLE version_ver (ver_ID int);\\n' + journal + '-- Dump completed on 2026-12-15 10:00:00\\n');
 } else if (joined.includes(' mariadb ') && joined.includes('version_ver')) {
     process.stdout.write(env.FAKE_SCHEMA + '\\n');
 } else if (joined.includes(' mariadb ') && !joined.includes(' -e ') && env.FAKE_IMPORT_FAIL === '1') {
@@ -182,6 +203,15 @@ test('a dump that names a database is refused', { skip }, (t) => {
     const result = run('restore.sh', backup({ 'database.sql': dump }));
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /names a database of its own/);
+    assert.equal(replacedLive(result.calls), false);
+});
+
+test('a dump made during an unfinished in-app restore is refused', { skip }, (t) => {
+    const { run, backup } = fixture(t);
+    const dump = 'CREATE TABLE `crmrb__state` (id int);\nCREATE TABLE version_ver (ver_ID int);\n-- Dump completed on 2026-12-01\n';
+    const result = run('restore.sh', backup({ 'database.sql': dump }));
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /made while a restore in ChurchCRM was unfinished/);
     assert.equal(replacedLive(result.calls), false);
 });
 
@@ -336,6 +366,21 @@ test('a stopped web service without the data volume fails the backup', { skip },
     assert.ok(fs.existsSync(path.join(stack, 'nightly', 'BACKUP-INCOMPLETE')));
 });
 
+test('an unfinished in-app restore stops the backup before the dump', { skip }, (t) => {
+    const { run } = fixture(t, { FAKE_PENDING_RESTORE: '1' });
+    const result = run('backup.sh', 'nightly');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /restore in ChurchCRM stopped before it finished/);
+    assert.equal(index(result.calls, /mariadb-dump/), -1);
+});
+
+test('an in-app restore that starts during the dump fails the backup', { skip }, (t) => {
+    const { run } = fixture(t, { FAKE_DUMP_JOURNAL: '1' });
+    const result = run('backup.sh', 'nightly');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /restore in ChurchCRM stopped before it finished/);
+});
+
 test('a failed folder lookup stops the backup before the dump', { skip }, (t) => {
     const { run } = fixture(t, { FAKE_SETTING_FAIL: '1' });
     const result = run('backup.sh', 'nightly');
@@ -411,7 +456,7 @@ test('rolling back before 7.9.0 needs the old Config.php', { skip }, (t) => {
     assert.notEqual(unconfigured.status, 0);
     assert.match(unconfigured.stderr, /ChurchCRM 7\.8\.8 does not write Include\/Config\.php/);
     assert.equal(replacedLive(unconfigured.calls), false);
-    const configured = fixture(t, { FAKE_SCHEMA: '7.8.8', FAKE_IMAGE: '7.8.8' });
+    const configured = fixture(t, { FAKE_SCHEMA: '7.8.8', FAKE_IMAGE: '7.8.8', FAKE_LIVE_REGISTER: '0', FAKE_REGISTER: '0' });
     assert.equal(configured.run('restore.sh', configured.backup()).status, 0);
 });
 
@@ -432,6 +477,67 @@ test('receipts issued after the backup reopen their years in the register', { sk
         fs.readFileSync(path.join(safety, 'receipts-after-backup.txt'), 'utf8'),
         '2025/2025-9-0123456789abcdef.pdf\n2026/2026-14-0123456789abcdef.pdf\n',
     );
+});
+
+test('restore refuses to lose an imported serial without a PDF', { skip }, (t) => {
+    const { stack, run, backup } = fixture(t, {
+        FAKE_LIVE_RECEIPTS: JSON.stringify([[2026, 'PAPER-42', 'issued', null]]),
+    });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /lose live receipt serials or cancellations/);
+    const safety = path.join(stack, 'backups', fs.readdirSync(path.join(stack, 'backups'))[0]);
+    assert.equal(fs.readFileSync(path.join(safety, 'receipt-register-conflicts.txt'), 'utf8'), '2026\tPAPER-42\tissued\n');
+    const compare = index(result.calls, /SELECT live.cdr_Year/);
+    assert.ok(index(result.calls, /mariadb-dump/) < compare);
+    assert.ok(compare < index(result.calls, /^compose start web$/));
+    assert.equal(index(result.calls, /DROP DATABASE `churchcrm`;|xzf/), -1);
+});
+
+test('restore refuses to reverse a cancellation even when the original PDF is unchanged', { skip }, (t) => {
+    const pdf = '2026/R-1-0123456789abcdef.pdf';
+    const { stack, run, backup } = fixture(t, {
+        FAKE_LIVE_RECEIPTS: JSON.stringify([[2026, 'R-1', 'cancelled', pdf]]),
+        FAKE_BACKUP_RECEIPTS: JSON.stringify([[2026, 'R-1', 'issued', pdf]]),
+        FAKE_REGISTERED: `${pdf}\n`,
+        FAKE_ARCHIVED: `./${pdf}\n`,
+    });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /lose live receipt serials or cancellations/);
+    const safety = path.join(stack, 'backups', fs.readdirSync(path.join(stack, 'backups'))[0]);
+    assert.equal(fs.readFileSync(path.join(safety, 'receipt-register-conflicts.txt'), 'utf8'), '2026\tR-1\tcancelled\n');
+    assert.equal(index(result.calls, /DROP DATABASE `churchcrm`;|xzf/), -1);
+    assert.notEqual(index(result.calls, /^compose start web$/), -1);
+});
+
+test('restore accepts a backup containing all live serials and cancellations, including paper receipts', { skip }, (t) => {
+    const receipts = JSON.stringify([[2026, 'PAPER-42', 'issued', null], [2025, 'PAPER-19', 'cancelled', null]]);
+    const { run, backup } = fixture(t, { FAKE_LIVE_RECEIPTS: receipts, FAKE_BACKUP_RECEIPTS: receipts });
+    const result = run('restore.sh', backup());
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(index(result.calls, /DELETE FROM canadian_receipt_year_cdry/), -1);
+});
+
+test('restore refuses a backup without a register when the live register contains receipts', { skip }, (t) => {
+    const { run, backup } = fixture(t, {
+        FAKE_REGISTER: '0',
+        FAKE_LIVE_RECEIPTS: JSON.stringify([[2026, 'PAPER-42', 'cancelled', null]]),
+    });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /lose live receipt serials or cancellations/);
+    assert.equal(index(result.calls, /DROP DATABASE `churchcrm`;|xzf/), -1);
+    assert.notEqual(index(result.calls, /^compose start web$/), -1);
+});
+
+test('a failed receipt register comparison leaves the live database intact', { skip }, (t) => {
+    const { run, backup } = fixture(t, { FAKE_REGISTER_COMPARE_FAIL: '1' });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /receipt registers could not be compared\. Nothing was changed\./);
+    assert.equal(index(result.calls, /DROP DATABASE `churchcrm`;|xzf/), -1);
+    assert.notEqual(index(result.calls, /^compose start web$/), -1);
 });
 
 test('the logo and letterhead are written to the data volume before the web service starts', { skip }, (t) => {

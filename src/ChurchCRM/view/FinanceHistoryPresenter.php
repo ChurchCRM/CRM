@@ -17,7 +17,7 @@ final class FinanceHistoryPresenter
 {
     private const FIELDS = [
         'amount', 'date', 'fyId', 'schedule', 'installmentAmount', 'firstInstallment', 'lastInstallment',
-        'method', 'checkNo', 'familyId', 'personId', 'depositId', 'nonDeductible', 'comment',
+        'method', 'checkNo', 'transferReference', 'familyId', 'personId', 'depositId', 'nonDeductible', 'comment',
     ];
 
     /** @var array<int, string> */
@@ -40,6 +40,23 @@ final class FinanceHistoryPresenter
             'actor' => $entry['actor']['name'],
             'label' => $this->label($entry['action']),
             'lines' => $this->lines($entry['before'] ?? [], $entry['after'] ?? []),
+        ], $history);
+    }
+
+    /**
+     * Deposit status changes, with the reason given for a reopen.
+     *
+     * @param array<int, array<string, mixed>> $history FinanceAuditService::history() for one deposit
+     *
+     * @return array<int, array{date: string, actor: string, label: string, lines: string[]}>
+     */
+    public function presentDeposit(array $history): array
+    {
+        return array_map(fn (array $entry): array => [
+            'date'  => DateTimeUtils::formatDate(new \DateTimeImmutable($entry['date']), true),
+            'actor' => $entry['actor']['name'],
+            'label' => $this->label($entry['action']),
+            'lines' => isset($entry['after']['reason']) ? [sprintf(gettext('Reason: %s'), $entry['after']['reason'])] : [],
         ], $history);
     }
 
@@ -99,6 +116,8 @@ final class FinanceHistoryPresenter
             'attribution.family-merge'   => gettext('Moved with a family merge'),
             'attribution.family-change'  => gettext("Moved to the giver's new family"),
             'attribution.person-deleted' => gettext('Giver deleted'),
+            'deposit.reopen'             => gettext('Reopened'),
+            'deposit.close'              => gettext('Closed'),
             default                      => match (substr($action, strpos($action, '.') + 1)) {
                 'create' => gettext('Recorded'),
                 'update' => gettext('Edited'),
@@ -132,8 +151,13 @@ final class FinanceHistoryPresenter
                 continue;
             }
             foreach (self::FIELDS as $field) {
-                if (($old[$field] ?? null) != ($new[$field] ?? null)) {
-                    $lines[] = sprintf('%s, %s: %s → %s', $fund, $this->fieldLabel($field), $this->value($field, $old[$field] ?? null), $this->value($field, $new[$field] ?? null));
+                $oldValue = $old[$field] ?? null;
+                $newValue = $new[$field] ?? null;
+                $changed = $field === 'transferReference'
+                    ? (string) $oldValue !== (string) $newValue
+                    : $oldValue != $newValue;
+                if ($changed) {
+                    $lines[] = sprintf('%s, %s: %s → %s', $fund, $this->fieldLabel($field), $this->value($field, $oldValue), $this->value($field, $newValue));
                 }
             }
         }
@@ -153,6 +177,7 @@ final class FinanceHistoryPresenter
             'lastInstallment'   => gettext('Last installment on or before'),
             'method'            => gettext('Method'),
             'checkNo'           => gettext('Check #'),
+            'transferReference' => gettext('Transfer Reference'),
             'familyId'          => gettext('Family'),
             'personId'          => gettext('Given by'),
             'depositId'         => gettext('Deposit'),
@@ -186,6 +211,7 @@ final class FinanceHistoryPresenter
             'CASH'       => gettext('Cash'),
             'CREDITCARD' => gettext('Credit Card'),
             'BANKDRAFT'  => gettext('Bank Draft'),
+            'TRANSFER'   => gettext('Bank Transfer'),
             default      => $method,
         };
     }

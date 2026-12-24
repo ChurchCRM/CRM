@@ -176,6 +176,12 @@ declare namespace Cypress {
     ): Chainable<any>;
 
     /**
+     * Reopen a closed deposit as the admin, giving a reason
+     * @param expectedStatus - 200 by default; cleanup passes [200, 404, 409] for a deposit that may be open or gone
+     */
+    reopenDeposit(depositId: number, expectedStatus?: number | number[]): Chainable<any>;
+
+    /**
      * Effective value of a SystemConfig key, as a string
      * @param name - Config key, e.g. "bEnableSelfRegistration"
      */
@@ -590,6 +596,13 @@ declare namespace Cypress {
     cleanupFamilies(familyIds: Array<number | string>): Chainable<void>;
 
     /**
+     * Delete people a spec imported, with the family the import gave each of them.
+     * Only for people imported into families of their own, never into a seeded family.
+     * @param personIds - Person ids to remove
+     */
+    cleanupImportedPeople(personIds: Array<number | string>): Chainable<void>;
+
+    /**
      * Read the person id out of the current /people/view/{id} URL and push it
      * onto `collector` for an after() hook to clean up (#9769).
      * @param collector - Array the id is appended to
@@ -612,6 +625,9 @@ declare namespace Cypress {
      * @param timeout - Maximum time to wait in milliseconds (default: 10000)
      */
     waitForLocales(timeout?: number): Chainable<void>;
+
+    /** Runs a shell command from the repository root; throws on a non-zero exit unless failOnNonZeroExit is false. */
+    shell(command: string, options?: { failOnNonZeroExit?: boolean }): Chainable<{ code: number; stdout: string; stderr: string }>;
 
     // ---------------------------------------------------------------
     // Database commands (cypress/support/api-commands.js)
@@ -646,11 +662,17 @@ declare namespace Cypress {
     expireSignInThrottle(bucket: string, key?: string | number | null): Chainable<void>;
 
     /**
-     * End the grace of the tokens a person's remembered devices just replaced
+     * End the grace of the tokens a person's remembered devices replaced
      * (cypress/support/remembered-device.js).
-     * @param personId - The person whose devices' previous tokens stop signing in
+     * @param personId - The person whose devices' replaced tokens are past their grace
      */
     endDeviceTokenGrace(personId: number): Chainable<void>;
+
+    /** The person's person_device_pdv rows, oldest first (cypress/support/remembered-device.js). */
+    rememberedDevices(personId: number): Chainable<Array<Record<string, unknown>>>;
+
+    /** The person_device_token_pdt rows of the person's devices, oldest replacement first. */
+    replacedDeviceTokens(personId: number): Chainable<Array<Record<string, unknown>>>;
 
     /**
      * Wait for a toast notification with specific text
