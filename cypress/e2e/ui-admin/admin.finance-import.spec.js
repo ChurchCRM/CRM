@@ -151,9 +151,10 @@ describe("Admin finance CSV import", () => {
         for (const row of includeRows) {
             fields[`include[${row}]`] = "1";
         }
-        return postStep(fields).then((location) =>
-            cy.request(location).then(({ body }) => ({ doc: parseHtml(body), html: body, location })),
-        );
+        return postStep(fields).then((location) => {
+            const url = new URL(location, Cypress.config("baseUrl")).toString();
+            return cy.request(url).then(({ body }) => ({ doc: parseHtml(body), html: body, location: url }));
+        });
     }
 
     function docCount(doc, key) {
