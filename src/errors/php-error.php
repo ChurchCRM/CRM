@@ -2,6 +2,7 @@
 use ChurchCRM\Utils\PhpRequirement;
 
 require_once __DIR__ . '/template.php';
+standaloneActivateLocale();
 
 $errorRootPath = isset($errorRootPath) ? $errorRootPath : standaloneRootPath();
 
