@@ -26,6 +26,8 @@ fs.appendFileSync(env.FAKE_LOG, JSON.stringify({ args: joined, input: input.leng
 const setting = (live, backup) => (joined.includes('_restore_check') ? env[backup] : env[live]) || '';
 if (args[1] === 'ps') {
     process.stdout.write(env.FAKE_RUNNING);
+} else if (joined.includes('SHOW TABLES LIKE')) {
+    process.stdout.write(env.FAKE_PENDING_RESTORE === '1' ? 'crmrb__state\\n' : '');
 } else if (joined.includes('mariadb-dump') && env.FAKE_DUMP_FAIL === '1') {
     process.exit(1);
 } else if (joined.includes('config_cfg') && !joined.includes('_restore_check') && env.FAKE_SETTING_FAIL === '1') {
@@ -59,7 +61,8 @@ if (args[1] === 'ps') {
 } else if (joined.includes('find . -type f')) {
     process.stdout.write(env.FAKE_ARCHIVED || '');
 } else if (joined.includes('mariadb-dump')) {
-    process.stdout.write('CREATE TABLE version_ver (ver_ID int);\\n-- Dump completed on 2026-12-15 10:00:00\\n');
+    const journal = env.FAKE_DUMP_JOURNAL === '1' ? 'CREATE TABLE \`crmrb__state\` (id int);\\n' : '';
+    process.stdout.write('CREATE TABLE version_ver (ver_ID int);\\n' + journal + '-- Dump completed on 2026-12-15 10:00:00\\n');
 } else if (joined.includes(' mariadb ') && joined.includes('version_ver')) {
     process.stdout.write(env.FAKE_SCHEMA + '\\n');
 } else if (joined.includes(' mariadb ') && !joined.includes(' -e ') && env.FAKE_IMPORT_FAIL === '1') {
@@ -200,6 +203,15 @@ test('a dump that names a database is refused', { skip }, (t) => {
     const result = run('restore.sh', backup({ 'database.sql': dump }));
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /names a database of its own/);
+    assert.equal(replacedLive(result.calls), false);
+});
+
+test('a dump made during an unfinished in-app restore is refused', { skip }, (t) => {
+    const { run, backup } = fixture(t);
+    const dump = 'CREATE TABLE `crmrb__state` (id int);\nCREATE TABLE version_ver (ver_ID int);\n-- Dump completed on 2026-12-01\n';
+    const result = run('restore.sh', backup({ 'database.sql': dump }));
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /made while a restore in ChurchCRM was unfinished/);
     assert.equal(replacedLive(result.calls), false);
 });
 
@@ -352,6 +364,21 @@ test('a stopped web service without the data volume fails the backup', { skip },
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /no churchcrm-data volume/);
     assert.ok(fs.existsSync(path.join(stack, 'nightly', 'BACKUP-INCOMPLETE')));
+});
+
+test('an unfinished in-app restore stops the backup before the dump', { skip }, (t) => {
+    const { run } = fixture(t, { FAKE_PENDING_RESTORE: '1' });
+    const result = run('backup.sh', 'nightly');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /restore in ChurchCRM stopped before it finished/);
+    assert.equal(index(result.calls, /mariadb-dump/), -1);
+});
+
+test('an in-app restore that starts during the dump fails the backup', { skip }, (t) => {
+    const { run } = fixture(t, { FAKE_DUMP_JOURNAL: '1' });
+    const result = run('backup.sh', 'nightly');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /restore in ChurchCRM stopped before it finished/);
 });
 
 test('a failed folder lookup stops the backup before the dump', { skip }, (t) => {

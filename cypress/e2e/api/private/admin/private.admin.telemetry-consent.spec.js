@@ -76,7 +76,7 @@ rmdir($dedupeDirectory);
 echo json_encode($GLOBALS['captures']);`;
     const command = `php -r 'eval(base64_decode("${btoa(script)}"));'`;
     // CI's host PHP differs from the application runtime in the selected Compose service.
-    return cy.exec(`if [ "$GITHUB_ACTIONS" = "true" ]; then
+    return cy.shell(`if [ "$GITHUB_ACTIONS" = "true" ]; then
         docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml exec -T -w /home/ChurchCRM "webserver-$DEPLOYMENT" ${command}
     else
         ${command}
@@ -122,7 +122,7 @@ TelemetryService::syncLifecycle(static fn ($event, $properties) => $capture->inv
 \ChurchCRM\Utils\InstallCache::forget('plugin-registry');
 echo json_encode($GLOBALS['captures']);`;
     const command = `php -r 'eval(base64_decode(\"${btoa(script)}\"));'`;
-    return cy.exec(`if [ "$GITHUB_ACTIONS" = "true" ]; then
+    return cy.shell(`if [ "$GITHUB_ACTIONS" = "true" ]; then
         docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml exec -T -w /home/ChurchCRM "webserver-$DEPLOYMENT" ${command}
     else
         ${command}

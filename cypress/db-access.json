@@ -131,7 +131,7 @@
         },
         "cypress/support/directory-listing-fixtures.js": {
             "kind": "fixture",
-            "reason": "Directory listing (#10869): a person whose row names a family that no longer exists, which no HTTP route writes (every family delete route unlinks or deletes the members first), and a directory note's stored English, which no route returns (they show notes in the reader's language). The directory reads and the choices go through HTTP."
+            "reason": "Directory listing (#10869): a directory note's stored English, which no route returns (they show notes in the reader's language). The directory reads and the choices go through HTTP."
         },
         "cypress/support/person-merge-fixtures.js": {
             "kind": "fixture",
