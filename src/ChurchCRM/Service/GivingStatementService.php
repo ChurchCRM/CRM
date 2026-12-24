@@ -187,6 +187,22 @@ class GivingStatementService
         return (int) date('Y', $timestamp === false ? time() : $timestamp);
     }
 
+    /**
+     * The statement years of the gifts in $payments dated through the church's today.
+     *
+     * @return int[]
+     */
+    public static function giftYears(PledgeQuery $payments): array
+    {
+        $years = [];
+        foreach ($payments->filterByDate(DateTimeUtils::getTodayDate(), Criteria::LESS_EQUAL)->select(['Date'])->find() as $date) {
+            $iso = $date instanceof \DateTimeInterface ? $date->format('Y-m-d') : (string) $date;
+            $years[self::yearForDate($iso)] = true;
+        }
+
+        return array_keys($years);
+    }
+
     /** The statement year today is in: the current calendar year, or the fiscal year that ends next. */
     public static function currentYear(): int
     {
