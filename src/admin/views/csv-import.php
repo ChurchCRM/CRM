@@ -181,6 +181,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
     </div>
+    <div class="card-body pt-0 d-none" id="summary-household-notice">
+        <div class="alert alert-info mb-0">
+            <?= gettext('Households that already existed were left unchanged. Address, home phone, envelope, wedding date, custom fields and properties apply only to new households. Edit an existing household on its own page.') ?>
+        </div>
+    </div>
     <?php endif; ?>
     <?php if (!$rosterImport): ?>
     <div class="card-body d-none" id="duplicate-summary">
