@@ -179,7 +179,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
             <div class="col-6 col-md-2">
                 <div class="text-secondary"><?= gettext('Gifts') ?></div>
                 <div class="h2 mb-0" id="previewGifts"><?= (int) $summary['gifts'] ?></div>
-                <div class="small text-secondary"><span id="previewAllocations"><?= (int) $summary['allocations'] ?></span> <?= gettext('allocations') ?></div>
+                <div class="small text-secondary"><span id="previewAllocations"><?= (int) $summary['allocations'] ?></span> <?= gettext('Allocations') ?></div>
             </div>
             <div class="col-12 col-md-4">
                 <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
@@ -381,7 +381,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                     <div class="col-4">
                         <div class="text-secondary"><?= gettext('Gifts') ?></div>
                         <div class="h2 mb-0" id="modalGifts"></div>
-                        <div class="small text-secondary"><span id="modalAllocations"></span> <?= gettext('allocations') ?></div>
+                        <div class="small text-secondary"><span id="modalAllocations"></span> <?= gettext('Allocations') ?></div>
                     </div>
                     <div class="col-4">
                         <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
