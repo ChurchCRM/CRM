@@ -58,7 +58,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
 
         // Add a cash payment
         cy.get(".btn-success").click();
-        cy.url().should("contain", "/finance/pledge/new");
+        cy.url().should("contain", "/finance/payment/new");
 
         // Wait for form to be ready and select CASH payment method
         cy.get(".fund-amount").first().should("be.visible");
@@ -103,7 +103,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
 
         // Add a check payment
         cy.get(".btn-success").click();
-        cy.url().should("contain", "/finance/pledge/new");
+        cy.url().should("contain", "/finance/payment/new");
 
         // Wait for form to be ready
         cy.get(".fund-amount").first().should("be.visible");
@@ -150,7 +150,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
 
         // Add a payment with fund split
         cy.get(".btn-success").click();
-        cy.url().should("contain", "/finance/pledge/new");
+        cy.url().should("contain", "/finance/payment/new");
 
         // Wait for form to be ready
         cy.get(".fund-amount").first().should("be.visible");

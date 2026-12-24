@@ -110,6 +110,9 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                             <?php if (isset($errors[$id]['name'])) : ?>
                                 <small class="text-danger d-block mt-1"><?= InputUtils::escapeHTML($errors[$id]['name']) ?></small>
                             <?php endif; ?>
+                            <?php if ($field['invalidColumn'] ?? false) : ?>
+                                <small class="text-danger d-block mt-1"><?= gettext('This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.') ?></small>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <?php if ($field['typeId'] === 9) : ?>
@@ -146,6 +149,14 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                                         <button type="button" class="dropdown-item js-reorder-field" data-field-id="<?= InputUtils::escapeAttribute($id) ?>" data-direction="down"><i class="fa-solid fa-arrow-down me-2"></i><?= gettext('Move down') ?></button>
                                     <?php endif; ?>
                                     <?php if (!$isFirst || !$isLast) : ?>
+                                        <div class="dropdown-divider"></div>
+                                    <?php endif; ?>
+                                    <?php if ($field['invalidColumn'] ?? false) : ?>
+                                        <button type="button" class="dropdown-item js-repair-field"
+                                            data-field-name="<?= InputUtils::escapeAttribute($field['name']) ?>"
+                                            data-field-id="<?= InputUtils::escapeAttribute($id) ?>">
+                                            <i class="fa-solid fa-wrench me-2"></i><?= gettext('Repair') ?>
+                                        </button>
                                         <div class="dropdown-divider"></div>
                                     <?php endif; ?>
                                     <button type="button" class="dropdown-item text-danger js-delete-field"

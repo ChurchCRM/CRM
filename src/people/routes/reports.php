@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\Service\ClassificationService;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\DirectoryReportPreferences;
 use ChurchCRM\Service\DirectoryReportService;
 use ChurchCRM\Service\FamilyStatusReportService;
@@ -213,6 +214,7 @@ function getPeopleDirectory(Request $request, Response $response): Response
         'savedShow' => $savedShow,
         'savedCustomOrders' => $savedCustomOrders,
         'showFieldMap' => $showFieldMap,
+        'optedOutCount' => DirectoryListingService::optedOutCount(),
     ]);
 }
 
@@ -407,7 +409,7 @@ function peopleReportQueryParams(array $report, array $values): array
     $params = [];
     foreach (array_keys($report['params']) as $key) {
         $value = $values[$key] ?? null;
-        if ($value === null || $value === []) {
+        if ($value === null || $value === [] || $value === false) {
             continue;
         }
         $params[$key] = $value;

@@ -62,7 +62,7 @@ test('finance-payment-ctrl-enter', async ({ page }, testInfo) => {
   await humanPause(page, 1500);
 
   await humanClick(page.locator(`a.btn[href*="depositId=${depositId}"]`));
-  await page.waitForURL(/\/finance\/pledge\/new/, { timeout: 15000 });
+  await page.waitForURL(/\/finance\/payment\/new/, { timeout: 15000 });
   await expect(page.locator('#saveShortcutHint')).toBeVisible();
 
   for (const envelope of ENVELOPES) {

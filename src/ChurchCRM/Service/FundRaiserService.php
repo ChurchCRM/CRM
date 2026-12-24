@@ -92,6 +92,21 @@ class FundRaiserService
         return FundRaiserQuery::create()->filterById($fundraiserId)->select(['Id'])->lockForUpdate()->findOne($con) !== null;
     }
 
+    /**
+     * Whether the write failed because another buyer holds the number in the fundraiser.
+     */
+    public static function isPaddleNumberConflict(\Throwable $error): bool
+    {
+        for ($cursor = $error; $cursor !== null; $cursor = $cursor->getPrevious()) {
+            if ($cursor instanceof \PDOException && (int) ($cursor->errorInfo[1] ?? 0) === 1062
+                && str_contains($cursor->getMessage(), 'paddlenum_pn_fr_num_uidx')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function hasPaddleMultibuyPurchases(int $fundraiserId, int $personId, int $paddleId, ConnectionInterface $con): bool
     {
         if (PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->filterByPnPerId($personId)

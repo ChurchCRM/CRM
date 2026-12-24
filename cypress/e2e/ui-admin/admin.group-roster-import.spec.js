@@ -28,7 +28,7 @@ describe("Import a season of group rosters", () => {
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${suffix}`, null, 200).then(({ body }) => {
             const ids = body.map(({ objid }) => objid);
             if (deceasedId) ids.push(deceasedId);
-            cy.cleanupPeople(ids);
+            cy.cleanupImportedPeople(ids);
         });
     });
 

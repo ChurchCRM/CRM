@@ -302,6 +302,68 @@ class CustomFieldDefinitionService
     }
 
     /**
+     * Repairs a definition whose stored column name is not a `cN` value: renames it to the next
+     * free `cN`, adds that column to the values table and, when the old column physically exists
+     * there, copies its values across. The old column stays in place. A failure leaves the
+     * definition as it was.
+     *
+     * @return array{column: string, carriedOver: bool} the new column, and whether stored values were copied
+     */
+    public function repair(PersonCustomMaster|FamilyCustomMaster $definition): array
+    {
+        $oldColumn = (string) $definition->getPrimaryKey();
+        if (CustomFieldService::isValidColumnName($oldColumn)) {
+            throw new \InvalidArgumentException('The custom field is not damaged: ' . $oldColumn);
+        }
+
+        $isPerson = $definition instanceof PersonCustomMaster;
+        $valuesMap = $this->valuesTableMap($definition);
+        $definitionMap = $this->definitionTableMap($definition);
+        $table = $valuesMap::TABLE_NAME;
+        $masterTable = $definitionMap::TABLE_NAME;
+        $fieldColumn = $isPerson ? 'custom_Field' : 'fam_custom_Field';
+        $connection = Propel::getWriteConnection($valuesMap::DATABASE_NAME);
+
+        $physical = $connection->query('SHOW COLUMNS FROM `' . $table . '`')->fetchAll(\PDO::FETCH_COLUMN);
+        $highest = 0;
+        foreach ($physical as $name) {
+            if (preg_match('/\Ac([0-9]+)\z/i', (string) $name, $match) === 1) {
+                $highest = max($highest, (int) $match[1]);
+            }
+        }
+        foreach ($this->createQuery($definition)->find() as $other) {
+            if (preg_match('/\Ac([0-9]+)\z/i', (string) $other->getPrimaryKey(), $match) === 1) {
+                $highest = max($highest, (int) $match[1]);
+            }
+        }
+        $newColumn = 'c' . ($highest + 1);
+
+        $oldPhysical = null;
+        foreach ($physical as $name) {
+            if ((string) $name === $oldColumn) {
+                $oldPhysical = (string) $name;
+                break;
+            }
+        }
+
+        (new CustomFieldService())->addFieldColumn($table, $newColumn, (int) $definition->getTypeId());
+        try {
+            if ($oldPhysical !== null) {
+                $quotedOld = '`' . str_replace('`', '``', $oldPhysical) . '`';
+                $connection->exec('UPDATE `' . $table . '` SET `' . $newColumn . '` = ' . $quotedOld); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+            }
+            $statement = $connection->prepare('UPDATE `' . $masterTable . '` SET `' . $fieldColumn . '` = ? WHERE `' . $fieldColumn . '` = ?'); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+            $statement->execute([$newColumn, $oldColumn]);
+        } catch (\Throwable $e) {
+            $connection->exec('ALTER TABLE `' . $table . '` DROP COLUMN `' . $newColumn . '`'); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+            throw $e;
+        }
+        $definitionMap::removeInstanceFromPool($definition);
+
+        return ['column' => $newColumn, 'carriedOver' => $oldPhysical !== null];
+    }
+
+    /**
      * Removes a field: its list options (custom drop-down fields), its value column with all
      * stored values, and its definition. The fields after it move up one place.
      */
