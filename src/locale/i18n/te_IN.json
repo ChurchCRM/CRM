@@ -8016,7 +8016,6 @@
   "Skip Unreadable Records": "చదవలేని రికార్డులను దాటవేయండి",
   "These records cannot be read:": "ఈ రికార్డులను చదవలేరు:",
   "This can take up to a minute.": "దీనికి ఒక నిమిషం వరకు పట్టవచ్చు.",
-  "Finish setup creates the database tables. It may take a moment.": "సెటప్‌ను పూర్తి చేయడం డేటాబేస్ పట్టికలను సృష్టిస్తుంది. దీనికి కొంత సమయం పట్టవచ్చు.",
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM విడుదలల్లో భద్రతా మరియు బగ్ పరిష్కారాలు ఉంటాయి.",
   "Email Admins About Updates": "నవీకరణల గురించి నిర్వాహకులకు ఇమెయిల్ చేయండి",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "మీ ChurchCRM వెర్షన్ %1$s ని అమలు చేస్తోంది. ప్రస్తుత విడుదల %2$s.",
