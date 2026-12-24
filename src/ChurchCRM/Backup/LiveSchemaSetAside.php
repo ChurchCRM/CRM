@@ -13,9 +13,11 @@ use Propel\Runtime\Propel;
  * imports into free names. Foreign keys, CHECK constraints and triggers keep names that are
  * unique across the database, so they are recorded, and dropped from the copies once nothing
  * live can write to them. A failed restore rebuilds them on the copies, triggers in their
- * recorded order, before one RENAME TABLE moves the copies back: no live table is ever
- * without them. The record is the crmrb__state table in the same database: a request that
- * dies part way leaves enough behind for the next page load to finish the restore's decision.
+ * recorded order and character set context, before one RENAME TABLE moves the copies back:
+ * no live table is ever without them. The database's default character set and collation
+ * are recorded too, and set back if the import changed them. The record is the crmrb__state
+ * table in the same database: a request that dies part way leaves enough behind for the next
+ * page load to finish the restore's decision.
  *
  * The record moves through three marks, each written before the step it allows:
  * - no 'ready' row: the list of objects is incomplete and nothing has moved yet;
@@ -33,6 +35,9 @@ final class LiveSchemaSetAside
     private const string PROBE_COMMENT = 'ChurchCRM restore privilege probe';
     private const string READY = 'ready';
     private const string COMMITTED = 'committed';
+    private const string DEFAULTS = 'database';
+    // A trigger's text is read in the connection's character set and sent back in the one it was created with.
+    private const array ENCODINGS = ['utf8mb4' => 'UTF-8', 'utf8mb3' => 'UTF-8', 'utf8' => 'UTF-8', 'latin1' => 'Windows-1252', 'ascii' => 'ASCII'];
 
     private string $database;
 
@@ -201,7 +206,7 @@ final class LiveSchemaSetAside
 
             return;
         }
-        $rows = $this->connection->query('SELECT `kind`, `tbl`, `name`, `definition`, `sql_mode` FROM ' . self::quote(self::STATE) . ' ORDER BY `id`')->fetchAll(\PDO::FETCH_ASSOC);
+        $rows = $this->connection->query('SELECT `kind`, `tbl`, `name`, `definition`, `sql_mode`, `context` FROM ' . self::quote(self::STATE) . ' ORDER BY `id`')->fetchAll(\PDO::FETCH_ASSOC);
         if (!in_array(self::READY, array_column($rows, 'kind'), true)) {
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
 
@@ -225,6 +230,11 @@ final class LiveSchemaSetAside
                     static fn (array $row): string => self::quote(self::PREFIX . $row['name']) . ' TO ' . self::quote($row['name']),
                     $objects,
                 )));
+            }
+            foreach ($rows as $row) {
+                if ($row['kind'] === self::DEFAULTS) {
+                    $this->setDefaults($row['name'], $row['definition']);
+                }
             }
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
         } finally {
@@ -305,6 +315,13 @@ final class LiveSchemaSetAside
                 $this->connection->exec('CREATE DEFINER=' . $this->account((string) $definer) . " TRIGGER `crmrb__probe_trigger` BEFORE INSERT ON $moved FOR EACH ROW SET @crmrb_probe = 1");
                 $this->connection->exec('DROP TRIGGER `crmrb__probe_trigger`');
             }
+            // A trigger created under another database collation comes back under it for a moment.
+            [$charset, $collation] = $this->defaults();
+            $others = $this->connection->prepare('SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE `TRIGGER_SCHEMA` = ? AND `DATABASE_COLLATION` <> ?');
+            $others->execute([$this->database, $collation]);
+            if ((int) $others->fetchColumn() > 0) {
+                $this->setDefaults($charset, $collation, true);
+            }
             $this->connection->exec("DROP TABLE $moved");
         } catch (\Throwable $e) {
             try {
@@ -363,14 +380,17 @@ final class LiveSchemaSetAside
             `tbl` VARCHAR(64) NOT NULL,
             `name` VARCHAR(64) NOT NULL,
             `definition` LONGTEXT NOT NULL,
-            `sql_mode` TEXT NULL
+            `sql_mode` TEXT NULL,
+            `context` TEXT NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
         $this->recorded = true;
-        $insert = $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`, `sql_mode`) VALUES (?, ?, ?, ?, ?)');
+        $insert = $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`, `sql_mode`, `context`) VALUES (?, ?, ?, ?, ?, ?)');
 
         foreach ($objects as $name => $type) {
-            $insert->execute([$type === 'VIEW' ? 'view' : 'table', $name, $name, '', null]);
+            $insert->execute([$type === 'VIEW' ? 'view' : 'table', $name, $name, '', null, null]);
         }
+        [$charset, $collation] = $this->defaults();
+        $insert->execute([self::DEFAULTS, '', $charset, $collation, null, null]);
         // Each definition is written for the copies: a put-back adds it to them, then moves them back.
         // Under ANSI_QUOTES, and the modes that include it, SHOW CREATE TABLE quotes names with double quotes.
         $sessionMode = (string) $this->connection->query('SELECT @@SESSION.sql_mode')->fetchColumn();
@@ -398,7 +418,7 @@ final class LiveSchemaSetAside
                     continue;
                 }
                 $definition = (string) preg_replace_callback('/REFERENCES `((?:[^`]|``)+)` \(/', $toCopy, $definition);
-                $insert->execute([$type === 'CHECK' ? 'check' : 'foreign key', $table, str_replace('``', '`', $name), $definition, null]);
+                $insert->execute([$type === 'CHECK' ? 'check' : 'foreign key', $table, str_replace('``', '`', $name), $definition, null, null]);
                 $recordedConstraints[] = $table . "\0" . str_replace('``', '`', $name);
             }
         }
@@ -408,11 +428,16 @@ final class LiveSchemaSetAside
             throw new \RuntimeException('Constraints the restore could not record: ' . str_replace("\0", '.', implode(', ', $missing)));
         }
         // In action order, and without FOLLOWS or PRECEDES: each trigger is added after the ones before it.
-        $triggers = $this->connection->prepare('SELECT `TRIGGER_NAME`, `EVENT_OBJECT_TABLE`, `ACTION_TIMING`, `EVENT_MANIPULATION`, `ACTION_STATEMENT`, `DEFINER`, `SQL_MODE` FROM information_schema.TRIGGERS WHERE `TRIGGER_SCHEMA` = ? ORDER BY `EVENT_OBJECT_TABLE`, `ACTION_TIMING`, `EVENT_MANIPULATION`, `ACTION_ORDER`');
+        $triggers = $this->connection->prepare('SELECT `TRIGGER_NAME`, `EVENT_OBJECT_TABLE`, `ACTION_TIMING`, `EVENT_MANIPULATION`, `ACTION_STATEMENT`, `DEFINER`, `SQL_MODE`, `CHARACTER_SET_CLIENT`, `COLLATION_CONNECTION`, `DATABASE_COLLATION` FROM information_schema.TRIGGERS WHERE `TRIGGER_SCHEMA` = ? ORDER BY `EVENT_OBJECT_TABLE`, `ACTION_TIMING`, `EVENT_MANIPULATION`, `ACTION_ORDER`');
         $triggers->execute([$this->database]);
-        foreach ($triggers->fetchAll(\PDO::FETCH_NUM) as [$trigger, $table, $timing, $event, $body, $definer, $sqlMode]) {
+        $readAs = $this->encoding((string) $this->connection->query('SELECT @@SESSION.character_set_results')->fetchColumn());
+        foreach ($triggers->fetchAll(\PDO::FETCH_NUM) as [$trigger, $table, $timing, $event, $body, $definer, $sqlMode, $client, $connectionCollation, $databaseCollation]) {
             $create = 'CREATE DEFINER=' . $this->account((string) $definer) . ' TRIGGER ' . self::quote($trigger) . " $timing $event ON " . self::quote(self::PREFIX . $table) . ' FOR EACH ROW ' . $body;
-            $insert->execute(['trigger', $table, $trigger, $create, $sqlMode]);
+            if (!mb_check_encoding($create, 'ASCII') && ($readAs === null || $this->encoding((string) $client) === null)) {
+                throw new \RuntimeException('Trigger ' . $trigger . ' was created with character set ' . $client . ', which a rollback cannot send its text in');
+            }
+            $context = ['client' => $client, 'collation' => $connectionCollation, 'database' => $databaseCollation];
+            $insert->execute(['trigger', $table, $trigger, $create, $sqlMode, json_encode($context, JSON_THROW_ON_ERROR)]);
         }
         $this->mark(self::READY);
     }
@@ -484,17 +509,64 @@ final class LiveSchemaSetAside
             $this->connection->exec('ALTER TABLE ' . self::quote($copy) . ' ' . implode(', ', $clauses));
         }
 
-        $sqlMode = $this->connection->query('SELECT @@SESSION.sql_mode')->fetchColumn();
+        // Each trigger comes back under the session and database collation it was created with:
+        // the server keeps them with the trigger and compares strings by them.
+        $session = $this->connection->query('SELECT @@SESSION.sql_mode, @@SESSION.character_set_client, @@SESSION.collation_connection, @@SESSION.character_set_results')->fetch(\PDO::FETCH_NUM);
+        $readAs = $this->encoding((string) $session[3]);
+        $set = $this->connection->prepare('SET SESSION sql_mode = ?, character_set_client = ?, collation_connection = ?');
         try {
             foreach ($rows as $row) {
                 if ($row['kind'] === 'trigger') {
-                    $this->connection->prepare('SET SESSION sql_mode = ?')->execute([$row['sql_mode']]);
-                    $this->connection->exec($row['definition']);
+                    $context = json_decode((string) $row['context'], true, 4, JSON_THROW_ON_ERROR);
+                    $set->execute([$row['sql_mode'], $context['client'], $context['collation']]);
+                    $this->setDefaults(null, $context['database']);
+                    $sendAs = $this->encoding($context['client']);
+                    $definition = $row['definition'];
+                    if ($readAs !== null && $sendAs !== null && $sendAs !== $readAs) {
+                        $definition = mb_convert_encoding($definition, $sendAs, $readAs);
+                    }
+                    $this->connection->exec($definition);
                 }
             }
         } finally {
-            $this->connection->prepare('SET SESSION sql_mode = ?')->execute([$sqlMode]);
+            $set->execute(array_slice($session, 0, 3));
         }
+    }
+
+    /**
+     * @return array{0: string, 1: string} the database's default character set and collation
+     */
+    private function defaults(): array
+    {
+        $statement = $this->connection->prepare('SELECT `DEFAULT_CHARACTER_SET_NAME`, `DEFAULT_COLLATION_NAME` FROM information_schema.SCHEMATA WHERE `SCHEMA_NAME` = ?');
+        $statement->execute([$this->database]);
+
+        return array_map(strval(...), $statement->fetch(\PDO::FETCH_NUM));
+    }
+
+    /**
+     * Change the database defaults when they differ, or always, to check that the user may.
+     * A collation alone also sets its character set.
+     */
+    private function setDefaults(?string $charset, string $collation, bool $always = false): void
+    {
+        [$currentCharset, $currentCollation] = $this->defaults();
+        if (!$always && $currentCollation === $collation && ($charset === null || $currentCharset === $charset)) {
+            return;
+        }
+        foreach ([$charset ?? '', $collation] as $name) {
+            if (preg_match('/^\w*$/', $name) !== 1) {
+                throw new \RuntimeException('Unexpected character set or collation name: ' . $name);
+            }
+        }
+        $this->connection->exec('ALTER DATABASE ' . self::quote($this->database)
+            . ($charset === null ? '' : ' CHARACTER SET ' . $this->connection->quote($charset))
+            . ' COLLATE ' . $this->connection->quote($collation));
+    }
+
+    private function encoding(string $charset): ?string
+    {
+        return self::ENCODINGS[strtolower($charset)] ?? null;
     }
 
     /**

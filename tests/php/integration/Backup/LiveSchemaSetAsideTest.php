@@ -42,9 +42,10 @@ $child = null;
 
 $quote = static fn (string $name): string => '`' . str_replace('`', '``', $name) . '`';
 
-// Every table, view and trigger as the server prints it, with each table's row count and each trigger's place.
+// Every table, view and trigger as the server prints it, with each table's row count and each trigger's place
+// and the character set context a rollback keeps. The application's dump writes triggers from a utf8 client.
 // MySQL prints a column's CHARACTER SET only when its DDL named it: the dump does, Install.sql does not.
-$snapshot = static function ($db) use ($quote): array {
+$snapshot = static function ($db, bool $withContext = true) use ($quote): array {
     $objects = [];
     foreach ($db->query('SHOW FULL TABLES')->fetchAll(PDO::FETCH_NUM) as [$name, $type]) {
         if ($type === 'VIEW') {
@@ -54,9 +55,10 @@ $snapshot = static function ($db) use ($quote): array {
                 . "\nrows: " . $db->query('SELECT COUNT(*) FROM ' . $quote($name))->fetchColumn();
         }
     }
-    foreach ($db->query('SELECT TRIGGER_NAME, EVENT_OBJECT_TABLE, ACTION_TIMING, EVENT_MANIPULATION, ACTION_ORDER, ACTION_STATEMENT FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE()')->fetchAll(PDO::FETCH_NUM) as [$trigger, $table, $timing, $event, $order, $body]) {
-        $objects["trigger $trigger"] = "$timing $event ON $table, number $order: $body";
+    foreach ($db->query('SELECT TRIGGER_NAME, EVENT_OBJECT_TABLE, ACTION_TIMING, EVENT_MANIPULATION, ACTION_ORDER, ACTION_STATEMENT, CHARACTER_SET_CLIENT, COLLATION_CONNECTION, DATABASE_COLLATION FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE()')->fetchAll(PDO::FETCH_NUM) as [$trigger, $table, $timing, $event, $order, $body, $client, $collation, $databaseCollation]) {
+        $objects["trigger $trigger"] = "$timing $event ON $table, number $order" . ($withContext ? ", $client $collation $databaseCollation" : '') . ": $body";
     }
+    $objects['database defaults'] = implode(' ', $db->query('SELECT DEFAULT_CHARACTER_SET_NAME, DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = DATABASE()')->fetch(PDO::FETCH_NUM));
     ksort($objects);
 
     return $objects;
@@ -124,11 +126,22 @@ try {
     (new Mysqldump($schemaDsn, $user, $password, BackupJob::DUMP_SETTINGS))->start("$dir/made.sql");
     $backup = "$dir/backup.sql";
     file_put_contents($backup, preg_replace('/DEFINER=`[^`]*`@`[^`]*`\s*/', '', file_get_contents("$dir/made.sql")));
-    $backed = $snapshot($db);
+    $backed = $snapshot($db, false);
     Assert::true(isset($backed['view family_names'], $backed['trigger person_note']));
     Assert::contains('number 1', $backed['trigger family_first']);
     $db->exec('CREATE TABLE `live_only` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
+    // A church's own trigger, created from a latin1 client under another database collation. A put-back
+    // rebuilds it last, and the database defaults still come back after it.
+    $session = $db->query('SELECT @@character_set_client, @@collation_connection, @@character_set_results')->fetch(PDO::FETCH_NUM);
+    $restoreSession = $db->prepare('SET character_set_client = ?, collation_connection = ?, character_set_results = ?');
+    [$defaultCharset, $defaultCollation] = $db->query('SELECT DEFAULT_CHARACTER_SET_NAME, DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = DATABASE()')->fetch(PDO::FETCH_NUM);
+    $db->exec("ALTER DATABASE `$schema` COLLATE utf8mb4_bin");
+    $db->exec('SET NAMES latin1 COLLATE latin1_german1_ci');
+    $db->exec(mb_convert_encoding("CREATE TRIGGER `person_umlaut` BEFORE UPDATE ON `person_per` FOR EACH ROW FOLLOWS `person_note` SET NEW.`per_Suffix` = IF(NEW.`per_LastName` = 'Müller', 'Sr.', NEW.`per_Suffix`)", 'Windows-1252', 'UTF-8'));
+    $restoreSession->execute($session);
+    $db->exec("ALTER DATABASE `$schema` CHARACTER SET $defaultCharset COLLATE $defaultCollation");
     $live = $snapshot($db);
+    Assert::contains("number 2, latin1 latin1_german1_ci utf8mb4_bin: SET NEW.`per_Suffix` = IF(NEW.`per_LastName` = 'Müller'", $live['trigger person_umlaut']);
 
     $withCut = static fn (string $name, string $sql): string => file_put_contents("$dir/$name.sql", $sql) ? "$dir/$name.sql" : '';
     $dump = file_get_contents($backup);
@@ -139,6 +152,7 @@ try {
         'no version rows' => $withCut('no-version', preg_replace('/^INSERT INTO `version_ver` .*;$/m', '', $dump, -1, $removedVersions)),
         'no version table' => $withCut('no-version-table', str_replace("\n-- Dump completed", "\nDROP TABLE `version_ver`;\n-- Dump completed", $dump)),
         'no people' => $withCut('no-people', preg_replace('/^INSERT INTO `person_per` .*;$/m', '', $dump, -1, $removedPeople)),
+        'changed database defaults' => $withCut('defaults', str_replace("\n-- Dump completed", "\nALTER DATABASE `$schema` CHARACTER SET latin1 COLLATE latin1_swedish_ci;\nINSERT INTO `no_such_table` VALUES (1);\n-- Dump completed", $dump)),
     ] as $case => $file) {
         Assert::exception(fn () => $restoreSqlBackup($file), RestoreRolledBackException::class);
         Assert::same($live, $snapshot($db), $case);
@@ -156,6 +170,15 @@ try {
     Assert::exception(fn () => $restoreSqlBackup("$dir/failing.sql"), RestoreRolledBackException::class, 'Import failed%a%');
     $db->exec("SET SESSION sql_mode = REPLACE(@@SESSION.sql_mode, 'ANSI_QUOTES', '')");
     Assert::same($live, $snapshot($db), 'ANSI_QUOTES');
+
+    // A trigger whose text a rollback could not send in its own character set stops the restore before anything moves.
+    $db->exec('SET NAMES cp1251');
+    $db->exec(mb_convert_encoding("CREATE TRIGGER `family_cyrillic` BEFORE UPDATE ON `family_fam` FOR EACH ROW SET NEW.`fam_City` = IF(NEW.`fam_City` = 'Киев', 'Kyiv', NEW.`fam_City`)", 'Windows-1251', 'UTF-8'));
+    $restoreSession->execute($session);
+    $withCyrillic = $snapshot($db);
+    Assert::exception(fn () => $restoreSqlBackup("$dir/failing.sql"), RestoreRolledBackException::class, '%a%family_cyrillic was created with character set cp1251%a%');
+    Assert::same($withCyrillic, $snapshot($db));
+    $db->exec('DROP TRIGGER `family_cyrillic`');
 
     // A dump that names the restore record is refused before anything moves.
     $journal = $withCut('journal', "DROP TABLE IF EXISTS `crmrb__state`;\nCREATE TABLE `crmrb__state` (`id` INT);\n" . $dump);
@@ -233,7 +256,7 @@ sleep(300);
     Assert::same([], $setAsideNames($db));
 
     // A request that dies while it writes the record has moved nothing: the next page load keeps the live schema.
-    $db->exec('CREATE TABLE `crmrb__state` (`id` INT AUTO_INCREMENT PRIMARY KEY, `kind` VARCHAR(16) NOT NULL, `tbl` VARCHAR(64) NOT NULL, `name` VARCHAR(64) NOT NULL, `definition` LONGTEXT NOT NULL, `sql_mode` TEXT NULL) ENGINE=InnoDB');
+    $db->exec('CREATE TABLE `crmrb__state` (`id` INT AUTO_INCREMENT PRIMARY KEY, `kind` VARCHAR(16) NOT NULL, `tbl` VARCHAR(64) NOT NULL, `name` VARCHAR(64) NOT NULL, `definition` LONGTEXT NOT NULL, `sql_mode` TEXT NULL, `context` TEXT NULL) ENGINE=InnoDB');
     Assert::true(LiveSchemaSetAside::recoverAbandoned());
     Assert::same($live, $snapshot($db));
 
@@ -264,12 +287,12 @@ sleep(300);
 
     // A good backup replaces the live schema, foreign key and CHECK names included.
     $restoreSqlBackup("$dir/backup.sql");
-    Assert::same($backed, $snapshot($db));
+    Assert::same($backed, $snapshot($db, false));
 
     // A server that runs with NO_BACKSLASH_ESCAPES still restores a value ending in a backslash.
     $db->exec("SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_BACKSLASH_ESCAPES')");
     $restoreSqlBackup($withCut('no-mode', preg_replace('/^.*SQL_MODE.*$/mi', '', $dump)));
-    Assert::same($backed, $snapshot($db));
+    Assert::same($backed, $snapshot($db, false));
     Assert::same(1, (int) $db->query("SELECT COUNT(*) FROM `family_fam` WHERE `fam_Address2` = 'C:\\\\'")->fetchColumn());
 
     // A restore that stops after its commit mark keeps the restored database.
@@ -280,7 +303,7 @@ sleep(300);
     (new ReflectionMethod(LiveSchemaSetAside::class, 'mark'))->invoke($setAside, 'committed');
     Assert::contains('crmrb_live_only', $setAsideNames($db));
     Assert::true(LiveSchemaSetAside::recoverAbandoned());
-    Assert::same($backed, $snapshot($db));
+    Assert::same($backed, $snapshot($db, false));
 
     // A probe that stopped part way: backups leave its scratch tables out, and the next restore drops them.
     $before = $snapshot($db);
