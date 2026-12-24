@@ -110,4 +110,13 @@ class DatabaseVersionService
             self::REQUIRED_MARIADB
         );
     }
+
+    /** Whether the connected database has no tables yet. */
+    public static function isDatabaseEmpty(\PDO $pdo): bool
+    {
+        $statement = $pdo->prepare('SHOW TABLES');
+        $statement->execute();
+
+        return $statement->fetchColumn() === false;
+    }
 }

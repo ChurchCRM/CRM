@@ -324,11 +324,9 @@ function connect_to_database(string $host, string $port, string $name, string $u
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
         );
 
-        $tables = $pdo->query('SHOW TABLES')->fetchAll(\PDO::FETCH_NUM);
-
         return [
             'version'       => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
-            'databaseEmpty' => count($tables) === 0,
+            'databaseEmpty' => DatabaseVersionService::isDatabaseEmpty($pdo),
             'reason'        => null,
             'message'       => null,
         ];
