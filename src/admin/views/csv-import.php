@@ -418,7 +418,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <p id="preview-repeated-name-help" class="d-none"><?= gettext('Name repeated in the file: give rows for the same person the same External Person ID. Give different people different IDs.') ?></p>
             <p id="preview-existing-name-help" class="d-none"><?= gettext('Name already in ChurchCRM: add the group membership in ChurchCRM, or enter that person’s External Person ID if you also want to update their details from the CSV. A new ID adds another person.') ?></p>
             <p id="preview-new-namesake-help" class="d-none"><?= gettext('Rows with a blank Group and no External Person ID add a new person. Remove the row if the person exists, or use their External Person ID to update their details from the CSV.') ?></p>
-            <div class="table-responsive">
+            <div class="table-responsive" id="preview-people-review-table">
                 <table class="table table-sm mb-0">
                     <thead>
                         <tr>
