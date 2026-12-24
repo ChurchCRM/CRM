@@ -9,6 +9,7 @@ use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Plugins\ExternalBackup\ExternalBackupPlugin;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SetupOwner;
@@ -209,22 +210,28 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
         $connection = Propel::getConnection();
         $logger = LoggerUtils::getAppLogger();
 
+        $currentUser = AuthenticationManager::getCurrentUser();
+        // A reset replaces the Owner with whoever runs it, so only the Owner may run it.
+        if (!$currentUser->getIsOwner() && (new OwnerService())->getOwner() !== null) {
+            return SlimUtils::renderErrorJSON($response, gettext('Only the Owner can reset the database.'), [], 403, null, $request);
+        }
+
         $logger->info('Database reset started');
 
         // The admin who resets keeps their account: hand it to the bootstrap that
         // reinstalls the schema, so they sign back in as the Owner with the password
         // they already have. There are no default credentials after a reset.
-        $currentUser = AuthenticationManager::getCurrentUser();
-        $signInUserName = $currentUser?->getUserName();
-        if ($currentUser !== null) {
-            $person = $currentUser->getPerson();
-            SetupOwner::store([
-                'firstName'    => $person?->getFirstName() ?? '',
-                'lastName'     => $person?->getLastName() ?? '',
-                'email'        => $person?->getEmail() ?? '',
-                'userName'     => $currentUser->getUserName(),
-                'passwordHash' => $currentUser->getPassword(),
-            ]);
+        $signInUserName = $currentUser->getUserName();
+        $person = $currentUser->getPerson();
+        $handedOver = SetupOwner::store([
+            'firstName'    => $person?->getFirstName() ?? '',
+            'lastName'     => $person?->getLastName() ?? '',
+            'email'        => $person?->getEmail() ?? '',
+            'userName'     => $signInUserName,
+            'passwordHash' => $currentUser->getPassword(),
+        ]);
+        if (!$handedOver) {
+            return SlimUtils::renderErrorJSON($response, gettext('ChurchCRM could not save your account details. Ask your web host to make the Include folder writable.'), [], 500, null, $request);
         }
 
         try {

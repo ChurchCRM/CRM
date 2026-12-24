@@ -876,7 +876,6 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
     $group->post('/users/{personId:[0-9]+}/edit', 'adminUserEditorEdit')->add(new CSRFMiddleware('user_editor'));
     $group->get('/users/{personId:[0-9]+}/transfer-ownership', 'adminTransferOwnership');
     $group->post('/users/{personId:[0-9]+}/transfer-ownership', 'adminTransferOwnership')->add(new CSRFMiddleware('transfer_ownership'));
-    $group->post('/users/{personId:[0-9]+}/places-role', 'adminChangePlacesRole')->add(new CSRFMiddleware('places_role'));
 
 });
 

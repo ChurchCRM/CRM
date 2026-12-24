@@ -56,11 +56,14 @@ class PersonService
 
         $reasons = [];
         $userService = new UserService();
+        $ownerPersonId = (int) (new OwnerService())->getOwner()?->getPersonId();
         foreach ($personIds as $personId) {
             if ($personId === $currentId) {
                 $reasons[$personId] = gettext("Can't delete yourself");
             } elseif (!$isAdmin) {
                 $reasons[$personId] = gettext('Only an administrator can delete a person who has a login.');
+            } elseif ($personId === $ownerPersonId) {
+                $reasons[$personId] = gettext('The Owner cannot be deleted. Transfer ownership first.');
             } elseif (!$othersAreSafe && $userService->isLastAdmin($personId)) {
                 $reasons[$personId] = gettext('The last administrator cannot be deleted.');
             }

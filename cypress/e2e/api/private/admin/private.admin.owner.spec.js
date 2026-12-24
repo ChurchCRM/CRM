@@ -9,6 +9,16 @@ describe("Owner account is protected", () => {
         });
     });
 
+    it("refuses to disable the Owner's sign-in", () => {
+        cy.personaAPICall("admin-finance-disabled", "POST", "/admin/api/person/1/sign-in/disable", { reason: "owner guard" }, 403).then((resp) => {
+            expect(resp.body.message).to.eq("Can't disable sign-in for the Owner. Transfer ownership first.");
+        });
+    });
+
+    it("refuses a database reset by an administrator who is not the Owner", () => {
+        cy.personaAPICall("admin-finance-disabled", "DELETE", "/admin/api/database/reset", null, 403);
+    });
+
     it("refuses to reset the Owner password by email", () => {
         cy.personaAPICall("admin-finance-disabled", "POST", "/admin/api/user/1/password/reset", null, 403);
     });

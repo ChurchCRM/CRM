@@ -1,17 +1,13 @@
 /// <reference types="cypress" />
 
 /**
- * The user editor refuses to remove administrator access from the only
- * administrator who can sign in (#10926).
- *
- * Seeded sign-in-capable admins: Church Admin (1), locale-admin (906), and
- * ada.admin.nofinance (913). Deactivating every extra admin makes person 1 the
- * only one. They are reactivated through tony.wade's EditRecords key in after().
+ * The user editor refuses to remove administrator access from the Owner
+ * (person 1 in the seed), who is always an administrator who can sign in.
+ * Another administrator can be demoted while the Owner remains (#10926).
  */
 describe("User Editor - last administrator guard", () => {
     const seededAdminId = 1;
     const otherAdminId = 906;
-    const extraAdminIds = [906, 913];
 
     const setActive = (personId, active) =>
         cy.makePrivateUserAPICall("POST", `/api/person/${personId}/activate/${active}`, null, 200);
@@ -27,16 +23,11 @@ describe("User Editor - last administrator guard", () => {
         cy.wait("@saveUser");
     };
 
-    after(() => {
-        setActive(seededAdminId, true);
-        extraAdminIds.forEach((id) => setActive(id, true));
-    });
+    after(() => setActive(otherAdminId, true));
 
-    it("refuses to demote the only administrator who can sign in", () => {
-        extraAdminIds.forEach((id) => setActive(id, false));
-
+    it("refuses to demote the Owner", () => {
         saveAccessMode(seededAdminId, "custom");
-        cy.get(".alert-danger").should("contain", "only administrator who can sign in");
+        cy.get(".alert-danger").should("contain", "administrator access from the Owner");
 
         cy.visit(`admin/system/users/${seededAdminId}/edit`);
         cy.get('input[name="accessMode"][value="admin"]').should("be.checked");
