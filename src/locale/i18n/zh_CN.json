@@ -8169,5 +8169,6 @@
   "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "本电子邮件随附了您来自 %s、截至 %s 的 %s 年初至今捐赠报表。今年尚未结束，因此这不是您的最终报表。",
   "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "还原失败：无法加载备份。您以前的数据已放回，因此 ChurchCRM 仍像以前一样工作。请检查该文件是完整的 ChurchCRM 备份，然后重试。",
   "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "还原失败：备份文件不完整。数据库未更改。请使用备份的完整副本，或创建一个新备份。",
-  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "还原失败：备份来自 ChurchCRM %s，而此服务器运行 ChurchCRM %s。您以前的数据已放回，因此 ChurchCRM 仍像以前一样工作。请将 ChurchCRM 升级到 %s 或更高版本，然后重试。"
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "还原失败：备份来自 ChurchCRM %s，而此服务器运行 ChurchCRM %s。您以前的数据已放回，因此 ChurchCRM 仍像以前一样工作。请将 ChurchCRM 升级到 %s 或更高版本，然后重试。",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "为所包含家庭列出的每一笔捐赠均为无利益回报的货币捐赠。"
 }
