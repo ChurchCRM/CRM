@@ -4,24 +4,19 @@ const path = require('node:path');
 const { test } = require('node:test');
 
 const root = path.join(__dirname, '../..');
-const workflow = fs.readFileSync(path.join(root, '.github/workflows/lint-windows.yml'), 'utf8');
+const fullOnly = fs.readFileSync(path.join(root, '.github/workflows/test-full-only.yml'), 'utf8');
+const workflow = fullOnly.slice(fullOnly.indexOf('\n  lint-windows:\n'), fullOnly.indexOf('\n  test-new-system:\n'));
 const runner = fs.readFileSync(path.join(root, 'scripts/lint/lint.js'), 'utf8');
 
 test('the Windows job runs the node-only lint checks on a Windows runner', () => {
+    assert.match(workflow, /^ {4}name: Lint on Windows$/m);
     assert.match(workflow, /^ {4}runs-on: windows-latest$/m);
     assert.match(workflow, /^ {8}run: node scripts\/lint\/lint\.js --node-only$/m);
 });
 
-test('only pull requests that touch the lint runner, the tooling tests or what they cover start it', () => {
-    const trigger = workflow.slice(workflow.indexOf('\non:'), workflow.indexOf('\nconcurrency:'));
-    const paths = [...trigger.matchAll(/^ {6}- '(.+)'$/gm)].map((match) => match[1]);
-
-    assert.match(trigger, /^ {2}pull_request:$/m);
-    assert.doesNotMatch(trigger, /^ {2}push:$/m);
-    assert.deepEqual(paths, [
-        'scripts/**', 'tests/tooling/**', 'tests/docker/**', 'docker/**', '.githooks/**', 'locale/scripts/**',
-        '.github/workflows/**', '.github/actions/**', 'package.json',
-    ]);
+test('the Windows lint runs in the full tier only, with no workflow of its own', () => {
+    assert.ok(!fs.existsSync(path.join(root, '.github/workflows/lint-windows.yml')));
+    assert.doesNotMatch(workflow, /^ {4}if:/m);
 });
 
 test('every check --node-only leaves out is a check the lint runner has', () => {
