@@ -10,6 +10,7 @@ require __DIR__ . '/../_charity-details-banner.php';
 
 $selected = static fn (string $key): array => array_map('strval', (array) ($query[$key] ?? []));
 $selectedFamilies = array_map('strval', $criteria['familyIds']);
+$selectedPersonId = (int) ($criteria['personId'] ?? 0);
 $selectedClasses = $selected('classList');
 $selectedFunds = $selected('funds');
 $byDeposit = $criteria['byDepositDate'];
@@ -311,6 +312,17 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-select-all="family"><?= gettext('Add All Families') ?></button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-clear-all="family"><?= gettext('Clear All Families') ?></button>
                 </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="personId"><?= gettext('Filter by Donor') ?></label>
+                <select name="personId" id="personId" class="form-select">
+                    <option value="0"><?= gettext('All donors') ?></option>
+                    <?php foreach ($people as $person) : ?>
+                        <option value="<?= (int) $person['id'] ?>" <?= $selectedPersonId === $person['id'] ? 'selected' : '' ?>><?= InputUtils::escapeHTML($person['label']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="form-text"><?= gettext('Includes all gifts credited to this donor across all families, matching their individual portal statement.') ?></div>
             </div>
 
             <div class="mb-3">

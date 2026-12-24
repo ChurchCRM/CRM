@@ -293,6 +293,7 @@ describe("Admin finance CSV import", () => {
         count("imported", 0);
         cy.get("#finance-duplicates tbody tr").should("have.length", 2);
         cy.get("#finance-duplicates tbody tr").eq(0).find("td").first().should("contain.text", "Hart").find(".text-secondary").should("have.text", "Family in File: 09600");
+        cy.get("#finance-duplicates tbody tr").eq(1).find("td").first().should("contain.text", "Ray").find(".badge").should("have.text", "Inactive");
         cy.get('#finance-duplicates input[name="include[2]"]').check();
         cy.get('button[value="commit"]').should("be.disabled");
         submit("preview");
@@ -305,6 +306,57 @@ describe("Admin finance CSV import", () => {
         count("skipped", 3);
         readRecords(2, "Envelope import").should("have.length", 1);
         readRecords(4, "Name import").should("have.length", 1);
+    });
+
+    it("shows the resolved family and CSV identity for a manually mapped duplicate", () => {
+        postGift("Payment", "2022-09-01", 20, "Manual mapped duplicate");
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Note",
+            "Manual Giving Match,2022-09-01,20,General Fund,Manual mapped duplicate",
+        ].join("\n"));
+        submit();
+        cy.get("#finance-unmatched tbody tr").should("have.length", 1).and("contain.text", "Manual Giving Match");
+        cy.get('#finance-unmatched input[name="family[2]"]').clear().type("2");
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        cy.get("#finance-duplicates tbody tr").should("have.length", 1);
+        cy.get("#finance-duplicates tbody tr td")
+            .first()
+            .should("contain.text", "Hart")
+            .and("not.contain.text", "Inactive")
+            .find(".small")
+            .should("have.text", "Family in File: Manual Giving Match");
+        // Drop the draft so the next visit starts at step 1.
+        submit("cancel");
+    });
+
+    it("shows the resolved family and CSV identity for an External Family ID duplicate", () => {
+        const stamp = Date.now();
+        const externalId = `EXT-${stamp}`;
+        const familyName = `External ID Duplicate ${stamp}`;
+        createFamily(familyName, externalId).then((familyId) => {
+            postGift("Payment", "2022-09-02", 25, "External ID duplicate", { FamilyID: String(familyId) });
+            cy.visit(path);
+            upload([
+                "External Family ID,Date,Amount,Fund,Note",
+                `${externalId},2022-09-02,25,General Fund,External ID duplicate`,
+            ].join("\n"));
+            submit();
+            submit();
+            cy.get("#finance-fund-0").select("1");
+            submit();
+            cy.get("#finance-duplicates tbody tr").should("have.length", 1);
+            cy.get("#finance-duplicates tbody tr td")
+                .first()
+                .should("contain.text", familyName)
+                .and("not.contain.text", "Inactive")
+                .find(".small")
+                .should("have.text", `Family in File: ${externalId}`);
+            // Drop the draft so the next visit starts at step 1.
+            submit("cancel");
+        });
     });
 
     it("imports a mixed file and keeps pledges as full commitments with their source dates", () => {
