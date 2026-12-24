@@ -410,6 +410,7 @@ const LONG_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", 
 
 const TIME_FORMATS = new Map<string, (value: string) => string>([
   ["date", shortDate],
+  ["longdate", (value) => formatWallClock(value, { year: "numeric", month: "long", day: "numeric" })],
   ["datetime", shortDateTime],
   ["time", shortTime],
   ["day", (value) => formatWallClock(value, LONG_DAY)],
@@ -417,7 +418,7 @@ const TIME_FORMATS = new Map<string, (value: string) => string>([
 ]);
 
 /**
- * Server-rendered dates: `<time datetime="…" data-format="date|datetime|time|day|daytime">` with the raw
+ * Server-rendered dates: `<time datetime="…" data-format="date|longdate|datetime|time|day|daytime">` with the raw
  * value as its text. The server has no `intl`, so the page's bundle formats them here, with
  * the same helpers as everything the bundle draws itself.
  */

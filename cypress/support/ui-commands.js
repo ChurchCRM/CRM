@@ -8,6 +8,23 @@
 // https://on.cypress.io/custom-commands
 // ***********************************************
 
+// A reset or Start Fresh rebuilds the schema while requests get the 503 "getting ready" page.
+Cypress.Commands.add('waitUntilAppReady', (path = '/session/begin', timeout = 120000) => {
+    const deadline = Date.now() + timeout;
+    const poll = () =>
+        cy.request({ url: path, failOnStatusCode: false, timeout: 30000 }).then((response) => {
+            if (response.status !== 503) {
+                return;
+            }
+            if (Date.now() > deadline) {
+                throw new Error(`${path} still returned 503 after ${timeout}ms`);
+            }
+            cy.wait(1000, { log: false });
+            return poll();
+        });
+    return poll();
+});
+
 // A remote notice (External/notifications.json) can land on the first page after sign-in and push the
 // layout down. Dismiss it the way a user does so it is saved per user and never rendered again.
 Cypress.Commands.add('dismissSystemNotifications', () => {

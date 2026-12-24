@@ -327,6 +327,17 @@ $statusRows = [
         </div>
 
         <div class="col-lg-4">
+            <div class="card mb-4" id="admin-setup">
+                <div class="card-status-top bg-primary"></div>
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fa-solid fa-rocket"></i> <?= gettext('Set Up Your Data') ?></h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-body-secondary"><?= gettext('Step-by-step setup for your church, plus things to customize as you go.') ?></p>
+                    <a href="<?= $root ?>/admin/setup" class="btn btn-primary w-100"><?= gettext('Open setup') ?></a>
+                </div>
+            </div>
+
             <div class="card mb-4" id="system-status">
                 <div class="card-status-top <?= $healthStatus ? 'bg-success' : 'bg-warning' ?>"></div>
                 <div class="card-header">

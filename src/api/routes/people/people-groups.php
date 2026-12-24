@@ -1026,7 +1026,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             (new GroupService())->removeUserFromGroup($groupId, $personId);
             HookManager::doAction(Hooks::GROUP_MEMBER_REMOVED, $personId, $group);
             $note = new Note();
-            $note->setText(gettext('Deleted from group') . ': ' . $group->getName());
+            $note->setSystemText(Note::DELETED_FROM_GROUP, (string) $group->getName());
             $note->setType('group');
             $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
             $note->setPerId($personId);
@@ -1108,7 +1108,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
                 HookManager::doAction(Hooks::GROUP_MEMBER_ADDED, $membership, $group, $person);
 
                 $note = new Note();
-                $note->setText(gettext('Added to group') . ': ' . $group->getName());
+                $note->setSystemText(Note::ADDED_TO_GROUP, (string) $group->getName());
                 $note->setType('group');
                 $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
                 $note->setPerId($person->getId());

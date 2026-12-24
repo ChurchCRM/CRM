@@ -704,6 +704,14 @@ window.moment = moment;
           document.getElementById("db-version-message").textContent = response.databaseWarning;
           document.getElementById("db-version-warning").classList.remove("d-none");
         }
+        const hostConfigured = Boolean(response?.passwordConfiguredByHost);
+        document.querySelectorAll(".setup-password-host").forEach((el) => {
+          el.classList.toggle("d-none", !hostConfigured);
+        });
+        document.querySelectorAll(".setup-password-default").forEach((el) => {
+          el.classList.toggle("d-none", hostConfigured);
+        });
+        document.getElementById("setup-password-warning")?.classList.toggle("d-none", hostConfigured);
         if (response?.htaccessWarning) {
           document.getElementById("htaccess-message").textContent = response.htaccessWarning;
           document.getElementById("htaccess-files").replaceChildren(
@@ -718,6 +726,7 @@ window.moment = moment;
           document.getElementById("htaccess-warning").classList.remove("d-none");
           document.getElementById("setup-complete-title").classList.add("d-none");
           document.getElementById("setup-incomplete-title").classList.remove("d-none");
+          document.getElementById("setup-init-guidance").classList.add("d-none");
           document.getElementById("setup-status-icon").className = "fa-solid fa-triangle-exclamation text-warning";
         }
         $("#continue-to-login")

@@ -13,7 +13,7 @@ final class AccessPrincipal
     /**
      * @param list<string> $roleKeys
      * @param list<int> $ministryIds
-     * @param array<string, bool|string> $modules
+     * @param array<string, bool> $modules
      */
     public function __construct(
         public readonly bool $portal,

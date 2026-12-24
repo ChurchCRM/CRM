@@ -84,7 +84,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
             );
         } catch (\Throwable $e) {
             $status = $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
-            return SlimUtils::renderErrorJSON($response, gettext('Backup failed'), [], $status, $e, $request);
+            return SlimUtils::renderErrorJSON($response, $status === 409 ? gettext('Another database rebuild is already running. Try again shortly.') : gettext('Backup failed'), [], $status, $e, $request);
         }
     });
 
@@ -336,6 +336,9 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                 $cookieParams['secure'] ? '; secure' : ''
             );
 
+            $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
+            $hasConfiguredAdminPassword = $configuredAdminPassword !== false && mb_trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
+
             return SlimUtils::renderJSON(
                 $response->withHeader('Set-Cookie', $expiredCookie),
                 [
@@ -344,7 +347,8 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                     'dropped' => $droppedCount,
                     // Provide default credentials for post-reset login (matches other UI flows)
                     'defaultUsername' => 'admin',
-                    'defaultPassword' => 'changeme'
+                    'defaultPassword' => $hasConfiguredAdminPassword ? null : 'changeme',
+                    'passwordConfiguredByHost' => $hasConfiguredAdminPassword,
                 ]
             );
         } catch (\Throwable $e) {
