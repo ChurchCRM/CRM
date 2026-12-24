@@ -3233,7 +3233,6 @@
   "Password status": "حالة كلمة المرور",
   "Re-install current version": "إعادة تثبيت الإصدار الحالي",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "فشلت عملية الاستعادة وقد تكون قاعدة البيانات في حالة غير مكتملة. تحقق من سجل التطبيق للحصول على التفاصيل، ثم استعد نسخة احتياطية معروفة بصحتها قبل استخدام النظام.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "فشلت الاستعادة: يبدو أن ملف النسخ الاحتياطي غير مكتمل أو أنه ليس نسخة احتياطية SQL صالحة. قاعدة البيانات الآن في حالة غير مكتملة — استعد نسخة احتياطية معروفة بصحتها قبل استخدام النظام.",
   "Running Pre-release": "تشغيل إصدار ما قبل الإطلاق",
   "The latest stable release is {{version}}. You can reinstall it below.": "أحدث إصدار مستقر هو {{version}}. يمكنك إعادة تثبيته أدناه.",
   "This account is locked because of too many failed login attempts.": "تم قفل هذا الحساب بسبب محاولات تسجيل الدخول الفاشلة المتعددة.",
@@ -8398,5 +8397,13 @@
   "You have no contact details or dates to show or hide.": "ليس لديك بيانات اتصال أو تواريخ لعرضها أو إخفائها.",
   "Your directory choice has been saved.": "تم حفظ اختيارك للدليل.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "تغيّرت أسرتك منذ فتح هذه الصفحة. أعد تحميل الصفحة واختر مرة أخرى.",
-  "Your listing": "إدراجك"
+  "Your listing": "إدراجك",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "جارٍ استعادة قاعدة البيانات أو تعذّر إكمالها بعد. ستحاول هذه الصفحة مرة أخرى بعد بضع ثوانٍ.",
+  "Database restore in progress": "استعادة قاعدة البيانات قيد التنفيذ",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "إذا كان لديك أي أسئلة، يرجى الاتصال بمكتب الكنيسة.\n\nشكرًا لك على كرمك.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "تجد مرفقًا بهذا البريد الإلكتروني كشف تبرعاتك %s منذ بداية العام حتى تاريخه، حتى %s، من %s. لم ينتهِ العام بعد، لذا هذا ليس كشفك النهائي.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "فشلت الاستعادة: تعذّر تحميل النسخة الاحتياطية. أُعيدت بياناتك السابقة، لذا يعمل ChurchCRM كما كان من قبل. تحقق من أن الملف نسخة احتياطية كاملة من ChurchCRM، ثم حاول مرة أخرى.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "فشلت الاستعادة: ملف النسخة الاحتياطية غير مكتمل. لم تتغير قاعدة البيانات. استخدم نسخة كاملة من النسخة الاحتياطية، أو أنشئ نسخة جديدة.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "فشلت الاستعادة: النسخة الاحتياطية من ChurchCRM %s، وهذا الخادم يعمل بـ ChurchCRM %s. أُعيدت بياناتك السابقة، لذا يعمل ChurchCRM كما كان من قبل. رقِّ ChurchCRM إلى %s أو أحدث، ثم حاول مرة أخرى.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "كل عطية مدرجة للعائلات المضمنة هي عطية مالية دون أي ميزة."
 }

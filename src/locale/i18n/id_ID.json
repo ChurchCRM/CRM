@@ -3178,7 +3178,6 @@
   "Password status": "Status kata sandi",
   "Re-install current version": "Pasang ulang versi saat ini",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Pemulihan gagal dan basis data mungkin dalam keadaan tidak lengkap. Periksa log aplikasi untuk detailnya, lalu pulihkan cadangan yang diketahui baik sebelum menggunakan sistem.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Pemulihan gagal: file cadangan tampaknya tidak lengkap atau bukan cadangan SQL yang valid. Basis data kini dalam keadaan tidak lengkap — pulihkan cadangan yang diketahui baik sebelum menggunakan sistem.",
   "Running Pre-release": "Menjalankan Pra-rilis",
   "The latest stable release is {{version}}. You can reinstall it below.": "Rilis stabil terbaru adalah {{version}}. Anda dapat memasangnya kembali di bawah ini.",
   "This account is locked because of too many failed login attempts.": "Akun ini terkunci karena terlalu banyak percobaan masuk yang gagal.",
@@ -8163,5 +8162,13 @@
   "You have no contact details or dates to show or hide.": "Anda tidak memiliki detail kontak atau tanggal untuk ditampilkan atau disembunyikan.",
   "Your directory choice has been saved.": "Pilihan direktori Anda telah disimpan.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Keluarga Anda telah berubah sejak halaman ini dibuka. Muat ulang halaman dan pilih lagi.",
-  "Your listing": "Daftar Anda"
+  "Your listing": "Daftar Anda",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Pemulihan database sedang berjalan atau belum dapat diselesaikan. Halaman ini akan mencoba lagi dalam beberapa detik.",
+  "Database restore in progress": "Pemulihan database sedang berlangsung",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Jika Anda memiliki pertanyaan, silakan hubungi kantor gereja.\n\nTerima kasih atas kemurahan hati Anda.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Terlampir pada email ini adalah laporan pemberian %s Anda sejak awal tahun, per %s, dari %s. Tahun ini belum berakhir, jadi ini bukan laporan akhir Anda.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Pemulihan gagal: cadangan tidak dapat dimuat. Data Anda sebelumnya telah dikembalikan, jadi ChurchCRM berfungsi seperti sebelumnya. Periksa apakah file tersebut adalah cadangan ChurchCRM yang lengkap, lalu coba lagi.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Pemulihan gagal: file cadangan tidak lengkap. Database tidak diubah. Gunakan salinan cadangan yang lengkap, atau buat yang baru.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Pemulihan gagal: cadangan berasal dari ChurchCRM %s, dan server ini menjalankan ChurchCRM %s. Data Anda sebelumnya telah dikembalikan, jadi ChurchCRM berfungsi seperti sebelumnya. Tingkatkan ChurchCRM ke %s atau yang lebih baru, lalu coba lagi.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Setiap pemberian yang tercantum untuk keluarga yang disertakan adalah pemberian uang tanpa keuntungan."
 }

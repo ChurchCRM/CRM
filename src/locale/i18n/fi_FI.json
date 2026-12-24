@@ -3189,7 +3189,6 @@
   "Password status": "Salasanan tila",
   "Re-install current version": "Asenna nykyinen versio uudelleen",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Palautus epäonnistui ja tietokanta saattaa olla epätäydellisessä tilassa. Tarkista sovelluksen lokitiedot ja palauta tunnetusti toimiva varmuuskopio ennen järjestelmän käyttöä.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Palautus epäonnistui: varmuuskopiotiedosto näyttää olevan epätäydellinen tai se ei ole kelvollinen SQL-varmuuskopio. Tietokanta on nyt epätäydellisessä tilassa — palauta tunnetusti toimiva varmuuskopio ennen järjestelmän käyttöä.",
   "Running Pre-release": "Käynnissä esijulkaisuversio",
   "The latest stable release is {{version}}. You can reinstall it below.": "Uusin vakaa julkaisu on {{version}}. Voit asentaa sen uudelleen alla.",
   "This account is locked because of too many failed login attempts.": "Tämä tili on lukittu liian monien epäonnistuneiden kirjautumisyritysten vuoksi.",
@@ -8210,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Sinulla ei ole yhteystietoja tai päivämääriä näytettäväksi tai piilotettavaksi.",
   "Your directory choice has been saved.": "Hakemistovalintasi on tallennettu.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Perheesi on muuttunut sen jälkeen, kun tämä sivu avattiin. Lataa sivu uudelleen ja valitse uudelleen.",
-  "Your listing": "Oma tietosi"
+  "Your listing": "Oma tietosi",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Tietokannan palautus on käynnissä tai sitä ei ole vielä voitu suorittaa loppuun. Tämä sivu yrittää uudelleen muutaman sekunnin kuluttua.",
+  "Database restore in progress": "Tietokannan palautus käynnissä",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Jos sinulla on kysyttävää, ota yhteyttä seurakunnan toimistoon.\n\nKiitos anteliaisuudestasi.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Tämän sähköpostin liitteenä on %s lahjoitustilisi ote vuoden alusta %s asti, lähettäjältä %s. Vuosi ei ole vielä ohi, joten tämä ei ole lopullinen otteesi.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Palautus epäonnistui: varmuuskopiota ei voitu ladata. Aiemmat tietosi palautettiin, joten ChurchCRM toimii kuten ennenkin. Tarkista, että tiedosto on täydellinen ChurchCRM-varmuuskopio, ja yritä sitten uudelleen.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Palautus epäonnistui: varmuuskopiotiedosto on puutteellinen. Tietokantaa ei muutettu. Käytä varmuuskopion täydellistä kopiota tai luo uusi.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Palautus epäonnistui: varmuuskopio on ChurchCRM %s:stä ja tämä palvelin käyttää ChurchCRM %s:ää. Aiemmat tietosi palautettiin, joten ChurchCRM toimii kuten ennenkin. Päivitä ChurchCRM versioon %s tai uudempaan ja yritä sitten uudelleen.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Jokainen mukana oleville perheille lueteltu lahja on rahalahja, johon ei liity etua."
 }

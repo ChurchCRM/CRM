@@ -3200,7 +3200,6 @@
   "Password status": "Starea parolei",
   "Re-install current version": "Reinstalați versiunea curentă",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Restaurarea a eșuat și baza de date poate fi într-o stare incompletă. Verificați jurnalul aplicației pentru detalii, apoi restaurați o copie de rezervă validă înainte de a utiliza sistemul.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Restaurarea a eșuat: fișierul de rezervă pare incomplet sau nu este o copie de rezervă SQL validă. Baza de date este acum într-o stare incompletă — restaurați o copie de rezervă validă înainte de a utiliza sistemul.",
   "Running Pre-release": "Se rulează o versiune pre-lansare",
   "The latest stable release is {{version}}. You can reinstall it below.": "Cea mai recentă versiune stabilă este {{version}}. O puteți reinstala mai jos.",
   "This account is locked because of too many failed login attempts.": "Acest cont este blocat din cauza prea multor încercări eșuate de autentificare.",
@@ -8257,5 +8256,13 @@
   "You have no contact details or dates to show or hide.": "Nu aveți date de contact sau date de afișat sau de ascuns.",
   "Your directory choice has been saved.": "Alegerea dumneavoastră pentru director a fost salvată.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Familia dumneavoastră s-a schimbat de când a fost deschisă această pagină. Reîncărcați pagina și alegeți din nou.",
-  "Your listing": "Înscrierea dumneavoastră"
+  "Your listing": "Înscrierea dumneavoastră",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "O restaurare a bazei de date este în curs sau nu a putut fi finalizată încă. Această pagină va încerca din nou în câteva secunde.",
+  "Database restore in progress": "Restaurarea bazei de date în curs",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Dacă aveți întrebări, vă rugăm să contactați biroul bisericii.\n\nVă mulțumim pentru generozitatea dumneavoastră.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Atașat la acest e-mail găsiți extrasul dvs. de donații %s de la începutul anului, la data de %s, de la %s. Anul nu s-a încheiat încă, deci acesta nu este extrasul dvs. final.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Restaurarea a eșuat: copia de rezervă nu a putut fi încărcată. Datele dvs. anterioare au fost puse la loc, astfel încât ChurchCRM funcționează ca înainte. Verificați dacă fișierul este o copie de rezervă ChurchCRM completă, apoi încercați din nou.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Restaurarea a eșuat: fișierul copiei de rezervă este incomplet. Baza de date nu a fost modificată. Utilizați o copie completă a copiei de rezervă sau creați una nouă.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Restaurarea a eșuat: copia de rezervă provine din ChurchCRM %s, iar acest server rulează ChurchCRM %s. Datele dvs. anterioare au fost puse la loc, astfel încât ChurchCRM funcționează ca înainte. Actualizați ChurchCRM la %s sau o versiune ulterioară, apoi încercați din nou.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Fiecare donație listată pentru familiile incluse este o donație în bani fără niciun avantaj."
 }

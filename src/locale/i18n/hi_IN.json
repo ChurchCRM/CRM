@@ -3189,7 +3189,6 @@
   "Password status": "पासवर्ड स्थिति",
   "Re-install current version": "वर्तमान संस्करण पुनः इंस्टॉल करें",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "पुनर्स्थापना विफल हुई और डेटाबेस अपूर्ण स्थिति में हो सकता है। विवरण के लिए एप्लिकेशन लॉग जाँचें, फिर सिस्टम का उपयोग करने से पहले एक ज्ञात-सही बैकअप पुनर्स्थापित करें।",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "पुनर्स्थापना विफल हुई: बैकअप फ़ाइल अपूर्ण प्रतीत होती है या मान्य SQL बैकअप नहीं है। डेटाबेस अब अपूर्ण स्थिति में है — सिस्टम का उपयोग करने से पहले एक ज्ञात-सही बैकअप पुनर्स्थापित करें।",
   "Running Pre-release": "प्री-रिलीज़ चल रही है",
   "The latest stable release is {{version}}. You can reinstall it below.": "नवीनतम स्थिर रिलीज़ {{version}} है। आप इसे नीचे पुनः इंस्टॉल कर सकते हैं।",
   "This account is locked because of too many failed login attempts.": "बहुत अधिक विफल लॉगिन प्रयासों के कारण यह खाता लॉक है।",
@@ -8210,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "आपके पास दिखाने या छिपाने के लिए कोई संपर्क विवरण या तिथियाँ नहीं हैं।",
   "Your directory choice has been saved.": "आपकी निर्देशिका पसंद सहेज ली गई है।",
   "Your family has changed since this page was opened. Reload the page and choose again.": "इस पेज के खुलने के बाद से आपका परिवार बदल गया है। पेज फिर से लोड करें और फिर से चुनें।",
-  "Your listing": "आपकी सूची"
+  "Your listing": "आपकी सूची",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "डेटाबेस पुनर्स्थापना चल रही है या अभी तक पूरी नहीं हो सकी है। यह पृष्ठ कुछ ही सेकंड में फिर से प्रयास करेगा।",
+  "Database restore in progress": "डेटाबेस पुनर्स्थापना प्रगति पर है",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "यदि आपके कोई प्रश्न हैं, तो कृपया चर्च कार्यालय से संपर्क करें।\n\nआपकी उदारता के लिए धन्यवाद।",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "कृपया %s का, %s तक का, %s से प्राप्त वर्ष-दर-तिथि अपना दान विवरण इस ईमेल के साथ संलग्न देखें। वर्ष अभी समाप्त नहीं हुआ है, इसलिए यह आपका अंतिम विवरण नहीं है।",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "पुनर्स्थापना विफल: बैकअप लोड नहीं किया जा सका। आपका पिछला डेटा वापस रख दिया गया है, इसलिए ChurchCRM पहले की तरह काम करता है। जाँचें कि फ़ाइल एक पूर्ण ChurchCRM बैकअप है, फिर पुनः प्रयास करें।",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "पुनर्स्थापना विफल: बैकअप फ़ाइल अधूरी है। डेटाबेस में कोई बदलाव नहीं किया गया। बैकअप की पूर्ण प्रति का उपयोग करें, या एक नया बनाएँ।",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "पुनर्स्थापना विफल: बैकअप ChurchCRM %s से है, और यह सर्वर ChurchCRM %s चलाता है। आपका पिछला डेटा वापस रख दिया गया है, इसलिए ChurchCRM पहले की तरह काम करता है। ChurchCRM को %s या उसके बाद के संस्करण में अपग्रेड करें, फिर पुनः प्रयास करें।",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "शामिल परिवारों के लिए सूचीबद्ध प्रत्येक दान बिना किसी लाभ का मौद्रिक दान है।"
 }

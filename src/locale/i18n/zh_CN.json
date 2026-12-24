@@ -3178,7 +3178,6 @@
   "Password status": "密码状态",
   "Re-install current version": "重新安装当前版本",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "恢复失败，数据库可能处于不完整状态。请查看应用日志了解详情，然后在使用系统之前恢复一个已知良好的备份。",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "恢复失败：备份文件似乎不完整或不是有效的 SQL 备份。数据库现在处于不完整状态——请在使用系统之前恢复一个已知良好的备份。",
   "Running Pre-release": "正在运行预发布版本",
   "The latest stable release is {{version}}. You can reinstall it below.": "最新稳定版本为 {{version}}。您可以在下方重新安装。",
   "This account is locked because of too many failed login attempts.": "由于登录失败次数过多，此账户已被锁定。",
@@ -8163,5 +8162,13 @@
   "You have no contact details or dates to show or hide.": "您没有可显示或隐藏的联系方式或日期。",
   "Your directory choice has been saved.": "您的目录选择已保存。",
   "Your family has changed since this page was opened. Reload the page and choose again.": "自此页面打开以来，您的家庭已发生变化。请重新加载页面并重新选择。",
-  "Your listing": "您的条目"
+  "Your listing": "您的条目",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "数据库还原正在运行，或尚未能完成。此页面将在几秒钟后重试。",
+  "Database restore in progress": "数据库还原正在进行中",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "如有任何疑问，请联系教会办公室。\n\n感谢您的慷慨奉献。",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "本电子邮件随附了您来自 %s、截至 %s 的 %s 年初至今捐赠报表。今年尚未结束，因此这不是您的最终报表。",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "还原失败：无法加载备份。您以前的数据已放回，因此 ChurchCRM 仍像以前一样工作。请检查该文件是完整的 ChurchCRM 备份，然后重试。",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "还原失败：备份文件不完整。数据库未更改。请使用备份的完整副本，或创建一个新备份。",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "还原失败：备份来自 ChurchCRM %s，而此服务器运行 ChurchCRM %s。您以前的数据已放回，因此 ChurchCRM 仍像以前一样工作。请将 ChurchCRM 升级到 %s 或更高版本，然后重试。",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "为所包含家庭列出的每一笔捐赠均为无利益回报的货币捐赠。"
 }

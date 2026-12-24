@@ -3189,7 +3189,6 @@
   "Password status": "Lösenordsstatus",
   "Re-install current version": "Ominstallera nuvarande version",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Återställningen misslyckades och databasen kan vara i ett ofullständigt tillstånd. Kontrollera applikationsloggen för detaljer och återställ sedan en fungerande säkerhetskopia innan du använder systemet.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Återställningen misslyckades: säkerhetskopian verkar vara ofullständig eller är inte en giltig SQL-säkerhetskopia. Databasen är nu i ett ofullständigt tillstånd – återställ en fungerande säkerhetskopia innan du använder systemet.",
   "Running Pre-release": "Kör förhandsversion",
   "The latest stable release is {{version}}. You can reinstall it below.": "Den senaste stabila versionen är {{version}}. Du kan ominstallera den nedan.",
   "This account is locked because of too many failed login attempts.": "Det här kontot är låst på grund av för många misslyckade inloggningsförsök.",
@@ -8210,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Du har inga kontaktuppgifter eller datum att visa eller dölja.",
   "Your directory choice has been saved.": "Ditt katalogval har sparats.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Din familj har ändrats sedan den här sidan öppnades. Ladda om sidan och välj igen.",
-  "Your listing": "Din post"
+  "Your listing": "Din post",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "En databasåterställning pågår eller har ännu inte kunnat slutföras. Den här sidan försöker igen om några sekunder.",
+  "Database restore in progress": "Databasåterställning pågår",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Om du har några frågor, vänligen kontakta kyrkans kontor.\n\nTack för din generositet.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Bifogat till detta e-postmeddelande finns ditt %s gåvosammandrag för året hittills, per %s, från %s. Året är ännu inte slut, så detta är inte ditt slutliga sammandrag.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Återställningen misslyckades: säkerhetskopian kunde inte läsas in. Dina tidigare data har lagts tillbaka, så ChurchCRM fungerar som tidigare. Kontrollera att filen är en komplett ChurchCRM-säkerhetskopia och försök sedan igen.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Återställningen misslyckades: säkerhetskopieringsfilen är ofullständig. Databasen ändrades inte. Använd en komplett kopia av säkerhetskopian, eller skapa en ny.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Återställningen misslyckades: säkerhetskopian kommer från ChurchCRM %s, och den här servern kör ChurchCRM %s. Dina tidigare data har lagts tillbaka, så ChurchCRM fungerar som tidigare. Uppgradera ChurchCRM till %s eller senare och försök sedan igen.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Varje gåva som listas för de inkluderade familjerna är en penninggåva utan någon förmån."
 }

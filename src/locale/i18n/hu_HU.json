@@ -3189,7 +3189,6 @@
   "Password status": "Jelszó állapota",
   "Re-install current version": "Jelenlegi verzió újratelepítése",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "A visszaállítás sikertelen, és az adatbázis hiányos állapotban lehet. Ellenőrizze az alkalmazás naplóját a részletekért, majd állítson vissza egy ismert jó biztonsági másolatot a rendszer használata előtt.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "A visszaállítás sikertelen: a biztonsági mentési fájl hiányosnak tűnik, vagy nem érvényes SQL biztonsági mentés. Az adatbázis jelenleg hiányos állapotban van — állítson vissza egy ismert jó biztonsági másolatot a rendszer használata előtt.",
   "Running Pre-release": "Előzetes kiadás fut",
   "The latest stable release is {{version}}. You can reinstall it below.": "A legújabb stabil kiadás a {{version}}. Alább újratelepítheti.",
   "This account is locked because of too many failed login attempts.": "Ez a fiók zárolva van, mert túl sok sikertelen bejelentkezési kísérlet történt.",
@@ -8210,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Nincsenek megjeleníthető vagy elrejthető elérhetőségei vagy dátumai.",
   "Your directory choice has been saved.": "A címtárra vonatkozó választását mentettük.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "A családja megváltozott az oldal megnyitása óta. Töltse újra az oldalt, és válasszon újra.",
-  "Your listing": "Az Ön adatai"
+  "Your listing": "Az Ön adatai",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Egy adatbázis-visszaállítás folyamatban van, vagy még nem fejeződhetett be. Ez az oldal néhány másodperc múlva újrapróbálkozik.",
+  "Database restore in progress": "Adatbázis-visszaállítás folyamatban",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Ha bármilyen kérdése van, forduljon a gyülekezeti irodához.\n\nKöszönjük nagylelkűségét.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Csatolva találja ehhez az e-mailhez a %s év elejétől számított adománykimutatását, %s dátummal, %s feladótól. Az év még nem ért véget, így ez nem a végleges kimutatása.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "A visszaállítás sikertelen: a biztonsági mentés nem tölthető be. A korábbi adatai vissza lettek állítva, így a ChurchCRM a megszokott módon működik. Ellenőrizze, hogy a fájl teljes ChurchCRM biztonsági mentés-e, majd próbálja újra.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "A visszaállítás sikertelen: a biztonsági mentés fájlja hiányos. Az adatbázis nem változott. Használja a biztonsági mentés teljes másolatát, vagy készítsen újat.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "A visszaállítás sikertelen: a biztonsági mentés a ChurchCRM %s rendszerből származik, ez a szerver pedig a ChurchCRM %s rendszert futtatja. A korábbi adatai vissza lettek állítva, így a ChurchCRM a megszokott módon működik. Frissítse a ChurchCRM rendszert %s vagy újabb verzióra, majd próbálja újra.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "A szereplő családokhoz felsorolt minden adomány előny nélküli pénzbeli adomány."
 }

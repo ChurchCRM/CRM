@@ -3189,7 +3189,6 @@
   "Password status": "Status da senha",
   "Re-install current version": "Reinstalar versão atual",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "A restauração falhou e o banco de dados pode estar em um estado incompleto. Verifique o log do aplicativo para obter detalhes e, em seguida, restaure um backup íntegro antes de usar o sistema.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Falha na restauração: o arquivo de backup parece estar incompleto ou não é um backup SQL válido. O banco de dados está agora em um estado incompleto — restaure um backup íntegro antes de usar o sistema.",
   "Running Pre-release": "Executando pré-lançamento",
   "The latest stable release is {{version}}. You can reinstall it below.": "A versão estável mais recente é {{version}}. Você pode reinstalá-la abaixo.",
   "This account is locked because of too many failed login attempts.": "Esta conta está bloqueada devido a muitas tentativas de login malsucedidas.",
@@ -8210,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Você não tem dados de contato nem datas para mostrar ou ocultar.",
   "Your directory choice has been saved.": "Sua escolha para o diretório foi salva.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Sua família mudou desde que esta página foi aberta. Recarregue a página e escolha novamente.",
-  "Your listing": "Sua inclusão"
+  "Your listing": "Sua inclusão",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Uma restauração do banco de dados está em andamento ou ainda não pôde ser concluída. Esta página tentará novamente em alguns segundos.",
+  "Database restore in progress": "Restauração do banco de dados em andamento",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Se você tiver alguma dúvida, entre em contato com o escritório da igreja.\n\nObrigado por sua generosidade.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Anexado a este e-mail está o seu extrato de doações %s do ano até o momento, em %s, de %s. O ano ainda não acabou, portanto este não é o seu extrato final.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "A restauração falhou: não foi possível carregar o backup. Seus dados anteriores foram recolocados, então o ChurchCRM funciona como antes. Verifique se o arquivo é um backup completo do ChurchCRM e tente novamente.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "A restauração falhou: o arquivo de backup está incompleto. O banco de dados não foi alterado. Use uma cópia completa do backup ou crie um novo.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "A restauração falhou: o backup é do ChurchCRM %s, e este servidor executa o ChurchCRM %s. Seus dados anteriores foram recolocados, então o ChurchCRM funciona como antes. Atualize o ChurchCRM para %s ou posterior e tente novamente.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Cada doação listada para as famílias incluídas é uma doação monetária sem qualquer vantagem."
 }

@@ -1100,6 +1100,7 @@ class GivingStatementService
                 'address' => $family->getMailingAddressLines(),
                 'suggestedName' => self::canadianSuggestedName($family),
                 'gifts' => count($payments),
+                'giftRows' => self::canadianGiftRows($payments),
                 'cents' => $cents,
                 'total' => CurrencyFormatter::format($cents / 100),
                 'problems' => array_values(array_unique(array_merge(self::canadianFamilyProblems($family, $payments, null, $holders), $register))),
@@ -1108,6 +1109,25 @@ class GivingStatementService
             ];
         }
         return $families;
+    }
+
+    /**
+     * Each payment row the receipt would cover, as the review step lists it.
+     *
+     * @param Pledge[] $payments
+     *
+     * @return list<array{url: string, date: string, method: string, fund: string, memo: string, amount: string}>
+     */
+    private static function canadianGiftRows(array $payments): array
+    {
+        return array_map(static fn (Pledge $payment): array => [
+            'url' => FinancialService::viewUrl((string) $payment->getGroupKey(), Pledge::TYPE_PAYMENT),
+            'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
+            'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
+            'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
+            'memo' => trim((string) $payment->getComment()),
+            'amount' => CurrencyFormatter::format($payment->getAmount()),
+        ], $payments);
     }
 
     /** @return array<int, Family> the selected families by ID, in one query */
@@ -1143,12 +1163,12 @@ class GivingStatementService
         return $counts;
     }
 
-    /** Fingerprint of what the treasurer reviewed, memos included, so a download can tell the gifts or address changed since. */
+    /** Fingerprint of what the treasurer reviewed, every listed gift field included, so a download can tell the gifts or address changed since. */
     private static function canadianSnapshot(Family $family, array $payments): string
     {
         return hash('sha256', json_encode([
             $family->getMailingAddressLines(),
-            array_map(static fn (Pledge $payment): array => [$payment->getId(), $payment->getAmount(), $payment->getNondeductible(), $payment->getDate('Y-m-d'), $payment->getComment()], $payments),
+            array_map(static fn (Pledge $payment): array => [$payment->getId(), $payment->getAmount(), $payment->getNondeductible(), $payment->getDate('Y-m-d'), $payment->getComment(), $payment->getMethod(), $payment->getCheckNo(), $payment->getFundId()], $payments),
         ], JSON_THROW_ON_ERROR));
     }
 

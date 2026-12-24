@@ -3189,7 +3189,6 @@
   "Password status": "Stato della password",
   "Re-install current version": "Reinstalla la versione corrente",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Il ripristino è fallito e il database potrebbe essere in uno stato incompleto. Controlla il registro dell'applicazione per i dettagli, quindi ripristina un backup valido prima di utilizzare il sistema.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Ripristino fallito: il file di backup sembra essere incompleto o non è un backup SQL valido. Il database è ora in uno stato incompleto — ripristina un backup valido prima di utilizzare il sistema.",
   "Running Pre-release": "Esecuzione di una versione preliminare",
   "The latest stable release is {{version}}. You can reinstall it below.": "L'ultima versione stabile è {{version}}. È possibile reinstallarla qui sotto.",
   "This account is locked because of too many failed login attempts.": "Questo account è bloccato a causa di troppi tentativi di accesso falliti.",
@@ -8210,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Non hai recapiti o date da mostrare o nascondere.",
   "Your directory choice has been saved.": "La tua scelta per la directory è stata salvata.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "La tua famiglia è cambiata da quando questa pagina è stata aperta. Ricarica la pagina e scegli di nuovo.",
-  "Your listing": "La tua scheda"
+  "Your listing": "La tua scheda",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "È in corso un ripristino del database oppure non è ancora stato possibile completarlo. Questa pagina riproverà tra pochi secondi.",
+  "Database restore in progress": "Ripristino del database in corso",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Per qualsiasi domanda, contatta l'ufficio della chiesa.\n\nGrazie per la tua generosità.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "In allegato a questa email trovi il tuo estratto delle donazioni %s dall'inizio dell'anno, aggiornato al %s, da %s. L'anno non è ancora terminato, quindi questo non è il tuo estratto finale.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Ripristino non riuscito: non è stato possibile caricare il backup. I tuoi dati precedenti sono stati ripristinati, quindi ChurchCRM funziona come prima. Verifica che il file sia un backup ChurchCRM completo, quindi riprova.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Ripristino non riuscito: il file di backup è incompleto. Il database non è stato modificato. Usa una copia completa del backup, oppure creane uno nuovo.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Ripristino non riuscito: il backup proviene da ChurchCRM %s e questo server esegue ChurchCRM %s. I tuoi dati precedenti sono stati ripristinati, quindi ChurchCRM funziona come prima. Aggiorna ChurchCRM a %s o a una versione successiva, quindi riprova.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Ogni donazione elencata per le famiglie incluse è una donazione in denaro senza alcun vantaggio."
 }

@@ -3189,7 +3189,6 @@
   "Password status": "Passordstatus",
   "Re-install current version": "Installer gjeldende versjon på nytt",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Gjenoppretting mislyktes og databasen kan være i en ufullstendig tilstand. Sjekk applikasjonsloggen for detaljer, og gjenopprett deretter en kjent god sikkerhetskopi før du bruker systemet.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Gjenoppretting mislyktes: sikkerhetskopifilen ser ut til å være ufullstendig eller er ikke en gyldig SQL-sikkerhetskopi. Databasen er nå i en ufullstendig tilstand — gjenopprett en kjent god sikkerhetskopi før du bruker systemet.",
   "Running Pre-release": "Kjører forhåndsversjon",
   "The latest stable release is {{version}}. You can reinstall it below.": "Den nyeste stabile versjonen er {{version}}. Du kan installere den på nytt nedenfor.",
   "This account is locked because of too many failed login attempts.": "Denne kontoen er låst på grunn av for mange mislykkede innloggingsforsøk.",
@@ -8210,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Du har ingen kontaktopplysninger eller datoer å vise eller skjule.",
   "Your directory choice has been saved.": "Katalogvalget ditt er lagret.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Familien din har endret seg siden denne siden ble åpnet. Last inn siden på nytt og velg igjen.",
-  "Your listing": "Oppføringen din"
+  "Your listing": "Oppføringen din",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "En databasegjenoppretting kjører eller kunne ennå ikke fullføres. Denne siden prøver igjen om noen sekunder.",
+  "Database restore in progress": "Databasegjenoppretting pågår",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Hvis du har spørsmål, ta kontakt med kirkekontoret.\n\nTakk for din raushet.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Vedlagt denne e-posten finner du din %s givertjeneste-oversikt for året så langt, per %s, fra %s. Året er ikke over ennå, så dette er ikke den endelige oversikten din.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Gjenoppretting mislyktes: sikkerhetskopien kunne ikke lastes inn. De tidligere dataene dine ble satt tilbake, så ChurchCRM fungerer som før. Kontroller at filen er en komplett ChurchCRM-sikkerhetskopi, og prøv deretter igjen.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Gjenoppretting mislyktes: sikkerhetskopifilen er ufullstendig. Databasen ble ikke endret. Bruk en komplett kopi av sikkerhetskopien, eller lag en ny.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Gjenoppretting mislyktes: sikkerhetskopien er fra ChurchCRM %s, og denne serveren kjører ChurchCRM %s. De tidligere dataene dine ble satt tilbake, så ChurchCRM fungerer som før. Oppgrader ChurchCRM til %s eller nyere, og prøv deretter igjen.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Hver gave som er oppført for de inkluderte familiene, er en pengegave uten noen fordel."
 }

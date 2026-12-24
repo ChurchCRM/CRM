@@ -3189,7 +3189,6 @@
   "Password status": "Parooli olek",
   "Re-install current version": "Reinstalli praegune versioon",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Taastamine ebaõnnestus ja andmebaas võib olla mittetäielikus olekus. Kontrollige rakenduse logi üksikasjade saamiseks, seejärel taastage teadaolevalt toimiv varukoopia enne süsteemi kasutamist.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Taastamine ebaõnnestus: varufail näib olevat mittetäielik või ei ole kehtiv SQL-varukoopia. Andmebaas on nüüd mittetäielikus olekus — taastage teadaolevalt toimiv varukoopia enne süsteemi kasutamist.",
   "Running Pre-release": "Eelversioon töötab",
   "The latest stable release is {{version}}. You can reinstall it below.": "Uusim stabiilne versioon on {{version}}. Saate selle allpool uuesti installida.",
   "This account is locked because of too many failed login attempts.": "See konto on lukustatud liiga paljude ebaõnnestunud sisselogimiskatsete tõttu.",
@@ -8210,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Sul pole kontaktandmeid ega kuupäevi, mida näidata või peita.",
   "Your directory choice has been saved.": "Sinu kataloogivalik on salvestatud.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Sinu perekond on muutunud pärast selle lehe avamist. Laadi leht uuesti ja vali uuesti.",
-  "Your listing": "Sinu kirje"
+  "Your listing": "Sinu kirje",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Andmebaasi taastamine on käimas või pole veel lõpule jõudnud. See leht proovib mõne sekundi pärast uuesti.",
+  "Database restore in progress": "Andmebaasi taastamine on käimas",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Kui teil on küsimusi, võtke palun ühendust koguduse kantseleiga.\n\nTäname teid helduse eest.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Selle e-kirja manuses on teie %s annetuste väljavõte aasta algusest kuni kuupäevani %s, saatjalt %s. Aasta ei ole veel läbi, seega ei ole see teie lõplik väljavõte.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Taastamine ebaõnnestus: varukoopiat ei saanud laadida. Teie varasemad andmed taastati, nii et ChurchCRM töötab nagu varem. Kontrollige, et fail oleks täielik ChurchCRM-i varukoopia, ja proovige seejärel uuesti.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Taastamine ebaõnnestus: varukoopiafail on puudulik. Andmebaasi ei muudetud. Kasutage varukoopia täielikku koopiat või looge uus.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Taastamine ebaõnnestus: varukoopia pärineb ChurchCRM %s-st ja see server käitab ChurchCRM %s-i. Teie varasemad andmed taastati, nii et ChurchCRM töötab nagu varem. Uuendage ChurchCRM versioonile %s või uuemale ja proovige seejärel uuesti.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Iga kaasatud perekondade jaoks loetletud annetus on rahaannetus, millega ei kaasne eelist."
 }

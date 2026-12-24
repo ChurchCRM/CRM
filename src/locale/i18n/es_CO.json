@@ -3200,7 +3200,6 @@
   "Password status": "Estado de la contraseña",
   "Re-install current version": "Reinstalar la versión actual",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "La restauración falló y la base de datos puede estar en un estado incompleto. Revise el registro de la aplicación para obtener más detalles y, a continuación, restaure una copia de seguridad válida antes de usar el sistema.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "La restauración falló: el archivo de copia de seguridad parece estar incompleto o no es una copia de seguridad SQL válida. La base de datos está ahora en un estado incompleto — restaure una copia de seguridad válida antes de usar el sistema.",
   "Running Pre-release": "Ejecutando versión preliminar",
   "The latest stable release is {{version}}. You can reinstall it below.": "La última versión estable es {{version}}. Puede reinstalarla a continuación.",
   "This account is locked because of too many failed login attempts.": "Esta cuenta está bloqueada debido a demasiados intentos fallidos de inicio de sesión.",
@@ -8257,5 +8256,13 @@
   "You have no contact details or dates to show or hide.": "No tienes datos de contacto ni fechas para mostrar u ocultar.",
   "Your directory choice has been saved.": "Tu elección para el directorio se ha guardado.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Tu familia ha cambiado desde que se abrió esta página. Vuelve a cargar la página y elige de nuevo.",
-  "Your listing": "Tu inclusión"
+  "Your listing": "Tu inclusión",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Se está ejecutando una restauración de la base de datos o aún no pudo finalizar. Esta página volverá a intentarlo en unos segundos.",
+  "Database restore in progress": "Restauración de la base de datos en curso",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Si tiene alguna pregunta, comuníquese con la oficina de la iglesia.\n\nGracias por su generosidad.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Adjunto a este correo electrónico encontrará su estado de ofrendas %s del año hasta la fecha, al %s, de %s. El año aún no ha terminado, por lo que este no es su estado final.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Error en la restauración: no se pudo cargar la copia de seguridad. Sus datos anteriores se restauraron, por lo que ChurchCRM funciona como antes. Compruebe que el archivo sea una copia de seguridad completa de ChurchCRM y vuelva a intentarlo.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Error en la restauración: el archivo de copia de seguridad está incompleto. La base de datos no se modificó. Use una copia completa de la copia de seguridad o cree una nueva.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Error en la restauración: la copia de seguridad es de ChurchCRM %s y este servidor ejecuta ChurchCRM %s. Sus datos anteriores se restauraron, por lo que ChurchCRM funciona como antes. Actualice ChurchCRM a %s o una versión posterior y vuelva a intentarlo.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Cada donación enumerada para las familias incluidas es una donación monetaria sin ninguna ventaja."
 }

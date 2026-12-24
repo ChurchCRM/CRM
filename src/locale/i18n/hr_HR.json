@@ -3200,7 +3200,6 @@
   "Password status": "Status lozinke",
   "Re-install current version": "Ponovo instaliraj trenutnu verziju",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Obnova nije uspjela i baza podataka može biti u nepotpunom stanju. Provjerite zapisnik aplikacije za detalje, zatim obnovite poznatu ispravnu sigurnosnu kopiju prije korištenja sustava.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Obnova nije uspjela: datoteka sigurnosne kopije izgleda nepotpuna ili nije valjana SQL sigurnosna kopija. Baza podataka je sada u nepotpunom stanju — obnovite poznatu ispravnu sigurnosnu kopiju prije korištenja sustava.",
   "Running Pre-release": "Pokrenuta predverzija",
   "The latest stable release is {{version}}. You can reinstall it below.": "Najnovije stabilno izdanje je {{version}}. Možete ga ponovo instalirati ispod.",
   "This account is locked because of too many failed login attempts.": "Ovaj račun je zaključan zbog previše neuspjelih pokušaja prijave.",
@@ -8257,5 +8256,13 @@
   "You have no contact details or dates to show or hide.": "Nemate podataka za kontakt ni datuma za prikazati ili sakriti.",
   "Your directory choice has been saved.": "Vaš odabir za imenik je spremljen.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Vaša obitelj se promijenila otkako je ova stranica otvorena. Ponovno učitajte stranicu i odaberite ponovno.",
-  "Your listing": "Vaš unos"
+  "Your listing": "Vaš unos",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Vraćanje baze podataka je u tijeku ili se još nije moglo dovršiti. Ova će stranica pokušati ponovno za nekoliko sekundi.",
+  "Database restore in progress": "Vraćanje baze podataka u tijeku",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Ako imate pitanja, obratite se crkvenom uredu.\n\nHvala vam na vašoj velikodušnosti.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "U privitku ove e-pošte nalazi se vaš %s izvadak darova od početka godine, na dan %s, od %s. Godina još nije završila, pa ovo nije vaš konačni izvadak.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Vraćanje nije uspjelo: sigurnosna kopija nije se mogla učitati. Vaši prethodni podaci vraćeni su, pa ChurchCRM radi kao i prije. Provjerite je li datoteka potpuna ChurchCRM sigurnosna kopija, a zatim pokušajte ponovno.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Vraćanje nije uspjelo: datoteka sigurnosne kopije je nepotpuna. Baza podataka nije promijenjena. Upotrijebite potpunu kopiju sigurnosne kopije ili izradite novu.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Vraćanje nije uspjelo: sigurnosna kopija potječe iz ChurchCRM %s, a ovaj poslužitelj pokreće ChurchCRM %s. Vaši prethodni podaci vraćeni su, pa ChurchCRM radi kao i prije. Nadogradite ChurchCRM na %s ili noviju verziju, a zatim pokušajte ponovno.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Svaki dar naveden za uključene obitelji novčani je dar bez koristi."
 }

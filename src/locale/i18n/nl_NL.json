@@ -3189,7 +3189,6 @@
   "Password status": "Wachtwoordstatus",
   "Re-install current version": "Huidige versie opnieuw installeren",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Herstel mislukt en de database bevindt zich mogelijk in een onvolledige toestand. Controleer het toepassingslogboek voor details en herstel vervolgens een bekende goede back-up voordat u het systeem gebruikt.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Herstel mislukt: het back-upbestand lijkt onvolledig te zijn of is geen geldige SQL-back-up. De database bevindt zich nu in een onvolledige toestand — herstel een bekende goede back-up voordat u het systeem gebruikt.",
   "Running Pre-release": "Voorlopige versie wordt uitgevoerd",
   "The latest stable release is {{version}}. You can reinstall it below.": "De nieuwste stabiele versie is {{version}}. U kunt deze hieronder opnieuw installeren.",
   "This account is locked because of too many failed login attempts.": "Dit account is vergrendeld vanwege te veel mislukte aanmeldpogingen.",
@@ -8210,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "U heeft geen contactgegevens of datums om te tonen of te verbergen.",
   "Your directory choice has been saved.": "Uw keuze voor het adresboek is opgeslagen.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Uw gezin is gewijzigd sinds deze pagina werd geopend. Laad de pagina opnieuw en kies opnieuw.",
-  "Your listing": "Uw vermelding"
+  "Your listing": "Uw vermelding",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Er wordt een databaseherstel uitgevoerd of het kon nog niet worden voltooid. Deze pagina probeert het over enkele seconden opnieuw.",
+  "Database restore in progress": "Databaseherstel bezig",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Als u vragen heeft, neem dan contact op met het kerkkantoor.\n\nHartelijk dank voor uw vrijgevigheid.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Bijgevoegd bij deze e-mail vindt u uw %s giftenoverzicht voor het lopende jaar, per %s, van %s. Het jaar is nog niet voorbij, dus dit is niet uw definitieve overzicht.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Herstel mislukt: de back-up kon niet worden geladen. Uw eerdere gegevens zijn teruggezet, dus ChurchCRM werkt zoals voorheen. Controleer of het bestand een volledige ChurchCRM-back-up is en probeer het dan opnieuw.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Herstel mislukt: het back-upbestand is onvolledig. De database is niet gewijzigd. Gebruik een volledige kopie van de back-up, of maak een nieuwe.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Herstel mislukt: de back-up is afkomstig van ChurchCRM %s, en deze server draait ChurchCRM %s. Uw eerdere gegevens zijn teruggezet, dus ChurchCRM werkt zoals voorheen. Werk ChurchCRM bij naar %s of later en probeer het dan opnieuw.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Elke gift die voor de opgenomen gezinnen wordt vermeld, is een geldgift zonder voordeel."
 }

@@ -25,11 +25,11 @@ class GivingStatementEmail extends BaseEmail
             : sprintf(gettext('Dear %s Family,'), $family->getName());
         $this->mail->Body = $greeting . "\n\n" . ($yearToDate
             ? sprintf(
-                gettext("Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity."),
+                gettext('Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.'),
                 $yearLabel,
                 DateTimeUtils::formatDate($asOf),
                 $churchName
-            )
+            ) . "\n\n" . gettext("If you have any questions, please contact the church office.\n\nThank you for your generosity.")
             : sprintf(
                 gettext("Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity."),
                 $yearLabel,

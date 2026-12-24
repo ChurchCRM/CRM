@@ -3189,7 +3189,6 @@
   "Password status": "Hali ya nenosiri",
   "Re-install current version": "Sakinisha tena toleo la sasa",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Urejesho umeshindwa na hifadhidata inaweza kuwa katika hali isiyokamilika. Angalia kumbukumbu ya programu kwa maelezo, kisha rejesha nakala rudufu inayojulikana kuwa nzuri kabla ya kutumia mfumo.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Urejesho umeshindwa: faili la nakala rudufu linaonekana kutokukamilika au si nakala rudufu halali ya SQL. Hifadhidata sasa iko katika hali isiyokamilika — rejesha nakala rudufu inayojulikana kuwa nzuri kabla ya kutumia mfumo.",
   "Running Pre-release": "Inafanya kazi kwa Toleo la awali",
   "The latest stable release is {{version}}. You can reinstall it below.": "Toleo thabiti jipya zaidi ni {{version}}. Unaweza kulisanikisha tena hapa chini.",
   "This account is locked because of too many failed login attempts.": "Akaunti hii imefungwa kwa sababu ya majaribio mengi sana ya kuingia yaliyoshindwa.",
@@ -8210,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Huna maelezo ya mawasiliano au tarehe za kuonyesha au kuficha.",
   "Your directory choice has been saved.": "Chaguo lako la orodha limehifadhiwa.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Familia yako imebadilika tangu ukurasa huu ulipofunguliwa. Pakia ukurasa upya na uchague tena.",
-  "Your listing": "Uorodheshaji wako"
+  "Your listing": "Uorodheshaji wako",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Urejeshaji wa hifadhidata unaendelea au bado haujakamilika. Ukurasa huu utajaribu tena baada ya sekunde chache.",
+  "Database restore in progress": "Urejeshaji wa hifadhidata unaendelea",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Ikiwa una maswali yoyote, tafadhali wasiliana na ofisi ya kanisa.\n\nAsante kwa ukarimu wako.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Imeambatishwa kwenye barua pepe hii ni taarifa yako ya michango %s ya mwaka hadi sasa, kufikia %s, kutoka %s. Mwaka bado haujaisha, kwa hivyo hii si taarifa yako ya mwisho.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Urejeshaji umeshindwa: nakala rudufu haikuweza kupakiwa. Data yako ya awali imerejeshwa, kwa hivyo ChurchCRM inafanya kazi kama awali. Hakikisha faili ni nakala rudufu kamili ya ChurchCRM, kisha jaribu tena.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Urejeshaji umeshindwa: faili ya nakala rudufu haijakamilika. Hifadhidata haikubadilishwa. Tumia nakala kamili ya nakala rudufu, au tengeneza mpya.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Urejeshaji umeshindwa: nakala rudufu ni kutoka ChurchCRM %s, na seva hii inaendesha ChurchCRM %s. Data yako ya awali imerejeshwa, kwa hivyo ChurchCRM inafanya kazi kama awali. Boresha ChurchCRM hadi %s au mpya zaidi, kisha jaribu tena.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Kila zawadi iliyoorodheshwa kwa familia zilizojumuishwa ni zawadi ya fedha isiyo na faida."
 }

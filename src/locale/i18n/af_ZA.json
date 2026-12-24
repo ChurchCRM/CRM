@@ -3189,7 +3189,6 @@
   "Password status": "Wagwoordstatus",
   "Re-install current version": "Huidige weergawe herinstalleer",
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Herstel het misluk en die databasis is moontlik in 'n onvolledige toestand. Kontroleer die toepassingslêer vir besonderhede en herstel dan 'n bekende goeie rugsteun voordat u die stelsel gebruik.",
-  "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Herstel het misluk: die rugsteunlêer lyk onvolledig of is nie 'n geldige SQL-rugsteun nie. Die databasis is nou in 'n onvolledige toestand — herstel 'n bekende goeie rugsteun voordat u die stelsel gebruik.",
   "Running Pre-release": "Voorvrystelling word uitgevoer",
   "The latest stable release is {{version}}. You can reinstall it below.": "Die nuutste stabiele vrystelling is {{version}}. U kan dit hieronder herinstalleer.",
   "This account is locked because of too many failed login attempts.": "Hierdie rekening is gesluit weens te veel mislukte aanmeldpogings.",
@@ -8210,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Jy het geen kontakbesonderhede of datums om te wys of te versteek nie.",
   "Your directory choice has been saved.": "Jou gidskeuse is gestoor.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Jou gesin het verander sedert hierdie bladsy oopgemaak is. Herlaai die bladsy en kies weer.",
-  "Your listing": "Jou inskrywing"
+  "Your listing": "Jou inskrywing",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "'n Databasis-herstel is aan die gang of kon nog nie voltooi word nie. Hierdie bladsy probeer oor 'n paar sekondes weer.",
+  "Database restore in progress": "Databasis-herstel in vordering",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "As jy enige vrae het, kontak asseblief die kerkkantoor.\n\nDankie vir jou vrygewigheid.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Aangeheg vind u u %s-by draestaat vir die jaar tot op datum, soos op %s, van %s by hierdie e-pos. Die jaar is nog nie verby nie, so dit is nie u finale staat nie.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Herstel het misluk: die rugsteun kon nie gelaai word nie. Jou vorige data is teruggeplaas, so ChurchCRM werk soos voorheen. Maak seker dat die lêer 'n volledige ChurchCRM-rugsteun is, en probeer dan weer.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Herstel het misluk: die rugsteunlêer is onvolledig. Die databasis is nie verander nie. Gebruik 'n volledige kopie van die rugsteun, of maak 'n nuwe een.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Herstel het misluk: die rugsteun is van ChurchCRM %s, en hierdie bediener loop ChurchCRM %s. Jou vorige data is teruggeplaas, so ChurchCRM werk soos voorheen. Gradeer ChurchCRM op na %s of later, en probeer dan weer.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Elke gawe wat vir die ingeslote gesinne gelys word, is 'n geldgawe sonder enige voordeel."
 }
