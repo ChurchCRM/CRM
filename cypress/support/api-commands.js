@@ -371,8 +371,12 @@ Cypress.Commands.add("sessionCsrfToken", (pageUrl = "/admin/system/backup") =>
 );
 
 // Cookie sessions for API specs sign in with a form POST, never the login page.
+// A rejected password answers 200 and still sets a CRM cookie; only the 302 proves the sign-in.
 const loginByRequest = (username, password) =>
-    cy.request({ method: "POST", url: "/session/begin", form: true, body: { User: username, Password: password } });
+    cy
+        .request({ method: "POST", url: "/session/begin", form: true, followRedirect: false, body: { User: username, Password: password } })
+        .its("status")
+        .should("eq", 302);
 
 const hasCrmCookie = () =>
     cy.getCookies().should("satisfy", (cookies) => cookies.some((cookie) => cookie.name.startsWith("CRM-")));
