@@ -32,7 +32,7 @@ describe("Giving statements single donor across families (#13439)", () => {
     const recordGift = (personId, familyId, amount, date) =>
         cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
             type: "Payment",
-            iMethod: "CHECK",
+            iMethod: "CASH",
             Date: date,
             FamilyID: familyId,
             PersonID: personId,

@@ -255,8 +255,11 @@ class GivingStatementService
     public static function paymentsByStatement(array $criteria, ?string $mode = null): array
     {
         $groups = [];
+        $explicitPersonId = (int) ($criteria['personId'] ?? 0) > 0 && ($criteria['familyIds'] ?? []) === []
+            ? (int) $criteria['personId']
+            : 0;
         $payments = iterator_to_array(self::paymentQuery($criteria)->find());
-        $keys = self::statementKeys($payments, $mode);
+        $keys = self::statementKeys($payments, $mode, $explicitPersonId);
         foreach ($payments as $pledge) {
             $key = $keys[(int) $pledge->getId()] ?? null;
             if ($key !== null) {
@@ -282,13 +285,13 @@ class GivingStatementService
      *
      * @return array<int, string>
      */
-    public static function statementKeys(array $payments, ?string $mode = null): array
+    public static function statementKeys(array $payments, ?string $mode = null, int $explicitPersonId = 0): array
     {
         $mode ??= self::mode();
         $recipients = $mode === self::MODE_HOUSEHOLD ? ['heads' => [], 'deceased' => []] : self::recipients($payments);
         $keys = [];
         foreach ($payments as $pledge) {
-            $key = self::statementKey($pledge, $mode, $recipients);
+            $key = self::statementKey($pledge, $mode, $recipients, $explicitPersonId);
             if ($key !== null) {
                 $keys[(int) $pledge->getId()] = $key;
             }
@@ -469,7 +472,7 @@ class GivingStatementService
     /**
      * @param array{heads: array<int, int[]>, deceased: array<int, true>} $recipients
      */
-    private static function statementKey(Pledge $pledge, string $mode, array $recipients): ?string
+    private static function statementKey(Pledge $pledge, string $mode, array $recipients, int $explicitPersonId = 0): ?string
     {
         $familyId = (int) $pledge->getFamId();
         $personId = (int) $pledge->getPerId();
@@ -483,6 +486,9 @@ class GivingStatementService
         $heads = $recipients['heads'][$familyId] ?? [];
         if (isset($recipients['deceased'][$personId])) {
             $personId = 0;
+        }
+        if ($explicitPersonId > 0 && $personId === $explicitPersonId) {
+            return 'person-' . $personId;
         }
         if ($mode === self::MODE_INDIVIDUAL) {
             $recipient = $personId > 0 ? $personId : ($heads[0] ?? 0);

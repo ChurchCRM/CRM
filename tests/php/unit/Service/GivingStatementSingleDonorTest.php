@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Config;
+use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\Service\GivingStatementService;
 use Tester\Assert;
 
@@ -33,3 +34,16 @@ $donorWithFamily = GivingStatementService::criteriaFromQuery(['personId' => '42'
 Assert::same(42, $donorWithFamily['personId']);
 Assert::same([7], $donorWithFamily['familyIds']);
 Assert::null(GivingStatementService::statementMode($donorWithFamily));
+
+$giftA = new Pledge();
+$giftA->setId(101);
+$giftA->setFamId(10);
+$giftA->setPerId(42);
+$giftB = new Pledge();
+$giftB->setId(102);
+$giftB->setFamId(20);
+$giftB->setPerId(42);
+Assert::same(
+    [101 => 'family-10', 102 => 'family-20'],
+    GivingStatementService::statementKeys([$giftA, $giftB], GivingStatementService::MODE_HOUSEHOLD)
+);
