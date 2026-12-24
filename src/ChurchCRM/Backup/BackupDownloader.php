@@ -64,7 +64,7 @@ class BackupDownloader
                     break;
             }
             header("Content-length: $fsize");
-            header('Cache-control: private'); //use this to open files directly
+            header('Cache-Control: no-store');
             LoggerUtils::getAppLogger()->debug('Headers sent. sending backup file contents');
             while (!feof($fd)) {
                 $buffer = fread($fd, 2048);

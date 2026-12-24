@@ -72,5 +72,5 @@ try {
     Assert::same('signature', file_get_contents("$images/TaxSignatures/signature.png"));
 } finally {
     unset($phar);
-    exec('rm -rf ' . escapeshellarg($dir) . ' ' . escapeshellarg($_SESSION['backup_job_temp_dir']));
+    exec('rm -rf ' . escapeshellarg($dir) . ' ' . escapeshellarg($job->getTempDir()));
 }

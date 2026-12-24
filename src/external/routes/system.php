@@ -71,6 +71,10 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
         if (empty($errorMessage) && $softwareVersion === $dbVersion && !empty($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY])) {
             $counts = InstallSetupService::getChurchInfoMoveCounts();
             unset($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY], $_SESSION['dbUpgradePending'], $_SESSION[RoleCutover::SESSION_ID], $_SESSION[RoleCutover::SESSION_BACKUP]);
+            if (AuthenticationManager::validateUserSessionIsActive(false)) {
+                AuthenticationManager::endSession(true);
+            }
+            $response = $response->withHeader('Cache-Control', 'no-store');
             return $renderer->render($response, 'churchinfo-move-complete.php', ['counts' => $counts]);
         }
 
@@ -196,7 +200,7 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
         try {
             BackupDownloader::downloadBackup($filename);
 
-            return $response;
+            return $response->withHeader('Cache-Control', 'no-store');
         } catch (\Throwable $e) {
             LoggerUtils::getAppLogger()->error('Cutover backup download failed: ' . $e->getMessage(), ['exception' => $e]);
             $_SESSION[CutoverWizard::ERROR_KEY] = gettext('Backup failed');

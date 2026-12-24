@@ -173,7 +173,12 @@ function refresh2farecoverycodes(Request $request, Response $response, array $ar
         return twoFactorConfirmationRequired($response);
     }
 
-    return SlimUtils::renderJSON($response, ['TwoFARecoveryCodes' => $user->getNewTwoFARecoveryCodes()]);
+    $codes = $user->getNewTwoFARecoveryCodes();
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        unset($_SESSION['cutover2faRecoveryUserId']);
+    }
+
+    return SlimUtils::renderJSON($response, ['TwoFARecoveryCodes' => $codes]);
 }
 
 /**
@@ -242,10 +247,15 @@ function test2FAEnrollmentCode(Request $request, Response $response, array $args
     if (!twoFactorChangeConfirmed($request, $user)) {
         return twoFactorConfirmationRequired($response);
     }
+    $wasForcedCutoverEnrollment = !empty($_SESSION['dbUpgradeHeld'])
+        && LocalAuthentication::forcedStepPath($user) === LocalAuthentication::STAFF_TWO_FACTOR_PATH;
     $result = $user->confirmProvisional2FACode((string) ($requestParsedBody['enrollmentCode'] ?? ''));
     if ($result) {
         // The wizard asks for recovery codes right after this.
         rememberTwoFactorChangeConfirmed($user);
+        if ($wasForcedCutoverEnrollment && session_status() === PHP_SESSION_ACTIVE) {
+            $_SESSION['cutover2faRecoveryUserId'] = (int) $user->getId();
+        }
         LoggerUtils::getAuthLogger()->info('Completed 2FA enrollment for user: ' . $user->getUserName());
     } else {
         LoggerUtils::getAuthLogger()->warning('Unsuccessful 2FA enrollment for user: ' . $user->getUserName());

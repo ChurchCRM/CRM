@@ -598,7 +598,8 @@ class Bootstrapper
 
             return;
         }
-        RedirectUtils::redirect('external/system/db-upgrade');
+        $forced = self::cutoverForcedStepPath();
+        RedirectUtils::redirect($forced !== null ? ltrim($forced, '/') : 'external/system/db-upgrade');
     }
 
     private static function cutoverWizardAllowsRequest(): bool
@@ -630,20 +631,36 @@ class Bootstrapper
         return self::cutoverForcedCredentialStep($path, $root);
     }
 
+    private static function cutoverForcedStepPath(): ?string
+    {
+        try {
+            if (!AuthenticationManager::validateUserSessionIsActive(false)) {
+                return null;
+            }
+
+            return LocalAuthentication::forcedStepPath(AuthenticationManager::getCurrentUser());
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     private static function cutoverForcedCredentialStep(string $path, string $root): bool
     {
         try {
             if (!AuthenticationManager::validateUserSessionIsActive(false)) {
                 return false;
             }
-            $forced = LocalAuthentication::forcedStepPath(AuthenticationManager::getCurrentUser());
+            $user = AuthenticationManager::getCurrentUser();
+            $forced = LocalAuthentication::forcedStepPath($user);
         } catch (\Throwable) {
             return false;
         }
-        if ($forced === null) {
-            return false;
-        }
         $relative = substr($path, strlen($root));
+        if ($forced === null) {
+            return $relative === '/api/user/current/refresh2farecoverycodes'
+                && isset($_SESSION['cutover2faRecoveryUserId'])
+                && (int) $_SESSION['cutover2faRecoveryUserId'] === (int) $user->getId();
+        }
         if ($forced === LocalAuthentication::STAFF_PASSWORD_PATH) {
             return $relative === LocalAuthentication::STAFF_PASSWORD_PATH;
         }

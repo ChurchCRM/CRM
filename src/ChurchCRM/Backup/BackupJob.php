@@ -34,12 +34,16 @@ class BackupJob extends JobBase
             throw new Exception('Failed to create private temp directory for backup');
         }
         $this->BackupFileBaseName = $this->tempDir . '/' . $BaseName;
-        $_SESSION['backup_job_temp_dir'] = $this->tempDir;
         LoggerUtils::getAppLogger()->debug(
             "Backup job created; ready to execute: Type: '" .
                 $this->BackupType .
                 "' BaseName: '" . $this->BackupFileBaseName . "'"
         );
+    }
+
+    public function getTempDir(): string
+    {
+        return $this->tempDir;
     }
 
     public function copyToWebDAV(string $Endpoint, string $Username, string $Password): bool
@@ -225,6 +229,7 @@ class BackupJob extends JobBase
         }
         $this->BackupDownloadFileName = $this->BackupFile->getFilename();
         $this->ExceedsUploadLimit = filesize($this->BackupFile->getPathname()) > SystemService::getMaxUploadFileSize(false);
+        $_SESSION['backup_job_temp_dir'] = $this->tempDir;
         if (!isset($_SESSION['backup_job_files']) || !is_array($_SESSION['backup_job_files'])) {
             $_SESSION['backup_job_files'] = [];
         }

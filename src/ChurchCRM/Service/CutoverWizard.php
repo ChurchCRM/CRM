@@ -73,10 +73,13 @@ final class CutoverWizard
     public function takeBackup(): string
     {
         $this->requireActor();
+        $previousDir = $_SESSION['backup_job_temp_dir'] ?? null;
+        $previousFiles = $_SESSION['backup_job_files'] ?? null;
         try {
             $job = new BackupJob($this->backupBaseName(), (string) BackupType::GZSQL);
             $job->execute();
         } catch (\Throwable $e) {
+            $this->restoreOrClearPreviousBackup($previousDir, $previousFiles);
             LoggerUtils::getAppLogger()->error('Cutover backup failed: ' . $e->getMessage(), ['exception' => $e]);
             throw new RoleCutoverException(gettext('Backup failed'), 0, $e);
         }
@@ -84,6 +87,40 @@ final class CutoverWizard
         $_SESSION[self::FILE_KEY] = $job->BackupDownloadFileName;
 
         return $job->BackupDownloadFileName;
+    }
+
+    /**
+     * Keep an earlier completed backup downloadable after a failed retry, or clear
+     * the ready state if the earlier archive is no longer on disk.
+     */
+    public function restoreOrClearPreviousBackup(mixed $previousDir, mixed $previousFiles): void
+    {
+        $previousFile = $_SESSION[self::FILE_KEY] ?? null;
+        $retained = $this->sameSessionBackup()
+            && is_string($previousDir) && $previousDir !== ''
+            && is_string($previousFile) && $previousFile !== ''
+            && is_file(rtrim($previousDir, '/') . '/' . basename($previousFile));
+
+        if ($retained) {
+            $_SESSION['backup_job_temp_dir'] = $previousDir;
+            if (is_array($previousFiles)) {
+                $_SESSION['backup_job_files'] = $previousFiles;
+            }
+
+            return;
+        }
+
+        unset($_SESSION[RoleCutover::SESSION_BACKUP], $_SESSION[self::FILE_KEY]);
+        if (is_string($previousDir)) {
+            $_SESSION['backup_job_temp_dir'] = $previousDir;
+        } else {
+            unset($_SESSION['backup_job_temp_dir']);
+        }
+        if (is_array($previousFiles)) {
+            $_SESSION['backup_job_files'] = $previousFiles;
+        } else {
+            unset($_SESSION['backup_job_files']);
+        }
     }
 
     public function run(): void
@@ -103,6 +140,7 @@ final class CutoverWizard
             $_SESSION[RoleCutover::SESSION_BACKUP],
             $_SESSION[RoleCutover::SESSION_OWNER],
             $_SESSION[self::ERROR_KEY],
+            $_SESSION['cutover2faRecoveryUserId'],
         );
     }
 
@@ -142,11 +180,21 @@ final class CutoverWizard
         } catch (\Throwable) {
             $format = 'Ymd-His';
         }
+        return self::sanitizeBackupBaseName($church, date($format));
+    }
+
+    public static function sanitizeBackupBaseName(string $church, string $formattedDate): string
+    {
         $safe = preg_replace('/[^a-zA-Z0-9\-_]/', '', $church);
         if ($safe === null || $safe === '') {
             $safe = 'ChurchCRM';
         }
+        $datePart = preg_replace('/[^a-zA-Z0-9\-_]+/', '-', $formattedDate);
+        $datePart = trim((string) $datePart, '-_');
+        if ($datePart === '') {
+            $datePart = date('Ymd-His');
+        }
 
-        return $safe . '-' . date($format);
+        return $safe . '-' . $datePart;
     }
 }
