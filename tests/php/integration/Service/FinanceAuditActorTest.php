@@ -323,7 +323,7 @@ try {
     $first->exec('SET SESSION innodb_lock_wait_timeout = 1');
     $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered) VALUES (32, 'Leaving', NOW())");
     $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_fam_ID, per_DateEntered) VALUES
-        (33, 'Lee', 'Leaving', 32, NOW()), (35, 'Sam', 'Admin', 0, NOW()), (40, 'Kim', 'Leaving', 32, NOW())");
+        (33, 'Lee', 'Leaving', 32, NOW()), (35, 'Sam', 'Admin', NULL, NOW()), (40, 'Kim', 'Leaving', 32, NOW())");
     $second->beginTransaction();
     PersonDeletionService::lockPeople([35], $second);
     $first->beginTransaction();

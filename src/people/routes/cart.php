@@ -119,7 +119,7 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
         $roleByPersonId = [];
 
         foreach ($cartPersons as $person) {
-            if ($person->getFamId() !== 0) {
+            if ($person->getFamId() !== null) {
                 continue; // already assigned — skip silently (fixes B3)
             }
             $roleId = (int) ($body['role' . $person->getId()] ?? 0);

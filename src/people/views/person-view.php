@@ -196,7 +196,7 @@ if ($person->isMale()) {
                     <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Pledge&amp;personId=<?= (int) $iPersonID ?>">
                         <i class="fa-solid fa-hand-holding-dollar me-2"></i><?= gettext('Add Pledge') ?>
                     </a>
-                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Payment&amp;personId=<?= (int) $iPersonID ?>">
+                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/payment/new?personId=<?= (int) $iPersonID ?>">
                         <i class="fa-solid fa-money-bill-wave me-2"></i><?= gettext('Add Payment') ?>
                     </a>
                     <?php } ?>
@@ -522,6 +522,8 @@ if ($person->isMale()) {
         <?php if ($canSendEmail) : ?>
         <script src="<?= SystemURLs::assetVersioned('/skin/v2/email-composer.min.js') ?>" defer nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
         <?php endif; ?>
+
+        <?php $importantDatesOwner = 'person'; $importantDatesOwnerId = (int) $person->getId(); include __DIR__ . '/partials/important-dates-card.php'; ?>
 
         <!-- Tabbed Content -->
         <div class="card">

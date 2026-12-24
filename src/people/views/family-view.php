@@ -274,7 +274,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                     <a class="dropdown-item" href="<?= SystemURLs::getRootPath()?>/finance/pledge/new?type=Pledge&familyId=<?= $family->getId() ?>">
                         <i class="fa-solid fa-hand-holding-dollar me-2"></i><?= gettext('Add Pledge') ?>
                     </a>
-                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath()?>/finance/pledge/new?type=Payment&familyId=<?= $family->getId() ?>">
+                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath()?>/finance/payment/new?familyId=<?= $family->getId() ?>">
                         <i class="fa-solid fa-money-bill-wave me-2"></i><?= gettext('Add Payment') ?>
                     </a>
                     <?php if (!empty($taxYears)) { ?>
@@ -853,6 +853,8 @@ $currentUser = AuthenticationManager::getCurrentUser();
                 <?php } ?>
             </div>
         </div>
+
+        <?php $importantDatesOwner = 'family'; $importantDatesOwnerId = (int) $family->getId(); include __DIR__ . '/partials/important-dates-card.php'; ?>
 
         <!-- Tabbed Content -->
         <?php $noteCount = count(array_filter($familyTimeline, static fn (array $item): bool => ($item['category'] ?? 'notes') === 'notes')); ?>

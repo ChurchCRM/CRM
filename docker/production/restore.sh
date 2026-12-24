@@ -138,6 +138,9 @@ tail -n 1 "$backup/database.sql" | grep -q '^-- Dump completed' \
 if grep -Eiq '^[[:space:]]*(USE[[:space:]]|(CREATE|DROP)[[:space:]]+(DATABASE|SCHEMA)[[:space:]])' "$backup/database.sql"; then
     untouched "$backup/database.sql names a database of its own. Use a dump of one database, made without --databases."
 fi
+if grep -q '^CREATE TABLE `crmrb__state`' "$backup/database.sql"; then
+    untouched "$backup/database.sql was made while a restore in ChurchCRM was unfinished, so its tables are not one consistent copy. Use another backup."
+fi
 receipts=0
 if [ -f "$backup/receipts.tar.gz" ] && tar -tzf "$backup/receipts.tar.gz" | grep -qv '^\./$'; then
     receipts=1

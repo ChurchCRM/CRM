@@ -35,6 +35,7 @@ interface WizardConfig {
     currencyDecimalSeparator: string;
     thousandsSeparator: string;
     decimalPoint: string;
+    moneyGrouping: number[];
   };
   csrfToken: string;
 }
@@ -85,12 +86,17 @@ function escapeRegExp(value: string): string {
 }
 
 /** Same rules as CustomFieldUtils::parseMoney(), so the review shows the amount save stores. */
-function parseMoney(data: string, thousands: string, decimal: string): string | null {
+function parseMoney(data: string, thousands: string, decimal: string, grouping: number[] = []): string | null {
   if (/^[+-]?[0-9]+(?:\.[0-9]{1,2})?$/.test(data)) {
     return data;
   }
   const point = decimal === "" ? "." : decimal;
-  const grouped = thousands !== "" && thousands !== point ? `|[0-9]{1,3}(?:${escapeRegExp(thousands)}[0-9]{3})+` : "";
+  let grouped = "";
+  if (thousands !== "" && thousands !== point) {
+    const separator = escapeRegExp(thousands);
+    const [last = 3, rest = last] = grouping;
+    grouped = `|[0-9]{1,3}(?:${separator}[0-9]{3})+|[0-9]{1,${rest}}(?:${separator}[0-9]{${rest}})*${separator}[0-9]{${last}}`;
+  }
   const match = new RegExp(`^([+-]?(?:[0-9]+${grouped}))(?:${escapeRegExp(point)}([0-9]{1,2}))?$`).exec(data);
   if (!match) {
     return null;
@@ -116,7 +122,7 @@ function formatMoney(raw: string, formats: WizardConfig["formats"]): string {
   // Save parses with the locale separators; also accept the configured display
   // separators so an amount typed as it is shown elsewhere reviews correctly.
   const canonical =
-    parseMoney(trimmed, formats.thousandsSeparator, formats.decimalPoint) ??
+    parseMoney(trimmed, formats.thousandsSeparator, formats.decimalPoint, formats.moneyGrouping) ??
     parseMoney(trimmed, formats.currencyThousandsSeparator, formats.currencyDecimalSeparator);
   if (canonical === null) {
     return raw;
@@ -382,8 +388,8 @@ class FamilyWizard {
 
   private checkMoney(input: HTMLInputElement): boolean {
     const raw = input.value.trim();
-    const { thousandsSeparator, decimalPoint } = this.config.formats;
-    const parsed = parseMoney(raw, thousandsSeparator, decimalPoint);
+    const { thousandsSeparator, decimalPoint, moneyGrouping } = this.config.formats;
+    const parsed = parseMoney(raw, thousandsSeparator, decimalPoint, moneyGrouping);
     const valid = raw === "" || (parsed !== null && Math.abs(Number(parsed)) <= 99_999_999.99);
     input.classList.toggle("is-invalid", !valid);
     input.setAttribute("aria-invalid", String(!valid));

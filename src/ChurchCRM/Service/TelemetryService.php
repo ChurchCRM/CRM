@@ -7,11 +7,15 @@ use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Plugin\ApprovedPluginRegistry;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\LogRecord;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 
 require_once __DIR__ . '/../../Include/PostHogProject.php';
@@ -291,7 +295,7 @@ class TelemetryService
                 }
             }
 
-            // One heartbeat per UTC day lets PostHog count active installs (seen in the last 28 days).
+            // One heartbeat per UTC day records reporting presence, including container health checks (docs/maintainers/telemetry-events.md).
             $today = gmdate('Y-m-d');
             $lastHeartbeat = $send === null
                 ? (ConfigQuery::create()->findOneByName('sTelemetryHeartbeatDate')?->getValue() ?? '')
@@ -325,7 +329,8 @@ class TelemetryService
         }
 
         $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
-        if ($coveredVersion === '') {
+        $recordedFrom = $dbFromVersion !== '' && $dbFromVersion !== $currentVersion ? $dbFromVersion : '';
+        if ($coveredVersion === '' && $recordedFrom === '') {
             $unconfiguredId = self::unconfiguredInstallId();
             if ($unconfiguredId !== null && $unconfiguredId !== $systemId) {
                 $properties['unconfigured_id'] = $unconfiguredId;
@@ -334,9 +339,7 @@ class TelemetryService
             return ['event' => 'install_observed', 'properties' => $properties];
         }
 
-        $fromVersion = ($dbFromVersion !== '' && $dbFromVersion !== $currentVersion)
-            ? $dbFromVersion
-            : $coveredVersion;
+        $fromVersion = $recordedFrom !== '' ? $recordedFrom : $coveredVersion;
 
         return [
             'event' => 'upgrade_completed',
@@ -1237,7 +1240,90 @@ class TelemetryService
             $properties['setup_locale'] = $setupLocale;
         }
 
+        // Size of the church, as buckets only. Cached per install and UTC day so
+        // failed heartbeat retries never re-query both tables.
+        foreach (['people_bucket' => PersonQuery::class, 'families_bucket' => FamilyQuery::class] as $property => $queryClass) {
+            $bucket = self::querySizeBucket($property, $queryClass);
+            if ($bucket !== null) {
+                $properties[$property] = $bucket;
+            }
+        }
+
         return $properties;
+    }
+
+    /**
+     * The size bucket shared by people and families: 0, 1-50, 51-200,
+     * 201-500, 501-1000, 1001-5000, 5000+.
+     *
+     * Buckets only. An exact count is never sent: the scale is all the fleet
+     * report needs, and a count of a church's people is its own business.
+     */
+    public static function sizeBucketFromCount(int $count): string
+    {
+        return match (true) {
+            $count > 5000 => '5000+',
+            $count > 1000 => '1001-5000',
+            $count > 500 => '501-1000',
+            $count > 200 => '201-500',
+            $count > 50 => '51-200',
+            $count > 0 => '1-50',
+            default => '0',
+        };
+    }
+
+    /**
+     * A table's size bucket via Propel ORM, cached per install and UTC day.
+     * Returns null when the cache cannot be written (avoids recounting on every
+     * failed heartbeat retry) or when the count cannot be read (mid-setup, DB down).
+     *
+     * @param class-string<PersonQuery|FamilyQuery> $queryClass
+     */
+    private static function querySizeBucket(string $key, string $queryClass): ?string
+    {
+        $validBuckets = ['0', '1-50', '51-200', '201-500', '501-1000', '1001-5000', '5000+'];
+        $cacheFile = self::sizeBucketCachePath($key, gmdate('Y-m-d'));
+        if ($cacheFile === null) {
+            return null;
+        }
+        // Atomically reserve this install+day+key slot before counting.
+        // If it already exists (including an empty file after a failed write),
+        // never re-query so failed heartbeat retries stay bounded to once per day.
+        $handle = @fopen($cacheFile, 'x');
+        if ($handle === false) {
+            if (!is_file($cacheFile)) {
+                return null;
+            }
+            $contents = @file_get_contents($cacheFile, false, null, 0, 17);
+            $cached = is_string($contents) && strlen($contents) <= 16 ? trim($contents) : '';
+
+            return in_array($cached, $validBuckets, true) ? $cached : null;
+        }
+
+        try {
+            $bucket = self::sizeBucketFromCount((int) $queryClass::create()->count(Propel::getConnection()));
+            @fwrite($handle, $bucket);
+
+            return $bucket;
+        } catch (\Throwable) {
+            return null;
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    private static function sizeBucketCachePath(string $key, string $date): ?string
+    {
+        $directory = self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry';
+        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+            return null;
+        }
+        if (!is_writable($directory)) {
+            return null;
+        }
+        $scope = (self::installId() ?? self::installProfile()) . '|' . $date . '|' . $key;
+
+        return $directory . '/size-' . sha1($scope);
     }
 
     public static function heartbeatProperties(string $version, ?\DateTimeImmutable $now = null): array
@@ -1260,6 +1346,7 @@ class TelemetryService
             $count >= 6 => '6+',
             $count >= 2 => '2-5',
             $count === 1 => '1',
+            $count === 0 => '0',
             default => null,
         };
     }
@@ -1271,12 +1358,14 @@ class TelemetryService
             $reference = $now !== null ? $now->setTimezone($timezone) : new \DateTimeImmutable('now', $timezone);
             $cutoff = $reference->modify('-30 days')->format('Y-m-d H:i:s');
             // UserService::createUser stamps usr_LastLogin with usr_LoginCount = 0 before first sign-in.
-            $statement = Propel::getConnection()->prepare(
-                'SELECT COUNT(*) FROM user_usr WHERE usr_LoginCount > 0 AND usr_LastLogin >= ?'
-            );
-            $statement->execute([$cutoff]);
+            $result = UserQuery::create()
+                ->filterByLoginCount(0, Criteria::GREATER_THAN)
+                ->filterByLastLogin($cutoff, Criteria::GREATER_EQUAL)
+                ->doCount();
+            $count = $result->fetchColumn();
+            $result->close();
 
-            return self::activeUsersBucketFromCount((int) $statement->fetchColumn());
+            return $count === null ? null : self::activeUsersBucketFromCount((int) $count);
         } catch (\Throwable) {
             return null;
         }
