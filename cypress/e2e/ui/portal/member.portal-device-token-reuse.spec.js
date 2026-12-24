@@ -10,6 +10,7 @@ import {
     restoreSettings,
     signInEmail,
     useMemberSignIn,
+    waitForMail,
 } from "../../../support/member-sign-in";
 import { basePath } from "../../../support/urls";
 
@@ -238,9 +239,10 @@ describe("Member Portal remembered device used twice", () => {
         signInRemembered().then((t0) => {
             rotate(t0);
             cy.endDeviceTokenGrace(member.personId);
+            cy.task("mail:clear");
             resumeWith(t0).then(expectSignedOut);
-            waitForNotice().then((messages) => {
-                expect(messages).to.have.length(1);
+            waitForMail(member.email).then((messages) => {
+                expect(messages, "the only email is the notice, whose subject is translated").to.have.length(1);
                 cy.task("mail:get", { id: messages[0].ID }).then(({ body }) => {
                     expect(`${body.Text || ""}`).to.include("Connexion et appareils");
                     expect(`${body.Text || ""}`).to.include("Si cela ne fonctionne pas");

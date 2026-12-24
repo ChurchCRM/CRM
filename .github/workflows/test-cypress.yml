@@ -29,7 +29,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -55,7 +54,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout

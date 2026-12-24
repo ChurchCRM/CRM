@@ -355,7 +355,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      checks: write
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -385,7 +384,6 @@ jobs:
       queue: max
     permissions:
       contents: read
-      checks: write
     uses: ./.github/workflows/test-cypress.yml
     with:
       suites: ${{ needs.changes.outputs.suites }}
@@ -397,7 +395,6 @@ jobs:
     if: ${{ needs.changes.outputs.run_full_only == 'true' }}
     permissions:
       contents: read
-      checks: write
     uses: ./.github/workflows/test-full-only.yml
 
   semgrep:
