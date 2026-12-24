@@ -972,3 +972,22 @@ jobs:
     - name: Stop Docker
       if: always()
       run: npm run docker:ci:new-system:down
+
+  # ── Release pre-flight: read-only report; findings are annotations, never a red run ──
+  release-preflight:
+    name: Release preflight
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - uses: ./.github/actions/checkout-node-npm
+
+    - name: Release preflight
+      run: npm run release:preflight
