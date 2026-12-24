@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { test } = require('node:test');
-const { classify, skipGroups, selectUiSpecs, selectServiceGroups, prShards, unmappedUiFolders, loadAreaMap } = require('../../scripts/ci/quick-changes');
+const { classify, runCodeql, skipGroups, selectUiSpecs, selectServiceGroups, prShards, unmappedUiFolders, loadAreaMap } = require('../../scripts/ci/quick-changes');
 
 const workflow = (name) => fs.readFileSync(path.join(__dirname, `../../.github/workflows/${name}`), 'utf8');
 const jobOf = (text, id) => text.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
@@ -319,4 +319,16 @@ test('the workflow wires selection: setup switch, named in the summary', () => {
     assert.match(jobOf(ci, 'cypress'), /setup: \$\{\{ needs\.changes\.outputs\.run_setup != 'false' \}\}/);
     assert.match(jobOf(ci, 'test-summary'), /UNSELECTED_GROUPS: \$\{\{ needs\.changes\.outputs\.unselected_groups \}\}/);
     assert.match(jobOf(workflow('test-cypress.yml'), 'test-new-system'), /\n    if: \$\{\{ inputs\.setup \}\}\n/);
+});
+
+test('CodeQL runs on every non-PR tier and on PRs that touch JavaScript or TypeScript', () => {
+    const full = classify(['src/Include/Header.php']);
+    assert.equal(runCodeql(full, 'pr', ['src/Include/Header.php']), false);
+    for (const file of ['webpack/people/map-view.js', 'cypress/support/e2e.ts', 'scripts/ci/x.mjs', 'package.json', 'package-lock.json', '.github/codeql-config.yml']) {
+        assert.equal(runCodeql(classify([file]), 'pr', [file]), true, file);
+    }
+    assert.equal(runCodeql(full, 'pr', null), true);
+    assert.equal(runCodeql(full, 'quick', ['src/Include/Header.php']), true);
+    assert.equal(runCodeql(full, 'full', []), true);
+    assert.equal(runCodeql(classify(['docs/a.md']), 'full', ['docs/a.md']), false);
 });
