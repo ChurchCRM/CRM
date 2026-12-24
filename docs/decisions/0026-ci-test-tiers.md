@@ -22,7 +22,7 @@ Data from 2026-12-09 to 12-23:
 |---|---|---|---|
 | 1. Pull request | every PR push | smoke suite; the UI specs of the touched areas on shards sized to them (whole UI suite when shared or unmapped code changes); API and setup wizard when the diff reaches them; PHP tests | a broken page, a JavaScript error, or a permission wall in any area, for any persona; regressions in the areas the PR changed |
 | 2. Master quick | master, hourly at :07, skipped when master already passed | the whole quick suite | a break between areas that tier 1 narrowed away; a bad interaction between merges |
-| 3. Master full | master, 03:17, 12:17, 17:17 and 22:17 Pacific, skipped when nothing testable changed; every `release/**` push; published releases | the whole quick suite, plus the PHP 8.5 suite at the root and under `/churchcrm`, setup locales, the locale sweep, upgrades and database tier journeys; the release ZIP | install-path, locale, upgrade, and PHP-version breaks; it is the release verdict |
+| 3. Master full | master, 03:17, 12:17, 17:17 and 22:17 Pacific, skipped when nothing testable changed; every `release/**` push; published releases | the whole quick suite, plus the PHP 8.5 suite at the root and under `/churchcrm`, the setup wizard (whole suite at the root, wizard and install path under `/churchcrm`), the locale sweep, upgrades and database tier journeys; the release ZIP | install-path, locale, upgrade, and PHP-version breaks; it is the release verdict |
 
 Any tier can run by hand on any branch through `workflow_dispatch`, for a risky change before merge.
 
