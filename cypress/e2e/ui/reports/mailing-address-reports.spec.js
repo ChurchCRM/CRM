@@ -109,7 +109,7 @@ describe("Mailing address on mailed reports", () => {
     });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
     });
 
     after(() => {
@@ -248,7 +248,7 @@ describe("Mailing address on mailed reports", () => {
      * default, prints the flagged second address under a "Mailing Address:" label.
      *
      * Mocha runs a nested suite after its parent's own tests, so these start from
-     * the parent's cy.freshAdminFormLogin() and are unaffected by the API-key calls above.
+     * the parent's cy.adminRequestLogin() and are unaffected by the API-key calls above.
      * Families created here land in the same createdFamilyIds list, so the shared
      * `after` hook still returns family_fam to the row count it started with.
      */

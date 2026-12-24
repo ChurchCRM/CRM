@@ -34,7 +34,7 @@ describe("Sign-in email on the person page and the person editor (§9)", () => {
 
     it("lets an administrator confirm an email moved from the family email", () => {
         markEmailUnconfirmed(MATHEW.id, "family_email");
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/people/view/${MATHEW.id}#portal-signin-card`);
         cy.get("#portal-signin-unconfirmed").should("contain", MATHEW.email).and("contain", "Moved from the family email");
 

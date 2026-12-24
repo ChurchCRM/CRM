@@ -10,7 +10,7 @@ describe("An administrator checks a scanner's weekly log in to an event", () => 
     let scannedId; // matched by External Person ID
     let numberedId; // matched by person ID
 
-    const login = () => cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+    const login = () => cy.adminRequestLogin();
 
     const uploadPeople = () => {
         cy.visit("admin/import/people");
