@@ -419,7 +419,7 @@ describe("Kiosk Device Endpoint - Acceptance Enforcement", () => {
             const existingIds = new Set((before.body.KioskDevices || []).map((k) => k.Id));
             cy.request({ method: "POST", url: "/kiosk/api/allowRegistration" });
             cy.clearCookies();
-            cy.visit("/kiosk/", { failOnStatusCode: false });
+            cy.request({ url: "/kiosk/", failOnStatusCode: false });
             cy.getCookie("kioskCookie").then((cookie) => {
                 cy.clearCookies();
                 cy.setupAdminApiSession({ forceLogin: true });
@@ -443,9 +443,9 @@ describe("Kiosk Device Endpoint - Acceptance Enforcement", () => {
             // Open registration window
             cy.request({ method: "POST", url: "/kiosk/api/allowRegistration" });
 
-            // Register as a new device — cy.visit sets the cookie properly
+            // Register as a new device — the response sets the cookie
             cy.clearCookies();
-            cy.visit("/kiosk/", { failOnStatusCode: false });
+            cy.request({ url: "/kiosk/", failOnStatusCode: false });
 
             // Re-login as admin to find the new device
             cy.clearCookies();
@@ -477,12 +477,12 @@ describe("Kiosk Device Endpoint - Acceptance Enforcement", () => {
     });
 
     it("unaccepted kiosk device endpoints should deny access", () => {
-        // Use the kiosk cookie by visiting the kiosk page first, then
+        // Use the kiosk cookie by requesting the kiosk page first, then
         // verify device endpoints return 401/403 (not 200/500)
         cy.setupAdminApiSession();
         cy.request({ method: "POST", url: "/kiosk/api/allowRegistration" });
         cy.clearCookies();
-        cy.visit("/kiosk/", { failOnStatusCode: false });
+        cy.request({ url: "/kiosk/", failOnStatusCode: false });
 
         // Now we have a kioskCookie — try to hit checkin endpoint
         cy.request({
@@ -557,7 +557,7 @@ describe("Kiosk Device - Guardian Photo and checkedInBy", () => {
 
             cy.request({ method: "POST", url: "/kiosk/api/allowRegistration" });
             cy.clearCookies();
-            cy.visit("/kiosk/", { failOnStatusCode: false });
+            cy.request({ url: "/kiosk/", failOnStatusCode: false });
             cy.getCookie("kioskCookie").then((cookie) => {
                 expect(cookie, "kiosk cookie set on registration").to.not.be.null;
                 kioskCookie = cookie.value;

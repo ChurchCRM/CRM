@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { resetDeletionFixtureAudit } from "../../../../support/person-deletion-fixtures";
+import { resetDeletionFixtureAudit } from "../../../support/person-deletion-fixtures";
 
 /**
  * Deleting a person also deletes their login, so DELETE /api/person/{id} and
@@ -50,7 +50,7 @@ describe("API People - deleting a person with a login is guarded", () => {
     };
 
     before(() => {
-        cy.setupStandardApiSession();
+        cy.setupStandardSession();
         createPerson(`Plain${tag}`, "plain");
         createFamilyWithMember(`Login${tag}`);
 

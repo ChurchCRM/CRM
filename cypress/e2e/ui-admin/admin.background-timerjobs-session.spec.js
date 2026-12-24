@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
-import { inOwnCookieJar } from "../../../../support/cookie-jar";
-import { absoluteUrl } from "../../../../support/urls";
+import { inOwnCookieJar } from "../../support/cookie-jar";
+import { absoluteUrl } from "../../support/urls";
 
 describe("API Private Admin - Background Timer Jobs release the session", () => {
     const SETTINGS = ["bEnabledEmail", "sSMTPHost", "iSMTPTimeout"];
@@ -30,7 +30,7 @@ describe("API Private Admin - Background Timer Jobs release the session", () => 
                 req.reply({ ran: false });
             }
         });
-        cy.setupAdminApiSession();
+        cy.setupAdminSession();
         cy.visit("/people/dashboard");
 
         inOwnCookieJar(() => {

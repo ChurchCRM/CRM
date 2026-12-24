@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
-import { resetDeletionFixtureAudit, resetFamilyDeletionFixtureAudit } from "../../../../support/person-deletion-fixtures";
-import { recordGuid } from "../../../../support/photo-guid-fixtures";
+import { resetDeletionFixtureAudit, resetFamilyDeletionFixtureAudit } from "../../../support/person-deletion-fixtures";
+import { recordGuid } from "../../../support/photo-guid-fixtures";
 
 /**
  * API regression test for GH #1697 — deleting a family with its members
@@ -27,7 +27,7 @@ describe("API Private - Family delete cleans up image files (#1697)", () => {
     let personId;
 
     before(() => {
-        cy.setupStandardApiSession();
+        cy.setupStandardSession();
 
         // Create a temp family with one member via the legacy editor form.
         cy.visit("/people/family/new");

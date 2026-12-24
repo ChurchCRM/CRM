@@ -74,7 +74,7 @@ describe("API People Hooks - dispatch path regression", () => {
     };
 
     before(() => {
-        cy.setupStandardApiSession();
+        cy.setupStandardSession();
 
         createPerson(`Upd${tag}`, "personUpd");
         createPerson(`Del${tag}`, "personDel");

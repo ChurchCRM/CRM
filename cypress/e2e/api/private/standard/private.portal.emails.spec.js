@@ -43,7 +43,7 @@ let sentToAddress;
 /** Sign in with the emailed code so cy.request() inherits a real session. */
 const portalLogin = () => {
     cy.signInAsMember(100);
-    cy.visit("/portal/");
+    cy.request("/portal/");
 };
 
 const portalGet = (url, expectedStatus = 200) =>
