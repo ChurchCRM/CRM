@@ -2,11 +2,11 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { releaseGate, REQUIRED_JOBS, REQUIRED_PREFIXES } = require('../../scripts/release/release-ci-gate');
+const { releaseGate, REQUIRED_JOBS, REQUIRED_PREFIXES, SMOKE_JOBS } = require('../../scripts/release/release-ci-gate');
 
 const sha = 'a'.repeat(40);
 const repo = 'ChurchCRM/CRM';
-const full = [...REQUIRED_JOBS, ...REQUIRED_PREFIXES.map(prefix => `${prefix} job`)]
+const full = [...REQUIRED_JOBS, SMOKE_JOBS[0], ...REQUIRED_PREFIXES.map(prefix => `${prefix} job`)]
     .map(name => ({ name, conclusion: 'success' }));
 const artifact = { name: 'ChurchCRM-7.9.2', expired: false };
 const run = (id, overrides = {}) => ({ id, head_sha: sha, status: 'completed', conclusion: 'success', event: 'schedule', display_title: 'CI (full) · master', ...overrides });
@@ -59,6 +59,13 @@ test('rejects a full run that skipped a required group, such as a scheduled run 
         const missing = full.filter(job => !job.name.startsWith(prefix));
         assert.throws(() => releaseGate(repo, sha, fixture({ jobs: { 2: missing } })), /full-tier/, prefix);
     }
+});
+
+test('accepts the nested smoke job name of a run on a commit before #14240', () => {
+    const nestedSmoke = full.map(job => job.name === 'Smoke (root, PHP 8.4)' ? { ...job, name: 'E2E testing / Smoke (root, PHP 8.4)' } : job);
+    assert.equal(releaseGate(repo, sha, fixture({ jobs: { 2: nestedSmoke } })).full.id, 2);
+    const noSmoke = full.filter(job => !SMOKE_JOBS.includes(job.name));
+    assert.throws(() => releaseGate(repo, sha, fixture({ jobs: { 2: noSmoke } })), /full-tier/);
 });
 
 test('job names are one nesting level deep, as GitHub shows a called workflow\'s jobs', () => {

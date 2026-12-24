@@ -15,7 +15,6 @@ const REQUIRED_JOBS = [
     'test-summary',
     'build',
     'PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)',
-    'Smoke (root, PHP 8.4)',
     'E2E testing / Setup wizard (new system, PHP 8.4)',
     ...suites('full').map(cell => `E2E testing / ${cell.name}`),
     'full-only / Setup wizard (root, PHP 8.5)',
@@ -25,6 +24,12 @@ const REQUIRED_JOBS = [
     'full-only / Upgrades on MySQL (8.0, 8.4; PHP 8.5)',
     'full-only / Upgrades on MariaDB (10.11, 11.4; PHP 8.5)',
     'full-only / Lint on Windows',
+];
+// Smoke became a top-level job in #14240. A full run on an older commit still
+// records the nested name, so either name counts as the smoke job.
+const SMOKE_JOBS = [
+    'Smoke (root, PHP 8.4)',
+    'E2E testing / Smoke (root, PHP 8.4)',
 ];
 const REQUIRED_PREFIXES = [
     'full-only / MySQL tier journey',
@@ -45,6 +50,7 @@ function passedJobs(jobs) {
     const names = jobs.filter(job => job.conclusion === 'success').map(job => job.name);
     return jobs.every(job => ['success', 'skipped'].includes(job.conclusion))
         && REQUIRED_JOBS.every(name => names.includes(name))
+        && SMOKE_JOBS.some(name => names.includes(name))
         && REQUIRED_PREFIXES.every(prefix => names.some(name => name.startsWith(prefix)));
 }
 
@@ -87,4 +93,4 @@ if (require.main === module) {
     }
 }
 
-module.exports = { releaseGate, REQUIRED_JOBS, REQUIRED_PREFIXES };
+module.exports = { releaseGate, REQUIRED_JOBS, REQUIRED_PREFIXES, SMOKE_JOBS };
