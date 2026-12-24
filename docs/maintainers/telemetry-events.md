@@ -2,12 +2,13 @@
 
 Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php`, browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule, and bump the version below.
 
-**Catalogue version: 2**
+**Catalogue version: 3**
 
 | Version | Change |
 |---------|--------|
 | 1 | First catalogue. |
 | 2 | 7.9.3: heartbeat reports an explicit zero active-user bucket. |
+| 3 | 7.9.3: `log_error` at Error or above carries the logged exception, and its dedupe key includes the exception class, file and line. |
 
 ## Day basis
 
@@ -52,7 +53,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 | `install_gaps` | Missing or changed release files, unmet checks | `missing_files`, `changed_files`, `unmet_checks` only | every level | One per UTC day per install |
 | `update_notice_shown` | Header update notice rendered | `$lib`, `crm_version`, `available_version`, `is_admin` | every level; not `test` or `demo` profiles | Caller: once per user session per version |
 | `update_notice_clicked` | Notice followed | as above + `target` (`upgrade`, `release_notes`) | every level; not `test` or `demo` profiles | None |
-| `log_error` | Application log record at Warning or above | base + `level`, `message` (scrubbed, 500 chars), `channel`, `correlation_id`; `route_pattern`, `required_role`, `role_flags` for "User lacks required role" | every level | One per UTC day per level and message, per profile and level |
+| `log_error` | Application log record at Warning or above | base + `level`, `message` (scrubbed, 500 chars), `channel`, `correlation_id`; `route_pattern`, `required_role`, `role_flags` for "User lacks required role"; at Error or above with a logged exception, `exception_class`, `exception_message` (scrubbed, 500 chars), `exception_file`, `exception_line`, `exception_trace` (file and line of the first 20 frames, no arguments) | every level | One per UTC day per level, message and exception class, file and line, per profile and level |
 | `page_view` | Route rendered | base + `route` (route pattern with numeric IDs as `{id}`) | full | None |
 | `$exception` | Uncaught browser error (PostHog JS, `capture_exceptions`) | PostHog exception payload + shared properties, host details scrubbed | per page-load config; not `test` profile | PostHog client |
 
