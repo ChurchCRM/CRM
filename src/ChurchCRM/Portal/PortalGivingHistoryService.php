@@ -59,7 +59,7 @@ final class PortalGivingHistoryService
         $funds = [];
         $total = 0.0;
         $payments = iterator_to_array($this->payments()
-            ->filterByDate(['min' => $period['startDate'], 'max' => $period['endDate']])
+            ->filterByDate(['min' => $period['startDate'], 'max' => min($period['endDate'], DateTimeUtils::getTodayDate())])
             ->leftJoinWithDonationFund()
             ->orderByDate(Criteria::DESC)
             ->orderById(Criteria::DESC)
@@ -96,7 +96,7 @@ final class PortalGivingHistoryService
      * or, when that mode gives them none, a summary of the gifts credited to them.
      * With $creditedOnly, a statement only when it holds every gift credited to them and no other.
      *
-     * @return array{groups: array<string, Pledge[]>, summary: bool, dateStart: string, dateEnd: string}|null
+     * @return array{groups: array<string, Pledge[]>, summary: bool, dateStart: string, dateEnd: string, asOf: string}|null
      */
     public function statement(int $year, bool $creditedOnly = false): ?array
     {
@@ -120,7 +120,7 @@ final class PortalGivingHistoryService
         );
         foreach ($keys as $key) {
             if (isset($groups[$key]) && (!$creditedOnly || $holdsExactlyCredited($key))) {
-                return ['groups' => [$key => $groups[$key]], 'summary' => false, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd']];
+                return ['groups' => [$key => $groups[$key]], 'summary' => false, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd'], 'asOf' => $criteria['asOf']];
             }
         }
 
@@ -132,7 +132,7 @@ final class PortalGivingHistoryService
         ));
 
         return $credited !== []
-            ? ['groups' => [$own => $credited], 'summary' => true, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd']]
+            ? ['groups' => [$own => $credited], 'summary' => true, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd'], 'asOf' => $criteria['asOf']]
             : null;
     }
 
@@ -202,6 +202,7 @@ final class PortalGivingHistoryService
             'CASH'       => gettext('Cash'),
             'CREDITCARD' => gettext('Credit Card'),
             'BANKDRAFT'  => gettext('Bank Draft'),
+            'TRANSFER'   => gettext('Bank Transfer'),
             default      => gettext('Other'),
         };
     }

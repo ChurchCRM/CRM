@@ -42,9 +42,9 @@ $portalGivingTabs = static fn (?Person $actor): bool => $actor !== null
 $portalOwnStatement = static function (Response $response, array $found, int $year): Response {
     $statements = GivingStatementService::families($found['groups']);
     $pdf = (new MpdfRenderer())->renderToString('tax-report', static function () use ($statements, $found): array {
-        $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd']);
+        $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd'], false, $found['asOf']);
         if ($found['summary']) {
-            $document['title'] = gettext('Giving summary (not a tax statement)');
+            $document['title'] = $document['as_of'] === null ? gettext('Giving summary (not a tax statement)') : sprintf(gettext('Year-to-date giving summary as of %s (not a tax statement)'), $document['as_of']);
             $document['summary'] = true;
         }
 
@@ -115,6 +115,9 @@ $portalPledgesPage = static function (Response $response, Person $actor): Respon
 
 $group->get('/giving/statement', function (Request $request, Response $response) use ($portalGivingActor, $portalGivingTabs, $portalOwnStatement): Response {
     $actor = $portalGivingActor($request);
+    if (LoginAsPerson::isActive() && !$portalGivingTabs($actor)) {
+        throw new HttpNotFoundException($request);
+    }
     if (!$actor || !$actor->getFamily()) {
         return PortalTwig::render(
             $response,
@@ -135,7 +138,10 @@ $group->get('/giving/statement', function (Request $request, Response $response)
 
     $previousEndYear = GivingStatementService::currentYear() - 1;
     $year = (int) ($request->getQueryParams()['year'] ?? $previousEndYear);
-    if ($year < 1990 || $year > 9999) {
+    if ($year > GivingStatementService::currentYear()) {
+        throw new HttpNotFoundException($request);
+    }
+    if ($year < 1990) {
         $year = $previousEndYear;
     }
     $period = GivingStatementService::periodForYear($year);
@@ -165,17 +171,19 @@ $group->get('/giving/statement', function (Request $request, Response $response)
 
     $fileLabel = GivingStatementService::fileLabel($year, $family->getName());
 
-    $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($statements, $criteria['dateStart'], $criteria['dateEnd']));
+    $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($statements, $criteria['dateStart'], $criteria['dateEnd'], false, $criteria['asOf']));
     return PdfResponse::create($response, $pdf, $fileLabel);
 });
 
 // My Giving: the Giving tab, and the whole page while the tabs are off. The gifts and the
 // member's own statement (RFC 0004 GIV-30, D3) follow the tabs; master's household statement
-// stays with every household adult, head and spouse, whatever the tabs.
+// stays with every household adult, head and spouse, whatever the tabs, except during Login as
+// Person, where it follows the tabs too.
 $portalGivingPage = static function (Request $request, Response $response, ?Person $actor) use ($portalGivingTabs): Response {
     $showGifts = $portalGivingTabs($actor);
     $family = $actor?->getFamily();
-    $householdStatement = $family !== null && PortalSelfService::isAdultOf($family, $actor);
+    $givingHidden = LoginAsPerson::isActive() && !$showGifts;
+    $householdStatement = !$givingHidden && $family !== null && PortalSelfService::isAdultOf($family, $actor);
     $currentYear = GivingStatementService::currentYear();
     $previousYear = $currentYear - 1;
     $history = $showGifts ? new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)) : null;
@@ -199,15 +207,16 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
         $givingYears[$value] = true;
     }
     krsort($yearValues);
+    $yearValues = array_filter($yearValues, static fn (int $value): bool => $value <= $currentYear, ARRAY_FILTER_USE_KEY);
     $years = array_map(static fn (int $value): array => [
         'value'     => $value,
-        'label'     => GivingStatementService::periodForYear($value)['label'],
+        'label'     => GivingStatementService::yearLabel($value),
         'noGiving'  => ($householdStatement || $showGifts) && !isset($givingYears[$value]),
         'hasGiving' => isset($givingYears[$value]),
     ], array_keys($yearValues));
 
-    // A statement for the year just ended, as master's page did; with the gifts list, this year.
-    $default = !$showGifts && isset($yearValues[$previousYear]) ? $previousYear : $currentYear;
+    // The last completed year, whose statement is final; the year in progress when it is the only one.
+    $default = isset($yearValues[$previousYear]) ? $previousYear : $currentYear;
     $year = (int) ($request->getQueryParams()['year'] ?? $default);
     if (!isset($yearValues[$year])) {
         $year = $default;
@@ -232,6 +241,7 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
             'isHousehold'        => $householdStatement,
             'householdGifts'     => $history?->isHousehold() ?? false,
             'householdStatement' => $householdStatement,
+            'givingHidden'       => $givingHidden,
             'ownStatement'       => $own !== null && !$ownIsHousehold,
             'statementsBlocked'  => GivingStatementService::statementsBlocked(),
             'rows'               => array_map(static fn (array $row): array => $row + ['amountText' => $money($row['amount'])], $data['rows'] ?? []),
@@ -265,7 +275,7 @@ $group->get('/giving/{year:[0-9]{4}}/statement', function (Request $request, Res
         throw new HttpNotFoundException($request);
     }
     $year = (int) $args['year'];
-    $found = GivingStatementService::statementsBlocked() ? null : (new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)))->statement($year);
+    $found = GivingStatementService::statementsBlocked() || $year > GivingStatementService::currentYear() ? null : (new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)))->statement($year);
     if ($found === null) {
         throw new HttpNotFoundException($request);
     }

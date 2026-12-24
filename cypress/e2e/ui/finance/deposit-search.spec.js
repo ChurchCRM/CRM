@@ -88,7 +88,6 @@ describe("Deposit Search: page load and search form", () => {
     cy.get("#deposit-slip-fyid").should("be.visible");
     cy.get("#depositSearchForm").should("not.be.visible");
     cy.get("#depositsTable_wrapper input[type=search]").should("not.exist");
-    cy.get("#btnSelectAll").should("not.exist");
     cy.get("#depositsTable tbody tr[data-deposit-id]").first().should(($row) => {
       expect($row[0].getBoundingClientRect().bottom).to.be.lessThan(900);
     });

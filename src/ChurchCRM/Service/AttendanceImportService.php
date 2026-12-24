@@ -3,10 +3,15 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\Event;
+use ChurchCRM\model\ChurchCRM\EventAttend;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\Map\EventAttendTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Plugin\Hook\HookManager;
+use ChurchCRM\Plugin\Hooks;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Exception\PropelException;
 use Propel\Runtime\Propel;
 
 class AttendanceImportService
@@ -43,28 +48,15 @@ class AttendanceImportService
 
         $checkedIn = 0;
         $alreadyCheckedIn = 0;
-        // One transaction for the whole import, so the already-checked-in test and the
-        // check-in itself cannot interleave with a second import running at the same time.
+        // Each person's write stands alone: it never rewrites a stored check-in, so an import
+        // that stops part way can simply run again.
         $con = Propel::getWriteConnection(EventAttendTableMap::DATABASE_NAME);
-        $con->beginTransaction();
-        try {
-            foreach ($personIds as $personId) {
-                $isCheckedIn = EventAttendQuery::create()
-                    ->filterByEventId($event->getId())
-                    ->filterByPersonId($personId)
-                    ->filterByCheckinDate(null, Criteria::ISNOTNULL)
-                    ->count($con) > 0;
-                if ($isCheckedIn) {
-                    $alreadyCheckedIn++;
-                    continue;
-                }
-                $event->checkInPerson($personId, null, $con);
+        foreach ($personIds as $personId) {
+            if ($this->checkInIfAbsent($event, $personId, $con)) {
                 $checkedIn++;
+            } else {
+                $alreadyCheckedIn++;
             }
-            $con->commit();
-        } catch (\Throwable $e) {
-            $con->rollBack();
-            throw $e;
         }
 
         return [
@@ -73,6 +65,61 @@ class AttendanceImportService
             'notFound'         => count($unmatchedIds),
             'unmatchedIds'     => $unmatchedIds,
         ];
+    }
+
+    /**
+     * Record a check-in only when none is stored. A row left by a bare checkout is filled by one
+     * conditional UPDATE; otherwise a new row is inserted, and the (event_id, person_id) unique key
+     * turns a check-in that lands in between into a duplicate, counted as already checked in.
+     * Unlike Event::checkInPerson(), which the check-in API uses to refresh the time, this never
+     * overwrites a stored check-in. The check-in hook fires only for a row this import inserted.
+     *
+     * @return bool true when this call recorded the check-in, false when one was already stored
+     */
+    private function checkInIfAbsent(Event $event, int $personId, ConnectionInterface $con): bool
+    {
+        $now = date('Y-m-d H:i:s');
+        $attendance = static fn (): EventAttendQuery => EventAttendQuery::create()
+            ->filterByEventId($event->getId())
+            ->filterByPersonId($personId);
+
+        $filled = $attendance()
+            ->filterByCheckinDate(null, Criteria::ISNULL)
+            ->update(['CheckinDate' => $now, 'CheckinId' => null, 'CheckoutDate' => null, 'CheckoutId' => null], $con);
+        if ($filled > 0) {
+            return true;
+        }
+        if ($attendance()->count($con) > 0) {
+            return false;
+        }
+        try {
+            (new EventAttend())
+                ->setEventId($event->getId())
+                ->setPersonId($personId)
+                ->setCheckinDate($now)
+                ->save($con);
+        } catch (PropelException $e) {
+            if (self::isDuplicateKey($e)) {
+                return false;
+            }
+
+            throw $e;
+        }
+
+        HookManager::doAction(Hooks::EVENT_CHECKIN, $attendance()->findOne($con), $event, $personId);
+
+        return true;
+    }
+
+    private static function isDuplicateKey(\Throwable $e): bool
+    {
+        for (; $e !== null; $e = $e->getPrevious()) {
+            if ($e instanceof \PDOException && (int) ($e->errorInfo[1] ?? 0) === 1062) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function findPersonId(string $id, string $idNamespace): ?int

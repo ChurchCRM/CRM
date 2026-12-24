@@ -51,12 +51,6 @@ describe('01 - Setup Wizard', () => {
         });
     });
 
-    it('shows how to move a ChurchInfo backup from the setup wizard', () => {
-        cy.visit('/setup', { headers: { 'Accept-Language': 'en-US' } });
-        cy.contains('#setupChurchInfoMove summary', 'Coming from ChurchInfo?').click();
-        cy.contains('#setupChurchInfoMove', 'choose Move from ChurchInfo before adding any data').should('be.visible');
-    });
-
     // Database configuration from environment
     let dbConfig = {
         host: 'database-new-system',
@@ -500,6 +494,7 @@ describe('01 - Setup Wizard', () => {
             cy.contains('#setupModal', 'Settings saved').should('be.visible');
             cy.get('#htaccess-warning').should('not.be.visible');
             cy.get('#db-version-warning').should('be.visible');
+            cy.get('#setup-init-guidance').should('be.visible').and('contain.text', 'sign in with the admin account above');
             cy.get('#db-version-message').should('contain.text', 'MySQL 8.0.36').and('contain.text', 'security risk');
             cy.get('#setupModal input[type="checkbox"]').should('not.exist');
             cy.get('@setupPost.all').should('have.length', 1);
@@ -562,6 +557,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#htaccess-files li').should('have.length', 2)
                 .first().should('have.text', '.htaccess');
             cy.get('#htaccess-files li').last().should('have.text', 'api/.htaccess');
+            cy.get('#setup-init-guidance').should('not.be.visible');
         });
 
         it('restores the database password field when language navigation does not complete', () => {
@@ -806,19 +802,20 @@ describe('01 - Setup Wizard', () => {
     });
 
     describe('Church Info Setup', () => {
-        it('lands the admin on the Setup Dashboard with the whole app open before the church has a name', () => {
+        it('keeps the admin on the Setup Dashboard until the church has a name', () => {
             cy.visit('/login');
             cy.get('input[name=User]').type(adminCredentials.username);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
 
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
-            cy.get('#sidebar').should('exist');
-            cy.get('#globalSearch').should('exist');
+            cy.get('#sidebar').should('not.exist');
+            cy.get('#globalSearch').should('not.exist');
             cy.get('#setupLanguage').should('exist');
+            cy.get('#setupChoiceRestore #restoreBackupSetup').should('be.visible');
             cy.get('#moveFromChurchInfo').should('be.visible');
 
             cy.visit('/people/dashboard');
-            cy.location('pathname').should('match', /\/people\/dashboard$/);
+            cy.location('pathname').should('match', /\/admin\/setup$/);
             cy.visit('/admin/system/restore');
             cy.location('pathname').should('match', /\/admin\/system\/restore$/);
         });

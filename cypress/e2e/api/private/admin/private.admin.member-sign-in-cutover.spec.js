@@ -62,7 +62,7 @@ const addAccount = (key, { editSelf, admin, notes, addRecords }, index) => {
     feeds[key] = token(index);
     db(
         "INSERT INTO person_per (per_FirstName, per_LastName, per_Email, per_fmr_ID, per_cls_ID, per_fam_ID, per_DateEntered, per_EnteredBy) " +
-            "VALUES (?, ?, ?, 1, 1, 0, NOW(), 1)",
+            "VALUES (?, ?, ?, 1, 1, NULL, NOW(), 1)",
         [key, tag, `${key}.${tag}@example.com`],
     ).then(({ insertId }) => {
         per[key] = insertId;
@@ -271,7 +271,7 @@ describe("7.8.3 upgrade: what the removed self-service account leaves behind", (
     const addPerson = (key) =>
         db(
             "INSERT INTO person_per (per_FirstName, per_LastName, per_Email, per_fmr_ID, per_cls_ID, per_fam_ID, per_DateEntered, per_EnteredBy) " +
-                "VALUES (?, ?, ?, 1, 1, 0, NOW(), 1)",
+                "VALUES (?, ?, ?, 1, 1, NULL, NOW(), 1)",
             [key, prefix, `${key}.${prefix}@example.com`],
         ).then(({ insertId }) => {
             id[key] = insertId;

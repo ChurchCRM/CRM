@@ -36,14 +36,6 @@ require_once __DIR__ . '/header.php';
         <p class="setup-lead"><?= gettext('You need the database details from your web host, or from whoever set up your server.') ?></p>
     </div>
 
-    <details class="card setup-card mb-3" id="setupChurchInfoMove">
-        <summary class="card-body py-3 fw-semibold"><?= gettext('Coming from ChurchInfo?') ?></summary>
-        <div class="card-body pt-0">
-            <p><?= gettext('Bring your backup file and ChurchCRM will upgrade it to the current version.') ?></p>
-            <p class="mb-0"><?= gettext('Install ChurchCRM below, sign in, then choose Move from ChurchInfo before adding any data.') ?></p>
-        </div>
-    </details>
-
     <form id="setup-form" method="post" action="<?= InputUtils::escapeAttribute($rootPath . '/setup/Language') ?>" novalidate
           data-field-messages="<?= $escapeValue(json_encode(setup_field_messages())) ?>">
         <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute($setupToken) ?>">
@@ -272,7 +264,7 @@ require_once __DIR__ . '/header.php';
                         <i class="fa-solid fa-triangle-exclamation me-2"></i>
                         <?= gettext('Change your password right after you sign in.') ?>
                     </div>
-                    <p class="text-body-secondary small mt-3 mb-0"><?= gettext('Finish setup creates the database tables. It may take a moment.') ?></p>
+                    <p class="text-body-secondary small mt-3 mb-0" id="setup-init-guidance"><?= gettext('Finish setup creates the database tables. It may take a moment. Then sign in with the admin account above.') ?></p>
                 </div>
             </div>
             <div class="modal-footer justify-content-center border-0" id="setup-footer">

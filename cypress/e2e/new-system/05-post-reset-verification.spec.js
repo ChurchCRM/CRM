@@ -37,6 +37,7 @@ describe('05 - Post-Reset Verification', () => {
         cy.clearCookies();
         cy.clearLocalStorage();
         const password = adminCredentials.password;
+        cy.waitUntilAppReady();
         cy.visit('/login');
         cy.get('input[name=User]', { timeout: 15000 }).type(adminCredentials.username);
         cy.get('input[name=Password]').type(password);
@@ -80,6 +81,7 @@ describe('05 - Post-Reset Verification', () => {
             // Clear any cached sessions since the database was just reset.
             cy.clearCookies();
             cy.clearLocalStorage();
+            cy.waitUntilAppReady();
 
             // A DB reset recreates the schema at the current version, so no version
             // mismatch occurs and the db-upgrade page is never shown.

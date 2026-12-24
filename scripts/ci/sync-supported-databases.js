@@ -23,15 +23,13 @@ for (const [name, version] of Object.entries(versions)) {
 }
 
 // Each pattern captures (prefix)(version)(suffix); only the version is replaced.
+// Workflow service images marked as the supported floor follow the JSON.
 const targets = {
-    '.github/workflows/build-test-package.yml': [[/(start-service-database\.js --image mysql:)([\d.]+)()/g, 'mysql']],
-    '.github/workflows/build-test-full.yml': [
-        // The PHP integration job starts MariaDB through start-service-database.js.
-        // Upgrade lanes pin db_image per tier on purpose and must not be rewritten.
-        // The upgrade matrices pin the latest engines and the tier journeys pin the
-        // below-minimum and warning-tier engines, so no db_image entry in this file
-        // tracks the supported floor and no other pattern applies to it.
-        [/(start-service-database\.js --image mariadb:)([\d.]+)()/g, 'mariadb'],
+    // The upgrade lanes in test-full-only.yml pin db_image per tier on purpose:
+    // none of them tracks the supported floor, so that file is not a target.
+    '.github/workflows/build-test-package.yml': [
+        [/(start-service-database\.js --image mysql:)([\d.]+)( # supported floor)/g, 'mysql'],
+        [/(start-service-database\.js --image mariadb:)([\d.]+)( # supported floor)/g, 'mariadb'],
     ],
     'docker/README.md': [[/(`mariadb:)([\d.]+)(`)/g, 'mariadb']],
     'docker/docker-compose.yaml': [[/(image: mariadb:)([\d.]+)()/g, 'mariadb']],

@@ -15,9 +15,11 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Slim\Middleware\AuthMiddleware;
+use ChurchCRM\Slim\Middleware\ChurchInfoRequiredMiddleware;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
 use ChurchCRM\Slim\Middleware\LoginAsPersonMiddleware;
 use ChurchCRM\Slim\Middleware\VersionMiddleware;
@@ -107,11 +109,13 @@ $errorMiddleware->setDefaultErrorHandler(function (
 
 // CRITICAL: Middleware order matters in Slim 4 (LIFO - Last In, First Out)
 // Middleware are added in reverse execution order: added last runs first.
-// Execution order: CorsMiddleware → AuthMiddleware → LoginAsPerson → VersionMiddleware
+// Execution order: CorsMiddleware → AuthMiddleware → LoginAsPerson → ChurchInfoRequiredMiddleware → VersionMiddleware
 // Note: AdminRoleAuthMiddleware is applied to specific route groups above, not in this global stack.
 $app->add(VersionMiddleware::class);
+$app->add(new ChurchInfoRequiredMiddleware());
 $app->add(new LoginAsPersonMiddleware());
 $app->add(AuthMiddleware::class);
 $app->add(new CorsMiddleware());
 
+RouteCache::configure($app);
 $app->run();

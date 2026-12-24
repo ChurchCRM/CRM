@@ -11,16 +11,8 @@ const statusWithKey = (key) =>
         .request({ method: "GET", url: "/api/person/915", headers: { "x-api-key": key }, failOnStatusCode: false, withCredentials: false })
         .its("status");
 
-// The first-walk tour opens over the page for a persona who has not finished it.
 const openApiTab = () => {
     cy.visit("/account");
-    cy.get("body").then(($body) => {
-        const $panel = $body.find("#firstWalk");
-        if ($panel.length && ($panel.hasClass("show") || $panel.hasClass("showing"))) {
-            cy.get("#firstWalk .btn-close").click();
-            cy.get("#firstWalk").should("not.have.class", "show").and("not.have.class", "showing");
-        }
-    });
     cy.get('#settingsNav a[href="#tab-api"]').click();
 };
 
