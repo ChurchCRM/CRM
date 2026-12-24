@@ -18,6 +18,7 @@ test('app, spec and CI machinery changes run everything', () => {
         '.github/workflows/build-test-package.yml',
         '.github/workflows/test-cypress.yml',
         '.github/workflows/test-full-only.yml',
+        '.github/workflows/ci-schedule.yml',
         '.github/actions/cypress-shard/action.yml',
         '.github/actions/run-cypress-tests/action.yml',
         'composer.json',

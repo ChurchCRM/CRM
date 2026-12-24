@@ -72,6 +72,7 @@ const TEST_WORKFLOWS = [
     '.github/workflows/build-test-package.yml',
     '.github/workflows/test-cypress.yml',
     '.github/workflows/test-full-only.yml',
+    '.github/workflows/ci-schedule.yml',
 ];
 
 // PHP test files: the build job's fast regressions and the tooling tests in

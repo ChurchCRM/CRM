@@ -67,6 +67,7 @@ on:
       - '.github/workflows/build-test-package.yml'
       - '.github/workflows/test-cypress.yml'
       - '.github/workflows/test-full-only.yml'
+      - '.github/workflows/ci-schedule.yml'
   release:
     types: [published]
   workflow_dispatch:
