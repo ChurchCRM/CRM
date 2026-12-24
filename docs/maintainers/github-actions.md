@@ -87,7 +87,7 @@ Release   Release & Start Next ─► draft release + build/<next> PR
 
 | Merge or event | Starts | Does not start | Why |
 |---|---|---|---|
-| `Documentation` commits specs | nothing | itself | commit made with `GITHUB_TOKEN`, and `docs/openapi/generated/**` is excluded |
+| `Documentation` opens the `docs/openapi-specs` PR | nothing | itself | PR opened with `GITHUB_TOKEN`, and `docs/openapi/generated/**` is excluded |
 | draft release created | nothing | docker, bookkeeping | `published` fires only when a person publishes |
 
 ## Planned
