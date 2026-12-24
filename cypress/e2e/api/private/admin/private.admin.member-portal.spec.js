@@ -41,7 +41,7 @@ describe("API Private Admin Member Portal", () => {
 
     after(() => {
         cy.makePrivateAdminAPICall("POST", "/admin/api/member-portal/theme", { name: "default" }, 200);
-        cy.exec(`rm -rf ${THEME_DIRS.join(" ")}`, { failOnNonZeroExit: false });
+        cy.shell(`rm -rf ${THEME_DIRS.join(" ")}`, { failOnNonZeroExit: false });
     });
 
     describe("POST /admin/api/member-portal/theme", () => {

@@ -9,7 +9,7 @@ info:
   license:
     name: MIT
     url: 'https://opensource.org/licenses/MIT'
-  version: 7.9.1
+  version: 7.9.2
 servers:
   -
     url: '{scheme}://{host}{basePath}'
@@ -36,7 +36,7 @@ paths:
       tags:
         - Auth
       summary: 'Log in and retrieve an API key'
-      description: 'Authenticates a user by username and password and returns their API key for use in subsequent authenticated requests.'
+      description: 'Authenticates a user by username and password and returns a newly issued API key for use in subsequent authenticated requests. Each successful login issues a new key and revokes the previous one.'
       operationId: userLogin
       requestBody:
         required: true
@@ -372,7 +372,7 @@ paths:
                   Zip: { type: string }
                 type: object
         '400':
-          description: 'Validation error'
+          description: 'Validation error, or more people than one registration may include'
           content:
             application/json:
               schema:
@@ -382,6 +382,14 @@ paths:
                 type: object
         '401':
           description: 'Person validation error or registration disabled'
+        '429':
+          description: 'Too many registrations from this address; nothing was saved'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message: { type: string }
+                type: object
   /api/public/register/person:
     post:
       tags:
@@ -458,6 +466,14 @@ paths:
                 properties:
                   error: { type: string, example: 'Validation Error' }
                   failures: { type: array, items: { type: string } }
+                type: object
+        '429':
+          description: 'Too many registrations from this address; nothing was saved'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message: { type: string }
                 type: object
 tags:
   -

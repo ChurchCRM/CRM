@@ -28,7 +28,6 @@ use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
-use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
@@ -100,7 +99,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
     $sPageSubtitle = gettext('Person Profile') . ' — ID: ' . $person->getId();
 
     $breadcrumbItems = [[gettext('People'), '/people/dashboard']];
-    if ($person->getFamId() !== '' && $person->getFamily() !== null) {
+    if ($person->getFamId() !== null && $person->getFamily() !== null) {
         $breadcrumbItems[] = [InputUtils::escapeHTML($person->getFamily()->getName()), '/people/family/' . $person->getFamId()];
     }
     $breadcrumbItems[] = [InputUtils::escapeHTML($person->getFirstName() . ' ' . $person->getLastName())];
@@ -359,16 +358,13 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         }
     }
 
-    $directorySelfOptOut = DirectoryListingService::selfOptOutDate($person);
-    $directoryListing = DirectoryListingService::present($person) + [
-        'selfOptOutDate' => $directorySelfOptOut?->format('Y-m-d') ?? '',
-        'selfOptOutDateText' => DateTimeUtils::formatDate($directorySelfOptOut),
+    $directoryListing = DirectoryListingService::presentForStaff($person) + [
         'csrfToken' => $bOkToEdit ? CSRFUtils::generateToken() : null,
         // The family whose details and wedding date the dialog shows: a save of them for another family is refused.
         'familyId' => (int) $person->getFamId(),
     ];
 
-    $convertToFamilyCsrfToken = $currentUser->isAdmin() && (int) $person->getFamId() === 0 ? CSRFUtils::generateToken() : null;
+    $convertToFamilyCsrfToken = $currentUser->isAdmin() && $person->getFamId() === null ? CSRFUtils::generateToken() : null;
 
     // PageInit.php (required above) took the previous request's message, e.g. why
     // Login as Person ended, out of the session; Footer.php shows it.
@@ -456,7 +452,7 @@ $app->get('/view/{personID:[0-9]+}/emails', function (Request $request, Response
 
     // Home / People / Family / Person / Email History — PageHeader takes [label, url] pairs.
     $emailBreadcrumbs = [[gettext('People'), '/people/dashboard']];
-    if ($person->getFamId() !== '' && $person->getFamily() !== null) {
+    if ($person->getFamId() !== null && $person->getFamily() !== null) {
         $emailBreadcrumbs[] = [InputUtils::escapeHTML($person->getFamily()->getName()), '/people/family/' . $person->getFamId()];
     }
     $emailBreadcrumbs[] = [InputUtils::escapeHTML($person->getFullName()), '/people/view/' . $iPersonID];

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# CI test image: the Dockerfile "test" target. Application code is bind-mounted
-# over it, so the image is only the PHP runtime plus xdebug, Composer, and Node.
+# CI test image: the Dockerfile "ci" target. Application code is bind-mounted
+# over it, so the image is only the PHP runtime plus xdebug: CI builds the app
+# outside the container and nothing runs Node, Composer, python3 or make in it.
 #
-# Quick CI stays on PHP 8.4, digest-pinned, while the Dockerfile default is 8.5.
+# PHP 8.4 (every tier) stays digest-pinned, while the Dockerfile default is 8.5.
 # PHP 8.5 passes no PHP_IMAGE build-arg, so it is that default.
 #
 # Consumers pull ghcr.io/churchcrm/ci-test-image:<version>-<hash>. The hash
@@ -62,13 +63,13 @@ build() {
   local version=$1 php_image_arg
   php_image_arg=$(php_image "$version")
   if [[ -n "$php_image_arg" ]]; then
-    with_anonymous_docker_config docker build --target test --build-arg "PHP_IMAGE=$php_image_arg" \
+    with_anonymous_docker_config docker build --target ci --build-arg "PHP_IMAGE=$php_image_arg" \
       -t "$(local_tag "$version")" \
       -f "$root/docker/Dockerfile.churchcrm-apache-php8" \
       "$root/docker"
     return
   fi
-  with_anonymous_docker_config docker build --target test \
+  with_anonymous_docker_config docker build --target ci \
     -t "$(local_tag "$version")" \
     -f "$root/docker/Dockerfile.churchcrm-apache-php8" \
     "$root/docker"

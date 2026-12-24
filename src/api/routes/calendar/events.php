@@ -67,6 +67,8 @@ $app->group('/events', function (RouteCollectorProxy $group): void {
         'RangeStart' => 'date?',
         'RangeEnd'   => 'date?',
     ]))->add(new AddEventsRoleAuthMiddleware());
+    $group->post('/delete-preview', 'previewEventsDelete')->add(new AddEventsRoleAuthMiddleware());
+    $group->post('/bulk-delete', 'bulkDeleteEvents')->add(new AddEventsRoleAuthMiddleware());
     $group->post('/{id}', 'updateEvent')->add(new InputSanitizationMiddleware(['Title' => 'text', 'Room' => 'text', 'Desc' => 'html', 'Text' => 'html']))->add(new AddEventsOrMinistryRoleAuthMiddleware())->add(new EventsMiddleware());
     $group->post('/{id}/time', 'setEventTime')->add(new AddEventsOrMinistryRoleAuthMiddleware())->add(new EventsMiddleware());
     $group->post('/{id}/checkin', 'checkinPerson')->add(new AddEventsRoleAuthMiddleware())->add(new EventsMiddleware());
@@ -551,6 +553,10 @@ function eventAudienceGuard(Response $response, array $input, array $currentGrou
         }
     }
 
+    if ($requested > 0 && !GroupQuery::create()->filterById($requested)->exists()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Group not found'), [], 400);
+    }
+
     return null;
 }
 
@@ -979,9 +985,17 @@ function updateEvent(Request $request, Response $response, array $args): Respons
         return $ministryId;
     }
 
+    if (array_key_exists('Type', $input)) {
+        $typeId = filter_var($input['Type'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        if ($typeId === false || ($typeId !== 0 && !EventTypeQuery::create()->filterById($typeId)->exists())) {
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid event type ID'), [], 400);
+        }
+        $Event->setType($typeId ?: null);
+    }
+
     $fields = [
         'Title' => 'setTitle', 'Desc' => 'setDesc', 'Text' => 'setText', 'Start' => 'setStart',
-        'End' => 'setEnd', 'InActive' => 'setInActive', 'Type' => 'setType',
+        'End' => 'setEnd', 'InActive' => 'setInActive',
     ];
     foreach ($fields as $key => $setter) {
         if (array_key_exists($key, $input)) {
@@ -1007,6 +1021,9 @@ function updateEvent(Request $request, Response $response, array $args): Respons
     $PinnedCalendars = $pinsRequested
         ? CalendarQuery::create()->filterById((array) $input['PinnedCalendars'], Criteria::IN)->find()
         : $Event->getCalendars();
+    if ($pinsRequested && count($PinnedCalendars) !== count(array_unique((array) $input['PinnedCalendars']))) {
+        return SlimUtils::renderErrorJSON($response, gettext('invalid calendar pinning'), [], 400);
+    }
 
     $pinRefusal = eventCalendarPinGuard($response, $currentMinistryId, $ministryId, $currentCalendarIds, $PinnedCalendars);
     if ($pinRefusal !== null) {
@@ -1122,6 +1139,103 @@ function deleteEvent(Request $request, Response $response, array $args): Respons
 
 /**
  * @OA\Post(
+ *     path="/events/delete-preview",
+ *     operationId="previewEventsDelete",
+ *     summary="Impact summary for deleting several events",
+ *     description="Lists each event with its attendance record count and any reason core would refuse to delete it. Nothing is deleted.",
+ *     tags={"Calendar"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\RequestBody(required=true, @OA\JsonContent(required={"ids"}, @OA\Property(property="ids", type="array", @OA\Items(type="integer")))),
+ *     @OA\Response(response=200, description="Impact summary"),
+ *     @OA\Response(response=400, description="No ids, too many, or an id that is not a positive integer"),
+ *     @OA\Response(response=403, description="AddEvents role required")
+ * )
+ */
+function previewEventsDelete(Request $request, Response $response): Response
+{
+    $ids = bulkEventIds($request);
+    if ($ids === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Select between 1 and 500 events.'), [], 400);
+    }
+
+    return SlimUtils::renderJSON($response, (new EventService())->deleteImpact($ids));
+}
+
+/**
+ * @OA\Post(
+ *     path="/events/bulk-delete",
+ *     operationId="bulkDeleteEvents",
+ *     summary="Delete several events at once",
+ *     description="All or nothing: when any selected event is refused (people checked in, kiosk assigned) none is deleted and the response is 409. Attendance records of the deleted events are deleted with them.",
+ *     tags={"Calendar"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\RequestBody(required=true, @OA\JsonContent(required={"ids"}, @OA\Property(property="ids", type="array", @OA\Items(type="integer")))),
+ *     @OA\Response(response=200, description="Events deleted", @OA\JsonContent(@OA\Property(property="deleted", type="integer"))),
+ *     @OA\Response(response=400, description="No ids, too many, or an id that is not a positive integer"),
+ *     @OA\Response(response=403, description="AddEvents role required"),
+ *     @OA\Response(response=409, description="A selected event cannot be deleted")
+ * )
+ */
+function bulkDeleteEvents(Request $request, Response $response): Response
+{
+    $ids = bulkEventIds($request);
+    if ($ids === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Select between 1 and 500 events.'), [], 400);
+    }
+
+    try {
+        $deleted = (new EventService())->deleteEvents($ids, AuthenticationManager::getCurrentUser()->getFullName());
+    } catch (EventDeleteRefusedException $e) {
+        return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
+    }
+
+    return SlimUtils::renderJSON($response, ['success' => true, 'deleted' => $deleted]);
+}
+
+/**
+ * Selected event ids, or null when the selection is empty, over 500, or any element
+ * is not a positive integer. A bad element rejects the whole selection: intval() would
+ * turn an array into 1 and a string such as "12abc" into 12.
+ *
+ * @return int[]|null
+ */
+function bulkEventIds(Request $request): ?array
+{
+    $body = $request->getParsedBody();
+    $raw = is_array($body) ? ($body['ids'] ?? null) : null;
+    if (!is_array($raw) || $raw === []) {
+        return null;
+    }
+
+    $ids = [];
+    foreach ($raw as $value) {
+        $id = positiveEventId($value);
+        if ($id === null) {
+            return null;
+        }
+        $ids[$id] = $id;
+    }
+
+    return count($ids) > 500 ? null : array_values($ids);
+}
+
+function positiveEventId(mixed $value): ?int
+{
+    if (is_int($value)) {
+        return $value > 0 ? $value : null;
+    }
+
+    if (is_string($value) && preg_match('/^[1-9]\d*$/', $value) === 1) {
+        $id = (int) $value;
+
+        return (string) $id === $value ? $id : null;
+    }
+
+    return null;
+}
+
+/**
+ * @OA\Post(
  *     path="/events/{id}/status",
  *     operationId="setEventStatus",
  *     summary="Activate or deactivate an event",
@@ -1187,6 +1301,9 @@ function quickCreateEvent(Request $request, Response $response, array $args): Re
     $input = $request->getParsedBody();
     $eventTypeId = InputUtils::filterInt($input['eventTypeId'] ?? 0);
     $groupId = InputUtils::filterInt($input['groupId'] ?? 0);
+    if ($groupId > 0 && !GroupQuery::create()->filterById($groupId)->exists()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Group not found'), [], 400);
+    }
 
     // 'date' is an optional, strictly validated YYYY-MM-DD field: the
     // InputSanitizationMiddleware on this route rejects anything else and
@@ -1306,7 +1423,7 @@ function quickCreateEvent(Request $request, Response $response, array $args): Re
 
     $event = new Event();
     $event->setTitle($title);
-    $event->setType($eventTypeId);
+    $event->setType($eventTypeId ?: null);
     $event->setStart($start);
     $event->setEnd($end);
     $event->setInActive(0);
@@ -1523,7 +1640,7 @@ function checkinPerson(Request $request, Response $response, array $args): Respo
 {
     $input = $request->getParsedBody();
     $personId = InputUtils::filterInt($input['personId'] ?? 0);
-    if ($personId <= 0) {
+    if ($personId <= 0 || !PersonQuery::create()->filterById($personId)->exists()) {
         return SlimUtils::renderErrorJSON($response, gettext('Invalid person ID'), [], 400);
     }
     $checkedInById = InputUtils::filterInt($input['checkedInById'] ?? 0) ?: null;
@@ -1734,6 +1851,11 @@ function checkinPeople(Request $request, Response $response, array $args): Respo
     $event = $request->getAttribute('event');
     if ((int) $event->getInActive() === 1) {
         return SlimUtils::renderErrorJSON($response, gettext('Cannot check in to an inactive event. Activate the event first.'), [], 409);
+    }
+
+    $requestedIds = array_values(array_unique(array_filter(array_map('intval', $personIds), static fn (int $id): bool => $id > 0)));
+    if (PersonQuery::create()->filterById($requestedIds)->count() !== count($requestedIds)) {
+        return SlimUtils::renderErrorJSON($response, gettext('Invalid person ID'), [], 400);
     }
 
     $checkedInCount = 0;

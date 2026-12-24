@@ -40,7 +40,7 @@ $containerKey = $container === null ? [] : ['container'];
 $firstSync = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, 'install-id', '', '7.8.3');
 Assert::same('install_observed', $firstSync['event']);
 Assert::same('production', $firstSync['properties']['install_profile']);
-Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', ...$containerKey, 'unconfigured_id'], array_keys($firstSync['properties']));
+Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'telemetry_level', ...$containerKey, 'unconfigured_id'], array_keys($firstSync['properties']));
 Assert::match('install-%h%', $firstSync['properties']['unconfigured_id']);
 Assert::same($container, $firstSync['properties']['container'] ?? null);
 $configs->setValue(null, array_merge($configs->getValue(), [
@@ -77,7 +77,7 @@ $upgrade = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT
 Assert::same('upgrade_completed', $upgrade['event']);
 Assert::same('7.8.2', $upgrade['properties']['from_version']);
 Assert::same('7.8.3', $upgrade['properties']['crm_version']);
-Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', ...$containerKey, 'setup_locale', 'from_version'], array_keys($upgrade['properties']));
+Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'telemetry_level', ...$containerKey, 'setup_locale', 'plugins_installed', 'plugins_active', 'plugins_custom_count', 'from_version'], array_keys($upgrade['properties']));
 
 $configValue = static fn (string $value) => new class($value) {
     public function __construct(private string $value) {}

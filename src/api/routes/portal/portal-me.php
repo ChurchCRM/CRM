@@ -160,7 +160,13 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
      *                 @OA\Property(property="birthday", type="string", example="1971-12-24", description="ISO date, empty when unknown"),
      *                 @OA\Property(property="photoUrl", type="string"),
      *                 @OA\Property(property="canEditBirthday", type="boolean", description="Mirrors bPortalAllowBirthdayEdit"),
-     *                 @OA\Property(property="language", type="string", example="fr_FR", description="The language the member chose for the portal and its emails; empty for the church's language")
+     *                 @OA\Property(property="language", type="string", example="fr_FR", description="The language the member chose for the portal and its emails; empty for the church's language"),
+     *                 @OA\Property(property="directory", type="object", description="Whether the member is listed in the church directories",
+     *                     @OA\Property(property="listed", type="boolean"),
+     *                     @OA\Property(property="show", type="object"),
+     *                     @OA\Property(property="summary", type="string", example="Listed"),
+     *                     @OA\Property(property="values", type="object", description="The value each detail the person may set holds now; a detail with no value is left out", example={"cellPhone": "(555) 123-4567"})
+     *                 )
      *             )
      *         )
      *     ),
@@ -226,6 +232,60 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
         return SlimUtils::renderJSON($response, array_merge(['success' => true], $result));
     })->add(new InputSanitizationMiddleware($portalPersonFields))
         ->add(RequirePortalCapability::any(CorePortalCapabilities::PROFILE_EDIT));
+
+    /**
+     * @OA\Post(
+     *     path="/portal/me/directory",
+     *     operationId="updatePortalMyDirectoryListing",
+     *     summary="Choose whether the signed-in member is listed in the church directories",
+     *     description="Saves the member's own choice for the printed directory and the Member Portal directory, and notes the change on their timeline. Send only what changed: a setting left out keeps its current value, so a page opened before a change staff made does not undo it, and a request with nothing in it answers with the current choice. Works whether or not the Member Portal directory is turned on, because the printed directory honours it too. Refused during Login as Person.",
+     *     tags={"Member Portal"},
+     *     @OA\RequestBody(required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="listed", type="boolean", example=false, description="False leaves the member out of every directory; left out, the member stays as they are"),
+     *             @OA\Property(property="familyId", type="integer", example=7, description="The family whose addresses, home phone and wedding date the page showed. Required when show carries familyAddress, familyHomePhone or wedding."),
+     *             @OA\Property(property="show", type="object", description="Details shown while listed (true) or hidden (false); one left out keeps its setting. A detail the person may not set is refused.",
+     *                 @OA\Property(property="familyAddress", type="boolean", description="The family's addresses; head of household only"),
+     *                 @OA\Property(property="familyHomePhone", type="boolean", description="The family's home phone; head of household only"),
+     *                 @OA\Property(property="address", type="boolean", description="The person's own address, where it differs from the family's"),
+     *                 @OA\Property(property="homePhone", type="boolean", description="The person's own home phone, where its digits differ from the family's"),
+     *                 @OA\Property(property="cellPhone", type="boolean"),
+     *                 @OA\Property(property="workPhone", type="boolean"),
+     *                 @OA\Property(property="email", type="boolean"),
+     *                 @OA\Property(property="workEmail", type="boolean"),
+     *                 @OA\Property(property="birthday", type="boolean"),
+     *                 @OA\Property(property="wedding", type="boolean", description="The family's wedding date; head of household or spouse only")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="The saved choice",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="directory", type="object",
+     *                 @OA\Property(property="listed", type="boolean"),
+     *                 @OA\Property(property="show", type="object"),
+     *                 @OA\Property(property="summary", type="string", example="Listed; hides work phone, family home phone"),
+     *                 @OA\Property(property="values", type="object", description="The value each detail the person may set holds now; a detail with no value is left out", example={"cellPhone": "(555) 123-4567"})
+     *             ),
+     *             @OA\Property(property="changed", type="boolean", description="False when the choice was already saved")
+     *         )
+     *     ),
+     *     @OA\Response(response=400, description="A malformed or unknown setting, or the family's addresses, home phone or wedding date sent without familyId"),
+     *     @OA\Response(response=403, description="API-key caller, an invalid CSRF token, or Login as Person"),
+     *     @OA\Response(response=409, description="The family's addresses or home phone were sent for a family the member is not in or does not head now, or the wedding date for a family the member is not in or not an adult head of household or spouse of now (also when nothing would change); nothing was saved")
+     * )
+     */
+    // Every signed-in person holds PROFILE_EDIT (EveryoneRule), and nothing may take it away
+    // for this route: a member can always leave the directory.
+    $group->post('/me/directory', function (Request $request, Response $response) use ($portalActor, $portalError): Response {
+        try {
+            $result = PortalSelfService::updateDirectoryListing($portalActor($request), (array) $request->getParsedBody());
+        } catch (PortalSelfServiceException $e) {
+            return $portalError($response, $e);
+        }
+
+        return SlimUtils::renderJSON($response, ['success' => true] + $result);
+    })->add(RequirePortalCapability::any(CorePortalCapabilities::PROFILE_EDIT));
 
     /**
      * @OA\Post(

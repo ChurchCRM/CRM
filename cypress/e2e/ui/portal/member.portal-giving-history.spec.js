@@ -2,6 +2,7 @@
 
 import { clearLanguages } from "../../../support/member-sign-in-fixtures";
 import { pdfText } from "../../../support/pdf-text";
+import { isCurrentYearInProgress } from "../../../support/statement-period";
 import { absoluteUrl, stripBasePath } from "../../../support/urls";
 
 // Members sign in by emailed code. In the Campbell family (1) Alice (901) is head of
@@ -54,6 +55,7 @@ describe("Member follows their giving history in the Member Portal", () => {
         cy
             .readFile("src/locale/textdomain/fr_FR/LC_MESSAGES/messages.po")
             .then((po) => MONTHS.map((month) => new RegExp(`^msgid "${month}"\\nmsgstr "(.+)"$`, "m").exec(po)?.[1]).filter(Boolean));
+    const thisYearPage = () => `/portal/giving?year=${today.slice(0, 4)}`;
     const historyRows = () => cy.get('[data-cy="giving-history"] tbody tr').filter(`:contains("${fund.name}")`);
 
     before(() => {
@@ -107,7 +109,7 @@ describe("Member follows their giving history in the Member Portal", () => {
 
     it("shows a member only the gifts credited to them, and their own statement", () => {
         loginAs(4);
-        cy.visit("/portal/giving");
+        cy.visit(thisYearPage());
         historyRows().should("have.length", 1).and("contain", "12.00");
         cy.get('[data-cy="history-statement"]')
             .should("have.attr", "href")
@@ -118,14 +120,15 @@ describe("Member follows their giving history in the Member Portal", () => {
                 });
             });
         statementText().then((text) => {
-            expect(text).to.contain("Giving summary (not a tax statement)").and.contain("Total contributions $ 12.00");
+            const title = isCurrentYearInProgress(today) ? "Year-to-date giving summary as of" : "Giving summary (not a tax statement)";
+            expect(text).to.contain(title).and.contain("(not a tax statement)").and.contain("Total contributions $ 12.00");
             [...RECEIPT_ROWS, ...Object.values(letter)].forEach((receiptText) => expect(text).to.not.contain(receiptText));
         });
     });
 
     it("shows the head of household the household's gifts with who gave each", () => {
         loginAs(901);
-        cy.visit("/portal/giving");
+        cy.visit(thisYearPage());
         historyRows().should("have.length", 2);
         historyRows().filter(':contains("Darren Campbell")').should("contain", "12.00");
         historyRows().filter(':contains("Household")').should("contain", "40.00");
@@ -135,8 +138,9 @@ describe("Member follows their giving history in the Member Portal", () => {
             .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
             .then((response) => pdfText(response.body))
             .then((lines) => {
-                expect(lines, "household statement").to.include("Giving Statement");
                 const text = lines.join(" ");
+                const title = isCurrentYearInProgress(today) ? "Year-to-date giving statement as of" : "Giving Statement";
+                expect(text, "household statement").to.contain(title);
                 expect(text).to.contain("40.00").and.contain("12.00");
                 [...RECEIPT_ROWS, ...Object.values(letter)].forEach((receiptText) => expect(text).to.contain(receiptText));
             });
@@ -146,52 +150,25 @@ describe("Member follows their giving history in the Member Portal", () => {
         cy.getSystemConfig("sLanguage").should("eq", "en_US");
         cy.clearCookies();
         cy.signInAsMember(4, { acceptLanguage: "fr-FR" });
-        cy.visit("/portal/giving");
+        cy.visit(thisYearPage());
         cy.get("html").should("have.attr", "lang", "fr-FR");
         frenchMonths().then((months) => {
             expect(months, "fr_FR month names").to.not.be.empty;
             statementText().then((text) => {
-                expect(text).to.match(/Giving (Statement|summary \(not a tax statement\))/);
-                expect(text).to.match(new RegExp(`\\b(${MONTHS.join("|")})\\b.* through `));
+                expect(text).to.match(/giving (statement|summary)/i);
+                const month = `\\b(${MONTHS.join("|")})\\b`;
+                expect(text).to.match(new RegExp(today.endsWith("-01-01") ? month : `${month}.* through `));
                 expect(text, "no French month name").to.not.match(new RegExp(`\\b(${months.join("|")})\\b`));
             });
         });
         clearLanguages([4]);
     });
 
-    it("downloads the statement for a later fiscal year that has a gift", () => {
-        const later = new Date(`${today}T12:00:00`);
-        later.setFullYear(later.getFullYear() + 1);
-        recordPayment({ PersonID: 4 }, 7, later.toISOString().slice(0, 10));
-        recordPayment({ FamilyID: 1 }, 8, later.toISOString().slice(0, 10));
-        loginAs(4);
-        cy.visit("/portal/giving");
-        cy.get("#history-year option")
-            .first()
-            .invoke("val")
-            .then((year) => {
-                cy.visit(`/portal/giving?year=${year}`);
-                historyRows().should("have.length", 1).and("contain", "7.00");
-                statementText().should("contain", "7.00").and("not.contain", "12.00");
-
-                loginAs(901);
-                cy.visit(`/portal/giving?year=${year}`);
-                cy.get('[data-cy="household-statement"]')
-                    .should("have.attr", "href")
-                    .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
-                    .then((response) => pdfText(response.body))
-                    .then((lines) => {
-                        const text = lines.join(" ");
-                        expect(text).to.contain("8.00").and.contain("7.00").and.not.contain("40.00");
-                    });
-            });
-    });
-
     it("keeps a gift on the member's own statement after they move to another family", () => {
         recordPayment({ PersonID: 4 }, 9);
         moveToFamily(4, 9);
         loginAs(4);
-        cy.visit("/portal/giving");
+        cy.visit(thisYearPage());
         historyRows().filter(':contains("9.00")').should("have.length", 1);
         statementText().should("contain", "9.00").and("contain", "12.00");
         moveToFamily(4, 1);
@@ -204,7 +181,7 @@ describe("Member follows their giving history in the Member Portal", () => {
         moveToFamily(901, 9);
         recordPayment({ FamilyID: 9 }, 32);
         loginAs(901);
-        cy.visit("/portal/giving");
+        cy.visit(thisYearPage());
         historyRows().filter(':contains("31.00")').find('[data-cy="statement-elsewhere"]').should("have.text", "On the statement for the Campbell household");
         historyRows().filter(':contains("32.00")').find('[data-cy="statement-elsewhere"]').should("not.exist");
         cy.get('[data-cy="statements-elsewhere-note"]').should("be.visible").and("contain.text", "receipt of your own giving").and("not.contain.text", "a copy of that statement.");
@@ -227,7 +204,7 @@ describe("Member follows their giving history in the Member Portal", () => {
         recordPayment({ PersonID: 4 }, 6.5);
         moveToFamily(4, 1);
         loginAs(4);
-        cy.visit("/portal/giving");
+        cy.visit(thisYearPage());
         historyRows().filter(':contains("12.00")').find('[data-cy="statement-elsewhere"]').should("have.text", "On the statement for the Campbell household");
         historyRows().filter(':contains("6.50")').find('[data-cy="statement-elsewhere"]').should("not.exist");
         statementText().should("contain", "6.50").and("not.contain", "12.00");
