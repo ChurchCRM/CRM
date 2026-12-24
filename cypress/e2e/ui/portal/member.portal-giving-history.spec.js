@@ -156,7 +156,8 @@ describe("Member follows their giving history in the Member Portal", () => {
             expect(months, "fr_FR month names").to.not.be.empty;
             statementText().then((text) => {
                 expect(text).to.match(/giving (statement|summary)/i);
-                expect(text).to.match(new RegExp(`\\b(${MONTHS.join("|")})\\b.* through `));
+                const month = `\\b(${MONTHS.join("|")})\\b`;
+                expect(text).to.match(new RegExp(today.endsWith("-01-01") ? month : `${month}.* through `));
                 expect(text, "no French month name").to.not.match(new RegExp(`\\b(${months.join("|")})\\b`));
             });
         });
