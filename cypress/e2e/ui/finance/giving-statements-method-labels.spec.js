@@ -19,7 +19,7 @@ describe("Giving statements: payment method labels", () => {
     it("prints Credit Card and Bank Draft instead of the stored codes", () => {
         addPayment("CREDITCARD", 35);
         addPayment("BANKDRAFT", 45);
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.request({ url: statement, encoding: "binary" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");
             return pdfText(response.body).then((lines) => {

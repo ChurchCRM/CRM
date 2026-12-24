@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\PeopleCustomField;
 use ChurchCRM\dto\SystemConfig;
@@ -228,7 +229,8 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
                 'country' => Countries::toISO(AddressDefaults::country()),
             ],
             'formats' => [
-                'date' => DateTimeUtils::datePickerJsFormat(),
+                'date' => DateTimeUtils::datePickerFormat(),
+                'dateLocale' => str_replace('_', '-', Bootstrapper::churchLocale()),
                 'currencySymbol' => SystemConfig::getValue('sCurrencySymbol'),
                 'currencyPosition' => SystemConfig::getValue('sCurrencyPosition'),
                 // Display separators come from the currency settings, as in CurrencyFormatter.

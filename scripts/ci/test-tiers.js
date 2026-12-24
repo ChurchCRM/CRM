@@ -111,7 +111,7 @@ function cypressGroup(name, { ref, runId, runNumber, uiScope, prNumber }) {
 }
 
 function requiredGroups(name) {
-    return ['build', 'php-integration', 'cypress', ...(tierOf(name).fullOnly ? ['full-only'] : [])];
+    return ['build', 'php-integration', 'smoke', 'cypress', ...(tierOf(name).fullOnly ? ['full-only'] : [])];
 }
 
 if (require.main === module) {
