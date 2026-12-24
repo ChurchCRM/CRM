@@ -242,7 +242,7 @@ class Cart
             // All values in $roleByPersonId are guaranteed non-zero by the route.
             foreach ($roleByPersonId as $personId => $roleId) {
                 $person = PersonQuery::create()->findOneById((int) $personId);
-                if ($person === null || $person->getFamId() !== 0) {
+                if ($person === null || $person->getFamId() !== null) {
                     // Skip missing or already-in-a-family persons (fixes B3)
                     continue;
                 }
@@ -305,7 +305,7 @@ class Cart
         $recipients = [];
         $emailsSeen = [];
         // No per_fam_ID filter here: the cart may intentionally contain persons
-        // with per_fam_ID=0 (unassigned). We email whoever is in the cart.
+        // with per_fam_ID=NULL (unassigned). We email whoever is in the cart.
         foreach (PersonQuery::create()->filterByActive()
             ->filterById($cartIds)
             ->filterByEmail('', Criteria::NOT_EQUAL)

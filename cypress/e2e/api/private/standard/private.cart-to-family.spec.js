@@ -30,7 +30,7 @@ import { absoluteUrl } from "../../../../support/urls";
  * GET /api/families/latest check in T9 must also send X-API-Key.
  *
  * Seed data:
- *   Free person: 36 (Kathryn Robertson, per_fam_ID = 0)
+ *   Free person: 36 (Kathryn Robertson, per_fam_ID IS NULL)
  */
 describe("API — Cart to Family", () => {
     const ROUTE = "/people/cart/to-family";
@@ -217,7 +217,7 @@ describe("API — Cart to Family", () => {
             expect(created.Name).to.not.include("<");
             expect(created.Name).to.include("CartMarkupFamily");
             // Remove the created family without deleting its member, which
-            // returns person 36 to per_fam_ID = 0 for the other specs.
+            // returns person 36 to per_fam_ID IS NULL for the other specs.
             cy.makePrivateAdminAPICall("DELETE", `/api/family/${created.FamilyId}`, null, [200, 404]);
         });
     });
