@@ -10,12 +10,14 @@ use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
 use ChurchCRM\model\ChurchCRM\EventCountsQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\KioskAssignmentQuery;
+use ChurchCRM\model\ChurchCRM\Map\EventTableMap;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Volunteer\Service\VolunteerScheduleService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Map\TableMap;
+use Propel\Runtime\Propel;
 
 /**
  * Skeleton subclass for representing a row from the 'events_event' table.
@@ -171,19 +173,40 @@ class Event extends BaseEvent
 
     public function checkInPerson(int $PersonId, ?int $CheckedInById = null, ?ConnectionInterface $con = null): array
     {
-        $AttendanceRecord = EventAttendQuery::create()
-            ->filterByEvent($this)
-            ->filterByPersonId($PersonId)
-            ->findOneOrCreate($con);
+        $ownTransaction = $con === null;
+        if ($ownTransaction) {
+            $con = Propel::getWriteConnection(EventTableMap::DATABASE_NAME);
+            $con->beginTransaction();
+        }
 
-        $AttendanceRecord->setEvent($this)
-        ->setPersonId($PersonId)
-        ->setCheckinDate(date('Y-m-d H:i:s'))
-        ->setCheckoutDate(null)
-        ->setCheckoutId(null)
-        ->setCheckinId($CheckedInById);
+        try {
+            // Same row lock as event delete, held until this check-in commits.
+            EventQuery::create()->filterById((int) $this->getId())->lockForUpdate()->findOne($con);
 
-        $AttendanceRecord->save($con);
+            $AttendanceRecord = EventAttendQuery::create()
+                ->filterByEvent($this)
+                ->filterByPersonId($PersonId)
+                ->findOneOrCreate($con);
+
+            $AttendanceRecord->setEvent($this)
+            ->setPersonId($PersonId)
+            ->setCheckinDate(date('Y-m-d H:i:s'))
+            ->setCheckoutDate(null)
+            ->setCheckoutId(null)
+            ->setCheckinId($CheckedInById);
+
+            $AttendanceRecord->save($con);
+            if ($ownTransaction) {
+                $con->commit();
+            }
+        } catch (\Throwable $e) {
+            if ($ownTransaction) {
+                $con->rollBack();
+            }
+
+            throw $e;
+        }
+
         HookManager::doAction(Hooks::EVENT_CHECKIN, $AttendanceRecord, $this, $PersonId);
 
         return ['status' => 'success'];

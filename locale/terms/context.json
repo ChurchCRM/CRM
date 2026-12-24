@@ -1,213 +1,424 @@
 {
-  "%d open deposits are dated in this year or hold its gifts. Close them so every gift is final before statements go out.": [
-    "src/finance/views/reports/year-end.php:41"
+  "{{count}} attendance records": [
+    "webpack/event-bulk-delete.js:40"
   ],
-  "%s (year to date)": [
-    "src/ChurchCRM/Service/GivingStatementService.php:221"
+  "{{count}} recorded": [
+    "webpack/admin-important-dates.js:44"
   ],
-  "%s Year-to-Date Giving Statement": [
-    "src/ChurchCRM/Emails/GivingStatementEmail.php:20"
+  "{{count}} selected": [
+    "webpack/event-bulk-delete.js:20"
   ],
-  "A device was signed out of your Member Portal": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:34"
+  "{{total}} ({{gifts}} gifts, {{allocations}} allocations)": [
+    "webpack/finance-report-options.ts:81"
   ],
-  "Canadian receipt actions by the duplicate": [
-    "src/ChurchCRM/Service/PersonMergeService.php:983"
+  "%1$d people and %2$d families in this church have February 29 dates.": [
+    "src/admin/views/localization.php:204"
   ],
-  "Change your directory listing": [
-    "src/Include/themes/default/templates/profile/edit.html.twig:167",
-    "src/Include/themes/default/templates/profile/index.html.twig:99"
+  "%1$s: %2$s": [
+    "src/ChurchCRM/SystemCalendars/ImportantDatesCalendar.php:80"
   ],
-  "Choose the PDF again.": [
-    "src/finance/routes/receipts.php:200"
+  "%d day ago": [
+    "src/ChurchCRM/Service/ImportantDateService.php:410"
   ],
-  "Choose whether you are listed in the printed directory and the Member Portal directory.": [
-    "src/Include/themes/default/templates/profile/edit.html.twig:163",
-    "src/Include/themes/default/templates/profile/index.html.twig:95"
+  "%d was not a leap year, so it had no February 29": [
+    "src/ChurchCRM/Service/ImportantDateService.php:517"
   ],
-  "Chosen by You": [
-    "webpack/csv-import.js:630"
+  "%d year": [
+    "src/ChurchCRM/Service/ImportantDateService.php:463",
+    "src/ChurchCRM/SystemCalendars/ImportantDatesCalendar.php:82"
   ],
-  "Church directory": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:17",
-    "src/Include/themes/default/templates/profile/edit.html.twig:161",
-    "src/Include/themes/default/templates/profile/index.html.twig:93"
+  "%s (%d gifts, %d allocations)": [
+    "src/finance/views/reports/giving-statements.php:207"
   ],
-  "ChurchCRM matches each column by name automatically. Anything it cannot match is marked Needs a Match — choose a field or leave it as Ignore.": [
-    "src/admin/views/csv-import.php:44"
+  "%s is already recorded for this family. Edit it instead.": [
+    "src/ChurchCRM/Service/ImportantDateService.php:257"
   ],
-  "Each row is one person. People in the same family share the same FamilyID number. Leave columns blank when you have no value for them.": [
-    "src/admin/views/csv-import.php:36"
+  "%s is already recorded for this person. Edit it instead.": [
+    "src/ChurchCRM/Service/ImportantDateService.php:238"
   ],
-  "Every deposit dated in this year or holding its gifts is closed.": [
-    "src/finance/views/reports/year-end.php:40"
+  "%s is turned off. Turn it on in Important Date Types to record new dates.": [
+    "src/ChurchCRM/Service/ImportantDateService.php:496"
   ],
-  "Failed to load header badges": [
-    "src/api/routes/system/header-badges.php:45"
+  "A date type applies to people or to families": [
+    "src/ChurchCRM/Service/ImportantDateService.php:100"
   ],
-  "Failed to repair custom field": [
-    "src/admin/routes/api/system/system-custom-fields.php:216"
+  "A date type named %s already exists": [
+    "src/ChurchCRM/Service/ImportantDateService.php:541"
   ],
-  "Failed to repair. Please try again.": [
-    "webpack/people/custom-fields-editor.js:84"
+  "Add a common type in one click. Rename it afterwards to match your tradition.": [
+    "src/admin/views/important-date-types.php:46"
   ],
-  "Family in File": [
-    "src/admin/views/finance-import.php:224",
-    "src/admin/views/finance-import.php:252",
-    "src/admin/views/finance-import.php:286"
+  "Add Date": [
+    "src/people/views/partials/important-dates-card.php:23"
   ],
-  "Field repaired. It had no stored values, so it starts empty.": [
-    "webpack/people/custom-fields-editor.js:111"
+  "Add Type": [
+    "src/admin/views/important-date-types.php:77"
   ],
-  "Field repaired. Its stored values were copied to the new column.": [
-    "webpack/people/custom-fields-editor.js:107"
+  "Add Your Own": [
+    "src/admin/views/important-date-types.php:53"
   ],
-  "If you don't recognize this, open Sign-in and devices, sign out any device you don't know (or use Sign out every device), and contact the church office.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:50"
+  "Affects the Important Dates list, the staff Important Dates calendar, and the dates on a person or family. Ages are not affected.": [
+    "src/admin/views/localization.php:200"
   ],
-  "Importing a receipt creates its register entry; uploading a register export only repairs the PDFs of entries that already exist, and moving the entries themselves needs a database restore.": [
-    "src/finance/routes/receipts.php:164"
+  "Agenda": [
+    "src/ChurchCRM/dto/SystemConfig.php:164",
+    "src/ChurchCRM/dto/SystemConfig.php:165",
+    "src/ChurchCRM/dto/SystemConfig.php:167"
   ],
-  "Its remembered device was used twice": [
-    "src/ChurchCRM/Portal/Auth/SignInReason.php:79"
+  "All date types": [
+    "src/people/views/important-dates.php:40"
   ],
-  "List me in the church directory (printed and in the Member Portal)": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:35"
+  "allocations": [
+    "src/finance/views/reports/giving-statements.php:182",
+    "src/finance/views/reports/giving-statements.php:207",
+    "src/finance/views/reports/giving-statements.php:384"
   ],
-  "Matched": [
-    "src/admin/views/csv-import.php:287",
-    "webpack/csv-import.js:585"
+  "Allocations": [
+    "src/finance/views/reports/giving-statements.php:217",
+    "src/finance/views/reports/giving-statements.php:402"
   ],
-  "Matched to a ChurchCRM field automatically.": [
-    "src/admin/views/csv-import.php:287"
+  "Allow several dates per record": [
+    "src/admin/views/important-date-types.php:70"
   ],
-  "My Address": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:43"
+  "already recorded": [
+    "webpack/important-dates.js:152"
   ],
-  "My Family's Addresses": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:41"
+  "Anonymous gifts (excluded from PDF and email, included in CSV):": [
+    "src/finance/views/reports/giving-statements.php:206",
+    "src/finance/views/reports/giving-statements.php:393"
   ],
-  "My Family's Home Phone": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:42"
+  "Baptism": [
+    "src/ChurchCRM/Service/ImportantDateService.php:37"
   ],
-  "Name or ID in File": [
-    "src/admin/views/csv-import.php:346"
+  "Baptisms, dedications and other yearly dates coming up for people and families": [
+    "src/people/routes/important-dates.php:34"
   ],
-  "Needs a Match": [
-    "src/admin/views/csv-import.php:288",
-    "src/admin/views/finance-import.php:175",
-    "webpack/csv-import.js:586"
+  "Both records have an important date of the same single-date type. Resolve the dates before merging.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:402",
+    "src/ChurchCRM/Service/PersonMergeService.php:502"
   ],
-  "No email was sent: too many today.": [
-    "src/ChurchCRM/Service/SignInAuditService.php:190"
+  "Breezy": [
+    "src/ChurchCRM/dto/SystemConfig.php:166",
+    "src/account/views/account.php:378"
   ],
-  "No match found — choose a field or leave as Ignore.": [
-    "src/admin/views/csv-import.php:288"
+  "Built-in FullCalendar visual style": [
+    "src/ChurchCRM/dto/SystemConfig.php:166"
   ],
-  "On %1$s we signed out a device that you had asked the %2$s Member Portal to remember (%3$s), because its saved sign-in was used twice.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:44"
+  "Calendar Style": [
+    "src/account/views/account.php:378"
   ],
-  "On %1$s we signed out a device that you had asked the %2$s Member Portal to remember, because its saved sign-in was used twice.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:43"
+  "Choose a date type": [
+    "src/ChurchCRM/Service/ImportantDateService.php:493"
   ],
-  "Only a head of household or spouse can hide the wedding date, and you are not one in your family now. Reload the page and choose again.": [
-    "src/ChurchCRM/Portal/PortalSelfService.php:557"
+  "Choose how a February 29 date is observed in other years. The recorded date never changes.": [
+    "src/admin/views/localization.php:189"
   ],
-  "Only the head of household can hide the family's addresses and home phone, and you are not the head of your family now. Reload the page and choose again.": [
-    "src/ChurchCRM/Portal/PortalSelfService.php:556"
+  "Classic": [
+    "src/ChurchCRM/dto/SystemConfig.php:166",
+    "src/account/views/account.php:378"
   ],
-  "Only the member can change their directory listing here. Use the person page instead.": [
-    "src/ChurchCRM/Portal/PortalSelfService.php:547"
+  "Coming up": [
+    "src/people/views/important-dates.php:30"
   ],
-  "Person #%2$d was merged into person #%3$d: %1$d receipt action now names the person kept.": [
-    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1496"
+  "Compact": [
+    "src/ChurchCRM/dto/SystemConfig.php:168",
+    "src/account/views/account.php:380"
   ],
-  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": [
-    "src/ChurchCRM/Emails/GivingStatementEmail.php:28"
+  "Confirmation": [
+    "src/ChurchCRM/Service/ImportantDateService.php:39"
   ],
-  "Remembered device signed out: its sign-in was used twice": [
-    "src/ChurchCRM/Portal/Auth/SignInAuditEvent.php:44"
+  "Could not save the date": [
+    "webpack/important-dates.js:35"
   ],
-  "Repair": [
-    "src/admin/views/custom-fields.php:158",
-    "src/admin/views/person-custom-fields.php:158",
-    "webpack/people/custom-fields-editor.js:74"
+  "Could not save the date type": [
+    "webpack/admin-important-dates.js:26"
   ],
-  "Repair Confirmation": [
-    "webpack/people/custom-fields-editor.js:81"
+  "CSV Total: {{total}} ({{gifts}} gifts, {{allocations}} allocations)": [
+    "webpack/finance-report-options.ts:90"
   ],
-  "Skip row %d": [
-    "src/admin/views/finance-import.php:236",
-    "src/admin/views/finance-import.php:272"
+  "CSV Total: %s (%d gifts, %d allocations)": [
+    "src/finance/views/reports/giving-statements.php:189"
   ],
-  "Someone else changed these records at the same time, so nothing was saved. Try again.": [
-    "src/ChurchCRM/Utils/TransactionConflict.php:33"
+  "Current View": [
+    "src/ChurchCRM/dto/SystemConfig.php:167",
+    "src/account/views/account.php:379"
   ],
-  "The church prints a directory of its members, and members can look each other up in the Member Portal. You choose whether you are in them.": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:19"
+  "Date not found": [
+    "src/api/routes/people/people-important-dates.php:143",
+    "src/api/routes/people/people-important-dates.php:160",
+    "src/api/routes/people/people-important-dates.php:248"
   ],
-  "The duplicate review policy changed. Review the updated preview before importing.": [
-    "src/admin/routes/finance-import.php:29",
-    "src/admin/routes/finance-import.php:189"
+  "Date of Death": [
+    "src/ChurchCRM/Service/ImportantDateService.php:204"
   ],
-  "The field is moved to a new value column and shown in the editors again. Values stored under its old column are copied over; if there are none, the field starts empty.": [
-    "webpack/people/custom-fields-editor.js:76"
+  "Date removed": [
+    "webpack/important-dates.js:229"
   ],
-  "The IP address of the repeated sign-in is unknown.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:46"
+  "Date saved": [
+    "webpack/important-dates.js:201"
   ],
-  "The repeated sign-in came from IP address %s.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:47"
+  "Date type": [
+    "src/people/views/important-dates.php:38",
+    "src/people/views/partials/important-dates-card.php:31"
   ],
-  "The template starts empty. These rows only show how to fill it in: John and Jane share the same FamilyID (1), so they become one family, and Alice has none, so she gets a family of her own.": [
-    "src/admin/views/csv-import.php:51"
+  "Date type added": [
+    "webpack/admin-important-dates.js:98",
+    "webpack/admin-important-dates.js:115"
   ],
-  "This can happen if someone else got a copy of it. Rarely, it happens when the device lost its connection at the wrong moment.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:48"
+  "Date type deleted": [
+    "webpack/admin-important-dates.js:145"
   ],
-  "This family's members just changed. Try again.": [
-    "src/ChurchCRM/Service/PersonDeletionService.php:184"
+  "Date type not found": [
+    "src/admin/routes/api/important-date-types.php:86",
+    "src/admin/routes/api/important-date-types.php:116"
   ],
-  "This field is not damaged.": [
-    "src/admin/routes/api/system/system-custom-fields.php:211"
+  "Date type renamed": [
+    "webpack/admin-important-dates.js:135"
   ],
-  "To use the Member Portal on that device again, sign in with your email.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:49"
+  "Date Types": [
+    "src/admin/views/important-date-types.php:15"
   ],
-  "Type a family name to find its ID, enter the ID directly, or click Skip to leave a row out.": [
-    "src/admin/views/finance-import.php:219"
+  "Dates are recorded under this type. Turn it off instead, so the recorded dates are kept.": [
+    "src/ChurchCRM/Service/ImportantDateService.php:151"
   ],
-  "Use a CSV file saved as UTF-8 (in Excel, pick \"CSV UTF-8\"), with up to 5,000 rows and a size of %s or less. Commas, semicolons, and tabs are all supported.": [
-    "src/admin/views/finance-import.php:125"
+  "Dedication": [
+    "src/ChurchCRM/Service/ImportantDateService.php:38"
   ],
-  "Wedding date": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:50"
+  "Default calendar view on desktop": [
+    "src/ChurchCRM/dto/SystemConfig.php:164"
   ],
-  "When you are not listed, your name, photo and contact details are left out of both directories. The church office still has them.": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:37"
+  "Default calendar view on phones": [
+    "src/ChurchCRM/dto/SystemConfig.php:165"
   ],
-  "Year-to-date giving statement as of %s": [
-    "src/ChurchCRM/Service/GivingStatementService.php:750"
+  "Default View": [
+    "src/account/views/account.php:377"
   ],
-  "Year-to-date giving statement as of %s — not an official donation receipt": [
-    "src/ChurchCRM/Service/GivingStatementService.php:749"
+  "Delete {{count}} events?": [
+    "webpack/event-bulk-delete.js:62"
   ],
-  "Year-to-date giving summary as of %s (not a tax statement)": [
-    "src/portal/routes/giving.php:253"
+  "Delete {{name}}?": [
+    "webpack/admin-important-dates.js:144"
   ],
-  "Yes/no fields accept yes, no, true, false, 1, or 0.": [
-    "src/admin/views/csv-import.php:71"
+  "Delete date type": [
+    "webpack/admin-important-dates.js:143"
   ],
-  "You have no contact details or dates to show or hide.": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:60"
+  "Delete selected": [
+    "src/event/views/list-events.php:176"
   ],
-  "Your directory choice has been saved.": [
-    "webpack/portal/portal-directory-listing.ts:83"
+  "Deselect the events that are refused, then try again. Nothing was deleted.": [
+    "webpack/event-bulk-delete.js:56"
   ],
-  "Your family has changed since this page was opened. Reload the page and choose again.": [
-    "src/ChurchCRM/Portal/PortalSelfService.php:558"
+  "e.g. Commissioning": [
+    "src/admin/views/important-date-types.php:59"
   ],
-  "Your listing": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:29"
+  "Edit in the record": [
+    "webpack/important-dates.js:76"
+  ],
+  "Enter a name of up to 100 characters": [
+    "src/ChurchCRM/Service/ImportantDateService.php:531"
+  ],
+  "Enter a valid month and day": [
+    "src/ChurchCRM/Service/ImportantDateService.php:511"
+  ],
+  "Enter a year between %1$d and %2$d, or leave it blank": [
+    "src/ChurchCRM/Service/ImportantDateService.php:514"
+  ],
+  "February 28": [
+    "src/admin/views/localization.php:195"
+  ],
+  "Finish setup creates the database tables. It may take a moment. Then sign in with the admin account above.": [
+    "src/setup/templates/setup-steps.php:267"
+  ],
+  "First Communion": [
+    "src/ChurchCRM/Service/ImportantDateService.php:40"
+  ],
+  "Forma": [
+    "src/ChurchCRM/dto/SystemConfig.php:166",
+    "src/account/views/account.php:378"
+  ],
+  "Friend": [
+    "src/ChurchCRM/Service/ImportantDateService.php:201"
+  ],
+  "Gifts": [
+    "src/finance/views/reports/giving-statements.php:180",
+    "src/finance/views/reports/giving-statements.php:216",
+    "src/finance/views/reports/giving-statements.php:382"
+  ],
+  "House Blessing": [
+    "src/ChurchCRM/Service/ImportantDateService.php:43"
+  ],
+  "Important Date Types": [
+    "src/admin/routes/people.php:159",
+    "src/admin/routes/people.php:175",
+    "src/admin/routes/people.php:180"
+  ],
+  "Important Dates": [
+    "src/ChurchCRM/Config/Menu/Menu.php:119",
+    "src/ChurchCRM/Service/FamilyMergeService.php:477",
+    "src/ChurchCRM/Service/FamilyMergeService.php:718"
+  ],
+  "in %d day": [
+    "src/ChurchCRM/Service/ImportantDateService.php:407"
+  ],
+  "In years without February 29, observe February 29 birthdays and anniversaries on February 28, March 1, or not at all (leap years only). The recorded date never changes.": [
+    "src/ChurchCRM/dto/SystemConfig.php:185"
+  ],
+  "In years without February 29, observe February 29 birthdays and anniversaries on:": [
+    "src/admin/views/localization.php:193"
+  ],
+  "Leap years only (not observed in other years)": [
+    "src/admin/views/localization.php:197"
+  ],
+  "Manage Date Types": [
+    "src/people/routes/important-dates.php:40"
+  ],
+  "March 1": [
+    "src/admin/views/localization.php:196"
+  ],
+  "Membership": [
+    "src/ChurchCRM/Service/ImportantDateService.php:198"
+  ],
+  "Monarch": [
+    "src/ChurchCRM/dto/SystemConfig.php:166",
+    "src/account/views/account.php:378"
+  ],
+  "Never shown on the Member Portal.": [
+    "src/admin/views/important-date-types.php:75"
+  ],
+  "Next 30 days": [
+    "src/people/views/important-dates.php:20"
+  ],
+  "Next 7 days": [
+    "src/people/views/important-dates.php:19"
+  ],
+  "Next 90 days": [
+    "src/people/views/important-dates.php:21"
+  ],
+  "No date types yet. Add a suggested type or your own.": [
+    "webpack/admin-important-dates.js:71"
+  ],
+  "No important date types are set up yet.": [
+    "src/people/views/important-dates.php:58"
+  ],
+  "No important date types are set up yet. Ask an administrator to add them.": [
+    "src/people/views/important-dates.php:61"
+  ],
+  "No important dates in the %s.": [
+    "src/people/views/important-dates.php:67"
+  ],
+  "No yearly dates recorded.": [
+    "webpack/important-dates.js:124"
+  ],
+  "No yearly dates recorded. Add baptisms, dedications and other dates your church celebrates.": [
+    "webpack/important-dates.js:126"
+  ],
+  "On staff calendar": [
+    "src/admin/views/important-date-types.php:24",
+    "webpack/admin-important-dates.js:55"
+  ],
+  "Optional, e.g. where or by whom": [
+    "src/people/views/partials/important-dates-card.php:50"
+  ],
+  "Ordination": [
+    "src/ChurchCRM/Service/ImportantDateService.php:42"
+  ],
+  "PDF / Email Total": [
+    "src/finance/views/reports/giving-statements.php:185",
+    "src/finance/views/reports/giving-statements.php:387"
+  ],
+  "Personal calendar preferences override the system defaults": [
+    "src/account/views/account.php:374"
+  ],
+  "Print Layout": [
+    "src/account/views/account.php:380"
+  ],
+  "Print layout density": [
+    "src/ChurchCRM/dto/SystemConfig.php:168"
+  ],
+  "Print View": [
+    "src/account/views/account.php:379"
+  ],
+  "Pulse": [
+    "src/ChurchCRM/dto/SystemConfig.php:166",
+    "src/account/views/account.php:378"
+  ],
+  "Recorded %s": [
+    "src/people/views/important-dates.php:96"
+  ],
+  "Recorded on": [
+    "src/admin/views/important-date-types.php:22",
+    "src/admin/views/important-date-types.php:62"
+  ],
+  "Remove {{label}} ({{date}})?": [
+    "webpack/important-dates.js:218"
+  ],
+  "Remove date": [
+    "webpack/important-dates.js:216"
+  ],
+  "Rename date type": [
+    "webpack/admin-important-dates.js:131"
+  ],
+  "Select %s": [
+    "src/event/views/partials/event-row.php:21"
+  ],
+  "Select all": [
+    "src/event/views/list-events.php:172"
+  ],
+  "Select between 1 and 500 events.": [
+    "src/api/routes/calendar/events.php:1158",
+    "src/api/routes/calendar/events.php:1183"
+  ],
+  "Set up date types": [
+    "src/people/views/important-dates.php:59",
+    "webpack/important-dates.js:122"
+  ],
+  "Several per record": [
+    "src/admin/views/important-date-types.php:23",
+    "webpack/admin-important-dates.js:54"
+  ],
+  "Show on the staff Important Dates calendar": [
+    "src/admin/views/important-date-types.php:74"
+  ],
+  "Some records have more than one date of this type. Remove the extra dates before allowing only one.": [
+    "src/ChurchCRM/Service/ImportantDateService.php:130"
+  ],
+  "Spiritual Birthday": [
+    "src/ChurchCRM/Service/ImportantDateService.php:41"
+  ],
+  "Standard": [
+    "src/ChurchCRM/dto/SystemConfig.php:168",
+    "src/account/views/account.php:380"
+  ],
+  "Suggested Types": [
+    "src/admin/views/important-date-types.php:43"
+  ],
+  "These events cannot be deleted": [
+    "webpack/event-bulk-delete.js:55"
+  ],
+  "This also deletes {{count}} attendance records. This cannot be undone.": [
+    "webpack/event-bulk-delete.js:63"
+  ],
+  "turning %d": [
+    "src/ChurchCRM/Service/ImportantDateService.php:462"
+  ],
+  "Turning a type off keeps every date already recorded and stops new ones. A type can be deleted only while no dates use it.": [
+    "src/admin/views/important-date-types.php:35"
+  ],
+  "Type turned off": [
+    "webpack/important-dates.js:68"
+  ],
+  "Unknown suggested date type": [
+    "src/ChurchCRM/Service/ImportantDateService.php:93"
+  ],
+  "View used when printing the calendar": [
+    "src/ChurchCRM/dto/SystemConfig.php:167"
+  ],
+  "Week": [
+    "src/ChurchCRM/dto/SystemConfig.php:164",
+    "src/ChurchCRM/dto/SystemConfig.php:165",
+    "src/ChurchCRM/dto/SystemConfig.php:167"
+  ],
+  "Yearly dates your church records on people and families, such as baptisms and dedications": [
+    "src/admin/routes/people.php:176"
   ]
 }

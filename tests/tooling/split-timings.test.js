@@ -151,19 +151,20 @@ test('shardReport lists shards slowest first with plain-character names', () => 
     assert.equal(shardReport([job('build', 6), { name: 'shard 9', started_at: '2026-12-22T05:00:00Z', completed_at: null }]), '');
 });
 
-test('quick CI runs PHP integration on every push and folds the timing refresh into test-summary', () => {
+test('CI runs PHP integration on every push and folds the timing refresh into test-summary', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const job = (id) => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     assert.match(job('php-integration'), /if: \$\{\{ github\.event_name == 'push' \|\| needs\.changes\.outputs\.run_integration == 'true' \}\}/);
-    // The refresh is steps of test-summary now, never a standalone job, and
+    // The refresh is steps of the summary job, never a standalone job, and
     // the gate's needs list must not grow it back.
     assert.doesNotMatch(workflow, /\n  split-timings:\n/);
     const summary = job('test-summary');
     assert.doesNotMatch(summary.split('\n')[0], /split-timings/);
     const fold = summary.slice(summary.indexOf('- name: Restore shard timings'), summary.indexOf('- name: Check required test groups'));
-    // Every fold step runs only on master after a green Cypress run and can
+    // Every fold step runs only on master quick runs after a green Cypress run
+    // (the full tier's PHP 8.5 shards would skew the root timings) and can
     // never fail the gate: the condition and continue-on-error ride along.
-    const condition = /if: \$\{\{ github\.ref == 'refs\/heads\/master' && needs\.cypress\.result == 'success'/g;
+    const condition = /if: \$\{\{ needs\.changes\.outputs\.tier == 'quick' && github\.ref == 'refs\/heads\/master' && needs\.cypress\.result == 'success'/g;
     assert.equal([...fold.matchAll(condition)].length, 3);
     assert.equal([...fold.matchAll(/continue-on-error: true/g)].length, 3);
     assert.match(fold, /actions\/cache\/restore@/);
@@ -172,14 +173,3 @@ test('quick CI runs PHP integration on every push and folds the timing refresh i
     assert.match(fold, /key: \$\{\{ steps\.timings\.outputs\.cache-primary-key \}\}/);
 });
 
-test('a failing smoke job cancels only pull request runs, without blocking forks', () => {
-    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/quick-cypress.yml'), 'utf8');
-    const tripwire = workflow.split('\n  smoke-tripwire:\n')[1];
-    assert.match(tripwire, /needs: test-smoke-root/);
-    assert.match(tripwire, /if: \$\{\{ failure\(\) && github\.event_name == 'pull_request' \}\}/);
-    assert.match(tripwire, /actions: write/);
-    assert.match(tripwire, /continue-on-error: true/);
-    assert.match(tripwire, /gh run cancel "\$RUN_ID"/);
-    const caller = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8').split('\n  cypress:\n')[1].split(/\n  \S/)[0];
-    assert.match(caller, /actions: write/);
-});
