@@ -745,7 +745,7 @@ describe("Admin finance CSV import", () => {
                 "Hart,2022-06-01,10,Rollback Fund,Cash,,Rollback Gift",
                 "Lewis,2022-06-02,20,Rollback Fund,Cash,9434,Rollback Gift",
             ].join("\n"),
-            { fundChoices: { "fund[0]": "create" } },
+            { fundChoices: { "fund[0]": "create", "fundName[0]": "Rollback Fund" } },
         );
         submitPreviewOrCommit("commit").then(({ doc, location }) => {
             expect(doc.querySelector('[role="alert"]')?.textContent)
@@ -1079,7 +1079,7 @@ describe("Admin finance CSV import", () => {
             const note = "Fiscal year split";
             const findRowText = (doc, tableSelector, label) => {
                 const row = [...doc.querySelectorAll(`${tableSelector} tr`)].find((tr) => tr.textContent?.includes(label));
-                expect(row, `${tableSelector} row ${label}`).to.exist;
+                expect(row !== undefined, `${tableSelector} row ${label}`).to.be.true;
                 return row.textContent || "";
             };
             runImportToPreview(
