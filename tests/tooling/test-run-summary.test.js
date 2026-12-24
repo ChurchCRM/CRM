@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const { check, render, retrySync, parseJUnitFailures, readCypressFailures, readFlakyTests } = require('../../scripts/ci/test-run-summary');
 
-const groups = ['build', 'php-integration', 'cypress'];
+const groups = ['build', 'php-integration', 'smoke', 'cypress'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
 test('all required test groups must pass', () => {
@@ -60,10 +60,11 @@ test('a change outside the zip and the suites passes with every group skipped, b
 test('change-filtered groups pass when skipped and listed, fail otherwise', () => {
     const needs = successful();
     needs['cypress'] = { result: 'skipped' };
+    needs['smoke'] = { result: 'skipped' };
     needs['php-integration'] = { result: 'skipped' };
-    const gated = ['php-integration', 'cypress'];
+    const gated = ['php-integration', 'smoke', 'cypress'];
     assert.equal(check(needs, gated).ok, true);
-    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration, cypress/);
+    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration, smoke, cypress/);
     assert.equal(check(needs).ok, false);
     assert.equal(check(needs, ['cypress']).ok, false);
     needs['cypress'] = { result: 'failure' };
@@ -72,7 +73,7 @@ test('change-filtered groups pass when skipped and listed, fail otherwise', () =
 
 test('draft PRs pass with the Cypress groups skipped, and only then', () => {
     const needs = successful();
-    for (const name of ['cypress']) needs[name] = { result: 'skipped' };
+    for (const name of ['smoke', 'cypress']) needs[name] = { result: 'skipped' };
     assert.equal(check(needs, [], true).ok, true);
     assert.match(check(needs, [], true).summary, /Cypress groups skipped: draft PR/);
     // The same results without the draft flag fail: the excuse is the draft
@@ -85,7 +86,7 @@ test('draft PRs pass with the Cypress groups skipped, and only then', () => {
     // The non-Cypress groups stay required on drafts.
     const noIntegration = successful();
     noIntegration['php-integration'] = { result: 'skipped' };
-    for (const name of ['cypress']) noIntegration[name] = { result: 'skipped' };
+    for (const name of ['smoke', 'cypress']) noIntegration[name] = { result: 'skipped' };
     assert.equal(check(noIntegration, [], true).ok, false);
 });
 
@@ -96,7 +97,7 @@ test('draft PRs run every CI job except the Cypress groups', () => {
     for (const id of ['changes', 'build', 'php-integration', 'semgrep', 'test-summary']) {
         assert.doesNotMatch(jobIf(id), /pull_request\.draft/, id);
     }
-    for (const id of ['cypress']) {
+    for (const id of ['smoke', 'cypress']) {
         assert.match(jobIf(id), /!github\.event\.pull_request\.draft/, id);
     }
     assert.match(job('test-summary'), /DRAFT_PR: \$\{\{ github\.event_name == 'pull_request' && github\.event\.pull_request\.draft \}\}/);
@@ -210,7 +211,7 @@ test('the Cypress phase holds one lane, runs every shard cell, and the summary r
     const groupsWorkflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-cypress.yml'), 'utf8');
     const job = (text, id) => text.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     const cypress = job(workflow, 'cypress');
-    assert.match(cypress, /needs: \[build, changes\]\n/);
+    assert.match(cypress, /needs: \[build, changes, smoke\]\n/);
     assert.match(cypress, /uses: .\/.github\/workflows\/test-cypress.yml/);
     assert.match(cypress, /cancel-in-progress: false\n\s+queue: max/);
     const suite = job(groupsWorkflow, 'suite');
@@ -221,7 +222,7 @@ test('the Cypress phase holds one lane, runs every shard cell, and the summary r
     }
     assert.match(groupsWorkflow, /\n  test-new-system:\n/);
     const summary = job(workflow, 'test-summary');
-    assert.match(summary, /needs: \[build, changes, php-integration, cypress, full-only\]/);
+    assert.match(summary, /needs: \[build, changes, php-integration, smoke, cypress, full-only\]/);
     assert.match(summary, /if: \$\{\{ !cancelled\(\)[\s\S]*NEEDS_JSON: \$\{\{ toJSON\(needs\) }}/);
     const shared = fs.readFileSync(path.join(__dirname, '../../.github/actions/cypress-shard/action.yml'), 'utf8');
     assert.match(shared, /- name: Stop Docker\n      if: always\(\)\n      shell: bash\n      env:\n        DEPLOYMENT: \$\{\{ inputs\.deployment \}\}\n      run: npm run "docker:ci:\$\{DEPLOYMENT\}:down"/);

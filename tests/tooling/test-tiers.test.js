@@ -37,9 +37,9 @@ test('pr and quick run the PHP 8.4 root suite; full adds PHP 8.5 at the root and
         assert.equal(TIERS[tier].fullOnly, false, tier);
     }
     assert.equal(TIERS.full.fullOnly, true);
-    assert.deepEqual(requiredGroups('pr'), ['build', 'php-integration', 'cypress']);
-    assert.deepEqual(requiredGroups('quick'), ['build', 'php-integration', 'cypress']);
-    assert.deepEqual(requiredGroups('full'), ['build', 'php-integration', 'cypress', 'full-only']);
+    assert.deepEqual(requiredGroups('pr'), ['build', 'php-integration', 'smoke', 'cypress']);
+    assert.deepEqual(requiredGroups('quick'), ['build', 'php-integration', 'smoke', 'cypress']);
+    assert.deepEqual(requiredGroups('full'), ['build', 'php-integration', 'smoke', 'cypress', 'full-only']);
     assert.throws(() => suites('nightly'), /unknown CI tier/);
 });
 
@@ -109,7 +109,7 @@ test('the workflow runs the tier plan as data: one Cypress matrix and one full-o
     const suite = job(groups, 'suite');
     assert.match(suite, /include: \$\{\{ fromJSON\(inputs\.suites\) \}\}/);
     assert.match(suite, /max-parallel: \$\{\{ inputs\.max-parallel \}\}/);
-    assert.match(job(groups, 'test-smoke-root'), /php-version: '8\.4'\n\s+deployment: root/);
+    assert.match(job(entry, 'smoke'), /php-version: '8\.4'\n\s+deployment: root/);
 
     const extras = read('test-full-only.yml');
     for (const id of ['test-new-system', 'test-new-system-subdir', 'test-locale-root', 'test-locale-subdir', 'upgrade-mysql', 'upgrade-mariadb', 'tier-journey-mysql', 'tier-journey-mariadb']) {
