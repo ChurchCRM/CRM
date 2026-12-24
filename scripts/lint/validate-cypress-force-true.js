@@ -15,7 +15,7 @@ const path = require('path');
 const ts = require('typescript');
 
 const defaultRoot = path.join(__dirname, '..', '..');
-const MAX_FORCE_TRUE = 351;
+const MAX_FORCE_TRUE = 350;
 
 function isForcePropertyName(nameNode) {
     if (ts.isIdentifier(nameNode)) {
