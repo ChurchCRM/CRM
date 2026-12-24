@@ -234,8 +234,6 @@ test('the Cypress phase holds one lane, runs every shard cell, and the summary r
 test('the full-only chains run one job at a time per lane', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-full-only.yml'), 'utf8');
     const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-    assert.match(job('upgrade-mysql'), /max-parallel: 1/);
-    assert.match(job('upgrade-mariadb'), /needs: upgrade-mysql[\s\S]*max-parallel: 1/);
     for (const [id, previous] of [
         ['test-new-system-subdir', 'test-new-system'],
         ['test-locale-root', 'test-new-system-subdir'],
@@ -248,6 +246,31 @@ test('the full-only chains run one job at a time per lane', () => {
         assert.match(job(id), /if: \$\{\{ !cancelled\(\) \}\}/);
     }
     for (const id of ['test-new-system', 'upgrade-mysql']) assert.doesNotMatch(job(id), /\n    needs:/, id);
+});
+
+test('the two upgrade jobs cover each engine version against both starting schemas', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-full-only.yml'), 'utf8');
+    const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
+    const seen = [];
+    for (const [id, engine] of [['upgrade-mysql', 'mysql'], ['upgrade-mariadb', 'mariadb']]) {
+        const steps = job(id).split('\n    - name: ').filter(step => step.includes('run-cypress-tests'));
+        const starts = [...job(id).matchAll(/Start Docker \(([^)]*)\)[\s\S]*?_IMAGE: (\S+)/g)].map(m => m[2]);
+        assert.deepEqual(starts.length, 4, id);
+        steps.forEach((step, i) => {
+            assert.match(step, /php-version: '8\.5'/);
+            assert.match(step, /spec: cypress\/e2e\/upgrade\/01-setup-and-restore\.spec\.js/);
+            seen.push(`${starts[i]} ${step.match(/UPGRADE_SQL_FILE=\S*\/(\S+)\.sql/)[1]}`);
+            if (i) assert.match(step, /if: \$\{\{ !cancelled\(\) }}/);
+        });
+        assert.equal(steps.length, 4, id);
+        assert.ok(starts.every(image => image.startsWith(`${engine}:`)), id);
+    }
+    assert.deepEqual(seen.sort(), [
+        'mariadb:10.11 churchcrm-2.10.4', 'mariadb:10.11 churchinfo-1.3.1',
+        'mariadb:11.4 churchcrm-2.10.4', 'mariadb:11.4 churchinfo-1.3.1',
+        'mysql:8.0 churchcrm-2.10.4', 'mysql:8.0 churchinfo-1.3.1',
+        'mysql:8.4 churchcrm-2.10.4', 'mysql:8.4 churchinfo-1.3.1',
+    ]);
 });
 
 test('Docker image commands treat the reusable PHP version input as data', { skip: process.platform === 'win32' && 'the workflow step needs a POSIX shell' }, t => {

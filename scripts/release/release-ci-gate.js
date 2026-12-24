@@ -22,13 +22,11 @@ const REQUIRED_JOBS = [
     'full-only / Setup wizard (subdir, PHP 8.5)',
     'full-only / Locale sweep (root, PHP 8.5)',
     'full-only / Locale sweep (subdir, PHP 8.5)',
+    'full-only / Upgrades on MySQL (8.0, 8.4; PHP 8.5)',
+    'full-only / Upgrades on MariaDB (10.11, 11.4; PHP 8.5)',
     'full-only / Lint on Windows',
 ];
 const REQUIRED_PREFIXES = [
-    'full-only / Upgrade ChurchInfo 1.3.1 (mysql:',
-    'full-only / Upgrade ChurchCRM 2.10.4 (mysql:',
-    'full-only / Upgrade ChurchInfo 1.3.1 (mariadb:',
-    'full-only / Upgrade ChurchCRM 2.10.4 (mariadb:',
     'full-only / MySQL tier journey',
     'full-only / MariaDB tier journey',
 ];
