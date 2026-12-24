@@ -10,15 +10,14 @@ concurrency:
   cancel-in-progress: false
 
 
-# End-of-cycle one-click flow. Run it on the branch being released; the only
-# input is the version to start after it.
+# End-of-cycle one-click flow. Supply the tested release commit and the next version.
 #
-#   1. publish    — makes sure Build/Test/Package and full CI are green on
-#                   the tip of the selected branch (a green run is reused, a
-#                   pending run is waited for, a missing run is started, a
-#                   failed run stops the release), then downloads that
-#                   build's ChurchCRM-<version>.zip and creates a draft GitHub
-#                   Release. The tag is read from package.json on that commit.
+#   1. publish    — requires one completed, passing full CI run on the
+#                   supplied SHA, then downloads that run's
+#                   ChurchCRM-<version>.zip and creates a draft GitHub
+#                   Release. No green full run on the commit? Dispatch
+#                   build-test-package.yml with tier=full on a branch whose
+#                   head is that commit (docs/maintainers/release-process.md). The tag is read from package.json on that commit.
 #                   If changelog/<tag>.md exists at that commit — the release
 #                   notes file agreed with the maintainer before this run was
 #                   dispatched (see the release-notes skill) — it becomes the
@@ -44,8 +43,12 @@ concurrency:
 on:
   workflow_dispatch:
     inputs:
+      release_sha:
+        description: 'Full 40-character commit SHA with a passing full CI run'
+        required: true
+        type: string
       next_version:
-        description: 'Next version to start AFTER this release (e.g. 7.2.4 patch, 7.3.0 minor, 8.0.0 major). The version being released is read from package.json on the selected branch.'
+        description: 'Next version to start AFTER this release (e.g. 7.2.4 patch, 7.3.0 minor, 8.0.0 major). The version being released is read from package.json at the release SHA.'
         required: true
         type: string
 
@@ -58,12 +61,9 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: write
-      actions: write
+      actions: read
       pull-requests: write
     env:
-      # gh CLI needs to know the repo to query since we don't check out the
-      # working tree — without this, commands like `gh run download` fail with
-      # "fatal: not a git repository".
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     outputs:
@@ -72,60 +72,19 @@ jobs:
       previous_tag: ${{ steps.previous.outputs.tag }}
       target_commit: ${{ steps.run.outputs.commit }}
     steps:
-      - name: Require green build and full CI on the branch tip
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts/release/release-ci-gate.js
+            scripts/ci/test-tiers.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Require a passing full CI run on the release SHA
         id: run
         env:
-          COMMIT: ${{ github.sha }}
-          BRANCH: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-
-          # Green run on the tip: reuse it. Pending run: wait for it. No run:
-          # start one. Only failed runs: stop.
-          find_run() {
-            gh run list --workflow="$1" --commit "$COMMIT" --limit 20 --json databaseId,status,conclusion --jq "$2"
-          }
-          resolve() {
-            local wf="$1" id
-            id=$(find_run "$wf" '[.[]|select(.conclusion=="success")][0].databaseId // empty')
-            if [ -z "$id" ]; then
-              id=$(find_run "$wf" '[.[]|select(.status!="completed")][0].databaseId // empty')
-            fi
-            if [ -z "$id" ]; then
-              if [ -n "$(find_run "$wf" '.[0].databaseId // empty')" ]; then
-                echo "::error::Every $wf run on ${COMMIT:0:12} failed or was cancelled. Fix it and re-run, then dispatch again."
-                return 1
-              fi
-              gh workflow run "$wf" --ref "$BRANCH" >&2
-              for _ in $(seq 1 12); do
-                sleep 5
-                id=$(find_run "$wf" '[.[]|select(.status!="completed")][0].databaseId // empty')
-                [ -n "$id" ] && break
-              done
-              if [ -z "$id" ]; then
-                echo "::error::Started $wf on $BRANCH but no run appeared for ${COMMIT:0:12}. The branch tip may have moved."
-                return 1
-              fi
-            fi
-            echo "$id"
-          }
-
-          run_id=$(resolve build-test-package.yml)
-          full_id=$(resolve build-test-full.yml)
-
-          for id in "$run_id" "$full_id"; do
-            gh run watch "$id" --interval 60 >/dev/null || true
-            conclusion=$(gh run view "$id" --json conclusion --jq .conclusion)
-            if [ "$conclusion" != "success" ]; then
-              echo "::error::Run #$id on ${COMMIT:0:12} finished '$conclusion'. Stopping: $(gh run view "$id" --json url --jq .url)"
-              exit 1
-            fi
-          done
-
-          echo "Build run #$run_id and full CI run #$full_id are green on ${COMMIT:0:12}."
-          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
-          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
-          echo "run_url=$(gh run view "$run_id" --json url --jq .url)" >> "$GITHUB_OUTPUT"
+          COMMIT: ${{ inputs.release_sha }}
+        run: node scripts/release/release-ci-gate.js
 
       - name: Resolve release tag
         id: tag
@@ -194,16 +153,18 @@ jobs:
         id: artifact
         env:
           RUN_ID: ${{ steps.run.outputs.run_id }}
+          ARTIFACT: ${{ steps.run.outputs.artifact }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
           set -euo pipefail
           mkdir -p release-download
           # gh run download unwraps the upload-artifact outer zip, so we end up
           # with the real ChurchCRM-<version>.zip on disk (no double-unzip).
           gh run download "$RUN_ID" \
-            --pattern 'ChurchCRM-*' \
+            --name "$ARTIFACT" \
             --dir release-download
 
-          zip_path=$(find release-download -type f -name 'ChurchCRM-*.zip' | head -n 1)
+          zip_path=$(find release-download -type f -name "ChurchCRM-$TAG.zip" | head -n 1)
           if [ -z "$zip_path" ]; then
             echo "::error::No ChurchCRM-*.zip found in artifacts for run $RUN_ID"
             find release-download -maxdepth 3 -print
@@ -268,7 +229,7 @@ jobs:
             echo ""
             echo "- **Tag:** \`$TAG\`"
             echo "- **Draft:** true"
-            echo "- **Source build:** [run #$RUN_ID]($RUN_URL)"
+            echo "- **Full CI and source build:** [run #$RUN_ID]($RUN_URL)"
             echo "- **Commit:** \`$COMMIT\`"
             if [ -n "${ZIP_NAME:-}" ]; then
               echo "- **Asset:** \`$ZIP_NAME\`"
@@ -342,6 +303,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/release
+          filter: blob:none
 
       - name: Stage or publish the docs for this release
         env:

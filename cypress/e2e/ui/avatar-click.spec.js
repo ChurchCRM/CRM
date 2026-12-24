@@ -169,7 +169,7 @@ describe("Avatar Click Behavior", () => {
 
       cy.get("#uploadImageButton").click();
 
-      cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
+      cy.get(".uppy-Dashboard--modal .uppy-Dashboard-inner", { timeout: 10000 }).should("be.visible");
 
       cy.get(".uppy-Dashboard-close").click();
       cy.get(".uppy-Dashboard--modal").should("not.be.visible");
@@ -217,7 +217,7 @@ describe("Avatar Click Behavior", () => {
 
       cy.get("#uploadImageTrigger").click();
 
-      cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
+      cy.get(".uppy-Dashboard--modal .uppy-Dashboard-inner", { timeout: 10000 }).should("be.visible");
 
       cy.get(".uppy-Dashboard-close").click();
       cy.get(".uppy-Dashboard--modal").should("not.be.visible");
