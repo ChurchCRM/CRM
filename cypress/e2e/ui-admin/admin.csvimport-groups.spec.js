@@ -169,3 +169,94 @@ describe("Import people and their groups", () => {
         });
     });
 });
+
+describe("Translated CSV import group types", () => {
+    const customName = `CustomImportType${Date.now()}`;
+    let customOptionId;
+    let originalLocale;
+
+    const setAdminLanguage = (value) =>
+        cy.makePrivateAdminAPICall(
+            "POST", "/api/user/1/setting/ui.locale", { value }, 200
+        );
+
+    after(() => {
+        if (originalLocale !== undefined) {
+            setAdminLanguage(originalLocale);
+        }
+
+        if (customOptionId !== undefined) {
+            cy.freshAdminFormLogin({ timeout: 10000 });
+            cy.sessionCsrfToken().then((csrf) => {
+                cy.request({
+                    method: "DELETE",
+                    url: `/admin/api/options/3/${customOptionId}`,
+                    headers: { "X-CSRF-Token": csrf },
+                });
+            });
+        }
+    });
+
+    it("translates seeded group types and preserves custom labels and option IDs", () => {
+        cy.makePrivateAdminAPICall("GET", "/api/user/1/setting/ui.locale", null, 200)
+            .then(({ body }) => {
+                originalLocale = body.value;
+            });
+
+        setAdminLanguage("fr_FR");
+        cy.freshAdminFormLogin({ timeout: 10000 });
+
+        cy.sessionCsrfToken().then((csrf) => {
+            cy.request({
+                method: "POST",
+                url: "/admin/api/options/3",
+                headers: { "X-CSRF-Token": csrf },
+                body: { name: customName },
+            }).then(({ body }) => {
+                customOptionId = body.optionId;
+                expect(body.optionName).to.eq(customName);
+            });
+        });
+
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+        cy.visit("/admin/import/people");
+
+        cy.window().should((win) => {
+            expect(
+                win.jQuery._data(
+                    win.document.querySelector("#csv-import-form"), "events"
+                )
+            ).to.have.property("submit");
+        });
+
+        cy.get('#csv-import-form input[type="file"]').selectFile({
+            contents: Cypress.Buffer.from(
+                "FirstName,LastName,Group\nCamille,TranslationTest,NewStudyGroup"
+            ),
+            fileName: "translated-groups.csv",
+            mimeType: "text/csv",
+        }, { force: true });
+
+        cy.get('#csv-import-form button[type="submit"]').click();
+        cy.wait("@upload").its("response.statusCode").should("eq", 200);
+
+        cy.get('.mapping-select[data-header="Group"]')
+            .should("have.value", "Group");
+
+        cy.get("#import-group-type")
+            .select("Étude biblique")
+            .should("have.value", "3");
+
+        cy.get("#import-group-type option:selected")
+            .should("have.text", "Étude biblique");
+
+        cy.get("#import-group-type")
+            .select(customName)
+            .then(($select) => {
+                expect($select.val()).to.eq(String(customOptionId));
+            });
+
+        cy.get("#import-group-type option:selected")
+            .should("have.text", customName);
+    });
+});
