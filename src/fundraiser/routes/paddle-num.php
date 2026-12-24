@@ -13,6 +13,7 @@ use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\PageHeader;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -133,12 +134,11 @@ $app->get('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reques
         ];
     }
 
-    // Get people for drop-down. Inner join (mirrors legacy JOIN family_fam):
-    // people without a family record are excluded.
+    // People without a family are left out of the drop-down.
     $people = [];
     foreach (
         PersonQuery::create()
-            ->joinFamily()
+            ->joinFamily(null, Criteria::INNER_JOIN)
             ->orderByLastName()
             ->orderByFirstName()
             ->find() as $person

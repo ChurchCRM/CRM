@@ -6,7 +6,11 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\Utils\VersionUtils;
+use Propel\Runtime\Adapter\Pdo\SqliteAdapter;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Connection\PdoConnection;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -20,7 +24,7 @@ SystemURLs::init('', [], APP_ROOT);
 
 foreach ([
     -1 => null,
-    0 => null,
+    0 => '0',
     1 => '1',
     2 => '2-5',
     3 => '2-5',
@@ -32,7 +36,26 @@ foreach ([
     Assert::same($expectedBucket, TelemetryService::activeUsersBucketFromCount($count));
 }
 
-$sqlite = new PdoConnection('sqlite::memory:');
+$container = Propel::getServiceContainer();
+// SQLite compares TEXT timestamps lexicographically; match MySQL's Y-m-d H:i:s
+// precision instead of PdoAdapter's default Y-m-d H:i:s.u so exact cutoffs match.
+$container->setAdapter('default', new class extends SqliteAdapter {
+    public function getTimestampFormatter(): string
+    {
+        return 'Y-m-d H:i:s';
+    }
+});
+$manager = new ConnectionManagerSingle('default');
+$manager->setConfiguration([
+    'dsn' => 'sqlite::memory:',
+    'user' => '',
+    'password' => '',
+]);
+$container->setConnectionManager($manager);
+$container->setDefaultDatasource('default');
+$container->initDatabaseMaps(['default' => [UserTableMap::class]]);
+
+$sqlite = Propel::getConnection('default');
 $sqlite->exec(
     'CREATE TABLE user_usr (
         usr_per_ID INTEGER PRIMARY KEY,
@@ -41,11 +64,6 @@ $sqlite->exec(
         usr_LastLogin TEXT NOT NULL DEFAULT "2000-01-01 00:00:00"
     )'
 );
-
-$container = Propel::getServiceContainer();
-$container->setDefaultDatasource('telemetry_bucket');
-$container->setAdapterClass('telemetry_bucket', 'sqlite');
-$container->setConnection('telemetry_bucket', $sqlite);
 
 $configItem = static fn (string $value) => new class($value) {
     public function __construct(private string $value) {}
@@ -75,8 +93,7 @@ $insertUser = $sqlite->prepare(
 // Created but never signed in (usr_LoginCount = 0) and signed in >30 days ago: neither counts.
 $insertUser->execute([101, 'never-signed-in-staff', 0, '2026-11-30 11:00:00']);
 $insertUser->execute([102, 'stale-staff', 8, '2026-10-31 11:59:59']);
-Assert::null(TelemetryService::activeUsersBucket($now));
-Assert::false(array_key_exists('active_users_bucket', TelemetryService::heartbeatProperties($currentVersion)));
+Assert::same('0', TelemetryService::activeUsersBucket($now));
 
 // Exact 30-day cutoff in church wall-clock time counts as 1 active user.
 $insertUser->execute([1, 'pastor-alice', 3, '2026-10-31 12:00:00']);
@@ -96,9 +113,20 @@ Assert::same('6+', TelemetryService::activeUsersBucket($now));
 $insertUser->execute([7, 'youth-grace', 4, '2026-11-30 07:15:00']);
 Assert::same('6+', TelemetryService::activeUsersBucket($now));
 
+// A heartbeat from an empty user table explicitly reports zero signed-in users.
+$sqlite->exec('DELETE FROM user_usr');
+SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
+$idleBeats = [];
+TelemetryService::syncLifecycle(static function (string $event, array $properties) use (&$idleBeats): bool {
+    $idleBeats[] = ['event' => $event, 'properties' => $properties];
+
+    return true;
+});
+Assert::same(['heartbeat'], array_column($idleBeats, 'event'));
+Assert::same('0', $idleBeats[0]['properties']['active_users_bucket']);
+
 // End-to-end syncLifecycle at Default tier: heartbeat carries the bucket and leaks no identities or exact count;
 // lifecycle events (install_observed / upgrade_completed) do not carry active_users_bucket.
-$sqlite->exec('DELETE FROM user_usr');
 $recentLogin = (new \DateTimeImmutable('-5 days', new \DateTimeZone('America/Chicago')))->format('Y-m-d H:i:s');
 foreach ([11 => 'pastor-jane', 12 => 'deacon-mark', 13 => 'clerk-ruth'] as $personId => $username) {
     $insertUser->execute([$personId, $username, 5, $recentLogin]);
@@ -133,7 +161,7 @@ $unavailable = new class extends PdoConnection {
         throw new \RuntimeException('Database unavailable');
     }
 };
-$container->setConnection('telemetry_bucket', $unavailable);
+$container->setConnection('default', new ConnectionWrapper($unavailable));
 Assert::null(TelemetryService::activeUsersBucket($now));
 SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
 $fallbackBeats = [];

@@ -48,9 +48,9 @@ const RUNNER_CONFIGS = [
     'docker-ui.config.ts',
     'docker-admin.config.ts',
     'docker-api.config.ts',
+    'docker-smoke.config.ts',
     'locale.config.ts',
     'new-system.config.ts',
-    'new-system-portuguese.config.ts',
     'upgrade.config.ts',
 ];
 

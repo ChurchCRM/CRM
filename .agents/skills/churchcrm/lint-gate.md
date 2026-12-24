@@ -42,7 +42,7 @@ Only when Docker itself is unavailable on the host is a wrong host PHP a block: 
 
 Most lint failures are couplings: an edit in one place is only half a change. The other half:
 
-- **Edit a workflow under `.github/workflows/`** → the tooling tests read the workflows as fixtures (test summary, supported databases, full-suite-needed, shard specs). The supported-databases sync derives `supported-databases.json` from the version strings in `build-test-full.yml`; change a version there and the sync script's expectations move in the same PR.
+- **Edit a workflow under `.github/workflows/`** → the tooling tests read the workflows as fixtures (test summary, supported databases, full-suite-needed, shard specs). The supported-databases sync rewrites the `# supported floor` database images in `build-test-package.yml` from `supported-databases.json`; change a version there and the sync script's expectations move in the same PR.
 - **Edit a script under `scripts/ci/` or `scripts/lint/`** → its unit tests in `tests/tooling/` move with it, in the same PR. Example: `scripts/ci/test-run-summary.js` ↔ `tests/tooling/test-run-summary.test.js`.
 - **Edit `composer.json` (`src/` or `tests/php`)** → regenerate the matching `composer.lock` (`composer update --lock --no-install --working-dir=<dir>`) and stage both files together; the lock-pair check compares them.
 - **Change a route, a page, or any behavior** → the spec-coverage check wants a Cypress spec that exercises it (see `cypress-testing.md`). Remove or rename an element id and the PR gates check fails while a `playwright/` capture still selects it; update the capture in the same PR.
