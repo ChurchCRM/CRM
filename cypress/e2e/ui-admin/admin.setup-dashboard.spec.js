@@ -199,5 +199,6 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get("#setupSteps .list-group-item a.disabled").should("not.exist");
         cy.get("#stepImportFields a").first().should("have.attr", "href").and("include", "/admin/people/custom-fields");
         cy.get("#guideGroupTypes a").should("be.visible");
+        cy.get("#guidePlugins a").should("have.attr", "href").and("include", "/plugins/management");
     });
 });
