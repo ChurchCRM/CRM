@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 20:58+0000\n"
+"POT-Creation-Date: 2026-12-24 22:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1568,6 +1568,9 @@ msgstr ""
 msgid "Add new roles, but not modify or rename the Student and the Teacher roles."
 msgstr ""
 
+msgid "Add optional features, like email or payment tools, by turning plugins on or off."
+msgstr ""
+
 msgid "Add or edit individual person records"
 msgstr ""
 
@@ -2827,6 +2830,9 @@ msgid "Back to Places"
 msgstr ""
 
 msgid "Back to Pledge Dashboard"
+msgstr ""
+
+msgid "Back to Setup"
 msgstr ""
 
 msgid "Back to Users"
@@ -4449,6 +4455,9 @@ msgstr ""
 msgid "ChurchCRM cannot read its release check. Ask your web host to make the ChurchCRM folder readable, or continue."
 msgstr ""
 
+msgid "ChurchCRM cannot start because its required program files (the vendor folder) are missing."
+msgstr ""
+
 msgid "ChurchCRM could not check folder permissions"
 msgstr ""
 
@@ -4507,6 +4516,12 @@ msgid "ChurchCRM matches each column by name automatically. Anything it cannot m
 msgstr ""
 
 msgid "ChurchCRM releases carry security and bug fixes."
+msgstr ""
+
+msgid "ChurchCRM setup could not finish this request."
+msgstr ""
+
+msgid "ChurchCRM setup ran into an unexpected error. Return to the setup wizard and try again."
 msgstr ""
 
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
@@ -9568,6 +9583,9 @@ msgstr ""
 msgid "Go"
 msgstr ""
 
+msgid "Go back to the setup wizard to continue installing ChurchCRM."
+msgstr ""
+
 msgid "Go to Dashboard"
 msgstr ""
 
@@ -10147,6 +10165,9 @@ msgstr ""
 msgid "Household: one statement per family. Individual: one per person. Both: members who are not a head of household get their own."
 msgstr ""
 
+msgid "Households that already existed were left unchanged. Address, home phone, envelope, wedding date, custom fields and properties apply only to new households. Edit an existing household on its own page."
+msgstr ""
+
 msgid "How"
 msgstr ""
 
@@ -10652,6 +10673,9 @@ msgid "Includes time component. Default: m/d/Y g:i a"
 msgstr ""
 
 msgid "Incomplete"
+msgstr ""
+
+msgid "Incomplete Upload"
 msgstr ""
 
 msgid "Incorrect password supplied for current user"
@@ -18992,6 +19016,9 @@ msgstr ""
 msgid "Sign in with a user name and password from the old system."
 msgstr ""
 
+msgid "Sign in with the password already stored in that database."
+msgstr ""
+
 msgid "Sign in with your admin account"
 msgstr ""
 
@@ -20116,6 +20143,9 @@ msgstr ""
 msgid "That Member Portal theme folder does not exist."
 msgstr ""
 
+msgid "That action is not supported at this setup address. Return to the setup wizard and try again."
+msgstr ""
+
 msgid "That assignment belongs to someone else"
 msgstr ""
 
@@ -20213,6 +20243,9 @@ msgid "That response could not be recorded"
 msgstr ""
 
 msgid "That role is not one of this group's roles."
+msgstr ""
+
+msgid "That setup address does not exist. Check the address or return to the setup wizard."
 msgstr ""
 
 msgid "That status cannot be set directly"
@@ -23115,6 +23148,9 @@ msgid "Upload session expired. Please upload the file again."
 msgstr ""
 
 msgid "Upload the authorized tax signature in Report Settings."
+msgstr ""
+
+msgid "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page."
 msgstr ""
 
 msgid "Upload the file here. Supported formats"
