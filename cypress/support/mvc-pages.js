@@ -21,6 +21,7 @@ export const MVC_PAGES = {
         "/people/reports/directory",
         "/people/map",
         "/people/photos",
+        "/people/important-dates",
         "/people/self-register",
         "/people/email/duplicate",
         "/people/email/missing",

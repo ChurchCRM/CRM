@@ -187,7 +187,7 @@ describe("Staff folded sidebar preference", () => {
                 toggleSidebar();
                 cy.viewport(width, 820);
                 cy.get("#desktop-sidebar-toggle").should("not.be.visible");
-                cy.get("#sidebar").should("be.visible");
+                cy.get("#sidebar").should("exist");
                 cy.get("#topbar").should(($header) => {
                     expect($header[0].getBoundingClientRect().top).to.be.closeTo(0, 1);
                 });

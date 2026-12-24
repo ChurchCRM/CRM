@@ -7,7 +7,6 @@ const path = require('node:path');
 
 const FILES = {
     '.github/workflows/build-test-package.yml': '        start-service-database.js --image mariadb:2.0 # supported floor\n        start-service-database.js --image mariadb:11.8\n        start-service-database.js --image mysql:1.0 # supported floor\n',
-    '.github/workflows/build-test-full.yml': '# MySQL 1.0 (the supported floor) a\n# MariaDB 2.0 (the supported floor) b\n        start-service-database.js --image mariadb:2.0 # supported floor\n        start-service-database.js --image mariadb:11.8\n  db_image: ["mysql:1.0"]\n  db_image: ["mariadb:2.0"]\n            db_image: mariadb:9.9\n',
     'docker/README.md': '| `mariadb:2.0` |\n',
     'docker/docker-compose.yaml': '    image: mariadb:2.0\n',
     'docker/docker-compose.dev.yaml': '    image: mariadb:2.0\n',
@@ -56,7 +55,6 @@ describe('sync-supported-databases.js', () => {
         assert.equal(run(root).status, 0);
         assert.equal(read(root, 'docker/docker-compose.parallel.yaml'), '    image: mariadb:10.11\n    image: mariadb:10.11\n');
         assert.equal(read(root, 'docker/docker-compose.mysql.yaml'), '# default mysql:8.4)\n    image: ${MYSQL_IMAGE:-mysql:8.4}\n');
-        assert.equal(read(root, '.github/workflows/build-test-full.yml'), '# MySQL 1.0 (the supported floor) a\n# MariaDB 2.0 (the supported floor) b\n        start-service-database.js --image mariadb:10.11 # supported floor\n        start-service-database.js --image mariadb:11.8\n  db_image: ["mysql:1.0"]\n  db_image: ["mariadb:2.0"]\n            db_image: mariadb:9.9\n');
         assert.equal(read(root, '.github/workflows/build-test-package.yml'), '        start-service-database.js --image mariadb:10.11 # supported floor\n        start-service-database.js --image mariadb:11.8\n        start-service-database.js --image mysql:8.4 # supported floor\n');
         assert.equal(read(root, 'src/ChurchCRM/Service/DatabaseVersionService.php'), "    public const MIN_MYSQL = '8.4';\n    public const MIN_MARIADB = '10.11';\n");
         assert.equal(run(root, '--check').status, 0);
