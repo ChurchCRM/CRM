@@ -8016,7 +8016,6 @@
   "Skip Unreadable Records": "Okunamayan Kayıtları Atla",
   "These records cannot be read:": "Bu kayıtlar okunamıyor:",
   "This can take up to a minute.": "Bu işlem bir dakika kadar sürebilir.",
-  "Finish setup creates the database tables. It may take a moment.": "Kurulumu bitirmek veritabanı tablolarını oluşturur. Bu biraz zaman alabilir.",
   "ChurchCRM releases carry security and bug fixes.": "ChurchCRM sürümleri güvenlik ve hata düzeltmeleri içerir.",
   "Email Admins About Updates": "Yöneticilere Güncellemeler Hakkında E-posta Gönder",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "ChurchCRM'iniz %1$s sürümünü çalıştırıyor. Geçerli sürüm %2$s.",

@@ -8016,7 +8016,6 @@
   "Skip Unreadable Records": "Olvashatatlan rekordok kihagyása",
   "These records cannot be read:": "Ezek a rekordok nem olvashatók:",
   "This can take up to a minute.": "Ez akár egy percig is eltarthat.",
-  "Finish setup creates the database tables. It may take a moment.": "A telepítés befejezése létrehozza az adatbázis tábláit. Ez eltarthat egy pillanatig.",
   "ChurchCRM releases carry security and bug fixes.": "A ChurchCRM kiadásai biztonsági és hibajavításokat tartalmaznak.",
   "Email Admins About Updates": "E-mail küldése a rendszergazdáknak a frissítésekről",
   "Your ChurchCRM is running version %1$s. The current release is %2$s.": "Az Ön ChurchCRM rendszere a(z) %1$s verziót futtatja. A jelenlegi kiadás a(z) %2$s.",
