@@ -149,3 +149,18 @@ test('the PR Semgrep job and the security scan run the same Semgrep command', ()
     const scan = (file) => fs.readFileSync(path.join(__dirname, '../../.github/workflows', file), 'utf8').match(/semgrep scan \\\n[\s\S]*?--error/)[0];
     assert.equal(scan('build-test-package.yml'), scan('security-analysis.yml'));
 });
+
+test('the tier workflows request no permission a fork or bot pull request token cannot grant', () => {
+    const writes = [];
+    for (const file of ['build-test-package.yml', 'test-cypress.yml', 'test-full-only.yml']) {
+        const wf = parse(file);
+        const blocks = [['workflow', wf.permissions], ...Object.entries(wf.jobs).map(([id, job]) => [id, job.permissions])];
+        for (const [where, perms] of blocks) {
+            for (const [scope, level] of Object.entries(perms ?? {})) {
+                if (level === 'write') writes.push(`${file} ${where}: ${scope}`);
+            }
+        }
+    }
+    const allowed = ['build-test-package.yml semgrep: security-events'];
+    assert.deepEqual(writes.filter((w) => !allowed.includes(w)), []);
+});
