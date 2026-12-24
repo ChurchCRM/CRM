@@ -217,6 +217,13 @@ final class LiveSchemaSetAside
             return;
         }
         $objects = array_values(array_filter($rows, static fn (array $row): bool => in_array($row['kind'], ['table', 'view'], true)));
+        $putDefaultsBack = function () use ($rows): void {
+            foreach ($rows as $row) {
+                if ($row['kind'] === self::DEFAULTS) {
+                    $this->setDefaults($row['name'], $row['definition']);
+                }
+            }
+        };
 
         $this->connection->exec('SET FOREIGN_KEY_CHECKS = 0');
         try {
@@ -229,17 +236,18 @@ final class LiveSchemaSetAside
                     $this->connection->exec('DROP TABLE ' . self::quote($table));
                 }
                 $this->stripCopies();
-                $this->rebuildCopies($rows);
+                try {
+                    $this->rebuildCopies($rows);
+                } finally {
+                    // A trigger replay changes the defaults; a failed one must not leave them changed.
+                    $putDefaultsBack();
+                }
                 $this->connection->exec('RENAME TABLE ' . implode(', ', array_map(
                     static fn (array $row): string => self::quote(self::PREFIX . $row['name']) . ' TO ' . self::quote($row['name']),
                     $objects,
                 )));
             }
-            foreach ($rows as $row) {
-                if ($row['kind'] === self::DEFAULTS) {
-                    $this->setDefaults($row['name'], $row['definition']);
-                }
-            }
+            $putDefaultsBack();
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
         } finally {
             $this->connection->exec('SET FOREIGN_KEY_CHECKS = 1');

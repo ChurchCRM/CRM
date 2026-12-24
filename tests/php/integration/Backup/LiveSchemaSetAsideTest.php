@@ -33,6 +33,7 @@ $isMariaDb = str_contains((string) $admin->query('SELECT VERSION()')->fetchColum
 $schema = 'restore_setaside_' . bin2hex(random_bytes(6));
 $scratch = $schema . '_names';
 $exports = $schema . '_exports';
+$accented = $schema . '_église';
 $restricted = 'crmrb_test_' . bin2hex(random_bytes(4));
 $restrictedPassword = bin2hex(random_bytes(12));
 $dir = sys_get_temp_dir() . '/crm-setaside-' . bin2hex(random_bytes(6));
@@ -162,6 +163,9 @@ try {
     Assert::true($removedSettings > 0);
     Assert::true($removedVersions > 0);
     Assert::same(1, $removedPeople);
+    $person = (int) $db->query('SELECT MIN(`per_ID`) FROM `person_per`')->fetchColumn();
+    $db->exec("UPDATE `person_per` SET `per_LastName` = 'Müller', `per_Suffix` = NULL WHERE `per_ID` = $person");
+    Assert::same('Sr.', $db->query("SELECT `per_Suffix` FROM `person_per` WHERE `per_ID` = $person")->fetchColumn());
     $newer = Assert::exception(fn () => $restoreSqlBackup($withCut('newer', str_replace("\n-- Dump completed", "\nINSERT INTO `version_ver` (`ver_version`) VALUES ('99.0.0');\n-- Dump completed", $dump))), RestoreRolledBackException::class);
     Assert::type(RestoreNewerBackupException::class, $newer->getPrevious());
     Assert::same($live, $snapshot($db));
@@ -390,6 +394,37 @@ sleep(300);
         $imported[] = basename($path, '.sql');
     }
     Assert::true(count($imported) >= 9, implode(', ', $imported));
+
+    // A record an earlier version wrote, with tables moved and no context column, puts its triggers back.
+    $beforeLegacy = $snapshot($db, false);
+    Assert::true(count(preg_grep('/^trigger /', array_keys($beforeLegacy))) > 0);
+    $setAside = LiveSchemaSetAside::begin($db);
+    $db->exec("DELETE FROM `crmrb__state` WHERE `kind` = 'database'");
+    $db->exec('ALTER TABLE `crmrb__state` DROP COLUMN `context`');
+    $setAside->putBack();
+    Assert::same($beforeLegacy, $snapshot($db, false));
+
+    // A database whose name is not ASCII gets its defaults and a latin1 trigger's context back.
+    $admin->exec("CREATE DATABASE `$accented` CHARACTER SET utf8mb4 COLLATE utf8mb4_bin");
+    $other = new PDO($dsn . ";dbname=$accented;charset=utf8mb4", $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $other->exec('CREATE TABLE `t` (`v` VARCHAR(8)) ENGINE=InnoDB');
+    $other->exec("ALTER DATABASE `$accented` COLLATE utf8mb4_unicode_ci");
+    $other->exec('SET NAMES latin1');
+    $other->exec("CREATE TRIGGER `t_v` BEFORE INSERT ON `t` FOR EACH ROW SET NEW.`v` = UPPER(NEW.`v`)");
+    $other->exec('SET NAMES utf8mb4');
+    $other->exec("ALTER DATABASE `$accented` COLLATE utf8mb4_bin");
+    $beforeAccented = $snapshot($other);
+    $setAside = LiveSchemaSetAside::begin($other);
+    $other->exec("ALTER DATABASE `$accented` CHARACTER SET latin1 COLLATE latin1_swedish_ci");
+    // A trigger that will not come back leaves the record for the next page load, with the defaults put back.
+    $replay = $other->query("SELECT `definition` FROM `crmrb__state` WHERE `kind` = 'trigger'")->fetchColumn();
+    $other->exec("UPDATE `crmrb__state` SET `definition` = 'CREATE TRIGGER' WHERE `kind` = 'trigger'");
+    Assert::exception(fn () => $setAside->putBack(), PDOException::class);
+    Assert::same($beforeAccented['database defaults'], $snapshot($other)['database defaults']);
+    $other->prepare("UPDATE `crmrb__state` SET `definition` = ? WHERE `kind` = 'trigger'")->execute([$replay]);
+    $setAside->putBack();
+    Assert::same($beforeAccented, $snapshot($other));
+    $other = null;
 } finally {
     if (is_resource($child)) {
         proc_terminate($child, 9);
@@ -398,6 +433,7 @@ sleep(300);
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP USER IF EXISTS '$restricted'@'%'");
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
+    $admin->exec("DROP DATABASE IF EXISTS `$accented`");
     $admin->exec("DROP DATABASE IF EXISTS `$scratch`");
     $admin->exec("DROP DATABASE IF EXISTS `$exports`");
     foreach (glob("$dir/*") as $file) {
