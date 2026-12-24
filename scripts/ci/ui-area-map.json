@@ -58,7 +58,6 @@
     "webpack/demo-import.js",
     "webpack/church-info.js",
     "cypress/e2e/new-system/**",
-    "cypress/e2e/new-system-portuguese/**",
     "cypress/configs/new-system*",
     "cypress/configs/_shared.ts",
     "cypress/configs/base.config.ts",

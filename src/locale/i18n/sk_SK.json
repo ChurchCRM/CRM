@@ -8303,5 +8303,13 @@
   "You have no contact details or dates to show or hide.": "Nemáte žiadne kontaktné údaje ani dátumy na zobrazenie alebo skrytie.",
   "Your directory choice has been saved.": "Vaša voľba pre adresár bola uložená.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Vaša rodina sa od otvorenia tejto stránky zmenila. Načítajte stránku znova a vyberte znova.",
-  "Your listing": "Váš záznam"
+  "Your listing": "Váš záznam",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Obnovenie databázy práve prebieha alebo sa zatiaľ nepodarilo dokončiť. Táto stránka to o niekoľko sekúnd skúsi znova.",
+  "Database restore in progress": "Prebieha obnovenie databázy",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Ak máte akékoľvek otázky, obráťte sa na farský úrad.\n\nĎakujeme za vašu štedrosť.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "V prílohe tohto e-mailu nájdete svoj výpis darov %s od začiatku roka, k dátumu %s, od %s. Rok sa ešte neskončil, takže toto nie je váš konečný výpis.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Obnovenie zlyhalo: zálohu sa nepodarilo načítať. Vaše predchádzajúce údaje boli vrátené späť, takže ChurchCRM funguje ako predtým. Skontrolujte, či je súbor úplnou zálohou ChurchCRM, a skúste to znova.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Obnovenie zlyhalo: súbor zálohy je neúplný. Databáza nebola zmenená. Použite úplnú kópiu zálohy alebo vytvorte novú.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Obnovenie zlyhalo: záloha pochádza z ChurchCRM %s a tento server prevádzkuje ChurchCRM %s. Vaše predchádzajúce údaje boli vrátené späť, takže ChurchCRM funguje ako predtým. Aktualizujte ChurchCRM na %s alebo novšiu verziu a skúste to znova.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Každý dar uvedený pre zahrnuté rodiny je peňažný dar bez protihodnoty."
 }

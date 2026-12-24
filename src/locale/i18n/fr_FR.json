@@ -8209,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Vous n'avez aucune coordonnée ni date à afficher ou à masquer.",
   "Your directory choice has been saved.": "Votre choix pour le répertoire a été enregistré.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Votre famille a changé depuis l'ouverture de cette page. Rechargez la page et choisissez à nouveau.",
-  "Your listing": "Votre inscription"
+  "Your listing": "Votre inscription",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Une restauration de la base de données est en cours ou n'a pas encore pu se terminer. Cette page réessaiera dans quelques secondes.",
+  "Database restore in progress": "Restauration de la base de données en cours",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Si vous avez des questions, veuillez contacter le bureau de l'église.\n\nMerci de votre générosité.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Veuillez trouver ci-joint votre relevé de dons %s depuis le début de l'année, au %s, de %s joint à cet e-mail. L'année n'est pas encore terminée, ce n'est donc pas votre relevé final.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Échec de la restauration : la sauvegarde n'a pas pu être chargée. Vos données précédentes ont été remises en place, donc ChurchCRM fonctionne comme avant. Vérifiez que le fichier est une sauvegarde ChurchCRM complète, puis réessayez.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Échec de la restauration : le fichier de sauvegarde est incomplet. La base de données n'a pas été modifiée. Utilisez une copie complète de la sauvegarde, ou créez-en une nouvelle.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Échec de la restauration : la sauvegarde provient de ChurchCRM %s, et ce serveur exécute ChurchCRM %s. Vos données précédentes ont été remises en place, donc ChurchCRM fonctionne comme avant. Mettez ChurchCRM à niveau vers %s ou une version ultérieure, puis réessayez.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Chaque don énuméré pour les familles incluses est un don en argent sans avantage."
 }

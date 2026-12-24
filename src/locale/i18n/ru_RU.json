@@ -8303,5 +8303,13 @@
   "You have no contact details or dates to show or hide.": "У вас нет контактных данных или дат, которые можно показать или скрыть.",
   "Your directory choice has been saved.": "Ваш выбор для каталога сохранён.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Ваша семья изменилась с тех пор, как эта страница была открыта. Перезагрузите страницу и выберите снова.",
-  "Your listing": "Ваша запись"
+  "Your listing": "Ваша запись",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Восстановление базы данных выполняется или пока не может быть завершено. Эта страница повторит попытку через несколько секунд.",
+  "Database restore in progress": "Выполняется восстановление базы данных",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Если у вас есть вопросы, обратитесь в офис церкви.\n\nСпасибо за вашу щедрость.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "К этому письму приложена ваша выписка о пожертвованиях %s с начала года по состоянию на %s от %s. Год ещё не закончился, поэтому это не окончательная выписка.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Восстановление не удалось: не удалось загрузить резервную копию. Ваши прежние данные были возвращены, поэтому ChurchCRM работает как прежде. Проверьте, что файл является полной резервной копией ChurchCRM, и повторите попытку.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Восстановление не удалось: файл резервной копии неполный. База данных не была изменена. Используйте полную копию резервной копии или создайте новую.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Восстановление не удалось: резервная копия создана в ChurchCRM %s, а на этом сервере работает ChurchCRM %s. Ваши прежние данные были возвращены, поэтому ChurchCRM работает как прежде. Обновите ChurchCRM до %s или новее и повторите попытку.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Каждый подарок, указанный для включённых семей, — это денежный подарок без выгоды."
 }

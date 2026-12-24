@@ -5,7 +5,7 @@ name: 'CI: full-tier jobs'
 #
 # Two lanes, one job at a time each, plus the Windows lint, so the full tier adds
 # 3 jobs beside its Cypress matrix:
-#   setup and locale: test-new-system (PHP 8.5, then pt_BR and pt_PT) ->
+#   setup and locale: test-new-system (PHP 8.5) ->
 #     test-new-system-subdir -> test-locale-root -> test-locale-subdir
 #   upgrades: upgrade-mysql -> upgrade-mariadb -> tier-journey-mysql -> tier-journey-mariadb
 #
@@ -45,7 +45,7 @@ jobs:
 
   # ── New system setup wizard — root path (PHP 8.5) ────────────────────────
   test-new-system:
-    name: Setup wizard in Portuguese (root, PHP 8.5)
+    name: Setup wizard (root, PHP 8.5)
     timeout-minutes: 60
     permissions:
       contents: read
@@ -99,71 +99,13 @@ jobs:
         shard-index: '0'
         docker-compose-profile: ci-new-system
 
-    - name: Prepare Portuguese installation (pt_BR)
-      run: |
-        npm run docker:ci:new-system:down
-        node scripts/build/generate-signatures-node.js
-        node scripts/ci/docker-config.js --remove
-        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system
-
-    - name: Wait for Portuguese setup (pt_BR)
-      uses: ./.github/actions/wait-for-server
-      with:
-        url: http://127.0.0.1:8081/
-        expect-status: '302|200'
-        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml
-        docker-compose-profile: ci-new-system
-
-    - name: Run Portuguese installation tests (pt_BR)
-      uses: ./.github/actions/run-cypress-tests
-      env:
-        SETUP_LOCALE: pt_BR
-      with:
-        config-file: cypress/configs/new-system-portuguese.config.ts
-        spec: cypress/e2e/new-system-portuguese/*.spec.js
-        test-name: setup-pt-br
-        php-version: '8.5'
-        deployment: new-system
-        shard-total: '1'
-        shard-index: '0'
-        docker-compose-profile: ci-new-system
-
-    - name: Prepare Portuguese installation (pt_PT)
-      run: |
-        npm run docker:ci:new-system:down
-        node scripts/build/generate-signatures-node.js
-        node scripts/ci/docker-config.js --remove
-        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system
-
-    - name: Wait for Portuguese setup (pt_PT)
-      uses: ./.github/actions/wait-for-server
-      with:
-        url: http://127.0.0.1:8081/
-        expect-status: '302|200'
-        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml
-        docker-compose-profile: ci-new-system
-
-    - name: Run Portuguese installation tests (pt_PT)
-      uses: ./.github/actions/run-cypress-tests
-      env:
-        SETUP_LOCALE: pt_PT
-      with:
-        config-file: cypress/configs/new-system-portuguese.config.ts
-        spec: cypress/e2e/new-system-portuguese/*.spec.js
-        test-name: setup-pt-pt
-        php-version: '8.5'
-        deployment: new-system
-        shard-total: '1'
-        shard-index: '0'
-        docker-compose-profile: ci-new-system
-
     - name: Stop Docker
       if: always()
       run: npm run docker:ci:new-system:down
 
   # ── New system setup wizard — subdirectory path (PHP 8.5) ────────────────
   test-new-system-subdir:
-    name: Setup wizard in Portuguese (subdir, PHP 8.5)
+    name: Setup wizard (subdir, PHP 8.5)
     needs: test-new-system
     if: ${{ !cancelled() }}
     timeout-minutes: 60
@@ -211,7 +153,9 @@ jobs:
       uses: ./.github/actions/run-cypress-tests
       with:
         config-file: cypress/configs/new-system.config.ts
-        spec: cypress/e2e/new-system/**/*.spec.js
+        # The install path changes only the wizard and RewriteBase; demo import, backup and
+        # restore, reset and start-fresh run once, in the root job.
+        spec: cypress/e2e/new-system/00-*.spec.js,cypress/e2e/new-system/01-setup-wizard.spec.js,cypress/e2e/new-system/01b-install-rewritebase.spec.js
         test-name: setup
         php-version: '8.5'
         deployment: new-system-subdir

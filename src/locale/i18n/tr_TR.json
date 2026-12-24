@@ -8209,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Gösterilecek veya gizlenecek iletişim bilginiz ya da tarihiniz yok.",
   "Your directory choice has been saved.": "Dizin seçiminiz kaydedildi.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Bu sayfa açıldığından beri aileniz değişti. Sayfayı yeniden yükleyin ve tekrar seçin.",
-  "Your listing": "Kaydınız"
+  "Your listing": "Kaydınız",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Bir veritabanı geri yüklemesi çalışıyor veya henüz tamamlanamadı. Bu sayfa birkaç saniye içinde tekrar deneyecek.",
+  "Database restore in progress": "Veritabanı geri yükleme sürüyor",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Herhangi bir sorunuz olursa, lütfen kilise ofisi ile iletişime geçin.\n\nCömertliğiniz için teşekkür ederiz.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Bu e-postaya, %s tarafından, %s tarihi itibarıyla %s yılbaşından bugüne bağış özetiniz eklenmiştir. Yıl henüz bitmedi, bu nedenle bu nihai özetiniz değildir.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Geri yükleme başarısız oldu: yedek yüklenemedi. Önceki verileriniz geri konuldu, bu nedenle ChurchCRM eskisi gibi çalışıyor. Dosyanın eksiksiz bir ChurchCRM yedeği olduğunu kontrol edin ve tekrar deneyin.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Geri yükleme başarısız oldu: yedek dosyası eksik. Veritabanı değiştirilmedi. Yedeğin eksiksiz bir kopyasını kullanın veya yeni bir tane oluşturun.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Geri yükleme başarısız oldu: yedek ChurchCRM %s sürümünden ve bu sunucu ChurchCRM %s çalıştırıyor. Önceki verileriniz geri konuldu, bu nedenle ChurchCRM eskisi gibi çalışıyor. ChurchCRM'i %s veya daha yenisine yükseltin ve tekrar deneyin.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Dahil edilen aileler için listelenen her bağış, avantajsız bir parasal bağıştır."
 }

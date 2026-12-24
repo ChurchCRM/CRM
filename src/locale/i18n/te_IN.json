@@ -8209,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "చూపించడానికి లేదా దాచడానికి మీకు సంప్రదింపు వివరాలు లేదా తేదీలు లేవు.",
   "Your directory choice has been saved.": "మీ డైరెక్టరీ ఎంపిక సేవ్ చేయబడింది.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "ఈ పేజీ తెరిచినప్పటి నుండి మీ కుటుంబం మారింది. పేజీని మళ్లీ లోడ్ చేసి మళ్లీ ఎంచుకోండి.",
-  "Your listing": "మీ జాబితా"
+  "Your listing": "మీ జాబితా",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "డేటాబేస్ పునరుద్ధరణ నడుస్తోంది లేదా ఇంకా పూర్తి చేయలేకపోయారు. ఈ పేజీ కొన్ని సెకన్లలో మళ్లీ ప్రయత్నిస్తుంది.",
+  "Database restore in progress": "డేటాబేస్ పునరుద్ధరణ పురోగతిలో ఉంది",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "మీకు ఏవైనా ప్రశ్నలు ఉంటే, దయచేసి చర్చి కార్యాలయాన్ని సంప్రదించండి.\n\nమీ దాతృత్వానికి ధన్యవాదాలు.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "ఈ ఇమెయిల్‌కు %s నుండి, %s నాటికి మీ %s సంవత్సరం-నుండి-ఇప్పటివరకు విరాళాల నివేదిక జోడించబడింది. సంవత్సరం ఇంకా ముగియలేదు, కాబట్టి ఇది మీ తుది నివేదిక కాదు.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "పునరుద్ధరణ విఫలమైంది: బ్యాకప్‌ను లోడ్ చేయలేకపోయారు. మీ మునుపటి డేటా తిరిగి ఉంచబడింది, కాబట్టి ChurchCRM మునుపటిలా పనిచేస్తుంది. ఫైల్ పూర్తి ChurchCRM బ్యాకప్ అని తనిఖీ చేసి, మళ్లీ ప్రయత్నించండి.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "పునరుద్ధరణ విఫలమైంది: బ్యాకప్ ఫైల్ అసంపూర్ణంగా ఉంది. డేటాబేస్ మార్చబడలేదు. బ్యాకప్ యొక్క పూర్తి కాపీని ఉపయోగించండి, లేదా కొత్తది సృష్టించండి.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "పునరుద్ధరణ విఫలమైంది: బ్యాకప్ ChurchCRM %s నుండి వచ్చింది, ఈ సర్వర్ ChurchCRM %s ని నడుపుతోంది. మీ మునుపటి డేటా తిరిగి ఉంచబడింది, కాబట్టి ChurchCRM మునుపటిలా పనిచేస్తుంది. ChurchCRMని %s లేదా తర్వాతి దానికి అప్‌గ్రేడ్ చేసి, మళ్లీ ప్రయత్నించండి.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "చేర్చబడిన కుటుంబాల కోసం జాబితా చేయబడిన ప్రతి కానుక ఎలాంటి ప్రయోజనం లేని ద్రవ్య కానుక."
 }

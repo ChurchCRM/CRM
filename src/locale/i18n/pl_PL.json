@@ -8256,5 +8256,13 @@
   "You have no contact details or dates to show or hide.": "Nie masz danych kontaktowych ani dat do pokazania lub ukrycia.",
   "Your directory choice has been saved.": "Twój wybór dotyczący katalogu został zapisany.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Twoja rodzina zmieniła się od czasu otwarcia tej strony. Wczytaj stronę ponownie i wybierz jeszcze raz.",
-  "Your listing": "Twój wpis"
+  "Your listing": "Twój wpis",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Przywracanie bazy danych jest w toku lub nie mogło jeszcze zostać ukończone. Ta strona spróbuje ponownie za kilka sekund.",
+  "Database restore in progress": "Przywracanie bazy danych w toku",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Jeśli masz jakiekolwiek pytania, skontaktuj się z biurem parafii.\n\nDziękujemy za Twoją hojność.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "W załączniku do tej wiadomości e-mail znajduje się Twoje zestawienie darowizn %s od początku roku, na dzień %s, od %s. Rok jeszcze się nie skończył, więc nie jest to Twoje ostateczne zestawienie.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Przywracanie nie powiodło się: nie można było wczytać kopii zapasowej. Twoje poprzednie dane zostały przywrócone, więc ChurchCRM działa jak wcześniej. Sprawdź, czy plik jest kompletną kopią zapasową ChurchCRM, a następnie spróbuj ponownie.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Przywracanie nie powiodło się: plik kopii zapasowej jest niekompletny. Baza danych nie została zmieniona. Użyj kompletnej kopii zapasowej lub utwórz nową.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Przywracanie nie powiodło się: kopia zapasowa pochodzi z ChurchCRM %s, a ten serwer działa na ChurchCRM %s. Twoje poprzednie dane zostały przywrócone, więc ChurchCRM działa jak wcześniej. Zaktualizuj ChurchCRM do %s lub nowszej wersji, a następnie spróbuj ponownie.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Każdy dar wymieniony dla uwzględnionych rodzin to datek pieniężny bez korzyści."
 }

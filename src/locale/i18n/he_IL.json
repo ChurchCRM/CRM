@@ -8209,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "אין לכם פרטי קשר או תאריכים להצגה או להסתרה.",
   "Your directory choice has been saved.": "בחירת הספרייה שלכם נשמרה.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "המשפחה שלכם השתנתה מאז שנפתח דף זה. טענו מחדש את הדף ובחרו שוב.",
-  "Your listing": "הרישום שלכם"
+  "Your listing": "הרישום שלכם",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "שחזור של מסד נתונים מתבצע או שטרם הסתיים. דף זה ינסה שוב בעוד כמה שניות.",
+  "Database restore in progress": "שחזור מסד הנתונים מתבצע",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "אם יש לך שאלות, פנה למשרד הכנסייה.\n\nתודה על נדיבותך.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "מצורף לדוא\"ל זה דוח התרומות %s שלך מתחילת השנה, נכון ל-%s, מאת %s. השנה טרם הסתיימה, לכן זהו אינו הדוח הסופי שלך.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "השחזור נכשל: לא ניתן היה לטעון את הגיבוי. הנתונים הקודמים שלך הוחזרו, כך ש-ChurchCRM פועל כבעבר. בדוק שהקובץ הוא גיבוי ChurchCRM מלא, ולאחר מכן נסה שוב.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "השחזור נכשל: קובץ הגיבוי אינו שלם. מסד הנתונים לא השתנה. השתמש בעותק מלא של הגיבוי, או צור חדש.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "השחזור נכשל: הגיבוי הוא מ-ChurchCRM %s, ושרת זה מריץ את ChurchCRM %s. הנתונים הקודמים שלך הוחזרו, כך ש-ChurchCRM פועל כבעבר. שדרג את ChurchCRM ל-%s או לגרסה חדשה יותר, ולאחר מכן נסה שוב.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "כל מתנה המפורטת עבור המשפחות הכלולות היא מתנה כספית ללא יתרון."
 }

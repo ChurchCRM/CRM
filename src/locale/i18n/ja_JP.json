@@ -8162,5 +8162,13 @@
   "You have no contact details or dates to show or hide.": "表示または非表示にする連絡先や日付がありません。",
   "Your directory choice has been saved.": "名簿の選択が保存されました。",
   "Your family has changed since this page was opened. Reload the page and choose again.": "このページを開いてからご家族が変更されました。ページを再読み込みして、もう一度選択してください。",
-  "Your listing": "あなたの掲載情報"
+  "Your listing": "あなたの掲載情報",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "データベースの復元が実行中か、まだ完了できていません。このページは数秒後に再試行します。",
+  "Database restore in progress": "データベースの復元が進行中です",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "ご質問がございましたら、教会事務所までご連絡ください。\n\nご厚意に心より感謝いたします。",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "このメールには、%sからの、%s時点の%s年初来の寄付明細書が添付されています。年度はまだ終わっていないため、これは最終明細書ではありません。",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "復元に失敗しました：バックアップを読み込めませんでした。以前のデータは元に戻されているため、ChurchCRMは以前と同様に動作します。ファイルが完全なChurchCRMバックアップであることを確認してから、再試行してください。",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "復元に失敗しました：バックアップファイルが不完全です。データベースは変更されていません。バックアップの完全なコピーを使用するか、新しいバックアップを作成してください。",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "復元に失敗しました：バックアップはChurchCRM %sのもので、このサーバーはChurchCRM %sを実行しています。以前のデータは元に戻されているため、ChurchCRMは以前と同様に動作します。ChurchCRMを%s以降にアップグレードしてから、再試行してください。",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "含まれる世帯について記載されたすべての献金は、見返りのない金銭の献金です。"
 }

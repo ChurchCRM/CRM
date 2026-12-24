@@ -8209,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "ለማሳየት ወይም ለመደበቅ የመገናኛ ዝርዝሮች ወይም ቀኖች የሎዎትም።",
   "Your directory choice has been saved.": "የማውጫ ምርጫዎ ተቀምጧል።",
   "Your family has changed since this page was opened. Reload the page and choose again.": "ይህ ገጽ ከተከፈተ ጀምሮ ቤተሰብዎ ተቀይሯል። ገጹን እንደገና ይጫኑ እና እንደገና ይምረጡ።",
-  "Your listing": "ዝርዝርዎ"
+  "Your listing": "ዝርዝርዎ",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "የዳታቤዝ መመለስ እየተካሄደ ነው ወይም ገና ሊጠናቀቅ አልቻለም። ይህ ገጽ በጥቂት ሰከንዶች ውስጥ እንደገና ይሞክራል።",
+  "Database restore in progress": "የዳታቤዝ መመለስ በሂደት ላይ ነው",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "ማንኛውም ጥያቄ ካለዎት እባክዎ የቤተ ክርስቲያን ጽሕፈት ቤትን ያነጋግሩ።\n\nስለ ልግስናዎ እናመሰግናለን።",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "እባክዎ የ%s የዓመቱ እስካሁን ያለው የስጦታ መግለጫዎን፣ እስከ %s ድረስ፣ ከ%s በዚህ ኢሜይል ላይ ተያይዞ ያግኙት። ዓመቱ ገና አላለቀም፣ ስለዚህ ይህ የመጨረሻ መግለጫዎ አይደለም።",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "መመለስ አልተሳካም፦ ምትኬው ሊጫን አልቻለም። ቀዳሚ ውሂብዎ ተመልሷል፣ ስለዚህ ChurchCRM እንደ ቀድሞው ይሠራል። ፋይሉ የተሟላ የChurchCRM ምትኬ መሆኑን ያረጋግጡ፣ ከዚያ እንደገና ይሞክሩ።",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "መመለስ አልተሳካም፦ የምትኬ ፋይሉ ያልተሟላ ነው። ዳታቤዙ አልተቀየረም። የተሟላ የምትኬ ቅጂ ይጠቀሙ፣ ወይም አዲስ ይፍጠሩ።",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "መመለስ አልተሳካም፦ ምትኬው ከChurchCRM %s ነው፣ ይህ አገልጋይ ደግሞ ChurchCRM %s ይሠራበታል። ቀዳሚ ውሂብዎ ተመልሷል፣ ስለዚህ ChurchCRM እንደ ቀድሞው ይሠራል። ChurchCRM ወደ %s ወይም ከዚያ በኋላ ያሻሽሉ፣ ከዚያ እንደገና ይሞክሩ።",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "ለተካተቱት ቤተሰቦች የተዘረዘረው እያንዳንዱ ስጦታ ጥቅም የሌለው የገንዘብ ስጦታ ነው።"
 }

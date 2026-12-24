@@ -8209,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Δεν έχετε στοιχεία επικοινωνίας ή ημερομηνίες για εμφάνιση ή απόκρυψη.",
   "Your directory choice has been saved.": "Η επιλογή σας για το ευρετήριο αποθηκεύτηκε.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Η οικογένειά σας έχει αλλάξει από τότε που ανοίχτηκε αυτή η σελίδα. Επαναφορτώστε τη σελίδα και επιλέξτε ξανά.",
-  "Your listing": "Η καταχώρισή σας"
+  "Your listing": "Η καταχώρισή σας",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Μια επαναφορά βάσης δεδομένων εκτελείται ή δεν μπόρεσε ακόμη να ολοκληρωθεί. Αυτή η σελίδα θα προσπαθήσει ξανά σε λίγα δευτερόλεπτα.",
+  "Database restore in progress": "Επαναφορά βάσης δεδομένων σε εξέλιξη",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Εάν έχετε οποιαδήποτε ερώτηση, επικοινωνήστε με το γραφείο της εκκλησίας.\n\nΣας ευχαριστούμε για τη γενναιοδωρία σας.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Συνημμένη σε αυτό το μήνυμα ηλεκτρονικού ταχυδρομείου θα βρείτε την κατάσταση δωρεών %s από την αρχή του έτους, έως τις %s, από %s. Το έτος δεν έχει τελειώσει ακόμη, οπότε αυτή δεν είναι η τελική σας κατάσταση.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Η επαναφορά απέτυχε: δεν ήταν δυνατή η φόρτωση του αντιγράφου ασφαλείας. Τα προηγούμενα δεδομένα σας επανήλθαν, οπότε το ChurchCRM λειτουργεί όπως πριν. Ελέγξτε ότι το αρχείο είναι ένα πλήρες αντίγραφο ασφαλείας του ChurchCRM και, στη συνέχεια, προσπαθήστε ξανά.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Η επαναφορά απέτυχε: το αρχείο αντιγράφου ασφαλείας είναι ελλιπές. Η βάση δεδομένων δεν άλλαξε. Χρησιμοποιήστε ένα πλήρες αντίγραφο του αντιγράφου ασφαλείας ή δημιουργήστε ένα νέο.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Η επαναφορά απέτυχε: το αντίγραφο ασφαλείας προέρχεται από το ChurchCRM %s και αυτός ο διακομιστής εκτελεί το ChurchCRM %s. Τα προηγούμενα δεδομένα σας επανήλθαν, οπότε το ChurchCRM λειτουργεί όπως πριν. Αναβαθμίστε το ChurchCRM σε %s ή νεότερη έκδοση και, στη συνέχεια, προσπαθήστε ξανά.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Κάθε δώρο που αναφέρεται για τις περιλαμβανόμενες οικογένειες είναι χρηματικό δώρο χωρίς πλεονέκτημα."
 }

@@ -8162,5 +8162,13 @@
   "You have no contact details or dates to show or hide.": "คุณไม่มีรายละเอียดการติดต่อหรือวันที่ที่จะแสดงหรือซ่อน",
   "Your directory choice has been saved.": "บันทึกตัวเลือกไดเรกทอรีของคุณแล้ว",
   "Your family has changed since this page was opened. Reload the page and choose again.": "ครอบครัวของคุณเปลี่ยนไปตั้งแต่เปิดหน้านี้ โหลดหน้าใหม่และเลือกอีกครั้ง",
-  "Your listing": "รายการของคุณ"
+  "Your listing": "รายการของคุณ",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "การกู้คืนฐานข้อมูลกำลังทำงานอยู่หรือยังไม่สามารถดำเนินการให้เสร็จสิ้นได้ หน้านี้จะลองอีกครั้งในอีกไม่กี่วินาที",
+  "Database restore in progress": "กำลังกู้คืนฐานข้อมูล",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "หากคุณมีคำถามใด ๆ โปรดติดต่อสำนักงานคริสตจักร\n\nขอบคุณสำหรับความเอื้อเฟื้อของคุณ",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "แนบมากับอีเมลนี้คือใบสรุปการบริจาค %s ตั้งแต่ต้นปีของคุณ ณ วันที่ %s จาก %s ปียังไม่สิ้นสุด ดังนั้นนี่จึงไม่ใช่ใบสรุปสุดท้ายของคุณ",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "การกู้คืนล้มเหลว: ไม่สามารถโหลดข้อมูลสำรองได้ ข้อมูลก่อนหน้าของคุณถูกนำกลับมาแล้ว ChurchCRM จึงทำงานเหมือนเดิม โปรดตรวจสอบว่าไฟล์เป็นข้อมูลสำรองของ ChurchCRM ที่สมบูรณ์ จากนั้นลองอีกครั้ง",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "การกู้คืนล้มเหลว: ไฟล์ข้อมูลสำรองไม่สมบูรณ์ ฐานข้อมูลไม่ถูกเปลี่ยนแปลง โปรดใช้สำเนาข้อมูลสำรองที่สมบูรณ์ หรือสร้างใหม่",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "การกู้คืนล้มเหลว: ข้อมูลสำรองมาจาก ChurchCRM %s และเซิร์ฟเวอร์นี้ใช้ ChurchCRM %s ข้อมูลก่อนหน้าของคุณถูกนำกลับมาแล้ว ChurchCRM จึงทำงานเหมือนเดิม โปรดอัปเกรด ChurchCRM เป็น %s หรือใหม่กว่า จากนั้นลองอีกครั้ง",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "ของถวายทุกชิ้นที่ระบุไว้สำหรับครอบครัวที่รวมอยู่เป็นของถวายที่เป็นเงินโดยไม่มีผลประโยชน์ตอบแทน"
 }

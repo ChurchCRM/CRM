@@ -8209,5 +8209,13 @@
   "You have no contact details or dates to show or hide.": "Huna maelezo ya mawasiliano au tarehe za kuonyesha au kuficha.",
   "Your directory choice has been saved.": "Chaguo lako la orodha limehifadhiwa.",
   "Your family has changed since this page was opened. Reload the page and choose again.": "Familia yako imebadilika tangu ukurasa huu ulipofunguliwa. Pakia ukurasa upya na uchague tena.",
-  "Your listing": "Uorodheshaji wako"
+  "Your listing": "Uorodheshaji wako",
+  "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "Urejeshaji wa hifadhidata unaendelea au bado haujakamilika. Ukurasa huu utajaribu tena baada ya sekunde chache.",
+  "Database restore in progress": "Urejeshaji wa hifadhidata unaendelea",
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "Ikiwa una maswali yoyote, tafadhali wasiliana na ofisi ya kanisa.\n\nAsante kwa ukarimu wako.",
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "Imeambatishwa kwenye barua pepe hii ni taarifa yako ya michango %s ya mwaka hadi sasa, kufikia %s, kutoka %s. Mwaka bado haujaisha, kwa hivyo hii si taarifa yako ya mwisho.",
+  "Restore failed: the backup could not be loaded. Your previous data was put back, so ChurchCRM works as before. Check that the file is a complete ChurchCRM backup, then try again.": "Urejeshaji umeshindwa: nakala rudufu haikuweza kupakiwa. Data yako ya awali imerejeshwa, kwa hivyo ChurchCRM inafanya kazi kama awali. Hakikisha faili ni nakala rudufu kamili ya ChurchCRM, kisha jaribu tena.",
+  "Restore failed: the backup file is incomplete. The database was not changed. Use a complete copy of the backup, or make a new one.": "Urejeshaji umeshindwa: faili ya nakala rudufu haijakamilika. Hifadhidata haikubadilishwa. Tumia nakala kamili ya nakala rudufu, au tengeneza mpya.",
+  "Restore failed: the backup is from ChurchCRM %s, and this server runs ChurchCRM %s. Your previous data was put back, so ChurchCRM works as before. Upgrade ChurchCRM to %s or later, then try again.": "Urejeshaji umeshindwa: nakala rudufu ni kutoka ChurchCRM %s, na seva hii inaendesha ChurchCRM %s. Data yako ya awali imerejeshwa, kwa hivyo ChurchCRM inafanya kazi kama awali. Boresha ChurchCRM hadi %s au mpya zaidi, kisha jaribu tena.",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "Kila zawadi iliyoorodheshwa kwa familia zilizojumuishwa ni zawadi ya fedha isiyo na faida."
 }
