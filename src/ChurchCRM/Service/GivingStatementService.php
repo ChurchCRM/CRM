@@ -88,7 +88,7 @@ class GivingStatementService
      *
      * `asOf` is the church's today, read once so the selection, the document and the email of a run agree.
      *
-     * @return array{dateStart: string, dateEnd: string, asOf: string, depositId: int, byDepositDate: bool, minimumCents: int, fundIds: int[], familyIds: int[], classificationIds: int[], remittance: bool}
+     * @return array{dateStart: string, dateEnd: string, asOf: string, depositId: int, byDepositDate: bool, minimumCents: int, fundIds: int[], familyIds: int[], personId: int, singleDonorId: int, classificationIds: int[], remittance: bool}
      */
     public static function criteriaFromQuery(array $query): array
     {
@@ -119,6 +119,9 @@ class GivingStatementService
             [$dateStart, $dateEnd] = [$dateEnd, $dateStart];
         }
 
+        $familyIds = array_values(array_unique($familyIds));
+        $personId = max(0, InputUtils::filterInt(self::scalar($query['personId'] ?? '')));
+
         return [
             'dateStart' => $dateStart,
             'dateEnd' => $dateEnd,
@@ -127,10 +130,24 @@ class GivingStatementService
             'byDepositDate' => self::scalar($query['datetype'] ?? 'Payment') === 'Deposit',
             'minimumCents' => max(0, (int) round(InputUtils::filterFloat(self::scalar($query['minimum'] ?? '')) * 100)),
             'fundIds' => self::intList($query['funds'] ?? []),
-            'familyIds' => array_values(array_unique($familyIds)),
+            'familyIds' => $familyIds,
+            'personId' => $personId,
+            // Set here only: the Member Portal overrides personId for its own scope and keeps the household rule.
+            'singleDonorId' => $familyIds === [] ? $personId : 0,
             'classificationIds' => self::intList($query['classList'] ?? []),
             'remittance' => self::scalar($query['remittance'] ?? 'no') === 'yes',
         ];
+    }
+
+    /**
+     * When staff filter a statement run to one donor (with no family filter), group all of
+     * that donor's credited gifts across families into a single individual statement.
+     */
+    public static function statementMode(array $criteria): ?string
+    {
+        return (int) ($criteria['singleDonorId'] ?? 0) > 0
+            ? self::MODE_INDIVIDUAL
+            : null;
     }
 
     /**
@@ -259,8 +276,9 @@ class GivingStatementService
     public static function paymentsByStatement(array $criteria, ?string $mode = null): array
     {
         $groups = [];
+        $explicitPersonId = (int) ($criteria['singleDonorId'] ?? 0);
         $payments = iterator_to_array(self::paymentQuery($criteria)->find());
-        $keys = self::statementKeys($payments, $mode);
+        $keys = self::statementKeys($payments, $mode, $explicitPersonId);
         foreach ($payments as $pledge) {
             $key = $keys[(int) $pledge->getId()] ?? null;
             if ($key !== null) {
@@ -286,13 +304,13 @@ class GivingStatementService
      *
      * @return array<int, string>
      */
-    public static function statementKeys(array $payments, ?string $mode = null): array
+    public static function statementKeys(array $payments, ?string $mode = null, int $explicitPersonId = 0): array
     {
         $mode ??= self::mode();
         $recipients = $mode === self::MODE_HOUSEHOLD ? ['heads' => [], 'deceased' => []] : self::recipients($payments);
         $keys = [];
         foreach ($payments as $pledge) {
-            $key = self::statementKey($pledge, $mode, $recipients);
+            $key = self::statementKey($pledge, $mode, $recipients, $explicitPersonId);
             if ($key !== null) {
                 $keys[(int) $pledge->getId()] = $key;
             }
@@ -473,7 +491,7 @@ class GivingStatementService
     /**
      * @param array{heads: array<int, int[]>, deceased: array<int, true>} $recipients
      */
-    private static function statementKey(Pledge $pledge, string $mode, array $recipients): ?string
+    private static function statementKey(Pledge $pledge, string $mode, array $recipients, int $explicitPersonId = 0): ?string
     {
         $familyId = (int) $pledge->getFamId();
         $personId = (int) $pledge->getPerId();
@@ -484,6 +502,9 @@ class GivingStatementService
             return 'family-' . $familyId;
         }
 
+        if ($explicitPersonId > 0 && $personId === $explicitPersonId) {
+            return 'person-' . $personId;
+        }
         $heads = $recipients['heads'][$familyId] ?? [];
         if (isset($recipients['deceased'][$personId])) {
             $personId = 0;
