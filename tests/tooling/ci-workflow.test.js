@@ -146,6 +146,14 @@ test('no job that its if: can skip names itself from the matrix', () => {
 });
 
 test('the PR security job and the weekly scan run the same Semgrep and CodeQL steps', () => {
-    const scan = (file) => fs.readFileSync(path.join(__dirname, '../../.github/workflows', file), 'utf8').match(/semgrep scan \\\n[\s\S]*?category: \/language:javascript-typescript/)[0];
+    const scan = (file) => fs.readFileSync(path.join(__dirname, '../../.github/workflows', file), 'utf8').match(/semgrep scan \\\n[\s\S]*?category: \/language:javascript-typescript/)[0].replace(/^ +if: .*\n/gm, '');
     assert.equal(scan('build-test-package.yml'), scan('security-analysis.yml'));
+});
+
+test('the PR security job skips CodeQL unless run_codeql is set, and on drafts', () => {
+    const text = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    const guard = "if: ${{ needs.changes.outputs.run_codeql == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}";
+    for (const name of ['Initialize CodeQL (JavaScript/TypeScript)', 'Run CodeQL']) {
+        assert.match(text, new RegExp(`- name: ${name.replace(/[()/]/g, '\\$&')}\\n +${guard.replace(/[|()$.{}!]/g, '\\$&')}`));
+    }
 });

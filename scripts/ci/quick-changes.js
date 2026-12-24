@@ -151,6 +151,19 @@ function classify(files) {
     return { class: 'none', reason: 'only files the suite neither runs nor ships changed', runCypress: false, runIntegration: false, runSemgrep: false };
 }
 
+// CodeQL analyses JavaScript and TypeScript only; a pull request that touches
+// none of them skips it. Every other tier runs it with Semgrep.
+const CODEQL_RELEVANT = [
+    '**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx', '**/*.mjs', '**/*.cjs',
+    'package.json', 'package-lock.json', '.github/codeql-config.yml',
+    '.github/workflows/build-test-package.yml',
+];
+
+function runCodeql(result, tier, files) {
+    if (!result.runSemgrep) return false;
+    return tier !== 'pr' || !files || files.some((file) => matchesAny(file, CODEQL_RELEVANT));
+}
+
 function skipGroups(result, tier = 'quick') {
     const groups = result.class === 'none' ? ['build'] : [];
     if (!result.runIntegration) groups.push('php-integration');
@@ -413,6 +426,7 @@ function main() {
             `run_cypress=${result.runCypress}`,
             `run_integration=${result.runIntegration}`,
             `run_semgrep=${result.runSemgrep}`,
+            `run_codeql=${runCodeql(result, tier, files)}`,
             `run_full_only=${tierOf(tier).fullOnly && result.class !== 'none'}`,
             `skip_groups=${skipGroups(result, tier).join(',')}`,
             `required_groups=${requiredGroups(tier).join(',')}`,
@@ -430,4 +444,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { classify, skipGroups, isNoApp, selectUiSpecs, selectServiceGroups, prShards, classifyPath, loadAreaMap, unmappedUiFolders, listSpecs };
+module.exports = { classify, runCodeql, skipGroups, isNoApp, selectUiSpecs, selectServiceGroups, prShards, classifyPath, loadAreaMap, unmappedUiFolders, listSpecs };
