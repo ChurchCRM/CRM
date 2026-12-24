@@ -91,6 +91,20 @@ Assert::same('LogicException', $properties['exception_class']);
 Assert::same('Broken', $properties['exception_message']);
 Assert::same($error->getLine(), $properties['exception_line']);
 
+// Absolute paths in a message can name the host's folders or a member's file.
+foreach ([
+    'A retained original could not be staged at /tmp/receipts-ab12/7.pdf' => 'A retained original could not be staged at [path]',
+    "rename('/tmp/a b/x','/srv/O'Brien/y'): Permission denied" => "rename('[path]','[path]'): Permission denied",
+    'Unable to read C:\Users\Ann Example\Ann Example.sql' => 'Unable to read [path]',
+    'Unable to read D:/crm/dump.sql: denied' => 'Unable to read [path]: denied',
+    'Unable to read \\\\nas\share\dump.sql' => 'Unable to read [path]',
+    'Unable to read ' . APP_ROOT . '/Include/x.php' => 'Unable to read [path]/Include/x.php',
+    'Class ChurchCRM\Service\Foo has no and/or value on 12/24' => 'Class ChurchCRM\Service\Foo has no and/or value on 12/24',
+] as $raw => $clean) {
+    [$properties] = $send($raw, ['exception' => \RuntimeException::class, 'message' => $raw]);
+    Assert::same($clean, $properties['exception_message']);
+}
+
 // Only the class was logged, so only the class is sent.
 Assert::same(['exception_class'], $exceptionKeys($send('Import failed', ['exception' => \RuntimeException::class])[0]));
 

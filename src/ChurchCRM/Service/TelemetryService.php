@@ -1092,11 +1092,23 @@ class TelemetryService
         return array_filter([
             // An anonymous class name carries its full file path after a null byte.
             'exception_class' => explode("\0", $exception, 2)[0],
-            'exception_message' => self::scrubFatalMessage((string) ($context['message'] ?? $context['error'] ?? '')),
+            'exception_message' => self::scrubPaths(self::scrubFatalMessage((string) ($context['message'] ?? $context['error'] ?? ''))),
             'exception_file' => self::relativeSourcePath((string) ($context['file'] ?? '')),
             'exception_line' => (int) ($context['line'] ?? 0),
             'exception_trace' => implode("\n", $trace),
         ]);
+    }
+
+    /** Replace absolute Unix, Windows and UNC paths. Folder names may hold spaces, so a path can swallow a few words after it. */
+    private static function scrubPaths(string $message): string
+    {
+        $char = '(?:[^\/\\\\\r\n\x27"<>:|]|\x27(?=\w))';
+
+        return preg_replace(
+            '~(?:(?<![\w.\]/<])/(?=[^\s/])|\b[A-Z]:[\\\\/]|(?<![\w\\\\])\\\\\\\\(?=\w))(?:' . $char . '*[\\\\/])*(?:' . $char . '*?\.\w{1,5}\b|[^\s\x27"<>:,;)]*)~i',
+            '[path]',
+            $message
+        ) ?? '';
     }
 
     public const FATAL_ERROR_TYPES = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];
