@@ -107,7 +107,7 @@ test('test-summary, the required check, is an unnamed job of the entry file that
     const summary = entry.jobs['test-summary'];
     assert.equal(summary.name, undefined);
     assert.deepEqual(summary.needs, ['build', 'changes', 'php-integration', 'cypress', 'full-only']);
-    assert.equal(summary.if, '${{ !cancelled() }}');
+    assert.equal(summary.if, "${{ !cancelled() && !startsWith(github.head_ref, 'locale/terms/') }}");
     assert.equal(summary.steps.at(-1).run, 'node scripts/ci/test-run-summary.js check');
 });
 
@@ -181,4 +181,14 @@ test('the release preflight job is read-only and never blocks the full tier', ()
     assert.deepEqual(job.permissions, { contents: 'read' });
     assert.ok(job.steps.some((step) => step.run === 'npm run release:preflight'));
     assert.ok(!REQUIRED_JOBS.some((name) => name.includes('Release preflight')));
+});
+
+test('the bot terms PR branch skips the workflows it cannot start; human branches still run', () => {
+    const guard = "${{ !startsWith(github.head_ref, 'locale/terms/') }}";
+    assert.equal(entry.jobs.changes.if, guard);
+    assert.equal(parse('locale-check.yml').jobs.check.if, guard);
+    assert.equal(parse('locale-terms-guard.yml').jobs['terms-guard'].if, guard);
+    const skips = (head) => head.startsWith('locale/terms/');
+    for (const head of ['', 'fix/x', 'locale/translate/7.9.3-1', 'feature/locale-terms']) assert.equal(skips(head), false);
+    assert.equal(skips('locale/terms/7.9.3'), true);
 });

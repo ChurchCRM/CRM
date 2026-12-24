@@ -84,6 +84,7 @@ on:
 
 jobs:
   changes:
+    if: ${{ !startsWith(github.head_ref, 'locale/terms/') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -434,7 +435,7 @@ jobs:
   # another slot. A draft's skipped Cypress groups are excused (DRAFT_PR).
   test-summary:
     needs: [build, changes, php-integration, cypress, full-only]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !startsWith(github.head_ref, 'locale/terms/') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
