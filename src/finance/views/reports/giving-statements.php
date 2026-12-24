@@ -161,7 +161,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
     <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/deposit/search') ?>"><?= gettext('Review') ?></a>
 </div>
 <?php endif; ?>
-<?php if ($summary !== null && $summary['gifts'] === 0) : ?>
+<?php if ($summary !== null && $summary['gifts'] === 0 && ($summary['anonymous']['allocations'] ?? 0) === 0) : ?>
 <div class="alert alert-warning" role="alert">
     <i class="fa-solid fa-triangle-exclamation me-1"></i>
     <strong><?= gettext('No Data Found') ?></strong>
@@ -177,15 +177,21 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
                 <?php if ($summary['inactive'] > 0) : ?><span class="badge bg-secondary-lt text-secondary mt-1" id="previewInactive"><?= gettext('Inactive') ?> <?= (int) $summary['inactive'] ?></span><?php endif; ?>
             </div>
             <div class="col-6 col-md-2">
-                <div class="text-secondary"><?= gettext('Payments') ?></div>
+                <div class="text-secondary"><?= gettext('Gifts') ?></div>
                 <div class="h2 mb-0" id="previewGifts"><?= (int) $summary['gifts'] ?></div>
+                <div class="small text-secondary"><span id="previewAllocations"><?= (int) $summary['allocations'] ?></span> <?= gettext('Allocations') ?></div>
             </div>
             <div class="col-12 col-md-4">
-                <div class="text-secondary"><?= gettext('Total') ?></div>
+                <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
                 <div class="h2 mb-0" id="previewTotal"><?= InputUtils::escapeHTML($summary['total']) ?></div>
+                <?php if (($summary['anonymous']['allocations'] ?? 0) > 0) : ?>
+                <div class="small text-secondary" id="previewCsvReconcile">
+                    <?= sprintf(gettext('CSV Total: %s (%d gifts, %d allocations)'), InputUtils::escapeHTML($summary['csvTotal']), (int) $summary['csvGifts'], (int) $summary['csvAllocations']) ?>
+                </div>
+                <?php endif; ?>
             </div>
             <div class="col-12 col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
-                <?php if (!$statementsBlocked) : ?>
+                <?php if (!$statementsBlocked && $summary['statements'] > 0) : ?>
                 <a class="btn btn-primary" id="downloadPdf" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute($base . '/download?output=pdf&' . $downloadQuery) ?>">
                     <i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?>
                 </a>
@@ -195,6 +201,36 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
                 </a>
             </div>
         </div>
+        <?php if (($summary['anonymous']['allocations'] ?? 0) > 0) : ?>
+        <div class="alert alert-info mt-3 mb-0" role="status" id="previewAnonymous">
+            <strong><?= gettext('Anonymous gifts (excluded from PDF and email, included in CSV):') ?></strong>
+            <?= sprintf(gettext('%s (%d gifts, %d allocations)'), InputUtils::escapeHTML($summary['anonymous']['total']), (int) $summary['anonymous']['gifts'], (int) $summary['anonymous']['allocations']) ?>
+        </div>
+        <?php endif; ?>
+        <?php if (!empty($summary['recipients'])) : ?>
+        <div class="table-responsive mt-3" id="previewRecipients">
+            <table class="table table-sm table-vcenter mb-0">
+                <thead>
+                    <tr>
+                        <th><?= gettext('Recipient') ?></th>
+                        <th class="text-end"><?= gettext('Gifts') ?></th>
+                        <th class="text-end"><?= gettext('Allocations') ?></th>
+                        <th class="text-end"><?= gettext('Total') ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($summary['recipients'] as $recipient) : ?>
+                    <tr>
+                        <td><?= InputUtils::escapeHTML($recipient['name']) ?><?php if ($recipient['inactive']) : ?> <span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Inactive') ?></span><?php endif; ?><?php if ($recipient['deceased']) : ?> <span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Deceased') ?></span><?php endif; ?></td>
+                        <td class="text-end"><?= (int) $recipient['gifts'] ?></td>
+                        <td class="text-end"><?= (int) $recipient['allocations'] ?></td>
+                        <td class="text-end"><?= InputUtils::escapeHTML($recipient['total']) ?></td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php endif; ?>
     </div>
 </div>
 <?php endif; ?>
@@ -329,7 +365,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
 </form>
 
 <div class="modal fade" id="givingPreviewModal" tabindex="-1" aria-labelledby="givingPreviewTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h3 class="modal-title" id="givingPreviewTitle"><?= gettext('Preview') ?></h3>
@@ -343,15 +379,34 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                         <span class="badge bg-secondary-lt text-secondary mt-1 d-none" id="modalInactive"><?= gettext('Inactive') ?> <span id="modalInactiveCount"></span></span>
                     </div>
                     <div class="col-4">
-                        <div class="text-secondary"><?= gettext('Payments') ?></div>
+                        <div class="text-secondary"><?= gettext('Gifts') ?></div>
                         <div class="h2 mb-0" id="modalGifts"></div>
+                        <div class="small text-secondary"><span id="modalAllocations"></span> <?= gettext('Allocations') ?></div>
                     </div>
                     <div class="col-4">
-                        <div class="text-secondary"><?= gettext('Total') ?></div>
+                        <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
                         <div class="h2 mb-0" id="modalTotal"></div>
+                        <div class="small text-secondary d-none" id="modalCsvReconcile"></div>
                     </div>
                 </div>
-                <div class="alert alert-warning d-none" id="modalUndeposited" role="alert">
+                <div class="alert alert-info mt-3 mb-0 d-none" id="modalAnonymous" role="status">
+                    <strong><?= gettext('Anonymous gifts (excluded from PDF and email, included in CSV):') ?></strong>
+                    <span id="modalAnonymousText"></span>
+                </div>
+                <div class="table-responsive mt-3 d-none" id="modalRecipientsWrap">
+                    <table class="table table-sm table-vcenter mb-0">
+                        <thead>
+                            <tr>
+                                <th><?= gettext('Recipient') ?></th>
+                                <th class="text-end"><?= gettext('Gifts') ?></th>
+                                <th class="text-end"><?= gettext('Allocations') ?></th>
+                                <th class="text-end"><?= gettext('Total') ?></th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalRecipientsBody"></tbody>
+                    </table>
+                </div>
+                <div class="alert alert-warning mt-3 mb-0 d-none" id="modalUndeposited" role="alert">
                     <strong><?= gettext('Undeposited payments left out') ?></strong>
                     <span id="modalUndepositedText"></span>
                 </div>
