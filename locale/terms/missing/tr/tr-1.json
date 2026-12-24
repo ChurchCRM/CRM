@@ -1,6 +1,7 @@
 {
   "A database restore is running or could not be finished yet. This page tries again in a few seconds.": "",
   "Database restore in progress": "",
+  "Every gift listed for the included families is a monetary gift with no advantage.": "",
   "If you have any questions, please contact the church office.\n\nThank you for your generosity.": "",
   "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": "",
   "Restore failed, and the previous data could not be put back yet. It is kept in this database in tables whose names start with crmrb_. Reload ChurchCRM: it puts the data back when the page loads. If this message comes back, contact your hosting provider and do not delete those tables.": "",
