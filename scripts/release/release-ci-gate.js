@@ -24,6 +24,7 @@ const REQUIRED_JOBS = [
     'full-only / Locale sweep (subdir, PHP 8.5)',
     'full-only / Upgrades on MySQL (8.0, 8.4; PHP 8.5)',
     'full-only / Upgrades on MariaDB (10.11, 11.4; PHP 8.5)',
+    'full-only / Lint on Windows',
 ];
 const REQUIRED_PREFIXES = [
     'full-only / MySQL tier journey',
