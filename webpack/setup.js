@@ -730,6 +730,7 @@ window.moment = moment;
           document.getElementById("htaccess-warning").classList.remove("d-none");
           document.getElementById("setup-complete-title").classList.add("d-none");
           document.getElementById("setup-incomplete-title").classList.remove("d-none");
+          document.getElementById("setup-init-guidance").classList.add("d-none");
           document.getElementById("setup-status-icon").className = "fa-solid fa-triangle-exclamation text-warning";
         }
         $("#continue-to-login")

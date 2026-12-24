@@ -10,6 +10,9 @@ Release notes are stored in the [`changelog/`](./changelog/) folder — one file
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| [7.9.2](./changelog/7.9.2.md) | December 2026 | Members take charge of their directory listing, and giving gains bank transfers and envelope numbers |
+| [7.9.1](./changelog/7.9.1.md) | December 2026 | Year-end giving, finished properly: statements in your church's own words, and receipts Canadian churches can rely on |
+| [7.9.0](./changelog/7.9.0.md) | December 2026 | Our largest release yet: giving that follows the giver, your church's records brought in with care, and a warmer welcome for every new install |
 | [7.8.8](./changelog/7.8.8.md) | November 2026 | A calmer, clearer start — for churches trying ChurchCRM and the ones already running it |
 | [7.8.7](./changelog/7.8.7.md) | November 2026 | Database support for the hosting churches actually have |
 | [7.8.6](./changelog/7.8.6.md) | November 2026 | An installer that explains itself, Canadian giving receipts, redesigned record pages, and a proper front door for sign-in |

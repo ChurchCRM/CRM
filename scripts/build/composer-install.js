@@ -59,10 +59,10 @@ function stripVendor(dir) {
 
 if (vendorIsCurrent()) {
     console.log('✓ src/vendor matches composer.lock; refreshing Composer metadata.');
-    composer(['install', '--no-dev']);
+    composer(['install', '--no-dev', '--optimize-autoloader']);
     process.exit(0);
 }
 
 composer(['validate', '--no-check-publish']);
-composer(['install', '--no-dev']);
+composer(['install', '--no-dev', '--optimize-autoloader']);
 stripVendor(path.join(srcDir, 'vendor'));

@@ -307,7 +307,7 @@ require_once __DIR__ . '/header.php';
                             <p class="text-body-secondary mb-0 d-none" id="setup-account-existing"><?= gettext('This database already has ChurchCRM accounts. Sign in with one of them.') ?></p>
                         </div>
                     </div>
-                    <p class="text-body-secondary small mt-3 mb-0"><?= gettext('Finish setup creates the database tables. It may take a moment.') ?></p>
+                    <p class="text-body-secondary small mt-3 mb-0" id="setup-init-guidance"><?= gettext('Finish setup creates the database tables. It may take a moment.') ?></p>
                 </div>
             </div>
             <div class="modal-footer justify-content-center border-0" id="setup-footer">

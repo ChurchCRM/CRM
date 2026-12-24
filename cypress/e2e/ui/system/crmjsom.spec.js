@@ -8,12 +8,17 @@ describe("Staff shell requests", () => {
     });
 
     it("updates the badges that exist when a dashboard omits other counters", () => {
-        cy.intercept({ method: "GET", pathname: "**/api/calendar/events-counters" }, {
-            body: { Birthdays: 3, Anniversaries: 4, Events: 5 },
-        }).as("events");
-        cy.intercept("GET", "**/api/persons/self-register/count", {
-            body: { count: 6 },
-        }).as("selfRegistrations");
+        cy.intercept("GET", "**/api/header/badges*", {
+            body: {
+                cart: [],
+                events: { Birthdays: 3, Anniversaries: 4, Events: 5 },
+                openDeposits: null,
+                activeFundraisers: null,
+                selfRegister: { count: 6, approved: 0, total: 6 },
+                communityFeedback: 0,
+                timerJobsMinIntervalMinutes: 15,
+            },
+        }).as("badges");
 
         cy.window().then((win) => {
             win.document.getElementById("AnniversaryNumber").remove();
@@ -26,7 +31,7 @@ describe("Staff shell requests", () => {
             win.CRM.dashboard.loadEventCounters();
             win.CRM.dashboard.loadSelfRegisterPendingCount();
         });
-        cy.wait(["@events", "@selfRegistrations"]);
+        cy.wait("@badges");
         cy.get("#BirthdateNumber").should("have.text", "3");
         cy.get("#EventsNumber").should("have.text", "5");
         cy.get("#selfRegisterPending").should("have.text", "6").and("not.have.class", "d-none");

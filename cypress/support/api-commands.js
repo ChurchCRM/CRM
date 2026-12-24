@@ -180,6 +180,10 @@ Cypress.Commands.add(
 // was refused (ER_DUP_ENTRY, ER_NO_REFERENCED_ROW_2, ...) without failing the
 // test run. It runs only for the files cypress/db-access.json lets use the
 // database (#10377); a fixture in cypress/support/ names its own file.
+Cypress.Commands.add("shell", (command, { failOnNonZeroExit = true } = {}) => {
+    return cy.task("shell", { command, failOnNonZeroExit });
+});
+
 Cypress.Commands.add("dbQuery", (sql, params = [], { fixture = null } = {}) => {
     return cy.task("db:query", { sql, params, spec: Cypress.spec.relative, fixture }, { log: false });
 });
