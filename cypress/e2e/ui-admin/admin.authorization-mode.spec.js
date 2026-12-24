@@ -5,6 +5,8 @@ describe("Administrator selects the permission model", () => {
     const selector = "#securitySettings select[name='sAuthorizationMode']";
     const coreAdmin = (method, body, status = 200) =>
         cy.personaAPICall("core-administrator", method, endpoint, body, status);
+    const settingsLoaded = () =>
+        cy.get("#securitySettings .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
     let original;
 
     before(() => coreAdmin("GET", null).then(({ body }) => { original = body.value; }));
@@ -24,9 +26,11 @@ describe("Administrator selects the permission model", () => {
         cy.setupPersonaSession("core-administrator");
         cy.intercept("POST", `**${endpoint}`).as("saveMode");
         cy.visit("/admin/settings#securitySettings");
+        settingsLoaded();
         cy.get(selector).should("have.value", "both").select("roles-only");
         cy.wait("@saveMode").its("response.statusCode").should("eq", 200);
         cy.reload();
+        settingsLoaded();
         cy.get(selector).should("have.value", "roles-only");
         cy.makePrivateFinanceOnlyAPICall("GET", "/api/donation-funds", null, 403);
         cy.makePrivateAdminAPICall("GET", endpoint, null, 403);
