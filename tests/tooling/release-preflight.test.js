@@ -140,7 +140,7 @@ test('without --go nothing regenerates; --go runs the locale step and the genera
     await main(['--go'], go, (l) => lines.push(l));
     assert.ok(go.calls.includes('node locale/scripts/locale-release.js --go'));
     assert.equal(go.calls.filter((c) => c.includes('--output=../docs/openapi/generated/')).length, 2);
-    assert.ok(!go.calls.some((c) => /^git (add|commit|push)|locale:build|gh (pr|release|issue) (merge|edit|comment)|workflow run/.test(c)));
+    assert.ok(!go.calls.some((c) => /(?:^git (?:add|commit|push))|locale:build|gh (pr|release|issue) (merge|edit|comment)|workflow run/.test(c)));
     assert.match(lines.join('\n'), /Next: merge the terms PR/);
     assert.match(lines.join('\n'), /uncommitted/);
 });
