@@ -12,10 +12,12 @@ concurrency:
 
 # End-of-cycle one-click flow. Supply the tested release commit and the next version.
 #
-#   1. publish    — requires completed, passing quick and full CI on the
-#                   supplied SHA, then downloads the qualifying quick CI
-#                   build's ChurchCRM-<version>.zip and creates a draft GitHub
-#                   Release. The tag is read from package.json on that commit.
+#   1. publish    — requires one completed, passing full CI run on the
+#                   supplied SHA, then downloads that run's
+#                   ChurchCRM-<version>.zip and creates a draft GitHub
+#                   Release. No green full run on the commit? Dispatch
+#                   build-test-package.yml with tier=full on a branch whose
+#                   head is that commit (docs/maintainers/release-process.md). The tag is read from package.json on that commit.
 #                   If changelog/<tag>.md exists at that commit — the release
 #                   notes file agreed with the maintainer before this run was
 #                   dispatched (see the release-notes skill) — it becomes the
@@ -42,7 +44,7 @@ on:
   workflow_dispatch:
     inputs:
       release_sha:
-        description: 'Full 40-character commit SHA with passing quick and full CI'
+        description: 'Full 40-character commit SHA with a passing full CI run'
         required: true
         type: string
       next_version:
@@ -72,11 +74,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: scripts/release/release-ci-gate.js
+          sparse-checkout: |
+            scripts/release/release-ci-gate.js
+            scripts/ci/test-tiers.js
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - name: Require passing quick and full CI on the release SHA
+      - name: Require a passing full CI run on the release SHA
         id: run
         env:
           COMMIT: ${{ inputs.release_sha }}
@@ -216,7 +220,6 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
           RUN_ID: ${{ steps.run.outputs.run_id }}
           RUN_URL: ${{ steps.run.outputs.run_url }}
-          FULL_ID: ${{ steps.run.outputs.full_id }}
           COMMIT: ${{ steps.run.outputs.commit }}
           ZIP_NAME: ${{ steps.artifact.outputs.zip_name }}
           RELEASE_URL: ${{ steps.release.outputs.release_url }}
@@ -226,8 +229,7 @@ jobs:
             echo ""
             echo "- **Tag:** \`$TAG\`"
             echo "- **Draft:** true"
-            echo "- **Source build:** [run #$RUN_ID]($RUN_URL)"
-            echo "- **Full CI:** [run #$FULL_ID](https://github.com/$GH_REPO/actions/runs/$FULL_ID)"
+            echo "- **Full CI and source build:** [run #$RUN_ID]($RUN_URL)"
             echo "- **Commit:** \`$COMMIT\`"
             if [ -n "${ZIP_NAME:-}" ]; then
               echo "- **Asset:** \`$ZIP_NAME\`"
@@ -301,6 +303,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/release
+          filter: blob:none
 
       - name: Stage or publish the docs for this release
         env:

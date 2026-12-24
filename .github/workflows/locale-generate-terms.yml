@@ -56,6 +56,8 @@ jobs:
           ref: master
           # The terms report walks history back to the last commit that changed locale/messages.po.
           fetch-depth: 0
+          # Commits and trees only: the report reads two messages.po blobs, fetched on demand.
+          filter: blob:none
 
       - name: Set up Node.js and install dependencies
         uses: ./.github/actions/checkout-node-npm
@@ -183,7 +185,7 @@ jobs:
           body-path: locale-terms-report/pr-body.md
 
       # A PR opened with the workflow token starts no pull_request workflows,
-      # so quick CI never reports test-summary on it. Quick CI skips a
+      # so pull request CI never reports test-summary on it. That CI skips a
       # translations-only locale branch anyway; this run extracted and checked
       # the terms, so it reports that verdict itself.
       - name: Report test-summary on the terms PR

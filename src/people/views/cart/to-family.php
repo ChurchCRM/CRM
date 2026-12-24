@@ -113,7 +113,7 @@ $rootPath       = SystemURLs::getRootPath();
                     </thead>
                     <tbody>
                     <?php foreach ($cartPersons as $cartPerson): ?>
-                        <?php $alreadyInFamily = $cartPerson->getFamId() !== 0; ?>
+                        <?php $alreadyInFamily = $cartPerson->getFamId() !== null; ?>
                         <tr<?= $alreadyInFamily ? ' class="text-secondary"' : '' ?>>
                             <td>
                                 <img

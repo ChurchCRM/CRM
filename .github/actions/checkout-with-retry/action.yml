@@ -1,6 +1,12 @@
 name: 'Checkout with retry'
 description: 'actions/checkout with up to 3 attempts and backoff, so a transient runner egress failure does not fail the job.'
 
+inputs:
+  sparse-checkout:
+    description: 'Newline-separated directories to materialize (cone mode). Empty checks out everything.'
+    required: false
+    default: ''
+
 runs:
   using: 'composite'
   steps:
@@ -15,6 +21,9 @@ runs:
       id: attempt-1
       continue-on-error: true
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        sparse-checkout: ${{ inputs.sparse-checkout }}
+        filter: ${{ inputs.sparse-checkout != '' && 'blob:none' || '' }}
 
     - name: Wait before attempt 2
       if: ${{ steps.attempt-1.outcome == 'failure' }}
@@ -26,6 +35,9 @@ runs:
       if: ${{ steps.attempt-1.outcome == 'failure' }}
       continue-on-error: true
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        sparse-checkout: ${{ inputs.sparse-checkout }}
+        filter: ${{ inputs.sparse-checkout != '' && 'blob:none' || '' }}
 
     - name: Wait before attempt 3
       if: ${{ steps.attempt-1.outcome == 'failure' && steps.attempt-2.outcome == 'failure' }}
@@ -35,3 +47,6 @@ runs:
     - name: Checkout (attempt 3)
       if: ${{ steps.attempt-1.outcome == 'failure' && steps.attempt-2.outcome == 'failure' }}
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        sparse-checkout: ${{ inputs.sparse-checkout }}
+        filter: ${{ inputs.sparse-checkout != '' && 'blob:none' || '' }}

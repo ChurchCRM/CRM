@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
 /**
- * Quick CI starts with this check on push and pull_request runs. It lists the
- * files the run changes and classifies them so the expensive groups only run
- * when the change can affect them:
+ * The changes job of build-test-package.yml runs this. It lists the files the run
+ * changes and classifies them so the expensive groups only run when the change
+ * can affect them, then writes the tier plan (test-tiers.js) as job outputs:
  *
  *   full       an app file, a Cypress spec, CI machinery or anything the
  *              classifier does not recognise changed: every group runs.
- *   php-tests  only PHP test files (plus files quick CI never exercises)
+ *   php-tests  only PHP test files (plus files CI never exercises)
  *              changed: the Cypress groups and Semgrep skip; the MariaDB
  *              integration group runs only when an integration test changed.
  *   none       only files the suite neither runs nor ships (docs, agent
@@ -16,19 +16,22 @@
  *
  * Anything the classifier cannot list or
  * does not recognise falls back to full — skipping is only ever by proof.
- * Manual dispatches always run full. A scheduled run is full too, unless
+ * Manual dispatches and the full tier always run full. A scheduled run is full too, unless
  * full-suite-needed.js found master already tested (SCHEDULE_RUN=false): then it is none.
  *
  * On pull requests that run Cypress, selectUiSpecs() narrows the UI groups to
  * the areas the change touches, using the checked-in map ui-area-map.json
- * (#14197, part of #14012). Push, schedule, merge_group and dispatch runs keep the
- * whole UI suite.
+ * (#14197, part of #14012). When it does, selectServiceGroups() runs the API
+ * and setup wizard groups only when the diff matches the map's apiPaths or
+ * setupPaths, prShards() sizes the UI shards to the selected specs, and the
+ * run takes its own Cypress group instead of a lane. Push, schedule,
+ * merge_group and dispatch runs keep the whole suite.
  */
 
 const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 
-// Files quick CI neither runs nor ships, mirroring the push paths: list in
+// Files CI neither runs nor ships, mirroring the push paths: list in
 // build-test-package.yml, plus the generated locale data files.
 const NO_APP = [
     '**/*.md',
@@ -63,13 +66,12 @@ const NO_APP = [
 ];
 
 // Workflow files other than the test workflows themselves: editing one
-// cannot change what quick CI runs or what the app does.
+// cannot change what CI runs or what the app does.
 const OTHER_WORKFLOW = '.github/workflows/**';
 const TEST_WORKFLOWS = [
     '.github/workflows/build-test-package.yml',
-    '.github/workflows/build-test-full.yml',
-    '.github/workflows/test-root-suite.yml',
-    '.github/workflows/quick-cypress.yml',
+    '.github/workflows/test-cypress.yml',
+    '.github/workflows/test-full-only.yml',
 ];
 
 // PHP test files: the build job's fast regressions and the tooling tests in
@@ -88,10 +90,9 @@ const PHP_INTEGRATION = ['tests/php/integration/**'];
 const CYPRESS_GROUPS = ['cypress'];
 
 const path = require('node:path');
+const { GROUPS, ALL_STAFF, ALL_ADMIN, suites, shardCount, cypressGroup, requiredGroups, tierOf } = require('./test-tiers');
 const ROOT = path.join(__dirname, '..', '..');
 const UI_ROOTS = ['cypress/e2e/ui', 'cypress/e2e/ui-admin'];
-const ALL_STAFF = 'cypress/e2e/ui/**/*.spec.js';
-const ALL_ADMIN = 'cypress/e2e/ui-admin/**/*.spec.js';
 
 function globToRegExp(glob) {
     let source = '';
@@ -150,15 +151,11 @@ function classify(files) {
     return { class: 'none', reason: 'only files the suite neither runs nor ships changed', runCypress: false, runIntegration: false, runSemgrep: false };
 }
 
-// Expressions have no modulo, so the Cypress lane is picked here.
-function cypressLane(runNumber) {
-    return (Number(runNumber) || 0) % 2;
-}
-
-function skipGroups(result) {
+function skipGroups(result, tier = 'quick') {
     const groups = result.class === 'none' ? ['build'] : [];
-    if (!result.runIntegration) groups.push('php-integration-mysql', 'php-integration-mariadb-11-8');
+    if (!result.runIntegration) groups.push('php-integration');
     if (!result.runCypress) groups.push(...CYPRESS_GROUPS);
+    if (result.class === 'none' && requiredGroups(tier).includes('full-only')) groups.push('full-only');
     return groups;
 }
 
@@ -230,6 +227,7 @@ function selectUiSpecs(files, { event = 'pull_request', map = loadAreaMap(), roo
     if (!files || files.length === 0) return all('the changed files could not be listed');
 
     const specs = listSpecs(root);
+    if (!specs.length) return all('no Cypress specs were found to select from');
     const staff = new Set();
     const admin = new Set();
     const areas = new Set();
@@ -244,7 +242,7 @@ function selectUiSpecs(files, { event = 'pull_request', map = loadAreaMap(), roo
         if (isNoApp(file) || matchesAny(file, PHP_TEST) || matchesAny(file, PHP_INTEGRATION)) continue;
         // API, smoke, setup-wizard, upgrade and locale specs are not UI specs; the API,
         // smoke and setup wizard groups always run in full.
-        if (/^cypress\/e2e\/(api|smoke|new-system|new-system-portuguese|upgrade|locale)\//.test(file)) continue;
+        if (/^cypress\/e2e\/(api|smoke|new-system|upgrade|locale)\//.test(file)) continue;
         const uiRoot = UI_ROOTS.find((dir) => file.startsWith(`${dir}/`));
         if (uiRoot) {
             // A changed UI spec always runs, plus the specs of its area.
@@ -281,6 +279,31 @@ function selectUiSpecs(files, { event = 'pull_request', map = loadAreaMap(), roo
         areas: [...areas].sort(),
         reason: areas.size ? `areas: ${[...areas].sort().join(', ')}` : 'no UI area touched',
     };
+}
+
+/**
+ * Whether a run starts the API and setup wizard groups. Only a pull request
+ * that runs some UI areas can skip one, and only when no changed file matches
+ * the group's paths in the area map.
+ */
+function selectServiceGroups(files, { tier, uiScope, map = loadAreaMap() }) {
+    if (tier !== 'pr' || uiScope === 'all' || !files || !files.length) return { api: true, setup: true };
+    const touches = (globs) => files.some((file) => matchesAny(file, globs ?? ['**']));
+    // With no UI specs the API group is the matrix's only cell, and an empty matrix fails the run.
+    return { api: uiScope === 'none' || touches(map.apiPaths), setup: touches(map.setupPaths) };
+}
+
+function loadDurations(file = path.join(ROOT, 'cypress', 'split-timings.json')) {
+    return JSON.parse(fs.readFileSync(file, 'utf8')).durations;
+}
+
+/** UI shard counts for a pull request that runs some UI areas; {} keeps each group's own count. */
+function prShards(ui, { tier, durations }) {
+    if (tier !== 'pr' || ui.scope === 'all') return {};
+    durations ??= loadDurations();
+    const max = Object.fromEntries(GROUPS.map((group) => [group.key, group.shards]));
+    const list = (value) => (value ? value.split(',') : []);
+    return { staff: shardCount(list(ui.staff), durations, max.staff), admin: shardCount(list(ui.admin), durations, max.admin) };
 }
 
 // Every folder under cypress/e2e/ui* must belong to an area or be full-suite only.
@@ -345,12 +368,16 @@ function main() {
         process.exitCode = checkAreaMap() ? 0 : 1;
         return;
     }
+    const tier = process.env.TIER || 'quick';
+    tierOf(tier);
     let result;
     let files = null;
     let ui;
     try {
         if (process.env.EVENT === 'schedule' && process.env.SCHEDULE_RUN === 'false') {
             result = { class: 'none', reason: process.env.SCHEDULE_REASON, runCypress: false, runIntegration: false, runSemgrep: false };
+        } else if (tier === 'full') {
+            result = { class: 'full', reason: 'the full tier runs every group', runCypress: true, runIntegration: true, runSemgrep: true };
         } else {
             files = changedFiles({
                 event: process.env.EVENT,
@@ -365,12 +392,20 @@ function main() {
         files = null;
         result = { class: 'full', reason: `classification failed (${error.message}); running full`, runCypress: true, runIntegration: true, runSemgrep: true };
     }
+    let groups;
+    let shards;
     try {
         ui = result.runCypress ? selectUiSpecs(files, { event: process.env.EVENT }) : { scope: 'none', staff: '', admin: '', reason: 'Cypress skipped' };
+        groups = selectServiceGroups(files, { tier, uiScope: ui.scope });
+        shards = prShards(ui, { tier });
     } catch (error) {
         ui = { scope: 'all', staff: ALL_STAFF, admin: ALL_ADMIN, reason: `UI selection failed (${error.message}); running the whole UI suite` };
+        groups = { api: true, setup: true };
+        shards = {};
     }
+    const unselected = result.runCypress ? [...(groups.api ? [] : ['API']), ...(groups.setup ? [] : ['Setup wizard'])] : [];
     console.log(`UI specs ${ui.scope}: ${ui.reason}`);
+    console.log(`Shards: ${JSON.stringify(shards)}; not touched by this diff: ${unselected.join(', ') || 'none'}`);
     console.log(`Change class ${result.class}: ${result.reason}`);
     if (process.env.GITHUB_OUTPUT) {
         const out = [
@@ -378,16 +413,21 @@ function main() {
             `run_cypress=${result.runCypress}`,
             `run_integration=${result.runIntegration}`,
             `run_semgrep=${result.runSemgrep}`,
-            `skip_groups=${skipGroups(result).join(',')}`,
+            `run_full_only=${tierOf(tier).fullOnly && result.class !== 'none'}`,
+            `skip_groups=${skipGroups(result, tier).join(',')}`,
+            `required_groups=${requiredGroups(tier).join(',')}`,
             `reason=${result.reason}`,
-            `lane=${cypressLane(process.env.GITHUB_RUN_NUMBER)}`,
+            `cypress_group=${cypressGroup(tier, { ref: process.env.GITHUB_REF, runId: process.env.GITHUB_RUN_ID, runNumber: process.env.GITHUB_RUN_NUMBER, uiScope: ui.scope, prNumber: process.env.PR_NUMBER })}`,
+            `images=${tierOf(tier).images.join(' ')}`,
+            `max_parallel=${tierOf(tier).maxParallel}`,
+            `suites=${JSON.stringify(suites(tier, { staff: ui.staff, admin: ui.admin, api: groups.api, shards }))}`,
+            `run_setup=${groups.setup}`,
+            `unselected_groups=${unselected.join(',')}`,
             `ui_scope=${ui.scope}`,
-            `staff_specs=${ui.staff}`,
-            `admin_specs=${ui.admin}`,
         ];
         fs.appendFileSync(process.env.GITHUB_OUTPUT, `${out.join('\n')}\n`);
     }
 }
 
 if (require.main === module) main();
-module.exports = { classify, skipGroups, isNoApp, cypressLane, selectUiSpecs, classifyPath, loadAreaMap, unmappedUiFolders, listSpecs };
+module.exports = { classify, skipGroups, isNoApp, selectUiSpecs, selectServiceGroups, prShards, classifyPath, loadAreaMap, unmappedUiFolders, listSpecs };

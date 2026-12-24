@@ -1924,7 +1924,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
                 if (!empty($data['FamilyRole'])) {
                     $roleKey = strtolower($data['FamilyRole']);
-                    if (!($person->getFamId() > 0)) {
+                    if ($person->getFamId() === null) {
                         $unused->add(csvCoreFieldLabels()['FamilyRole'], (string) $data['FamilyRole'], gettext('The person is not in a family'));
                     } elseif (isset($familyRoleMap[$roleKey])) {
                         $person->setFmrId($familyRoleMap[$roleKey]);
