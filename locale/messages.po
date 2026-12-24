@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:28+0000\n"
+"POT-Creation-Date: 2026-12-23 23:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10123,6 +10123,12 @@ msgstr ""
 msgid "If you have any questions or corrections for this statement, please contact the church office."
 msgstr ""
 
+msgid ""
+"If you have any questions, please contact the church office.\n"
+"\n"
+"Thank you for your generosity."
+msgstr ""
+
 msgid "If you have shared this address by mistake, get a new one. The old address stops working right away."
 msgstr ""
 
@@ -15439,12 +15445,7 @@ msgid ""
 msgstr ""
 
 #, php-format
-msgid ""
-"Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.\n"
-"\n"
-"If you have any questions, please contact the church office.\n"
-"\n"
-"Thank you for your generosity."
+msgid "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement."
 msgstr ""
 
 msgid "Please let us know whether you can make it by accepting or declining on your volunteer schedule."
@@ -23511,9 +23512,6 @@ msgid "Wedding Anniversary"
 msgstr ""
 
 msgid "Wedding Date"
-msgstr ""
-
-msgid "Wedding date"
 msgstr ""
 
 msgid "Wednesdays"

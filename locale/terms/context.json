@@ -5,7 +5,11 @@
   "Database restore in progress": [
     "src/ChurchCRM/Bootstrapper.php:517"
   ],
-  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": [
+  "If you have any questions, please contact the church office.\n\nThank you for your generosity.": [
+    "src/ChurchCRM/Emails/GivingStatementEmail.php:32",
+    "src/ChurchCRM/Emails/GivingStatementEmail.php:34"
+  ],
+  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.": [
     "src/ChurchCRM/Emails/GivingStatementEmail.php:28"
   ],
   "Restore failed, and the previous data could not be put back yet. It is kept in this database in tables whose names start with crmrb_. Reload ChurchCRM: it puts the data back when the page loads. If this message comes back, contact your hosting provider and do not delete those tables.": [
@@ -40,8 +44,5 @@
   ],
   "Restore failed: the database user cannot move tables aside during a restore. It needs the ALTER, CREATE, DROP, INSERT and REFERENCES privileges on this database. The database was not changed. Ask your hosting provider to grant them, then try again.": [
     "src/ChurchCRM/Backup/RestoreJob.php:383"
-  ],
-  "Wedding date": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:50"
   ]
 }
