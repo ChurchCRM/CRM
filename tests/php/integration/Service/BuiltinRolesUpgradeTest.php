@@ -62,7 +62,7 @@ try {
     $assertCatalog($db['fresh']);
     Assert::same([[1, 'email'], [1, 'legacy-administrator']], $assignments($db['fresh']));
 
-    $upgrade = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.9.2-builtin-roles.sql', $legacy);
+    $upgrade = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.9.3-builtin-roles.sql', $legacy);
     for ($run = 0; $run < 2; $run++) {
         $upgrade();
         $assertCatalog($legacy);

@@ -1,39 +1,41 @@
-name: 'CI: build, test and package (quick)'
+name: 'CI: build, test and package'
 
+# One workflow, three tiers (pr, quick, full; ADR 0026). The changes job picks
+# the tier (scripts/ci/test-tiers.js tierFor) and plans the run; every later
+# job reads needs.changes.outputs. run-name and concurrency repeat tierFor as an
+# expression: tests/tooling/ci-workflow.test.js holds them equal.
+run-name: >-
+  CI (${{ github.event_name == 'pull_request' && 'pr' || github.event_name == 'workflow_dispatch' && inputs.tier || (github.event_name == 'release' || startsWith(github.ref, 'refs/heads/release/')) && 'full' || 'quick' }}) · ${{ github.head_ref || github.ref_name }}
+
+# A pull request has one group: a new head cancels the older run. A manual quick
+# dispatch never waits; a scheduled one queues behind master's last run. Master and release runs finish; GitHub keeps the
+# newest one waiting behind them. Other branches cancel their older run.
 concurrency:
-  # One group per pull request: a new head cancels the run on the old head,
-  # including a draft run when the PR is marked ready. Master keeps its
-  # running build and only the newest pending one, so a merge burst costs at
-  # most two runs. Other branch pushes behave like pull requests; dispatches
-  # never wait.
-  group: quick-ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'workflow_dispatch' && format('dispatch-{0}', github.run_id) || github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+  group: >-
+    ci-${{ github.event_name == 'pull_request' && 'pr' || github.event_name == 'workflow_dispatch' && inputs.tier || (github.event_name == 'release' || startsWith(github.ref, 'refs/heads/release/')) && 'full' || 'quick' }}-${{ github.event.pull_request.number || github.event_name == 'workflow_dispatch' && inputs.tier == 'quick' && !inputs.scheduled && github.run_id || format('{0}-{1}', github.event_name, github.ref) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' && github.event_name != 'release' }}
 
 permissions:
   contents: read
-  checks: write
-  actions: read
 
 on:
   pull_request:
-    # ready_for_review is not a default type: without it, marking a draft ready
-    # starts no run. Draft PRs run every job except the Cypress groups, so this
-    # is the trigger that starts the full suite the moment a PR is marked ready.
-    # No path filter: every pull request reports test-summary, the required
-    # check, and the changes job skips the groups a change cannot affect.
+    # ready_for_review starts the Cypress groups a draft run skipped. No path
+    # filter: every pull request reports test-summary, the required check.
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - master
       - develop
       - 'hotfix/**'
+  merge_group:
   push:
+    # Master runs on the schedules, not per merge. A release/** push is the full tier.
     branches:
-      - master
       - develop
       - 'hotfix/**'
       - 'release/**'
+    # Files CI neither tests nor ships. scripts/ci/full-suite-needed.js reads this list.
     paths:
-      # Translations are not skipped here: the release ZIP comes from this build.
       - '**'
       - '!**/*.md'
       - '!.github/PULL_REQUEST_TEMPLATE.md'
@@ -62,47 +64,86 @@ on:
       - '!.github/ISSUE_TEMPLATE/**'
       - '!.github/issue-comments/**'
       - '!.github/workflows/**'
-      # Re-include the test workflows and their shared root suite.
       - '.github/workflows/build-test-package.yml'
-      - '.github/workflows/build-test-full.yml'
-      - '.github/workflows/test-root-suite.yml'
-      - '.github/workflows/quick-cypress.yml'
+      - '.github/workflows/test-cypress.yml'
+      - '.github/workflows/test-full-only.yml'
+      - '.github/workflows/ci-schedule.yml'
+  release:
+    types: [published]
   workflow_dispatch:
-    # A manual dispatch always runs the full suite.
+    inputs:
+      tier:
+        description: Tier to run
+        type: choice
+        options: [quick, full]
+        default: quick
+      scheduled:
+        # Set by ci-schedule.yml: the run skips when its tier already passed this code.
+        type: boolean
+        default: false
 
 jobs:
-  # One run holds at most 12 of the organization's 20 job slots (changes,
-  # build, MySQL integration, 6 Cypress shards, the setup wizard, Semgrep,
-  # summary), so two runs fit side by side. Fewer, longer shards spend less
-  # slot time per run than many short ones, and slots are the scarce resource.
-  # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
-  #
-  # Lint and tests run before the packaging steps, so a failure stops the run early.
-  # Classifies the change (scripts/ci/quick-changes.js) so the build and the
-  # test groups below only run when the change can affect them.
-  # Draft PRs run the same jobs except the Cypress groups (the four test-*
-  # jobs): those wait for ready_for_review, which starts a fresh full run.
   changes:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       pull-requests: read
+      actions: read
     outputs:
+      tier: ${{ steps.tier.outputs.tier }}
       class: ${{ steps.classify.outputs.class }}
       run_cypress: ${{ steps.classify.outputs.run_cypress }}
       run_integration: ${{ steps.classify.outputs.run_integration }}
       run_semgrep: ${{ steps.classify.outputs.run_semgrep }}
+      run_codeql: ${{ steps.classify.outputs.run_codeql }}
+      run_full_only: ${{ steps.classify.outputs.run_full_only }}
       skip_groups: ${{ steps.classify.outputs.skip_groups }}
-      lane: ${{ steps.classify.outputs.lane }}
+      required_groups: ${{ steps.classify.outputs.required_groups }}
+      cypress_group: ${{ steps.classify.outputs.cypress_group }}
+      images: ${{ steps.classify.outputs.images }}
+      max_parallel: ${{ steps.classify.outputs.max_parallel }}
+      suites: ${{ steps.classify.outputs.suites }}
+      run_setup: ${{ steps.classify.outputs.run_setup }}
+      unselected_groups: ${{ steps.classify.outputs.unselected_groups }}
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
+      # The schedule gate reads this file's push paths; area selection lists
+      # the Cypress specs and reads their timings.
+      with:
+        sparse-checkout: |
+          scripts/ci
+          .github/workflows
+          cypress/e2e
 
-    - name: Classify the change
-      id: classify
+    - name: Pick the tier
+      id: tier
+      env:
+        EVENT: ${{ github.event_name }}
+        REF: ${{ github.ref }}
+        INPUT_TIER: ${{ inputs.tier }}
+      run: node scripts/ci/test-tiers.js
+
+    - name: Skip a scheduled run when this tier already passed
+      id: gate
+      if: ${{ inputs.scheduled }}
       env:
         GH_TOKEN: ${{ github.token }}
-        EVENT: ${{ github.event_name }}
+        EVENT: schedule
+        SHA: ${{ github.sha }}
+        BRANCH: ${{ github.ref_name }}
+        REPO: ${{ github.repository }}
+        TIER: ${{ steps.tier.outputs.tier }}
+      run: node scripts/ci/full-suite-needed.js
+
+    - name: Plan the run
+      id: classify
+      env:
+        TIER: ${{ steps.tier.outputs.tier }}
+        SCHEDULE_RUN: ${{ steps.gate.outputs.run }}
+        SCHEDULE_REASON: ${{ steps.gate.outputs.reason }}
+        GH_TOKEN: ${{ github.token }}
+        EVENT: ${{ inputs.scheduled && 'schedule' || github.event_name }}
         REPO: ${{ github.repository }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         BEFORE: ${{ github.event.before }}
@@ -110,13 +151,7 @@ jobs:
       run: node scripts/ci/quick-changes.js
 
   build:
-    # Once a run starts, a push always builds: releases take the zip from the
-    # build run on the release commit, and translations ship in it. A push that
-    # changes only paths-filtered files (translations, for example) starts no
-    # run at all; that is safe, because release-publish.yml dispatches this
-    # workflow itself when the release commit has no run. A pull request or
-    # dispatch skips the build only when the class is none (docs, agent files,
-    # hooks, translations).
+    # Pushes always build: the release ZIP comes from this job.
     needs: changes
     if: ${{ github.event_name == 'push' || needs.changes.outputs.class != 'none' }}
     timeout-minutes: 40
@@ -133,7 +168,7 @@ jobs:
     # A service container is pulled before any step, and that pull sends the
     # hosted runner's Docker Hub login. Start the database here instead.
     - name: Start MariaDB
-      run: node scripts/ci/start-service-database.js --image mariadb:10.11
+      run: node scripts/ci/start-service-database.js --image mariadb:10.11 # supported floor
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -161,8 +196,8 @@ jobs:
     - name: Lint and fast regression tests
       run: npm run lint
 
-    # Needs a database, so it is not part of `npm run lint`. This run is PHP 8.4 on MariaDB 10.11;
-    # the php-integration-mysql job below runs the same suite on MySQL 8.4.
+    # Needs a database, so it is not part of `npm run lint`. php-integration
+    # runs the same suite on MySQL 8.4 and MariaDB 11.8.
     - name: Database and HTTP regressions
       env:
         PHP_TEST_DISPOSABLE_DB: '1'
@@ -189,22 +224,25 @@ jobs:
     - name: Validate PHP syntax
       run: npm run build:php:validate -- --all
 
-    # Quick CI stays on PHP 8.4. `ensure` pulls the prebuilt image from GHCR
-    # and only compiles it on a miss (e.g. a Dockerfile change not yet published).
-    - name: Pull or build CI test image
+    # `ensure` pulls the prebuilt image from GHCR and only compiles it on a
+    # miss (e.g. a Dockerfile change not yet published).
+    - name: Pull or build CI test images
       env:
         GHCR_USER: ${{ github.actor }}
         GHCR_TOKEN: ${{ github.token }}
+        IMAGES: ${{ needs.changes.outputs.images }}
       run: |
         mkdir -p temp
-        bash scripts/ci/ci-test-image.sh ensure "8.4"
-        docker save "churchcrm/crm:php8.4-test" | gzip > "temp/docker-image-8.4.tar.gz"
-        echo "Saved: $(du -h "temp/docker-image-8.4.tar.gz" | cut -f1)"
+        for version in $IMAGES; do
+          bash scripts/ci/ci-test-image.sh ensure "$version"
+          docker save "churchcrm/crm:php${version}-test" | gzip > "temp/docker-image-${version}.tar.gz"
+          echo "Saved: $(du -h "temp/docker-image-${version}.tar.gz" | cut -f1)"
+        done
 
-    # The split-timings job refreshes these after each master Cypress run. Every shard
-    # reads this one copy from the build artifact, so the shards agree on the split even
-    # when master saves newer timings mid-run. The key carries the committed file's hash:
-    # committing a corrected file starts a new cache line from it, and a miss keeps it.
+    # Every shard reads this one copy from the build artifact, so the shards
+    # agree on the split even when master saves newer timings mid-run. The key
+    # carries the committed file's hash: committing a corrected file starts a
+    # new cache line from it.
     - name: Restore shard timings
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
@@ -225,7 +263,7 @@ jobs:
           !src/logs
         retention-days: 1
 
-    # The release workflow downloads this zip from the run that is green on the release tip.
+    # release-publish.yml downloads this zip from the green full run on the release commit.
     - name: Upload release artifact
       uses: ./.github/actions/upload-artifact
       with:
@@ -252,30 +290,30 @@ jobs:
           done
         } >> "$GITHUB_STEP_SUMMARY"
 
-  # The MySQL twin of the build job's database regressions: the same PHP integration
-  # suite on MySQL 8.4, the supported MySQL floor. The build job above runs the
-  # fleet's most-run database, MariaDB 10.11 (fleet report Dec 20, 2026: MariaDB is
-  # 85% of 674 reporting installs and 10.11 is the most-used version, 264 installs).
-  # Quick CI's database coverage is these two pinned engines (#12746); the full
-  # tier matrix lives in build-test-full.yml.
-  php-integration-mysql:
-    name: PHP 8.4 integration (MySQL 8.4)
+  # The build job runs the fleet's most-used database, MariaDB 10.11. This job
+  # adds MySQL 8.4 (the supported floor) and MariaDB 11.8: 11.6.2 and later turn
+  # on innodb_snapshot_isolation, so a locking read of a row changed since the
+  # snapshot raises error 1020 (#14109), a failure 10.11 and MySQL cannot show.
+  php-integration:
+    name: PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)
     needs: changes
-    # A push always builds the release ZIP, so it always proves the MySQL floor too.
     if: ${{ github.event_name == 'push' || needs.changes.outputs.run_integration == 'true' }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     runs-on: ubuntu-24.04
     env:
       CYPRESS_INSTALL_BINARY: '0'
+      PHP_TEST_DISPOSABLE_DB: '1'
+      UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
+      UPGRADE_TEST_USER: root
+      UPGRADE_TEST_PASSWORD: php-test-password
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
 
-    # MySQL 8.4 is pinned for this job (#12746); it is the supported MySQL floor.
     - name: Start MySQL
-      run: node scripts/ci/start-service-database.js --image mysql:8.4
+      run: node scripts/ci/start-service-database.js --image mysql:8.4 # supported floor
 
     - uses: ./.github/actions/checkout-node-npm
 
@@ -284,15 +322,20 @@ jobs:
     - name: Install PHP test tooling
       run: npm run test:php:install
 
-    - name: Database and HTTP regressions
-      env:
-        PHP_TEST_DISPOSABLE_DB: '1'
-        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
-        UPGRADE_TEST_USER: root
-        UPGRADE_TEST_PASSWORD: php-test-password
-      run: npm run test:php:integration -- --junit
+    - name: Database and HTTP regressions (MySQL 8.4)
+      run: npm run test:php:integration -- --junit && mv temp/php-tests/integration.xml temp/php-tests/integration-mysql-8.4.xml
 
-    - name: Stop MySQL
+    # Starting a database replaces the running one. MariaDB still runs when
+    # MySQL failed, so one run reports both engines.
+    - name: Start MariaDB 11.8
+      if: ${{ !cancelled() }}
+      run: node scripts/ci/start-service-database.js --image mariadb:11.8
+
+    - name: Database and HTTP regressions (MariaDB 11.8)
+      if: ${{ !cancelled() }}
+      run: npm run test:php:integration -- --junit && mv temp/php-tests/integration.xml temp/php-tests/integration-mariadb-11.8.xml
+
+    - name: Stop database
       if: always()
       run: node scripts/ci/start-service-database.js --stop
 
@@ -300,70 +343,40 @@ jobs:
       if: always()
       uses: ./.github/actions/upload-artifact
       with:
-        name: php-tests-mysql-${{ github.run_id }}
+        name: php-tests-integration-${{ github.run_id }}
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
 
-  # The Cypress groups are the only jobs a draft PR skips: they need the PR
-  # marked ready (or a push), so a draft's build and integration results are
-  # never held against groups that were never started.
-  # Two lanes hold this phase, so two pull requests run their Cypress groups
-  # at a time (7 jobs each, 14 of the 20 slots) and the rest wait in arrival
-  # order instead of every run sharing the cap and none finishing. Master has
-  # its own lane. Everything before this job runs unqueued.
+  # One job, so one concurrency group holds every Cypress group of a run: two
+  # lanes for whole-suite runs off master, master's own lane, a per-PR group
+  # for a narrowed pull request, and a per-run group for full (test-tiers.js
+  # cypressGroup). A job-level group on a matrix job would hold each cell
+  # instead. Drafts skip it; ready_for_review starts a fresh run.
   cypress:
+    name: E2E testing
     needs: [build, changes]
     if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     concurrency:
-      group: ${{ github.ref == 'refs/heads/master' && 'quick-cypress-master' || format('quick-cypress-lane-{0}', needs.changes.outputs.lane) }}
+      group: ${{ needs.changes.outputs.cypress_group }}
       cancel-in-progress: false
       queue: max
     permissions:
       contents: read
-      checks: write
-    uses: ./.github/workflows/quick-cypress.yml
+    uses: ./.github/workflows/test-cypress.yml
+    with:
+      suites: ${{ needs.changes.outputs.suites }}
+      max-parallel: ${{ fromJSON(needs.changes.outputs.max_parallel) }}
+      setup: ${{ needs.changes.outputs.run_setup != 'false' }}
 
-  # Master only: records this run's spec durations so later runs shard by current timings.
-  # Pull requests only read the cache, so a branch never changes how master splits.
-  # A failure here leaves the run green: timings tune the split, they never gate a build.
-  split-timings:
-    needs: cypress
-    if: ${{ github.ref == 'refs/heads/master' && needs.cypress.result == 'success' }}
-    continue-on-error: true
-    timeout-minutes: 10
-    runs-on: ubuntu-24.04
+  full-only:
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_full_only == 'true' }}
     permissions:
       contents: read
-      actions: read
-    steps:
-    - name: Checkout
-      uses: $/.github/actions/checkout-with-retry
+    uses: ./.github/workflows/test-full-only.yml
 
-    - name: Restore shard timings
-      id: timings
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        path: cypress/split-timings.json
-        key: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-${{ github.run_id }}
-        restore-keys: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-
-
-    - name: Update from this run's Cypress logs
-      env:
-        GH_TOKEN: ${{ github.token }}
-        RUN_ID: ${{ github.run_id }}
-      run: node scripts/ci/split-timings.js update-run "$RUN_ID"
-
-    - name: Save shard timings
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        path: cypress/split-timings.json
-        key: ${{ steps.timings.outputs.cache-primary-key }}
-
-  # Semgrep lives here instead of its own workflow (Actions audit item 4):
-  # security-analysis.yml keeps only the weekly scheduled scan and manual
-  # dispatches, so a PR no longer starts a second workflow run for one job.
   semgrep:
-    name: 'Semgrep (PHP/JS/Config)'
+    name: Security scan (Semgrep, CodeQL)
     needs: changes
     if: ${{ needs.changes.outputs.run_semgrep == 'true' }}
     timeout-minutes: 20
@@ -390,6 +403,7 @@ jobs:
             --exclude-rule generic.html-templates.security.var-in-href.var-in-href \
             --exclude-rule generic.html-templates.security.var-in-script-tag.var-in-script-tag \
             --exclude-rule dockerfile.security.last-user-is-root.last-user-is-root \
+            --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag \
             --exclude .semgrep/echoed-request.php \
             --sarif \
             --output semgrep.sarif \
@@ -402,17 +416,37 @@ jobs:
           sarif_file: semgrep.sarif
           category: semgrep
           wait-for-processing: true
+      - name: Initialize CodeQL (JavaScript/TypeScript)
+        if: ${{ needs.changes.outputs.run_codeql == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          config-file: ./.github/codeql-config.yml
+      - name: Run CodeQL
+        if: ${{ needs.changes.outputs.run_codeql == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:javascript-typescript
 
+  # The required check: the ruleset names it exactly, so it is a job of this
+  # file with no name. Not always(): a superseded run ends without taking
+  # another slot. A draft's skipped Cypress groups are excused (DRAFT_PR).
   test-summary:
-    needs: [build, changes, php-integration-mysql, cypress]
-    # Not always(): a superseded run ends without taking another slot.
-    # Draft PRs get a summary too: the check excuses the Cypress groups there
-    # (DRAFT_PR below) and requires everything else that ran.
+    needs: [build, changes, php-integration, cypress, full-only]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     steps:
     - name: Checkout
       uses: $/.github/actions/checkout-with-retry
+      with:
+        sparse-checkout: |
+          scripts/ci
+          .github/actions
+          cypress/e2e
 
     - name: Test overview
       uses: ./.github/actions/test-run-summary
@@ -425,11 +459,43 @@ jobs:
         RUN_ID: ${{ github.run_id }}
       run: node scripts/ci/split-timings.js shard-report "$RUN_ID"
 
+    # Master quick runs record their spec durations so later runs shard by
+    # current timings. The full tier's PHP 8.5 shards would skew the root
+    # timings, and pull requests never change how master splits. Timings never
+    # gate a build.
+    - name: Restore shard timings
+      id: timings
+      if: ${{ needs.changes.outputs.tier == 'quick' && github.ref == 'refs/heads/master' && needs.cypress.result == 'success' }}
+      continue-on-error: true
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-${{ github.run_id }}
+        restore-keys: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-
+
+    - name: Update from this run's Cypress logs
+      if: ${{ needs.changes.outputs.tier == 'quick' && github.ref == 'refs/heads/master' && needs.cypress.result == 'success' && steps.timings.outcome == 'success' }}
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ github.run_id }}
+      run: node scripts/ci/split-timings.js update-run "$RUN_ID"
+
+    - name: Save shard timings
+      if: ${{ needs.changes.outputs.tier == 'quick' && github.ref == 'refs/heads/master' && needs.cypress.result == 'success' && steps.timings.outcome == 'success' }}
+      continue-on-error: true
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: ${{ steps.timings.outputs.cache-primary-key }}
+
     - name: Check required test groups
       if: always()
       env:
         NEEDS_JSON: ${{ toJSON(needs) }}
         SKIP_GROUPS: ${{ needs.changes.outputs.skip_groups }}
+        UNSELECTED_GROUPS: ${{ needs.changes.outputs.unselected_groups }}
+        REQUIRED_GROUPS: ${{ needs.changes.outputs.required_groups }}
         DRAFT_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
         EVENT_NAME: ${{ github.event_name }}
       run: node scripts/ci/test-run-summary.js check

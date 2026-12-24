@@ -25,6 +25,10 @@
             "kind": "schema",
             "reason": "Migration spec for the 7.8.3 block that retires bPortalShowCalendar: the application no longer reads or writes the switch, so its pre-upgrade config row and the upgrade block are reached in SQL."
         },
+        "cypress/e2e/api/private/admin/private.admin.family-relationships-upgrade.spec.js": {
+            "kind": "schema",
+            "reason": "Migration spec for the 7.9.1 block that creates family_relationship_famrel on databases already on 7.9.0 (#13977): a database without the table can only be set up, and the table's presence read, in SQL."
+        },
         "cypress/e2e/api/private/admin/private.admin.portal-calendar-token-hash.spec.js": {
             "kind": "schema",
             "reason": "Storage spec for the hashed portal calendar feed token and its 7.9.0 upgrade block: the stored value and the pre-upgrade plain token have no HTTP surface, so they are reached in SQL."
@@ -73,6 +77,10 @@
             "kind": "fixture",
             "reason": "A gift with no fund, from older releases, written directly because the payment routes require a fund."
         },
+        "cypress/support/event-reference-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Creates stored event contacts without a contact writer, and an assigned kiosk for volunteer deletion tests."
+        },
         "cypress/support/places-fixtures.js": {
             "kind": "fixture",
             "reason": "Sets up stored event-to-place references and an events-only account for the Places API spec."
@@ -95,7 +103,7 @@
         },
         "cypress/support/remembered-device.js": {
             "kind": "fixture",
-            "reason": "Member sign-in (#10463): ends the one-minute grace of a remembered device's replaced token, so specs need not wait it out; the server still decides what an ended grace means."
+            "reason": "Member sign-in (#10463, #10878): ends the one-minute grace of a remembered device's replaced tokens, so specs need not wait it out, and reads the device rows and the replaced-token hashes, which no route shows."
         },
         "cypress/support/sign-in-audit-retention.js": {
             "kind": "fixture",
@@ -119,7 +127,7 @@
         },
         "cypress/support/directory-listing-fixtures.js": {
             "kind": "fixture",
-            "reason": "Directory listing (#10869): a person whose row names a family that no longer exists, which no HTTP route writes (every family delete route unlinks or deletes the members first), and a directory note's stored English, which no route returns (they show notes in the reader's language). The directory reads and the choices go through HTTP."
+            "reason": "Directory listing (#10869): a directory note's stored English, which no route returns (they show notes in the reader's language). The directory reads and the choices go through HTTP."
         },
         "cypress/support/person-merge-fixtures.js": {
             "kind": "fixture",
@@ -141,7 +149,7 @@
         "cypress/e2e/api/private/standard/private.volunteer.assignment.spec.js": 67,
         "cypress/e2e/api/private/standard/private.volunteer.authorization.spec.js": 45,
         "cypress/e2e/api/private/standard/private.volunteer.calendar-grants.spec.js": 43,
-        "cypress/e2e/api/private/standard/private.volunteer.class-events.spec.js": 84,
+        "cypress/e2e/api/private/standard/private.volunteer.class-events.spec.js": 82,
         "cypress/e2e/api/private/standard/private.volunteer.dashboard.spec.js": 54,
         "cypress/e2e/api/private/standard/private.volunteer.default-team.spec.js": 22,
         "cypress/e2e/api/private/standard/private.volunteer.e2e-coffee-bar.spec.js": 52,
@@ -170,20 +178,20 @@
         "cypress/e2e/ui-admin/admin.member-portal-members.spec.js": 23,
         "cypress/e2e/ui-admin/admin.ministry-settings.spec.js": 6,
         "cypress/e2e/ui-admin/admin.user-editor.spec.js": 11,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.anchored.spec.js": 17,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.calendar-grants.spec.js": 27,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.generate-guidance.spec.js": 8,
+        "cypress/e2e/ui/ministries/volunteer-v2.anchored.spec.js": 17,
+        "cypress/e2e/ui/ministries/volunteer-v2.calendar-grants.spec.js": 27,
+        "cypress/e2e/ui/ministries/volunteer-v2.generate-guidance.spec.js": 8,
         "cypress/e2e/ui-admin/admin.volunteer-v2.horizon.spec.js": 6,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.menu.spec.js": 4,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-events.spec.js": 22,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-2.spec.js": 11,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-3.spec.js": 12,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-4.spec.js": 7,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.occurrence.spec.js": 10,
+        "cypress/e2e/ui/ministries/volunteer-v2.menu.spec.js": 4,
+        "cypress/e2e/ui/ministries/volunteer-v2.ministry-events.spec.js": 22,
+        "cypress/e2e/ui/ministries/volunteer-v2.ministry-page-2.spec.js": 11,
+        "cypress/e2e/ui/ministries/volunteer-v2.ministry-page-3.spec.js": 12,
+        "cypress/e2e/ui/ministries/volunteer-v2.ministry-page-4.spec.js": 7,
+        "cypress/e2e/ui/ministries/volunteer-v2.occurrence.spec.js": 10,
         "cypress/e2e/ui-admin/admin.volunteer-v2.schedule-defaults.spec.js": 10,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.staffing-labels.spec.js": 6,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.staffing.spec.js": 18,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.sunday-school.spec.js": 15,
+        "cypress/e2e/ui/ministries/volunteer-v2.staffing-labels.spec.js": 6,
+        "cypress/e2e/ui/ministries/volunteer-v2.staffing.spec.js": 18,
+        "cypress/e2e/ui/ministries/volunteer-v2.sunday-school.spec.js": 15,
         "cypress/e2e/ui/groups/volunteer-v2.coordinator.spec.js": 44,
         "cypress/e2e/ui/groups/volunteer-v2.e2e.spec.js": 45,
         "cypress/e2e/ui/people/volunteer-v2.member.spec.js": 47,

@@ -1,0 +1,496 @@
+{
+  "$comment": "Path-to-test-area map for pull request CI (#14197, part of #14012). scripts/ci/quick-changes.js reads it. Each area names the source paths that belong to it (staff paths run the area's staff UI specs, admin paths run its admin UI specs) and the UI spec patterns it runs. A pull request runs the union of the areas its changed files touch. Changed files under cypress/e2e/ui or cypress/e2e/ui-admin add their own area. Shared paths, and any path this map does not list, run the whole UI suite. Every folder under cypress/e2e/ui* must be listed in an area or in fullSuiteOnly; lint fails otherwise. Patterns: ** is any path, * is any name within one folder. On a pull request that runs some UI areas, the API group runs only when a changed file matches apiPaths and the setup wizard only when one matches setupPaths; a whole-UI-suite run starts both.",
+  "apiPaths": [
+    "src/api/**",
+    "src/**/routes/**",
+    "src/**/controllers/**",
+    "src/**/index.php",
+    "src/.htaccess",
+    "src/ChurchCRM/**",
+    "src/plugins/**",
+    "src/session/**",
+    "src/errors/**",
+    "src/Include/**",
+    "src/mysql/**",
+    "src/composer.json",
+    "src/composer.lock",
+    "orm/**",
+    "docker/**",
+    "cypress/e2e/api/**",
+    "cypress/configs/docker-api.config.ts",
+    "cypress/configs/_shared.ts",
+    "cypress/configs/base.config.ts",
+    "cypress/support/**",
+    "cypress/data/**"
+  ],
+  "setupPaths": [
+    "src/setup/**",
+    "src/admin/demo/**",
+    "src/admin/routes/system.php",
+    "src/admin/routes/import.php",
+    "src/admin/routes/api/demo.php",
+    "src/admin/routes/api/import.php",
+    "src/admin/routes/api/database.php",
+    "src/admin/routes/api/system/**",
+    "src/admin/routes/api/user-admin.php",
+    "src/admin/views/setup.php",
+    "src/admin/views/backup.php",
+    "src/admin/views/restore.php",
+    "src/admin/views/system-reset.php",
+    "src/admin/views/church-info.php",
+    "src/admin/views/import*.php",
+    "src/admin/views/users.php",
+    "src/admin/views/partials/backup-download-form.php",
+    "src/portal/routes/login.php",
+    "src/session/**",
+    "src/account/**",
+    "src/ChurchCRM/**",
+    "src/Include/**",
+    "src/mysql/**",
+    "src/index.php",
+    "src/.htaccess",
+    "src/composer.json",
+    "src/composer.lock",
+    "orm/**",
+    "docker/**",
+    "webpack/backup*",
+    "webpack/restore*",
+    "webpack/demo-import.js",
+    "webpack/church-info.js",
+    "cypress/e2e/new-system/**",
+    "cypress/configs/new-system*",
+    "cypress/configs/_shared.ts",
+    "cypress/configs/base.config.ts",
+    "cypress/support/**",
+    "cypress/data/**",
+    "scripts/ci/docker-config.js"
+  ],
+  "shared": [
+    "src/ChurchCRM/**",
+    "!src/ChurchCRM/Portal/**",
+    "!src/ChurchCRM/Volunteer/**",
+    "!src/ChurchCRM/Backup/**",
+    "!src/ChurchCRM/Plugin/**",
+    "src/ChurchCRM/Plugin/PluginManager.php",
+    "src/ChurchCRM/Plugin/Hook/**",
+    "src/ChurchCRM/Plugin/Hooks.php",
+    "src/Include/**",
+    "src/skin/**",
+    "src/templates/**",
+    "src/v2/**",
+    "src/mysql/**",
+    "src/errors/**",
+    "src/cli/**",
+    "src/index.php",
+    "src/.htaccess",
+    "src/composer.json",
+    "src/composer.lock",
+    "src/locale/locales.json",
+    "src/locale/states/**",
+    "src/session/**",
+    "src/external/routes/system.php",
+    "src/api/index.php",
+    "src/api/routes/public/**",
+    "src/api/routes/search.php",
+    "src/api/routes/background.php",
+    "webpack/common/**",
+    "webpack/types/**",
+    "webpack/images/**",
+    "webpack/*.scss",
+    "webpack/skin-*",
+    "webpack/crm-bootstrap.js",
+    "webpack/api-utils.ts",
+    "webpack/jquery-*",
+    "webpack/vendor-globals.js",
+    "webpack/inputmask-global.js",
+    "webpack/leaflet-global.js",
+    "webpack/dropdown-manager.js",
+    "webpack/locale-loader.js",
+    "webpack/localization.js",
+    "webpack/theme.js",
+    "webpack/error.*",
+    "webpack/quill-editor.*",
+    "webpack/sidebar-toggle.js",
+    "webpack/avatar-loader.ts",
+    "webpack/photo-*",
+    "webpack.config.js",
+    "cypress/support/**",
+    "cypress/configs/**",
+    "cypress/fixtures/**",
+    "cypress/data/**",
+    "cypress/db-access.json",
+    ".github/**",
+    "scripts/**",
+    "docker/**",
+    "package.json",
+    "package-lock.json",
+    "orm/**"
+  ],
+  "areas": {
+    "people": {
+      "staff": [
+        "src/people/**",
+        "src/api/routes/people/**",
+        "src/api/routes/cart.php",
+        "src/api/routes/map.php",
+        "src/api/routes/geocoder.php",
+        "webpack/people/**",
+        "webpack/people-*.js",
+        "webpack/people-*.ts",
+        "webpack/note-why-came-modal.ts"
+      ],
+      "admin": [
+        "src/admin/routes/people.php",
+        "src/admin/routes/people/**",
+        "src/admin/routes/family-merge.php",
+        "src/admin/routes/person-merge.php",
+        "src/admin/routes/properties.php",
+        "src/admin/routes/property-types.php",
+        "src/admin/routes/api/family-merge.php",
+        "src/admin/routes/api/person-merge.php",
+        "src/admin/routes/api/family-conversion.php",
+        "src/admin/routes/api/grades.php",
+        "src/admin/routes/api/property-definitions.php",
+        "src/admin/routes/api/property-types.php",
+        "src/admin/controllers/**",
+        "src/admin/views/people.php",
+        "src/admin/views/family-merge.php",
+        "src/admin/views/person-merge.php",
+        "src/admin/views/custom-fields.php",
+        "src/admin/views/person-custom-fields.php",
+        "src/admin/views/property-editor.php",
+        "src/admin/views/property-type-editor.php",
+        "webpack/admin-family-merge.ts",
+        "webpack/admin-person-merge.ts",
+        "webpack/admin-grade-names.js"
+      ],
+      "specs": [
+        "cypress/e2e/ui/people/**",
+        "cypress/e2e/ui/family/**",
+        "cypress/e2e/ui/search/**",
+        "cypress/e2e/ui-admin/admin.people*.spec.js",
+        "cypress/e2e/ui-admin/admin.person-*.spec.js",
+        "cypress/e2e/ui-admin/admin.family-merge.spec.js",
+        "cypress/e2e/ui-admin/admin.property-*.spec.js",
+        "cypress/e2e/ui-admin/admin.external-*-id.spec.js",
+        "cypress/e2e/ui/security/xss-search-escaping.spec.js"
+      ]
+    },
+    "import": {
+      "admin": [
+        "src/admin/routes/import.php",
+        "src/admin/routes/api/import.php",
+        "src/admin/views/csv-import.php",
+        "src/admin/views/import*.php",
+        "src/admin/views/attendance-import.php",
+        "src/admin/views/csv-export.php",
+        "src/admin/views/export.php",
+        "src/admin/demo/**",
+        "webpack/csv-import.js",
+        "webpack/attendance-import.js",
+        "webpack/admin-import-batches.js",
+        "webpack/import-source-select.js",
+        "webpack/demo-import.js"
+      ],
+      "specs": [
+        "cypress/e2e/ui-admin/admin.csvimport*.spec.js",
+        "cypress/e2e/ui-admin/admin.import-*.spec.js",
+        "cypress/e2e/ui-admin/admin.attendance-import.spec.js",
+        "cypress/e2e/ui-admin/admin.attendance-follow-up.spec.js",
+        "cypress/e2e/ui-admin/admin.group-roster-import.spec.js",
+        "cypress/e2e/ui-admin/admin.csv-export.spec.js"
+      ]
+    },
+    "finance": {
+      "staff": [
+        "src/finance/**",
+        "src/api/routes/finance/finance-*.php",
+        "!src/api/routes/finance/finance-fundraisers.php",
+        "webpack/finance-dashboard.js",
+        "webpack/finance-deposit-*.js",
+        "webpack/finance-envelope-manager.ts",
+        "webpack/finance-pledge-*.js",
+        "webpack/finance-report-options.ts"
+      ],
+      "admin": [
+        "src/admin/routes/finance.php",
+        "src/admin/routes/finance-import.php",
+        "src/admin/views/finance.php",
+        "src/admin/views/finance-*.php",
+        "webpack/finance-import.js",
+        "webpack/finance-settings.js",
+        "webpack/finance-quickbooks.js"
+      ],
+      "specs": [
+        "cypress/e2e/ui/finance/**",
+        "cypress/e2e/ui-admin/admin.finance-import.spec.js",
+        "cypress/e2e/ui/security/finance-page-guards.spec.js"
+      ]
+    },
+    "fundraiser": {
+      "staff": [
+        "src/fundraiser/**",
+        "src/api/routes/finance/finance-fundraisers.php",
+        "webpack/fundraiser-*.js"
+      ],
+      "specs": [
+        "cypress/e2e/ui/fundraiser/**",
+        "cypress/e2e/ui/security/finance-page-guards.spec.js"
+      ]
+    },
+    "groups": {
+      "staff": [
+        "src/groups/**",
+        "webpack/groups/**",
+        "webpack/groups-*.js"
+      ],
+      "specs": [
+        "cypress/e2e/ui/groups/**"
+      ]
+    },
+    "ministries": {
+      "staff": [
+        "src/ministries/**",
+        "src/api/routes/ministries/**",
+        "src/ChurchCRM/Volunteer/**",
+        "webpack/ministries/**"
+      ],
+      "admin": [
+        "src/admin/routes/ministry-settings.php",
+        "src/admin/views/ministry-settings.php"
+      ],
+      "specs": [
+        "cypress/e2e/ui/ministries/**",
+        "cypress/e2e/ui-admin/admin.ministry-settings.spec.js",
+        "cypress/e2e/ui-admin/admin.volunteer*.spec.js"
+      ]
+    },
+    "events": {
+      "staff": [
+        "src/event/**",
+        "src/api/routes/calendar/**",
+        "src/external/routes/calendar.php",
+        "webpack/event-*.js",
+        "webpack/calendar-*.js",
+        "webpack/calendar-*.css",
+        "webpack/repeat-event-editor.js",
+        "webpack/external-calendar.js"
+      ],
+      "specs": [
+        "cypress/e2e/ui/events/**"
+      ]
+    },
+    "portal": {
+      "staff": [
+        "src/portal/**",
+        "src/api/routes/portal/**",
+        "src/ChurchCRM/Portal/**",
+        "webpack/portal/**",
+        "webpack/former-portal-accounts-notice.js"
+      ],
+      "admin": [
+        "src/admin/routes/member-portal.php",
+        "src/admin/routes/api/member-portal.php",
+        "src/admin/routes/api/member-portal-reports.php",
+        "src/admin/routes/api/person-login-as-person.php",
+        "src/admin/routes/api/person-portal-access.php",
+        "src/admin/routes/api/person-sign-in.php",
+        "src/admin/views/member-portal.php",
+        "src/admin/views/partials/member-portal-*.php",
+        "webpack/admin-member-portal.ts",
+        "webpack/admin-member-portal/**"
+      ],
+      "specs": [
+        "cypress/e2e/ui/portal/**",
+        "cypress/e2e/ui-admin/admin.member-portal-*.spec.js",
+        "cypress/e2e/ui-admin/admin.member-sign-in-cutover.spec.js",
+        "cypress/e2e/ui-admin/admin.login-as-person*.spec.js",
+        "cypress/e2e/ui-admin/admin.portal*.spec.js",
+        "cypress/e2e/ui-admin/portal.e2e-staff.spec.js"
+      ]
+    },
+    "kiosk": {
+      "staff": [
+        "src/kiosk/**",
+        "webpack/kiosk/**",
+        "webpack/kiosk-*.js",
+        "webpack/kiosk-*.ts",
+        "webpack/kiosk-*.scss"
+      ],
+      "specs": [
+        "cypress/e2e/ui/kiosk/**"
+      ]
+    },
+    "places": {
+      "staff": [
+        "src/locations/**",
+        "src/api/routes/locations.php",
+        "webpack/locations/**"
+      ],
+      "specs": [
+        "cypress/e2e/ui/places/**"
+      ]
+    },
+    "plugins": {
+      "staff": [
+        "src/plugins/**",
+        "src/ChurchCRM/Plugin/**"
+      ],
+      "specs": [
+        "cypress/e2e/ui/plugins/**"
+      ]
+    },
+    "email": {
+      "staff": [
+        "src/people/routes/email.php",
+        "src/api/routes/email.php",
+        "webpack/email-settings.js"
+      ],
+      "admin": [
+        "src/admin/routes/email.php",
+        "src/admin/routes/api/email-queue.php",
+        "src/admin/routes/api/birthday-emails.php",
+        "src/admin/views/email.php",
+        "src/admin/views/email-debug.php",
+        "src/admin/views/email-log.php",
+        "src/api/routes/email-log.php"
+      ],
+      "specs": [
+        "cypress/e2e/ui/email/**",
+        "cypress/e2e/ui/communication/**",
+        "cypress/e2e/ui-admin/admin.email-log.spec.js"
+      ]
+    },
+    "reports": {
+      "staff": [
+        "src/people/routes/reports.php",
+        "src/groups/routes/reports.php",
+        "webpack/people-directory-report.ts",
+        "webpack/report-presets.ts",
+        "src/api/routes/system/report-presets.php"
+      ],
+      "admin": [
+        "src/admin/views/report-settings.php",
+        "webpack/report-settings.js"
+      ],
+      "specs": [
+        "cypress/e2e/ui/reports/**",
+        "cypress/e2e/ui-admin/admin.report-settings.spec.js",
+        "cypress/e2e/ui-admin/admin.pdf-settings.spec.js"
+      ]
+    },
+    "users": {
+      "staff": [
+        "src/account/**",
+        "src/api/routes/users/**"
+      ],
+      "admin": [
+        "src/admin/routes/api/user-admin.php",
+        "src/admin/views/users.php",
+        "src/admin/views/user-*.php",
+        "src/admin/views/adminchangepassword.php"
+      ],
+      "specs": [
+        "cypress/e2e/ui/user/**",
+        "cypress/e2e/ui-admin/admin.user*.spec.js",
+        "cypress/e2e/ui/security/2fa-per-user-required.spec.js",
+        "cypress/e2e/ui/security/api-key.forced-steps.spec.js"
+      ]
+    },
+    "registration": {
+      "staff": [
+        "src/external/routes/register.php"
+      ],
+      "specs": [
+        "cypress/e2e/ui/guest/**"
+      ]
+    },
+    "admin-system": {
+      "admin": [
+        "src/admin/index.php",
+        "src/admin/routes/dashboard.php",
+        "src/admin/routes/settings.php",
+        "src/admin/routes/system.php",
+        "src/admin/routes/api/database.php",
+        "src/admin/routes/api/demo.php",
+        "src/admin/routes/api/options.php",
+        "src/admin/routes/api/orphaned-files.php",
+        "src/admin/routes/api/system/**",
+        "src/admin/routes/api/upgrade.php",
+        "src/admin/views/dashboard.php",
+        "src/admin/views/settings.php",
+        "src/admin/views/setup.php",
+        "src/admin/views/church-info.php",
+        "src/admin/views/feature-toggles.php",
+        "src/admin/views/option-manager.php",
+        "src/admin/views/localization.php",
+        "src/admin/views/debug.php",
+        "src/admin/views/logs.php",
+        "src/admin/views/backup.php",
+        "src/admin/views/restore.php",
+        "src/admin/views/upgrade.php",
+        "src/admin/views/system-reset.php",
+        "src/admin/views/orphaned-files.php",
+        "src/admin/views/partials/backup-download-form.php",
+        "src/admin/views/partials/upload-limit-warning.php",
+        "src/ChurchCRM/Backup/**",
+        "webpack/admin-*.js",
+        "webpack/church-info.js",
+        "webpack/backup*.js",
+        "webpack/restore*.js",
+        "webpack/debug.js",
+        "webpack/system-settings-panel.js",
+        "webpack/localization.js",
+        "webpack/date-format-preview.ts",
+        "webpack/upgrade-wizard*"
+      ],
+      "specs": [
+        "cypress/e2e/ui-admin/admin-page-load-health.spec.js",
+        "cypress/e2e/ui-admin/admin.api-request.spec.js",
+        "cypress/e2e/ui-admin/admin.backup.spec.js",
+        "cypress/e2e/ui-admin/admin.calendar-strict-month.spec.js",
+        "cypress/e2e/ui-admin/admin.church-info.spec.js",
+        "cypress/e2e/ui-admin/admin.church-logo.spec.js",
+        "cypress/e2e/ui-admin/admin.copy-to-clipboard.spec.js",
+        "cypress/e2e/ui-admin/admin.database-support-banner.spec.js",
+        "cypress/e2e/ui-admin/admin.debug.spec.js",
+        "cypress/e2e/ui-admin/admin.demo-mode-banner.spec.js",
+        "cypress/e2e/ui-admin/admin.feature-toggles.spec.js",
+        "cypress/e2e/ui-admin/admin.first-run-setup.spec.js",
+        "cypress/e2e/ui-admin/admin.first-use-milestones.spec.js",
+        "cypress/e2e/ui-admin/admin.get-actions-csrf.spec.js",
+        "cypress/e2e/ui-admin/admin.localization.spec.js",
+        "cypress/e2e/ui-admin/admin.logs.spec.js",
+        "cypress/e2e/ui-admin/admin.places-role.spec.js",
+        "cypress/e2e/ui-admin/admin.quick-search-settings.spec.js",
+        "cypress/e2e/ui-admin/admin.restore.spec.js",
+        "cypress/e2e/ui-admin/admin.role-gate.spec.js",
+        "cypress/e2e/ui-admin/admin.settings-index.spec.js",
+        "cypress/e2e/ui-admin/admin.setup-dashboard.spec.js",
+        "cypress/e2e/ui-admin/admin.sidebar-nav.spec.js",
+        "cypress/e2e/ui-admin/admin.sign-in-email-fixes.spec.js",
+        "cypress/e2e/ui-admin/admin.system-settings.scheduled-tasks.spec.js",
+        "cypress/e2e/ui-admin/admin.system-update-notice.spec.js",
+        "cypress/e2e/ui-admin/admin.system-upgrade.spec.js",
+        "cypress/e2e/ui-admin/admin.timer-jobs-staleness.spec.js",
+        "cypress/e2e/ui-admin/admin.upgrade-wizard-whats-new.spec.js"
+      ]
+    }
+  },
+  "fullSuiteOnly": [
+    "cypress/e2e/ui",
+    "cypress/e2e/ui/datatables",
+    "cypress/e2e/ui/mobile",
+    "cypress/e2e/ui/navigation",
+    "cypress/e2e/ui/personas",
+    "cypress/e2e/ui/security",
+    "cypress/e2e/ui/session",
+    "cypress/e2e/ui/settings-panel",
+    "cypress/e2e/ui/system",
+    "cypress/e2e/ui/tables"
+  ],
+  "cypressShared": [
+    "cypress/e2e/ui/security/**",
+    "cypress/e2e/ui/session/**"
+  ]
+}

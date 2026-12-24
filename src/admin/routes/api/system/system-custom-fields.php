@@ -3,6 +3,7 @@
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\Service\CustomFieldDefinitionService;
+use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -13,6 +14,7 @@ $app->group('/api/system/custom-fields', function (RouteCollectorProxy $group): 
     $group->get('/person/', 'getPersonFieldsByType');
     $group->put('/{recordType:person|family}/{field:c[0-9]+}/order', 'moveCustomField');
     $group->delete('/{recordType:person|family}/{field:c[0-9]+}', 'deleteCustomField');
+    $group->post('/{recordType:person|family}/repair', 'repairCustomField');
 });
 
 $app->group('/api/system/properties', function (RouteCollectorProxy $group): void {
@@ -168,5 +170,49 @@ function deleteCustomField(Request $request, Response $response, array $args): R
         return SlimUtils::renderSuccessJSON($response);
     } catch (\Throwable $e) {
         return SlimUtils::renderErrorJSON($response, gettext('Failed to delete custom field'), [], 500, $e, $request);
+    }
+}
+
+/**
+ * @OA\Post(
+ *     path="/admin/api/system/custom-fields/{recordType}/repair",
+ *     summary="Repair a damaged person or family custom field definition (Admin role required)",
+ *     description="Renames the definition's stored column to the next free cN value, adds that column to the values table and copies the values of the old column when it exists.",
+ *     tags={"System"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="recordType", in="path", required=true, @OA\Schema(type="string", enum={"person", "family"})),
+ *     @OA\RequestBody(
+ *         required=true,
+ *         @OA\JsonContent(
+ *             required={"field"},
+ *             @OA\Property(property="field", type="string", description="The damaged definition's stored column name")
+ *         )
+ *     ),
+ *     @OA\Response(response=200, description="Field repaired; returns the new column and whether stored values were carried over"),
+ *     @OA\Response(response=400, description="The field is not damaged"),
+ *     @OA\Response(response=403, description="Admin role required"),
+ *     @OA\Response(response=404, description="Custom field not found")
+ * )
+ */
+function repairCustomField(Request $request, Response $response, array $args): Response
+{
+    try {
+        $field = ((array) $request->getParsedBody())['field'] ?? null;
+        if (!is_string($field)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Custom field not found'), [], 404);
+        }
+
+        $service = new CustomFieldDefinitionService();
+        $definition = $service->find($args['recordType'], $field);
+        if ($definition === null) {
+            return SlimUtils::renderErrorJSON($response, gettext('Custom field not found'), [], 404);
+        }
+        if (CustomFieldService::isValidColumnName((string) $definition->getPrimaryKey())) {
+            return SlimUtils::renderErrorJSON($response, gettext('This field is not damaged.'), [], 400);
+        }
+
+        return SlimUtils::renderJSON($response, $service->repair($definition));
+    } catch (\Throwable $e) {
+        return SlimUtils::renderErrorJSON($response, gettext('Failed to repair custom field'), [], 500, $e, $request);
     }
 }

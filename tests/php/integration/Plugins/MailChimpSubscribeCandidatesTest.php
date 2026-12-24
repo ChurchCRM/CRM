@@ -48,8 +48,8 @@ try {
         (103, 'Cal', 'Active', 10, 'cal@example.org', NULL, '2024-01-01', NOW()),
         (201, 'Dee', 'Gone', 20, 'dee@example.org', NULL, NULL, NOW()),
         (202, 'Eve', 'Gone', 20, NULL, 'eve@work.example.org', NULL, NOW()),
-        (301, 'Fay', 'Single', 0, 'fay@example.org', NULL, NULL, NOW()),
-        (302, 'Gus', 'Single', 0, NULL, NULL, NULL, NOW())");
+        (301, 'Fay', 'Single', NULL, 'fay@example.org', NULL, NULL, NOW()),
+        (302, 'Gus', 'Single', NULL, NULL, NULL, NULL, NOW())");
 
     $ids = [];
     foreach (MailChimpPlugin::subscribeCandidates() as $person) {

@@ -29,7 +29,8 @@ use Psr\Http\Server\RequestHandlerInterface;
  *                 the matched value.
  *
  * Required vs optional:
- *  - 'text' and 'html' are applied only when the field is present; they never reject.
+ *  - 'text' and 'html' are applied only when the field is present. A list or object is rejected
+ *    with HTTP 400; any other value is accepted.
  *  - 'int', 'date', 'datetime' and 'enum:…' are REQUIRED: an absent field returns
  *    HTTP 400 with the message `<field> is required`.
  *  - 'date', 'datetime' and 'enum:…' also have an OPTIONAL form written with a `?` suffix on the
@@ -195,6 +196,9 @@ class InputSanitizationMiddleware implements MiddlewareInterface
                 }
 
                 if (isset($body[$field])) {
+                    if (!is_scalar($body[$field])) {
+                        return self::reject("Invalid value for $field - expected text");
+                    }
                     $body[$field] = match ($kind) {
                         self::KIND_HTML => InputUtils::sanitizeHTML($body[$field]),
                         default         => InputUtils::sanitizeText($body[$field]),

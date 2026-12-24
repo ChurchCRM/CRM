@@ -340,7 +340,7 @@ class ExternalBackupPlugin extends AbstractPlugin
 
             return [
                 'success' => false,
-                'message' => gettext('Remote backup failed. Check server logs for details.'),
+                'message' => $e->getCode() === 409 ? gettext('Another database rebuild is already running. Try again shortly.') : gettext('Remote backup failed. Check server logs for details.'),
             ];
         }
     }

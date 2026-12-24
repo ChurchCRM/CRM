@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { createPersonInEditor, savePersonEditor } from "../../../../support/person-editor";
+
 /**
  * API tests for Family endpoints
  * Tests validate that family phone field removal (fam_CellPhone, fam_WorkPhone)
@@ -245,6 +247,48 @@ describe("API Private Family", () => {
             ).then((response) => {
                 expect(response.body).to.have.property("success");
                 expect(response.body.success).to.be.true;
+            });
+        });
+    });
+});
+
+
+describe("Family membership lifecycle (#13866)", () => {
+    const people = [];
+    const families = [];
+    const readPerson = (id) => cy.makePrivateAdminAPICall("GET", `/api/person/${id}`, null, 200).its("body");
+    const createPerson = (firstName, family) => createPersonInEditor({ FirstName: firstName, LastName: "FKLifecycle", Gender: 1, Classification: 1, Family: family, FamilyRole: 1 }).then((id) => {
+        people.push(id);
+        return id;
+    });
+
+    after(() => {
+        families.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/family/${id}?deleteMembers=true`, null, [200, 404]));
+        people.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/person/${id}`, null, [200, 404]));
+    });
+
+    it("assigns and unassigns a person, then deletes their family while keeping the person", () => {
+        createPerson("Keep", -1).then((id) => {
+            readPerson(id).then(({ FamId }) => {
+                families.push(FamId);
+                expect(FamId).to.be.greaterThan(0);
+                savePersonEditor(id, { Family: 0 }).its("status").should("eq", 302);
+                readPerson(id).its("FamId").should("be.null");
+                savePersonEditor(id, { Family: FamId, FamilyRole: 1 }).its("status").should("eq", 302);
+                readPerson(id).its("FamId").should("eq", FamId);
+                cy.makePrivateAdminAPICall("DELETE", `/api/family/${FamId}?deleteMembers=false`, null, 200);
+                readPerson(id).its("FamId").should("be.null");
+            });
+        });
+    });
+
+    it("deletes the person and family when requested", () => {
+        createPerson("Delete", -1).then((id) => {
+            readPerson(id).then(({ FamId }) => {
+                families.push(FamId);
+                cy.makePrivateAdminAPICall("DELETE", `/api/family/${FamId}?deleteMembers=true`, null, 200);
+                cy.makePrivateAdminAPICall("GET", `/api/person/${id}`, null, 404);
+                cy.makePrivateAdminAPICall("GET", `/api/family/${FamId}`, null, 404);
             });
         });
     });
