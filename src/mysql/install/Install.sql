@@ -260,7 +260,7 @@ CREATE TABLE `calendar_events` (
 --
 
 CREATE TABLE `family_custom` (
-  `fam_ID` mediumint(9) NOT NULL default '0',
+  `fam_ID` mediumint(9) unsigned NOT NULL,
   PRIMARY KEY  (`fam_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -542,7 +542,7 @@ CREATE TABLE `person2group2role_p2g2r` (
 --
 
 CREATE TABLE `person_custom` (
-  `per_ID` mediumint(9) NOT NULL default '0',
+  `per_ID` mediumint(9) unsigned NOT NULL,
   PRIMARY KEY  (`per_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -602,7 +602,7 @@ CREATE TABLE `person_per` (
   `per_Gender` tinyint(1) unsigned NOT NULL default '0',
   `per_fmr_ID` tinyint(3) unsigned NOT NULL default '0',
   `per_cls_ID` tinyint(3) unsigned NOT NULL default '0',
-  `per_fam_ID` smallint(5) unsigned NOT NULL default '0',
+  `per_fam_ID` mediumint(9) unsigned DEFAULT NULL,
   `per_Envelope` mediumint(9) default NULL,
   `per_DateLastEdited` datetime default NULL,
   `per_DateEntered` datetime NOT NULL,
@@ -649,7 +649,7 @@ CREATE TABLE `person_per` (
 --
 
 INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleName`, `per_LastName`, `per_Suffix`, `per_Address1`, `per_Address2`, `per_City`, `per_State`, `per_Zip`, `per_Country`, `per_HomePhone`, `per_WorkPhone`, `per_CellPhone`, `per_Email`, `per_WorkEmail`, `per_BirthMonth`, `per_BirthDay`, `per_BirthYear`, `per_MembershipDate`, `per_Gender`, `per_fmr_ID`, `per_cls_ID`, `per_fam_ID`, `per_Envelope`, `per_DateLastEdited`, `per_DateEntered`, `per_EnteredBy`, `per_EditedBy`, `per_FriendDate`, `per_Flags`) VALUES
-  (1, NULL, 'Church', NULL, 'Admin', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0000, NULL, 0, 0, 0, 0, NULL, NULL, '2004-08-25 18:00:00', 1, 0, NULL, 0);
+  (1, NULL, 'Church', NULL, 'Admin', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0000, NULL, 0, 0, 0, NULL, NULL, NULL, '2004-08-25 18:00:00', 1, 0, NULL, 0);
 
 -- --------------------------------------------------------
 
@@ -706,7 +706,7 @@ CREATE TABLE `pledge_plg` (
 --
 
 CREATE TABLE `propertytype_prt` (
-  `prt_ID` mediumint(9) NOT NULL auto_increment,
+  `prt_ID` mediumint(9) unsigned NOT NULL auto_increment,
   `prt_Class` varchar(10) NOT NULL default '',
   `prt_Name` varchar(50) NOT NULL default '',
   `prt_Description` text NOT NULL,
@@ -731,11 +731,12 @@ INSERT INTO `propertytype_prt` (`prt_ID`, `prt_Class`, `prt_Name`, `prt_Descript
 CREATE TABLE `property_pro` (
   `pro_ID` mediumint(8) unsigned NOT NULL auto_increment,
   `pro_Class` varchar(10) NOT NULL default '',
-  `pro_prt_ID` mediumint(8) unsigned NOT NULL default '0',
+  `pro_prt_ID` mediumint(9) unsigned NOT NULL,
   `pro_Name` varchar(200) NOT NULL default '0',
   `pro_Description` text NOT NULL,
   `pro_Prompt` varchar(255) default NULL,
-  PRIMARY KEY  (`pro_ID`)
+  PRIMARY KEY  (`pro_ID`),
+  KEY `property_type_idx` (`pro_prt_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=4 ;
 
 --
@@ -759,7 +760,8 @@ CREATE TABLE `record2property_r2p` (
   `r2p_record_ID` mediumint(8) unsigned NOT NULL default '0',
   `r2p_Value` text NOT NULL,
   `import_batch_id` int(10) unsigned DEFAULT NULL,
-  KEY `record2property_r2p_import_batch_idx` (`import_batch_id`)
+  KEY `record2property_r2p_import_batch_idx` (`import_batch_id`),
+  KEY `r2p_property_idx` (`r2p_pro_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 --
@@ -814,14 +816,26 @@ CREATE TABLE `userconfig_ucfg` (
   PRIMARY KEY  (`ucfg_per_id`,`ucfg_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+CREATE TABLE `userconfig_default` (
+  `ucfg_id` int(11) NOT NULL default '0',
+  `ucfg_name` varchar(50) NOT NULL default '',
+  `ucfg_value` text,
+  `ucfg_type` enum('text','number','date','boolean','textarea') NOT NULL default 'text',
+  `ucfg_tooltip` text NOT NULL DEFAULT (''),
+  `ucfg_permission` enum('FALSE','TRUE') NOT NULL default 'FALSE',
+  `ucfg_cat` varchar(20) NOT NULL default '',
+  PRIMARY KEY  (`ucfg_id`)
+) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 --
 -- Dumping data for table `userconfig_ucfg`
 --
 
-INSERT INTO `userconfig_ucfg` (`ucfg_per_id`, `ucfg_id`, `ucfg_name`, `ucfg_value`, `ucfg_type`, `ucfg_tooltip`, `ucfg_permission`, `ucfg_cat`) VALUES
+INSERT INTO `userconfig_default` (`ucfg_id`, `ucfg_name`, `ucfg_value`, `ucfg_type`, `ucfg_tooltip`, `ucfg_permission`, `ucfg_cat`) VALUES
+  (0, 'bEmailMailto', '1', 'boolean', 'User permission to send email via mailto: links', 'TRUE', ''),
+  (10, 'bAddEvent', '0', 'boolean', 'Allow user to add new event', 'FALSE', 'SECURITY');
 
-  (0, 0, 'bEmailMailto', '1', 'boolean', 'User permission to send email via mailto: links', 'TRUE', ''),
-  (0, 10, 'bAddEvent', '0', 'boolean', 'Allow user to add new event', 'FALSE', 'SECURITY'),
+INSERT INTO `userconfig_ucfg` (`ucfg_per_id`, `ucfg_id`, `ucfg_name`, `ucfg_value`, `ucfg_type`, `ucfg_tooltip`, `ucfg_permission`, `ucfg_cat`) VALUES
   (1, 0, 'bEmailMailto', '1', 'boolean', 'User permission to send email via mailto: links', 'TRUE', '');
 
 -- --------------------------------------------------------
@@ -922,12 +936,13 @@ ALTER TABLE `user_settings`
 
 CREATE TABLE `whycame_why` (
   `why_ID` mediumint(9) NOT NULL auto_increment,
-  `why_per_ID` mediumint(9) NOT NULL default '0',
+  `why_per_ID` mediumint(9) unsigned NOT NULL,
   `why_join` text NOT NULL,
   `why_come` text NOT NULL,
   `why_suggest` text NOT NULL,
   `why_hearOfUs` text NOT NULL,
-  PRIMARY KEY  (`why_ID`)
+  PRIMARY KEY  (`why_ID`),
+  KEY `why_person_idx` (`why_per_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -1931,6 +1946,14 @@ CREATE TABLE `canadian_receipt_year_cdry` (
   PRIMARY KEY (`cdry_Year`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+ALTER TABLE `person_per` ADD CONSTRAINT `fk_person_family` FOREIGN KEY (`per_fam_ID`) REFERENCES `family_fam` (`fam_ID`) ON DELETE SET NULL;
+ALTER TABLE `person_custom` ADD CONSTRAINT `fk_person_custom_owner` FOREIGN KEY (`per_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE;
+ALTER TABLE `family_custom` ADD CONSTRAINT `fk_family_custom_owner` FOREIGN KEY (`fam_ID`) REFERENCES `family_fam` (`fam_ID`) ON DELETE CASCADE;
+ALTER TABLE `whycame_why` ADD CONSTRAINT `fk_why_person` FOREIGN KEY (`why_per_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE;
+ALTER TABLE `property_pro` ADD CONSTRAINT `fk_property_type` FOREIGN KEY (`pro_prt_ID`) REFERENCES `propertytype_prt` (`prt_ID`) ON DELETE RESTRICT;
+ALTER TABLE `record2property_r2p` ADD CONSTRAINT `fk_assignment_property` FOREIGN KEY (`r2p_pro_ID`) REFERENCES `property_pro` (`pro_ID`) ON DELETE CASCADE;
+ALTER TABLE `user_usr` ADD CONSTRAINT `fk_user_person` FOREIGN KEY (`usr_per_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE;
+ALTER TABLE `userconfig_ucfg` ADD CONSTRAINT `fk_userconfig_user` FOREIGN KEY (`ucfg_per_id`) REFERENCES `user_usr` (`usr_per_ID`) ON DELETE CASCADE;
 -- Event relationships. Count IDs are historical snapshot identifiers.
 ALTER TABLE `event_attend` ADD CONSTRAINT `fk_event_attend_event_id` FOREIGN KEY (`event_id`) REFERENCES `events_event` (`event_id`) ON DELETE CASCADE;
 ALTER TABLE `event_attend` ADD CONSTRAINT `fk_event_attend_person_id` FOREIGN KEY (`person_id`) REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT;

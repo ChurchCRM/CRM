@@ -34,7 +34,7 @@ function uploadLogoThroughUppy(
     },
 ) {
     cy.get("#church-logo-upload-btn").click();
-    cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
+    cy.get(".uppy-Dashboard--modal .uppy-Dashboard-inner", { timeout: 10000 }).should("be.visible");
 
     cy.get(".uppy-Dashboard-input").first().selectFile(file, { force: true });
 
@@ -138,7 +138,7 @@ describe("Admin - Church Logo", () => {
         cy.window().its("CRM.photoUploader", { timeout: 10000 }).should("exist");
 
         cy.get("#church-logo-upload-btn").click();
-        cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
+        cy.get(".uppy-Dashboard--modal .uppy-Dashboard-inner", { timeout: 10000 }).should("be.visible");
         cy.get('.uppy-DashboardTab[data-uppy-acquirer-id="Webcam"]').should(
             "not.exist",
         );

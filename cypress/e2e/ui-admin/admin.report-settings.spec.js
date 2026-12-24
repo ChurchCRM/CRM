@@ -11,7 +11,7 @@ const LETTERHEAD_API_URL = "/admin/api/system/letterhead";
 
 function uploadThroughUppy() {
     cy.get("#church-letterhead-upload-btn").click();
-    cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
+    cy.get(".uppy-Dashboard--modal .uppy-Dashboard-inner", { timeout: 10000 }).should("be.visible");
     cy.get(".uppy-Dashboard-input")
         .first()
         .selectFile(
@@ -80,7 +80,7 @@ describe("Admin - Report Settings page", () => {
         cy.window().its("CRM.photoUploader", { timeout: 10000 }).should("exist");
 
         cy.get("#church-letterhead-upload-btn").click();
-        cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
+        cy.get(".uppy-Dashboard--modal .uppy-Dashboard-inner", { timeout: 10000 }).should("be.visible");
     });
 
     it("uploads a letterhead and shows its preview", () => {

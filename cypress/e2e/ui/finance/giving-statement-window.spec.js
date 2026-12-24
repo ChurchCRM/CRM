@@ -25,7 +25,7 @@ const setEnvelope = (familyId, envelope) => {
 
 const letterFirstPages = () =>
     cy
-        .request({ url: "/finance/reports/giving-statements/download?DateStart=2000-01-01&DateEnd=2030-12-31&datetype=Payment", encoding: "binary" })
+        .request({ url: "/finance/reports/giving-statements/download?DateStart=2000-01-01&DateEnd=2025-12-31&datetype=Payment", encoding: "binary" })
         .then((response) => pdfPages(response.body))
         .then((pages) => pages.filter((items) => items.some(({ text }) => text === "Giving Statement")));
 

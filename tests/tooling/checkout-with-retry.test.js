@@ -7,9 +7,8 @@ const repoRoot = path.join(__dirname, '../..');
 const action = fs.readFileSync(path.join(repoRoot, '.github/actions/checkout-with-retry/action.yml'), 'utf8');
 
 const expectedCallSites = [
-    { file: '.github/workflows/build-test-package.yml', expectedCount: 6 },
-    { file: '.github/workflows/quick-cypress.yml', expectedCount: 1 },
-    { file: '.github/workflows/test-root-suite.yml', expectedCount: 1 },
+    { file: '.github/workflows/build-test-package.yml', expectedCount: 5 },
+    { file: '.github/workflows/test-cypress.yml', expectedCount: 3 },
 ];
 
 test('all eight workflow call sites reference the same-repository action with $/', () => {

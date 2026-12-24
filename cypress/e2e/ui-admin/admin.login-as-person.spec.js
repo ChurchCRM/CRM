@@ -101,7 +101,7 @@ describe("Login as Person", () => {
     after(() => {
         restoreSettings(memberSignIn);
         Object.entries(saved).forEach(([name, value]) => cy.restoreSystemConfig(name, value));
-        cy.exec(`rm -rf ${NO_BANNER_DIR}`, { failOnNonZeroExit: false });
+        cy.shell(`rm -rf ${NO_BANNER_DIR}`, { failOnNonZeroExit: false });
         admin("POST", `admin/api/person/${DISABLED}/sign-in/enable`, null, [200, 409]);
         admin("POST", `api/person/${INACTIVE}/activate/true`);
     });

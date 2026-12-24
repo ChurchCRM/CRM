@@ -631,6 +631,9 @@ declare namespace Cypress {
      */
     waitForLocales(timeout?: number): Chainable<void>;
 
+    /** Runs a shell command from the repository root; throws on a non-zero exit unless failOnNonZeroExit is false. */
+    shell(command: string, options?: { failOnNonZeroExit?: boolean }): Chainable<{ code: number; stdout: string; stderr: string }>;
+
     // ---------------------------------------------------------------
     // Database commands (cypress/support/api-commands.js)
     // ---------------------------------------------------------------

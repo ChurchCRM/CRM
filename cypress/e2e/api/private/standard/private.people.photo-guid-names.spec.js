@@ -94,7 +94,7 @@ describe("API Private Photo - GUID file names", () => {
             it("keeps the photo's modified time when it heals, so cached photo URLs stay valid", () => {
                 const legacyModified = 1577934245;
                 writeLegacyPhoto(dir, id);
-                cy.exec(`node -e "require('fs').utimesSync(process.argv[1], ${legacyModified}, ${legacyModified})" ${legacyFile}`);
+                cy.shell(`node -e "require('fs').utimesSync(process.argv[1], ${legacyModified}, ${legacyModified})" ${legacyFile}`);
                 avatar().then((response) => {
                     expect(response.body.hasPhoto).to.eq(true);
                     expect(response.body.photoVersion, "photoVersion after the heal").to.eq(legacyModified);
