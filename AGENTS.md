@@ -72,8 +72,8 @@ Before triaging or implementing an issue, read [`docs/contributing/issue-readine
 
 ## Review bar and issue hygiene
 
-- Reviews judge harm only: data loss, wrong money, a workflow a church cannot complete, or a security or permission regression. Nitpicks are not blockers and are not posted as findings.
-- A review finding becomes a follow-up issue only when it is harm-class (the list above, or a defect that will fail in production). Anything below that bar is a non-blocking note inside the review, or it is dropped. Nothing is filed for something fixed in the same PR that found it.
+- Reviews block only on harm: data loss, wrong money, a workflow a church cannot complete, or a security or permission regression. Nitpicks are not blockers and are not posted as findings. One hard block stands outside the harm list: a feature or bug fix with no new or updated tests blocks (the full hard-block list lives in `maintainer-review-gates.md`).
+- A follow-up issue is filed for real work a review surfaces but the PR should not carry: a genuine defect at any severity, missing work the change depends on, or tests for real behavior. Preferences are never filed (style, naming, taste-driven refactors, speculative cleanup); if a finding is not a defect or missing work, it is a non-blocking note inside the review, or it is dropped. Nothing is filed for something fixed in the same PR that found it.
 - Dedupe before filing: search open issues and PRs first, and update or link the existing item. One issue per defect.
 - Every issue carries the labels that fit it plus a native issue type (Task, Bug, Feature, Epic, or Question). The retired `bug` and `Epic` labels are never used; the native type carries that meaning.
 - Claim first: comment on the issue and be assigned before building, so two people never build the same thing.
