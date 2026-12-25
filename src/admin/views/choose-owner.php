@@ -18,7 +18,7 @@ $root = SystemURLs::getRootPath() . '/admin/system';
     <div class="card-body">
         <p><?= $owner === null || !$owner->canSignIn()
             ? gettext('The Owner can do everything, including finance and private notes. Only the Owner can hand this over later, so choose the person who is responsible for ChurchCRM at your church.')
-            : gettext('The new Owner can do everything, and only they can hand it over again. You keep your own roles.') ?></p>
+            : gettext('The new Owner can do everything, and only they can hand it over again. You stay an administrator and keep any roles you have.') ?></p>
         <?php if ($candidates === []): ?>
         <p class="mb-0 text-secondary" data-cy="no-candidates"><?= gettext('There is no other administrator who can sign in. Make someone an administrator first.') ?></p>
         <?php else: ?>

@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\RoleAudit;
 use ChurchCRM\model\ChurchCRM\RoleQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\UserRole;
 use ChurchCRM\Utils\LoggerUtils;
 use DateTimeImmutable;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -79,7 +80,7 @@ final class OwnerService
         $previous = null;
         $owner = $con->transaction(function () use ($con, $actor, $userId, &$previous): User {
             // The row every role save locks first, so two choices cannot both win.
-            RoleQuery::create()->filterByKind('builtin')->filterByKey('administrator')->lockForUpdate()->findOne($con);
+            $administrator = RoleQuery::create()->filterByKind('builtin')->filterByKey('administrator')->lockForUpdate()->findOne($con);
             UserTableMap::clearInstancePool();
             $actor = UserQuery::create()->findPk($actor->getId(), $con);
             if ($actor === null || !$this->mayChoose($actor)) {
@@ -101,12 +102,38 @@ final class OwnerService
                 ->setDetail(json_encode(['from' => $previous?->getId()], JSON_THROW_ON_ERROR))
                 ->setTime(new DateTimeImmutable())
                 ->save($con);
+            if ((int) $previous?->getId() === (int) $actor->getId()) {
+                $this->keepAdministrator($actor, (int) $administrator->getId(), $con);
+            }
 
             return $target;
         });
         $this->notify($actor, $owner, $previous);
 
         return $owner;
+    }
+
+    /** Owning needs no role, so an Owner who hands over may hold none. They stay an administrator. */
+    private function keepAdministrator(User $actor, int $administratorRoleId, ConnectionInterface $con): void
+    {
+        UserTableMap::clearInstancePool();
+        if (UserQuery::create()->findPk($actor->getId(), $con)->isAdmin()) {
+            return;
+        }
+        $now = new DateTimeImmutable();
+        (new UserRole())
+            ->setUserId($actor->getId())
+            ->setRoleId($administratorRoleId)
+            ->setAssignedByUserId($actor->getId())
+            ->setAssignedAt($now)
+            ->save($con);
+        (new RoleAudit())
+            ->setActorUserId($actor->getId())
+            ->setSubjectUserId($actor->getId())
+            ->setAction('role.assigned')
+            ->setDetail(json_encode(['role' => 'administrator'], JSON_THROW_ON_ERROR))
+            ->setTime($now)
+            ->save($con);
     }
 
     private function assertPassword(User $actor, string $password): void

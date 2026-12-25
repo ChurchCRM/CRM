@@ -868,7 +868,8 @@ describe('02 - Demo Data Import', () => {
                 'donna.jackson',
             ].forEach((userName) => accountRow(userName));
 
-            accountRow('stephanie.scott').find('[data-cy="user-roles"]').should('contain.text', 'Legacy Administrator');
+            accountRow('stephanie.scott').find('[data-cy="user-roles"]').should('contain.text', 'Administrator');
+            cy.get('#user-listing-table').should('not.contain.text', 'Legacy');
             accountRow('stephanie.scott').find('[data-cy="two-factor-required-badge"]').should('exist');
             accountRow('donna.jackson').find('[data-cy="user-roles"]').should('not.contain.text', 'Administrator');
             accountRow('donna.jackson').find('td:nth-child(6)').should('contain.text', '—');

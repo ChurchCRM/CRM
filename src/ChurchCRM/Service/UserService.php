@@ -213,7 +213,7 @@ class UserService
             $roleService->assertAdministrator($actor);
             UserTableMap::clearInstancePool();
             UserConfigTableMap::clearInstancePool();
-            $this->updateUserWithConfig((int) $user->getId(), $this->noLegacyPerms(), $user->getUserName(), [], [], []);
+            $this->updateUserWithConfig((int) $user->getId(), $this->legacyPermsKeeping([]), $user->getUserName(), [], [], []);
         });
     }
 
@@ -372,16 +372,6 @@ class UserService
     }
 
     /**
-     * Every permission switch off, for an account the editor creates.
-     *
-     * @return array<string, int>
-     */
-    public function noLegacyPerms(): array
-    {
-        return array_fill_keys(array_keys(self::SWITCH_ROLE_KEYS), 0);
-    }
-
-    /**
      * Create a new user account for the given person.
      *
      * Validates username length (3-50 chars) and uniqueness, then creates the
@@ -389,7 +379,6 @@ class UserService
      * configured and $sendWelcomeEmail is true.
      *
      * @param int    $personId         Person this account belongs to
-     * @param array  $perms            Permission switches keyed like legacyPermsKeeping()
      * @param string $userName         Desired login name
      * @param bool   $sendWelcomeEmail False for accounts nobody is told about, such as demo data
      * @param ?\Closure $deferEmail       Given the send instead of it running here, for a caller whose
@@ -397,7 +386,7 @@ class UserService
      * @return User The newly created user
      * @throws \RuntimeException on validation failure (duplicate username, too short/long)
      */
-    public function createUser(int $personId, array $perms, string $userName, bool $sendWelcomeEmail = true, ?\Closure $deferEmail = null): User
+    public function createUser(int $personId, string $userName, bool $sendWelcomeEmail = true, ?\Closure $deferEmail = null): User
     {
         if ($personId <= 0) {
             throw new \RuntimeException(gettext('A valid person must be selected.'));
@@ -438,23 +427,13 @@ class UserService
             $newUser->setPersonId($personId)
                 ->setNeedPasswordChange(true)
                 ->setLastLogin(date('Y-m-d H:i:s'))
-                ->setAddRecords($perms['addRecords'])
-                ->setEditRecords($perms['editRecords'])
-                ->setDeleteRecords($perms['deleteRecords'])
-                ->setManageGroups($perms['manageGroups'])
-                ->setFinance($perms['finance'])
-                ->setManageFundraisers($perms['manageFundraisers'])
-                ->setManageMinistries($perms['manageMinistries'])
-                ->setManageMyMinistries($perms['manageMyMinistries'])
-                ->setNotes($perms['notes'])
-                ->setAdmin($perms['admin'])
                 ->setDefaultFY($defaultFY)
                 ->setUserName($userName);
             $newUser->updatePassword($rawPassword);
             $newUser->save();
-            // Always write an explicit TRUE/FALSE bAddEvent row for the new user
+            // Always write an explicit bAddEvent row for the new user
             // so they never silently inherit the shared default value.
-            $this->saveSwitchPermission($personId, 'bAddEvent', (bool) ($perms['addEvent'] ?? false));
+            $this->saveSwitchPermission($personId, 'bAddEvent', false);
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
@@ -504,7 +483,7 @@ class UserService
     ): array {
         $roleService->lockRoleSave($actor, null, $con);
         $roleService->assertAdministrator($actor);
-        $newUser = $this->createUser($personId, $this->noLegacyPerms(), $userName, true, $deferEmail);
+        $newUser = $this->createUser($personId, $userName, true, $deferEmail);
 
         return [$newUser, $roleService->saveRoles($actor, $newUser, $roles, null, $con)];
     }

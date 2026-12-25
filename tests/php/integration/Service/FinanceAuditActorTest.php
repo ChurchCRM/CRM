@@ -20,6 +20,7 @@ use ChurchCRM\Service\PersonMergeService;
 use ChurchCRM\Service\PledgeWriter;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\TransactionConflict;
+use ChurchCRM\Utils\VersionUtils;
 use Propel\Runtime\Connection\ConnectionFactory;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
@@ -39,6 +40,7 @@ try {
     $admin->exec("CREATE DATABASE `$schema`");
     $db = new PDO($dsn . ';dbname=' . $schema, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db);
+    $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([VersionUtils::getInstalledVersion()]);
     $container = Propel::getServiceContainer();
     $container->closeConnections();
     $container->setAdapterClass('default', 'mysql');

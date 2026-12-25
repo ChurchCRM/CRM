@@ -41,6 +41,9 @@ try {
     require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
     SystemURLs::init('', ['http://localhost/'], APP_ROOT);
     SystemConfig::init(ConfigQuery::create()->find());
+    SystemConfig::setValue('sAuthorizationMode', 'both');
+    $db->exec('UPDATE user_usr SET usr_Admin = 1');
+    $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 1, rol_ID, NOW() FROM role_rol WHERE rol_Key IN ('legacy-administrator', 'email')");
 
     $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([VersionUtils::getInstalledVersion()]);
     $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Pat', 'Places', NOW()), (3, 'Cory', 'Core', NOW())");
@@ -246,7 +249,7 @@ try {
     $send = null;
     $users = new UserService();
     $con->beginTransaction();
-    $users->createUser(4, $users->noLegacyPerms(), 'nia.new', true, static function (Closure $deferred) use (&$send): void {
+    $users->createUser(4, 'nia.new', true, static function (Closure $deferred) use (&$send): void {
         $send = $deferred;
     });
     $con->rollBack();
@@ -258,7 +261,7 @@ try {
     // A send that throws is logged, not thrown: the account is already committed by then.
     $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_Email, per_DateEntered) VALUES (5, 'Gil', 'Gone', 'gil@example.com', NOW())");
     $con->beginTransaction();
-    $users->createUser(5, $users->noLegacyPerms(), 'gil.gone', true, static function (Closure $deferred) use (&$send): void {
+    $users->createUser(5, 'gil.gone', true, static function (Closure $deferred) use (&$send): void {
         $send = $deferred;
     });
     $con->rollBack();

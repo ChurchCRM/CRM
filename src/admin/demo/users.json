@@ -3,56 +3,55 @@
     {
       "email": "stephanie.scott@demo.churchcrm.io",
       "userName": "stephanie.scott",
-      "access": "admin",
+      "roles": ["administrator"],
       "state": "twoFactorRequired",
       "lastSignInDaysAgo": 1
     },
     {
       "email": "matthew.johnson@demo.churchcrm.io",
       "userName": "matthew.johnson",
-      "permissions": ["addRecords", "editRecords", "notes"],
+      "roles": ["people.add", "people.edit", "notes"],
       "state": "normal",
       "lastSignInDaysAgo": 2
     },
     {
       "email": "cynthia.thompson@demo.churchcrm.io",
       "userName": "cynthia.thompson",
-      "permissions": ["finance"],
+      "roles": ["finance"],
       "state": "mustChangePassword",
       "lastSignInDaysAgo": 9
     },
     {
       "email": "kevin.thomas@demo.churchcrm.io",
       "userName": "kevin.thomas",
-      "permissions": ["addEvent"],
+      "roles": ["events.add"],
       "state": "neverSignedIn"
     },
     {
       "email": "laura.lee@demo.churchcrm.io",
       "userName": "laura.lee",
-      "permissions": ["manageGroups"],
+      "roles": ["groups.manage"],
       "state": "locked",
       "lastSignInDaysAgo": 6
     },
     {
       "email": "steven.thompson11@demo.churchcrm.io",
       "userName": "steven.thompson",
-      "permissions": [],
-      "placesManager": true,
+      "roles": ["places-manager"],
       "state": "normal",
       "lastSignInDaysAgo": 4
     },
     {
       "email": "margaret.rodriguez@demo.churchcrm.io",
       "userName": "margaret.rodriguez",
-      "permissions": ["manageMyMinistries"],
+      "roles": ["ministries.manage-mine"],
       "state": "normal",
       "lastSignInDaysAgo": 3
     },
     {
       "email": "donna.jackson2@demo.churchcrm.io",
       "userName": "donna.jackson",
-      "permissions": [],
+      "roles": [],
       "state": "normal",
       "lastSignInDaysAgo": 12
     }

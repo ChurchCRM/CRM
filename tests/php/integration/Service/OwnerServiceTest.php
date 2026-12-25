@@ -42,6 +42,7 @@ try {
     require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
     SystemURLs::init('', ['http://localhost/'], APP_ROOT);
     SystemConfig::init(ConfigQuery::create()->find());
+    SystemConfig::setValue('sAuthorizationMode', 'both');
 
     $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Ann', 'Admin', NOW()), (3, 'Stan', 'Staff', NOW())");
     $db->exec("INSERT INTO user_usr (usr_per_ID, usr_UserName, usr_Admin) VALUES (2, 'ann.admin', 1), (3, 'stan.staff', 0)");
@@ -66,16 +67,15 @@ try {
     Assert::null($emails->changeRefusal($owner, 'mine@example.com', $user(1)));
     Assert::exception(static fn () => (new PersonSignInService())->disable($owner, $user(2), 'test'), DomainException::class, "Only the Owner can change the Owner's login.");
 
-    // The seeded roles of the Owner are not counted or listed.
-    Assert::false(isset((new UserRoleService())->rolesByUser()[1]));
-
     // The Owner hands over with their password, to an administrator who can sign in.
     $refused(static fn () => $service->choose($user(1), 2, 'wrong'), 'That is not your password.');
     $refused(static fn () => $service->choose($user(1), 3, 'owner-test-value'), 'Choose an administrator who can sign in.');
     Assert::same([1], $owners());
     $service->choose($user(1), 2, 'owner-test-value');
     Assert::same([2], $owners(), 'there is only ever one Owner');
-    Assert::same([['owner.changed', '1', '2']], array_map(
+    Assert::true($user(1)->isAdmin(), 'the previous Owner stays an administrator');
+    Assert::same([1 => ['administrator']], (new UserRoleService())->rolesByUser());
+    Assert::same([['owner.changed', '1', '2'], ['role.assigned', '1', '1']], array_map(
         static fn (array $row): array => array_map('strval', $row),
         $db->query('SELECT rau_Action, rau_Actor_usr_ID, rau_Subject_usr_ID FROM role_audit_rau')->fetchAll(PDO::FETCH_NUM),
     ));
@@ -86,6 +86,7 @@ try {
     $refused(static fn () => $service->choose($user(3), 3, ''), 'Only the Owner can choose a new Owner.');
     $service->choose($user(1), 1, '');
     Assert::same([1], $owners());
+    Assert::same([], (new UserRoleService())->rolesByUser(), 'the Owner is shown without other roles');
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

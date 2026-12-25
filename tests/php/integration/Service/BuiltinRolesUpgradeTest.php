@@ -60,7 +60,10 @@ try {
     };
 
     $assertCatalog($db['fresh']);
-    Assert::same([[1, 'email'], [1, 'legacy-administrator']], $assignments($db['fresh']));
+    // A new church starts on roles only, and its Owner needs none.
+    Assert::same([], $assignments($db['fresh']));
+    Assert::same(['roles-only'], $db['fresh']->query("SELECT cfg_value FROM config_cfg WHERE cfg_name = 'sAuthorizationMode'")->fetchAll(PDO::FETCH_COLUMN));
+    Assert::same([0], array_map('intval', $db['fresh']->query('SELECT usr_Admin FROM user_usr')->fetchAll(PDO::FETCH_COLUMN)));
 
     $upgrade = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.9.3-builtin-roles.sql', $legacy);
     for ($run = 0; $run < 2; $run++) {
@@ -103,6 +106,7 @@ try {
     require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
     SystemURLs::init('', ['http://localhost/'], APP_ROOT);
     SystemConfig::init(ConfigQuery::create()->find());
+    SystemConfig::setValue('sAuthorizationMode', 'both');
 
     $users = new UserService();
     Assert::false($users->isLastSignInCapableAdmin(1));

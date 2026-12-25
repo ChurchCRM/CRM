@@ -4,7 +4,6 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\SignInThrottle;
-use ChurchCRM\Authorization\BuiltinRoles;
 use ChurchCRM\model\ChurchCRM\Calendar;
 use ChurchCRM\model\ChurchCRM\CalendarQuery;
 use ChurchCRM\model\ChurchCRM\DonatedItem;
@@ -1866,24 +1865,15 @@ class DemoDataService
             }
 
             try {
-                $perms = array_fill_keys(['addRecords', 'editRecords', 'deleteRecords', 'manageGroups', 'finance', 'manageFundraisers', 'manageMinistries', 'manageMyMinistries', 'notes', 'addEvent'], 0);
-                foreach ($account['permissions'] ?? [] as $permission) {
-                    $perms[$permission] = 1;
-                }
-                $perms['admin'] = ($account['access'] ?? '') === 'admin' ? 1 : 0;
-
                 // One transaction, so a failed step leaves no half-configured account for a reload to skip.
-                Propel::getWriteConnection(GroupTableMap::DATABASE_NAME)->transaction(function () use ($userService, $actor, $personId, $perms, $account, $today): void {
+                Propel::getWriteConnection(GroupTableMap::DATABASE_NAME)->transaction(function () use ($userService, $actor, $personId, $account, $today): void {
+                    $con = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
                     $roleService = new UserRoleService();
-                    if ($account['placesManager'] ?? false) {
-                        // Before anything is read in this transaction.
-                        $roleService->lockRoleSave($actor, null, Propel::getWriteConnection(GroupTableMap::DATABASE_NAME));
-                    }
-                    $user = $userService->createUser($personId, $perms, $account['userName'], false);
+                    // Before anything is read in this transaction.
+                    $roleService->lockRoleSave($actor, null, $con);
+                    $user = $userService->createUser($personId, $account['userName'], false);
                     $this->applyDemoUserState($user, $account, $today);
-                    if ($account['placesManager'] ?? false) {
-                        $roleService->saveRoles($actor, $user, [BuiltinRoles::PLACES_MANAGER], null, Propel::getWriteConnection(GroupTableMap::DATABASE_NAME));
-                    }
+                    $roleService->saveRoles($actor, $user, $account['roles'] ?? [], null, $con);
                 });
                 $this->importResult['imported']['users']++;
             } catch (\Throwable $e) {
