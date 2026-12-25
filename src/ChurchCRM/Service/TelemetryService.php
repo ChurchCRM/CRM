@@ -1159,7 +1159,7 @@ class TelemetryService
         }
 
         // Frame arguments can carry member details or secrets, so a frame keeps only its file and line.
-        preg_match_all('/^#\d+ (.+?)\((\d+)\): /m', (string) ($context['trace'] ?? ''), $frames, PREG_SET_ORDER);
+        preg_match_all('/^#\d+ (?!\[internal function\])(.+?)\((\d+)\): /m', (string) ($context['trace'] ?? ''), $frames, PREG_SET_ORDER);
         $trace = array_map(
             static fn (array $frame): string => self::relativeSourcePath($frame[1]) . ':' . $frame[2],
             array_slice($frames, 0, self::MAX_TRACE_FRAMES)

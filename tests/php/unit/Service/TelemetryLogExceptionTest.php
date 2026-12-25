@@ -55,7 +55,7 @@ $context = [
     'line' => 42,
     'path' => '/people/family/321',
     'trace' => "#0 $file(42): ChurchCRM\\Service\\CustomFieldService->save('Ann Example', 's3cret')\n"
-        . "#1 [internal function]: ChurchCRM\\Service\\{closure}('Ann Example')\n"
+        . "#1 [internal function]: ChurchCRM\\Service\\{closure}('Ann(42): Test')\n"
         . "#2 /srv/private/index.php(7): require_once('/srv/private/x...')\n#3 {main}",
 ];
 [$properties] = $send('MVC error', $context);
@@ -64,7 +64,7 @@ Assert::same('RuntimeException', $properties['exception_class']);
 Assert::same('src/ChurchCRM/Service/CustomFieldService.php', $properties['exception_file']);
 Assert::same(42, $properties['exception_line']);
 Assert::same("src/ChurchCRM/Service/CustomFieldService.php:42\nindex.php:7", $properties['exception_trace']);
-foreach (['Field c7', 'Ann Example', 's3cret', '/srv/private', '/people/family/321'] as $private) {
+foreach (['Field c7', 'Ann Example', 'Ann(42)', 's3cret', '/srv/private', '/people/family/321'] as $private) {
     Assert::notContains($private, json_encode($properties, JSON_UNESCAPED_SLASHES));
 }
 
