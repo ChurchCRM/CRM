@@ -69,7 +69,7 @@ final class AuthorizationService
                 return true;
             }
         }
-        if ($this->isOwner($user) || in_array('legacy-administrator', $this->roleKeysFor($user), true)) {
+        if ($this->isOwner($user) || in_array('legacy-administrator', $this->assignedRoleKeys($user), true)) {
             return false;
         }
         foreach ($user->getUserConfigs() as $config) {
