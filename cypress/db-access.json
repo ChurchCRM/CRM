@@ -41,14 +41,6 @@
             "kind": "schema",
             "reason": "Schema spec for #8672: the user_settings foreign key, its ON DELETE CASCADE and the 7.8.5 upgrade block that removes orphaned settings have no HTTP surface."
         },
-        "cypress/e2e/api/private/standard/private.portal.signin-schema.spec.js": {
-            "kind": "schema",
-            "reason": "Member sign-in schema spec (#10463): the person-keyed tables, their foreign keys, ON DELETE rules and unique token hashes, and how the application reads a stored grant it would never write, have no HTTP surface."
-        },
-        "cypress/e2e/api/private/finance/finance-pledge-deposit-guard.spec.js": {
-            "kind": "fixture",
-            "reason": "Puts a legacy pledge row on a deposit, a state only API calls made before the guard could write, to prove deposits ignore it."
-        },
         "cypress/e2e/api/private/standard/private.volunteer.setup.spec.js": {
             "kind": "schema",
             "reason": "Volunteer v2 schema spec (#9705): columns, UNIQUE keys, foreign keys, ON DELETE rules and enum domains have no HTTP surface."
@@ -141,6 +133,14 @@
             "kind": "fixture",
             "reason": "Photo file names (#10195): reads a person's or family's stored GUID to find the file an upload wrote, and clears it to stage a record the lazy heal has not reached. No HTTP route returns the GUID (#12117 keeps it out of API responses); uploads, reads and deletes go through HTTP."
         },
+        "cypress/e2e/api/private/standard/private.portal.session.spec.js": {
+            "kind": "schema",
+            "reason": "Member sign-in schema spec (#10463): the person-keyed tables, their foreign keys, ON DELETE rules and unique token hashes, and how the application reads a stored grant it would never write, have no HTTP surface."
+        },
+        "cypress/e2e/api/private/finance/finance-deposit-guards.spec.js": {
+            "kind": "fixture",
+            "reason": "Puts a legacy pledge row on a deposit, a state only API calls made before the guard could write, to prove deposits ignore it."
+        },
         "cypress/e2e/ui-admin/admin.restore-trigger-charset.spec.js": {
             "kind": "schema",
             "reason": "A custom trigger created from a cp1251 connection, which a restore must refuse to set aside, has no HTTP surface: the spec creates it, and reads it back, in SQL."
@@ -151,8 +151,7 @@
         "cypress/e2e/api/private/admin/private.admin.member-portal-lists.spec.js": 29,
         "cypress/e2e/api/private/admin/private.admin.portal-permissions.spec.js": 17,
         "cypress/e2e/api/private/plugins/private.portal.plugin-permissions.spec.js": 13,
-        "cypress/e2e/api/private/standard/private.portal.email-change.spec.js": 17,
-        "cypress/e2e/api/private/standard/private.portal.session.spec.js": 19,
+        "cypress/e2e/api/private/standard/private.portal.me.spec.js": 17,
         "cypress/e2e/api/private/standard/private.volunteer.anchored.spec.js": 90,
         "cypress/e2e/api/private/standard/private.volunteer.assignment.spec.js": 67,
         "cypress/e2e/api/private/standard/private.volunteer.authorization.spec.js": 45,
@@ -186,22 +185,22 @@
         "cypress/e2e/ui-admin/admin.member-portal-members.spec.js": 23,
         "cypress/e2e/ui-admin/admin.ministry-settings.spec.js": 6,
         "cypress/e2e/ui-admin/admin.user-editor.spec.js": 11,
+        "cypress/e2e/ui-admin/admin.volunteer-v2.horizon.spec.js": 6,
+        "cypress/e2e/ui-admin/admin.volunteer-v2.schedule-defaults.spec.js": 10,
+        "cypress/e2e/ui/groups/volunteer-v2.coordinator.spec.js": 44,
+        "cypress/e2e/ui/groups/volunteer-v2.e2e.spec.js": 45,
         "cypress/e2e/ui/ministries/volunteer-v2.anchored.spec.js": 17,
         "cypress/e2e/ui/ministries/volunteer-v2.calendar-grants.spec.js": 27,
         "cypress/e2e/ui/ministries/volunteer-v2.generate-guidance.spec.js": 8,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.horizon.spec.js": 6,
         "cypress/e2e/ui/ministries/volunteer-v2.menu.spec.js": 4,
         "cypress/e2e/ui/ministries/volunteer-v2.ministry-events.spec.js": 22,
         "cypress/e2e/ui/ministries/volunteer-v2.ministry-page-2.spec.js": 11,
         "cypress/e2e/ui/ministries/volunteer-v2.ministry-page-3.spec.js": 12,
         "cypress/e2e/ui/ministries/volunteer-v2.ministry-page-4.spec.js": 7,
         "cypress/e2e/ui/ministries/volunteer-v2.occurrence.spec.js": 10,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.schedule-defaults.spec.js": 10,
         "cypress/e2e/ui/ministries/volunteer-v2.staffing-labels.spec.js": 6,
         "cypress/e2e/ui/ministries/volunteer-v2.staffing.spec.js": 18,
         "cypress/e2e/ui/ministries/volunteer-v2.sunday-school.spec.js": 15,
-        "cypress/e2e/ui/groups/volunteer-v2.coordinator.spec.js": 44,
-        "cypress/e2e/ui/groups/volunteer-v2.e2e.spec.js": 45,
         "cypress/e2e/ui/people/volunteer-v2.member.spec.js": 47,
         "cypress/e2e/ui/portal/member.portal-calendar-legend.spec.js": 9,
         "cypress/e2e/ui/portal/member.portal-opportunities-layout.spec.js": 31,
