@@ -8424,5 +8424,12 @@
   "Add Records": "הוספת רשומות",
   "All Users": "כל המשתמשים",
   "Delete Records": "מחיקת רשומות",
-  "Edit Records": "עריכת רשומות"
+  "Edit Records": "עריכת רשומות",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d נרשמו כנוכחים, %2$d לא ניתן היה לרשום כנוכחים והם נשארים בסל. עיינו ביומן היישום לפרטים.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "בקשו ממי שהוסיף את הטריגר ליצור אותו מחדש מחיבור utf8mb4, או להסיר אותו, ואז נסו שוב.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM לא יכול היה להחזיר את הטקסט שלו ללא שינוי אם השחזור היה נעצר באמצע, ולכן הוא לא התחיל.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "השחזור נכשל: למסד נתונים זה יש טריגר מותאם אישית, \"%s\", שנוצר עם ערכת התווים %s.",
+  "Select an event to check the cart in to.": "בחרו אירוע שאליו יבוצע צ'ק-אין לסל.",
+  "The cause is this database, not the backup file.": "הסיבה היא מסד נתונים זה, לא קובץ הגיבוי.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "התאמות העמודות או הגדרות הניתוח השתנו, או שרשומות אלה טרם נרשמו ברשימה. עיינו ברשימה המעודכנת של הרשומות שלא ניתן לקרוא לפני שתדלגו עליהן."
 }

@@ -234,7 +234,9 @@ function showEditContent(event, calendars, eventTypes, groups = []) {
       .then(() => closeModal())
       .catch((err) => {
         if (window.CRM?.notify) {
-          window.CRM.notify(err.serverMessage || t("Failed to save event. Please try again."), { type: "danger" });
+          window.CRM.notify(escapeHtml(err.serverMessage || t("Failed to save event. Please try again.")), {
+            type: "danger",
+          });
         }
       });
   });
@@ -284,7 +286,7 @@ function bindDeleteHandler(event) {
           .then(() => closeModal())
           .catch((err) => {
             if (window.CRM?.notify) {
-              window.CRM.notify(err.serverMessage || t("Failed to delete event. Please try again."), {
+              window.CRM.notify(escapeHtml(err.serverMessage || t("Failed to delete event. Please try again.")), {
                 type: "danger",
               });
             }

@@ -61,7 +61,7 @@ function fetchPage(data, callback) {
       callback({ draw: data.draw, recordsTotal: body.total, recordsFiltered: body.total, data: body.rows }),
     )
     .catch((error) => {
-      window.CRM.notify(error.message, { type: "danger", delay: 6000 });
+      window.CRM.notify(escapeHtml(error.message), { type: "danger", delay: 6000 });
       callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
     });
 }
