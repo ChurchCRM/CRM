@@ -156,6 +156,8 @@ describe("Staff statements for the year in progress", () => {
     });
 
     it("counts an open deposit dated after today on Year-End Giving when it holds a gift dated through today", () => {
+        // Holds no gifts, so neither page counts it.
+        createDeposit(shiftDays(dates.today, 1));
         createDeposit(shiftDays(dates.today, 1)).then((depositId) =>
             recordPayment(37, dates.today, depositId).then(() => {
                 const giftKey = groupKeys.at(-1);

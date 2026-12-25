@@ -28,14 +28,14 @@ const submitRestore = (contents, fileName) => {
 const keepsLiveDataAfter = (fromBackup, ...messages) => {
     cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
     sqlBackup().then((backup) => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         submitRestore(fromBackup(backup), 'Church Backup.sql');
     });
     messages.reduce((error, message) => error.and('contain', message), cy.get('#errorMessage', { timeout: 60000 }).should('be.visible'));
     cy.get('@depositsBefore').then((depositsBefore) => {
         cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
     });
-    cy.freshAdminFormLogin();
+    cy.adminRequestLogin();
     cy.visit('/dashboard');
     cy.expectStaffSignedIn();
 };
@@ -215,16 +215,16 @@ describe('Admin Restore Database', () => {
         it(`restores a complete ${fileName.replace('Church Backup', '')} backup`, () => {
             cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
             sqlBackup(backupType).then((backup) => {
-                cy.freshAdminFormLogin();
+                cy.adminRequestLogin();
                 submitRestore(backup, fileName);
             });
             cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
             cy.location('pathname', { timeout: 30000 }).should('match', /\/session(\/begin)?\/?$/);
-            cy.freshAdminFormLogin();
+            cy.adminRequestLogin();
             cy.get('@depositsBefore').then((depositsBefore) => {
                 cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
             });
-            cy.freshAdminFormLogin();
+            cy.adminRequestLogin();
             cy.visit('/dashboard');
             cy.expectStaffSignedIn();
         }),

@@ -89,7 +89,7 @@ describe("Kiosk device roster - check-in status is scoped to the assigned event"
                 // Visiting as an unauthenticated browser is what registers a
                 // device and stores its path-scoped kioskCookie in the jar.
                 cy.clearCookies();
-                cy.visit("/kiosk/", { failOnStatusCode: false });
+                cy.request({ url: "/kiosk/", failOnStatusCode: false });
                 // Cypress clears cookies between tests. The server path includes
                 // the install prefix (/kiosk/ at the root, /churchcrm/kiosk/ in CI).
                 cy.getCookie("kioskCookie").then((cookie) => {
