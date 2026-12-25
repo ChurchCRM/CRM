@@ -437,6 +437,21 @@ describe('01 - Setup Wizard', () => {
             });
         });
 
+        it('shows the security token message in the chosen language', () => {
+            // No csrf_token, so the server rejects the post; its refresh message
+            // must still be in the language the form carries, not the default.
+            cy.request({
+                method: 'POST',
+                url: '/setup/',
+                body: { LOCALE: 'pt_BR' },
+                failOnStatusCode: false,
+            }).then(({ status, body: answer }) => {
+                expect(status).to.eq(403);
+                expect(answer.reason).to.eq('setup_token_invalid');
+                expect(answer.message).to.eq('Token de segurança ausente. Atualize a página.');
+            });
+        });
+
         it('sends the form with Enter from a field', () => {
             cy.intercept('POST', /\/setup\/?$/, {
                 valid: true,
