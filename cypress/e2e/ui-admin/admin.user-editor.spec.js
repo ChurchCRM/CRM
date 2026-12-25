@@ -133,7 +133,7 @@ describe("User Editor - roles on an existing user", () => {
         cy.contains("User Editor");
     };
 
-    const reset = () => saveEditorRoles(personId, [], []);
+    const reset = () => saveEditorRoles(personId, []);
 
     before(reset);
     after(reset);

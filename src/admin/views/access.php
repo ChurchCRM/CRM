@@ -67,24 +67,15 @@ $tiles = [
     </div>
 
     <div class="col-lg-4 order-1 order-lg-2">
-        <div data-reload-on-save>
-            <div id="permissionModel" class="mb-3"
-                 data-title="<?= InputUtils::escapeAttribute(gettext('How access is decided')) ?>"
-                 data-icon="fa-solid fa-key"
-                 data-columns="1"
-                 data-csrf-token="<?= InputUtils::escapeAttribute($csrfToken) ?>"
-                 data-settings="<?= InputUtils::jsonEncodeForAttribute($modeSettings) ?>"></div>
-        </div>
-
         <div class="card" data-cy="legacy-card">
-            <div class="card-header"><h3 class="card-title"><?= gettext('Legacy permissions') ?></h3></div>
+            <div class="card-header"><h3 class="card-title"><?= gettext('Old permissions') ?></h3></div>
             <div class="card-body">
                 <?php if (!$legacyHonored): ?>
                 <p class="mb-0"><i class="fa-solid fa-circle-check text-success me-2"></i><?= gettext('Only roles grant access.') ?></p>
                 <?php elseif ($legacyLogins === []): ?>
-                <p class="mb-0"><i class="fa-solid fa-circle-check text-success me-2"></i><?= gettext('No login depends on legacy permissions. You can switch to Roles Only.') ?></p>
+                <p class="mb-0"><i class="fa-solid fa-circle-check text-success me-2"></i><?= gettext('Nobody depends on old permissions. You can turn them off for good.') ?></p>
                 <?php else: ?>
-                <p><?= gettext('These logins would lose access under Roles Only. Move them to roles first.') ?></p>
+                <p><?= gettext('These people still get access from old permissions. Move them to roles.') ?></p>
                 <ul class="list-unstyled mb-0">
                     <?php foreach (array_slice($legacyLogins, 0, 10, true) as $userId => $userName): ?>
                     <li class="py-1 text-break"><a href="<?= $root ?>/admin/system/users/<?= (int) $userId ?>/edit"><?= InputUtils::escapeHTML($userName) ?></a></li>
@@ -97,14 +88,14 @@ $tiles = [
             </div>
             <?php if ($legacyHonored && $legacySwitchCount > 0): ?>
             <div class="card-footer"><a class="btn btn-primary w-100" data-cy="move-to-roles" href="<?= $root ?>/admin/system/access/migrate"><i class="fa-solid fa-user-shield me-2"></i><?= gettext('Move to roles') ?></a></div>
+            <?php elseif ($legacyHonored && $legacyLogins === []): ?>
+            <div class="card-footer"><button type="button" class="btn btn-primary w-100" id="useRolesOnly" data-csrf-token="<?= InputUtils::escapeAttribute($csrfToken) ?>"><i class="fa-solid fa-user-shield me-2"></i><?= gettext('Use only roles') ?></button></div>
             <?php endif; ?>
         </div>
     </div>
 </div>
 </div>
 
-<link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/system-settings-panel.min.css') ?>">
-<script src="<?= SystemURLs::assetVersioned('/skin/v2/system-settings-panel.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
-<script src="<?= SystemURLs::assetVersioned('/skin/v2/admin-settings.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/user-editor.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

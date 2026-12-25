@@ -130,6 +130,9 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
         if ($value === 'roles-only' && !(new AuthorizationService())->can(AuthenticationManager::getCurrentUser(), 'system.admin', false)) {
             return SlimUtils::renderErrorJSON($response, gettext('Sign in with an administrator role or as the Owner before switching to roles only.'), [], 400, null, $request);
         }
+        if ($value === 'both' && !(new AuthorizationService())->legacyFallbackEnabled()) {
+            return SlimUtils::renderErrorJSON($response, gettext('This church uses roles only and cannot go back to the old permissions.'), [], 400, null, $request);
+        }
         $losingAccess = $value === 'roles-only' ? (new UserService())->getLoginsRelyingOnLegacyPermissions() : [];
         if ($losingAccess !== []) {
             return SlimUtils::renderErrorJSON($response, sprintf(

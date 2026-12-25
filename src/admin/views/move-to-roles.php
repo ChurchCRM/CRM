@@ -22,7 +22,7 @@ $root = SystemURLs::getRootPath();
         <p><i class="fa-solid fa-circle-check text-success me-2"></i><?= match (true) {
             !$honored => gettext('Only roles grant access.'),
             $remaining > 0 => gettext('This person has no old permissions.'),
-            default => gettext('Nobody has old permissions. You can switch to Roles Only.'),
+            default => gettext('Nobody has old permissions. You can turn them off for good in Users & Roles.'),
         } ?></p>
         <a class="btn btn-primary" href="<?= $root ?>/admin/system/access"><?= gettext('Users & Roles') ?></a>
     </div>

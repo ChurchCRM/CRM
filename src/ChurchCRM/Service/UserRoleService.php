@@ -307,21 +307,6 @@ final class UserRoleService
     }
 
     /**
-     * The target's permission switches, as mirror role keys, that a submitted list keeps.
-     *
-     * @return list<string>
-     */
-    public function keptLegacy(?User $target, mixed $submitted): array
-    {
-        if ($target === null) {
-            return [];
-        }
-        $submitted = is_array($submitted) ? array_map('strval', $submitted) : [];
-
-        return array_values(array_intersect($this->authorization->legacySwitchRoleKeys($target), $submitted));
-    }
-
-    /**
      * Why the actor may not change the target's roles, or null when allowed: any administrator
      * may give or take away any role. A null target is an account not created yet.
      */

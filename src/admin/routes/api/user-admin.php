@@ -244,7 +244,6 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="userId", in="query", required=false, @OA\Schema(type="integer")),
  *     @OA\Parameter(name="roles[]", in="query", required=false, @OA\Schema(type="array", @OA\Items(type="string"))),
- *     @OA\Parameter(name="legacy[]", in="query", required=false, description="Permission switches the person keeps, as mirror role keys", @OA\Schema(type="array", @OA\Items(type="string"))),
  *     @OA\Response(response=200, description="Permission rows grouped by area",
  *         @OA\JsonContent(@OA\Property(property="groups", type="array", @OA\Items(type="object")))
  *     ),
@@ -258,6 +257,6 @@ $app->get('/api/users/access-preview', function (Request $request, Response $res
     $roles = new UserRoleService();
 
     return SlimUtils::renderJSON($response, [
-        'groups' => $roles->preview($target, $roles->selection($params['roles'] ?? []), $roles->keptLegacy($target, $params['legacy'] ?? [])),
+        'groups' => $roles->preview($target, $roles->selection($params['roles'] ?? []), []),
     ]);
 })->add(AdminRoleAuthMiddleware::class);

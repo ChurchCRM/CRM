@@ -2,7 +2,6 @@
 
 describe("Administrator selects the permission model", () => {
     const endpoint = "/admin/api/system/config/sAuthorizationMode";
-    const selector = "#permissionModel select[name='sAuthorizationMode']";
     const coreAdmin = (method, body, status = 200) =>
         cy.personaAPICall("core-administrator", method, endpoint, body, status);
     const expectBoth = () => coreAdmin("GET", null).its("body.value").should("eq", "both");
@@ -25,22 +24,15 @@ describe("Administrator selects the permission model", () => {
         }
     });
 
-    it("refuses roles-only while active logins rely on legacy permissions, and saves the default", () => {
+    it("refuses roles-only while active logins rely on legacy permissions, and offers no switch", () => {
+        coreAdmin("POST", { value: "roles-only" }, 400)
+            .its("body.message")
+            .should("contain", "Logins that would lose access")
+            .and("contain", "ada.admin.nofinance");
+        expectBoth();
         cy.setupPersonaSession("core-administrator");
-        cy.intercept("POST", `**${endpoint}`).as("saveMode");
         cy.visit("/admin/system/access");
-        cy.get("#permissionModel .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
-        cy.get(selector).should("have.value", "both").select("roles-only");
-        cy.wait("@saveMode").then(({ response }) => {
-            expect(response.statusCode).to.eq(400);
-            expect(response.body.message).to.contain("Logins that would lose access").and.contain("ada.admin.nofinance");
-        });
-        cy.contains("Logins that would lose access").should("be.visible");
-        cy.get(selector).should("have.value", "both");
-        expectBoth();
-
-        cy.get(selector).trigger("change");
-        cy.wait("@saveMode").its("response.statusCode").should("eq", 200);
-        expectBoth();
+        cy.get('[data-cy="legacy-card"]').should("contain", "Move them to roles").find('[data-cy="move-to-roles"]').should("be.visible");
+        cy.get("#useRolesOnly").should("not.exist");
     });
 });

@@ -35,7 +35,7 @@ const postEditor = (personId, pairs) =>
 const postRoles = (personId, roles) => postEditor(personId, roles.map((role) => ["roles[]", role]));
 
 describe("User editor role picker", () => {
-    const reset = () => saveEditorRoles(NOPERM, [], []);
+    const reset = () => saveEditorRoles(NOPERM, []);
 
     before(reset);
     after(reset);
@@ -75,14 +75,15 @@ describe("User editor role picker", () => {
         kioskDevices(403);
     });
 
-    it("lets any administrator give every role, and remove a legacy switch they do not hold", () => {
+    it("lets any administrator give every role, in place of old permissions they do not hold", () => {
         setLegacySwitches(NOPERM, { notes: true });
         cy.setupPersonaSession("core-administrator");
         cy.visit(editor(NOPERM));
         cy.get('[data-cy="role-card"] input').should("have.length.at.least", 5).and("not.be.disabled");
-        cy.get("#legacy-notes").should("not.be.disabled").uncheck();
+        cy.get('[data-legacy="notes"]').should("be.visible");
         ["finance-manager", "administrator"].forEach((role) => card(role).click());
         cy.get("#SaveButton").click();
+        cy.get(".bootbox").should("contain", "Move this person to roles?").find(".btn-warning").click();
         cy.get("#user-listing-table").should("be.visible");
 
         editorAccess(NOPERM).should((access) => {
@@ -117,25 +118,17 @@ describe("User editor role picker", () => {
         editorAccess(CORY).its("roles").should("deep.equal", ["administrator"]);
     });
 
-    it("removes a legacy switch and never turns one on", () => {
+    it("replaces old permissions after a confirmation, and never keeps or adds one", () => {
         setLegacySwitches(NOPERM, { notes: true });
         cy.setupAdminSession({ forceLogin: true });
         cy.visit(editor(NOPERM));
-        cy.get("#legacy-notes").should("be.checked");
-        cy.get("#legacy-people-add").should("not.exist");
-        previewRow("notes.read").should("have.attr", "data-allowed", "true");
-
-        cy.intercept("GET", "**/admin/api/users/access-preview*").as("preview");
-        cy.get("#legacy-notes").uncheck();
-        cy.wait("@preview");
+        cy.get('#userEditorForm input[name="legacy[]"]').should("not.exist");
         previewRow("notes.read").should("not.exist");
-
-        cy.intercept("POST", `**${editor(NOPERM)}`).as("save");
         cy.get("#SaveButton").click();
-        cy.wait("@save").its("response.statusCode").should("eq", 302);
-        cy.get("#user-listing-table").should("be.visible");
-        editorAccess(NOPERM).its("legacy").should("deep.equal", []);
+        cy.get(".bootbox").should("contain", "Notes").and("contain", "only what every login can do").find(".btn-secondary").click();
+        editorAccess(NOPERM).its("legacy").should("deep.equal", ["notes"]);
 
+        setLegacySwitches(NOPERM, { notes: true });
         postEditor(NOPERM, [
             ["legacy[]", "notes"],
             ["legacy[]", "people.add"],

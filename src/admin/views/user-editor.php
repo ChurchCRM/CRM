@@ -8,7 +8,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 ?>
 
-<form method="post" action="<?= InputUtils::escapeAttribute($formAction) ?>" id="userEditorForm" data-user-id="<?= (int) $editorUserId ?>" data-held-roles="<?= (int) $heldRoleCount ?>">
+<form method="post" action="<?= InputUtils::escapeAttribute($formAction) ?>" id="userEditorForm" data-user-id="<?= (int) $editorUserId ?>" data-held-roles="<?= (int) $heldRoleCount ?>"<?= $legacyHonored && !$legacyLocked && $legacyNames !== [] ? ' data-replaces="' . InputUtils::escapeAttribute(implode(', ', $legacyNames)) . '"' : '' ?>>
 <?= CSRFUtils::getTokenInputField('user_editor') ?>
 
 <?php if (!empty($sErrorText)): ?>
@@ -88,30 +88,22 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
         <?php require __DIR__ . '/partials/role-cards.php'; ?>
 
-        <?php if (!$isOwner && !empty($legacySwitches)): ?>
+        <?php if (!$isOwner && $legacyNames !== []): ?>
         <hr>
-        <h4 class="mb-1"><?= gettext('Legacy permissions') ?></h4>
-        <p class="text-secondary small">
-            <?= $legacyHonored
-                ? gettext('These old permissions still give access. Move this person to a role, or turn one off to take that access away.')
-                : gettext('The permission model is Roles Only, so these switches grant nothing. Turn them off to clean up.') ?>
-        </p>
+        <h4 class="mb-1"><?= gettext('Old permissions') ?></h4>
+        <p class="text-secondary small" data-cy="legacy-help"><?= match (true) {
+            $legacyLocked => gettext('You cannot change your own roles.'),
+            $legacyHonored => gettext('This person still gets access from these permissions. Choose their roles above. Saving turns the old permissions off.'),
+            default => gettext('These give no access any more. Saving clears them.'),
+        } ?></p>
+        <div class="mb-3">
+            <?php foreach ($legacyNames as $key => $name): ?>
+            <span class="badge bg-secondary-lt text-secondary me-1 mb-1" data-legacy="<?= InputUtils::escapeAttribute($key) ?>"><?= InputUtils::escapeHTML($name) ?></span>
+            <?php endforeach; ?>
+        </div>
         <?php if ($legacyHonored): ?>
-        <a class="btn btn-sm btn-outline-primary mb-3" data-cy="move-to-roles" href="<?= SystemURLs::getRootPath() ?>/admin/system/access/migrate?user=<?= (int) $editorUserId ?>"><i class="fa-solid fa-user-shield me-2"></i><?= gettext('Move to roles') ?></a>
+        <a class="btn btn-sm btn-outline-primary mb-3" data-cy="move-to-roles" href="<?= SystemURLs::getRootPath() ?>/admin/system/access/migrate?user=<?= (int) $editorUserId ?>"><i class="fa-solid fa-user-shield me-2"></i><?= gettext('See suggested roles') ?></a>
         <?php endif; ?>
-        <?php foreach ($legacySwitches as $switch): $switchId = 'legacy-' . str_replace('.', '-', $switch['key']); ?>
-        <?php $disabled = $switch['reason'] !== null; ?>
-        <label class="form-check form-switch mb-2">
-            <input class="form-check-input" type="checkbox" name="legacy[]" id="<?= $switchId ?>" value="<?= InputUtils::escapeAttribute($switch['key']) ?>"<?= $switch['kept'] ? ' checked' : '' ?><?= $disabled ? ' disabled aria-describedby="' . $switchId . '-reason"' : '' ?>>
-            <span class="form-check-label"><?= InputUtils::escapeHTML($switch['name']) ?></span>
-        </label>
-        <?php if ($disabled): ?>
-        <div class="small text-warning mb-2" id="<?= $switchId ?>-reason" data-cy="legacy-reason"><i class="fa-solid fa-lock me-1"></i><?= InputUtils::escapeHTML($switch['reason']) ?></div>
-        <?php if ($switch['kept']): ?>
-        <input type="hidden" name="legacy[]" value="<?= InputUtils::escapeAttribute($switch['key']) ?>">
-        <?php endif; ?>
-        <?php endif; ?>
-        <?php endforeach; ?>
         <?php endif; ?>
     </div>
     <div class="card-footer text-end">

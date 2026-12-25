@@ -3,7 +3,6 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\Authorization\CustomRoles;
-use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\OwnerService;
@@ -50,10 +49,6 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'legacySwitchCount' => count($userService->getLegacySwitchUserIds()),
             'legacyLogins' => $userService->getLoginsRelyingOnLegacyPermissions(),
             'legacyHonored' => (new AuthorizationService())->legacyFallbackEnabled(),
-            'modeSettings' => array_map(
-                static fn (array $setting): array => ['label' => gettext('Permission Model')] + $setting,
-                SystemConfig::getSettingsConfig(['sAuthorizationMode']),
-            ),
         ]);
     });
 

@@ -1,7 +1,7 @@
 /**
  * Admin → User Editor and Role Editor: the person picker, the access preview for the unsaved
  * role selection (GET /admin/api/users/access-preview), and the confirmation
- * before a save removes every role.
+ * before a save removes every role or replaces old permissions.
  */
 import { buildAdminAPIUrl } from "./api-utils";
 import { confirmAction } from "./common/confirm-action";
@@ -67,9 +67,6 @@ function initPreview(form: HTMLFormElement): void {
     for (const role of selectedValues(form, "roles[]")) {
       params.append("roles[]", role);
     }
-    for (const key of selectedValues(form, "legacy[]")) {
-      params.append("legacy[]", key);
-    }
     const current = ++request;
     try {
       const response = await fetch(`${buildAdminAPIUrl("users/access-preview")}?${params.toString()}`, {
@@ -90,7 +87,7 @@ function initPreview(form: HTMLFormElement): void {
   };
   form.addEventListener("change", (event) => {
     const target = event.target as HTMLInputElement;
-    if (target.name === "roles[]" || target.name === "legacy[]") {
+    if (target.name === "roles[]") {
       void refresh();
     }
   });
@@ -107,22 +104,32 @@ function initDisabledRoles(form: HTMLFormElement): void {
   }
 }
 
-function initRemoveAllConfirm(form: HTMLFormElement): void {
+function initSaveConfirm(form: HTMLFormElement): void {
   const held = Number(form.dataset.heldRoles ?? "0");
+  const replaces = form.dataset.replaces;
   let confirmed = false;
   form.addEventListener("submit", (event) => {
-    if (confirmed || held === 0 || selectedValues(form, "roles[]").length > 0) {
+    const noRole = selectedValues(form, "roles[]").length === 0;
+    if (confirmed || !(replaces || (noRole && held > 0))) {
       return;
     }
     event.preventDefault();
+    const lines = [
+      ...(replaces ? [`${t("These old permissions are turned off and cannot be turned back on:")} ${replaces}`] : []),
+      ...(noRole ? [t("This person will keep only what every login can do.")] : []),
+    ];
     confirmAction(
-      t("Remove every role?"),
-      escapeHtml(t("This person will keep only what every login can do.")),
+      replaces ? t("Move this person to roles?") : t("Remove every role?"),
+      lines.map((line) => `<p>${escapeHtml(line)}</p>`).join(""),
       () => {
         confirmed = true;
         form.requestSubmit();
       },
-      { tone: "warning", confirmLabel: t("Remove roles"), cancelLabel: t("Cancel") },
+      {
+        tone: "warning",
+        confirmLabel: replaces ? t("Move to roles") : t("Remove roles"),
+        cancelLabel: t("Cancel"),
+      },
     );
   });
 }
@@ -190,6 +197,30 @@ function initMoveToRoles(form: HTMLFormElement): void {
   });
 }
 
+function initUseRolesOnly(button: HTMLElement): void {
+  button.addEventListener("click", () =>
+    confirmAction(
+      t("Use only roles?"),
+      escapeHtml(t("Old permissions stop working for everyone. You cannot go back.")),
+      async () => {
+        const response = await fetch(buildAdminAPIUrl("system/config/sAuthorizationMode"), {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": button.dataset.csrfToken ?? "" },
+          body: JSON.stringify({ value: "roles-only" }),
+        });
+        if (response.ok) {
+          window.location.reload();
+          return;
+        }
+        const { message } = (await response.json().catch(() => ({}))) as { message?: string };
+        window.CRM?.notify?.(message ?? t("Could not save."), { type: "danger" });
+      },
+      { tone: "warning", confirmLabel: t("Use only roles"), cancelLabel: t("Cancel") },
+    ),
+  );
+}
+
 function init(): void {
   const personSelect = document.getElementById("personSelect") as HTMLSelectElement | null;
   if (personSelect && !personSelect.tomselect) {
@@ -199,7 +230,7 @@ function init(): void {
   if (form) {
     initPreview(form);
     initDisabledRoles(form);
-    initRemoveAllConfirm(form);
+    initSaveConfirm(form);
   }
   const roleForm = document.getElementById("roleEditorForm") as HTMLFormElement | null;
   if (roleForm) {
@@ -221,6 +252,10 @@ function init(): void {
       "warning",
       t("Disable"),
     );
+  }
+  const rolesOnly = document.getElementById("useRolesOnly");
+  if (rolesOnly) {
+    initUseRolesOnly(rolesOnly);
   }
   const ownerForm = document.getElementById("makeOwnerForm") as HTMLFormElement | null;
   if (ownerForm) {

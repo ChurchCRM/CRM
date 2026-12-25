@@ -63,8 +63,7 @@ describe("Users & Roles dashboard and role editor", () => {
         cy.setupAdminSession({ forceLogin: true });
         cy.visit("/admin/system/access");
         cy.get('a[href$="/admin/system/access"]').should("contain", "Users & Roles");
-        cy.get("#permissionModel select[name='sAuthorizationMode']").should("have.value", "both");
-        cy.get('[data-cy="legacy-card"]').should("contain", "would lose access");
+        cy.get('[data-cy="legacy-card"]').should("contain", "still get access from old permissions");
 
         cy.get('[data-cy="roles-card"] tr[data-role="owner"]').should("exist");
         cy.get('[data-cy="roles-card"] tr[data-role="places-manager"] a[href*="?role="]').click();

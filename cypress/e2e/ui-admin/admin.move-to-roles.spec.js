@@ -6,7 +6,7 @@ const NOPERM = 901;
 const PAGE = "/admin/system/access/migrate";
 
 describe("Move old permissions to roles", () => {
-    const reset = () => saveEditorRoles(NOPERM, [], []);
+    const reset = () => saveEditorRoles(NOPERM, []);
 
     beforeEach(() => {
         reset();

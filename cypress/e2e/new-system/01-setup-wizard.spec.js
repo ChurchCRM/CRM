@@ -924,6 +924,32 @@ describe('01 - Setup Wizard', () => {
 
     });
 
+    describe('Access', () => {
+        it('uses only roles, and cannot go back to the old permissions', () => {
+            cy.visit('/login');
+            cy.get('input[name=User]').type(ownerCredentials.email);
+            cy.get('input[name=Password]').type(ownerCredentials.password + '{enter}');
+            cy.expectStaffSignedIn({ timeout: 15000 });
+            cy.visit('/admin/system/access');
+            cy.get('[data-cy="legacy-card"]').should('contain', 'Only roles grant access.').find('a, button').should('not.exist');
+
+            cy.request('/admin/system/users/1/edit').then(({ body }) => {
+                const token = Cypress.$(new DOMParser().parseFromString(body, 'text/html')).find('input[name=csrf_token]').val();
+                cy.request({
+                    method: 'POST',
+                    url: '/admin/api/system/config/sAuthorizationMode',
+                    headers: { 'X-CSRF-Token': token },
+                    body: { value: 'both' },
+                    failOnStatusCode: false,
+                }).then(({ status, body: answer }) => {
+                    expect(status).to.eq(400);
+                    expect(answer.message).to.contain('cannot go back');
+                });
+            });
+            cy.request('/admin/api/system/config/sAuthorizationMode').its('body.value').should('eq', 'roles-only');
+        });
+    });
+
     describe('Email Disabled UI (fresh install has no SMTP)', () => {
         // In a fresh install, SMTP is unconfigured, so SystemConfig::isEmailEnabled()
         // returns false. All UI that depends on sending email must hide or warn.

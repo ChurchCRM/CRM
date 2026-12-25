@@ -1,4 +1,4 @@
-import { editorAccess, saveEditorRoles } from "../../../support/user-access";
+import { editorAccess, saveEditorRoles, setLegacySwitches } from "../../../support/user-access";
 
 const editors = [
     ["/admin/finance/pledge-reminders", "Pledge Reminders", ["sReminder1", "sReminderSigner", "sReminderNoPledge", "sReminderNoPayments"]],
@@ -213,7 +213,10 @@ describe("Finance Settings hub", () => {
             saveEditorRoles(personId, ["finance-manager"]);
         });
 
-        after(() => cy.then(() => saveEditorRoles(personId, previousRoles)));
+        after(() => {
+            cy.then(() => saveEditorRoles(personId, previousRoles));
+            setLegacySwitches(personId, { manageGroups: true });
+        });
 
         it("opens every finance settings page from the menu's hub", () => {
             cy.setupPersonaSession(persona, { forceLogin: true });

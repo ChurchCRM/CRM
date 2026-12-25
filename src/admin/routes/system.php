@@ -1020,17 +1020,19 @@ function adminChangeUserPassword(Request $request, Response $response, array $ar
 }
 
 /**
- * Role cards, preview and legacy switches for the user editor.
+ * Role cards, preview and old permissions for the user editor. Saving replaces the old permissions
+ * with the chosen roles, so the preview leaves them out unless this administrator may not change them.
  *
  * @param list<string> $roles
- * @param list<string> $legacy mirror role keys of the switches the user keeps
  */
-function userEditorAccessArgs(?User $target, array $roles, array $legacy): array
+function userEditorAccessArgs(?User $target, array $roles): array
 {
     $roleService = new UserRoleService();
     $actor = AuthenticationManager::getCurrentUser();
     $catalog = $roleService->catalog();
-    $switches = $target === null ? [] : (new AuthorizationService())->legacySwitchRoleKeys($target);
+    $authorization = new AuthorizationService();
+    $legacy = $target === null ? [] : $authorization->legacySwitchRoleKeys($target);
+    $legacyLocked = $roleService->refusal($actor, $target) !== null;
 
     $ownerService = new OwnerService();
 
@@ -1038,18 +1040,11 @@ function userEditorAccessArgs(?User $target, array $roles, array $legacy): array
         'isOwner' => (bool) $target?->getIsOwner(),
         'canMakeOwner' => $target !== null && $ownerService->isVacant() && $target->isAdmin() && $target->canSignIn(),
         'roleGroups' => $roleService->cards($actor, $target, $roles),
-        'preview' => $roleService->preview($target, $roles, $legacy),
-        'legacySwitches' => array_map(
-            fn (string $key): array => [
-                'key' => $key,
-                'name' => $catalog[$key]['name'],
-                'kept' => in_array($key, $legacy, true),
-                'reason' => $roleService->refusal($actor, $target),
-            ],
-            $switches,
-        ),
-        'legacyHonored' => (new AuthorizationService())->legacyFallbackEnabled(),
-        'heldRoleCount' => $target === null ? 0 : count(array_intersect((new AuthorizationService())->assignedRoleKeys($target), array_keys($catalog))),
+        'preview' => $roleService->preview($target, $roles, $legacyLocked ? $legacy : []),
+        'legacyNames' => array_combine($legacy, array_map(static fn (string $key): string => $catalog[$key]['name'], $legacy)),
+        'legacyLocked' => $legacyLocked,
+        'legacyHonored' => $authorization->legacyFallbackEnabled(),
+        'heldRoleCount' => $target === null ? 0 : count(array_intersect($authorization->assignedRoleKeys($target), array_keys($catalog))),
     ];
 }
 
@@ -1096,7 +1091,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
         $person = $personId > 0 ? PersonQuery::create()->findPk($personId) : null;
         $sUser  = $person ? ($person->getLastName() . ', ' . $person->getFirstName()) : '';
 
-        $pageArgs = array_merge($pageArgs, userEditorAccessArgs(null, $roles, []));
+        $pageArgs = array_merge($pageArgs, userEditorAccessArgs(null, $roles));
         $pageArgs['editorPersonId']      = $personId;
         $pageArgs['sUser']             = $sUser;
         $pageArgs['sUserName']         = $userName;
@@ -1165,7 +1160,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
         $pageArgs['people']           = $userService->getAssignablePeople();
     }
 
-    $pageArgs = array_merge($pageArgs, userEditorAccessArgs(null, [], []));
+    $pageArgs = array_merge($pageArgs, userEditorAccessArgs(null, []));
     $pageArgs['formAction'] = SystemURLs::getRootPath() . '/admin/system/users/new';
     $pageArgs['sErrorText'] = '';
 
@@ -1223,15 +1218,15 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
         $body     = (array) $request->getParsedBody();
         $userName = InputUtils::sanitizeText((string) ($body['UserName'] ?? ''));
         $roles    = $roleService->selection($body['roles'] ?? []);
-        $legacy   = $roleService->keptLegacy($user, $body['legacy'] ?? []);
+        // Null leaves the old permissions of someone this administrator may not change.
+        $legacy   = $roleService->refusal($actor, $user) === null ? [] : null;
         if ($user->getIsOwner()) {
             // The page shows the Owner every role, locked. What is stored stays as it is.
-            $roles  = (new AuthorizationService())->assignedRoleKeys($user);
-            $legacy = (new AuthorizationService())->legacySwitchRoleKeys($user);
+            $roles = (new AuthorizationService())->assignedRoleKeys($user);
         }
 
         $pageArgs['sUserName'] = $userName;
-        $pageArgs = array_merge($pageArgs, userEditorAccessArgs($user, $roles, $legacy));
+        $pageArgs = array_merge($pageArgs, userEditorAccessArgs($user, $roles));
         // configRows is initialised to [] here so the template always has the
         // key; getUserConfigRows() is called inside the try so that a DB error
         // during the load is also caught and surfaced via sErrorText.
@@ -1254,11 +1249,7 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
 
     // GET — load current values
     $pageArgs['sUserName']  = $user->getUserName();
-    $pageArgs = array_merge($pageArgs, userEditorAccessArgs(
-        $user,
-        (new AuthorizationService())->assignedRoleKeys($user),
-        (new AuthorizationService())->legacySwitchRoleKeys($user),
-    ));
+    $pageArgs = array_merge($pageArgs, userEditorAccessArgs($user, (new AuthorizationService())->assignedRoleKeys($user)));
     $pageArgs['configRows'] = $userService->getUserConfigRows($personId);
 
     return $renderer->render($response, 'user-editor.php', $pageArgs);

@@ -152,8 +152,7 @@ try {
     $loaded = $user(2);
     Assert::true((bool) $loaded->getNotes());
     $loaded->getUserConfigs();
-    $kept = (new UserRoleService())->keptLegacy($loaded, ['notes', 'events.add']);
-    Assert::same(['notes', 'events.add'], $kept);
+    $kept = ['notes', 'events.add'];
     // Meanwhile another connection revokes two switches and turns one on.
     $db->exec('UPDATE user_usr SET usr_Notes = 0, usr_AddRecords = 1 WHERE usr_per_ID = 2');
     $db->exec("UPDATE userconfig_ucfg SET ucfg_permission = 'FALSE' WHERE ucfg_per_id = 2");

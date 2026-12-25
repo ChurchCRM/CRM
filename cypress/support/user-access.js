@@ -7,6 +7,7 @@ const COLUMNS = {
     admin: "usr_Admin",
     addRecords: "usr_AddRecords",
     editRecords: "usr_EditRecords",
+    manageGroups: "usr_ManageGroups",
     notes: "usr_Notes",
     finance: "usr_Finance",
     manageMinistries: "usr_ManageMinistries",
@@ -14,8 +15,8 @@ const COLUMNS = {
 };
 
 /**
- * Turns legacy permission switches on or off. The user editor only removes a
- * switch, so no route turns one on.
+ * Turns legacy permission switches on or off. The user editor only replaces
+ * them with roles, so no route turns one on.
  *
  * @param {number} personId
  * @param {Partial<Record<keyof typeof COLUMNS, boolean>>} switches
@@ -48,7 +49,12 @@ const parseAccess = (body) => {
             .map((_, input) => input.value)
             .get()
             .sort();
-    return { userName: String(form.find("#UserName").val()), roles: held("roles[]"), legacy: held("legacy[]") };
+    const legacy = form
+        .find("[data-legacy]")
+        .map((_, badge) => badge.dataset.legacy)
+        .get()
+        .sort();
+    return { userName: String(form.find("#UserName").val()), roles: held("roles[]"), legacy };
 };
 
 /**
@@ -69,16 +75,14 @@ export function editorAccess(personId) {
 }
 
 /**
- * Saves the user editor as the church administrator with these roles. Legacy
- * switches stay as they are unless `legacy` lists the ones to keep.
+ * Saves the user editor as the church administrator with these roles, which
+ * turns every legacy switch off.
  */
-export function saveEditorRoles(personId, roles, legacy = null) {
+export function saveEditorRoles(personId, roles) {
     return inOwnCookieJar(() =>
         editorRequest(personId).then(({ body }) => {
-            const current = parseAccess(body);
-            const fields = new URLSearchParams([["UserName", current.userName]]);
+            const fields = new URLSearchParams([["UserName", parseAccess(body).userName]]);
             roles.forEach((role) => fields.append("roles[]", role));
-            (legacy ?? current.legacy).forEach((key) => fields.append("legacy[]", key));
             editorRequest(personId, {
                 method: "POST",
                 headers: { "Content-Type": "application/x-www-form-urlencoded" },

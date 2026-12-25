@@ -494,7 +494,7 @@ class UserService
      * Everything the user editor saves for an existing account. Run it inside the caller's transaction.
      *
      * @param list<string> $roles
-     * @param list<string> $legacy mirror role keys of the switches the form keeps
+     * @param list<string>|null $legacy mirror role keys of the switches to keep; null keeps them all
      *
      * @return array{added: list<string>, removed: list<string>, legacyRemoved: list<string>, legacyKept: list<string>}
      * @throws \RuntimeException when the actor may not make the change
@@ -505,7 +505,7 @@ class UserService
         User $user,
         string $userName,
         array $roles,
-        array $legacy,
+        ?array $legacy,
         array $newValue,
         array $newPermission,
         array $types,
