@@ -152,7 +152,7 @@ describe("Add Family wizard", () => {
                 cy.getSystemConfig("sLanguage").then((value) => { originalLanguage = value; });
                 cy.setSystemConfig("sLanguage", "de_DE");
                 cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
-                cy.freshAdminFormLogin({ enabled: true });
+                cy.adminRequestLogin();
             });
 
             afterEach(() => {
@@ -181,7 +181,7 @@ describe("Add Family wizard", () => {
                         });
 
                     cy.setSystemConfig("sDatePickerFormat", format);
-                    cy.freshAdminFormLogin({ enabled: true });
+                    cy.adminRequestLogin();
                     cy.intercept("POST", "**/api/families").as("createDateFamily");
                     cy.visit("/people/family/wizard");
                     cy.get("#wizard-family-name").type(`WizardDates${suffix}`);
@@ -210,7 +210,7 @@ describe("Add Family wizard", () => {
                         createdFamilyIds.push(familyId);
                         cy.location("pathname").should("match", new RegExp(`/people/family/${familyId}$`));
                         cy.setSystemConfig("sDatePickerFormat", "Y-m-d");
-                        cy.freshAdminFormLogin({ enabled: true });
+                        cy.adminRequestLogin();
                         cy.visit(`/people/family/${familyId}/edit`);
                         cy.get("#WeddingDate").should("have.value", "2020-03-07");
                         cy.get(`#${fieldId}`).should("have.value", "2021-12-01");
@@ -261,7 +261,7 @@ describe("Add Family wizard", () => {
             cy.setSystemConfig("sDecimalSeparator", ",");
 
             cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "de_DE" }, 200);
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
 
             cy.intercept("POST", "**/api/families").as("createCustomFamily");
             cy.visit("/people/family/wizard");

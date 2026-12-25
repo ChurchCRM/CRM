@@ -18,7 +18,7 @@ Every new behavior test is a Cypress E2E spec. Server logic is tested through it
 - API: `cypress/e2e/api/` (admin-only APIs in `api/private/admin/` named `private.admin.*`; the rest in `api/private/standard/` and its siblings)
 - UI: `cypress/e2e/ui/` (admin-only pages in `cypress/e2e/ui-admin/` named `admin.*`)
 - A spec holds one audience. An admin-only route or page is tested in an admin folder, never inside a standard spec
-- Helpers: `cypress/support/` — use `cy.setupAdminSession()` (or the current support helper) instead of inventing login. After `cy.request()`, the PHP session is dead: call `cy.freshAdminFormLogin(options)` from `cypress/support/test-env.js`. Pass the options directly instead of wrapping them.
+- Helpers: `cypress/support/` — use `cy.setupAdminSession()` (or the current role session helper) instead of inventing login. An API-key call (`makePrivate*APICall`) replaces the PHP session: for a fresh admin session, call `cy.adminRequestLogin()` from `cypress/support/test-env.js`, then `cy.visit()` the page under test, since it loads none. `cy.freshAdminFormLogin()` is only for specs that test the sign-in form or where sign-in lands.
 
 ## Must
 

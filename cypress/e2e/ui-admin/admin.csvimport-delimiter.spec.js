@@ -37,7 +37,7 @@ describe("CSV imports detect semicolon-delimited files", () => {
     });
 
     it("maps a semicolon people file exactly like the comma file and imports it", () => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
 
@@ -82,7 +82,7 @@ describe("CSV imports detect semicolon-delimited files", () => {
     });
 
     it("reads a semicolon group roster with the same columns and mappings as a comma roster", () => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/roster/upload").as("rosterUpload");
         const roster = (sep) => [
             ["Small Group", "Legacy Match", "Position"].join(sep),

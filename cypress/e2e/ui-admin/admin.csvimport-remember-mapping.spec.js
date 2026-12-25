@@ -41,7 +41,7 @@ describe("CSV import remembers column mappings for a source and header set", () 
     });
 
     it("restores saved mappings for matching headers and does not apply them to differing headers", () => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
 
@@ -83,7 +83,7 @@ describe("CSV import remembers column mappings for a source and header set", () 
             cy.get('#mapping-tbody .mapping-select[data-header="Family"]').select("LastName");
             cy.get('#mapping-tbody .mapping-select[data-header="Contact Mail"]').select("Email");
         };
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
         cy.intercept({ method: "POST", url: "**/admin/api/import/csv/preview-groups", times: 1 }, (req) => {
