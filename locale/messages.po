@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 00:29+0000\n"
+"POT-Creation-Date: 2026-12-25 03:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,6 +37,10 @@ msgid "# Pledges"
 msgstr ""
 
 msgid "% Paid"
+msgstr ""
+
+#, php-format
+msgid "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details."
 msgstr ""
 
 #, php-format
@@ -2490,6 +2494,10 @@ msgid "Ask us for help getting your files on Discord."
 msgstr ""
 
 #, php-format
+msgid "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again."
+msgstr ""
+
+#, php-format
 msgid "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions."
 msgstr ""
 
@@ -4486,6 +4494,10 @@ msgid "ChurchCRM could not find the database server. Check the database server a
 msgstr ""
 
 msgid "ChurchCRM could not finish the install. Try again, or ask your web host to check the server error log."
+msgstr ""
+
+#, php-format
+msgid "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start."
 msgstr ""
 
 msgid "ChurchCRM could not read its configuration file."
@@ -17419,6 +17431,10 @@ msgstr ""
 msgid "Restore failed: the file is not a SQL backup. The database was not changed."
 msgstr ""
 
+#, php-format
+msgid "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s."
+msgstr ""
+
 msgid "Restore from a backup file. Erases existing data."
 msgstr ""
 
@@ -18368,6 +18384,9 @@ msgid "Select a valid group type."
 msgstr ""
 
 msgid "Select an Action"
+msgstr ""
+
+msgid "Select an event to check the cart in to."
 msgstr ""
 
 msgid "Select an event type…"
@@ -20452,6 +20471,10 @@ msgid "The calendars could not be saved."
 msgstr ""
 
 msgid "The cart could not be added"
+msgstr ""
+
+#, php-format
+msgid "The cause is this database, not the backup file."
 msgstr ""
 
 msgid "The change could not be saved."
