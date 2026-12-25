@@ -8424,5 +8424,12 @@
   "Add Records": "റെക്കോർഡുകൾ ചേർക്കുക",
   "All Users": "എല്ലാ ഉപയോക്താക്കളും",
   "Delete Records": "റെക്കോർഡുകൾ ഇല്ലാതാക്കുക",
-  "Edit Records": "റെക്കോർഡുകൾ എഡിറ്റ് ചെയ്യുക"
+  "Edit Records": "റെക്കോർഡുകൾ എഡിറ്റ് ചെയ്യുക",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d പേർ ചെക്ക്-ഇൻ ചെയ്തു, %2$d പേരെ ചെക്ക്-ഇൻ ചെയ്യാൻ കഴിഞ്ഞില്ല, അവർ കാർട്ടിൽ തന്നെ തുടരുന്നു. വിശദാംശങ്ങൾക്കായി ആപ്ലിക്കേഷൻ ലോഗ് കാണുക.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "ആ ട്രിഗർ ചേർത്ത ആളോട് utf8mb4 കണക്ഷനിൽ നിന്ന് അത് വീണ്ടും സൃഷ്ടിക്കാനോ അത് നീക്കം ചെയ്യാനോ ആവശ്യപ്പെടുക, തുടർന്ന് വീണ്ടും ശ്രമിക്കുക.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "പുനഃസ്ഥാപനം പകുതിയിൽ നിലച്ചാൽ ChurchCRM-ന് അതിന്റെ ടെക്സ്റ്റ് മാറ്റമില്ലാതെ തിരികെ വയ്ക്കാൻ കഴിയില്ല, അതിനാൽ അത് ആരംഭിച്ചില്ല.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "പുനഃസ്ഥാപനം പരാജയപ്പെട്ടു: ഈ ഡേറ്റാബേസിൽ %s എന്ന ക്യാരക്ടർ സെറ്റ് ഉപയോഗിച്ച് സൃഷ്ടിച്ച \"%s\" എന്ന ഒരു കസ്റ്റം ട്രിഗർ ഉണ്ട്.",
+  "Select an event to check the cart in to.": "കാർട്ടിലുള്ളവരെ ചെക്ക്-ഇൻ ചെയ്യുന്നതിനായി ഒരു ഇവന്റ് തിരഞ്ഞെടുക്കുക.",
+  "The cause is this database, not the backup file.": "കാരണം ബാക്കപ്പ് ഫയലല്ല, ഈ ഡേറ്റാബേസാണ്.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "കോളം പൊരുത്തങ്ങളോ പാഴ്‌സിംഗ് ക്രമീകരണങ്ങളോ മാറി, അല്ലെങ്കിൽ ഈ റെക്കോർഡുകൾ ഇതുവരെ പട്ടികപ്പെടുത്തിയിരുന്നില്ല. വായിക്കാൻ കഴിയാത്ത റെക്കോർഡുകൾ ഒഴിവാക്കുന്നതിന് മുമ്പ് അവയുടെ അപ്‌ഡേറ്റ് ചെയ്ത പട്ടിക പരിശോധിക്കുക."
 }

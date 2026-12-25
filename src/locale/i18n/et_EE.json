@@ -8424,5 +8424,12 @@
   "Add Records": "Lisa kirjeid",
   "All Users": "Kõik kasutajad",
   "Delete Records": "Kustuta kirjeid",
-  "Edit Records": "Muuda kirjeid"
+  "Edit Records": "Muuda kirjeid",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d registreeriti sisse, %2$d ei saanud sisse registreerida ja need jäävad korvi. Üksikasju vaadake rakenduse logist.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Paluge triggeri lisanud isikul luua see uuesti utf8mb4-ühendusest või see eemaldada ja proovige seejärel uuesti.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM ei saanud oma teksti muutmata kujul tagasi panna, kui taastamine poole pealt peatuks, seega see ei käivitunud.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Taastamine ebaõnnestus: sellel andmebaasil on kohandatud trigger, \"%s\", mis on loodud märgistikuga %s.",
+  "Select an event to check the cart in to.": "Valige sündmus, millele korv sisse registreerida.",
+  "The cause is this database, not the backup file.": "Põhjus on see andmebaas, mitte varukoopiafail.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Veergude vasted või sõelumisseaded on muutunud või neid kirjeid ei olnud veel loetletud. Vaadake värskendatud loend kirjetest, mida ei saa lugeda, üle enne nende vahelejätmist."
 }

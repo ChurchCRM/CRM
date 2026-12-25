@@ -8424,5 +8424,12 @@
   "Add Records": "Datensätze hinzufügen",
   "All Users": "Alle Benutzer",
   "Delete Records": "Datensätze löschen",
-  "Edit Records": "Datensätze bearbeiten"
+  "Edit Records": "Datensätze bearbeiten",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d eingecheckt, %2$d konnten nicht eingecheckt werden und bleiben im Korb. Weitere Einzelheiten finden Sie im Anwendungsprotokoll.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Bitten Sie die Person, die den Trigger hinzugefügt hat, ihn über eine utf8mb4-Verbindung neu zu erstellen oder ihn zu entfernen, und versuchen Sie es dann erneut.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM konnte seinen Text nicht unverändert wiederherstellen, falls die Wiederherstellung auf halbem Weg abgebrochen worden wäre, und hat sie daher nicht gestartet.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Wiederherstellung fehlgeschlagen: Diese Datenbank hat einen benutzerdefinierten Trigger, \"%s\", der mit dem Zeichensatz %s erstellt wurde.",
+  "Select an event to check the cart in to.": "Wählen Sie eine Veranstaltung aus, um den Korb dort einzuchecken.",
+  "The cause is this database, not the backup file.": "Die Ursache ist diese Datenbank, nicht die Sicherungsdatei.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Die Spaltenzuordnung oder die Parsing-Einstellungen haben sich geändert, oder diese Datensätze waren noch nicht aufgeführt. Überprüfen Sie die aktualisierte Liste der Datensätze, die nicht gelesen werden können, bevor Sie sie überspringen."
 }
