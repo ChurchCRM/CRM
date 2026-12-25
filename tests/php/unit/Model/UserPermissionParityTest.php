@@ -133,6 +133,20 @@ foreach ([$legacy, $legacySwitches, $coreAdmin, $editor, $placesManager] as $swi
 Assert::false($authorization->reliesOnLegacyPermissions($owner));
 Assert::false($authorization->reliesOnLegacyPermissions((new User())->setPersonId(107)->setIsOwner(false)));
 
+// A login with only a plugin userconfig grant blocks Roles Only until disabled or covered by a role.
+$pluginOnly = (new User())->setPersonId(108)->setIsOwner(false);
+$pluginOnly->addUserConfig(permissionRow('bPluginExample', true));
+Assert::true($authorization->reliesOnLegacyPermissions($pluginOnly));
+
+$pluginDisabled = (new User())->setPersonId(109)->setIsOwner(false);
+$pluginDisabled->addUserConfig(permissionRow('bPluginExample', false));
+Assert::false($authorization->reliesOnLegacyPermissions($pluginDisabled));
+
+$pluginCoveredByRole = (new User())->setPersonId(110)->setIsOwner(false);
+$pluginCoveredByRole->addUserConfig(permissionRow('bPluginExample', true));
+$rolesCache[$pluginCoveredByRole] = ['legacy-administrator'];
+Assert::false($authorization->reliesOnLegacyPermissions($pluginCoveredByRole));
+
 applyModules(['sAuthorizationMode' => 'roles-only', 'bEnabledFinance' => true, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
 Assert::true($coreAdmin->isAdmin());
 Assert::false($coreAdmin->isFinanceEnabled());
