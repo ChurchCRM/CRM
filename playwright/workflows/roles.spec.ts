@@ -65,6 +65,7 @@ test.describe('Roles', () => {
 
   test('admin-user-roles', async ({ page }, testInfo) => {
     await page.goto('/admin/system/users');
+    await page.locator('.dt-search input').fill('steven.thompson');
     const row = page.locator('#user-listing-table tbody tr').filter({ hasText: 'steven.thompson' });
     const href = await row.locator('a[href*="/admin/system/users/"]').first().getAttribute('href');
     await page.goto(`${String(href).replace(/\/edit$/, '')}/edit`);
