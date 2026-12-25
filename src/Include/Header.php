@@ -266,7 +266,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         }
         ?>
         <div class="nav-item dropdown <?= $showUpdateMenu ? '' : 'd-none' ?>" id="systemUpdateMenuItem"
-             <?php if ($showUpdateMenu && !$setupMode) { ?>data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>"<?php } ?>>
+             <?php if ($showUpdateMenu && !$setupMode) { ?>data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-update-notice-version="<?= InputUtils::escapeAttribute($updateVersionLabel) ?>"<?php } ?>>
           <a class="nav-link px-0" data-bs-toggle="dropdown" href="#"
              id="upgradeMenu" title="<?= gettext('New Release') ?>">
             <i class="fa-solid fa-download"></i>

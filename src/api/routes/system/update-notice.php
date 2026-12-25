@@ -10,6 +10,11 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 /**
  * Any signed-in staff user: the header update notice is shown to everyone.
+ * The upgrade target is administrator-only, matching the rendered menu;
+ * release notes are captured for both roles. The version is the one rendered
+ * in the tab, so a release-cache change between render and click does not
+ * reattribute the click. Clients that send no version fall back to the
+ * cached update.
  *
  * @OA\Post(
  *     path="/update-notice/click",
@@ -17,26 +22,39 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  *     tags={"System"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\RequestBody(required=true,
- *         @OA\JsonContent(@OA\Property(property="target", type="string", enum={"upgrade", "release_notes"}))
+ *         @OA\JsonContent(
+ *             @OA\Property(property="target", type="string", enum={"upgrade", "release_notes"}),
+ *             @OA\Property(property="version", type="string", example="7.9.1", description="Version shown in the rendered notice")
+ *         )
  *     ),
  *     @OA\Response(response=200, description="Recorded"),
- *     @OA\Response(response=400, description="Unknown target"),
- *     @OA\Response(response=403, description="Missing or invalid CSRF token on a session request")
+ *     @OA\Response(response=400, description="Unknown target or malformed version"),
+ *     @OA\Response(response=403, description="Upgrade target from a non-administrator, or missing or invalid CSRF token on a session request")
  * )
  */
 $app->post('/update-notice/click', function (Request $request, Response $response): Response {
-    $target = ((array) $request->getParsedBody())['target'] ?? '';
+    $body = (array) $request->getParsedBody();
+    $target = $body['target'] ?? '';
     if (!is_string($target) || !in_array($target, TelemetryService::UPDATE_NOTICE_TARGETS, true)) {
         return SlimUtils::renderErrorJSON($response, 'Invalid target', [], 400);
     }
 
-    $update = ChurchCRMReleaseManager::getCachedUpdate();
-    if ($update !== null) {
-        TelemetryService::captureUpdateNoticeClicked(
-            $update->MAJOR . '.' . $update->MINOR . '.' . $update->PATCH,
-            AuthenticationManager::getCurrentUser()->isAdmin(),
-            $target,
-        );
+    $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
+    if ($target === 'upgrade' && !$isAdmin) {
+        return SlimUtils::renderErrorJSON($response, 'Upgrade is available to administrators only', [], 403);
+    }
+
+    $version = $body['version'] ?? null;
+    if ($version !== null && (!is_string($version) || preg_match('/^\d+\.\d+\.\d+$/', $version) !== 1)) {
+        return SlimUtils::renderErrorJSON($response, 'Invalid version', [], 400);
+    }
+    if ($version === null) {
+        $update = ChurchCRMReleaseManager::getCachedUpdate();
+        $version = $update === null ? null : $update->MAJOR . '.' . $update->MINOR . '.' . $update->PATCH;
+    }
+
+    if ($version !== null) {
+        TelemetryService::captureUpdateNoticeClicked($version, $isAdmin, $target);
     }
 
     return SlimUtils::renderJSON($response, ['success' => true]);
