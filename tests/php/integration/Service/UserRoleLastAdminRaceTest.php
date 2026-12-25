@@ -43,7 +43,7 @@ if ($isChild) {
     $con = Propel::getWriteConnection('default');
     $con->beginTransaction();
     // An old snapshot: this request still sees itself as an administrator after the other one
-    // commits, so only the locking read of the last-administrator check can refuse it.
+    // commits, so only locking reads made after the shared lock can refuse it.
     $con->query('SELECT COUNT(*) FROM user_role_uro')->fetchColumn();
     echo "ready\n";
     try {
@@ -90,7 +90,7 @@ try {
     proc_close($child);
 
     Assert::true($waiting, 'the second save waits for the first: ' . $outcome);
-    Assert::same("Can't remove administrator access from the only administrator who can sign in", $outcome);
+    Assert::same('Administrator: You cannot give roles.', $outcome, 'refused from the committed data, not the old snapshot');
     Assert::same(1, (int) $db->query('SELECT COUNT(*) FROM user_role_uro WHERE uro_usr_ID IN (2, 3)')->fetchColumn());
 } finally {
     Propel::getServiceContainer()->closeConnections();

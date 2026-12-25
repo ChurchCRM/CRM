@@ -16,6 +16,7 @@ use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
 use ChurchCRM\model\ChurchCRM\RoleQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\UserRole;
 use ChurchCRM\model\ChurchCRM\UserRoleQuery;
@@ -23,6 +24,7 @@ use ChurchCRM\Utils\LoggerUtils;
 use DateTimeImmutable;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 use RuntimeException;
 use Throwable;
 
@@ -34,8 +36,8 @@ final class UserRoleService
 {
     private AuthorizationService $authorization;
 
-    /** @var array<int, list<string>> */
-    private array $heldRoleKeys = [];
+    /** @var array<int, array{owner: bool, keys: list<string>}> */
+    private array $authority = [];
 
     public function __construct()
     {
@@ -116,10 +118,10 @@ final class UserRoleService
      */
     public function refusal(User $actor, ?User $target, string $role, bool $grant): ?string
     {
-        if (!$this->authorization->can($actor, 'roles.assign')) {
+        ['owner' => $owner, 'keys' => $keys] = $this->authorityOf($actor);
+        if (!$this->authorization->decideAll($owner, $keys)['roles.assign']->allowed) {
             return gettext('You cannot give roles.');
         }
-        $owner = $this->authorization->isOwner($actor);
         if (!$owner && $target !== null && (int) $target->getId() === (int) $actor->getId()) {
             return gettext('You cannot change your own roles.');
         }
@@ -259,6 +261,8 @@ final class UserRoleService
         $legacyKept = array_values(array_intersect($legacyCurrent, $legacyKeys));
         $legacyRemoved = array_values(array_diff($legacyCurrent, $legacyKeys));
 
+        // The answer from before the lock may be revoked by now.
+        $this->authority[(int) $actor->getId()] = $this->committedAuthority($actor, $con);
         $this->assertAllowed($actor, $target, $added, $removed);
 
         if ($added === [] && $removed === [] && $legacyRemoved === []) {
@@ -337,6 +341,51 @@ final class UserRoleService
                 ->send();
         } catch (Throwable $e) {
             LoggerUtils::getAppLogger()->warning('Role change notification failed', ['exception' => $e]);
+        }
+    }
+
+    /** @return array{owner: bool, keys: list<string>} */
+    private function authorityOf(User $actor): array
+    {
+        return $this->authority[(int) $actor->getId()] ??= [
+            'owner' => $this->authorization->isOwner($actor),
+            'keys'  => $this->effectiveRoleKeys($this->storedRoleKeys($actor), $this->authorization->legacySwitchRoleKeys($actor)),
+        ];
+    }
+
+    /**
+     * What the actor holds as committed now: locking reads into objects no cache has seen.
+     *
+     * @return array{owner: bool, keys: list<string>}
+     */
+    private function committedAuthority(User $actor, ConnectionInterface $con): array
+    {
+        $pooling = Propel::isInstancePoolingEnabled();
+        Propel::disableInstancePooling();
+        try {
+            $fresh = UserQuery::create()->filterByPersonId($actor->getId())->lockForShare()->findOne($con);
+            if ($fresh === null) {
+                return ['owner' => false, 'keys' => []];
+            }
+            $fresh->setUserConfigs(UserConfigQuery::create()->filterByPeronId($actor->getId())->lockForShare()->find($con));
+            $roles = RoleQuery::create()
+                ->filterByKind('builtin')
+                ->useUserRoleQuery()
+                    ->filterByUserId($actor->getId())
+                ->endUse()
+                ->select(['Key'])
+                ->lockForShare()
+                ->find($con)
+                ->toArray();
+
+            return [
+                'owner' => $this->authorization->isOwner($fresh),
+                'keys'  => $this->effectiveRoleKeys($roles, $this->authorization->legacySwitchRoleKeys($fresh)),
+            ];
+        } finally {
+            if ($pooling) {
+                Propel::enableInstancePooling();
+            }
         }
     }
 
@@ -423,10 +472,7 @@ final class UserRoleService
     /** True when the actor holds every grant of the role at the same or a wider scope. */
     private function withinCeiling(User $actor, string $role): bool
     {
-        $held = $this->heldRoleKeys[(int) $actor->getId()] ??= $this->effectiveRoleKeys(
-            $this->storedRoleKeys($actor),
-            $this->authorization->legacySwitchRoleKeys($actor),
-        );
+        $held = $this->authorityOf($actor)['keys'];
         $grants = [];
         foreach ($held as $key) {
             foreach (BuiltinRoles::grants($key) as $grant) {
