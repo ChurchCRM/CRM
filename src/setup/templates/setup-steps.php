@@ -174,7 +174,7 @@ require_once __DIR__ . '/header.php';
                 <div class="mb-3">
                     <label class="form-label required" for="OWNER_USERNAME"><?= gettext('Username') ?></label>
                     <input type="text" name="OWNER_USERNAME" id="OWNER_USERNAME" dir="ltr" value="<?= $escapeValue($formValue('OWNER_USERNAME')) ?>"
-                           class="form-control" minlength="3" maxlength="50" pattern="\S+" required autocomplete="username" autocapitalize="none" spellcheck="false">
+                           class="form-control" maxlength="50" pattern="\S{3,50}" required autocomplete="username" autocapitalize="none" spellcheck="false">
                     <div class="invalid-feedback"></div>
                 </div>
                 <div class="row">

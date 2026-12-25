@@ -152,6 +152,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#status-banner').should('have.class', 'status-error');
             cy.get('#locale-checks tr').should('be.visible').and('contain.text', 'English');
             cy.get('#locale-checks .text-danger').should('contain.text', 'Ask your web host to install it, or choose another language.');
+            fillSetupAccount(newAdminPassword);
             fillDatabase();
             cy.get('#submit-setup').click();
             cy.get('.setup-check-confirmation').should('be.visible').within(() => {
