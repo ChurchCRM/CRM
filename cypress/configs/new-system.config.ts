@@ -139,6 +139,56 @@ const setupDatabaseTasks = {
   },
 }
 
+// Breaks the installed app's database the way a host does; each task has a restore pair.
+const APP_DB_USER = process.env.MYSQL_USER || 'churchcrm'
+const APP_DB_NAME = process.env.MYSQL_DATABASE || 'churchcrm'
+let removedVersionRows: Record<string, unknown>[] = []
+
+async function withSetupRoot<T>(run: (connection: any) => Promise<T>) {
+  const connection = await openSetupRootConnection()
+  try {
+    return await run(connection)
+  } finally {
+    await connection.end()
+  }
+}
+
+const appDatabaseTasks = {
+  'appDb:revokeAccess'() {
+    return withSetupRoot(async (connection) => {
+      await connection.query(`REVOKE ALL PRIVILEGES ON \`${APP_DB_NAME}\`.* FROM '${APP_DB_USER}'@'%'`)
+      await connection.query('FLUSH PRIVILEGES')
+      return null
+    })
+  },
+  'appDb:restoreAccess'() {
+    return withSetupRoot(async (connection) => {
+      await connection.query(`GRANT ALL PRIVILEGES ON \`${APP_DB_NAME}\`.* TO '${APP_DB_USER}'@'%'`)
+      await connection.query('FLUSH PRIVILEGES')
+      return null
+    })
+  },
+  'appDb:removeVersionRows'() {
+    return withSetupRoot(async (connection) => {
+      const [rows] = await connection.query(`SELECT * FROM \`${APP_DB_NAME}\`.version_ver`)
+      if (rows.length > 0) {
+        removedVersionRows = rows
+      }
+      await connection.query(`DELETE FROM \`${APP_DB_NAME}\`.version_ver`)
+      return null
+    })
+  },
+  'appDb:restoreVersionRows'() {
+    return withSetupRoot(async (connection) => {
+      for (const row of removedVersionRows) {
+        await connection.query(`INSERT IGNORE INTO \`${APP_DB_NAME}\`.version_ver SET ?`, row)
+      }
+      removedVersionRows = []
+      return null
+    })
+  },
+}
+
 export default defineConfig({
   ...base,
   allowCypressEnv: false,
@@ -172,7 +222,7 @@ export default defineConfig({
         const cypressSplit = require('cypress-split');
         cypressSplit(on, config);
       }
-      return setupCommonNodeEvents(on, config, { ...restoreTasks, ...isolatedSetupTasks, ...setupDatabaseTasks });
+      return setupCommonNodeEvents(on, config, { ...restoreTasks, ...isolatedSetupTasks, ...setupDatabaseTasks, ...appDatabaseTasks });
     }
   }
 })
