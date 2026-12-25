@@ -127,10 +127,8 @@ COPY --link --chmod=755 apache/persistent-entrypoint.sh /usr/local/bin/churchcrm
 
 WORKDIR /var/www/html
 
-# Copy ChurchCRM release code (provided from release artifact during docker build)
-# --link requires a numeric --chown (www-data is uid:gid 33:33 in this image) —
-# a named owner fails to resolve when the linked layer is applied independently.
-COPY --link --chown=33:33 . .
+# Copy ChurchCRM release code root-owned so the web user cannot rewrite it.
+COPY --link . .
 
 # The build context also carries docker/apache/default.conf (already consumed
 # above into /etc/apache2/apache2.conf) — strip it so it can't be served out
@@ -139,8 +137,11 @@ RUN rm -rf apache && \
     sed -i 's/Listen 80/Listen 8080/' /etc/apache2/ports.conf && \
     sed -i 's/:80>/:8080>/' /etc/apache2/sites-available/000-default.conf && \
     chown -R www-data:www-data /var/run/apache2 /var/lock/apache2 && \
-    chmod 0755 /var/www/html && \
-    mkdir -p /var/lib/churchcrm && chown www-data:www-data /var/lib/churchcrm
+    chown root:root /var/www/html && chmod 0755 /var/www/html && \
+    mkdir -p /var/lib/churchcrm Include/cache && chown www-data:www-data /var/lib/churchcrm && \
+    chown 33:33 Images/Person Images/Family Images/TaxSignatures plugins/community logs Include/cache && \
+    chgrp 33 Include Images Include/themes plugins && \
+    chmod 3770 Include Images Include/themes plugins
 
 USER www-data
 # `GET /` answers a redirect to sign-in or setup; curl without -L counts that as up.
