@@ -21,7 +21,49 @@ class InstallCache
      */
     public static function get(string $name, string $source = '', array $allowedClasses = [], bool $allowExpired = false): ?array
     {
-        $file = self::path($name);
+        foreach ([self::path($name), self::fallbackPath($name)] as $file) {
+            $value = self::readEntry($file, $source, $allowedClasses, $allowExpired);
+            if ($value !== null) {
+                return $value;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<mixed> $value
+     */
+    public static function put(string $name, array $value, int $ttl, string $source = ''): void
+    {
+        $entry = ['source' => hash('sha256', $source), 'expires' => time() + $ttl, 'value' => $value];
+        if (self::writeEntry(self::path($name), $entry)) {
+            return;
+        }
+
+        // Fall back to an install-scoped temp directory when Include/cache/ is read-only,
+        // keeping the cache shared across all sessions rather than falling back to $_SESSION.
+        if (!self::writeEntry(self::fallbackPath($name), $entry)) {
+            LoggerUtils::getAppLogger()->warning('Could not write shared cache entry', ['name' => $name]);
+        }
+    }
+
+    public static function forget(string $name): void
+    {
+        foreach ([self::path($name), self::fallbackPath($name)] as $file) {
+            if (is_file($file)) {
+                @unlink($file);
+            }
+        }
+    }
+
+    /**
+     * @param list<string> $allowedClasses
+     *
+     * @return array<mixed>|null
+     */
+    private static function readEntry(string $file, string $source, array $allowedClasses, bool $allowExpired): ?array
+    {
         $contents = is_file($file) ? @file_get_contents($file) : false;
         if ($contents === false || !str_starts_with($contents, self::GUARD)) {
             return null;
@@ -41,38 +83,39 @@ class InstallCache
     }
 
     /**
-     * @param array<mixed> $value
+     * @param array{source: string, expires: int, value: array<mixed>} $entry
      */
-    public static function put(string $name, array $value, int $ttl, string $source = ''): void
+    private static function writeEntry(string $file, array $entry): bool
     {
-        $file = self::path($name);
-        if (!is_dir(dirname($file))) {
-            @mkdir(dirname($file), 0o775, true);
+        $dir = dirname($file);
+        if (!is_dir($dir) && !@mkdir($dir, 0o775, true) && !is_dir($dir)) {
+            return false;
         }
 
         // Write then rename so readers never see a partial entry; tempnam() creates it 0600.
-        $temp = @tempnam(dirname($file), 'tmp');
+        $temp = @tempnam($dir, 'tmp');
         if ($temp === false) {
-            return;
+            return false;
         }
 
-        $entry = ['source' => hash('sha256', $source), 'expires' => time() + $ttl, 'value' => $value];
         if (@file_put_contents($temp, self::GUARD . serialize($entry)) === false || !@rename($temp, $file)) {
             @unlink($temp);
-            LoggerUtils::getAppLogger()->warning('Could not write shared cache entry', ['name' => $name]);
-        }
-    }
 
-    public static function forget(string $name): void
-    {
-        $file = self::path($name);
-        if (is_file($file)) {
-            @unlink($file);
+            return false;
         }
+
+        return true;
     }
 
     private static function path(string $name): string
     {
         return rtrim(SystemURLs::getDocumentRoot(), '/\\') . '/Include/cache/' . $name . '.php';
+    }
+
+    private static function fallbackPath(string $name): string
+    {
+        $installKey = substr(hash('sha256', rtrim(SystemURLs::getDocumentRoot(), '/\\')), 0, 12);
+
+        return rtrim(sys_get_temp_dir(), '/\\') . '/churchcrm-cache-' . $installKey . '/' . $name . '.php';
     }
 }

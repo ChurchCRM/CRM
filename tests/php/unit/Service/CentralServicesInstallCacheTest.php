@@ -99,6 +99,23 @@ try {
 
     file_put_contents($root . '/feedback.json', json_encode(['items' => []]));
     Assert::same(1, CommunityFeedbackService::getPayload()['count']);
+
+    // When Include/cache/ is unwritable, InstallCache falls back to an install-scoped temp cache.
+    InstallCache::forget('remote-notifications');
+    InstallCache::forget('community-feedback');
+    @unlink($root . '/Include/cache/remote-notifications.php');
+    @unlink($root . '/Include/cache/community-feedback.php');
+    @rmdir($root . '/Include/cache');
+    file_put_contents($root . '/Include/cache', 'not-a-directory');
+    file_put_contents($root . '/notifications.json', json_encode(['TTL' => 300, 'messages' => [$notice]]));
+    NotificationService::fetchRemoteNotifications();
+    $notice['id'] = 'should-not-refetch';
+    file_put_contents($root . '/notifications.json', json_encode(['TTL' => 300, 'messages' => [$notice]]));
+    $registry->setValue(null, []);
+    $load->invoke(null);
+    Assert::same('cache-test-notice', NotificationService::getNotifications()[0]->getId());
+    InstallCache::forget('remote-notifications');
+    @unlink($root . '/Include/cache');
 } finally {
     putenv('CHURCHCRM_CENTRAL_SERVICES_FIXTURES');
     unset($_ENV['CHURCHCRM_CENTRAL_SERVICES_FIXTURES'], $_SERVER['CHURCHCRM_CENTRAL_SERVICES_FIXTURES']);
