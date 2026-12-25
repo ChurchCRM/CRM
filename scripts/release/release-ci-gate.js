@@ -10,22 +10,37 @@ const { suites, runTitlePrefix } = require('../ci/test-tiers');
 
 const WORKFLOW = 'build-test-package.yml';
 
+const SMOKE_JOBS = [
+    'Smoke (root, PHP 8.4)',
+    'E2E testing / Smoke (root, PHP 8.4)',
+];
+const UPGRADE_JOBS = [
+    'full-only / Upgrades on MySQL (8.0, 8.4; PHP 8.5)',
+    'full-only / Upgrades on MariaDB (10.11, 11.4; PHP 8.5)',
+];
+const HISTORICAL_UPGRADE_PREFIXES = [
+    'full-only / Upgrade ChurchInfo 1.3.1 (mysql:',
+    'full-only / Upgrade ChurchCRM 2.10.4 (mysql:',
+    'full-only / Upgrade ChurchInfo 1.3.1 (mariadb:',
+    'full-only / Upgrade ChurchCRM 2.10.4 (mariadb:',
+];
+
 // Jobs of a called workflow read "caller job / job".
 const REQUIRED_JOBS = [
     'test-summary',
     'build',
     'PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)',
-    'Smoke (root, PHP 8.4)',
+    SMOKE_JOBS[0],
     'E2E testing / Setup wizard (new system, PHP 8.4)',
     ...suites('full').map(cell => `E2E testing / ${cell.name}`),
     'full-only / Setup wizard (root, PHP 8.5)',
     'full-only / Setup wizard (subdir, PHP 8.5)',
     'full-only / Locale sweep (root, PHP 8.5)',
     'full-only / Locale sweep (subdir, PHP 8.5)',
-    'full-only / Upgrades on MySQL (8.0, 8.4; PHP 8.5)',
-    'full-only / Upgrades on MariaDB (10.11, 11.4; PHP 8.5)',
+    ...UPGRADE_JOBS,
     'full-only / Lint on Windows',
 ];
+const VARIANT_JOBS = new Set([SMOKE_JOBS[0], ...UPGRADE_JOBS]);
 const REQUIRED_PREFIXES = [
     'full-only / MySQL tier journey',
     'full-only / MariaDB tier journey',
@@ -43,8 +58,17 @@ function passedJobs(jobs) {
     // A job skipped by its condition (the PR-only smoke tripwire) is not a failure,
     // but every required job must have run and passed.
     const names = jobs.filter(job => job.conclusion === 'success').map(job => job.name);
+    const fixedJobsOk = REQUIRED_JOBS
+        .filter(name => !VARIANT_JOBS.has(name))
+        .every(name => names.includes(name));
+    const smokeOk = SMOKE_JOBS.some(name => names.includes(name));
+    const upgradesOk = UPGRADE_JOBS.every(name => names.includes(name))
+        || HISTORICAL_UPGRADE_PREFIXES.every(prefix => names.some(name => name.startsWith(prefix)));
+
     return jobs.every(job => ['success', 'skipped'].includes(job.conclusion))
-        && REQUIRED_JOBS.every(name => names.includes(name))
+        && fixedJobsOk
+        && smokeOk
+        && upgradesOk
         && REQUIRED_PREFIXES.every(prefix => names.some(name => name.startsWith(prefix)));
 }
 
@@ -87,4 +111,11 @@ if (require.main === module) {
     }
 }
 
-module.exports = { releaseGate, REQUIRED_JOBS, REQUIRED_PREFIXES };
+module.exports = {
+    releaseGate,
+    REQUIRED_JOBS,
+    REQUIRED_PREFIXES,
+    SMOKE_JOBS,
+    UPGRADE_JOBS,
+    HISTORICAL_UPGRADE_PREFIXES,
+};

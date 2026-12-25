@@ -2,7 +2,13 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { releaseGate, REQUIRED_JOBS, REQUIRED_PREFIXES } = require('../../scripts/release/release-ci-gate');
+const {
+    releaseGate,
+    REQUIRED_JOBS,
+    REQUIRED_PREFIXES,
+    UPGRADE_JOBS,
+    HISTORICAL_UPGRADE_PREFIXES,
+} = require('../../scripts/release/release-ci-gate');
 
 const sha = 'a'.repeat(40);
 const repo = 'ChurchCRM/CRM';
@@ -83,6 +89,23 @@ test('rejects artifact-free or expired runs', () => {
     for (const artifacts of [{}, { 2: [{ ...artifact, expired: true }] }]) {
         assert.throws(() => releaseGate(repo, sha, fixture({ artifacts })), /valid release artifact/);
     }
+});
+
+test('accepts legacy nested smoke job name (#14307) and complete historical upgrade matrix (#14342)', () => {
+    const legacySmoke = full.map(job =>
+        job.name === 'Smoke (root, PHP 8.4)' ? { ...job, name: 'E2E testing / Smoke (root, PHP 8.4)' } : job);
+    assert.equal(releaseGate(repo, sha, fixture({ jobs: { 2: legacySmoke } })).full.id, 2);
+
+    const withoutAggregateUpgrades = legacySmoke.filter(job => !UPGRADE_JOBS.includes(job.name));
+    const historicalUpgrades = [
+        ...withoutAggregateUpgrades,
+        ...HISTORICAL_UPGRADE_PREFIXES.map(prefix => ({ name: `${prefix} 8.0, php: 8.4)`, conclusion: 'success' })),
+    ];
+    assert.equal(releaseGate(repo, sha, fixture({ jobs: { 2: historicalUpgrades } })).full.id, 2);
+
+    // Partial historical upgrade set must still fail.
+    const partialHistorical = historicalUpgrades.slice(0, -1);
+    assert.throws(() => releaseGate(repo, sha, fixture({ jobs: { 2: partialHistorical } })), /full-tier/);
 });
 
 test('workflow uses the explicit release SHA and the full run\'s artifact', () => {
