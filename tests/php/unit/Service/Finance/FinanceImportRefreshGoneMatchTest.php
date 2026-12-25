@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
+use ChurchCRM\Service\FinanceImportCsv;
 use ChurchCRM\Service\FinanceImportService;
 use ChurchCRM\Utils\CSRFUtils;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
@@ -262,3 +263,62 @@ Assert::same([], $remap([2 => $other]));
 Assert::same([3 => $gone], $remap([2 => $other, 3 => $old]));
 // A skip with nothing left to skip reads the records first; evidence still follows its gift.
 Assert::same([3 => $gone], $remap([2 => $other, 3 => $old], 'skip-invalid'));
+
+// Evidence is per gift and is never forgotten: each draft below keeps its state from one post to the next.
+$reread = static function (array $rows, string $action = 'next') use ($app, $token): array {
+    $_SESSION['financeImportDraft'][7] = ['step' => 3, 'revision' => 'remap', 'csv' => ['headers' => ['Family', 'Date', 'Amount', 'Fund', 'Note'], 'rows' => $rows]] + $_SESSION['financeImportDraft'][7];
+    unset($_SESSION['financeImportError'][7]);
+    $app->handle((new ServerRequestFactory())->createServerRequest('POST', '/import/finance')->withParsedBody([
+        'revision' => 'remap', 'action' => $action, 'csrf_token' => $token, 'dateOrder' => 'iso', 'decimal' => '.',
+        'mapping' => ['family' => '0', 'date' => '1', 'amount' => '2', 'fund' => '3', 'note' => '4'],
+    ]));
+
+    return $_SESSION['financeImportDraft'][7];
+};
+$start = static function (array $records, array $reviewed): void {
+    $_SESSION['financeImportDraft'][7] = ['step' => 3, 'mode' => 'Payment', 'id' => str_repeat('e', 32), 'records' => $records, 'reviewed' => $reviewed];
+};
+
+// A new file without the gift, then one with it again.
+$start([2 => $gift('2022-12-01', 4000)], [2 => $gone]);
+Assert::same([], $reread([2 => $other])['reviewed']);
+Assert::same([3 => $gone], $reread([2 => $other, 3 => $old])['reviewed']);
+
+// A row that stops being readable, is skipped, and is read again later.
+$start([2 => $gift('2022-12-01', 4000)], [2 => $gone]);
+$skipped = $reread([2 => ['Test Family', 'not a date', '40.00', 'General', '']]);
+Assert::same(3, $skipped['step']);
+$_SESSION['financeImportDraft'][7] = $skipped;
+$broken = [2 => ['Test Family', 'not a date', '40.00', 'General', '']];
+$_SESSION['financeImportDraft'][7]['csv']['rows'] = $broken;
+$app->handle((new ServerRequestFactory())->createServerRequest('POST', '/import/finance')->withParsedBody([
+    'revision' => $skipped['revision'], 'action' => 'skip-invalid', 'csrf_token' => $token, 'dateOrder' => 'iso', 'decimal' => '.',
+    'rowErrorToken' => FinanceImportCsv::rowErrorSignature('Payment', $skipped['mapping'], 'iso', '.', $skipped['rowErrors']),
+    'mapping' => ['family' => '0', 'date' => '1', 'amount' => '2', 'fund' => '3', 'note' => '4'],
+]));
+Assert::same(4, $_SESSION['financeImportDraft'][7]['step']);
+Assert::same([], $_SESSION['financeImportDraft'][7]['reviewed']);
+Assert::same([2 => $gone], $reread([2 => $old])['reviewed']);
+
+// Identical gifts: an unchanged row keeps its own state and never takes the excluded copy's.
+$twins = [2 => $gift('2022-12-01', 4000), 3 => $gift('2022-12-01', 4000)];
+$start($twins, [3 => $gone]);
+Assert::same([], $reread([2 => $old])['reviewed']);
+Assert::same([3 => $gone], $reread([2 => $old, 3 => $old])['reviewed']);
+Assert::same([4 => $gone], $reread([2 => $old, 4 => $old])['reviewed']);
+
+// Skipping the family and restoring it keeps the evidence for a row whose match disappeared.
+$db->exec('DELETE FROM pledge_plg');
+$db->exec('DELETE FROM finance_import_receipt_fir');
+$_SESSION['financeImportDraft'][7] = ['id' => str_repeat('f', 32), 'resolved' => [2 => null, 3 => 2, 4 => 2], 'duplicateReviewVersion' => 1] + $legacyDraft(false);
+$post('legacy', 'preview');
+$away = $_SESSION['financeImportDraft'][7];
+Assert::same('unmatched', $away['preview']['skipped'][2]);
+Assert::true($away['reviewed'][2]['gone'] ?? false);
+$_SESSION['financeImportDraft'][7] = ['resolved' => [2 => 2, 3 => 2, 4 => 2], 'duplicateReviewVersion' => 1] + $away;
+$post($away['revision'], 'preview');
+$back = $_SESSION['financeImportDraft'][7];
+Assert::same([2, 3], $back['preview']['duplicates']);
+Assert::same([4], $back['preview']['included']);
+$post($back['revision'], 'commit');
+Assert::same(0, (int) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE plg_date = '2022-12-01'")->fetchColumn());

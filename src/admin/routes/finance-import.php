@@ -130,9 +130,7 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             }
                             throw new InvalidArgumentException(sprintf(ngettext('%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.', '%d records cannot be read. Fix them in the file and upload it again, or skip them and continue.', count($error->errors)), count($error->errors)));
                         }
-                        $draft['reviewed'] = financeImportCarryReview(financeImportPriorReview($draft), $draft['records'] ?? [], $records);
-                        unset($draft['preview']);
-                        $draft['records'] = $records;
+                        $draft = financeImportReplaceRecords($draft, $records);
                         $draft['matchDetails'] = $service->matchFamilies($draft['records'], $service->families());
                         $draft['matches'] = array_map(static fn (array $match): ?int => $match['id'], $draft['matchDetails']);
                         unset($draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
@@ -271,74 +269,63 @@ function financeImportNeedsReviewRefresh(array $draft): bool
     return ($draft['step'] ?? 1) === 6 && ($draft['duplicateReviewVersion'] ?? null) !== FinanceImportService::DUPLICATE_REVIEW_VERSION;
 }
 
+/*
+ * Review evidence belongs to a gift and is never forgotten while the draft lives: a row that needed a
+ * choice imports only when the current preview includes it. Previews and refreshes only add evidence;
+ * a new file or mapping moves it with its gift (financeImportReplaceRecords).
+ */
 function financeImportRefreshReview(array $draft, FinanceImportService $service): array
 {
-    $priorReview = financeImportPriorReview($draft);
+    // Listed for review even when its match has disappeared, or its family is skipped for now.
+    $gone = array_map(
+        static fn (array $match): array => ['reason' => $match['reason'] ?? 'duplicate', 'record' => 0, 'payments' => [], 'check' => null, 'gone' => true],
+        financeImportPriorReview($draft),
+    );
     $draft['overrides'] = [];
-    $preview = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);
-    $reviewed = $preview['matches'];
-    // A row reviewed against a match that has since disappeared would otherwise leave the duplicate
-    // list and join the import totals. Keep it for review until the treasurer makes a new choice.
-    foreach ($priorReview as $number => $match) {
-        if (!isset($reviewed[$number]) && in_array($number, $preview['included'], true)) {
-            $reviewed[$number] = ['reason' => $match['reason'] ?? 'duplicate', 'record' => 0, 'payments' => [], 'check' => null, 'gone' => true];
-        }
-    }
-    if ($reviewed !== $preview['matches']) {
-        // Withholding an earlier gone row can remove the provisional CSV-duplicate match of a later
-        // identical row that was also reviewed. Keep every such previously reviewed row listed and
-        // selectable as gone, recomputing until no further reviewed row drops out of the list.
-        do {
-            $preview = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], [], reviewed: $reviewed);
-            $added = false;
-            foreach ($priorReview as $number => $match) {
-                if (isset($preview['matches'][$number]) || ($reviewed[$number]['gone'] ?? false) === true) {
-                    continue;
-                }
-                if (!in_array($preview['skipped'][$number] ?? null, ['duplicate', 'duplicateCheck'], true)) {
-                    continue;
-                }
-                $reviewed[$number] = ['reason' => $match['reason'] ?? 'duplicate', 'record' => 0, 'payments' => [], 'check' => null, 'gone' => true];
-                $added = true;
-            }
-        } while ($added);
-    }
-    $draft['preview'] = $preview;
-    // Keep the evidence for every row the refreshed preview actually lists, including matches that
-    // became visible only on the later preview, so Commit sees the same review the treasurer saw.
-    $draft['reviewed'] = $preview['matches'] + $reviewed;
+    $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], reviewed: $gone);
+    $draft['reviewed'] = $draft['preview']['matches'] + $gone;
     $draft['duplicateReviewVersion'] = FinanceImportService::DUPLICATE_REVIEW_VERSION;
 
     return $draft;
 }
 
 /**
- * Keeps review evidence only with the gift it describes. A new file or mapping can put another gift
- * on a record number, or move a reviewed (perhaps excluded) gift to a different one.
+ * Row numbers change meaning with a new file or mapping, so evidence is kept per gift. An unchanged row
+ * keeps its own; a gift on another row number takes the evidence of a row that is gone; the rest waits
+ * in $draft['gifts'] until the gift comes back.
  */
-function financeImportCarryReview(array $reviewed, array $before, array $after): array
+function financeImportReplaceRecords(array $draft, array $records): array
 {
-    $gift = static fn (array $record): array => [$record['type'] ?? null, $record['family'] ?? null, $record['fund'] ?? null, $record['date'] ?? null, $record['cents'] ?? null, $record['check'] ?? null];
-    $before = array_map($gift, $before);
-    $after = array_map($gift, $after);
-    $carried = $moved = [];
-    foreach ($reviewed as $number => $match) {
-        if (isset($before[$number]) && ($after[$number] ?? null) === $before[$number]) {
-            $carried[$number] = $match;
-        } else {
-            $moved[$number] = $match;
-        }
-    }
-    foreach ($moved as $number => $match) {
-        foreach (array_keys($after, $before[$number] ?? null, true) as $candidate) {
-            if (!isset($carried[$candidate])) {
-                $carried[$candidate] = $match;
-                break;
-            }
-        }
+    $gift = static fn (array $record): string => serialize([$record['type'], $record['family'], $record['fund'], $record['date'], $record['cents'], $record['check']]);
+    $gifts = $draft['gifts'] ?? [];
+    $prior = financeImportPriorReview($draft);
+    foreach ($draft['records'] ?? [] as $number => $record) {
+        $gifts[$gift($record)][$number] = $prior[$number] ?? null;
     }
 
-    return $carried;
+    $rows = [];
+    foreach ($records as $number => $record) {
+        $rows[$gift($record)][] = $number;
+    }
+    $reviewed = [];
+    foreach ($rows as $key => $numbers) {
+        $known = $gifts[$key] ?? [];
+        $current = array_intersect_key($known, array_flip($numbers));
+        $moved = array_filter(array_diff_key($known, $current), 'is_array');
+        foreach ($numbers as $number) {
+            if (!array_key_exists($number, $current)) {
+                $from = array_key_first($moved);
+                $current[$number] = $from === null ? null : $moved[$from];
+                unset($moved[$from ?? '']);
+            }
+        }
+        $gifts[$key] = $current + $moved;
+        $reviewed += array_filter($current, 'is_array');
+    }
+
+    unset($draft['preview']);
+
+    return ['records' => $records, 'reviewed' => $reviewed, 'gifts' => $gifts] + $draft;
 }
 
 /**
