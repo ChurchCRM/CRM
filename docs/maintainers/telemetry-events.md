@@ -52,7 +52,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 | `install_gaps` | Missing or changed release files, unmet checks | `missing_files`, `changed_files`, `unmet_checks` only | every level | One per UTC day per install |
 | `update_notice_shown` | Header update notice rendered | `$lib`, `crm_version`, `available_version`, `is_admin` | every level; not `test` or `demo` profiles | Caller: once per user session per version |
 | `update_notice_clicked` | Notice followed | as above + `target` (`upgrade`, `release_notes`) | every level; not `test` or `demo` profiles | None |
-| `log_error` | Application log record at Warning or above | base + `level`, `message` (scrubbed, 500 chars), `channel`, `correlation_id`; `route_pattern`, `required_role`, `role_flags` for "User lacks required role" | every level | One per UTC day per level and message, per profile and level |
+| `log_error` | Application log record at Warning or above | base + `level`, `message` (scrubbed, 500 chars), `channel`, `correlation_id`; `route_pattern`, `required_role`, `role_flags` for "User lacks required role" | every level | One per UTC day per level and message, per profile and level. Records logged with context `telemetry => false` are not sent: the database upgrade path uses it because `upgrade_failed` and `upgrade_sql_failed` already carry that failure |
 | `page_view` | Route rendered | base + `route` (route pattern with numeric IDs as `{id}`) | full | None |
 | `$exception` | Uncaught browser error (PostHog JS, `capture_exceptions`) | PostHog exception payload + shared properties, host details scrubbed | per page-load config; not `test` profile | PostHog client |
 

@@ -26,6 +26,9 @@ class UpgradeService
 {
     private const ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
 
+    /** Upgrade failures reach telemetry as upgrade_failed / upgrade_sql_failed; the log records stay out of log_error totals. */
+    private const NOT_TELEMETRY = ['telemetry' => false];
+
     /** A container updates by replacing the image, never in place. The image sets CHURCHCRM_CONTAINER=1; a database moved to a native host does not have it. */
     public static function isContainerInstall(): bool
     {
@@ -92,19 +95,19 @@ class UpgradeService
                 $fromConfig->save();
             }
         } catch (\Throwable $e) {
-            $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage());
+            $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage(), self::NOT_TELEMETRY);
         }
 
         // Before the progress table, the zero-date repair, and every upgrade script.
         $blockMessage = DatabaseVersionService::getBlockMessage();
         if ($blockMessage !== null) {
-            $logger->warning($blockMessage);
+            $logger->warning($blockMessage, self::NOT_TELEMETRY);
             throw new DatabaseBelowMinimumException($blockMessage);
         }
 
         $databaseNotice = DatabaseVersionService::getSecurityRiskMessage();
         if ($databaseNotice !== null) {
-            $logger->warning('Upgrading a database without vendor security fixes: ' . $databaseNotice);
+            $logger->warning('Upgrading a database without vendor security fixes: ' . $databaseNotice, self::NOT_TELEMETRY);
         }
 
         // An older release manager may still be loaded during deployment. Its
@@ -221,7 +224,7 @@ class UpgradeService
                             'scriptName'                => $scriptName,
                             'version'                   => $version?->getVersion(),
                             'numUpgradeScriptsExecuted' => $upgradeScriptsExecuted,
-                        ]
+                        ] + self::NOT_TELEMETRY
                     );
 
                     throw $exc;
@@ -258,7 +261,7 @@ class UpgradeService
             }
             $logger->error(
                 'Database upgrade failed: ' . $exc->getMessage(),
-                ['exception' => $exc]
+                ['exception' => $exc] + self::NOT_TELEMETRY
             );
 
             throw $exc; //allow the method requesting the upgrade to handle this failure also.
