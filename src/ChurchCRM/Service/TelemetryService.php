@@ -321,7 +321,7 @@ class TelemetryService
 
             // Also clears a record left by a request that stopped after the marker was written.
             if ($upgradeSource !== null && ($upgradeSource['to'] !== $currentVersion || $coveredVersion === $currentVersion)) {
-                self::retireUpgradeSource();
+                self::retireUpgradeSource($upgradeSource['raw']);
             }
 
             // One heartbeat per UTC day records reporting presence, including container health checks (docs/maintainers/telemetry-events.md).
@@ -446,7 +446,7 @@ class TelemetryService
      * The recorded upgrade source, read from the database rather than the SystemConfig cache,
      * which predates a record written later in the same request.
      *
-     * @return array{from: string, to: string}|null
+     * @return array{from: string, to: string, raw: string}|null raw is the stored value, for retiring exactly it
      */
     private static function upgradeSource(): ?array
     {
@@ -456,7 +456,7 @@ class TelemetryService
             return null;
         }
 
-        return $value === null ? null : self::decodeUpgradeSource($value);
+        return $value === null ? null : self::decodeUpgradeSource($value) + ['raw' => $value];
     }
 
     /** @return array{from: string, to: string} A value without a target, such as a bare version, matches no upgrade. */
@@ -470,10 +470,11 @@ class TelemetryService
         return ['from' => $decoded['from'], 'to' => $decoded['to']];
     }
 
-    private static function retireUpgradeSource(): void
+    /** Only the value this sync read: an upgrade may have recorded a newer one since. */
+    private static function retireUpgradeSource(string $observedValue): void
     {
         try {
-            ConfigQuery::create()->filterByName(self::UPGRADE_SOURCE_KEY)->delete();
+            ConfigQuery::create()->filterByName(self::UPGRADE_SOURCE_KEY)->filterByValue($observedValue)->delete();
         } catch (\Throwable $e) {
             error_log('TelemetryService could not retire the upgrade source: ' . $e->getMessage());
         }

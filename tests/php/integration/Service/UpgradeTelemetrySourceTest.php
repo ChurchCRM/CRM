@@ -72,7 +72,7 @@ $request = static function (string $installed) use ($tempRoot, $steps): void {
     $_SESSION = [];
 };
 // Lifecycle telemetry is off for test installs, so only this stubbed sync runs as a production install.
-$sync = static function (bool $acknowledgeCompletion = true): array {
+$sync = static function (bool $acknowledgeCompletion = true, ?Closure $whileSending = null): array {
     $environment = [];
     foreach (['PHP_TEST_DISPOSABLE_DB', 'CHURCHCRM_DISABLE_POSTHOG_TELEMETRY', 'CI', 'CONTINUOUS_INTEGRATION'] as $name) {
         $environment[$name] = [getenv($name), $_ENV[$name] ?? null, $_SERVER[$name] ?? null];
@@ -81,8 +81,11 @@ $sync = static function (bool $acknowledgeCompletion = true): array {
     }
     $events = [];
     try {
-        TelemetryService::syncLifecycle(static function (string $event, array $properties) use (&$events, $acknowledgeCompletion): bool {
+        TelemetryService::syncLifecycle(static function (string $event, array $properties) use (&$events, $acknowledgeCompletion, $whileSending): bool {
             $events[$event] = $properties;
+            if ($whileSending !== null) {
+                $whileSending();
+            }
 
             return $event !== 'upgrade_completed' || $acknowledgeCompletion;
         });
@@ -152,6 +155,15 @@ try {
     $request('7.8.2');
     Assert::same(['heartbeat'], array_keys($sync()));
     Assert::false($source($db));
+
+    // An upgrade records a newer source after sync read the old one: retirement leaves it.
+    $db = $newDatabase('7.5.0');
+    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '{\"from\":\"7.8.0\",\"to\":\"7.8.2\"}')");
+    $request('7.8.2');
+    $sync(true, static function () use ($db): void {
+        $db->exec("UPDATE config_cfg SET cfg_value = '{\"from\":\"7.8.2\",\"to\":\"7.8.3\"}' WHERE cfg_name = 'sTelemetryUpgradeFromVersion'");
+    });
+    Assert::same('{"from":"7.8.2","to":"7.8.3"}', $source($db));
 
     // Another process replaced the record after this one loaded the row into Propel's pool.
     $db = $newDatabase('7.5.0');
