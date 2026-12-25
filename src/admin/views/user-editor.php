@@ -77,7 +77,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <?php if ($isOwner): ?>
         <div class="alert alert-info" role="status" data-cy="is-owner"><i class="fa-solid fa-crown me-2"></i><?= gettext('This person is the Owner and can do everything, so their roles cannot be changed.') ?></div>
         <?php else: ?>
-        <p class="text-secondary"><?= gettext('Everyone with a login can view people and families. Give this person the roles they need.') ?></p>
+        <p class="text-secondary"><?= gettext('A role is a job, and one person can hold several. Tick every job this person does: they get everything those roles allow, added together. With no role, they can still view people and families.') ?></p>
         <?php endif; ?>
         <?php if ($canMakeOwner): ?>
         <div class="alert alert-warning d-flex flex-wrap align-items-center gap-3" role="status">

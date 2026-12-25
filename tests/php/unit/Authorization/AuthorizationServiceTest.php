@@ -6,6 +6,7 @@ use ChurchCRM\Authorization\AccessPrincipal;
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\Authorization\BuiltinRoles;
 use ChurchCRM\Authorization\Decision;
+use ChurchCRM\Authorization\PermissionRegistry;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -55,7 +56,17 @@ Assert::same(Decision::GRANTED, $answer($staff(['ministries.manage-all'], false,
 
 Assert::same(Decision::UNKNOWN_CAPABILITY, $answer($staff(['legacy-administrator']), 'not.a.permission'));
 Assert::same(Decision::GRANTED, $answer($staff(['legacy-administrator']), 'export.people'));
-Assert::same(Decision::NO_GRANT, $answer($staff(['administrator']), 'export.people'));
+Assert::same(Decision::GRANTED, $answer($staff(['administrator']), 'people.delete'));
+
+// A person with several roles gets everything each of them allows.
+$both = $staff(['pastor', 'administrator']);
+foreach (PermissionRegistry::keys() as $permission) {
+    $alone = array_map(static fn (string $role): string => $answer($staff([$role]), $permission), ['pastor', 'administrator']);
+    Assert::same(in_array(Decision::GRANTED, $alone, true), $answer($both, $permission) === Decision::GRANTED, $permission);
+}
+Assert::same(Decision::GRANTED, $answer($both, 'notes.create'));
+Assert::same(Decision::GRANTED, $answer($both, 'system.admin'));
+Assert::same(Decision::NO_GRANT, $answer($both, 'finance.reports.read'));
 Assert::same(Decision::GRANTED, $answer($staff(['administrator']), 'places.manage'));
 Assert::same(Decision::NO_GRANT, $answer($staff(['administrator']), 'notes.private.read'));
 Assert::same(Decision::GRANTED, $answer($staff([BuiltinRoles::PLACES_MANAGER]), 'places.manage'));

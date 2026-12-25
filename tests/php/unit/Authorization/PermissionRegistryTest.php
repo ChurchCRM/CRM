@@ -84,7 +84,6 @@ $v1 = [
     'isNotesEnabled' => ['notes', ['notes.read', 'notes.create']],
     'isAddEventEnabled' => ['events.add', ['events.create', 'calendars.manage']],
     'isEmailEnabled' => ['email', ['email.mailto']],
-    'isAdmin' => ['administrator', ['system.admin', 'roles.assign', 'places.manage']],
 ];
 
 foreach ($v1 as $predicate => [$role, $permissions]) {
@@ -119,17 +118,15 @@ foreach (['office-staff', 'pastor'] as $job) {
         Assert::notContains($permission, $held($job), $job);
     }
 }
-foreach (['finance.deposits.manage', 'finance.pledges.manage', 'finance.reports.read', 'notes.read', 'notes.private.read'] as $permission) {
-    Assert::notContains($permission, $held('administrator'), 'running the system does not open giving or notes');
-}
+Assert::same(
+    ['finance.deposits.manage', 'finance.pledges.manage', 'finance.reports.read', 'fundraisers.manage', 'notes.read', 'notes.create', 'notes.private.read'],
+    array_values(array_diff(PermissionRegistry::keys(), $held('administrator'))),
+    'an administrator does everything except money and notes',
+);
 Assert::notContains('notes.read', $held('office-staff'));
 Assert::same(['notes.read'], $held('notes.view'));
 Assert::same([], array_diff($held('office-staff'), $held('pastor')), 'in a small church the pastor also runs the office');
 Assert::same(['places.manage'], array_column(BuiltinRoles::grants(BuiltinRoles::PLACES_MANAGER), 'permission'));
-Assert::notContains(
-    'finance.deposits.manage',
-    array_column(BuiltinRoles::grants('administrator'), 'permission'),
-);
 
 $scope = new PortalScope(Scope::TEAM, 8);
 Assert::same(Scope::TEAM, $scope->type);

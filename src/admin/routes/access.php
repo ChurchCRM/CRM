@@ -84,7 +84,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'roles.php', [
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('Roles'),
-            'sPageSubtitle' => gettext('What each role allows and how many logins hold it'),
+            'sPageSubtitle' => gettext('A role is a job, not a person. Someone with several roles gets everything each of them allows.'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
                 [gettext('Users & Roles'), '/admin/system/access'],

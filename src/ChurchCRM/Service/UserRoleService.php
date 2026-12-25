@@ -230,7 +230,7 @@ final class UserRoleService
         $volunteers = gettext('Volunteers');
 
         return [
-            'administrator' => ['group' => $church, 'name' => gettext('Church Administrator'), 'description' => gettext('For the person who runs ChurchCRM. Manages users, roles, and settings. Does not include giving or notes.')],
+            'administrator' => ['group' => $church, 'name' => gettext('Church Administrator'), 'description' => gettext('For the person who runs ChurchCRM. Manages users, roles, settings, people, groups, events, and ministries. Does not include giving, fundraisers, or notes.')],
             'office-staff' => ['group' => $church, 'name' => gettext('Office Staff'), 'description' => gettext('For the church office. Adds and edits people and families, and emails them. Cannot delete records or see giving or notes.')],
             'pastor' => ['group' => $church, 'name' => gettext('Pastor'), 'description' => gettext('For pastors and care leaders. Everything Office Staff can do, plus reading and writing notes. Cannot delete records, or see giving or private notes written by others.')],
             'finance' => ['group' => $church, 'name' => gettext('Finance Manager'), 'description' => gettext('For the treasurer or bookkeeper. Records deposits and pledges, and reads finance reports. Cannot see notes.'), 'area' => [$finance, $finance]],
@@ -362,11 +362,6 @@ final class UserRoleService
             foreach (AuthorizationService::roleGrants($key) as $grant) {
                 $given[$grant['permission']] = true;
             }
-        }
-
-        // These routes check for an administrator, not for these permissions.
-        if ($decisions['system.admin']->allowed) {
-            $decisions['export.people'] = $decisions['communication.log.read'] = $decisions['system.admin'];
         }
 
         $groups = [];

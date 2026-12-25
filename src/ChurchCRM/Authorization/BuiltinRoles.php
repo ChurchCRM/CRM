@@ -16,6 +16,17 @@ final class BuiltinRoles
     public const SCOPE_MY_MINISTRIES = 'my-ministries';
     public const PLACES_MANAGER = 'places-manager';
 
+    /** Running the church's system does not mean seeing its money or its pastoral notes. */
+    public const array NOT_FOR_ADMINISTRATOR = [
+        'finance.deposits.manage',
+        'finance.pledges.manage',
+        'finance.reports.read',
+        'fundraisers.manage',
+        'notes.read',
+        'notes.create',
+        'notes.private.read',
+    ];
+
     /**
      * @return array<string, list<array{permission: string, scope: string}>>
      */
@@ -103,11 +114,7 @@ final class BuiltinRoles
                 'email.mailto',
             ]),
             self::PLACES_MANAGER => self::grantsFor(['places.manage']),
-            'administrator' => self::grantsFor([
-                'system.admin',
-                'roles.assign',
-                'places.manage',
-            ]),
+            'administrator' => self::grantsFor(array_values(array_diff(PermissionRegistry::keys(), self::NOT_FOR_ADMINISTRATOR))),
             'legacy-administrator' => self::grantsFor(PermissionRegistry::keys()),
         ];
     }
