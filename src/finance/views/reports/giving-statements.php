@@ -385,19 +385,19 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
             </div>
             <div class="modal-body">
                 <div class="row g-3" id="modalSummary">
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                         <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
                         <div class="h2 mb-0" id="modalStatements"></div>
                         <span class="badge bg-secondary-lt text-secondary mt-1 d-none" id="modalInactive"><?= gettext('Inactive') ?> <span id="modalInactiveCount"></span></span>
                     </div>
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                         <div class="text-secondary"><?= gettext('Gifts') ?></div>
                         <div class="h2 mb-0" id="modalGifts"></div>
                         <div class="small text-secondary"><span id="modalAllocations"></span> <?= gettext('Allocations') ?></div>
                     </div>
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                         <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
-                        <div class="h2 mb-0" id="modalTotal"></div>
+                        <div class="h2 mb-0 text-break" id="modalTotal"></div>
                         <div class="small text-secondary d-none" id="modalCsvReconcile"></div>
                     </div>
                 </div>
