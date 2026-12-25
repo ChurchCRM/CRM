@@ -14,6 +14,7 @@ ChurchCRM is free, open-source church management software. Churches self-host it
 [![GitHub All Releases](https://img.shields.io/github/downloads/ChurchCRM/CRM/total?color=blue&logo=github)](https://github.com/ChurchCRM/CRM/releases)
 [![Latest Release](https://img.shields.io/github/v/release/churchcrm/crm?label=Latest%20Release)](https://github.com/ChurchCRM/CRM/releases/latest)
 [![Latest Release Downloads](https://img.shields.io/github/downloads/ChurchCRM/CRM/latest/total?label=latest%20downloads&color=green)](https://github.com/ChurchCRM/CRM/releases/latest)
+[![GitHub contributors](https://img.shields.io/github/contributors/churchcrm/crm.svg)](https://github.com/ChurchCRM/CRM/graphs/contributors)
 
 ## Try it or install it
 
@@ -44,7 +45,5 @@ Questions and ideas that are not issues belong in [GitHub Discussions](https://g
 ChurchCRM is open source under the [MIT License](LICENSE).
 
 Thank you to every contributor, past and present. Your work makes ChurchCRM better with every release.
-
-[![GitHub contributors](https://img.shields.io/github/contributors/churchcrm/crm.svg)](https://github.com/ChurchCRM/CRM/graphs/contributors)
 
 *Disclosure: PikaPods offered ChurchCRM a revenue share (credit back). That is not a reason we recommend them; the recommendation stands on the product.*
