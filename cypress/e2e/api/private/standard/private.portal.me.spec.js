@@ -37,7 +37,7 @@ describe("Member Portal API — /api/portal/me and /api/portal/family", () => {
     /** Sign in with the emailed code so cy.request() inherits a real session. */
     const portalLogin = (personId) => {
         cy.signInAsMember(personId);
-        cy.visit("/portal/");
+        cy.request("/portal/");
     };
 
     /**
