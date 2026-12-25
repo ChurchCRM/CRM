@@ -23,7 +23,7 @@ Churches use ChurchCRM for the whole flow of church life: **People & families â†
 
 ## Contributing
 
-Real churches rely on what contributors build here, and new contributors are welcome, however you found the project. ChurchCRM is also a [KWoC 2026](https://kwoc.kossiitkgp.org/projects) project.
+Real churches rely on what contributors build here, and new contributors are welcome, however you found the project.
 
 Find work in the issue tracker:
 
