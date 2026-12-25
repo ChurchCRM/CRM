@@ -10,7 +10,9 @@ function expectClick(target, selector) {
     cy.get("#upgradeMenu").click();
     cy.get(selector).invoke("removeAttr", "target").invoke("attr", "href", "#");
     cy.get(selector).click();
-    cy.wait("@noticeClick").its("request.body").should("deep.equal", { target });
+    // The click carries the version rendered in this tab (the fixture seeds 99.0.1),
+    // so attribution survives a release-cache change between render and click.
+    cy.wait("@noticeClick").its("request.body").should("deep.equal", { target, version: "99.0.1" });
 }
 
 describe("Header update notice telemetry", () => {
@@ -45,7 +47,33 @@ describe("Update notice click API", () => {
         cy.makePrivateAdminAPICall("POST", "/api/update-notice/click", { target: "elsewhere" }, 400);
     });
 
-    it("accepts the click from a non-admin user", () => {
-        cy.makePrivateUserAPICall("POST", "/api/update-notice/click", { target: "release_notes" }, 200);
+    it("accepts upgrade only from an administrator and release notes from both roles", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/update-notice/click", { target: "upgrade", version: "99.0.1" }, 200);
+        cy.makePrivateUserAPICall("POST", "/api/update-notice/click", { target: "upgrade", version: "99.0.1" }, 403);
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/api/update-notice/click",
+            { target: "release_notes", version: "99.0.1" },
+            200,
+        );
+        cy.makePrivateUserAPICall(
+            "POST",
+            "/api/update-notice/click",
+            { target: "release_notes", version: "99.0.1" },
+            200,
+        );
+    });
+
+    it("accepts the rendered version when the release cache has moved on and rejects a malformed one", () => {
+        // The cache holds 99.0.1; a tab rendered earlier reports its own version.
+        cy.makePrivateAdminAPICall("POST", "/api/update-notice/click", { target: "upgrade", version: "98.0.0" }, 200);
+        cy.makePrivateUserAPICall(
+            "POST",
+            "/api/update-notice/click",
+            { target: "release_notes", version: "98.0.0" },
+            200,
+        );
+        cy.makePrivateAdminAPICall("POST", "/api/update-notice/click", { target: "upgrade", version: "latest" }, 400);
+        cy.makePrivateAdminAPICall("POST", "/api/update-notice/click", { target: "upgrade", version: 99 }, 400);
     });
 });
