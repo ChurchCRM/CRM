@@ -2,112 +2,70 @@
 
 <img src="src/Images/churchcrm-logo-ink-blue.svg" alt="ChurchCRM logo" width="240">
 
-ChurchCRM helps churches organize people and families, groups, events, attendance, giving, volunteers, and reports in one place.
-
-**Free. No subscription. Your data is yours.**
-
-ChurchCRM is open-source and self-hosted, so a church can choose where its information runs and how it is managed.
+ChurchCRM is free, open-source church management software. Churches self-host it to manage people and families, groups, attendance, events, and giving, with no per-member fees and no subscription. It is built with PHP and MySQL and a JavaScript frontend, and it is built by volunteers.
 
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg)](LICENSE)
 [![GitHub All Releases](https://img.shields.io/github/downloads/ChurchCRM/CRM/total?color=blue&logo=github)](https://github.com/ChurchCRM/CRM/releases)
 [![Latest Release](https://img.shields.io/github/v/release/churchcrm/crm?label=Latest%20Release)](https://github.com/ChurchCRM/CRM/releases/latest)
 [![Latest Release Downloads](https://img.shields.io/github/downloads/ChurchCRM/CRM/latest/total?label=latest%20downloads&color=green)](https://github.com/ChurchCRM/CRM/releases/latest)
 
-## Try it or install it
+## Welcome
 
-See the real product before you decide:
+Welcome to ChurchCRM. We are glad you are here.
 
-- **[Try the live demo](https://churchcrm.io/demo.html?utm_source=github&utm_medium=referral&utm_campaign=github_content&utm_content=crm_readme_demo)** — Softaculous creates a private, temporary ChurchCRM instance for you. It expires automatically; use fictional data only.
-- **[Install ChurchCRM](https://churchcrm.io/install.html?utm_source=github&utm_medium=referral&utm_campaign=github_content&utm_content=crm_readme_install)** — run it on your own hosting with the official installation guidance.
-- **[Run it on PikaPods](https://www.pikapods.com/apps/churchcrm)**: one-click managed hosting. PikaPods sets ChurchCRM up for you and handles updates, with no server to run. Nightly backups run to your own storage once you set them up.
-- **[Run it with Docker](https://docs.churchcrm.io/installation/docker)** — official `churchcrm/crm` images on Docker Hub, built for amd64 and arm64 from each stable release.
-- **[Read the documentation](https://docs.churchcrm.io/?utm_source=github&utm_medium=referral&utm_campaign=github_content&utm_content=crm_readme_docs)** — installation, configuration, administration, and user guides.
+However you found us, through KWoC 2026, another open source program, or entirely on your own, you belong here. This is not a practice project: real churches rely on ChurchCRM every week to care for their people, and what you build will be used by them.
 
-### Demo Member Portal
+You do not need church experience to contribute. You need a little curiosity and one issue to start with.
 
-After importing demo data into a fresh install, open `/portal/login` and use **Demo sign-in** with code `121040`.
+## Find work
 
-| Demo member email | What to explore |
-| --- | --- |
-| `nancy.hernandez@demo.churchcrm.io` | My Family, My Giving statements, and the member directory |
-| `richard.scott2@demo.churchcrm.io` | My Family and a Welcome Desk assignment in My Volunteering |
+Everything a contributor can pick up lives in the issue tracker, labeled so you can find the right size of work:
 
-## What churches use it for
+- **[Good first issues](https://github.com/ChurchCRM/CRM/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)**: small, self-contained, and clearly described. Start here if you are new.
+- **[Epics](https://github.com/ChurchCRM/CRM/issues?q=is%3Aissue+is%3Aopen+type%3AEpic)**: bigger projects, split into sub-issues and labeled on the epic itself. Claim the whole epic when you want one substantial project instead of several small ones.
+- **[Help wanted](https://github.com/ChurchCRM/CRM/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)**: everything else open to contributors, including larger bugs and features.
 
-ChurchCRM supports real church workflows, including:
+A few habits that lead to good work:
 
-**People & families → Groups → Events & attendance → Giving & financial tracking → Volunteers → Reports**
+- Start with one good first issue in an area you already know. Labels such as `Feature: Financial` or `UI` show which part of the product an issue touches.
+- Read the whole issue before claiming it, and ask questions on the issue if anything is unclear. Asking first saves everyone time.
+- Claim one thing and finish it. When you are ready for more, step up to an epic.
 
-## 🚀 Development quick start
+## How claiming works
 
-If you're new to ChurchCRM, start with our **[Documentation](https://docs.churchcrm.io/?utm_source=github&utm_medium=referral&utm_campaign=github_content&utm_content=crm_readme_docs_start)**.
-You'll find step-by-step installation instructions, configuration notes, and user guides there.
+Claim before you build: comment on the issue to say you would like to take it, and wait to be assigned before you start. That keeps two people from quietly building the same thing.
 
-Quick start: see the "Quick Start" section in the Documentation for a fast setup.
+Work on one claim at a time. If a week passes with no pull request, we will check in on the issue. If we do not hear back in a few days, the issue returns to the list for someone else. Life happens and there is no penalty; just let us know where things stand.
 
-For core development setup, architecture, builds, and testing, see [DEVELOPING.md](DEVELOPING.md).
+When you open a pull request, you will get an automated first response from Hazel, our community assistant, right away, and a maintainer review that aims to be quick and kind.
 
-> **Cloning?** The full history is over 3 GB. Clone with `--filter=blob:none` and the download stays small:
->
-> ```bash
-> git clone --filter=blob:none https://github.com/ChurchCRM/CRM.git
-> ```
->
-> For more options, see [Get the code](DEVELOPING.md#get-the-code-fast-clone).
+## Set up for development
 
-## 🌐 Localization Support
+- [DEVELOPING.md](DEVELOPING.md) covers getting the code, the architecture, builds, and testing.
+- The docs site has a [contributing guide](https://docs.churchcrm.io/contributing) for the whole flow.
+- Prefer containers? The [Docker development setup](https://docs.churchcrm.io/developers/docker) runs a dev environment without installing PHP and MySQL yourself.
+- [CONTRIBUTING.md](CONTRIBUTING.md) covers how to file issues and submit pull requests, including translations.
 
-ChurchCRM currently lists **49 supported locales**. Translation coverage varies by locale; see the generated audit report for the current status.
+Cloning? The full history is over 3 GB. Clone with `--filter=blob:none` and the download stays small:
 
-Translations live in this repo (`src/locale/i18n/`). To fix or add translations for your language, open a pull request; see [Translate](CONTRIBUTING.md#translate).
+```bash
+git clone --filter=blob:none https://github.com/ChurchCRM/CRM.git
+```
 
-See the latest translation status and audit report: [locale/locale-audit.md](locale/locale-audit.md).
+## Community
 
-## 💡 Contributing
+- Join us on [Discord](https://discord.gg/tuWyFzj3Nj) to ask questions and meet other contributors and users.
+- ChurchCRM is a [KWoC 2026](https://kwoc.kossiitkgp.org/projects) project. If you are here for KWoC, welcome; the Find work section above is your starting point.
+- Questions and ideas that are not issues belong in [GitHub Discussions](https://github.com/ChurchCRM/CRM/discussions).
 
-We welcome contributions from everyone! Whether it's bug reports, feature requests, or code contributions, your input is invaluable.
+## Just want to run ChurchCRM?
 
-[See the contribution guidelines](CONTRIBUTING.md) for how to file issues and submit pull requests.
+If you are a church looking to use ChurchCRM rather than build it, start with the [install page](https://churchcrm.io/install.html), or [try the live demo](https://churchcrm.io/demo.html) first. The [documentation](https://docs.churchcrm.io/) covers installation, setup, and everyday use.
 
-- Quick contributions: fork the repository, create a feature branch, run the test suite, and open a pull request; see CONTRIBUTING.md for details.
+## License
+
+ChurchCRM is open source under the [MIT License](LICENSE).
+
+Thank you to every contributor, past and present. Your work makes ChurchCRM better with every release.
 
 [![GitHub contributors](https://img.shields.io/github/contributors/churchcrm/crm.svg)](https://github.com/ChurchCRM/CRM/graphs/contributors)
-[![Join the chat at Discord](https://img.shields.io/badge/Discord-ChurchCRM-5865F2?logo=discord&logoColor=white)](https://discord.gg/tuWyFzj3Nj)
-
-## 📚 Documentation
-
-Our [Documentation](https://docs.churchcrm.io/?utm_source=github&utm_medium=referral&utm_campaign=github_content&utm_content=crm_readme_docs_resource) is your go-to resource for understanding ChurchCRM.
-If you notice anything missing or unclear, feel free to open an issue or submit a pull request.
-
-## 🤝 Community
-
-Join our [Discord community](https://discord.gg/tuWyFzj3Nj) to connect with other users, ask questions, and share your experiences.
-We believe in the power of a supportive community!
-
-## 🙏 Thank You
-
-A heartfelt thank you to all our contributors, past and present. Your efforts make ChurchCRM better with every release.
-
-### Recent Contribution History
-
-![Recent Contribution History](https://repobeats.axiom.co/api/embed/923dc0771aee335863075abad3967d24b57f39d2.svg "Repobeats analytics image for ChurchCRM")
-
-### Star History
-
-[![Star History Chart](https://star-history.dera.page/svg?repos=churchcrm/crm&type=Date)](https://star-history.dera.page/#churchcrm/crm&Date)
-
-## 🌐 Stay Connected
-
-Follow us for release announcements, tips, and community highlights:
-
-[![Website](https://img.shields.io/badge/Website-churchcrm.io-blue)](https://churchcrm.io/?utm_source=github&utm_medium=referral&utm_campaign=github_content&utm_content=crm_readme_badge)
-[![X / Twitter](https://img.shields.io/badge/X-@getChurchCRM-black?logo=x)](https://x.com/getChurchCRM)
-[![Facebook](https://img.shields.io/badge/Facebook-getChurchCRM-1877F2?logo=facebook&logoColor=white)](https://www.facebook.com/getChurchCRM)
-[![Instagram](https://img.shields.io/badge/Instagram-@getchurchcrm-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/getchurchcrm/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-ChurchCRM-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/company/getchurchcrm/)
-[![YouTube](https://img.shields.io/badge/YouTube-ChurchCRM-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@churchcrm8674)
-[![Discord Chat](https://img.shields.io/badge/Discord-Chat-5865F2?logo=discord&logoColor=white)](https://discord.gg/tuWyFzj3Nj)
-
-Happy coding and community building! 🎉
-
-— The ChurchCRM Team
