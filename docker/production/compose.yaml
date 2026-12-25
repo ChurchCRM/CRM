@@ -126,6 +126,9 @@ services:
   scheduler:
     image: *churchcrm-image
     restart: unless-stopped
+    # The image's HEALTHCHECK probes Apache, which this container does not run.
+    healthcheck:
+      disable: true
     logging: *logging
     depends_on:
       web:
