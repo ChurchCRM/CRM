@@ -579,6 +579,14 @@ const db = (sql, params = []) =>
     });
 
 describe("Member sign-in schema", () => {
+    // By fixed value, so a failed assertion leaves no row behind to break a retry or a later run.
+    afterEach(() => {
+        db("DELETE FROM person_per WHERE per_FirstName = 'Cypress' AND per_LastName = 'Sign-in Cascade'");
+        db("DELETE FROM person_device_pdv WHERE pdv_TokenHash IN (?, ?)", [HASH("f"), HASH("i")]);
+        db("DELETE FROM person_email_change_pec WHERE pec_TokenHash = ?", [HASH("h")]);
+        db("DELETE FROM portal_grant_pgr WHERE pgr_Reason = 'Schema spec'");
+    });
+
     Object.entries(TABLES).forEach(([table, columns]) => {
         it(`${table} has its columns`, () => {
             db("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?", [
@@ -653,19 +661,17 @@ describe("Member sign-in schema", () => {
         db(
             "INSERT INTO person_device_pdv (pdv_per_ID, pdv_TokenHash, pdv_CreatedAt, pdv_ExpiresAt) VALUES (1, ?, NOW(), NOW())",
             [HASH("f")],
-        ).then((first) => {
+        ).then(() => {
             cy.dbQuery(
                 "INSERT INTO person_device_pdv (pdv_per_ID, pdv_TokenHash, pdv_CreatedAt, pdv_ExpiresAt) VALUES (1, ?, NOW(), NOW())",
                 [HASH("f")],
             ).then((second) => {
                 expect(second.error.code).to.eq("ER_DUP_ENTRY");
             });
-            db("DELETE FROM person_device_pdv WHERE pdv_ID = ?", [first.insertId]);
         });
         const link = "INSERT INTO person_email_change_pec (pec_per_ID, pec_Kind, pec_Email, pec_TokenHash, pec_CreatedAt, pec_ExpiresAt) VALUES (1, 'confirm', 'x@example.com', ?, NOW(), NOW())";
-        db(link, [HASH("h")]).then((first) => {
+        db(link, [HASH("h")]).then(() => {
             cy.dbQuery(link, [HASH("h")]).its("error.code").should("eq", "ER_DUP_ENTRY");
-            db("DELETE FROM person_email_change_pec WHERE pec_ID = ?", [first.insertId]);
         });
     });
 
@@ -712,10 +718,9 @@ describe("Member sign-in schema", () => {
         db(
             `INSERT INTO portal_grant_pgr (pgr_per_ID, pgr_Capability, pgr_ScopeType, pgr_ScopeId, pgr_Reason, pgr_GrantedBy_usr_ID, pgr_GrantedAt)
              VALUES (4, 'portal.family.contacts.view', 'team', 1, 'Schema spec', 1, NOW())`,
-        ).then(({ insertId }) => {
+        ).then(() => {
             cy.signInAsMember(4);
             cy.request("/api/portal/family").its("body.canSeeContacts").should("eq", false);
-            db("DELETE FROM portal_grant_pgr WHERE pgr_ID = ?", [insertId]);
         });
     });
 });
