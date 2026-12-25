@@ -291,7 +291,7 @@ function financeImportRefreshReview(array $draft, FinanceImportService $service)
  */
 function financeImportCarryReview(array $reviewed, array $before, array $after): array
 {
-    $gift = static fn (array $record): array => array_intersect_key($record, array_flip(['type', 'family', 'fund', 'date', 'cents', 'check']));
+    $gift = static fn (array $record): array => [$record['type'] ?? null, $record['family'] ?? null, $record['fund'] ?? null, $record['date'] ?? null, $record['cents'] ?? null, $record['check'] ?? null];
     $before = array_map($gift, $before);
     $after = array_map($gift, $after);
     $carried = $moved = [];
