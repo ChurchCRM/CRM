@@ -10,6 +10,7 @@ require __DIR__ . '/../_charity-details-banner.php';
 
 $selected = static fn (string $key): array => array_map('strval', (array) ($query[$key] ?? []));
 $selectedFamilies = array_map('strval', $criteria['familyIds']);
+$selectedPersonId = (int) ($criteria['personId'] ?? 0);
 $selectedClasses = $selected('classList');
 $selectedFunds = $selected('funds');
 $byDeposit = $criteria['byDepositDate'];
@@ -62,6 +63,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
     <?php
     $blocked = array_filter($canadianReview, static fn (array $review): bool => $review['problems'] !== [] && $review['issued'] === null);
     $open = array_filter($canadianReview, static fn (array $review): bool => $review['problems'] === []);
+    $giftsChanged = array_filter($canadianReview, static fn (array $review): bool => $review['issued'] === null && !in_array($perFamily('snapshot', (int) $review['id']), ['', $review['snapshot']], true)) !== [];
     ?>
     <?php if ($blocked !== []) : ?>
     <div class="alert alert-warning" role="status" id="canadianBlocked"><?= InputUtils::escapeHTML(sprintf(ngettext('%d family cannot get a receipt yet and is left out. Fix the problem listed under it, then choose Check Again.', '%d families cannot get a receipt yet and are left out. Fix the problems listed under them, then choose Check Again.', count($blocked)), count($blocked))) ?></div>
@@ -94,7 +96,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
             <input type="hidden" name="snapshot[<?= $id ?>]" value="<?= InputUtils::escapeAttribute($review['snapshot']) ?>">
             <?php if ($changed) : ?><div class="alert alert-warning" role="status"><?= gettext('The gifts or mailing address changed since you last checked. Review them and confirm the donor again.') ?></div><?php endif; ?>
             <p><?= nl2br(InputUtils::escapeHTML($review['address'])) ?></p>
-            <p class="text-secondary"><?= InputUtils::escapeHTML(sprintf(ngettext('%1$d gift totaling %2$s', '%1$d gifts totaling %2$s', (int) $review['gifts']), (int) $review['gifts'], $review['total'])) ?></p>
+            <?php $giftListOpen = $changed; require __DIR__ . '/../receipts/_gift-list.php'; ?>
             <?php if (!$ok) : ?>
             <div class="alert alert-danger" role="alert">
                 <strong><?= gettext('No receipt can be generated for this family yet') ?>:</strong>
@@ -119,7 +121,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
                 gettext('Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.'),
             ],
             'monetaryOnly' => [
-                gettext('All included rows are monetary gifts with no advantage.'),
+                gettext('Every gift listed for the included families is a monetary gift with no advantage.'),
                 gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.') . ' ' . gettext('Leave this unticked if any gift came with one, or was goods, shares or services rather than money.'),
             ],
             'receivedDatesVerified' => [
@@ -128,11 +130,11 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
             ],
         ] as $key => [$label, $help]) : ?>
         <div class="mb-2">
-            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required aria-describedby="<?= InputUtils::escapeAttribute($key) ?>Help" <?= $checked($kept($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
+            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required aria-describedby="<?= InputUtils::escapeAttribute($key) ?>Help" <?= $checked($kept($key) === '1' && !($giftsChanged && $key !== 'signerAuthorized')) ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
             <div class="form-text ms-4" id="<?= InputUtils::escapeAttribute($key) ?>Help"><?= InputUtils::escapeHTML($help) ?></div>
         </div>
         <?php endforeach; ?>
-        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($kept('includeMemo') === '1') ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
+        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($kept('includeMemo') === '1' && !$giftsChanged) ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
         <input type="hidden" name="idempotencyKey" value="<?= InputUtils::escapeAttribute($idempotencyKey) ?>">
         <?php if ($canadianIssueProblems !== []) : ?>
         <div class="alert alert-warning" role="status" id="canadianIssueBlocked">
@@ -160,7 +162,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
     <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/deposit/search') ?>"><?= gettext('Review') ?></a>
 </div>
 <?php endif; ?>
-<?php if ($summary !== null && $summary['gifts'] === 0) : ?>
+<?php if ($summary !== null && $summary['gifts'] === 0 && ($summary['anonymous']['allocations'] ?? 0) === 0) : ?>
 <div class="alert alert-warning" role="alert">
     <i class="fa-solid fa-triangle-exclamation me-1"></i>
     <strong><?= gettext('No Data Found') ?></strong>
@@ -176,15 +178,21 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
                 <?php if ($summary['inactive'] > 0) : ?><span class="badge bg-secondary-lt text-secondary mt-1" id="previewInactive"><?= gettext('Inactive') ?> <?= (int) $summary['inactive'] ?></span><?php endif; ?>
             </div>
             <div class="col-6 col-md-2">
-                <div class="text-secondary"><?= gettext('Payments') ?></div>
+                <div class="text-secondary"><?= gettext('Gifts') ?></div>
                 <div class="h2 mb-0" id="previewGifts"><?= (int) $summary['gifts'] ?></div>
+                <div class="small text-secondary"><span id="previewAllocations"><?= (int) $summary['allocations'] ?></span> <?= gettext('Allocations') ?></div>
             </div>
             <div class="col-12 col-md-4">
-                <div class="text-secondary"><?= gettext('Total') ?></div>
+                <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
                 <div class="h2 mb-0" id="previewTotal"><?= InputUtils::escapeHTML($summary['total']) ?></div>
+                <?php if (($summary['anonymous']['allocations'] ?? 0) > 0) : ?>
+                <div class="small text-secondary" id="previewCsvReconcile">
+                    <?= sprintf(gettext('CSV Total: %s (%d gifts, %d allocations)'), InputUtils::escapeHTML($summary['csvTotal']), (int) $summary['csvGifts'], (int) $summary['csvAllocations']) ?>
+                </div>
+                <?php endif; ?>
             </div>
             <div class="col-12 col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
-                <?php if (!$statementsBlocked) : ?>
+                <?php if (!$statementsBlocked && $summary['statements'] > 0) : ?>
                 <a class="btn btn-primary" id="downloadPdf" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute($base . '/download?output=pdf&' . $downloadQuery) ?>">
                     <i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?>
                 </a>
@@ -194,6 +202,36 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
                 </a>
             </div>
         </div>
+        <?php if (($summary['anonymous']['allocations'] ?? 0) > 0) : ?>
+        <div class="alert alert-info mt-3 mb-0" role="status" id="previewAnonymous">
+            <strong><?= gettext('Anonymous gifts (excluded from PDF and email, included in CSV):') ?></strong>
+            <?= sprintf(gettext('%s (%d gifts, %d allocations)'), InputUtils::escapeHTML($summary['anonymous']['total']), (int) $summary['anonymous']['gifts'], (int) $summary['anonymous']['allocations']) ?>
+        </div>
+        <?php endif; ?>
+        <?php if (!empty($summary['recipients'])) : ?>
+        <div class="table-responsive mt-3" id="previewRecipients">
+            <table class="table table-sm table-vcenter mb-0">
+                <thead>
+                    <tr>
+                        <th><?= gettext('Recipient') ?></th>
+                        <th class="text-end"><?= gettext('Gifts') ?></th>
+                        <th class="text-end"><?= gettext('Allocations') ?></th>
+                        <th class="text-end"><?= gettext('Total') ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($summary['recipients'] as $recipient) : ?>
+                    <tr>
+                        <td><?= InputUtils::escapeHTML($recipient['name']) ?><?php if ($recipient['inactive']) : ?> <span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Inactive') ?></span><?php endif; ?><?php if ($recipient['deceased']) : ?> <span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Deceased') ?></span><?php endif; ?></td>
+                        <td class="text-end"><?= (int) $recipient['gifts'] ?></td>
+                        <td class="text-end"><?= (int) $recipient['allocations'] ?></td>
+                        <td class="text-end"><?= InputUtils::escapeHTML($recipient['total']) ?></td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php endif; ?>
     </div>
 </div>
 <?php endif; ?>
@@ -277,6 +315,17 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
             </div>
 
             <div class="mb-3">
+                <label class="form-label" for="personId"><?= gettext('Filter by Donor') ?></label>
+                <select name="personId" id="personId" class="form-select">
+                    <option value="0"><?= gettext('All donors') ?></option>
+                    <?php foreach ($people as $person) : ?>
+                        <option value="<?= (int) $person['id'] ?>" <?= $selectedPersonId === $person['id'] ? 'selected' : '' ?>><?= InputUtils::escapeHTML($person['label']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="form-text"><?= gettext('Includes all gifts credited to this donor across all families, matching their individual portal statement.') ?></div>
+            </div>
+
+            <div class="mb-3">
                 <label class="form-label" for="fundsList"><?= gettext('Filter by Fund') ?></label>
                 <select name="funds[]" id="fundsList" class="form-select" multiple data-report-select>
                     <?php $hasCategories = array_keys($fundGroups) !== ['']; ?>
@@ -328,7 +377,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
 </form>
 
 <div class="modal fade" id="givingPreviewModal" tabindex="-1" aria-labelledby="givingPreviewTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h3 class="modal-title" id="givingPreviewTitle"><?= gettext('Preview') ?></h3>
@@ -342,15 +391,34 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                         <span class="badge bg-secondary-lt text-secondary mt-1 d-none" id="modalInactive"><?= gettext('Inactive') ?> <span id="modalInactiveCount"></span></span>
                     </div>
                     <div class="col-4">
-                        <div class="text-secondary"><?= gettext('Payments') ?></div>
+                        <div class="text-secondary"><?= gettext('Gifts') ?></div>
                         <div class="h2 mb-0" id="modalGifts"></div>
+                        <div class="small text-secondary"><span id="modalAllocations"></span> <?= gettext('Allocations') ?></div>
                     </div>
                     <div class="col-4">
-                        <div class="text-secondary"><?= gettext('Total') ?></div>
+                        <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
                         <div class="h2 mb-0" id="modalTotal"></div>
+                        <div class="small text-secondary d-none" id="modalCsvReconcile"></div>
                     </div>
                 </div>
-                <div class="alert alert-warning d-none" id="modalUndeposited" role="alert">
+                <div class="alert alert-info mt-3 mb-0 d-none" id="modalAnonymous" role="status">
+                    <strong><?= gettext('Anonymous gifts (excluded from PDF and email, included in CSV):') ?></strong>
+                    <span id="modalAnonymousText"></span>
+                </div>
+                <div class="table-responsive mt-3 d-none" id="modalRecipientsWrap">
+                    <table class="table table-sm table-vcenter mb-0">
+                        <thead>
+                            <tr>
+                                <th><?= gettext('Recipient') ?></th>
+                                <th class="text-end"><?= gettext('Gifts') ?></th>
+                                <th class="text-end"><?= gettext('Allocations') ?></th>
+                                <th class="text-end"><?= gettext('Total') ?></th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalRecipientsBody"></tbody>
+                    </table>
+                </div>
+                <div class="alert alert-warning mt-3 mb-0 d-none" id="modalUndeposited" role="alert">
                     <strong><?= gettext('Undeposited payments left out') ?></strong>
                     <span id="modalUndepositedText"></span>
                 </div>

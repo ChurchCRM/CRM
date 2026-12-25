@@ -1,38 +1,91 @@
 {
-  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": [
-    "src/people/views/report.php:113"
+  "Accept Selected": [
+    "src/people/views/address-suggestions.php:17",
+    "webpack/people/address-suggestions.js:79"
   ],
-  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:1171"
+  "Add optional features, like email or payment tools, by turning plugins on or off.": [
+    "src/admin/views/setup.php:43"
   ],
-  "Bank Transfer": [
-    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:199",
-    "src/ChurchCRM/Service/AdvancedDepositService.php:280",
-    "src/ChurchCRM/Service/DepositReportService.php:88"
+  "Address Suggestions": [
+    "src/people/routes/address-suggestions.php:17",
+    "src/people/routes/address-suggestions.php:21",
+    "src/people/routes/map.php:106"
   ],
-  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": [
-    "src/ChurchCRM/Service/FinanceImportCsv.php:36"
+  "Address suggestions to review: {{total}}": [
+    "webpack/people/map-view.js:73"
   ],
-  "Check Number / Transfer Reference": [
-    "src/templates/reports/deposit.html.twig:66",
-    "webpack/finance-deposit-editor.js:64"
+  "Address updated from a geocoding suggestion": [
+    "src/ChurchCRM/Service/AddressSuggestionService.php:226"
   ],
-  "Finance changes recorded by the duplicate": [
-    "src/ChurchCRM/Service/PersonMergeService.php:975"
+  "All donors": [
+    "src/finance/views/reports/giving-statements.php:320"
   ],
-  "Only Below Threshold": [
-    "src/ChurchCRM/Service/PeopleReportService.php:103"
+  "Back to Setup": [
+    "src/setup/templates/error.php:38"
   ],
-  "The person making this change no longer exists, so it was not saved. Sign in again.": [
-    "src/ChurchCRM/Service/FinanceAuditService.php:81"
+  "ChurchCRM cannot start because its required program files (the vendor folder) are missing.": [
+    "src/errors/missing-vendor.php:11"
   ],
-  "Transfer Reference": [
-    "src/ChurchCRM/view/FinanceHistoryPresenter.php:180",
-    "src/finance/views/pledges/detail.php:122",
-    "src/finance/views/pledges/editor.php:157"
+  "ChurchCRM setup could not finish this request.": [
+    "src/setup/templates/error.php:9"
   ],
-  "Transfer reference must be 255 characters or fewer.": [
-    "src/ChurchCRM/Service/FinanceImportCsv.php:194",
-    "src/ChurchCRM/Service/PledgeWriter.php:355"
+  "ChurchCRM setup ran into an unexpected error. Return to the setup wizard and try again.": [
+    "src/setup/index.php:161"
+  ],
+  "Filter by Donor": [
+    "src/finance/views/reports/giving-statements.php:318"
+  ],
+  "Geocoding matched a different address. Nothing changes until you accept it.": [
+    "src/people/routes/address-suggestions.php:18"
+  ],
+  "Go back to the setup wizard to continue installing ChurchCRM.": [
+    "src/setup/templates/error.php:28"
+  ],
+  "Households that already existed were left unchanged. Address, home phone, envelope, wedding date, custom fields and properties apply only to new households. Edit an existing household on its own page.": [
+    "src/admin/views/csv-import.php:186"
+  ],
+  "Includes all gifts credited to this donor across all families, matching their individual portal statement.": [
+    "src/finance/views/reports/giving-statements.php:325"
+  ],
+  "Incomplete Upload": [
+    "src/errors/missing-vendor.php:9"
+  ],
+  "Matched by %s": [
+    "src/people/views/address-suggestions.php:35",
+    "src/people/views/partials/address-suggestion-banner.php:17"
+  ],
+  "No address suggestions to review.": [
+    "src/people/views/address-suggestions.php:49"
+  ],
+  "Sign in with the password already stored in that database.": [
+    "src/setup/templates/setup-steps.php:261"
+  ],
+  "Suggest address corrections from geocoding": [
+    "src/admin/routes/people.php:67"
+  ],
+  "Suggested address correction": [
+    "src/people/views/partials/address-suggestion-banner.php:16"
+  ],
+  "That action is not supported at this setup address. Return to the setup wizard and try again.": [
+    "src/setup/index.php:160"
+  ],
+  "That setup address does not exist. Check the address or return to the setup wizard.": [
+    "src/setup/index.php:159"
+  ],
+  "The address suggestion could not be saved": [
+    "src/api/routes/people/address-suggestions.php:95",
+    "webpack/people/address-suggestions.js:16"
+  ],
+  "This address suggestion is no longer pending": [
+    "src/api/routes/people/address-suggestions.php:99"
+  ],
+  "Update {{total}} addresses with the suggested values?": [
+    "webpack/people/address-suggestions.js:80"
+  ],
+  "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": [
+    "src/errors/missing-vendor.php:14"
+  ],
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": [
+    "src/ChurchCRM/dto/SystemConfig.php:177"
   ]
 }

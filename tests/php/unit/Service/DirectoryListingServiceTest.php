@@ -118,6 +118,17 @@ $member->setHomePhone('(306) 408-0000');
 Assert::same('(306) 408-0000', DirectoryListingService::ownHomePhone($member), 'other digits are their own');
 $member->setHomePhone('');
 Assert::same('', DirectoryListingService::ownHomePhone($member), 'no phone of their own');
+$member->testFamily->setHomePhone('');
+$member->setHomePhone('Unlisted');
+Assert::same('Unlisted', DirectoryListingService::ownHomePhone($member), 'text with no digits is not the family\'s blank phone');
+Assert::false(DirectoryListingService::samePhone('n/a', '-'), 'different words with no digits');
+Assert::true(DirectoryListingService::samePhone('Call  Alice', 'call alice'), 'the same words with no digits are a copy');
+Assert::true(DirectoryListingService::samePhone("Call\u{00A0}Alice", 'call alice'), 'a non-breaking space is a space');
+Assert::false(DirectoryListingService::samePhone("\u{00A0}", "\u{00A0}"), 'spacing alone is blank');
+Assert::false(DirectoryListingService::samePhone('', ''), 'two blanks');
+Assert::false(DirectoryListingService::samePhone('Unlisted', '(306) 408-4342'), 'words beside a number');
+$member->testFamily->setHomePhone('Unlisted');
+Assert::same('', DirectoryListingService::ownHomePhone($member), 'a copy of the family\'s words is the family\'s phone');
 
 // An address is the person's own only when it differs from the family's.
 $member->testFamily->setAddress1('12 Elm St')->setCity('Springfield')->setState('IL')->setZip('62701');
@@ -137,3 +148,23 @@ $withMailing = ['SecondAddress1' => 'PO Box 77', 'SecondAddress2' => '', 'Second
 $mailingCopy = ['Address1' => 'po box  77', 'Address2' => '', 'City' => 'springfield', 'State' => 'IL', 'Zip' => '62705'] + $copy;
 Assert::true(DirectoryListingService::hiddenFamilyCopies($mailingCopy, $withMailing)['address'], 'a copy of the family\'s second address');
 Assert::false(DirectoryListingService::hiddenFamilyCopies($mailingCopy, $hiddenFamily)['address'], 'a family without that second address');
+$hidesWords = ['HomePhone' => 'Unlisted', 'DirectoryHideHomePhone' => 1] + $hiddenFamily;
+Assert::true(DirectoryListingService::hiddenFamilyCopies(['HomePhone' => 'unlisted'] + $copy, $hidesWords)['homePhone'], 'a copy of hidden words stays hidden');
+$nbspCopy = ['Address1' => "12\u{00A0}Elm\u{2009}St", 'City' => "\u{00A0}Springfield"] + $copy;
+Assert::true(DirectoryListingService::hiddenFamilyCopies($nbspCopy, $hiddenFamily)['address'], 'an address copy with non-breaking spaces stays hidden');
+$hidesWordsNbsp = ['HomePhone' => "call\u{00A0}alice", 'DirectoryHideHomePhone' => 1] + $hiddenFamily;
+Assert::true(DirectoryListingService::hiddenFamilyCopies(['HomePhone' => 'Call Alice'] + $copy, $hidesWordsNbsp)['homePhone'], 'a copy of hidden words with a non-breaking space stays hidden');
+// The same words with the accent typed as its own mark, and the same digits in another script, are one value.
+Assert::true(DirectoryListingService::samePhone("Caf\u{00E9}", "cafe\u{0301}"), 'an accent typed as its own mark is the same letter');
+Assert::true(DirectoryListingService::samePhone("Stra\u{00DF}e", 'STRASSE'), 'a sharp s and its capital spelling are one word');
+Assert::true(DirectoryListingService::samePhone("\u{039F}\u{0394}\u{039F}\u{03A3}", "\u{03BF}\u{03B4}\u{03BF}\u{03C2}"), 'a final sigma and a capital sigma are one letter');
+$hidesFolded = ['HomePhone' => "Stra\u{00DF}e"] + $hiddenFamily;
+Assert::true(DirectoryListingService::hiddenFamilyCopies(['HomePhone' => 'STRASSE'] + $copy, $hidesFolded)['homePhone'], 'a copy of hidden words in another case spelling stays hidden');
+Assert::true(DirectoryListingService::samePhone("\u{0660}\u{0661}\u{0662}-\u{0663}\u{0664}", "\u{0660}\u{0661}\u{0662} \u{0663}\u{0664}"), 'Arabic-Indic digits compare as digits');
+Assert::true(DirectoryListingService::samePhone("\u{0665}\u{0665}\u{0665}", '555'), 'Arabic-Indic and ASCII digits of one number match');
+Assert::true(DirectoryListingService::samePhone("\u{FF15}\u{FF15}\u{FF15}-0100", '(555) 0100'), 'full-width digits are digits');
+Assert::false(DirectoryListingService::samePhone("\u{0665}\u{0665}\u{0665}", '556'), 'different digits in another script differ');
+$hidesAccented = ['HomePhone' => "Caf\u{00E9}", 'DirectoryHideHomePhone' => 1] + $hiddenFamily;
+Assert::true(DirectoryListingService::hiddenFamilyCopies(['HomePhone' => "cafe\u{0301}"] + $copy, $hidesAccented)['homePhone'], 'a copy of hidden words with a composed accent stays hidden');
+$hidesIndic = ['HomePhone' => "\u{0660}\u{0661}\u{0662}-\u{0663}\u{0664}", 'DirectoryHideHomePhone' => 1] + $hiddenFamily;
+Assert::true(DirectoryListingService::hiddenFamilyCopies(['HomePhone' => "\u{0660}\u{0661}\u{0662} \u{0663}\u{0664}"] + $copy, $hidesIndic)['homePhone'], 'a copy of a hidden number in Arabic-Indic digits stays hidden');

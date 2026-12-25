@@ -38,6 +38,26 @@ class CustomFieldUtils
     }
 
     /**
+     * Human-readable label for a stored custom-field Security Option key.
+     * The stored option name stays unchanged for permission checks.
+     */
+    public static function securityOptionLabel(string $optionName): string
+    {
+        return match ($optionName) {
+            'bAll' => gettext('All Users'),
+            'bAdmin' => gettext('Administrator'),
+            'bAddRecords' => gettext('Add Records'),
+            'bEditRecords' => gettext('Edit Records'),
+            'bDeleteRecords' => gettext('Delete Records'),
+            'bManageGroups' => gettext('Manage Groups and Roles'),
+            'bFinance' => gettext('Manage Donations and Finance'),
+            'bNotes' => gettext('Notes'),
+            'bAddEvent' => gettext('Manage Events'),
+            default => $optionName,
+        };
+    }
+
+    /**
      * Formats custom field data for display-only (read-only) output.
      * Migrated from displayCustomField() in Functions.php.
      *
@@ -371,7 +391,7 @@ class CustomFieldUtils
             case 10:
                 $data = trim((string) $data);
                 if ($data !== '') {
-                    $amount = self::parseMoney($data, $aLocaleInfo['mon_thousands_sep'] ?? '', $aLocaleInfo['mon_decimal_point'] ?? '.');
+                    $amount = self::parseMoney($data, $aLocaleInfo['mon_thousands_sep'] ?? '', $aLocaleInfo['mon_decimal_point'] ?? '.', $aLocaleInfo['mon_grouping'] ?? []);
                     if ($amount === null) {
                         $aErrors[$col_Name] = gettext('Invalid Number');
                         $bErrorFlag = true;
@@ -397,7 +417,10 @@ class CustomFieldUtils
         return !$bErrorFlag;
     }
 
-    private static function parseMoney(string $data, string $thousands, string $decimal): ?string
+    /**
+     * @param int[] $grouping localeconv() group sizes from the right, the last one repeats: [3, 2] is 12,34,567
+     */
+    private static function parseMoney(string $data, string $thousands, string $decimal, array $grouping): ?string
     {
         // The editors round-trip DECIMAL values with a dot and two fractional digits.
         if (preg_match('/\A[+-]?[0-9]+(?:\.[0-9]{1,2})?\z/', $data)) {
@@ -405,9 +428,17 @@ class CustomFieldUtils
         }
 
         $decimal = $decimal === '' ? '.' : $decimal;
-        $grouped = $thousands !== '' && $thousands !== $decimal
-            ? '|[0-9]{1,3}(?:' . preg_quote($thousands, '/') . '[0-9]{3})+'
-            : '';
+        $grouped = '';
+        if ($thousands !== '' && $thousands !== $decimal) {
+            // Groups of three are read in every locale, next to the locale's own.
+            $last = $grouping[0] ?? 3;
+            $grouped = sprintf(
+                '|[0-9]{1,3}(?:%1$s[0-9]{3})+|[0-9]{1,%2$d}(?:%1$s[0-9]{%2$d})*%1$s[0-9]{%3$d}',
+                preg_quote($thousands, '/'),
+                $grouping[1] ?? $last,
+                $last
+            );
+        }
         if (!preg_match('/\A([+-]?(?:[0-9]+' . $grouped . '))(?:' . preg_quote($decimal, '/') . '([0-9]{1,2}))?\z/', $data, $matches)) {
             return null;
         }

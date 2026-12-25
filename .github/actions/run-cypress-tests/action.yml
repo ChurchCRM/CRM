@@ -73,7 +73,7 @@ runs:
           --config-file "$CONFIG_FILE" \
           "${spec_args[@]}" \
           "${env_args[@]}" \
-          --headless --browser electron \
+          --headless --browser chrome \
           --reporter junit \
           --reporter-options "mochaFile=$report_file"
       env:

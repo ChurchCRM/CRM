@@ -238,7 +238,7 @@ describe("API Private Person", () => {
 
         it("Clears the needs-review flag for a family-less person", () => {
             // seed.sql person 229 (Jordan Casey) is self-registered
-            // (per_EnteredBy = -1) with no family (per_fam_ID = 0)
+            // (per_EnteredBy = -1) with no family (per_fam_ID IS NULL)
 
             // Pre-condition: person 229 must be in the pending list
             cy.makePrivateAdminAPICall(

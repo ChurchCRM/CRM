@@ -135,7 +135,7 @@ describe("A family member proposed in the Member Portal", () => {
             spouseId = response.body.members.find((member) => member.fullName === spouseName).id;
         });
 
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.then(() => cy.visit(`/people/person/${spouseId}/edit`));
         cy.get("#Gender").select("1");
         cy.get("#Email").clear().type(spouseEmail);

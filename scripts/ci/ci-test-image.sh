@@ -3,7 +3,7 @@
 # over it, so the image is only the PHP runtime plus xdebug: CI builds the app
 # outside the container and nothing runs Node, Composer, python3 or make in it.
 #
-# Quick CI stays on PHP 8.4, digest-pinned, while the Dockerfile default is 8.5.
+# PHP 8.4 (every tier) stays digest-pinned, while the Dockerfile default is 8.5.
 # PHP 8.5 passes no PHP_IMAGE build-arg, so it is that default.
 #
 # Consumers pull ghcr.io/churchcrm/ci-test-image:<version>-<hash>. The hash

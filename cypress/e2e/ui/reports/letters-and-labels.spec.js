@@ -2,7 +2,7 @@
 
 describe("Letters and Labels", () => {
     beforeEach(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/people/reports/letters-and-labels");
     });
 

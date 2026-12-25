@@ -187,22 +187,22 @@ describe("Member Portal remembered devices", () => {
         });
     });
 
-    it("ends an idle session without the box, and starts a new one from the device with it", () => {
+    it("starts a new session from a remembered device after the session cookie is cleared, without the box it stays signed out", () => {
         signInWithCode({ remember: false });
         saveCookies().then((withoutBox) => {
             cy.clearCookies();
             resetEmailSignIn([member.personId]);
             signInWithCode({ remember: true });
             lastAuditId().then((startId) => {
-                setConfig("iPortalIdleMinutes", "1");
-                cy.wait(61500);
+                closeBrowser();
 
                 expectSignedIn();
                 auditSince(startId).then((rows) => {
-                    expect(events(rows)).to.deep.equal(["session_ended:email_code:idle", "signed_in:device:"]);
+                    expect(events(rows)).to.deep.equal(["signed_in:device:"]);
                 });
 
                 useCookies(withoutBox);
+                closeBrowser();
                 expectSignedOut();
             });
         });

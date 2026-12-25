@@ -20,6 +20,8 @@ $(document).ready(() => {
   const mode = $form.data("import-mode");
   const isRoster = mode === "roster";
   const headers = { "X-CSRF-Token": $form.data("csrf") };
+  let lastUploadHeaders = [];
+  let lastUploadSource = "";
 
   // --- Uppy ---
   const uppy = new Uppy({
@@ -41,7 +43,11 @@ $(document).ready(() => {
       return;
     }
     setStatus("idle");
-    showMappingStep(data.token, data.headers, data.mappings, data.fields, data.sample, data.samples);
+    lastUploadHeaders = data.headers;
+    const savedMappings = loadSavedMapping(mode, lastUploadSource, lastUploadHeaders, data.fields);
+    const mergedMappings = { ...data.mappings, ...savedMappings };
+    showMappingStep(data.token, data.headers, mergedMappings, data.fields, data.sample, data.samples);
+    updateGroupMapping();
     const $groupType = $("#import-group-type").val("").find("option:not(:first)").remove().end();
     for (const [id, name] of Object.entries(data.groupTypes ?? {})) {
       $groupType.append($("<option>").val(id).text(name));
@@ -125,12 +131,13 @@ $(document).ready(() => {
       setStatus("error", $form.data("too-large"));
       return;
     }
+    lastUploadSource = isRoster ? "roster" : String($source.val() || "");
     $("#people-import-source-name").text($source.find(":selected").text());
     uppy.addFile({
       name: file.name,
       type: file.type || "text/csv",
       data: file,
-      meta: isRoster ? {} : { source: $source.val() },
+      meta: isRoster ? {} : { source: lastUploadSource },
     });
     setStatus("running");
     uppy.upload();
@@ -154,6 +161,14 @@ $(document).ready(() => {
         .filter((select) => select.value)
         .map((select) => [select.dataset.header, select.value]),
     );
+    if (action === "execute" && lastUploadHeaders.length > 0) {
+      const remembered = Object.fromEntries(
+        $(mappingSelects)
+          .toArray()
+          .map((select) => [select.dataset.header, select.value]),
+      );
+      saveMapping(mode, lastUploadSource, lastUploadHeaders, remembered);
+    }
     const groupType = $("#import-group-type").val();
     const resolutions = Object.fromEntries(
       $("#roster-match-rows select")
@@ -176,6 +191,17 @@ $(document).ready(() => {
       headers,
       data: JSON.stringify({ token, mapping, groupType, resolutions, reviewUnmatched, duplicateDecisions }),
     });
+  }
+
+  // Start Over or a new upload changes the token, so a preview sent before that never settles.
+  function previewRequest(action, reviewUnmatched) {
+    const token = $("#mapping-token").val();
+    const isCurrent = () => $("#mapping-token").val() === token;
+    const preview = $.Deferred();
+    importRequest(action, reviewUnmatched)
+      .done((data) => isCurrent() && preview.resolve(data))
+      .fail((xhr) => isCurrent() && preview.reject(xhr));
+    return preview.promise();
   }
 
   function clearRosterMatches() {
@@ -203,7 +229,7 @@ $(document).ready(() => {
     $("#roster-match-card").removeClass("d-none");
   }
 
-  function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes }) {
+  function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes, hasUnresolvedGroups = false }) {
     const $rows = $("#preview-people-review-rows").empty();
     const repeatedName = i18next.t("Name repeated in the file. Row will be skipped.");
     const existingName = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
@@ -239,8 +265,10 @@ $(document).ready(() => {
       }
       $rows.append($row);
     }
-    $("#preview-people-review").toggleClass("d-none", people.length === 0);
-    $("#preview-ambiguous-people-help").toggleClass("d-none", ambiguousPeople.length === 0);
+    const hasRetryGuidance = ambiguousPeople.length > 0 || newNamesakes.length > 0 || hasUnresolvedGroups;
+    $("#preview-people-review").toggleClass("d-none", people.length === 0 && !hasRetryGuidance);
+    $("#preview-people-review-table").toggleClass("d-none", people.length === 0);
+    $("#preview-ambiguous-people-help").toggleClass("d-none", !hasRetryGuidance);
     $("#preview-repeated-name-help").toggleClass(
       "d-none",
       ambiguousPeople.every(({ inChurchCRM }) => inChurchCRM),
@@ -316,6 +344,7 @@ $(document).ready(() => {
       $row.append($("<td>").append($matches), $("<td>").append($select));
       $rows.append($row);
     }
+    $("#duplicate-update-warning").toggleClass("d-none", !duplicates.some((duplicate) => duplicate.exact));
     $("#duplicate-review").toggleClass("d-none", duplicates.length === 0);
     updateDuplicateReview();
   }
@@ -367,6 +396,7 @@ $(document).ready(() => {
         reusedPeople: (data.reusedPeople ?? []).filter(({ line }) => !exactLines.has(line)),
         ambiguousPeople: data.ambiguousPeople ?? [],
         newNamesakes: data.newNamesakes ?? [],
+        hasUnresolvedGroups: unresolved.length > 0,
       });
       showDuplicateReview(duplicates);
     }
@@ -379,7 +409,7 @@ $(document).ready(() => {
     const $button = $(this).prop("disabled", true);
     const resolved = this.id === "preview-resolved-roster";
     if (!resolved) clearRosterMatches();
-    importRequest(isRoster ? "preview" : "preview-groups", resolved)
+    previewRequest(isRoster ? "preview" : "preview-groups", resolved)
       .done((data) => {
         if (isRoster && !resolved && data.unmatched.length > 0) {
           showRosterMatches(data.unmatched);
@@ -422,7 +452,7 @@ $(document).ready(() => {
 
     const $button = $(this).prop("disabled", true);
     if (this.id === "execute-import") {
-      importRequest("preview-groups")
+      previewRequest("preview-groups")
         .done((data) => {
           if (data.duplicates?.length) {
             showGroupPreview(data);
@@ -447,6 +477,7 @@ $(document).ready(() => {
         setStatus("idle");
         $("#summary-imported").text(data.imported);
         $("#summary-updated").text(data.updated ?? 0);
+        $("#summary-household-notice").toggleClass("d-none", !(data.updated > 0));
         $("#summary-families").text(data.families);
         $("#summary-skipped").text(data.skipped ?? 0);
         $("#group-summary").toggleClass("d-none", data.membershipsAdded === undefined);
@@ -494,6 +525,8 @@ $(document).ready(() => {
   function resetImport() {
     $.ajax({ url: buildAdminAPIUrl(`import/${mode}/discard`), type: "POST", headers });
     uppy.cancelAll();
+    $("#mapping-token").val("");
+    $("#execute-import, #preview-import, #preview-resolved-roster").prop("disabled", false);
     clearRosterMatches();
     $("#duplicate-review-rows").empty();
     $fileInput.val("");
@@ -509,6 +542,37 @@ $(document).ready(() => {
 
 function showImportError(xhr) {
   notifyError(window.CRM.escapeHtml(xhr.responseJSON?.message || i18next.t("Import failed. Please try again.")));
+}
+
+function mappingStorageKey(mode, source, csvHeaders) {
+  const normalizedHeaders = [...csvHeaders].map((h) => String(h)).sort();
+  return `churchcrm.csvImportMapping.${mode}.${source}.${JSON.stringify(normalizedHeaders)}`;
+}
+
+function loadSavedMapping(mode, source, csvHeaders, fields) {
+  try {
+    const raw = window.localStorage.getItem(mappingStorageKey(mode, source, csvHeaders));
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const validFields = new Set(fields.map((f) => (typeof f === "string" ? f : f.key)));
+    const headerSet = new Set(csvHeaders);
+    return Object.fromEntries(
+      Object.entries(parsed).filter(
+        ([header, field]) => headerSet.has(header) && (field === "" || validFields.has(field)),
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function saveMapping(mode, source, csvHeaders, mapping) {
+  try {
+    window.localStorage.setItem(mappingStorageKey(mode, source, csvHeaders), JSON.stringify(mapping));
+  } catch {
+    // Ignore storage quota or disabled-storage errors; mapping recall is optional.
+  }
 }
 
 // --- Mapping step ---
@@ -536,8 +600,8 @@ function showMappingStep(token, headers, mappings, fields, sample, samples) {
     const sampleValues = samples?.[header] ?? (sample?.[header] ? [sample[header]] : []);
     const rowClass = mapped ? "bg-success-lt" : "bg-warning-lt";
     const badge = mapped
-      ? `<span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i>${i18next.t("Auto-mapped")}</span>`
-      : `<span class="badge bg-warning-lt text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>${i18next.t("Unmapped")}</span>`;
+      ? `<span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i>${i18next.t("Matched")}</span>`
+      : `<span class="badge bg-warning-lt text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>${i18next.t("Needs a Match")}</span>`;
 
     const $select = $('<select class="form-control form-control-sm mapping-select">').attr("data-header", header);
     $select.append(
@@ -581,13 +645,13 @@ function showMappingStep(token, headers, mappings, fields, sample, samples) {
         $row
           .find(".badge")
           .replaceWith(
-            `<span class="badge bg-primary-lt text-primary"><i class="fa-solid fa-pen me-1"></i>${i18next.t("Manual")}</span>`,
+            `<span class="badge bg-primary-lt text-primary"><i class="fa-solid fa-pen me-1"></i>${i18next.t("Chosen by You")}</span>`,
           );
       } else {
         $row.addClass("bg-secondary-lt");
         $row
           .find(".badge")
-          .replaceWith(`<span class="badge bg-secondary-lt text-secondary">${i18next.t("Ignored")}</span>`);
+          .replaceWith(`<span class="badge bg-secondary-lt text-secondary">${i18next.t("Skipped")}</span>`);
       }
     });
 

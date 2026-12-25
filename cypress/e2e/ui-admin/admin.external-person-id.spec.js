@@ -3,6 +3,7 @@
 describe("An administrator records the church's own member numbers", () => {
     const lastName = `ExtIdSpec${Date.now()}`;
     let customFieldId;
+    let reimportFieldId;
     let importFamilyId;
 
     const peopleByFirstName = (surname = lastName) =>
@@ -28,7 +29,7 @@ describe("An administrator records the church's own member numbers", () => {
     };
 
     beforeEach(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
     });
 
     after(() => {
@@ -40,6 +41,9 @@ describe("An administrator records the church's own member numbers", () => {
         }
         if (customFieldId) {
             cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/person/${customFieldId}`, null, 200);
+        }
+        if (reimportFieldId) {
+            cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/person/${reimportFieldId}`, null, 200);
         }
     });
 
@@ -60,7 +64,7 @@ describe("An administrator records the church's own member numbers", () => {
             expect(people.Imported.ExternalId).to.eq("0001078");
             expect(people.Edited.ExternalId).to.eq("0001042");
 
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             cy.visit(`/people/person/${people.Edited.Id}/edit`);
             cy.get("#ExternalID").should("have.value", "0001042").clear();
             cy.get('button[name="PersonSubmit"]').click();
@@ -227,7 +231,7 @@ describe("An administrator records the church's own member numbers", () => {
             importFamilyId = Original.FamId;
             expect(importFamilyId).to.be.greaterThan(0);
             expect(Sibling.FamId).to.eq(importFamilyId);
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             uploadCsv("revised-household.csv", [
                 headers,
                 `Renamed,${householdName},${primaryId},household,`,
@@ -240,6 +244,7 @@ describe("An administrator records the church's own member numbers", () => {
             cy.wait("@execute").its("response.statusCode").should("eq", 200);
             cy.get("#summary-imported").should("have.text", "0");
             cy.get("#summary-updated").should("have.text", "2");
+            cy.get("#summary-household-notice").should("be.visible");
             cy.get("#summary-families").should("have.text", "0");
             cy.request(`/api/persons/search/${householdName}`).its("body").should((matches) => {
                 expect(matches.map(({ objid }) => Number(objid))).to.have.members([Original.Id, Sibling.Id]);
@@ -265,7 +270,7 @@ describe("An administrator records the church's own member numbers", () => {
         cy.get("#summary-imported").should("have.text", "1");
 
         peopleByFirstName(surname).then(({ Kept }) => {
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             uploadCsv("blank-name-again.csv", [
                 "FirstName,LastName,ExternalPersonID,Email,Group",
                 `,,${externalId},blank-name@example.com,${group}`,
@@ -311,7 +316,7 @@ describe("An administrator records the church's own member numbers", () => {
 
         peopleByFirstName(surname).then((people) => {
             const [saved] = Object.values(people);
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             uploadCsv("blank-first.csv", [
                 "FirstName,LastName,ExternalPersonID,Email,Group",
                 `,${surname},${externalId},no-first@example.com,${group}`,
@@ -359,7 +364,7 @@ describe("An administrator records the church's own member numbers", () => {
         cy.wait("@execute").its("response.statusCode").should("eq", 200);
 
         peopleByFirstName(surname).then(({ Solo }) => {
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             uploadCsv("solo-blank.csv", `FirstName,LastName,ExternalPersonID\n,,${externalId}\n`);
             cy.get("#execute-import").click();
             cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", `Solo ${surname}`);
@@ -381,6 +386,101 @@ describe("An administrator records the church's own member numbers", () => {
             cy.request(`/api/persons/search/${surname}`).its("body").should((matches) => {
                 expect(matches.map(({ objid }) => Number(objid))).to.deep.eq([Solo.Id]);
             });
+        });
+    });
+
+    it("skips a second row repeating an External Person ID when no Group is mapped", () => {
+        const surname = `${lastName}Repeat`;
+        const externalId = `${surname}-1`;
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        uploadCsv("repeated-id.csv", [
+            "FirstName,LastName,ExternalPersonID",
+            `First,${surname},${externalId}`,
+            `Second,${surname},${externalId}`,
+        ].join("\n"));
+        cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-imported").should("have.text", "1");
+        cy.get("#summary-updated").should("have.text", "0");
+        cy.get("#summary-skipped").should("have.text", "1");
+        cy.get("#summary-families").should("have.text", "1");
+
+        peopleByFirstName(surname).then((people) => {
+            expect(Object.keys(people)).to.deep.eq(["First"]);
+            expect(people.First.ExternalId).to.eq(externalId);
+        });
+    });
+
+    it("keeps saved Gender, Grade, Envelope and custom-field values when re-imported cells are blank or unrecognized", () => {
+        const surname = `${lastName}Unreadable`;
+        const externalId = `${surname}-1`;
+        // #newFieldName caps at maxlength=40, so keep the name short and unique.
+        const fieldName = `Reimport Flag ${String(Date.now()).slice(-8)}`;
+        const familyEnvelope = 7000000 + (Date.now() % 100000);
+        const personEnvelope = familyEnvelope + 1;
+        const headers = `FirstName,LastName,ExternalPersonID,Gender,Grade,Envelope,${fieldName}`;
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        const reimport = (fileName, gender, grade, envelope, flag) => {
+            cy.adminRequestLogin();
+            uploadCsv(fileName, [headers, `Kept,${surname},${externalId},${gender},${grade},${envelope},${flag}`].join("\n"));
+            cy.get("#execute-import").click();
+            cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", `Kept ${surname}`);
+            cy.get("#accept-duplicate-recommendations").click();
+            cy.get("#execute-group-import").click();
+            cy.wait("@execute").its("response.statusCode").should("eq", 200);
+            cy.get("#summary-imported").should("have.text", "0");
+            cy.get("#summary-updated").should("have.text", "1");
+        };
+
+        const expectSavedValues = (personId, envelope) => {
+            cy.request(`/api/person/${personId}`).then(({ body }) => {
+                expect(body.Gender).to.eq(2);
+                expect(body.GradeId).to.eq(8);
+                expect(Number(body.Envelope || 0)).to.eq(envelope);
+                const flag = body.singlePersonCustom.find((entry) => entry.id === reimportFieldId);
+                expect(flag, "custom-field value").to.exist;
+                expect(flag.value).to.eq("true");
+            });
+        };
+
+        cy.visit("/admin/people/custom-fields");
+        cy.get("#newFieldType").select("1");
+        cy.get("#newFieldName").type(fieldName);
+        cy.get('button[name="addField"]').click();
+        cy.get(`input[value="${fieldName}"]`)
+            .closest("tr")
+            .find(".js-delete-field")
+            .invoke("attr", "data-field-id")
+            .then((fieldId) => {
+                reimportFieldId = fieldId;
+            });
+
+        cy.then(() => {
+            uploadCsv("unreadable.csv", [headers, `Kept,${surname},${externalId},Female,3RD,${familyEnvelope},Yes`].join("\n"));
+            cy.get(`.mapping-select[data-header="${fieldName}"]`).should("have.value", `pcustom_${reimportFieldId}`);
+            cy.get("#execute-import").click();
+            cy.wait("@execute").its("response.statusCode").should("eq", 200);
+            cy.get("#summary-imported").should("have.text", "1");
+        });
+
+        peopleByFirstName(surname).then(({ Kept }) => {
+            // A new household keeps its envelope number on the family.
+            expectSavedValues(Kept.Id, 0);
+            cy.request(`/api/family/${Kept.FamId}`).then(({ body }) => expect(Number(body.Envelope)).to.eq(familyEnvelope));
+
+            reimport("unreadable-blank.csv", "", "", "", "");
+            expectSavedValues(Kept.Id, 0);
+            cy.request(`/api/family/${Kept.FamId}`).then(({ body }) => expect(Number(body.Envelope)).to.eq(familyEnvelope));
+
+            // A readable envelope on a later import lands on the person.
+            reimport("unreadable-envelope.csv", "", "", personEnvelope, "");
+            expectSavedValues(Kept.Id, personEnvelope);
+
+            reimport("unreadable-text.csv", "Unknownish", "Not A Grade", "7B", "maybe");
+            expectSavedValues(Kept.Id, personEnvelope);
+            cy.request(`/api/family/${Kept.FamId}`).then(({ body }) => expect(Number(body.Envelope)).to.eq(familyEnvelope));
         });
     });
 

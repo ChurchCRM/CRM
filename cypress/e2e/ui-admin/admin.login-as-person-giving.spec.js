@@ -33,6 +33,9 @@ const startLoginAsPerson = () =>
         }),
     );
 
+const householdStatementStatus = () =>
+    cy.request({ url: `/portal/giving/statement?year=${new Date().getFullYear() - 1}`, failOnStatusCode: false }).its("status");
+
 const portalToken = () => cy.request("/portal/").then(({ body }) => body.match(/name="csrf_token" value="([^"]+)"/)[1]);
 
 describe("Login as Person: giving", () => {
@@ -62,6 +65,11 @@ describe("Login as Person: giving", () => {
         cy.get("#login-as-person-banner").should("be.visible");
         cy.get("nav").should("contain", "Giving");
         cy.request("/api/portal/giving/pledges").its("status").should("eq", 200);
+        cy.get('[data-cy="household-statement"]')
+            .should("have.attr", "href")
+            .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
+            .its("headers.content-type")
+            .should("contain", "application/pdf");
 
         portalToken().then((token) => {
             cy.request({
@@ -78,7 +86,7 @@ describe("Login as Person: giving", () => {
         });
     });
 
-    it("keeps the household statement for an administrator without Finance", () => {
+    it("hides the household statement from an administrator without Finance", () => {
         setSetting("bAllowLoginAsPerson", "1");
         setSetting("bMemberSignIn", "1");
         setSetting("bPortalShowGiving", "1");
@@ -91,15 +99,33 @@ describe("Login as Person: giving", () => {
         cy.get(".portal-tabs").should("not.exist");
         cy.get('[data-cy="giving-history"]').should("not.exist");
         cy.request({ url: `/portal/giving/${new Date().getFullYear()}/statement`, failOnStatusCode: false }).its("status").should("be.oneOf", [403, 404]);
-        cy.get('[data-cy="household-statement"]')
-            .should("have.attr", "href")
-            .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
-            .its("headers.content-type")
-            .should("contain", "application/pdf");
+        cy.get('[data-cy="household-statement"]').should("not.exist");
+        cy.get('[data-cy="giving-hidden"]').should("contain", "Giving is hidden during Login as Person.");
+        cy.get("#history-year").should("not.exist");
+        householdStatementStatus().should("eq", 404);
 
         portalToken().then((token) => {
             cy.request({ method: "POST", url: "/portal/login-as-person/stop", form: true, body: { csrf_token: token }, followRedirect: false });
         });
         setSetting("bEnabledFinance", "1");
+    });
+
+    it("hides the household statement from an administrator with Finance when the member's giving is off", () => {
+        setSetting("bAllowLoginAsPerson", "1");
+        setSetting("bMemberSignIn", "1");
+        setSetting("bPortalShowGiving", "0");
+        setSetting("bEnabledFinance", "1");
+        signInAsAdmin();
+        startLoginAsPerson();
+
+        cy.visit("/portal/giving");
+        cy.get("#login-as-person-banner").should("be.visible");
+        cy.get('[data-cy="household-statement"]').should("not.exist");
+        cy.get('[data-cy="giving-hidden"]').should("be.visible");
+        householdStatementStatus().should("eq", 404);
+
+        portalToken().then((token) => {
+            cy.request({ method: "POST", url: "/portal/login-as-person/stop", form: true, body: { csrf_token: token }, followRedirect: false });
+        });
     });
 });

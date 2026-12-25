@@ -19,6 +19,8 @@ services:
       - ../src/mysql/install/Install.sql:/docker-entrypoint-initdb.d/00-install.sql:ro
       - ../cypress/data/seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
     hostname: crm-database-root
+    # Throwaway CI database: no binary log, no flush to disk on every commit.
+    command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=2"]
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
@@ -42,6 +44,7 @@ services:
       - ../src/mysql/install/Install.sql:/docker-entrypoint-initdb.d/00-install.sql:ro
       - ../cypress/data/seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
     hostname: crm-database-subdir
+    command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=2"]
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
@@ -70,6 +73,7 @@ services:
       - .env
     environment:
       - CHURCHCRM_PLUGIN_FIXTURES=/home/ChurchCRM/cypress/fixtures/plugin-registry
+      - CHURCHCRM_CENTRAL_SERVICES_FIXTURES=/home/ChurchCRM/cypress/fixtures/central-services
       - CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
     depends_on:
       database-root:
@@ -105,6 +109,7 @@ services:
       - .env
     environment:
       - CHURCHCRM_PLUGIN_FIXTURES=/home/ChurchCRM/cypress/fixtures/plugin-registry
+      - CHURCHCRM_CENTRAL_SERVICES_FIXTURES=/home/ChurchCRM/cypress/fixtures/central-services
       - CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
       - CHURCHCRM_SUBDIR=churchcrm
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-changeme}
@@ -138,6 +143,8 @@ services:
       - MYSQL_PASSWORD=${MYSQL_PASSWORD:-changeme}
     # No volume mount for demo data - database starts empty
     hostname: crm-database-new-system
+    # The MySQL and MariaDB upgrade overrides inherit these flags.
+    command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=2"]
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
