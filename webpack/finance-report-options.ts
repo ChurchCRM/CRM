@@ -18,8 +18,10 @@ interface ConfirmPayment {
 
 interface ConfirmList {
   count: number;
+  allocations: number;
+  total: string;
   text: string;
-  statements: { name: string; url: string; payments: ConfirmPayment[] }[];
+  statements: { name: string; url: string; total: string; payments: ConfirmPayment[] }[];
   more: number;
 }
 
@@ -130,10 +132,12 @@ function confirmSection(category: string, list: ConfirmList, labels: DOMStringMa
       family.href = statement.url;
       name.append(family);
     }
-    name.colSpan = 4;
+    name.colSpan = 3;
     name.dataset.confirmStatement = "";
+    const subtotal = element("th", "text-end", statement.total);
+    subtotal.dataset.confirmStatementTotal = "";
     body.append(element("tr"));
-    body.lastElementChild?.append(name);
+    body.lastElementChild?.append(name, subtotal);
     statement.payments.forEach((payment) => {
       const row = element("tr");
       row.dataset.confirmPayment = "";

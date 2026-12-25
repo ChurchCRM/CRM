@@ -9,7 +9,7 @@ use ChurchCRM\Utils\InputUtils;
  * the lists of payments that stay on the statements open with Review, unless $confirmOpen
  * shows every list.
  *
- * @var array<string, array{count: int, total: string, text: string, statements: array<int, array{name: string, payments: array<int, array<string, string>>}>, more: int}> $toConfirm
+ * @var array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>, more: int}> $toConfirm
  * @var string $confirmPrefix id prefix, unique on the page
  * @var bool|null $confirmOpen
  */
@@ -46,7 +46,7 @@ $confirmIcons = [
                             </thead>
                             <tbody>
                                 <?php foreach ($list['statements'] as $statement) : ?>
-                                    <tr><th colspan="4" data-confirm-statement><?php if ($statement['url'] !== '') : ?><a href="<?= InputUtils::escapeAttribute($statement['url']) ?>"><?= InputUtils::escapeHTML($statement['name']) ?></a><?php else : ?><?= InputUtils::escapeHTML($statement['name']) ?><?php endif; ?></th></tr>
+                                    <tr><th colspan="3" data-confirm-statement><?php if ($statement['url'] !== '') : ?><a href="<?= InputUtils::escapeAttribute($statement['url']) ?>"><?= InputUtils::escapeHTML($statement['name']) ?></a><?php else : ?><?= InputUtils::escapeHTML($statement['name']) ?><?php endif; ?></th><th class="text-end" data-confirm-statement-total><?= InputUtils::escapeHTML($statement['total']) ?></th></tr>
                                     <?php foreach ($statement['payments'] as $payment) : ?>
                                         <tr data-confirm-payment>
                                             <td><a href="<?= InputUtils::escapeAttribute($payment['url']) ?>"><?= InputUtils::escapeHTML($payment['date']) ?></a></td>

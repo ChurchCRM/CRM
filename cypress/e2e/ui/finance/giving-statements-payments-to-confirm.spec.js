@@ -6,10 +6,13 @@ import { flagAsProblem } from "../../../support/problem-payment-fixtures";
 // Treasurer prepares a year's statements (#13437). A payment flagged as a problem is left off
 // every US statement and named; a card payment in an open deposit and a payment on no deposit
 // stay on the statements and are listed to confirm. The Canadian checks still see all of them.
+// The preview's reconciled totals (#13440) leave out exactly the payments the PDF and CSV leave out.
 const statements = "/finance/reports/giving-statements";
 const year = 2003;
 const kept = "380.00";
 const withProblem = "420.00";
+const anonymousKept = "20.00";
+const csvKept = "400.00";
 
 const mailpit = (path) => cy.request(`${Cypress.mailpitUrl()}/api/v1/${path}`);
 const newStatementEmail = (knownIds, attemptsLeft = 20) =>
@@ -71,9 +74,12 @@ describe("Treasurer confirms payments before sending statements", () => {
             addPayment("problem", { Date: `${year}-03-03`, amount: 40, iMethod: "CHECK", iCheckNo: "4040", DepositID: depositIds.closed });
             addPayment("card", { Date: `${year}-12-30`, amount: 250, iMethod: "CREDITCARD", DepositID: depositIds.open });
             addPayment("noDeposit", { Date: `${year}-11-10`, amount: 30 });
+            addPayment("anonymous", { Date: `${year}-03-03`, amount: 20, iMethod: "CHECK", iCheckNo: "7720", FamilyID: null, DepositID: depositIds.closed });
+            addPayment("anonymousProblem", { Date: `${year}-03-03`, amount: 15, iMethod: "CHECK", iCheckNo: "7715", FamilyID: null, DepositID: depositIds.closed });
         });
         cy.then(() => {
             flagAsProblem(keys.problem);
+            flagAsProblem(keys.anonymousProblem);
             cy.makePrivateAdminAPICall("POST", `/api/deposits/${depositIds.closed}`, {
                 depositType: "Bank", depositComment: `${familyName} closed`, depositDate: `${year}-03-03`, depositClosed: true,
             }, 200);
@@ -90,13 +96,17 @@ describe("Treasurer confirms payments before sending statements", () => {
 
     it("leaves the flagged payment off and lists every payment to confirm on the preview page", () => {
         cy.visit(`${statements}?preview=1&year=${year}&familyId=${familyId}`);
+        cy.get("#previewStatements").should("have.text", "1");
         cy.get("#previewGifts").should("have.text", "3");
+        cy.get("#previewAllocations").should("have.text", "3");
         cy.get("#previewTotal").should("contain", kept);
+        cy.get("#previewRecipients tbody tr").should("have.length", 1).and("contain", familyName).and("contain", kept);
 
         cy.get('#paymentsToConfirm [data-confirm="problem"]').within(() => {
             cy.get("[data-confirm-text]").should("contain", "1 payment").and("contain", "40.00").and("contain", "left off every statement");
             cy.get("[data-confirm-statement]").should("have.text", familyName)
                 .find("a").should("have.attr", "href").and("match", new RegExp(`/people/family/${familyId}$`));
+            cy.get("[data-confirm-statement-total]").should("contain", "40.00");
             cy.get("[data-confirm-payment]").should("be.visible").and("have.length", 1)
                 .and("contain", "Check Payment #4040").and("contain", "General Fund").and("contain", "40.00");
             cy.get("[data-confirm-payment] a").should("have.attr", "href").and("include", `/finance/payment/${encodeURIComponent(keys.problem)}`);
@@ -117,7 +127,7 @@ describe("Treasurer confirms payments before sending statements", () => {
         cy.get("#paymentsToConfirm [data-confirm-payment]").should("have.length", 3);
     });
 
-    it("lists the same payments in the preview popup", () => {
+    it("lists the same payments in the preview popup, with totals that reconcile", () => {
         cy.visit(statements);
         cy.get("#DateStart").invoke("val", `${year}-01-01`);
         cy.get("#DateEnd").invoke("val", `${year}-12-31`);
@@ -125,30 +135,44 @@ describe("Treasurer confirms payments before sending statements", () => {
         cy.get("#previewReport").click();
 
         cy.get("#givingPreviewModal").should("be.visible");
+        cy.get("#modalStatements").should("have.text", "1");
+        cy.get("#modalGifts").should("have.text", "3");
+        cy.get("#modalAllocations").should("have.text", "3");
         cy.get("#modalTotal").should("contain", kept);
+        cy.get("#modalRecipientsBody tr").should("have.length", 1).and("contain", familyName).and("contain", kept);
+        // The anonymous gift is in the CSV; the flagged anonymous one is in neither.
+        cy.get("#modalAnonymous").should("be.visible").and("contain", anonymousKept).and("contain", "1 gifts");
+        cy.get("#modalCsvReconcile").should("be.visible").and("contain", csvKept);
         cy.get("#modalConfirm").should("be.visible");
-        cy.get('#modalConfirm [data-confirm="problem"] [data-confirm-payment]').should("be.visible").and("contain", "Check Payment #4040").and("contain", "40.00");
-        cy.get('#modalConfirm [data-confirm="problem"] [data-confirm-statement]').should("have.text", familyName)
+        cy.get('#modalConfirm [data-confirm="problem"] [data-confirm-text]').should("contain", "2 payments").and("contain", "55.00").and("contain", "the CSV");
+        cy.get('#modalConfirm [data-confirm="problem"] [data-confirm-payment]').should("be.visible").and("have.length", 2);
+        cy.contains('#modalConfirm [data-confirm="problem"] [data-confirm-payment]', "Check Payment #4040").should("contain", "40.00");
+        cy.contains('#modalConfirm [data-confirm="problem"] [data-confirm-payment]', "Check Payment #7715").should("contain", "15.00");
+        cy.contains('#modalConfirm [data-confirm="problem"] [data-confirm-statement]', familyName)
             .find("a").should("have.attr", "href").and("match", new RegExp(`/people/family/${familyId}$`));
+        cy.contains('#modalConfirm [data-confirm="problem"] [data-confirm-statement]', "Anonymous")
+            .should("not.have.descendants", "a")
+            .siblings("[data-confirm-statement-total]").should("contain", "15.00");
         cy.get('#modalConfirm [data-confirm="openDeposit"]').within(() => {
             cy.contains("button", "Review").click();
             cy.get("[data-confirm-payment]").should("be.visible").and("contain", "Credit Card").and("contain", "250.00");
         });
         cy.get('#modalConfirm [data-confirm="noDeposit"] [data-confirm-text]').should("contain", "30.00");
-        cy.get('#modalConfirm [data-confirm="problem"] [data-confirm-payment] a').should("have.attr", "href").and("include", `/finance/payment/${encodeURIComponent(keys.problem)}`);
+        cy.contains('#modalConfirm [data-confirm="problem"] [data-confirm-payment]', "Check Payment #4040").find("a")
+            .should("have.attr", "href").and("include", `/finance/payment/${encodeURIComponent(keys.problem)}`);
     });
 
     it("names the payments to confirm in one Year-End Giving check", () => {
         cy.visit(`/finance/reports/year-end?year=${year}`);
         cy.get("#yearTotal").should("contain", kept);
         cy.get("#yearConfirm").should("contain", "Payments to Confirm")
-            .and("contain", "Left off statements as a problem: 1")
+            .and("contain", "Left off statements as a problem: 2")
             .and("contain", "On statements, to confirm: 2")
             .and("not.contain", "Imported");
         cy.get("#yearChecklist").should("not.contain", "not on any deposit yet");
         cy.get("#yearConfirmDetails").should("not.be.visible");
         cy.get("#yearConfirmToggle").click();
-        cy.get("#yearConfirmDetails [data-confirm-payment]").should("have.length", 3).and("be.visible");
+        cy.get("#yearConfirmDetails [data-confirm-payment]").should("have.length", 4).and("be.visible");
         cy.get('#yearConfirmDetails [data-confirm="problem"]').should("contain", "Check Payment #4040");
         cy.get('#yearConfirmDetails [data-confirm="openDeposit"]').should("contain", "Credit Card");
         cy.get('#yearConfirmDetails [data-confirm="noDeposit"]').should("contain", "Cash");
@@ -162,6 +186,15 @@ describe("Treasurer confirms payments before sending statements", () => {
             const rows = String(body).trim().split(/\r?\n/).slice(1).filter((line) => line.includes(familyName));
             expect(rows, "CSV gift rows").to.have.length(3);
             expect(body).to.not.include("4040");
+        });
+        cy.request(`${statements}/download?output=csv&DateStart=${year}-01-01&DateEnd=${year}-12-31&datetype=Payment`).then(({ body }) => {
+            // Sample fields hold no commas, so a plain split reads them.
+            const [header, ...rows] = String(body).trim().split(/\r?\n/).map((line) => line.split(",").map((field) => field.replace(/^"|"$/g, "")));
+            const amount = header.indexOf("plg_amount");
+            const cents = rows.reduce((sum, row) => sum + Math.round(Number(row[amount]) * 100), 0);
+            expect(rows, "CSV rows of the year: three family gifts and the anonymous one").to.have.length(4);
+            expect(cents, "CSV total matches the preview's CSV Total").to.equal(Math.round(Number(csvKept) * 100));
+            expect(String(body)).to.include("7720").and.not.include("7715").and.not.include("4040");
         });
 
         mailpit("messages?limit=200").then(({ body }) => {

@@ -116,7 +116,7 @@ class YearEndGivingService
      *   emailable: int,
      *   mailOnly: int,
      *   openDeposits: int,
-     *   toConfirm: array<string, array{count: int, total: string, text: string, statements: array<int, array<string, mixed>>, more: int}>,
+     *   toConfirm: array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array<string, mixed>>, more: int}>,
      *   unassigned: int
      * }
      */
