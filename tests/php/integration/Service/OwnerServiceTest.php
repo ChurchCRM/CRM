@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Service\OwnerService;
+use ChurchCRM\Service\PersonSignInService;
+use ChurchCRM\Service\UserRoleService;
+use ChurchCRM\Service\UserService;
+use ChurchCRM\Utils\SQLUtils;
+use ChurchCRM\Utils\VersionUtils;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Propel;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/integration/bootstrap.php';
+
+$dsn = getenv('UPGRADE_TEST_DSN');
+$dbUser = getenv('UPGRADE_TEST_USER');
+$dbPassword = getenv('UPGRADE_TEST_PASSWORD');
+$admin = new PDO($dsn, $dbUser, $dbPassword, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$schema = 'owner_service_test_' . bin2hex(random_bytes(6));
+
+try {
+    $admin->exec("CREATE DATABASE `$schema`");
+    $db = new PDO($dsn . ';dbname=' . $schema, $dbUser, $dbPassword, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db);
+    $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([VersionUtils::getInstalledVersion()]);
+    $container = Propel::getServiceContainer();
+    $container->closeConnections();
+    $container->setAdapterClass('default', 'mysql');
+    $manager = new ConnectionManagerSingle('default');
+    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $schema, 'user' => $dbUser, 'password' => $dbPassword]);
+    $container->setConnectionManager($manager);
+    $container->setDefaultDatasource('default');
+    Propel::disableInstancePooling();
+    require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
+    SystemURLs::init('', ['http://localhost/'], APP_ROOT);
+    SystemConfig::init(ConfigQuery::create()->find());
+
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Ann', 'Admin', NOW()), (3, 'Stan', 'Staff', NOW())");
+    $db->exec("INSERT INTO user_usr (usr_per_ID, usr_UserName, usr_Admin) VALUES (2, 'ann.admin', 1), (3, 'stan.staff', 0)");
+    $db->prepare('UPDATE user_usr SET usr_Password = ?')->execute([password_hash('owner-test-value', PASSWORD_BCRYPT)]);
+    $user = static fn (int $id) => UserQuery::create()->findPk($id);
+    $owners = static fn (): array => $db->query('SELECT usr_per_ID FROM user_usr WHERE usr_IsOwner = 1')->fetchAll(PDO::FETCH_COLUMN);
+    $service = new OwnerService();
+    $refused = static fn (callable $change, string $message) => Assert::exception($change, RuntimeException::class, $message);
+
+    // Another administrator cannot take the Owner's place, remove them, or change their roles.
+    Assert::false($service->mayChoose($user(2)));
+    $refused(static fn () => $service->choose($user(2), 2, 'owner-test-value'), 'Only the Owner can choose a new Owner.');
+    Assert::same("Only the Owner can change the Owner's login.", (new UserService())->getUserDeletionBlockedReason($user(1), $user(2)));
+    Assert::null((new UserService())->getUserDeletionBlockedReason($user(2), $user(1)));
+    foreach ([1, 2] as $actor) {
+        Assert::same('The Owner can already do everything.', (new UserRoleService())->refusal($user($actor), $user(1)));
+    }
+
+    $owner = PersonQuery::create()->findPk(1);
+    $emails = new SignInEmailPolicy();
+    Assert::same("Only the Owner can change the Owner's login.", $emails->changeRefusal($owner, 'taken@example.com', $user(2)));
+    Assert::null($emails->changeRefusal($owner, 'mine@example.com', $user(1)));
+    Assert::exception(static fn () => (new PersonSignInService())->disable($owner, $user(2), 'test'), DomainException::class, "Only the Owner can change the Owner's login.");
+
+    // The Owner hands over with their password, to an administrator who can sign in.
+    $refused(static fn () => $service->choose($user(1), 2, 'wrong'), 'That is not your password.');
+    $refused(static fn () => $service->choose($user(1), 3, 'owner-test-value'), 'Choose an administrator who can sign in.');
+    Assert::same([1], $owners());
+    $service->choose($user(1), 2, 'owner-test-value');
+    Assert::same([2], $owners(), 'there is only ever one Owner');
+    Assert::same([['owner.changed', '1', '2']], array_map(
+        static fn (array $row): array => array_map('strval', $row),
+        $db->query('SELECT rau_Action, rau_Actor_usr_ID, rau_Subject_usr_ID FROM role_audit_rau')->fetchAll(PDO::FETCH_NUM),
+    ));
+
+    // An Owner who can no longer sign in leaves the place open to any administrator, not to staff.
+    $db->exec('UPDATE person_per SET per_DateDeceased = CURDATE() WHERE per_ID = 2');
+    Assert::true($service->isVacant());
+    $refused(static fn () => $service->choose($user(3), 3, ''), 'Only the Owner can choose a new Owner.');
+    $service->choose($user(1), 1, '');
+    Assert::same([1], $owners());
+} finally {
+    Propel::getServiceContainer()->closeConnections();
+    $admin->exec("DROP DATABASE IF EXISTS `$schema`");
+}

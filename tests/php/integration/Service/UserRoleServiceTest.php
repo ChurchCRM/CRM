@@ -44,6 +44,8 @@ try {
 
     $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([VersionUtils::getInstalledVersion()]);
     $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Pat', 'Places', NOW()), (3, 'Cory', 'Core', NOW())");
+    // An administrator with no Owner, as in an upgraded church.
+    $db->exec('UPDATE user_usr SET usr_IsOwner = 0');
     $db->exec('CREATE TEMPORARY TABLE user_copy SELECT * FROM user_usr WHERE usr_per_ID = 1');
     $db->exec("UPDATE user_copy SET usr_per_ID = 2, usr_UserName = 'pat.places', usr_Admin = 0, usr_Notes = 1, usr_apiKey = NULL, usr_PortalCalendarToken = NULL");
     $db->exec('INSERT INTO user_usr SELECT * FROM user_copy');

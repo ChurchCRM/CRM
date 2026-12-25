@@ -191,6 +191,8 @@ class UserService
             ->_or()->filterByManageMinistries(true)
             ->_or()->filterByManageMyMinistries(true)
             ->_or()->filterByNotes(true)
+            // The Owner can do everything without a switch or a role.
+            ->filterByIsOwner(false)
             ->orderByUserName()
             ->select(['PersonId'])
             ->find()
@@ -244,6 +246,10 @@ class UserService
     {
         if ($actor !== null && (int) $actor->getId() === (int) $target->getId()) {
             return gettext('You cannot delete your own account.');
+        }
+        $ownerReason = OwnerService::protectedReason($target, $actor);
+        if ($ownerReason !== null) {
+            return $ownerReason;
         }
         if ($this->isLastAdmin((int) $target->getPersonId())) {
             return gettext('The last administrator cannot be deleted.');

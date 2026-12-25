@@ -24,6 +24,7 @@ use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
 use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserPermissionsService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -81,6 +82,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('System Users'),
             'sPageSubtitle' => gettext('Manage system users, permissions, and two-factor authentication settings'),
+            'owner' => (new OwnerService())->current(),
+            'mayChooseOwner' => (new OwnerService())->mayChoose(AuthenticationManager::getCurrentUser()),
             'roles' => $roles,
             'rolesByUser' => $rolesByUser,
             'legacyLogins' => $legacyLogins,
@@ -967,6 +970,10 @@ function adminChangeUserPassword(Request $request, Response $response, array $ar
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/account/password');
     }
 
+    if (OwnerService::protectedReason($user, $curUser) !== null) {
+        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users/' . $userId);
+    }
+
     $pageArgs = [
         'sRootPath' => SystemURLs::getRootPath(),
         'user' => $user,
@@ -1017,7 +1024,11 @@ function userEditorAccessArgs(?User $target, array $roles, array $legacy): array
     $catalog = $roleService->catalog();
     $switches = $target === null ? [] : (new AuthorizationService())->legacySwitchRoleKeys($target);
 
+    $ownerService = new OwnerService();
+
     return [
+        'isOwner' => (bool) $target?->getIsOwner(),
+        'canMakeOwner' => $target !== null && $ownerService->isVacant() && $target->isAdmin() && $target->canSignIn(),
         'roleGroups' => $roleService->cards($actor, $target, $roles),
         'preview' => $roleService->preview($target, $roles, $legacy),
         'legacySwitches' => array_map(

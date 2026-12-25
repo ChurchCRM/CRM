@@ -32,6 +32,8 @@ $tiles = [
     <?php endforeach; ?>
 </div>
 
+<?php require __DIR__ . '/partials/owner-card.php'; ?>
+
 <div class="row g-3">
     <div class="col-lg-8 order-2 order-lg-1">
         <div class="card" data-cy="roles-card">

@@ -116,7 +116,13 @@ function initRemoveAllConfirm(form: HTMLFormElement): void {
   });
 }
 
-function initDeleteRole(form: HTMLFormElement): void {
+function confirmSubmit(
+  form: HTMLFormElement,
+  title: string,
+  message: string,
+  tone: "danger" | "warning",
+  confirmLabel: string,
+): void {
   let confirmed = false;
   form.addEventListener("submit", (event) => {
     if (confirmed) {
@@ -124,13 +130,13 @@ function initDeleteRole(form: HTMLFormElement): void {
     }
     event.preventDefault();
     confirmAction(
-      t("Delete this role?"),
-      escapeHtml(t("This cannot be undone.")),
+      title,
+      escapeHtml(message),
       () => {
         confirmed = true;
         form.requestSubmit();
       },
-      { tone: "danger", confirmLabel: t("Delete Role"), cancelLabel: t("Cancel") },
+      { tone, confirmLabel, cancelLabel: t("Cancel") },
     );
   });
 }
@@ -193,7 +199,17 @@ function init(): void {
   }
   const deleteForm = document.getElementById("roleDeleteForm") as HTMLFormElement | null;
   if (deleteForm) {
-    initDeleteRole(deleteForm);
+    confirmSubmit(deleteForm, t("Delete this role?"), t("This cannot be undone."), "danger", t("Delete Role"));
+  }
+  const ownerForm = document.getElementById("makeOwnerForm") as HTMLFormElement | null;
+  if (ownerForm) {
+    confirmSubmit(
+      ownerForm,
+      t("Make this person the Owner?"),
+      t("The Owner can do everything, and only the Owner can hand this over later."),
+      "warning",
+      t("Make Owner"),
+    );
   }
 }
 

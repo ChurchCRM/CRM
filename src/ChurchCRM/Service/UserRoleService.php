@@ -263,6 +263,9 @@ final class UserRoleService
         if (!$this->authorization->decideAll($owner, $keys)['roles.assign']->allowed) {
             return gettext('You cannot give roles.');
         }
+        if ($target !== null && $this->authorization->isOwner($target)) {
+            return gettext('The Owner can already do everything.');
+        }
         if (!$owner && $target !== null && (int) $target->getId() === (int) $actor->getId()) {
             return gettext('You cannot change your own roles.');
         }

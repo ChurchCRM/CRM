@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Service\UserService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
@@ -110,6 +111,8 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
     </div>
 </div>
 
+<?php require __DIR__ . '/partials/owner-card.php'; ?>
+
 <div class="card">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-list me-2"></i><?= gettext('Users') ?></h3>
@@ -138,7 +141,7 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($rsUsers as $user) { ?>
+                    <?php foreach ($rsUsers as $user) { $ownerProtected = OwnerService::protectedReason($user, AuthenticationManager::getCurrentUser()) !== null; ?>
                         <tr>
                             <td>
                                 <a href="<?= SystemURLs::getRootPath() ?>/admin/system/users/<?= (int) $user->getId() ?>"><?= InputUtils::escapeHTML($user->getPerson()->getFullName()) ?></a>
@@ -149,7 +152,7 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                             <td data-cy="user-roles">
                                 <?php $userRoles = $rolesByUser[(int) $user->getId()] ?? []; $legacy = isset($legacyLogins[(int) $user->getId()]); ?>
                                 <?php if ($user->getIsOwner()): ?>
-                                <span class="badge bg-primary-lt text-primary"><?= gettext('Owner') ?></span>
+                                <span class="badge bg-primary text-white" data-cy="owner-badge"><i class="fa-solid fa-crown me-1"></i><?= gettext('Owner') ?></span>
                                 <?php endif; ?>
                                 <?php foreach ($userRoles as $roleKey): ?>
                                 <span class="badge bg-azure-lt text-azure"><?= InputUtils::escapeHTML($roles[$roleKey]['name']) ?></span>
@@ -216,10 +219,12 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                         <?php } ?>
                                         <?php } ?>
                                         <div class="dropdown-divider"></div>
+                                        <?php if (!$ownerProtected) { ?>
                                         <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/admin/system/user/<?= $user->getId() ?>/changePassword">
                                             <i class="fa-solid fa-wrench me-2"></i><?= gettext('Change Password') ?>
                                         </a>
-                                        <?php if ($bEmailEnabled && $user->getId() != AuthenticationManager::getCurrentUser()->getId() && !empty($user->getEmail())) { ?>
+                                        <?php } ?>
+                                        <?php if (!$ownerProtected && $bEmailEnabled && $user->getId() != AuthenticationManager::getCurrentUser()->getId() && !empty($user->getEmail())) { ?>
                                             <a class="dropdown-item js-reset-user-password" href="#" data-user_id="<?= (int) $user->getId() ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getPerson()->getFullName()) ?>">
                                                 <i class="fa-solid fa-paper-plane me-2"></i><?= gettext('Reset Password via Email') ?>
                                             </a>
@@ -238,12 +243,12 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                                 <i class="fa-solid fa-shield-halved me-2"></i><?= gettext('Require 2FA') ?>
                                             </a>
                                         <?php } ?>
-                                        <?php if ($user->is2FactorAuthEnabled()) { ?>
+                                        <?php if (!$ownerProtected && $user->is2FactorAuthEnabled()) { ?>
                                             <a class="dropdown-item js-disable-2fa" href="#" data-user_id="<?= (int) $user->getId() ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getPerson()->getFullName()) ?>">
                                                 <i class="fa-solid fa-shield-halved me-2"></i><?= gettext('Disable 2FA') ?>
                                             </a>
                                         <?php } ?>
-                                        <?php if ($user->getId() != AuthenticationManager::getCurrentUser()->getId()) { ?>
+                                        <?php if (!$ownerProtected && $user->getId() != AuthenticationManager::getCurrentUser()->getId()) { ?>
                                             <?php if ($user->getSignInBlockedReason() === User::SIGN_IN_BLOCKED_DISABLED) { ?>
                                             <a class="dropdown-item js-enable-sign-in" href="#" data-person_id="<?= (int) $user->getPersonId() ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getPerson()->getFullName()) ?>">
                                                 <i class="fa-solid fa-user-check me-2"></i><?= gettext('Enable sign-in') ?>

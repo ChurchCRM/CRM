@@ -1,0 +1,149 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ChurchCRM\Service;
+
+use ChurchCRM\Authentication\SignInThrottle;
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Emails\users\OwnerChangedEmail;
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
+use ChurchCRM\model\ChurchCRM\RoleAudit;
+use ChurchCRM\model\ChurchCRM\RoleQuery;
+use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Utils\LoggerUtils;
+use DateTimeImmutable;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
+use RuntimeException;
+use Throwable;
+
+/**
+ * The Owner: the one login that can do everything. Who it is, who may choose it,
+ * and what other administrators may not do to it.
+ */
+final class OwnerService
+{
+    public function current(?ConnectionInterface $con = null): ?User
+    {
+        return UserQuery::create()->filterByIsOwner(true)->findOne($con);
+    }
+
+    /** True when any administrator may choose the Owner: there is none, or it can no longer sign in. */
+    public function isVacant(): bool
+    {
+        return !($this->current()?->canSignIn() ?? false);
+    }
+
+    public function mayChoose(User $actor): bool
+    {
+        return (bool) $actor->getIsOwner() || ($actor->isAdmin() && $this->isVacant());
+    }
+
+    /**
+     * Administrators who can sign in, without the current Owner.
+     *
+     * @return list<User>
+     */
+    public function candidates(): array
+    {
+        return array_values(array_filter(
+            UserQuery::create()->filterByIsOwner(false)->orderByUserName()->find()->getData(),
+            static fn (User $user): bool => $user->isAdmin() && $user->canSignIn(),
+        ));
+    }
+
+    /** Why the actor may not delete, disable, reset or change the roles of this login, or null when it is not the Owner's. */
+    public static function protectedReason(?User $target, ?User $actor): ?string
+    {
+        if ($target === null || !$target->getIsOwner() || (int) $target->getId() === (int) $actor?->getId()) {
+            return null;
+        }
+
+        return gettext("Only the Owner can change the Owner's login.");
+    }
+
+    /**
+     * Handing over a login that is in use needs its Owner's password; filling a vacancy does not.
+     *
+     * @throws RuntimeException when the password is wrong, or the actor may not choose this person
+     */
+    public function choose(User $actor, int $userId, string $password): User
+    {
+        if (!$this->isVacant()) {
+            $this->assertPassword($actor, $password);
+        }
+
+        $con = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
+        $previous = null;
+        $owner = $con->transaction(function () use ($con, $actor, $userId, &$previous): User {
+            // The row every role save locks first, so two choices cannot both win.
+            RoleQuery::create()->filterByKind('builtin')->filterByKey('administrator')->lockForUpdate()->findOne($con);
+            UserTableMap::clearInstancePool();
+            $actor = UserQuery::create()->findPk($actor->getId(), $con);
+            if ($actor === null || !$this->mayChoose($actor)) {
+                throw new RuntimeException(gettext('Only the Owner can choose a new Owner.'));
+            }
+            $target = array_find($this->candidates(), static fn (User $user): bool => (int) $user->getId() === $userId);
+            if ($target === null) {
+                throw new RuntimeException(gettext('Choose an administrator who can sign in.'));
+            }
+
+            $previous = $this->current($con);
+            // A bulk update: usr_IsOwner loads lazily, so a setter given false sees no change to save.
+            UserQuery::create()->filterByIsOwner(true)->update(['IsOwner' => false], $con);
+            UserQuery::create()->filterByPersonId($target->getId())->update(['IsOwner' => true], $con);
+            (new RoleAudit())
+                ->setActorUserId($actor->getId())
+                ->setSubjectUserId($target->getId())
+                ->setAction('owner.changed')
+                ->setDetail(json_encode(['from' => $previous?->getId()], JSON_THROW_ON_ERROR))
+                ->setTime(new DateTimeImmutable())
+                ->save($con);
+
+            return $target;
+        });
+        $this->notify($actor, $owner, $previous);
+
+        return $owner;
+    }
+
+    private function assertPassword(User $actor, string $password): void
+    {
+        if (SignInThrottle::isIpThrottled() || SignInThrottle::isAccountLocked($actor)) {
+            throw new RuntimeException(gettext('Too many wrong passwords. Try again later.'));
+        }
+        if (!$actor->isPasswordValid($password)) {
+            SignInThrottle::recordFailure($actor);
+
+            throw new RuntimeException(gettext('That is not your password.'));
+        }
+    }
+
+    /** Tells every administrator, and the previous Owner even when they can no longer sign in. */
+    private function notify(User $actor, User $owner, ?User $previous): void
+    {
+        if (!SystemConfig::isEmailEnabled()) {
+            return;
+        }
+        $recipients = [];
+        foreach ([$owner, $previous, ...$this->candidates()] as $admin) {
+            if ($admin !== null) {
+                $recipients[(int) $admin->getId()] = $admin;
+            }
+        }
+        foreach ($recipients as $admin) {
+            if (empty($admin->getEmail())) {
+                continue;
+            }
+            try {
+                (new OwnerChangedEmail($admin, $owner->getFullName(), $actor->getFullName()))
+                    ->setLogContext((int) $admin->getId(), sentByUserId: (int) $actor->getId())
+                    ->send();
+            } catch (Throwable $e) {
+                LoggerUtils::getAppLogger()->warning('Owner change notification failed', ['exception' => $e]);
+            }
+        }
+    }
+}

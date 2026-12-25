@@ -74,7 +74,17 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <h3 class="card-title"><?= gettext('Roles') ?></h3>
     </div>
     <div class="card-body">
+        <?php if ($isOwner): ?>
+        <div class="alert alert-info" role="status" data-cy="is-owner"><i class="fa-solid fa-crown me-2"></i><?= gettext('This person is the Owner and can do everything, so roles do not apply.') ?></div>
+        <?php else: ?>
         <p class="text-secondary"><?= gettext('Everyone with a login can view people and families. Give this person the roles they need.') ?></p>
+        <?php endif; ?>
+        <?php if ($canMakeOwner): ?>
+        <div class="alert alert-warning d-flex flex-wrap align-items-center gap-3" role="status">
+            <div class="flex-fill"><i class="fa-solid fa-crown me-2"></i><?= gettext('ChurchCRM has no Owner yet. This administrator can be the Owner.') ?></div>
+            <button type="submit" class="btn btn-warning" id="makeOwner" form="makeOwnerForm"><?= gettext('Make Owner') ?></button>
+        </div>
+        <?php endif; ?>
 
         <?php require __DIR__ . '/partials/role-cards.php'; ?>
 
@@ -175,6 +185,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <?php endif; ?>
 
 </form>
+<?php if ($canMakeOwner): ?>
+<form method="post" action="<?= SystemURLs::getRootPath() ?>/admin/system/owner" id="makeOwnerForm"><?= CSRFUtils::getTokenInputField('choose_owner') ?><input type="hidden" name="owner" value="<?= (int) $editorUserId ?>"></form>
+<?php endif; ?>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/user-editor.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <?php

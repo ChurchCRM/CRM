@@ -80,6 +80,7 @@ class NotificationService
         self::loadUpgradeNotification();
         self::loadDatabaseSupportNotification();
         if ($includeRemote) {
+            self::loadOwnerNotification();
             self::loadLegacyPermissionsNotification();
             self::loadRemoteNotifications();
         }
@@ -201,6 +202,25 @@ class NotificationService
             '',
             'danger',
             'database',
+        ));
+    }
+
+    /** Asks administrators to choose the Owner while there is none who can sign in. */
+    private static function loadOwnerNotification(): void
+    {
+        if (!AuthenticationManager::getCurrentUser()->isAdmin() || !(new OwnerService())->isVacant()) {
+            return;
+        }
+
+        self::add(new UiNotification(
+            'choose-owner',
+            '',
+            gettext('Choose the Owner'),
+            gettext('ChurchCRM needs one person who is responsible for it.'),
+            SystemURLs::getRootPath() . '/admin/system/owner',
+            'warning',
+            'crown',
+            actionLabel: gettext('Choose the Owner'),
         ));
     }
 

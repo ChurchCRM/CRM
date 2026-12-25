@@ -71,6 +71,23 @@ try {
         Assert::same($userConfigs, $legacy->query('SELECT * FROM userconfig_ucfg')->fetchAll(PDO::FETCH_ASSOC));
     }
 
+    // The install administrator is the Owner. An upgrade makes a church's only login the Owner, if it is an administrator.
+    $owners = static fn (PDO $connection): array => $connection->query('SELECT usr_per_ID FROM user_usr WHERE usr_IsOwner = 1')->fetchAll(PDO::FETCH_COLUMN);
+    Assert::same([1], $owners($db['fresh']));
+    $setOwner = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.9.3-owner.sql', $legacy);
+    $legacy->exec('UPDATE user_usr SET usr_Admin = 0');
+    $setOwner();
+    Assert::same([], $owners($legacy), 'an upgrade raises nobody');
+    $legacy->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Second', 'Login', NOW())");
+    $legacy->exec("INSERT INTO user_usr (usr_per_ID, usr_UserName, usr_Admin) VALUES (2, 'second.login', 0)");
+    $legacy->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 1');
+    $setOwner();
+    Assert::same([], $owners($legacy), 'with several logins an administrator chooses');
+    $legacy->exec('DELETE FROM user_usr WHERE usr_per_ID = 2');
+    $setOwner();
+    $setOwner();
+    Assert::same([1], $owners($legacy));
+
     // A role administrator must remain protected when the other administrator
     // holds only the legacy switch and roles-only mode is active.
     $db['fresh']->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Legacy', 'Admin', NOW())");

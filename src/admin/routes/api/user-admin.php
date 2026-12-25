@@ -8,6 +8,7 @@ use ChurchCRM\Emails\users\ResetPasswordEmail;
 use ChurchCRM\Emails\users\UnlockedEmail;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
@@ -49,6 +50,10 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
      * )
      */
     $group->post('/password/reset', function (Request $request, Response $response, array $args): Response {
+        $ownerReason = OwnerService::protectedReason($request->getAttribute('user'), AuthenticationManager::getCurrentUser());
+        if ($ownerReason !== null) {
+            return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
+        }
         if (!SystemConfig::isEmailEnabled()) {
             // Don't reset if we can't deliver the new credentials — the user
             // would be locked out. Admin should use "Change Password" instead
@@ -89,6 +94,10 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
      * )
      */
     $group->post('/disableTwoFactor', function (Request $request, Response $response, array $args): Response {
+        $ownerReason = OwnerService::protectedReason($request->getAttribute('user'), AuthenticationManager::getCurrentUser());
+        if ($ownerReason !== null) {
+            return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
+        }
         $user = $request->getAttribute('user');
         $user->disableTwoFactorAuthentication();
         $user->createTimeLineNote('2fa-disabled');

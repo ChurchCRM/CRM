@@ -6,6 +6,7 @@ use ChurchCRM\Authorization\CustomRoles;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\RoleEditorService;
 use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
@@ -40,6 +41,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 ['label' => gettext('Add User'), 'url' => '/admin/system/users/new', 'icon' => 'fa-user-plus', 'class' => 'btn-primary'],
             ]),
             'csrfToken' => CSRFUtils::generateToken(),
+            'owner' => (new OwnerService())->current(),
+            'mayChooseOwner' => (new OwnerService())->mayChoose(AuthenticationManager::getCurrentUser()),
             'userStats' => $userService->getUserStats(),
             'roles' => $roleService->catalog(),
             'holders' => $holders,
@@ -53,6 +56,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         ]);
     });
 
+    $group->get('/owner', 'adminChooseOwner');
+    $group->post('/owner', 'adminChooseOwner')->add(new CSRFMiddleware('choose_owner'));
     $group->get('/access/migrate', 'adminMoveToRoles');
     $group->post('/access/migrate', 'adminMoveToRoles')->add(new CSRFMiddleware('role_migration'));
 
@@ -109,6 +114,50 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/roles');
     })->add(new CSRFMiddleware('role_editor'));
 });
+
+/** Chooses the Owner, or lets the Owner hand it over. */
+function adminChooseOwner(Request $request, Response $response): Response
+{
+    $ownerService = new OwnerService();
+    $actor = AuthenticationManager::getCurrentUser();
+    $back = SystemURLs::getRootPath() . '/admin/system/access';
+    if (!$ownerService->mayChoose($actor)) {
+        return SlimUtils::renderRedirect($response, $back);
+    }
+
+    $error = '';
+    $selected = 0;
+    if ($request->getMethod() === 'POST') {
+        $body = (array) $request->getParsedBody();
+        $selected = is_scalar($body['owner'] ?? null) ? (int) $body['owner'] : 0;
+        try {
+            $ownerService->choose($actor, $selected, is_string($body['password'] ?? null) ? $body['password'] : '');
+
+            return SlimUtils::renderRedirect($response, $back);
+        } catch (RuntimeException $e) {
+            $error = $e->getMessage();
+        }
+    }
+
+    $owner = $ownerService->current();
+
+    return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'choose-owner.php', [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => $owner === null ? gettext('Choose the Owner') : gettext('Change the Owner'),
+        'sPageSubtitle' => gettext('The one person who can do everything'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('Admin'), '/admin/'],
+            [gettext('Users & Roles'), '/admin/system/access'],
+            [gettext('Owner')],
+        ]),
+        'owner' => $owner,
+        'needsPassword' => !$ownerService->isVacant(),
+        'candidates' => $ownerService->candidates(),
+        'actorId' => (int) $actor->getId(),
+        'selected' => $selected,
+        'sErrorText' => $error,
+    ]);
+}
 
 /** Lists logins that still have permission switches, and swaps the chosen ones for roles. `?user=<id>` lists one. */
 function adminMoveToRoles(Request $request, Response $response): Response
