@@ -278,10 +278,8 @@ class User extends BaseUser
     /**
      * Returns true if the current user may read private notes authored by other users.
      *
-     * Policy: admins may read any private note (full content visible in timeline,
-     * API). Non-admin users may only read their own private notes;
-     * that author-equality check is handled in Note::isVisibleTo(), so this method
-     * governs only the "read someone else's private note" case.
+     * Being an administrator is not enough: private notes need their own permission.
+     * Everyone reads the private notes they wrote; Note::isVisibleTo() handles that.
      *
      * $personId / $familyId are reserved for future ABAC extensions (e.g. a future
      * per-record delegate granted read access to specific private notes).
@@ -291,7 +289,12 @@ class User extends BaseUser
      */
     public function canReadPrivateNotes(?int $personId = null, ?int $familyId = null): bool
     {
-        return $this->isAdmin();
+        return $this->can('notes.private.read');
+    }
+
+    public function canWriteNotes(): bool
+    {
+        return $this->can('notes.create');
     }
 
     /**
@@ -303,7 +306,7 @@ class User extends BaseUser
      */
     public function canWriteNoteOnFamily(?int $familyId = null): bool
     {
-        return $this->can('notes.create');
+        return $this->canWriteNotes();
     }
 
     /**

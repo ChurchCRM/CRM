@@ -213,7 +213,7 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
             ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->orderByProName()->find()
             : [],
         'customFields' => (new CustomFieldService())->getVisibleFamilyFields(),
-        'canAddNotes' => $user->isNotesEnabled(),
+        'canAddNotes' => $user->canWriteNotes(),
         'wizardConfig' => [
             'familyRoles' => $options(FamilyCreateService::FAMILY_ROLE_LIST),
             'classifications' => $options(FamilyCreateService::CLASSIFICATION_LIST),

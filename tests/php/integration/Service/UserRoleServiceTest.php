@@ -85,8 +85,8 @@ try {
     Assert::same('You cannot change your own roles.', $checker->refusal($core, $core));
     $con->beginTransaction();
     Assert::same(
-        ['groups.manage', 'finance', 'administrator', 'legacy-administrator'],
-        $checker->saveRoles($core, $user(2), ['groups.manage', 'finance', 'administrator', 'legacy-administrator'], null, $con)['added'],
+        ['administrator', 'finance', 'groups.manage', 'legacy-administrator'],
+        $checker->saveRoles($core, $user(2), ['administrator', 'finance', 'groups.manage', 'legacy-administrator'], null, $con)['added'],
         'an administrator gives roles they do not hold, finance and administrator included',
     );
     $con->rollBack();
@@ -120,7 +120,7 @@ try {
     // The same request may not go on to write the account: the actor is no longer an administrator.
     Assert::exception(static fn () => $request->assertAdministrator($actor), RuntimeException::class, 'User must be an Admin');
     $service->assertAdministrator($user(1));
-    Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), [], [], $con)), RuntimeException::class, 'Notes: You cannot give roles.');
+    Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), [], [], $con)), RuntimeException::class, 'Notes: Read and Write: You cannot give roles.');
     Assert::same($before, $audit(2));
 
     // Any administrator may remove a switch, the administrator one included.
@@ -180,15 +180,17 @@ try {
     $db->exec('UPDATE user_usr SET usr_Finance = 0 WHERE usr_per_ID = 3');
     $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID IN (2, 3)');
 
-    // The preview shows other users' private notes to an administrator who has the Notes role, as the app does.
     $keys = static fn (array $roles): array => array_column(array_merge(...array_column($service->preview(null, $roles, []), 'rows')), 'key');
-    Assert::contains('notes.private.read', $keys(['administrator', 'notes']));
     // Export and the email log are open to any administrator.
     Assert::contains('export.people', $keys(['administrator']));
     Assert::contains('communication.log.read', $keys(['administrator']));
     Assert::false(in_array('export.people', $keys(['notes']), true));
     Assert::false(in_array('communication.log.read', $keys(['email']), true));
-    Assert::false(in_array('notes.private.read', $keys(['administrator']), true), 'the note routes need Notes');
+    foreach ([['administrator'], ['administrator', 'notes']] as $roles) {
+        Assert::false(in_array('notes.private.read', $keys($roles), true), 'administrators do not read private notes');
+        Assert::false(in_array('finance.reports.read', $keys($roles), true), 'administrators do not see giving');
+    }
+    Assert::contains('notes.private.read', $keys(['legacy-administrator']));
     Assert::false(in_array('notes.private.read', $keys(['notes']), true));
 
     // A role the church defines: what it grants follows its areas, whatever the editor holds.

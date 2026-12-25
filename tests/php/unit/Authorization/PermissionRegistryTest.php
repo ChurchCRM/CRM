@@ -112,6 +112,18 @@ foreach (BuiltinRoles::all() as $role => $grants) {
 }
 
 Assert::same(PermissionRegistry::keys(), array_column(BuiltinRoles::grants('legacy-administrator'), 'permission'));
+
+$held = static fn (string $role): array => array_column(BuiltinRoles::grants($role), 'permission');
+foreach (['office-staff', 'pastor'] as $job) {
+    foreach (['system.admin', 'roles.assign', 'export.people', 'notes.private.read', 'finance.deposits.manage', 'people.delete'] as $permission) {
+        Assert::notContains($permission, $held($job), $job);
+    }
+}
+foreach (['finance.deposits.manage', 'finance.pledges.manage', 'finance.reports.read', 'notes.read', 'notes.private.read'] as $permission) {
+    Assert::notContains($permission, $held('administrator'), 'running the system does not open giving or notes');
+}
+Assert::notContains('notes.read', $held('office-staff'));
+Assert::same(['notes.read'], $held('notes.view'));
 Assert::same(['places.manage'], array_column(BuiltinRoles::grants(BuiltinRoles::PLACES_MANAGER), 'permission'));
 Assert::notContains(
     'finance.deposits.manage',

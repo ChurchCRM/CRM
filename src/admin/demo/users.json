@@ -10,7 +10,7 @@
     {
       "email": "matthew.johnson@demo.churchcrm.io",
       "userName": "matthew.johnson",
-      "roles": ["people.add", "people.edit", "notes"],
+      "roles": ["office-staff"],
       "state": "normal",
       "lastSignInDaysAgo": 2
     },
@@ -24,7 +24,7 @@
     {
       "email": "kevin.thomas@demo.churchcrm.io",
       "userName": "kevin.thomas",
-      "roles": ["events.add"],
+      "roles": ["pastor", "events.add"],
       "state": "neverSignedIn"
     },
     {

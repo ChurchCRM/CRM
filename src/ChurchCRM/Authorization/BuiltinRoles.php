@@ -7,7 +7,7 @@ namespace ChurchCRM\Authorization;
 use LogicException;
 
 /**
- * One built-in role per V1 switch, plus Legacy Administrator (RBAC architecture §4).
+ * The jobs most churches have (RFC 0002 §3), one role per V1 switch, and Legacy Administrator (RBAC architecture §4).
  * `ministries.manage-mine` is the only grant whose scope is not the whole church.
  */
 final class BuiltinRoles
@@ -24,6 +24,26 @@ final class BuiltinRoles
         static $roles;
 
         return $roles ??= [
+            'office-staff' => self::grantsFor([
+                'people.create',
+                'families.create',
+                'cart.to-family',
+                'people.update',
+                'families.update',
+                'people.properties.assign',
+                'whycame.update',
+                'people.verify',
+                'groups.member-properties.update',
+                'email.mailto',
+            ]),
+            'pastor' => self::grantsFor([
+                'notes.read',
+                'notes.create',
+                'email.mailto',
+            ]),
+            'notes.view' => self::grantsFor([
+                'notes.read',
+            ]),
             'people.add' => self::grantsFor([
                 'people.create',
                 'families.create',

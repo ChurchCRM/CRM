@@ -36,6 +36,9 @@ final class UserRoleService
     /** Role kinds a login can hold. */
     private const ASSIGNABLE_KINDS = ['builtin', CustomRoles::KIND];
 
+    /** Administrator access is never part of a custom role, and the other two are made of areas already listed. */
+    private const array NOT_AREAS = ['administrator', 'legacy-administrator', 'office-staff', 'pastor'];
+
     private AuthorizationService $authorization;
 
     /** @var array<int, array{owner: bool, keys: list<string>}> */
@@ -65,7 +68,7 @@ final class UserRoleService
                 'group' => gettext('Custom roles'),
                 'name' => $role['name'],
                 'description' => sprintf(gettext('Includes: %s'), implode(', ', array_map(
-                    static fn (string $area): string => $catalog[$area]['name'],
+                    fn (string $area): string => $this->areaLabel($area)[1],
                     $this->areasOf($key),
                 ))),
             ];
@@ -74,14 +77,28 @@ final class UserRoleService
         return $catalog;
     }
 
+    /** A church on roles only never needs Legacy Administrator, unless someone still holds it. */
+    public function offersLegacyAdministrator(bool $held): bool
+    {
+        return $held || $this->authorization->legacyFallbackEnabled();
+    }
+
     /**
-     * The access areas a custom role is built from: the built-in roles, without the administrator ones.
+     * The access areas a custom role is built from: the built-in roles that open one area.
      *
      * @return list<string>
      */
     public function areas(): array
     {
-        return array_values(array_diff(array_keys($this->builtinCatalog()), ['administrator', 'legacy-administrator']));
+        return array_values(array_diff(array_keys($this->builtinCatalog()), self::NOT_AREAS));
+    }
+
+    /** @return array{string, string} the group and name of an access area in the role form */
+    private function areaLabel(string $area): array
+    {
+        $role = $this->builtinCatalog()[$area];
+
+        return $role['area'] ?? [$role['group'], $role['name']];
     }
 
     /**
@@ -179,9 +196,10 @@ final class UserRoleService
         $catalog = $this->builtinCatalog();
         $groups = [];
         foreach ($this->areas() as $area) {
-            $groups[$catalog[$area]['group']][] = [
+            [$group, $name] = $this->areaLabel($area);
+            $groups[$group][] = [
                 'key' => $area,
-                'name' => $catalog[$area]['name'],
+                'name' => $name,
                 'description' => $catalog[$area]['description'],
                 'checked' => in_array($area, $reason === null ? $selected : $current, true),
                 'reason' => $reason,
@@ -202,30 +220,33 @@ final class UserRoleService
     }
 
     /**
-     * @return array<string, array{group: string, name: string, description: string}>
+     * @return array<string, array{group: string, name: string, description: string, area?: array{string, string}}>
      */
     private function builtinCatalog(): array
     {
+        $church = gettext('Church roles');
         $people = gettext('People & Families');
         $finance = gettext('Finance');
         $volunteers = gettext('Volunteers');
-        $administration = gettext('Administration');
 
         return [
-            'people.add' => ['group' => $people, 'name' => gettext('People: Add'), 'description' => gettext('Add people and families, and make a family from the cart.')],
-            'people.edit' => ['group' => $people, 'name' => gettext('People: Edit'), 'description' => gettext('Edit people and families, their properties, and why they came.')],
-            'people.delete' => ['group' => $people, 'name' => gettext('People: Delete'), 'description' => gettext('Delete people and families.')],
-            'notes' => ['group' => $people, 'name' => gettext('Notes'), 'description' => gettext('Read and write notes on people and families.')],
-            'groups.manage' => ['group' => gettext('Groups'), 'name' => gettext('Groups: Manage'), 'description' => gettext('Create and run groups, group properties, and Sunday School.')],
-            'finance' => ['group' => $finance, 'name' => gettext('Finance'), 'description' => gettext('Record deposits and pledges, and read finance reports.')],
-            'fundraisers.manage' => ['group' => $finance, 'name' => gettext('Fundraisers: Manage'), 'description' => gettext('Run fundraisers, donated items, and paddle numbers.')],
-            'events.add' => ['group' => gettext('Events'), 'name' => gettext('Events: Add'), 'description' => gettext('Add and edit events and calendars.')],
-            'email' => ['group' => gettext('Email'), 'name' => gettext('Email'), 'description' => gettext('Email people and groups from ChurchCRM.')],
-            'ministries.manage-all' => ['group' => $volunteers, 'name' => gettext('Ministries: Manage All'), 'description' => gettext('Manage every ministry and team.')],
-            'ministries.manage-mine' => ['group' => $volunteers, 'name' => gettext('Ministries: Manage Mine'), 'description' => gettext('Manage the ministries they coordinate.')],
-            BuiltinRoles::PLACES_MANAGER => ['group' => gettext('Places'), 'name' => gettext('Manage places'), 'description' => gettext('Create, edit, and remove places used by the church.')],
-            'administrator' => ['group' => $administration, 'name' => gettext('Administrator'), 'description' => gettext('Users, roles, settings, and system administration.')],
-            'legacy-administrator' => ['group' => $administration, 'name' => gettext('Legacy Administrator'), 'description' => gettext('Everything an administrator could do before roles, including finance.')],
+            'administrator' => ['group' => $church, 'name' => gettext('Church Administrator'), 'description' => gettext('For the person who runs ChurchCRM. Manages users, roles, and settings. Does not include giving or notes.')],
+            'office-staff' => ['group' => $church, 'name' => gettext('Office Staff'), 'description' => gettext('For the church office. Adds and edits people and families, and emails them. Cannot delete records or see giving or notes.')],
+            'pastor' => ['group' => $church, 'name' => gettext('Pastor'), 'description' => gettext('For pastors and care leaders. Reads and writes notes on people and families, and emails them. Cannot see giving, or private notes written by others.')],
+            'finance' => ['group' => $church, 'name' => gettext('Finance Manager'), 'description' => gettext('For the treasurer or bookkeeper. Records deposits and pledges, and reads finance reports. Cannot see notes.'), 'area' => [$finance, $finance]],
+            'ministries.manage-mine' => ['group' => $church, 'name' => gettext('Ministry Coordinator'), 'description' => gettext('For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others.'), 'area' => [$volunteers, gettext('Ministries: Manage Mine')]],
+            'people.add' => ['group' => $people, 'name' => gettext('People: Add'), 'description' => gettext('For someone who enters newcomers. Adds people and families, and makes a family from the cart.')],
+            'people.edit' => ['group' => $people, 'name' => gettext('People: Edit'), 'description' => gettext('For someone who keeps records up to date. Edits people and families, their properties, and why they came.')],
+            'people.delete' => ['group' => $people, 'name' => gettext('People: Delete'), 'description' => gettext('For someone trusted to remove records. Deletes people and families.')],
+            'notes.view' => ['group' => $people, 'name' => gettext('Notes: Read'), 'description' => gettext('For someone who needs the background but does not add to it. Reads notes that are not private.')],
+            'notes' => ['group' => $people, 'name' => gettext('Notes: Read and Write'), 'description' => gettext('For someone who visits or cares for people. Reads and writes notes. Private notes stay with the person who wrote them.')],
+            'groups.manage' => ['group' => gettext('Groups'), 'name' => gettext('Groups: Manage'), 'description' => gettext('For someone who runs all groups. Creates and manages every group, group properties, and Sunday School.')],
+            'fundraisers.manage' => ['group' => $finance, 'name' => gettext('Fundraisers: Manage'), 'description' => gettext('For someone who runs auctions and sales. Manages fundraisers, donated items, and paddle numbers.')],
+            'events.add' => ['group' => gettext('Events'), 'name' => gettext('Events: Add'), 'description' => gettext('For someone who plans the calendar. Adds and edits events and calendars.')],
+            'email' => ['group' => gettext('Email'), 'name' => gettext('Email'), 'description' => gettext('For someone who contacts members. Emails people and groups from ChurchCRM.')],
+            'ministries.manage-all' => ['group' => $volunteers, 'name' => gettext('Ministries: Manage All'), 'description' => gettext('For someone who oversees all volunteers. Manages every ministry and team.')],
+            BuiltinRoles::PLACES_MANAGER => ['group' => gettext('Places'), 'name' => gettext('Manage places'), 'description' => gettext('For someone who looks after buildings and rooms. Creates, edits, and removes places used by the church.')],
+            'legacy-administrator' => ['group' => gettext('Administration'), 'name' => gettext('Legacy Administrator'), 'description' => gettext('For administrators from before roles. Everything they could do then, including giving and private notes.')],
         ];
     }
 
@@ -303,7 +324,7 @@ final class UserRoleService
         $reason = $owner ? '' : $this->refusal($actor, $target);
         $groups = [];
         foreach ($this->catalog() as $key => $role) {
-            if ($owner && $key === 'legacy-administrator') {
+            if ($key === 'legacy-administrator' && ($owner || !$this->offersLegacyAdministrator(in_array($key, $selected, true)))) {
                 continue;
             }
             $groups[$role['group']][] = [
@@ -343,12 +364,9 @@ final class UserRoleService
             }
         }
 
-        // These routes check for an administrator, not for these permissions. The note routes also require Notes.
+        // These routes check for an administrator, not for these permissions.
         if ($decisions['system.admin']->allowed) {
             $decisions['export.people'] = $decisions['communication.log.read'] = $decisions['system.admin'];
-            if ($decisions['notes.read']->allowed) {
-                $decisions['notes.private.read'] = $decisions['system.admin'];
-            }
         }
 
         $groups = [];

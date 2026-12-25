@@ -67,6 +67,9 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $holders = array_count_values(array_merge([], ...array_values($roleService->rolesByUser())));
         $customRoles = $builtinRoles = [];
         foreach ($roleService->catalog() as $key => $role) {
+            if ($key === 'legacy-administrator' && !$roleService->offersLegacyAdministrator(($holders[$key] ?? 0) > 0)) {
+                continue;
+            }
             $custom = isset(CustomRoles::all()[$key]);
             $row = $role + [
                 'key' => $key,

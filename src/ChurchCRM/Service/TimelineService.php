@@ -225,12 +225,11 @@ class TimelineService
 
     /**
      * Convert a Note ORM object to a timeline item array, applying the
-     * visibility policy from #9036 (as corrected: canReadPrivateNotes() → isAdmin()):
+     * visibility policy from #9036:
      *
      * - Public notes: visible to all authenticated users with Notes access.
      * - Private notes (author == current user): full content, edit link shown.
-     * - Private notes (admin viewing another user's note): full content and edit
-     *   link shown (admin sees everything via canReadPrivateNotes() → isAdmin()).
+     * - Private notes (viewer passes canReadPrivateNotes()): full content and edit link shown.
      * - Private notes (Notes=1 non-admin non-author): omitted entirely (return null).
      *   No placeholder is returned — the item is completely absent from the timeline.
      * - Private notes (plain-auth, no Notes flag): omitted entirely (return null) —

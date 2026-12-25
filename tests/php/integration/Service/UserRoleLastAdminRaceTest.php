@@ -103,7 +103,7 @@ try {
         proc_close($child);
 
         Assert::true($waiting, 'the second save waits for the first: ' . $outcome);
-        Assert::same('Administrator: You cannot give roles.', $outcome, 'refused from the committed data, not the old snapshot');
+        Assert::same('Church Administrator: You cannot give roles.', $outcome, 'refused from the committed data, not the old snapshot');
         Assert::same(1, (int) $db->query('SELECT COUNT(*) FROM user_role_uro WHERE uro_usr_ID IN (2, 3)')->fetchColumn());
     }
 } finally {

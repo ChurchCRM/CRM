@@ -150,6 +150,8 @@ Assert::false($authorization->reliesOnLegacyPermissions($pluginCoveredByRole));
 applyModules(['sAuthorizationMode' => 'roles-only', 'bEnabledFinance' => true, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
 Assert::true($coreAdmin->isAdmin());
 Assert::false($coreAdmin->isFinanceEnabled());
+Assert::false($coreAdmin->canReadNotes());
+Assert::false($coreAdmin->canReadPrivateNotes());
 Assert::false($coreAdmin->isEnabledSecurity('bFinance'));
 Assert::false($coreAdmin->isEditRecordsEnabled());
 Assert::true($editor->isEditRecordsEnabled());
