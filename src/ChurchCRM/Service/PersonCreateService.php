@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Emails\notifications\NewPersonOrFamilyEmail;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -12,6 +13,7 @@ use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
@@ -65,6 +67,10 @@ final class PersonCreateService
             $connection->rollBack();
 
             throw $e;
+        }
+
+        if ($familyId === 0) {
+            $this->sendNewPersonEmail($person);
         }
 
         return $person;
@@ -159,7 +165,8 @@ final class PersonCreateService
 
     /**
      * Saves a person checked by {@see normalizePerson()}, with an empty custom field row and
-     * the group memberships, on the caller's transaction.
+     * the group memberships, on the caller's transaction. No new-person email is sent here:
+     * a caller saving a person with no family sends it after its commit.
      *
      * @param array<string, mixed> $data
      */
@@ -185,6 +192,7 @@ final class PersonCreateService
             [$year, $month, $day] = array_map('intval', explode('-', $data['birthDate']));
             $person->setBirthYear($year)->setBirthMonth($month)->setBirthDay($day);
         }
+        $person->holdNewPersonEmail();
         $person->save($connection);
         (new PersonCustom())->setPerId($person->getId())->save($connection);
 
@@ -231,6 +239,16 @@ final class PersonCreateService
         }
 
         return [['person' => $person, 'customFields' => $customFields['values']], $errors];
+    }
+
+    /** The person is committed by now, so a mail problem must not report the create as failed. */
+    private function sendNewPersonEmail(Person $person): void
+    {
+        try {
+            NewPersonOrFamilyEmail::sendIfConfigured($person);
+        } catch (\Throwable $e) {
+            LoggerUtils::getAppLogger()->warning('New Person Notification Email Error: ' . $e->getMessage());
+        }
     }
 
     private function isListOption(int $listId, int $optionId): bool

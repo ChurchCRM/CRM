@@ -74,7 +74,7 @@ function viewPersonWizard(Request $request, Response $response, array $args): Re
     if ($familyId > 0) {
         $found = FamilyQuery::create()->findPk($familyId);
         if ($found !== null) {
-            $family = ['id' => (int) $found->getId(), 'name' => $found->getName(), 'label' => $found->toSearchArray()['displayName'] . ' (#' . $found->getId() . ')'];
+            $family = ['id' => (int) $found->getId(), 'name' => $found->getName(), 'label' => $found->toSearchArray()['displayName'] . ' (#' . $found->getId() . ')' . ($found->isActive() ? '' : ' (' . gettext('Inactive') . ')')];
         }
     }
 

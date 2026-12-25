@@ -3,6 +3,7 @@
 describe("Add Person wizard", () => {
     const createdPersonIds = [];
     const createdGroupIds = [];
+    const createdFamilyIds = [];
     const suffix = Cypress._.random(1e5, 1e6);
 
     // The Groups step only appears when a group exists.
@@ -14,6 +15,7 @@ describe("Add Person wizard", () => {
 
     after(() => {
         cy.cleanupPeople(createdPersonIds);
+        cy.cleanupFamilies(createdFamilyIds);
         createdGroupIds.forEach((groupId) => cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
     });
 
@@ -130,6 +132,42 @@ describe("Add Person wizard", () => {
                     });
                 });
             });
+        });
+
+        it("marks an inactive family in search, on the family step and in the review", () => {
+            const familyName = `Wizinactive${suffix}`;
+            const family = { family: { name: familyName, address1: "1 Quiet Lane" }, members: [{ firstName: "Quinn" }] };
+            cy.makePrivateAdminAPICall("POST", "/api/families", family, 201).then(({ body }) => {
+                const familyId = body.family.id;
+                createdFamilyIds.push(familyId);
+                cy.makePrivateAdminAPICall("POST", `/api/family/${familyId}/activate/false`, null, 200);
+                cy.intercept("GET", "**/api/families/search/**").as("familySearch");
+
+                cy.visit("/people/person/wizard");
+                cy.get("#wizard-person-firstName").type("Returning");
+                cy.get("#wizard-next").click();
+                cy.get('[data-step="family"] .ts-control input').type(familyName);
+                cy.wait("@familySearch");
+                cy.contains(".ts-dropdown .option", familyName).should("contain.text", "(Inactive)").click();
+                cy.get('[data-step-link="review"]').click();
+                cy.get("#wizard-review").should("contain.text", "(Inactive)");
+
+                cy.visit(`/people/person/wizard?familyId=${familyId}`);
+                cy.get('[data-step-link="family"]').click();
+                cy.get('[data-step="family"] .ts-control').should("contain.text", "(Inactive)");
+            });
+        });
+
+        it("keeps Create off when the answer to the save is lost", () => {
+            cy.intercept("POST", "**/api/persons", { forceNetworkError: true }).as("lostCreate");
+            cy.visit("/people/person/wizard");
+            cy.get("#wizard-person-firstName").type("Lost");
+            cy.get("#wizard-person-lastName").type("Answer");
+            cy.get('[data-step-link="review"]').click();
+            cy.get("#wizard-create").click();
+            cy.wait("@lostCreate");
+            cy.get("#person-wizard-errors").should("contain.text", "did not confirm").find('a[href$="/people/list"]').should("exist");
+            cy.get("#wizard-create").should("be.disabled");
         });
 
         it("refuses a session POST without the wizard's CSRF token", () => {

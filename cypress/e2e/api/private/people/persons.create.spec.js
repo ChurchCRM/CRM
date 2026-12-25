@@ -78,6 +78,33 @@ describe("POST /api/persons (Add Person wizard)", () => {
         });
     });
 
+    it("emails the new-person recipients once the person is saved", () => {
+        const lastName = `Notify${suffix}`;
+        const recipient = `notify${suffix}@example.com`;
+        const mailpit = (path) => cy.request(`${Cypress.mailpitUrl()}/api/v1/${path}`);
+        const awaitNotification = (attempts = 20) =>
+            mailpit("messages?limit=200").then(({ body }) => {
+                if (body.messages.some((m) => m.To.some((to) => to.Address === recipient))) {
+                    return;
+                }
+                expect(attempts, `a notification to ${recipient} arrived`).to.be.greaterThan(0);
+                cy.wait(500);
+                awaitNotification(attempts - 1);
+            });
+
+        cy.getSystemConfig("sNewPersonNotificationRecipientIDs").then((original) => {
+            cy.makePrivateAdminAPICall("POST", "/api/persons", { person: { firstName: "Rita", lastName, email: recipient } }, 201).then(({ body }) => {
+                createdPersonIds.push(body.person.id);
+                cy.setSystemConfig("sNewPersonNotificationRecipientIDs", String(body.person.id));
+                cy.makePrivateAdminAPICall("POST", "/api/persons", { person: { firstName: "Newcomer", lastName } }, 201).then(({ body: created }) => {
+                    createdPersonIds.push(created.person.id);
+                    awaitNotification();
+                });
+            });
+            cy.restoreSystemConfig("sNewPersonNotificationRecipientIDs", original);
+        });
+    });
+
     it("creates a person with no family", () => {
         const payload = { person: { firstName: `Solo${suffix}`, lastName: "Visitor", email: `solo${suffix}@example.com`, roleId: 1 } };
         cy.makePrivateAdminAPICall("POST", "/api/persons", payload, 201).then(({ body }) => {

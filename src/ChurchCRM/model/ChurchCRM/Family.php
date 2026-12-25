@@ -933,6 +933,7 @@ class Family extends BaseFamily implements PhotoInterface
             'name'        => $this->getName(),
             'displayName' => $this->getFamilyString(SystemConfig::getBooleanValue('bSearchIncludeFamilyHOH')),
             'uri'         => SystemURLs::getRootPath() . '/people/family/' . $this->getId(),
+            'isActive'    => $this->isActive(),
         ];
     }
 

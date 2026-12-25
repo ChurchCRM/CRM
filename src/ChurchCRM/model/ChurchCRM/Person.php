@@ -376,12 +376,22 @@ class Person extends BasePerson implements PhotoInterface
         return $classificationName;
     }
 
+    private bool $newPersonEmailHeld = false;
+
+    /**
+     * For a save inside a larger transaction: the caller sends the new-person email after it commits.
+     */
+    public function holdNewPersonEmail(): void
+    {
+        $this->newPersonEmailHeld = true;
+    }
+
     public function postInsert(?ConnectionInterface $con = null): void
     {
         $this->createTimeLineNote('create');
 
         // Unaffiliated persons only — Family::postInsert() sends one email per family.
-        if (empty($this->getFamId())) {
+        if (empty($this->getFamId()) && !$this->newPersonEmailHeld) {
             NewPersonOrFamilyEmail::sendIfConfigured($this);
         }
 

@@ -1,4 +1,4 @@
-import { buildAPIUrl } from "../api-utils";
+import { buildAPIUrl, getRootPath } from "../api-utils";
 import { notifyError } from "../common/notify";
 import { escapeHtml } from "../utils/escape-html";
 import {
@@ -29,7 +29,7 @@ interface WizardConfig {
 }
 
 interface FamilySearchResponse {
-  Families?: { Id: number; name: string; displayName: string }[];
+  Families?: { Id: number; name: string; displayName: string; isActive: boolean }[];
 }
 
 /** `GET /api/families/search/{query}` needs two characters, or a family ID. */
@@ -132,7 +132,7 @@ class PersonWizard {
               callback(
                 (data.Families ?? []).map((f) => ({
                   id: String(f.Id),
-                  text: `${f.displayName} (#${f.Id})`,
+                  text: `${f.displayName} (#${f.Id})${f.isActive ? "" : ` (${t("Inactive")})`}`,
                   name: f.name,
                 })),
               );
@@ -350,21 +350,28 @@ class PersonWizard {
     errorBox.classList.add("d-none");
 
     let body: { message?: string; errors?: Record<string, string>; person?: { url?: string } } = {};
-    let ok = false;
+    let status = 0;
     try {
       const response = await fetch(buildAPIUrl("persons"), {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": this.config.csrfToken },
         body: JSON.stringify(this.payload()),
       });
-      ok = response.ok;
+      status = response.status;
       body = await response.json().catch(() => ({}));
     } catch {
-      ok = false;
+      status = 0;
     }
 
+    const ok = status >= 200 && status < 300;
     if (ok && body.person?.url) {
       window.location.assign(body.person.url);
+      return;
+    }
+
+    // Without a clear refusal the person may already be saved, so Create stays off.
+    if (status === 0 || ok || status >= 500) {
+      this.showUnknownOutcome(errorBox);
       return;
     }
 
@@ -388,6 +395,14 @@ class PersonWizard {
               ? "person"
               : "review";
     this.show(Math.max(0, this.steps.indexOf(stepFor)));
+    errorBox.scrollIntoView({ block: "nearest" });
+  }
+
+  private showUnknownOutcome(errorBox: HTMLElement): void {
+    errorBox.innerHTML = `<strong>${escapeHtml(t("The server did not confirm whether this person was saved."))}</strong>
+      <div>${escapeHtml(t("Look for them in the people list before you try again."))}
+      <a class="alert-link" href="${escapeHtml(`${getRootPath()}/people/list`)}" target="_blank" rel="noopener">${escapeHtml(t("Open the people list"))}</a></div>`;
+    errorBox.classList.remove("d-none");
     errorBox.scrollIntoView({ block: "nearest" });
   }
 }
