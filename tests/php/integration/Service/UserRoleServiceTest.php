@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\UserRoleService;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\VersionUtils;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
@@ -103,6 +104,60 @@ try {
         Assert::contains($refusal, $error->getMessage());
         Assert::same($before, $audit(2), 'nothing is written');
     }
+
+    // Removing only a switch names no role, and still needs roles.assign. Nothing to change needs none.
+    $db->exec('UPDATE user_usr SET usr_Notes = 1 WHERE usr_per_ID = 2');
+    $service->saveRoles($user(1), $user(3), ['administrator'], null, $con);
+    $request = new UserRoleService();
+    $actor = $user(3);
+    $request->assertAllowed($actor, $user(2), [], []);
+    $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
+    $before = $audit(2);
+    Assert::same([], $request->saveRoles($actor, $user(2), [], null, $con)['legacyRemoved'], 'a save that changes nothing succeeds');
+    Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), [], [], $con)), RuntimeException::class, 'You cannot give roles.');
+    Assert::same($before, $audit(2));
+
+    // The preview shows other users' private notes to an administrator who has the Notes role, as the app does.
+    $keys = static fn (array $roles): array => array_column(array_merge(...array_column($service->preview(null, $roles, []), 'rows')), 'key');
+    Assert::contains('notes.private.read', $keys(['administrator', 'notes']));
+    Assert::false(in_array('notes.private.read', $keys(['administrator']), true), 'the note routes need Notes');
+    Assert::false(in_array('notes.private.read', $keys(['notes']), true));
+
+    // The target's admin switch is removed on another connection after the target was loaded: its
+    // administrator role is now all it has, and nobody else who can sign in is an administrator.
+    $db->exec("UPDATE person_per SET per_DateDeactivated = '2020-01-01' WHERE per_ID = 1");
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID <> 3');
+    $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 3');
+    $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 3, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'administrator'");
+    $target = $user(3);
+    Assert::true((bool) $target->getAdmin());
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 3');
+    Assert::exception(
+        static fn () => $con->transaction(fn () => (new UserRoleService())->saveRoles($user(1), $target, [], ['legacy-administrator'], $con)),
+        RuntimeException::class,
+        "Can't remove administrator access from the only administrator who can sign in",
+    );
+
+    // Inside a caller's transaction the welcome email waits for the caller.
+    SystemConfig::setValue('bEnabledEmail', '1');
+    SystemConfig::setValue('sSMTPHost', '127.0.0.1:1');
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_Email, per_DateEntered) VALUES (4, 'Nia', 'New', 'nia@example.com', NOW())");
+    $attempts = static fn (): int => array_sum(array_map(
+        static fn (string $log): int => substr_count((string) file_get_contents($log), 'New account email failed'),
+        glob(APP_ROOT . '/logs/*.log'),
+    ));
+    $attemptsBefore = $attempts();
+    $send = null;
+    $users = new UserService();
+    $con->beginTransaction();
+    $users->createUser(4, $users->noLegacyPerms(), 'nia.new', true, static function (Closure $deferred) use (&$send): void {
+        $send = $deferred;
+    });
+    $con->rollBack();
+    Assert::same($attemptsBefore, $attempts(), 'nothing is sent for a rolled-back account');
+    Assert::type(Closure::class, $send);
+    $send();
+    Assert::same($attemptsBefore + 1, $attempts(), 'the caller sends it');
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

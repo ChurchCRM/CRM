@@ -335,10 +335,12 @@ class UserService
      * @param array  $perms            Permission switches keyed like legacyPermsKeeping()
      * @param string $userName         Desired login name
      * @param bool   $sendWelcomeEmail False for accounts nobody is told about, such as demo data
+     * @param ?\Closure $deferEmail       Given the send instead of it running here, for a caller whose
+     *                                    own transaction must commit before the email goes out
      * @return User The newly created user
      * @throws \RuntimeException on validation failure (duplicate username, too short/long)
      */
-    public function createUser(int $personId, array $perms, string $userName, bool $sendWelcomeEmail = true): User
+    public function createUser(int $personId, array $perms, string $userName, bool $sendWelcomeEmail = true, ?\Closure $deferEmail = null): User
     {
         if ($personId <= 0) {
             throw new \RuntimeException(gettext('A valid person must be selected.'));
@@ -403,12 +405,15 @@ class UserService
         }
 
         if ($sendWelcomeEmail && SystemConfig::isEmailEnabled()) {
-            $email = new NewAccountEmail($newUser, $rawPassword);
-            if (!$email->send()) {
-                LoggerUtils::getAppLogger()->warning(
-                    'New account email failed for user ' . $userName . ': ' . $email->getError()
-                );
-            }
+            $send = static function () use ($newUser, $rawPassword, $userName): void {
+                $email = new NewAccountEmail($newUser, $rawPassword);
+                if (!$email->send()) {
+                    LoggerUtils::getAppLogger()->warning(
+                        'New account email failed for user ' . $userName . ': ' . $email->getError()
+                    );
+                }
+            };
+            $deferEmail === null ? $send() : $deferEmail($send);
         }
 
         return $newUser;

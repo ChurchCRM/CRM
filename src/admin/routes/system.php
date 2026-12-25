@@ -1072,13 +1072,19 @@ function adminUserEditorNew(Request $request, Response $response): Response
         try {
             $roleService->assertAllowed($actor, null, $roles, []);
             $con = Propel::getWriteConnection('default');
-            [$newUser, $changes] = $con->transaction(function () use ($con, $userService, $roleService, $actor, $personId, $userName, $roles): array {
+            $sendWelcomeEmail = null;
+            [$newUser, $changes] = $con->transaction(function () use ($con, $userService, $roleService, $actor, $personId, $userName, $roles, &$sendWelcomeEmail): array {
                 // Before createUser() reads anything in this transaction.
                 $roleService->lockRoleSave($actor, null, $con);
-                $newUser = $userService->createUser($personId, $userService->noLegacyPerms(), $userName);
+                $newUser = $userService->createUser($personId, $userService->noLegacyPerms(), $userName, true, static function (\Closure $send) use (&$sendWelcomeEmail): void {
+                    $sendWelcomeEmail = $send;
+                });
 
                 return [$newUser, $roleService->saveRoles($actor, $newUser, $roles, null, $con)];
             });
+            if ($sendWelcomeEmail !== null) {
+                $sendWelcomeEmail();
+            }
             $roleService->notify($actor, $newUser, $changes);
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {

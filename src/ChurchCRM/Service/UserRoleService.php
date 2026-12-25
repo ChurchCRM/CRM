@@ -42,6 +42,9 @@ final class UserRoleService
     /** @var list<int>|null sign-in capable administrators as of lockRoleSave(), until saveRoles() uses them */
     private ?array $lockedAdminIds = null;
 
+    /** @var array{owner: bool, switches: list<string>}|null the locked target as committed; null for a new account */
+    private ?array $lockedTarget = null;
+
     public function __construct()
     {
         $this->authorization = new AuthorizationService();
@@ -210,9 +213,13 @@ final class UserRoleService
             }
         }
 
+        // Private notes follow User::canReadPrivateNotes() (an administrator), behind the Notes
+        // permission the note routes require, not a role grant of their own.
+        $readsPrivateNotes = $decisions['system.admin']->allowed && $decisions['notes.read']->allowed;
+
         $groups = [];
         foreach ($this->permissionLabels() as $permission => [$group, $label]) {
-            $decision = $decisions[$permission];
+            $decision = $permission === 'notes.private.read' && $readsPrivateNotes ? $decisions['notes.read'] : $decisions[$permission];
             $note = match (true) {
                 $decision->allowed => null,
                 $decision->reason === Decision::SCOPE_REQUIRED => gettext('Only in the ministries they coordinate'),
@@ -247,6 +254,8 @@ final class UserRoleService
         }
         // The answer from before the lock may be revoked by now.
         $this->authority[(int) $actor->getId()] = $this->committedAuthority($actor, $con);
+        // The caller's target object was loaded before the lock.
+        $this->lockedTarget = $target === null ? null : $this->committedAccount($target, $con);
         $this->lockedAdminIds = $this->signInCapableAdminIds($con);
     }
 
@@ -268,14 +277,15 @@ final class UserRoleService
             $this->lockRoleSave($actor, $target, $con);
         }
         $adminIds = $this->lockedAdminIds;
-        $this->lockedAdminIds = null;
+        $owner = $this->lockedTarget['owner'] ?? $this->authorization->isOwner($target);
+        $legacyCurrent = $this->lockedTarget['switches'] ?? $this->authorization->legacySwitchRoleKeys($target);
+        $this->lockedAdminIds = $this->lockedTarget = null;
 
         $catalog = $this->catalog();
         $roleKeys = $this->selection($roleKeys);
         $current = array_values(array_intersect($this->storedRoleKeys($target, $con), array_keys($catalog)));
         $added = array_values(array_diff($roleKeys, $current));
         $removed = array_values(array_diff($current, $roleKeys));
-        $legacyCurrent = $this->authorization->legacySwitchRoleKeys($target);
         $legacyKeys ??= $legacyCurrent;
         $legacyKept = array_values(array_intersect($legacyCurrent, $legacyKeys));
         $legacyRemoved = array_values(array_diff($legacyCurrent, $legacyKeys));
@@ -285,9 +295,14 @@ final class UserRoleService
         if ($added === [] && $removed === [] && $legacyRemoved === []) {
             return ['added' => [], 'removed' => [], 'legacyRemoved' => []];
         }
+        // Removing only a switch names no role for assertAllowed() to check.
+        ['owner' => $actorOwner, 'keys' => $actorKeys] = $this->authorityOf($actor);
+        if (!$this->authorization->decideAll($actorOwner, $actorKeys)['roles.assign']->allowed) {
+            throw new RuntimeException(gettext('You cannot give roles.'));
+        }
 
         $stillAdmin = $this->authorization->decideAll(
-            $this->authorization->isOwner($target),
+            $owner,
             $this->effectiveRoleKeys($roleKeys, $legacyKept),
         )['system.admin']->allowed;
         if (!$stillAdmin && $adminIds === [(int) $target->getId()]) {
@@ -377,27 +392,39 @@ final class UserRoleService
      */
     private function committedAuthority(User $actor, ConnectionInterface $con): array
     {
+        $account = $this->committedAccount($actor, $con);
+        $roles = RoleQuery::create()
+            ->filterByKind('builtin')
+            ->useUserRoleQuery()
+                ->filterByUserId($actor->getId())
+            ->endUse()
+            ->select(['Key'])
+            ->lockForShare()
+            ->find($con)
+            ->toArray();
+
+        return ['owner' => $account['owner'], 'keys' => $this->effectiveRoleKeys($roles, $account['switches'])];
+    }
+
+    /**
+     * The login's owner flag and permission switches, locked, from objects no cache has seen.
+     *
+     * @return array{owner: bool, switches: list<string>}
+     */
+    private function committedAccount(User $user, ConnectionInterface $con): array
+    {
         $pooling = Propel::isInstancePoolingEnabled();
         Propel::disableInstancePooling();
         try {
-            $fresh = UserQuery::create()->filterByPersonId($actor->getId())->lockForShare()->findOne($con);
+            $fresh = UserQuery::create()->filterByPersonId($user->getId())->lockForShare()->findOne($con);
             if ($fresh === null) {
-                return ['owner' => false, 'keys' => []];
+                return ['owner' => false, 'switches' => []];
             }
-            $fresh->setUserConfigs(UserConfigQuery::create()->filterByPeronId($actor->getId())->lockForShare()->find($con));
-            $roles = RoleQuery::create()
-                ->filterByKind('builtin')
-                ->useUserRoleQuery()
-                    ->filterByUserId($actor->getId())
-                ->endUse()
-                ->select(['Key'])
-                ->lockForShare()
-                ->find($con)
-                ->toArray();
+            $fresh->setUserConfigs(UserConfigQuery::create()->filterByPeronId($user->getId())->lockForShare()->find($con));
 
             return [
-                'owner' => $this->authorization->isOwner($fresh),
-                'keys'  => $this->effectiveRoleKeys($roles, $this->authorization->legacySwitchRoleKeys($fresh)),
+                'owner'    => $this->authorization->isOwner($fresh),
+                'switches' => $this->authorization->legacySwitchRoleKeys($fresh),
             ];
         } finally {
             if ($pooling) {
