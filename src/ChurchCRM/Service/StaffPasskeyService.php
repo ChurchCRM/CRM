@@ -73,8 +73,8 @@ final class StaffPasskeyService
 
     /**
      * Record a verified assertion only while that credential row still exists.
-     * A zero counter skips the sign-count write, so the last-used update is
-     * what notices a removal that committed during the assertion.
+     * Last-used is stored to the second, so a second use in the same second
+     * changes no column. The row still has to be there after the write.
      */
     public static function recordAssertionUse(int $passkeyId, int $previous, int $counter): bool
     {
@@ -85,9 +85,11 @@ final class StaffPasskeyService
             return false;
         }
 
-        return UserPasskeyQuery::create()
+        UserPasskeyQuery::create()
             ->filterById($passkeyId)
-            ->update(['LastUsedAt' => self::now()->format(self::DB_TIME)]) === 1;
+            ->update(['LastUsedAt' => self::now()->format(self::DB_TIME)]);
+
+        return UserPasskeyQuery::create()->filterById($passkeyId)->exists();
     }
 
     public static function rememberSignIn(User $user): void
@@ -360,7 +362,6 @@ final class StaffPasskeyService
 
             return PasskeySignInOutcome::FAILED;
         }
-
         $this->signedInUser = $user;
 
         return PasskeySignInOutcome::SIGNED_IN;

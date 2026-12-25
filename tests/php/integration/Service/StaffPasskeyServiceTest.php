@@ -65,6 +65,7 @@ try {
     $passkey->save();
     $passkeyId = (int) $passkey->getId();
     Assert::true(StaffPasskeyService::recordAssertionUse($passkeyId, 0, 0));
+    Assert::true(StaffPasskeyService::recordAssertionUse($passkeyId, 0, 0));
     UserPasskeyQuery::create()->filterById($passkeyId)->delete();
     Assert::false(StaffPasskeyService::recordAssertionUse($passkeyId, 0, 0));
 
