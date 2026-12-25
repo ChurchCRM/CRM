@@ -213,13 +213,17 @@ final class UserRoleService
             }
         }
 
-        // Private notes follow User::canReadPrivateNotes() (an administrator), behind the Notes
-        // permission the note routes require, not a role grant of their own.
-        $readsPrivateNotes = $decisions['system.admin']->allowed && $decisions['notes.read']->allowed;
+        // These routes check for an administrator, not for these permissions. The note routes also require Notes.
+        if ($decisions['system.admin']->allowed) {
+            $decisions['export.people'] = $decisions['communication.log.read'] = $decisions['system.admin'];
+            if ($decisions['notes.read']->allowed) {
+                $decisions['notes.private.read'] = $decisions['system.admin'];
+            }
+        }
 
         $groups = [];
         foreach ($this->permissionLabels() as $permission => [$group, $label]) {
-            $decision = $permission === 'notes.private.read' && $readsPrivateNotes ? $decisions['notes.read'] : $decisions[$permission];
+            $decision = $decisions[$permission];
             $note = match (true) {
                 $decision->allowed => null,
                 $decision->reason === Decision::SCOPE_REQUIRED => gettext('Only in the ministries they coordinate'),
@@ -346,6 +350,20 @@ final class UserRoleService
         }
 
         return ['added' => $added, 'removed' => $removed, 'legacyRemoved' => $legacyRemoved];
+    }
+
+    /**
+     * For writes that go with a role save: the actor may have lost administrator access since the request began.
+     * Call after saveRoles(), inside the same transaction.
+     *
+     * @throws RuntimeException
+     */
+    public function assertAdministrator(User $actor): void
+    {
+        ['owner' => $owner, 'keys' => $keys] = $this->authorityOf($actor);
+        if (!$this->authorization->decideAll($owner, $keys)['system.admin']->allowed) {
+            throw new RuntimeException(gettext('User must be an Admin'));
+        }
     }
 
     /**

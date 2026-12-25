@@ -413,7 +413,15 @@ class UserService
                     );
                 }
             };
-            $deferEmail === null ? $send() : $deferEmail($send);
+            // A deferred send runs after the account is committed, so it must not report the creation as failed.
+            $deferEmail === null ? $send() : $deferEmail(static function () use ($send, $personId): void {
+                try {
+                    $send();
+                } catch (\Throwable $e) {
+                    // Class only: a message or trace could carry the password.
+                    LoggerUtils::getAppLogger()->warning('New account email failed', ['userId' => $personId, 'exception' => $e::class]);
+                }
+            });
         }
 
         return $newUser;

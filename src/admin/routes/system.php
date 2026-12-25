@@ -1202,6 +1202,7 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
             $con = Propel::getWriteConnection('default');
             $changes = $con->transaction(function () use ($con, $userService, $roleService, $actor, $user, $personId, $perms, $userName, $roles, $legacy, $newValue, $newPermission, $types): array {
                 $changes = $roleService->saveRoles($actor, $user, $roles, $legacy, $con);
+                $roleService->assertAdministrator($actor);
                 $userService->updateUserWithConfig($personId, $perms, $userName, $newValue, $newPermission, $types);
 
                 return $changes;

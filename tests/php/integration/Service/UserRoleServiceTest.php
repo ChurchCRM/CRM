@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\SQLUtils;
@@ -114,12 +115,20 @@ try {
     $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
     $before = $audit(2);
     Assert::same([], $request->saveRoles($actor, $user(2), [], null, $con)['legacyRemoved'], 'a save that changes nothing succeeds');
+    // The same request may not go on to write the account: the actor is no longer an administrator.
+    Assert::exception(static fn () => $request->assertAdministrator($actor), RuntimeException::class, 'User must be an Admin');
+    $service->assertAdministrator($user(1));
     Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), [], [], $con)), RuntimeException::class, 'You cannot give roles.');
     Assert::same($before, $audit(2));
 
     // The preview shows other users' private notes to an administrator who has the Notes role, as the app does.
     $keys = static fn (array $roles): array => array_column(array_merge(...array_column($service->preview(null, $roles, []), 'rows')), 'key');
     Assert::contains('notes.private.read', $keys(['administrator', 'notes']));
+    // Export and the email log are open to any administrator.
+    Assert::contains('export.people', $keys(['administrator']));
+    Assert::contains('communication.log.read', $keys(['administrator']));
+    Assert::false(in_array('export.people', $keys(['notes']), true));
+    Assert::false(in_array('communication.log.read', $keys(['email']), true));
     Assert::false(in_array('notes.private.read', $keys(['administrator']), true), 'the note routes need Notes');
     Assert::false(in_array('notes.private.read', $keys(['notes']), true));
 
@@ -158,6 +167,17 @@ try {
     Assert::type(Closure::class, $send);
     $send();
     Assert::same($attemptsBefore + 1, $attempts(), 'the caller sends it');
+
+    // A send that throws is logged, not thrown: the account is already committed by then.
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_Email, per_DateEntered) VALUES (5, 'Gil', 'Gone', 'gil@example.com', NOW())");
+    $con->beginTransaction();
+    $users->createUser(5, $users->noLegacyPerms(), 'gil.gone', true, static function (Closure $deferred) use (&$send): void {
+        $send = $deferred;
+    });
+    $con->rollBack();
+    $db->exec('DELETE FROM person_per WHERE per_ID = 5');
+    PersonTableMap::clearInstancePool();
+    Assert::noError($send);
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
