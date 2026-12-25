@@ -88,6 +88,10 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
         return SlimUtils::renderErrorJSON($response, gettext('The setup locale is set during installation.'), [], 400, null, $request);
     }
 
+    if ($configName === 'sTelemetryUpgradeFromVersion') {
+        return SlimUtils::renderErrorJSON($response, gettext('The upgrade provenance is recorded by the upgrade itself.'), [], 400, null, $request);
+    }
+
     if ($configName === 'sTaxSignatureAsset') {
         return SlimUtils::renderErrorJSON($response, gettext('Use signature upload or removal to change this setting.'), [], 400, null, $request);
     }

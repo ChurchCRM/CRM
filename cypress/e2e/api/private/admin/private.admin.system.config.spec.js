@@ -45,6 +45,27 @@ describe("API Private Admin System Config", () => {
         });
     });
 
+    it("POST refuses the server-managed upgrade provenance and leaves it unchanged", () => {
+        cy.makePrivateAdminAPICall("GET", "/admin/api/system/config/sTelemetryUpgradeFromVersion", null, 200).then(
+            (before) => {
+                cy.makePrivateAdminAPICall(
+                    "POST",
+                    "/admin/api/system/config/sTelemetryUpgradeFromVersion",
+                    { value: "9.9.9" },
+                    400,
+                );
+                cy.makePrivateAdminAPICall(
+                    "GET",
+                    "/admin/api/system/config/sTelemetryUpgradeFromVersion",
+                    null,
+                    200,
+                ).then((after) => {
+                    expect(after.body.value).to.eq(before.body.value);
+                });
+            },
+        );
+    });
+
     describe("Number settings", () => {
         let savedTimeout;
         let savedLatitude;
