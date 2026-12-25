@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "הצעת כתובת זו אינה ממתינה עוד",
   "Update {{total}} addresses with the suggested values?": "לעדכן {{total}} כתובות בערכים המוצעים?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "העלו שוב את חבילת ההפצה המלאה של ChurchCRM (או בקשו ממארח האינטרנט שלכם לסיים לחלץ אותה), ולאחר מכן טענו מחדש את הדף הזה.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "כאשר הגיאוקידוד מתאים כתובת השונה מהכתובת השמורה, הצג את ההבדל כדי שאדם יוכל לאשר או לדחות אותו. כתובות לעולם אינן משתנות באופן אוטומטי."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "כאשר הגיאוקידוד מתאים כתובת השונה מהכתובת השמורה, הצג את ההבדל כדי שאדם יוכל לאשר או לדחות אותו. כתובות לעולם אינן משתנות באופן אוטומטי.",
+  "Add Records": "הוספת רשומות",
+  "All Users": "כל המשתמשים",
+  "Delete Records": "מחיקת רשומות",
+  "Edit Records": "עריכת רשומות"
 }

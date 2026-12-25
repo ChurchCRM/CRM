@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "Dette adresseforslaget venter ikke lenger",
   "Update {{total}} addresses with the suggested values?": "Oppdater {{total}} adresser med de foreslåtte verdiene?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Last opp den komplette ChurchCRM-utgivelsespakken på nytt (eller be webverten din om å fullføre utpakkingen av den), og last deretter inn denne siden på nytt.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Når geokoding finner en adresse som avviker fra den lagrede, vis forskjellen slik at en person kan godta eller avvise den. Adresser endres aldri automatisk."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Når geokoding finner en adresse som avviker fra den lagrede, vis forskjellen slik at en person kan godta eller avvise den. Adresser endres aldri automatisk.",
+  "Add Records": "Legg til poster",
+  "All Users": "Alle brukere",
+  "Delete Records": "Slett poster",
+  "Edit Records": "Rediger poster"
 }

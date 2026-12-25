@@ -8370,5 +8370,9 @@
   "This address suggestion is no longer pending": "ข้อเสนอแนะที่อยู่นี้ไม่ได้รอดำเนินการอีกต่อไป",
   "Update {{total}} addresses with the suggested values?": "อัปเดตที่อยู่ {{total}} รายการด้วยค่าที่แนะนำหรือไม่?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "อัปโหลดแพ็กเกจรุ่นเผยแพร่ ChurchCRM ฉบับสมบูรณ์อีกครั้ง (หรือขอให้ผู้ให้บริการเว็บโฮสต์ของคุณแตกไฟล์ให้เสร็จ) จากนั้นโหลดหน้านี้ใหม่.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "เมื่อการระบุพิกัดจับคู่ที่อยู่ที่แตกต่างจากที่จัดเก็บไว้ ให้แสดงความแตกต่างเพื่อให้บุคคลยอมรับหรือปิดทิ้ง ที่อยู่จะไม่ถูกเปลี่ยนแปลงโดยอัตโนมัติ"
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "เมื่อการระบุพิกัดจับคู่ที่อยู่ที่แตกต่างจากที่จัดเก็บไว้ ให้แสดงความแตกต่างเพื่อให้บุคคลยอมรับหรือปิดทิ้ง ที่อยู่จะไม่ถูกเปลี่ยนแปลงโดยอัตโนมัติ",
+  "Add Records": "เพิ่มระเบียน",
+  "All Users": "ผู้ใช้ทั้งหมด",
+  "Delete Records": "ลบระเบียน",
+  "Edit Records": "แก้ไขระเบียน"
 }

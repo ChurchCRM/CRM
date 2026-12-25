@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "ఈ చిరునామా సూచన ఇక పెండింగ్‌లో లేదు",
   "Update {{total}} addresses with the suggested values?": "సూచించిన విలువలతో {{total}} చిరునామాలను నవీకరించాలా?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "పూర్తి ChurchCRM విడుదల ప్యాకేజీని మళ్లీ అప్‌లోడ్ చేయండి (లేదా దానిని సంగ్రహించడం పూర్తి చేయమని మీ వెబ్ హోస్ట్‌ను అడగండి), ఆపై ఈ పేజీని మళ్లీ లోడ్ చేయండి.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "జియోకోడింగ్ నిల్వ చేసిన చిరునామా కంటే భిన్నమైన చిరునామాతో సరిపోలినప్పుడు, ఒక వ్యక్తి అంగీకరించడానికి లేదా తోసిపుచ్చడానికి ఆ వ్యత్యాసాన్ని చూపండి. చిరునామాలు ఎప్పుడూ స్వయంచాలకంగా మార్చబడవు."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "జియోకోడింగ్ నిల్వ చేసిన చిరునామా కంటే భిన్నమైన చిరునామాతో సరిపోలినప్పుడు, ఒక వ్యక్తి అంగీకరించడానికి లేదా తోసిపుచ్చడానికి ఆ వ్యత్యాసాన్ని చూపండి. చిరునామాలు ఎప్పుడూ స్వయంచాలకంగా మార్చబడవు.",
+  "Add Records": "రికార్డులను జోడించండి",
+  "All Users": "వినియోగదారులందరూ",
+  "Delete Records": "రికార్డులను తొలగించండి",
+  "Edit Records": "రికార్డులను సవరించండి"
 }

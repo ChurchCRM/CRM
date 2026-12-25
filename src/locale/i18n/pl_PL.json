@@ -8470,5 +8470,9 @@
   "This address suggestion is no longer pending": "Ta sugestia adresu nie jest już oczekująca",
   "Update {{total}} addresses with the suggested values?": "Zaktualizować {{total}} adresów sugerowanymi wartościami?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Prześlij ponownie kompletny pakiet wydania ChurchCRM (lub poproś swojego dostawcę hostingu o dokończenie jego rozpakowywania), a następnie odśwież tę stronę.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Gdy geokodowanie dopasuje adres różniący się od zapisanego, pokaż różnicę, aby osoba mogła ją zaakceptować lub odrzucić. Adresy nigdy nie są zmieniane automatycznie."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Gdy geokodowanie dopasuje adres różniący się od zapisanego, pokaż różnicę, aby osoba mogła ją zaakceptować lub odrzucić. Adresy nigdy nie są zmieniane automatycznie.",
+  "Add Records": "Dodaj rekordy",
+  "All Users": "Wszyscy użytkownicy",
+  "Delete Records": "Usuń rekordy",
+  "Edit Records": "Edytuj rekordy"
 }

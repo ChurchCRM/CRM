@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "Αυτή η πρόταση διεύθυνσης δεν είναι πλέον σε εκκρεμότητα",
   "Update {{total}} addresses with the suggested values?": "Να ενημερωθούν {{total}} διευθύνσεις με τις προτεινόμενες τιμές;",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Ανεβάστε ξανά το πλήρες πακέτο έκδοσης του ChurchCRM (ή ζητήστε από τον πάροχο φιλοξενίας σας να ολοκληρώσει την εξαγωγή του) και, στη συνέχεια, φορτώστε ξανά αυτή τη σελίδα.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Όταν η γεωκωδικοποίηση αντιστοιχίζει μια διεύθυνση που διαφέρει από την αποθηκευμένη, εμφανίστε τη διαφορά για να την αποδεχτεί ή να την απορρίψει κάποιος. Οι διευθύνσεις δεν αλλάζουν ποτέ αυτόματα."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Όταν η γεωκωδικοποίηση αντιστοιχίζει μια διεύθυνση που διαφέρει από την αποθηκευμένη, εμφανίστε τη διαφορά για να την αποδεχτεί ή να την απορρίψει κάποιος. Οι διευθύνσεις δεν αλλάζουν ποτέ αυτόματα.",
+  "Add Records": "Προσθήκη εγγραφών",
+  "All Users": "Όλοι οι χρήστες",
+  "Delete Records": "Διαγραφή εγγραφών",
+  "Edit Records": "Επεξεργασία εγγραφών"
 }

@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "Ez a címjavaslat már nem függőben lévő",
   "Update {{total}} addresses with the suggested values?": "Frissíti a(z) {{total}} címet a javasolt értékekkel?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Töltse fel újra a teljes ChurchCRM kiadási csomagot (vagy kérje meg a webtárhely-szolgáltatóját, hogy fejezze be a kicsomagolását), majd töltse újra ezt az oldalt.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Amikor a geokódolás a tárolt címtől eltérő címmel egyezik, mutassa meg a különbséget, hogy valaki elfogadhassa vagy elvetthesse. A címek soha nem változnak automatikusan."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Amikor a geokódolás a tárolt címtől eltérő címmel egyezik, mutassa meg a különbséget, hogy valaki elfogadhassa vagy elvetthesse. A címek soha nem változnak automatikusan.",
+  "Add Records": "Rekordok hozzáadása",
+  "All Users": "Minden felhasználó",
+  "Delete Records": "Rekordok törlése",
+  "Edit Records": "Rekordok szerkesztése"
 }

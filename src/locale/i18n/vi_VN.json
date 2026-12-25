@@ -8370,5 +8370,9 @@
   "This address suggestion is no longer pending": "Đề xuất địa chỉ này không còn đang chờ nữa",
   "Update {{total}} addresses with the suggested values?": "Cập nhật {{total}} địa chỉ bằng các giá trị được đề xuất?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Tải lên lại gói phát hành ChurchCRM đầy đủ (hoặc yêu cầu nhà cung cấp lưu trữ web của bạn hoàn tất việc giải nén), sau đó tải lại trang này.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Khi định vị địa lý khớp với một địa chỉ khác với địa chỉ đã lưu, hãy hiển thị sự khác biệt để một người có thể chấp nhận hoặc bỏ qua. Địa chỉ không bao giờ được thay đổi tự động."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Khi định vị địa lý khớp với một địa chỉ khác với địa chỉ đã lưu, hãy hiển thị sự khác biệt để một người có thể chấp nhận hoặc bỏ qua. Địa chỉ không bao giờ được thay đổi tự động.",
+  "Add Records": "Thêm bản ghi",
+  "All Users": "Tất cả người dùng",
+  "Delete Records": "Xóa bản ghi",
+  "Edit Records": "Sửa bản ghi"
 }

@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "Hindi na nakabinbin ang mungkahing ito sa address",
   "Update {{total}} addresses with the suggested values?": "I-update ang {{total}} address gamit ang mga iminungkahing halaga?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "I-upload muli ang kumpletong release package ng ChurchCRM (o hilingin sa iyong web host na tapusin ang pag-extract nito), pagkatapos ay i-reload ang page na ito.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Kapag may natugmang address ang geocoding na iba sa nakaimbak, ipakita ang pagkakaiba para tanggapin o balewalain ito ng isang tao. Hindi kailanman awtomatikong binabago ang mga address."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Kapag may natugmang address ang geocoding na iba sa nakaimbak, ipakita ang pagkakaiba para tanggapin o balewalain ito ng isang tao. Hindi kailanman awtomatikong binabago ang mga address.",
+  "Add Records": "Magdagdag ng mga Rekord",
+  "All Users": "Lahat ng Gumagamit",
+  "Delete Records": "Magtanggal ng mga Rekord",
+  "Edit Records": "Mag-edit ng mga Rekord"
 }

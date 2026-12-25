@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "இந்த முகவரி பரிந்துரை இனி நிலுவையில் இல்லை",
   "Update {{total}} addresses with the suggested values?": "பரிந்துரைக்கப்பட்ட மதிப்புகளுடன் {{total}} முகவரிகளைப் புதுப்பிக்கவா?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "முழுமையான ChurchCRM வெளியீட்டுத் தொகுப்பை மீண்டும் அப்லோட் செய்யவும் (அல்லது அதைப் பிரித்தெடுப்பதை முடிக்க உங்கள் வலை ஹோஸ்டிடம் கேட்கவும்), பின்னர் இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "புவியியல் குறியாக்கம் சேமிக்கப்பட்ட முகவரியிலிருந்து வேறுபட்ட முகவரியுடன் பொருந்தும்போது, ஒருவர் ஏற்கவோ நிராகரிக்கவோ அந்த வேறுபாட்டைக் காட்டவும். முகவரிகள் ஒருபோதும் தானாக மாற்றப்படாது."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "புவியியல் குறியாக்கம் சேமிக்கப்பட்ட முகவரியிலிருந்து வேறுபட்ட முகவரியுடன் பொருந்தும்போது, ஒருவர் ஏற்கவோ நிராகரிக்கவோ அந்த வேறுபாட்டைக் காட்டவும். முகவரிகள் ஒருபோதும் தானாக மாற்றப்படாது.",
+  "Add Records": "பதிவுகளைச் சேர்",
+  "All Users": "அனைத்து பயனர்களும்",
+  "Delete Records": "பதிவுகளை நீக்கு",
+  "Edit Records": "பதிவுகளைத் திருத்து"
 }

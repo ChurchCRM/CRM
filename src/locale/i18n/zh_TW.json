@@ -8370,5 +8370,9 @@
   "This address suggestion is no longer pending": "此地址建議已不再待處理",
   "Update {{total}} addresses with the suggested values?": "使用建議值更新 {{total}} 個地址？",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "請重新上傳完整的 ChurchCRM 發佈套件（或請您的網站主機完成解壓縮），然後重新載入此頁面。",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "當地理編碼比對到的地址與已儲存的地址不同時，顯示差異供相關人員接受或忽略。地址絕不會自動變更。"
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "當地理編碼比對到的地址與已儲存的地址不同時，顯示差異供相關人員接受或忽略。地址絕不會自動變更。",
+  "Add Records": "新增記錄",
+  "All Users": "所有使用者",
+  "Delete Records": "刪除記錄",
+  "Edit Records": "編輯記錄"
 }

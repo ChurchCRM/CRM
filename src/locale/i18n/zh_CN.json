@@ -8370,5 +8370,9 @@
   "This address suggestion is no longer pending": "此地址建议已不再待处理",
   "Update {{total}} addresses with the suggested values?": "使用建议值更新 {{total}} 个地址？",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "请重新上传完整的 ChurchCRM 发布包（或请您的网络主机完成解压），然后重新加载此页面。",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "当地理编码匹配到的地址与已保存的地址不同时，显示差异供相关人员接受或忽略。地址绝不会自动更改。"
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "当地理编码匹配到的地址与已保存的地址不同时，显示差异供相关人员接受或忽略。地址绝不会自动更改。",
+  "Add Records": "添加记录",
+  "All Users": "所有用户",
+  "Delete Records": "删除记录",
+  "Edit Records": "编辑记录"
 }

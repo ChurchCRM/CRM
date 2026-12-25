@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "Pendekezo hili la anwani halisubiri tena",
   "Update {{total}} addresses with the suggested values?": "Sasisha anwani {{total}} kwa thamani zilizopendekezwa?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Pakia tena kifurushi kamili cha toleo la ChurchCRM (au mwombe mwenyeji wako wa wavuti akamilishe kukitoa), kisha pakia ukurasa huu upya.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Geokodi inapopata anwani inayokutofautiana na iliyohifadhiwa, onyesha tofauti hiyo ili mtu aikubali au aipuuze. Anwani hazibadilishwi kamwe kiotomatiki."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Geokodi inapopata anwani inayokutofautiana na iliyohifadhiwa, onyesha tofauti hiyo ili mtu aikubali au aipuuze. Anwani hazibadilishwi kamwe kiotomatiki.",
+  "Add Records": "Ongeza Rekodi",
+  "All Users": "Watumiaji Wote",
+  "Delete Records": "Futa Rekodi",
+  "Edit Records": "Hariri Rekodi"
 }
