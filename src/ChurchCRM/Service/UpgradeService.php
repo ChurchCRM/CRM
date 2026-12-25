@@ -192,7 +192,12 @@ class UpgradeService
                                     throw $e;
                                 }
                             } elseif (pathinfo($scriptName, PATHINFO_EXTENSION) === 'php') {
-                                require $scriptName;
+                                try {
+                                    require $scriptName;
+                                } catch (UpgradeDataRepairRequiredException $e) {
+                                    $progressRepository->forget($dbUpdate['dbVersion'], $dbScript);
+                                    throw $e;
+                                }
                             } else {
                                 throw new \Exception("Invalid upgrade file specified: $scriptName");
                             }

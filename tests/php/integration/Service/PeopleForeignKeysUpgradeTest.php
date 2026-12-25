@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Service\UpgradeDataRepairRequiredException;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SQLUtils;
 use Monolog\Handler\TestHandler;
@@ -60,7 +61,7 @@ try {
     $report = static function (): void {
         require APP_ROOT . '/mysql/upgrade/7.9.3-people-foreign-keys-report.php';
     };
-    Assert::exception($report, RuntimeException::class, '%a%unresolved owner or definition references%a%');
+    Assert::exception($report, UpgradeDataRepairRequiredException::class, '%a%load any ChurchCRM page: the upgrade checks again.%a%person_per.per_fam_ID -> family_fam.fam_ID: 1 row(s), first IDs [21]%a%person_custom.per_ID -> person_per.per_ID: 1 row(s), first IDs [99]');
     Assert::same('Review me', $legacy->query('SELECT c1 FROM person_custom WHERE per_ID = 99')->fetchColumn());
     Assert::same(1, (int) $legacy->query('SELECT COUNT(*) FROM person_custom WHERE per_ID = 98')->fetchColumn());
     Assert::same(99, (int) $legacy->query('SELECT per_fam_ID FROM person_per WHERE per_ID = 21')->fetchColumn());

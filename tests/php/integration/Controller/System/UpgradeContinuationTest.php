@@ -117,6 +117,26 @@ try {
             Assert::true(str_contains($body, 'Database Upgrade Failed') && !str_contains($body, 'missing_upgrade_column'), 'Failure page shows a safe error without SQL details');
             Assert::true((int) $db->query('SELECT COUNT(*) FROM request_runs')->fetchColumn() === 1, 'Reloading the failure page cannot repeat partial DML');
         }
+        unlink($temp . '/cookies');
+        $db->exec("DELETE FROM version_ver");
+        $db->exec("INSERT INTO version_ver (ver_version) VALUES ('7.8.0')");
+        $db->exec('DELETE FROM database_upgrade_progress');
+        $db->exec('DELETE FROM request_runs');
+        $refusalPath = '/mysql/upgrade/request-test-' . basename($temp) . '-refusal.php';
+        $scriptPaths[] = $root . $refusalPath;
+        file_put_contents($root . $refusalPath, '<?php if ((int) $connection->query("SELECT COUNT(*) FROM request_runs WHERE id = 500")->fetchColumn() === 0) { throw new \ChurchCRM\Service\UpgradeDataRepairRequiredException("Row 500 needs repair"); }');
+        file_put_contents($manifestPath, json_encode([['versions' => ['7.8.0'], 'scripts' => [$refusalPath], 'dbVersion' => $installed]], JSON_THROW_ON_ERROR));
+        [$status, $headers, $body] = $request($prefix . '/');
+        Assert::true($status === 302 && $headers['location'] === $path, 'A refused check redirects to the failure page');
+        for ($i = 0; $i < 2; $i++) {
+            [$status, $headers, $body] = $request($path);
+            Assert::true($status === 200 && !isset($headers['refresh']) && str_contains($body, 'Database Upgrade Failed') && !str_contains($body, 'Row 500'), 'Reloading the failure page checks again and still shows the safe error');
+            Assert::same(0, (int) $db->query('SELECT COUNT(*) FROM database_upgrade_progress WHERE script_path = ' . $db->quote($refusalPath))->fetchColumn(), 'A refused check leaves no checkpoint');
+        }
+        $db->exec('INSERT INTO request_runs VALUES (500)');
+        [$status, $headers, $body] = $request($path);
+        Assert::true(in_array($status, [302, 303], true) && !str_contains($body, 'Database Upgrade Failed'), 'After the repair, the same browser continues the upgrade');
+        Assert::same($installed, (string) $db->query('SELECT ver_version FROM version_ver ORDER BY ver_ID DESC LIMIT 1')->fetchColumn(), 'The repaired upgrade finishes with no manual journal change');
         proc_terminate($server); proc_close($server); $server = null;
         unlink($root . '/Include/Config.php');
         unlink($temp . '/cookies');
