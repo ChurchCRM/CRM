@@ -42,6 +42,11 @@ $canSendEmail = AuthenticationManager::getCurrentUser()->isEmailEnabled() && Sys
 <div id="person-deactivated" class="alert alert-warning d-none">
     <strong><?= gettext("This Person is Inactive") ?> </strong>
 </div>
+<?php
+if (!empty($addressSuggestion)) {
+    require __DIR__ . '/partials/address-suggestion-banner.php';
+}
+?>
 
 <?php
 $genderClass = "fa-question";
@@ -517,6 +522,8 @@ if ($person->isMale()) {
         <?php if ($canSendEmail) : ?>
         <script src="<?= SystemURLs::assetVersioned('/skin/v2/email-composer.min.js') ?>" defer nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
         <?php endif; ?>
+
+        <?php $importantDatesOwner = 'person'; $importantDatesOwnerId = (int) $person->getId(); include __DIR__ . '/partials/important-dates-card.php'; ?>
 
         <!-- Tabbed Content -->
         <div class="card">

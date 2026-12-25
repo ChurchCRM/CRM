@@ -61,7 +61,7 @@ function findSpecs(root, patterns) {
     return found.sort();
 }
 
-// Quick CI passes the specs a pull request runs as comma-separated patterns in
+// Pull request CI passes the specs a pull request runs as comma-separated patterns in
 // CYPRESS_SPEC_PATTERNS (#14197). Without it, the config's own specPattern applies.
 function specPatterns(config, env = process.env) {
     const selected = (env.CYPRESS_SPEC_PATTERNS || '').split(',').map((pattern) => pattern.trim()).filter(Boolean);

@@ -1,9 +1,11 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { churchToday, isCurrentYearInProgress } from "../../../support/statement-period";
 import { absoluteUrl } from "../../../support/urls";
 
 // In the Campbell family (1) Alice (901) is head of household and Darren (4) is another relative.
+// On December 31 "tomorrow" is next year and the statements read as completed.
 describe("Member Portal statements for the year in progress", () => {
     const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const stamp = Date.now();
@@ -47,17 +49,18 @@ describe("Member Portal statements for the year in progress", () => {
         cy.setSystemConfig("bPortalShowGiving", "1");
         cy.useChurchTimeZone();
         cy.getSystemConfig("sTimeZone").then((timeZone) => {
-            dates.today = new Intl.DateTimeFormat("en-CA", { timeZone: timeZone || "UTC" }).format(new Date());
+            dates.today = churchToday(timeZone);
             dates.year = Number(dates.today.slice(0, 4));
+            dates.inProgress = isCurrentYearInProgress(dates.today);
             dates.tomorrow = shiftDays(dates.today, 1);
             dates.nextYear = `${dates.year + 1}-06-15`;
         });
         cy.makePrivateAdminAPICall("POST", "/finance/api/funds", { name: fund.name }, 201).then(({ body }) => {
             fund.id = body.fund.id;
-            recordPayment({ FamilyID: 1 }, 41, dates.today);
-            recordPayment({ FamilyID: 1 }, 43, dates.tomorrow);
-            recordPayment({ PersonID: 4 }, 17, dates.today);
-            recordPayment({ PersonID: 4 }, 19, dates.nextYear);
+            recordPayment({ FamilyID: 1 }, 41.37, dates.today);
+            recordPayment({ FamilyID: 1 }, 43.59, dates.tomorrow);
+            recordPayment({ PersonID: 4 }, 17.23, dates.today);
+            recordPayment({ PersonID: 4 }, 19.81, dates.nextYear);
         });
     });
 
@@ -67,33 +70,43 @@ describe("Member Portal statements for the year in progress", () => {
         cy.restoreSystemConfig("bPortalShowGiving", saved.bPortalShowGiving);
     });
 
-    it("opens My Giving on the last completed year and marks the year in progress", () => {
+    it("opens My Giving on the previous year and marks a year in progress", () => {
         cy.signInAsMember(901);
         cy.visit("/portal/giving");
         cy.get("#history-year option:selected").should("have.value", String(dates.year - 1));
-        cy.get(`#history-year option[value="${dates.year}"]`).should("contain.text", `${dates.year} (year to date)`);
+        cy.get(`#history-year option[value="${dates.year}"]`)
+            .should("contain.text", String(dates.year))
+            .and(dates.inProgress ? "contain.text" : "not.contain.text", "year to date");
         cy.get(`#history-year option[value="${dates.year - 1}"]`).should("not.contain.text", "year to date");
     });
 
-    it("titles the household statement for this year as of today and leaves out later gifts", () => {
+    it("titles this year's household statement for how far the year has run and leaves out later gifts", () => {
         cy.signInAsMember(901);
         cy.visit(`/portal/giving?year=${dates.year}`);
-        cy.get('[data-cy="giving-history"]').should("contain", "41.00").and("not.contain", "43.00");
+        cy.get('[data-cy="giving-history"]').should("contain", "41.37").and("not.contain", "43.59");
         pdfAt(`/portal/giving/statement?year=${dates.year}`).then((text) => {
             const start = `${dates.year}-01-01`;
-            const range = start === dates.today ? longDate(dates.today) : `${longDate(start)} through ${longDate(dates.today)}`;
-            expect(text).to.contain(`Year-to-date giving statement as of ${longDate(dates.today)}`);
-            expect(text).to.contain(range);
-            expect(text).to.contain("41.00").and.not.contain("43.00");
-            expect(text).not.to.contain(`through ${longDate(`${dates.year}-12-31`)}`);
+            const yearEnd = `through ${longDate(`${dates.year}-12-31`)}`;
+            if (dates.inProgress) {
+                const range = start === dates.today ? longDate(dates.today) : `${longDate(start)} through ${longDate(dates.today)}`;
+                expect(text).to.contain(`Year-to-date giving statement as of ${longDate(dates.today)}`);
+                expect(text).to.contain(range).and.not.contain(yearEnd);
+            } else {
+                expect(text).to.contain("Giving Statement").and.contain(`${longDate(start)} ${yearEnd}`).and.not.contain("Year-to-date");
+            }
+            expect(text).to.contain("41.37").and.not.contain("43.59");
         });
     });
 
-    it("titles a member's own giving summary for this year as of today", () => {
+    it("titles a member's own giving summary for how far the year has run", () => {
         cy.signInAsMember(4);
         pdfAt(`/portal/giving/${dates.year}/statement`).then((text) => {
-            expect(text).to.contain(`Year-to-date giving summary as of ${longDate(dates.today)} (not a tax statement)`);
-            expect(text).to.contain("17.00").and.not.contain("19.00");
+            expect(text).to.contain(
+                dates.inProgress
+                    ? `Year-to-date giving summary as of ${longDate(dates.today)} (not a tax statement)`
+                    : "Giving summary (not a tax statement)",
+            );
+            expect(text).to.contain("17.23").and.not.contain("19.81");
         });
     });
 

@@ -109,6 +109,24 @@ final class SignInThrottle
         return (int) ceil(self::lockoutLimiter()->availableIn((string) $user->getId()) / 60);
     }
 
+    /**
+     * Locks the account as if it had reached the failed sign-in limit, for the given
+     * number of seconds or until an administrator unlocks it. Sends no email.
+     * Does nothing when lockout is turned off (iMaxFailedLogins is 0).
+     */
+    public static function lockAccount(User $user, int $seconds): void
+    {
+        $max = self::maxFailedLogins();
+        if ($max < 1) {
+            return;
+        }
+        $user->setFailedLogins($max);
+        $user->save();
+        $lockout = new RateLimiter(self::BUCKET_LOCKOUT, 1, $seconds);
+        $lockout->clear((string) $user->getId());
+        $lockout->hit((string) $user->getId());
+    }
+
     public static function unlockAccount(User $user): void
     {
         $user->setFailedLogins(0);

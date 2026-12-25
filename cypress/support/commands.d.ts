@@ -32,8 +32,13 @@ declare namespace Cypress {
     rememberTestEnv(keys: string[]): Chainable<Record<string, unknown>>;
 
     /**
-     * Clear cookies and log in through the admin form. Use after cy.request(),
-     * which replaces the PHP session cy.session() would restore.
+     * Sign in as the admin with cy.request (GET then POST /session/begin), no page load.
+     */
+    adminRequestLogin(options?: { clearAll?: boolean }): Chainable<void>;
+
+    /**
+     * Clear cookies and log in through the admin form. For sign-in specs only;
+     * every other spec uses adminRequestLogin.
      */
     freshAdminFormLogin(options?: {
       clearAll?: boolean;
@@ -48,6 +53,7 @@ declare namespace Cypress {
      * Assert a staff page is signed in: the user menu is there and the sign-in form is not.
      */
     expectStaffSignedIn(options?: { timeout?: number }): Chainable<void>;
+    waitUntilAppReady(path?: string, timeout?: number): Chainable<void>;
     dismissSystemNotifications(): Chainable<void>;
 
     setupLoginSession(

@@ -43,9 +43,11 @@ test('starts the database after one anonymous pull and waits until it is healthy
     await startServiceDatabase('mariadb:10.11', run, async milliseconds => {
         waits.push(milliseconds);
     });
-    assert.deepEqual(calls.map(parameters => parameters[0]), ['pull', 'rm', 'run', 'inspect', 'inspect']);
-    assert.deepEqual(calls[1], ['rm', '-f', CONTAINER]);
-    assert.deepEqual(calls[2].slice(0, 4), ['run', '-d', '--name', CONTAINER]);
+    assert.deepEqual(calls.map(parameters => parameters[0]), ['pull', 'tag', 'rm', 'run', 'inspect', 'inspect']);
+    assert.deepEqual(calls[0], ['pull', 'mirror.gcr.io/library/mariadb:10.11']);
+    assert.deepEqual(calls[1], ['tag', 'mirror.gcr.io/library/mariadb:10.11', 'mariadb:10.11']);
+    assert.deepEqual(calls[2], ['rm', '-f', CONTAINER]);
+    assert.deepEqual(calls[3].slice(0, 4), ['run', '-d', '--name', CONTAINER]);
     assert.deepEqual(waits, [2000]);
 });
 
@@ -63,7 +65,9 @@ test('a rejected pull does not start the container', async () => {
         () => startServiceDatabase('mysql:8.4', run, async () => {}),
         /Docker Hub rejected the pull of mysql:8\.4/,
     );
-    assert.deepEqual(calls.map(parameters => parameters[0]), ['pull']);
+    assert.deepEqual(calls.map(parameters => parameters[0]), ['pull', 'pull']);
+    assert.deepEqual(calls[0], ['pull', 'mirror.gcr.io/library/mysql:8.4']);
+    assert.deepEqual(calls[1], ['pull', 'mysql:8.4']);
 });
 
 test('an unhealthy database fails after its logs are printed', async () => {
@@ -81,7 +85,7 @@ test('an unhealthy database fails after its logs are printed', async () => {
         () => startServiceDatabase('mysql:8.4', run, async () => {}),
         new RegExp(`${CONTAINER} is unhealthy`),
     );
-    assert.deepEqual(calls, ['pull', 'rm', 'run', 'inspect', 'logs']);
+    assert.deepEqual(calls, ['pull', 'tag', 'rm', 'run', 'inspect', 'logs']);
 });
 
 test('--stop removes the database container and ignores a missing one', () => {

@@ -105,7 +105,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
         $criteria = GivingStatementService::criteriaFromQuery($query);
         $summary = ($query['preview'] ?? '') === '1'
-            ? GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
+            ? GivingStatementService::summary(
+                GivingStatementService::paymentsByStatement($criteria, GivingStatementService::statementMode($criteria)),
+                GivingStatementService::anonymousPayments($criteria)
+            )
             : null;
         $undepositedWarning = $summary !== null ? GivingStatementService::undepositedWarning($criteria) : '';
 
@@ -139,6 +142,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             'downloadQuery' => http_build_query(array_diff_key($query, ['preview' => true, 'output' => true])),
             'classifications' => FinanceReportOptions::classifications(),
             'families' => FinanceReportOptions::families(),
+            'people' => FinanceReportOptions::people(),
             'fundGroups' => FinanceReportOptions::fundGroups(),
             'deposits' => FinanceReportOptions::deposits(),
         ]);
@@ -160,8 +164,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
 
         $criteria = GivingStatementService::criteriaFromQuery($input);
 
-        return SlimUtils::renderJSON($response, GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
-            + ['undepositedWarning' => GivingStatementService::undepositedWarning($criteria)]);
+        return SlimUtils::renderJSON($response, GivingStatementService::summary(
+            GivingStatementService::paymentsByStatement($criteria, GivingStatementService::statementMode($criteria)),
+            GivingStatementService::anonymousPayments($criteria)
+        ) + ['undepositedWarning' => GivingStatementService::undepositedWarning($criteria)]);
     });
 
     $group->get('/giving-statements/sample', function (Request $request, Response $response): Response {
@@ -187,7 +193,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             }
         }
         $criteria = GivingStatementService::criteriaFromQuery($input);
-        $groups = GivingStatementService::paymentsByStatement($criteria);
+        $groups = GivingStatementService::paymentsByStatement($criteria, GivingStatementService::statementMode($criteria));
         $csv = ($input['output'] ?? 'pdf') === 'csv';
         // The export lists every gift in the run, so anonymous gifts join it although no statement carries them.
         $anonymous = $csv ? GivingStatementService::anonymousPayments($criteria) : [];

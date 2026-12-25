@@ -47,6 +47,12 @@ describe('02 - Demo Data Import', () => {
         cy.expectStaffSignedIn({ timeout: 15000 });
     };
 
+    // The import shortens the administrator's tables to five rows; search so the account is on the page.
+    const accountRow = (userName) => {
+        cy.get('#user-listing-table_wrapper .dt-search input').clear().type(userName);
+        return cy.get('#user-listing-table tbody tr').should('have.length', 1).and('contain.text', userName);
+    };
+
     const assertLoadedPortrait = (selector, endpoint) => {
         cy.get(selector).first().scrollIntoView();
         cy.get(selector).first().should(($portrait) => {
@@ -143,6 +149,16 @@ describe('02 - Demo Data Import', () => {
 
             cy.request('/people/family').its('body').then((html) => {
                 expect(Cypress.$(html).find('#families tbody tr').length).to.be.at.least(300);
+            });
+        });
+
+        it("records important dates under the installed common types", () => {
+            cy.request("/admin/api/important-date-types").its("body.types").then((types) => {
+                const byKey = Object.fromEntries(types.map((t) => [t.key, t]));
+                expect(Object.keys(byKey)).to.include.members(["baptism", "dedication", "confirmation", "first-communion", "spiritual-birthday", "ordination", "house-blessing"]);
+                expect(byKey.baptism.usage).to.be.greaterThan(0);
+                expect(byKey.dedication.usage).to.be.greaterThan(0);
+                expect(byKey["house-blessing"].usage).to.be.greaterThan(0);
             });
         });
 
@@ -835,6 +851,42 @@ describe('02 - Demo Data Import', () => {
         });
     });
 
+    describe('Demo User Accounts', () => {
+        beforeEach(() => {
+            loginAsAdmin();
+        });
+
+        it('lists a demo account for each kind of access and account state', () => {
+            cy.visit('/admin/system/users');
+            [
+                'stephanie.scott',
+                'matthew.johnson',
+                'cynthia.thompson',
+                'kevin.thomas',
+                'laura.lee',
+                'steven.thompson',
+                'margaret.rodriguez',
+                'donna.jackson',
+            ].forEach((userName) => accountRow(userName));
+
+            accountRow('stephanie.scott').find('td:nth-child(3) [title="Administrator"]').should('exist');
+            accountRow('stephanie.scott').find('[data-cy="two-factor-required-badge"]').should('exist');
+            accountRow('donna.jackson').find('td:nth-child(3) [title="Custom permissions"]').should('exist');
+            accountRow('donna.jackson').find('td:nth-child(6)').should('contain.text', '—');
+            accountRow('cynthia.thompson').find('td:nth-child(6)').should('contain.text', 'Must change password');
+            accountRow('kevin.thomas').find('td:nth-child(4)').should('contain.text', 'Never');
+            accountRow('laura.lee').find('td:nth-child(6)').should('contain.text', 'Locked');
+            accountRow('matthew.johnson').find('td:nth-child(4)').invoke('text').should('not.contain', 'Never');
+        });
+
+        it('gives the places account the places manager role', () => {
+            cy.visit('/admin/system/users');
+            accountRow('steven.thompson').find('[data-bs-toggle="dropdown"]').click();
+            cy.get('#user-listing-table tbody tr a[href$="/edit"]').should('be.visible').click();
+            cy.get('#placesRole').should('be.checked');
+        });
+    });
+
     describe('Re-run the Demo Import', () => {
         beforeEach(() => {
             loginAsAdmin();
@@ -865,7 +917,10 @@ describe('02 - Demo Data Import', () => {
                 expect(imported.pledges).to.eq(0);
                 expect(imported.deposits).to.eq(0);
                 expect(imported.payments).to.eq(0);
+                expect(imported.users, 'new demo user accounts').to.eq(0);
             });
+            cy.visit('/admin/system/users');
+            accountRow('laura.lee').find('td:nth-child(6)').should('contain.text', 'Locked');
 
             cy.request('/api/ministries/ministries').then(({ body }) => {
                 const names = body.ministries.map((m) => m.name);

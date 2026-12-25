@@ -380,23 +380,23 @@ class RestoreJob extends JobBase
     private function getUserFacingError(\Throwable $ex): string
     {
         if ($ex instanceof RestorePrivilegeException) {
-            return gettext('Restore failed: the database user cannot move tables aside during a restore. It needs the ALTER, CREATE, DROP, INSERT and REFERENCES privileges on this database. The database was not changed. Ask your hosting provider to grant them, then try again.');
+            return gettext('Restore failed: the database user cannot move tables aside during a restore.') . ' ' . gettext('It needs the ALTER, CREATE, DROP, INSERT and REFERENCES privileges on this database.') . ' ' . gettext('The database was not changed.') . ' ' . gettext('Ask your hosting provider to grant them, then try again.');
         }
 
         if ($ex instanceof RestoreReservedNameException) {
-            return gettext('Restore failed: the backup or this database has tables whose names start with crmrb_, or a table named _state, _probe or _probe_moved, which ChurchCRM keeps for restores. The database was not changed. Rename or remove those tables, then try again.');
+            return gettext('Restore failed: the backup or this database has tables whose names start with crmrb_, or a table named _state, _probe or _probe_moved, which ChurchCRM keeps for restores.') . ' ' . gettext('The database was not changed.') . ' ' . gettext('Rename or remove those tables, then try again.');
         }
 
         if ($ex instanceof RestoreDatabaseStatementException) {
             return match ($ex->kind) {
                 RestoreDatabaseStatementException::OTHER_DATABASE => sprintf(
-                    gettext('Restore failed: the backup loads into a database named "%s", and this ChurchCRM uses "%s". This is common for a backup from another host. The database was not changed. Make the backup again without the database name: with mysqldump or mariadb-dump, leave out --databases; in phpMyAdmin, untick "Add CREATE DATABASE / USE statement". Or delete the CREATE DATABASE and USE lines near the top of the file. Then try again.'),
+                    gettext('Restore failed: the backup loads into a database named "%s", and this ChurchCRM uses "%s".') . ' ' . gettext('This is common for a backup from another host.') . ' ' . gettext('The database was not changed.') . ' ' . gettext('Make the backup again without the database name: with mysqldump or mariadb-dump, leave out --databases; in phpMyAdmin, untick "Add CREATE DATABASE / USE statement".') . ' ' . gettext('Or delete the CREATE DATABASE and USE lines near the top of the file.') . ' ' . gettext('Then try again.'),
                     $ex->backupDatabase,
                     $ex->liveDatabase,
                 ),
-                RestoreDatabaseStatementException::REPLACES_DATABASE => gettext('Restore failed: the backup deletes and re-creates the whole database (DROP DATABASE). ChurchCRM keeps your current data until the backup has loaded, so it cannot run that. The database was not changed. Make the backup again without it: with mysqldump or mariadb-dump, leave out --add-drop-database; in phpMyAdmin, untick the DROP DATABASE option. Then try again.'),
-                RestoreDatabaseStatementException::ROUTINES => gettext('Restore failed: the backup contains stored procedures, functions or events. ChurchCRM does not use them, and a restore that stopped part way could not put them back. The database was not changed. Make the backup again without them: with mysqldump or mariadb-dump, leave out --routines and --events; in phpMyAdmin, untick the procedure, function and event options. Then try again.'),
-                default => gettext('Restore failed: the backup runs SQL that cannot be checked before it runs (PREPARE, EXECUTE IMMEDIATE, CALL, or a DELIMITER set to a quote). Backups made by ChurchCRM, mysqldump, mariadb-dump and phpMyAdmin do not do this. The database was not changed.'),
+                RestoreDatabaseStatementException::REPLACES_DATABASE => gettext('Restore failed: the backup deletes and re-creates the whole database (DROP DATABASE).') . ' ' . gettext('ChurchCRM keeps your current data until the backup has loaded, so it cannot run that.') . ' ' . gettext('The database was not changed.') . ' ' . gettext('Make the backup again without it: with mysqldump or mariadb-dump, leave out --add-drop-database; in phpMyAdmin, untick the DROP DATABASE option.') . ' ' . gettext('Then try again.'),
+                RestoreDatabaseStatementException::ROUTINES => gettext('Restore failed: the backup contains stored procedures, functions or events.') . ' ' . gettext('ChurchCRM does not use them, and a restore that stopped part way could not put them back.') . ' ' . gettext('The database was not changed.') . ' ' . gettext('Make the backup again without them: with mysqldump or mariadb-dump, leave out --routines and --events; in phpMyAdmin, untick the procedure, function and event options.') . ' ' . gettext('Then try again.'),
+                default => gettext('Restore failed: the backup runs SQL that cannot be checked before it runs (PREPARE, EXECUTE IMMEDIATE, CALL, or a DELIMITER set to a quote).') . ' ' . gettext('Backups made by ChurchCRM, mysqldump, mariadb-dump and phpMyAdmin do not do this.') . ' ' . gettext('The database was not changed.'),
             };
         }
 
@@ -412,7 +412,7 @@ class RestoreJob extends JobBase
             }
             if (preg_match("/Unknown collation: '([A-Za-z0-9_]{1,64})'/", (string) $cause?->getMessage(), $collation) === 1) {
                 return sprintf(
-                    gettext('Restore failed: the backup uses the collation "%s", which this database server does not have. This happens when a backup from MySQL 8 is restored on MariaDB. Your previous data was put back, so ChurchCRM works as before. In the backup file, replace "%s" with "utf8mb4_unicode_ci", then try again.'),
+                    gettext('Restore failed: the backup uses the collation "%s", which this database server does not have.') . ' ' . gettext('This happens when a backup from MySQL 8 is restored on MariaDB.') . ' ' . gettext('Your previous data was put back, so ChurchCRM works as before.') . ' ' . gettext('In the backup file, replace "%s" with "utf8mb4_unicode_ci", then try again.'),
                     $collation[1],
                     $collation[1],
                 );
@@ -422,7 +422,7 @@ class RestoreJob extends JobBase
         }
 
         if ($ex instanceof RestorePutBackException) {
-            return gettext('Restore failed, and the previous data could not be put back yet. It is kept in this database in tables whose names start with crmrb_. Reload ChurchCRM: it puts the data back when the page loads. If this message comes back, contact your hosting provider and do not delete those tables.');
+            return gettext('Restore failed, and the previous data could not be put back yet.') . ' ' . gettext('It is kept in this database in tables whose names start with crmrb_.') . ' ' . gettext('Reload ChurchCRM: it puts the data back when the page loads.') . ' ' . gettext('If this message comes back, contact your hosting provider and do not delete those tables.');
         }
 
         if ($ex instanceof GzipException) {
