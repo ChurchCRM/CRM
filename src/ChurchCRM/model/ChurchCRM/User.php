@@ -117,6 +117,12 @@ class User extends BaseUser
         return $this->can('finance.deposits.manage');
     }
 
+    /** Finance settings, statement wording and the finance import. */
+    public function isManageFinanceSettingsEnabled(): bool
+    {
+        return $this->can('finance.settings.manage');
+    }
+
     public function isManageFundraisersEnabled(): bool
     {
         return $this->can('fundraisers.manage');

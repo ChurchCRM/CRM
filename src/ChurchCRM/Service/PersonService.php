@@ -52,7 +52,7 @@ class PersonService
         $currentId = (int) $currentUser->getId();
         $isAdmin = $currentUser->isAdmin();
         // The signed-in administrator is always another signed-in-capable administrator for everyone else.
-        $othersAreSafe = $isAdmin && $currentUser->getAdmin() && $currentUser->canSignIn();
+        $othersAreSafe = $isAdmin && $currentUser->canSignIn();
 
         $reasons = [];
         $userService = new UserService();

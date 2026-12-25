@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\QuickBooksTicketSettingsService;
@@ -18,18 +19,22 @@ $financeBreadcrumbs = fn (string $page): array => PageHeader::breadcrumbs([
 
 $app->get('/finance', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $recordLinks = AuthenticationManager::getCurrentUser()->isFinanceEnabled();
 
     return $renderer->render($response, 'finance.php', [
         'sRootPath'    => SystemURLs::getRootPath(),
         'sPageTitle'   => gettext('Finance Settings'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
-            [gettext('Finance'), '/finance/'],
+            $recordLinks ? [gettext('Finance'), '/finance/'] : [gettext('Finance')],
             [gettext('Finance Settings')],
         ]),
         'listLinks'    => [
-            [gettext('Donation Funds'), '/finance/funds', 'fa-piggy-bank'],
-            [gettext('Envelope Manager'), '/finance/envelopes', 'fa-envelope'],
-            [gettext('Statement Settings'), '/finance/statements/settings', 'fa-file-invoice'],
+            ...($recordLinks ? [
+                [gettext('Donation Funds'), '/finance/funds', 'fa-piggy-bank'],
+                [gettext('Envelope Manager'), '/finance/envelopes', 'fa-envelope'],
+                [gettext('Statement Settings'), '/finance/statements/settings', 'fa-file-invoice'],
+                [gettext('Import Finance Records'), '/admin/import/finance', 'fa-file-import'],
+            ] : []),
             [gettext('Report Settings'), '/admin/system/report-settings', 'fa-file-lines'],
             [gettext('Pledge Reminders'), '/admin/finance/pledge-reminders', 'fa-bell'],
             [gettext('Zero Givers'), '/admin/finance/zero-givers', 'fa-user-check'],

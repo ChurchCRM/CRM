@@ -61,6 +61,7 @@ final class BuiltinRoles
                 'finance.deposits.manage',
                 'finance.pledges.manage',
                 'finance.reports.read',
+                'finance.settings.manage',
                 'fundraisers.manage',
             ]),
             'notes.view' => self::grantsFor([
@@ -92,6 +93,12 @@ final class BuiltinRoles
                 'finance.deposits.manage',
                 'finance.pledges.manage',
                 'finance.reports.read',
+            ]),
+            'finance.settings' => self::grantsFor([
+                'finance.deposits.manage',
+                'finance.pledges.manage',
+                'finance.reports.read',
+                'finance.settings.manage',
             ]),
             'fundraisers.manage' => self::grantsFor([
                 'fundraisers.manage',

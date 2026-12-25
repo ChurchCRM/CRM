@@ -73,6 +73,7 @@ final class PermissionRegistry
             self::sensitive('finance.deposits.manage', 'bEnabledFinance'),
             self::sensitive('finance.pledges.manage', 'bEnabledFinance'),
             self::sensitive('finance.reports.read', 'bEnabledFinance'),
+            self::ordinary('finance.settings.manage', 'bEnabledFinance'),
             self::ordinary('fundraisers.manage', 'bEnabledFundraiser'),
             self::ordinary('ministries.access'),
             self::ordinary('ministries.manage'),

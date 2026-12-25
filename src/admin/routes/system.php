@@ -401,14 +401,17 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             return $setting;
         }, SystemConfig::getSettingsConfig(array_keys($labels)));
 
+        $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
+
         return $renderer->render($response, 'report-settings.php', [
             'csrfToken' => CSRFUtils::generateToken(),
-            'letterSettings' => $letterSettings,
+            // Server folders are an administrator's choice, not a treasurer's.
+            'letterSettings' => $isAdmin ? $letterSettings : [],
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('Report Settings'),
             'sPageSubtitle' => gettext('Set the letterhead that PDF letters print'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
-                [gettext('Admin'), '/admin/'],
+                $isAdmin ? [gettext('Admin'), '/admin/'] : [gettext('Finance Settings'), '/admin/finance'],
                 [gettext('Report Settings')],
             ]),
         ]);

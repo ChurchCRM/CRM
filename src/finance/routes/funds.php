@@ -66,7 +66,7 @@ $app->get('/funds', function (Request $request, Response $response): Response {
         'sPageSubtitle'      => gettext('Manage donation funds for financial tracking'),
         'aBreadcrumbs'       => PageHeader::breadcrumbs(array_values(array_filter([
             [gettext('Finance'), '/finance/'],
-            AuthenticationManager::getCurrentUser()->isAdmin() ? [gettext('Finance Settings'), '/admin/finance'] : null,
+            AuthenticationManager::getCurrentUser()->isManageFinanceSettingsEnabled() ? [gettext('Finance Settings'), '/admin/finance'] : null,
             [gettext('Donation Funds')],
         ]))),
         'sPageHeaderButtons' => PageHeader::financeSettingsButton(),

@@ -1,3 +1,5 @@
+import { editorAccess, saveEditorRoles } from "../../../support/user-access";
+
 const editors = [
     ["/admin/finance/pledge-reminders", "Pledge Reminders", ["sReminder1", "sReminderSigner", "sReminderNoPledge", "sReminderNoPayments"]],
     ["/admin/finance/zero-givers", "Zero Givers", ["sZeroGivers", "sZeroGivers2", "sZeroGivers3"]],
@@ -20,10 +22,11 @@ describe("Finance Settings hub", () => {
             "/admin/finance/zero-givers",
             "/admin/finance/quickbooks",
             "/admin/finance/options",
+            "/admin/import/finance",
         ]) {
             cy.get(`a.card[href$='${path}']`).should("be.visible");
         }
-        cy.get("a.card").should("have.length", 8);
+        cy.get("a.card").should("have.length", 9);
     });
 
     describe("dedicated editors", () => {
@@ -193,6 +196,60 @@ describe("Finance Settings hub", () => {
                 cy.visit(path);
                 cy.location("pathname").should("match", /\/v2\/access-denied$/);
                 cy.location("search").should("include", "role=Admin");
+            }
+        });
+    });
+
+    describe("with the Finance Manager role", () => {
+        const personId = 905;
+        const persona = "groups-only";
+        const config = (name) => `/admin/api/system/config/${name}`;
+        let previousRoles;
+
+        before(() => {
+            editorAccess(personId).then(({ roles }) => {
+                previousRoles = roles;
+            });
+            saveEditorRoles(personId, ["finance-manager"]);
+        });
+
+        after(() => cy.then(() => saveEditorRoles(personId, previousRoles)));
+
+        it("opens every finance settings page from the menu's hub", () => {
+            cy.setupPersonaSession(persona, { forceLogin: true });
+            cy.visit("/finance/");
+            cy.get('#sidebar a[href$="/admin/finance"]').should("have.length", 1);
+            cy.get('#sidebar a[href$="/admin/system/users"]').should("not.exist");
+            cy.visit("/admin/finance");
+            cy.get("a.card").then(($cards) => {
+                const paths = [...$cards].map((card) => new URL(card.href).pathname);
+                expect(paths).to.have.length(9);
+                for (const path of paths) {
+                    cy.visit(path);
+                    cy.location("pathname").should("eq", path);
+                    cy.get(".page-title").should("be.visible");
+                }
+            });
+            cy.visit("/admin/system/report-settings");
+            cy.get("#tax-signature-card").should("be.visible");
+            cy.get("#letter-settings-panel").should("not.exist");
+        });
+
+        it("saves finance settings and nothing else in the admin area", () => {
+            cy.personaAPICall(persona, "GET", config("iMaxTaxYears")).then(({ body }) => {
+                cy.personaAPICall(persona, "POST", config("iMaxTaxYears"), { value: body.value }, 200);
+            });
+            for (const name of ["sAuthorizationMode", "sSMTPHost", "sChurchName", "sTaxSignatureStoragePath", "sCanadianReceiptArchivePath"]) {
+                cy.personaAPICall(persona, "GET", config(name), null, 403);
+                cy.personaAPICall(persona, "POST", config(name), { value: "x" }, 403);
+            }
+            cy.personaAPICall(persona, "GET", "/admin/api/system/logs/app.log", null, 403);
+            cy.personaAPICall(persona, "GET", "/admin/api/users/access-preview", null, 403);
+
+            cy.setupPersonaSession(persona, { forceLogin: true });
+            for (const path of ["/admin/system/users", "/admin/system/roles", "/admin/system/backup", "/admin/import", "/admin/people"]) {
+                cy.visit(path);
+                cy.location("pathname").should("match", /\/v2\/access-denied$/);
             }
         });
     });
