@@ -69,4 +69,19 @@ describe("Admin sets up the yearly dates the church records", () => {
         cy.contains("already exists").should("be.visible");
         cy.get("#idt-name").should("have.value", "dedication");
     });
+
+    it("stacks each type with labelled switches and no sideways scroll on phones", () => {
+        cy.viewport(390, 844);
+        cy.visit("/admin/people/important-dates");
+        cy.get("#important-date-types-table").contains("button.idt-rename", "Baptism").should("be.visible");
+        cy.get("#important-date-types-table thead").should("not.be.visible");
+        cy.get("#important-date-types-table").contains("tr", "Baptism").within(() => {
+            cy.contains("Several per record").should("be.visible");
+            cy.contains("On staff calendar").should("be.visible");
+            cy.contains("On").should("be.visible");
+        });
+        cy.window().should((win) => {
+            expect(win.document.documentElement.scrollWidth).to.be.at.most(win.innerWidth);
+        });
+    });
 });
