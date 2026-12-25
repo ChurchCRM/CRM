@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\Service;
 
-use ChurchCRM\Emails\notifications\NewPersonOrFamilyEmail;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -69,9 +68,7 @@ final class PersonCreateService
             throw $e;
         }
 
-        if ($familyId === 0) {
-            $this->sendNewPersonEmail($person);
-        }
+        $this->announceCreated($person);
 
         return $person;
     }
@@ -165,8 +162,8 @@ final class PersonCreateService
 
     /**
      * Saves a person checked by {@see normalizePerson()}, with an empty custom field row and
-     * the group memberships, on the caller's transaction. No new-person email is sent here:
-     * a caller saving a person with no family sends it after its commit.
+     * the group memberships, on the caller's transaction. Nothing is announced here: the
+     * caller passes the person to {@see announceCreated()} after its commit.
      *
      * @param array<string, mixed> $data
      */
@@ -192,7 +189,7 @@ final class PersonCreateService
             [$year, $month, $day] = array_map('intval', explode('-', $data['birthDate']));
             $person->setBirthYear($year)->setBirthMonth($month)->setBirthDay($day);
         }
-        $person->holdNewPersonEmail();
+        $person->holdCreateAnnouncement();
         $person->save($connection);
         (new PersonCustom())->setPerId($person->getId())->save($connection);
 
@@ -241,13 +238,15 @@ final class PersonCreateService
         return [['person' => $person, 'customFields' => $customFields['values']], $errors];
     }
 
-    /** The person is committed by now, so a mail problem must not report the create as failed. */
-    private function sendNewPersonEmail(Person $person): void
+    /** The people are committed by now, so a mail problem must not report the create as failed. */
+    public function announceCreated(Person ...$people): void
     {
-        try {
-            NewPersonOrFamilyEmail::sendIfConfigured($person);
-        } catch (\Throwable $e) {
-            LoggerUtils::getAppLogger()->warning('New Person Notification Email Error: ' . $e->getMessage());
+        foreach ($people as $person) {
+            try {
+                $person->announceCreate();
+            } catch (\Throwable $e) {
+                LoggerUtils::getAppLogger()->warning('New Person Notification Email Error: ' . $e->getMessage());
+            }
         }
     }
 

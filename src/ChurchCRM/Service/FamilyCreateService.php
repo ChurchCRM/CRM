@@ -59,8 +59,9 @@ final class FamilyCreateService
         try {
             $family = $this->saveFamily($data['family'], $user, $connection);
             $personCreate = new PersonCreateService();
+            $people = [];
             foreach ($data['members'] as $memberData) {
-                $personCreate->savePerson($memberData, (int) $family->getId(), $user, $connection);
+                $people[] = $personCreate->savePerson($memberData, (int) $family->getId(), $user, $connection);
             }
 
             foreach ($data['properties'] as [$propertyId, $value]) {
@@ -89,6 +90,8 @@ final class FamilyCreateService
 
             throw $e;
         }
+
+        $personCreate->announceCreated(...$people);
 
         if ($family->hasAddress()) {
             (new FamilyService())->autoGeocodeFamily($family);

@@ -4,14 +4,19 @@ describe("POST /api/persons (Add Person wizard)", () => {
     const createdPersonIds = [];
     const suffix = Cypress._.random(1e5, 1e6);
     let groupId;
+    let notificationRecipients;
 
     before(() => {
+        cy.getSystemConfig("sNewPersonNotificationRecipientIDs").then((value) => {
+            notificationRecipients = value;
+        });
         cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: `Person wizard group ${suffix}` }, 200).then(({ body }) => {
             groupId = body.Id;
         });
     });
 
     after(() => {
+        cy.restoreSystemConfig("sNewPersonNotificationRecipientIDs", notificationRecipients);
         cy.cleanupPeople(createdPersonIds);
         cy.then(() => groupId && cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
     });
@@ -92,16 +97,13 @@ describe("POST /api/persons (Add Person wizard)", () => {
                 awaitNotification(attempts - 1);
             });
 
-        cy.getSystemConfig("sNewPersonNotificationRecipientIDs").then((original) => {
-            cy.makePrivateAdminAPICall("POST", "/api/persons", { person: { firstName: "Rita", lastName, email: recipient } }, 201).then(({ body }) => {
-                createdPersonIds.push(body.person.id);
-                cy.setSystemConfig("sNewPersonNotificationRecipientIDs", String(body.person.id));
-                cy.makePrivateAdminAPICall("POST", "/api/persons", { person: { firstName: "Newcomer", lastName } }, 201).then(({ body: created }) => {
-                    createdPersonIds.push(created.person.id);
-                    awaitNotification();
-                });
+        cy.makePrivateAdminAPICall("POST", "/api/persons", { person: { firstName: "Rita", lastName, email: recipient } }, 201).then(({ body }) => {
+            createdPersonIds.push(body.person.id);
+            cy.setSystemConfig("sNewPersonNotificationRecipientIDs", String(body.person.id));
+            cy.makePrivateAdminAPICall("POST", "/api/persons", { person: { firstName: "Newcomer", lastName } }, 201).then(({ body: created }) => {
+                createdPersonIds.push(created.person.id);
+                awaitNotification();
             });
-            cy.restoreSystemConfig("sNewPersonNotificationRecipientIDs", original);
         });
     });
 
