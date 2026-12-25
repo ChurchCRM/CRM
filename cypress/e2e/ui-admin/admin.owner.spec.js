@@ -29,7 +29,7 @@ describe("Owner", () => {
         cy.visit(`/admin/system/users/${ADMIN}/edit`);
         cy.get('[data-cy="is-owner"]').should("be.visible");
         cy.get('[data-cy="role-card"] input[type="checkbox"]').should("be.disabled").and("be.checked");
-        cy.get('[data-role="legacy-administrator"], [data-cy="legacy-reason"]').should("not.exist");
+        cy.get('[data-role="legacy-administrator"], [data-legacy]').should("not.exist");
         cy.get("#SaveButton").click();
         cy.get(".alert-danger").should("not.exist");
         cy.visit("/admin/system/users");

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
@@ -71,11 +72,14 @@ try {
     $refused(static fn () => $service->choose($user(1), 2, 'wrong'), 'That is not your password.');
     $refused(static fn () => $service->choose($user(1), 3, 'owner-test-value'), 'Choose an administrator who can sign in.');
     Assert::same([1], $owners());
+    $db->exec('UPDATE user_usr SET usr_Admin = 1, usr_Finance = 1 WHERE usr_per_ID = 1');
     $service->choose($user(1), 2, 'owner-test-value');
+    Assert::same([], (new AuthorizationService())->legacySwitchRoleKeys($user(1)), 'old permissions do not come back with the hand-over');
+    Assert::false($user(1)->isFinanceEnabled());
     Assert::same([2], $owners(), 'there is only ever one Owner');
     Assert::true($user(1)->isAdmin(), 'the previous Owner stays an administrator');
     Assert::same([1 => ['administrator']], (new UserRoleService())->rolesByUser());
-    Assert::same([['owner.changed', '1', '2'], ['role.assigned', '1', '1']], array_map(
+    Assert::same([['owner.changed', '1', '2'], ['legacy.revoked', '1', '1'], ['legacy.revoked', '1', '1'], ['role.assigned', '1', '1']], array_map(
         static fn (array $row): array => array_map('strval', $row),
         $db->query('SELECT rau_Action, rau_Actor_usr_ID, rau_Subject_usr_ID FROM role_audit_rau')->fetchAll(PDO::FETCH_NUM),
     ));

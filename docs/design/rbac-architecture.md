@@ -203,7 +203,7 @@ New code calls a `User` predicate or `can()`. It never reads a `usr_*` permissio
 ## 6. Owner safeguards
 
 - Nobody else can delete the Owner's login, disable its sign-in, change its password, turn off its 2FA, change its sign-in email or change its roles (`OwnerService::protectedReason()`).
-- Handing over ownership needs the Owner's password. The previous Owner stays an administrator, and every administrator is emailed.
+- Handing over ownership needs the Owner's password. The previous Owner stays an administrator, their V1 switches are turned off, and every administrator is emailed.
 - When the Owner can no longer sign in, any administrator chooses a new one.
 - Only the Owner resets the database, or any administrator while there is no Owner.
 - Login as Person never opens a staff account, so never the Owner's.

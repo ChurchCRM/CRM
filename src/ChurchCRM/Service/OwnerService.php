@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\SignInThrottle;
+use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\OwnerChangedEmail;
+use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
 use ChurchCRM\model\ChurchCRM\RoleQuery;
@@ -103,7 +105,7 @@ final class OwnerService
                 ->setTime(new DateTimeImmutable())
                 ->save($con);
             if ((int) $previous?->getId() === (int) $actor->getId()) {
-                $this->keepAdministrator($actor, (int) $administrator->getId(), $con);
+                $this->stepDown($actor, (int) $administrator->getId(), $con);
             }
 
             return $target;
@@ -113,10 +115,31 @@ final class OwnerService
         return $owner;
     }
 
-    /** Owning needs no role, so an Owner who hands over may hold none. They stay an administrator. */
-    private function keepAdministrator(User $actor, int $administratorRoleId, ConnectionInterface $con): void
+    /**
+     * Permission switches from before roles would count again once the actor is not the Owner, so they are turned off.
+     * Owning needs no role, so an Owner who hands over may hold none. They stay an administrator.
+     */
+    private function stepDown(User $actor, int $administratorRoleId, ConnectionInterface $con): void
     {
         UserTableMap::clearInstancePool();
+        UserConfigTableMap::clearInstancePool();
+        $actor = UserQuery::create()->findPk($actor->getId(), $con);
+        $switches = (new AuthorizationService())->legacySwitchRoleKeys($actor);
+        if ($switches !== []) {
+            $users = new UserService();
+            $users->updateUserWithConfig((int) $actor->getId(), $users->legacyPermsKeeping([]), $actor->getUserName(), [], [], []);
+            foreach ($switches as $key) {
+                (new RoleAudit())
+                    ->setActorUserId($actor->getId())
+                    ->setSubjectUserId($actor->getId())
+                    ->setAction('legacy.revoked')
+                    ->setDetail(json_encode(['role' => $key], JSON_THROW_ON_ERROR))
+                    ->setTime(new DateTimeImmutable())
+                    ->save($con);
+            }
+            UserTableMap::clearInstancePool();
+            UserConfigTableMap::clearInstancePool();
+        }
         if (UserQuery::create()->findPk($actor->getId(), $con)->isAdmin()) {
             return;
         }
