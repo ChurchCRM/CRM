@@ -1,0 +1,28 @@
+name: "Docker: sync Docker Hub description"
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: docker-release
+  cancel-in-progress: false
+jobs:
+  sync-description:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the readme
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: docker
+          persist-credentials: false
+      - name: Publish the Docker Hub description
+        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: churchcrm/crm
+          readme-filepath: docker/DOCKERHUB-README.md
+          short-description: Free, open-source church management software
