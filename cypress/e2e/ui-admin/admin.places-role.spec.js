@@ -38,7 +38,7 @@ describe("Place management through a role", () => {
 
         saveRole(true);
         cy.visit("/admin/system/users/905");
-        cy.get('[data-cy="user-access-level"]').should("have.text", "Custom");
+        cy.get('[data-cy="user-roles"]').should("contain", "Office Staff");
         cy.contains('[data-cy="permission-row"]', "Manage Groups and Roles").should("have.attr", "data-granted", "true");
         cy.contains('[data-cy="permission-row"]', "Manage places").should("have.attr", "data-granted", "true");
 

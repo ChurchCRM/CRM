@@ -943,7 +943,8 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'canAdminister' => $canAdminister,
         'canDelete' => $canAdminister && (new UserService())->getUserDeletionBlockedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
-        'roleNames' => $user->getIsOwner() ? [] : array_column(array_intersect_key((new UserRoleService())->catalog(), array_flip((new AuthorizationService())->assignedRoleKeys($user))), 'name'),
+        'roleNames' => $user->getIsOwner() ? [] : array_column(array_intersect_key((new UserRoleService())->catalog(), array_flip((new AuthorizationService())->assignedRoleKeys($user))), 'name')
+            + ((new AuthorizationService())->reliesOnLegacyPermissions($user) ? [PHP_INT_MAX => gettext('Legacy permissions')] : []),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([

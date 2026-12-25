@@ -118,10 +118,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
             <div class="card-body">
                 <dl class="row">
-                    <dt class="col-sm-4"><?= gettext('Access level') ?></dt>
-                    <dd class="col-sm-8" data-cy="user-access-level"><?= $user->isAdmin() ? gettext('Administrator') : gettext('Custom') ?></dd>
                     <dt class="col-sm-4"><?= gettext('Roles') ?></dt>
-                    <dd class="col-sm-8 text-break" data-cy="user-roles"><?php if ($user->getIsOwner()): ?><span class="badge bg-primary text-white me-1"><i class="fa-solid fa-crown me-1"></i><?= gettext('Owner') ?></span><?php else: ?><?= InputUtils::escapeHTML($roleNames === [] ? gettext('None') : implode(', ', $roleNames)) ?><?php endif; ?></dd>
+                    <dd class="col-sm-8 text-break" data-cy="user-roles"><?php if ($user->getIsOwner()): ?><span class="badge bg-primary text-white me-1"><i class="fa-solid fa-crown me-1"></i><?= gettext('Owner') ?></span><?php else: ?><?= InputUtils::escapeHTML($roleNames === [] ? gettext('View only') : implode(', ', $roleNames)) ?><?php endif; ?></dd>
                 </dl>
                 <?php foreach ($permissionGroups as $permissionGroup): ?>
                     <div class="border rounded mb-3">
@@ -136,6 +134,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                         <span class="badge bg-success-lt text-success"><?= gettext('Yes') ?></span>
                                     <?php else: ?>
                                         <span class="badge bg-secondary-lt text-secondary"><?= gettext('No') ?></span>
+                                    <?php endif; ?>
+                                    <?php if ($permission['reason'] !== null): ?>
                                         <span class="small text-body-secondary ms-1" data-cy="permission-reason"><?= InputUtils::escapeHTML($permission['reason']) ?></span>
                                     <?php endif; ?>
                                 </div>
