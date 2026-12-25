@@ -1184,7 +1184,7 @@ class TelemetryService
             return false;
         }
         try {
-            $approved = \ChurchCRM\Plugin\ApprovedPluginRegistry::getApprovedPlugins();
+            $approved = \ChurchCRM\Plugin\ApprovedPluginRegistry::all();
 
             return is_array($approved) && array_key_exists($pluginId, $approved);
         } catch (\Throwable) {
@@ -1224,7 +1224,7 @@ class TelemetryService
             return $className;
         }
 
-        return $sourcePath !== '' ? 'plugin' : $className;
+        return 'plugin';
     }
 
     public const FATAL_ERROR_TYPES = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];
