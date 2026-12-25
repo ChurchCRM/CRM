@@ -18,14 +18,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 <?php endif; ?>
 
-<?php if (!$bEmailEnabled): ?>
+<?php if ($isNew && !$bEmailEnabled): ?>
 <div class="alert alert-warning d-flex align-items-center" role="alert">
     <i class="fa-solid fa-triangle-exclamation me-2 fs-3"></i>
     <div class="flex-grow-1">
         <strong><?= gettext('Email is disabled') ?></strong>
         <div class="text-secondary"><?= gettext('New users will not receive a welcome email, and the generated password is never displayed. After creating the account, set one from System Users using Change Password — or configure email first.') ?></div>
     </div>
-    <a href="<?= SystemURLs::getRootPath() ?>/admin/email" class="btn btn-warning ms-3">
+    <a href="<?= SystemURLs::getRootPath() ?>/admin/email" class="btn btn-warning ms-3 flex-shrink-0">
         <i class="fa-solid fa-envelope me-1"></i><?= gettext('Set Up Email') ?>
     </a>
 </div>
@@ -114,7 +114,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 
 <div class="col-lg-4">
-<?php $previewFooter = gettext('Changes take effect at the next login.'); require __DIR__ . '/partials/access-preview.php'; ?>
+<?php $previewFooter = gettext('Changes take effect as soon as you save.'); require __DIR__ . '/partials/access-preview.php'; ?>
 </div>
 </div>
 
