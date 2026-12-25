@@ -143,6 +143,29 @@ try {
     $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
     $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 2');
 
+    // The editor writes switches from what is committed under the lock, never from what the request loaded.
+    $switches = static fn (): array => $db->query(
+        "SELECT usr_Notes, usr_AddRecords, (SELECT COUNT(*) FROM userconfig_ucfg WHERE ucfg_per_id = 2 AND ucfg_permission = 'TRUE' AND ucfg_name IN ('bAddEvent', 'bEmailMailto')) FROM user_usr WHERE usr_per_ID = 2",
+    )->fetch(PDO::FETCH_NUM);
+    $db->exec('UPDATE user_usr SET usr_Notes = 1, usr_AddRecords = 0 WHERE usr_per_ID = 2');
+    $db->exec("DELETE FROM userconfig_ucfg WHERE ucfg_per_id = 2");
+    $db->exec("INSERT INTO userconfig_ucfg (ucfg_per_id, ucfg_id, ucfg_name, ucfg_value, ucfg_type, ucfg_tooltip, ucfg_permission, ucfg_cat) SELECT 2, ucfg_id, ucfg_name, ucfg_value, ucfg_type, ucfg_tooltip, 'TRUE', ucfg_cat FROM userconfig_default WHERE ucfg_name = 'bAddEvent'");
+    // Pooled, as in a web request: the save must not reuse the rows loaded here.
+    Propel::enableInstancePooling();
+    $loaded = $user(2);
+    Assert::true((bool) $loaded->getNotes());
+    $loaded->getUserConfigs();
+    $kept = (new UserRoleService())->keptLegacy($loaded, ['notes', 'events.add']);
+    Assert::same(['notes', 'events.add'], $kept);
+    // Meanwhile another connection revokes two switches and turns one on.
+    $db->exec('UPDATE user_usr SET usr_Notes = 0, usr_AddRecords = 1 WHERE usr_per_ID = 2');
+    $db->exec("UPDATE userconfig_ucfg SET ucfg_permission = 'FALSE' WHERE ucfg_per_id = 2");
+    $users = new UserService();
+    $changes = $con->transaction(fn () => $users->saveEditorChanges(new UserRoleService(), $user(1), $loaded, 'pat.places', [], $kept, [], ['10' => 'TRUE'], ['10' => 'boolean'], $con));
+    Assert::same([], $changes['legacyKept']);
+    Assert::same([0, 0, 0], array_map('intval', $switches()), 'revoked switches stay off, and a removed one is written off');
+    Propel::disableInstancePooling();
+
     // The preview shows other users' private notes to an administrator who has the Notes role, as the app does.
     $keys = static fn (array $roles): array => array_column(array_merge(...array_column($service->preview(null, $roles, []), 'rows')), 'key');
     Assert::contains('notes.private.read', $keys(['administrator', 'notes']));

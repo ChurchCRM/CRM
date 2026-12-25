@@ -1203,15 +1203,8 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
             $newValue      = (array) ($body['new_value'] ?? []);
             $newPermission = (array) ($body['new_permission'] ?? []);
             $types         = (array) ($body['type'] ?? []);
-            $perms         = $userService->legacyPermsKeeping($user, $legacy);
             $con = Propel::getWriteConnection('default');
-            $changes = $con->transaction(function () use ($con, $userService, $roleService, $actor, $user, $personId, $perms, $userName, $roles, $legacy, $newValue, $newPermission, $types): array {
-                $changes = $roleService->saveRoles($actor, $user, $roles, $legacy, $con);
-                $roleService->assertAdministrator($actor);
-                $userService->updateUserWithConfig($personId, $perms, $userName, $newValue, $newPermission, $types);
-
-                return $changes;
-            });
+            $changes = $con->transaction(fn (): array => $userService->saveEditorChanges($roleService, $actor, $user, $userName, $roles, $legacy, $newValue, $newPermission, $types, $con));
             $roleService->notify($actor, $user, $changes);
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {

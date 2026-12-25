@@ -7,7 +7,9 @@ use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\NewAccountEmail;
 use ChurchCRM\Emails\users\ResetPasswordTokenEmail;
+use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserSettingTableMap;
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Token;
@@ -24,6 +26,7 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
 class UserService
@@ -299,16 +302,15 @@ class UserService
      * The account's permission switches after an editor save: each switch stays on
      * only when its mirror role key is kept. The editor never turns a switch on.
      *
-     * @param list<string> $keptRoleKeys
+     * @param list<string> $keptRoleKeys switches that are on as committed and stay on
      *
      * @return array<string, int>
      */
-    public function legacyPermsKeeping(User $user, array $keptRoleKeys): array
+    public function legacyPermsKeeping(array $keptRoleKeys): array
     {
-        $on = array_intersect((new AuthorizationService())->legacySwitchRoleKeys($user), $keptRoleKeys);
         $perms = [];
         foreach (self::SWITCH_ROLE_KEYS as $perm => $roleKey) {
-            $perms[$perm] = in_array($roleKey, $on, true) ? 1 : 0;
+            $perms[$perm] = in_array($roleKey, $keptRoleKeys, true) ? 1 : 0;
         }
 
         return $perms;
@@ -425,6 +427,37 @@ class UserService
         }
 
         return $newUser;
+    }
+
+    /**
+     * Everything the user editor saves for an existing account. Run it inside the caller's transaction.
+     *
+     * @param list<string> $roles
+     * @param list<string> $legacy mirror role keys of the switches the form keeps
+     *
+     * @return array{added: list<string>, removed: list<string>, legacyRemoved: list<string>, legacyKept: list<string>}
+     * @throws \RuntimeException when the actor may not make the change
+     */
+    public function saveEditorChanges(
+        UserRoleService $roleService,
+        User $actor,
+        User $user,
+        string $userName,
+        array $roles,
+        array $legacy,
+        array $newValue,
+        array $newPermission,
+        array $types,
+        ConnectionInterface $con
+    ): array {
+        $changes = $roleService->saveRoles($actor, $user, $roles, $legacy, $con);
+        $roleService->assertAdministrator($actor);
+        // Rows loaded before the lock are stale, and Propel writes only what differs from them.
+        UserTableMap::clearInstancePool();
+        UserConfigTableMap::clearInstancePool();
+        $this->updateUserWithConfig((int) $user->getId(), $this->legacyPermsKeeping($changes['legacyKept']), $userName, $newValue, $newPermission, $types);
+
+        return $changes;
     }
 
     /**

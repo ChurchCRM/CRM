@@ -271,7 +271,8 @@ final class UserRoleService
      * @param list<string>      $roleKeys
      * @param list<string>|null $legacyKeys mirror role keys of the switches the target keeps; null keeps them all
      *
-     * @return array{added: list<string>, removed: list<string>, legacyRemoved: list<string>}
+     * @return array{added: list<string>, removed: list<string>, legacyRemoved: list<string>, legacyKept: list<string>}
+     *         legacyKept: the switches on as committed now that stay on; write the switches from it
      *
      * @throws RuntimeException when the actor may not make a change
      */
@@ -298,7 +299,7 @@ final class UserRoleService
         $this->assertAllowed($actor, $target, $added, [...$removed, ...$legacyRemoved]);
 
         if ($added === [] && $removed === [] && $legacyRemoved === []) {
-            return ['added' => [], 'removed' => [], 'legacyRemoved' => []];
+            return ['added' => [], 'removed' => [], 'legacyRemoved' => [], 'legacyKept' => $legacyKept];
         }
 
         $stillAdmin = $this->authorization->decideAll(
@@ -345,7 +346,7 @@ final class UserRoleService
             }
         }
 
-        return ['added' => $added, 'removed' => $removed, 'legacyRemoved' => $legacyRemoved];
+        return ['added' => $added, 'removed' => $removed, 'legacyRemoved' => $legacyRemoved, 'legacyKept' => $legacyKept];
     }
 
     /**
