@@ -125,4 +125,35 @@ describe("Administrator works through the email log", () => {
         cy.get("#email-log-card .dt-search input").type(subject);
         cy.get("#email-log-table tbody .dt-empty").should("be.visible");
     });
+
+    it("lets system.admin delete the email queue from /admin/email without opening the all-sender log (#14325)", () => {
+        const subject = `AdminSettingsQueue-${Date.now()}`;
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/api/email/compose/send",
+            {
+                to: ["queue-target@example.com"],
+                subject,
+                body: "Queued from /admin/email test.",
+            },
+            200,
+        );
+
+        cy.visit("/admin/email");
+        cy.get("#email-log-table").should("not.exist");
+        cy.get("#email-delete-queue")
+            .should("be.visible")
+            .invoke("attr", "data-queued-count")
+            .then((count) => {
+                cy.intercept("DELETE", "**/admin/api/email/queue").as("deleteQueueFromSettings");
+                cy.get("#email-delete-queue").click();
+                cy.get(".bootbox.modal")
+                    .should("be.visible")
+                    .and("contain.text", `Delete every queued message? They will not be sent. Queued messages: ${count}`);
+                cy.get(".bootbox.modal .bootbox-accept").click();
+                cy.wait("@deleteQueueFromSettings").its("response.body.deleted").should("eq", Number(count));
+            });
+
+        cy.get("#email-delete-queue").should("not.exist");
+    });
 });

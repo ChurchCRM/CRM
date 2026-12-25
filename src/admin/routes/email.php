@@ -7,6 +7,7 @@ use ChurchCRM\Emails\TestEmail;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -51,6 +52,7 @@ function adminEmailSettingsPageArgs(array $settings, string $message, string $me
         'bEmailEnabled'        => SystemConfig::getBooleanValue('bEnabledEmail'),
         'bSmtpConfigured'      => SystemConfig::hasValidMailServerSettings(),
         'bMailchimpConfigured' => PluginManager::getPlugin('mailchimp')?->isConfigured() ?? false,
+        'queuedEmailCount'     => (int) ((new EmailLogService())->getLogFacets()['queued'] ?? 0),
         'settings'             => $settings,
         'hasSmtpPassword'      => SystemConfig::getValue('sSMTPPass') !== '',
         'encryptionChoices'    => ['' => gettext('None'), 'tls' => 'TLS', 'ssl' => 'SSL'],

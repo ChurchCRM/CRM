@@ -19,6 +19,18 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 <?php endif; ?>
 
+<?php if (($queuedEmailCount ?? 0) > 0): ?>
+<div class="card border-info mb-3" id="email-queue-card">
+    <div class="card-body d-flex flex-wrap align-items-center gap-2">
+        <i class="fa-solid fa-hourglass-half text-info me-1"></i>
+        <span><?= sprintf(gettext('%d queued'), (int) $queuedEmailCount) ?></span>
+        <button type="button" class="btn btn-sm btn-outline-danger ms-auto" id="email-delete-queue" data-queued-count="<?= (int) $queuedEmailCount ?>">
+            <i class="fa-solid fa-trash-can me-1"></i><?= gettext('Delete Queue') ?>
+        </button>
+    </div>
+</div>
+<?php endif; ?>
+
 <div class="card">
     <div class="card-header">
         <h3 class="card-title"><i class="fa-solid fa-plug me-2"></i><?= gettext('Email Integrations') ?></h3>
@@ -223,5 +235,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </form>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/email-settings.min.js') ?>"></script>
+<?php if (($queuedEmailCount ?? 0) > 0): ?>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/email-delete-queue.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
+<?php endif; ?>
 
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>
