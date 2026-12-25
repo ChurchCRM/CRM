@@ -8520,5 +8520,9 @@
   "This address suggestion is no longer pending": "Это предложение адреса больше не ожидает рассмотрения",
   "Update {{total}} addresses with the suggested values?": "Обновить {{total}} адресов предложенными значениями?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Загрузите полный пакет выпуска ChurchCRM ещё раз (или попросите своего веб-хостинг-провайдера завершить его распаковку), а затем перезагрузите эту страницу.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Когда геокодирование сопоставляет адрес, отличающийся от сохранённого, показывайте разницу, чтобы человек мог её принять или отклонить. Адреса никогда не изменяются автоматически."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Когда геокодирование сопоставляет адрес, отличающийся от сохранённого, показывайте разницу, чтобы человек мог её принять или отклонить. Адреса никогда не изменяются автоматически.",
+  "Add Records": "Добавить записи",
+  "All Users": "Все пользователи",
+  "Delete Records": "Удалить записи",
+  "Edit Records": "Изменить записи"
 }

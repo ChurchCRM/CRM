@@ -8370,5 +8370,9 @@
   "This address suggestion is no longer pending": "이 주소 제안은 더 이상 보류 중이 아닙니다",
   "Update {{total}} addresses with the suggested values?": "제안된 값으로 주소 {{total}}개를 업데이트하시겠습니까?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "완전한 ChurchCRM 릴리스 패키지를 다시 업로드하거나(또는 웹 호스트에 압축 해제를 완료해 달라고 요청하세요) 이 페이지를 새로 고치세요.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "지오코딩에서 저장된 주소와 다른 주소가 일치하면 그 차이를 표시하여 담당자가 수락하거나 무시할 수 있게 합니다. 주소는 자동으로 변경되지 않습니다."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "지오코딩에서 저장된 주소와 다른 주소가 일치하면 그 차이를 표시하여 담당자가 수락하거나 무시할 수 있게 합니다. 주소는 자동으로 변경되지 않습니다.",
+  "Add Records": "레코드 추가",
+  "All Users": "모든 사용자",
+  "Delete Records": "레코드 삭제",
+  "Edit Records": "레코드 편집"
 }

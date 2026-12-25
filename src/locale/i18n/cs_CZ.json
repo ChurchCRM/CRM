@@ -8470,5 +8470,9 @@
   "This address suggestion is no longer pending": "Tento návrh adresy již není nevyřízený",
   "Update {{total}} addresses with the suggested values?": "Aktualizovat {{total}} adres navrhovanými hodnotami?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Nahrajte znovu kompletní balíček vydání ChurchCRM (nebo požádejte svého poskytovatele hostingu, aby dokončil jeho rozbalení) a poté tuto stránku obnovte.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Když geokódování přiřadí adresu, která se liší od uložené, zobrazí rozdíl, aby jej osoba mohla přijmout nebo zamítnout. Adresy se nikdy nemění automaticky."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Když geokódování přiřadí adresu, která se liší od uložené, zobrazí rozdíl, aby jej osoba mohla přijmout nebo zamítnout. Adresy se nikdy nemění automaticky.",
+  "Add Records": "Přidat záznamy",
+  "All Users": "Všichni uživatelé",
+  "Delete Records": "Smazat záznamy",
+  "Edit Records": "Upravit záznamy"
 }

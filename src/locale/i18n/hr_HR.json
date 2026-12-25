@@ -8470,5 +8470,9 @@
   "This address suggestion is no longer pending": "Ovaj prijedlog adrese više nije na čekanju",
   "Update {{total}} addresses with the suggested values?": "Ažurirati {{total}} adresa predloženim vrijednostima?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Ponovno učitajte kompletan paket izdanja ChurchCRM (ili zamolite svog davatelja web-hostinga da dovrši njegovo raspakiravanje), a zatim ponovno učitajte ovu stranicu.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Kada geokodiranje upari adresu koja se razlikuje od pohranjene, prikažite razliku kako bi je osoba mogla prihvatiti ili odbaciti. Adrese se nikada ne mijenjaju automatski."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Kada geokodiranje upari adresu koja se razlikuje od pohranjene, prikažite razliku kako bi je osoba mogla prihvatiti ili odbaciti. Adrese se nikada ne mijenjaju automatski.",
+  "Add Records": "Dodaj zapise",
+  "All Users": "Svi korisnici",
+  "Delete Records": "Izbriši zapise",
+  "Edit Records": "Uredi zapise"
 }

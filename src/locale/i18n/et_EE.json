@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "See aadressisoovitus ei ole enam ootel",
   "Update {{total}} addresses with the suggested values?": "Kas värskendada {{total}} aadressi soovitatud väärtustega?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Laadige täielik ChurchCRM-i väljalaskepakett uuesti üles (või paluge oma veebimajutajal selle lahtipakkimine lõpetada) ja laadige see leht seejärel uuesti.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Kui geokodeerimine leiab aadressi, mis erineb salvestatust, näidake erinevust, et inimene saaks selle aktsepteerida või tagasi lükata. Aadresse ei muudeta kunagi automaatselt."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Kui geokodeerimine leiab aadressi, mis erineb salvestatust, näidake erinevust, et inimene saaks selle aktsepteerida või tagasi lükata. Aadresse ei muudeta kunagi automaatselt.",
+  "Add Records": "Lisa kirjeid",
+  "All Users": "Kõik kasutajad",
+  "Delete Records": "Kustuta kirjeid",
+  "Edit Records": "Muuda kirjeid"
 }

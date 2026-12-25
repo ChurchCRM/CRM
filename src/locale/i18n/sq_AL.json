@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "Ky sugjerim adrese nuk është më në pritje",
   "Update {{total}} addresses with the suggested values?": "Të përditësohen {{total}} adresa me vlerat e sugjeruara?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Ngarkoni përsëri paketën e plotë të versionit të ChurchCRM (ose kërkojini ofruesit tuaj të strehimit në ueb ta përfundojë nxjerrjen e saj), pastaj ringarkoni këtë faqe.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Kur gjeokodimi përputh një adresë që ndryshon nga ajo e ruajtur, shfaqni ndryshimin që një person ta pranojë ose ta refuzojë. Adresat nuk ndryshojnë kurrë automatikisht."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Kur gjeokodimi përputh një adresë që ndryshon nga ajo e ruajtur, shfaqni ndryshimin që një person ta pranojë ose ta refuzojë. Adresat nuk ndryshojnë kurrë automatikisht.",
+  "Add Records": "Shto rekorde",
+  "All Users": "Të gjithë përdoruesit",
+  "Delete Records": "Fshi rekorde",
+  "Edit Records": "Ndrysho rekorde"
 }

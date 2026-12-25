@@ -8370,5 +8370,9 @@
   "This address suggestion is no longer pending": "この住所の候補は保留中ではなくなりました",
   "Update {{total}} addresses with the suggested values?": "提案された値で {{total}} 件の住所を更新しますか？",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "完全な ChurchCRM リリースパッケージをもう一度アップロードし（またはウェブホストに解凍の完了を依頼し）、このページを再読み込みしてください。",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "ジオコーディングで保存されている住所と異なる住所が一致した場合、その違いを表示して、受け入れるか却下できるようにします。住所が自動的に変更されることは決してありません。"
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "ジオコーディングで保存されている住所と異なる住所が一致した場合、その違いを表示して、受け入れるか却下できるようにします。住所が自動的に変更されることは決してありません。",
+  "Add Records": "レコードを追加",
+  "All Users": "すべてのユーザー",
+  "Delete Records": "レコードを削除",
+  "Edit Records": "レコードを編集"
 }

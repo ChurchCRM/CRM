@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "ഈ വിലാസ നിർദ്ദേശം ഇനി തീർപ്പുകൽപ്പിക്കാത്തതല്ല",
   "Update {{total}} addresses with the suggested values?": "നിർദ്ദേശിച്ച മൂല്യങ്ങൾ ഉപയോഗിച്ച് {{total}} വിലാസങ്ങൾ അപ്ഡേറ്റ് ചെയ്യണോ?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "പൂർണ്ണമായ ChurchCRM റിലീസ് പാക്കേജ് വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക (അല്ലെങ്കിൽ അത് എക്‌സ്‌ട്രാക്റ്റ് ചെയ്യുന്നത് പൂർത്തിയാക്കാൻ നിങ്ങളുടെ വെബ് ഹോസ്റ്റിനോട് ആവശ്യപ്പെടുക), തുടർന്ന് ഈ പേജ് വീണ്ടും ലോഡ് ചെയ്യുക.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "ജിയോകോഡിംഗ് സംരക്ഷിച്ച വിലാസത്തിൽ നിന്ന് വ്യത്യസ്തമായ ഒരു വിലാസവുമായി പൊരുത്തപ്പെടുമ്പോൾ, ഒരു വ്യക്തിക്ക് സ്വീകരിക്കാനോ നിരസിക്കാനോ ആ വ്യത്യാസം കാണിക്കുക. വിലാസങ്ങൾ ഒരിക്കലും സ്വയമേവ മാറ്റില്ല."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "ജിയോകോഡിംഗ് സംരക്ഷിച്ച വിലാസത്തിൽ നിന്ന് വ്യത്യസ്തമായ ഒരു വിലാസവുമായി പൊരുത്തപ്പെടുമ്പോൾ, ഒരു വ്യക്തിക്ക് സ്വീകരിക്കാനോ നിരസിക്കാനോ ആ വ്യത്യാസം കാണിക്കുക. വിലാസങ്ങൾ ഒരിക്കലും സ്വയമേവ മാറ്റില്ല.",
+  "Add Records": "റെക്കോർഡുകൾ ചേർക്കുക",
+  "All Users": "എല്ലാ ഉപയോക്താക്കളും",
+  "Delete Records": "റെക്കോർഡുകൾ ഇല്ലാതാക്കുക",
+  "Edit Records": "റെക്കോർഡുകൾ എഡിറ്റ് ചെയ്യുക"
 }

@@ -8470,5 +8470,9 @@
   "This address suggestion is no longer pending": "Această sugestie de adresă nu mai este în așteptare",
   "Update {{total}} addresses with the suggested values?": "Actualizați {{total}} adrese cu valorile sugerate?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Încărcați din nou pachetul complet de versiune ChurchCRM (sau rugați furnizorul dvs. de găzduire web să finalizeze extragerea acestuia), apoi reîncărcați această pagină.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Când geocodificarea găsește o adresă diferită de cea stocată, afișați diferența pentru ca o persoană să o accepte sau să o respingă. Adresele nu sunt niciodată modificate automat."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Când geocodificarea găsește o adresă diferită de cea stocată, afișați diferența pentru ca o persoană să o accepte sau să o respingă. Adresele nu sunt niciodată modificate automat.",
+  "Add Records": "Adăugați înregistrări",
+  "All Users": "Toți utilizatorii",
+  "Delete Records": "Ștergeți înregistrări",
+  "Edit Records": "Editați înregistrări"
 }

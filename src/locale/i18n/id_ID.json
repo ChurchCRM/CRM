@@ -8370,5 +8370,9 @@
   "This address suggestion is no longer pending": "Saran alamat ini tidak lagi tertunda",
   "Update {{total}} addresses with the suggested values?": "Perbarui {{total}} alamat dengan nilai yang disarankan?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Unggah kembali paket rilis ChurchCRM yang lengkap (atau minta host web Anda menyelesaikan ekstraknya), lalu muat ulang halaman ini.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Ketika geokoding mencocokkan alamat yang berbeda dari yang tersimpan, tampilkan perbedaannya agar seseorang dapat menerima atau menolaknya. Alamat tidak pernah diubah secara otomatis."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Ketika geokoding mencocokkan alamat yang berbeda dari yang tersimpan, tampilkan perbedaannya agar seseorang dapat menerima atau menolaknya. Alamat tidak pernah diubah secara otomatis.",
+  "Add Records": "Tambah Catatan",
+  "All Users": "Semua Pengguna",
+  "Delete Records": "Hapus Catatan",
+  "Edit Records": "Edit Catatan"
 }

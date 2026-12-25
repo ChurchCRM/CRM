@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "Hierdie adresvoorstel is nie meer hangende nie",
   "Update {{total}} addresses with the suggested values?": "Dateer {{total}} adresse op met die voorgestelde waardes?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Laai die volledige ChurchCRM-vrystellingspakket weer op (of vra jou webgasheer om dit klaar uit te pak), en laai dan hierdie bladsy weer.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Wanneer geokodering 'n adres vind wat van die gestoorde een verskil, wys die verskil sodat iemand dit kan aanvaar of verwerp. Adresse word nooit outomaties verander nie."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Wanneer geokodering 'n adres vind wat van die gestoorde een verskil, wys die verskil sodat iemand dit kan aanvaar of verwerp. Adresse word nooit outomaties verander nie.",
+  "Add Records": "Voeg Rekords by",
+  "All Users": "Alle Gebruikers",
+  "Delete Records": "Skrap Rekords",
+  "Edit Records": "Redigeer Rekords"
 }

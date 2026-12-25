@@ -8620,5 +8620,9 @@
   "This address suggestion is no longer pending": "لم يعد اقتراح العنوان هذا معلقًا",
   "Update {{total}} addresses with the suggested values?": "تحديث {{total}} عنوانًا بالقيم المقترحة؟",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "حمّل حزمة إصدار ChurchCRM الكاملة مرة أخرى (أو اطلب من مضيف الويب الخاص بك إنهاء استخراجها)، ثم أعد تحميل هذه الصفحة.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "عندما يطابق تحديد الموقع الجغرافي عنوانًا يختلف عن العنوان المحفوظ، اعرض الفرق ليقبله الشخص أو يرفضه. لا تُغيَّر العناوين تلقائيًا أبدًا."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "عندما يطابق تحديد الموقع الجغرافي عنوانًا يختلف عن العنوان المحفوظ، اعرض الفرق ليقبله الشخص أو يرفضه. لا تُغيَّر العناوين تلقائيًا أبدًا.",
+  "Add Records": "إضافة السجلات",
+  "All Users": "جميع المستخدمين",
+  "Delete Records": "حذف السجلات",
+  "Edit Records": "تعديل السجلات"
 }

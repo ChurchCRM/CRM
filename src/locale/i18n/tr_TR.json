@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "Bu adres önerisi artık beklemede değil",
   "Update {{total}} addresses with the suggested values?": "{{total}} adres önerilen değerlerle güncellensin mi?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "ChurchCRM sürüm paketinin tamamını yeniden yükleyin (veya web barındırıcınızdan paketi çıkarmayı tamamlamasını isteyin), ardından bu sayfayı yeniden yükleyin.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Coğrafi kodlama, kayıtlı adresten farklı bir adresle eşleştiğinde, kişinin kabul etmesi veya reddetmesi için farkı gösterin. Adresler asla otomatik olarak değiştirilmez."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Coğrafi kodlama, kayıtlı adresten farklı bir adresle eşleştiğinde, kişinin kabul etmesi veya reddetmesi için farkı gösterin. Adresler asla otomatik olarak değiştirilmez.",
+  "Add Records": "Kayıt Ekle",
+  "All Users": "Tüm Kullanıcılar",
+  "Delete Records": "Kayıtları Sil",
+  "Edit Records": "Kayıtları Düzenle"
 }

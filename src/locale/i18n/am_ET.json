@@ -8420,5 +8420,9 @@
   "This address suggestion is no longer pending": "ይህ የአድራሻ ጥቆማ ከእንግዲህ በጥበቃ ላይ አይደለም",
   "Update {{total}} addresses with the suggested values?": "{{total}} አድራሻዎችን በተጠቆሙት እሴቶች ማዘመን ይፈልጋሉ?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "ሙሉውን የChurchCRM የተለቀቀ ጥቅል እንደገና ይጫኑ (ወይም የድር አስተናጋጅዎ ማውጣቱን እንዲጨርስ ይጠይቁ)፣ ከዚያ ይህን ገጽ እንደገና ይጫኑ።。",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "ጂኦኮዲንግ ከተቀመጠው አድራሻ ጋር የሚለያይ አድራሻ ሲያገኝ፣ ሰውየው እንዲቀበለው ወይም እንዲያሰናብተው ልዩነቱን አሳይ። አድራሻዎች በጭራሽ በራስ-ሰር አይቀየሩም።"
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "ጂኦኮዲንግ ከተቀመጠው አድራሻ ጋር የሚለያይ አድራሻ ሲያገኝ፣ ሰውየው እንዲቀበለው ወይም እንዲያሰናብተው ልዩነቱን አሳይ። አድራሻዎች በጭራሽ በራስ-ሰር አይቀየሩም።",
+  "Add Records": "መዝገቦችን ጨምር",
+  "All Users": "ሁሉም ተጠቃሚዎች",
+  "Delete Records": "መዝገቦችን አስወግድ",
+  "Edit Records": "መዝገቦችን አርትዕ"
 }
