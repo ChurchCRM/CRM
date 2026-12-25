@@ -4,7 +4,6 @@ use ChurchCRM\Exceptions\ImageStorageException;
 use ChurchCRM\Exceptions\PhotoSizeException;
 use ChurchCRM\Service\TaxSignatureService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
-use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -85,4 +84,4 @@ $app->group('/api/system/tax-signature', function (RouteCollectorProxy $group): 
             return SlimUtils::renderErrorJSON($response, gettext('Cannot remove the private signature.') . ' ' . $error->getMessage(), [], 500, $error, $request);
         }
     });
-})->add(new CSRFMiddleware())->add(AdminRoleAuthMiddleware::class);
+})->add(new CSRFMiddleware());

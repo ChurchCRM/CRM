@@ -198,7 +198,7 @@ One key per area is enforced through a predicate. These keys are granted togethe
 
 ### 5.3 Single source of truth
 
-New code calls a `User` predicate or `can()`. It never reads a `usr_*` permission column.
+New code calls a `User` predicate or `can()`. It never reads a `usr_*` permission column. `npm run lint` fails on one (`scripts/lint/validate-legacy-permission-reads.js`).
 
 ## 6. Owner safeguards
 
