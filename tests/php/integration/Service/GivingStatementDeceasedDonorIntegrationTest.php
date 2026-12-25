@@ -98,7 +98,7 @@ try {
     $unaffiliatedDonor = (new Person())
         ->setFirstName('Arthur')
         ->setLastName('Pendelton')
-        ->setFamId(0)
+        ->setFamId(null)
         ->setFmrId(1)
         ->setAddress1('42 Oak Lane')
         ->setDateDeceased(new DateTimeImmutable('2025-02-01'))
