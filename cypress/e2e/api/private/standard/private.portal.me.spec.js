@@ -1,7 +1,12 @@
 /// <reference types="cypress" />
-
 import { recordGuid } from "../../../../support/photo-guid-fixtures";
+import { inOwnCookieJar } from "../../../../support/cookie-jar";
+import { askForEmail, postCode, resetEmailSignIn, restoreSettings, signInEmail, useMemberSignIn } from "../../../../support/member-sign-in";
+import { endPortalGrant, expireEmailChangeLinks } from "../../../../support/member-sign-in-fixtures";
+import { auditRowsSince, newestAuditId } from "../../../../support/sign-in-audit";
 
+// private.portal.me.spec.js
+{
 /**
  * Member Portal API (MP4, #9865) — `/api/portal/*`.
  *
@@ -37,7 +42,7 @@ describe("Member Portal API — /api/portal/me and /api/portal/family", () => {
     /** Sign in with the emailed code so cy.request() inherits a real session. */
     const portalLogin = (personId) => {
         cy.signInAsMember(personId);
-        cy.visit("/portal/");
+        cy.request("/portal/");
     };
 
     /**
@@ -596,3 +601,802 @@ describe("Member Portal API — /api/portal/me and /api/portal/family", () => {
         });
     });
 });
+}
+
+// private.portal.emails.spec.js
+{
+/**
+ * Member Portal — Email History API (`/api/portal/me/emails`).
+ *
+ * The portal's read side of the email history #9877 writes. Like every other
+ * `/api/portal/*` route it is session-only and takes no person id: the actor is
+ * the session (design P11), so a member can only ever page through their own
+ * history.
+ *
+ * What is under test:
+ *   - the list returns only the acting member's rows, newest first, with the
+ *     same `rows/total/page/limit/pages` envelope the staff endpoint uses
+ *   - only mail that was sent, with no delivery status: queued, failed and
+ *     skipped rows are left out and their ids are 404 (#10356)
+ *   - `limit` paginates and is clamped; `page` is sanitized
+ *   - list rows never carry the body; the detail route does
+ *   - another person's row is 404, not 403 — even a person in the member's own
+ *     family, because family membership is not permission to read their mail
+ *   - an unknown id is the same 404
+ *   - an API-key caller is refused, exactly as on `/api/portal/me`
+ *
+ * Fixtures are seeded by sending real email through `POST /api/email/send`
+ * (#9876), which is what writes `email_log_eml` rows in the first place, so the
+ * test exercises the whole chain rather than hand-written rows.
+ *
+ * Personas: Lena Black (person 100, family 20, signed in with her email) and
+ * Samantha Black (person 102, the same family).
+ */
+const LENA_PERSON_ID = 100;
+const SAMANTHA_PERSON_ID = 102;
+
+const tag = `portal-email-${Date.now()}`;
+
+/**
+ * The address the seeded messages actually went to, captured from the send
+ * API's own report rather than hard-coded: `private.portal.me.spec.js` changes
+ * Lena's email as part of testing the profile write, so whichever spec runs
+ * first decides what her address is by the time these rows are written.
+ */
+let sentToAddress;
+
+/** Sign in with the emailed code so cy.request() inherits a real session. */
+const portalLogin = () => {
+    cy.signInAsMember(100);
+    cy.request("/portal/");
+};
+
+const portalGet = (url, expectedStatus = 200) =>
+    cy.request({ url, failOnStatusCode: false }).then((response) => {
+        expect(response.status, url).to.eq(expectedStatus);
+        return response;
+    });
+
+describe("Member Portal API — /api/portal/me/emails", () => {
+    before(() => {
+        // Three messages to Lena and one to another member of her family. The
+        // subjects carry the run's tag so a re-run never reads the last run's
+        // rows. Sent oldest first, so "newest first" is a real assertion.
+        for (const n of [1, 2, 3]) {
+            cy.sendComposerEmailNow({
+                personIds: [LENA_PERSON_ID],
+                subject: `${tag} message ${n}`,
+                body: `Body of message ${n} for Lena`,
+            }).then((result) => {
+                expect(result.progress.sent).to.eq(1);
+                sentToAddress = result.queued[0].email;
+            });
+        }
+        cy.sendComposerEmailNow({
+            personIds: [SAMANTHA_PERSON_ID],
+            subject: `${tag} not for Lena`,
+            body: "This one belongs to Samantha",
+        }).then((result) => expect(result.progress.sent).to.eq(1));
+    });
+
+    describe("The list", () => {
+        beforeEach(() => {
+            portalLogin();
+        });
+
+        it("Returns the member's own rows, newest first, in the standard envelope", () => {
+            portalGet("/api/portal/me/emails").then((resp) => {
+                const { rows, total, page, limit, pages } = resp.body;
+                expect(page).to.eq(1);
+                expect(limit).to.eq(25);
+                expect(total).to.be.at.least(3);
+                expect(pages).to.be.at.least(1);
+
+                const dates = rows.map((r) => r.dateSent);
+                expect([...dates].sort().reverse(), "newest first").to.deep.equal(dates);
+
+                for (const row of rows) {
+                    expect(row.personId, "every row belongs to the acting member").to.eq(LENA_PERSON_ID);
+                    expect(row, "the list never carries the body").to.not.have.property("body");
+                }
+
+                const mine = rows.filter((r) => r.subject.startsWith(tag));
+                expect(mine.map((r) => r.subject)).to.deep.equal([
+                    `${tag} message 3`,
+                    `${tag} message 2`,
+                    `${tag} message 1`,
+                ]);
+                expect(mine[0]).to.include({
+                    kind: "composer",
+                    kindLabel: "Message",
+                    hasBody: true,
+                });
+                expect(mine[0]).to.not.have.any.keys("status", "statusLabel", "attempts", "error");
+                expect(mine[0].address, "the row names the address it went to").to.eq(sentToAddress);
+            });
+        });
+
+        it("Never lists another person's row, not even one in the same family", () => {
+            portalGet("/api/portal/me/emails?limit=100").then((resp) => {
+                expect(resp.body.rows.some((r) => r.subject === `${tag} not for Lena`)).to.eq(false);
+                expect(resp.body.rows.some((r) => r.personId !== LENA_PERSON_ID)).to.eq(false);
+            });
+        });
+
+        it("Paginates on limit and page", () => {
+            portalGet("/api/portal/me/emails?limit=2").then((resp) => {
+                expect(resp.body.limit).to.eq(2);
+                expect(resp.body.rows).to.have.length(2);
+                expect(resp.body.pages).to.be.at.least(2);
+
+                portalGet("/api/portal/me/emails?limit=2&page=2").then((second) => {
+                    expect(second.body.page).to.eq(2);
+                    expect(second.body.rows.length).to.be.at.least(1);
+                    const firstIds = resp.body.rows.map((r) => r.id);
+                    for (const row of second.body.rows) {
+                        expect(firstIds, "page 2 is a different slice").to.not.include(row.id);
+                    }
+                });
+            });
+        });
+
+        it("Sanitizes page and limit rather than failing on them", () => {
+            // Not a positive integer means "unset", not "as small as possible":
+            // each falls back to its default rather than to the clamp's floor.
+            portalGet("/api/portal/me/emails?page=0&limit=0").then((resp) => {
+                expect(resp.body.page).to.eq(1);
+                expect(resp.body.limit).to.eq(25);
+            });
+            portalGet("/api/portal/me/emails?page=-4&limit=nonsense").then((resp) => {
+                expect(resp.body.page).to.eq(1);
+                expect(resp.body.limit).to.eq(25);
+            });
+            portalGet("/api/portal/me/emails?limit=5000").then((resp) => {
+                expect(resp.body.limit, "limit is capped at 100").to.eq(100);
+            });
+        });
+    });
+
+    describe("Only mail that went out", () => {
+        it("Leaves out failed and skipped mail, and answers 404 for it", () => {
+            portalLogin();
+            portalGet("/api/portal/me/emails?limit=100").then((resp) => {
+                const subjects = resp.body.rows.map((r) => r.subject);
+                expect(subjects).to.include(`${tag} message 1`);
+                expect(subjects).to.not.include("Seeded failed message for Lena");
+                expect(subjects).to.not.include("Seeded skipped birthday greeting for Lena");
+            });
+            // Seeded rows 8 (failed) and 9 (skipped) are addressed to Lena.
+            portalGet("/api/portal/me/emails/8", 404);
+            portalGet("/api/portal/me/emails/9", 404);
+        });
+
+        it("Leaves out queued mail until it has been sent", () => {
+            const subject = `${tag} queued`;
+            cy.makePrivateAdminAPICall("POST", "/api/email/send", {
+                personIds: [LENA_PERSON_ID],
+                subject,
+                body: "Waiting in the queue",
+            }).then((sent) => {
+                cy.makePrivateAdminAPICall("GET", `/api/email/log?personId=${LENA_PERSON_ID}&limit=100`).then((log) => {
+                    const queued = log.body.rows.find((r) => r.subject === subject);
+                    expect(queued.status).to.eq("queued");
+
+                    portalLogin();
+                    portalGet("/api/portal/me/emails?limit=100").then((resp) => {
+                        expect(resp.body.rows.map((r) => r.subject)).to.not.include(subject);
+                    });
+                    portalGet(`/api/portal/me/emails/${queued.id}`, 404);
+
+                    cy.makePrivateAdminAPICall("POST", `/api/email/batches/${sent.body.batch}/send`)
+                        .its("body.sent")
+                        .should("eq", 1);
+                    portalLogin();
+                    portalGet(`/api/portal/me/emails/${queued.id}`).its("body.subject").should("eq", subject);
+                });
+            });
+        });
+    });
+
+    describe("One email", () => {
+        beforeEach(() => {
+            portalLogin();
+        });
+
+        it("Returns the member's own row with its stored body", () => {
+            portalGet("/api/portal/me/emails?limit=100").then((list) => {
+                const row = list.body.rows.find((r) => r.subject === `${tag} message 1`);
+                expect(row, "the seeded message is in the history").to.not.be.undefined;
+
+                portalGet(`/api/portal/me/emails/${row.id}`).then((resp) => {
+                    expect(resp.body.id).to.eq(row.id);
+                    expect(resp.body.subject).to.eq(`${tag} message 1`);
+                    expect(resp.body.personId).to.eq(LENA_PERSON_ID);
+                    expect(resp.body.body).to.include("Body of message 1 for Lena");
+                });
+            });
+        });
+
+        it("Answers 404 for a row addressed to somebody else", () => {
+            // Read the other person's row id with an administrator's key, then
+            // ask for it as Lena: the answer must be indistinguishable from an
+            // id that does not exist.
+            cy.makePrivateAdminAPICall("GET", `/api/email/log?personId=${SAMANTHA_PERSON_ID}&limit=100`).then((resp) => {
+                const foreign = resp.body.rows.find((r) => r.subject === `${tag} not for Lena`);
+                expect(foreign, "Samantha's row exists").to.not.be.undefined;
+
+                portalLogin();
+                portalGet(`/api/portal/me/emails/${foreign.id}`, 404);
+            });
+        });
+
+        it("Answers 404 for an id that does not exist", () => {
+            portalGet("/api/portal/me/emails/99999999", 404);
+        });
+    });
+
+    describe("Who may call it", () => {
+        it("Refuses an API-key caller, even an administrator's key", () => {
+            cy.makePrivateAdminAPICall("GET", "/api/portal/me/emails", null, 403);
+            cy.makePrivateAdminAPICall("GET", "/api/portal/me/emails/1", null, 403);
+        });
+    });
+});
+}
+
+// private.portal.email-change.spec.js
+{
+/**
+ * Member sign-in row 10 (#10463): a member changes their own email in the
+ * portal (docs/member-sign-in-design.md §9). The new address gets a link and
+ * the change happens when it is used; the old address gets a notice.
+ *
+ * Persona: Lena Black (person 100, family 20, spouse), signed in by email at
+ * /portal/login. Amanda Black (99) is in her family.
+ * The proven email has no HTTP surface, so it is read with cy.dbQuery(); the
+ * hooks put the people, their links and the email history back.
+ */
+
+const LENA = { id: 100, email: "lena.walker@example.com" };
+const AMANDA = { id: 99, email: "amanda.black@example.com" };
+
+const db = (sql, params = []) =>
+    cy.dbQuery(sql, params).then((result) => {
+        expect(result.error, sql).to.be.null;
+        return result.rows;
+    });
+
+const signInToPortal = () => {
+    cy.clearCookies();
+    resetEmailSignIn([LENA.id]);
+    askForEmail(LENA.email);
+    signInEmail(LENA.email).then(({ code }) => postCode(code));
+    cy.request("/api/portal/me").its("body.profile.id").should("eq", LENA.id);
+    cy.task("mail:clear");
+};
+
+const csrfToken = () =>
+    cy.request("/portal/profile/edit").then((response) => response.body.match(/name="csrf_token"\s+value="([^"]+)"/i)[1]);
+
+const saveProfile = (body) =>
+    csrfToken().then((token) =>
+        cy.request({
+            method: "POST",
+            url: "/api/portal/me",
+            body,
+            failOnStatusCode: false,
+            headers: { "content-type": "application/json", "X-CSRF-Token": token },
+        }),
+    );
+
+const profile = () => cy.request("/api/portal/me").its("body.profile");
+
+const mailTo = (address) =>
+    cy.task("mail:list", { limit: 100 }).then((result) =>
+        (result.body?.messages || []).filter((message) =>
+            (message.To || []).some((to) => (to.Address || "").toLowerCase() === address.toLowerCase()),
+        ),
+    );
+
+const confirmLinkIn = (message) =>
+    cy.task("mail:get", { id: message.ID }).then((result) => {
+        const match = (result.body?.HTML || "").match(/\/portal\/email\/confirm\/[0-9a-f]{64}/);
+        expect(match, "confirm link in the email").to.not.be.null;
+        return match[0];
+    });
+
+/** Opens a link in a fresh browser, as a mail client would, keeping the member's session. */
+const inFreshBrowser = (call) =>
+    cy.getCookies().then((cookies) => {
+        cy.clearCookies();
+        call();
+        cy.clearCookies();
+        cookies.forEach(({ name, value, path, domain, httpOnly, secure, sameSite }) => {
+            cy.setCookie(name, value, { path, domain, httpOnly, secure, sameSite });
+        });
+    });
+
+const stateOf = (body) => body.match(/data-state="([a-z]+)"/)[1];
+
+const openLink = (path) => cy.request(path).then((page) => ({ state: stateOf(page.body), body: page.body }));
+
+const pressConfirm = (path, body) => {
+    const token = body.match(/name="csrf_token"\s+value="([^"]+)"/i)[1];
+    return cy.request({ method: "POST", url: path, form: true, body: { csrf_token: token } }).then((page) => stateOf(page.body));
+};
+
+describe("A member changes their own email in the portal (§9)", () => {
+    const saved = {};
+
+    let lastEmailLogId;
+    let savedSmtpHost;
+
+    before(() => {
+        useMemberSignIn(saved);
+        db("SELECT COALESCE(MAX(eml_ID), 0) AS id FROM email_log_eml").then((rows) => {
+            lastEmailLogId = Number(rows[0].id);
+        });
+    });
+
+    after(() => {
+        restoreSettings(saved);
+        // Other specs read the seeded email history of these people.
+        db("DELETE FROM email_log_eml WHERE eml_ID > ?", [lastEmailLogId]);
+    });
+
+    beforeEach(() => {
+        cy.task("mail:clear");
+        cy.expireSignInThrottle("email-change.person");
+    });
+
+    afterEach(() => {
+        cy.restoreSystemConfig("sSMTPHost", savedSmtpHost);
+        savedSmtpHost = undefined;
+        cy.clearCookies();
+        db("UPDATE person_per SET per_Email = ? WHERE per_ID = ?", [LENA.email, LENA.id]);
+        db("UPDATE person_per SET per_Email = ? WHERE per_ID = ?", [AMANDA.email, AMANDA.id]);
+        db("DELETE FROM person_signin_psi WHERE psi_per_ID = ?", [LENA.id]);
+        db("DELETE FROM person_email_change_pec WHERE pec_per_ID = ?", [LENA.id]);
+        db("DELETE FROM person_signin_request_psr WHERE psr_per_ID = ?", [LENA.id]);
+        cy.expireSignInThrottle("email-change.person");
+    });
+
+    it("sends a link to the new address and a notice to the old one, and changes the email only when the link is used", () => {
+        const newEmail = `lena.own.${Date.now()}@example.com`;
+        signInToPortal();
+        newestAuditId().then((startId) => {
+            saveProfile({ email: newEmail }).then((response) => {
+                expect(response.status).to.eq(200);
+                expect(response.body.pendingEmail).to.eq(newEmail);
+                expect(response.body.updated).to.deep.eq([]);
+                expect(response.body.profile.email).to.eq(LENA.email);
+                expect(response.body.profile.pendingEmail).to.eq(newEmail);
+            });
+
+            mailTo(LENA.email).then((messages) => {
+                expect(messages).to.have.length(1);
+                expect(messages[0].Subject).to.contain("A change of your email address was requested");
+                cy.task("mail:get", { id: messages[0].ID }).its("body.Text").should("contain", newEmail);
+            });
+            mailTo(newEmail).then((messages) => {
+                expect(messages).to.have.length(1);
+                expect(messages[0].Subject).to.contain("Confirm your email address");
+                confirmLinkIn(messages[0]).then((path) => {
+                    inFreshBrowser(() => {
+                        openLink(path).then(({ state, body }) => {
+                            expect(state).to.eq("confirm");
+                            expect(body).to.contain(newEmail);
+                            inOwnCookieJar(() =>
+                                cy.makePrivateAdminAPICall("GET", `/api/person/${LENA.id}`, null, 200).its("body.Email").should("eq", LENA.email),
+                            );
+                            pressConfirm(path, body).should("eq", "done");
+                            pressConfirm(path, body).should("eq", "invalid");
+                        });
+                    });
+                });
+            });
+
+            profile().then((body) => {
+                expect(body.email).to.eq(newEmail);
+                expect(body.pendingEmail).to.eq("");
+            });
+            db("SELECT psi_ProvenEmail FROM person_signin_psi WHERE psi_per_ID = ?", [LENA.id]).its("0.psi_ProvenEmail").should("eq", newEmail);
+            auditRowsSince(LENA.id, startId).then((all) => {
+                const rows = all.filter((row) => row.event.startsWith("email_"));
+                expect(rows).to.have.length(1);
+                expect(rows[0].event).to.eq("email_changed");
+                expect(rows[0].email).to.eq(newEmail);
+                expect(rows[0].detail).to.eq(`from=${LENA.email}; via=portal`);
+            });
+        });
+    });
+
+    it("a sign-in code already emailed to the old address stops working once the member's change is confirmed", () => {
+        const newEmail = `lena.moved.${Date.now()}@example.com`;
+        const useCookies = (cookies) => {
+            cy.clearCookies();
+            cookies.forEach(({ name, value, path, domain, httpOnly, secure, sameSite }) => {
+                cy.setCookie(name, value, { path, domain, httpOnly, secure, sameSite });
+            });
+        };
+        signInToPortal();
+        newestAuditId().as("startId");
+        cy.getCookies().then((memberBrowser) => {
+            cy.clearCookies();
+            askForEmail(LENA.email);
+            signInEmail(LENA.email).then(({ code }) => {
+                cy.getCookies().then((otherBrowser) => {
+                    useCookies(memberBrowser);
+                    saveProfile({ email: newEmail }).its("status").should("eq", 200);
+                    mailTo(newEmail).then((messages) => confirmLinkIn(messages[0])).then((path) => {
+                        inFreshBrowser(() => openLink(path).then(({ body }) => pressConfirm(path, body).should("eq", "done")));
+                    });
+                    profile().its("email").should("eq", newEmail);
+
+                    useCookies(otherBrowser);
+                    postCode(code).its("body").should("include", "That code did not work");
+                    cy.get("@startId").then((startId) =>
+                        auditRowsSince(LENA.id, startId).then((rows) => {
+                            expect(rows.filter((row) => row.event === "request_cancelled").map((row) => row.reason)).to.deep.eq(["email_changed"]);
+                        }),
+                    );
+                });
+            });
+        });
+    });
+
+    it("a new request cancels the open one, and an expired link can't be used", () => {
+        const first = `lena.first.${Date.now()}@example.com`;
+        const second = `lena.second.${Date.now()}@example.com`;
+        signInToPortal();
+        saveProfile({ email: first }).its("status").should("eq", 200);
+        saveProfile({ email: second }).its("body.pendingEmail").should("eq", second);
+
+        mailTo(first).then((messages) => confirmLinkIn(messages[0])).then((path) => {
+            inFreshBrowser(() => openLink(path).its("state").should("eq", "invalid"));
+        });
+        mailTo(second).then((messages) => confirmLinkIn(messages[0])).then((path) => {
+            expireEmailChangeLinks(LENA.id);
+            inFreshBrowser(() => openLink(path).its("state").should("eq", "invalid"));
+        });
+        profile().then((body) => {
+            expect(body.email).to.eq(LENA.email);
+            expect(body.pendingEmail).to.eq("");
+        });
+    });
+
+    it("saving the address on record again sends nothing and changes nothing", () => {
+        signInToPortal();
+        saveProfile({ email: ` ${LENA.email.toUpperCase()} ` }).then((response) => {
+            expect(response.status).to.eq(200);
+            expect(response.body.pendingEmail).to.eq("");
+            expect(response.body.profile.email).to.eq(LENA.email);
+        });
+        cy.task("mail:list", { limit: 10 }).its("body.messages").should("have.length", 0);
+    });
+
+    it("refuses an empty or invalid address, and saves the other fields only when the email is accepted", () => {
+        signInToPortal();
+        saveProfile({ email: "" }).its("status").should("eq", 400);
+        saveProfile({ email: "not-an-address", middleName: "Refused" }).then((response) => {
+            expect(response.status).to.eq(400);
+            expect(response.body.failures[0]).to.match(/^email: /);
+        });
+        profile().its("middleName").should("not.eq", "Refused");
+    });
+
+    describe("with a given portal grant", () => {
+        let grantId = 0;
+
+        beforeEach(() => {
+            cy.makePrivateAdminAPICall(
+                "POST",
+                `/admin/api/person/${LENA.id}/sign-in/grants`,
+                { capability: "portal.family.contacts.view", scopeId: 3, endsOn: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), reason: "Email change spec" },
+                201,
+            ).then(({ body }) => {
+                grantId = body.grantId;
+            });
+        });
+
+        afterEach(() => {
+            cy.makePrivateAdminAPICall("POST", `/admin/api/person/${LENA.id}/sign-in/grants/${grantId}/remove`, null, [200, 404]);
+        });
+
+        it("a person with a given portal grant can't change their own email while the grant lasts", () => {
+            signInToPortal();
+            profile().its("emailLocked").should("eq", true);
+            cy.request("/portal/profile/edit").its("body").should("match", /id="portal-email"[^>]*readonly/);
+            saveProfile({ email: `lena.granted.${Date.now()}@example.com` }).its("status").should("eq", 403);
+            cy.task("mail:list", { limit: 10 }).its("body.messages").should("have.length", 0);
+
+            endPortalGrant(grantId);
+            profile().its("emailLocked").should("eq", false);
+        });
+    });
+
+    it("keeps the open link when the next one can't be sent", () => {
+        const firstEmail = `lena.first.${Date.now()}@example.com`;
+        signInToPortal();
+        saveProfile({ email: firstEmail }).its("status").should("eq", 200);
+        cy.getSystemConfig("sSMTPHost").then((smtpHost) => {
+            savedSmtpHost = smtpHost;
+            cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/sSMTPHost", { value: "127.0.0.1:9" }, 200);
+        });
+        saveProfile({ email: `lena.second.${Date.now()}@example.com` }).its("status").should("eq", 503);
+        cy.then(() => {
+            cy.restoreSystemConfig("sSMTPHost", savedSmtpHost);
+            savedSmtpHost = undefined;
+        });
+        mailTo(firstEmail).then((messages) =>
+            confirmLinkIn(messages[0]).then((path) => {
+                inFreshBrowser(() => {
+                    openLink(path).then(({ body }) => pressConfirm(path, body).should("eq", "done"));
+                });
+            }),
+        );
+        profile().its("email").should("eq", firstEmail);
+    });
+
+    it("a link stops working once the person is given a portal grant", () => {
+        const newEmail = `lena.late.${Date.now()}@example.com`;
+        signInToPortal();
+        saveProfile({ email: newEmail }).its("status").should("eq", 200);
+        cy.makePrivateAdminAPICall(
+            "POST",
+            `/admin/api/person/${LENA.id}/sign-in/grants`,
+            { capability: "portal.family.contacts.view", scopeId: 3, endsOn: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), reason: "Email change spec" },
+            201,
+        ).then(({ body: grant }) => {
+            mailTo(newEmail).then((messages) =>
+                confirmLinkIn(messages[0]).then((path) => {
+                    inFreshBrowser(() => {
+                        openLink(path).then(({ body }) => {
+                            pressConfirm(path, body).should("eq", "invalid");
+                            pressConfirm(path, body).should("eq", "invalid");
+                        });
+                    });
+                }),
+            );
+            profile().its("email").should("eq", LENA.email);
+            cy.makePrivateAdminAPICall("POST", `/admin/api/person/${LENA.id}/sign-in/grants/${grant.grantId}/remove`, null, [200, 404]);
+        });
+    });
+
+    it("a family adult can't change another member's email", () => {
+        signInToPortal();
+        saveProfile({ personId: AMANDA.id, id: AMANDA.id, email: "household.change@example.com" }).its("status").should("eq", 200);
+        csrfToken().then((token) =>
+            cy.request({
+                method: "POST",
+                url: "/api/portal/family",
+                body: { email: "household.change@example.com" },
+                headers: { "content-type": "application/json", "X-CSRF-Token": token },
+            }),
+        );
+        profile().its("pendingEmail").should("eq", "household.change@example.com");
+        mailTo(AMANDA.email).should("have.length", 0);
+        cy.makePrivateAdminAPICall("GET", `/api/person/${AMANDA.id}`, null, 200).its("body.Email").should("eq", AMANDA.email);
+    });
+
+    it("limits how often a member may ask in an hour", () => {
+        signInToPortal();
+        Cypress._.times(5, (n) => {
+            saveProfile({ email: `lena.many.${n}.${Date.now()}@example.com` }).its("status").should("eq", 200);
+        });
+        saveProfile({ email: `lena.many.last.${Date.now()}@example.com` }).its("status").should("eq", 429);
+    });
+});
+}
+
+// private.portal.giving.spec.js
+{
+// Personas, signed in as members by emailed code: in the Campbell family (1) Alice (901)
+// is head of household and Darren (4) is another relative; Lena Black (100) is in family 20.
+// Every active fund is offered. The pledges here use two funds the spec creates, so no seeded gift counts toward them.
+describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
+    const HOH = 901;
+    const MEMBER = 4;
+    const OTHER_FAMILY = 100;
+    const API = "/api/portal/giving/pledges";
+    const createdKeys = [];
+    const stamp = Date.now();
+    const fundA = { name: `Pledge Spec A ${stamp}` };
+    const fundB = { name: `Pledge Spec B ${stamp}` };
+    const fundC = { name: `Pledge Spec C ${stamp}` };
+    const givenGrants = [];
+    let savedShowGiving;
+    let today;
+
+    const portalLogin = (personId) => {
+        cy.clearCookies();
+        cy.signInAsMember(personId);
+    };
+    const csrf = () =>
+        cy.request("/portal/profile/edit").then((response) => response.body.match(/name="csrf_token"\s+value="([^"]+)"/i)[1]);
+    const send = (method, url, body, status) =>
+        csrf().then((token) =>
+            cy
+                .request({ method, url, body, failOnStatusCode: false, headers: { "X-CSRF-Token": token } })
+                .then((response) => {
+                    expect(response.status, `${method} ${url}`).to.eq(status);
+                    return response.body;
+                }),
+        );
+    const cards = () => cy.request(API).its("body.pledges");
+    const line = (fund, amount) => ({ fund, amount });
+    const pledge = (extra = {}) => ({ funds: [line(fundA.id, 50)], owner: "me", schedule: "Monthly", start: today, ...extra });
+    const recordPayment = (giver, amount) =>
+        cy
+            .makePrivateAdminAPICall(
+                "POST",
+                "/api/payments/pledges",
+                {
+                    type: "Payment",
+                    iMethod: "CASH",
+                    Date: today,
+                    FundSplit: JSON.stringify([{ FundID: String(fundA.id), Amount: amount, NonDeductible: 0, Comment: "" }]),
+                    ...giver,
+                },
+                200,
+            )
+            .then(({ body }) => createdKeys.push(body.groupKey));
+
+    before(() => {
+        [fundA, fundB, fundC].forEach((fund) =>
+            cy.makePrivateAdminAPICall("POST", "/finance/api/funds", { name: fund.name }, 201).then(({ body }) => {
+                fund.id = body.fund.id;
+            }),
+        );
+        cy.getSystemConfig("bPortalShowGiving").then((value) => {
+            savedShowGiving = value;
+        });
+        cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bPortalShowGiving", { value: "1" }, 200);
+        cy.getSystemConfig("sTimeZone").then((timeZone) => {
+            today = new Intl.DateTimeFormat("en-CA", { timeZone: timeZone || "America/Detroit" }).format(new Date());
+        });
+    });
+
+    const removeGrants = (status) =>
+        inOwnCookieJar(() =>
+            givenGrants
+                .splice(0)
+                .forEach((grantId) => cy.makePrivateAdminAPICall("POST", `/admin/api/person/${MEMBER}/sign-in/grants/${grantId}/remove`, null, status)),
+        );
+
+    afterEach(() => removeGrants([200, 404]));
+
+    after(() => {
+        cy.restoreSystemConfig("bPortalShowGiving", savedShowGiving);
+        [1, 20].forEach((familyId) =>
+            cy.makePrivateAdminAPICall("GET", `/api/payments/family/${familyId}/list?fyid=0`, null, 200).then(({ body }) => {
+                body.data
+                    .filter((row) => [fundA.name, fundB.name, fundC.name].includes(row.Fund))
+                    .forEach((row) => createdKeys.push(row.GroupKey));
+            }),
+        );
+        cy.then(() =>
+            [...new Set(createdKeys)].forEach((key) =>
+                cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]),
+            ),
+        );
+        cy.then(() => [fundA, fundB, fundC].forEach((fund) => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404])));
+    });
+
+    it("is closed to API keys, and to everyone while Giving is off", () => {
+        cy.makePrivateAdminAPICall("GET", API, null, 403);
+        cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bPortalShowGiving", { value: "0" }, 200);
+        portalLogin(HOH);
+        cy.request({ url: API, failOnStatusCode: false }).its("status").should("eq", 404);
+        cy.request("/portal/giving").its("body").should("not.contain", "portal-pledge-add");
+        cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bPortalShowGiving", { value: "1" }, 200);
+    });
+
+    it("lets the head of household pledge for the household to several funds, once per fund and year", () => {
+        let fyLabel;
+        portalLogin(HOH);
+        cy.request(API).its("body").should("deep.include", { canPledgeForHousehold: true });
+        send("POST", API, pledge({ owner: "household", funds: [line(fundA.id, 50), line(fundB.id, 10)] }), 201).then(({ pledge: card }) => {
+            fyLabel = card.fyLabel;
+            expect(card).to.include({ owner: "household", schedule: "Monthly", start: today, given: 0, canEdit: true });
+            expect(card.lines.map((l) => [l.fundName, l.amountPerGift])).to.deep.equal([
+                [fundA.name, 50],
+                [fundB.name, 10],
+            ]);
+            expect(card.lines[0].pledged % 50).to.eq(0);
+            expect(card.pledged).to.eq(card.lines[0].pledged + card.lines[1].pledged);
+        });
+        send("POST", API, pledge({ owner: "household", funds: [line(fundB.id, 20)] }), 409)
+            .its("message")
+            .then((message) => {
+                expect(message).to.eq(`You already have a pledge for ${fundB.name} in the fiscal year ${fyLabel}. Edit that pledge instead.`);
+            });
+        send("POST", API, pledge({ funds: [line(fundA.id, 5), line(fundA.id, 6)] }), 400).its("message").should("eq", "Choose each fund once.");
+    });
+
+    it("keeps other members to their own pledges and shows them read-only to the head of household", () => {
+        portalLogin(MEMBER);
+        cards().should("have.length", 0);
+        send("POST", API, pledge({ owner: "household" }), 403);
+        send("POST", API, pledge({ funds: [line(fundA.id, 25)], schedule: "Once" }), 201).then(({ pledge: card }) => {
+            expect(card).to.include({ owner: "me", pledged: 25 });
+
+            portalLogin(HOH);
+            cards().then((list) => {
+                const memberCard = list.find((item) => item.id === card.id);
+                expect(memberCard).to.include({ owner: "person", ownerName: "Darren Campbell", canEdit: false });
+            });
+            send("PUT", `${API}/${card.id}`, pledge({ funds: [line(fundA.id, 1)] }), 403);
+
+            portalLogin(OTHER_FAMILY);
+            send("PUT", `${API}/${card.id}`, pledge({ funds: [line(fundA.id, 1)] }), 404);
+            send("DELETE", `${API}/${card.id}`, {}, 404);
+            cy.request({ url: `${API}/${card.id}/gifts`, failOnStatusCode: false }).its("status").should("eq", 404);
+        });
+    });
+
+    it("lets a member pledge for the household while an administrator's grant lasts", () => {
+        cy.makePrivateAdminAPICall(
+            "POST",
+            `/admin/api/person/${MEMBER}/sign-in/grants`,
+            { capability: "portal.giving.household", scopeId: 1, endsOn: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), reason: "Cypress" },
+            201,
+        ).then(({ body }) => givenGrants.push(body.grantId));
+        portalLogin(MEMBER);
+        cy.request(API).its("body").should("deep.include", { canPledgeForHousehold: true });
+        send("POST", API, pledge({ owner: "household", funds: [line(fundC.id, 15)] }), 201).then(({ pledge: card }) => {
+            expect(card).to.include({ owner: "household", canEdit: true });
+            send("PUT", `${API}/${card.id}`, pledge({ funds: [line(fundC.id, 20)] }), 200).its("pledge.lines.0.amountPerGift").should("eq", 20);
+            removeGrants(200);
+            send("PUT", `${API}/${card.id}`, pledge({ funds: [line(fundC.id, 25)] }), 404);
+            send("POST", API, pledge({ owner: "household", funds: [line(fundC.id, 5)] }), 403);
+        });
+    });
+
+    it("counts each gift toward one pledge: a member's toward their own, the family's toward the household's", () => {
+        recordPayment({ PersonID: 4 }, 25);
+        recordPayment({ FamilyID: 1 }, 30);
+
+        portalLogin(MEMBER);
+        cards().then(([own]) => {
+            expect(own).to.include({ given: 25, remaining: 0 });
+            cy.request(`${API}/${own.id}/gifts`).its("body.gifts").should("deep.equal", [{ fundId: fundA.id, date: today, amount: 25, method: "CASH" }]);
+            send("DELETE", `${API}/${own.id}`, {}, 409);
+        });
+
+        portalLogin(HOH);
+        cards().then((list) => {
+            const household = list.find((item) => item.owner === "household");
+            expect(household.lines[0]).to.include({ fundId: fundA.id, given: 30 });
+            expect(household.remaining).to.eq(household.pledged - 30);
+        });
+    });
+
+    it("edits a pledge in place and ends it, shrinking the total to the gifts scheduled so far", () => {
+        portalLogin(HOH);
+        cards().then((list) => {
+            const household = list.find((item) => item.owner === "household");
+            send("PUT", `${API}/${household.id}`, { funds: [line(fundA.id, 40)], schedule: "Monthly", start: today }, 200).then(({ pledge: edited }) => {
+                expect(edited.id).to.eq(household.id);
+                expect(edited.lines.map((l) => [l.fundId, l.amountPerGift])).to.deep.equal([[fundA.id, 40]]);
+            });
+            send("POST", `${API}/${household.id}/end`, { date: today }, 200).then(({ pledge: ended }) => {
+                expect(ended).to.include({ end: today, pledged: 40, given: 30, remaining: 10 });
+            });
+        });
+    });
+
+    it("refuses what the form cannot save", () => {
+        portalLogin(MEMBER);
+        const later = `${Number(today.slice(0, 4)) + 3}${today.slice(4)}`;
+        send("POST", API, pledge({ funds: [line(999, 5)] }), 400).its("message").should("eq", "Choose a fund the church offers.");
+        send("POST", API, pledge({ start: later }), 400).its("message").should("eq", "The start date must be in this fiscal year or the next.");
+        send("POST", API, pledge({ funds: [line(fundA.id, 0)] }), 400);
+        send("POST", API, pledge({ schedule: "Other" }), 400);
+        send("POST", API, pledge({ start: "2026-02-31" }), 400).its("message").should("eq", "Enter the start date as YYYY-MM-DD.");
+        csrf().then(() =>
+            cy.request({ method: "POST", url: API, body: pledge(), failOnStatusCode: false }).its("status").should("eq", 403),
+        );
+    });
+});
+}

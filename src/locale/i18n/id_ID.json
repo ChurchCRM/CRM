@@ -8370,5 +8370,16 @@
   "This address suggestion is no longer pending": "Saran alamat ini tidak lagi tertunda",
   "Update {{total}} addresses with the suggested values?": "Perbarui {{total}} alamat dengan nilai yang disarankan?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Unggah kembali paket rilis ChurchCRM yang lengkap (atau minta host web Anda menyelesaikan ekstraknya), lalu muat ulang halaman ini.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Ketika geokoding mencocokkan alamat yang berbeda dari yang tersimpan, tampilkan perbedaannya agar seseorang dapat menerima atau menolaknya. Alamat tidak pernah diubah secara otomatis."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Ketika geokoding mencocokkan alamat yang berbeda dari yang tersimpan, tampilkan perbedaannya agar seseorang dapat menerima atau menolaknya. Alamat tidak pernah diubah secara otomatis.",
+  "Add Records": "Tambah Catatan",
+  "All Users": "Semua Pengguna",
+  "Delete Records": "Hapus Catatan",
+  "Edit Records": "Edit Catatan",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d sudah masuk (check in), %2$d tidak dapat dimasukkan dan tetap berada di keranjang. Lihat log aplikasi untuk detailnya.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Minta siapa pun yang menambahkan trigger untuk membuatnya kembali dari koneksi utf8mb4, atau menghapusnya, lalu coba lagi.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM tidak dapat mengembalikan teksnya tanpa perubahan jika pemulihan berhenti di tengah jalan, jadi pemulihan tidak dimulai.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Pemulihan gagal: basis data ini memiliki trigger khusus, \"%s\", yang dibuat dengan set karakter %s.",
+  "Select an event to check the cart in to.": "Pilih acara untuk melakukan check in keranjang.",
+  "The cause is this database, not the backup file.": "Penyebabnya adalah basis data ini, bukan file cadangan.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Pengaturan pencocokan kolom atau penguraian berubah, atau catatan ini belum terdaftar. Tinjau daftar terbaru catatan yang tidak dapat dibaca sebelum melewatkannya."
 }

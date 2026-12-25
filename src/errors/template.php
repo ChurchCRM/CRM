@@ -197,7 +197,7 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
         if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
             return false;
         }
-        $marker = @fopen($directory . '/' . sha1(gmdate('Y-m-d') . '|standalone|' . $reason), 'x');
+        $marker = @fopen($directory . '/' . sha1(gmdate('Y-m-d') . '|standalone|' . $distinctId . '|' . $reason), 'x');
         if ($marker === false) {
             return false;
         }

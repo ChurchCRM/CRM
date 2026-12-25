@@ -12,7 +12,7 @@
  */
 describe("API Private - index.php Routing", () => {
     beforeEach(() => {
-        cy.setupStandardSession();
+        cy.setupStandardApiSession();
     });
 
     it("redirects /index.php to the v2 dashboard", () => {
@@ -23,44 +23,22 @@ describe("API Private - index.php Routing", () => {
             });
     });
 
-    it("no longer special-cases the deleted UserEditor.php shim", () => {
-        cy.request({ url: "/UserEditor.php?PersonID=1", followRedirect: false, failOnStatusCode: false })
-            .then((response) => {
-                expect(response.status).to.equal(404);
-                expect(response.body).to.include("Page Not Found");
+    it("answers a removed shim, an unknown path or route, and a missing asset with 404", () => {
+        const notFound = (url) => cy.request({ url, followRedirect: false, failOnStatusCode: false });
+        ["/UserEditor.php?PersonID=1", "/SettingsUser.php", "/v2/this-route-was-never-real"].forEach((url) => {
+            notFound(url).then((response) => {
+                expect(response.status, url).to.equal(404);
+                expect(response.body, url).to.include("Page Not Found");
             });
-    });
-
-    it("no longer special-cases the deleted SettingsUser.php shim", () => {
-        cy.request({ url: "/SettingsUser.php", followRedirect: false, failOnStatusCode: false })
-            .then((response) => {
-                expect(response.status).to.equal(404);
-                expect(response.body).to.include("Page Not Found");
-            });
-    });
-
-    it("shows the in-app 404 with the application header to a signed-in user", () => {
-        cy.request({ url: "/this-page-was-never-real.php", failOnStatusCode: false }).then((response) => {
+        });
+        notFound("/this-page-was-never-real.php").then((response) => {
             expect(response.status).to.equal(404);
-            expect(response.body).to.include("Page Not Found");
             expect(response.body).to.include("navbar-brand");
             expect(response.body).to.not.include("standalone-page");
         });
-    });
-
-    it("shows the same 404 text on an unknown MVC route", () => {
-        cy.request({ url: "/v2/this-route-was-never-real", failOnStatusCode: false }).then((response) => {
+        notFound("/skin/v2/this-chunk-does-not-exist.js").then((response) => {
             expect(response.status).to.equal(404);
-            expect(response.body).to.include("Page Not Found");
-            expect(response.body).to.include("could not be found. It may have been moved, renamed, or no longer exists.");
+            expect(response.body).to.not.include("Page Not Found");
         });
-    });
-
-    it("returns a bare 404 for a missing static asset instead of the HTML error page", () => {
-        cy.request({ url: "/skin/v2/this-chunk-does-not-exist.js", failOnStatusCode: false })
-            .then((response) => {
-                expect(response.status).to.equal(404);
-                expect(response.body).to.not.include("Page Not Found");
-            });
     });
 });

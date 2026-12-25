@@ -2,17 +2,18 @@
 
 Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php` and `src/errors/template.php` (standalone error pages), browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule, and bump the version below.
 
-**Catalogue version: 3**
+**Catalogue version: 4**
 
 | Version | Change |
 |---------|--------|
 | 1 | First catalogue. |
 | 2 | 7.9.3: heartbeat reports an explicit zero active-user bucket. |
-| 3 | 7.9.3: standalone install and database failure events include `crm_version`, and `install_source` and `container` when the page can see them. |
+| 3 | 7.9.3: `log_error` at Error or above carries the logged exception's class, file, line and trace (never its message), and its dedupe key includes the exception class, file and line. |
+| 4 | 7.9.3: standalone install and database failure events include `crm_version`, and `install_source` and `container` when the page can see them. |
 
 ## Day basis
 
-- **Install-side dedupe days are UTC calendar days** (`gmdate('Y-m-d')`): the heartbeat (`sTelemetryHeartbeatDate`), and the once-per-day markers for `requirements_failed`, `install_gaps`, `version_mismatch`, `upgrade_failed` and `log_error`.
+- **Install-side dedupe days are UTC calendar days** (`gmdate('Y-m-d')`): the heartbeat (`sTelemetryHeartbeatDate`), and the once-per-day markers for `install_failed`, `requirements_failed`, `install_gaps`, `version_mismatch`, `upgrade_failed` and `log_error`.
 - **Fleet report days are Pacific calendar days** (`America/Los_Angeles`) of the event timestamp. A heartbeat sent at 23:00 UTC can fall on a different report day than the UTC day that claimed it; read per-day counts with that in mind.
 - A `heartbeat` in the trailing **30** Pacific days shows **reporting presence** only: a Docker health check that loads the front page produces one, so a heartbeat does not show that anyone used the install. **Used (active) installs** are the installs whose latest heartbeat carries an `active_users_bucket` of `1`, `2-5` or `6+` — users who signed in within the last 30 days in the install's own timezone. A bucket of `0` is a successful count of nobody signed in; a missing bucket means the activity is unknown, because the count failed or the heartbeat predates the bucket.
 - Release-day figures in the report are Pacific calendar days from the release date, not rolling 24-hour windows.
@@ -47,13 +48,13 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 | `upgrade_script_interrupted` | An upgrade script did not finish | base + `upgrade_version`, `elapsed_ms` | every level | None |
 | `upgrade_failed` | An upgrade cannot run or fails | lifecycle + `from_version`, `failure_reason` (`no_upgrade_path`, `script_interrupted`, `sql_error`, `other`), `upgrade_version`, `upgrade_script` when a repo-relative path | every level | One per UTC day per from-version and reason (`sTelemetryUpgradeFailureKey`) |
 | `version_mismatch` | Failed-upgrade page or database-newer page shown | lifecycle + `db_version`, `mismatch_state` (`upgrade_failed`, `database_newer`) | every level | One per UTC day per state and DB version, per profile and level |
-| `install_failed` | First install fails | lifecycle + `failure_reason` (fixed codes, else `other`), `database_error_code`, database properties | every level | None |
+| `install_failed` | First install fails | lifecycle + `failure_reason` (fixed codes, else `other`), `database_error_code`, database properties | every level | One per UTC day per install and `failure_reason`, from the setup wizard and the standalone error pages alike. Count churches that never finished setup by install ID; raw event counts are attempts |
 | `setup_checks_bypassed` | Setup completed past failed system checks | lifecycle + `failed_checks` | every level | None |
 | `requirements_failed` | Requirements check fails before config loads | lifecycle + `failed_requirements` | every level | One per UTC day per set of failures |
 | `install_gaps` | Missing or changed release files, unmet checks | `missing_files`, `changed_files`, `unmet_checks` only | every level | One per UTC day per install |
 | `update_notice_shown` | Header update notice rendered | `$lib`, `crm_version`, `available_version`, `is_admin` | every level; not `test` or `demo` profiles | Caller: once per user session per version |
 | `update_notice_clicked` | Notice followed | as above + `target` (`upgrade`, `release_notes`) | every level; not `test` or `demo` profiles | None |
-| `log_error` | Application log record at Warning or above | base + `level`, `message` (scrubbed, 500 chars), `channel`, `correlation_id`; `route_pattern`, `required_role`, `role_flags` for "User lacks required role" | every level | One per UTC day per level and message, per profile and level |
+| `log_error` | Application log record at Warning or above | base + `level`, `message` (scrubbed, 500 chars), `channel`, `correlation_id`; `route_pattern`, `required_role`, `role_flags` for "User lacks required role"; at Error or above with a logged exception, `exception_class`, `exception_file`, `exception_line`, `exception_trace` (file and line of the first 20 frames, no arguments) | every level | One per UTC day per level, message and exception class, file and line, per profile and level |
 | `page_view` | Route rendered | base + `route` (route pattern with numeric IDs as `{id}`) | full | None |
 | `$exception` | Uncaught browser error (PostHog JS, `capture_exceptions`) | PostHog exception payload + shared properties, host details scrubbed | per page-load config; not `test` profile | PostHog client |
 
@@ -65,7 +66,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 
 When the page can see them: `install_source` (the `CHURCHCRM_INSTALL_SOURCE` environment value), `container` (`docker` when `/.dockerenv` exists, otherwise `podman` when `/run/.containerenv` exists), and `database_error_code` (the MySQL error number the caller passes).
 
-`install_profile` uses the same test override, CI, git checkout, development system ID, and Softaculous demo-host rules as `TelemetryService::installProfile()`. Profile `test` sends nothing. Each reason is sent once per UTC day.
+`install_profile` uses the same test override, CI, git checkout, development system ID, and Softaculous demo-host rules as `TelemetryService::installProfile()`. Profile `test` sends nothing. Each reason is sent once per UTC day per install, matching the install_failed dedupe.
 
 ## Contract changes
 

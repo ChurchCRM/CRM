@@ -8370,5 +8370,16 @@
   "This address suggestion is no longer pending": "この住所の候補は保留中ではなくなりました",
   "Update {{total}} addresses with the suggested values?": "提案された値で {{total}} 件の住所を更新しますか？",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "完全な ChurchCRM リリースパッケージをもう一度アップロードし（またはウェブホストに解凍の完了を依頼し）、このページを再読み込みしてください。",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "ジオコーディングで保存されている住所と異なる住所が一致した場合、その違いを表示して、受け入れるか却下できるようにします。住所が自動的に変更されることは決してありません。"
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "ジオコーディングで保存されている住所と異なる住所が一致した場合、その違いを表示して、受け入れるか却下できるようにします。住所が自動的に変更されることは決してありません。",
+  "Add Records": "レコードを追加",
+  "All Users": "すべてのユーザー",
+  "Delete Records": "レコードを削除",
+  "Edit Records": "レコードを編集",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d 人がチェックインしました。%2$d 人はチェックインできず、カートに残っています。詳細はアプリケーションログをご覧ください。",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "そのトリガーを追加した人に、utf8mb4 接続からトリガーを再作成するか、削除してもらってから、もう一度お試しください。",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "復元が途中で停止した場合、ChurchCRM はテキストをそのまま元に戻すことができないため、復元を開始しませんでした。",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "復元に失敗しました: このデータベースには、文字セット %s で作成されたカスタムトリガー \"%s\" があります。",
+  "Select an event to check the cart in to.": "カートのメンバーをチェックインさせるイベントを選択してください。",
+  "The cause is this database, not the backup file.": "原因はバックアップファイルではなく、このデータベースにあります。",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "列の一致条件または解析設定が変更されたか、これらのレコードがまだ一覧に表示されていませんでした。読み取れないレコードをスキップする前に、更新されたレコードの一覧を確認してください。"
 }
