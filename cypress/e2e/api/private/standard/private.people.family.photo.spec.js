@@ -11,7 +11,7 @@ describe("API Private Photo and Avatar - Family", () => {
     const invalidFamilyId = 99999;
 
     beforeEach(() => {
-        cy.setupStandardSession();
+        cy.setupStandardApiSession();
     });
 
     describe("GET /api/family/{id}/photo", () => {

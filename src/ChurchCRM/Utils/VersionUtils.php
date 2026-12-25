@@ -95,8 +95,11 @@ class VersionUtils
         return $version !== '' ? $version : null;
     }
 
-    public static function getDBVersion()
+    public static function getDBVersion(bool $refresh = false)
     {
+        if ($refresh) {
+            self::$dbVersion = null;
+        }
         if (self::$dbVersion !== null) {
             return self::$dbVersion;
         }

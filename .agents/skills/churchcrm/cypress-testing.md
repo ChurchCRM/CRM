@@ -18,7 +18,7 @@ Every new behavior test is a Cypress E2E spec. Server logic is tested through it
 - API: `cypress/e2e/api/` (admin-only APIs in `api/private/admin/` named `private.admin.*`; the rest in `api/private/standard/` and its siblings)
 - UI: `cypress/e2e/ui/` (admin-only pages in `cypress/e2e/ui-admin/` named `admin.*`)
 - A spec holds one audience. An admin-only route or page is tested in an admin folder, never inside a standard spec
-- Helpers: `cypress/support/` — use `cy.setupAdminSession()` (or the current support helper) instead of inventing login. After `cy.request()`, the PHP session is dead: call `cy.freshAdminFormLogin(options)` from `cypress/support/test-env.js`. Pass the options directly instead of wrapping them.
+- Helpers: `cypress/support/` — use `cy.setupAdminSession()` (or the current role session helper) instead of inventing login. An API-key call (`makePrivate*APICall`) replaces the PHP session: for a fresh admin session, call `cy.adminRequestLogin()` from `cypress/support/test-env.js`, then `cy.visit()` the page under test, since it loads none. `cy.freshAdminFormLogin()` is only for specs that test the sign-in form or where sign-in lands.
 
 ## Must
 
@@ -119,35 +119,32 @@ Stack, reset and scripts: `ci-test-infrastructure.md`.
 
 ## API Specs
 
-Call endpoints through the helper commands in `cypress/support/api-commands.js` (`cy.makePrivateAdminAPICall`, `cy.makePrivateUserAPICall`, the role-specific `makePrivate*APICall` variants, and `cy.apiRequest` for non-failing requests):
+`cypress/e2e/api/**` tests only the API.
 
-```javascript
-cy.makePrivateAdminAPICall("POST", "/api/payments", payload, 200)
-cy.makePrivateUserAPICall("GET", "/api/events", null, 200)
-cy.apiRequest({ method: "GET", url: "/api/events", failOnStatusCode: false })
-```
+- Authenticate with the API-key helpers in `cypress/support/api-commands.js`: `cy.makePrivateAdminAPICall`, `cy.makePrivateUserAPICall`, the role-specific `makePrivate*APICall` variants, and `cy.apiRequest` for non-failing requests. When the cookie session itself is under test, log in with `cy.request` inside `cy.session`, never through the login page
+- No `setup*Session` UI-login commands and no `cy.visit` in an API spec. `npm run lint` holds the folder to this
+- Rendered HTML, page and DOM checks belong in the UI groups (`cypress/e2e/ui/**` staff, `cypress/e2e/ui-admin/**` admin)
+- One spec file per area and auth role (route group plus role), not one per endpoint or case. Every file pays Cypress startup and the row-count guard (#9769), so add a test to the existing area spec before creating a file
+- No pure-404 negative tests. A not-found check is one case inside a routing-contract spec
+- The spec leaves DB row counts unchanged; clean up in its `after`
+- No `cy.wait(<ms>)`, except for a documented external rate limit
+- CI runs API as one shard. Keep it fast by spec hygiene, not more shards
 
 Cover each endpoint with:
 
 1. Success: valid payload, 200, expected data structure and property types
 2. Validation: invalid input (bad dates, missing fields), 400
 3. Auth: 401 unauthenticated, 403 insufficient role
-4. Not found: 404
-5. Edge cases: null values, empty arrays, boundaries
+4. Edge cases: null values, empty arrays, boundaries
 
 ```javascript
 describe('POST /api/payments', () => {
-    beforeEach(() => {
-        cy.setupAdminSession();
-    });
-
     it('creates a payment with valid data', () => {
         const payload = { familyId: 1, amount: 100.00, method: 'CHECK', date: '2024-01-15' };
 
         cy.makePrivateAdminAPICall("POST", "/api/payments", payload, 200)
             .then((response) => {
                 expect(response.body).to.have.property('success', true);
-                expect(response.body.data).to.have.property('paymentId');
             });
     });
 
@@ -157,7 +154,6 @@ describe('POST /api/payments', () => {
     });
 
     it('returns 401 when not authenticated', () => {
-        cy.clearCookies();
         cy.apiRequest({ method: "POST", url: "/api/payments", body: {}, failOnStatusCode: false })
             .then((response) => {
                 expect(response.status).to.equal(401);
@@ -165,6 +161,16 @@ describe('POST /api/payments', () => {
     });
 });
 ```
+
+## Cypress 16
+
+The repo is on `cypress ^16.7` (`package.json`).
+
+- `Cypress.env()` is removed (`allowCypressEnv: false`). Read secrets with `cy.readEnv` / `cy.rememberTestEnv` (`cypress/support/test-env.js`); expose public non-secret values with `Cypress.expose()` from the config
+- `cy.request()` makes API calls. `cy.intercept()` is for requests the app itself makes
+- Do not use `--workers` or `--shard`: specs share one database and the row-count guard. CI shards with `scripts/ci/shard-specs.js` by duration across separate runners (`ci-test-infrastructure.md`)
+- Chrome is the browser (`--browser chrome` in `.github/actions/run-cypress-tests/action.yml`); Electron is deprecated in Cypress 16, so a new config or job names Chrome
+- Memory: `manageBrowserMemory` replaces `experimentalMemoryManagement` in a config
 
 ## UI Specs
 

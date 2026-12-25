@@ -1,213 +1,23 @@
 {
-  "%d open deposits are dated in this year or hold its gifts. Close them so every gift is final before statements go out.": [
-    "src/finance/views/reports/year-end.php:41"
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": [
+    "src/event/routes/event.php:110"
   ],
-  "%s (year to date)": [
-    "src/ChurchCRM/Service/GivingStatementService.php:221"
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "%s Year-to-Date Giving Statement": [
-    "src/ChurchCRM/Emails/GivingStatementEmail.php:20"
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "A device was signed out of your Member Portal": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:34"
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "Canadian receipt actions by the duplicate": [
-    "src/ChurchCRM/Service/PersonMergeService.php:983"
+  "Select an event to check the cart in to.": [
+    "src/event/routes/event.php:92"
   ],
-  "Change your directory listing": [
-    "src/Include/themes/default/templates/profile/edit.html.twig:167",
-    "src/Include/themes/default/templates/profile/index.html.twig:99"
+  "The cause is this database, not the backup file.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "Choose the PDF again.": [
-    "src/finance/routes/receipts.php:200"
-  ],
-  "Choose whether you are listed in the printed directory and the Member Portal directory.": [
-    "src/Include/themes/default/templates/profile/edit.html.twig:163",
-    "src/Include/themes/default/templates/profile/index.html.twig:95"
-  ],
-  "Chosen by You": [
-    "webpack/csv-import.js:630"
-  ],
-  "Church directory": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:17",
-    "src/Include/themes/default/templates/profile/edit.html.twig:161",
-    "src/Include/themes/default/templates/profile/index.html.twig:93"
-  ],
-  "ChurchCRM matches each column by name automatically. Anything it cannot match is marked Needs a Match — choose a field or leave it as Ignore.": [
-    "src/admin/views/csv-import.php:44"
-  ],
-  "Each row is one person. People in the same family share the same FamilyID number. Leave columns blank when you have no value for them.": [
-    "src/admin/views/csv-import.php:36"
-  ],
-  "Every deposit dated in this year or holding its gifts is closed.": [
-    "src/finance/views/reports/year-end.php:40"
-  ],
-  "Failed to load header badges": [
-    "src/api/routes/system/header-badges.php:45"
-  ],
-  "Failed to repair custom field": [
-    "src/admin/routes/api/system/system-custom-fields.php:216"
-  ],
-  "Failed to repair. Please try again.": [
-    "webpack/people/custom-fields-editor.js:84"
-  ],
-  "Family in File": [
-    "src/admin/views/finance-import.php:224",
-    "src/admin/views/finance-import.php:252",
-    "src/admin/views/finance-import.php:286"
-  ],
-  "Field repaired. It had no stored values, so it starts empty.": [
-    "webpack/people/custom-fields-editor.js:111"
-  ],
-  "Field repaired. Its stored values were copied to the new column.": [
-    "webpack/people/custom-fields-editor.js:107"
-  ],
-  "If you don't recognize this, open Sign-in and devices, sign out any device you don't know (or use Sign out every device), and contact the church office.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:50"
-  ],
-  "Importing a receipt creates its register entry; uploading a register export only repairs the PDFs of entries that already exist, and moving the entries themselves needs a database restore.": [
-    "src/finance/routes/receipts.php:164"
-  ],
-  "Its remembered device was used twice": [
-    "src/ChurchCRM/Portal/Auth/SignInReason.php:79"
-  ],
-  "List me in the church directory (printed and in the Member Portal)": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:35"
-  ],
-  "Matched": [
-    "src/admin/views/csv-import.php:287",
-    "webpack/csv-import.js:585"
-  ],
-  "Matched to a ChurchCRM field automatically.": [
-    "src/admin/views/csv-import.php:287"
-  ],
-  "My Address": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:43"
-  ],
-  "My Family's Addresses": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:41"
-  ],
-  "My Family's Home Phone": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:42"
-  ],
-  "Name or ID in File": [
-    "src/admin/views/csv-import.php:346"
-  ],
-  "Needs a Match": [
-    "src/admin/views/csv-import.php:288",
-    "src/admin/views/finance-import.php:175",
-    "webpack/csv-import.js:586"
-  ],
-  "No email was sent: too many today.": [
-    "src/ChurchCRM/Service/SignInAuditService.php:190"
-  ],
-  "No match found — choose a field or leave as Ignore.": [
-    "src/admin/views/csv-import.php:288"
-  ],
-  "On %1$s we signed out a device that you had asked the %2$s Member Portal to remember (%3$s), because its saved sign-in was used twice.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:44"
-  ],
-  "On %1$s we signed out a device that you had asked the %2$s Member Portal to remember, because its saved sign-in was used twice.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:43"
-  ],
-  "Only a head of household or spouse can hide the wedding date, and you are not one in your family now. Reload the page and choose again.": [
-    "src/ChurchCRM/Portal/PortalSelfService.php:557"
-  ],
-  "Only the head of household can hide the family's addresses and home phone, and you are not the head of your family now. Reload the page and choose again.": [
-    "src/ChurchCRM/Portal/PortalSelfService.php:556"
-  ],
-  "Only the member can change their directory listing here. Use the person page instead.": [
-    "src/ChurchCRM/Portal/PortalSelfService.php:547"
-  ],
-  "Person #%2$d was merged into person #%3$d: %1$d receipt action now names the person kept.": [
-    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1496"
-  ],
-  "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": [
-    "src/ChurchCRM/Emails/GivingStatementEmail.php:28"
-  ],
-  "Remembered device signed out: its sign-in was used twice": [
-    "src/ChurchCRM/Portal/Auth/SignInAuditEvent.php:44"
-  ],
-  "Repair": [
-    "src/admin/views/custom-fields.php:158",
-    "src/admin/views/person-custom-fields.php:158",
-    "webpack/people/custom-fields-editor.js:74"
-  ],
-  "Repair Confirmation": [
-    "webpack/people/custom-fields-editor.js:81"
-  ],
-  "Skip row %d": [
-    "src/admin/views/finance-import.php:236",
-    "src/admin/views/finance-import.php:272"
-  ],
-  "Someone else changed these records at the same time, so nothing was saved. Try again.": [
-    "src/ChurchCRM/Utils/TransactionConflict.php:33"
-  ],
-  "The church prints a directory of its members, and members can look each other up in the Member Portal. You choose whether you are in them.": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:19"
-  ],
-  "The duplicate review policy changed. Review the updated preview before importing.": [
-    "src/admin/routes/finance-import.php:29",
-    "src/admin/routes/finance-import.php:189"
-  ],
-  "The field is moved to a new value column and shown in the editors again. Values stored under its old column are copied over; if there are none, the field starts empty.": [
-    "webpack/people/custom-fields-editor.js:76"
-  ],
-  "The IP address of the repeated sign-in is unknown.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:46"
-  ],
-  "The repeated sign-in came from IP address %s.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:47"
-  ],
-  "The template starts empty. These rows only show how to fill it in: John and Jane share the same FamilyID (1), so they become one family, and Alice has none, so she gets a family of her own.": [
-    "src/admin/views/csv-import.php:51"
-  ],
-  "This can happen if someone else got a copy of it. Rarely, it happens when the device lost its connection at the wrong moment.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:48"
-  ],
-  "This family's members just changed. Try again.": [
-    "src/ChurchCRM/Service/PersonDeletionService.php:184"
-  ],
-  "This field is not damaged.": [
-    "src/admin/routes/api/system/system-custom-fields.php:211"
-  ],
-  "To use the Member Portal on that device again, sign in with your email.": [
-    "src/ChurchCRM/Emails/signin/DeviceSignedOutEmail.php:49"
-  ],
-  "Type a family name to find its ID, enter the ID directly, or click Skip to leave a row out.": [
-    "src/admin/views/finance-import.php:219"
-  ],
-  "Use a CSV file saved as UTF-8 (in Excel, pick \"CSV UTF-8\"), with up to 5,000 rows and a size of %s or less. Commas, semicolons, and tabs are all supported.": [
-    "src/admin/views/finance-import.php:125"
-  ],
-  "Wedding date": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:50"
-  ],
-  "When you are not listed, your name, photo and contact details are left out of both directories. The church office still has them.": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:37"
-  ],
-  "Year-to-date giving statement as of %s": [
-    "src/ChurchCRM/Service/GivingStatementService.php:750"
-  ],
-  "Year-to-date giving statement as of %s — not an official donation receipt": [
-    "src/ChurchCRM/Service/GivingStatementService.php:749"
-  ],
-  "Year-to-date giving summary as of %s (not a tax statement)": [
-    "src/portal/routes/giving.php:253"
-  ],
-  "Yes/no fields accept yes, no, true, false, 1, or 0.": [
-    "src/admin/views/csv-import.php:71"
-  ],
-  "You have no contact details or dates to show or hide.": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:60"
-  ],
-  "Your directory choice has been saved.": [
-    "webpack/portal/portal-directory-listing.ts:83"
-  ],
-  "Your family has changed since this page was opened. Reload the page and choose again.": [
-    "src/ChurchCRM/Portal/PortalSelfService.php:558"
-  ],
-  "Your listing": [
-    "src/Include/themes/default/templates/profile/directory.html.twig:29"
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": [
+    "src/admin/routes/finance-import.php:129"
   ]
 }

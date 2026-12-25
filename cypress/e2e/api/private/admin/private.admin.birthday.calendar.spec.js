@@ -5,7 +5,7 @@ describe("API Private Admin Annual Calendar Activity Filters", () => {
     const personIds = [];
 
     const createFromEditor = (url, fields, pattern) => {
-        cy.freshAdminFormLogin();
+        cy.freshAdminApiLogin();
         return cy.request(url).then(({ body }) => {
             const form = Cypress.$(new DOMParser().parseFromString(body, "text/html")).find("form");
             const values = {};

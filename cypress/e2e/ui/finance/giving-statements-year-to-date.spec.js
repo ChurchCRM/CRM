@@ -1,8 +1,10 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { churchToday, isCurrentYearInProgress } from "../../../support/statement-period";
 
 // Seed families 7 (Stewart) and 5 have no gifts this year; family 7 has one member, Alvin Stewart.
+// On December 31 "tomorrow" is next year and the statements read as completed.
 describe("Staff statements for the year in progress", () => {
     const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const download = "/finance/reports/giving-statements/download";
@@ -56,8 +58,9 @@ describe("Staff statements for the year in progress", () => {
     before(() => {
         cy.useChurchTimeZone();
         cy.getSystemConfig("sTimeZone").then((timeZone) => {
-            dates.today = new Intl.DateTimeFormat("en-CA", { timeZone: timeZone || "UTC" }).format(new Date());
+            dates.today = churchToday(timeZone);
             dates.year = Number(dates.today.slice(0, 4));
+            dates.inProgress = isCurrentYearInProgress(dates.today);
             recordPayment(21, dates.today);
             recordPayment(23, shiftDays(dates.today, 1));
             recordPayment(25, `${dates.year - 1}-06-15`);
@@ -86,22 +89,28 @@ describe("Staff statements for the year in progress", () => {
             .then((text) => Number(text.match(/(\d+) open deposits/)?.[1] ?? 0));
     };
 
-    it("titles this year's statement PDF as of today and leaves out later gifts", () => {
+    it("titles this year's statement PDF for how far the year has run and leaves out later gifts", () => {
         cy.request({ url: `${download}?familyId=${familyId}&year=${dates.year}`, encoding: "binary" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");
             return pdfText(response.body).then((lines) => {
                 const text = lines.join(" ");
-                expect(text).to.contain(`Year-to-date giving statement as of ${longDate(dates.today)}`);
+                const yearEnd = `through ${longDate(`${dates.year}-12-31`)}`;
+                if (dates.inProgress) {
+                    expect(text).to.contain(`Year-to-date giving statement as of ${longDate(dates.today)}`).and.not.contain(yearEnd);
+                } else {
+                    expect(text).to.contain("Giving Statement").and.contain(yearEnd).and.not.contain("Year-to-date");
+                }
                 expect(text).to.contain("21.00").and.not.contain("23.00");
-                expect(text).not.to.contain(`through ${longDate(`${dates.year}-12-31`)}`);
             });
         });
     });
 
-    it("names this year's CSV as year to date and leaves out later gifts", () => {
+    it("names this year's CSV for how far the year has run and leaves out later gifts", () => {
         cy.request(`${download}?familyId=${familyId}&year=${dates.year}&output=csv`).then((response) => {
             expect(response.headers["content-type"]).to.include("text/csv");
-            expect(response.headers["content-disposition"]).to.contain("GivingStatement-YearToDate");
+            const disposition = response.headers["content-disposition"];
+            expect(disposition).to.contain("GivingStatement");
+            expect(disposition.includes("YearToDate"), disposition).to.eq(dates.inProgress);
             expect(response.body).to.contain(dates.today).and.not.contain(shiftDays(dates.today, 1));
         });
     });
@@ -138,7 +147,7 @@ describe("Staff statements for the year in progress", () => {
         cy.get(`a[href*="year=${dates.year + 1}"]`).should("not.exist");
         cy.visit("/finance/reports/year-end");
         cy.get(`#year option[value="${dates.year + 1}"]`).should("not.exist");
-        cy.get(`#year option[value="${dates.year}"]`).should("have.text", `${dates.year} (year to date)`);
+        cy.get(`#year option[value="${dates.year}"]`).should("have.text", dates.inProgress ? `${dates.year} (year to date)` : String(dates.year));
     });
 
     it("offers no statement year on the family profile for a family whose only gift this year is dated after today", () => {
@@ -147,6 +156,8 @@ describe("Staff statements for the year in progress", () => {
     });
 
     it("counts an open deposit dated after today on Year-End Giving when it holds a gift dated through today", () => {
+        // Holds no gifts, so neither page counts it.
+        createDeposit(shiftDays(dates.today, 1));
         createDeposit(shiftDays(dates.today, 1)).then((depositId) =>
             recordPayment(37, dates.today, depositId).then(() => {
                 const giftKey = groupKeys.at(-1);
@@ -162,7 +173,7 @@ describe("Staff statements for the year in progress", () => {
         );
     });
 
-    it("emails this year's statement as a year-to-date statement", () => {
+    it("emails this year's statement worded for how far the year has run", () => {
         mailpit("messages?limit=200").then(({ body }) => {
             const knownIds = body.messages.map((message) => message.ID);
             cy.visit(`/people/family/${familyId}`);
@@ -182,8 +193,13 @@ describe("Staff statements for the year in progress", () => {
                         .should("include", `TaxEmailSent=${dates.year}`);
                 });
             newStatementEmail(knownIds).then((message) => {
-                expect(message.Subject).to.eq(`${dates.year} Year-to-Date Giving Statement`);
-                expect(message.Text).to.contain(`year-to-date giving statement, as of ${longDate(dates.today)}`);
+                if (dates.inProgress) {
+                    expect(message.Subject).to.eq(`${dates.year} Year-to-Date Giving Statement`);
+                    expect(message.Text).to.contain(`year-to-date giving statement, as of ${longDate(dates.today)}`);
+                } else {
+                    expect(message.Subject).to.eq(`${dates.year} Giving Statement`);
+                    expect(message.Text).to.contain(`your ${dates.year} giving statement from`).and.not.contain("year-to-date");
+                }
             });
         });
     });

@@ -25,7 +25,7 @@ final class FinanceImportCsv
     public static function fields(string $type): array
     {
         return [
-            'family' => [gettext('Family match value'), gettext('Use the External Family ID, ChurchCRM envelope number, or exact family name.'), true, ['External Family ID', 'ExternalFamilyID', 'Envelope Number', 'Envelope', 'Family Name']],
+            'family' => [gettext('Family in File'), gettext('Use the External Family ID, ChurchCRM envelope number, or exact family name.'), true, ['External Family ID', 'ExternalFamilyID', 'Envelope Number', 'Envelope', 'Family Name']],
             'fund' => [gettext('Fund'), gettext('Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.'), false, ['Category', 'Campaign', 'Fund']],
             ...($type === 'both' ? [
                 'type' => [gettext('Record type'), gettext('Each row must say Payment or Pledge. Use a single CSV with a header row.'), true, ['Type', 'Record Type']],
@@ -251,6 +251,28 @@ final class FinanceImportCsv
             throw new InvalidArgumentException(gettext('Use a valid date with a four-digit year and the selected date order.'));
         }
         return $date;
+    }
+
+    /**
+     * Identifies the step 3 settings and unreadable-record list a skip confirmation refers to.
+     * Column choices are compared as the column numbers map() reads, so "01" and 1 are the same choice.
+     *
+     * @param array<int|string, mixed> $mapping
+     * @param array<int, string> $errors
+     */
+    public static function rowErrorSignature(string $mode, array $mapping, string $dateOrder, string $decimal, array $errors): string
+    {
+        $columns = [];
+        foreach (array_keys(self::fields($mode)) as $key) {
+            $selected = $mapping[$key] ?? '';
+            $columns[$key] = is_string($selected) || is_int($selected) ? (string) $selected : null;
+            if (is_string($columns[$key]) && ctype_digit($columns[$key])) {
+                $columns[$key] = (string) (int) $columns[$key];
+            }
+        }
+        ksort($errors);
+
+        return hash('sha256', json_encode([$mode, $columns, $dateOrder, $decimal, $errors], JSON_THROW_ON_ERROR));
     }
 
     /** Signed cents; a negative or zero amount is kept so the preview can list it as skipped. */

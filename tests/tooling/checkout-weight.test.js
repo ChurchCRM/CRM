@@ -44,8 +44,6 @@ const sparse = [
     ['release-bookkeeping.yml', 'manage-milestones', ['scripts/release']],
     ['release-bookkeeping.yml', 'docs-release', ['scripts/release']],
     ['release-publish.yml', 'notify_docs', ['scripts/release']],
-    ['build-test-full.yml', 'changes', ['.github/workflows', 'scripts/ci']],
-    ['build-test-full.yml', 'full-summary', ['.github/actions', 'cypress/e2e', 'scripts/ci']],
     ['build-test-package.yml', 'changes', ['.github/workflows', 'cypress/e2e', 'scripts/ci']],
     ['build-test-package.yml', 'test-summary', ['.github/actions', 'cypress/e2e', 'scripts/ci']],
 ];
@@ -59,7 +57,7 @@ for (const [file, name, paths] of sparse) {
 test('jobs that push or build the whole tree keep a full working tree', () => {
     assert.doesNotMatch(job('release-bookkeeping.yml', 'publish-summary'), /sparse-checkout/);
     assert.doesNotMatch(job('docker-release-check.yml', 'production'), /sparse-checkout/);
-    assert.doesNotMatch(job('docs.yml', 'publish'), /sparse-checkout|persist-credentials/);
+    assert.doesNotMatch(job('docs.yml', 'specs-pr'), /sparse-checkout|persist-credentials/);
 });
 
 test('the terms report keeps full commit history without file contents', () => {

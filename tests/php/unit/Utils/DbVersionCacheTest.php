@@ -35,5 +35,9 @@ Assert::same('7.8.0', VersionUtils::getDBVersion());
 $connection->exec("INSERT INTO version_ver VALUES (2, '7.8.1')");
 Assert::same('7.8.0', VersionUtils::getDBVersion(), 'cached for the request');
 
+Assert::same('7.8.1', VersionUtils::getDBVersion(true), 'readiness checks read the current version');
+Assert::same('7.8.1', VersionUtils::getDBVersion(), 'the refreshed version replaces the cached value');
+
+$connection->exec("INSERT INTO version_ver VALUES (3, '7.8.2')");
 VersionUtils::resetCache();
-Assert::same('7.8.1', VersionUtils::getDBVersion(), 'resetCache() re-reads the table');
+Assert::same('7.8.2', VersionUtils::getDBVersion(), 'resetCache() re-reads the table');
