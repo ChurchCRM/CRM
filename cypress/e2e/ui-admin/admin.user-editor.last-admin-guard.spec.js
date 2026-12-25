@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { editorAccess, saveEditorRoles, setLegacySwitches } from "../../support/user-access";
+
 /**
  * The user editor refuses to remove administrator access from the only
  * administrator who can sign in (#10926).
@@ -16,13 +18,15 @@ describe("User Editor - last administrator guard", () => {
     const setActive = (personId, active) =>
         cy.makePrivateUserAPICall("POST", `/api/person/${personId}/activate/${active}`, null, 200);
 
-    const saveAccessMode = (personId, mode) => {
+    const openEditor = (personId) => {
         cy.then(() => Cypress.session.clearAllSavedSessions());
         cy.setupAdminSession();
         cy.intercept("POST", `**/admin/system/users/${personId}/edit*`).as("saveUser");
         cy.visit(`/admin/system/users/${personId}/edit`);
         cy.contains("User Editor");
-        cy.get(`input[name="accessMode"][value="${mode}"]`).check({ force: true });
+    };
+
+    const save = () => {
         cy.get("#SaveButton").click();
         cy.wait("@saveUser");
     };
@@ -30,27 +34,36 @@ describe("User Editor - last administrator guard", () => {
     after(() => {
         setActive(seededAdminId, true);
         extraAdminIds.forEach((id) => setActive(id, true));
+        saveEditorRoles(otherAdminId, []);
+        setLegacySwitches(otherAdminId, { admin: true });
     });
 
     it("refuses to demote the only administrator who can sign in", () => {
         extraAdminIds.forEach((id) => setActive(id, false));
 
-        saveAccessMode(seededAdminId, "custom");
+        openEditor(seededAdminId);
+        cy.get("#legacy-legacy-administrator").uncheck();
+        save();
         cy.get(".alert-danger").should("contain", "only administrator who can sign in");
 
         cy.visit(`/admin/system/users/${seededAdminId}/edit`);
-        cy.get('input[name="accessMode"][value="admin"]').should("be.checked");
+        cy.get("#legacy-legacy-administrator").should("be.checked");
     });
 
-    it("allows demoting an administrator while another one can still sign in", () => {
+    it("allows demoting an administrator while another one can still sign in, and the Administrator role promotes again", () => {
         setActive(otherAdminId, true);
 
-        saveAccessMode(otherAdminId, "custom");
-        cy.visit(`/admin/system/users/${otherAdminId}/edit`);
-        cy.get('input[name="accessMode"][value="custom"]').should("be.checked");
+        openEditor(otherAdminId);
+        cy.get("#legacy-legacy-administrator").uncheck();
+        save();
+        editorAccess(otherAdminId).its("legacy").should("not.include", "legacy-administrator");
 
-        saveAccessMode(otherAdminId, "admin");
+        openEditor(otherAdminId);
+        cy.get("#legacy-legacy-administrator").should("not.exist");
+        cy.get('[data-cy="role-card"][data-role="administrator"]').click();
+        save();
         cy.visit(`/admin/system/users/${otherAdminId}/edit`);
-        cy.get('input[name="accessMode"][value="admin"]').should("be.checked");
+        cy.get("#role-administrator").should("be.checked");
+        cy.get('#accessPreviewBody [data-permission="system.admin"]').should("have.attr", "data-allowed", "true");
     });
 });

@@ -1357,12 +1357,12 @@
       "duration": 4000
     },
     {
-      "spec": "cypress/e2e/ui-admin/admin.user-editor.access-mode.spec.js",
-      "duration": 5000
-    },
-    {
       "spec": "cypress/e2e/ui-admin/admin.user-editor.last-admin-guard.spec.js",
       "duration": 9000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.user-editor.role-picker.spec.js",
+      "duration": 20000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.user-editor.spec.js",

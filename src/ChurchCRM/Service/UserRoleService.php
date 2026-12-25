@@ -1,0 +1,441 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ChurchCRM\Service;
+
+use ChurchCRM\Authorization\AuthorizationService;
+use ChurchCRM\Authorization\BuiltinRoles;
+use ChurchCRM\Authorization\Decision;
+use ChurchCRM\Authorization\PermissionDefinition;
+use ChurchCRM\Authorization\PermissionRegistry;
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Emails\users\RolesChangedEmail;
+use ChurchCRM\model\ChurchCRM\RoleAudit;
+use ChurchCRM\model\ChurchCRM\RoleQuery;
+use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\UserRole;
+use ChurchCRM\model\ChurchCRM\UserRoleQuery;
+use ChurchCRM\Utils\LoggerUtils;
+use DateTimeImmutable;
+use Propel\Runtime\Connection\ConnectionInterface;
+use RuntimeException;
+use Throwable;
+
+/**
+ * Who may give which built-in role to whom (RBAC architecture A6), what a set of
+ * roles lets a person do, and the audited write of a role change.
+ */
+final class UserRoleService
+{
+    private AuthorizationService $authorization;
+
+    /** @var array<int, list<string>> */
+    private array $heldRoleKeys = [];
+
+    public function __construct()
+    {
+        $this->authorization = new AuthorizationService();
+    }
+
+    /**
+     * The roles the user editor offers, in display order.
+     *
+     * @return array<string, array{group: string, name: string, description: string}>
+     */
+    public function catalog(): array
+    {
+        $people = gettext('People & Families');
+        $finance = gettext('Finance');
+        $volunteers = gettext('Volunteers');
+        $administration = gettext('Administration');
+
+        return [
+            'people.add' => ['group' => $people, 'name' => gettext('People: Add'), 'description' => gettext('Add people and families, and make a family from the cart.')],
+            'people.edit' => ['group' => $people, 'name' => gettext('People: Edit'), 'description' => gettext('Edit people and families, their properties, and why they came.')],
+            'people.delete' => ['group' => $people, 'name' => gettext('People: Delete'), 'description' => gettext('Delete people and families.')],
+            'notes' => ['group' => $people, 'name' => gettext('Notes'), 'description' => gettext('Read and write notes on people and families.')],
+            'groups.manage' => ['group' => gettext('Groups'), 'name' => gettext('Groups: Manage'), 'description' => gettext('Create and run groups, group properties, and Sunday School.')],
+            'finance' => ['group' => $finance, 'name' => gettext('Finance'), 'description' => gettext('Record deposits and pledges, and read finance reports.')],
+            'fundraisers.manage' => ['group' => $finance, 'name' => gettext('Fundraisers: Manage'), 'description' => gettext('Run fundraisers, donated items, and paddle numbers.')],
+            'events.add' => ['group' => gettext('Events'), 'name' => gettext('Events: Add'), 'description' => gettext('Add and edit events and calendars.')],
+            'email' => ['group' => gettext('Email'), 'name' => gettext('Email'), 'description' => gettext('Email people and groups from ChurchCRM.')],
+            'ministries.manage-all' => ['group' => $volunteers, 'name' => gettext('Ministries: Manage All'), 'description' => gettext('Manage every ministry and team.')],
+            'ministries.manage-mine' => ['group' => $volunteers, 'name' => gettext('Ministries: Manage Mine'), 'description' => gettext('Manage the ministries they coordinate.')],
+            BuiltinRoles::PLACES_MANAGER => ['group' => gettext('Places'), 'name' => gettext('Manage places'), 'description' => gettext('Create, edit, and remove places used by the church.')],
+            'administrator' => ['group' => $administration, 'name' => gettext('Administrator'), 'description' => gettext('Users, roles, settings, and system administration.')],
+            'legacy-administrator' => ['group' => $administration, 'name' => gettext('Legacy Administrator'), 'description' => gettext('Everything an administrator could do before roles, including finance.')],
+        ];
+    }
+
+    /**
+     * Catalog role keys from a submitted list, in catalog order.
+     *
+     * @return list<string>
+     */
+    public function selection(mixed $submitted): array
+    {
+        $submitted = is_array($submitted) ? array_map('strval', $submitted) : [];
+
+        return array_values(array_intersect(array_keys($this->catalog()), $submitted));
+    }
+
+    /**
+     * The target's permission switches, as mirror role keys, that a submitted list keeps.
+     *
+     * @return list<string>
+     */
+    public function keptLegacy(?User $target, mixed $submitted): array
+    {
+        if ($target === null) {
+            return [];
+        }
+        $submitted = is_array($submitted) ? array_map('strval', $submitted) : [];
+
+        return array_values(array_intersect($this->authorization->legacySwitchRoleKeys($target), $submitted));
+    }
+
+    public function isSensitive(string $role): bool
+    {
+        foreach (BuiltinRoles::grants($role) as $grant) {
+            if (PermissionRegistry::get($grant['permission'])?->sensitivity === PermissionDefinition::SENSITIVE) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Why the actor may not give ($grant) or take away this role from the target,
+     * or null when allowed. A null target is an account not created yet.
+     */
+    public function refusal(User $actor, ?User $target, string $role, bool $grant): ?string
+    {
+        if (!$this->authorization->can($actor, 'roles.assign')) {
+            return gettext('You cannot give roles.');
+        }
+        $owner = $this->authorization->isOwner($actor);
+        if (!$owner && $target !== null && (int) $target->getId() === (int) $actor->getId()) {
+            return gettext('You cannot change your own roles.');
+        }
+        if ($grant && $this->isSensitive($role)) {
+            return gettext('Someone else must approve this role, and approvals are not available yet.');
+        }
+        if (!$owner && !$this->withinCeiling($actor, $role)) {
+            return sprintf(gettext('You do not hold %s yourself.'), $this->catalog()[$role]['name']);
+        }
+
+        return null;
+    }
+
+    /**
+     * @param list<string> $grant
+     * @param list<string> $revoke
+     *
+     * @throws RuntimeException naming the first role the actor may not give or remove
+     */
+    public function assertAllowed(User $actor, ?User $target, array $grant, array $revoke): void
+    {
+        foreach ([[$grant, true], [$revoke, false]] as [$keys, $giving]) {
+            foreach ($keys as $key) {
+                $reason = $this->refusal($actor, $target, $key, $giving);
+                if ($reason !== null) {
+                    throw new RuntimeException($this->catalog()[$key]['name'] . ': ' . $reason);
+                }
+            }
+        }
+    }
+
+    /**
+     * Role cards grouped for the editor. A card the actor may not change carries the reason.
+     *
+     * @param list<string> $selected
+     *
+     * @return list<array{group: string, roles: list<array{key: string, name: string, description: string, sensitive: bool, checked: bool, reason: ?string}>}>
+     */
+    public function cards(User $actor, ?User $target, array $selected): array
+    {
+        $held = $target === null ? [] : $this->storedRoleKeys($target);
+        $groups = [];
+        foreach ($this->catalog() as $key => $role) {
+            $isHeld = in_array($key, $held, true);
+            if ($key === 'legacy-administrator' && !$isHeld) {
+                continue;
+            }
+            $groups[$role['group']][] = [
+                'key' => $key,
+                'name' => $role['name'],
+                'description' => $role['description'],
+                'sensitive' => $this->isSensitive($key),
+                'checked' => in_array($key, $selected, true),
+                'reason' => $this->refusal($actor, $target, $key, !$isHeld),
+            ];
+        }
+
+        return array_map(
+            static fn (string $group, array $roles): array => ['group' => $group, 'roles' => $roles],
+            array_keys($groups),
+            array_values($groups),
+        );
+    }
+
+    /**
+     * What the person could do holding these roles and keeping these legacy
+     * switches, decided by the authorization service. Rows they would not get are left out.
+     *
+     * @param list<string> $roleKeys
+     * @param list<string> $legacyKeys mirror role keys of the switches they keep
+     *
+     * @return list<array{group: string, rows: list<array{key: string, label: string, allowed: bool, note: ?string}>}>
+     */
+    public function preview(?User $target, array $roleKeys, array $legacyKeys): array
+    {
+        $keys = $this->effectiveRoleKeys($roleKeys, $legacyKeys);
+        $owner = $target !== null && $this->authorization->isOwner($target);
+        $decisions = $this->authorization->decideAll($owner, $keys);
+        $given = [];
+        foreach ($keys as $key) {
+            foreach (BuiltinRoles::grants($key) as $grant) {
+                $given[$grant['permission']] = true;
+            }
+        }
+
+        $groups = [];
+        foreach ($this->permissionLabels() as $permission => [$group, $label]) {
+            $decision = $decisions[$permission];
+            $note = match (true) {
+                $decision->allowed => null,
+                $decision->reason === Decision::SCOPE_REQUIRED => gettext('Only in the ministries they coordinate'),
+                $decision->reason === Decision::FEATURE_OFF && ($owner || isset($given[$permission])) => gettext('Turned off for this church'),
+                default => false,
+            };
+            if ($note === false) {
+                continue;
+            }
+            $groups[$group][] = ['key' => $permission, 'label' => $label, 'allowed' => $decision->allowed, 'note' => $note];
+        }
+
+        return array_map(
+            static fn (string $group, array $rows): array => ['group' => $group, 'rows' => $rows],
+            array_keys($groups),
+            array_values($groups),
+        );
+    }
+
+    /**
+     * Gives and removes roles so the target holds exactly $roleKeys among the
+     * catalog roles, and audits each change, including legacy switches the target
+     * loses. Run it inside the caller's transaction, before the switches are written.
+     *
+     * @param list<string>      $roleKeys
+     * @param list<string>|null $legacyKeys mirror role keys of the switches the target keeps; null keeps them all
+     *
+     * @return array{added: list<string>, removed: list<string>, legacyRemoved: list<string>}
+     *
+     * @throws RuntimeException when the actor may not make a change
+     */
+    public function saveRoles(User $actor, User $target, array $roleKeys, ?array $legacyKeys, ConnectionInterface $con): array
+    {
+        $locked = UserQuery::create()->filterByPersonId($target->getId())->lockForUpdate()->findOne($con);
+        if ($locked === null) {
+            throw new RuntimeException(gettext('User not found'));
+        }
+
+        $catalog = $this->catalog();
+        $roleKeys = $this->selection($roleKeys);
+        $current = array_values(array_intersect($this->storedRoleKeys($target, $con), array_keys($catalog)));
+        $added = array_values(array_diff($roleKeys, $current));
+        $removed = array_values(array_diff($current, $roleKeys));
+        $legacyCurrent = $this->authorization->legacySwitchRoleKeys($target);
+        $legacyKeys ??= $legacyCurrent;
+        $legacyKept = array_values(array_intersect($legacyCurrent, $legacyKeys));
+        $legacyRemoved = array_values(array_diff($legacyCurrent, $legacyKeys));
+
+        $this->assertAllowed($actor, $target, $added, $removed);
+
+        if ($added === [] && $removed === [] && $legacyRemoved === []) {
+            return ['added' => [], 'removed' => [], 'legacyRemoved' => []];
+        }
+
+        $stillAdmin = $this->authorization->decideAll(
+            $this->authorization->isOwner($target),
+            $this->effectiveRoleKeys($roleKeys, $legacyKept),
+        )['system.admin']->allowed;
+        if (!$stillAdmin && $this->authorization->can($target, 'system.admin')
+            && (new UserService())->isLastSignInCapableAdmin((int) $target->getId())
+        ) {
+            throw new RuntimeException(gettext("Can't remove administrator access from the only administrator who can sign in"));
+        }
+
+        $roleIds = RoleQuery::create()
+            ->filterByKind('builtin')
+            ->filterByKey(array_merge($added, $removed))
+            ->find($con)
+            ->toKeyValue('Key', 'Id');
+        $now = new DateTimeImmutable();
+        foreach ($added as $key) {
+            if (!isset($roleIds[$key])) {
+                throw new RuntimeException('The built-in role ' . $key . ' is missing');
+            }
+            (new UserRole())
+                ->setUserId($target->getId())
+                ->setRoleId($roleIds[$key])
+                ->setAssignedByUserId($actor->getId())
+                ->setAssignedAt($now)
+                ->save($con);
+        }
+        if ($removed !== []) {
+            UserRoleQuery::create()
+                ->filterByUserId($target->getId())
+                ->filterByRoleId(array_values(array_intersect_key($roleIds, array_flip($removed))))
+                ->delete($con);
+        }
+
+        foreach ([['role.assigned', $added], ['role.revoked', $removed], ['legacy.revoked', $legacyRemoved]] as [$action, $keys]) {
+            foreach ($keys as $key) {
+                (new RoleAudit())
+                    ->setActorUserId($actor->getId())
+                    ->setSubjectUserId($target->getId())
+                    ->setAction($action)
+                    ->setDetail(json_encode(['role' => $key], JSON_THROW_ON_ERROR))
+                    ->setTime($now)
+                    ->save($con);
+            }
+        }
+
+        return ['added' => $added, 'removed' => $removed, 'legacyRemoved' => $legacyRemoved];
+    }
+
+    /**
+     * Emails the person what changed. Call after the change is committed.
+     *
+     * @param array{added: list<string>, removed: list<string>, legacyRemoved: list<string>} $changes
+     */
+    public function notify(User $actor, User $target, array $changes): void
+    {
+        if (($changes['added'] === [] && $changes['removed'] === [] && $changes['legacyRemoved'] === [])
+            || !SystemConfig::isEmailEnabled() || empty($target->getEmail())
+        ) {
+            return;
+        }
+
+        $catalog = $this->catalog();
+        $names = static fn (array $keys): array => array_map(static fn (string $key): string => $catalog[$key]['name'], $keys);
+        try {
+            (new RolesChangedEmail(
+                $target,
+                $names($changes['added']),
+                $names(array_values(array_unique([...$changes['removed'], ...$changes['legacyRemoved']]))),
+            ))
+                ->setLogContext((int) $target->getId(), sentByUserId: (int) $actor->getId())
+                ->send();
+        } catch (Throwable $e) {
+            LoggerUtils::getAppLogger()->warning('Role change notification failed', ['exception' => $e]);
+        }
+    }
+
+    /** @return list<string> */
+    private function storedRoleKeys(User $user, ?ConnectionInterface $con = null): array
+    {
+        return RoleQuery::create()
+            ->filterByKind('builtin')
+            ->useUserRoleQuery()
+                ->filterByUserId($user->getId())
+            ->endUse()
+            ->select(['Key'])
+            ->find($con)
+            ->toArray();
+    }
+
+    /**
+     * @param list<string> $roleKeys
+     * @param list<string> $legacyKeys
+     *
+     * @return list<string>
+     */
+    private function effectiveRoleKeys(array $roleKeys, array $legacyKeys): array
+    {
+        return array_values(array_unique([
+            ...$roleKeys,
+            ...($this->authorization->legacyFallbackEnabled() ? $legacyKeys : []),
+        ]));
+    }
+
+    /** True when the actor holds every grant of the role at the same or a wider scope. */
+    private function withinCeiling(User $actor, string $role): bool
+    {
+        $held = $this->heldRoleKeys[(int) $actor->getId()] ??= $this->effectiveRoleKeys(
+            $this->storedRoleKeys($actor),
+            $this->authorization->legacySwitchRoleKeys($actor),
+        );
+        $grants = [];
+        foreach ($held as $key) {
+            foreach (BuiltinRoles::grants($key) as $grant) {
+                $grants[$grant['permission']][$grant['scope']] = true;
+            }
+        }
+
+        foreach (BuiltinRoles::grants($role) as $grant) {
+            $scopes = $grants[$grant['permission']] ?? [];
+            if (!isset($scopes[BuiltinRoles::SCOPE_ALL]) && !isset($scopes[$grant['scope']])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Group and plain label of each permission in the preview, in display order.
+     *
+     * @return array<string, array{string, string}>
+     */
+    private function permissionLabels(): array
+    {
+        $people = gettext('People & Families');
+        $groups = gettext('Groups');
+        $finance = gettext('Finance');
+        $events = gettext('Events');
+        $email = gettext('Email');
+        $volunteers = gettext('Volunteers');
+        $administration = gettext('Administration');
+
+        return [
+            'directory.read' => [$people, gettext('View people and families')],
+            'people.create' => [$people, gettext('Add people')],
+            'families.create' => [$people, gettext('Add families')],
+            'cart.to-family' => [$people, gettext('Make a family from the cart')],
+            'people.update' => [$people, gettext('Edit people')],
+            'families.update' => [$people, gettext('Edit families')],
+            'people.properties.assign' => [$people, gettext('Assign properties to people')],
+            'whycame.update' => [$people, gettext('Record why people came')],
+            'people.verify' => [$people, gettext('Verify people and families')],
+            'people.delete' => [$people, gettext('Delete people')],
+            'families.delete' => [$people, gettext('Delete families')],
+            'notes.read' => [$people, gettext('Read notes')],
+            'notes.create' => [$people, gettext('Write notes')],
+            'notes.private.read' => [$people, gettext("Read other users' private notes")],
+            'export.people' => [$people, gettext('Export people to CSV')],
+            'groups.manage' => [$groups, gettext('Manage groups')],
+            'groups.properties.manage' => [$groups, gettext('Manage group properties')],
+            'groups.member-properties.update' => [$groups, gettext('Edit group member properties')],
+            'sundayschool.manage' => [$groups, gettext('Manage Sunday School')],
+            'finance.deposits.manage' => [$finance, gettext('Manage deposits and payments')],
+            'finance.pledges.manage' => [$finance, gettext('Manage pledges')],
+            'finance.reports.read' => [$finance, gettext('Read finance reports')],
+            'fundraisers.manage' => [$finance, gettext('Manage Fundraisers')],
+            'events.read' => [$events, gettext('View events')],
+            'events.create' => [$events, gettext('Add and edit events')],
+            'calendars.manage' => [$events, gettext('Manage calendars')],
+            'email.mailto' => [$email, gettext('Email people and groups')],
+            'communication.log.read' => [$email, gettext("Read other users' email and text logs")],
+            'ministries.access' => [$volunteers, gettext('Open the Ministries area')],
+            'ministries.manage' => [$volunteers, gettext('Manage Ministries')],
+            'places.manage' => [gettext('Places'), gettext('Manage places')],
+            'system.admin' => [$administration, gettext('Administer users, settings, and the system')],
+            'roles.assign' => [$administration, gettext('Give roles to other users')],
+        ];
+    }
+}

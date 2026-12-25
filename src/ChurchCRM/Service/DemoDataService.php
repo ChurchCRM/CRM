@@ -4,6 +4,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\SignInThrottle;
+use ChurchCRM\Authorization\BuiltinRoles;
 use ChurchCRM\model\ChurchCRM\Calendar;
 use ChurchCRM\model\ChurchCRM\CalendarQuery;
 use ChurchCRM\model\ChurchCRM\DonatedItem;
@@ -1876,7 +1877,7 @@ class DemoDataService
                     $user = $userService->createUser($personId, $perms, $account['userName'], false);
                     $this->applyDemoUserState($user, $account, $today);
                     if ($account['placesManager'] ?? false) {
-                        (new PlacesRoleService())->changeAssignment($actor, $user, true, false);
+                        (new UserRoleService())->saveRoles($actor, $user, [BuiltinRoles::PLACES_MANAGER], null, Propel::getWriteConnection(GroupTableMap::DATABASE_NAME));
                     }
                 });
                 $this->importResult['imported']['users']++;

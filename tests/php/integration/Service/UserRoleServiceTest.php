@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Service\UserRoleService;
+use ChurchCRM\Utils\SQLUtils;
+use ChurchCRM\Utils\VersionUtils;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Propel;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/integration/bootstrap.php';
+
+$dsn = getenv('UPGRADE_TEST_DSN');
+$user = getenv('UPGRADE_TEST_USER');
+$password = getenv('UPGRADE_TEST_PASSWORD');
+$admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$schema = 'user_role_service_test_' . bin2hex(random_bytes(6));
+
+try {
+    $admin->exec("CREATE DATABASE `$schema`");
+    $db = new PDO($dsn . ';dbname=' . $schema, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db);
+    $container = Propel::getServiceContainer();
+    $container->closeConnections();
+    $container->setAdapterClass('default', 'mysql');
+    $manager = new ConnectionManagerSingle('default');
+    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $schema, 'user' => $user, 'password' => $password]);
+    $container->setConnectionManager($manager);
+    $container->setDefaultDatasource('default');
+    Propel::disableInstancePooling();
+    require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
+    SystemURLs::init('', ['http://localhost/'], APP_ROOT);
+    SystemConfig::init(ConfigQuery::create()->find());
+
+    $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([VersionUtils::getInstalledVersion()]);
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Pat', 'Places', NOW()), (3, 'Cory', 'Core', NOW())");
+    $db->exec('CREATE TEMPORARY TABLE user_copy SELECT * FROM user_usr WHERE usr_per_ID = 1');
+    $db->exec("UPDATE user_copy SET usr_per_ID = 2, usr_UserName = 'pat.places', usr_Admin = 0, usr_Notes = 1, usr_apiKey = NULL, usr_PortalCalendarToken = NULL");
+    $db->exec('INSERT INTO user_usr SELECT * FROM user_copy');
+    $db->exec("UPDATE user_copy SET usr_per_ID = 3, usr_UserName = 'cory.core', usr_Notes = 0");
+    $db->exec('INSERT INTO user_usr SELECT * FROM user_copy');
+
+    $con = Propel::getWriteConnection('default');
+    $user = static fn (int $id) => UserQuery::create()->findPk($id);
+    $audit = static fn (int $subject): array => $db->query("SELECT rau_Action, rau_Detail FROM role_audit_rau WHERE rau_Subject_usr_ID = $subject ORDER BY rau_ID")->fetchAll(PDO::FETCH_NUM);
+    $service = new UserRoleService();
+
+    $changes = $service->saveRoles($user(1), $user(2), ['places-manager', 'groups.manage'], null, $con);
+    Assert::same(['groups.manage', 'places-manager'], $changes['added'], 'roles are added in catalog order');
+    Assert::same([], $changes['legacyRemoved'], 'a null legacy list keeps every switch');
+    $service->saveRoles($user(1), $user(2), [], ['notes'], $con);
+    $service->saveRoles($user(1), $user(2), [], [], $con);
+
+    $rows = $audit(2);
+    Assert::same(['role.assigned', 'role.assigned', 'role.revoked', 'role.revoked', 'legacy.revoked'], array_column($rows, 0));
+    Assert::same(
+        ['groups.manage', 'places-manager', 'groups.manage', 'places-manager', 'notes'],
+        array_map(static fn (array $row): string => json_decode((string) $row[1], true)['role'], $rows),
+        'each detail is the JSON object for the role',
+    );
+
+    $service->saveRoles($user(1), $user(3), ['administrator'], null, $con);
+    $core = $user(3);
+    $checker = new UserRoleService();
+    Assert::same('You do not hold Groups: Manage yourself.', $checker->refusal($core, $user(2), 'groups.manage', true), 'the grant ceiling');
+    Assert::null($checker->refusal($core, $user(2), 'places-manager', true), 'a role inside the ceiling');
+    Assert::same('You cannot change your own roles.', $checker->refusal($core, $core, 'places-manager', true));
+    Assert::exception(
+        static fn () => $checker->saveRoles($core, $user(2), ['groups.manage'], null, $con),
+        RuntimeException::class,
+        'Groups: Manage: You do not hold Groups: Manage yourself.',
+    );
+    Assert::notNull($checker->refusal($user(1), $user(2), 'finance', true), 'a sensitive role is not an immediate grant');
+    Assert::null($checker->refusal($user(1), $user(2), 'finance', false), 'a sensitive role can be removed');
+
+    $preview = $checker->preview(null, ['ministries.manage-mine'], []);
+    $rows = array_merge(...array_column($preview, 'rows'));
+    $byKey = array_column($rows, null, 'key');
+    Assert::true($byKey['ministries.access']['allowed']);
+    Assert::false($byKey['ministries.manage']['allowed'], 'the coordinator scope needs ministries');
+    Assert::false(isset($byKey['groups.manage']), 'a permission the roles do not give is left out');
+} finally {
+    Propel::getServiceContainer()->closeConnections();
+    $admin->exec("DROP DATABASE IF EXISTS `$schema`");
+}

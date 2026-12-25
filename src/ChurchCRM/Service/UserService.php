@@ -33,6 +33,22 @@ class UserService
      */
     public const MAX_USERNAME_LENGTH = 50;
 
+    /** Each permission switch and the built-in role that mirrors it. */
+    private const SWITCH_ROLE_KEYS = [
+        'admin' => 'legacy-administrator',
+        'addRecords' => 'people.add',
+        'editRecords' => 'people.edit',
+        'deleteRecords' => 'people.delete',
+        'manageGroups' => 'groups.manage',
+        'finance' => 'finance',
+        'manageFundraisers' => 'fundraisers.manage',
+        'manageMinistries' => 'ministries.manage-all',
+        'manageMyMinistries' => 'ministries.manage-mine',
+        'notes' => 'notes',
+        'addEvent' => 'events.add',
+        'emailMailto' => 'email',
+    ];
+
     public static function saveLocale(int $userId, string $locale, bool $onlyIfUnset = false): void
     {
         $connection = Propel::getWriteConnection(UserSettingTableMap::DATABASE_NAME);
@@ -279,32 +295,33 @@ class UserService
         return $query->find();
     }
 
-    public function normalizeAccessMode(array $body): array
+    /**
+     * The account's permission switches after an editor save: each switch stays on
+     * only when its mirror role key is kept. The editor never turns a switch on.
+     *
+     * @param list<string> $keptRoleKeys
+     *
+     * @return array<string, int>
+     */
+    public function legacyPermsKeeping(User $user, array $keptRoleKeys): array
     {
-        return array_merge(
-            ['admin' => ($body['accessMode'] ?? 'custom') === 'admin' ? 1 : 0],
-            $this->extractModulePerms($body)
-        );
+        $on = array_intersect((new AuthorizationService())->legacySwitchRoleKeys($user), $keptRoleKeys);
+        $perms = [];
+        foreach (self::SWITCH_ROLE_KEYS as $perm => $roleKey) {
+            $perms[$perm] = in_array($roleKey, $on, true) ? 1 : 0;
+        }
+
+        return $perms;
     }
 
     /**
-     * Reads individual module permissions from the form body.
-     * All default to 0 if absent. Adding a new permission only requires adding it here.
+     * Every permission switch off, for an account the editor creates.
+     *
+     * @return array<string, int>
      */
-    private function extractModulePerms(array $body): array
+    public function noLegacyPerms(): array
     {
-        return [
-            'addRecords'        => isset($body['AddRecords'])        ? 1 : 0,
-            'editRecords'       => isset($body['EditRecords'])       ? 1 : 0,
-            'deleteRecords'     => isset($body['DeleteRecords'])     ? 1 : 0,
-            'manageGroups'      => isset($body['ManageGroups'])      ? 1 : 0,
-            'finance'           => isset($body['Finance'])           ? 1 : 0,
-            'manageFundraisers' => isset($body['ManageFundraisers']) ? 1 : 0,
-            'manageMinistries'  => isset($body['ManageMinistries'])  ? 1 : 0,
-            'manageMyMinistries' => isset($body['ManageMyMinistries']) ? 1 : 0,
-            'notes'             => isset($body['Notes'])             ? 1 : 0,
-            'addEvent'          => isset($body['AddEvent'])          ? 1 : 0,
-        ];
+        return array_fill_keys(array_keys(self::SWITCH_ROLE_KEYS), 0);
     }
 
     /**
@@ -315,7 +332,7 @@ class UserService
      * configured and $sendWelcomeEmail is true.
      *
      * @param int    $personId         Person this account belongs to
-     * @param array  $perms            Normalized perms from normalizeAccessMode()
+     * @param array  $perms            Permission switches keyed like legacyPermsKeeping()
      * @param string $userName         Desired login name
      * @param bool   $sendWelcomeEmail False for accounts nobody is told about, such as demo data
      * @return User The newly created user
@@ -378,7 +395,7 @@ class UserService
             $newUser->save();
             // Always write an explicit TRUE/FALSE bAddEvent row for the new user
             // so they never silently inherit the shared default value.
-            $this->saveAddEventPermission($personId, (bool) ($perms['addEvent'] ?? false));
+            $this->saveSwitchPermission($personId, 'bAddEvent', (bool) ($perms['addEvent'] ?? false));
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
@@ -405,7 +422,7 @@ class UserService
      * rolled back so the DB is never left in a partial state.
      *
      * @param int    $personId      Person whose user account to update
-     * @param array  $perms         Normalized perms from normalizeAccessMode()
+     * @param array  $perms         Permission switches keyed like legacyPermsKeeping()
      * @param string $userName      New login name
      * @param array  $newValue      Keyed by ucfg_id — new setting value
      * @param array  $newPermission Keyed by ucfg_id — 'TRUE' or 'FALSE'
@@ -427,9 +444,8 @@ class UserService
             if ($types !== []) {
                 $this->saveUserConfig($personId, $newValue, $newPermission, $types);
             }
-            // Write bAddEvent last so the Permissions-card checkbox always wins
-            // over the raw User Config table permission dropdown for the same row.
-            $this->saveAddEventPermission($personId, (bool) ($perms['addEvent'] ?? false));
+            $this->saveSwitchPermission($personId, 'bAddEvent', (bool) ($perms['addEvent'] ?? false));
+            $this->saveSwitchPermission($personId, 'bEmailMailto', (bool) ($perms['emailMailto'] ?? false));
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
@@ -444,7 +460,7 @@ class UserService
      * then persists permission changes.
      *
      * @param int    $personId Person whose user account to update
-     * @param array  $perms    Normalized perms from normalizeAccessMode()
+     * @param array  $perms    Permission switches keyed like legacyPermsKeeping()
      * @param string $userName New login name
      * @return User The updated user
      * @throws \RuntimeException on validation failure
@@ -473,12 +489,6 @@ class UserService
             throw new \RuntimeException(gettext('User not found'));
         }
 
-        if (!$perms['admin'] && !(new AuthorizationService())->can($user, 'system.admin', false)
-            && $this->isLastSignInCapableAdmin($personId)
-        ) {
-            throw new \RuntimeException(gettext("Can't remove administrator access from the only administrator who can sign in"));
-        }
-
         $user->setAddRecords($perms['addRecords'])
             ->setEditRecords($perms['editRecords'])
             ->setDeleteRecords($perms['deleteRecords'])
@@ -498,41 +508,14 @@ class UserService
     }
 
     /**
-     * Get the raw bAddEvent (Manage Events) permission for a user.
-     *
-     * Reads the per-user UserConfig row directly — no admin bypass — so the
-     * Permissions-card checkbox reflects the stored grant, not the effective
-     * computed value (which always returns true for admins).
-     *
-     * @param int $personId Person ID of the user to query
-     * @return bool True if the bAddEvent permission row is set to 'TRUE'
+     * Upsert a per-user permission row (bAddEvent, bEmailMailto) cloned from its
+     * default row, so the user never inherits the shared default later. No-op when
+     * the default row is missing.
      */
-    public function getAddEventPermission(int $personId): bool
+    private function saveSwitchPermission(int $personId, string $name, bool $enabled): void
     {
-        $row = UserConfigQuery::create()
-            ->filterByPeronId($personId)
-            ->filterByName('bAddEvent')
-            ->findOne();
-        return $row !== null && $row->getPermission() === 'TRUE';
-    }
-
-    /**
-     * Upsert the per-user bAddEvent (Manage Events) UserConfig permission row.
-     *
-     * No-op when the Events module is disabled system-wide or when the global default
-     * row is missing. Clones field metadata from the default
-     * row on first write — identical to the saveUserConfig() clone pattern.
-     *
-     * @param int  $personId Person ID of the user
-     * @param bool $enabled  Whether to grant (TRUE) or deny (FALSE) the permission
-     */
-    private function saveAddEventPermission(int $personId, bool $enabled): void
-    {
-        // No early-return on isEventsEnabled() — always write the explicit row
-        // so the user never inherits the shared default value later
-        // when the Events module is re-enabled.
         $default = UserConfigDefaultQuery::create()
-            ->filterByName('bAddEvent')
+            ->filterByName($name)
             ->findOne();
         if ($default === null) {
             return;
@@ -572,6 +555,7 @@ class UserService
     {
         // Load all default config rows in one query
         $defaults = UserConfigDefaultQuery::create()
+            ->filterByName(['bAddEvent', 'bEmailMailto'], Criteria::NOT_IN)
             ->orderById()
             ->find();
 

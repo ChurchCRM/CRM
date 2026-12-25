@@ -1,9 +1,11 @@
 /// <reference types="cypress" />
 
+import { setLegacySwitches } from "../../../support/user-access";
+
 // The person and family editors are people-module routes for a signed-in browser (#13019):
 // /people/person/new, /people/person/{id}/edit, /people/family/new, /people/family/{id}/edit.
 // Owen (allbutfinance) holds Add Records and Edit Records. The spec takes one away at a time
-// in the user editor and gives both back afterwards.
+// and gives both back afterwards.
 const OWEN = 914;
 const suffix = `EditorRoutes${Date.now()}`;
 const createdPeople = [];
@@ -42,15 +44,7 @@ const post = (url, body, headers = {}) =>
 const get = (url, headers = {}) => cy.request({ url, headers, followRedirect: false, failOnStatusCode: false });
 
 const setOwenRights = ({ add, edit }) => {
-    signIn("admin");
-    const url = `/admin/system/users/${OWEN}/edit`;
-    readForm(url, "form:has(#AddRecords)").then((fields) => {
-        delete fields.AddRecords;
-        delete fields.EditRecords;
-        post(url, { ...fields, ...(add ? { AddRecords: "1" } : {}), ...(edit ? { EditRecords: "1" } : {}), save: "" })
-            .its("status")
-            .should("eq", 302);
-    });
+    setLegacySwitches(OWEN, { addRecords: add, editRecords: edit });
     signIn("allbutfinance");
 };
 
