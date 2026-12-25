@@ -430,6 +430,31 @@ class UserService
     }
 
     /**
+     * Everything the user editor saves for a new account. Run it inside the caller's transaction,
+     * before anything else is read in it.
+     *
+     * @param list<string> $roles
+     *
+     * @return array{0: User, 1: array{added: list<string>, removed: list<string>, legacyRemoved: list<string>, legacyKept: list<string>}}
+     * @throws \RuntimeException when the actor may not make the change
+     */
+    public function createFromEditor(
+        UserRoleService $roleService,
+        User $actor,
+        int $personId,
+        string $userName,
+        array $roles,
+        \Closure $deferEmail,
+        ConnectionInterface $con
+    ): array {
+        $roleService->lockRoleSave($actor, null, $con);
+        $roleService->assertAdministrator($actor);
+        $newUser = $this->createUser($personId, $this->noLegacyPerms(), $userName, true, $deferEmail);
+
+        return [$newUser, $roleService->saveRoles($actor, $newUser, $roles, null, $con)];
+    }
+
+    /**
      * Everything the user editor saves for an existing account. Run it inside the caller's transaction.
      *
      * @param list<string> $roles

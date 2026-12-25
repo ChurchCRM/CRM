@@ -223,6 +223,16 @@ try {
     $db->exec('DELETE FROM person_per WHERE per_ID = 5');
     PersonTableMap::clearInstancePool();
     Assert::noError($send);
+
+    // An actor no longer an administrator when the lock is taken creates no account.
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 3');
+    $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
+    Assert::exception(
+        static fn () => $con->transaction(fn () => $users->createFromEditor(new UserRoleService(), $user(3), 4, 'nia.new', [], static fn () => null, $con)),
+        RuntimeException::class,
+        'User must be an Admin',
+    );
+    Assert::same(0, (int) $db->query('SELECT COUNT(*) FROM user_usr WHERE usr_per_ID = 4')->fetchColumn());
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

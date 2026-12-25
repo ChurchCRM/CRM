@@ -1079,13 +1079,9 @@ function adminUserEditorNew(Request $request, Response $response): Response
             $con = Propel::getWriteConnection('default');
             $sendWelcomeEmail = null;
             [$newUser, $changes] = $con->transaction(function () use ($con, $userService, $roleService, $actor, $personId, $userName, $roles, &$sendWelcomeEmail): array {
-                // Before createUser() reads anything in this transaction.
-                $roleService->lockRoleSave($actor, null, $con);
-                $newUser = $userService->createUser($personId, $userService->noLegacyPerms(), $userName, true, static function (\Closure $send) use (&$sendWelcomeEmail): void {
+                return $userService->createFromEditor($roleService, $actor, $personId, $userName, $roles, static function (\Closure $send) use (&$sendWelcomeEmail): void {
                     $sendWelcomeEmail = $send;
-                });
-
-                return [$newUser, $roleService->saveRoles($actor, $newUser, $roles, null, $con)];
+                }, $con);
             });
             if ($sendWelcomeEmail !== null) {
                 $sendWelcomeEmail();
