@@ -142,6 +142,8 @@ foreach (['production', 'demo', 'test'] as $profile) {
         }
         TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Direct error'));
         Assert::same($events, array_column($GLOBALS['lifecyclePayloads'], 'event'));
+        $handler->handle(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Database upgrade failed: x', ['telemetry' => false]));
+        Assert::same($events, array_column($GLOBALS['lifecyclePayloads'], 'event'));
     }
 }
 
