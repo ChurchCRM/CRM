@@ -65,8 +65,6 @@ class Ghana extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Ghana.
-     *
-     * @return void
      */
     public function initialize(): void
     {
@@ -183,7 +181,6 @@ class Ghana extends AbstractProvider
      * is needed for the lookup table as structured.
      *
      * @param DateTimeZone $tz The time zone instance for Accra.
-     * @return void
      */
     private function addEidAlFitr(DateTimeZone $tz): void
     {
@@ -204,7 +201,6 @@ class Ghana extends AbstractProvider
      * Add Eid al-Adha if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz The time zone instance for Accra.
-     * @return void
      */
     private function addEidAlAdha(DateTimeZone $tz): void
     {

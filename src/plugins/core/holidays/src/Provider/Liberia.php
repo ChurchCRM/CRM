@@ -17,8 +17,6 @@ class Liberia extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Liberia.
-     *
-     * @return void
      */
     public function initialize(): void
     {

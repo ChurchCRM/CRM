@@ -27,7 +27,6 @@ class GroupService
      *
      * @param int $groupID  Group ID
      * @param int $personID Person ID to add to group properties
-     * @return void
      */
     private function addPersonToGroupProperties(int $groupID, int $personID, $connection = null): void
     {
@@ -83,7 +82,6 @@ class GroupService
      * @param int $iGroupID Group ID to add the user to
      * @param int $iPersonID User ID to add to the group
      * @param int $iRoleID Role ID to set for the person
-     * @return array|false
      */
     public function addUserToGroup(int $iGroupID, int $iPersonID, int $iRoleID): array|false
     {
@@ -159,7 +157,6 @@ class GroupService
      * @param int $iGroupID
      * @param int $iPersonID
      * @param int $iRoleID
-     * @return array
      */
     public function addUserToGroupInternal(int $iGroupID, int $iPersonID, int $iRoleID): array
     {

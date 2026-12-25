@@ -81,8 +81,6 @@ class PeopleCustomField
      * in InputUtils::escapeHTML() before output.** Do NOT escape inside this
      * method: the same value also feeds CSV and PDF contexts where HTML
      * encoding is wrong.
-     *
-     * @return string
      */
     public function getFormattedValue(): string
     {
@@ -119,8 +117,6 @@ class PeopleCustomField
      * Always returns the admin-configured field name as PLAIN, unescaped text.
      * Callers rendering to an HTML/browser context MUST wrap the return value
      * in InputUtils::escapeHTML() before output.
-     *
-     * @return string
      */
     public function getDisplayValue(): string
     {

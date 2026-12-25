@@ -659,7 +659,6 @@ class FinancialService
      *
      * @param string|null $fyStartDate Fiscal year start date; null = all time
      * @param string|null $fyEndDate   Fiscal year end date;   null = all time
-     * @return float|null
      */
     public function getYtdPaymentTotal(?string $fyStartDate = null, ?string $fyEndDate = null): ?float
     {
@@ -785,7 +784,6 @@ class FinancialService
      *
      * @param string|null $fyStartDate Fiscal year start date; null = all time
      * @param string|null $fyEndDate   Fiscal year end date;   null = all time
-     * @return float|null
      */
     public function getYtdPledgeTotal(?string $fyStartDate = null, ?string $fyEndDate = null): ?float
     {
@@ -805,7 +803,6 @@ class FinancialService
      *
      * @param string|null $fyStartDate Fiscal year start date; null = all time
      * @param string|null $fyEndDate   Fiscal year end date;   null = all time
-     * @return int
      */
     public function getYtdPaymentCount(?string $fyStartDate = null, ?string $fyEndDate = null): int
     {
@@ -844,8 +841,6 @@ class FinancialService
     /**
      * The deposit in hand: the session's open deposit, else the newest open deposit.
      * A closed session deposit is returned only when no deposit is open.
-     *
-     * @return Deposit|null
      */
     public function getCurrentDeposit(): ?Deposit
     {
@@ -861,8 +856,6 @@ class FinancialService
 
     /**
      * Get current deposit ID from session.
-     *
-     * @return int|null
      */
     public function getCurrentDepositId(): ?int
     {
