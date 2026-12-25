@@ -61,8 +61,20 @@ final class AuthorizationService
     /** True when a permission switch, not a role, is the only source of one of the user's permissions. */
     public function reliesOnLegacyPermissions(User $user): bool
     {
+        if ($user instanceof PortalMemberUser || !$this->legacyFallbackEnabled()) {
+            return false;
+        }
         foreach (PermissionRegistry::keys() as $permission) {
             if ($this->can($user, $permission) && !$this->can($user, $permission, false)) {
+                return true;
+            }
+        }
+        if ($this->isOwner($user) || in_array('legacy-administrator', $this->roleKeysFor($user), true)) {
+            return false;
+        }
+        foreach ($user->getUserConfigs() as $config) {
+            $name = (string) $config->getName();
+            if ($name !== 'bAddEvent' && $name !== 'bEmailMailto' && $config->getPermission() === 'TRUE') {
                 return true;
             }
         }
