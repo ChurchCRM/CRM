@@ -39,7 +39,7 @@ describe("People import reports values it could not use", () => {
     });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
     });
 
     it("names each unused value per row and field in the summary and on Check Import", () => {

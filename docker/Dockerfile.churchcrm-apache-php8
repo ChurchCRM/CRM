@@ -55,7 +55,7 @@ RUN docker-php-ext-install -j$(nproc) \
     docker-php-ext-install -j$(nproc) gd
 
 # Configure Apache modules and settings
-RUN a2enmod rewrite && \
+RUN a2enmod rewrite headers && \
     mkdir -p /run/apache2 && \
     mkdir -p /var/www/html
 
@@ -115,7 +115,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     && apt-get purge -y --auto-remove $PHPIZE_DEPS libc6-dev libc-dev-bin libcrypt-dev linux-libc-dev rpcsvc-proto && \
     rm -rf /usr/src/php.tar.xz /usr/local/include/php
 
-RUN a2enmod rewrite && mkdir -p /run/apache2 /var/www/html
+RUN a2enmod rewrite headers && mkdir -p /run/apache2 /var/www/html
 
 # Copy compiled PHP extensions and php.ini from the base stage (avoids
 # hardcoding the PHP build's internal extension-ABI directory name here)

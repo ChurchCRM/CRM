@@ -100,7 +100,7 @@ describe("Staff follow up with a large congregation from the attendance report",
     };
 
     before(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.visit("/admin/import/people");
         importHouseholds();
         api("GET", `/api/persons/search/${lastName}`).then(({ body }) => {
@@ -121,7 +121,7 @@ describe("Staff follow up with a large congregation from the attendance report",
         });
     });
 
-    beforeEach(() => cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 }));
+    beforeEach(() => cy.adminRequestLogin());
 
     after(() => {
         if (eventId === undefined || attendeeId === undefined) {

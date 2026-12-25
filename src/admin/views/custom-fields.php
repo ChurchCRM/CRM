@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -9,7 +10,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $defaultSecurity = (int) array_search('bAll', $securityOptions, true);
 $securitySelect = static function (int $selected) use ($securityOptions): void {
     foreach ($securityOptions as $optionId => $optionName) {
-        echo '<option value="' . (int) $optionId . '"' . ($optionId === $selected ? ' selected' : '') . '>' . InputUtils::escapeHTML($optionName) . '</option>';
+        $label = CustomFieldUtils::securityOptionLabel($optionName);
+        echo '<option value="' . (int) $optionId . '"' . ($optionId === $selected ? ' selected' : '') . '>' . InputUtils::escapeHTML($label) . '</option>';
     }
 };
 ?>

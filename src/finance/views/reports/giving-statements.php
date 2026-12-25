@@ -10,6 +10,7 @@ require __DIR__ . '/../_charity-details-banner.php';
 
 $selected = static fn (string $key): array => array_map('strval', (array) ($query[$key] ?? []));
 $selectedFamilies = array_map('strval', $criteria['familyIds']);
+$selectedPersonId = (int) ($criteria['personId'] ?? 0);
 $selectedClasses = $selected('classList');
 $selectedFunds = $selected('funds');
 $byDeposit = $criteria['byDepositDate'];
@@ -179,7 +180,7 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
             <div class="col-6 col-md-2">
                 <div class="text-secondary"><?= gettext('Gifts') ?></div>
                 <div class="h2 mb-0" id="previewGifts"><?= (int) $summary['gifts'] ?></div>
-                <div class="small text-secondary"><span id="previewAllocations"><?= (int) $summary['allocations'] ?></span> <?= gettext('allocations') ?></div>
+                <div class="small text-secondary"><span id="previewAllocations"><?= (int) $summary['allocations'] ?></span> <?= gettext('Allocations') ?></div>
             </div>
             <div class="col-12 col-md-4">
                 <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
@@ -314,6 +315,17 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
             </div>
 
             <div class="mb-3">
+                <label class="form-label" for="personId"><?= gettext('Filter by Donor') ?></label>
+                <select name="personId" id="personId" class="form-select">
+                    <option value="0"><?= gettext('All donors') ?></option>
+                    <?php foreach ($people as $person) : ?>
+                        <option value="<?= (int) $person['id'] ?>" <?= $selectedPersonId === $person['id'] ? 'selected' : '' ?>><?= InputUtils::escapeHTML($person['label']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="form-text"><?= gettext('Includes all gifts credited to this donor across all families, matching their individual portal statement.') ?></div>
+            </div>
+
+            <div class="mb-3">
                 <label class="form-label" for="fundsList"><?= gettext('Filter by Fund') ?></label>
                 <select name="funds[]" id="fundsList" class="form-select" multiple data-report-select>
                     <?php $hasCategories = array_keys($fundGroups) !== ['']; ?>
@@ -381,7 +393,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                     <div class="col-4">
                         <div class="text-secondary"><?= gettext('Gifts') ?></div>
                         <div class="h2 mb-0" id="modalGifts"></div>
-                        <div class="small text-secondary"><span id="modalAllocations"></span> <?= gettext('allocations') ?></div>
+                        <div class="small text-secondary"><span id="modalAllocations"></span> <?= gettext('Allocations') ?></div>
                     </div>
                     <div class="col-4">
                         <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>

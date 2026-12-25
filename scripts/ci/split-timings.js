@@ -151,12 +151,13 @@ function update(logs, repo = root) {
     return { updated: Object.keys(samples).length, total: durations.length };
 }
 
-// Job names read "E2E testing / Staff UI shard 0 (root, PHP 8.4)"; runs before December 2026
+// Smoke is a top-level job named "Smoke (root, PHP 8.4)"; other job names read "E2E testing / Staff UI shard 0 (root, PHP 8.4)"; runs before December 2026
 // read "cypress / Staff UI / root / PHP 8.4 / shard 0".
 const JOB_AREAS = { API: 'api', 'Admin UI': 'ui-admin', 'Staff UI': 'ui', Smoke: 'smoke' };
 
 function jobArea(name) {
     const match = name.match(/^E2E testing \/ (.+?)(?: shard \d+)? \(root, /) ?? name.match(/\/ (API|Admin UI|Staff UI|Smoke) \/ root \//);
+    if (name.startsWith('Smoke (root, ')) return 'smoke';
     return match ? JOB_AREAS[match[1]] ?? null : null;
 }
 

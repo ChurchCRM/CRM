@@ -22,10 +22,33 @@ env:
   IMAGE_NAME: churchcrm/crm
 
 jobs:
+  resolve:
+    if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/release
+          persist-credentials: false
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_ID: ${{ github.event.release.id }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: node scripts/release/resolve-release-tag.js
+
   # Nothing is pushed until the image built from this release passes what a
   # church does with it: install, replace, upgrade, back up and restore.
   gate:
     if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
+    needs: resolve
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,7 +61,7 @@ jobs:
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
         run: |
           VERSION="${RELEASE_TAG#v}"
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unsupported stable release tag" >&2; exit 1; }
@@ -107,7 +130,7 @@ jobs:
     # Never publish a pre-release build as :latest-* — operators pull that tag
     # expecting the last stable release.
     if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
-    needs: gate
+    needs: [resolve, gate]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -135,7 +158,7 @@ jobs:
       - name: Get version from release tag
         id: version
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
         run: |
           VERSION="${RELEASE_TAG#v}"
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unsupported stable release tag" >&2; exit 1; }
@@ -144,7 +167,7 @@ jobs:
       - name: Download and verify the triggering release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p release-download build-context
@@ -180,7 +203,7 @@ jobs:
         id: latest
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
           TAG_SUFFIX: ${{ matrix.tag-suffix }}
         run: |
           LATEST_TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
@@ -210,7 +233,7 @@ jobs:
             ${{ steps.latest.outputs.plain_latest }}
 
   publish-readme:
-    needs: build-and-push
+    needs: [resolve, build-and-push]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -227,7 +250,7 @@ jobs:
         id: latest
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
         run: |
           LATEST_TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
           [[ "$RELEASE_TAG" == "$LATEST_TAG" ]] && echo "publish=true" >> "$GITHUB_OUTPUT" || true

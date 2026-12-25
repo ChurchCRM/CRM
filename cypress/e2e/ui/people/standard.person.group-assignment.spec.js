@@ -16,7 +16,7 @@ describe("Person editor: Group Assignment", () => {
     });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
     });
 
     function createPerson(firstName, groupNames = []) {

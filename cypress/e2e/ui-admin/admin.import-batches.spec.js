@@ -130,7 +130,7 @@ describe("Admin import batches", () => {
 
     it("returns to the original people, families, groups and funds after importing and removing the demo pack", () => {
         let importedRoleListId;
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         rememberBatches();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("uploadPeople");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("previewPeople");
@@ -233,7 +233,7 @@ describe("Admin import batches", () => {
         const fileName = `batch-fund-${stamp}.csv`;
         const title = `Batch Fundraiser ${stamp}`;
 
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/import/finance").as("financeImport");
         cy.makePrivateAdminAPICall("GET", "/api/family/2", null, 200).then(({ body: family }) => {
             importFinance({
@@ -280,7 +280,7 @@ describe("Admin import batches", () => {
         let familyId;
         let pledgeKey;
 
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.visit("/admin/import/people");
         cy.window().should((win) => {
             expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
@@ -338,14 +338,14 @@ describe("Admin import batches", () => {
                 blockerPledgeKey = pledgeKey;
                 expect(pledgeKey, "pledge group key").to.be.a("string").and.not.be.empty;
 
-                cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+                cy.adminRequestLogin();
                 cy.visit(batchPage);
                 batchRow(fileName).contains("Check Import").click();
                 cy.contains("button", "Remove Import Batch").click();
                 cy.get(".bootbox-confirm .bootbox-accept").click();
                 cy.get('[role="alert"]').should("contain.text", `${refusedPrefix}pledges for these families.`);
                 cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(pledgeKey)}`, null, 200);
-                cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+                cy.adminRequestLogin();
                 cy.visit(batchPage);
                 batchRow(fileName).contains("Check Import").click();
                 cy.contains("button", "Remove Import Batch").click();
@@ -372,7 +372,7 @@ describe("Admin import batches", () => {
         });
 
         it("clears imported member values and references while keeping the group and its existing member", () => {
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             rememberBatches();
             cy.intercept("POST", "**/admin/api/import/roster/upload").as("uploadRoster");
             cy.intercept("POST", "**/admin/api/import/roster/preview").as("previewRoster");

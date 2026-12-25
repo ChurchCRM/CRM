@@ -117,7 +117,7 @@ describe("Admin - Church Logo", () => {
 
     beforeEach(() => {
         cy.makePrivateAdminAPICall("DELETE", LOGO_API_URL, null, 200);
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
     });
 
     after(() => {
@@ -248,7 +248,7 @@ describe("Admin - Church Logo", () => {
             { imgBase64: `data:image/png;base64,${LOGO_PNG_BASE64}` },
             200,
         );
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.visit("/admin/system/church-info");
 
         cy.intercept("DELETE", `**${LOGO_API_URL}`).as("deleteLogo");

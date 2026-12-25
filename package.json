@@ -39,6 +39,7 @@
         "locale:build": "node locale/scripts/locale-build.js",
         "locale:missing": "node locale/scripts/locale-missing.js",
         "locale:release": "node locale/scripts/locale-release.js",
+        "release:preflight": "node scripts/release/release-preflight.js",
         "locale:test": "node --test locale/scripts/lib/*.test.js",
         "lint": "node scripts/lint/lint.js",
         "lint:fix": "node scripts/lint/ensure-biome.js && biome check --write webpack/ && biome format --write .",

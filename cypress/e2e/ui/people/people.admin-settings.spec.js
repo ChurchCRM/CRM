@@ -103,7 +103,7 @@ describe("People Settings hub", () => {
 
         it("lets an administrator edit confirmation letters and directory disclaimers", () => {
             const keys = reportKeys;
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
             cy.intercept("POST", "**/admin/api/system/config/*").as("saveReportText");
             cy.visit("/admin/people");
             cy.get("#peopleConfirmation .settings-panel-fields, #peopleDirectory .settings-panel-fields").should("not.be.disabled");

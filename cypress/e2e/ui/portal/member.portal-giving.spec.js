@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfReadingText } from "../../../support/pdf-text";
+import { savePersonEditor } from "../../../support/person-editor";
 import { isCurrentYearInProgress } from "../../../support/statement-period";
 import { absoluteUrl } from "../../../support/urls";
 
@@ -30,6 +31,12 @@ const statementRequest = (year) => {
 
 // The household name opens the address, printed in the envelope window under the letterhead.
 const householdName = (lines) => lines[lines.indexOf("Instagram") + 1];
+
+const statementAt = (year) =>
+    cy.request({ url: absoluteUrl(`/portal/giving/statement?year=${year}`), encoding: "binary" }).then((response) => {
+        expect(response.headers["content-type"]).to.contain("application/pdf");
+        return pdfReadingText(response.body);
+    });
 
 const statementLines = (year) => {
     cy.visit(`/portal/giving?year=${year}`);
@@ -129,6 +136,10 @@ describe("Member chooses a contribution statement year", () => {
         cy.get('[data-cy="no-statement"]').should("contain", "Contribution statements are issued to the adults of a household");
         cy.get('[data-cy="household-statement"]').should("not.exist");
         cy.get('[data-cy="history-statement"]').should("not.exist");
+        cy.request({ url: absoluteUrl("/portal/giving/statement?year=2018"), followRedirect: false }).then((response) => {
+            expect(response.status).to.equal(303);
+            expect(response.headers.location).to.match(/\/portal\/giving$/);
+        });
     });
 });
 
@@ -171,10 +182,12 @@ describe("Member downloads statements from the Giving tab while pledges are on",
             fund.id = body.fund.id;
             recordPayment({ FamilyID: 1 }, 40);
             recordPayment({ PersonID: 100 }, 15);
+            recordPayment({ PersonID: 4 }, 12.34);
         });
     });
 
     after(() => {
+        savePersonEditor(4, { Family: 1, FamilyRole: 4 }).its("status").should("eq", 302);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
         cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404]));
         Object.entries(saved).forEach(([name, value]) => cy.restoreSystemConfig(name, value));
@@ -249,6 +262,67 @@ describe("Member downloads statements from the Giving tab while pledges are on",
         cy.visit("/portal/giving");
         cy.get('[data-cy="household-statement"]').should("not.exist");
         cy.get('[data-cy="no-statement"]').should("not.exist");
+    });
+
+    it("serves a member who is not a household adult their credited gifts, and an empty statement only for a year without any", () => {
+        cy.signInAsMember(4);
+        cy.visit("/portal/giving");
+        thisYear().then((year) =>
+            statementAt(year).then((lines) => {
+                const title = isCurrentYearInProgress(today) ? "Year-to-date giving summary as of" : "Giving summary (not a tax statement)";
+                expect(lines.join(" ")).to.contain(title);
+                expect(lines.join(" ")).to.contain("12.34");
+                expect(lines).not.to.include("No contributions were recorded for this period.");
+            }),
+        );
+        statementAt(2005).then((lines) => {
+            expect(lines).to.include("No contributions were recorded for this period.");
+        });
+    });
+
+    it("adds up every gift credited to a member who gave both before and after joining the family", () => {
+        // A gift entered while they have no family is on a statement of their own, 12.34 on the household's.
+        savePersonEditor(4, { Family: 0 }).its("status").should("eq", 302);
+        recordPayment({ PersonID: 4 }, 7.89);
+        savePersonEditor(4, { Family: 1, FamilyRole: 4 }).its("status").should("eq", 302);
+        cy.signInAsMember(4);
+        cy.visit("/portal/giving");
+        thisYear().then((year) =>
+            statementAt(year).then((lines) => {
+                const title = isCurrentYearInProgress(today) ? "Year-to-date giving summary as of" : "Giving summary (not a tax statement)";
+                expect(lines.join(" ")).to.contain(title);
+                expect(lines.join(" ")).to.contain("12.34").and.to.contain("7.89").and.to.contain("20.23");
+            }),
+        );
+    });
+
+    describe("as a head of household under 18", () => {
+        // The only head of family 6, born in 1990 in the seed.
+        const head = { personId: 28, familyId: 6, birthYear: 1990 };
+
+        before(() => {
+            recordPayment({ FamilyID: head.familyId }, 61.25);
+            savePersonEditor(head.personId, { BirthYear: new Date().getFullYear() - 16 }).its("status").should("eq", 302);
+        });
+
+        after(() => {
+            savePersonEditor(head.personId, { BirthYear: head.birthYear }).its("status").should("eq", 302);
+            cy.setSystemConfig("sGivingStatementMode", "household");
+        });
+
+        ["household", "individual"].forEach((mode) => {
+            it(`leaves the family's gifts off their statement when the statement mode is ${mode}`, () => {
+                cy.setSystemConfig("sGivingStatementMode", mode);
+                cy.signInAsMember(head.personId);
+                cy.visit("/portal/giving");
+                thisYear().then((year) =>
+                    statementAt(year).then((lines) => {
+                        expect(lines).to.include("No contributions were recorded for this period.");
+                        expect(lines.join(" ")).not.to.contain("61.25");
+                    }),
+                );
+            });
+        });
     });
 });
 

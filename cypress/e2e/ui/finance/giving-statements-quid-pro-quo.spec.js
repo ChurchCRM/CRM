@@ -20,7 +20,7 @@ describe("Giving statements: quid pro quo disclosure", () => {
     }, 200).then(({ body: created }) => groupKeys.push(created.groupKey));
 
     const statementText = (date) => {
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         return cy.request({ url: day(date), encoding: "binary" }).then((response) => {
             expect(response.status).to.eq(200);
             expect(response.headers["content-type"]).to.include("application/pdf");

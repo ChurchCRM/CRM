@@ -7,12 +7,10 @@
 #
 # QUICK START
 # -----------
-#   1. Copy this file and docker/nginx/default.conf to your deployment directory.
-#   2. Copy docker/Config.php to Include/Config.php in your ChurchCRM source tree
-#      and set the database connection details to match the values below.
-#   3. Set MYSQL_ROOT_PASSWORD and MYSQL_PASSWORD to strong secrets.
-#   4. Run: docker compose -f docker-compose.nginx.yaml up -d
-#   5. Visit http://localhost/ - you will be redirected to the setup wizard on
+#   1. Copy this file and docker/examples/nginx/default.conf to your deployment directory.
+#   2. Set MYSQL_ROOT_PASSWORD and MYSQL_PASSWORD to strong secrets.
+#   3. Run: docker compose -f docker-compose.nginx.yaml up -d
+#   4. Visit http://127.0.0.1/ - you will be redirected to the setup wizard on
 #      first run (no Config.php) or to the login page after installation.
 #
 # IMPORTANT: Change all passwords before exposing this to the internet.
@@ -40,7 +38,8 @@ services:
       context: .
       dockerfile: Dockerfile.churchcrm-fpm-php8
       target: prod
-    image: churchcrm/crm:php8-fpm
+    # No `image:` tag: no image is published for this example, so Compose
+    # names the local build itself instead of pointing at a missing tag.
     restart: unless-stopped
     volumes:
       # Mount ChurchCRM source (the contents of src/) here.
@@ -60,7 +59,8 @@ services:
     image: nginx:stable-alpine
     restart: unless-stopped
     ports:
-      - "${WEBSERVER_PORT:-80}:80"
+      # Loopback only. Put a TLS reverse proxy in front for anything public.
+      - "127.0.0.1:${WEBSERVER_PORT:-80}:80"
     volumes:
       # Same source volume as php-fpm so nginx can serve static files directly
       - churchcrm-www:/var/www/html:ro

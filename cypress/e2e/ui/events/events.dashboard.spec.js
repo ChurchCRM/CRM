@@ -189,7 +189,7 @@ describe("Events Dashboard (MVC)", () => {
             cy.makePrivateAdminAPICall("GET", "/api/events/types", null, 200).then((apiResp) => {
                 expect(apiResp.body).to.have.property("EventTypes");
                 const apiCount = apiResp.body.EventTypes.length;
-                cy.freshAdminFormLogin({ sessionCookie: true });
+                cy.adminRequestLogin();
                 cy.visit("event/dashboard");
 
                 // The view renders the count as a plain <div class="fw-medium">
@@ -207,7 +207,7 @@ describe("Events Dashboard (MVC)", () => {
         it("event title row does not render Quill empty placeholder (<p><br /></p>)", () => {
             // Ensure at least one row exists so the assertion is meaningful.
             createTestEvent(() => {
-                cy.freshAdminFormLogin({ sessionCookie: true });
+                cy.adminRequestLogin();
                 cy.visit("event/dashboard");
                 // The literal markup must NEVER appear as text under any event row
                 cy.get("table tbody").should("not.contain.text", "<p>");
@@ -226,7 +226,7 @@ describe("Events Dashboard (MVC)", () => {
                     { active: false },
                     200,
                 );
-                cy.freshAdminFormLogin({ sessionCookie: true });
+                cy.adminRequestLogin();
 
                 cy.visit(`event/checkin/${eventId}`);
 
@@ -281,7 +281,7 @@ describe("Events Dashboard (MVC)", () => {
                     { active: true },
                     200,
                 );
-                cy.freshAdminFormLogin({ sessionCookie: true });
+                cy.adminRequestLogin();
             });
 
             it("renders the standard action dropdown for each event row", () => {
@@ -341,7 +341,7 @@ describe("Events Dashboard (MVC)", () => {
                     { active: false },
                     200,
                 );
-                cy.freshAdminFormLogin({ sessionCookie: true });
+                cy.adminRequestLogin();
             });
 
             it("Activate POSTs /api/events/{id}/status with active=true", () => {

@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Remote\CentralServices;
+use ChurchCRM\Utils\InstallCache;
 use ChurchCRM\Utils\LoggerUtils;
 
 /**
@@ -14,15 +15,19 @@ use ChurchCRM\Utils\LoggerUtils;
  * stages as separate sections.
  *
  * The header badge and the page load this through GET /api/community-feedback.
- * The first call in a session fetches External/feedback.json; later calls
- * reuse that result for CACHE_SECONDS. Sign-in does not call this.
- * Installs never call the GitHub API. A failed fetch returns an empty list.
+ * The payload is cached install-wide (InstallCache) for CACHE_SECONDS:
+ * the first call on any session fetches External/feedback.json and every
+ * other user is served from that one fetch until it expires. Sign-in
+ * does not call this. Installs never call the GitHub API. A failed
+ * fetch returns (and caches) an empty list.
  */
 class CommunityFeedbackService
 {
     private const MAX_ITEMS = 20;
 
     private const CACHE_SECONDS = 300;
+
+    private const CACHE_NAME = 'community-feedback';
 
     private const DISCUSSION_URL_PATTERN = '/^https:\/\/github\.com\/ChurchCRM\/CRM\/discussions\/\d+$/';
 
@@ -33,25 +38,45 @@ class CommunityFeedbackService
      */
     public static function getPayload(): array
     {
-        $cached = $_SESSION['CommunityFeedbackCache'] ?? null;
-        if (
-            is_array($cached)
-            && isset($cached['fetchedAt'], $cached['items'])
-            && is_array($cached['items'])
-            && (time() - (int) $cached['fetchedAt']) < self::CACHE_SECONDS
-        ) {
+        $source = self::feedbackSource();
+        $cached = InstallCache::get(self::CACHE_NAME, $source);
+        if ($cached !== null && isset($cached['items']) && is_array($cached['items'])) {
             $items = self::validateItems($cached['items']);
 
             return ['count' => count($items), 'items' => $items];
         }
 
+        // Legacy sessions populated before the install-wide cache still render.
+        $legacy = $_SESSION['CommunityFeedbackCache'] ?? null;
+        if (
+            is_array($legacy)
+            && isset($legacy['fetchedAt'], $legacy['items'])
+            && is_array($legacy['items'])
+            && (time() - (int) $legacy['fetchedAt']) < self::CACHE_SECONDS
+        ) {
+            $items = self::validateItems($legacy['items']);
+
+            return ['count' => count($items), 'items' => $items];
+        }
+
         $items = self::fetchRemoteItems();
-        $_SESSION['CommunityFeedbackCache'] = [
-            'fetchedAt' => time(),
-            'items' => $items,
-        ];
+        InstallCache::put(self::CACHE_NAME, ['items' => $items], self::CACHE_SECONDS, $source);
 
         return ['count' => count($items), 'items' => $items];
+    }
+
+    /**
+     * Where community feedback is read from. When
+     * CHURCHCRM_CENTRAL_SERVICES_FIXTURES is set, a feedback.json in that
+     * directory stands in for the remote file (the same fixture pattern
+     * as CHURCHCRM_PLUGIN_FIXTURES for the plugin registry), so the test
+     * stack makes no outbound call. Production never sets it.
+     */
+    public static function feedbackSource(): string
+    {
+        $dir = getenv('CHURCHCRM_CENTRAL_SERVICES_FIXTURES');
+
+        return $dir !== false && is_file($dir . '/feedback.json') ? $dir . '/feedback.json' : CentralServices::FEEDBACK_URL;
     }
 
     /**
@@ -60,7 +85,7 @@ class CommunityFeedbackService
     private static function fetchRemoteItems(): array
     {
         try {
-            $url = CentralServices::FEEDBACK_URL;
+            $url = self::feedbackSource();
             $context = stream_context_create(['http' => ['timeout' => 5]]);
             $contents = @file_get_contents($url, false, $context);
             if ($contents === false) {

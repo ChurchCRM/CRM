@@ -35,17 +35,19 @@ const ISOLATED_SETUP_DIR = 'cypress-isolated-setup'
 const srcRoot = resolve(__dirname, '../../src')
 const isolatedRoot = join(srcRoot, ISOLATED_SETUP_DIR)
 const isolatedCatalog = join(isolatedRoot, 'locale/locales.json')
+const isolatedVendor = join(isolatedRoot, 'vendor')
 
 const isolatedSetupTasks = {
   'isolatedSetup:create'() {
     rmSync(isolatedRoot, { recursive: true, force: true })
     mkdirSync(isolatedRoot)
     for (const entry of readdirSync(srcRoot)) {
-      if (entry === ISOLATED_SETUP_DIR || entry.startsWith('.') || ['Include', 'locale', 'setup'].includes(entry)) {
+      if (entry === ISOLATED_SETUP_DIR || entry.startsWith('.') || ['Include', 'index.php', 'locale', 'setup'].includes(entry)) {
         continue
       }
       symlinkSync(join('..', entry), join(isolatedRoot, entry))
     }
+    copyFileSync(join(srcRoot, 'index.php'), join(isolatedRoot, 'index.php'))
     // Setup must stay unlocked here even after the shared install wrote Config.php.
     cpSync(join(srcRoot, 'Include'), join(isolatedRoot, 'Include'), {
       recursive: true,
@@ -69,6 +71,13 @@ const isolatedSetupTasks = {
     if (state !== 'missing') {
       copyFileSync(join(srcRoot, 'locale/locales.json'), isolatedCatalog)
       chmodSync(isolatedCatalog, state === 'unreadable' ? 0o000 : 0o644)
+    }
+    return null
+  },
+  'isolatedSetup:vendor'(state: 'missing' | 'restored') {
+    rmSync(isolatedVendor, { force: true })
+    if (state === 'restored') {
+      symlinkSync('../vendor', isolatedVendor)
     }
     return null
   },

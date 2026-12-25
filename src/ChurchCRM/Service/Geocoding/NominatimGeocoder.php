@@ -118,9 +118,9 @@ class NominatimGeocoder extends AbstractHttpGeocoder
     }
 
     /**
-     * The matched address from Nominatim's "address" object, with blanks dropped.
+     * The matched address from Nominatim's "address" object. A blank house number identifies a non-building match.
      *
-     * @return array{street?: string, city?: string, state?: string, zip?: string, country?: string}
+     * @return array{street?: string, houseNumber?: string, city?: string, state?: string, stateCode?: string, zip?: string, country?: string, countryCode?: string}
      */
     private static function addressParts(mixed $address): array
     {
@@ -132,8 +132,11 @@ class NominatimGeocoder extends AbstractHttpGeocoder
             'street'  => trim(($address['house_number'] ?? '') . ' ' . ($address['road'] ?? '')),
             'city'    => (string) ($address['city'] ?? $address['town'] ?? $address['village'] ?? $address['hamlet'] ?? ''),
             'state'   => (string) ($address['state'] ?? ''),
+            // "US-NY" -> "NY": the state name is localized, the code is not.
+            'stateCode' => (string) preg_replace('/^[A-Z]{2}-/', '', (string) ($address['ISO3166-2-lvl4'] ?? '')),
             'zip'     => (string) ($address['postcode'] ?? ''),
             'country' => (string) ($address['country'] ?? ''),
-        ], static fn (string $value): bool => $value !== '');
+            'countryCode' => strtoupper((string) ($address['country_code'] ?? '')),
+        ], static fn (string $value): bool => $value !== '') + ['houseNumber' => trim((string) ($address['house_number'] ?? ''))];
     }
 }

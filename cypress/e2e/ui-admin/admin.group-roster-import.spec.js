@@ -33,7 +33,7 @@ describe("Import a season of group rosters", () => {
     });
 
     it("matches ID before name, lets staff resolve or skip rows, and skips duplicate memberships", () => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("peopleUpload");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("peopleImport");
         cy.intercept("POST", "**/admin/api/import/roster/upload").as("upload");
@@ -82,6 +82,7 @@ describe("Import a season of group rosters", () => {
         const preview = (checkLayout = false) => {
             upload(csv, "@upload");
             cy.get('.mapping-select[data-header="Small Group"]').select("Group");
+            cy.get('.mapping-select[data-header="Legacy Match"] option[value="Person"]').should("have.text", "Name or ID in File");
             cy.get('.mapping-select[data-header="Legacy Match"]').select("Person");
             cy.get('.mapping-select[data-header="Position"]').select("GroupRole");
             cy.get("#import-group-type").select("Sunday School Class");

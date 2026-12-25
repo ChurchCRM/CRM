@@ -5,7 +5,7 @@ To run a published release, use [`../production/compose.yaml`](../production/com
 ## Included Templates
 
 ### docker-compose.nginx.yaml
-Production deployment with **nginx + PHP-FPM** (two containers) instead of Apache.
+Reference example of **nginx + PHP-FPM** (two containers) instead of Apache.
 
 **When to use:**
 - Self-hosted deployments preferring nginx + PHP-FPM
@@ -16,10 +16,10 @@ Production deployment with **nginx + PHP-FPM** (two containers) instead of Apach
 docker compose -f examples/docker-compose.nginx.yaml up -d
 ```
 
-Serves on `http://localhost`. Edit `examples/nginx/default.conf` to customize.
+Serves on `http://127.0.0.1` (loopback only). Edit `examples/nginx/default.conf` to customize.
 
 ### docker-compose.frankenphp.yaml
-Production deployment with **FrankenPHP** (single container bundling Caddy + PHP).
+Reference example of **FrankenPHP** (single container bundling Caddy + PHP).
 
 **When to use:**
 - Minimal deployment footprint (one web service)
@@ -30,13 +30,13 @@ Production deployment with **FrankenPHP** (single container bundling Caddy + PHP
 docker compose -f examples/docker-compose.frankenphp.yaml up -d
 ```
 
-Serves on `http://localhost`. Edit `examples/frankenphp/Caddyfile` to customize.
+Serves on `http://127.0.0.1` (loopback only). Edit `examples/frankenphp/Caddyfile` to customize.
 
 ## Common Setup for Both
 
-1. Copy `docker/Config.php` to `Include/Config.php` in your ChurchCRM source
-2. Update database connection details to match the compose file
-3. Set strong passwords before deploying to the internet
+1. Set `MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` to strong secrets
+2. Open the site and finish the setup wizard, which writes `Include/Config.php` for you. Do not copy `docker/Config.php`: it is the development config, with the dev database host and password
+3. Both examples publish the web port on loopback only. Put a TLS reverse proxy in front for remote access
 
 ## For Development / Testing
 

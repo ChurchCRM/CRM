@@ -30,3 +30,46 @@ Assert::contains('ChurchCRM could not', $page, 'the page gives a plain-language 
 $issueLink = substr($page, (int) strpos($page, 'issues/new'));
 Assert::contains('href="https://docs.churchcrm.io/administration/logging-and-diagnostics"', $page, 'the page links the logging docs');
 Assert::contains(rawurlencode('https://docs.churchcrm.io/administration/logging-and-diagnostics'), $issueLink, 'the issue report links the logging docs');
+
+// Lint runs before the release catalogs are compiled, so supply the real French keys when needed.
+$catalogRoot = APP_ROOT . '/locale/textdomain';
+$catalog = $catalogRoot . '/fr_FR/LC_MESSAGES/messages.mo';
+$translations = json_decode(file_get_contents(APP_ROOT . '/locale/i18n/fr_FR.json'), true);
+if (!is_file($catalog)) {
+    writeMessagesCatalog($catalogRoot, 'fr_FR', array_filter($translations, 'is_string'));
+    register_shutdown_function(static function () use ($catalog): void {
+        unlink($catalog);
+    });
+}
+$localizedScript = '$_SERVER["HTTP_ACCEPT_LANGUAGE"] = "fr-FR";' . $script;
+$localizedPage = (string) shell_exec(sprintf(
+    '%s -d error_log=%s -r %s',
+    escapeshellarg(PHP_BINARY),
+    escapeshellarg((string) tempnam(sys_get_temp_dir(), 'crm-connection-failure-')),
+    escapeshellarg($localizedScript)
+));
+// The page reads translations through the LANGUAGE variable under whichever OS locale it can set.
+// Probe that same path here, so a host whose gettext cannot do this (macOS without fr_FR) asserts English.
+$probeDir = sys_get_temp_dir() . '/crm-connection-failure-probe-' . getmypid();
+writeMessagesCatalog($probeDir, 'yy_PROBE', ['Hello' => 'Ola']);
+rename($probeDir . '/yy_PROBE/LC_MESSAGES/messages.mo', $probeDir . '/yy_PROBE/LC_MESSAGES/probe.mo');
+bindtextdomain('probe', $probeDir);
+putenv('LANGUAGE=yy_PROBE');
+$messagesLocale = setlocale(LC_MESSAGES, 'fr_FR.UTF-8', 'fr_FR.utf8', 'fr_FR', 'en_US.UTF-8', 'en_US.utf8', 'en_GB.UTF-8', 'en_GB.utf8');
+putenv('LC_ALL');
+putenv('LC_MESSAGES=' . $messagesLocale);
+$hostTranslates = dgettext('probe', 'Hello') === 'Ola';
+putenv('LANGUAGE');
+putenv('LC_MESSAGES');
+unlink($probeDir . '/yy_PROBE/LC_MESSAGES/probe.mo');
+rmdir($probeDir . '/yy_PROBE/LC_MESSAGES');
+rmdir($probeDir . '/yy_PROBE');
+rmdir($probeDir);
+
+if ($hostTranslates) {
+    Assert::contains('<html lang="fr-FR" dir="ltr"', $localizedPage);
+    Assert::contains('Échec de la connexion à la base de données', $localizedPage);
+    Assert::contains('Vérifiez l&#039;adresse et le port du serveur de base de données', $localizedPage);
+} else {
+    Assert::contains('Database Connection Failed', $localizedPage);
+}

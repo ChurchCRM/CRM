@@ -69,10 +69,10 @@ test('job names are one nesting level deep, as GitHub shows a called workflow\'s
         assert.ok(REQUIRED_JOBS.includes(`E2E testing / ${quickGroup}`), quickGroup);
     }
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-cypress.yml'), 'utf8');
-    assert.match(workflow, /\n    name: Smoke \(root, PHP 8\.4\)\n/);
     assert.match(workflow, /\n    name: Setup wizard \(new system, PHP 8\.4\)\n/);
     assert.match(workflow, /\n    name: \$\{\{ matrix\.name \}\}\n/);
     const entry = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    assert.match(entry, /\n  smoke:\n    name: Smoke \(root, PHP 8\.4\)\n/);
     assert.match(entry.split('\n  cypress:\n')[1], /^    name: E2E testing\n/);
     for (const id of ['full-only', 'build', 'test-summary']) {
         assert.doesNotMatch(entry.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0], /^    name:/m, id);

@@ -115,3 +115,13 @@ test('container setup waits for healthy services and prints the login', { skip }
     assert.match(result.calls, /up -d --build --wait/);
     assert.match(result.stdout, /admin \/ changeme/);
 });
+
+test('prebuilt container setup pulls and tags the GHCR dev image without rebuilding', { skip }, () => {
+    const result = simulate(['--docker-prebuilt'], '', ['node']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.calls, /docker pull ghcr.io\/churchcrm\/crm-dev:latest/);
+    assert.match(result.calls, /docker tag ghcr.io\/churchcrm\/crm-dev:latest churchcrm\/crm:php8-debian-dev/);
+    assert.match(result.calls, /up -d --no-build --wait/);
+    assert.doesNotMatch(result.calls, /up -d --build/);
+    assert.match(result.calls, /bash scripts\/dev\/setup-dev.sh/);
+});
