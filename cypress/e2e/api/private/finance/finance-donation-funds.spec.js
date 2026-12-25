@@ -12,7 +12,7 @@
  */
 describe("API Private Donation Funds (read-only)", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     describe("GET /api/donation-funds - List funds", () => {

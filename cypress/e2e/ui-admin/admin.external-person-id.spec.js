@@ -423,7 +423,7 @@ describe("An administrator records the church's own member numbers", () => {
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
 
         const reimport = (fileName, gender, grade, envelope, flag) => {
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             uploadCsv(fileName, [headers, `Kept,${surname},${externalId},${gender},${grade},${envelope},${flag}`].join("\n"));
             cy.get("#execute-import").click();
             cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", `Kept ${surname}`);

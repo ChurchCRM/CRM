@@ -451,7 +451,10 @@ class FamilyWizard {
         .join(", ");
     const address = formatAddress("family");
     const secondOn = (document.getElementById("wizard-second-toggle") as HTMLInputElement | null)?.checked ?? false;
-    const secondAddress = secondOn ? formatAddress("family.secondAddress") : "";
+    const secondPresent =
+      secondOn &&
+      (this.value("family.secondAddress.address1") !== "" || this.value("family.secondAddress.city") !== "");
+    const secondAddress = secondPresent ? formatAddress("family.secondAddress") : "";
     const secondIsMailing = secondAddress !== "" && this.checked("family.secondAddress.isMailing");
     const addressRow = (label: string, value: string, mailing: boolean): string =>
       value

@@ -410,6 +410,13 @@ class RestoreJob extends JobBase
                     $cause->backupVersion,
                 );
             }
+            if ($cause instanceof RestoreTriggerCharsetException) {
+                return sprintf(
+                    gettext('Restore failed: this database has a custom trigger, "%s", created with the character set %s.') . ' ' . gettext('ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.') . ' ' . gettext('The cause is this database, not the backup file.') . ' ' . gettext('The database was not changed.') . ' ' . gettext('Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.'),
+                    $cause->trigger,
+                    $cause->characterSet,
+                );
+            }
             if (preg_match("/Unknown collation: '([A-Za-z0-9_]{1,64})'/", (string) $cause?->getMessage(), $collation) === 1) {
                 return sprintf(
                     gettext('Restore failed: the backup uses the collation "%s", which this database server does not have.') . ' ' . gettext('This happens when a backup from MySQL 8 is restored on MariaDB.') . ' ' . gettext('Your previous data was put back, so ChurchCRM works as before.') . ' ' . gettext('In the backup file, replace "%s" with "utf8mb4_unicode_ci", then try again.'),

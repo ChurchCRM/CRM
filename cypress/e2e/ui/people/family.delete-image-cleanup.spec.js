@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
-import { resetDeletionFixtureAudit, resetFamilyDeletionFixtureAudit } from "../../../../support/person-deletion-fixtures";
-import { recordGuid } from "../../../../support/photo-guid-fixtures";
+import { resetDeletionFixtureAudit, resetFamilyDeletionFixtureAudit } from "../../../support/person-deletion-fixtures";
+import { recordGuid } from "../../../support/photo-guid-fixtures";
 
 /**
  * API regression test for GH #1697 — deleting a family with its members
