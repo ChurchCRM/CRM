@@ -8,6 +8,7 @@ const COLUMNS = {
     addRecords: "usr_AddRecords",
     editRecords: "usr_EditRecords",
     notes: "usr_Notes",
+    finance: "usr_Finance",
     manageMinistries: "usr_ManageMinistries",
     manageMyMinistries: "usr_ManageMyMinistries",
 };

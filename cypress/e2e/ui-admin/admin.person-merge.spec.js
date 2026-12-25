@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { createPersonInEditor } from "../../support/person-editor";
+import { setLegacySwitches } from "../../support/user-access";
 
 const LAST_NAME = "Mergeui";
 
@@ -89,9 +90,9 @@ describe("Administrator merges a duplicate who recorded finance changes (#13993)
         // The duplicate gets a Finance login and records a payment with its own API key.
         cy.setupAdminSession({ forceLogin: true });
         cy.then(() => cy.visit(`admin/system/users/new?personId=${ids.duplicate}`));
-        cy.get("#Finance").check({ force: true });
         cy.get("#SaveButton").click();
         cy.url().should("include", "admin/system/users").and("not.include", "/new");
+        cy.then(() => setLegacySwitches(ids.duplicate, { finance: true }));
         cy.then(() => cy.visit(`admin/system/user/${ids.duplicate}/changePassword`));
         cy.get("#NewPassword1").type(PASSWORD);
         cy.get("#NewPassword2").type(PASSWORD);
