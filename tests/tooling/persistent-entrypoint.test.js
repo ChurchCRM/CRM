@@ -273,3 +273,25 @@ test('custom themes on the data disk are linked without persistent-data mode', {
     assert.equal(fs.readFileSync(path.join(app, 'Include', 'themes', 'parish', 'theme.css'), 'utf8'), 'custom');
     assert.equal(fs.lstatSync(path.join(app, 'Include', 'themes', 'default')).isSymbolicLink(), false);
 });
+
+test('the milestone record survives container replacement on the persistent disk', { skip }, (t) => {
+    const { app, data, run } = fixture(t);
+    assert.equal(run().status, 0);
+    const live = path.join(app, 'Include', 'TelemetryMilestones.php');
+    assert.equal(fs.lstatSync(live).isSymbolicLink(), true);
+    fs.writeFileSync(live, '<?php\n// setup_completed\n');
+    assert.equal(fs.readFileSync(path.join(data, 'TelemetryMilestones.php'), 'utf8'), '<?php\n// setup_completed\n');
+    // A replacement container starts from the image, with no record of its own.
+    fs.unlinkSync(live);
+    assert.equal(run().status, 0);
+    assert.equal(fs.lstatSync(live).isSymbolicLink(), true);
+    assert.equal(fs.readFileSync(live, 'utf8'), '<?php\n// setup_completed\n');
+});
+
+test('an existing milestone record moves to the persistent disk', { skip }, (t) => {
+    const { app, data, run } = fixture(t);
+    fs.writeFileSync(path.join(app, 'Include', 'TelemetryMilestones.php'), '<?php\n// new_install\n');
+    assert.equal(run().status, 0);
+    assert.equal(fs.readFileSync(path.join(data, 'TelemetryMilestones.php'), 'utf8'), '<?php\n// new_install\n');
+    assert.equal(fs.readFileSync(path.join(app, 'Include', 'TelemetryMilestones.php'), 'utf8'), '<?php\n// new_install\n');
+});
