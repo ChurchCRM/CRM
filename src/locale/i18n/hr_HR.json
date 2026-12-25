@@ -8474,5 +8474,12 @@
   "Add Records": "Dodaj zapise",
   "All Users": "Svi korisnici",
   "Delete Records": "Izbriši zapise",
-  "Edit Records": "Uredi zapise"
+  "Edit Records": "Uredi zapise",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d je prijavljeno, %2$d se nije moglo prijaviti i ostaju u košarici. Pojedinosti potražite u zapisniku aplikacije.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Zamolite osobu koja je dodala trigger da ga ponovno izradi s veze utf8mb4 ili da ga ukloni, a zatim pokušajte ponovno.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM ne bi mogao vratiti svoj tekst nepromijenjen ako bi se obnavljanje zaustavilo na pola puta, pa ga nije ni započeo.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Obnavljanje nije uspjelo: ova baza podataka ima prilagođeni trigger \"%s\" izrađen sa skupom znakova %s.",
+  "Select an event to check the cart in to.": "Odaberite događaj u koji želite prijaviti košaricu.",
+  "The cause is this database, not the backup file.": "Uzrok je ova baza podataka, a ne datoteka sigurnosne kopije.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Promijenilo se podudaranje stupaca ili postavke raščlambe, ili ti zapisi još nisu bili navedeni. Prije nego što ih preskočite, pregledajte ažurirani popis zapisa koji se ne mogu pročitati."
 }

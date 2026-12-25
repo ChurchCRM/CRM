@@ -8374,5 +8374,12 @@
   "Add Records": "Thêm bản ghi",
   "All Users": "Tất cả người dùng",
   "Delete Records": "Xóa bản ghi",
-  "Edit Records": "Sửa bản ghi"
+  "Edit Records": "Sửa bản ghi",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d đã điểm danh vào, %2$d không thể điểm danh vào và vẫn còn trong giỏ chọn. Xem nhật ký ứng dụng để biết chi tiết.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Hãy yêu cầu người đã thêm trigger tạo lại nó từ một kết nối utf8mb4, hoặc xóa nó, rồi thử lại.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM không thể đưa văn bản của nó trở lại nguyên trạng nếu quá trình khôi phục dừng giữa chừng, vì vậy nó đã không bắt đầu.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Khôi phục thất bại: cơ sở dữ liệu này có một trigger tùy chỉnh, \"%s\", được tạo với bộ ký tự %s.",
+  "Select an event to check the cart in to.": "Chọn một sự kiện để điểm danh giỏ chọn vào.",
+  "The cause is this database, not the backup file.": "Nguyên nhân là cơ sở dữ liệu này, không phải tệp sao lưu.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Cài đặt khớp cột hoặc phân tích cú pháp đã thay đổi, hoặc các bản ghi này chưa được liệt kê. Hãy xem lại danh sách đã cập nhật gồm các bản ghi không thể đọc được trước khi bỏ qua chúng."
 }
