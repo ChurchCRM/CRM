@@ -124,6 +124,7 @@ foreach (['finance.deposits.manage', 'finance.pledges.manage', 'finance.reports.
 }
 Assert::notContains('notes.read', $held('office-staff'));
 Assert::same(['notes.read'], $held('notes.view'));
+Assert::same([], array_diff($held('office-staff'), $held('pastor')), 'in a small church the pastor also runs the office');
 Assert::same(['places.manage'], array_column(BuiltinRoles::grants(BuiltinRoles::PLACES_MANAGER), 'permission'));
 Assert::notContains(
     'finance.deposits.manage',
