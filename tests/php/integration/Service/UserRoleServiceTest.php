@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\Authorization\AuthorizationService;
+use ChurchCRM\Authorization\PermissionRegistry;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
@@ -149,6 +150,30 @@ try {
     Assert::same([], $changes['legacyKept']);
     Assert::same([0, 0, 0], array_map('intval', $switches()), 'revoked switches stay off, and a removed one is written off');
     Propel::disableInstancePooling();
+
+    // Moving to roles keeps every answer the same, for the actor's own login too, and turns the switches off.
+    $db->exec('UPDATE user_usr SET usr_Notes = 1, usr_Finance = 1, usr_ManageMyMinistries = 1 WHERE usr_per_ID = 2');
+    $db->exec("UPDATE userconfig_ucfg SET ucfg_permission = 'TRUE' WHERE ucfg_per_id = 2 AND ucfg_name = 'bAddEvent'");
+    $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 3');
+    $answers = static fn (int $id): array => array_map(static fn (string $permission): bool => (new AuthorizationService())->can($user($id), $permission), PermissionRegistry::keys());
+    foreach ([2, 3] as $id) {
+        Assert::contains($id, $users->getLegacySwitchUserIds());
+        $before = $answers($id);
+        $users->moveToRoles($user(3), $user($id));
+        Assert::same($before, $answers($id));
+        Assert::same([], (new AuthorizationService())->legacySwitchRoleKeys($user($id)));
+        Assert::false((new AuthorizationService())->reliesOnLegacyPermissions($user($id)));
+        Assert::false(in_array($id, $users->getLegacySwitchUserIds(), true));
+    }
+    Assert::exception(static fn () => $users->moveToRoles($user(2), $user(3)), RuntimeException::class);
+    // Under Roles Only a switch grants nothing, so swapping your own would be a gain.
+    $db->exec('UPDATE user_usr SET usr_Finance = 1 WHERE usr_per_ID = 3');
+    $db->exec("DELETE uro FROM user_role_uro uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 3 AND rol_Key = 'finance'");
+    SystemConfig::setValue('sAuthorizationMode', 'roles-only');
+    Assert::exception(static fn () => $users->moveToRoles($user(3), $user(3)), RuntimeException::class, '%a%You cannot change your own roles.');
+    SystemConfig::setValue('sAuthorizationMode', 'both');
+    $db->exec('UPDATE user_usr SET usr_Finance = 0 WHERE usr_per_ID = 3');
+    $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID IN (2, 3)');
 
     // The preview shows other users' private notes to an administrator who has the Notes role, as the app does.
     $keys = static fn (array $roles): array => array_column(array_merge(...array_column($service->preview(null, $roles, []), 'rows')), 'key');

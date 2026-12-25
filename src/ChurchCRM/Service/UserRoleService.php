@@ -417,7 +417,10 @@ final class UserRoleService
         $legacyRemoved = array_values(array_diff($legacyCurrent, $legacyKeys));
 
         // A switch carries the same access as the role it mirrors, so removing one is checked like removing the role.
-        $this->assertAllowed($actor, $target, [...$added, ...$removed, ...$legacyRemoved]);
+        // Swapping your own switches for the roles they mirror gives you nothing new.
+        $isSwap = $this->authorization->legacyFallbackEnabled() && $removed === []
+            && array_diff($added, $legacyRemoved) === [] && array_diff($legacyRemoved, $roleKeys) === [];
+        $this->assertAllowed($actor, $isSwap ? null : $target, [...$added, ...$removed, ...$legacyRemoved]);
 
         if ($added === [] && $removed === [] && $legacyRemoved === []) {
             return ['added' => [], 'removed' => [], 'legacyRemoved' => [], 'legacyKept' => $legacyKept];
@@ -468,6 +471,21 @@ final class UserRoleService
         }
 
         return ['added' => $added, 'removed' => $removed, 'legacyRemoved' => $legacyRemoved, 'legacyKept' => $legacyKept];
+    }
+
+    /**
+     * Gives the target the role each of its permission switches mirrors, on top of the roles it
+     * holds, and drops the switches. Same transaction rules as saveRoles().
+     *
+     * @return array{added: list<string>, removed: list<string>, legacyRemoved: list<string>, legacyKept: list<string>}
+     *
+     * @throws RuntimeException when the actor may not make the change
+     */
+    public function replaceSwitches(User $actor, User $target, ConnectionInterface $con): array
+    {
+        $this->lockRoleSave($actor, $target, $con);
+
+        return $this->saveRoles($actor, $target, [...$this->storedRoleKeys($target, $con), ...$this->lockedTarget['switches']], [], $con);
     }
 
     /**

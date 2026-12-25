@@ -135,6 +135,44 @@ function initDeleteRole(form: HTMLFormElement): void {
   });
 }
 
+function initMoveToRoles(form: HTMLFormElement): void {
+  const all = document.getElementById("moveAll") as HTMLInputElement;
+  const boxes = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="users[]"]'));
+  const syncAll = (): void => {
+    const count = boxes.filter((box) => box.checked).length;
+    all.checked = count === boxes.length;
+    all.indeterminate = count > 0 && count < boxes.length;
+  };
+  all.addEventListener("change", () => {
+    for (const box of boxes) {
+      box.checked = all.checked;
+    }
+  });
+  form.addEventListener("change", syncAll);
+  // The browser may restore ticks after a reload.
+  syncAll();
+
+  let confirmed = false;
+  form.addEventListener("submit", (event) => {
+    const names = boxes.filter((box) => box.checked).map((box) => box.dataset.name ?? "");
+    if (confirmed || names.length === 0) {
+      return;
+    }
+    event.preventDefault();
+    confirmAction(
+      t("Move these people to roles?"),
+      `<ul class="mb-3">${names.map((name) => `<li>${escapeHtml(name)}</li>`).join("")}</ul>${escapeHtml(
+        t("Their old permissions are turned off and cannot be turned back on. What they can do stays the same."),
+      )}`,
+      () => {
+        confirmed = true;
+        form.requestSubmit();
+      },
+      { tone: "warning", confirmLabel: t("Move to roles"), cancelLabel: t("Cancel") },
+    );
+  });
+}
+
 function init(): void {
   const personSelect = document.getElementById("personSelect") as HTMLSelectElement | null;
   if (personSelect && !personSelect.tomselect) {
@@ -148,6 +186,10 @@ function init(): void {
   const roleForm = document.getElementById("roleEditorForm") as HTMLFormElement | null;
   if (roleForm) {
     initPreview(roleForm);
+  }
+  const moveForm = document.getElementById("moveToRolesForm") as HTMLFormElement | null;
+  if (moveForm) {
+    initMoveToRoles(moveForm);
   }
   const deleteForm = document.getElementById("roleDeleteForm") as HTMLFormElement | null;
   if (deleteForm) {

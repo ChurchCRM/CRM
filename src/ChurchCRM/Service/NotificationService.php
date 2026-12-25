@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\Notification\UiNotification;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Remote\CentralServices;
@@ -79,6 +80,7 @@ class NotificationService
         self::loadUpgradeNotification();
         self::loadDatabaseSupportNotification();
         if ($includeRemote) {
+            self::loadLegacyPermissionsNotification();
             self::loadRemoteNotifications();
         }
     }
@@ -199,6 +201,30 @@ class NotificationService
             '',
             'danger',
             'database',
+        ));
+    }
+
+    /** Tells administrators who still has permission switches from before roles, until nobody does. */
+    private static function loadLegacyPermissionsNotification(): void
+    {
+        if (!AuthenticationManager::getCurrentUser()->isAdmin() || !(new AuthorizationService())->legacyFallbackEnabled()) {
+            return;
+        }
+        $count = count((new UserService())->getLegacySwitchUserIds());
+        if ($count === 0) {
+            return;
+        }
+
+        // No dismissal: it is a security clean-up, and it goes away when the work is done.
+        self::add(new UiNotification(
+            'legacy-permissions',
+            '',
+            gettext('Move people to roles'),
+            sprintf(ngettext('%d person still has old permissions.', '%d people still have old permissions.', $count), $count),
+            SystemURLs::getRootPath() . '/admin/system/access/migrate',
+            'warning',
+            'user-shield',
+            actionLabel: gettext('Move to roles'),
         ));
     }
 

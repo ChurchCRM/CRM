@@ -82,7 +82,7 @@ $tiles = [
                 <?php elseif ($legacyLogins === []): ?>
                 <p class="mb-0"><i class="fa-solid fa-circle-check text-success me-2"></i><?= gettext('No login depends on legacy permissions. You can switch to Roles Only.') ?></p>
                 <?php else: ?>
-                <p><?= gettext('These logins would lose access under Roles Only. Give each one the roles it needs first.') ?></p>
+                <p><?= gettext('These logins would lose access under Roles Only. Move them to roles first. They keep the same access.') ?></p>
                 <ul class="list-unstyled mb-0">
                     <?php foreach (array_slice($legacyLogins, 0, 10, true) as $userId => $userName): ?>
                     <li class="py-1 text-break"><a href="<?= $root ?>/admin/system/users/<?= (int) $userId ?>/edit"><?= InputUtils::escapeHTML($userName) ?></a></li>
@@ -93,6 +93,9 @@ $tiles = [
                 <?php endif; ?>
                 <?php endif; ?>
             </div>
+            <?php if ($legacyHonored && $legacySwitchCount > 0): ?>
+            <div class="card-footer"><a class="btn btn-primary w-100" data-cy="move-to-roles" href="<?= $root ?>/admin/system/access/migrate"><i class="fa-solid fa-user-shield me-2"></i><?= gettext('Move to roles') ?></a></div>
+            <?php endif; ?>
         </div>
     </div>
 </div>

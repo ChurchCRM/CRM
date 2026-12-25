@@ -437,6 +437,8 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                             data-title="<?= InputUtils::escapeAttribute($notification->getTitle()) ?>"
                             data-message="<?= InputUtils::escapeAttribute($notification->getDetails() ?: $notification->getMessage()) ?>"
                             data-url="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>"><?= gettext('Read more') ?></button>
+                    <?php elseif ($notification->getActionLabel() !== ''): ?>
+                    <a href="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>" class="btn btn-primary btn-sm"><?= InputUtils::escapeHTML($notification->getActionLabel()) ?></a>
                     <?php else: ?>
                     <a href="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm"><?= gettext('Learn more') ?></a>
                     <?php endif; ?>

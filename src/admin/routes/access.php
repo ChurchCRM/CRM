@@ -5,6 +5,7 @@ use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\Authorization\CustomRoles;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\RoleEditorService;
 use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
@@ -42,6 +43,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'userStats' => $userService->getUserStats(),
             'roles' => $roleService->catalog(),
             'holders' => $holders,
+            'legacySwitchCount' => count($userService->getLegacySwitchUserIds()),
             'legacyLogins' => $userService->getLoginsRelyingOnLegacyPermissions(),
             'legacyHonored' => (new AuthorizationService())->legacyFallbackEnabled(),
             'modeSettings' => array_map(
@@ -50,6 +52,9 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             ),
         ]);
     });
+
+    $group->get('/access/migrate', 'adminMoveToRoles');
+    $group->post('/access/migrate', 'adminMoveToRoles')->add(new CSRFMiddleware('role_migration'));
 
     $group->get('/roles', function (Request $request, Response $response): Response {
         $roleService = new UserRoleService();
@@ -104,6 +109,70 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/roles');
     })->add(new CSRFMiddleware('role_editor'));
 });
+
+/** Lists logins that still have permission switches, and swaps the chosen ones for roles. `?user=<id>` lists one. */
+function adminMoveToRoles(Request $request, Response $response): Response
+{
+    $userService = new UserService();
+    $authorization = new AuthorizationService();
+    $actor = AuthenticationManager::getCurrentUser();
+    $honored = $authorization->legacyFallbackEnabled();
+    $url = SystemURLs::getRootPath() . '/admin/system/access/migrate';
+    $ids = $honored ? $userService->getLegacySwitchUserIds() : [];
+    $errors = [];
+
+    if ($request->getMethod() === 'POST') {
+        $submitted = ((array) $request->getParsedBody())['users'] ?? [];
+        $chosen = array_intersect($ids, is_array($submitted) ? array_map('intval', $submitted) : []);
+        $moved = 0;
+        foreach ($chosen as $id) {
+            $user = UserQuery::create()->findPk($id);
+            try {
+                $userService->moveToRoles($actor, $user);
+                $moved++;
+            } catch (RuntimeException $e) {
+                $errors[] = $user->getUserName() . ': ' . $e->getMessage();
+            }
+        }
+        if ($errors === [] && $moved > 0) {
+            return SlimUtils::renderRedirect($response, $url . '?moved=' . $moved);
+        }
+        if ($errors === []) {
+            $errors[] = gettext('Choose at least one person.');
+        }
+        $ids = $userService->getLegacySwitchUserIds();
+    }
+
+    $query = $request->getQueryParams();
+    $only = (int) ($query['user'] ?? 0);
+    $catalog = (new UserRoleService())->catalog();
+    $people = [];
+    foreach (UserQuery::create()->filterByPersonId($only > 0 ? array_intersect($ids, [$only]) : $ids)->orderByUserName()->find() as $user) {
+        $people[] = [
+            'id' => (int) $user->getId(),
+            'name' => $user->getFullName(),
+            'userName' => $user->getUserName(),
+            'isYou' => (int) $user->getId() === (int) $actor->getId(),
+            'roles' => array_map(static fn (string $key): string => $catalog[$key]['name'], $authorization->legacySwitchRoleKeys($user)),
+        ];
+    }
+
+    return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'move-to-roles.php', [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Move to roles'),
+        'sPageSubtitle' => gettext('Swap old permissions for the matching roles'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('Admin'), '/admin/'],
+            [gettext('Users & Roles'), '/admin/system/access'],
+            [gettext('Move to roles')],
+        ]),
+        'people' => $people,
+        'remaining' => count($ids),
+        'honored' => $honored,
+        'moved' => (int) ($query['moved'] ?? 0),
+        'errors' => $errors,
+    ]);
+}
 
 /** Create (no key) or edit a custom role. `?from=<key>` starts a new role with another role's access. */
 function adminRoleEditor(Request $request, Response $response, array $args): Response

@@ -166,6 +166,56 @@ class UserService
     }
 
     /**
+     * Logins with any permission switch from before roles still on.
+     *
+     * @return list<int>
+     */
+    public function getLegacySwitchUserIds(): array
+    {
+        $byConfig = UserConfigQuery::create()
+            ->filterByName(['bAddEvent', 'bEmailMailto'])
+            ->filterByPermission('TRUE')
+            ->select(['PeronId'])
+            ->find()
+            ->toArray();
+
+        return array_map('intval', UserQuery::create()
+            ->filterByPersonId($byConfig)
+            ->_or()->filterByAdmin(true)
+            ->_or()->filterByAddRecords(true)
+            ->_or()->filterByEditRecords(true)
+            ->_or()->filterByDeleteRecords(true)
+            ->_or()->filterByManageGroups(true)
+            ->_or()->filterByFinance(true)
+            ->_or()->filterByManageFundraisers(true)
+            ->_or()->filterByManageMinistries(true)
+            ->_or()->filterByManageMyMinistries(true)
+            ->_or()->filterByNotes(true)
+            ->orderByUserName()
+            ->select(['PersonId'])
+            ->find()
+            ->toArray());
+    }
+
+    /**
+     * Swaps a login's permission switches for the roles they mirror, so its access stays the same.
+     *
+     * @throws \RuntimeException when the actor may not make the change
+     */
+    public function moveToRoles(User $actor, User $user): void
+    {
+        $con = Propel::getWriteConnection('default');
+        $con->transaction(function () use ($con, $actor, $user): void {
+            $roleService = new UserRoleService();
+            $roleService->replaceSwitches($actor, $user, $con);
+            $roleService->assertAdministrator($actor);
+            UserTableMap::clearInstancePool();
+            UserConfigTableMap::clearInstancePool();
+            $this->updateUserWithConfig((int) $user->getId(), $this->noLegacyPerms(), $user->getUserName(), [], [], []);
+        });
+    }
+
+    /**
      * True when deleting this administrator's login would leave no
      * administrator, or none who can sign in. Shared by Delete User and by
      * deleting a person who has a login.

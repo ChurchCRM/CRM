@@ -83,9 +83,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <h4 class="mb-1"><?= gettext('Legacy permissions') ?></h4>
         <p class="text-secondary small">
             <?= $legacyHonored
-                ? gettext('These switches from before roles still grant access. Turn one off to remove it, and give a role instead. They cannot be turned back on.')
+                ? gettext('These old permissions still give access. Move them to roles to keep the same access, or turn one off to take that access away.')
                 : gettext('The permission model is Roles Only, so these switches grant nothing. Turn them off to clean up.') ?>
         </p>
+        <?php if ($legacyHonored): ?>
+        <a class="btn btn-sm btn-outline-primary mb-3" data-cy="move-to-roles" href="<?= SystemURLs::getRootPath() ?>/admin/system/access/migrate?user=<?= (int) $editorUserId ?>"><i class="fa-solid fa-user-shield me-2"></i><?= gettext('Move to roles') ?></a>
+        <?php endif; ?>
         <?php foreach ($legacySwitches as $switch): $switchId = 'legacy-' . str_replace('.', '-', $switch['key']); ?>
         <?php $disabled = $switch['reason'] !== null; ?>
         <label class="form-check form-switch mb-2">
