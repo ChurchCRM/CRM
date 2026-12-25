@@ -8424,5 +8424,12 @@
   "Add Records": "Lägg till poster",
   "All Users": "Alla användare",
   "Delete Records": "Ta bort poster",
-  "Edit Records": "Redigera poster"
+  "Edit Records": "Redigera poster",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d incheckade, %2$d kunde inte checkas in och finns kvar i vagnen. Se applikationsloggen för detaljer.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Be den som lade till triggern att återskapa den från en utf8mb4-anslutning, eller att ta bort den, och försök sedan igen.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM kunde inte lägga tillbaka sin text oförändrad om återställningen stoppade halvvägs, så den startade inte.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Återställningen misslyckades: den här databasen har en anpassad trigger, \"%s\", skapad med teckenuppsättningen %s.",
+  "Select an event to check the cart in to.": "Välj en händelse att checka in vagnen till.",
+  "The cause is this database, not the backup file.": "Orsaken är den här databasen, inte säkerhetskopiefilen.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Kolumnmatchningarna eller tolkningsinställningarna har ändrats, eller så var dessa poster inte listade ännu. Granska den uppdaterade listan över poster som inte kan läsas innan du hoppar över dem."
 }

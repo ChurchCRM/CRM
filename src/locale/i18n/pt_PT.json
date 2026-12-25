@@ -8424,5 +8424,12 @@
   "Add Records": "Adicionar registos",
   "All Users": "Todos os utilizadores",
   "Delete Records": "Eliminar registos",
-  "Edit Records": "Editar registos"
+  "Edit Records": "Editar registos",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d registaram a entrada, %2$d não puderam registar a entrada e permanecem no carrinho. Consulte o registo da aplicação para mais detalhes.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Peça à pessoa que adicionou o trigger que o recrie a partir de uma ligação utf8mb4, ou que o remova, e tente novamente.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "O ChurchCRM não conseguiria repor o seu texto sem alterações se o restauro parasse a meio, por isso não começou.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Falha no restauro: esta base de dados tem um trigger personalizado, \"%s\", criado com o conjunto de caracteres %s.",
+  "Select an event to check the cart in to.": "Selecione um evento para registar a entrada do carrinho.",
+  "The cause is this database, not the backup file.": "A causa é esta base de dados, não o ficheiro de backup.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "As correspondências de colunas ou as definições de análise mudaram, ou estes registos ainda não estavam listados. Reveja a lista atualizada de registos que não podem ser lidos antes de os ignorar."
 }

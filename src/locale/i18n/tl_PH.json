@@ -8424,5 +8424,12 @@
   "Add Records": "Magdagdag ng mga Rekord",
   "All Users": "Lahat ng Gumagamit",
   "Delete Records": "Magtanggal ng mga Rekord",
-  "Edit Records": "Mag-edit ng mga Rekord"
+  "Edit Records": "Mag-edit ng mga Rekord",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d ang naka-check in, %2$d ang hindi na-check in at nananatili sa listahan. Tingnan ang log ng application para sa mga detalye.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Hilingin sa nagdagdag ng trigger na muling likhain ito mula sa isang koneksyong utf8mb4, o alisin ito, pagkatapos ay subukan muli.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "Hindi maibabalik ng ChurchCRM ang teksto nito nang walang pagbabago kung huminto ang pag-restore sa kalagitnaan, kaya hindi ito nagsimula.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Nabigo ang pag-restore: may custom na trigger ang database na ito, \"%s\", na ginawa gamit ang character set na %s.",
+  "Select an event to check the cart in to.": "Pumili ng kaganapan kung saan i-che-check in ang listahan.",
+  "The cause is this database, not the backup file.": "Ang sanhi ay ang database na ito, hindi ang backup file.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Nagbago ang mga setting ng pagtutugma ng column o pag-parse, o hindi pa nakalista ang mga rekord na ito. Suriin ang na-update na listahan ng mga rekord na hindi mabasa bago laktawan ang mga ito."
 }

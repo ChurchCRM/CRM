@@ -8374,5 +8374,12 @@
   "Add Records": "เพิ่มระเบียน",
   "All Users": "ผู้ใช้ทั้งหมด",
   "Delete Records": "ลบระเบียน",
-  "Edit Records": "แก้ไขระเบียน"
+  "Edit Records": "แก้ไขระเบียน",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d เช็คอินแล้ว, %2$d ไม่สามารถเช็คอินได้และยังคงอยู่ในตะกร้า ดูบันทึกของแอปพลิเคชันเพื่อดูรายละเอียด",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "ขอให้ผู้ที่เพิ่ม trigger สร้างมันขึ้นใหม่จากการเชื่อมต่อ utf8mb4 หรือลบมันออก แล้วลองอีกครั้ง",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM ไม่สามารถนำข้อความของมันกลับคืนโดยไม่เปลี่ยนแปลงได้หากการกู้คืนหยุดลงกลางคัน ดังนั้นมันจึงไม่เริ่มต้น",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "การกู้คืนล้มเหลว: ฐานข้อมูลนี้มี trigger แบบกำหนดเอง \"%s\" ที่สร้างด้วยชุดอักขระ %s",
+  "Select an event to check the cart in to.": "เลือกกิจกรรมที่จะเช็คอินตะกร้าเข้า",
+  "The cause is this database, not the backup file.": "สาเหตุคือฐานข้อมูลนี้ ไม่ใช่ไฟล์สำรองข้อมูล",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "การจับคู่คอลัมน์หรือการตั้งค่าการแยกวิเคราะห์เปลี่ยนไป หรือระเบียนเหล่านี้ยังไม่ได้อยู่ในรายการ โปรดตรวจสอบรายการที่อัปเดตของระเบียนที่ไม่สามารถอ่านได้ก่อนที่จะข้ามไป"
 }
