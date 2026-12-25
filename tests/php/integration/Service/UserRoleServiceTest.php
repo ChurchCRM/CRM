@@ -64,8 +64,8 @@ try {
     $audit = static fn (int $subject): array => $db->query("SELECT rau_Action, rau_Detail FROM role_audit_rau WHERE rau_Subject_usr_ID = $subject ORDER BY rau_ID")->fetchAll(PDO::FETCH_NUM);
     $service = new UserRoleService();
 
-    $changes = $service->saveRoles($user(1), $user(2), ['places-manager', 'groups.manage'], null, $con);
-    Assert::same(['groups.manage', 'places-manager'], $changes['added'], 'roles are added in catalog order');
+    $changes = $service->saveRoles($user(1), $user(2), ['pastor', 'office-staff'], null, $con);
+    Assert::same(['office-staff', 'pastor'], $changes['added'], 'roles are added in catalog order');
     Assert::same([], $changes['legacyRemoved'], 'a null legacy list keeps every switch');
     $service->saveRoles($user(1), $user(2), [], ['notes'], $con);
     $service->saveRoles($user(1), $user(2), [], [], $con);
@@ -73,7 +73,7 @@ try {
     $rows = $audit(2);
     Assert::same(['role.assigned', 'role.assigned', 'role.revoked', 'role.revoked', 'legacy.revoked'], array_column($rows, 0));
     Assert::same(
-        ['groups.manage', 'places-manager', 'groups.manage', 'places-manager', 'notes'],
+        ['office-staff', 'pastor', 'office-staff', 'pastor', 'notes'],
         array_map(static fn (array $row): string => json_decode((string) $row[1], true)['role'], $rows),
         'each detail is the JSON object for the role',
     );
@@ -85,11 +85,18 @@ try {
     Assert::same('You cannot change your own roles.', $checker->refusal($core, $core));
     $con->beginTransaction();
     Assert::same(
-        ['administrator', 'finance', 'groups.manage', 'legacy-administrator'],
-        $checker->saveRoles($core, $user(2), ['administrator', 'finance', 'groups.manage', 'legacy-administrator'], null, $con)['added'],
+        ['administrator', 'pastor', 'finance-manager'],
+        $checker->saveRoles($core, $user(2), ['administrator', 'pastor', 'finance-manager'], null, $con)['added'],
         'an administrator gives roles they do not hold, finance and administrator included',
     );
     $con->rollBack();
+    foreach (['groups.manage', 'legacy-administrator'] as $piece) {
+        Assert::exception(
+            static fn () => $con->transaction(fn () => (new UserRoleService())->saveRoles($user(1), $user(2), [$piece], null, $con)),
+            RuntimeException::class,
+            '%a%: This cannot be given on its own. Make a role that includes it.',
+        );
+    }
 
     $preview = $checker->preview(null, ['ministries.manage-mine'], []);
     $rows = array_merge(...array_column($preview, 'rows'));
@@ -102,10 +109,10 @@ try {
     // Both caches still show it, so only a fresh read can refuse.
     $request = new UserRoleService();
     $actor = $user(3);
-    $request->assertAllowed($actor, $user(2), ['places-manager']);
+    $request->assertAllowed($actor, $user(2), ['office-staff']);
     $db->exec("DELETE uro FROM user_role_uro uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 3 AND rol_Key = 'administrator'");
     $before = $audit(2);
-    Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), ['places-manager'], null, $con)), RuntimeException::class, 'Manage places: You cannot give roles.');
+    Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), ['office-staff'], null, $con)), RuntimeException::class, 'Office Staff: You cannot give roles.');
     Assert::same($before, $audit(2), 'nothing is written');
 
     // Removing only a switch names no role, and still needs roles.assign. Nothing to change needs none.
@@ -156,26 +163,40 @@ try {
     Assert::same([0, 0, 0], array_map('intval', $switches()), 'revoked switches stay off, and a removed one is written off');
     Propel::disableInstancePooling();
 
-    // Moving to roles keeps every answer the same, for the actor's own login too, and turns the switches off.
+    // A suggestion covers what the person has with the least extra, and never raises anyone to administrator.
+    $suggest = static fn (array $switches): array => (new UserRoleService())->suggestion([], $switches);
+    Assert::same(['office-staff'], $suggest(['people.edit'])['roles']);
+    Assert::same(['pastor'], $suggest(['notes', 'groups.manage'])['roles']);
+    Assert::contains('Add people', $suggest(['notes'])['gains']);
+    Assert::same(['ministries.manage-mine'], $suggest(['ministries.manage-all'])['roles']);
+    Assert::same(['Manage Ministries'], $suggest(['ministries.manage-all'])['losses']);
+    Assert::same(['roles' => [], 'gains' => [], 'losses' => ['Delete people', 'Delete families']], $suggest(['people.delete']));
+    Assert::same(['administrator', 'pastor', 'finance-manager'], $suggest(['legacy-administrator'])['roles']);
+    Assert::same([], $suggest(['legacy-administrator'])['gains']);
+    Assert::count(1, $suggest(['legacy-administrator'])['losses'], 'only private notes');
+
+    // Moving to roles takes nothing away but what the page listed, for the actor's own login too, and turns the switches off.
     $db->exec('UPDATE user_usr SET usr_Notes = 1, usr_Finance = 1, usr_ManageMyMinistries = 1 WHERE usr_per_ID = 2');
     $db->exec("UPDATE userconfig_ucfg SET ucfg_permission = 'TRUE' WHERE ucfg_per_id = 2 AND ucfg_name = 'bAddEvent'");
     $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 3');
     $answers = static fn (int $id): array => array_map(static fn (string $permission): bool => (new AuthorizationService())->can($user($id), $permission), PermissionRegistry::keys());
-    foreach ([2, 3] as $id) {
+    foreach ([2 => ['pastor', 'finance-manager', 'ministries.manage-mine'], 3 => ['administrator', 'pastor', 'finance-manager']] as $id => $confirmed) {
         Assert::contains($id, $users->getLegacySwitchUserIds());
         $before = $answers($id);
-        $users->moveToRoles($user(3), $user($id));
-        Assert::same($before, $answers($id));
+        Assert::exception(static fn () => $users->moveToRoles($user(3), $user($id), ['pastor']), RuntimeException::class, 'Their access has changed since you opened this page. Check it again.');
+        $users->moveToRoles($user(3), $user($id), $confirmed);
+        $lost = array_diff(array_keys(array_filter($before)), array_keys(array_filter($answers($id))));
+        Assert::same($id === 3 ? ['notes.private.read'] : [], array_values(array_map(static fn (int $i): string => PermissionRegistry::keys()[$i], $lost)));
         Assert::same([], (new AuthorizationService())->legacySwitchRoleKeys($user($id)));
         Assert::false((new AuthorizationService())->reliesOnLegacyPermissions($user($id)));
         Assert::false(in_array($id, $users->getLegacySwitchUserIds(), true));
     }
-    Assert::exception(static fn () => $users->moveToRoles($user(2), $user(3)), RuntimeException::class);
+    Assert::exception(static fn () => $users->moveToRoles($user(2), $user(3), []), RuntimeException::class, 'User must be an Admin');
     // Under Roles Only a switch grants nothing, so swapping your own would be a gain.
     $db->exec('UPDATE user_usr SET usr_Finance = 1 WHERE usr_per_ID = 3');
-    $db->exec("DELETE uro FROM user_role_uro uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 3 AND rol_Key = 'finance'");
+    $db->exec("DELETE uro FROM user_role_uro uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 3 AND rol_Key = 'finance-manager'");
     SystemConfig::setValue('sAuthorizationMode', 'roles-only');
-    Assert::exception(static fn () => $users->moveToRoles($user(3), $user(3)), RuntimeException::class, '%a%You cannot change your own roles.');
+    Assert::exception(static fn () => $users->moveToRoles($user(3), $user(3), ['finance-manager']), RuntimeException::class, '%a%You cannot change your own roles.');
     SystemConfig::setValue('sAuthorizationMode', 'both');
     $db->exec('UPDATE user_usr SET usr_Finance = 0 WHERE usr_per_ID = 3');
     $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID IN (2, 3)');
@@ -204,6 +225,7 @@ try {
     Assert::false($can('people.create'));
     $refused = static fn (callable $change, string $message) => Assert::exception($change, RuntimeException::class, $message);
     $refused(static fn () => $editor->save($user(1), null, 'office', ['notes']), 'Another role already has this name.');
+    $refused(static fn () => $editor->save($user(1), null, 'owner', ['notes']), 'Another role already has this name.');
     $refused(static fn () => $editor->save($user(1), null, 'Empty', []), 'Choose at least one thing this role can do.');
     $refused(static fn () => $editor->save($user(2), null, 'Mine', ['places-manager']), 'User must be an Admin');
     $refused(static fn () => $editor->delete($user(1), $key), '1 login holds this role. Take the role away before you delete it.');

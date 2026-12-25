@@ -84,7 +84,7 @@ $tiles = [
                 <?php elseif ($legacyLogins === []): ?>
                 <p class="mb-0"><i class="fa-solid fa-circle-check text-success me-2"></i><?= gettext('No login depends on legacy permissions. You can switch to Roles Only.') ?></p>
                 <?php else: ?>
-                <p><?= gettext('These logins would lose access under Roles Only. Move them to roles first. They keep the same access.') ?></p>
+                <p><?= gettext('These logins would lose access under Roles Only. Move them to roles first.') ?></p>
                 <ul class="list-unstyled mb-0">
                     <?php foreach (array_slice($legacyLogins, 0, 10, true) as $userId => $userName): ?>
                     <li class="py-1 text-break"><a href="<?= $root ?>/admin/system/users/<?= (int) $userId ?>/edit"><?= InputUtils::escapeHTML($userName) ?></a></li>

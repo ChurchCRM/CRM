@@ -161,7 +161,7 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                 <span class="badge bg-warning-lt text-warning" title="<?= InputUtils::escapeAttribute(gettext('Some access comes from permission switches set before roles.')) ?>"><?= $user->getAdmin() ? gettext('Legacy Administrator') : gettext('Legacy permissions') ?></span>
                                 <?php endif; ?>
                                 <?php if ($userRoles === [] && !$legacy && !$user->getIsOwner()): ?>
-                                <span class="text-body-secondary">—</span>
+                                <span class="text-body-secondary" title="<?= InputUtils::escapeAttribute(gettext('No role. Can view people and families, and change nothing.')) ?>"><?= gettext('View only') ?></span>
                                 <?php endif; ?>
                             </td>
                             <td class="text-center"><?= (int) $user->getLoginCount() === 0 ? '<span class="text-body-secondary">' . gettext('Never') . '</span>' : $user->getLastLogin(SystemConfig::getValue('sDateTimeFormat')) ?></td>

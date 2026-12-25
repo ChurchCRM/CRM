@@ -146,7 +146,7 @@ function initMoveToRoles(form: HTMLFormElement): void {
   const boxes = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="users[]"]'));
   const syncAll = (): void => {
     const count = boxes.filter((box) => box.checked).length;
-    all.checked = count === boxes.length;
+    all.checked = count > 0 && count === boxes.length;
     all.indeterminate = count > 0 && count < boxes.length;
   };
   all.addEventListener("change", () => {
@@ -168,7 +168,7 @@ function initMoveToRoles(form: HTMLFormElement): void {
     confirmAction(
       t("Move these people to roles?"),
       `<ul class="mb-3">${names.map((name) => `<li>${escapeHtml(name)}</li>`).join("")}</ul>${escapeHtml(
-        t("Their old permissions are turned off and cannot be turned back on. What they can do stays the same."),
+        t("They get the suggested roles. Their old permissions are turned off and cannot be turned back on."),
       )}`,
       () => {
         confirmed = true;

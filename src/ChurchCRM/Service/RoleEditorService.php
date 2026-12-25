@@ -139,7 +139,7 @@ final class RoleEditorService
         if (mb_strlen($name) > self::MAX_NAME_LENGTH) {
             throw new RuntimeException(sprintf(gettext('Use %d characters or fewer for the name.'), self::MAX_NAME_LENGTH));
         }
-        foreach ($roles->catalog() as $otherKey => $other) {
+        foreach (['owner' => UserRoleService::ownerRole()] + $roles->offered() as $otherKey => $other) {
             if ($otherKey !== $key && mb_strtolower($other['name']) === mb_strtolower($name)) {
                 throw new RuntimeException(gettext('Another role already has this name.'));
             }

@@ -7,8 +7,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 $root = SystemURLs::getRootPath();
 $sections = [
+    ['id' => 'builtinRoles', 'title' => gettext('Built-in roles'), 'help' => gettext('These fit most churches and cannot be changed. Copy one to start a role of your own. The Owner cannot be copied.'), 'roles' => $builtinRoles],
     ['id' => 'customRoles', 'title' => gettext('Custom roles'), 'help' => gettext('Roles your church made. Edit one to change what everyone who holds it can do.'), 'roles' => $customRoles],
-    ['id' => 'builtinRoles', 'title' => gettext('Built-in roles'), 'help' => gettext('These cannot be changed. Copy one to start a role of your own.'), 'roles' => $builtinRoles],
 ];
 ?>
 <div class="container-fluid">
@@ -52,6 +52,9 @@ $sections = [
                 <a class="me-auto" data-cy="role-holders" href="<?= $root ?>/admin/system/users?role=<?= rawurlencode($role['key']) ?>"><?= $holderText ?></a>
                 <?php else: ?>
                 <span class="me-auto text-secondary" data-cy="role-holders"><?= $holderText ?></span>
+                <?php endif; ?>
+                <?php if ($role['key'] === 'owner' && $mayChooseOwner): ?>
+                <a class="btn btn-sm btn-outline-primary" data-cy="choose-owner" href="<?= $root ?>/admin/system/owner"><?= $role['holders'] === 0 ? gettext('Choose the Owner') : gettext('Change the Owner') ?></a>
                 <?php endif; ?>
                 <?php if ($role['copyable']): ?>
                 <a class="btn btn-sm btn-outline-primary" data-cy="role-copy" href="<?= $root ?>/admin/system/roles/new?from=<?= rawurlencode($role['key']) ?>"><?= gettext('Copy') ?></a>

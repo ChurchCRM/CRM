@@ -93,7 +93,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <h4 class="mb-1"><?= gettext('Legacy permissions') ?></h4>
         <p class="text-secondary small">
             <?= $legacyHonored
-                ? gettext('These old permissions still give access. Move them to roles to keep the same access, or turn one off to take that access away.')
+                ? gettext('These old permissions still give access. Move this person to a role, or turn one off to take that access away.')
                 : gettext('The permission model is Roles Only, so these switches grant nothing. Turn them off to clean up.') ?>
         </p>
         <?php if ($legacyHonored): ?>

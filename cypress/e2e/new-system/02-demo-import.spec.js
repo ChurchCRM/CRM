@@ -871,7 +871,7 @@ describe('02 - Demo Data Import', () => {
             accountRow('stephanie.scott').find('[data-cy="user-roles"]').should('contain.text', 'Administrator');
             cy.get('#user-listing-table').should('not.contain.text', 'Legacy');
             accountRow('stephanie.scott').find('[data-cy="two-factor-required-badge"]').should('exist');
-            accountRow('donna.jackson').find('[data-cy="user-roles"]').should('not.contain.text', 'Administrator');
+            accountRow('donna.jackson').find('[data-cy="user-roles"]').should('contain.text', 'View only');
             accountRow('donna.jackson').find('td:nth-child(6)').should('contain.text', '—');
             accountRow('cynthia.thompson').find('td:nth-child(6)').should('contain.text', 'Must change password');
             accountRow('kevin.thomas').find('td:nth-child(4)').should('contain.text', 'Never');
@@ -879,11 +879,12 @@ describe('02 - Demo Data Import', () => {
             accountRow('matthew.johnson').find('td:nth-child(4)').invoke('text').should('not.contain', 'Never');
         });
 
-        it('gives the places account the places manager role', () => {
+        it('gives one demo account two roles', () => {
             cy.visit('/admin/system/users');
             accountRow('steven.thompson').find('[data-bs-toggle="dropdown"]').click();
             cy.get('#user-listing-table tbody tr a[href$="/edit"]').should('be.visible').click();
-            cy.get('#role-places-manager').should('be.checked');
+            cy.get('#role-pastor').should('be.checked');
+            cy.get('#role-administrator').should('be.checked');
         });
     });
 

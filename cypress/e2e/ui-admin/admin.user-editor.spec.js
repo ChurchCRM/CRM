@@ -31,25 +31,25 @@ describe("User Editor - ORM Migration Tests", () => {
 
     it("Should give roles to a new user and write no permission switches", () => {
         openNewUser(throwawayPersonId);
-        cy.get('[data-cy="role-card"][data-role="people.edit"]').click();
-        cy.get('[data-cy="role-card"][data-role="events.add"]').click();
+        cy.get('[data-cy="role-card"][data-role="office-staff"]').click();
+        cy.get('[data-cy="role-card"][data-role="pastor"]').click();
         cy.get("#SaveButton").click();
         cy.wait("@saveUser").its("response.statusCode").should("eq", 302);
 
         editorAccess(throwawayPersonId).should((access) => {
-            expect(access.roles).to.deep.equal(["events.add", "people.edit"]);
+            expect(access.roles).to.deep.equal(["office-staff", "pastor"]);
             expect(access.legacy, "no permission switch is written").to.deep.equal([]);
         });
 
         cy.visit(`admin/system/users/${throwawayPersonId}/edit`);
-        cy.get("#role-people-edit").should("be.checked");
-        cy.get("#role-events-add").should("be.checked");
-        cy.get("#role-people-add").should("not.be.checked");
+        cy.get("#role-office-staff").should("be.checked");
+        cy.get("#role-pastor").should("be.checked");
+        cy.get("#role-finance-manager").should("not.be.checked");
         cy.get('input[name="legacy[]"]').should("not.exist");
         deleteUser(throwawayPersonId, 200);
     });
 
-    it("Should give Ministries: Manage Mine without Ministries: Manage All, and show it on the user page", () => {
+    it("Should give Ministry Coordinator without every ministry, and show it on the user page", () => {
         openNewUser(throwawayPersonId2);
         cy.get('[data-cy="role-card"][data-role="ministries.manage-mine"]').click();
         cy.get("#SaveButton").click();
@@ -57,7 +57,6 @@ describe("User Editor - ORM Migration Tests", () => {
 
         cy.visit(`admin/system/users/${throwawayPersonId2}/edit`);
         cy.get("#role-ministries-manage-mine").should("be.checked");
-        cy.get("#role-ministries-manage-all").should("not.be.checked");
         cy.get('#accessPreviewBody [data-permission="ministries.manage"]')
             .should("have.attr", "data-allowed", "false")
             .and("contain", "Only in the ministries they coordinate");
@@ -115,7 +114,7 @@ describe("User Editor - Person picker (no ?personId)", () => {
         // Username field present
         cy.get("#UserName").should("exist");
         // Role cards present, with nothing given yet
-        cy.get('input[name="roles[]"]').should("have.length.greaterThan", 5);
+        cy.get('input[name="roles[]"]').should("have.length.at.least", 5);
         cy.get('input[name="roles[]"]:checked').should("not.exist");
         // Save button present
         cy.get("#SaveButton").should("exist");
@@ -143,20 +142,19 @@ describe("User Editor - roles on an existing user", () => {
         cy.setupAdminSession();
     });
 
-    it("gives and then removes Ministries: Manage Mine", () => {
+    it("gives and then removes Ministry Coordinator", () => {
         cy.visit(`/admin/system/users/${personId}/edit`);
         cy.contains("User Editor");
         cy.get("#role-ministries-manage-mine").should("not.be.checked");
         card("ministries.manage-mine").click();
-        card("notes").click();
+        card("pastor").click();
         saveAndReopen();
         cy.get("#role-ministries-manage-mine").should("be.checked");
-        cy.get("#role-ministries-manage-all").should("not.be.checked");
-        editorAccess(personId).its("roles").should("deep.equal", ["ministries.manage-mine", "notes"]);
+        editorAccess(personId).its("roles").should("deep.equal", ["ministries.manage-mine", "pastor"]);
 
         card("ministries.manage-mine").click();
         saveAndReopen();
         cy.get("#role-ministries-manage-mine").should("not.be.checked");
-        editorAccess(personId).its("roles").should("deep.equal", ["notes"]);
+        editorAccess(personId).its("roles").should("deep.equal", ["pastor"]);
     });
 });

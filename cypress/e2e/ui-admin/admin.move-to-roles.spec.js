@@ -22,7 +22,13 @@ describe("Move old permissions to roles", () => {
         cy.location("pathname").should("include", PAGE);
 
         cy.get('#moveToRolesForm input[name="users[]"]:checked').should("not.exist");
-        cy.get(`tr[data-user="${NOPERM}"]`).should("contain", "Notes").and("contain", "Finance").find("input").check();
+        cy.get(`tr[data-user="${NOPERM}"]`).within(() => {
+            cy.get('[data-cy="old-permissions"]').should("contain", "Notes").and("contain", "Finance");
+            cy.get('[data-cy="suggested-roles"]').should("contain", "Pastor").and("contain", "Finance Manager");
+            cy.get('[data-cy="gains"]').should("contain", "Add people");
+            cy.get('[data-cy="losses"]').should("not.exist");
+            cy.get('input[type="checkbox"]').check();
+        });
         cy.get("#moveToRoles").click();
         cy.get(".bootbox").should("contain", "Alice Noperm").find(".btn-secondary").click();
         editorAccess(NOPERM).its("legacy").should("have.members", ["finance", "notes"]);
@@ -32,7 +38,7 @@ describe("Move old permissions to roles", () => {
         cy.get('[data-cy="moved"]').should("contain", "1 person moved to roles.");
         cy.get(`tr[data-user="${NOPERM}"]`).should("not.exist");
         editorAccess(NOPERM).should((access) => {
-            expect(access.roles).to.have.members(["finance", "notes"]);
+            expect(access.roles).to.have.members(["pastor", "finance-manager"]);
             expect(access.legacy).to.deep.equal([]);
         });
     });

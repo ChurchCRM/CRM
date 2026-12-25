@@ -7,7 +7,8 @@ namespace ChurchCRM\Authorization;
 use LogicException;
 
 /**
- * The jobs most churches have (RFC 0002 §3), one role per V1 switch, and Legacy Administrator (RBAC architecture §4).
+ * The five roles a church can give (UserRoleService::CHURCH_ROLES), and the pieces custom roles are
+ * built from. A piece also stands in for the V1 switch it mirrors (RBAC architecture §4).
  * `ministries.manage-mine` is the only grant whose scope is not the whole church.
  */
 final class BuiltinRoles
@@ -34,32 +35,33 @@ final class BuiltinRoles
     {
         static $roles;
 
+        $office = [
+            'people.create',
+            'families.create',
+            'cart.to-family',
+            'people.update',
+            'families.update',
+            'people.properties.assign',
+            'whycame.update',
+            'people.verify',
+            'groups.member-properties.update',
+            'groups.manage',
+            'groups.properties.manage',
+            'sundayschool.manage',
+            'events.create',
+            'calendars.manage',
+            'places.manage',
+            'email.mailto',
+        ];
+
         return $roles ??= [
-            'office-staff' => self::grantsFor([
-                'people.create',
-                'families.create',
-                'cart.to-family',
-                'people.update',
-                'families.update',
-                'people.properties.assign',
-                'whycame.update',
-                'people.verify',
-                'groups.member-properties.update',
-                'email.mailto',
-            ]),
-            'pastor' => self::grantsFor([
-                'people.create',
-                'families.create',
-                'cart.to-family',
-                'people.update',
-                'families.update',
-                'people.properties.assign',
-                'whycame.update',
-                'people.verify',
-                'groups.member-properties.update',
-                'notes.read',
-                'notes.create',
-                'email.mailto',
+            'office-staff' => self::grantsFor($office),
+            'pastor' => self::grantsFor([...$office, 'notes.read', 'notes.create']),
+            'finance-manager' => self::grantsFor([
+                'finance.deposits.manage',
+                'finance.pledges.manage',
+                'finance.reports.read',
+                'fundraisers.manage',
             ]),
             'notes.view' => self::grantsFor([
                 'notes.read',

@@ -31,7 +31,7 @@ $root = SystemURLs::getRootPath();
 <form method="post" action="<?= $root ?>/admin/system/access/migrate" id="moveToRolesForm" class="card">
     <?= CSRFUtils::getTokenInputField('role_migration') ?>
     <div class="card-body">
-        <p class="mb-0"><?= gettext('These people get their access from the old permissions. Moving them gives them the matching roles and turns the old permissions off. What they can do stays the same.') ?></p>
+        <p class="mb-0"><?= gettext('These people get their access from the old permissions. Each suggestion is the closest role, with what the person would gain or lose. Tick the ones you agree with. If none fits, choose other roles for the person, or make a role of your own first.') ?></p>
     </div>
     <div class="table-responsive">
         <table class="table table-vcenter card-table">
@@ -39,25 +39,46 @@ $root = SystemURLs::getRootPath();
                 <tr>
                     <th class="w-1"><input type="checkbox" class="form-check-input" id="moveAll" aria-label="<?= gettext('Select everyone') ?>"></th>
                     <th><?= gettext('Person') ?></th>
-                    <th><?= gettext('Roles they will get') ?></th>
+                    <th><?= gettext('Old permissions') ?></th>
+                    <th><?= gettext('Suggested roles') ?></th>
+                    <th><?= gettext('What changes') ?></th>
                     <th class="w-1"></th>
                 </tr>
             </thead>
             <tbody>
             <?php foreach ($people as $person): ?>
                 <tr data-user="<?= $person['id'] ?>">
-                    <td><input type="checkbox" class="form-check-input" name="users[]" id="move-<?= $person['id'] ?>" value="<?= $person['id'] ?>" data-name="<?= InputUtils::escapeAttribute($person['name']) ?>"></td>
+                    <td>
+                        <?php if ($person['roles'] !== [] || $person['losses'] === []): ?>
+                        <input type="checkbox" class="form-check-input" name="users[]" id="move-<?= $person['id'] ?>" value="<?= $person['id'] ?>" data-name="<?= InputUtils::escapeAttribute($person['name']) ?>">
+                        <input type="hidden" name="confirmed[<?= $person['id'] ?>]" value="<?= InputUtils::escapeAttribute(implode(',', $person['roleKeys'])) ?>">
+                        <?php endif; ?>
+                    </td>
                     <td>
                         <label for="move-<?= $person['id'] ?>" class="fw-medium"><?= InputUtils::escapeHTML($person['name']) ?></label>
                         <?php if ($person['isYou']): ?><span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('You') ?></span><?php endif; ?>
                         <div class="small text-secondary text-break"><?= InputUtils::escapeHTML($person['userName']) ?></div>
                     </td>
-                    <td>
+                    <td class="small text-secondary" data-cy="old-permissions"><?= InputUtils::escapeHTML(implode(', ', $person['old'])) ?></td>
+                    <td data-cy="suggested-roles">
                         <?php foreach ($person['roles'] as $role): ?>
                         <span class="badge bg-primary-lt text-primary me-1 mb-1"><?= InputUtils::escapeHTML($role) ?></span>
                         <?php endforeach; ?>
+                        <?php if ($person['roles'] === []): ?>
+                        <span class="text-secondary"><?= $person['losses'] === [] ? gettext('Their roles already cover this') : gettext('No role fits') ?></span>
+                        <?php endif; ?>
                     </td>
-                    <td class="text-nowrap"><a href="<?= $root ?>/admin/system/users/<?= $person['id'] ?>/edit"><?= gettext('Edit User') ?></a></td>
+                    <td class="small">
+                        <?php foreach ([['gains', gettext('Gains'), 'text-warning'], ['losses', gettext('Loses'), 'text-danger']] as [$change, $label, $color]): ?>
+                        <?php if ($person[$change] !== []): ?>
+                        <details data-cy="<?= $change ?>"><summary class="<?= $color ?>"><?= $label ?>: <?= count($person[$change]) ?></summary><?= InputUtils::escapeHTML(implode(', ', $person[$change])) ?></details>
+                        <?php endif; ?>
+                        <?php endforeach; ?>
+                        <?php if ($person['gains'] === [] && $person['losses'] === []): ?>
+                        <span class="text-success"><?= gettext('Same access') ?></span>
+                        <?php endif; ?>
+                    </td>
+                    <td class="text-nowrap"><a href="<?= $root ?>/admin/system/users/<?= $person['id'] ?>/edit"><?= gettext('Choose other roles') ?></a></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

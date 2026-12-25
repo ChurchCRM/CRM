@@ -244,35 +244,62 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
     // ---------------------------------------------------------------------
     // Ministries: Manage All — the role, end to end
     // ---------------------------------------------------------------------
-    describe("Ministries: Manage All round trip through the user editor", () => {
+    describe("Every ministry through a role the church makes", () => {
         const managerRole = /<input[^>]*value="ministries\.manage-all"[^>]*>/;
-
-        afterEach(() => {
+        const roleName = `${FIXTURE_PREFIX} ministries lead`;
+        const adminForm = (url, fields) =>
+            cy.request({
+                method: "POST",
+                url,
+                headers: { "x-api-key": Cypress.testEnv("admin.api.key"), "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams(fields).toString(),
+                followRedirect: false,
+                withCredentials: false,
+            });
+        const customRoleKeys = () =>
+            pageRequest("/admin/system/roles", Cypress.testEnv("admin.api.key")).then(({ body }) =>
+                Cypress.$(new DOMParser().parseFromString(body, "text/html"))
+                    .find('[data-cy="role"]')
+                    .filter((_, card) => card.textContent.includes(roleName))
+                    .map((_, card) => card.dataset.role)
+                    .get(),
+            );
+        const removeRole = () => {
             restoreManagerUser();
-        });
+            customRoleKeys().then((keys) => {
+                keys.forEach((key) => adminForm(`/admin/system/roles/${key}/delete`, []));
+            });
+        };
 
-        it("renders an unchecked Ministries: Manage All card for a user without it", () => {
+        beforeEach(removeRole);
+        afterEach(removeRole);
+
+        it("does not offer the permission on its own", () => {
             getUserEditor(PERSON_MANAGER).then((resp) => {
                 expect(resp.status).to.eq(200);
-                const field = resp.body.match(managerRole);
-                expect(field, "the Ministries: Manage All input").to.not.eq(null);
-                expect(field[0]).to.not.include("checked");
+                expect(resp.body).to.not.match(managerRole);
             });
         });
 
-        it("grants and revokes global manager authority through the editor", () => {
+        it("grants and revokes global manager authority with the role", () => {
             // Before: denied by the role middleware.
             cy.makePrivatePlainAuthAPICall("GET", SCOPES_URL, null, 403);
 
-            postUserEditor(PERSON_MANAGER, [
-                ["UserName", MANAGER_USERNAME],
-                ["legacy[]", "notes"],
+            adminForm("/admin/system/roles/new", [
+                ["name", roleName],
                 ["roles[]", "ministries.manage-all"],
-            ]).its("status").should("eq", 302);
-
-            // The editor reads the stored role back as checked.
-            getUserEditor(PERSON_MANAGER).then((resp) => {
-                expect(resp.body.match(managerRole)[0]).to.include("checked");
+            ])
+                .its("status")
+                .should("eq", 302);
+            customRoleKeys().then((keys) => {
+                expect(keys).to.have.length(1);
+                postUserEditor(PERSON_MANAGER, [
+                    ["UserName", MANAGER_USERNAME],
+                    ["legacy[]", "notes"],
+                    ["roles[]", keys[0]],
+                ])
+                    .its("status")
+                    .should("eq", 302);
             });
 
             // And the role middleware now lets the same key through.

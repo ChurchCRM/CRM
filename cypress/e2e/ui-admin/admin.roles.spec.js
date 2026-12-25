@@ -54,6 +54,7 @@ describe("Users & Roles dashboard and role editor", () => {
         cy.get("#permissionModel select[name='sAuthorizationMode']").should("have.value", "both");
         cy.get('[data-cy="legacy-card"]').should("contain", "would lose access");
 
+        cy.get('[data-cy="roles-card"] tr[data-role="owner"]').should("exist");
         cy.get('[data-cy="roles-card"] tr[data-role="places-manager"] a[href*="?role="]').click();
         cy.location("search").should("eq", "?role=places-manager");
         cy.get('[data-cy="role-filter"]').should("contain", "Manage places");
@@ -66,7 +67,13 @@ describe("Users & Roles dashboard and role editor", () => {
         kioskDevices(403);
         cy.setupAdminSession({ forceLogin: true });
         cy.visit("/admin/system/roles");
-        cy.get('[data-role="groups.manage"] [data-cy="role-copy"]').click();
+        cy.get('.btn-list a[href$="/admin/system/users"]').should("contain", "Users");
+        cy.get('[data-role="owner"]').should("contain", "Everything").find('[data-cy="role-copy"], [data-cy="role-edit"]').should("not.exist");
+        cy.get('[data-role="office-staff"] [data-cy="role-copy"]').click();
+        cy.get("#role-groups-manage").should("be.checked");
+        cy.get("#role-people-delete").should("not.be.checked");
+        cy.visit("/admin/system/roles/new");
+        area("groups.manage").click();
 
         cy.get("#roleName").type(`${PREFIX} office`);
         cy.get("#role-groups-manage").should("be.checked");
@@ -121,7 +128,7 @@ describe("Users & Roles dashboard and role editor", () => {
         postForm(page, page, [["name", `${PREFIX} forged`], ["roles[]", "administrator"]])
             .its("body")
             .should("contain", "Choose at least one thing this role can do.");
-        postForm(page, page, [["name", "notes"], ["roles[]", "places-manager"]])
+        postForm(page, page, [["name", "pastor"], ["roles[]", "places-manager"]])
             .its("body")
             .should("contain", "Another role already has this name.");
         cy.request({ method: "POST", url: page, failOnStatusCode: false }).its("status").should("eq", 403);

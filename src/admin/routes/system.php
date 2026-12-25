@@ -71,7 +71,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
     $group->get('/users', function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
         $roleService = new UserRoleService();
-        $roles = $roleService->catalog();
+        $roles = ['owner' => UserRoleService::ownerRole()] + $roleService->catalog();
         $rolesByUser = $roleService->rolesByUser();
         $legacyLogins = (new UserService())->getLoginsRelyingOnLegacyPermissions();
         $params = $request->getQueryParams();
@@ -90,6 +90,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'filterLabel' => $filterLegacy ? gettext('Legacy permissions') : ($filterRole === null ? null : $roles[$filterRole]['name']),
             'filterIds' => match (true) {
                 $filterLegacy => array_keys($legacyLogins),
+                $filterRole === 'owner' => array_filter([(int) (new OwnerService())->current()?->getId()]),
                 $filterRole !== null => array_keys(array_filter($rolesByUser, static fn (array $keys): bool => in_array($filterRole, $keys, true))),
                 default => null,
             },

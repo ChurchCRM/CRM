@@ -49,7 +49,7 @@ describe("User editor role picker", () => {
         previewRow("groups.manage").should("not.exist");
 
         cy.intercept("GET", "**/admin/api/users/access-preview*").as("preview");
-        card("groups.manage").click();
+        card("office-staff").click();
         cy.wait("@preview");
         previewRow("groups.manage").should("have.attr", "data-allowed", "true");
 
@@ -58,14 +58,14 @@ describe("User editor role picker", () => {
         cy.wait("@save").its("response.statusCode").should("eq", 302);
         cy.get("#user-listing-table").should("be.visible");
 
-        editorAccess(NOPERM).its("roles").should("deep.equal", ["groups.manage"]);
+        editorAccess(NOPERM).its("roles").should("deep.equal", ["office-staff"]);
         kioskDevices(200);
 
         cy.visit(editor(NOPERM));
-        cy.get("#role-groups-manage").should("be.checked");
+        cy.get("#role-office-staff").should("be.checked");
         previewRow("groups.manage").should("have.attr", "data-allowed", "true");
 
-        card("groups.manage").click();
+        card("office-staff").click();
         cy.get("#SaveButton").click();
         cy.get(".bootbox").should("contain", "Remove every role?").find(".btn-warning").click();
         cy.wait("@save").its("response.statusCode").should("eq", 302);
@@ -79,26 +79,37 @@ describe("User editor role picker", () => {
         setLegacySwitches(NOPERM, { notes: true });
         cy.setupPersonaSession("core-administrator");
         cy.visit(editor(NOPERM));
-        cy.get('[data-cy="role-card"] input').should("have.length.greaterThan", 10).and("not.be.disabled");
+        cy.get('[data-cy="role-card"] input').should("have.length.at.least", 5).and("not.be.disabled");
         cy.get("#legacy-notes").should("not.be.disabled").uncheck();
-        ["finance", "administrator", "legacy-administrator"].forEach((role) => card(role).click());
+        ["finance-manager", "administrator"].forEach((role) => card(role).click());
         cy.get("#SaveButton").click();
         cy.get("#user-listing-table").should("be.visible");
 
         editorAccess(NOPERM).should((access) => {
-            expect(access.roles).to.have.members(["finance", "administrator", "legacy-administrator"]);
+            expect(access.roles).to.have.members(["finance-manager", "administrator"]);
             expect(access.legacy).to.deep.equal([]);
         });
         reset();
+    });
+
+    it("offers only roles, and refuses a permission given on its own", () => {
+        cy.setupAdminSession({ forceLogin: true });
+        cy.visit(editor(NOPERM));
+        ["people.delete", "notes", "groups.manage", "legacy-administrator"].forEach((piece) => card(piece).should("not.exist"));
+        postRoles(NOPERM, ["groups.manage"]).then(({ status, body }) => {
+            expect(status).to.eq(200);
+            expect(body).to.contain("This cannot be given on its own.");
+        });
+        editorAccess(NOPERM).its("roles").should("deep.equal", []);
     });
 
     it("refuses to change your own roles", () => {
         cy.setupPersonaSession("core-administrator");
         cy.visit(editor(CORY));
         cy.get("#role-administrator").should("be.checked").and("be.disabled");
-        card("places-manager").find('[data-cy="role-reason"]').should("contain", "You cannot change your own roles.");
+        card("office-staff").find('[data-cy="role-reason"]').should("contain", "You cannot change your own roles.");
 
-        postRoles(CORY, ["administrator", "places-manager"]).then(({ status, body }) => {
+        postRoles(CORY, ["administrator", "office-staff"]).then(({ status, body }) => {
             expect(status).to.eq(200);
             expect(body).to.contain("You cannot change your own roles.");
         });

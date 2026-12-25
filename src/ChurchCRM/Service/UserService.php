@@ -200,16 +200,18 @@ class UserService
     }
 
     /**
-     * Swaps a login's permission switches for the roles they mirror, so its access stays the same.
+     * Swaps a login's permission switches for the suggested roles the administrator confirmed.
+     *
+     * @param list<string> $roleKeys
      *
      * @throws \RuntimeException when the actor may not make the change
      */
-    public function moveToRoles(User $actor, User $user): void
+    public function moveToRoles(User $actor, User $user, array $roleKeys): void
     {
         $con = Propel::getWriteConnection('default');
-        $con->transaction(function () use ($con, $actor, $user): void {
+        $con->transaction(function () use ($con, $actor, $user, $roleKeys): void {
             $roleService = new UserRoleService();
-            $roleService->replaceSwitches($actor, $user, $con);
+            $roleService->replaceSwitches($actor, $user, $roleKeys, $con);
             $roleService->assertAdministrator($actor);
             UserTableMap::clearInstancePool();
             UserConfigTableMap::clearInstancePool();

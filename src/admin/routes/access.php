@@ -36,6 +36,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 [gettext('Users & Roles')],
             ]),
             'sPageHeaderButtons' => PageHeader::buttons([
+                ['label' => gettext('Users'), 'url' => '/admin/system/users', 'icon' => 'fa-users'],
                 ['label' => gettext('Security Settings'), 'url' => '/admin/settings#securitySettings', 'icon' => 'fa-shield-halved'],
                 ['label' => gettext('New Role'), 'url' => '/admin/system/roles/new', 'icon' => 'fa-plus'],
                 ['label' => gettext('Add User'), 'url' => '/admin/system/users/new', 'icon' => 'fa-user-plus', 'class' => 'btn-primary'],
@@ -44,8 +45,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'owner' => (new OwnerService())->current(),
             'mayChooseOwner' => (new OwnerService())->mayChoose(AuthenticationManager::getCurrentUser()),
             'userStats' => $userService->getUserStats(),
-            'roles' => $roleService->catalog(),
-            'holders' => $holders,
+            'roles' => ['owner' => UserRoleService::ownerRole()] + $roleService->offered(array_keys($holders)),
+            'holders' => ['owner' => (new OwnerService())->current() === null ? 0 : 1] + $holders,
             'legacySwitchCount' => count($userService->getLegacySwitchUserIds()),
             'legacyLogins' => $userService->getLoginsRelyingOnLegacyPermissions(),
             'legacyHonored' => (new AuthorizationService())->legacyFallbackEnabled(),
@@ -65,11 +66,16 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $roleService = new UserRoleService();
         $actor = AuthenticationManager::getCurrentUser();
         $holders = array_count_values(array_merge([], ...array_values($roleService->rolesByUser())));
-        $customRoles = $builtinRoles = [];
-        foreach ($roleService->catalog() as $key => $role) {
-            if ($key === 'legacy-administrator' && !$roleService->offersLegacyAdministrator(($holders[$key] ?? 0) > 0)) {
-                continue;
-            }
+        $ownerService = new OwnerService();
+        $customRoles = [];
+        $builtinRoles = [UserRoleService::ownerRole() + [
+            'key' => 'owner',
+            'custom' => false,
+            'holders' => $ownerService->current() === null ? 0 : 1,
+            'permissions' => [gettext('Everything')],
+            'copyable' => false,
+        ]];
+        foreach ($roleService->offered(array_keys($holders)) as $key => $role) {
             $custom = isset(CustomRoles::all()[$key]);
             $row = $role + [
                 'key' => $key,
@@ -91,10 +97,12 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 [gettext('Roles')],
             ]),
             'sPageHeaderButtons' => PageHeader::buttons($roleService->editRefusal($actor, null) !== null ? [] : [
+                ['label' => gettext('Users'), 'url' => '/admin/system/users', 'icon' => 'fa-users'],
                 ['label' => gettext('New Role'), 'url' => '/admin/system/roles/new', 'icon' => 'fa-plus', 'class' => 'btn-primary'],
             ]),
             'customRoles' => $customRoles,
             'builtinRoles' => $builtinRoles,
+            'mayChooseOwner' => $ownerService->mayChoose($actor),
             'canCreate' => $roleService->editRefusal($actor, null) === null,
         ]);
     });
@@ -174,13 +182,15 @@ function adminMoveToRoles(Request $request, Response $response): Response
     $errors = [];
 
     if ($request->getMethod() === 'POST') {
-        $submitted = ((array) $request->getParsedBody())['users'] ?? [];
+        $body = (array) $request->getParsedBody();
+        $submitted = $body['users'] ?? [];
+        $confirmed = is_array($body['confirmed'] ?? null) ? $body['confirmed'] : [];
         $chosen = array_intersect($ids, is_array($submitted) ? array_map('intval', $submitted) : []);
         $moved = 0;
         foreach ($chosen as $id) {
             $user = UserQuery::create()->findPk($id);
             try {
-                $userService->moveToRoles($actor, $user);
+                $userService->moveToRoles($actor, $user, array_values(array_filter(explode(',', (string) ($confirmed[$id] ?? '')))));
                 $moved++;
             } catch (RuntimeException $e) {
                 $errors[] = $user->getUserName() . ': ' . $e->getMessage();
@@ -197,22 +207,30 @@ function adminMoveToRoles(Request $request, Response $response): Response
 
     $query = $request->getQueryParams();
     $only = (int) ($query['user'] ?? 0);
-    $catalog = (new UserRoleService())->catalog();
+    $roleService = new UserRoleService();
+    $catalog = $roleService->catalog();
+    $names = static fn (array $keys): array => array_map(static fn (string $key): string => $catalog[$key]['name'], $keys);
     $people = [];
     foreach (UserQuery::create()->filterByPersonId($only > 0 ? array_intersect($ids, [$only]) : $ids)->orderByUserName()->find() as $user) {
+        $switches = $authorization->legacySwitchRoleKeys($user);
+        $suggestion = $roleService->suggestion($authorization->assignedRoleKeys($user), $switches);
         $people[] = [
             'id' => (int) $user->getId(),
             'name' => $user->getFullName(),
             'userName' => $user->getUserName(),
             'isYou' => (int) $user->getId() === (int) $actor->getId(),
-            'roles' => array_map(static fn (string $key): string => $catalog[$key]['name'], $authorization->legacySwitchRoleKeys($user)),
+            'old' => $names($switches),
+            'roleKeys' => $suggestion['roles'],
+            'roles' => $names($suggestion['roles']),
+            'gains' => $suggestion['gains'],
+            'losses' => $suggestion['losses'],
         ];
     }
 
     return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'move-to-roles.php', [
         'sRootPath' => SystemURLs::getRootPath(),
         'sPageTitle' => gettext('Move to roles'),
-        'sPageSubtitle' => gettext('Swap old permissions for the matching roles'),
+        'sPageSubtitle' => gettext('Choose who to move from old permissions to a role'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('Admin'), '/admin/'],
             [gettext('Users & Roles'), '/admin/system/access'],

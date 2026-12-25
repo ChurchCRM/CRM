@@ -36,8 +36,11 @@ final class UserRoleService
     /** Role kinds a login can hold. */
     private const ASSIGNABLE_KINDS = ['builtin', CustomRoles::KIND];
 
-    /** Administrator access is never part of a custom role, and the other two are made of areas already listed. */
-    private const array NOT_AREAS = ['administrator', 'legacy-administrator', 'office-staff', 'pastor'];
+    /** The built-in roles a login can be given. Any other access comes from a role the church makes. */
+    public const array CHURCH_ROLES = ['administrator', 'office-staff', 'pastor', 'finance-manager', 'ministries.manage-mine'];
+
+    /** Administrator access is never part of a custom role, and the other jobs are made of areas already listed. */
+    private const array NOT_AREAS = ['administrator', 'legacy-administrator', 'office-staff', 'pastor', 'finance-manager'];
 
     private AuthorizationService $authorization;
 
@@ -56,7 +59,7 @@ final class UserRoleService
     }
 
     /**
-     * The roles the user editor offers, in display order.
+     * Every role a login can hold, in display order. offered() has the ones that can be given.
      *
      * @return array<string, array{group: string, name: string, description: string}>
      */
@@ -77,10 +80,40 @@ final class UserRoleService
         return $catalog;
     }
 
-    /** A church on roles only never needs Legacy Administrator, unless someone still holds it. */
-    public function offersLegacyAdministrator(bool $held): bool
+    /**
+     * How the Owner is listed next to the roles. It is a mark on one login, so it is never in catalog():
+     * nobody can tick it, copy it, or build it into a role.
+     *
+     * @return array{group: string, name: string, description: string}
+     */
+    public static function ownerRole(): array
     {
-        return $held || $this->authorization->legacyFallbackEnabled();
+        return [
+            'group' => gettext('Church roles'),
+            'name' => gettext('Owner'),
+            'description' => gettext('The one person who can do everything, including money and every note. Other administrators cannot change or remove them.'),
+        ];
+    }
+
+    /**
+     * The roles that can be given, plus any other built-in role in $held, so access someone has is never hidden.
+     *
+     * @param list<string> $held
+     *
+     * @return array<string, array{group: string, name: string, description: string}>
+     */
+    public function offered(array $held = []): array
+    {
+        $roles = [];
+        foreach ($this->catalog() as $key => $role) {
+            if (in_array($key, self::CHURCH_ROLES, true) || isset(CustomRoles::all()[$key])) {
+                $roles[$key] = $role;
+            } elseif (in_array($key, $held, true)) {
+                $roles[$key] = ['group' => gettext('Old roles')] + $role;
+            }
+        }
+
+        return $roles;
     }
 
     /**
@@ -231,21 +264,22 @@ final class UserRoleService
 
         return [
             'administrator' => ['group' => $church, 'name' => gettext('Church Administrator'), 'description' => gettext('For the person who runs ChurchCRM. Manages users, roles, settings, people, groups, events, and ministries. Does not include giving, fundraisers, or notes.')],
-            'office-staff' => ['group' => $church, 'name' => gettext('Office Staff'), 'description' => gettext('For the church office. Adds and edits people and families, and emails them. Cannot delete records or see giving or notes.')],
-            'pastor' => ['group' => $church, 'name' => gettext('Pastor'), 'description' => gettext('For pastors and care leaders. Everything Office Staff can do, plus reading and writing notes. Cannot delete records, or see giving or private notes written by others.')],
-            'finance' => ['group' => $church, 'name' => gettext('Finance Manager'), 'description' => gettext('For the treasurer or bookkeeper. Records deposits and pledges, and reads finance reports. Cannot see notes.'), 'area' => [$finance, $finance]],
+            'office-staff' => ['group' => $church, 'name' => gettext('Office Staff'), 'description' => gettext('For the church office. Runs people, families, groups, Sunday School, events, and places, and sends email. Cannot delete people or see giving or notes.')],
+            'pastor' => ['group' => $church, 'name' => gettext('Pastor'), 'description' => gettext('For pastors and care leaders. Everything Office Staff can do, plus reading and writing notes. Cannot delete people, or see giving or private notes written by others.')],
+            'finance-manager' => ['group' => $church, 'name' => gettext('Finance Manager'), 'description' => gettext('For the treasurer or bookkeeper. Records deposits and pledges, reads finance reports, and runs fundraisers. Cannot see notes.')],
             'ministries.manage-mine' => ['group' => $church, 'name' => gettext('Ministry Coordinator'), 'description' => gettext('For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others.'), 'area' => [$volunteers, gettext('Ministries: Manage Mine')]],
-            'people.add' => ['group' => $people, 'name' => gettext('People: Add'), 'description' => gettext('For someone who enters newcomers. Adds people and families, and makes a family from the cart.')],
-            'people.edit' => ['group' => $people, 'name' => gettext('People: Edit'), 'description' => gettext('For someone who keeps records up to date. Edits people and families, their properties, and why they came.')],
-            'people.delete' => ['group' => $people, 'name' => gettext('People: Delete'), 'description' => gettext('For someone trusted to remove records. Deletes people and families.')],
-            'notes.view' => ['group' => $people, 'name' => gettext('Notes: Read'), 'description' => gettext('For someone who needs the background but does not add to it. Reads notes that are not private.')],
-            'notes' => ['group' => $people, 'name' => gettext('Notes: Read and Write'), 'description' => gettext('For someone who visits or cares for people. Reads and writes notes. Private notes stay with the person who wrote them.')],
-            'groups.manage' => ['group' => gettext('Groups'), 'name' => gettext('Groups: Manage'), 'description' => gettext('For someone who runs all groups. Creates and manages every group, group properties, and Sunday School.')],
-            'fundraisers.manage' => ['group' => $finance, 'name' => gettext('Fundraisers: Manage'), 'description' => gettext('For someone who runs auctions and sales. Manages fundraisers, donated items, and paddle numbers.')],
-            'events.add' => ['group' => gettext('Events'), 'name' => gettext('Events: Add'), 'description' => gettext('For someone who plans the calendar. Adds and edits events and calendars.')],
-            'email' => ['group' => gettext('Email'), 'name' => gettext('Email'), 'description' => gettext('For someone who contacts members. Emails people and groups from ChurchCRM.')],
-            'ministries.manage-all' => ['group' => $volunteers, 'name' => gettext('Ministries: Manage All'), 'description' => gettext('For someone who oversees all volunteers. Manages every ministry and team.')],
-            BuiltinRoles::PLACES_MANAGER => ['group' => gettext('Places'), 'name' => gettext('Manage places'), 'description' => gettext('For someone who looks after buildings and rooms. Creates, edits, and removes places used by the church.')],
+            'people.add' => ['group' => $people, 'name' => gettext('People: Add'), 'description' => gettext('Adds people and families, and makes a family from the cart.')],
+            'people.edit' => ['group' => $people, 'name' => gettext('People: Edit'), 'description' => gettext('Edits people and families, their properties, and why they came.')],
+            'people.delete' => ['group' => $people, 'name' => gettext('People: Delete'), 'description' => gettext('Deletes people and families.')],
+            'notes.view' => ['group' => $people, 'name' => gettext('Notes: Read'), 'description' => gettext('Reads notes that are not private.')],
+            'notes' => ['group' => $people, 'name' => gettext('Notes: Read and Write'), 'description' => gettext('Reads and writes notes. Private notes stay with the person who wrote them.')],
+            'groups.manage' => ['group' => gettext('Groups'), 'name' => gettext('Groups: Manage'), 'description' => gettext('Creates and manages every group, group properties, and Sunday School.')],
+            'finance' => ['group' => $finance, 'name' => $finance, 'description' => gettext('Records deposits and pledges, and reads finance reports.')],
+            'fundraisers.manage' => ['group' => $finance, 'name' => gettext('Fundraisers: Manage'), 'description' => gettext('Manages fundraisers, donated items, and paddle numbers.')],
+            'events.add' => ['group' => gettext('Events'), 'name' => gettext('Events: Add'), 'description' => gettext('Adds and edits events and calendars.')],
+            'email' => ['group' => gettext('Email'), 'name' => gettext('Email'), 'description' => gettext('Emails people and groups from ChurchCRM.')],
+            'ministries.manage-all' => ['group' => $volunteers, 'name' => gettext('Ministries: Manage All'), 'description' => gettext('Manages every ministry and team.')],
+            BuiltinRoles::PLACES_MANAGER => ['group' => gettext('Places'), 'name' => gettext('Manage places'), 'description' => gettext('Creates, edits, and removes places used by the church.')],
             'legacy-administrator' => ['group' => gettext('Administration'), 'name' => gettext('Legacy Administrator'), 'description' => gettext('For administrators from before roles. Everything they could do then, including giving and private notes.')],
         ];
     }
@@ -323,10 +357,7 @@ final class UserRoleService
         // The Owner has all of it: every role is shown on and locked, and the page says why once.
         $reason = $owner ? '' : $this->refusal($actor, $target);
         $groups = [];
-        foreach ($this->catalog() as $key => $role) {
-            if ($key === 'legacy-administrator' && ($owner || !$this->offersLegacyAdministrator(in_array($key, $selected, true)))) {
-                continue;
-            }
+        foreach ($this->offered($owner ? [] : $selected) as $key => $role) {
             $groups[$role['group']][] = [
                 'key' => $key,
                 'name' => $role['name'],
@@ -440,11 +471,16 @@ final class UserRoleService
         $legacyKept = array_values(array_intersect($legacyCurrent, $legacyKeys));
         $legacyRemoved = array_values(array_diff($legacyCurrent, $legacyKeys));
 
-        // A switch carries the same access as the role it mirrors, so removing one is checked like removing the role.
-        // Swapping your own switches for the roles they mirror gives you nothing new.
-        $isSwap = $this->authorization->legacyFallbackEnabled() && $removed === []
-            && array_diff($added, $legacyRemoved) === [] && array_diff($legacyRemoved, $roleKeys) === [];
+        // Swapping your own switches for roles that give you nothing new is not a change of your own access.
+        $before = [...$current, ...$legacyCurrent];
+        $isSwap = $this->authorization->legacyFallbackEnabled() && $removed === [] && $legacyRemoved !== []
+            && $this->missingFrom($before, $roleKeys) === []
+            && ($added !== [] || $this->missingFrom($roleKeys, $before) === []);
         $this->assertAllowed($actor, $isSwap ? null : $target, [...$added, ...$removed, ...$legacyRemoved]);
+        $retired = array_values(array_diff($added, array_keys($this->offered())));
+        if ($retired !== []) {
+            throw new RuntimeException($catalog[$retired[0]]['name'] . ': ' . gettext('This cannot be given on its own. Make a role that includes it.'));
+        }
 
         if ($added === [] && $removed === [] && $legacyRemoved === []) {
             return ['added' => [], 'removed' => [], 'legacyRemoved' => [], 'legacyKept' => $legacyKept];
@@ -498,18 +534,97 @@ final class UserRoleService
     }
 
     /**
-     * Gives the target the role each of its permission switches mirrors, on top of the roles it
-     * holds, and drops the switches. Same transaction rules as saveRoles().
+     * The roles that come closest to a login's permission switches, on top of the roles it holds, and what
+     * the person would gain and lose. Covering what they have comes first, then giving as little extra as possible.
+     * Administrator access is only suggested to someone who has it.
+     *
+     * @param list<string> $roleKeys
+     * @param list<string> $legacyKeys mirror role keys of the switches
+     *
+     * @return array{roles: list<string>, gains: list<string>, losses: list<string>}
+     */
+    public function suggestion(array $roleKeys, array $legacyKeys): array
+    {
+        $before = [...$roleKeys, ...$legacyKeys];
+        $offered = array_keys($this->offered());
+        if (!in_array('legacy-administrator', $legacyKeys, true)) {
+            $offered = array_values(array_diff($offered, ['administrator']));
+        }
+        $chosen = [];
+        while (($missing = $this->missingFrom([...$roleKeys, ...$chosen], $before)) !== []) {
+            $best = null;
+            $bestScore = [0, 0];
+            foreach (array_diff($offered, $roleKeys, $chosen) as $role) {
+                $score = [
+                    count($missing) - count($this->missingFrom([...$roleKeys, ...$chosen, $role], $before)),
+                    -count($this->missingFrom($before, [$role])),
+                ];
+                if ($score[0] > 0 && ($best === null || $score > $bestScore)) {
+                    [$best, $bestScore] = [$role, $score];
+                }
+            }
+            if ($best === null) {
+                break;
+            }
+            $chosen[] = $best;
+        }
+        $after = [...$roleKeys, ...$chosen];
+        $labels = $this->permissionLabels();
+        $names = static fn (array $permissions): array => array_values(array_unique(array_map(
+            static fn (string $permission): string => $labels[$permission][1],
+            $permissions,
+        )));
+
+        return [
+            'roles' => array_values(array_intersect($offered, $chosen)),
+            'gains' => $names($this->missingFrom($before, $after)),
+            'losses' => $names($this->missingFrom($after, $before)),
+        ];
+    }
+
+    /**
+     * Permissions $wanted grants that $held does not. What every login has is left out.
+     *
+     * @param list<string> $held   role keys
+     * @param list<string> $wanted role keys
+     *
+     * @return list<string>
+     */
+    private function missingFrom(array $held, array $wanted): array
+    {
+        $grants = static fn (array $roles): array => array_merge([], ...array_map(AuthorizationService::roleGrants(...), $roles));
+        $has = array_flip(array_map(self::grantId(...), $grants($held)));
+        $missing = [];
+        foreach ($grants($wanted) as $grant) {
+            if (!isset($has[self::grantId($grant)]) && !isset($has[$grant['permission'] . '@' . BuiltinRoles::SCOPE_ALL])
+                && !in_array($grant['permission'], ['directory.read', 'events.read'], true)
+            ) {
+                $missing[$grant['permission']] = $grant['permission'];
+            }
+        }
+
+        return array_values($missing);
+    }
+
+    /**
+     * Gives the target the suggested roles on top of the roles it holds, and drops its permission
+     * switches. $roleKeys is the suggestion the administrator confirmed. Same transaction rules as saveRoles().
+     *
+     * @param list<string> $roleKeys
      *
      * @return array{added: list<string>, removed: list<string>, legacyRemoved: list<string>, legacyKept: list<string>}
      *
-     * @throws RuntimeException when the actor may not make the change
+     * @throws RuntimeException when the actor may not make the change, or the suggestion is out of date
      */
-    public function replaceSwitches(User $actor, User $target, ConnectionInterface $con): array
+    public function replaceSwitches(User $actor, User $target, array $roleKeys, ConnectionInterface $con): array
     {
         $this->lockRoleSave($actor, $target, $con);
+        $stored = $this->storedRoleKeys($target, $con);
+        if ($this->suggestion($stored, $this->lockedTarget['switches'])['roles'] !== $roleKeys) {
+            throw new RuntimeException(gettext('Their access has changed since you opened this page. Check it again.'));
+        }
 
-        return $this->saveRoles($actor, $target, [...$this->storedRoleKeys($target, $con), ...$this->lockedTarget['switches']], [], $con);
+        return $this->saveRoles($actor, $target, [...$stored, ...$roleKeys], [], $con);
     }
 
     /**
