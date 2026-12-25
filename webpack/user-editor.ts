@@ -96,6 +96,17 @@ function initPreview(form: HTMLFormElement): void {
   });
 }
 
+/** A disabled role can be taken away, and then not given back. */
+function initDisabledRoles(form: HTMLFormElement): void {
+  for (const box of form.querySelectorAll<HTMLInputElement>("input[data-role-disabled]")) {
+    // The browser may restore an earlier untick after a reload.
+    box.disabled ||= !box.checked;
+    box.addEventListener("change", () => {
+      box.disabled = !box.checked;
+    });
+  }
+}
+
 function initRemoveAllConfirm(form: HTMLFormElement): void {
   const held = Number(form.dataset.heldRoles ?? "0");
   let confirmed = false;
@@ -187,6 +198,7 @@ function init(): void {
   const form = document.getElementById("userEditorForm") as HTMLFormElement | null;
   if (form) {
     initPreview(form);
+    initDisabledRoles(form);
     initRemoveAllConfirm(form);
   }
   const roleForm = document.getElementById("roleEditorForm") as HTMLFormElement | null;
@@ -200,6 +212,15 @@ function init(): void {
   const deleteForm = document.getElementById("roleDeleteForm") as HTMLFormElement | null;
   if (deleteForm) {
     confirmSubmit(deleteForm, t("Delete this role?"), t("This cannot be undone."), "danger", t("Delete Role"));
+  }
+  for (const form of document.querySelectorAll<HTMLFormElement>("form.js-disable-role")) {
+    confirmSubmit(
+      form,
+      t("Disable this role?"),
+      t("Nobody can be given it, and people who have it get nothing from it until you enable it again."),
+      "warning",
+      t("Disable"),
+    );
   }
   const ownerForm = document.getElementById("makeOwnerForm") as HTMLFormElement | null;
   if (ownerForm) {

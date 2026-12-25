@@ -14,7 +14,7 @@ use ChurchCRM\Utils\InputUtils;
             <div class="col-12 col-md-6">
                 <div class="d-flex flex-column h-100" data-cy="role-card" data-role="<?= InputUtils::escapeAttribute($role['key']) ?>">
                 <label class="form-selectgroup-item d-block flex-fill">
-                    <input type="checkbox" class="form-selectgroup-input" name="roles[]" id="<?= $roleId ?>" value="<?= InputUtils::escapeAttribute($role['key']) ?>"<?= $role['checked'] ? ' checked' : '' ?><?= $disabled ? ' disabled' : '' ?><?= $disabled && $role['reason'] !== '' ? ' aria-describedby="' . $roleId . '-reason"' : '' ?>>
+                    <input type="checkbox" class="form-selectgroup-input" name="roles[]" id="<?= $roleId ?>" value="<?= InputUtils::escapeAttribute($role['key']) ?>"<?= $role['checked'] ? ' checked' : '' ?><?= ($role['disabled'] ?? false) ? ' data-role-disabled' : '' ?><?= $disabled ? ' disabled' : '' ?><?= $disabled && $role['reason'] !== '' ? ' aria-describedby="' . $roleId . '-reason"' : '' ?>>
                     <span class="form-selectgroup-label d-flex align-items-start text-start h-100 p-3">
                         <span class="me-3 pt-1"><span class="form-selectgroup-check"></span></span>
                         <span class="flex-fill">

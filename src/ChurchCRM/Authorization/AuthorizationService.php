@@ -37,7 +37,7 @@ final class AuthorizationService
         $principal = new AccessPrincipal(
             false,
             !$staffDefault && $this->isOwner($user),
-            $staffDefault ? [] : $this->assignedRoleKeys($user),
+            $staffDefault ? [] : DisabledRoles::without($this->assignedRoleKeys($user)),
             [], // This compatibility seam asks only for whole-church grants.
             $modules,
         );
@@ -69,7 +69,7 @@ final class AuthorizationService
                 return true;
             }
         }
-        if ($this->isOwner($user) || in_array('legacy-administrator', $this->assignedRoleKeys($user), true)) {
+        if ($this->isOwner($user) || in_array('legacy-administrator', DisabledRoles::without($this->assignedRoleKeys($user)), true)) {
             return false;
         }
         foreach ($user->getUserConfigs() as $config) {
@@ -105,7 +105,7 @@ final class AuthorizationService
         // Plugin menu items can name a per-user permission from userconfig_ucfg.
         return !$user instanceof PortalMemberUser
             && ($this->isOwner($user)
-                || in_array('legacy-administrator', $this->assignedRoleKeys($user), true)
+                || in_array('legacy-administrator', DisabledRoles::without($this->assignedRoleKeys($user)), true)
                 || ($this->legacyFallbackEnabled()
                     && ($user->getAdmin() || $this->hasUserConfigGrant($user, $name))));
     }
@@ -167,7 +167,11 @@ final class AuthorizationService
         return $decisions;
     }
 
-    /** @return list<string> */
+    /**
+     * Every role the login holds, including disabled ones, which give nothing.
+     *
+     * @return list<string>
+     */
     public function assignedRoleKeys(User $user): array
     {
         $assigned = [];

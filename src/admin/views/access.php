@@ -48,7 +48,7 @@ $tiles = [
                     <?php foreach ($roles as $key => $role): $count = $holders[$key] ?? 0; ?>
                         <tr data-role="<?= InputUtils::escapeAttribute($key) ?>">
                             <td>
-                                <a class="fw-medium" href="<?= $root ?>/admin/system/roles#role-<?= InputUtils::escapeAttribute(str_replace('.', '-', $key)) ?>"><?= InputUtils::escapeHTML($role['name']) ?></a>
+                                <a class="fw-medium" href="<?= $root ?>/admin/system/roles#role-<?= InputUtils::escapeAttribute(str_replace('.', '-', $key)) ?>"><?= InputUtils::escapeHTML($role['name']) ?></a><?php if ($role['disabled']): ?> <span class="badge bg-secondary-lt text-secondary"><?= gettext('Disabled') ?></span><?php endif; ?>
                                 <div class="small text-secondary"><?= InputUtils::escapeHTML($role['description']) ?></div>
                             </td>
                             <td class="text-end">

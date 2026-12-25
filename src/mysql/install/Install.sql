@@ -1803,6 +1803,7 @@ CREATE TABLE `role_rol` (
   `rol_Kind`       varchar(16)  NOT NULL,
   `rol_Version`    int(11)      NOT NULL DEFAULT 1,
   `rol_CopiedFrom` varchar(64)           DEFAULT NULL,
+  `rol_Disabled`   tinyint(1) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`rol_ID`),
   UNIQUE KEY `rol_key_uidx` (`rol_Key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

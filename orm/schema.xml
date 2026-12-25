@@ -2263,6 +2263,7 @@
         <column name="rol_Kind" phpName="Kind" type="VARCHAR" size="16" required="true"/>
         <column name="rol_Version" phpName="Version" type="INTEGER" required="true" defaultValue="1"/>
         <column name="rol_CopiedFrom" phpName="CopiedFrom" type="VARCHAR" size="64"/>
+        <column name="rol_Disabled" phpName="Disabled" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="A disabled role cannot be given and grants nothing"/>
         <unique name="rol_key_uidx">
             <unique-column name="rol_Key"/>
         </unique>

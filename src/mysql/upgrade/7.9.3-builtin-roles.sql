@@ -1,3 +1,13 @@
+SET @_sql = IF(
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'role_rol' AND COLUMN_NAME = 'rol_Disabled') = 0,
+    'ALTER TABLE `role_rol` ADD COLUMN `rol_Disabled` tinyint(1) unsigned NOT NULL DEFAULT 0 AFTER `rol_CopiedFrom`',
+    'DO 0'
+);
+PREPARE _s FROM @_sql;
+EXECUTE _s;
+DEALLOCATE PREPARE _s;
+
 INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('office-staff', 'Office Staff', 'builtin');
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'office-staff' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.properties.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'office-staff' AND `rol_Kind` = 'builtin';

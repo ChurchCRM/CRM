@@ -62,50 +62,16 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
     $group->get('/access/migrate', 'adminMoveToRoles');
     $group->post('/access/migrate', 'adminMoveToRoles')->add(new CSRFMiddleware('role_migration'));
 
-    $group->get('/roles', function (Request $request, Response $response): Response {
-        $roleService = new UserRoleService();
-        $actor = AuthenticationManager::getCurrentUser();
-        $holders = array_count_values(array_merge([], ...array_values($roleService->rolesByUser())));
-        $ownerService = new OwnerService();
-        $customRoles = [];
-        $builtinRoles = [UserRoleService::ownerRole() + [
-            'key' => 'owner',
-            'custom' => false,
-            'holders' => $ownerService->current() === null ? 0 : 1,
-            'permissions' => [gettext('Everything')],
-            'copyable' => false,
-        ]];
-        foreach ($roleService->offered(array_keys($holders)) as $key => $role) {
-            $custom = isset(CustomRoles::all()[$key]);
-            $row = $role + [
-                'key' => $key,
-                'custom' => $custom,
-                'holders' => $holders[$key] ?? 0,
-                'permissions' => $roleService->permissionsOf($key),
-                'copyable' => $roleService->areasOf($key) !== [] && !in_array($key, ['administrator', 'legacy-administrator'], true),
-            ];
-            $custom ? $customRoles[] = $row : $builtinRoles[] = $row;
+    $group->get('/roles', fn (Request $request, Response $response): Response => renderRoles($response));
+    $group->post('/roles/{key}/{change:enable|disable}', function (Request $request, Response $response, array $args): Response {
+        try {
+            (new RoleEditorService())->setDisabled(AuthenticationManager::getCurrentUser(), $args['key'], $args['change'] === 'disable');
+        } catch (RuntimeException $e) {
+            return renderRoles($response, $e->getMessage());
         }
 
-        return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'roles.php', [
-            'sRootPath' => SystemURLs::getRootPath(),
-            'sPageTitle' => gettext('Roles'),
-            'sPageSubtitle' => gettext('A role is a job, not a person. Someone with several roles gets everything each of them allows.'),
-            'aBreadcrumbs' => PageHeader::breadcrumbs([
-                [gettext('Admin'), '/admin/'],
-                [gettext('Users & Roles'), '/admin/system/access'],
-                [gettext('Roles')],
-            ]),
-            'sPageHeaderButtons' => PageHeader::buttons($roleService->editRefusal($actor, null) !== null ? [] : [
-                ['label' => gettext('Users'), 'url' => '/admin/system/users', 'icon' => 'fa-users'],
-                ['label' => gettext('New Role'), 'url' => '/admin/system/roles/new', 'icon' => 'fa-plus', 'class' => 'btn-primary'],
-            ]),
-            'customRoles' => $customRoles,
-            'builtinRoles' => $builtinRoles,
-            'mayChooseOwner' => $ownerService->mayChoose($actor),
-            'canCreate' => $roleService->editRefusal($actor, null) === null,
-        ]);
-    });
+        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/roles');
+    })->add(new CSRFMiddleware('role_status'));
 
     $group->get('/roles/new', 'adminRoleEditor');
     $group->post('/roles/new', 'adminRoleEditor')->add(new CSRFMiddleware('role_editor'));
@@ -294,5 +260,59 @@ function renderRoleEditor(Response $response, ?string $key, string $name, array 
         'roleGroups' => $roleService->areaCards($actor, $key, $selected),
         'preview' => $roleService->preview(null, $selected, []),
         'sErrorText' => $error,
+    ]);
+}
+
+function renderRoles(Response $response, string $error = ''): Response
+{
+    $roleService = new UserRoleService();
+    $actor = AuthenticationManager::getCurrentUser();
+    $holders = array_count_values(array_merge([], ...array_values($roleService->rolesByUser())));
+    $ownerService = new OwnerService();
+    $customRoles = $disabledRoles = [];
+    $builtinRoles = [UserRoleService::ownerRole() + [
+        'key' => 'owner',
+        'custom' => false,
+        'holders' => $ownerService->current() === null ? 0 : 1,
+        'permissions' => [gettext('Everything')],
+        'copyable' => false,
+        'changeable' => false,
+    ]];
+    foreach ($roleService->offered(array_keys($holders)) as $key => $role) {
+        $custom = isset(CustomRoles::all()[$key]);
+        $row = $role + [
+            'key' => $key,
+            'custom' => $custom,
+            'holders' => $holders[$key] ?? 0,
+            'permissions' => $roleService->permissionsOf($key),
+            'copyable' => $roleService->areasOf($key) !== [] && !in_array($key, ['administrator', 'legacy-administrator'], true),
+            'changeable' => $roleService->editRefusal($actor, $key) === null,
+        ];
+        match (true) {
+            $role['disabled'] => $disabledRoles[] = $row,
+            $custom => $customRoles[] = $row,
+            default => $builtinRoles[] = $row,
+        };
+    }
+
+    return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'roles.php', [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Roles'),
+        'sPageSubtitle' => gettext('A role is a job, not a person. Someone with several roles gets everything each of them allows.'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('Admin'), '/admin/'],
+            [gettext('Users & Roles'), '/admin/system/access'],
+            [gettext('Roles')],
+        ]),
+        'sPageHeaderButtons' => PageHeader::buttons($roleService->editRefusal($actor, null) !== null ? [] : [
+            ['label' => gettext('Users'), 'url' => '/admin/system/users', 'icon' => 'fa-users'],
+            ['label' => gettext('New Role'), 'url' => '/admin/system/roles/new', 'icon' => 'fa-plus', 'class' => 'btn-primary'],
+        ]),
+        'customRoles' => $customRoles,
+        'builtinRoles' => $builtinRoles,
+        'disabledRoles' => $disabledRoles,
+        'sErrorText' => $error,
+        'mayChooseOwner' => $ownerService->mayChoose($actor),
+        'canCreate' => $roleService->editRefusal($actor, null) === null,
     ]);
 }

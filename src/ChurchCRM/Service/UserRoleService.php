@@ -8,6 +8,7 @@ use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\Authorization\BuiltinRoles;
 use ChurchCRM\Authorization\CustomRoles;
 use ChurchCRM\Authorization\Decision;
+use ChurchCRM\Authorization\DisabledRoles;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\RolesChangedEmail;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -77,6 +78,10 @@ final class UserRoleService
             ];
         }
 
+        foreach ($catalog as $key => $role) {
+            $catalog[$key]['disabled'] = in_array($key, DisabledRoles::keys(), true);
+        }
+
         return $catalog;
     }
 
@@ -92,11 +97,13 @@ final class UserRoleService
             'group' => gettext('Church roles'),
             'name' => gettext('Owner'),
             'description' => gettext('The one person who can do everything, including money and every note. Other administrators cannot change or remove them.'),
+            'disabled' => false,
         ];
     }
 
     /**
-     * The roles that can be given, plus any other built-in role in $held, so access someone has is never hidden.
+     * The church's roles, plus any other built-in role in $held, so access someone has is never hidden.
+     * Disabled ones come last.
      *
      * @param list<string> $held
      *
@@ -112,8 +119,10 @@ final class UserRoleService
                 $roles[$key] = ['group' => gettext('Old roles')] + $role;
             }
         }
+        $disabled = array_filter($roles, static fn (array $role): bool => $role['disabled']);
 
-        return $roles;
+        return array_diff_key($roles, $disabled)
+            + array_map(static fn (array $role): array => ['group' => gettext('Disabled roles')] + $role, $disabled);
     }
 
     /**
@@ -176,16 +185,16 @@ final class UserRoleService
     }
 
     /**
-     * Why the actor may not define or change this custom role, or null when allowed.
+     * Why the actor may not define, change, disable or enable this role, or null when allowed.
      * A null key is a role not created yet.
      */
     public function editRefusal(User $actor, ?string $role): ?string
     {
-        ['owner' => $owner, 'keys' => $keys] = $this->authorityOf($actor);
+        ['owner' => $owner, 'keys' => $keys, 'held' => $held] = $this->authorityOf($actor);
         if (!$this->authorization->decideAll($owner, $keys)['roles.assign']->allowed) {
             return gettext('You cannot give roles.');
         }
-        if (!$owner && $role !== null && in_array($role, $keys, true)) {
+        if (!$owner && $role !== null && in_array($role, $held, true)) {
             return gettext('You cannot change a role you hold.');
         }
 
@@ -358,12 +367,16 @@ final class UserRoleService
         $reason = $owner ? '' : $this->refusal($actor, $target);
         $groups = [];
         foreach ($this->offered($owner ? [] : $selected) as $key => $role) {
+            if ($role['disabled'] && ($owner || !in_array($key, $selected, true))) {
+                continue;
+            }
             $groups[$role['group']][] = [
                 'key' => $key,
                 'name' => $role['name'],
                 'description' => $role['description'],
                 'checked' => $owner || in_array($key, $selected, true),
                 'reason' => $reason,
+                'disabled' => $role['disabled'],
             ];
         }
 
@@ -385,7 +398,8 @@ final class UserRoleService
      */
     public function preview(?User $target, array $roleKeys, array $legacyKeys): array
     {
-        $keys = $this->effectiveRoleKeys($roleKeys, $legacyKeys);
+        // Without a person this previews a role being built, where a piece may share its key with a disabled role.
+        $keys = $target === null ? $roleKeys : $this->effectiveRoleKeys($roleKeys, $legacyKeys);
         $owner = $target !== null && $this->authorization->isOwner($target);
         $decisions = $this->authorization->decideAll($owner, $keys);
         $given = [];
@@ -432,6 +446,7 @@ final class UserRoleService
         }
         // Another request may have changed what a custom role grants.
         CustomRoles::reloadCommitted($con);
+        DisabledRoles::reloadCommitted($con);
         // The answer from before the lock may be revoked by now.
         $this->authority[(int) $actor->getId()] = $this->committedAuthority($actor, $con);
         // The caller's target object was loaded before the lock.
@@ -472,11 +487,17 @@ final class UserRoleService
         $legacyRemoved = array_values(array_diff($legacyCurrent, $legacyKeys));
 
         // Swapping your own switches for roles that give you nothing new is not a change of your own access.
-        $before = [...$current, ...$legacyCurrent];
+        $before = [...DisabledRoles::without($current), ...$legacyCurrent];
+        $after = DisabledRoles::without($roleKeys);
         $isSwap = $this->authorization->legacyFallbackEnabled() && $removed === [] && $legacyRemoved !== []
-            && $this->missingFrom($before, $roleKeys) === []
-            && ($added !== [] || $this->missingFrom($roleKeys, $before) === []);
+            && $this->missingFrom($before, $after) === []
+            && ($added !== [] || $this->missingFrom($after, $before) === []);
         $this->assertAllowed($actor, $isSwap ? null : $target, [...$added, ...$removed, ...$legacyRemoved]);
+        foreach ($added as $key) {
+            if ($catalog[$key]['disabled']) {
+                throw new RuntimeException($catalog[$key]['name'] . ': ' . gettext('This role is disabled.'));
+            }
+        }
         $retired = array_values(array_diff($added, array_keys($this->offered())));
         if ($retired !== []) {
             throw new RuntimeException($catalog[$retired[0]]['name'] . ': ' . gettext('This cannot be given on its own. Make a role that includes it.'));
@@ -545,8 +566,9 @@ final class UserRoleService
      */
     public function suggestion(array $roleKeys, array $legacyKeys): array
     {
+        $roleKeys = DisabledRoles::without($roleKeys);
         $before = [...$roleKeys, ...$legacyKeys];
-        $offered = array_keys($this->offered());
+        $offered = DisabledRoles::without(array_keys($this->offered()));
         if (!in_array('legacy-administrator', $legacyKeys, true)) {
             $offered = array_values(array_diff($offered, ['administrator']));
         }
@@ -669,19 +691,20 @@ final class UserRoleService
         }
     }
 
-    /** @return array{owner: bool, keys: list<string>} */
+    /** @return array{owner: bool, keys: list<string>, held: list<string>} */
     private function authorityOf(User $actor): array
     {
         return $this->authority[(int) $actor->getId()] ??= [
             'owner' => $this->authorization->isOwner($actor),
             'keys'  => $this->effectiveRoleKeys($this->storedRoleKeys($actor), $this->authorization->legacySwitchRoleKeys($actor)),
+            'held'  => $this->storedRoleKeys($actor),
         ];
     }
 
     /**
      * What the actor holds as committed now: locking reads into objects no cache has seen.
      *
-     * @return array{owner: bool, keys: list<string>}
+     * @return array{owner: bool, keys: list<string>, held: list<string>}
      */
     private function committedAuthority(User $actor, ConnectionInterface $con): array
     {
@@ -696,7 +719,7 @@ final class UserRoleService
             ->find($con)
             ->toArray();
 
-        return ['owner' => $account['owner'], 'keys' => $this->effectiveRoleKeys($roles, $account['switches'])];
+        return ['owner' => $account['owner'], 'keys' => $this->effectiveRoleKeys($roles, $account['switches']), 'held' => $roles];
     }
 
     /**
@@ -723,6 +746,14 @@ final class UserRoleService
             if ($pooling) {
                 Propel::enableInstancePooling();
             }
+        }
+    }
+
+    /** @throws RuntimeException when nobody who can sign in would be an administrator */
+    public function assertSomeoneAdministers(ConnectionInterface $con): void
+    {
+        if ($this->signInCapableAdminIds($con) === []) {
+            throw new RuntimeException(gettext('Nobody would be left to manage ChurchCRM. Choose an Owner first.'));
         }
     }
 
@@ -801,7 +832,7 @@ final class UserRoleService
     private function effectiveRoleKeys(array $roleKeys, array $legacyKeys): array
     {
         return array_values(array_unique([
-            ...$roleKeys,
+            ...DisabledRoles::without($roleKeys),
             ...($this->authorization->legacyFallbackEnabled() ? $legacyKeys : []),
         ]));
     }

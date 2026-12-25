@@ -1,17 +1,25 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 $root = SystemURLs::getRootPath();
 $sections = [
-    ['id' => 'builtinRoles', 'title' => gettext('Built-in roles'), 'help' => gettext('These fit most churches and cannot be changed. Copy one to start a role of your own. The Owner cannot be copied.'), 'roles' => $builtinRoles],
+    ['id' => 'builtinRoles', 'title' => gettext('Built-in roles'), 'help' => gettext('These fit most churches. Disable the ones you do not need, or copy one to start a role of your own.'), 'roles' => $builtinRoles],
     ['id' => 'customRoles', 'title' => gettext('Custom roles'), 'help' => gettext('Roles your church made. Edit one to change what everyone who holds it can do.'), 'roles' => $customRoles],
 ];
+if ($disabledRoles !== []) {
+    $sections[] = ['id' => 'disabledRoles', 'title' => gettext('Disabled roles'), 'help' => gettext('Nobody can be given these. People who still have one get nothing from it until you enable it again.'), 'roles' => $disabledRoles];
+}
+$csrfField = CSRFUtils::getTokenInputField('role_status');
 ?>
 <div class="container-fluid">
+<?php if ($sErrorText !== ''): ?>
+<div class="alert alert-danger" role="alert"><i class="fa-solid fa-circle-exclamation me-2"></i><?= InputUtils::escapeHTML($sErrorText) ?></div>
+<?php endif; ?>
 <?php foreach ($sections as $section): ?>
 <section id="<?= $section['id'] ?>">
 <h3 class="mb-1"><?= $section['title'] ?></h3>
@@ -56,7 +64,13 @@ $sections = [
                 <?php if ($role['key'] === 'owner' && $mayChooseOwner): ?>
                 <a class="btn btn-sm btn-outline-primary" data-cy="choose-owner" href="<?= $root ?>/admin/system/owner"><?= $role['holders'] === 0 ? gettext('Choose the Owner') : gettext('Change the Owner') ?></a>
                 <?php endif; ?>
-                <?php if ($role['copyable']): ?>
+                <?php if ($role['changeable']): ?>
+                <form method="post" action="<?= $root ?>/admin/system/roles/<?= InputUtils::escapeAttribute($role['key']) ?>/<?= $role['disabled'] ? 'enable' : 'disable' ?>"<?= $role['disabled'] ? '' : ' class="js-disable-role"' ?>>
+                    <?= $csrfField ?>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary" data-cy="role-<?= $role['disabled'] ? 'enable' : 'disable' ?>"><?= $role['disabled'] ? gettext('Enable') : gettext('Disable') ?></button>
+                </form>
+                <?php endif; ?>
+                <?php if ($role['copyable'] && !$role['disabled']): ?>
                 <a class="btn btn-sm btn-outline-primary" data-cy="role-copy" href="<?= $root ?>/admin/system/roles/new?from=<?= rawurlencode($role['key']) ?>"><?= gettext('Copy') ?></a>
                 <?php endif; ?>
                 <?php if ($role['custom']): ?>
@@ -70,5 +84,6 @@ $sections = [
 </section>
 <?php endforeach; ?>
 </div>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/user-editor.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

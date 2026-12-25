@@ -155,7 +155,7 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                 <span class="badge bg-primary text-white" data-cy="owner-badge"><i class="fa-solid fa-crown me-1"></i><?= gettext('Owner') ?></span>
                                 <?php endif; ?>
                                 <?php foreach ($userRoles as $roleKey): ?>
-                                <span class="badge bg-azure-lt text-azure"><?= InputUtils::escapeHTML($roles[$roleKey]['name']) ?></span>
+                                <span class="badge <?= $roles[$roleKey]['disabled'] ? 'bg-secondary-lt text-secondary' : 'bg-azure-lt text-azure' ?>"><?= InputUtils::escapeHTML($roles[$roleKey]['disabled'] ? sprintf(gettext('%s (disabled)'), $roles[$roleKey]['name']) : $roles[$roleKey]['name']) ?></span>
                                 <?php endforeach; ?>
                                 <?php if ($legacy): ?>
                                 <span class="badge bg-warning-lt text-warning" title="<?= InputUtils::escapeAttribute(gettext('Some access comes from permission switches set before roles.')) ?>"><?= $user->getAdmin() ? gettext('Legacy Administrator') : gettext('Legacy permissions') ?></span>

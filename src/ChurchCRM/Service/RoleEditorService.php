@@ -6,6 +6,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\Authorization\BuiltinRoles;
 use ChurchCRM\Authorization\CustomRoles;
+use ChurchCRM\Authorization\DisabledRoles;
 use ChurchCRM\model\ChurchCRM\Role;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
 use ChurchCRM\model\ChurchCRM\RoleGrant;
@@ -20,7 +21,7 @@ use Propel\Runtime\Propel;
 use RuntimeException;
 
 /**
- * Creates, edits and deletes the church's own roles. A role is a set of access areas, each
+ * Creates, edits and deletes the church's own roles, and turns any role off or on. A role is a set of access areas, each
  * a built-in role's grants, so every choice is one the app enforces. Administrator access
  * cannot be added: a custom role never decides who the last administrator is.
  */
@@ -100,6 +101,34 @@ final class RoleEditorService
     }
 
     /**
+     * A disabled role cannot be given, and gives nothing to the people who hold it. They keep it, so enabling restores it.
+     *
+     * @throws RuntimeException when the actor may not change it, or nobody would be left as administrator
+     */
+    public function setDisabled(User $actor, string $key, bool $disabled): void
+    {
+        $this->locked($actor, null, function (UserRoleService $roles, ConnectionInterface $con) use ($actor, $key, $disabled): void {
+            $role = isset($roles->catalog()[$key]) ? RoleQuery::create()->filterByKey($key)->findOne($con) : null;
+            if ($role === null) {
+                throw new RuntimeException(gettext('Role not found'));
+            }
+            $refusal = $roles->editRefusal($actor, $key);
+            if ($refusal !== null) {
+                throw new RuntimeException($refusal);
+            }
+            if ((bool) $role->getDisabled() === $disabled) {
+                return;
+            }
+            $role->setDisabled($disabled)->save($con);
+            DisabledRoles::reloadCommitted($con);
+            if ($disabled) {
+                $roles->assertSomeoneAdministers($con);
+            }
+            $this->audit($actor, $disabled ? 'role.disabled' : 'role.enabled', ['role' => $key], $con);
+        });
+    }
+
+    /**
      * Runs a change under the lock every role save takes, once the actor's committed authority allows it.
      *
      * @template T
@@ -128,6 +157,7 @@ final class RoleEditorService
             });
         } finally {
             CustomRoles::forget();
+            DisabledRoles::forget();
         }
     }
 

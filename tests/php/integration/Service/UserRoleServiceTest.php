@@ -246,6 +246,54 @@ try {
         $db->query('SELECT rau_Action FROM role_audit_rau WHERE rau_Subject_usr_ID IS NULL ORDER BY rau_ID')->fetchAll(PDO::FETCH_COLUMN),
     );
 
+    // A disabled role is kept but gives nothing, cannot be given, and leaves the old permission of the same name alone.
+    $roles = static fn (int $id, array $keys) => (new UserRoleService())->saveRoles($user(1), $user($id), $keys, null, $con);
+    $db->exec('UPDATE user_usr SET usr_Notes = 0, usr_Finance = 0, usr_ManageMyMinistries = 0, usr_AddRecords = 0 WHERE usr_per_ID IN (2, 3)');
+    $roles(2, ['pastor', 'office-staff']);
+    $editor->setDisabled($user(1), 'pastor', true);
+    Assert::false($can('notes.read'));
+    Assert::true($can('people.create'), 'another role still gives its access');
+    Assert::contains('pastor', (new AuthorizationService())->assignedRoleKeys($user(2)));
+    Assert::same('pastor', array_key_last((new UserRoleService())->offered()));
+    Assert::same(['office-staff'], (new UserRoleService())->suggestion([], ['notes', 'people.edit'])['roles']);
+    $refused(static fn () => $con->transaction(fn () => $roles(3, ['pastor'])), 'Pastor: This role is disabled.');
+    $refused(static fn () => $editor->setDisabled($user(2), 'pastor', false), 'User must be an Admin');
+    $refused(static fn () => $editor->setDisabled($user(1), 'owner', true), 'Role not found');
+    $roles(3, ['administrator', 'office-staff']);
+    $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 3, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'pastor'");
+    $refused(static fn () => $editor->setDisabled($user(3), 'pastor', false), 'You cannot change a role you hold.');
+    $roles(3, []);
+    $editor->setDisabled($user(1), 'pastor', false);
+    Assert::true($can('notes.read'), 'enabling gives it back');
+    $roles(2, []);
+
+    $db->exec('UPDATE user_usr SET usr_ManageMyMinistries = 1 WHERE usr_per_ID = 2');
+    $editor->setDisabled($user(1), 'ministries.manage-mine', true);
+    Assert::true((new AuthorizationService())->reliesOnLegacyPermissions($user(2)));
+    Assert::contains('ministries.access', $keys(['ministries.manage-mine']), 'the piece of a custom role still works');
+    $editor->setDisabled($user(1), 'ministries.manage-mine', false);
+    $db->exec('UPDATE user_usr SET usr_ManageMyMinistries = 0 WHERE usr_per_ID = 2');
+
+    // Church Administrator can be disabled only while someone else can still manage the site.
+    $adminSwitches = $db->query('SELECT usr_per_ID, usr_Admin FROM user_usr')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $db->exec("UPDATE user_role_uro JOIN role_rol ON rol_ID = uro_rol_ID SET uro_rol_ID = (SELECT rol_ID FROM (SELECT rol_ID FROM role_rol WHERE rol_Key = 'administrator') AS a) WHERE uro_usr_ID = 1 AND rol_Key = 'legacy-administrator'");
+    $db->exec('UPDATE user_usr SET usr_Admin = 0');
+    $refused(static fn () => $editor->setDisabled($user(1), 'administrator', true), 'You cannot change a role you hold.');
+    $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 3, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'legacy-administrator'");
+    $db->exec("UPDATE person_per SET per_DateDeactivated = '2020-01-01' WHERE per_ID = 3");
+    $refused(static fn () => $editor->setDisabled($user(3), 'administrator', true), 'Nobody would be left to manage ChurchCRM. Choose an Owner first.');
+    Assert::same('0', (string) $db->query("SELECT rol_Disabled FROM role_rol WHERE rol_Key = 'administrator'")->fetchColumn());
+    $db->exec('UPDATE user_usr SET usr_IsOwner = 1 WHERE usr_per_ID = 1');
+    $editor->setDisabled($user(1), 'administrator', true);
+    Assert::true((new AuthorizationService())->can($user(1), 'system.admin'), 'the Owner needs no role');
+    $editor->setDisabled($user(1), 'administrator', false);
+    $db->exec('UPDATE user_usr SET usr_IsOwner = 0 WHERE usr_per_ID = 1');
+    $db->exec('UPDATE person_per SET per_DateDeactivated = NULL WHERE per_ID = 3');
+    $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
+    foreach ($adminSwitches as $id => $switch) {
+        $db->exec("UPDATE user_usr SET usr_Admin = $switch WHERE usr_per_ID = $id");
+    }
+
     // The target's admin switch is removed on another connection after the target was loaded: its
     // administrator role is now all it has, and nobody else who can sign in is an administrator.
     $db->exec("UPDATE person_per SET per_DateDeactivated = '2020-01-01' WHERE per_ID = 1");

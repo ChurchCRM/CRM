@@ -6,6 +6,7 @@ import { editorAccess, saveEditorRoles } from "../../support/user-access";
 // noperm.user (901) holds nothing. cory.coreadmin (917) holds only the core
 // Administrator role, and can still put any access area in a role.
 const NOPERM = 901;
+const CORY = 917;
 const PREFIX = "Cy role";
 const roleCard = (name) => cy.contains('[data-cy="role"]', name);
 const area = (key) => cy.get(`[data-cy="role-card"][data-role="${key}"]`);
@@ -28,7 +29,18 @@ const postForm = (page, action, pairs) =>
         });
     });
 
+const enablePastor = () => {
+    cy.setupAdminSession({ forceLogin: true });
+    cy.request("/admin/system/roles").then(({ body }) => {
+        const form = Cypress.$(new DOMParser().parseFromString(body, "text/html")).find('#disabledRoles [data-role="pastor"] form');
+        if (form.length > 0) {
+            cy.request({ method: "POST", url: "/admin/system/roles/pastor/enable", form: true, body: { csrf_token: form.find("input[name=csrf_token]").val() } });
+        }
+    });
+};
+
 const removeTestRoles = () => {
+    enablePastor();
     saveEditorRoles(NOPERM, []);
     cy.setupAdminSession({ forceLogin: true });
     cy.request("/admin/system/roles").then(({ body }) => {
@@ -114,6 +126,34 @@ describe("Users & Roles dashboard and role editor", () => {
                 cy.location("pathname").should("match", /\/admin\/system\/roles$/);
                 cy.contains(`${PREFIX} office`).should("not.exist");
             });
+    });
+
+    it("disables a role: it moves to the bottom, gives nothing and can only be taken away", () => {
+        const pastor = () => cy.get('[data-cy="role"][data-role="pastor"]');
+        saveEditorRoles(NOPERM, ["pastor"]);
+        kioskDevices(200);
+
+        cy.setupAdminSession({ forceLogin: true });
+        cy.visit("/admin/system/roles");
+        cy.get('[data-role="owner"] [data-cy="role-disable"]').should("not.exist");
+        pastor().find('[data-cy="role-disable"]').click();
+        cy.get(".bootbox").should("contain", "Disable this role?").find(".btn-warning").click();
+        cy.get("#disabledRoles").find('[data-role="pastor"]').should("exist");
+        kioskDevices(403);
+
+        cy.setupAdminSession({ forceLogin: true });
+        cy.visit(`/admin/system/users/${CORY}/edit`);
+        cy.get("#role-office-staff").should("exist");
+        cy.get("#role-pastor").should("not.exist");
+        cy.visit(`/admin/system/users/${NOPERM}/edit`);
+        area("pastor").click();
+        cy.get("#role-pastor").should("not.be.checked").and("be.disabled");
+
+        cy.visit("/admin/system/roles");
+        pastor().find('[data-cy="role-enable"]').click();
+        cy.get("#builtinRoles").find('[data-role="pastor"]').should("exist");
+        kioskDevices(200);
+        saveEditorRoles(NOPERM, []);
     });
 
     it("lets any administrator build a role, and refuses administrator access and bad names", () => {
