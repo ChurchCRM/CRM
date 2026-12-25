@@ -128,16 +128,13 @@ describe("Administrator works through the email log", () => {
 
     it("lets system.admin delete the email queue from /admin/email without opening the all-sender log (#14325)", () => {
         const subject = `AdminSettingsQueue-${Date.now()}`;
-        cy.makePrivateAdminAPICall(
-            "POST",
-            "/api/email/compose/send",
-            {
-                to: ["queue-target@example.com"],
-                subject,
-                body: "Queued from /admin/email test.",
-            },
-            200,
-        );
+        cy.request("POST", "/api/email/send", {
+            personIds: [2],
+            subject,
+            body: "Queued from /admin/email test.",
+        })
+            .its("body.counts.queued")
+            .should("eq", 1);
 
         cy.visit("/admin/email");
         cy.get("#email-log-table").should("not.exist");
