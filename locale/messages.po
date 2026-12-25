@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 03:53+0000\n"
+"POT-Creation-Date: 2026-12-25 04:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20521,6 +20521,9 @@ msgid "The code and the button work once, until %s."
 msgstr ""
 
 msgid "The code or link went to an address that is no longer their email"
+msgstr ""
+
+msgid "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them."
 msgstr ""
 
 msgid "The confirmation email could not be sent. Please try again later."

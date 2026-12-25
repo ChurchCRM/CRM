@@ -16,5 +16,8 @@
   ],
   "The cause is this database, not the backup file.": [
     "src/ChurchCRM/Backup/RestoreJob.php:415"
+  ],
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": [
+    "src/admin/routes/finance-import.php:129"
   ]
 }
