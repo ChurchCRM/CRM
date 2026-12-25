@@ -93,9 +93,9 @@ $connection = Propel::getConnection('default');
 $connection->exec("CREATE TABLE version_ver (ver_ID INTEGER, ver_version TEXT)");
 $connection->exec("INSERT INTO version_ver VALUES (1, '7.8.8')");
 $connection->exec("CREATE TABLE role_rol (rol_ID INTEGER, rol_Key TEXT, rol_Kind TEXT)");
-$connection->exec("INSERT INTO role_rol VALUES (1, 'administrator', 'builtin'), (2, 'people.edit', 'builtin'), (3, 'places-manager', 'builtin')");
+$connection->exec("INSERT INTO role_rol VALUES (1, 'administrator', 'builtin'), (2, 'people.edit', 'builtin'), (3, 'places-manager', 'builtin'), (4, 'legacy-administrator', 'builtin')");
 $connection->exec("CREATE TABLE user_role_uro (uro_usr_ID INTEGER, uro_rol_ID INTEGER)");
-$connection->exec("INSERT INTO user_role_uro VALUES (100, 1), (101, 2), (104, 3)");
+$connection->exec("INSERT INTO user_role_uro VALUES (100, 1), (101, 2), (104, 3), (110, 4)");
 
 $coreAdmin = (new User())->setPersonId(100)->setIsOwner(false)->setAdmin(true)->setFinance(true);
 $coreAdmin->setNew(false);
@@ -143,8 +143,8 @@ $pluginDisabled->addUserConfig(permissionRow('bPluginExample', false));
 Assert::false($authorization->reliesOnLegacyPermissions($pluginDisabled));
 
 $pluginCoveredByRole = (new User())->setPersonId(110)->setIsOwner(false);
+$pluginCoveredByRole->setNew(false);
 $pluginCoveredByRole->addUserConfig(permissionRow('bPluginExample', true));
-$rolesCache[$pluginCoveredByRole] = ['legacy-administrator'];
 Assert::false($authorization->reliesOnLegacyPermissions($pluginCoveredByRole));
 
 applyModules(['sAuthorizationMode' => 'roles-only', 'bEnabledFinance' => true, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
