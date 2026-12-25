@@ -48,6 +48,13 @@ try {
     }), RuntimeException::class, 'drop failed');
     Assert::false(is_file($writable));
 
+    // Tables that cannot be listed afterwards leave no marker either.
+    Assert::exception(static fn () => Bootstrapper::runDatabaseReset(static function () use ($admin, $name): void {
+        $admin->exec("DROP DATABASE `$name`");
+    }), PDOException::class);
+    Assert::false(is_file($writable));
+    $admin->exec("CREATE DATABASE `$name`");
+
     // Emptied: the marker stays for the next install.
     Bootstrapper::runDatabaseReset(static function () use ($admin, $name): void {
         $admin->exec("DROP DATABASE `$name`");

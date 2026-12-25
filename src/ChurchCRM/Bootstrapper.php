@@ -503,15 +503,20 @@ class Bootstrapper
         require_once __DIR__ . '/Config/PropelDatabaseMap.php';
         self::$bootStrapLogger->debug("Initialized Propel ORM");
     }
+    /** @return list<string> */
+    private static function tableNames(): array
+    {
+        $statement = Propel::getConnection()->prepare("SHOW TABLES FROM `" . self::$databaseName . "`");
+        $statement->execute();
+
+        return $statement->fetchAll(\PDO::FETCH_COLUMN);
+    }
+
     private static function isDatabaseEmpty(): bool
     {
         self::$bootStrapLogger->debug("Checking for ChurchCRM Database tables");
         try {
-            $connection = Propel::getConnection();
-            $query = "SHOW TABLES FROM `" . self::$databaseName . "`";
-            $statement = $connection->prepare($query);
-            $statement->execute();
-            $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
+            $results = self::tableNames();
             if (LiveSchemaSetAside::restoreRecorded($results)) {
                 try {
                     $ready = LiveSchemaSetAside::recoverAbandoned();
@@ -526,8 +531,7 @@ class Bootstrapper
                         refreshSeconds: self::REBUILD_RETRY_SECONDS
                     );
                 }
-                $statement->execute();
-                $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
+                $results = self::tableNames();
             }
             if (count($results) === 0) {
                 self::$bootStrapLogger->debug("No database tables found");
@@ -700,8 +704,14 @@ class Bootstrapper
         try {
             return $drop();
         } finally {
-            if (Propel::getConnection()->query('SHOW TABLES')->fetch() !== false) {
-                SetupOwner::clear();
+            // A check that fails cannot say the database is empty, so the marker goes then too.
+            $emptied = false;
+            try {
+                $emptied = self::tableNames() === [];
+            } finally {
+                if (!$emptied) {
+                    SetupOwner::clear();
+                }
             }
         }
     }
