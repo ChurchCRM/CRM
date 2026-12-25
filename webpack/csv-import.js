@@ -232,7 +232,11 @@ $(document).ready(() => {
   function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes, hasUnresolvedGroups = false }) {
     const $rows = $("#preview-people-review-rows").empty();
     const repeatedName = i18next.t("Name repeated in the file. Row will be skipped.");
-    const existingName = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
+    const existingName = i18next.t("Name already in ChurchCRM. Row will be skipped.");
+    const sharedExternalId = i18next.t(
+      "External Person ID matches multiple people in ChurchCRM. Row will be skipped.",
+    );
+    const ambiguousMatch = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
     const newNamesake = i18next.t("Name already in ChurchCRM. A new person will be added.");
     const people = [
       ...reusedPeople.map(({ line, name, matchedName, personId, matchedLine }) => ({
@@ -251,10 +255,17 @@ $(document).ready(() => {
                 interpolation: { escapeValue: false },
               }),
       })),
-      ...ambiguousPeople.map(({ line, name, inChurchCRM }) => ({
-        line,
-        name,
-        match: inChurchCRM ? existingName : repeatedName,
+      ...ambiguousPeople.map((person) => ({
+        line: person.line,
+        name: person.name,
+        match:
+          [
+            person.repeatedName ? repeatedName : null,
+            person.existingName ? existingName : null,
+            person.sharedExternalId ? sharedExternalId : null,
+          ]
+            .filter(Boolean)
+            .join(" ") || ambiguousMatch,
       })),
       ...newNamesakes.map(({ line, name }) => ({ line, name, match: newNamesake })),
     ];
@@ -271,9 +282,16 @@ $(document).ready(() => {
     $("#preview-ambiguous-people-help").toggleClass("d-none", !hasRetryGuidance);
     $("#preview-repeated-name-help").toggleClass(
       "d-none",
-      ambiguousPeople.every(({ inChurchCRM }) => inChurchCRM),
+      !ambiguousPeople.some(({ repeatedName: repeated }) => repeated),
     );
-    $("#preview-existing-name-help").toggleClass("d-none", !ambiguousPeople.some(({ inChurchCRM }) => inChurchCRM));
+    $("#preview-existing-name-help").toggleClass(
+      "d-none",
+      !ambiguousPeople.some(({ existingName: existing }) => existing),
+    );
+    $("#preview-shared-external-id-help").toggleClass(
+      "d-none",
+      !ambiguousPeople.some(({ sharedExternalId: shared }) => shared),
+    );
     $("#preview-new-namesake-help").toggleClass("d-none", newNamesakes.length === 0);
   }
 
