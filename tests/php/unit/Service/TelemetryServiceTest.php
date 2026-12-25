@@ -55,10 +55,11 @@ Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $firstSync['properties
 $normalizeRoute = new ReflectionMethod(TelemetryService::class, 'normalizePageRoute');
 Assert::same('/people/person', $normalizeRoute->invoke(null, '/churchcrm/people/person?personId=42#tab', '/churchcrm'));
 Assert::same('/people/person', $normalizeRoute->invoke(null, '/people/person?personId=42#tab', ''));
-SystemURLs::init('/churchcrm', [], APP_ROOT);
+$pluginRoot = useFixturePluginRegistry(['alpha-plugin'], ['alpha-plugin']);
+SystemURLs::init('/churchcrm', [], $pluginRoot);
 $subdirectoryEvent = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, 'install-id', '', '7.8.3');
 Assert::same('subdirectory', $subdirectoryEvent['properties']['install_path_type']);
-SystemURLs::init('', [], APP_ROOT);
+SystemURLs::init('', [], $pluginRoot);
 $rootEvent = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, 'install-id', '', '7.8.3');
 Assert::same('root', $rootEvent['properties']['install_path_type']);
 
