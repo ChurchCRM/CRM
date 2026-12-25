@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 22:17+0000\n"
+"POT-Creation-Date: 2026-12-25 00:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1430,6 +1430,9 @@ msgstr ""
 msgid "Add Property Type"
 msgstr ""
 
+msgid "Add Records"
+msgstr ""
+
 msgid "Add Recurring Event"
 msgstr ""
 
@@ -1904,6 +1907,9 @@ msgid "All Time"
 msgstr ""
 
 msgid "All Types"
+msgstr ""
+
+msgid "All Users"
 msgstr ""
 
 msgid "All checks passing"
@@ -6016,6 +6022,9 @@ msgstr ""
 msgid "Delete Queue"
 msgstr ""
 
+msgid "Delete Records"
+msgstr ""
+
 msgid "Delete Selected"
 msgstr ""
 
@@ -6748,6 +6757,9 @@ msgid "Edit Property"
 msgstr ""
 
 msgid "Edit Property Type"
+msgstr ""
+
+msgid "Edit Records"
 msgstr ""
 
 msgid "Edit User"
