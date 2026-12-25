@@ -10,26 +10,16 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 -- Test data only. The schema comes from src/mysql/install/Install.sql, which the test
--- database loads first (docker/docker-compose.yaml). Install.sql pre-fills the tables
--- deleted below; custom-field columns and groupprop_* tables are created by the app at run
+-- database loads first (docker/docker-compose.yaml). The seed builds on the rows
+-- Install.sql ships: fixture rows are added on top, and the few defaults the specs need
+-- changed are updated in place. A table Install.sql pre-fills is deleted only where the
+-- fixtures replace its contents outright (eventcountnames_evctnm, property_pro,
+-- user_usr). Custom-field columns and groupprop_* tables are created by the app at run
 -- time, so they are created here. Refresh with: mariadb-dump --no-create-info
 -- --complete-insert --order-by-primary --skip-comments
 
-DELETE FROM `calendars`;
-DELETE FROM `config_cfg`;
-DELETE FROM `donationfund_fun`;
 DELETE FROM `eventcountnames_evctnm`;
-DELETE FROM `event_types`;
-DELETE FROM `family_important_date_fid`;
-DELETE FROM `person_important_date_pid`;
-DELETE FROM `important_date_type_idt`;
-DELETE FROM `list_lst`;
-DELETE FROM `person_per`;
-DELETE FROM `propertytype_prt`;
 DELETE FROM `property_pro`;
-DELETE FROM `userconfig_ucfg`;
-DELETE FROM `userconfig_default`;
-DELETE FROM `user_settings`;
 DELETE FROM `user_usr`;
 
 ALTER TABLE `person_custom` ADD COLUMN `c1` mediumint(9) DEFAULT NULL, ADD COLUMN `c2` varchar(50) DEFAULT NULL, ADD COLUMN `c3` varchar(100) DEFAULT NULL, ADD COLUMN `c4` tinyint(4) DEFAULT NULL, ADD COLUMN `c5` varchar(100) DEFAULT NULL, ADD COLUMN `c6` date DEFAULT NULL, ADD COLUMN `c7` text DEFAULT NULL, ADD COLUMN `c8` year(4) DEFAULT NULL, ADD COLUMN `c9` enum('false','true') DEFAULT NULL, ADD COLUMN `c10` enum('winter','spring','summer','fall') DEFAULT NULL, ADD COLUMN `c11` int(11) DEFAULT NULL, ADD COLUMN `c12` decimal(10,2) DEFAULT NULL, ADD COLUMN `c13` varchar(30) DEFAULT NULL;
@@ -137,9 +127,7 @@ INSERT INTO `calendar_events` (`calendar_id`, `event_id`) VALUES (2,1),
 (2,2),
 (2,3);
 
-INSERT INTO `calendars` (`calendar_id`, `name`, `accesstoken`, `foregroundColor`, `backgroundColor`, `ministry_id`) VALUES (1,'Public Calendar',NULL,'FFFFFF','00AA00',NULL),
-(2,'Private Calendar',NULL,'FFFFFF','0000AA',NULL),
-(3,'Choir Rehearsals',NULL,'FA8072','212F3D',NULL),
+INSERT INTO `calendars` (`calendar_id`, `name`, `accesstoken`, `foregroundColor`, `backgroundColor`, `ministry_id`) VALUES (3,'Choir Rehearsals',NULL,'FA8072','212F3D',NULL),
 (4,'Community Outreach',NULL,'FA8072','212F3D',NULL),
 (5,'Facility Bookings',NULL,'FA8072','212F3D',NULL),
 (6,'Youth Ministry',NULL,'FFFFFF','795548',NULL);
@@ -164,7 +152,6 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('bUseScannedChecks',''),
 ('iChurchLatitude','39.1111974'),
 ('iChurchLongitude','-94.5838009'),
-('iDoNotEmailPropertyId','31'),
 ('iMaxFailedLoginsPerIP','1000'),
 ('iMemberSignInRequestsPerIP','1000'),
 ('IncludeDataInNewPersonNotifications',''),
@@ -203,6 +190,10 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('sTimeZone','America/Detroit'),
 ('sTwoFASecretKey','ChangeThisToASecureRandomStringBeforeUse');
 
+-- Install.sql ships iDoNotEmailPropertyId=4, pointing at its own Do Not Email property.
+-- The seed moves that property to id 31 (see property_pro), so point the config at it.
+UPDATE `config_cfg` SET `cfg_value` = '31' WHERE `cfg_name` = 'iDoNotEmailPropertyId';
+
 INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_EnteredBy`, `dep_Closed`, `dep_Type`) VALUES (1,'2025-12-13','Sunday offering',NULL,0,'Bank'),
 (2,'2018-02-18','Sunday offering',NULL,0,'Bank'),
 (3,'2018-02-25','Sunday offering',NULL,0,'Bank'),
@@ -225,8 +216,7 @@ INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_EnteredBy`,
 (21,'2025-12-13','Sunday offering',NULL,0,'Bank');
 
 
-INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`, `fun_Category`) VALUES (1,'true','General Fund','General income for the operating budget',1,NULL),
-(2,'true','New Building Fund','',2,NULL),
+INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`, `fun_Category`) VALUES (2,'true','New Building Fund','',2,NULL),
 (3,'true','Music Ministry','',3,NULL);
 
 INSERT INTO `email_log_eml` (`eml_ID`, `eml_per_ID`, `eml_fam_ID`, `eml_usr_ID`, `eml_Address`, `eml_Kind`, `eml_Subject`, `eml_Body`, `eml_Status`, `eml_Error`, `eml_MessageID`, `eml_DateSent`, `eml_Batch`, `eml_Attempts`, `eml_NextAttempt`) VALUES (1,2,NULL,1,'mathew.campbell@example.com','composer','Welcome to the choir','<p>Dear Mathew,</p><p>Practice is on Thursdays at 7pm.</p>','sent',NULL,'<seed-1@churchcrm.test>','2026-08-01 10:00:00',NULL,1,NULL),
@@ -244,10 +234,6 @@ INSERT INTO `email_log_eml` (`eml_ID`, `eml_per_ID`, `eml_fam_ID`, `eml_usr_ID`,
 
 INSERT INTO `event_attend` (`attend_id`, `event_id`, `person_id`, `checkin_date`, `checkin_id`, `checkout_date`, `checkout_id`) VALUES (1,3,104,'2017-04-15 17:23:46',26,NULL,NULL);
 
-
-INSERT INTO `event_types` (`type_id`, `type_name`, `type_defstarttime`, `type_defrecurtype`, `type_defrecurDOW`, `type_defrecurDOM`, `type_defrecurDOY`, `type_active`, `type_grpid`) VALUES (1,'Church Service','10:30:00','weekly','Sunday','','2016-01-01',1,NULL),
-(2,'Sunday School','09:30:00','weekly','Sunday','','2016-01-01',1,NULL),
-(3,'Other','00:00:00','none','Sunday','','2016-01-01',1,NULL);
 
 INSERT INTO `eventcountnames_evctnm` (`evctnm_countid`, `evctnm_eventtypeid`, `evctnm_countname`) VALUES (1,1,'Total'),
 (2,1,'Members'),
@@ -643,61 +629,7 @@ INSERT INTO `groupprop_9` (`per_ID`, `c1`, `c2`) VALUES (47,NULL,NULL),
 INSERT INTO `groupprop_master` (`grp_ID`, `prop_ID`, `prop_Field`, `prop_Name`, `prop_Description`, `type_ID`, `prop_Special`, `prop_PersonDisplay`) VALUES (23,1,'c1','Year Joined','',6,NULL,'false');
 
 
-
-INSERT INTO `list_lst` (`lst_ID`, `lst_OptionID`, `lst_OptionSequence`, `lst_OptionName`) VALUES (1,1,1,'Member'),
-(1,2,2,'Regular Attender'),
-(1,3,3,'Guest'),
-(1,4,5,'Non-Attender (staff)'),
-(1,5,4,'Non-Attender'),
-(2,1,1,'Head of Household'),
-(2,2,2,'Spouse'),
-(2,3,3,'Child'),
-(2,4,4,'Other Relative'),
-(2,5,5,'Non Relative'),
-(3,1,1,'Ministry'),
-(3,2,2,'Team'),
-(3,3,3,'Bible Study'),
-(3,4,4,'Sunday School Class'),
-(3,5,5,'Scouts'),
-(4,1,1,'True / False'),
-(4,2,2,'Date'),
-(4,3,3,'Text Field (50 char)'),
-(4,4,4,'Text Field (100 char)'),
-(4,5,5,'Text Field (Long)'),
-(4,6,6,'Year'),
-(4,7,7,'Season'),
-(4,8,8,'Number'),
-(4,9,9,'Person from Group'),
-(4,10,10,'Money'),
-(4,11,11,'Phone Number'),
-(4,12,12,'Custom Drop-Down List'),
-(5,1,1,'bAll'),
-(5,2,2,'bAdmin'),
-(5,3,3,'bAddRecords'),
-(5,4,4,'bEditRecords'),
-(5,5,5,'bDeleteRecords'),
-(5,7,7,'bManageGroups'),
-(5,8,8,'bFinance'),
-(5,9,9,'bNotes'),
-(6,4,1,'Pre-K'),
-(6,5,2,'Kindergarten'),
-(6,6,3,'1st'),
-(6,7,4,'2nd'),
-(6,8,5,'3rd'),
-(6,9,6,'4th'),
-(6,10,7,'5th'),
-(6,11,8,'6th'),
-(6,12,9,'7th'),
-(6,13,10,'8th'),
-(6,14,11,'9th'),
-(6,15,12,'10th'),
-(6,16,13,'11th'),
-(6,17,14,'12th'),
-(10,1,1,'Teacher'),
-(10,2,2,'Student'),
-(11,1,1,'Member'),
-(12,1,1,'Teacher'),
-(12,2,2,'Student'),
+INSERT INTO `list_lst` (`lst_ID`, `lst_OptionID`, `lst_OptionSequence`, `lst_OptionName`) VALUES (3,5,5,'Scouts'),
 (13,1,1,'Teacher'),
 (13,2,2,'Student'),
 (14,1,1,'Teacher'),
@@ -1334,8 +1266,7 @@ INSERT INTO `person_custom` (`per_ID`, `c3`, `c5`, `c7`, `c8`) VALUES
 ON DUPLICATE KEY UPDATE `c3`=VALUES(`c3`), `c5`=VALUES(`c5`), `c7`=VALUES(`c7`), `c8`=VALUES(`c8`);
 
 -- Sunday School students (#12101) carry per_grd_ID = age on 1 Sept 2026, the start of the school year; option ID = age (US names, list 6). Students 19+ have no grade option and stay NULL, so the empty state stays covered.
-INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleName`, `per_LastName`, `per_Suffix`, `per_Address1`, `per_Address2`, `per_City`, `per_State`, `per_Zip`, `per_Country`, `per_HomePhone`, `per_WorkPhone`, `per_CellPhone`, `per_Email`, `per_WorkEmail`, `per_BirthMonth`, `per_BirthDay`, `per_BirthYear`, `per_MembershipDate`, `per_DateDeceased`, `per_Gender`, `per_fmr_ID`, `per_cls_ID`, `per_fam_ID`, `per_Envelope`, `per_DateLastEdited`, `per_DateEntered`, `per_EnteredBy`, `per_EditedBy`, `per_FriendDate`, `per_Flags`, `per_Facebook`, `per_Twitter`, `per_LinkedIn`, `per_DateDeactivated`, `per_NeedsReview`, `per_grd_ID`) VALUES (1,NULL,'Church',NULL,'Admin',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0,0,0,NULL,NULL,0,0,0,NULL,NULL,NULL,'2004-08-25 18:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
-(2,'Mr','Mathew','','Campbell','','3259 Daisy Dr','','Denton','AR','','USA','(728)-139-0768','','(003)-025-4087','mathew.campbell@example.com',NULL,6,15,1970,NULL,NULL,1,1,1,1,NULL,NULL,'2009-12-25 07:19:06',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
+INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleName`, `per_LastName`, `per_Suffix`, `per_Address1`, `per_Address2`, `per_City`, `per_State`, `per_Zip`, `per_Country`, `per_HomePhone`, `per_WorkPhone`, `per_CellPhone`, `per_Email`, `per_WorkEmail`, `per_BirthMonth`, `per_BirthDay`, `per_BirthYear`, `per_MembershipDate`, `per_DateDeceased`, `per_Gender`, `per_fmr_ID`, `per_cls_ID`, `per_fam_ID`, `per_Envelope`, `per_DateLastEdited`, `per_DateEntered`, `per_EnteredBy`, `per_EditedBy`, `per_FriendDate`, `per_Flags`, `per_Facebook`, `per_Twitter`, `per_LinkedIn`, `per_DateDeactivated`, `per_NeedsReview`, `per_grd_ID`) VALUES (2,'Mr','Mathew','','Campbell','','3259 Daisy Dr','','Denton','AR','','USA','(728)-139-0768','','(003)-025-4087','mathew.campbell@example.com',NULL,6,15,1970,NULL,NULL,1,1,1,1,NULL,NULL,'2009-12-25 07:19:06',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
 (3,'Mr','Tony','','Campbell','','9889 Lone Wolf Trail','','Worcester','ME','','USA','(221) 294-5282','','(820) 203-5704','tony.wade@example.com','',3,3,1945,NULL,NULL,1,0,2,NULL,0,'2016-11-19 16:07:39','2006-05-18 08:07:27',1,1,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
 (4,'Mr','Darren','','Campbell','','8142 Locust Rd','','Tucson','WV','','USA','(336) 819-5290','','(800) 502-3720','darren.freeman@example.com','',7,23,1910,NULL,NULL,1,4,5,1,0,'2016-11-19 15:39:19','2016-04-03 09:13:02',1,1,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
 (5,'Mr','Albert','','Campbell','','2560 Edwards Rd','','Garland','MT','','USA','(389) 860-7800','','(591) 749-3007','albert.garcia@example.com','',9,9,2013,NULL,NULL,1,3,1,1,0,'2016-11-19 15:39:30','2003-06-23 04:32:34',1,1,NULL,0,NULL,NULL,NULL,NULL,0,12),
@@ -1513,9 +1444,6 @@ INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pr
 (8,'p',1,'Dietary Needs','has a dietary need.','What should the kitchen know?'),
 (31,'p',1,'Do Not Email','does not receive email.','');
 
-INSERT INTO `propertytype_prt` (`prt_ID`, `prt_Class`, `prt_Name`, `prt_Description`) VALUES (1,'p','General','General Person Properties'),
-(2,'f','General','General Family Properties'),
-(3,'g','General','General Group Properties');
 
 -- locked.user (7) stays locked until 2100: the hash is SHA-256 of '7'.
 INSERT INTO `rate_limit_rlm` (`rlm_ID`, `rlm_Bucket`, `rlm_KeyHash`, `rlm_Hits`, `rlm_ResetAt`) VALUES (1,'signin.lockout','7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451',1,4102444800);
@@ -1579,7 +1507,6 @@ INSERT INTO `user_settings` (`user_id`, `setting_name`, `setting_value`) VALUES 
 (1,'finance.show.pledges','true'),
 (1,'finance.show.since','2016-01-01'),
 (1,'ui.locale','en_US'),
-(1,'ui.style','skin-red'),
 (1,'ui.table.size','10'),
 (3,'finance.FY','23'),
 (3,'finance.show.payments','0'),
@@ -1594,6 +1521,10 @@ INSERT INTO `user_settings` (`user_id`, `setting_name`, `setting_value`) VALUES 
 (95,'finance.show.since','2016-01-01'),
 (95,'ui.style','skin-blue'),
 (95,'ui.table.size','10');
+
+-- Install.sql ships ui.style=auto for the admin; the seeded admin runs skin-red,
+-- matching usr_Style in user_usr.
+UPDATE `user_settings` SET `setting_value` = 'skin-red' WHERE `user_id` = 1 AND `setting_name` = 'ui.style';
 
 INSERT INTO `user_usr` (`usr_per_ID`, `usr_Password`, `usr_NeedPasswordChange`, `usr_LastLogin`, `usr_LoginCount`, `usr_FailedLogins`, `usr_AddRecords`, `usr_EditRecords`, `usr_DeleteRecords`, `usr_ManageGroups`, `usr_Finance`, `usr_ManageFundraisers`, `usr_ManageMinistries`, `usr_ManageMyMinistries`, `usr_Notes`, `usr_Admin`, `usr_SearchLimit`, `usr_Style`, `usr_showPledges`, `usr_showPayments`, `usr_showSince`, `usr_defaultFY`, `usr_currentDeposit`, `usr_UserName`, `usr_apiKey`, `usr_apiKeyPrefix`, `usr_SearchFamily`, `usr_TwoFactorAuthSecret`, `usr_TwoFactorAuthLastKeyTimestamp`, `usr_TwoFactorAuthRecoveryCodes`, `usr_TwoFactorAuthGracePeriodStart`, `usr_LastPortalActivity`, `usr_PortalCalendarToken`, `usr_PortalCalendarSelection`) VALUES (1,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2026-04-10 12:28:02',375,0,0,0,0,0,0,0,0,0,0,1,10,'skin-red',1,1,'2016-01-01',23,1,'Admin','ddf04ab0889e7b84391537fc515223e2981a089e7df9850febcd59e97eeac7de','ajGwpy8P',0,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
 (3,'$2y$12$uWQcp6KU7C4JCTaVH.0hiekfpga36yBVhXG8.M/w9u3MmvHt/NWi2',0,'2025-11-30 02:08:31',2,0,1,1,1,1,1,1,0,1,1,0,10,'skin-yellow-light',0,0,'2016-01-01',26,0,'tony.wade@example.com','f6531bad647de3740fb469cfc0d2686fcf63022215c2b2c468e683d3f587d254','JZJApQ9X',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
@@ -1627,11 +1558,8 @@ INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('admin
 INSERT INTO `user_role_uro` (`uro_usr_ID`, `uro_rol_ID`, `uro_AssignedBy_usr_ID`, `uro_AssignedAt`)
 SELECT 917, `rol_ID`, 1, '2024-01-01 00:00:00' FROM `role_rol` WHERE `rol_Key` = 'administrator';
 
-INSERT INTO `userconfig_default` (`ucfg_id`, `ucfg_name`, `ucfg_value`, `ucfg_type`, `ucfg_tooltip`, `ucfg_permission`, `ucfg_cat`) VALUES (0,'bEmailMailto','1','boolean','User permission to send email via mailto: links','TRUE',''),
-(10,'bAddEvent','0','boolean','Allow user to add new event','FALSE','SECURITY');
 
-INSERT INTO `userconfig_ucfg` (`ucfg_per_id`, `ucfg_id`, `ucfg_name`, `ucfg_value`, `ucfg_type`, `ucfg_tooltip`, `ucfg_permission`, `ucfg_cat`) VALUES (1,0,'bEmailMailto','1','boolean','User permission to send email via mailto: links','TRUE',''),
-(3,0,'bEmailMailto','1','boolean','User permission to send email via mailto: links','TRUE',''),
+INSERT INTO `userconfig_ucfg` (`ucfg_per_id`, `ucfg_id`, `ucfg_name`, `ucfg_value`, `ucfg_type`, `ucfg_tooltip`, `ucfg_permission`, `ucfg_cat`) VALUES (3,0,'bEmailMailto','1','boolean','User permission to send email via mailto: links','TRUE',''),
 (3,10,'bAddEvent','','boolean','Allow user to add new event','FALSE','SECURITY'),
 (95,0,'bEmailMailto','1','boolean','User permission to send email via mailto: links','TRUE',''),
 (95,10,'bAddEvent','','boolean','Allow user to add new event','FALSE','SECURITY'),
@@ -1765,14 +1693,8 @@ ON DUPLICATE KEY UPDATE
     `per_fam_ID` = VALUES(`per_fam_ID`),
     `per_DateDeactivated` = NULL;
 
-INSERT INTO `important_date_type_idt` (`idt_ID`, `idt_Key`, `idt_Name`, `idt_AppliesTo`, `idt_AllowMultiple`, `idt_ShowOnCalendar`, `idt_Active`, `idt_Order`) VALUES
-(1,'baptism','Baptism','person',0,1,1,0),
-(2,'dedication','Dedication','person',0,1,1,1),
-(3,'confirmation','Confirmation','person',0,1,1,2),
-(4,'first-communion','First Communion','person',0,1,1,3),
-(5,'spiritual-birthday','Spiritual Birthday','person',0,1,1,4),
-(6,'ordination','Ordination','person',0,1,1,5),
-(7,'house-blessing','House Blessing','family',0,1,1,6);
+-- Install.sql ships the seven types with ids 4-7 inactive; the specs use them active.
+UPDATE `important_date_type_idt` SET `idt_Active` = 1 WHERE `idt_ID` IN (4, 5, 6, 7);
 INSERT INTO `person_important_date_pid` (`pid_ID`, `pid_per_ID`, `pid_idt_ID`, `pid_Month`, `pid_Day`, `pid_Year`, `pid_Note`, `pid_DateEntered`, `pid_EnteredBy`, `pid_DateLastEdited`, `pid_EditedBy`) VALUES
 (1,6,1,4,6,1980,'Easter service','2026-11-01 10:00:00',1,NULL,NULL),
 (2,7,1,6,15,1975,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
