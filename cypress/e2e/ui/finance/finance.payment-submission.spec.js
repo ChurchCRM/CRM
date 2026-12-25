@@ -36,21 +36,21 @@
  */
 
 describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
-    // Each payment is for family 1 dated today; deleting its deposit keeps it out of later family-1 giving specs.
     const depositIds = [];
-    const openedDeposit = () =>
+    const trackDeposit = () =>
         cy
             .location("pathname")
             .should("match", /\/finance\/deposit\/\d+$/)
-            .then((pathname) => depositIds.push(pathname.split("/").pop()));
+            .then((path) => depositIds.push(path.split("/").pop()));
 
+    // These gifts are dated today on family 1, which other specs expect to have none this year.
+    // A closed deposit cannot be deleted, so each one is reopened first.
     after(() => {
-        depositIds.forEach((id) =>
-            cy.makePrivateAdminAPICall("GET", `/api/deposits/${id}`, null, 200).then(({ body }) => {
-                if ([true, 1, "1"].includes(body.Closed)) {
-                    cy.reopenDeposit(id);
-                }
-                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, 200);
+        cy.setupAdminSession();
+        cy.then(() =>
+            depositIds.forEach((id) => {
+                cy.reopenDeposit(id, [200, 404, 409]);
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]);
             }),
         );
     });
@@ -73,7 +73,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
         cy.contains("Add New Deposit");
         cy.get("#depositComment").type(depositComment);
         cy.get("#addNewDeposit").click();
-        openedDeposit();
+        trackDeposit();
 
         // Add a cash payment
         cy.get(".btn-success").click();
@@ -118,7 +118,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
         cy.get("[data-bs-target='#newDepositModal']").click();
         cy.get("#depositComment").type(depositComment);
         cy.get("#addNewDeposit").click();
-        openedDeposit();
+        trackDeposit();
 
         // Add a check payment
         cy.get(".btn-success").click();
@@ -165,7 +165,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
         cy.get("[data-bs-target='#newDepositModal']").click();
         cy.get("#depositComment").type(depositComment);
         cy.get("#addNewDeposit").click();
-        openedDeposit();
+        trackDeposit();
 
         // Add a payment with fund split
         cy.get(".btn-success").click();

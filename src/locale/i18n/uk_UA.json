@@ -8524,5 +8524,12 @@
   "Add Records": "Додати записи",
   "All Users": "Усі користувачі",
   "Delete Records": "Видалити записи",
-  "Edit Records": "Редагувати записи"
+  "Edit Records": "Редагувати записи",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d зареєстровано, %2$d не вдалося зареєструвати, і вони залишаються в кошику. Подробиці дивіться в журналі застосунку.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Попросіть того, хто додав тригер, створити його заново через з'єднання utf8mb4 або видалити його, а потім спробуйте ще раз.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM не зміг би повернути свій текст у незмінному вигляді, якби відновлення зупинилося на пів шляху, тому він його не розпочав.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Відновлення не вдалося: ця база даних має власний тригер \"%s\", створений із набором символів %s.",
+  "Select an event to check the cart in to.": "Виберіть подію, для якої потрібно зареєструвати кошик.",
+  "The cause is this database, not the backup file.": "Причина — ця база даних, а не файл резервної копії.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Змінилися відповідність стовпців або налаштування розбору, або ці записи ще не були перелічені. Перед тим як пропускати їх, перегляньте оновлений список записів, які неможливо прочитати."
 }

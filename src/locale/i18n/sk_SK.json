@@ -8524,5 +8524,12 @@
   "Add Records": "Pridať záznamy",
   "All Users": "Všetci používatelia",
   "Delete Records": "Odstrániť záznamy",
-  "Edit Records": "Upraviť záznamy"
+  "Edit Records": "Upraviť záznamy",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d osôb bolo prihlásených, %2$d sa nepodarilo prihlásiť a zostávajú v košíku. Podrobnosti nájdete v protokole aplikácie.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Požiadajte toho, kto trigger pridal, aby ho znova vytvoril z pripojenia utf8mb4, alebo ho odstránil, a skúste to znova.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM by nedokázal vrátiť svoj text späť bez zmeny, ak by sa obnovenie zastavilo v polovici, preto ho nezačal.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Obnovenie zlyhalo: táto databáza má vlastný trigger \"%s\" vytvorený so znakovou sadou %s.",
+  "Select an event to check the cart in to.": "Vyberte udalosť, do ktorej chcete košík prihlásiť.",
+  "The cause is this database, not the backup file.": "Príčinou je táto databáza, nie súbor zálohy.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Zmenilo sa priradenie stĺpcov alebo nastavenia spracovania, prípadne tieto záznamy ešte neboli uvedené. Pred ich preskočením skontrolujte aktualizovaný zoznam záznamov, ktoré sa nedajú prečítať."
 }

@@ -8424,5 +8424,12 @@
   "Add Records": "Kayıt Ekle",
   "All Users": "Tüm Kullanıcılar",
   "Delete Records": "Kayıtları Sil",
-  "Edit Records": "Kayıtları Düzenle"
+  "Edit Records": "Kayıtları Düzenle",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d kişinin girişi yapıldı, %2$d kişinin girişi yapılamadı ve sepette kaldılar. Ayrıntılar için uygulama günlüğüne bakın.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Tetikleyiciyi ekleyen kişiden, onu bir utf8mb4 bağlantısından yeniden oluşturmasını veya kaldırmasını isteyin, ardından tekrar deneyin.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM, geri yükleme yarıda dursaydı metnini değişmeden geri koyamazdı, bu yüzden başlamadı.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Geri yükleme başarısız oldu: bu veritabanında, \"%s\" adlı, %s karakter kümesiyle oluşturulmuş özel bir tetikleyici var.",
+  "Select an event to check the cart in to.": "Sepetin giriş yapılacağı bir etkinlik seçin.",
+  "The cause is this database, not the backup file.": "Nedeni yedek dosyası değil, bu veritabanıdır.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Sütun eşleşmeleri veya ayrıştırma ayarları değişti ya da bu kayıtlar henüz listelenmemişti. Kayıtları atlamadan önce okunamayan kayıtların güncellenmiş listesini inceleyin."
 }
