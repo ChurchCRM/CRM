@@ -2,7 +2,7 @@ import { absoluteUrl, stripBasePath } from "../../support/urls";
 
 describe("Admin import batches", () => {
     const batchPage = "/admin/import/batches";
-    const pack = "src/admin/demo/import-pack";
+    const pack = "demo/import-pack";
     const refusedPrefix = "Other records still use data from this import. Remove the dependent import batches or reassign those records first. Still in use: ";
     let blockerFamilyId;
     let blockerPledgeKey;

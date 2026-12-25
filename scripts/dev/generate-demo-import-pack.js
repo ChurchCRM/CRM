@@ -3,6 +3,7 @@ const { readFileSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 
 const demo = path.join(__dirname, "../../src/admin/demo");
+const pack = path.join(__dirname, "../../demo/import-pack");
 const readData = (file) => JSON.parse(readFileSync(path.join(demo, file), "utf8"));
 const { families, individuals } = readData("people.json");
 const groups = readData("groups.json");
@@ -98,7 +99,7 @@ function writeCsv(file, header, rows) {
     const csv = [header, ...rows].map((row) => row.map((value) =>
         `"${String(value ?? "").replaceAll('"', '""')}"`
     ).join(",")).join("\n");
-    writeFileSync(path.join(demo, "import-pack", file), `${csv}\n`);
+    writeFileSync(path.join(pack, file), `${csv}\n`);
 }
 
 writeCsv("people.csv", [

@@ -44,7 +44,7 @@ $root = SystemURLs::getRootPath();
             </div>
             <div class="text-body-secondary small mt-3">
                 <?= gettext('Just trying it out? These practice files hold made-up demo data') ?>:
-                <a href="<?= $root ?>/admin/demo/import-pack/people.csv" download><?= gettext('Sample people file') ?></a>
+                <a href="https://github.com/ChurchCRM/CRM/raw/master/demo/import-pack/people.csv" download><?= gettext('Sample people file') ?></a>
             </div>
         </div>
     </div>
@@ -72,8 +72,8 @@ $root = SystemURLs::getRootPath();
             </div>
             <div class="text-body-secondary small mt-3">
                 <?= gettext('Just trying it out? These practice files hold made-up demo data') ?>:
-                <a href="<?= $root ?>/admin/demo/import-pack/giving-detail.csv" download><?= gettext('Sample giving history file') ?></a> ·
-                <a href="<?= $root ?>/admin/demo/import-pack/pledges.csv" download><?= gettext('Sample pledges file') ?></a>
+                <a href="https://github.com/ChurchCRM/CRM/raw/master/demo/import-pack/giving-detail.csv" download><?= gettext('Sample giving history file') ?></a> ·
+                <a href="https://github.com/ChurchCRM/CRM/raw/master/demo/import-pack/pledges.csv" download><?= gettext('Sample pledges file') ?></a>
             </div>
         </div>
     </div>
