@@ -46,34 +46,42 @@ $error = $_GET['error'] ?? '';
         </div>
         <div class="card-body">
             <div class="row g-3 mb-4">
-                <div class="col-sm-6 col-lg-3">
-                    <label class="form-label" for="FirstSunday"><?= gettext('First Sunday') ?></label>
+                <div class="col-sm-6 col-lg-4">
+                    <label class="form-label" for="MeetingDay"><?= gettext('Meeting Day') ?></label>
+                    <select id="MeetingDay" name="MeetingDay" class="form-select">
+                        <?php foreach ($weekdays as $day) { ?>
+                            <option value="<?= $day ?>"><?= gettext($day) ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <label class="form-label" for="FirstSunday"><?= gettext('First Class Date') ?></label>
                     <input type="text" id="FirstSunday" name="FirstSunday" value="<?= InputUtils::escapeHTML($calDates['firstSunday']) ?>"
                            class="form-control date-picker" maxlength="10" placeholder="<?= $sDatePickerFormat ?>">
                 </div>
-                <div class="col-sm-6 col-lg-3">
-                    <label class="form-label" for="LastSunday"><?= gettext('Last Sunday') ?></label>
+                <div class="col-sm-6 col-lg-4">
+                    <label class="form-label" for="LastSunday"><?= gettext('Last Class Date') ?></label>
                     <input type="text" id="LastSunday" name="LastSunday" value="<?= InputUtils::escapeHTML($calDates['lastSunday']) ?>"
                            class="form-control date-picker" maxlength="10" placeholder="<?= $sDatePickerFormat ?>">
                 </div>
-                <div class="col-sm-6 col-lg-3">
+                <div class="col-sm-6 col-lg-4">
                     <label class="form-label" for="ExtraStudents"><?= gettext('Extra Students') ?></label>
                     <input type="number" min="0" id="ExtraStudents" name="ExtraStudents" value="0" class="form-control">
                 </div>
-                <div class="col-sm-6 col-lg-3">
+                <div class="col-sm-6 col-lg-4">
                     <label class="form-label" for="ExtraTeachers"><?= gettext('Extra Teachers') ?></label>
                     <input type="number" min="0" id="ExtraTeachers" name="ExtraTeachers" value="0" class="form-control">
                 </div>
             </div>
 
-            <label class="form-label"><?= gettext('No Sunday School') ?></label>
-            <div class="form-text mt-0 mb-2"><?= gettext('Sundays with no class are left off the sheet.') ?></div>
+            <label class="form-label"><?= gettext('No Class') ?></label>
+            <div class="form-text mt-0 mb-2"><?= gettext('Days with no class are shaded on the sheet.') ?></div>
             <div class="row g-3">
                 <?php for ($i = 1; $i <= 8; $i++) { ?>
                     <div class="col-6 col-md-3">
                         <input type="text" name="NoSchool<?= $i ?>" value="<?= InputUtils::escapeHTML($calDates['noSchool' . $i]) ?>"
                                class="form-control date-picker" maxlength="10" placeholder="<?= $sDatePickerFormat ?>"
-                               aria-label="<?= InputUtils::escapeAttribute(gettext('No Sunday School') . ' ' . $i) ?>">
+                               aria-label="<?= InputUtils::escapeAttribute(gettext('No Class') . ' ' . $i) ?>">
                     </div>
                 <?php } ?>
             </div>

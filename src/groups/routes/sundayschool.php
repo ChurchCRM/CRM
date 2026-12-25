@@ -17,6 +17,7 @@ use ChurchCRM\Service\ClassAttendanceService;
 use ChurchCRM\Service\ClassListService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\MpdfRenderer;
+use ChurchCRM\Service\RecurrenceDateGenerator;
 use ChurchCRM\Service\SundaySchoolService;
 use ChurchCRM\Slim\Middleware\Request\Setting\SundaySchoolEnabledMiddleware;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -62,9 +63,13 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
         return PdfResponse::create($response, $pdf, $fileLabel);
     });
 
-    // Class attendance sheet: students and teachers of each chosen class against the Sundays of the school year.
+    $meetingDay = static fn (array $params): string => in_array($params['MeetingDay'] ?? '', RecurrenceDateGenerator::WEEKDAYS, true)
+        ? $params['MeetingDay']
+        : 'Sunday';
+
+    // Class attendance sheet: students and teachers of each chosen class against the class days of the school year.
     // Needs the group-management role of this app.
-    $group->get('/reports/class-attendance', function (Request $request, Response $response) {
+    $group->get('/reports/class-attendance', function (Request $request, Response $response) use ($meetingDay) {
         $query = $request->getQueryParams();
         $groupIds = array_slice(array_values(array_filter(array_map('intval', explode(',', (string) ($query['GroupID'] ?? ''))))), 0, 50);
         $first = DateTimeUtils::normalizeDate($query['FirstSunday'] ?? '');
@@ -86,8 +91,8 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
         $withPictures = InputUtils::filterInt($query['pictures'] ?? '') === 1;
         $fiscalYearId = InputUtils::filterInt($query['FYID'] ?? '') ?: FiscalYearUtils::getCurrentFiscalYearId();
 
-        $pdf = (new MpdfRenderer())->renderToString('class-attendance', function () use ($query, $groupIds, $first, $last, $noSchool, $withPictures, $fiscalYearId): array {
-            $sundays = ClassAttendanceService::sundays($first, $last, $noSchool);
+        $pdf = (new MpdfRenderer())->renderToString('class-attendance', function () use ($query, $groupIds, $first, $last, $noSchool, $withPictures, $fiscalYearId, $meetingDay): array {
+            $sundays = ClassAttendanceService::sundays($first, $last, $noSchool, $meetingDay($query));
 
             return [
                 'classes' => ClassAttendanceService::classes(
@@ -343,7 +348,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
         $pageArgs = [
             'sRootPath'          => SystemURLs::getRootPath(),
             'sPageTitle'         => gettext('Attendance Sheet'),
-            'sPageSubtitle'      => gettext('A weekly sign-in grid for the school year, one column for each Sunday'),
+            'sPageSubtitle'      => gettext('A weekly sign-in grid for the school year, one column for each class day'),
             'aBreadcrumbs'       => PageHeader::breadcrumbs([
                 [gettext('Group Reports'), '/groups/reports'],
                 [gettext('Attendance Sheet')],
@@ -352,12 +357,13 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
             'selectedGroupId'    => (int) ($request->getQueryParams()['GroupID'] ?? 0),
             'calDates'           => $calDates,
             'sDatePickerFormat'  => DateTimeUtils::datePickerFormat(),
+            'weekdays'           => RecurrenceDateGenerator::WEEKDAYS,
         ];
 
         return $renderer->render($response, 'sundayschool/reports.php', $pageArgs);
     });
 
-    $group->post('/reports', function (Request $request, Response $response) {
+    $group->post('/reports', function (Request $request, Response $response) use ($meetingDay) {
         $post = $request->getParsedBody();
         $currentUser = AuthenticationManager::getCurrentUser();
 
@@ -410,6 +416,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
 
         $url = 'groups/sundayschool/reports/class-attendance?GroupID=' . $aGrpID
             . '&FYID=' . $iFYID
+            . '&MeetingDay=' . $meetingDay($post)
             . '&FirstSunday=' . $dFirstSunday
             . '&LastSunday=' . $dLastSunday;
         for ($i = 1; $i <= 8; $i++) {
