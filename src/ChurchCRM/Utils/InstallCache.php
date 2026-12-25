@@ -21,14 +21,17 @@ class InstallCache
      */
     public static function get(string $name, string $source = '', array $allowedClasses = [], bool $allowExpired = false): ?array
     {
-        foreach ([self::path($name), self::fallbackPath($name)] as $file) {
-            $value = self::readEntry($file, $source, $allowedClasses, $allowExpired);
-            if ($value !== null) {
-                return $value;
-            }
+        $primary = self::readEntry(self::path($name), $source, $allowedClasses, $allowExpired);
+        if ($primary !== null) {
+            return $primary;
         }
 
-        return null;
+        $fallback = self::fallbackPath($name);
+        if (!self::isOwnedNonSymlink(dirname($fallback)) || !self::isOwnedNonSymlink($fallback)) {
+            return null;
+        }
+
+        return self::readEntry($fallback, $source, $allowedClasses, $allowExpired);
     }
 
     /**
@@ -43,7 +46,8 @@ class InstallCache
 
         // Fall back to an install-scoped temp directory when Include/cache/ is read-only,
         // keeping the cache shared across all sessions rather than falling back to $_SESSION.
-        if (!self::writeEntry(self::fallbackPath($name), $entry)) {
+        $fallback = self::fallbackPath($name);
+        if (!self::writeEntry($fallback, $entry, 0o700, requireOwned: true)) {
             LoggerUtils::getAppLogger()->warning('Could not write shared cache entry', ['name' => $name]);
         }
     }
@@ -85,10 +89,13 @@ class InstallCache
     /**
      * @param array{source: string, expires: int, value: array<mixed>} $entry
      */
-    private static function writeEntry(string $file, array $entry): bool
+    private static function writeEntry(string $file, array $entry, int $dirMode = 0o775, bool $requireOwned = false): bool
     {
         $dir = dirname($file);
-        if (!is_dir($dir) && !@mkdir($dir, 0o775, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !@mkdir($dir, $dirMode, true) && !is_dir($dir)) {
+            return false;
+        }
+        if ($requireOwned && (!self::isOwnedNonSymlink($dir) || (file_exists($file) && !self::isOwnedNonSymlink($file)))) {
             return false;
         }
 
@@ -102,6 +109,21 @@ class InstallCache
             @unlink($temp);
 
             return false;
+        }
+
+        return true;
+    }
+
+    private static function isOwnedNonSymlink(string $path): bool
+    {
+        if (!file_exists($path) || is_link($path)) {
+            return false;
+        }
+        if (function_exists('posix_geteuid')) {
+            $owner = @fileowner($path);
+            if ($owner === false || $owner !== posix_geteuid()) {
+                return false;
+            }
         }
 
         return true;

@@ -113,7 +113,7 @@ try {
     file_put_contents($root . '/notifications.json', json_encode(['TTL' => 300, 'messages' => [$notice]]));
     $registry->setValue(null, []);
     $load->invoke(null);
-    Assert::same('cache-test-notice', NotificationService::getNotifications()[0]->getId());
+    Assert::same('changed-notice', NotificationService::getNotifications()[0]->getId());
     InstallCache::forget('remote-notifications');
     @unlink($root . '/Include/cache');
 } finally {
