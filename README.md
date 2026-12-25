@@ -19,7 +19,7 @@ ChurchCRM is free, open-source church management software. Churches self-host it
 - **[Run it with Docker](https://docs.churchcrm.io/installation/docker)**: official `churchcrm/crm` images on Docker Hub, built for amd64 and arm64 from each stable release.
 - **[Read the documentation](https://docs.churchcrm.io/?utm_source=github&utm_medium=referral&utm_campaign=github_content&utm_content=crm_readme_docs)**: installation, configuration, administration, and user guides.
 
-Churches use ChurchCRM for the whole flow of church life: **People & families → Groups → Events & attendance → Giving & financial tracking → Volunteers → Reports**. It is translated by volunteers into many languages; see the [translation status](locale/locale-audit.md).
+Churches use ChurchCRM for the whole flow of church life: **People & families → Groups → Events & attendance → Giving & financial tracking → Volunteers → Reports**. It is translated into many languages by AI, and volunteers correct the translation where it is wrong; see the [translation status](locale/locale-audit.md).
 
 ## Contributing
 
