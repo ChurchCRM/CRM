@@ -81,6 +81,33 @@ if (inspect.status !== 0) {
     process.exit(inspect.status || 1);
 }
 
+const asWebUser = 'setpriv --reuid=33 --regid=33 --clear-groups';
+const ownership = docker([
+    'run', '--rm', '-u', '0', '--entrypoint', 'sh', image, '-ec',
+    `test "$(stat -c %U:%G /var/www/html)" = root:root
+test "$(stat -c %U:%G /var/www/html/index.php)" = root:root
+test "$(stat -c %a /var/www/html/Images)" = 3775
+${asWebUser} sh -ec '
+if echo hacked >> /var/www/html/index.php 2>/dev/null; then echo "UID 33 overwrote index.php" >&2; exit 1; fi
+if rm -f /var/www/html/index.php 2>/dev/null; then echo "UID 33 deleted index.php" >&2; exit 1; fi
+test -f /var/www/html/index.php
+echo x > /var/www/html/Include/Config.php
+mkdir -p /var/www/html/Include/cache/routes
+echo p > /var/www/html/Images/Person/t.jpg
+echo f > /var/www/html/Images/Family/t.jpg
+mkdir /var/www/html/plugins/community/demo
+echo log > /var/www/html/logs/t.log
+rm -f /var/www/html/Images/churchcrm-logo-ink-blue.svg
+test ! -e /var/www/html/Images/churchcrm-logo-ink-blue.svg
+'
+setpriv --reuid=101 --regid=101 --clear-groups ls /var/www/html/Images >/dev/null
+setpriv --reuid=101 --regid=101 --clear-groups cat /var/www/html/Images/churchcrm-logo-ink-blue-180x60.png >/dev/null`,
+]);
+if (ownership.status !== 0) {
+    process.stderr.write(ownership.stderr || '');
+    process.exit(ownership.status || 1);
+}
+
 if (flavor === 'apache') {
     const volume = `churchcrm-persistence-${process.pid}-${Date.now()}`;
     const created = docker(['volume', 'create', volume]);

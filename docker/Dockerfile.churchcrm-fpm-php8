@@ -119,7 +119,7 @@ RUN rm -rf apache && chown root:root /var/www/html && chmod 0755 /var/www/html &
     mkdir -p Include/cache && \
     chown 33:33 Images/Person Images/Family Images/TaxSignatures plugins/community logs Include/cache && \
     chgrp 33 Include Images Include/themes plugins && \
-    chmod 3770 Include Images Include/themes plugins
+    chmod 3775 Include Images Include/themes plugins &&     chown 33:33 Images/*.png Images/*.svg
 
 # Preserve container environment variables (including CHURCHCRM_INSTALL_SOURCE) across FPM workers
 RUN printf '[www]\nclear_env = no\n' > /usr/local/etc/php-fpm.d/zz-env.conf

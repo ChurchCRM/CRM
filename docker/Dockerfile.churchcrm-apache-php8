@@ -141,7 +141,7 @@ RUN rm -rf apache && \
     mkdir -p /var/lib/churchcrm Include/cache && chown www-data:www-data /var/lib/churchcrm && \
     chown 33:33 Images/Person Images/Family Images/TaxSignatures plugins/community logs Include/cache && \
     chgrp 33 Include Images Include/themes plugins && \
-    chmod 3770 Include Images Include/themes plugins
+    chmod 3775 Include Images Include/themes plugins &&     chown 33:33 Images/*.png Images/*.svg
 
 USER www-data
 # `GET /` answers a redirect to sign-in or setup; curl without -L counts that as up.
