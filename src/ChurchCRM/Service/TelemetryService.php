@@ -1710,7 +1710,7 @@ class TelemetryService
             'event'       => $event,
             'distinct_id' => $distinctId,
             'properties'  => $properties + ['$geoip_disable' => true],
-        ]);
+        ], JSON_INVALID_UTF8_SUBSTITUTE);
         if ($payload === false) {
             return false;
         }

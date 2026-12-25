@@ -100,6 +100,10 @@ Assert::notContains('2010-13-45', json_encode($properties));
 // Only the class was logged, so only the class is sent.
 Assert::same(['exception_class'], $exceptionKeys($send('Import failed', ['exception' => \RuntimeException::class])[0]));
 
+// A path that is not valid UTF-8 must not drop the whole event.
+[$properties] = $send('Bad path', ['file' => APP_ROOT . "/caf\xE9.php"] + $context);
+Assert::same("src/caf\u{FFFD}.php", $properties['exception_file']);
+
 // Everything else is forwarded as before.
 Assert::same([], $exceptionKeys($send('Hook failed', ['exception' => 'Ann Example has no email'])[0]));
 Assert::same([], $exceptionKeys($send('Plain error', ['file' => $file, 'line' => 1])[0]));

@@ -43,9 +43,10 @@ $dedupeDirectory = $idPath . '-dedupe';
 $GLOBALS['captures'] = [];
 TelemetryService::capturePageView('/admin/system/debug');
 $handler = new \ChurchCRM\Logging\PostHogLogHandler();
+try { \ChurchCRM\Utils\MiscUtils::birthDate('2010', '13', '45'); } catch (\Exception $exception) {}
 foreach (['/people/person/123?personId=456', '/api/person/%31%32%33/photo/456?token=private', '/api/person/private@example.org/token/private-token'] as $url) {
     $handler->handle(new \Monolog\LogRecord(new \DateTimeImmutable(), 'app', \Monolog\Level::Error, 'Cypress telemetry ' . bin2hex(random_bytes(8)),
-        context: ['route_pattern' => $url, 'role_name' => 'Admin', 'role_flags' => ['isAdmin' => false]], extra: ['url' => $url]));
+        context: ['exception' => $exception, 'route_pattern' => $url, 'role_name' => 'Admin', 'role_flags' => ['isAdmin' => false]], extra: ['url' => $url]));
 }
 if ('${level}' === 'default') {
     $user = (new \ChurchCRM\model\ChurchCRM\User())->setPersonId(92837465)->setUserName('telemetry-private-user')->setAdmin(false)->setEditRecords(true);
@@ -216,7 +217,10 @@ describe("Admin chooses whether to share page usage", () => {
                 logs.filter((capture) => capture !== roleDenial).forEach((capture) => {
                     expect(capture.properties).not.to.have.property("route");
                     expect(capture.properties).not.to.have.any.keys("route_pattern", "required_role", "role_flags");
-                    expect(JSON.stringify(capture)).not.to.match(/personId|private@example|private-token|%31%32%33/);
+                    expect(capture.properties).to.include({ exception_class: "DateMalformedStringException", exception_file: "src/ChurchCRM/Utils/MiscUtils.php" });
+                    expect(capture.properties.exception_line).to.be.a("number");
+                    expect(capture.properties.exception_trace).to.match(/^src\/ChurchCRM\/Utils\/MiscUtils\.php:\d+/);
+                    expect(JSON.stringify(capture)).not.to.match(/personId|private@example|private-token|%31%32%33|2010-13-45/);
                 });
                 if (level === "default") {
                     expect(roleDenial?.properties).to.include({
