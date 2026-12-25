@@ -103,3 +103,22 @@ $oversized = [
 $bounded = json_decode(ImportBatchService::encodeReport($oversized, 500), true, flags: JSON_THROW_ON_ERROR);
 Assert::false(isset($bounded['skippedRows']));
 Assert::same([2, 3], $bounded['skipped']['noName']);
+
+// If skipped row-number lists still exceed column capacity after dropping skippedRows,
+// collapse them to integer counts so the report fits without rolling back the import.
+$manySkipped = [
+    'rows' => 200,
+    'skipped' => ['noName' => range(2, 151)],
+    'unusedValues' => [['line' => 2, 'name' => 'Ada', 'field' => 'Email', 'value' => 'bad', 'problem' => 'invalid']],
+    'unusedValuesTotal' => 1,
+    'skippedRows' => [
+        'header' => ['Note'],
+        'rows' => [2 => [str_repeat('x', 2000)]],
+    ],
+];
+$collapsedJson = ImportBatchService::encodeReport($manySkipped, 300);
+Assert::true(strlen($collapsedJson) <= 300);
+$collapsed = json_decode($collapsedJson, true, flags: JSON_THROW_ON_ERROR);
+Assert::false(isset($collapsed['skippedRows']));
+Assert::same(150, $collapsed['skipped']['noName']);
+Assert::same(1, count($collapsed['unusedValues']));

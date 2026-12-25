@@ -60,7 +60,7 @@ describe("Download skipped group rows without offering a second person", () => {
         });
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${surname}`, null, 200).then(({ body }) => {
             if (body.length > 0) {
-                cy.cleanupPeople(body.map(({ objid }) => objid));
+                cy.cleanupImportedPeople(body.map(({ objid }) => objid));
             }
         });
     });

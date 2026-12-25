@@ -103,7 +103,9 @@ final class ImportBatchService
      * Encode the batch report JSON while keeping the payload within the
      * import_batch.report column capacity. Drops the optional skippedRows CSV
      * payload first if needed so an oversized recovery artifact never rolls back
-     * a valid import, then trims unusedValues entries without changing unusedValuesTotal.
+     * a valid import, collapses oversized row-number lists in skipped/notes to
+     * counts if still too large, then trims unusedValues entries without changing
+     * unusedValuesTotal.
      *
      * @param array<string, mixed> $report
      */
@@ -120,6 +122,31 @@ final class ImportBatchService
             $encoded = json_encode($report, $flags);
             if (strlen($encoded) <= $maxBytes) {
                 return $encoded;
+            }
+        }
+
+        $withoutUnused = $report;
+        if (isset($withoutUnused['unusedValues']) && is_array($withoutUnused['unusedValues'])) {
+            $withoutUnused['unusedValues'] = [];
+        }
+        if (strlen(json_encode($withoutUnused, $flags)) > $maxBytes) {
+            $collapsed = false;
+            foreach (['skipped', 'notes'] as $section) {
+                if (!isset($report[$section]) || !is_array($report[$section])) {
+                    continue;
+                }
+                foreach ($report[$section] as $reason => $value) {
+                    if (is_array($value)) {
+                        $report[$section][$reason] = count(self::rowNumbers($value));
+                        $collapsed = true;
+                    }
+                }
+            }
+            if ($collapsed) {
+                $encoded = json_encode($report, $flags);
+                if (strlen($encoded) <= $maxBytes) {
+                    return $encoded;
+                }
             }
         }
 
