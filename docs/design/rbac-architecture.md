@@ -1,6 +1,6 @@
 # RBAC architecture
 
-**Status:** Phase 1 side-by-side model ([#11716](https://github.com/ChurchCRM/CRM/issues/11716), PR [#13899](https://github.com/ChurchCRM/CRM/pull/13899)). George's Dec 19, 2026 decision on #11716 replaced A1–A3 for this stage with roles and V1 switches running side by side; the one-way convert-and-drop cutover remains future work (not this release). Decisions A4–A13 were answered by George on 2026-10-29.
+**Status:** Phase 1 side-by-side design ([#11716](https://github.com/ChurchCRM/CRM/issues/11716), planned in PR [#13899](https://github.com/ChurchCRM/CRM/pull/13899), not yet merged to `master`). George's Dec 19, 2026 decision on #11716 replaced A1–A3 for the upcoming side-by-side release with roles and V1 switches running side by side; on current `master`, `AuthorizationService` still merges V1 switches without `sAuthorizationMode` and the upgrade seeds only `places-manager`. The one-way convert-and-drop cutover remains future work (not that release). Decisions A4–A13 were answered by George on 2026-10-29.
 **Inputs:** [RFC 0002](../decisions/0002-rbac-redesign.md), audits [#10515](https://github.com/ChurchCRM/CRM/issues/10515), [#10516](https://github.com/ChurchCRM/CRM/issues/10516), [#10519](https://github.com/ChurchCRM/CRM/issues/10519) (all closed), and the code on `master`. Since the first draft, 7.8.3 shipped member sign-in with its portal permission model and Login as Person, and 7.8.5 removed Edit Self (#11454).
 
 ## 1. Decisions
@@ -228,7 +228,7 @@ All access goes through Propel models and the service; no page writes these tabl
 
 ## 8. Future cutover (not this release)
 
-> **Note:** This section describes the **later** one-way cutover, **not** the side-by-side behavior shipped in #13899. In the current release, the upgrade seeds the built-in role catalog only and leaves user assignments and V1 columns untouched.
+> **Note:** This section describes the **later** one-way cutover, **not** the side-by-side behavior planned in #13899. In the side-by-side release (#13899), the upgrade is planned to seed the built-in role catalog only and leave user assignments and V1 columns untouched.
 
 1. **Upgrade script** (future release; one script, run once, only from the upgrade wizard; A13):
    1. Refuse to run unless a backup was taken in the same upgrade session (the upgrade wizard's Backup step, `src/admin/views/upgrade.php`, becomes mandatory for this release).
