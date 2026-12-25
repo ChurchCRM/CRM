@@ -40,8 +40,188 @@ describe("CSV import remembers column mappings for a source and header set", () 
         });
     });
 
+    it("keeps remembered mappings isolated by import source", () => {
+    cy.adminRequestLogin();
+    cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+
+    visitPeopleImport();
+
+    cy.get("#import-source").then(($source) => {
+        const sources = [...$source.find("option")]
+            .map((option) => option.value)
+            .filter((value) => value !== "");
+
+        const distinctSources = [...new Set(sources)];
+        expect(distinctSources.length).to.be.greaterThan(1);
+
+        const [sourceA, sourceB] = distinctSources;
+        const headers = ["Given", "Family", "Contact Mail", "Ignore Me"];
+        const mode = $source[0].ownerDocument.querySelector("#csv-import-form").dataset.importMode;
+
+        const mappingKey = (source) =>
+            `churchcrm.csvImportMapping.${mode}.${source}.${JSON.stringify([...headers].sort())}`;
+
+        cy.window().then((win) => {
+            win.localStorage.clear();
+            win.localStorage.setItem(
+                mappingKey(sourceA),
+                JSON.stringify({ Given: "FirstName", Family: "LastName" }),
+            );
+        });
+
+        cy.get("#import-source").select(sourceB);
+        attach(matchingCsv("SourceB", "source-b@example.com"), "source-b.csv");
+        cy.wait("@upload").its("response.statusCode").should("eq", 200);
+
+        cy.get('#mapping-tbody .mapping-select[data-header="Given"]')
+            .should("not.have.value", "FirstName");
+
+        visitPeopleImport();
+
+        cy.get("#import-source").select(sourceA);
+        attach(matchingCsv("SourceA", "source-a@example.com"), "source-a.csv");
+        cy.wait("@upload").its("response.statusCode").should("eq", 200);
+
+        cy.get('#mapping-tbody .mapping-select[data-header="Given"]')
+            .should("have.value", "FirstName");
+
+        cy.get('#mapping-tbody .mapping-select[data-header="Family"]')
+            .should("have.value", "LastName");
+    });
+});
+    it("isolates remembered mappings between people and roster modes", () => {
+    const headers = ["Small Group", "Legacy Match", "Position"];
+    const csv = [
+        headers.join(","),
+        "Youth Group,Alex Smith,Teacher",
+    ].join("\n");
+
+    const key = (mode, source) =>
+        `churchcrm.csvImportMapping.${mode}.${source}.${JSON.stringify([...headers].sort())}`;
+
+    cy.adminRequestLogin();
+
+    visitPeopleImport();
+
+    cy.window().then((win) => {
+        const mode = win.document.querySelector("#csv-import-form").dataset.importMode;
+        const source = win.document.querySelector("#import-source").value;
+
+        win.localStorage.clear();
+        win.localStorage.setItem(
+            key(mode, source),
+            JSON.stringify({ "Small Group": "FirstName" }),
+        );
+        win.localStorage.setItem(
+            key("roster", "roster"),
+            JSON.stringify({ "Small Group": "Group" }),
+        );
+    });
+
+    cy.intercept("POST", "**/admin/api/import/csv/upload").as("peopleUpload");
+
+    attach(csv, "people-isolation.csv");
+    cy.wait("@peopleUpload").its("response.statusCode").should("eq", 200);
+
+    cy.get('#mapping-tbody .mapping-select[data-header="Small Group"]')
+        .should("have.value", "FirstName");
+
+    cy.visit("/admin/import/rosters");
+
+    cy.window().should((win) => {
+        expect(
+            win.jQuery._data(
+                win.document.querySelector("#csv-import-form"),
+                "events",
+            ),
+        ).to.have.property("submit");
+    });
+
+    cy.intercept("POST", "**/admin/api/import/roster/upload").as("rosterUpload");
+
+    attach(csv, "roster-isolation.csv");
+    cy.wait("@rosterUpload").its("response.statusCode").should("eq", 200);
+
+    cy.get('#mapping-tbody .mapping-select[data-header="Small Group"]')
+        .should("have.value", "Group");
+});
+
+    it("restores Group mappings and their preview controls", () => {
+    cy.adminRequestLogin();
+    cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+
+    visitPeopleImport();
+
+    cy.window().then((win) => {
+        const form = win.document.querySelector("#csv-import-form");
+        const mode = form.dataset.importMode;
+        const source = win.document.querySelector("#import-source").value;
+        const headers = ["Given", "Family", "Contact Mail", "Ignore Me"];
+
+        const key = `churchcrm.csvImportMapping.${mode}.${source}.${JSON.stringify([...headers].sort())}`;
+
+        win.localStorage.clear();
+        win.localStorage.setItem(
+            key,
+            JSON.stringify({
+                Given: "FirstName",
+                Family: "LastName",
+                "Ignore Me": "Group",
+            }),
+        );
+    });
+
+    attach(
+        matchingCsv("GroupRecall", "group-recall@example.com"),
+        "group-recall.csv",
+    );
+
+    cy.wait("@upload").its("response.statusCode").should("eq", 200);
+
+    cy.get('#mapping-tbody .mapping-select[data-header="Ignore Me"]')
+        .should("have.value", "Group");
+
+    cy.get("#group-mapping").should("be.visible");
+    cy.get("#preview-import").should("be.visible");
+    cy.get("#execute-import").should("not.be.visible");
+});
+
+    it("ignores obsolete field keys in remembered mappings", () => {
+    cy.adminRequestLogin();
+    cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+
+    visitPeopleImport();
+
+    cy.window().then((win) => {
+        const mode = win.document.querySelector("#csv-import-form").dataset.importMode;
+        const source = win.document.querySelector("#import-source").value;
+        const headers = ["Given", "Family", "Contact Mail", "Ignore Me"];
+
+        const key = `churchcrm.csvImportMapping.${mode}.${source}.${JSON.stringify([...headers].sort())}`;
+
+        win.localStorage.clear();
+        win.localStorage.setItem(
+            key,
+            JSON.stringify({
+                Given: "RemovedFieldThatNoLongerExists",
+                Family: "LastName",
+            }),
+        );
+    });
+
+    attach(matchingCsv("Invalid", "invalid@example.com"), "invalid-mapping.csv");
+
+    cy.wait("@upload").its("response.statusCode").should("eq", 200);
+
+    cy.get('#mapping-tbody .mapping-select[data-header="Given"]')
+        .should("not.have.value", "RemovedFieldThatNoLongerExists");
+
+    cy.get('#mapping-tbody .mapping-select[data-header="Family"]')
+        .should("have.value", "LastName");
+    });
+
     it("restores saved mappings for matching headers and does not apply them to differing headers", () => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
 
@@ -83,7 +263,7 @@ describe("CSV import remembers column mappings for a source and header set", () 
             cy.get('#mapping-tbody .mapping-select[data-header="Family"]').select("LastName");
             cy.get('#mapping-tbody .mapping-select[data-header="Contact Mail"]').select("Email");
         };
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
         cy.intercept({ method: "POST", url: "**/admin/api/import/csv/preview-groups", times: 1 }, (req) => {
@@ -103,6 +283,7 @@ describe("CSV import remembers column mappings for a source and header set", () 
         cy.wrap(null).should(() => expect(previewHeld).to.eq(true));
 
         cy.get("#restart-import").click();
+
         attach(matchingCsv("Replacement", "replacement.recall@example.com"), "replacement.csv");
         cy.wait("@upload").its("response.statusCode").should("eq", 200);
         mapColumns();

@@ -317,6 +317,8 @@ class Bootstrapper
             ]);
         }
         
+        require_once __DIR__ . '/../errors/template.php';
+        standaloneActivateLocale();
         self::systemFailure(gettext('ChurchCRM could not start. The ChurchCRM log has the details.'), gettext('ChurchCRM could not start'));
     }
     
@@ -482,6 +484,8 @@ class Bootstrapper
         }
         LoggerUtils::getAppLogger()->error("ERROR connecting to database at '" . self::$databaseServerName . "' on port '" . $portDisplay . "' as user '" . self::$databaseUser . "' -  MySQL Error: '" . $error . "'");
         $reason = TelemetryService::databaseFailureReason($errorCode);
+        require_once __DIR__ . '/../errors/template.php';
+        standaloneActivateLocale();
         self::systemFailure(InputUtils::escapeHTML(DatabaseVersionService::connectionMessage($reason)), gettext('Database Connection Failed'), $reason, $errorCode);
         exit;
     }
@@ -540,6 +544,8 @@ class Bootstrapper
             self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($cause));
         } catch (\PDOException $e) {
             self::$bootStrapLogger->error("Database check failed: " . $e->getMessage());
+            require_once __DIR__ . '/../errors/template.php';
+            standaloneActivateLocale();
             self::systemFailure(InputUtils::escapeHTML(gettext('ChurchCRM could not read the database. Check the database name and user permissions with your web host.')), gettext('Database Access Failed'), 'database_access_failed');
             return true; // This line won't be reached due to systemFailure() calling exit()
         }
@@ -651,6 +657,9 @@ class Bootstrapper
         header('Retry-After: ' . self::REBUILD_RETRY_SECONDS);
         header('Cache-Control: no-store');
         require_once __DIR__ . '/../errors/template.php';
+        if (!isset($GLOBALS['localeInfo'])) {
+            standaloneActivateLocale();
+        }
         renderGettingReadyPage(SystemURLs::getRootPath(), self::REBUILD_RETRY_SECONDS);
         exit();
     }

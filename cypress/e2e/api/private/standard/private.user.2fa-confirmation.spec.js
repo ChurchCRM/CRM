@@ -27,7 +27,7 @@ describe("2FA changes need the password or a code (#10200)", () => {
         cy.makePrivateAdminAPICall("POST", `/admin/api/user/${USER_ID}/disableTwoFactor`, null, 200);
 
         // First enrollment needs no confirmation.
-        cy.setupStandardSession({ forceLogin: true });
+        cy.setupStandardApiSession({ forceLogin: true });
         session("POST", "/api/user/current/refresh2fasecret").then((resp) => {
             expect(resp.status).to.eq(200);
             secret = resp.body.TwoFASecret;
@@ -77,7 +77,7 @@ describe("2FA changes need the password or a code (#10200)", () => {
 
     it("does not let that confirmation change another user's 2FA", () => {
         let adminSecret;
-        cy.setupAdminSession({ forceLogin: true });
+        cy.setupAdminApiSession({ forceLogin: true });
         session("POST", "/api/user/current/refresh2fasecret").then((resp) => {
             expect(resp.status).to.eq(200);
             adminSecret = resp.body.TwoFASecret;

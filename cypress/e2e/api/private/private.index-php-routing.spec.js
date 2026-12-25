@@ -12,7 +12,7 @@
  */
 describe("API Private - index.php Routing", () => {
     beforeEach(() => {
-        cy.setupStandardSession();
+        cy.setupStandardApiSession();
     });
 
     it("redirects /index.php to the v2 dashboard", () => {

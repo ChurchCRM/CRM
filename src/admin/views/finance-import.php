@@ -139,6 +139,7 @@ $revision = $draft['revision'] ?? '';
                         <?php break;
                     case 3: ?>
                         <?php if (!empty($draft['rowErrors'])): ?>
+                            <input type="hidden" name="rowErrorToken" value="<?= $attr(FinanceImportCsv::rowErrorSignature($draft['mode'], $draft['mapping'] ?? [], $draft['dateOrder'] ?? '', $draft['decimal'] ?? '', $draft['rowErrors'])) ?>">
                             <div class="alert alert-warning" id="finance-row-errors">
                                 <p class="mb-2"><?= gettext('These records cannot be read:') ?></p>
                                 <ul class="mb-0">

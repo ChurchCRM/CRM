@@ -169,7 +169,7 @@ describe("Row action menus — markup and attribute escaping (#9820)", () => {
         });
 
         // ── Person and family have no create API; they go through the legacy editors.
-        cy.freshAdminFormLogin({ clearAll: true, visible: true, sessionCookie: true });
+        cy.adminRequestLogin({ clearAll: true });
 
         cy.visit("/people/person/new");
         cy.get("#FirstName").type(HOSTILE, { parseSpecialCharSequences: false });
