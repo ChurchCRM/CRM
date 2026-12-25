@@ -36,6 +36,25 @@
  */
 
 describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
+    // Each payment is for family 1 dated today; deleting its deposit keeps it out of later family-1 giving specs.
+    const depositIds = [];
+    const openedDeposit = () =>
+        cy
+            .location("pathname")
+            .should("match", /\/finance\/deposit\/\d+$/)
+            .then((pathname) => depositIds.push(pathname.split("/").pop()));
+
+    after(() => {
+        depositIds.forEach((id) =>
+            cy.makePrivateAdminAPICall("GET", `/api/deposits/${id}`, null, 200).then(({ body }) => {
+                if ([true, 1, "1"].includes(body.Closed)) {
+                    cy.reopenDeposit(id);
+                }
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, 200);
+            }),
+        );
+    });
+
     beforeEach(() => {
         cy.setupAdminSession();
     });
@@ -54,7 +73,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
         cy.contains("Add New Deposit");
         cy.get("#depositComment").type(depositComment);
         cy.get("#addNewDeposit").click();
-        cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
+        openedDeposit();
 
         // Add a cash payment
         cy.get(".btn-success").click();
@@ -99,7 +118,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
         cy.get("[data-bs-target='#newDepositModal']").click();
         cy.get("#depositComment").type(depositComment);
         cy.get("#addNewDeposit").click();
-        cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
+        openedDeposit();
 
         // Add a check payment
         cy.get(".btn-success").click();
@@ -146,7 +165,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
         cy.get("[data-bs-target='#newDepositModal']").click();
         cy.get("#depositComment").type(depositComment);
         cy.get("#addNewDeposit").click();
-        cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
+        openedDeposit();
 
         // Add a payment with fund split
         cy.get(".btn-success").click();

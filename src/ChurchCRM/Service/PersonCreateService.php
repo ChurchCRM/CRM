@@ -173,7 +173,7 @@ final class PersonCreateService
             ->setEmail($data['email'])
             ->setCellPhone($data['cellPhone'])
             ->setHomePhone($data['homePhone'])
-            ->setFamId($familyId)
+            ->setFamId($familyId > 0 ? $familyId : null)
             ->setFmrId($familyId > 0 ? $data['roleId'] : 0)
             ->setGender($data['gender'])
             ->setClsId($data['classificationId'])
