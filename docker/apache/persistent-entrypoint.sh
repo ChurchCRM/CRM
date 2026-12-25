@@ -118,6 +118,13 @@ normalize_churchcrm_url() {
         echo "ChurchCRM: CHURCHCRM_URL must be the site root with no path after the host (got '$CHURCHCRM_URL'). This image serves ChurchCRM at /, so give it its own host name such as https://crm.example.org/." >&2
         exit 1
     fi
+    # ConfigLoader checks the whole value with FILTER_VALIDATE_URL, so a bad
+    # port such as https://crm.example.org:bad/ would pass the checks above and
+    # then send every request to the configuration-error page.
+    if ! php -r 'exit(filter_var((string) getenv("CHURCHCRM_URL"), FILTER_VALIDATE_URL) ? 0 : 1);'; then
+        echo "ChurchCRM: CHURCHCRM_URL is not a valid URL (got '$CHURCHCRM_URL')." >&2
+        exit 1
+    fi
 }
 
 # Hosting platforms can supply the configuration instead of using the setup wizard.
@@ -204,14 +211,42 @@ elif [ -n "${CHURCHCRM_URL:-}" ]; then
         $config = file_get_contents($path);
         $q = "\x27";
         $escaped = addcslashes((string) getenv("CHURCHCRM_URL"), "\x27\\");
-        $pattern = "/^\\\$URL\\[0\\]\\s*=\\s*\\x27.*\\x27;$/m";
+        // Accept the assignment formats PHP accepts: leading whitespace, single
+        // or double quotes, a trailing comment, and CRLF line endings.
+        $pattern = "/^[ \\t]*\\\$URL\\[0\\]\\s*=\\s*(?:\x27[^\x27\r\n]*\x27|\"[^\"\r\n]*\")\\s*;[^\r\n]*/m";
         if ($config === false || preg_match($pattern, $config, $match, PREG_OFFSET_CAPTURE) !== 1) {
             fwrite(STDERR, "ChurchCRM: CHURCHCRM_URL is set but Include/Config.php has no \$URL[0] assignment to update.\n");
             exit(1);
         }
-        $updated = substr_replace($config, "\$URL[0] = " . $q . $escaped . $q . ";", $match[0][1], strlen($match[0][0]));
-        if (file_put_contents($path, $updated, LOCK_EX) === false || !chmod($path, 0600)) {
-            fwrite(STDERR, "ChurchCRM: could not update the site URL in Include/Config.php.\n");
+        $line = $match[0][0];
+        $ending = str_ends_with($line, "\r") ? "\r" : "";
+        $comment = "";
+        if (preg_match("/;([^\r\n]*?)\r?$/", $line, $tail) === 1) {
+            $comment = $tail[1];
+        }
+        $indent = "";
+        if (preg_match("/^[ \\t]*/", $line, $lead) === 1) {
+            $indent = $lead[0];
+        }
+        $replacement = $indent . "\$URL[0] = " . $q . $escaped . $q . ";" . $comment . $ending;
+        $updated = substr_replace($config, $replacement, $match[0][1], strlen($line));
+        if ($updated === $config) {
+            exit(0);
+        }
+        // Write beside the real file and rename over it, so a failed write
+        // leaves the saved configuration intact and the persistent-disk
+        // symlink keeps pointing at it.
+        $real = realpath($path);
+        $tmp = $real === false ? false : tempnam(dirname($real), ".Config.php.");
+        $written = $tmp !== false
+            && file_put_contents($tmp, $updated) === strlen($updated)
+            && chmod($tmp, 0600)
+            && rename($tmp, $real);
+        if (!$written) {
+            if (is_string($tmp) && file_exists($tmp)) {
+                unlink($tmp);
+            }
+            fwrite(STDERR, "ChurchCRM: could not update the site URL in Include/Config.php. The saved configuration was left unchanged.\n");
             exit(1);
         }
     ' "$app"

@@ -228,6 +228,70 @@ test('CHURCHCRM_URL alone rejects a value the app would reject', { skip }, (t) =
     }
 });
 
+test('CHURCHCRM_URL alone rejects a bad port and keeps the saved site address', { skip }, (t) => {
+    if (spawnSync('php', ['-v']).error) {
+        t.skip('php is not installed');
+        return;
+    }
+    const { app, run } = fixture(t);
+    const configPath = path.join(app, 'Include/Config.php');
+    const original = "<?php\n$sDATABASE = 'crm';\n$URL[0] = 'https://good.example.org/';\n";
+    fs.writeFileSync(configPath, original);
+    const result = run('0', { CHURCHCRM_URL: 'https://crm.example.org:bad/' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /CHURCHCRM_URL/);
+    assert.equal(fs.readFileSync(configPath, 'utf8'), original);
+    assert.equal(run('0', { CHURCHCRM_URL: 'https://crm.example.org:8443/' }).status, 0);
+    assert.ok(fs.readFileSync(configPath, 'utf8').includes("$URL[0] = 'https://crm.example.org:8443/';"));
+});
+
+test('CHURCHCRM_URL alone updates indented, double-quoted, commented and CRLF assignments', { skip }, (t) => {
+    if (spawnSync('php', ['-v']).error) {
+        t.skip('php is not installed');
+        return;
+    }
+    const cases = [
+        ["<?php\n    $URL[0] = 'http://localhost/';\n", "<?php\n    $URL[0] = 'https://crm.example.org/';\n"],
+        ['<?php\n$URL[0] = "http://localhost/";\n', "<?php\n$URL[0] = 'https://crm.example.org/';\n"],
+        ["<?php\n$URL[0] = 'http://localhost/'; // site address\n", "<?php\n$URL[0] = 'https://crm.example.org/'; // site address\n"],
+        ["<?php\r\n$URL[0] = 'http://localhost/';\r\n$sDATABASE = 'crm';\r\n", "<?php\r\n$URL[0] = 'https://crm.example.org/';\r\n$sDATABASE = 'crm';\r\n"],
+    ];
+    for (const [original, expected] of cases) {
+        const { app, run } = fixture(t);
+        const configPath = path.join(app, 'Include/Config.php');
+        fs.writeFileSync(configPath, original);
+        const result = run('0', { CHURCHCRM_URL: 'https://crm.example.org/' });
+        assert.equal(result.status, 0, JSON.stringify(original) + result.stderr);
+        assert.equal(fs.readFileSync(configPath, 'utf8'), expected, JSON.stringify(original));
+    }
+});
+
+test('CHURCHCRM_URL alone keeps the saved configuration when the write fails', { skip }, (t) => {
+    if (spawnSync('php', ['-v']).error) {
+        t.skip('php is not installed');
+        return;
+    }
+    if (process.getuid?.() === 0) {
+        t.skip('root bypasses directory write permissions');
+        return;
+    }
+    const { app, run } = fixture(t);
+    const dir = path.join(app, 'Include');
+    const configPath = path.join(dir, 'Config.php');
+    const original = "<?php\n$sDATABASE = 'crm';\n$URL[0] = 'http://localhost/';\n";
+    fs.writeFileSync(configPath, original);
+    fs.chmodSync(dir, 0o555);
+    try {
+        const result = run('0', { CHURCHCRM_URL: 'https://crm.example.org/' });
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr, /left unchanged/);
+    } finally {
+        fs.chmodSync(dir, 0o755);
+    }
+    assert.equal(fs.readFileSync(configPath, 'utf8'), original);
+    assert.deepEqual(fs.readdirSync(dir).filter((name) => name.startsWith('.Config.php.')), []);
+});
+
 test('a URL without a trailing slash is completed instead of failing on the first request', { skip }, (t) => {
     if (spawnSync('php', ['-v']).error) {
         t.skip('php is not installed');
