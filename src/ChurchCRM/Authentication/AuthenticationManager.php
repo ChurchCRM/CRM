@@ -19,7 +19,6 @@ use ChurchCRM\Portal\Auth\PortalSessionStore;
 use ChurchCRM\Portal\Auth\SignInAudit;
 use ChurchCRM\Portal\Auth\SignInAuditEvent;
 use ChurchCRM\Portal\Auth\SignInReason;
-use ChurchCRM\Service\NotificationService;
 use ChurchCRM\Service\RememberedDeviceService;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\LoggerUtils;
@@ -285,11 +284,12 @@ class AuthenticationManager
             unset($_SESSION['location']); // clear post-login redirect (one-time use)
             $redirectLocation ??= DashboardLandingService::signInPathFor(self::getCurrentUser());
 
-            // One-time login tasks: refresh the shared release cache and fetch remote notifications
+            // One-time login tasks: refresh the shared release cache.
+            // Remote notifications are cached install-wide and fetched lazily
+            // on first read (NotificationService), never in the sign-in request.
             if (ChurchCRMReleaseManager::checkSystemUpdateAvailable()['available']) {
                 ChurchCRMReleaseManager::refreshReleaseSummary();
             }
-            NotificationService::fetchRemoteNotifications();
 
             $logger->debug(
                 'Authentication Successful; redirecting to: ' . $redirectLocation

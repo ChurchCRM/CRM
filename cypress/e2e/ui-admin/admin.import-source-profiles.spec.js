@@ -64,7 +64,7 @@ describe("Import source profiles", () => {
     }
 
     beforeEach(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("uploadPeople");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("importPeople");
         cy.intercept("POST", "**/admin/import/finance").as("financeImport");

@@ -16,7 +16,16 @@ $url = SystemURLs::getRootPath() . '/admin/import/finance';
 $escape = InputUtils::escapeHTML(...);
 $attr = InputUtils::escapeAttribute(...);
 $draft ??= [];
+$families ??= [];
 $step = isset($summary) ? 7 : $step;
+$familyLabel = static function (int $id) use ($families, $escape): string {
+    $label = $escape($families[$id]['Name'] ?? '');
+    if (isset($families[$id]['DateDeactivated'])) {
+        $label .= ' <span class="badge bg-secondary-lt text-secondary ms-1">' . $escape(gettext('Inactive')) . '</span>';
+    }
+
+    return $label;
+};
 $importSource = ImportSourceProfiles::resolve($draft['source'] ?? null);
 $types = FinanceImportCsv::types();
 $headings = [
@@ -196,14 +205,6 @@ $revision = $draft['revision'] ?? '';
                             'envelope' => gettext('Envelope Number'),
                             'name' => gettext('Family Name'),
                         ];
-                        $familyLabel = static function (int $id) use ($families, $escape): string {
-                            $label = $escape($families[$id]['Name'] ?? '');
-                            if (isset($families[$id]['DateDeactivated'])) {
-                                $label .= ' <span class="badge bg-secondary-lt text-secondary ms-1">' . $escape(gettext('Inactive')) . '</span>';
-                            }
-
-                            return $label;
-                        };
                         ?>
                         <p><?= gettext('ChurchCRM tries an exact External Family ID first, then an envelope number, then an exact family name.') ?></p>
                         <p id="finance-family-counts"><?= $overlapping === []
@@ -418,7 +419,8 @@ $revision = $draft['revision'] ?? '';
                                         <?php foreach ($result['duplicates'] as $number): ?>
                                             <?php
                                             $record = $draft['records'][$number];
-                                            $familyName = (string) ($families[$draft['resolved'][$number]]['Name'] ?? '');
+                                            $familyId = (int) ($draft['resolved'][$number] ?? 0);
+                                            $familyName = (string) ($families[$familyId]['Name'] ?? '');
                                             $match = $result['matches'][$number] ?? ['reason' => 'duplicate', 'record' => 0];
                                             $checkText = static fn (array $check): string => $check['record'] > 0
                                                 ? sprintf(gettext('Check %1$d is also on CSV record %2$d.'), $record['check'], $check['record'])
@@ -434,7 +436,7 @@ $revision = $draft['revision'] ?? '';
                                             ?>
                                             <tr data-reason="<?= $attr($match['reason']) ?>">
                                                 <th scope="row"><?= $number ?></th>
-                                                <td class="d-none d-md-table-cell"><?= $escape($familyName) ?>
+                                                <td class="d-none d-md-table-cell"><?= $familyLabel($familyId) ?>
                                                     <?php if (mb_strtolower(trim((string) $record['family'])) !== mb_strtolower($familyName)): ?>
                                                         <div class="text-secondary small"><?= $escape(gettext('Family in File') . ': ' . $record['family']) ?></div>
                                                     <?php endif; ?>

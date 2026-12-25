@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:48+0000\n"
+"POT-Creation-Date: 2026-12-25 00:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1186,6 +1186,9 @@ msgstr ""
 msgid "Accept All Recommendations"
 msgstr ""
 
+msgid "Accept Selected"
+msgstr ""
+
 msgid "Accepted"
 msgstr ""
 
@@ -1427,6 +1430,9 @@ msgstr ""
 msgid "Add Property Type"
 msgstr ""
 
+msgid "Add Records"
+msgstr ""
+
 msgid "Add Recurring Event"
 msgstr ""
 
@@ -1565,6 +1571,9 @@ msgstr ""
 msgid "Add new roles, but not modify or rename the Student and the Teacher roles."
 msgstr ""
 
+msgid "Add optional features, like email or payment tools, by turning plugins on or off."
+msgstr ""
+
 msgid "Add or edit individual person records"
 msgstr ""
 
@@ -1697,6 +1706,9 @@ msgstr ""
 msgid "Address Status"
 msgstr ""
 
+msgid "Address Suggestions"
+msgstr ""
+
 msgid "Address changed since coordinates were last set."
 msgstr ""
 
@@ -1710,6 +1722,12 @@ msgid "Address is incomplete (missing city, state, and ZIP)"
 msgstr ""
 
 msgid "Address is required"
+msgstr ""
+
+msgid "Address suggestions to review: {{total}}"
+msgstr ""
+
+msgid "Address updated from a geocoding suggestion"
 msgstr ""
 
 #. plugin:holidays:summary
@@ -1891,6 +1909,9 @@ msgstr ""
 msgid "All Types"
 msgstr ""
 
+msgid "All Users"
+msgstr ""
+
 msgid "All checks passing"
 msgstr ""
 
@@ -1914,6 +1935,9 @@ msgid "All date types"
 msgstr ""
 
 msgid "All deposits within date range"
+msgstr ""
+
+msgid "All donors"
 msgstr ""
 
 msgid "All email sends failed. Please check your SMTP settings in System Settings."
@@ -2812,6 +2836,9 @@ msgid "Back to Places"
 msgstr ""
 
 msgid "Back to Pledge Dashboard"
+msgstr ""
+
+msgid "Back to Setup"
 msgstr ""
 
 msgid "Back to Users"
@@ -4434,6 +4461,9 @@ msgstr ""
 msgid "ChurchCRM cannot read its release check. Ask your web host to make the ChurchCRM folder readable, or continue."
 msgstr ""
 
+msgid "ChurchCRM cannot start because its required program files (the vendor folder) are missing."
+msgstr ""
+
 msgid "ChurchCRM could not check folder permissions"
 msgstr ""
 
@@ -4492,6 +4522,12 @@ msgid "ChurchCRM matches each column by name automatically. Anything it cannot m
 msgstr ""
 
 msgid "ChurchCRM releases carry security and bug fixes."
+msgstr ""
+
+msgid "ChurchCRM setup could not finish this request."
+msgstr ""
+
+msgid "ChurchCRM setup ran into an unexpected error. Return to the setup wizard and try again."
 msgstr ""
 
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
@@ -5986,6 +6022,9 @@ msgstr ""
 msgid "Delete Queue"
 msgstr ""
 
+msgid "Delete Records"
+msgstr ""
+
 msgid "Delete Selected"
 msgstr ""
 
@@ -6037,9 +6076,6 @@ msgid "Delete role"
 msgstr ""
 
 msgid "Delete schedule"
-msgstr ""
-
-msgid "Delete selected"
 msgstr ""
 
 msgid "Delete team"
@@ -6721,6 +6757,9 @@ msgid "Edit Property"
 msgstr ""
 
 msgid "Edit Property Type"
+msgstr ""
+
+msgid "Edit Records"
 msgstr ""
 
 msgid "Edit User"
@@ -8486,9 +8525,6 @@ msgstr ""
 msgid "Family is inactive"
 msgstr ""
 
-msgid "Family match value"
-msgstr ""
-
 msgid "Family matches changed while you were reviewing them. Review the updated matches before continuing."
 msgstr ""
 
@@ -8687,6 +8723,9 @@ msgid "Filter by Class"
 msgstr ""
 
 msgid "Filter by Deposit"
+msgstr ""
+
+msgid "Filter by Donor"
 msgstr ""
 
 msgid "Filter by Event Type"
@@ -9308,6 +9347,9 @@ msgstr ""
 msgid "Geocoding families… {{done}} of {{total}} processed, {{geocoded}} located."
 msgstr ""
 
+msgid "Geocoding matched a different address. Nothing changes until you accept it."
+msgstr ""
+
 msgid "Geocoding request failed. Please try again."
 msgstr ""
 
@@ -9526,6 +9568,9 @@ msgstr ""
 msgid "Giving history and pledges"
 msgstr ""
 
+msgid "Giving is hidden during Login as Person."
+msgstr ""
+
 msgid "Giving is not available in the Member Portal."
 msgstr ""
 
@@ -9548,6 +9593,9 @@ msgid "Giving, pledges, deposits and statements."
 msgstr ""
 
 msgid "Go"
+msgstr ""
+
+msgid "Go back to the setup wizard to continue installing ChurchCRM."
 msgstr ""
 
 msgid "Go to Dashboard"
@@ -10129,6 +10177,9 @@ msgstr ""
 msgid "Household: one statement per family. Individual: one per person. Both: members who are not a head of household get their own."
 msgstr ""
 
+msgid "Households that already existed were left unchanged. Address, home phone, envelope, wedding date, custom fields and properties apply only to new households. Edit an existing household on its own page."
+msgstr ""
+
 msgid "How"
 msgstr ""
 
@@ -10624,6 +10675,9 @@ msgstr ""
 msgid "Included"
 msgstr ""
 
+msgid "Includes all gifts credited to this donor across all families, matching their individual portal statement."
+msgstr ""
+
 msgid "Includes database and all uploaded photos. Larger file size."
 msgstr ""
 
@@ -10631,6 +10685,9 @@ msgid "Includes time component. Default: m/d/Y g:i a"
 msgstr ""
 
 msgid "Incomplete"
+msgstr ""
+
+msgid "Incomplete Upload"
 msgstr ""
 
 msgid "Incorrect password supplied for current user"
@@ -12239,6 +12296,10 @@ msgid "Matched Records"
 msgstr ""
 
 #, php-format
+msgid "Matched by %s"
+msgstr ""
+
+#, php-format
 msgid "Matched to %d payment in ChurchCRM."
 msgid_plural "Matched to %d payments in ChurchCRM."
 msgstr[0] ""
@@ -13349,6 +13410,9 @@ msgid "No additional filters applied."
 msgstr ""
 
 msgid "No address on file"
+msgstr ""
+
+msgid "No address suggestions to review."
 msgstr ""
 
 msgid "No attendance records found."
@@ -15461,9 +15525,6 @@ msgid "Person Editor"
 msgstr ""
 
 msgid "Person Listing"
-msgstr ""
-
-msgid "Person Match Value"
 msgstr ""
 
 msgid "Person Name"
@@ -18306,9 +18367,6 @@ msgstr ""
 msgid "Select a valid group type."
 msgstr ""
 
-msgid "Select all"
-msgstr ""
-
 msgid "Select an Action"
 msgstr ""
 
@@ -18968,6 +19026,9 @@ msgid "Sign in with a passkey"
 msgstr ""
 
 msgid "Sign in with a user name and password from the old system."
+msgstr ""
+
+msgid "Sign in with the password already stored in that database."
 msgstr ""
 
 msgid "Sign in with your admin account"
@@ -19685,7 +19746,13 @@ msgstr ""
 msgid "Suffix"
 msgstr ""
 
+msgid "Suggest address corrections from geocoding"
+msgstr ""
+
 msgid "Suggested Types"
+msgstr ""
+
+msgid "Suggested address correction"
 msgstr ""
 
 msgid "Suggesting better phrasing for existing translations"
@@ -20088,6 +20155,9 @@ msgstr ""
 msgid "That Member Portal theme folder does not exist."
 msgstr ""
 
+msgid "That action is not supported at this setup address. Return to the setup wizard and try again."
+msgstr ""
+
 msgid "That assignment belongs to someone else"
 msgstr ""
 
@@ -20185,6 +20255,9 @@ msgid "That response could not be recorded"
 msgstr ""
 
 msgid "That role is not one of this group's roles."
+msgstr ""
+
+msgid "That setup address does not exist. Check the address or return to the setup wizard."
 msgstr ""
 
 msgid "That status cannot be set directly"
@@ -20333,6 +20406,9 @@ msgid "The active theme folder is missing"
 msgstr ""
 
 msgid "The address is selected — copy it with your keyboard."
+msgstr ""
+
+msgid "The address suggestion could not be saved"
 msgstr ""
 
 msgid "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided."
@@ -21566,6 +21642,9 @@ msgid "This address could not be changed. Open Fix shared emails again to see wh
 msgstr ""
 
 msgid "This address is no longer shared by people who may sign in."
+msgstr ""
+
+msgid "This address suggestion is no longer pending"
 msgstr ""
 
 msgctxt "one"
@@ -23014,6 +23093,9 @@ msgstr ""
 msgid "Update your family details"
 msgstr ""
 
+msgid "Update {{total}} addresses with the suggested values?"
+msgstr ""
+
 msgid "Updated"
 msgstr ""
 
@@ -23078,6 +23160,9 @@ msgid "Upload session expired. Please upload the file again."
 msgstr ""
 
 msgid "Upload the authorized tax signature in Report Settings."
+msgstr ""
+
+msgid "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page."
 msgstr ""
 
 msgid "Upload the file here. Supported formats"
@@ -24145,6 +24230,9 @@ msgstr ""
 msgid "When enabled, hides the latitude/longitude fields in the Family Editor. Geocoding still runs in the background."
 msgstr ""
 
+msgid "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically."
+msgstr ""
+
 msgid "When someone puts you on a team, or you sign up yourself, it will show up here."
 msgstr ""
 
@@ -24921,9 +25009,6 @@ msgid "ago"
 msgstr ""
 
 msgid "all members"
-msgstr ""
-
-msgid "allocations"
 msgstr ""
 
 msgid "already in cart"
