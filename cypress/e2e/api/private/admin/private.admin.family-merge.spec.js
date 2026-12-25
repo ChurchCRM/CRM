@@ -210,7 +210,7 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
             .then((properties) => expect(properties.map((property) => Number(property.id))).to.include(FAMILY_PROPERTY_ID));
 
         // Custom fields: the kept value of the picked field stays, the empty one fills.
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request(`/people/family/${families.winner}`).its("body").then((html) => {
             const custom = Cypress.$(new DOMParser().parseFromString(html, "text/html")).find("#family-custom-fields").text();
             expect(custom).to.contain(`Kept audit ${suffix}`);

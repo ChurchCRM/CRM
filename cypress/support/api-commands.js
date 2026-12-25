@@ -9,6 +9,7 @@
 // ***********************************************
 
 import { clearPersonHistory } from "./person-deletion-fixtures";
+import { personaDefinition } from "./personas-data";
 
 // -- Modern API command patterns --
 
@@ -184,8 +185,8 @@ Cypress.Commands.add("shell", (command, { failOnNonZeroExit = true } = {}) => {
     return cy.task("shell", { command, failOnNonZeroExit });
 });
 
-Cypress.Commands.add("dbQuery", (sql, params = [], { fixture = null } = {}) => {
-    return cy.task("db:query", { sql, params, spec: Cypress.spec.relative, fixture }, { log: false });
+Cypress.Commands.add("dbQuery", (sql, params = [], { fixture = null, charset } = {}) => {
+    return cy.task("db:query", { sql, params, spec: Cypress.spec.relative, fixture, charset }, { log: false });
 });
 
 // ---------------------------------------------------------------------------
@@ -368,3 +369,60 @@ Cypress.Commands.add("trackPersonFromUrl", (collector) => {
 Cypress.Commands.add("sessionCsrfToken", (pageUrl = "/admin/system/backup") =>
     cy.request(pageUrl).then(({ body }) => body.match(/name="csrf_token" value="([^"]+)"/)[1]),
 );
+
+// Cookie sessions for API specs sign in with a form POST, never the login page.
+// A rejected password answers 200 and still sets a CRM cookie; only the 302 proves the sign-in.
+const loginByRequest = (username, password) =>
+    cy
+        .request({ method: "POST", url: "/session/begin", form: true, followRedirect: false, body: { User: username, Password: password } })
+        .its("status")
+        .should("eq", 302);
+
+const hasCrmCookie = () =>
+    cy.getCookies().should("satisfy", (cookies) => cookies.some((cookie) => cookie.name.startsWith("CRM-")));
+
+Cypress.Commands.add("setupRequestSession", (name, username, password, options = {}) => {
+    const suffix = options.forceLogin ? `-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` : "";
+    cy.session(`${name}${suffix}`, () => loginByRequest(username, password), {
+        validate: options.validate ?? hasCrmCookie,
+    });
+});
+
+Cypress.Commands.add("freshAdminApiLogin", () => {
+    cy.clearCookies();
+    cy.readEnv("admin.username").then((username) =>
+        cy.readEnv("admin.password").then((password) => loginByRequest(username, password)),
+    );
+});
+
+const financeValidate = () => {
+    cy.request({ url: "/api/deposits", failOnStatusCode: false }).its("status").should("eq", 200);
+};
+
+const keyedApiSession = (name, envKey, validate) => (options = {}) =>
+    cy.readEnv(`${envKey}.username`).then((username) =>
+        cy.readEnv(`${envKey}.password`).then((password) =>
+            cy.setupRequestSession(name, username, password, { validate, ...options }),
+        ),
+    );
+
+Cypress.Commands.add("setupAdminApiSession", keyedApiSession("admin-api-session", "admin", financeValidate));
+Cypress.Commands.add("setupStandardApiSession", keyedApiSession("standard-api-session", "standard"));
+Cypress.Commands.add("setupNoFinanceApiSession", keyedApiSession("nofinance-api-session", "nofinance"));
+Cypress.Commands.add("setupNoManageFundraisersApiSession", keyedApiSession("nofundraiser-api-session", "nofundraiser"));
+Cypress.Commands.add("setupFinanceOnlyApiSession", keyedApiSession("finance-only-api-session", "finance.only", financeValidate));
+Cypress.Commands.add("setupManageGroupsOnlyApiSession", keyedApiSession("managegroups-only-api-session", "managegroups.only"));
+
+Cypress.Commands.add("setupPersonaApiSession", (persona, options = {}) => {
+    const { login, member } = personaDefinition(persona);
+    if (member) {
+        return cy.useMemberSession(member);
+    }
+    const name = `persona-api-${persona}`;
+    if (login.usernameKey) {
+        return cy.readEnv(login.usernameKey).then((username) =>
+            cy.readEnv(login.passwordKey).then((password) => cy.setupRequestSession(name, username, password, options)),
+        );
+    }
+    return cy.setupRequestSession(name, login.username, login.password, options);
+});

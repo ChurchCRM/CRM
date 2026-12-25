@@ -8420,5 +8420,16 @@
   "This address suggestion is no longer pending": "Cette suggestion d'adresse n'est plus en attente",
   "Update {{total}} addresses with the suggested values?": "Mettre à jour {{total}} adresses avec les valeurs suggérées ?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Téléversez à nouveau le package de version complet de ChurchCRM (ou demandez à votre hébergeur web de terminer son extraction), puis rechargez cette page.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Lorsque le géocodage trouve une adresse différente de celle enregistrée, afficher la différence pour qu'une personne l'accepte ou la rejette. Les adresses ne sont jamais modifiées automatiquement."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Lorsque le géocodage trouve une adresse différente de celle enregistrée, afficher la différence pour qu'une personne l'accepte ou la rejette. Les adresses ne sont jamais modifiées automatiquement.",
+  "Add Records": "Ajouter des enregistrements",
+  "All Users": "Tous les utilisateurs",
+  "Delete Records": "Supprimer des enregistrements",
+  "Edit Records": "Modifier des enregistrements",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d enregistrés, %2$d n'ont pas pu être enregistrés et restent dans le panier. Consultez le journal de l'application pour plus de détails.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Demandez à la personne qui a ajouté le trigger de le recréer depuis une connexion utf8mb4, ou de le supprimer, puis réessayez.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM ne pouvait pas remettre son texte inchangé si la restauration s'arrêtait en cours de route, il ne l'a donc pas commencée.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Échec de la restauration : cette base de données contient un trigger personnalisé, \"%s\", créé avec le jeu de caractères %s.",
+  "Select an event to check the cart in to.": "Sélectionnez un événement pour enregistrer la présence du panier.",
+  "The cause is this database, not the backup file.": "La cause est cette base de données, pas le fichier de sauvegarde.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "La correspondance des colonnes ou les paramètres d'analyse ont changé, ou ces enregistrements n'étaient pas encore répertoriés. Consultez la liste mise à jour des enregistrements qui ne peuvent pas être lus avant de les ignorer."
 }

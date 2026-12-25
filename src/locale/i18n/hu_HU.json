@@ -8420,5 +8420,16 @@
   "This address suggestion is no longer pending": "Ez a címjavaslat már nem függőben lévő",
   "Update {{total}} addresses with the suggested values?": "Frissíti a(z) {{total}} címet a javasolt értékekkel?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Töltse fel újra a teljes ChurchCRM kiadási csomagot (vagy kérje meg a webtárhely-szolgáltatóját, hogy fejezze be a kicsomagolását), majd töltse újra ezt az oldalt.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Amikor a geokódolás a tárolt címtől eltérő címmel egyezik, mutassa meg a különbséget, hogy valaki elfogadhassa vagy elvetthesse. A címek soha nem változnak automatikusan."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Amikor a geokódolás a tárolt címtől eltérő címmel egyezik, mutassa meg a különbséget, hogy valaki elfogadhassa vagy elvetthesse. A címek soha nem változnak automatikusan.",
+  "Add Records": "Rekordok hozzáadása",
+  "All Users": "Minden felhasználó",
+  "Delete Records": "Rekordok törlése",
+  "Edit Records": "Rekordok szerkesztése",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d fő bejelentkezett, %2$d főt nem sikerült bejelentkeztetni, ők a kosárban maradnak. A részletekért lásd az alkalmazásnaplót.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Kérje meg azt, aki a triggert hozzáadta, hogy hozza létre újra utf8mb4 kapcsolaton keresztül, vagy távolítsa el, majd próbálja újra.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "Ha a visszaállítás félúton leállt volna, a ChurchCRM nem tudta volna változatlanul visszahelyezni a szövegét, ezért el sem indította.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Visszaállítás sikertelen: ennek az adatbázisnak van egy \"%s\" nevű egyéni triggere, amely a %s karakterkészlettel készült.",
+  "Select an event to check the cart in to.": "Válasszon ki egy eseményt, amelyre a kosárban lévőket be szeretné jelentkeztetni.",
+  "The cause is this database, not the backup file.": "Az ok ez az adatbázis, nem a biztonsági másolat fájlja.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Az oszlop-egyeztetési vagy elemzési beállítások megváltoztak, vagy ezek a rekordok még nem szerepeltek a listán. Mielőtt kihagyná az olvashatatlan rekordokat, tekintse át azok frissített listáját."
 }

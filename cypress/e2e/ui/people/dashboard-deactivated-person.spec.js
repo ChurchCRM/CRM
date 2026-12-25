@@ -10,7 +10,10 @@ const sum = (html, pattern) => [...html.matchAll(pattern)].reduce((total, match)
 const dashboard = () => {
     cy.setupAdminSession();
     return cy.request("/people/dashboard").then(({ body }) => {
-        const ageValues = JSON.parse(/var ageGroupValues = (\[[\d,\s]*\]);/.exec(body)[1]);
+        // Age counts live on the chart element. The page bundle reads the same attribute.
+        const rawAgeValues = Cypress.$(body).find("#age-stats-bar").attr("data-values");
+        expect(rawAgeValues, "age distribution counts").to.match(/^\[[\d,\s]*\]$/);
+        const ageValues = JSON.parse(rawAgeValues);
 
         return {
             families: Number(/id="familyCountDashboard">(\d+)</.exec(body)[1]),

@@ -54,7 +54,7 @@ describe("API response headers (#10211)", () => {
     });
 
     it("signed-in pages are nosniff and uncached", () => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         ["/people/dashboard", "/people/list"].forEach((url) => {
             cy.request(url).then((response) => {
                 expect(response.headers["x-content-type-options"]).to.eq("nosniff");
