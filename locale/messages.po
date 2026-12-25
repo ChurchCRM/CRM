@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:18+0000\n"
+"POT-Creation-Date: 2026-12-25 18:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21099,6 +21099,9 @@ msgid "The receipt was cancelled while it was being prepared."
 msgstr ""
 
 msgid "The record could not be found."
+msgstr ""
+
+msgid "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it."
 msgstr ""
 
 msgid "The records in this import batch changed. Review the updated counts before removing it."
