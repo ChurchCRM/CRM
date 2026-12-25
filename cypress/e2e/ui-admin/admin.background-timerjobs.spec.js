@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { absoluteUrl } from "../../../../support/urls";
+import { absoluteUrl } from "../../support/urls";
 
 /**
  * POST /api/background/timerjobs under concurrency — regression coverage for

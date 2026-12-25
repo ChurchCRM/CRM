@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { absoluteUrl } from "../../../../support/urls";
+import { absoluteUrl } from "../../../support/urls";
 
 // Seed: Natalie (43) and Rhonda (44) Diaz are in family 9.
 describe("Gifts credited to a person (#9313)", () => {

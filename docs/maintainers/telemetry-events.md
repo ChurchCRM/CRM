@@ -13,7 +13,7 @@ Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Servi
 
 - **Install-side dedupe days are UTC calendar days** (`gmdate('Y-m-d')`): the heartbeat (`sTelemetryHeartbeatDate`), and the once-per-day markers for `requirements_failed`, `install_gaps`, `version_mismatch`, `upgrade_failed` and `log_error`.
 - **Fleet report days are Pacific calendar days** (`America/Los_Angeles`) of the event timestamp. A heartbeat sent at 23:00 UTC can fall on a different report day than the UTC day that claimed it; read per-day counts with that in mind.
-- **Active installs** are distinct installs with a `heartbeat` in the trailing **30** Pacific days, the same window the fleet definitions use. `active_users_bucket` counts users who signed in within the last 30 days in the install's own timezone.
+- A `heartbeat` in the trailing **30** Pacific days shows **reporting presence** only: a Docker health check that loads the front page produces one, so a heartbeat does not show that anyone used the install. **Used (active) installs** are the installs whose latest heartbeat carries an `active_users_bucket` of `1`, `2-5` or `6+` — users who signed in within the last 30 days in the install's own timezone. A bucket of `0` is a successful count of nobody signed in; a missing bucket means the activity is unknown, because the count failed or the heartbeat predates the bucket.
 - Release-day figures in the report are Pacific calendar days from the release date, not rolling 24-hour windows.
 
 The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this repository and must follow the same basis.

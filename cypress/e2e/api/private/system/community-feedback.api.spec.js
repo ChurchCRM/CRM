@@ -2,7 +2,7 @@
 
 describe("Community feedback API", () => {
     it("returns a count and items for a signed-in user", () => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request("/api/community-feedback").then((response) => {
             expect(response.status).to.eq(200);
             expect(response.body.count).to.be.a("number");

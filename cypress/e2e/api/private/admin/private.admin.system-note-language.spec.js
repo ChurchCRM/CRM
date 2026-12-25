@@ -26,7 +26,7 @@ describe("System timeline note language", () => {
 
     before(() => {
         setAdminLanguage("fr_FR");
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.freshAdminApiLogin();
         cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName }, 200).then(({ body }) => {
             groupId = body.Id;
         });
@@ -52,7 +52,7 @@ describe("System timeline note language", () => {
     });
 
     it("stores notes written by a French administrator once and shows them in English and in French", () => {
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.freshAdminApiLogin();
         setAdminLanguage("");
         notesOfType(personId, "create").should("deep.eq", ["Created"]);
         notesOfType(personId, "group").should("deep.eq", [`Added to group: ${groupName}`]);
@@ -71,7 +71,7 @@ describe("System timeline note language", () => {
         memberLanguage("fr_FR");
         memberLanguage("");
 
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.freshAdminApiLogin();
         setAdminLanguage("");
         notesOfType(lena, "edit").its(0).should("eq", "Edited via the Member Portal: Language");
         setAdminLanguage("fr_FR");
@@ -92,7 +92,7 @@ describe("System timeline note language", () => {
                 .should("eq", 200);
         });
 
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.freshAdminApiLogin();
         setAdminLanguage("fr_FR");
         cy.makePrivateAdminAPICall("GET", "/api/families/self-verify", null, 200)
             .its("body.families")

@@ -1,18 +1,8 @@
 {
-  "Accept Selected": "",
-  "Address Suggestions": "",
-  "Address suggestions to review: {{total}}": "",
-  "Address updated from a geocoding suggestion": "",
-  "All donors": "",
-  "Filter by Donor": "",
-  "Geocoding matched a different address. Nothing changes until you accept it.": "",
-  "Includes all gifts credited to this donor across all families, matching their individual portal statement.": "",
-  "Matched by %s": "",
-  "No address suggestions to review.": "",
-  "Suggest address corrections from geocoding": "",
-  "Suggested address correction": "",
-  "The address suggestion could not be saved": "",
-  "This address suggestion is no longer pending": "",
-  "Update {{total}} addresses with the suggested values?": "",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": ""
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "",
+  "Select an event to check the cart in to.": "",
+  "The cause is this database, not the backup file.": ""
 }

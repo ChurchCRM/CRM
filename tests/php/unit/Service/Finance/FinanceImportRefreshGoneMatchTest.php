@@ -238,7 +238,7 @@ Assert::same([3, 4], $_SESSION['financeImportDraft'][7]['preview']['included']);
 // Gone evidence follows its gift: a new file or mapping must not move it onto another one.
 $gone = ['reason' => 'duplicate', 'record' => 0, 'payments' => [], 'check' => null, 'gone' => true];
 $gift = static fn (string $date, int $cents): array => ['type' => 'Payment', 'fund' => 'General', 'family' => 'Test Family', 'date' => $date, 'cents' => $cents, 'check' => null];
-$remap = static function (array $rows) use ($app, $token, $gift, $gone): array {
+$remap = static function (array $rows, string $action = 'next') use ($app, $token, $gift, $gone): array {
     $_SESSION['financeImportDraft'][7] = [
         'step' => 3, 'revision' => 'remap', 'id' => str_repeat('d', 32), 'mode' => 'Payment',
         'csv' => ['headers' => ['Family', 'Date', 'Amount', 'Fund', 'Note'], 'rows' => $rows],
@@ -248,7 +248,7 @@ $remap = static function (array $rows) use ($app, $token, $gift, $gone): array {
     ];
     unset($_SESSION['financeImportError'][7]);
     $app->handle((new ServerRequestFactory())->createServerRequest('POST', '/import/finance')->withParsedBody([
-        'revision' => 'remap', 'action' => 'next', 'csrf_token' => $token, 'dateOrder' => 'iso', 'decimal' => '.',
+        'revision' => 'remap', 'action' => $action, 'csrf_token' => $token, 'dateOrder' => 'iso', 'decimal' => '.',
         'mapping' => ['family' => '0', 'date' => '1', 'amount' => '2', 'fund' => '3', 'note' => '4'],
     ]));
     Assert::same(4, $_SESSION['financeImportDraft'][7]['step'], $_SESSION['financeImportError'][7] ?? '');
@@ -260,3 +260,5 @@ $other = ['Test Family', '2022-12-09', '99.00', 'General', ''];
 Assert::same([2 => $gone], $remap([2 => [...array_slice($old, 0, 4), 'edited note']]));
 Assert::same([], $remap([2 => $other]));
 Assert::same([3 => $gone], $remap([2 => $other, 3 => $old]));
+// A skip with nothing left to skip reads the records first; evidence still follows its gift.
+Assert::same([3 => $gone], $remap([2 => $other, 3 => $old], 'skip-invalid'));
