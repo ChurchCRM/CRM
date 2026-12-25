@@ -421,6 +421,41 @@ class TelemetryService
     }
 
     /**
+     * Schema-safe upgrade_started emitted when bootstrap stops before migration completes.
+     * Deduplicated via sTelemetryUpgradeStartedVersion when writable and session fallback otherwise.
+     */
+    public static function capturePendingUpgradeStarted(string $fromVersion, string $toVersion, ?callable $send = null): bool
+    {
+        try {
+            if ($send === null && (self::level() === 'off' || self::installId() === '')) {
+                return false;
+            }
+            $startedVersion = self::upgradeStartedVersion();
+            if ($startedVersion === '' && isset($_SESSION['telemetryUpgradeStartedVersion']) && is_string($_SESSION['telemetryUpgradeStartedVersion'])) {
+                $startedVersion = $_SESSION['telemetryUpgradeStartedVersion'];
+            }
+            $event = self::buildUpgradeStartedEvent($fromVersion, $toVersion, $startedVersion);
+            if ($event === null) {
+                return false;
+            }
+            $acknowledged = $send !== null
+                ? $send($event['event'], $event['properties'])
+                : self::sendNow($event['event'], $event['properties'], self::installId());
+            if ($acknowledged === false) {
+                return false;
+            }
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                $_SESSION['telemetryUpgradeStartedVersion'] = $toVersion;
+            }
+            self::recordUpgradeStartedVersion($toVersion);
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
      * The wizard's first render; once per install, however often the page is reloaded.
      * Config is not loaded yet, so the shared payload cannot know the wizard's language.
      */
