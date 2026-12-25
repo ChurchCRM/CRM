@@ -395,6 +395,20 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
         });
     });
 
+    it("bounds a percent-encoded spelling of the feed URL like the canonical URL", () => {
+        setConfig("iCalendarFeedMonthsBack", "1");
+        setConfig("iCalendarFeedMonthsAhead", "12");
+        setConfig("iCalendarFeedMaxEvents", "1000");
+        cy.request(`/api/public/calendar/${accessToken}/%65vents`).then((resp) => {
+            expect(resp.status).to.eq(200);
+            expect(resp.body).to.have.length(2);
+        });
+        cy.request(`/api/public/calendar/${accessToken}/%69cs`).then((resp) => {
+            expect(resp.status).to.eq(200);
+            expect(resp.body.match(/BEGIN:VEVENT/g) || []).to.have.length(2);
+        });
+    });
+
     it("keeps the parameter-free feed unbounded when an admin sets 0", () => {
         setConfig("iCalendarFeedMonthsBack", "0");
         setConfig("iCalendarFeedMonthsAhead", "0");
