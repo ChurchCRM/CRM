@@ -8,11 +8,20 @@ describe("Manage places role", () => {
         cy.setupAdminSession();
         cy.intercept("POST", `**${editor}`).as("saveUser");
         cy.visit(editor);
-        cy.get("#placesRole")[assigned ? "check" : "uncheck"]();
-        cy.get("#SaveButton").click();
+        cy.get("#role-places-manager").then(($role) => {
+            const removing = $role.prop("checked") && !assigned;
+            if ($role.prop("checked") !== assigned) {
+                cy.get('[data-cy="role-card"][data-role="places-manager"]').click();
+            }
+            cy.get("#SaveButton").click();
+            // Manage places is this person's only role, so removing it asks first.
+            if (removing) {
+                cy.get(".bootbox").should("contain", "Remove every role?").find(".btn-warning").click();
+            }
+        });
         cy.wait("@saveUser").its("response.statusCode").should("eq", 302);
         cy.visit(editor);
-        cy.get("#placesRole").should(assigned ? "be.checked" : "not.be.checked");
+        cy.get("#role-places-manager").should(assigned ? "be.checked" : "not.be.checked");
     }
 
     after(() => {
@@ -49,11 +58,12 @@ describe("Manage places role", () => {
         cy.then(() => Cypress.session.clearAllSavedSessions());
         cy.setupAdminSession();
         cy.visit(`/admin/system/users/new?personId=${personId}`);
-        cy.get("#placesRole").should("not.be.checked").check();
+        cy.get("#role-places-manager").should("not.be.checked");
+        cy.get('[data-cy="role-card"][data-role="places-manager"]').click();
         cy.get("#SaveButton").click();
         cy.location("pathname").should("match", /\/admin\/system\/users$/);
         cy.visit(`/admin/system/users/${personId}/edit`);
-        cy.get("#placesRole").should("be.checked");
+        cy.get("#role-places-manager").should("be.checked");
         cy.makePrivateAdminAPICall("DELETE", `/admin/api/user/${personId}/`, null, 200);
         cy.then(() => Cypress.session.clearAllSavedSessions());
     });

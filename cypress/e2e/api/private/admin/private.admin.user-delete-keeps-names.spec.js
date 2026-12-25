@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { setLegacySwitches } from "../../../../support/user-access";
+
 /**
  * #8672: deleting a staff login keeps the name on everything that person did.
  *
@@ -33,25 +35,26 @@ describe("Deleting a user keeps the person's name on what they did (#8672)", () 
             expect(staffName, "the staff person's name").to.be.a("string").and.not.be.empty;
         });
 
-        // Give the person an administrator login through the User Editor.
-        cy.setupAdminSession({ forceLogin: true });
-        cy.visit(`admin/system/users/new?personId=${STAFF}`);
-        cy.get("input[name=csrf_token]")
-            .invoke("val")
-            .then((csrfToken) =>
-                cy.request({
-                    method: "POST",
-                    url: "/admin/system/users/new",
-                    form: true,
-                    body: { csrf_token: csrfToken, PersonID: STAFF, UserName: tag, accessMode: "admin" },
-                }),
-            );
+        // Create the person's login through the User Editor, then make it a legacy administrator.
+        cy.setupAdminApiSession({ forceLogin: true });
+        cy.sessionCsrfToken(`/admin/system/users/new?personId=${STAFF}`).then((csrfToken) =>
+            cy.request({
+                method: "POST",
+                url: "/admin/system/users/new",
+                form: true,
+                body: { csrf_token: csrfToken, PersonID: STAFF, UserName: tag },
+            }),
+        );
+        setLegacySwitches(STAFF, { admin: true });
         // A new login must change its password before its API key works; setting one here clears that step.
-        cy.visit(`admin/system/user/${STAFF}/changePassword`);
-        cy.get("#NewPassword1").type(STAFF_PASSWORD);
-        cy.get("#NewPassword2").type(STAFF_PASSWORD);
-        cy.get("#NewPassword1").closest("form").submit();
-        cy.contains("Password Change Successful");
+        cy.sessionCsrfToken(`/admin/system/user/${STAFF}/changePassword`).then((csrfToken) =>
+            cy.request({
+                method: "POST",
+                url: `/admin/system/user/${STAFF}/changePassword`,
+                form: true,
+                body: { csrf_token: csrfToken, NewPassword1: STAFF_PASSWORD, NewPassword2: STAFF_PASSWORD, Submit: "Save" },
+            }).its("body").should("include", "Password Change Successful"),
+        );
         admin("POST", `/api/user/${STAFF}/apikey/regen`).then(({ body }) => {
             staffKey = body.apiKey;
         });

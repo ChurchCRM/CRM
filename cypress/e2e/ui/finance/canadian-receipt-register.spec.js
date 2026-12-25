@@ -256,7 +256,7 @@ describe("Canadian receipt register", () => {
                 type: "Payment", iMethod: "CASH", FYID: 28, FamilyID: String(familyId), Date: `${year}-02-10`,
                 FundSplit: JSON.stringify([{ FundID: "1", Amount: 100, NonDeductible: 0, Comment: "Changed while replacing" }]),
             }, 200);
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
             cy.request(`${register}/${firstReceipt}/replace`).then(({ body: fresh }) => cy.request({
                 method: "POST", url: `${register}/${firstReceipt}/replace`, failOnStatusCode: false,
                 body: { ...answers([familyId], ["Élodie Marie Tremblay"]), includeMemo: "1", snapshot: { [familyId]: stale }, reason: "Gift changed", idempotencyKey: newKey(), csrf_token: csrf(fresh) },

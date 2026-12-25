@@ -45,7 +45,7 @@ describe("Account entries on the person timeline (#8672)", () => {
                     method: "POST",
                     url: "/admin/system/users/new",
                     form: true,
-                    body: { csrf_token: csrfToken, PersonID: PERSON, UserName: tag, accessMode: "custom", Notes: "1" },
+                    body: { csrf_token: csrfToken, PersonID: PERSON, UserName: tag, "roles[]": "notes" },
                 }),
             );
         cy.visit(`admin/system/user/${PERSON}/changePassword`);

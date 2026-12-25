@@ -883,7 +883,7 @@ describe('02 - Demo Data Import', () => {
             cy.visit('/admin/system/users');
             accountRow('steven.thompson').find('[data-bs-toggle="dropdown"]').click();
             cy.get('#user-listing-table tbody tr a[href$="/edit"]').should('be.visible').click();
-            cy.get('#placesRole').should('be.checked');
+            cy.get('#role-places-manager').should('be.checked');
         });
     });
 

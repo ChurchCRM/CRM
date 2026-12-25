@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
+use ChurchCRM\Service\UserRoleService;
+use ChurchCRM\Service\UserService;
+use ChurchCRM\Utils\SQLUtils;
+use ChurchCRM\Utils\VersionUtils;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Propel;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/integration/bootstrap.php';
+
+$dsn = getenv('UPGRADE_TEST_DSN');
+$user = getenv('UPGRADE_TEST_USER');
+$password = getenv('UPGRADE_TEST_PASSWORD');
+$admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$schema = 'user_role_service_test_' . bin2hex(random_bytes(6));
+
+try {
+    $admin->exec("CREATE DATABASE `$schema`");
+    $db = new PDO($dsn . ';dbname=' . $schema, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db);
+    $container = Propel::getServiceContainer();
+    $container->closeConnections();
+    $container->setAdapterClass('default', 'mysql');
+    $manager = new ConnectionManagerSingle('default');
+    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $schema, 'user' => $user, 'password' => $password]);
+    $container->setConnectionManager($manager);
+    $container->setDefaultDatasource('default');
+    Propel::disableInstancePooling();
+    require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
+    SystemURLs::init('', ['http://localhost/'], APP_ROOT);
+    SystemConfig::init(ConfigQuery::create()->find());
+
+    $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([VersionUtils::getInstalledVersion()]);
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Pat', 'Places', NOW()), (3, 'Cory', 'Core', NOW())");
+    $db->exec('CREATE TEMPORARY TABLE user_copy SELECT * FROM user_usr WHERE usr_per_ID = 1');
+    $db->exec("UPDATE user_copy SET usr_per_ID = 2, usr_UserName = 'pat.places', usr_Admin = 0, usr_Notes = 1, usr_apiKey = NULL, usr_PortalCalendarToken = NULL");
+    $db->exec('INSERT INTO user_usr SELECT * FROM user_copy');
+    $db->exec("UPDATE user_copy SET usr_per_ID = 3, usr_UserName = 'cory.core', usr_Notes = 0");
+    $db->exec('INSERT INTO user_usr SELECT * FROM user_copy');
+
+    $con = Propel::getWriteConnection('default');
+    // MariaDB 11.6.2+ has this on by default: a locking read of a row changed since the snapshot fails.
+    if ($con->query("SHOW VARIABLES LIKE 'innodb_snapshot_isolation'")->fetch() !== false) {
+        $con->exec('SET SESSION innodb_snapshot_isolation = ON');
+    }
+    $user = static fn (int $id) => UserQuery::create()->findPk($id);
+    $audit = static fn (int $subject): array => $db->query("SELECT rau_Action, rau_Detail FROM role_audit_rau WHERE rau_Subject_usr_ID = $subject ORDER BY rau_ID")->fetchAll(PDO::FETCH_NUM);
+    $service = new UserRoleService();
+
+    $changes = $service->saveRoles($user(1), $user(2), ['places-manager', 'groups.manage'], null, $con);
+    Assert::same(['groups.manage', 'places-manager'], $changes['added'], 'roles are added in catalog order');
+    Assert::same([], $changes['legacyRemoved'], 'a null legacy list keeps every switch');
+    $service->saveRoles($user(1), $user(2), [], ['notes'], $con);
+    $service->saveRoles($user(1), $user(2), [], [], $con);
+
+    $rows = $audit(2);
+    Assert::same(['role.assigned', 'role.assigned', 'role.revoked', 'role.revoked', 'legacy.revoked'], array_column($rows, 0));
+    Assert::same(
+        ['groups.manage', 'places-manager', 'groups.manage', 'places-manager', 'notes'],
+        array_map(static fn (array $row): string => json_decode((string) $row[1], true)['role'], $rows),
+        'each detail is the JSON object for the role',
+    );
+
+    $service->saveRoles($user(1), $user(3), ['administrator'], null, $con);
+    $core = $user(3);
+    $checker = new UserRoleService();
+    Assert::same('You do not hold Groups: Manage yourself.', $checker->refusal($core, $user(2), 'groups.manage', true), 'the grant ceiling');
+    Assert::null($checker->refusal($core, $user(2), 'places-manager', true), 'a role inside the ceiling');
+    Assert::same('You cannot change your own roles.', $checker->refusal($core, $core, 'places-manager', true));
+    Assert::exception(
+        static fn () => $checker->saveRoles($core, $user(2), ['groups.manage'], null, $con),
+        RuntimeException::class,
+        'Groups: Manage: You do not hold Groups: Manage yourself.',
+    );
+    Assert::notNull($checker->refusal($user(1), $user(2), 'finance', true), 'a sensitive role is not an immediate grant');
+    Assert::null($checker->refusal($user(1), $user(2), 'finance', false), 'a sensitive role can be removed');
+
+    $preview = $checker->preview(null, ['ministries.manage-mine'], []);
+    $rows = array_merge(...array_column($preview, 'rows'));
+    $byKey = array_column($rows, null, 'key');
+    Assert::true($byKey['ministries.access']['allowed']);
+    Assert::false($byKey['ministries.manage']['allowed'], 'the coordinator scope needs ministries');
+    Assert::false(isset($byKey['groups.manage']), 'a permission the roles do not give is left out');
+
+    // The actor's role is revoked on another connection between the preflight and the save.
+    // Both caches still show it, so only a fresh read can refuse.
+    foreach ([['groups.manage', 'Groups: Manage: You do not hold Groups: Manage yourself.'], ['administrator', 'You cannot give roles.']] as [$revoked, $refusal]) {
+        $service->saveRoles($user(1), $user(3), ['administrator', 'groups.manage'], null, $con);
+        $request = new UserRoleService();
+        $actor = $user(3);
+        $grant = $revoked === 'administrator' ? 'places-manager' : 'groups.manage';
+        $request->assertAllowed($actor, $user(2), [$grant], []);
+        $db->exec("DELETE uro FROM user_role_uro uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 3 AND rol_Key = '$revoked'");
+        $before = $audit(2);
+        $error = Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), [$grant], null, $con)), RuntimeException::class);
+        Assert::contains($refusal, $error->getMessage());
+        Assert::same($before, $audit(2), 'nothing is written');
+    }
+
+    // Removing only a switch names no role, and still needs roles.assign. Nothing to change needs none.
+    $db->exec('UPDATE user_usr SET usr_Notes = 1 WHERE usr_per_ID = 2');
+    $service->saveRoles($user(1), $user(3), ['administrator'], null, $con);
+    $request = new UserRoleService();
+    $actor = $user(3);
+    $request->assertAllowed($actor, $user(2), [], []);
+    $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
+    $before = $audit(2);
+    Assert::same([], $request->saveRoles($actor, $user(2), [], null, $con)['legacyRemoved'], 'a save that changes nothing succeeds');
+    // The same request may not go on to write the account: the actor is no longer an administrator.
+    Assert::exception(static fn () => $request->assertAdministrator($actor), RuntimeException::class, 'User must be an Admin');
+    $service->assertAdministrator($user(1));
+    Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), [], [], $con)), RuntimeException::class, 'Notes: You cannot give roles.');
+    Assert::same($before, $audit(2));
+
+    // A switch is removed only by someone who holds what it grants, or the Owner.
+    $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 2');
+    $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 3, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'administrator'");
+    $keep = ['notes'];
+    Assert::exception(
+        static fn () => $con->transaction(fn () => (new UserRoleService())->saveRoles($user(3), $user(2), [], $keep, $con)),
+        RuntimeException::class,
+        'Legacy Administrator: You do not hold Legacy Administrator yourself.',
+    );
+    Assert::same($before, $audit(2));
+    $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 3');
+    $holderSave = static fn () => (new UserRoleService())->saveRoles($user(3), $user(2), [], $keep, $con)['legacyRemoved'];
+    $con->beginTransaction();
+    Assert::same(['legacy-administrator'], $holderSave(), 'someone who holds that access may remove it');
+    $con->rollBack();
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 3');
+    $con->beginTransaction();
+    Assert::same(['legacy-administrator'], (new UserRoleService())->saveRoles($user(1), $user(2), [], $keep, $con)['legacyRemoved'], 'the Owner may remove it');
+    $con->rollBack();
+    $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 2');
+
+    // The editor writes switches from what is committed under the lock, never from what the request loaded.
+    $switches = static fn (): array => $db->query(
+        "SELECT usr_Notes, usr_AddRecords, (SELECT COUNT(*) FROM userconfig_ucfg WHERE ucfg_per_id = 2 AND ucfg_permission = 'TRUE' AND ucfg_name IN ('bAddEvent', 'bEmailMailto')) FROM user_usr WHERE usr_per_ID = 2",
+    )->fetch(PDO::FETCH_NUM);
+    $db->exec('UPDATE user_usr SET usr_Notes = 1, usr_AddRecords = 0 WHERE usr_per_ID = 2');
+    $db->exec("DELETE FROM userconfig_ucfg WHERE ucfg_per_id = 2");
+    $db->exec("INSERT INTO userconfig_ucfg (ucfg_per_id, ucfg_id, ucfg_name, ucfg_value, ucfg_type, ucfg_tooltip, ucfg_permission, ucfg_cat) SELECT 2, ucfg_id, ucfg_name, ucfg_value, ucfg_type, ucfg_tooltip, 'TRUE', ucfg_cat FROM userconfig_default WHERE ucfg_name = 'bAddEvent'");
+    // Pooled, as in a web request: the save must not reuse the rows loaded here.
+    Propel::enableInstancePooling();
+    $loaded = $user(2);
+    Assert::true((bool) $loaded->getNotes());
+    $loaded->getUserConfigs();
+    $kept = (new UserRoleService())->keptLegacy($loaded, ['notes', 'events.add']);
+    Assert::same(['notes', 'events.add'], $kept);
+    // Meanwhile another connection revokes two switches and turns one on.
+    $db->exec('UPDATE user_usr SET usr_Notes = 0, usr_AddRecords = 1 WHERE usr_per_ID = 2');
+    $db->exec("UPDATE userconfig_ucfg SET ucfg_permission = 'FALSE' WHERE ucfg_per_id = 2");
+    $users = new UserService();
+    $changes = $con->transaction(fn () => $users->saveEditorChanges(new UserRoleService(), $user(1), $loaded, 'pat.places', [], $kept, [], ['10' => 'TRUE'], ['10' => 'boolean'], $con));
+    Assert::same([], $changes['legacyKept']);
+    Assert::same([0, 0, 0], array_map('intval', $switches()), 'revoked switches stay off, and a removed one is written off');
+    Propel::disableInstancePooling();
+
+    // The preview shows other users' private notes to an administrator who has the Notes role, as the app does.
+    $keys = static fn (array $roles): array => array_column(array_merge(...array_column($service->preview(null, $roles, []), 'rows')), 'key');
+    Assert::contains('notes.private.read', $keys(['administrator', 'notes']));
+    // Export and the email log are open to any administrator.
+    Assert::contains('export.people', $keys(['administrator']));
+    Assert::contains('communication.log.read', $keys(['administrator']));
+    Assert::false(in_array('export.people', $keys(['notes']), true));
+    Assert::false(in_array('communication.log.read', $keys(['email']), true));
+    Assert::false(in_array('notes.private.read', $keys(['administrator']), true), 'the note routes need Notes');
+    Assert::false(in_array('notes.private.read', $keys(['notes']), true));
+
+    // The target's admin switch is removed on another connection after the target was loaded: its
+    // administrator role is now all it has, and nobody else who can sign in is an administrator.
+    $db->exec("UPDATE person_per SET per_DateDeactivated = '2020-01-01' WHERE per_ID = 1");
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID <> 3');
+    $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 3');
+    $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 3, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'administrator'");
+    $target = $user(3);
+    Assert::true((bool) $target->getAdmin());
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 3');
+    Assert::exception(
+        static fn () => $con->transaction(fn () => (new UserRoleService())->saveRoles($user(1), $target, [], ['legacy-administrator'], $con)),
+        RuntimeException::class,
+        "Can't remove administrator access from the only administrator who can sign in",
+    );
+
+    // Inside a caller's transaction the welcome email waits for the caller.
+    SystemConfig::setValue('bEnabledEmail', '1');
+    SystemConfig::setValue('sSMTPHost', '127.0.0.1:1');
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_Email, per_DateEntered) VALUES (4, 'Nia', 'New', 'nia@example.com', NOW())");
+    $attempts = static fn (): int => array_sum(array_map(
+        static fn (string $log): int => substr_count((string) file_get_contents($log), 'New account email failed'),
+        glob(APP_ROOT . '/logs/*.log'),
+    ));
+    $attemptsBefore = $attempts();
+    $send = null;
+    $users = new UserService();
+    $con->beginTransaction();
+    $users->createUser(4, $users->noLegacyPerms(), 'nia.new', true, static function (Closure $deferred) use (&$send): void {
+        $send = $deferred;
+    });
+    $con->rollBack();
+    Assert::same($attemptsBefore, $attempts(), 'nothing is sent for a rolled-back account');
+    Assert::type(Closure::class, $send);
+    $send();
+    Assert::same($attemptsBefore + 1, $attempts(), 'the caller sends it');
+
+    // A send that throws is logged, not thrown: the account is already committed by then.
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_Email, per_DateEntered) VALUES (5, 'Gil', 'Gone', 'gil@example.com', NOW())");
+    $con->beginTransaction();
+    $users->createUser(5, $users->noLegacyPerms(), 'gil.gone', true, static function (Closure $deferred) use (&$send): void {
+        $send = $deferred;
+    });
+    $con->rollBack();
+    $db->exec('DELETE FROM person_per WHERE per_ID = 5');
+    PersonTableMap::clearInstancePool();
+    Assert::noError($send);
+
+    // An actor no longer an administrator when the lock is taken creates no account.
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 3');
+    $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
+    Assert::exception(
+        static fn () => $con->transaction(fn () => $users->createFromEditor(new UserRoleService(), $user(3), 4, 'nia.new', [], static fn () => null, $con)),
+        RuntimeException::class,
+        'User must be an Admin',
+    );
+    Assert::same(0, (int) $db->query('SELECT COUNT(*) FROM user_usr WHERE usr_per_ID = 4')->fetchColumn());
+} finally {
+    Propel::getServiceContainer()->closeConnections();
+    $admin->exec("DROP DATABASE IF EXISTS `$schema`");
+}

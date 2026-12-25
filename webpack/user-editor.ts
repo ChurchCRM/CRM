@@ -1,0 +1,135 @@
+/**
+ * Admin → User Editor: the person picker, the access preview for the unsaved
+ * role selection (GET /admin/api/users/access-preview), and the confirmation
+ * before a save removes every role.
+ */
+import { buildAdminAPIUrl } from "./api-utils";
+import { confirmAction } from "./common/confirm-action";
+import { escapeHtml } from "./utils/escape-html";
+
+interface PreviewRow {
+  key: string;
+  label: string;
+  allowed: boolean;
+  note: string | null;
+}
+
+interface PreviewGroup {
+  group: string;
+  rows: PreviewRow[];
+}
+
+function t(key: string): string {
+  if (typeof i18next === "undefined" || typeof i18next.t !== "function") {
+    return key;
+  }
+  const translated = i18next.t(key);
+  return translated === undefined || translated === "" ? key : translated;
+}
+
+function selectedValues(form: HTMLFormElement, name: string): string[] {
+  return Array.from(form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`))
+    .filter((input) => input.type === "hidden" || input.checked)
+    .map((input) => input.value);
+}
+
+function renderRow(row: PreviewRow): string {
+  const icon = row.allowed ? "fa-check text-success" : "fa-circle-minus text-secondary";
+  const note = row.note === null ? "" : `<small class="d-block text-secondary">${escapeHtml(row.note)}</small>`;
+  return `<li class="d-flex align-items-start py-1" data-cy="preview-row" data-permission="${escapeHtml(row.key)}" data-allowed="${row.allowed}">
+    <i class="fa-solid ${icon} me-2 mt-1"></i><span>${escapeHtml(row.label)}${note}</span>
+  </li>`;
+}
+
+function renderPreview(groups: PreviewGroup[]): string {
+  return groups
+    .map(
+      (group) => `<div class="mb-3">
+  <div class="small fw-bold text-uppercase text-secondary mb-1">${escapeHtml(group.group)}</div>
+  <ul class="list-unstyled mb-0">${group.rows.map(renderRow).join("")}</ul>
+</div>`,
+    )
+    .join("");
+}
+
+function initPreview(form: HTMLFormElement): void {
+  const body = document.getElementById("accessPreviewBody");
+  if (!body) {
+    return;
+  }
+  let request = 0;
+  const refresh = async (): Promise<void> => {
+    const params = new URLSearchParams();
+    const userId = form.dataset.userId ?? "0";
+    if (userId !== "0") {
+      params.append("userId", userId);
+    }
+    for (const role of selectedValues(form, "roles[]")) {
+      params.append("roles[]", role);
+    }
+    for (const key of selectedValues(form, "legacy[]")) {
+      params.append("legacy[]", key);
+    }
+    const current = ++request;
+    try {
+      const response = await fetch(`${buildAdminAPIUrl("users/access-preview")}?${params.toString()}`, {
+        credentials: "same-origin",
+      });
+      if (!response.ok) {
+        throw new Error(String(response.status));
+      }
+      const data = (await response.json()) as { groups: PreviewGroup[] };
+      if (current === request) {
+        body.innerHTML = renderPreview(data.groups);
+      }
+    } catch {
+      if (current === request) {
+        window.CRM?.notify?.(t("Could not refresh the preview."), { type: "danger" });
+      }
+    }
+  };
+  form.addEventListener("change", (event) => {
+    const target = event.target as HTMLInputElement;
+    if (target.name === "roles[]" || target.name === "legacy[]") {
+      void refresh();
+    }
+  });
+}
+
+function initRemoveAllConfirm(form: HTMLFormElement): void {
+  const held = Number(form.dataset.heldRoles ?? "0");
+  let confirmed = false;
+  form.addEventListener("submit", (event) => {
+    if (confirmed || held === 0 || selectedValues(form, "roles[]").length > 0) {
+      return;
+    }
+    event.preventDefault();
+    confirmAction(
+      t("Remove every role?"),
+      escapeHtml(t("This person will keep only what every login can do.")),
+      () => {
+        confirmed = true;
+        form.requestSubmit();
+      },
+      { tone: "warning", confirmLabel: t("Remove roles"), cancelLabel: t("Cancel") },
+    );
+  });
+}
+
+function init(): void {
+  const personSelect = document.getElementById("personSelect") as HTMLSelectElement | null;
+  if (personSelect && !personSelect.tomselect) {
+    new window.TomSelect(personSelect);
+  }
+  const form = document.getElementById("userEditorForm") as HTMLFormElement | null;
+  if (form) {
+    initPreview(form);
+    initRemoveAllConfirm(form);
+  }
+}
+
+if (typeof window.CRM?.onLocalesReady === "function") {
+  window.CRM.onLocalesReady(init);
+} else {
+  document.addEventListener("DOMContentLoaded", init);
+}

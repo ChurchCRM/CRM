@@ -37,7 +37,7 @@ final class AuthorizationService
         $principal = new AccessPrincipal(
             false,
             !$staffDefault && $this->isOwner($user),
-            $staffDefault ? [] : $this->roleKeysFor($user),
+            $staffDefault ? [] : $this->assignedRoleKeys($user),
             [], // This compatibility seam asks only for whole-church grants.
             $modules,
         );
@@ -93,7 +93,7 @@ final class AuthorizationService
         // Plugin menu items can name a per-user permission from userconfig_ucfg.
         return !$user instanceof PortalMemberUser
             && ($this->isOwner($user)
-                || in_array('legacy-administrator', $this->roleKeysFor($user), true)
+                || in_array('legacy-administrator', $this->assignedRoleKeys($user), true)
                 || ($this->legacyFallbackEnabled()
                     && ($user->getAdmin() || $this->hasUserConfigGrant($user, $name))));
     }
@@ -130,8 +130,33 @@ final class AuthorizationService
         return $this->decide($principal, 'directory.read')->allowed;
     }
 
+    /**
+     * Every registry permission decided for an unsaved set of roles.
+     *
+     * @param list<string> $roleKeys
+     *
+     * @return array<string, Decision>
+     */
+    public function decideAll(bool $owner, array $roleKeys): array
+    {
+        $modules = [];
+        foreach (PermissionRegistry::all() as $definition) {
+            if ($definition->module !== null) {
+                $modules[$definition->module] = SystemConfig::getBooleanValue($definition->module);
+            }
+        }
+        $principal = new AccessPrincipal(false, $owner, array_values(array_unique($roleKeys)), [], $modules);
+
+        $decisions = [];
+        foreach (PermissionRegistry::keys() as $permission) {
+            $decisions[$permission] = $this->decide($principal, $permission);
+        }
+
+        return $decisions;
+    }
+
     /** @return list<string> */
-    private function roleKeysFor(User $user): array
+    public function assignedRoleKeys(User $user): array
     {
         $assigned = [];
         if (!$user->isNew() && self::hasRoleSchema()) {
@@ -149,7 +174,7 @@ final class AuthorizationService
         return $assigned;
     }
 
-    private function legacyFallbackEnabled(): bool
+    public function legacyFallbackEnabled(): bool
     {
         return SystemConfig::getConfigItem('sAuthorizationMode')?->getValue() !== 'roles-only';
     }
@@ -161,6 +186,27 @@ final class AuthorizationService
             return ['legacy-administrator'];
         }
 
+        return $this->switchRoleKeys(
+            $user,
+            in_array($permission, ['events.create', 'calendars.manage'], true),
+            $permission === 'email.mailto',
+        );
+    }
+
+    /**
+     * The built-in role each permission switch that is on for this login mirrors,
+     * whether or not the permission model still honors the switches.
+     *
+     * @return list<string>
+     */
+    public function legacySwitchRoleKeys(User $user): array
+    {
+        return [...($user->getAdmin() ? ['legacy-administrator'] : []), ...$this->switchRoleKeys($user, true, true)];
+    }
+
+    /** @return list<string> */
+    private function switchRoleKeys(User $user, bool $events, bool $email): array
+    {
         return array_keys(array_filter([
             'people.add' => $user->isAddRecords(),
             'people.edit' => $user->isEditRecords(),
@@ -171,8 +217,8 @@ final class AuthorizationService
             'ministries.manage-all' => $user->isManageMinistries(),
             'ministries.manage-mine' => $user->isManageMyMinistries(),
             'notes' => $user->isNotes(),
-            'events.add' => in_array($permission, ['events.create', 'calendars.manage'], true) && $this->hasUserConfigGrant($user, 'bAddEvent'),
-            'email' => $permission === 'email.mailto' && $this->hasUserConfigGrant($user, 'bEmailMailto'),
+            'events.add' => $events && $this->hasUserConfigGrant($user, 'bAddEvent'),
+            'email' => $email && $this->hasUserConfigGrant($user, 'bEmailMailto'),
         ]));
     }
 
@@ -181,7 +227,7 @@ final class AuthorizationService
         return self::$roleSchemaAvailable ??= version_compare(VersionUtils::getDBVersion(), '7.8.8', '>=');
     }
 
-    private function isOwner(User $user): bool
+    public function isOwner(User $user): bool
     {
         return ($user->isNew() || self::hasRoleSchema()) && (bool) $user->getIsOwner();
     }

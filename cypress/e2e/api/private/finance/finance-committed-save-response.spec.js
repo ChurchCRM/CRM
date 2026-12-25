@@ -14,7 +14,7 @@ describe("Treasurer saves a gift and the database drops after the commit: the sa
         cy.request(`/api/payments/pledges/${encodeURIComponent(key)}`).its("body.funds").then((funds) => funds.map((fund) => [fund.fundId, fund.amount]));
 
     before(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request({ method: "DELETE", url: PLUGIN_URL, failOnStatusCode: false });
         cy.task("pluginFixtures:write", { id: ID, version: "1.0.0", source: ID }).then(([entry]) => {
             cy.request("POST", "/plugins/api/registry/refresh");
@@ -27,11 +27,11 @@ describe("Treasurer saves a gift and the database drops after the commit: the sa
     });
 
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     after(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         createdKeys.forEach((key) => cy.request({ method: "DELETE", url: `/api/payments/${encodeURIComponent(key)}`, failOnStatusCode: false }));
         cy.request({ method: "DELETE", url: PLUGIN_URL, failOnStatusCode: false });
         cy.task("pluginFixtures:clear");

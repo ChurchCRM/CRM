@@ -10,7 +10,7 @@ use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
-SystemURLs::init('', [], APP_ROOT);
+useFixturePluginRegistry();
 
 $value = static fn (string $value) => new class($value) {
     public function __construct(private string $value) {}

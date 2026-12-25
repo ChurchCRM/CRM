@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { absoluteUrl } from "../../../support/urls";
+
 describe("Cart to Event (MVC)", () => {
     beforeEach(() => cy.setupAdminSession());
 
@@ -19,6 +21,18 @@ describe("Cart to Event (MVC)", () => {
         cy.visit("event/cart-to-event");
         cy.contains("Check In to Event").should("exist");
         cy.get("#eventId").should("exist");
+    });
+
+    it("should report why a check-in was refused instead of failing silently", () => {
+        cy.request({
+            method: "POST",
+            url: absoluteUrl("/event/cart-to-event"),
+            form: true,
+            body: { eventId: "" },
+            followRedirect: false,
+        }).its("status").should("eq", 302);
+        cy.visit("/event/cart-to-event");
+        cy.get("[data-message]").should("have.attr", "data-type", "danger");
     });
 
     // Note: the #eventId dropdown and submit form only render when the cart
