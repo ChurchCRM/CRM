@@ -1094,7 +1094,12 @@ function addCalendarEventSource(calendarType, calendarID) {
       url: GetCalendarURL(calendarType, calendarID),
       // A narrower success cannot clear a failure for the wider print range.
       success: (_events, response) => calendarPrintSourceState?.sourceLoaded(sourceId, calendarFeedRange(response)),
-      failure: (error) => calendarPrintSourceState?.sourceFailed(sourceId, calendarFeedRange(error?.response)),
+      // FullCalendar reports a failure before it drops a stale fetch, so ignore sources that are already gone.
+      failure: (error) => {
+        if (window.CRM.fullcalendar.getEventSourceById(sourceId)) {
+          calendarPrintSourceState?.sourceFailed(sourceId, calendarFeedRange(error?.response));
+        }
+      },
     });
   }
 }

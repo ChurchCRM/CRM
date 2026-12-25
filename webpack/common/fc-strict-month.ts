@@ -6,7 +6,8 @@ export function strictMonthOptions(strict: boolean) {
 interface StrictableCalendar {
   setOption(name: "showNonCurrentDates" | "fixedWeekCount", value: boolean): void;
   batchRendering(callback: () => void): void;
-  view: { type: string };
+  view: { type: string; currentStart?: Date; activeStart?: Date; activeEnd?: Date };
+  getOption?(name: "firstDay"): number | undefined;
   getDate(): Date;
   gotoDate(date: Date): void;
   on(name: "datesSet", handler: (info: { view: { type: string }; startStr: string; endStr: string }) => void): void;
@@ -21,6 +22,9 @@ interface CalendarFetchRange {
   start: number;
   end: number;
 }
+
+const DAY_MS = 86_400_000;
+const PRINT_GRID_WEEKS = 6;
 
 interface PrintSourceState {
   sourceFailed(id: string, range?: CalendarFetchRange): void;
@@ -43,12 +47,33 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
   let untrackedFailure = false;
   let schedulePreload: (() => void) | undefined;
   let refreshStatus: () => void = () => {};
+  let currentPrintRange: () => CalendarFetchRange | undefined = () => undefined;
+  const covers = (outer: CalendarFetchRange, inner: CalendarFetchRange) =>
+    outer.start <= inner.start && outer.end >= inner.end;
+  // A failure matters only while it overlaps what the page would print; the rest is history.
+  const dropIrrelevantFailures = () => {
+    const printRange = currentPrintRange();
+    if (!printRange) {
+      return;
+    }
+    for (const [id, failures] of failedSources) {
+      const relevant = failures.filter(
+        (failure) => !failure || (failure.start < printRange.end && failure.end > printRange.start),
+      );
+      if (relevant.length === 0) {
+        failedSources.delete(id);
+      } else {
+        failedSources.set(id, relevant);
+      }
+    }
+  };
   // Keep each failed request range so a narrower success cannot clear a wider print-preload failure.
   const sourceState: PrintSourceState = {
     sourceFailed(id, range) {
       const failures = failedSources.get(id) ?? [];
       failures.push(range);
       failedSources.set(id, failures);
+      dropIrrelevantFailures();
       refreshStatus();
     },
     sourceLoaded(id, range) {
@@ -59,9 +84,14 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
       if (!failures) {
         return;
       }
-      const remaining = failures.filter(
-        (failure) => !failure || range.start > failure.start || range.end < failure.end,
-      );
+      const printRange = currentPrintRange();
+      const remaining = failures.filter((failure) => {
+        if (!failure) {
+          // A failure with no range is cleared by a success that covers the whole print range.
+          return !printRange || !covers(range, printRange);
+        }
+        return !covers(range, failure);
+      });
       if (remaining.length === 0) {
         failedSources.delete(id);
       } else {
@@ -139,6 +169,25 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
       failed: i18next.t("Some events could not be loaded. Reload the page before printing."),
     };
 
+    currentPrintRange = () => {
+      const { view } = calendar;
+      if (view.type !== "dayGridMonth") {
+        return view.activeStart && view.activeEnd
+          ? { start: view.activeStart.getTime(), end: view.activeEnd.getTime() }
+          : undefined;
+      }
+      const monthStart = view.currentStart;
+      if (!monthStart) {
+        return undefined;
+      }
+      // The print grid is six full weeks, so it starts on the first-day-of-week on or before the 1st.
+      const utc = monthStart.getUTCHours() === 0 && monthStart.getUTCMinutes() === 0;
+      const weekday = utc ? monthStart.getUTCDay() : monthStart.getDay();
+      const lead = (weekday - (calendar.getOption?.("firstDay") ?? 0) + 7) % 7;
+      const start = monthStart.getTime() - lead * DAY_MS;
+      return { start, end: start + PRINT_GRID_WEEKS * 7 * DAY_MS };
+    };
+
     let pending = false;
     let preloading = false;
     const updateStatus = () => {
@@ -184,6 +233,8 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
     let shown = "";
     calendar.on("datesSet", (info) => {
       const range = `${info.view.type} ${info.startStr} ${info.endStr}`;
+      dropIrrelevantFailures();
+      updateStatus();
       if (!printing && range !== shown) {
         shown = range;
         schedulePreload?.();
