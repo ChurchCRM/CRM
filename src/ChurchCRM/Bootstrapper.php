@@ -64,6 +64,7 @@ class Bootstrapper
     private static ?string $rootPath = null;
     private static ?bool $lockURL = null;
     private static ?array $allowableURLs = null;
+    private static bool $installedByWizard = false;
 
     private static ?Logger $bootStrapLogger = null;
     private static ?ServiceContainerInterface $serviceContainer = null;
@@ -107,6 +108,7 @@ class Bootstrapper
         self::$rootPath = $sRootPath;
         self::$lockURL = $bLockURL;
         self::$allowableURLs = $URL;
+        self::$installedByWizard = $installedByWizard;
 
         try {
             SystemURLs::init($sRootPath, $URL, dirname(__DIR__));
@@ -678,6 +680,30 @@ class Bootstrapper
             && $owner === null
             && (mb_trim($operatorPassword) === '' || $operatorPassword === 'changeme')
             && !SetupOwner::seededLoginAllowed();
+    }
+
+    /**
+     * Run a database reset's drops with the marker that lets the next install use the seeded
+     * login. Call it while holding the schema rebuild lock. Returns null, without running
+     * $drop, when the marker cannot be saved and the next start would refuse to install.
+     * The marker does not survive a reset that leaves tables behind.
+     */
+    public static function runDatabaseReset(callable $drop): mixed
+    {
+        if (!SetupOwner::allowSeededLogin()) {
+            if (self::wouldKeepSeededLogin(self::$installedByWizard, null)) {
+                return null;
+            }
+            // A recoverable reset must still not leave an old account for the next install.
+            SetupOwner::clear();
+        }
+        try {
+            return $drop();
+        } finally {
+            if (Propel::getConnection()->query('SHOW TABLES')->fetch() !== false) {
+                SetupOwner::clear();
+            }
+        }
     }
 
     private static function stopWithoutFirstAccount(): never
