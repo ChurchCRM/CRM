@@ -284,6 +284,29 @@ class TelemetryService
                 : SystemConfig::getValue('sTelemetryUpgradeFromVersion');
             $lifecycleEvent = self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion, $dbFromVersion);
             if ($lifecycleEvent !== null) {
+                if ($lifecycleEvent['event'] === 'upgrade_completed') {
+                    // An upgrade that arrived outside the in-app path (manual file
+                    // replacement, a Docker image swap, a hosting panel install) never
+                    // ran captureUpgradeStarted() on the old code, so emit the same
+                    // upgrade_started event here, destination-side, before completion.
+                    $startedVersion = $send === null
+                        ? (ConfigQuery::create()->findOneByName('sTelemetryUpgradeStartedVersion')?->getValue() ?? '')
+                        : self::upgradeStartedVersion();
+                    $startedEvent = self::buildUpgradeStartedEvent(
+                        (string) $lifecycleEvent['properties']['from_version'],
+                        $currentVersion,
+                        $startedVersion
+                    );
+                    if ($startedEvent !== null) {
+                        $startedAcknowledged = $send !== null
+                            ? $send($startedEvent['event'], $startedEvent['properties'])
+                            : self::sendNow($startedEvent['event'], $startedEvent['properties'], $systemId);
+                        if ($startedAcknowledged === false) {
+                            return;
+                        }
+                        self::recordUpgradeStartedVersion($currentVersion);
+                    }
+                }
                 $acknowledged = $send !== null
                     ? $send($lifecycleEvent['event'], $lifecycleEvent['properties'])
                     : self::sendNow($lifecycleEvent['event'], $lifecycleEvent['properties'], $systemId);
@@ -291,6 +314,8 @@ class TelemetryService
                     return;
                 }
                 SystemConfig::setValue('sTelemetryLifecycleVersion', $currentVersion);
+                // A later downgrade and re-upgrade to this version reports its own start.
+                self::recordUpgradeStartedVersion('');
                 if ($dbFromVersion !== '') {
                     SystemConfig::setValue('sTelemetryUpgradeFromVersion', '');
                 }
@@ -348,6 +373,52 @@ class TelemetryService
                 'from_version' => $fromVersion,
             ]),
         ];
+    }
+
+    /**
+     * The destination-side upgrade_started event for an upgrade that arrived outside the
+     * in-app path. Same event name and payload shape as captureUpgradeStarted(). Null when
+     * the move is not to a newer version, or when an upgrade_started for the destination
+     * version is already recorded (the in-app path records it before replacing the code,
+     * and a destination-side emission records it here), so each upgrade reports one start.
+     */
+    public static function buildUpgradeStartedEvent(string $fromVersion, string $toVersion, string $startedVersion = ''): ?array
+    {
+        if (self::installProfile() === 'test' || $fromVersion === '' || $toVersion === ''
+            || !version_compare($toVersion, $fromVersion, '>') || $startedVersion === $toVersion) {
+            return null;
+        }
+
+        return [
+            'event' => 'upgrade_started',
+            'properties' => array_merge(self::lifecycleProperties($fromVersion), [
+                'from_version' => $fromVersion,
+                'to_version' => $toVersion,
+            ]),
+        ];
+    }
+
+    private static function upgradeStartedVersion(): string
+    {
+        try {
+            $version = SystemConfig::isInitialized() ? SystemConfig::getValue('sTelemetryUpgradeStartedVersion') : '';
+
+            return is_string($version) ? $version : '';
+        } catch (\Throwable) {
+            return '';
+        }
+    }
+
+    /** Record the destination version an upgrade_started was acknowledged for, so it is never emitted twice. */
+    private static function recordUpgradeStartedVersion(string $toVersion): void
+    {
+        try {
+            if (SystemConfig::isInitialized()) {
+                SystemConfig::setValue('sTelemetryUpgradeStartedVersion', $toVersion);
+            }
+        } catch (\Throwable) {
+            // Telemetry bookkeeping must never break bootstrap.
+        }
     }
 
     /**
@@ -602,7 +673,12 @@ class TelemetryService
             self::capture('upgrade_started', array_merge(self::lifecycleProperties($fromVersion), [
                 'from_version' => $fromVersion,
                 'to_version' => $toVersion,
-            ]));
+            ]), null, static function () use ($toVersion): void {
+                // Recorded only once PostHog acknowledges the send, so the first run of
+                // the new code knows this start was already reported and does not
+                // emit a second, destination-side upgrade_started for the same upgrade.
+                self::recordUpgradeStartedVersion($toVersion);
+            });
         } catch (\Throwable) {
             // Telemetry must never stop an upgrade.
         }
