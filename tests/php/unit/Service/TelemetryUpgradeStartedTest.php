@@ -105,3 +105,9 @@ $_SESSION['telemetryUpgradeStartedVersion'] = '99.0.0';
 Assert::false(TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0', $sendPending));
 Assert::count(1, $pendingCalls);
 Assert::false(TelemetryService::capturePendingUpgradeStarted('99.0.0', '99.0.0', $sendPending));
+
+// Production path without an injected sender uses getLevel() + sendNow() (cURL stubs).
+$seed('production');
+$_SESSION['telemetryUpgradeStartedVersion'] = '';
+Assert::true(TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0'));
+Assert::same(['upgrade_started'], array_column($GLOBALS['startedPayloads'], 'event'));

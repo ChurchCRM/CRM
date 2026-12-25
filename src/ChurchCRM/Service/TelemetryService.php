@@ -427,7 +427,7 @@ class TelemetryService
     public static function capturePendingUpgradeStarted(string $fromVersion, string $toVersion, ?callable $send = null): bool
     {
         try {
-            if ($send === null && (self::level() === 'off' || self::installId() === '')) {
+            if ($send === null && (self::getLevel() === 'off' || self::installId() === '')) {
                 return false;
             }
             $startedVersion = self::upgradeStartedVersion();
