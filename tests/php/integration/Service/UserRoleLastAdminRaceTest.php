@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Service\UserRoleService;
+use ChurchCRM\Utils\SQLUtils;
+use ChurchCRM\Utils\VersionUtils;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Propel;
+use Tester\Assert;
+
+// Two administrators remove each other's role at the same moment, each on its own database
+// connection (this process and a child). One of them must be refused.
+
+require dirname(__DIR__, 2) . '/integration/bootstrap.php';
+
+$dsn = getenv('UPGRADE_TEST_DSN');
+$user = getenv('UPGRADE_TEST_USER');
+$password = getenv('UPGRADE_TEST_PASSWORD');
+$isChild = ($argv[1] ?? '') === 'child';
+$schema = $isChild ? $argv[2] : 'last_admin_race_' . bin2hex(random_bytes(6));
+
+$connect = static function () use ($dsn, $user, $password, $schema): void {
+    $container = Propel::getServiceContainer();
+    $container->closeConnections();
+    $container->setAdapterClass('default', 'mysql');
+    $manager = new ConnectionManagerSingle('default');
+    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $schema, 'user' => $user, 'password' => $password]);
+    $container->setConnectionManager($manager);
+    $container->setDefaultDatasource('default');
+    require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
+    SystemURLs::init('', ['http://localhost/'], APP_ROOT);
+    SystemConfig::init(ConfigQuery::create()->find());
+};
+$login = static fn (int $id) => UserQuery::create()->findPk($id);
+if ($isChild) {
+    Tester\Environment::$checkAssertions = false;
+    $connect();
+    $con = Propel::getWriteConnection('default');
+    $con->beginTransaction();
+    // An old snapshot: this request still sees itself as an administrator after the other one
+    // commits, so only the locking read of the last-administrator check can refuse it.
+    $con->query('SELECT COUNT(*) FROM user_role_uro')->fetchColumn();
+    echo "ready\n";
+    try {
+        (new UserRoleService())->saveRoles($login(3), $login(2), [], null, $con);
+        $con->commit();
+        echo 'removed';
+    } catch (RuntimeException $e) {
+        $con->rollBack();
+        echo $e->getMessage();
+    }
+    exit;
+}
+
+$admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+try {
+    $admin->exec("CREATE DATABASE `$schema`");
+    $db = new PDO($dsn . ';dbname=' . $schema, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db);
+    $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([VersionUtils::getInstalledVersion()]);
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Ada', 'Admin', NOW()), (3, 'Ben', 'Admin', NOW())");
+    $db->exec('CREATE TEMPORARY TABLE user_copy SELECT * FROM user_usr WHERE usr_per_ID = 1');
+    foreach ([2 => 'ada.admin', 3 => 'ben.admin'] as $id => $name) {
+        $db->exec("UPDATE user_copy SET usr_per_ID = $id, usr_UserName = '$name', usr_Admin = 0, usr_apiKey = NULL, usr_PortalCalendarToken = NULL");
+        $db->exec('UPDATE user_copy SET usr_IsOwner = 0');
+        $db->exec('INSERT INTO user_usr SELECT * FROM user_copy');
+    }
+    $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedBy_usr_ID, uro_AssignedAt) SELECT usr_per_ID, rol_ID, 1, NOW() FROM user_usr, role_rol WHERE usr_per_ID IN (2, 3) AND rol_Key = 'administrator'");
+    // The seeded login must not count as an administrator here.
+    $db->exec('UPDATE user_usr SET usr_Admin = 0, usr_IsOwner = 0 WHERE usr_per_ID = 1');
+    $db->exec('DELETE uro FROM user_role_uro uro WHERE uro.uro_usr_ID = 1');
+    $connect();
+
+    $con = Propel::getWriteConnection('default');
+    $con->beginTransaction();
+    (new UserRoleService())->saveRoles($login(2), $login(3), [], null, $con);
+
+    $child = proc_open([PHP_BINARY, __FILE__, 'child', $schema], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    Assert::same("ready\n", fgets($pipes[1]), 'the second request starts');
+    sleep(2);
+    $waiting = proc_get_status($child)['running'];
+    $con->commit();
+    // Tester adds its own "OK" line to the child's output.
+    $outcome = strtok(stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]), "\n");
+    proc_close($child);
+
+    Assert::true($waiting, 'the second save waits for the first: ' . $outcome);
+    Assert::same("Can't remove administrator access from the only administrator who can sign in", $outcome);
+    Assert::same(1, (int) $db->query('SELECT COUNT(*) FROM user_role_uro WHERE uro_usr_ID IN (2, 3)')->fetchColumn());
+} finally {
+    Propel::getServiceContainer()->closeConnections();
+    $admin->exec("DROP DATABASE IF EXISTS `$schema`");
+}

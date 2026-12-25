@@ -11,6 +11,8 @@ use ChurchCRM\Authorization\PermissionDefinition;
 use ChurchCRM\Authorization\PermissionRegistry;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\RolesChangedEmail;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
 use ChurchCRM\model\ChurchCRM\RoleQuery;
 use ChurchCRM\model\ChurchCRM\User;
@@ -19,6 +21,7 @@ use ChurchCRM\model\ChurchCRM\UserRole;
 use ChurchCRM\model\ChurchCRM\UserRoleQuery;
 use ChurchCRM\Utils\LoggerUtils;
 use DateTimeImmutable;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use RuntimeException;
 use Throwable;
@@ -238,6 +241,9 @@ final class UserRoleService
      */
     public function saveRoles(User $actor, User $target, array $roleKeys, ?array $legacyKeys, ConnectionInterface $con): array
     {
+        // One row every role save locks first, so two saves cannot each count on the other's
+        // administrator. Lock order: this row, then the login rows.
+        RoleQuery::create()->filterByKind('builtin')->filterByKey('administrator')->lockForUpdate()->findOne($con);
         $locked = UserQuery::create()->filterByPersonId($target->getId())->lockForUpdate()->findOne($con);
         if ($locked === null) {
             throw new RuntimeException(gettext('User not found'));
@@ -263,9 +269,7 @@ final class UserRoleService
             $this->authorization->isOwner($target),
             $this->effectiveRoleKeys($roleKeys, $legacyKept),
         )['system.admin']->allowed;
-        if (!$stillAdmin && $this->authorization->can($target, 'system.admin')
-            && (new UserService())->isLastSignInCapableAdmin((int) $target->getId())
-        ) {
+        if (!$stillAdmin && $this->signInCapableAdminIds($con) === [(int) $target->getId()]) {
             throw new RuntimeException(gettext("Can't remove administrator access from the only administrator who can sign in"));
         }
 
@@ -334,6 +338,59 @@ final class UserRoleService
         } catch (Throwable $e) {
             LoggerUtils::getAppLogger()->warning('Role change notification failed', ['exception' => $e]);
         }
+    }
+
+    /**
+     * Logins that are administrators and can sign in, as committed now. Locking reads and
+     * selected columns: a snapshot or a pooled object could still show a removed administrator.
+     *
+     * @return list<int>
+     */
+    private function signInCapableAdminIds(ConnectionInterface $con): array
+    {
+        $roleKeys = [];
+        $assigned = UserRoleQuery::create()
+            ->useRoleQuery()
+                ->filterByKind('builtin')
+            ->endUse()
+            ->withColumn('Role.Key', 'RoleKey')
+            ->select(['UserId', 'RoleKey'])
+            ->lockForShare()
+            ->find($con);
+        foreach ($assigned as $row) {
+            $roleKeys[(int) $row['UserId']][] = $row['RoleKey'];
+        }
+
+        $admins = [];
+        $logins = UserQuery::create()->orderByPersonId()->select(['PersonId', 'Admin', 'IsOwner'])->lockForShare()->find($con);
+        foreach ($logins as $login) {
+            $id = (int) $login['PersonId'];
+            $keys = $this->effectiveRoleKeys($roleKeys[$id] ?? [], $login['Admin'] ? ['legacy-administrator'] : []);
+            if ($this->authorization->decideAll((bool) $login['IsOwner'], $keys)['system.admin']->allowed) {
+                $admins[] = $id;
+            }
+        }
+        if ($admins === []) {
+            return [];
+        }
+
+        $able = PersonQuery::create()
+            ->filterById($admins)
+            ->filterByDateDeceased(null, Criteria::ISNULL)
+            ->filterByDateDeactivated(null, Criteria::ISNULL)
+            ->select(['Id'])
+            ->lockForShare()
+            ->find($con)
+            ->toArray();
+        $disabled = PersonSigninQuery::create()
+            ->filterByPersonId($admins)
+            ->filterBySignInDisabled(true)
+            ->select(['PersonId'])
+            ->lockForShare()
+            ->find($con)
+            ->toArray();
+
+        return array_values(array_diff(array_intersect($admins, array_map('intval', $able)), array_map('intval', $disabled)));
     }
 
     /** @return list<string> */
