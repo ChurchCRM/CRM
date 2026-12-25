@@ -1,9 +1,0 @@
-{
-  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "",
-  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "",
-  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "",
-  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "",
-  "Select an event to check the cart in to.": "",
-  "The cause is this database, not the backup file.": "",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": ""
-}

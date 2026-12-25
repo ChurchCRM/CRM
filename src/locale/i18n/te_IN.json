@@ -8424,5 +8424,12 @@
   "Add Records": "రికార్డులను జోడించండి",
   "All Users": "వినియోగదారులందరూ",
   "Delete Records": "రికార్డులను తొలగించండి",
-  "Edit Records": "రికార్డులను సవరించండి"
+  "Edit Records": "రికార్డులను సవరించండి",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d మంది చెక్ ఇన్ చేయబడ్డారు, %2$d మందిని చెక్ ఇన్ చేయలేకపోయారు, వారు కార్ట్‌లోనే ఉన్నారు. వివరాల కోసం అప్లికేషన్ లాగ్‌ను చూడండి.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "ఆ ట్రిగ్గర్‌ను జోడించిన వ్యక్తిని utf8mb4 కనెక్షన్ నుండి దానిని మళ్లీ సృష్టించమని లేదా దానిని తీసివేయమని అడగండి, ఆపై మళ్లీ ప్రయత్నించండి.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "పునరుద్ధరణ మధ్యలో ఆగిపోతే ChurchCRM దాని టెక్స్ట్‌ను మార్పు లేకుండా తిరిగి ఉంచలేదు, కాబట్టి అది ప్రారంభించలేదు.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "పునరుద్ధరణ విఫలమైంది: ఈ డేటాబేస్‌లో %s అక్షర సమితితో సృష్టించబడిన \"%s\" అనే కస్టమ్ ట్రిగ్గర్ ఉంది.",
+  "Select an event to check the cart in to.": "కార్ట్‌లో ఉన్నవారిని చెక్ ఇన్ చేయడానికి ఒక ఈవెంట్‌ను ఎంచుకోండి.",
+  "The cause is this database, not the backup file.": "కారణం బ్యాకప్ ఫైల్ కాదు, ఈ డేటాబేసే.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "నిలువు వరుస సరిపోలికలు లేదా పార్సింగ్ సెట్టింగ్‌లు మారాయి, లేదా ఈ రికార్డులు ఇంకా జాబితా చేయబడలేదు. చదవలేని రికార్డులను దాటవేయడానికి ముందు వాటి నవీకరించబడిన జాబితాను సమీక్షించండి."
 }

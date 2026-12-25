@@ -8424,5 +8424,12 @@
   "Add Records": "መዝገቦችን ጨምር",
   "All Users": "ሁሉም ተጠቃሚዎች",
   "Delete Records": "መዝገቦችን አስወግድ",
-  "Edit Records": "መዝገቦችን አርትዕ"
+  "Edit Records": "መዝገቦችን አርትዕ",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d ገብተዋል፣ %2$d መግባት አልቻሉም እና በጋሪው ውስጥ ይቀራሉ። ለዝርዝሮች የመተግበሪያውን ምዝገባ ይመልከቱ።",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "ትሪገሩን የጨመረውን ሰው ከutf8mb4 ግንኙነት እንደገና እንዲፈጥረው፣ ወይም እንዲያስወግደው ይጠይቁ፣ ከዚያ እንደገና ይሞክሩ።",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "መመለሱ በመንገድ ላይ ቢቆም ChurchCRM ጽሑፉን ሳይቀየር መልሶ ማስቀመጥ ባለመቻሉ አልጀመረም።",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "መመለስ አልተሳካም፦ ይህ ዳታቤዝ \"%s\" የተባለ፣ በ%s የቁምፊ ስብስብ የተፈጠረ ብጁ ትሪገር አለው።",
+  "Select an event to check the cart in to.": "ጋሪውን መገኘት ለመመዝገብ ክስተት ይምረጡ።",
+  "The cause is this database, not the backup file.": "ምክንያቱ ይህ ዳታቤዝ ነው፣ የመጠባበቂያ ፋይሉ አይደለም።",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "የአምድ ማዛመጃ ወይም የትንታኔ ቅንብሮች ተቀይረዋል፣ ወይም እነዚህ መዝገቦች ገና አልተዘረዘሩም። እነሱን ከመዝለልዎ በፊት ሊነበቡ የማይችሉ መዝገቦች የተዘመነውን ዝርዝር ይገምግሙ።"
 }
