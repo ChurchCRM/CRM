@@ -109,4 +109,49 @@ describe("Giving statements single donor across families (#13439)", () => {
                 });
         });
     });
+
+    it("keeps an explicitly selected deceased donor as the statement recipient (#14284)", () => {
+        const suffix = Date.now();
+        const donorLast = `Deceased${suffix}`;
+        cy.getSystemConfig("sGivingStatementMode").then((val) => {
+            modeBefore ??= val;
+        });
+        cy.setSystemConfig("sGivingStatementMode", "individual");
+
+        let familyA;
+        let familyB;
+        let personId;
+
+        createFamily(`DeceasedHouseA${suffix}`, "Eleanor", donorLast)
+            .then((id) => {
+                familyA = id;
+                return cy.makePrivateAdminAPICall("GET", `/api/persons/search/${donorLast}`, null, 200);
+            })
+            .then(({ body }) => {
+                personId = Number(body[0].objid);
+                personIds.push(personId);
+                return createFamily(`DeceasedHouseB${suffix}`, "Living", `Head${suffix}`);
+            })
+            .then((id) => {
+                familyB = id;
+                return recordGift(personId, familyA, 45, "2025-04-10");
+            })
+            .then(() => recordGift(personId, familyB, 55, "2025-08-10"))
+            .then(() => {
+                // Mark the donor deceased through the person editor form.
+                cy.visit(`/people/person/${personId}/edit`);
+                cy.get('input[name="DateDeceased"]').clear().type("2025-09-01");
+                cy.get('button[name="PersonSubmit"]').click();
+                cy.location("pathname").should("include", `/people/view/${personId}`);
+            })
+            .then(() => {
+                cy.request(`/finance/reports/giving-statements/download?DateStart=2025-01-01&DateEnd=2025-12-31&personId=${personId}&output=csv`)
+                    .then((resp) => {
+                        expect(resp.status).to.eq(200);
+                        expect(resp.body).to.include("45.00");
+                        expect(resp.body).to.include("55.00");
+                        expect(resp.body).to.include(donorLast);
+                    });
+            });
+    });
 });

@@ -586,16 +586,16 @@ class GivingStatementService
      *
      * @param array<string, Pledge[]> $groups
      */
-    public static function families(array $groups, bool $withEnvelope = false): array
+    public static function families(array $groups, bool $withEnvelope = false, int $explicitPersonId = 0): array
     {
-        return Bootstrapper::inChurchLocale(static fn (): array => self::buildFamilies($groups, $withEnvelope));
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildFamilies($groups, $withEnvelope, $explicitPersonId));
     }
 
-    private static function buildFamilies(array $groups, bool $withEnvelope): array
+    private static function buildFamilies(array $groups, bool $withEnvelope, int $explicitPersonId = 0): array
     {
         $families = [];
         foreach ($groups as $key => $payments) {
-            $recipient = self::recipient((string) $key, $payments);
+            $recipient = self::recipient((string) $key, $payments, $explicitPersonId);
             $totals = self::totals($payments);
             $showGivenBy = $recipient['person'] === null && array_filter($payments, static fn (Pledge $pledge): bool => $pledge->getPerId() !== null) !== [];
 
@@ -717,12 +717,13 @@ class GivingStatementService
      *
      * @return array{person: ?Person, salutation: string, address: array<string, string>, envelope: string}
      */
-    private static function recipient(string $key, array $payments): array
+    private static function recipient(string $key, array $payments, int $explicitPersonId = 0): array
     {
         $person = str_starts_with($key, 'person-') ? PersonQuery::create()->findPk((int) substr($key, 7)) : null;
         $deceasedName = $person !== null && $person->getDateDeceased() !== null ? $person->getFullName() : null;
         $family = $person !== null ? $person->getFamily() : $payments[0]->getFamily();
-        if ($deceasedName !== null && !($family instanceof Family)) {
+        $isExplicitPerson = $explicitPersonId > 0 && $person !== null && (int) $person->getId() === $explicitPersonId;
+        if ($deceasedName !== null && !($family instanceof Family) && !$isExplicitPerson) {
             $person = null;
         }
 
@@ -816,9 +817,9 @@ class GivingStatementService
      * @param Pledge[] $anonymous
      * @return array{0: string[], 1: array<int, array<int, string|int|float|null>>}
      */
-    public static function csv(array $groups, array $anonymous = []): array
+    public static function csv(array $groups, array $anonymous = [], int $explicitPersonId = 0): array
     {
-        return Bootstrapper::inChurchLocale(static fn (): array => self::buildCsv($groups, $anonymous));
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildCsv($groups, $anonymous, $explicitPersonId));
     }
 
     /**
@@ -826,7 +827,7 @@ class GivingStatementService
      * @param Pledge[] $anonymous
      * @return array{0: string[], 1: array<int, array<int, string|int|float|null>>}
      */
-    private static function buildCsv(array $groups, array $anonymous): array
+    private static function buildCsv(array $groups, array $anonymous, int $explicitPersonId = 0): array
     {
         $headers = [
             'fam_ID', 'fam_Name', 'fam_Address1', 'fam_Address2', 'fam_City', 'fam_State', 'fam_Zip', 'fam_Country', 'fam_envelope',
@@ -839,7 +840,7 @@ class GivingStatementService
             $statement = str_starts_with((string) $key, 'person-')
                 ? PersonQuery::create()->findPk((int) substr((string) $key, 7))?->getFullName()
                 : $payments[0]->getFamily()?->getName();
-            $sets[] = [$payments, self::recipient((string) $key, $payments), $statement];
+            $sets[] = [$payments, self::recipient((string) $key, $payments, $explicitPersonId), $statement];
         }
         if ($anonymous !== []) {
             $sets[] = [$anonymous, ['salutation' => gettext('Anonymous'), 'address' => [], 'envelope' => ''], ''];

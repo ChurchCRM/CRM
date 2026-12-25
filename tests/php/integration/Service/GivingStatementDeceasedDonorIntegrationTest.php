@@ -74,20 +74,64 @@ try {
         $pledge->save();
     }
 
-    $groups = GivingStatementService::paymentsByStatement([
-        'singleDonorId' => $donorId,
-        'dateStart' => '2025-01-01',
-        'dateEnd' => '2025-12-31',
-        'minimumCents' => 0,
-    ], GivingStatementService::MODE_INDIVIDUAL);
+    $criteria = GivingStatementService::criteriaFromQuery([
+        'personId' => (string) $donorId,
+        'DateStart' => '2025-01-01',
+        'DateEnd' => '2025-12-31',
+    ]);
+    $groups = GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_INDIVIDUAL);
 
     Assert::same(['person-' . $donorId], array_keys($groups));
     Assert::count(2, $groups['person-' . $donorId]);
 
-    $statements = GivingStatementService::families($groups);
+    $statements = GivingStatementService::families($groups, false, $criteria['singleDonorId']);
     Assert::count(1, $statements);
     Assert::contains('Eleanor', $statements[0]['salutation']);
     Assert::contains('Vance', $statements[0]['salutation']);
+
+    [, $csvRows] = GivingStatementService::csv($groups, [], $criteria['singleDonorId']);
+    Assert::count(2, $csvRows);
+    Assert::contains('Eleanor', (string) $csvRows[0][1]);
+    Assert::contains('Vance', (string) $csvRows[0][1]);
+
+    // Also verify an explicitly selected deceased donor with no family retains their identity.
+    $unaffiliatedDonor = (new Person())
+        ->setFirstName('Arthur')
+        ->setLastName('Pendelton')
+        ->setFamId(0)
+        ->setFmrId(1)
+        ->setAddress1('42 Oak Lane')
+        ->setDateDeceased(new DateTimeImmutable('2025-02-01'))
+        ->setDateEntered(new DateTimeImmutable('now'));
+    $unaffiliatedDonor->save();
+    $unaffiliatedId = (int) $unaffiliatedDonor->getId();
+
+    $unaffiliatedPledge = (new Pledge())
+        ->setFamId(0)
+        ->setPerId($unaffiliatedId)
+        ->setFyId(27)
+        ->setDate(new DateTimeImmutable('2025-07-01'))
+        ->setAmount('75.00')
+        ->setNonDeductible('0.00')
+        ->setMethod('CASH')
+        ->setFundId($fundId)
+        ->setPledgeOrPayment('Payment')
+        ->setGroupKey('deceased-unaffiliated-0');
+    $unaffiliatedPledge->save();
+
+    $unaffiliatedCriteria = GivingStatementService::criteriaFromQuery([
+        'personId' => (string) $unaffiliatedId,
+        'DateStart' => '2025-01-01',
+        'DateEnd' => '2025-12-31',
+    ]);
+    $unaffiliatedGroups = GivingStatementService::paymentsByStatement($unaffiliatedCriteria, GivingStatementService::MODE_INDIVIDUAL);
+    Assert::same(['person-' . $unaffiliatedId], array_keys($unaffiliatedGroups));
+
+    $unaffiliatedStatements = GivingStatementService::families($unaffiliatedGroups, false, $unaffiliatedCriteria['singleDonorId']);
+    Assert::count(1, $unaffiliatedStatements);
+    Assert::contains('Arthur', $unaffiliatedStatements[0]['salutation']);
+    Assert::contains('Pendelton', $unaffiliatedStatements[0]['salutation']);
+    Assert::same('42 Oak Lane', $unaffiliatedStatements[0]['address']['Address1'] ?? '');
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
 }
