@@ -503,13 +503,26 @@ class Bootstrapper
         require_once __DIR__ . '/Config/PropelDatabaseMap.php';
         self::$bootStrapLogger->debug("Initialized Propel ORM");
     }
-    /** @return list<string> */
+    /**
+     * Every table and view in the database.
+     *
+     * @return list<string>
+     * @throws \PDOException when there is no such database, which must not read as an empty one
+     */
     private static function tableNames(): array
     {
-        $statement = Propel::getConnection()->prepare("SHOW TABLES FROM `" . self::$databaseName . "`");
-        $statement->execute();
+        $statement = Propel::getConnection()->prepare(
+            'SELECT t.TABLE_NAME FROM information_schema.SCHEMATA s'
+            . ' LEFT JOIN information_schema.TABLES t ON t.TABLE_SCHEMA = s.SCHEMA_NAME WHERE s.SCHEMA_NAME = ?'
+        );
+        $statement->execute([self::$databaseName]);
+        $names = $statement->fetchAll(\PDO::FETCH_COLUMN);
+        if ($names === []) {
+            throw new \PDOException('Unknown database ' . self::$databaseName);
+        }
 
-        return $statement->fetchAll(\PDO::FETCH_COLUMN);
+        // An empty database is one row without a table.
+        return array_values(array_filter($names, 'is_string'));
     }
 
     private static function isDatabaseEmpty(): bool

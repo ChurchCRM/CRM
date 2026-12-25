@@ -48,6 +48,15 @@ try {
     }), RuntimeException::class, 'drop failed');
     Assert::false(is_file($writable));
 
+    // A view left behind counts as much as a table.
+    Bootstrapper::runDatabaseReset(static function () use ($admin, $name): void {
+        $admin->exec("DROP DATABASE `$name`");
+        $admin->exec("CREATE DATABASE `$name`");
+        $admin->exec("CREATE VIEW `$name`.left_behind AS SELECT 1 AS one");
+        Propel::getConnection()->exec("USE `$name`");
+    });
+    Assert::false(is_file($writable));
+
     // Tables that cannot be listed afterwards leave no marker either.
     Assert::exception(static fn () => Bootstrapper::runDatabaseReset(static function () use ($admin, $name): void {
         $admin->exec("DROP DATABASE `$name`");
