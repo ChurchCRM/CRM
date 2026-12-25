@@ -422,13 +422,24 @@ class TelemetryService
         if ($fromVersion === '' || $fromVersion === $toVersion) {
             return;
         }
-        $row = ConfigQuery::create()->findOneByName(self::UPGRADE_SOURCE_KEY);
-        if ($row !== null && self::decodeUpgradeSource((string) $row->getValue())['to'] === $toVersion) {
+        $current = self::storedUpgradeSource();
+        if ($current !== null && self::decodeUpgradeSource($current)['to'] === $toVersion) {
             return;
         }
-        ($row ?? (new Config())->setName(self::UPGRADE_SOURCE_KEY))
-            ->setValue(json_encode(['from' => $fromVersion, 'to' => $toVersion], JSON_THROW_ON_ERROR))
-            ->save();
+        $value = json_encode(['from' => $fromVersion, 'to' => $toVersion], JSON_THROW_ON_ERROR);
+        if ($current === null) {
+            (new Config())->setName(self::UPGRADE_SOURCE_KEY)->setValue($value)->save();
+        } else {
+            ConfigQuery::create()->filterByName(self::UPGRADE_SOURCE_KEY)->update(['Value' => $value]);
+        }
+    }
+
+    /** The column, not the row object: a pooled row can predate another process's write. */
+    private static function storedUpgradeSource(): ?string
+    {
+        $value = ConfigQuery::create()->filterByName(self::UPGRADE_SOURCE_KEY)->select('Value')->findOne();
+
+        return $value === null ? null : (string) $value;
     }
 
     /**
@@ -440,12 +451,12 @@ class TelemetryService
     private static function upgradeSource(): ?array
     {
         try {
-            $row = ConfigQuery::create()->findOneByName(self::UPGRADE_SOURCE_KEY);
+            $value = self::storedUpgradeSource();
         } catch (\Throwable) {
             return null;
         }
 
-        return $row === null ? null : self::decodeUpgradeSource((string) $row->getValue());
+        return $value === null ? null : self::decodeUpgradeSource($value);
     }
 
     /** @return array{from: string, to: string} A value without a target, such as a bare version, matches no upgrade. */

@@ -153,6 +153,17 @@ try {
     Assert::same(['heartbeat'], array_keys($sync()));
     Assert::false($source($db));
 
+    // Another process replaced the record after this one loaded the row into Propel's pool.
+    $db = $newDatabase('7.5.0');
+    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '{\"from\":\"7.8.0\",\"to\":\"7.8.1\"}')");
+    $request('7.8.2');
+    Propel::enableInstancePooling();
+    ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion');
+    $db->exec("UPDATE config_cfg SET cfg_value = '{\"from\":\"7.8.1\",\"to\":\"7.8.2\"}' WHERE cfg_name = 'sTelemetryUpgradeFromVersion'");
+    TelemetryService::recordUpgradeSource('7.8.0', '7.8.1');
+    Assert::same('{"from":"7.8.0","to":"7.8.1"}', $source($db));
+    Propel::disableInstancePooling();
+
     // Without a record for this target, upgrade_completed reports the lifecycle marker; a bare version holds no target.
     $db = $newDatabase('7.5.0');
     $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '7.6.0')");
