@@ -45,8 +45,8 @@ $rosterImportUrl = SystemURLs::getRootPath() . '/admin/import/rosters';
                     <dd><?= InputUtils::escapeHTML($guide['giving']) ?></dd>
                     <dt><?= gettext('Groups') ?></dt>
                     <dd class="mb-0">
-                        <?php if (isset($guide['groups'])): ?>
-                            <div><?= InputUtils::escapeHTML($guide['groups']) ?></div>
+                        <?php if (isset($guide['groups']) || isset($rosterExportSteps[$id])): ?>
+                            <div><?= InputUtils::escapeHTML($guide['groups'] ?? $rosterExportSteps[$id]) ?></div>
                         <?php endif; ?>
                         <?php if ($guide['groupHelp'] ?? false): ?>
                             <div><?= gettext('Add people to groups from a CSV with one membership per row.') ?></div>
