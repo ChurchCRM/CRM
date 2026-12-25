@@ -2,18 +2,19 @@
 
 Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php`, browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule, and bump the version below.
 
-**Catalogue version: 2**
+**Catalogue version: 3**
 
 | Version | Change |
 |---------|--------|
 | 1 | First catalogue. |
 | 2 | 7.9.3: heartbeat reports an explicit zero active-user bucket. |
+| 3 | 7.9.3: `log_error` at Error or above carries the logged exception's class, file, line and trace (never its message), and its dedupe key includes the exception class, file and line. |
 
 ## Day basis
 
 - **Install-side dedupe days are UTC calendar days** (`gmdate('Y-m-d')`): the heartbeat (`sTelemetryHeartbeatDate`), and the once-per-day markers for `requirements_failed`, `install_gaps`, `version_mismatch`, `upgrade_failed` and `log_error`.
 - **Fleet report days are Pacific calendar days** (`America/Los_Angeles`) of the event timestamp. A heartbeat sent at 23:00 UTC can fall on a different report day than the UTC day that claimed it; read per-day counts with that in mind.
-- **Active installs** are distinct installs with a `heartbeat` in the trailing **30** Pacific days, the same window the fleet definitions use. `active_users_bucket` counts users who signed in within the last 30 days in the install's own timezone.
+- A `heartbeat` in the trailing **30** Pacific days shows **reporting presence** only: a Docker health check that loads the front page produces one, so a heartbeat does not show that anyone used the install. **Used (active) installs** are the installs whose latest heartbeat carries an `active_users_bucket` of `1`, `2-5` or `6+` — users who signed in within the last 30 days in the install's own timezone. A bucket of `0` is a successful count of nobody signed in; a missing bucket means the activity is unknown, because the count failed or the heartbeat predates the bucket.
 - Release-day figures in the report are Pacific calendar days from the release date, not rolling 24-hour windows.
 
 The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this repository and must follow the same basis.
@@ -52,7 +53,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 | `install_gaps` | Missing or changed release files, unmet checks | `missing_files`, `changed_files`, `unmet_checks` only | every level | One per UTC day per install |
 | `update_notice_shown` | Header update notice rendered | `$lib`, `crm_version`, `available_version`, `is_admin` | every level; not `test` or `demo` profiles | Caller: once per user session per version |
 | `update_notice_clicked` | Notice followed | as above + `target` (`upgrade`, `release_notes`) | every level; not `test` or `demo` profiles | None |
-| `log_error` | Application log record at Warning or above | base + `level`, `message` (scrubbed, 500 chars), `channel`, `correlation_id`; `route_pattern`, `required_role`, `role_flags` for "User lacks required role" | every level | One per UTC day per level and message, per profile and level |
+| `log_error` | Application log record at Warning or above | base + `level`, `message` (scrubbed, 500 chars), `channel`, `correlation_id`; `route_pattern`, `required_role`, `role_flags` for "User lacks required role"; at Error or above with a logged exception, `exception_class`, `exception_file`, `exception_line`, `exception_trace` (file and line of the first 20 frames, no arguments) | every level | One per UTC day per level, message and exception class, file and line, per profile and level |
 | `page_view` | Route rendered | base + `route` (route pattern with numeric IDs as `{id}`) | full | None |
 | `$exception` | Uncaught browser error (PostHog JS, `capture_exceptions`) | PostHog exception payload + shared properties, host details scrubbed | per page-load config; not `test` profile | PostHog client |
 

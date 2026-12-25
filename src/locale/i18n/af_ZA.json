@@ -8420,5 +8420,16 @@
   "This address suggestion is no longer pending": "Hierdie adresvoorstel is nie meer hangende nie",
   "Update {{total}} addresses with the suggested values?": "Dateer {{total}} adresse op met die voorgestelde waardes?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Laai die volledige ChurchCRM-vrystellingspakket weer op (of vra jou webgasheer om dit klaar uit te pak), en laai dan hierdie bladsy weer.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Wanneer geokodering 'n adres vind wat van die gestoorde een verskil, wys die verskil sodat iemand dit kan aanvaar of verwerp. Adresse word nooit outomaties verander nie."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Wanneer geokodering 'n adres vind wat van die gestoorde een verskil, wys die verskil sodat iemand dit kan aanvaar of verwerp. Adresse word nooit outomaties verander nie.",
+  "Add Records": "Voeg Rekords by",
+  "All Users": "Alle Gebruikers",
+  "Delete Records": "Skrap Rekords",
+  "Edit Records": "Redigeer Rekords",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d ingeteken, %2$d kon nie ingeteken word nie en bly in die mandjie. Sien die toepassingslogboek vir besonderhede.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Vra wie ook al die sneller bygevoeg het om dit weer vanaf 'n utf8mb4-verbinding te skep, of om dit te verwyder, en probeer dan weer.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM kon nie sy teks onveranderd terugplaas as die herstel halfpad gestop het nie, so dit het nie begin nie.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Herstel het misluk: hierdie databasis het 'n pasgemaakte sneller, \"%s\", wat met die karakterstel %s geskep is.",
+  "Select an event to check the cart in to.": "Kies 'n gebeurtenis om die mandjie by in te teken.",
+  "The cause is this database, not the backup file.": "Die oorsaak is hierdie databasis, nie die rugsteunlêer nie.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Die kolompassings- of ontledingsinstellings het verander, of hierdie rekords is nog nie gelys nie. Hersien die bygewerkte lys rekords wat nie gelees kan word nie voordat u hulle oorslaan."
 }

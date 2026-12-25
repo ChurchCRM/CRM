@@ -14,7 +14,7 @@
  */
 describe("API Private Notes", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     // Every note this spec creates is deleted again. DELETE /api/note/{id}

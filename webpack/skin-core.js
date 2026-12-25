@@ -15,11 +15,6 @@ import "./vendor-globals";
 import "./locale-loader";
 import "../src/skin/js/Footer.js";
 
-// Import ApexCharts - Tabler-recommended charting library (replacing Chart.js)
-import ApexCharts from "apexcharts";
-
-window.ApexCharts = ApexCharts;
-
 // Import Tabler JS (Bootstrap 5 + Popper bundled) — replaces AdminLTE JS
 // Must come after jQuery so legacy jQuery plugins can still work
 import * as tabler from "@tabler/core";
@@ -28,8 +23,6 @@ window.bootstrap = tabler.bootstrap;
 
 // Import all shared CSS (icons, DataTables, TomSelect, DatePicker, etc.)
 import "./skin-core-css";
-
-import { initializeQuillEditor } from "./quill-editor.js";
 
 // window.CRM.notify() toasts
 import "../src/skin/js/notifier.js";
@@ -108,13 +101,7 @@ const copyToClipboard = (text, successMsg) => {
   });
 };
 
-// Make Quill initialization function available globally
 if (typeof window !== "undefined") {
-  // Create a queue for editors that are initialized before the function is available
-  window._quillInitQueue = window._quillInitQueue || [];
-
-  window.initializeQuillEditor = initializeQuillEditor;
-
   // Make photo utilities available globally
   window.CRM = window.CRM || {};
   installPageConfig();
@@ -141,19 +128,6 @@ if (typeof window !== "undefined") {
   window.CRM.initPersonSelect = initPersonSelect;
   window.CRM.initAllPersonSelects = initAllPersonSelects;
   window.CRM.copyToClipboard = copyToClipboard;
-
-  // Process any queued editors
-  if (window._quillInitQueue && window._quillInitQueue.length > 0) {
-    window._quillInitQueue.forEach(({ selector, options, callback }) => {
-      try {
-        const editor = window.initializeQuillEditor(selector, options);
-        if (callback) callback(editor);
-      } catch (e) {
-        console.error("Error initializing queued Quill editor:", e);
-      }
-    });
-    window._quillInitQueue = [];
-  }
 }
 
 // Tom Select — expose globally and provide jQuery bridge
