@@ -174,9 +174,17 @@ test('CHURCHCRM_URL alone updates the saved site address and leaves the database
     assert.ok(once.includes("$URL[1] = 'http://other.example/';"));
     assert.ok(once.includes("$sPASSWORD = 'it\\'s\\\\secret';"));
     assert.ok(once.includes('$installedByWizard = true;'));
-    assert.equal(fs.statSync(configPath).mode & 0o777, 0o600);
     assert.equal(run('0', env).status, 0);
     assert.equal(fs.readFileSync(configPath, 'utf8'), once);
+    assert.equal(fs.statSync(configPath).mode & 0o777, 0o600);
+});
+
+test('CHURCHCRM_URL alone leaves Config.php alone when it is missing or has no $URL[0]', { skip }, (t) => {
+    if (spawnSync('php', ['-v']).error) {
+        t.skip('php is not installed');
+        return;
+    }
+    const env = { CHURCHCRM_URL: 'https://crm.example.org' };
 
     const missing = fixture(t);
     const pending = missing.run('0', env);
@@ -184,11 +192,14 @@ test('CHURCHCRM_URL alone updates the saved site address and leaves the database
     assert.match(pending.stderr, /does not exist yet/);
     assert.equal(fs.existsSync(path.join(missing.app, 'Include/Config.php')), false);
 
-    fs.writeFileSync(configPath, "<?php\n$sPASSWORD = 'secret';\n");
+    const { app, run } = fixture(t);
+    const configPath = path.join(app, 'Include/Config.php');
+    const unmatchedConfig = "<?php\n$sPASSWORD = 'secret';\n";
+    fs.writeFileSync(configPath, unmatchedConfig);
     const unmatched = run('0', env);
     assert.notEqual(unmatched.status, 0);
     assert.match(unmatched.stderr, /\$URL\[0\]/);
-    assert.equal(fs.readFileSync(configPath, 'utf8'), "<?php\n$sPASSWORD = 'secret';\n");
+    assert.equal(fs.readFileSync(configPath, 'utf8'), unmatchedConfig);
 });
 
 test('CHURCHCRM_URL alone updates the config on the persistent disk', { skip }, (t) => {
