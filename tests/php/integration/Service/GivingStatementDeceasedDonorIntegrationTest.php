@@ -131,7 +131,7 @@ try {
     Assert::count(1, $unaffiliatedStatements);
     Assert::contains('Arthur', $unaffiliatedStatements[0]['salutation']);
     Assert::contains('Pendelton', $unaffiliatedStatements[0]['salutation']);
-    Assert::contains('42 Oak Lane', implode("\n", $unaffiliatedStatements[0]['address']));
+    Assert::contains('42 Oak Lane', (string) $unaffiliatedStatements[0]['address']);
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
 }
