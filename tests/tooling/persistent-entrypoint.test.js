@@ -278,14 +278,16 @@ test('the milestone record survives container replacement on the persistent disk
     const { app, data, run } = fixture(t);
     assert.equal(run().status, 0);
     const live = path.join(app, 'Include', 'TelemetryMilestones.php');
-    assert.equal(fs.lstatSync(live).isSymbolicLink(), true);
+    const stored = path.join(data, 'TelemetryMilestones.php');
+    // Write through the live path first. If it is not the link to the disk, the
+    // stored copy stays missing and the next assertion fails.
     fs.writeFileSync(live, '<?php\n// setup_completed\n');
-    assert.equal(fs.readFileSync(path.join(data, 'TelemetryMilestones.php'), 'utf8'), '<?php\n// setup_completed\n');
+    assert.equal(fs.readFileSync(stored, 'utf8'), '<?php\n// setup_completed\n');
     // A replacement container starts from the image, with no record of its own.
     fs.unlinkSync(live);
     assert.equal(run().status, 0);
-    assert.equal(fs.lstatSync(live).isSymbolicLink(), true);
     assert.equal(fs.readFileSync(live, 'utf8'), '<?php\n// setup_completed\n');
+    assert.equal(fs.readlinkSync(live), stored);
 });
 
 test('an existing milestone record moves to the persistent disk', { skip }, (t) => {
