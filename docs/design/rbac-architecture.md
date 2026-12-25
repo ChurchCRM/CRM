@@ -1,15 +1,15 @@
 # RBAC architecture
 
-**Status:** Phase 1 design, refreshed for maintainer approval ([#10923](https://github.com/ChurchCRM/CRM/issues/10923)). Nothing here is implemented. Decisions A1–A13 were answered by George on 2026-10-29; everything else is a recommendation. Checked against `master` at 7.8.6.
+**Status:** Phase 1 side-by-side design ([#11716](https://github.com/ChurchCRM/CRM/issues/11716), planned in PR [#13899](https://github.com/ChurchCRM/CRM/pull/13899), not yet merged to `master`). George's Dec 19, 2026 decision on #11716 replaced A1–A3 for the upcoming side-by-side release with roles and V1 switches running side by side; on current `master`, `AuthorizationService` still merges V1 switches without `sAuthorizationMode` and the upgrade seeds only `places-manager`. The one-way convert-and-drop cutover remains future work (not that release). Decisions A4–A13 were answered by George on 2026-10-29.
 **Inputs:** [RFC 0002](../decisions/0002-rbac-redesign.md), audits [#10515](https://github.com/ChurchCRM/CRM/issues/10515), [#10516](https://github.com/ChurchCRM/CRM/issues/10516), [#10519](https://github.com/ChurchCRM/CRM/issues/10519) (all closed), and the code on `master`. Since the first draft, 7.8.3 shipped member sign-in with its portal permission model and Login as Person, and 7.8.5 removed Edit Self (#11454).
 
 ## 1. Decisions
 
 | ID | Decision | Effect on RFC 0002 |
 |---|---|---|
-| A1 | **One parity cutover.** Roles become the only permission source in one release, merged only when every V1 check gives the same answer. Scoped and sensitive rules are added feature by feature afterwards through the same service. | Replaces the per-feature manifest and dual-path plan in "Architecture decision" (2026-10-10). Matches §9 (2026-10-27). |
-| A2 | **Auto-mirror at upgrade.** Each user receives one built-in role per V1 switch that is on. Access is identical the next morning; the church does nothing. | Supersedes "never silently backfill active V2 assignments" (§9 step 3). |
-| A3 | **Drop the V1 permission columns at cutover.** The upgrade converts them to role assignments and removes them in the same script. Rollback is a database restore. | Supersedes "preserve legacy `usr_*` flags during 7.x" (§9 step 2). |
+| A1 | **Side-by-side evaluation (this release).** `AuthorizationService` evaluates roles first and falls back to the V1 switches unless the administrator turns that fallback off. A setting (`sAuthorizationMode`) chooses the mode (`both` by default; `roles-only` ignores V1 grants). | Replaces the one-release parity cutover for #11716 / PR #13899; the one-way cutover moves to future work (§8). |
+| A2 | **Seed roles without converting users (this release).** The upgrade seeds the built-in role catalog and does not convert existing user switch assignments into role assignments. | Supersedes auto-mirroring at upgrade for this stage; existing users keep working via the V1 fallback until roles are assigned. |
+| A3 | **Keep V1 permission columns (this release).** The V1 columns (`usr_*` and `userconfig_ucfg` switches) stay in place while `sAuthorizationMode` is `both`. Dropping them is deferred to a later cutover release (§8). | Preserves legacy `usr_*` flags during the side-by-side stage. |
 | A4 | **Legacy Administrator role.** Every account with `usr_Admin` today gets it. It holds every permission that exists on cutover day and is **frozen**: permissions added later are not added to it. | Settles the D2 "administrator wildcard" question for existing admins. |
 | A5 | **New Administrator template is core system administration only** (users, roles, settings, system). Finance, people, groups and the rest are separate roles a church adds. | Settles the D2 wildcard question for new admins: no wildcard. |
 | A6 | **Assigning roles:** a holder of `roles.assign` may give another user only a role whose grants (permission and scope) all fall within the assigner's own effective grants, never to themselves; the Owner may give any role. Roles holding a sensitive permission need a second approver. Every change is audited and the person is notified. | Settles the D2 grant ceiling and self-escalation rule. |
@@ -226,9 +226,11 @@ Names follow the schema convention (`portal_grant_pgr`, `pgr_` column prefix).
 
 All access goes through Propel models and the service; no page writes these tables directly (same rule and lint pattern as custom fields).
 
-## 8. Cutover
+## 8. Future cutover (not this release)
 
-1. **Upgrade script** (one script, run once, only from the upgrade wizard; A13):
+> **Note:** This section describes the **later** one-way cutover, **not** the side-by-side behavior planned in #13899. In the side-by-side release (#13899), the upgrade is planned to seed the built-in role catalog only and leave user assignments and V1 columns untouched.
+
+1. **Upgrade script** (future release; one script, run once, only from the upgrade wizard; A13):
    1. Refuse to run unless a backup was taken in the same upgrade session (the upgrade wizard's Backup step, `src/admin/views/upgrade.php`, becomes mandatory for this release).
    2. Seed the registry's built-in roles.
    3. For each user: one assignment per switch that is on (A2); `usr_Admin` users get Legacy Administrator (A4). Assignments a user already holds to standalone roles that are not V1 switches (for example `places-manager`, §4.1) carry over unchanged.
