@@ -35,23 +35,34 @@ $connect = static function () use ($dsn, $user, $password, $schema): void {
     require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
     SystemURLs::init('', ['http://localhost/'], APP_ROOT);
     SystemConfig::init(ConfigQuery::create()->find());
+    // MariaDB 11.6.2+ has this on by default: a locking read of a row changed since the snapshot fails.
+    $con = Propel::getWriteConnection('default');
+    if ($con->query("SHOW VARIABLES LIKE 'innodb_snapshot_isolation'")->fetch() !== false) {
+        $con->exec('SET SESSION innodb_snapshot_isolation = ON');
+    }
 };
 $login = static fn (int $id) => UserQuery::create()->findPk($id);
 if ($isChild) {
     Tester\Environment::$checkAssertions = false;
     $connect();
     $con = Propel::getWriteConnection('default');
-    $con->beginTransaction();
-    // An old snapshot: this request still sees itself as an administrator after the other one
-    // commits, so only locking reads made after the shared lock can refuse it.
-    $con->query('SELECT COUNT(*) FROM user_role_uro')->fetchColumn();
+    // As the edit handler does it, or the create handler with a read between lock and save.
+    $handler = $argv[3];
+    $service = new UserRoleService();
+    // Both handlers load these before the transaction.
+    $actor = $login(3);
+    $target = $login(2);
     echo "ready\n";
     try {
-        (new UserRoleService())->saveRoles($login(3), $login(2), [], null, $con);
-        $con->commit();
+        $con->transaction(function () use ($con, $service, $actor, $target, $handler): void {
+            if ($handler === 'create') {
+                $service->lockRoleSave($actor, null, $con);
+                $con->query('SELECT COUNT(*) FROM user_usr')->fetchColumn();
+            }
+            $service->saveRoles($actor, $target, [], null, $con);
+        });
         echo 'removed';
     } catch (RuntimeException $e) {
-        $con->rollBack();
         echo $e->getMessage();
     }
     exit;
@@ -77,21 +88,24 @@ try {
     $connect();
 
     $con = Propel::getWriteConnection('default');
-    $con->beginTransaction();
-    (new UserRoleService())->saveRoles($login(2), $login(3), [], null, $con);
+    foreach (['edit', 'create'] as $handler) {
+        $db->exec("INSERT IGNORE INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedBy_usr_ID, uro_AssignedAt) SELECT usr_per_ID, rol_ID, 1, NOW() FROM user_usr, role_rol WHERE usr_per_ID IN (2, 3) AND rol_Key = 'administrator'");
+        $con->beginTransaction();
+        (new UserRoleService())->saveRoles($login(2), $login(3), [], null, $con);
 
-    $child = proc_open([PHP_BINARY, __FILE__, 'child', $schema], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
-    Assert::same("ready\n", fgets($pipes[1]), 'the second request starts');
-    sleep(2);
-    $waiting = proc_get_status($child)['running'];
-    $con->commit();
-    // Tester adds its own "OK" line to the child's output.
-    $outcome = strtok(stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]), "\n");
-    proc_close($child);
+        $child = proc_open([PHP_BINARY, __FILE__, 'child', $schema, $handler], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        Assert::same("ready\n", fgets($pipes[1]), 'the second request starts');
+        sleep(2);
+        $waiting = proc_get_status($child)['running'];
+        $con->commit();
+        // Tester adds its own "OK" line to the child's output.
+        $outcome = strtok(stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]), "\n");
+        proc_close($child);
 
-    Assert::true($waiting, 'the second save waits for the first: ' . $outcome);
-    Assert::same('Administrator: You cannot give roles.', $outcome, 'refused from the committed data, not the old snapshot');
-    Assert::same(1, (int) $db->query('SELECT COUNT(*) FROM user_role_uro WHERE uro_usr_ID IN (2, 3)')->fetchColumn());
+        Assert::true($waiting, 'the second save waits for the first: ' . $outcome);
+        Assert::same('Administrator: You cannot give roles.', $outcome, 'refused from the committed data, not the old snapshot');
+        Assert::same(1, (int) $db->query('SELECT COUNT(*) FROM user_role_uro WHERE uro_usr_ID IN (2, 3)')->fetchColumn());
+    }
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

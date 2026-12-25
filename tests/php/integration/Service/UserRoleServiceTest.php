@@ -46,6 +46,10 @@ try {
     $db->exec('INSERT INTO user_usr SELECT * FROM user_copy');
 
     $con = Propel::getWriteConnection('default');
+    // MariaDB 11.6.2+ has this on by default: a locking read of a row changed since the snapshot fails.
+    if ($con->query("SHOW VARIABLES LIKE 'innodb_snapshot_isolation'")->fetch() !== false) {
+        $con->exec('SET SESSION innodb_snapshot_isolation = ON');
+    }
     $user = static fn (int $id) => UserQuery::create()->findPk($id);
     $audit = static fn (int $subject): array => $db->query("SELECT rau_Action, rau_Detail FROM role_audit_rau WHERE rau_Subject_usr_ID = $subject ORDER BY rau_ID")->fetchAll(PDO::FETCH_NUM);
     $service = new UserRoleService();
@@ -85,25 +89,18 @@ try {
     Assert::false($byKey['ministries.manage']['allowed'], 'the coordinator scope needs ministries');
     Assert::false(isset($byKey['groups.manage']), 'a permission the roles do not give is left out');
 
-    // The actor's role is revoked on another connection between the preflight and the save. The
-    // open snapshot and both caches still show it, so only a locking read can refuse.
-    foreach ([['groups.manage', 'Groups: Manage: You do not hold Groups: Manage yourself.'], ['administrator', 'Places: You cannot give roles.']] as [$revoked, $refusal]) {
+    // The actor's role is revoked on another connection between the preflight and the save.
+    // Both caches still show it, so only a fresh read can refuse.
+    foreach ([['groups.manage', 'Groups: Manage: You do not hold Groups: Manage yourself.'], ['administrator', 'You cannot give roles.']] as [$revoked, $refusal]) {
         $service->saveRoles($user(1), $user(3), ['administrator', 'groups.manage'], null, $con);
         $request = new UserRoleService();
         $actor = $user(3);
         $grant = $revoked === 'administrator' ? 'places-manager' : 'groups.manage';
         $request->assertAllowed($actor, $user(2), [$grant], []);
-        $con->beginTransaction();
-        $con->query('SELECT COUNT(*) FROM user_role_uro')->fetchColumn();
-        try {
-            $db->exec("DELETE uro FROM user_role_uro uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 3 AND rol_Key = '$revoked'");
+        $db->exec("DELETE uro FROM user_role_uro uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 3 AND rol_Key = '$revoked'");
         $before = $audit(2);
-            $error = Assert::exception(static fn () => $request->saveRoles($actor, $user(2), [$grant], null, $con), RuntimeException::class);
-        } finally {
-            // An open transaction would block dropping the database.
-            $con->rollBack();
-        }
-        Assert::contains(str_replace('Places: ', '', $refusal), $error->getMessage());
+        $error = Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), [$grant], null, $con)), RuntimeException::class);
+        Assert::contains($refusal, $error->getMessage());
         Assert::same($before, $audit(2), 'nothing is written');
     }
 } finally {

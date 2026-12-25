@@ -39,6 +39,9 @@ final class UserRoleService
     /** @var array<int, array{owner: bool, keys: list<string>}> */
     private array $authority = [];
 
+    /** @var list<int>|null sign-in capable administrators as of lockRoleSave(), until saveRoles() uses them */
+    private ?array $lockedAdminIds = null;
+
     public function __construct()
     {
         $this->authorization = new AuthorizationService();
@@ -230,6 +233,24 @@ final class UserRoleService
     }
 
     /**
+     * Takes the locks a role save needs and reads what it decides on. MariaDB 11.6.2+
+     * refuses a locking read of a row changed since the transaction's snapshot, so call
+     * this before the transaction's first plain read when anything precedes saveRoles().
+     * Lock order: the administrator role row, the target login, then what is read.
+     */
+    public function lockRoleSave(User $actor, ?User $target, ConnectionInterface $con): void
+    {
+        // One row every role save locks first, so two saves cannot each count on the other's administrator.
+        RoleQuery::create()->filterByKind('builtin')->filterByKey('administrator')->lockForUpdate()->findOne($con);
+        if ($target !== null && UserQuery::create()->filterByPersonId($target->getId())->lockForUpdate()->findOne($con) === null) {
+            throw new RuntimeException(gettext('User not found'));
+        }
+        // The answer from before the lock may be revoked by now.
+        $this->authority[(int) $actor->getId()] = $this->committedAuthority($actor, $con);
+        $this->lockedAdminIds = $this->signInCapableAdminIds($con);
+    }
+
+    /**
      * Gives and removes roles so the target holds exactly $roleKeys among the
      * catalog roles, and audits each change, including legacy switches the target
      * loses. Run it inside the caller's transaction, before the switches are written.
@@ -243,13 +264,11 @@ final class UserRoleService
      */
     public function saveRoles(User $actor, User $target, array $roleKeys, ?array $legacyKeys, ConnectionInterface $con): array
     {
-        // One row every role save locks first, so two saves cannot each count on the other's
-        // administrator. Lock order: this row, then the login rows.
-        RoleQuery::create()->filterByKind('builtin')->filterByKey('administrator')->lockForUpdate()->findOne($con);
-        $locked = UserQuery::create()->filterByPersonId($target->getId())->lockForUpdate()->findOne($con);
-        if ($locked === null) {
-            throw new RuntimeException(gettext('User not found'));
+        if ($this->lockedAdminIds === null) {
+            $this->lockRoleSave($actor, $target, $con);
         }
+        $adminIds = $this->lockedAdminIds;
+        $this->lockedAdminIds = null;
 
         $catalog = $this->catalog();
         $roleKeys = $this->selection($roleKeys);
@@ -261,8 +280,6 @@ final class UserRoleService
         $legacyKept = array_values(array_intersect($legacyCurrent, $legacyKeys));
         $legacyRemoved = array_values(array_diff($legacyCurrent, $legacyKeys));
 
-        // The answer from before the lock may be revoked by now.
-        $this->authority[(int) $actor->getId()] = $this->committedAuthority($actor, $con);
         $this->assertAllowed($actor, $target, $added, $removed);
 
         if ($added === [] && $removed === [] && $legacyRemoved === []) {
@@ -273,7 +290,7 @@ final class UserRoleService
             $this->authorization->isOwner($target),
             $this->effectiveRoleKeys($roleKeys, $legacyKept),
         )['system.admin']->allowed;
-        if (!$stillAdmin && $this->signInCapableAdminIds($con) === [(int) $target->getId()]) {
+        if (!$stillAdmin && $adminIds === [(int) $target->getId()]) {
             throw new RuntimeException(gettext("Can't remove administrator access from the only administrator who can sign in"));
         }
 

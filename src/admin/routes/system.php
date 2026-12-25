@@ -1073,6 +1073,8 @@ function adminUserEditorNew(Request $request, Response $response): Response
             $roleService->assertAllowed($actor, null, $roles, []);
             $con = Propel::getWriteConnection('default');
             [$newUser, $changes] = $con->transaction(function () use ($con, $userService, $roleService, $actor, $personId, $userName, $roles): array {
+                // Before createUser() reads anything in this transaction.
+                $roleService->lockRoleSave($actor, null, $con);
                 $newUser = $userService->createUser($personId, $userService->noLegacyPerms(), $userName);
 
                 return [$newUser, $roleService->saveRoles($actor, $newUser, $roles, null, $con)];
