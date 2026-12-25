@@ -12,7 +12,7 @@ describe("API Private Photo and Avatar - Person", () => {
     const invalidPersonId = 99999;
 
     beforeEach(() => {
-        cy.setupStandardSession();
+        cy.setupStandardApiSession();
     });
 
     describe("GET /api/person/{id}/photo", () => {

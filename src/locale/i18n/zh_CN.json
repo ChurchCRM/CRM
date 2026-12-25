@@ -8370,5 +8370,16 @@
   "This address suggestion is no longer pending": "此地址建议已不再待处理",
   "Update {{total}} addresses with the suggested values?": "使用建议值更新 {{total}} 个地址？",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "请重新上传完整的 ChurchCRM 发布包（或请您的网络主机完成解压），然后重新加载此页面。",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "当地理编码匹配到的地址与已保存的地址不同时，显示差异供相关人员接受或忽略。地址绝不会自动更改。"
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "当地理编码匹配到的地址与已保存的地址不同时，显示差异供相关人员接受或忽略。地址绝不会自动更改。",
+  "Add Records": "添加记录",
+  "All Users": "所有用户",
+  "Delete Records": "删除记录",
+  "Edit Records": "编辑记录",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d 人已签到，%2$d 人无法签到，仍保留在购物车中。详情请查看应用日志。",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "请让添加该触发器的人从 utf8mb4 连接重新创建它，或将其删除，然后重试。",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "如果还原中途停止，ChurchCRM 无法将文本原样放回，因此没有开始还原。",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "还原失败：此数据库有一个自定义触发器 \"%s\"，它是使用字符集 %s 创建的。",
+  "Select an event to check the cart in to.": "选择一个活动，将购物车中的人员签到到该活动。",
+  "The cause is this database, not the backup file.": "原因是此数据库，而不是备份文件。",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "列匹配或解析设置已更改，或者这些记录尚未列出。在跳过无法读取的记录之前，请查看更新后的此类记录列表。"
 }

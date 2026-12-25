@@ -8370,5 +8370,16 @@
   "This address suggestion is no longer pending": "此地址建議已不再待處理",
   "Update {{total}} addresses with the suggested values?": "使用建議值更新 {{total}} 個地址？",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "請重新上傳完整的 ChurchCRM 發佈套件（或請您的網站主機完成解壓縮），然後重新載入此頁面。",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "當地理編碼比對到的地址與已儲存的地址不同時，顯示差異供相關人員接受或忽略。地址絕不會自動變更。"
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "當地理編碼比對到的地址與已儲存的地址不同時，顯示差異供相關人員接受或忽略。地址絕不會自動變更。",
+  "Add Records": "新增記錄",
+  "All Users": "所有使用者",
+  "Delete Records": "刪除記錄",
+  "Edit Records": "編輯記錄",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d 人已簽到，%2$d 人無法簽到，仍保留在購物車中。詳情請查看應用程式日誌。",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "請讓新增該觸發器的人從 utf8mb4 連線重新建立它，或將其移除，然後再試一次。",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "如果還原中途停止，ChurchCRM 無法將文字原樣放回，因此沒有開始還原。",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "還原失敗：此資料庫有一個自訂觸發器 \"%s\"，它是使用字元集 %s 建立的。",
+  "Select an event to check the cart in to.": "選擇一個活動，將購物車中的人員簽到到該活動。",
+  "The cause is this database, not the backup file.": "原因是此資料庫，而不是備份檔案。",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "欄位比對或解析設定已變更，或者這些記錄尚未列出。在略過無法讀取的記錄之前，請查看更新後的此類記錄清單。"
 }

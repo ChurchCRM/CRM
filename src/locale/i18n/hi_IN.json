@@ -8420,5 +8420,16 @@
   "This address suggestion is no longer pending": "यह पता सुझाव अब लंबित नहीं है",
   "Update {{total}} addresses with the suggested values?": "{{total}} पतों को सुझाए गए मानों से अपडेट करें?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "पूरा ChurchCRM रिलीज़ पैकेज फिर से अपलोड करें (या अपने वेब होस्ट से इसे निकालना पूरा करने को कहें), फिर इस पेज को फिर से लोड करें।",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "जब जियोकोडिंग किसी ऐसे पते का मिलान करती है जो सहेजे गए पते से अलग है, तो अंतर दिखाएँ ताकि व्यक्ति उसे स्वीकार या अस्वीकार कर सके। पते कभी भी स्वचालित रूप से नहीं बदले जाते।"
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "जब जियोकोडिंग किसी ऐसे पते का मिलान करती है जो सहेजे गए पते से अलग है, तो अंतर दिखाएँ ताकि व्यक्ति उसे स्वीकार या अस्वीकार कर सके। पते कभी भी स्वचालित रूप से नहीं बदले जाते।",
+  "Add Records": "रिकॉर्ड जोड़ें",
+  "All Users": "सभी उपयोगकर्ता",
+  "Delete Records": "रिकॉर्ड हटाएं",
+  "Edit Records": "रिकॉर्ड संपादित करें",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d का चेक-इन हो गया, %2$d का चेक-इन नहीं हो सका और वे कार्ट में बने हुए हैं। विवरण के लिए एप्लिकेशन लॉग देखें।",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "जिसने भी ट्रिगर जोड़ा था, उससे कहें कि वह इसे utf8mb4 कनेक्शन से फिर से बनाए, या इसे हटा दे, फिर पुनः प्रयास करें।",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM अपने टेक्स्ट को बिना बदले वापस नहीं रख सकता था यदि रिस्टोर बीच में रुक जाता, इसलिए यह शुरू नहीं हुआ।",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "रिस्टोर विफल रहा: इस डेटाबेस में एक कस्टम ट्रिगर, \"%s\", है, जो %s कैरेक्टर सेट के साथ बनाया गया था।",
+  "Select an event to check the cart in to.": "कार्ट को चेक-इन करने के लिए एक इवेंट चुनें।",
+  "The cause is this database, not the backup file.": "कारण यह डेटाबेस है, बैकअप फ़ाइल नहीं।",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "कॉलम मिलान या पार्सिंग सेटिंग्स बदल गई हैं, या ये रिकॉर्ड अभी तक सूचीबद्ध नहीं थे। रिकॉर्ड छोड़ने से पहले उन रिकॉर्ड की अद्यतन सूची की समीक्षा करें जिन्हें पढ़ा नहीं जा सकता।"
 }

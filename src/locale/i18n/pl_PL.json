@@ -8470,5 +8470,16 @@
   "This address suggestion is no longer pending": "Ta sugestia adresu nie jest już oczekująca",
   "Update {{total}} addresses with the suggested values?": "Zaktualizować {{total}} adresów sugerowanymi wartościami?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Prześlij ponownie kompletny pakiet wydania ChurchCRM (lub poproś swojego dostawcę hostingu o dokończenie jego rozpakowywania), a następnie odśwież tę stronę.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Gdy geokodowanie dopasuje adres różniący się od zapisanego, pokaż różnicę, aby osoba mogła ją zaakceptować lub odrzucić. Adresy nigdy nie są zmieniane automatycznie."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Gdy geokodowanie dopasuje adres różniący się od zapisanego, pokaż różnicę, aby osoba mogła ją zaakceptować lub odrzucić. Adresy nigdy nie są zmieniane automatycznie.",
+  "Add Records": "Dodaj rekordy",
+  "All Users": "Wszyscy użytkownicy",
+  "Delete Records": "Usuń rekordy",
+  "Edit Records": "Edytuj rekordy",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d zameldowano, %2$d nie udało się zameldować i pozostają w koszyku. Szczegóły znajdziesz w dzienniku aplikacji.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Poproś osobę, która dodała trigger, aby utworzyła go ponownie z połączenia utf8mb4 lub go usunęła, a następnie spróbuj ponownie.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM nie mógłby przywrócić swojego tekstu w niezmienionej postaci, gdyby przywracanie zatrzymało się w połowie, dlatego go nie rozpoczął.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Przywracanie nie powiodło się: ta baza danych zawiera niestandardowy trigger \"%s\", utworzony z zestawem znaków %s.",
+  "Select an event to check the cart in to.": "Wybierz wydarzenie, na które ma zostać zameldowany koszyk.",
+  "The cause is this database, not the backup file.": "Przyczyną jest ta baza danych, a nie plik kopii zapasowej.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Dopasowanie kolumn lub ustawienia analizy uległy zmianie albo te rekordy nie zostały jeszcze wymienione. Przed pominięciem przejrzyj zaktualizowaną listę rekordów, których nie można odczytać."
 }

@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { resetDeletionFixtureAudit } from "../../../../support/person-deletion-fixtures";
+import { resetDeletionFixtureAudit } from "../../../support/person-deletion-fixtures";
 
 /**
  * Deleting a person also deletes their login, so DELETE /api/person/{id} and

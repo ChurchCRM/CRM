@@ -25,7 +25,7 @@
 // default and ci-root stacks, DATABASE_SUBDIR_PORT (3307) for ci-subdir —
 // the workflows export DATABASE_PORT accordingly, and an isolated local
 // stack on another port must export it too.
-async function openDbConnection(multipleStatements: boolean) {
+async function openDbConnection(multipleStatements: boolean, charset?: string) {
   const mysql = require('mysql2/promise');
   return mysql.createConnection({
     host: process.env.DATABASE_HOST || '127.0.0.1',
@@ -34,7 +34,8 @@ async function openDbConnection(multipleStatements: boolean) {
     password: process.env.MYSQL_PASSWORD || 'changeme',
     database: process.env.MYSQL_DATABASE || 'churchcrm',
     multipleStatements,
-    dateStrings: true
+    dateStrings: true,
+    ...(charset ? { charset } : {})
   });
 }
 
@@ -507,9 +508,9 @@ export const dbTasks = {
       await closeDbConnection(connection);
     }
   },
-  async 'db:query'({ sql, params, spec = null, fixture = null }: { sql: string; params?: unknown[]; spec?: string | null; fixture?: string | null }) {
+  async 'db:query'({ sql, params, spec = null, fixture = null, charset }: { sql: string; params?: unknown[]; spec?: string | null; fixture?: string | null; charset?: string }) {
     refuseUnlisted({ spec, fixture, sql });
-    const connection = await openDbConnection(false);
+    const connection = await openDbConnection(false, charset);
     try {
       const [rows] = await connection.query(sql, params || []);
       return { rows, error: null };
