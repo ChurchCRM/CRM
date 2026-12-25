@@ -415,3 +415,43 @@ test('custom themes on the data disk are linked without persistent-data mode', {
     assert.equal(fs.readFileSync(path.join(app, 'Include', 'themes', 'parish', 'theme.css'), 'utf8'), 'custom');
     assert.equal(fs.lstatSync(path.join(app, 'Include', 'themes', 'default')).isSymbolicLink(), false);
 });
+
+test('CHURCHCRM_URL ignores semicolons inside the previous URL and rejects cross-dir tempnam fallback', { skip }, (t) => {
+    if (spawnSync('php', ['-v']).error) {
+        t.skip('php is not installed');
+        return;
+    }
+    const { app, run } = fixture(t);
+    const configPath = path.join(app, 'Include/Config.php');
+    const withSemicolon = [
+        '<?php',
+        "  $URL[0] = 'https://old.example.org/a;b/'; // keep comment",
+        '',
+    ].join('\n');
+    fs.writeFileSync(configPath, withSemicolon);
+    const updated = run('0', { CHURCHCRM_URL: 'https://crm.example.org/' });
+    assert.equal(updated.status, 0, updated.stderr);
+    const saved = fs.readFileSync(configPath, 'utf8');
+    assert.equal(saved, "<?php\n  $URL[0] = 'https://crm.example.org/'; // keep comment\n");
+    assert.equal(spawnSync('php', ['-l', configPath]).status, 0);
+
+    // When the real config directory is not writable, tempnam() falls back to the system temp dir;
+    // the updater must reject that temp file and leave the saved Config.php unchanged.
+    if (typeof process.getuid === 'function' && process.getuid() !== 0) {
+        const ro = fixture(t);
+        const persisted = path.join(ro.data, 'Config.php');
+        const original = "<?php\n$URL[0] = 'https://old.example.org/';\n";
+        fs.writeFileSync(persisted, original);
+        fs.symlinkSync(persisted, path.join(ro.app, 'Include/Config.php'));
+        fs.chmodSync(ro.data, 0o555);
+        try {
+            const failed = ro.run('0', { CHURCHCRM_URL: 'https://crm.example.org/' });
+            assert.notEqual(failed.status, 0);
+            assert.match(failed.stderr, /left unchanged/);
+            assert.equal(fs.readFileSync(persisted, 'utf8'), original);
+            assert.equal(fs.lstatSync(path.join(ro.app, 'Include/Config.php')).isSymbolicLink(), true);
+        } finally {
+            fs.chmodSync(ro.data, 0o755);
+        }
+    }
+});

@@ -213,21 +213,15 @@ elif [ -n "${CHURCHCRM_URL:-}" ]; then
         $escaped = addcslashes((string) getenv("CHURCHCRM_URL"), "\x27\\");
         // Accept the assignment formats PHP accepts: leading whitespace, single
         // or double quotes, a trailing comment, and CRLF line endings.
-        $pattern = "/^[ \\t]*\\\$URL\\[0\\]\\s*=\\s*(?:\x27[^\x27\r\n]*\x27|\"[^\"\r\n]*\")\\s*;[^\r\n]*/m";
+        $pattern = "/^([ \\t]*)\\\$URL\\[0\\]\\s*=\\s*(?:\x27[^\x27\r\n]*\x27|\"[^\"\r\n]*\")\\s*;([^\r\n]*?)(\r?)$/m";
         if ($config === false || preg_match($pattern, $config, $match, PREG_OFFSET_CAPTURE) !== 1) {
             fwrite(STDERR, "ChurchCRM: CHURCHCRM_URL is set but Include/Config.php has no \$URL[0] assignment to update.\n");
             exit(1);
         }
         $line = $match[0][0];
-        $ending = str_ends_with($line, "\r") ? "\r" : "";
-        $comment = "";
-        if (preg_match("/;([^\r\n]*?)\r?$/", $line, $tail) === 1) {
-            $comment = $tail[1];
-        }
-        $indent = "";
-        if (preg_match("/^[ \\t]*/", $line, $lead) === 1) {
-            $indent = $lead[0];
-        }
+        $indent = $match[1][0];
+        $comment = $match[2][0];
+        $ending = $match[3][0];
         $replacement = $indent . "\$URL[0] = " . $q . $escaped . $q . ";" . $comment . $ending;
         $updated = substr_replace($config, $replacement, $match[0][1], strlen($line));
         if ($updated === $config) {
@@ -237,8 +231,10 @@ elif [ -n "${CHURCHCRM_URL:-}" ]; then
         // leaves the saved configuration intact and the persistent-disk
         // symlink keeps pointing at it.
         $real = realpath($path);
-        $tmp = $real === false ? false : tempnam(dirname($real), ".Config.php.");
-        $written = $tmp !== false
+        $realDir = $real === false ? false : dirname($real);
+        $tmp = $realDir === false ? false : tempnam($realDir, ".Config.php.");
+        $sameDir = $tmp !== false && realpath(dirname($tmp)) === $realDir;
+        $written = $sameDir
             && file_put_contents($tmp, $updated) === strlen($updated)
             && chmod($tmp, 0600)
             && rename($tmp, $real);
