@@ -27,6 +27,11 @@
  * locale loader has run.
  */
 import { wireAuditTab } from "./admin-member-portal/audit-tab";
+import {
+  type FormerUsersOffer,
+  paintFormerUsersOffer,
+  wireFormerUsersEmail,
+} from "./admin-member-portal/former-users-email";
 import { refreshMemberLists, wireMembersTab } from "./admin-member-portal/members-tab";
 import { loadPermissionsCatalog, wirePermissionsTab } from "./admin-member-portal/permissions-tab";
 import { confirmAction } from "./common/confirm-action";
@@ -77,6 +82,7 @@ interface SignInSaveResponse {
   values?: Record<string, string>;
   maySignInCount?: number;
   sharedAddresses?: number;
+  formerUsers?: FormerUsersOffer;
 }
 
 interface CalendarChoice {
@@ -671,6 +677,9 @@ function wireSignInTab(): void {
       control.write(saved[name]);
     }
     paintSignInCounts(body);
+    if (body.formerUsers) {
+      paintFormerUsersOffer(body.formerUsers);
+    }
     if (typeof body.maySignInCount === "number") {
       maySignInCount = body.maySignInCount;
     }
@@ -782,6 +791,7 @@ function start(): void {
   wireSettingsPanels();
   wireCalendarControls();
   wireSignInTab();
+  wireFormerUsersEmail();
   wireMembersTab();
   wirePermissionsTab();
   wireAuditTab();

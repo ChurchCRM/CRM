@@ -178,6 +178,38 @@ $themesDocUrl = SystemURLs::attributed('https://docs.churchcrm.io/administration
                         </div>
                     </div>
 
+                    <?php $formerUsers = $signIn['formerUsers']; ?>
+                    <div class="col-12<?= $formerUsers['offered'] ? '' : ' d-none' ?>" id="formerUsersEmailOffer">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title mb-0">
+                                    <i class="fa-solid fa-envelope-open-text me-2"></i><?= gettext('Tell former users how to sign in') ?>
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <p>
+                                    <?= gettext('The upgrade removed the old Member Portal logins. Nobody has been told yet.') ?>
+                                    <strong id="formerUsersEmailCount"><?= sprintf(gettext('Email the %d people who used to sign in'), (int) $formerUsers['pending']) ?></strong>.
+                                    <?= gettext('Each person is emailed once, in their portal language.') ?>
+                                </p>
+                                <div class="border rounded p-3 mb-3" id="formerUsersEmailPreview">
+                                    <div class="fw-bold mb-2"><?= InputUtils::escapeHTML($formerUsers['subject']) ?></div>
+                                    <div class="admin-pre-line"><?= InputUtils::escapeHTML($formerUsers['body']) ?></div>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="formerUsersEmailSend"><?= gettext('Send the email') ?></button>
+                                <button type="button" class="btn btn-ghost-secondary" id="formerUsersEmailClose"><?= gettext('Do not send') ?></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12<?= $formerUsers['unreachable'] === [] ? ' d-none' : '' ?>" id="formerUsersUnreachable">
+                        <div class="alert alert-warning mb-0">
+                            <i class="fa-solid fa-envelope-circle-check me-2"></i>
+                            <?= gettext('These former users have no email that can be used, so they cannot be emailed. Fix their email on the list Email needs attention:') ?>
+                            <span id="formerUsersUnreachableNames"><?= InputUtils::escapeHTML(implode(', ', array_column($formerUsers['unreachable'], 'name'))) ?></span>
+                            <a href="#portal-members" class="ms-1" data-open-email-attention id="formerUsersUnreachableLink"><?= gettext('Email needs attention') ?></a>
+                        </div>
+                    </div>
+
                     <div class="col-12 col-xl-6">
                         <div class="card h-100" id="memberSignInWhoCard">
                             <div class="card-header">

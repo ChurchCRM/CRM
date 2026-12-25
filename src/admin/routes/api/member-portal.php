@@ -1,7 +1,9 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Portal\PortalCalendarService;
 use ChurchCRM\Portal\PortalDirectoryService;
+use ChurchCRM\Service\FormerSelfServiceUserNoticeService;
 use ChurchCRM\Service\MemberSignInListService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Portal\PortalStatsService;
@@ -43,6 +45,9 @@ $app->group('/api/member-portal', function (RouteCollectorProxy $group): void {
     $group->get('/sign-in', 'getMemberSignInSettingsAPI');
     $group->post('/sign-in', 'saveMemberSignInSettingsAPI')->add(new CSRFMiddleware());
     $group->get('/sign-in/office-candidates/{query}', 'searchMemberSignInOfficeCandidatesAPI');
+    $group->get('/former-users-email', 'getMemberPortalFormerUsersEmailAPI');
+    $group->post('/former-users-email/send', 'sendMemberPortalFormerUsersEmailAPI')->add(new CSRFMiddleware());
+    $group->post('/former-users-email/close', 'closeMemberPortalFormerUsersEmailAPI')->add(new CSRFMiddleware());
     $group->post('/former-accounts-notice/dismiss', 'dismissMemberPortalFormerAccountsNoticeAPI')->add(new CSRFMiddleware());
 });
 
@@ -279,7 +284,8 @@ function getMemberSignInSettingsAPI(Request $request, Response $response): Respo
  *         @OA\JsonContent(
  *             @OA\Property(property="values", type="object"),
  *             @OA\Property(property="maySignInCount", type="integer"),
- *             @OA\Property(property="sharedAddresses", type="integer", description="Shared personal emails that stop sign-in under the saved rule")
+ *             @OA\Property(property="sharedAddresses", type="integer", description="Shared personal emails that stop sign-in under the saved rule"),
+ *             @OA\Property(property="formerUsers", type="object", description="The offer to email former self-service users, as GET /admin/api/member-portal/former-users-email returns it")
  *         )
  *     ),
  *     @OA\Response(response=400, description="A value is wrong; `errors` names each setting and its problem, and nothing was saved"),
@@ -304,7 +310,67 @@ function saveMemberSignInSettingsAPI(Request $request, Response $response): Resp
         'values' => $settings->values(),
         'maySignInCount' => $settings->maySignInCount(),
         'sharedAddresses' => count((new MemberSignInListService())->sharedEmails()),
+        'formerUsers' => (new FormerSelfServiceUserNoticeService())->summary(),
     ]);
+}
+
+/**
+ * @OA\Get(
+ *     path="/admin/api/member-portal/former-users-email",
+ *     operationId="getMemberPortalFormerUsersEmail",
+ *     summary="The offer to email former self-service users how to sign in now (Admin role required)",
+ *     description="`offered` is true while member sign-in is on, the offer is open and someone is still to be told. `pending` counts the people who would be emailed, `unreachable` lists former users the member rule lets in but whose email cannot be used, and `subject` and `body` preview the message.",
+ *     tags={"Admin"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Response(response=200, description="The offer", @OA\JsonContent(type="object")),
+ *     @OA\Response(response=403, description="Admin role required")
+ * )
+ */
+function getMemberPortalFormerUsersEmailAPI(Request $request, Response $response): Response
+{
+    return SlimUtils::renderJSON($response, (new FormerSelfServiceUserNoticeService())->summary());
+}
+
+/**
+ * @OA\Post(
+ *     path="/admin/api/member-portal/former-users-email/send",
+ *     operationId="sendMemberPortalFormerUsersEmail",
+ *     summary="Email former self-service users how to sign in now (Admin role required)",
+ *     description="Emails each former user the member rule lets in who has a usable email and was not told before, in their portal language, and records each in the sign-in audit. The offer closes once every email went out.",
+ *     tags={"Admin"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Response(response=200, description="How many went out", @OA\JsonContent(@OA\Property(property="sent", type="integer"), @OA\Property(property="failed", type="integer"))),
+ *     @OA\Response(response=403, description="Admin role required, or an invalid CSRF token"),
+ *     @OA\Response(response=409, description="Member sign-in is off, or the offer is closed")
+ * )
+ */
+function sendMemberPortalFormerUsersEmailAPI(Request $request, Response $response): Response
+{
+    try {
+        $result = (new FormerSelfServiceUserNoticeService())->send(AuthenticationManager::getCurrentUser());
+    } catch (\DomainException $e) {
+        return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], $e->getCode(), null, $request);
+    }
+
+    return SlimUtils::renderJSON($response, ['success' => true] + $result);
+}
+
+/**
+ * @OA\Post(
+ *     path="/admin/api/member-portal/former-users-email/close",
+ *     operationId="closeMemberPortalFormerUsersEmail",
+ *     summary="Decline to email former self-service users (Admin role required)",
+ *     tags={"Admin"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Response(response=200, description="Closed", @OA\JsonContent(@OA\Property(property="success", type="boolean", example=true))),
+ *     @OA\Response(response=403, description="Admin role required, or an invalid CSRF token")
+ * )
+ */
+function closeMemberPortalFormerUsersEmailAPI(Request $request, Response $response): Response
+{
+    (new FormerSelfServiceUserNoticeService())->close();
+
+    return SlimUtils::renderSuccessJSON($response);
 }
 
 /**

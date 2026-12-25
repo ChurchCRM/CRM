@@ -366,6 +366,7 @@ class EmailLogService
             'notification.new-record' => gettext('New record notification'),
             'notification.portal-sign-in' => gettext('Member Portal sign-in notice'),
             'portal.sign-in'      => gettext('Member Portal sign-in code'),
+            'portal.former-user'   => gettext('Member Portal sign-in instructions'),
             'account.new'         => gettext('New account'),
             'account.reset'       => gettext('Password reset'),
             'account.reset-token' => gettext('Password Reset Link'),

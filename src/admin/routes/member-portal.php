@@ -8,6 +8,7 @@ use ChurchCRM\Portal\PortalDirectoryService;
 use ChurchCRM\Portal\PortalStatsService;
 use ChurchCRM\Portal\ThemeManager;
 use ChurchCRM\Portal\ThemeValidator;
+use ChurchCRM\Service\FormerSelfServiceUserNoticeService;
 use ChurchCRM\Service\MemberSignInListService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Utils\CSRFUtils;
@@ -84,6 +85,7 @@ $memberPortalHandler = function (Request $request, Response $response): Response
             'officeRecipients' => $signInSettings->officeRecipients(),
             'maySignInCount' => $signInSettings->maySignInCount(),
             'sharedAddresses' => count((new MemberSignInListService())->sharedEmails()),
+            'formerUsers' => (new FormerSelfServiceUserNoticeService())->summary(),
         ],
         // The Members tab (member sign-in design §11.2): which lists to offer;
         // their rows are read a page at a time.
