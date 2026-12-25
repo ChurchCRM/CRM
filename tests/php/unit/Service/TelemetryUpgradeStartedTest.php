@@ -85,3 +85,29 @@ Assert::exception(
 $started = array_values(array_filter($GLOBALS['startedPayloads'], static fn (array $payload): bool => $payload['event'] === 'upgrade_started'));
 Assert::count(1, $started);
 Assert::same('99.0.0', $started[0]['properties']['to_version']);
+
+// Bootstrap early-stop pending upgrade_started emits once and dedupes via session/config.
+$seed('production');
+$_SESSION['telemetryUpgradeStartedVersion'] = '';
+$pendingCalls = [];
+$sendPending = static function (string $event, array $properties) use (&$pendingCalls): bool {
+    $pendingCalls[] = ['event' => $event, 'properties' => $properties];
+    return true;
+};
+Assert::true(TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0', $sendPending));
+Assert::count(1, $pendingCalls);
+Assert::same('upgrade_started', $pendingCalls[0]['event']);
+Assert::same($installed, $pendingCalls[0]['properties']['from_version']);
+Assert::same('99.0.0', $pendingCalls[0]['properties']['to_version']);
+
+// Second call in the same session or same version is deduped.
+$_SESSION['telemetryUpgradeStartedVersion'] = '99.0.0';
+Assert::false(TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0', $sendPending));
+Assert::count(1, $pendingCalls);
+Assert::false(TelemetryService::capturePendingUpgradeStarted('99.0.0', '99.0.0', $sendPending));
+
+// Production path without an injected sender uses getLevel() + sendNow() (cURL stubs).
+$seed('production');
+$_SESSION['telemetryUpgradeStartedVersion'] = '';
+Assert::true(TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0'));
+Assert::same(['upgrade_started'], array_column($GLOBALS['startedPayloads'], 'event'));

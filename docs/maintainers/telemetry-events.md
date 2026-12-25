@@ -2,12 +2,13 @@
 
 Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php`, browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule, and bump the version below.
 
-**Catalogue version: 2**
+**Catalogue version: 3**
 
 | Version | Change |
 |---------|--------|
 | 1 | First catalogue. |
 | 2 | 7.9.3: heartbeat reports an explicit zero active-user bucket. |
+| 3 | 7.9.3: document destination-side and bootstrap-stop `upgrade_started` triggers and `sTelemetryUpgradeStartedVersion` dedupe. |
 
 ## Day basis
 
@@ -41,7 +42,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 | `data_choice` | First data choice on a new install | lifecycle + `choice` (`demo`, `import`, `empty`, `restore`) | every level | Once per install; new installs only |
 | `first_login` | First staff sign-in of a new install | lifecycle | every level | Once per install; new installs only |
 | `import_completed` | First completed import of a new install | lifecycle + `import_type` (`people`, `roster`, `finance`) | every level | Once per install; new installs only |
-| `upgrade_started` | Admin starts applying a release | lifecycle + `from_version`, `to_version` | every level | None |
+| `upgrade_started` | Admin starts applying a release, lifecycle sync sees a newer version without a recorded start (manual/Docker/panel upgrade), or bootstrap stops for a pending/failed database upgrade | lifecycle + `from_version`, `to_version` | every level | Once per destination version (`sTelemetryUpgradeStartedVersion`, acknowledged send); an install moving off older updater code that sent `upgrade_started` without writing the marker emits one extra start |
 | `upgrade_sql_completed` / `upgrade_sql_failed` | One upgrade SQL script finished or failed | base + `upgrade_version`, `duration_ms` (failed from an SQL error adds `database_error`, scrubbed) | every level | None |
 | `upgrade_script_interrupted` | An upgrade script did not finish | base + `upgrade_version`, `elapsed_ms` | every level | None |
 | `upgrade_failed` | An upgrade cannot run or fails | lifecycle + `from_version`, `failure_reason` (`no_upgrade_path`, `script_interrupted`, `sql_error`, `other`), `upgrade_version`, `upgrade_script` when a repo-relative path | every level | One per UTC day per from-version and reason (`sTelemetryUpgradeFailureKey`) |
