@@ -53,6 +53,16 @@ if ($mode === 'plain') {
     return;
 }
 
+if ($mode === 'current') {
+    if (!is_dir($backup)) {
+        throw new RuntimeException('Set up the plain update notice fixture first');
+    }
+    // Seed the cache with the installed version: no update is available.
+    $composer = json_decode((string) file_get_contents("$root/composer.json"), true, 512, JSON_THROW_ON_ERROR);
+    file_put_contents($files[0], serialize([new ChurchCRMRelease(['name' => $composer['version']])]), LOCK_EX);
+    return;
+}
+
 if ($mode !== 'summary' || !is_dir($backup)) {
     throw new RuntimeException('Set up the plain update notice fixture first');
 }
