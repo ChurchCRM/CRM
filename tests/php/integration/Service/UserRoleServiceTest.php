@@ -118,8 +118,30 @@ try {
     // The same request may not go on to write the account: the actor is no longer an administrator.
     Assert::exception(static fn () => $request->assertAdministrator($actor), RuntimeException::class, 'User must be an Admin');
     $service->assertAdministrator($user(1));
-    Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), [], [], $con)), RuntimeException::class, 'You cannot give roles.');
+    Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), [], [], $con)), RuntimeException::class, 'Notes: You cannot give roles.');
     Assert::same($before, $audit(2));
+
+    // A switch is removed only by someone who holds what it grants, or the Owner.
+    $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 2');
+    $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 3, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'administrator'");
+    $keep = ['notes'];
+    Assert::exception(
+        static fn () => $con->transaction(fn () => (new UserRoleService())->saveRoles($user(3), $user(2), [], $keep, $con)),
+        RuntimeException::class,
+        'Legacy Administrator: You do not hold Legacy Administrator yourself.',
+    );
+    Assert::same($before, $audit(2));
+    $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 3');
+    $holderSave = static fn () => (new UserRoleService())->saveRoles($user(3), $user(2), [], $keep, $con)['legacyRemoved'];
+    $con->beginTransaction();
+    Assert::same(['legacy-administrator'], $holderSave(), 'someone who holds that access may remove it');
+    $con->rollBack();
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 3');
+    $con->beginTransaction();
+    Assert::same(['legacy-administrator'], (new UserRoleService())->saveRoles($user(1), $user(2), [], $keep, $con)['legacyRemoved'], 'the Owner may remove it');
+    $con->rollBack();
+    $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 2');
 
     // The preview shows other users' private notes to an administrator who has the Notes role, as the app does.
     $keys = static fn (array $roles): array => array_column(array_merge(...array_column($service->preview(null, $roles, []), 'rows')), 'key');

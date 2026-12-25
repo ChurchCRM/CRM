@@ -89,6 +89,18 @@ describe("User editor role picker", () => {
         editorAccess(NOPERM).its("roles").should("deep.equal", []);
     });
 
+    it("disables a legacy switch the assigner may not remove, and the server refuses it", () => {
+        setLegacySwitches(NOPERM, { notes: true });
+        cy.setupPersonaSession("core-administrator");
+        cy.visit(editor(NOPERM));
+        cy.get("#legacy-notes").should("be.checked").and("be.disabled");
+        cy.get('[data-cy="legacy-reason"]').should("contain", "You do not hold Notes yourself.");
+
+        postRoles(NOPERM, []).its("body").should("contain", "You do not hold Notes yourself.");
+        editorAccess(NOPERM).its("legacy").should("deep.equal", ["notes"]);
+        reset();
+    });
+
     it("refuses to change your own roles", () => {
         cy.setupPersonaSession("core-administrator");
         cy.visit(editor(CORY));

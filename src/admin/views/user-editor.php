@@ -119,10 +119,17 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 : gettext('The permission model is Roles Only, so these switches grant nothing. Turn them off to clean up.') ?>
         </p>
         <?php foreach ($legacySwitches as $switch): $switchId = 'legacy-' . str_replace('.', '-', $switch['key']); ?>
+        <?php $disabled = $switch['reason'] !== null; ?>
         <label class="form-check form-switch mb-2">
-            <input class="form-check-input" type="checkbox" name="legacy[]" id="<?= $switchId ?>" value="<?= InputUtils::escapeAttribute($switch['key']) ?>"<?= $switch['kept'] ? ' checked' : '' ?>>
+            <input class="form-check-input" type="checkbox" name="legacy[]" id="<?= $switchId ?>" value="<?= InputUtils::escapeAttribute($switch['key']) ?>"<?= $switch['kept'] ? ' checked' : '' ?><?= $disabled ? ' disabled aria-describedby="' . $switchId . '-reason"' : '' ?>>
             <span class="form-check-label"><?= InputUtils::escapeHTML($switch['name']) ?></span>
         </label>
+        <?php if ($disabled): ?>
+        <div class="small text-warning mb-2" id="<?= $switchId ?>-reason" data-cy="legacy-reason"><i class="fa-solid fa-lock me-1"></i><?= InputUtils::escapeHTML($switch['reason']) ?></div>
+        <?php if ($switch['kept']): ?>
+        <input type="hidden" name="legacy[]" value="<?= InputUtils::escapeAttribute($switch['key']) ?>">
+        <?php endif; ?>
+        <?php endif; ?>
         <?php endforeach; ?>
         <?php endif; ?>
     </div>

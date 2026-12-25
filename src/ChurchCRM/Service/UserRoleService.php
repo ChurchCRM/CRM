@@ -294,15 +294,11 @@ final class UserRoleService
         $legacyKept = array_values(array_intersect($legacyCurrent, $legacyKeys));
         $legacyRemoved = array_values(array_diff($legacyCurrent, $legacyKeys));
 
-        $this->assertAllowed($actor, $target, $added, $removed);
+        // A switch carries the same access as the role it mirrors, so removing one is checked like removing the role.
+        $this->assertAllowed($actor, $target, $added, [...$removed, ...$legacyRemoved]);
 
         if ($added === [] && $removed === [] && $legacyRemoved === []) {
             return ['added' => [], 'removed' => [], 'legacyRemoved' => []];
-        }
-        // Removing only a switch names no role for assertAllowed() to check.
-        ['owner' => $actorOwner, 'keys' => $actorKeys] = $this->authorityOf($actor);
-        if (!$this->authorization->decideAll($actorOwner, $actorKeys)['roles.assign']->allowed) {
-            throw new RuntimeException(gettext('You cannot give roles.'));
         }
 
         $stillAdmin = $this->authorization->decideAll(

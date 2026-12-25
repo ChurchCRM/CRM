@@ -1002,7 +1002,12 @@ function userEditorAccessArgs(?User $target, array $roles, array $legacy): array
         'roleGroups' => $roleService->cards($actor, $target, $roles),
         'preview' => $roleService->preview($target, $roles, $legacy),
         'legacySwitches' => array_map(
-            static fn (string $key): array => ['key' => $key, 'name' => $catalog[$key]['name'], 'kept' => in_array($key, $legacy, true)],
+            fn (string $key): array => [
+                'key' => $key,
+                'name' => $catalog[$key]['name'],
+                'kept' => in_array($key, $legacy, true),
+                'reason' => $roleService->refusal($actor, $target, $key, false),
+            ],
             $switches,
         ),
         'legacyHonored' => (new AuthorizationService())->legacyFallbackEnabled(),
