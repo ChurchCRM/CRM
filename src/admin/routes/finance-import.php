@@ -98,11 +98,14 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft['decimal'] = is_string($body['decimal'] ?? null) ? $body['decimal'] : '';
                         unset($draft['rowErrors']);
                         try {
-                            $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $action === 'skip-invalid');
+                            $records = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $action === 'skip-invalid');
                         } catch (ImportRowsInvalidException $error) {
                             $draft['rowErrors'] = $error->errors;
                             throw new InvalidArgumentException(sprintf(ngettext('%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.', '%d records cannot be read. Fix them in the file and upload it again, or skip them and continue.', count($error->errors)), count($error->errors)));
                         }
+                        $draft['reviewed'] = financeImportCarryReview(financeImportPriorReview($draft), $draft['records'] ?? [], $records);
+                        unset($draft['preview']);
+                        $draft['records'] = $records;
                         $draft['matchDetails'] = $service->matchFamilies($draft['records'], $service->families());
                         $draft['matches'] = array_map(static fn (array $match): ?int => $match['id'], $draft['matchDetails']);
                         unset($draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
@@ -280,6 +283,35 @@ function financeImportRefreshReview(array $draft, FinanceImportService $service)
     $draft['duplicateReviewVersion'] = FinanceImportService::DUPLICATE_REVIEW_VERSION;
 
     return $draft;
+}
+
+/**
+ * Keeps review evidence only with the gift it describes. A new file or mapping can put another gift
+ * on a record number, or move a reviewed (perhaps excluded) gift to a different one.
+ */
+function financeImportCarryReview(array $reviewed, array $before, array $after): array
+{
+    $gift = static fn (array $record): array => array_intersect_key($record, array_flip(['type', 'family', 'fund', 'date', 'cents', 'check']));
+    $before = array_map($gift, $before);
+    $after = array_map($gift, $after);
+    $carried = $moved = [];
+    foreach ($reviewed as $number => $match) {
+        if (isset($before[$number]) && ($after[$number] ?? null) === $before[$number]) {
+            $carried[$number] = $match;
+        } else {
+            $moved[$number] = $match;
+        }
+    }
+    foreach ($moved as $number => $match) {
+        foreach (array_keys($after, $before[$number] ?? null, true) as $candidate) {
+            if (!isset($carried[$candidate])) {
+                $carried[$candidate] = $match;
+                break;
+            }
+        }
+    }
+
+    return $carried;
 }
 
 /**

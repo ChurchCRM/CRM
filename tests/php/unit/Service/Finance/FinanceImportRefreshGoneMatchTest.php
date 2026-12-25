@@ -37,7 +37,7 @@ $db->exec('CREATE TABLE import_batch (id INTEGER PRIMARY KEY AUTOINCREMENT, sour
 $db->exec('CREATE TABLE person_per (per_ID INTEGER PRIMARY KEY, per_fam_ID INTEGER, import_batch_id INTEGER DEFAULT NULL)');
 $db->exec('INSERT INTO person_per (per_ID, per_fam_ID) VALUES (7, 2)');
 $db->exec('CREATE TABLE finance_audit_faud (faud_ID INTEGER PRIMARY KEY AUTOINCREMENT, faud_Date TEXT NOT NULL, faud_ActorPerId INTEGER NOT NULL, faud_Action TEXT NOT NULL, faud_EntityType TEXT NOT NULL, faud_EntityId TEXT NOT NULL, faud_Before TEXT, faud_After TEXT)');
-$db->exec('CREATE TABLE family_fam (fam_ID INTEGER PRIMARY KEY, fam_Name TEXT, import_batch_id INTEGER DEFAULT NULL)');
+$db->exec('CREATE TABLE family_fam (fam_ID INTEGER PRIMARY KEY, fam_Name TEXT, fam_Envelope INTEGER DEFAULT NULL, fam_ExternalID TEXT DEFAULT NULL, fam_DateDeactivated TEXT DEFAULT NULL, import_batch_id INTEGER DEFAULT NULL)');
 $db->exec('CREATE TABLE group_grp (grp_ID INTEGER PRIMARY KEY, grp_Type INTEGER DEFAULT NULL, import_batch_id INTEGER DEFAULT NULL)');
 $db->exec('CREATE TABLE list_lst (lst_ID INTEGER, lst_OptionID INTEGER, lst_OptionName TEXT, import_batch_id INTEGER DEFAULT NULL)');
 $db->exec('CREATE TABLE person2group2role_p2g2r (p2g2r_per_ID INTEGER, p2g2r_grp_ID INTEGER, import_batch_id INTEGER DEFAULT NULL)');
@@ -234,3 +234,29 @@ Assert::same([2, 3], $switched['preview']['duplicates']);
 Assert::same([4], $switched['preview']['included']);
 $post($switched['revision'], 'preview', [3 => '1']);
 Assert::same([3, 4], $_SESSION['financeImportDraft'][7]['preview']['included']);
+
+// Gone evidence follows its gift: a new file or mapping must not move it onto another one.
+$gone = ['reason' => 'duplicate', 'record' => 0, 'payments' => [], 'check' => null, 'gone' => true];
+$gift = static fn (string $date, int $cents): array => ['type' => 'Payment', 'fund' => 'General', 'family' => 'Test Family', 'date' => $date, 'cents' => $cents, 'check' => null];
+$remap = static function (array $rows) use ($app, $token, $gift, $gone): array {
+    $_SESSION['financeImportDraft'][7] = [
+        'step' => 3, 'revision' => 'remap', 'id' => str_repeat('d', 32), 'mode' => 'Payment',
+        'csv' => ['headers' => ['Family', 'Date', 'Amount', 'Fund', 'Note'], 'rows' => $rows],
+        'records' => [2 => $gift('2022-12-01', 4000), 3 => $gift('2022-12-04', 7000)],
+        'reviewed' => [2 => $gone],
+        'preview' => ['duplicates' => [2], 'matches' => [2 => $gone], 'included' => [3]],
+    ];
+    unset($_SESSION['financeImportError'][7]);
+    $app->handle((new ServerRequestFactory())->createServerRequest('POST', '/import/finance')->withParsedBody([
+        'revision' => 'remap', 'action' => 'next', 'csrf_token' => $token, 'dateOrder' => 'iso', 'decimal' => '.',
+        'mapping' => ['family' => '0', 'date' => '1', 'amount' => '2', 'fund' => '3', 'note' => '4'],
+    ]));
+    Assert::same(4, $_SESSION['financeImportDraft'][7]['step'], $_SESSION['financeImportError'][7] ?? '');
+
+    return $_SESSION['financeImportDraft'][7]['reviewed'];
+};
+$old = ['Test Family', '2022-12-01', '40.00', 'General', ''];
+$other = ['Test Family', '2022-12-09', '99.00', 'General', ''];
+Assert::same([2 => $gone], $remap([2 => [...array_slice($old, 0, 4), 'edited note']]));
+Assert::same([], $remap([2 => $other]));
+Assert::same([3 => $gone], $remap([2 => $other, 3 => $old]));
