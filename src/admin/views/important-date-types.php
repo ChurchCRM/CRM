@@ -7,6 +7,45 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
+<style>
+    @media (max-width: 767.98px) {
+        #important-date-types-table thead {
+            display: none;
+        }
+        #important-date-types-table,
+        #important-date-types-table tbody,
+        #important-date-types-table tr,
+        #important-date-types-table td {
+            display: block;
+            width: 100%;
+        }
+        #important-date-types-table tbody tr {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--tblr-border-color);
+        }
+        #important-date-types-table tbody tr:last-child {
+            border-bottom: 0;
+        }
+        #important-date-types-table tbody td {
+            padding: 0.25rem 0;
+            border: 0;
+            text-align: start !important;
+        }
+        #important-date-types-table tbody td .form-switch {
+            display: flex !important;
+            flex-direction: row-reverse;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding-left: 0;
+        }
+        #important-date-types-table tbody td .form-switch .form-check-input {
+            margin-left: 0.5rem;
+            float: none;
+        }
+    }
+</style>
+
 <div class="container-fluid" id="important-date-types" data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
     <div class="row">
         <div class="col-lg-8">
