@@ -140,7 +140,8 @@ describe("Giving statements single donor across families (#13439)", () => {
             .then(() => {
                 // Mark the donor deceased through the person editor form.
                 cy.visit(`/people/person/${personId}/edit`);
-                cy.get('input[name="DateDeceased"]').clear().type("2025-09-01");
+                cy.get("#IsDeceased").check();
+                cy.get("#DateDeceased").clear().type("2025-09-01");
                 cy.get('button[name="PersonSubmit"]').click();
                 cy.location("pathname").should("include", `/people/view/${personId}`);
             })
