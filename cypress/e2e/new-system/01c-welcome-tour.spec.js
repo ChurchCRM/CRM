@@ -7,8 +7,8 @@
 describe("01c - Welcome tour on an empty install", () => {
     it("waits off the import screen, shows on an ordinary page and is skipped from step one", () => {
         cy.visit("/session/begin");
-        cy.get("input[name=User]").type("admin");
-        cy.get("input[name=Password]").type("changeme{enter}");
+        cy.get("input[name=User]").type("owner@testchurch.org");
+        cy.get("input[name=Password]").type("OwnerP@ss1234!{enter}", { log: false });
         cy.expectStaffSignedIn({ timeout: 15000 });
 
         cy.visit("/admin/import/people");

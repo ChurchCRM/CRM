@@ -27,6 +27,7 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\Utils\RequestUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
+use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
@@ -34,6 +35,7 @@ use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
 use Monolog\LogRecord;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Connection\Exception\ConnectionException;
 use Propel\Runtime\Connection\ConnectionWrapper;
@@ -681,6 +683,10 @@ class Bootstrapper
                 }
                 $admin->save($connection);
             }
+            $owner = SetupOwner::read();
+            if ($owner !== null) {
+                self::nameFirstAccount($owner, $connection);
+            }
             if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
                 SystemConfig::init(ConfigQuery::create()->find($connection), true);
                 SystemConfig::setValue('sLanguage', $setupLocale);
@@ -692,7 +698,27 @@ class Bootstrapper
             $version->setUpdateEnd(new \DateTime());
             $version->save($connection);
         });
+        SetupOwner::clear();
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
+    }
+    /**
+     * The seeded first account becomes the person named in setup or by a database
+     * reset. It is already the Owner. The password arrives as a hash.
+     *
+     * @param array<string, string> $owner
+     */
+    private static function nameFirstAccount(array $owner, ConnectionInterface $connection): void
+    {
+        $admin = UserQuery::create()->findPk(1, $connection);
+        $admin->getPerson($connection)
+            ->setFirstName($owner['firstName'])
+            ->setLastName($owner['lastName'])
+            ->setEmail($owner['email'])
+            ->save($connection);
+        $admin->setUserName($owner['userName'])
+            ->setPassword($owner['passwordHash'])
+            ->setNeedPasswordChange(false)
+            ->save($connection);
     }
     /**
      * Only a strong operator password clears the Admin's forced first-sign-in change:
