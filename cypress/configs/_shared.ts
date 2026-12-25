@@ -947,3 +947,20 @@ export function setupCommonNodeEvents(on: any, config: any, extraTasks = {}) {
 
   return config;
 }
+
+// Third-party hosts that browser pages may request (analytics, avatars, map tiles, fonts, CDNs).
+// Blocking them at the Cypress proxy returns 503 immediately instead of waiting on external networks.
+export const BLOCKED_HOSTS = [
+  '*.i.posthog.com',
+  '*.gravatar.com',
+  'tile.openstreetmap.org',
+  '*.tile.openstreetmap.org',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com',
+  'browser-update.org',
+  'www.googletagmanager.com',
+  'www.google-analytics.com',
+  'cdn.jsdelivr.net',
+  'unpkg.com',
+  'cdnjs.cloudflare.com',
+];

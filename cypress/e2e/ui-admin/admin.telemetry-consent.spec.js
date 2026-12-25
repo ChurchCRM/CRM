@@ -146,7 +146,7 @@ describe("Lifecycle telemetry with an unavailable approved plugin registry", () 
     });
 });
 
-describe("Admin chooses whether to share page usage", () => {
+describe("Admin chooses whether to share page usage", { blockHosts: [] }, () => {
     const original = {};
     const keys = ["sTelemetryLevel", "sTelemetryAskedVersion", "sTelemetryLifecycleVersion"];
 

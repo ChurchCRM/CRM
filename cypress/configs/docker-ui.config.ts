@@ -1,7 +1,7 @@
 import { defineConfig } from 'cypress'
 import { verifyDownloadTasks } from 'cy-verify-downloads';
 import { registerRowCountGuard } from './row-count-guard';
-import { dbTasks, mailTasks, shellTasks, pluginFixtureTasks, exposeMailpitUrl, trackCurrentSpec, recordFlakyTests } from './_shared'
+import { dbTasks, mailTasks, shellTasks, pluginFixtureTasks, exposeMailpitUrl, trackCurrentSpec, recordFlakyTests, BLOCKED_HOSTS } from './_shared'
 
 import base from './base.config'
 
@@ -18,6 +18,7 @@ import base from './base.config'
  */
 export default defineConfig({
   chromeWebSecurity: false,
+  blockHosts: BLOCKED_HOSTS,
   video: false,
   videosFolder: 'cypress/videos',
   screenshotOnRunFailure: true,

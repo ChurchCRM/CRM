@@ -3,9 +3,10 @@ import { verifyDownloadTasks } from 'cy-verify-downloads';
 import { registerRowCountGuard } from './row-count-guard';
 
 import base from './base.config'
-import { dbTasks, mailTasks, shellTasks, pluginFixtureTasks, gateCoverageTasks, exposeMailpitUrl, trackCurrentSpec, recordFlakyTests } from './_shared'
+import { dbTasks, mailTasks, shellTasks, pluginFixtureTasks, gateCoverageTasks, exposeMailpitUrl, trackCurrentSpec, recordFlakyTests, BLOCKED_HOSTS } from './_shared'
 export default defineConfig({
   chromeWebSecurity: false,
+  blockHosts: BLOCKED_HOSTS,
   video: false,
   videosFolder: 'cypress/videos',
   screenshotOnRunFailure: true,
