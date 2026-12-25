@@ -224,3 +224,13 @@ $post($later['revision'], 'preview', [2 => '1']);
 $earlier = $_SESSION['financeImportDraft'][7];
 Assert::same([2, 4], $earlier['preview']['included']);
 Assert::true(in_array(3, $earlier['preview']['duplicates'], true));
+
+// Including only the earlier row gives the later one a temporary CSV match; its gone evidence survives it.
+$post($earlier['revision'], 'preview');
+$post($_SESSION['financeImportDraft'][7]['revision'], 'preview', [2 => '1']);
+$post($_SESSION['financeImportDraft'][7]['revision'], 'preview', [3 => '1']);
+$switched = $_SESSION['financeImportDraft'][7];
+Assert::same([2, 3], $switched['preview']['duplicates']);
+Assert::same([4], $switched['preview']['included']);
+$post($switched['revision'], 'preview', [3 => '1']);
+Assert::same([3, 4], $_SESSION['financeImportDraft'][7]['preview']['included']);

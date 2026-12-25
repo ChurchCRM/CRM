@@ -204,7 +204,9 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $preview = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $overrides, reviewed: $draft['reviewed'] ?? []);
                         $draft['preview'] = $preview;
                         $draft['overrides'] = array_filter($overrides, static fn (array $match, int $number): bool => ($preview['matches'][$number] ?? null) === $match && in_array($number, $preview['included'], true), ARRAY_FILTER_USE_BOTH);
-                        $draft['reviewed'] = $preview['matches'] + ($draft['reviewed'] ?? []);
+                        // Gone evidence outlives a temporary CSV match, so the row keeps its Include control.
+                        $gone = array_filter($draft['reviewed'] ?? [], static fn (array $match): bool => ($match['gone'] ?? false) === true);
+                        $draft['reviewed'] = $gone + $preview['matches'] + ($draft['reviewed'] ?? []);
                         break;
                 }
             }
