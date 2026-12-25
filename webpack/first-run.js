@@ -73,7 +73,7 @@ function applyLanguage(select, updateChurchLanguage = true) {
     .then(() => window.location.assign(window.location.pathname))
     .catch(() => {
       select.disabled = false;
-      window.CRM.notify(i18next.t("Error"), { type: "danger" });
+      window.CRM.notify(i18next.t("Language change failed. Please try again."), { type: "danger" });
     });
 }
 

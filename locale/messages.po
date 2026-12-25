@@ -8872,6 +8872,9 @@ msgid "Finish setup creates the database tables. It may take a moment. Then sign
 msgstr ""
 
 #, php-format
+msgid "Finish setup failed. Please try again."
+msgstr ""
+
 msgid "Finished %s, so the yearly promotion cleared the grade"
 msgstr ""
 
@@ -11385,6 +11388,9 @@ msgid "Language &amp; Region"
 msgstr ""
 
 msgid "Language and regional settings"
+msgstr ""
+
+msgid "Language change failed. Please try again."
 msgstr ""
 
 msgid "Language updated to"
@@ -20412,6 +20418,9 @@ msgid "The PDF temporary directory does not exist or is not accessible."
 msgstr ""
 
 msgid "The PDF temporary directory must be an absolute directory path."
+msgstr ""
+
+msgid "The rest of ChurchCRM stays locked until your church is named. Add your church information below to unlock it; demo data and restoring a backup work before that."
 msgstr ""
 
 msgid "The Tax ID printed on statements is set in Church Information."

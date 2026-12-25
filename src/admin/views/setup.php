@@ -66,6 +66,11 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
 ?>
 
 <div class="container-fluid">
+    <?php if ($needsChurchSetup): ?>
+        <div class="alert alert-info" role="alert" id="setupConfinementNote">
+            <?= gettext('The rest of ChurchCRM stays locked until your church is named. Add your church information below to unlock it; demo data and restoring a backup work before that.') ?>
+        </div>
+    <?php endif; ?>
     <div id="setupState" data-state="<?= $state ?>">
         <?php if ($state === 'demo'): ?>
             <div class="card border-warning" id="setupChoiceDemo">
@@ -73,7 +78,7 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-3"><span class="avatar bg-warning text-white me-3"><i class="fa-solid fa-flask"></i></span><h3 class="card-title mb-0"><?= gettext("You're exploring demo data") ?></h3></div>
                     <p class="text-secondary"><?= gettext('Everything here is sample data, so click around, add and delete freely.') ?> <?= gettext('Want to build on it? The steps below work with the demo data too.') ?>
-                        <?php if ($windowOpen): ?><?= gettext('Or Start Fresh to clear it and set up your own church from scratch.') ?><?php endif; ?></p>
+                        <?= gettext('Or Start Fresh to clear it and set up your own church from scratch.') ?></p>
                         <?php if ($givingIncomplete): ?>
                             <div class="alert alert-danger" role="alert" id="demoGivingFailed">
                                 <?= gettext('Import failed. Please try again.') ?>
@@ -84,9 +89,7 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
                             <button type="button" class="btn btn-danger" id="retryDemoGiving"><?= gettext('Retry') ?></button>
                         <?php endif; ?>
                         <a href="<?= InputUtils::escapeAttribute($dashboardUrl) ?>" class="btn btn-primary" id="keepExploring"><?= gettext('Keep exploring') ?></a>
-                        <?php if ($windowOpen): ?>
-                            <button type="button" class="btn btn-outline-danger js-start-fresh"><?= gettext('Start Fresh') ?></button>
-                        <?php endif; ?>
+                        <button type="button" class="btn btn-outline-danger js-start-fresh"><?= gettext('Start Fresh') ?></button>
                     </div>
                 </div>
             </div>
@@ -126,7 +129,7 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
                             <div class="d-flex align-items-center mb-3"><span class="avatar bg-primary text-white me-3"><i class="fa-solid fa-clock-rotate-left"></i></span><h3 class="card-title mb-0"><?= gettext('Restore a Backup') ?></h3></div>
                             <p class="text-secondary"><?= gettext('Coming from another ChurchCRM server?') ?> <?= gettext('Bring your backup file and ChurchCRM will upgrade it to the current version.') ?></p>
                             <div class="mt-auto">
-                                <a href="<?= $root ?>/admin/system/restore" class="btn btn-primary" id="restoreBackupSetup"><?= gettext('Restore Database') ?></a>
+                                <a href="<?= $root ?>/admin/system/restore" class="btn btn-outline-danger" id="restoreBackupSetup"><?= gettext('Restore Database') ?></a>
                                 <?php if ($canMoveFromChurchInfo): ?>
                                     <div class="text-secondary small mt-3" id="setupChoiceChurchInfo">
                                         <?= gettext('Coming from ChurchInfo 1.2.14 or newer?') ?>
