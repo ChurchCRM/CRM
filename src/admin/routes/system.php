@@ -1025,7 +1025,7 @@ function userEditorAccessArgs(?User $target, array $roles, array $legacy): array
                 'key' => $key,
                 'name' => $catalog[$key]['name'],
                 'kept' => in_array($key, $legacy, true),
-                'reason' => $roleService->refusal($actor, $target, $key, false),
+                'reason' => $roleService->refusal($actor, $target),
             ],
             $switches,
         ),
@@ -1094,7 +1094,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
         }
 
         try {
-            $roleService->assertAllowed($actor, null, $roles, []);
+            $roleService->assertAllowed($actor, null, $roles);
             $con = Propel::getWriteConnection('default');
             $sendWelcomeEmail = null;
             [$newUser, $changes] = $con->transaction(function () use ($con, $userService, $roleService, $actor, $personId, $userName, $roles, &$sendWelcomeEmail): array {

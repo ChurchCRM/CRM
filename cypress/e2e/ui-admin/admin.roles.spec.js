@@ -4,7 +4,7 @@ import { inOwnCookieJar } from "../../support/cookie-jar";
 import { editorAccess, saveEditorRoles } from "../../support/user-access";
 
 // noperm.user (901) holds nothing. cory.coreadmin (917) holds only the core
-// Administrator role, so Manage places is the only area Cory can put in a role.
+// Administrator role, and can still put any access area in a role.
 const NOPERM = 901;
 const PREFIX = "Cy role";
 const roleCard = (name) => cy.contains('[data-cy="role"]', name);
@@ -70,7 +70,7 @@ describe("Users & Roles dashboard and role editor", () => {
 
         cy.get("#roleName").type(`${PREFIX} office`);
         cy.get("#role-groups-manage").should("be.checked");
-        cy.get("#role-finance").should("be.disabled");
+        cy.get("#role-finance").should("not.be.disabled");
         cy.intercept("GET", "**/admin/api/users/access-preview*").as("preview");
         area("places-manager").click();
         cy.wait("@preview");
@@ -109,15 +109,15 @@ describe("Users & Roles dashboard and role editor", () => {
             });
     });
 
-    it("lets an administrator build a role only from access they hold", () => {
+    it("lets any administrator build a role, and refuses administrator access and bad names", () => {
         const page = "/admin/system/roles/new";
         cy.setupPersonaSession("core-administrator");
         cy.visit(page);
-        area("groups.manage").find('[data-cy="role-reason"]').should("contain", "You do not hold Groups: Manage yourself.");
+        cy.get("#roleName").type(`${PREFIX} treasurer`);
+        area("finance").click();
+        cy.get("#saveRole").click();
+        roleCard(`${PREFIX} treasurer`).should("contain", "Manage deposits and payments");
 
-        postForm(page, page, [["name", `${PREFIX} forged`], ["roles[]", "groups.manage"]])
-            .its("body")
-            .should("contain", "You do not hold Groups: Manage yourself.");
         postForm(page, page, [["name", `${PREFIX} forged`], ["roles[]", "administrator"]])
             .its("body")
             .should("contain", "Choose at least one thing this role can do.");

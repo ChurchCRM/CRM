@@ -4,7 +4,7 @@ import { inOwnCookieJar } from "../../support/cookie-jar";
 import { editorAccess, saveEditorRoles, setLegacySwitches } from "../../support/user-access";
 
 // noperm.user (901) holds nothing. cory.coreadmin (917) holds only the core
-// Administrator role, so Administrator and Manage places are all Cory can give.
+// Administrator role, and can still give every role.
 const NOPERM = 901;
 const CORY = 917;
 const editor = (personId) => `/admin/system/users/${personId}/edit`;
@@ -75,29 +75,20 @@ describe("User editor role picker", () => {
         kioskDevices(403);
     });
 
-    it("disables a role the assigner does not hold, and the server refuses it", () => {
-        cy.setupPersonaSession("core-administrator");
-        cy.visit(editor(NOPERM));
-        cy.get("#role-groups-manage").should("be.disabled");
-        card("groups.manage").find('[data-cy="role-reason"]').should("contain", "You do not hold Groups: Manage yourself.");
-        cy.get("#role-places-manager").should("not.be.disabled");
-
-        postRoles(NOPERM, ["groups.manage"]).then(({ status, body }) => {
-            expect(status).to.eq(200);
-            expect(body).to.contain("You do not hold Groups: Manage yourself.");
-        });
-        editorAccess(NOPERM).its("roles").should("deep.equal", []);
-    });
-
-    it("disables a legacy switch the assigner may not remove, and the server refuses it", () => {
+    it("lets any administrator give every role, and remove a legacy switch they do not hold", () => {
         setLegacySwitches(NOPERM, { notes: true });
         cy.setupPersonaSession("core-administrator");
         cy.visit(editor(NOPERM));
-        cy.get("#legacy-notes").should("be.checked").and("be.disabled");
-        cy.get('[data-cy="legacy-reason"]').should("contain", "You do not hold Notes yourself.");
+        cy.get('[data-cy="role-card"] input').should("have.length.greaterThan", 10).and("not.be.disabled");
+        cy.get("#legacy-notes").should("not.be.disabled").uncheck();
+        ["finance", "administrator", "legacy-administrator"].forEach((role) => card(role).click());
+        cy.get("#SaveButton").click();
+        cy.get("#user-listing-table").should("be.visible");
 
-        postRoles(NOPERM, []).its("body").should("contain", "You do not hold Notes yourself.");
-        editorAccess(NOPERM).its("legacy").should("deep.equal", ["notes"]);
+        editorAccess(NOPERM).should((access) => {
+            expect(access.roles).to.have.members(["finance", "administrator", "legacy-administrator"]);
+            expect(access.legacy).to.deep.equal([]);
+        });
         reset();
     });
 
@@ -113,17 +104,6 @@ describe("User editor role picker", () => {
         });
         postRoles(CORY, ["administrator"]).its("status").should("eq", 302);
         editorAccess(CORY).its("roles").should("deep.equal", ["administrator"]);
-    });
-
-    it("marks sensitive roles and does not grant them here", () => {
-        cy.setupAdminSession({ forceLogin: true });
-        cy.visit(editor(NOPERM));
-        card("finance").should("contain", "Needs approval");
-        card("finance").find('[data-cy="role-reason"]').should("contain", "approvals are not available yet");
-        cy.get("#role-finance").should("be.disabled");
-
-        postRoles(NOPERM, ["finance"]).its("body").should("contain", "approvals are not available yet");
-        editorAccess(NOPERM).its("roles").should("deep.equal", []);
     });
 
     it("removes a legacy switch and never turns one on", () => {

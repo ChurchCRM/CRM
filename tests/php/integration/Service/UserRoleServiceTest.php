@@ -75,16 +75,15 @@ try {
     $service->saveRoles($user(1), $user(3), ['administrator'], null, $con);
     $core = $user(3);
     $checker = new UserRoleService();
-    Assert::same('You do not hold Groups: Manage yourself.', $checker->refusal($core, $user(2), 'groups.manage', true), 'the grant ceiling');
-    Assert::null($checker->refusal($core, $user(2), 'places-manager', true), 'a role inside the ceiling');
-    Assert::same('You cannot change your own roles.', $checker->refusal($core, $core, 'places-manager', true));
-    Assert::exception(
-        static fn () => $checker->saveRoles($core, $user(2), ['groups.manage'], null, $con),
-        RuntimeException::class,
-        'Groups: Manage: You do not hold Groups: Manage yourself.',
+    Assert::null($checker->refusal($core, $user(2)));
+    Assert::same('You cannot change your own roles.', $checker->refusal($core, $core));
+    $con->beginTransaction();
+    Assert::same(
+        ['groups.manage', 'finance', 'administrator', 'legacy-administrator'],
+        $checker->saveRoles($core, $user(2), ['groups.manage', 'finance', 'administrator', 'legacy-administrator'], null, $con)['added'],
+        'an administrator gives roles they do not hold, finance and administrator included',
     );
-    Assert::notNull($checker->refusal($user(1), $user(2), 'finance', true), 'a sensitive role is not an immediate grant');
-    Assert::null($checker->refusal($user(1), $user(2), 'finance', false), 'a sensitive role can be removed');
+    $con->rollBack();
 
     $preview = $checker->preview(null, ['ministries.manage-mine'], []);
     $rows = array_merge(...array_column($preview, 'rows'));
@@ -95,25 +94,20 @@ try {
 
     // The actor's role is revoked on another connection between the preflight and the save.
     // Both caches still show it, so only a fresh read can refuse.
-    foreach ([['groups.manage', 'Groups: Manage: You do not hold Groups: Manage yourself.'], ['administrator', 'You cannot give roles.']] as [$revoked, $refusal]) {
-        $service->saveRoles($user(1), $user(3), ['administrator', 'groups.manage'], null, $con);
-        $request = new UserRoleService();
-        $actor = $user(3);
-        $grant = $revoked === 'administrator' ? 'places-manager' : 'groups.manage';
-        $request->assertAllowed($actor, $user(2), [$grant], []);
-        $db->exec("DELETE uro FROM user_role_uro uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 3 AND rol_Key = '$revoked'");
-        $before = $audit(2);
-        $error = Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), [$grant], null, $con)), RuntimeException::class);
-        Assert::contains($refusal, $error->getMessage());
-        Assert::same($before, $audit(2), 'nothing is written');
-    }
+    $request = new UserRoleService();
+    $actor = $user(3);
+    $request->assertAllowed($actor, $user(2), ['places-manager']);
+    $db->exec("DELETE uro FROM user_role_uro uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 3 AND rol_Key = 'administrator'");
+    $before = $audit(2);
+    Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), ['places-manager'], null, $con)), RuntimeException::class, 'Manage places: You cannot give roles.');
+    Assert::same($before, $audit(2), 'nothing is written');
 
     // Removing only a switch names no role, and still needs roles.assign. Nothing to change needs none.
     $db->exec('UPDATE user_usr SET usr_Notes = 1 WHERE usr_per_ID = 2');
     $service->saveRoles($user(1), $user(3), ['administrator'], null, $con);
     $request = new UserRoleService();
     $actor = $user(3);
-    $request->assertAllowed($actor, $user(2), [], []);
+    $request->assertAllowed($actor, $user(2), []);
     $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
     $before = $audit(2);
     Assert::same([], $request->saveRoles($actor, $user(2), [], null, $con)['legacyRemoved'], 'a save that changes nothing succeeds');
@@ -123,24 +117,12 @@ try {
     Assert::exception(static fn () => $con->transaction(fn () => $request->saveRoles($actor, $user(2), [], [], $con)), RuntimeException::class, 'Notes: You cannot give roles.');
     Assert::same($before, $audit(2));
 
-    // A switch is removed only by someone who holds what it grants, or the Owner.
+    // Any administrator may remove a switch, the administrator one included.
     $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 2');
     $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 3, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'administrator'");
     $keep = ['notes'];
-    Assert::exception(
-        static fn () => $con->transaction(fn () => (new UserRoleService())->saveRoles($user(3), $user(2), [], $keep, $con)),
-        RuntimeException::class,
-        'Legacy Administrator: You do not hold Legacy Administrator yourself.',
-    );
-    Assert::same($before, $audit(2));
-    $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 3');
-    $holderSave = static fn () => (new UserRoleService())->saveRoles($user(3), $user(2), [], $keep, $con)['legacyRemoved'];
     $con->beginTransaction();
-    Assert::same(['legacy-administrator'], $holderSave(), 'someone who holds that access may remove it');
-    $con->rollBack();
-    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 3');
-    $con->beginTransaction();
-    Assert::same(['legacy-administrator'], (new UserRoleService())->saveRoles($user(1), $user(2), [], $keep, $con)['legacyRemoved'], 'the Owner may remove it');
+    Assert::same(['legacy-administrator'], (new UserRoleService())->saveRoles($user(3), $user(2), [], $keep, $con)['legacyRemoved']);
     $con->rollBack();
     $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
     $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 2');
@@ -179,7 +161,7 @@ try {
     Assert::false(in_array('notes.private.read', $keys(['administrator']), true), 'the note routes need Notes');
     Assert::false(in_array('notes.private.read', $keys(['notes']), true));
 
-    // A role the church defines: what it grants follows its areas, within the editor's own access.
+    // A role the church defines: what it grants follows its areas, whatever the editor holds.
     $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 3, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'administrator'");
     $editor = new RoleEditorService();
     $key = $editor->save($user(1), null, ' Office ', ['groups.manage', 'places-manager', 'administrator']);
@@ -189,16 +171,15 @@ try {
     Assert::true($can('groups.manage'));
     Assert::false($can('people.create'));
     $refused = static fn (callable $change, string $message) => Assert::exception($change, RuntimeException::class, $message);
-    $refused(static fn () => $editor->save($user(1), $key, 'Office', ['places-manager', 'finance']), 'Finance: Someone else must approve this role, and approvals are not available yet.');
     $refused(static fn () => $editor->save($user(1), null, 'office', ['notes']), 'Another role already has this name.');
     $refused(static fn () => $editor->save($user(1), null, 'Empty', []), 'Choose at least one thing this role can do.');
-    $refused(static fn () => $editor->save($user(3), $key, 'Office', ['places-manager']), 'Groups: Manage: You do not hold Groups: Manage yourself.');
     $refused(static fn () => $editor->save($user(2), null, 'Mine', ['places-manager']), 'User must be an Admin');
     $refused(static fn () => $editor->delete($user(1), $key), '1 login holds this role. Take the role away before you delete it.');
     Assert::true($can('groups.manage'), 'a refused change leaves the role as it was');
 
-    $editor->save($user(1), $key, 'Office', ['places-manager']);
+    $editor->save($user(3), $key, 'Office', ['places-manager', 'finance']);
     Assert::false($can('groups.manage'), 'an edit changes what a holder can do');
+    Assert::true($can('finance.reports.read'), 'an administrator adds access they do not hold');
     Assert::true($can('places.manage'));
     (new UserRoleService())->saveRoles($user(1), $user(3), ['administrator', $key], null, $con);
     $refused(static fn () => $editor->save($user(3), $key, 'Office 2', ['places-manager']), 'You cannot change a role you hold.');

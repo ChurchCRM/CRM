@@ -8,8 +8,6 @@ use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\Authorization\BuiltinRoles;
 use ChurchCRM\Authorization\CustomRoles;
 use ChurchCRM\Authorization\Decision;
-use ChurchCRM\Authorization\PermissionDefinition;
-use ChurchCRM\Authorization\PermissionRegistry;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\RolesChangedEmail;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -165,27 +163,24 @@ final class UserRoleService
     }
 
     /**
-     * Access areas grouped for the role form. An area the actor may not add or remove carries the reason.
+     * Access areas grouped for the role form. Each carries the reason when the actor may not edit the role.
      *
      * @param list<string> $selected
      *
-     * @return list<array{group: string, roles: list<array{key: string, name: string, description: string, sensitive: bool, checked: bool, reason: ?string}>}>
+     * @return list<array{group: string, roles: list<array{key: string, name: string, description: string, checked: bool, reason: ?string}>}>
      */
     public function areaCards(User $actor, ?string $role, array $selected): array
     {
         $current = $role === null ? [] : $this->areasOf($role);
-        $locked = $this->editRefusal($actor, $role);
+        $reason = $this->editRefusal($actor, $role);
         $catalog = $this->builtinCatalog();
         $groups = [];
         foreach ($this->areas() as $area) {
-            $has = in_array($area, $current, true);
-            $reason = $locked ?? $this->refusal($actor, null, $area, !$has);
             $groups[$catalog[$area]['group']][] = [
                 'key' => $area,
                 'name' => $catalog[$area]['name'],
                 'description' => $catalog[$area]['description'],
-                'sensitive' => $this->isSensitive($area),
-                'checked' => $reason === null ? in_array($area, $selected, true) : $has,
+                'checked' => in_array($area, $reason === null ? $selected : $current, true),
                 'reason' => $reason,
             ];
         }
@@ -258,22 +253,11 @@ final class UserRoleService
         return array_values(array_intersect($this->authorization->legacySwitchRoleKeys($target), $submitted));
     }
 
-    public function isSensitive(string $role): bool
-    {
-        foreach (AuthorizationService::roleGrants($role) as $grant) {
-            if (PermissionRegistry::get($grant['permission'])?->sensitivity === PermissionDefinition::SENSITIVE) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /**
-     * Why the actor may not give ($grant) or take away this role from the target,
-     * or null when allowed. A null target is an account not created yet.
+     * Why the actor may not change the target's roles, or null when allowed: any administrator
+     * may give or take away any role. A null target is an account not created yet.
      */
-    public function refusal(User $actor, ?User $target, string $role, bool $grant): ?string
+    public function refusal(User $actor, ?User $target): ?string
     {
         ['owner' => $owner, 'keys' => $keys] = $this->authorityOf($actor);
         if (!$this->authorization->decideAll($owner, $keys)['roles.assign']->allowed) {
@@ -282,31 +266,20 @@ final class UserRoleService
         if (!$owner && $target !== null && (int) $target->getId() === (int) $actor->getId()) {
             return gettext('You cannot change your own roles.');
         }
-        if ($grant && $this->isSensitive($role)) {
-            return gettext('Someone else must approve this role, and approvals are not available yet.');
-        }
-        if (!$owner && !$this->withinCeiling($actor, $role)) {
-            return sprintf(gettext('You do not hold %s yourself.'), $this->catalog()[$role]['name']);
-        }
 
         return null;
     }
 
     /**
-     * @param list<string> $grant
-     * @param list<string> $revoke
+     * @param list<string> $changed roles given or removed
      *
      * @throws RuntimeException naming the first role the actor may not give or remove
      */
-    public function assertAllowed(User $actor, ?User $target, array $grant, array $revoke): void
+    public function assertAllowed(User $actor, ?User $target, array $changed): void
     {
-        foreach ([[$grant, true], [$revoke, false]] as [$keys, $giving]) {
-            foreach ($keys as $key) {
-                $reason = $this->refusal($actor, $target, $key, $giving);
-                if ($reason !== null) {
-                    throw new RuntimeException($this->catalog()[$key]['name'] . ': ' . $reason);
-                }
-            }
+        $reason = $changed === [] ? null : $this->refusal($actor, $target);
+        if ($reason !== null) {
+            throw new RuntimeException($this->catalog()[$changed[0]]['name'] . ': ' . $reason);
         }
     }
 
@@ -315,24 +288,19 @@ final class UserRoleService
      *
      * @param list<string> $selected
      *
-     * @return list<array{group: string, roles: list<array{key: string, name: string, description: string, sensitive: bool, checked: bool, reason: ?string}>}>
+     * @return list<array{group: string, roles: list<array{key: string, name: string, description: string, checked: bool, reason: ?string}>}>
      */
     public function cards(User $actor, ?User $target, array $selected): array
     {
-        $held = $target === null ? [] : $this->storedRoleKeys($target);
+        $reason = $this->refusal($actor, $target);
         $groups = [];
         foreach ($this->catalog() as $key => $role) {
-            $isHeld = in_array($key, $held, true);
-            if ($key === 'legacy-administrator' && !$isHeld) {
-                continue;
-            }
             $groups[$role['group']][] = [
                 'key' => $key,
                 'name' => $role['name'],
                 'description' => $role['description'],
-                'sensitive' => $this->isSensitive($key),
                 'checked' => in_array($key, $selected, true),
-                'reason' => $this->refusal($actor, $target, $key, !$isHeld),
+                'reason' => $reason,
             ];
         }
 
@@ -449,7 +417,7 @@ final class UserRoleService
         $legacyRemoved = array_values(array_diff($legacyCurrent, $legacyKeys));
 
         // A switch carries the same access as the role it mirrors, so removing one is checked like removing the role.
-        $this->assertAllowed($actor, $target, $added, [...$removed, ...$legacyRemoved]);
+        $this->assertAllowed($actor, $target, [...$added, ...$removed, ...$legacyRemoved]);
 
         if ($added === [] && $removed === [] && $legacyRemoved === []) {
             return ['added' => [], 'removed' => [], 'legacyRemoved' => [], 'legacyKept' => $legacyKept];
@@ -679,27 +647,6 @@ final class UserRoleService
             ...$roleKeys,
             ...($this->authorization->legacyFallbackEnabled() ? $legacyKeys : []),
         ]));
-    }
-
-    /** True when the actor holds every grant of the role at the same or a wider scope. */
-    private function withinCeiling(User $actor, string $role): bool
-    {
-        $held = $this->authorityOf($actor)['keys'];
-        $grants = [];
-        foreach ($held as $key) {
-            foreach (AuthorizationService::roleGrants($key) as $grant) {
-                $grants[$grant['permission']][$grant['scope']] = true;
-            }
-        }
-
-        foreach (AuthorizationService::roleGrants($role) as $grant) {
-            $scopes = $grants[$grant['permission']] ?? [];
-            if (!isset($scopes[BuiltinRoles::SCOPE_ALL]) && !isset($scopes[$grant['scope']])) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     /**

@@ -137,14 +137,6 @@ function renderRoleEditor(Response $response, ?string $key, string $name, array 
     $roleService = new UserRoleService();
     $actor = AuthenticationManager::getCurrentUser();
     $title = $key === null ? gettext('New Role') : gettext('Edit Role');
-    $cards = $roleService->areaCards($actor, $key, $selected);
-    // A copied area this administrator may not give is left out, so the form can be saved.
-    if ($key === null) {
-        $selected = array_values(array_intersect($selected, array_merge([], ...array_map(
-            static fn (array $group): array => array_column(array_filter($group['roles'], static fn (array $role): bool => $role['checked']), 'key'),
-            $cards,
-        ))));
-    }
 
     return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'role-editor.php', [
         'sRootPath' => SystemURLs::getRootPath(),
@@ -160,7 +152,7 @@ function renderRoleEditor(Response $response, ?string $key, string $name, array 
         'roleName' => $name,
         'holders' => $key === null ? 0 : count(array_filter($roleService->rolesByUser(), static fn (array $keys): bool => in_array($key, $keys, true))),
         'refusal' => $roleService->editRefusal($actor, $key),
-        'roleGroups' => $cards,
+        'roleGroups' => $roleService->areaCards($actor, $key, $selected),
         'preview' => $roleService->preview(null, $selected, []),
         'sErrorText' => $error,
     ]);

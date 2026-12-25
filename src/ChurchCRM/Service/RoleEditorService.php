@@ -22,8 +22,7 @@ use RuntimeException;
 /**
  * Creates, edits and deletes the church's own roles. A role is a set of access areas, each
  * a built-in role's grants, so every choice is one the app enforces. Administrator access
- * and sensitive areas cannot be added: a custom role never decides who the last administrator
- * is, and never skips the approval a sensitive role needs.
+ * cannot be added: a custom role never decides who the last administrator is.
  */
 final class RoleEditorService
 {
@@ -46,9 +45,6 @@ final class RoleEditorService
             if ($areas === []) {
                 throw new RuntimeException(gettext('Choose at least one thing this role can do.'));
             }
-
-            $current = $key === null ? [] : $roles->areasOf($key);
-            $roles->assertAllowed($actor, null, array_values(array_diff($areas, $current)), array_values(array_diff($current, $areas)));
 
             if ($key === null) {
                 $role = (new Role())

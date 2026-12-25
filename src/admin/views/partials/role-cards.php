@@ -2,7 +2,7 @@
 
 use ChurchCRM\Utils\InputUtils;
 
-/** @var list<array{group: string, roles: list<array{key: string, name: string, description: string, sensitive: bool, checked: bool, reason: ?string}>}> $roleGroups */
+/** @var list<array{group: string, roles: list<array{key: string, name: string, description: string, checked: bool, reason: ?string}>}> $roleGroups */
 ?>
         <?php foreach ($roleGroups as $group): ?>
         <h4 class="mt-3 mb-2"><?= InputUtils::escapeHTML($group['group']) ?></h4>
@@ -19,9 +19,6 @@ use ChurchCRM\Utils\InputUtils;
                         <span class="me-3 pt-1"><span class="form-selectgroup-check"></span></span>
                         <span class="flex-fill">
                             <span class="fw-bold text-body"><?= InputUtils::escapeHTML($role['name']) ?></span>
-                            <?php if ($role['sensitive']): ?>
-                            <span class="badge bg-warning-lt ms-1"><?= gettext('Needs approval') ?></span>
-                            <?php endif; ?>
                             <span class="d-block small text-secondary mt-1"><?= InputUtils::escapeHTML($role['description']) ?></span>
                         </span>
                     </span>
