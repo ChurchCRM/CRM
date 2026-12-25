@@ -1,0 +1,14 @@
+{
+  "Add Records": [
+    "src/ChurchCRM/Utils/CustomFieldUtils.php:49"
+  ],
+  "All Users": [
+    "src/ChurchCRM/Utils/CustomFieldUtils.php:47"
+  ],
+  "Delete Records": [
+    "src/ChurchCRM/Utils/CustomFieldUtils.php:51"
+  ],
+  "Edit Records": [
+    "src/ChurchCRM/Utils/CustomFieldUtils.php:50"
+  ]
+}

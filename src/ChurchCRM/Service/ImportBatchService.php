@@ -234,6 +234,8 @@ final class ImportBatchService
             'skipped' => self::explain($report['skipped'] ?? []),
             'notes' => self::explain($report['notes'] ?? []),
             'skippedCsv' => self::skippedCsv($report) !== null,
+            'updatedPeople' => self::updatedPeople((array) ($report['updatedPeople'] ?? []), $connection),
+            'updatedPeopleTotal' => (int) ($report['notes']['updated'] ?? count((array) ($report['updatedPeople'] ?? []))),
             'unusedValues' => array_values(array_filter((array) ($report['unusedValues'] ?? []), 'is_array')),
             'unusedValuesTotal' => (int) ($report['unusedValuesTotal'] ?? count((array) ($report['unusedValues'] ?? []))),
             'families' => self::sampleFamilies($records, $connection),
@@ -319,11 +321,18 @@ final class ImportBatchService
     public function remove(int $id, string $confirmation): void
     {
         $connection = Propel::getWriteConnection(ImportBatchTableMap::DATABASE_NAME);
-        [$photos, $groupPropertyTables] = $connection->transaction(function () use ($id, $confirmation, $connection): array {
+        // Read before the transaction opens, so its snapshot starts after the person locks wait.
+        $people = array_map('intval', PersonQuery::create()->filterByImportBatchId($id)->select(['Id'])->find($connection)->toArray());
+        [$photos, $groupPropertyTables] = $connection->transaction(function () use ($id, $confirmation, $connection, $people): array {
             $batch = ImportBatchQuery::create()->filterById($id)->lockForUpdate()->findOne($connection);
             if ($batch === null) {
                 return [[], []];
             }
+            // Removing the batch's payments records them in finance history: its families, then its
+            // people with the acting person, before the rest (FinanceAuditService::lockActor() has the order).
+            FamilyQuery::create()->filterByImportBatchId($id)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
+            PersonDeletionService::lockPeople([...$people, FinanceAuditService::currentActorId()], $connection);
+            FinanceAuditService::lockActor(null, $connection);
 
             $records = self::records($id, $connection, lock: true);
             if (!hash_equals(self::summary($id, $records, $connection, lock: true)['confirmation'], $confirmation)) {
@@ -482,6 +491,23 @@ final class ImportBatchService
             'name' => $family->getName(),
             'url' => $family->getViewURI(),
         ], array_slice($families, 0, 5));
+    }
+
+    private static function updatedPeople(array $entries, ConnectionInterface $connection): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $entries), static fn (int $id): bool => $id > 0)));
+        if ($ids === []) {
+            return [];
+        }
+
+        return array_map(
+            static fn ($person): array => [
+                'name' => $person->getFullName(),
+                'url' => $person->getViewURI(),
+                'deceased' => $person->isDeceased(),
+            ],
+            PersonQuery::create()->filterById($ids)->orderById()->find($connection)->getData()
+        );
     }
 
     private static function queries(int $id): array

@@ -7,11 +7,15 @@ use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Plugin\ApprovedPluginRegistry;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\LogRecord;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 
 require_once __DIR__ . '/../../Include/PostHogProject.php';
@@ -48,6 +52,8 @@ class TelemetryService
     private static bool $shutdownRegistered = false;
     /** @var array<string, true> */
     private static array $inFlightClaims = [];
+    /** @var array{type:int,message:string,file:string,line:int}|null */
+    private static ?array $lastFatalError = null;
 
     /** Public demo hosts (Softaculous) run real installs without our demo data; classify them by host. */
     public static function isKnownDemoHost(string $host): bool
@@ -187,6 +193,15 @@ class TelemetryService
         }
     }
 
+    private static function baseLevel(): string
+    {
+        try {
+            return self::getLevel();
+        } catch (\Throwable) {
+            return self::LEVEL_DEFAULT;
+        }
+    }
+
     public static function getLevel(): string
     {
         return SystemConfig::getValue('sTelemetryLevel') === self::LEVEL_FULL
@@ -268,6 +283,29 @@ class TelemetryService
                 : SystemConfig::getValue('sTelemetryUpgradeFromVersion');
             $lifecycleEvent = self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion, $dbFromVersion);
             if ($lifecycleEvent !== null) {
+                if ($lifecycleEvent['event'] === 'upgrade_completed') {
+                    // An upgrade that arrived outside the in-app path (manual file
+                    // replacement, a Docker image swap, a hosting panel install) never
+                    // ran captureUpgradeStarted() on the old code, so emit the same
+                    // upgrade_started event here, destination-side, before completion.
+                    $startedVersion = $send === null
+                        ? (ConfigQuery::create()->findOneByName('sTelemetryUpgradeStartedVersion')?->getValue() ?? '')
+                        : self::upgradeStartedVersion();
+                    $startedEvent = self::buildUpgradeStartedEvent(
+                        (string) $lifecycleEvent['properties']['from_version'],
+                        $currentVersion,
+                        $startedVersion
+                    );
+                    if ($startedEvent !== null) {
+                        $startedAcknowledged = $send !== null
+                            ? $send($startedEvent['event'], $startedEvent['properties'])
+                            : self::sendNow($startedEvent['event'], $startedEvent['properties'], $systemId);
+                        if ($startedAcknowledged === false) {
+                            return;
+                        }
+                        self::recordUpgradeStartedVersion($currentVersion);
+                    }
+                }
                 $acknowledged = $send !== null
                     ? $send($lifecycleEvent['event'], $lifecycleEvent['properties'])
                     : self::sendNow($lifecycleEvent['event'], $lifecycleEvent['properties'], $systemId);
@@ -275,12 +313,14 @@ class TelemetryService
                     return;
                 }
                 SystemConfig::setValue('sTelemetryLifecycleVersion', $currentVersion);
+                // A later downgrade and re-upgrade to this version reports its own start.
+                self::recordUpgradeStartedVersion('');
                 if ($dbFromVersion !== '') {
                     SystemConfig::setValue('sTelemetryUpgradeFromVersion', '');
                 }
             }
 
-            // One heartbeat per UTC day lets PostHog count active installs (seen in the last 28 days).
+            // One heartbeat per UTC day records reporting presence, including container health checks (docs/maintainers/telemetry-events.md).
             $today = gmdate('Y-m-d');
             $lastHeartbeat = $send === null
                 ? (ConfigQuery::create()->findOneByName('sTelemetryHeartbeatDate')?->getValue() ?? '')
@@ -314,7 +354,8 @@ class TelemetryService
         }
 
         $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
-        if ($coveredVersion === '') {
+        $recordedFrom = $dbFromVersion !== '' && $dbFromVersion !== $currentVersion ? $dbFromVersion : '';
+        if ($coveredVersion === '' && $recordedFrom === '') {
             $unconfiguredId = self::unconfiguredInstallId();
             if ($unconfiguredId !== null && $unconfiguredId !== $systemId) {
                 $properties['unconfigured_id'] = $unconfiguredId;
@@ -323,9 +364,7 @@ class TelemetryService
             return ['event' => 'install_observed', 'properties' => $properties];
         }
 
-        $fromVersion = ($dbFromVersion !== '' && $dbFromVersion !== $currentVersion)
-            ? $dbFromVersion
-            : $coveredVersion;
+        $fromVersion = $recordedFrom !== '' ? $recordedFrom : $coveredVersion;
 
         return [
             'event' => 'upgrade_completed',
@@ -333,6 +372,52 @@ class TelemetryService
                 'from_version' => $fromVersion,
             ]),
         ];
+    }
+
+    /**
+     * The destination-side upgrade_started event for an upgrade that arrived outside the
+     * in-app path. Same event name and payload shape as captureUpgradeStarted(). Null when
+     * the move is not to a newer version, or when an upgrade_started for the destination
+     * version is already recorded (the in-app path records it before replacing the code,
+     * and a destination-side emission records it here), so each upgrade reports one start.
+     */
+    public static function buildUpgradeStartedEvent(string $fromVersion, string $toVersion, string $startedVersion = ''): ?array
+    {
+        if (self::installProfile() === 'test' || $fromVersion === '' || $toVersion === ''
+            || !version_compare($toVersion, $fromVersion, '>') || $startedVersion === $toVersion) {
+            return null;
+        }
+
+        return [
+            'event' => 'upgrade_started',
+            'properties' => array_merge(self::lifecycleProperties($fromVersion), [
+                'from_version' => $fromVersion,
+                'to_version' => $toVersion,
+            ]),
+        ];
+    }
+
+    private static function upgradeStartedVersion(): string
+    {
+        try {
+            $version = SystemConfig::isInitialized() ? SystemConfig::getValue('sTelemetryUpgradeStartedVersion') : '';
+
+            return is_string($version) ? $version : '';
+        } catch (\Throwable) {
+            return '';
+        }
+    }
+
+    /** Record the destination version an upgrade_started was acknowledged for, so it is never emitted twice. */
+    private static function recordUpgradeStartedVersion(string $toVersion): void
+    {
+        try {
+            if (SystemConfig::isInitialized()) {
+                SystemConfig::setValue('sTelemetryUpgradeStartedVersion', $toVersion);
+            }
+        } catch (\Throwable) {
+            // Telemetry bookkeeping must never break bootstrap.
+        }
     }
 
     /**
@@ -587,7 +672,12 @@ class TelemetryService
             self::capture('upgrade_started', array_merge(self::lifecycleProperties($fromVersion), [
                 'from_version' => $fromVersion,
                 'to_version' => $toVersion,
-            ]));
+            ]), null, static function () use ($toVersion): void {
+                // Recorded only once PostHog acknowledges the send, so the first run of
+                // the new code knows this start was already reported and does not
+                // emit a second, destination-side upgrade_started for the same upgrade.
+                self::recordUpgradeStartedVersion($toVersion);
+            });
         } catch (\Throwable) {
             // Telemetry must never stop an upgrade.
         }
@@ -1041,6 +1131,90 @@ class TelemetryService
         );
     }
 
+    public const FATAL_ERROR_TYPES = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];
+
+    public static function registerFatalErrorHandler(): void
+    {
+        static $registered = false;
+        if ($registered) {
+            return;
+        }
+        $registered = true;
+        register_shutdown_function(static function (): void {
+            try {
+                self::captureFatalError(error_get_last());
+            } catch (\Throwable) {
+                // A crashing request must never fail again while reporting.
+            }
+        });
+    }
+
+    /**
+     * The fatal error captured before any telemetry work ran. Later shutdown
+     * callbacks read this snapshot instead of error_get_last(), which the
+     * telemetry work itself can overwrite with a suppressed warning.
+     *
+     * @return array{type:int,message:string,file:string,line:int}|null
+     */
+    public static function lastFatalError(): ?array
+    {
+        return self::$lastFatalError;
+    }
+
+    /** @param array{type:int,message:string,file:string,line:int}|null $error */
+    public static function captureFatalError(?array $error): void
+    {
+        if ($error !== null && in_array($error['type'], self::FATAL_ERROR_TYPES, true)) {
+            self::$lastFatalError = $error;
+        }
+        if ($error === null || !in_array($error['type'], self::FATAL_ERROR_TYPES, true) || !self::isEnabled()) {
+            return;
+        }
+
+        $message = self::scrubFatalMessage($error['message']);
+        $file = self::relativeSourcePath($error['file']);
+        $markerKey = 'fatal|' . $error['type'] . '|' . $message . '|' . $file . ':' . $error['line'];
+        $date = gmdate('Y-m-d');
+        $scope = self::defaultLogScope();
+        if (!self::canLogToday($markerKey, null, $date, $scope)) {
+            return;
+        }
+
+        // Sent inline: the deferred queue's own shutdown function may already have run.
+        $sent = self::sendNow('fatal_error', array_merge(self::baseProperties(), [
+            'error_type' => self::fatalErrorTypeName($error['type']),
+            'message' => $message,
+            'file' => $file,
+            'line' => $error['line'],
+        ]));
+        if ($sent) {
+            self::claimLogMarkerToday($markerKey, null, $date, $scope);
+        }
+    }
+
+    public static function fatalErrorTypeName(int $type): string
+    {
+        return match ($type) {
+            E_ERROR => 'E_ERROR',
+            E_PARSE => 'E_PARSE',
+            E_CORE_ERROR => 'E_CORE_ERROR',
+            E_COMPILE_ERROR => 'E_COMPILE_ERROR',
+            default => 'OTHER',
+        };
+    }
+
+    /** Path relative to the codebase root; a path outside it keeps only its file name. */
+    public static function relativeSourcePath(string $file, ?string $root = null): string
+    {
+        $file = str_replace('\\', '/', $file);
+        $root = rtrim(str_replace('\\', '/', $root ?? dirname(__DIR__, 2)), '/') . '/';
+        if (str_starts_with($file, $root)) {
+            return 'src/' . substr($file, strlen($root));
+        }
+
+        return basename($file);
+    }
+
     private static function defaultLogScope(): string
     {
         return self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '');
@@ -1077,6 +1251,31 @@ class TelemetryService
         if ($handle !== false) {
             fclose($handle);
         }
+    }
+
+    /**
+     * Scrub a fatal error message for telemetry or display. An uncaught
+     * error's message embeds its stack trace, whose frame arguments can carry
+     * secrets (for example the database credentials passed to
+     * Bootstrapper::init() when zend.exception_ignore_args=0), so the trace
+     * is dropped before the usual message scrubbing runs.
+     */
+    public static function scrubFatalMessage(string $message): string
+    {
+        $traceStart = strpos($message, "\nStack trace:");
+        if ($traceStart !== false) {
+            $message = substr($message, 0, $traceStart);
+        }
+        $kept = [];
+        foreach (preg_split('/\R/', $message) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '' || preg_match('/^#\d+\s/', $line) === 1 || str_starts_with($line, 'thrown in ')) {
+                continue;
+            }
+            $kept[] = $line;
+        }
+
+        return self::scrubLogMessage(implode(' ', $kept));
     }
 
     public static function scrubLogMessage(string $message): string
@@ -1117,16 +1316,101 @@ class TelemetryService
             $properties['setup_locale'] = $setupLocale;
         }
 
+        // Size of the church, as buckets only. Cached per install and UTC day so
+        // failed heartbeat retries never re-query both tables.
+        foreach (['people_bucket' => PersonQuery::class, 'families_bucket' => FamilyQuery::class] as $property => $queryClass) {
+            $bucket = self::querySizeBucket($property, $queryClass);
+            if ($bucket !== null) {
+                $properties[$property] = $bucket;
+            }
+        }
+
         return $properties;
     }
 
-    public static function heartbeatProperties(string $version): array
+    /**
+     * The size bucket shared by people and families: 0, 1-50, 51-200,
+     * 201-500, 501-1000, 1001-5000, 5000+.
+     *
+     * Buckets only. An exact count is never sent: the scale is all the fleet
+     * report needs, and a count of a church's people is its own business.
+     */
+    public static function sizeBucketFromCount(int $count): string
+    {
+        return match (true) {
+            $count > 5000 => '5000+',
+            $count > 1000 => '1001-5000',
+            $count > 500 => '501-1000',
+            $count > 200 => '201-500',
+            $count > 50 => '51-200',
+            $count > 0 => '1-50',
+            default => '0',
+        };
+    }
+
+    /**
+     * A table's size bucket via Propel ORM, cached per install and UTC day.
+     * Returns null when the cache cannot be written (avoids recounting on every
+     * failed heartbeat retry) or when the count cannot be read (mid-setup, DB down).
+     *
+     * @param class-string<PersonQuery|FamilyQuery> $queryClass
+     */
+    private static function querySizeBucket(string $key, string $queryClass): ?string
+    {
+        $validBuckets = ['0', '1-50', '51-200', '201-500', '501-1000', '1001-5000', '5000+'];
+        $cacheFile = self::sizeBucketCachePath($key, gmdate('Y-m-d'));
+        if ($cacheFile === null) {
+            return null;
+        }
+        // Atomically reserve this install+day+key slot before counting.
+        // If it already exists (including an empty file after a failed write),
+        // never re-query so failed heartbeat retries stay bounded to once per day.
+        $handle = @fopen($cacheFile, 'x');
+        if ($handle === false) {
+            if (!is_file($cacheFile)) {
+                return null;
+            }
+            $contents = @file_get_contents($cacheFile, false, null, 0, 17);
+            $cached = is_string($contents) && strlen($contents) <= 16 ? trim($contents) : '';
+
+            return in_array($cached, $validBuckets, true) ? $cached : null;
+        }
+
+        try {
+            $bucket = self::sizeBucketFromCount((int) $queryClass::create()->count(Propel::getConnection()));
+            @fwrite($handle, $bucket);
+
+            return $bucket;
+        } catch (\Throwable) {
+            return null;
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    private static function sizeBucketCachePath(string $key, string $date): ?string
+    {
+        $directory = self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry';
+        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+            return null;
+        }
+        if (!is_writable($directory)) {
+            return null;
+        }
+        $scope = (self::installId() ?? self::installProfile()) . '|' . $date . '|' . $key;
+
+        return $directory . '/size-' . sha1($scope);
+    }
+
+    public static function heartbeatProperties(string $version, ?\DateTimeImmutable $now = null): array
     {
         $properties = self::lifecycleProperties($version);
-        $properties['telemetry_level'] = self::getLevel();
         $bucket = self::activeUsersBucket();
         if ($bucket !== null) {
             $properties['active_users_bucket'] = $bucket;
+        }
+        if (($now ?? new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('N') === '1') {
+            $properties += self::pluginProperties();
         }
 
         return $properties;
@@ -1138,6 +1422,7 @@ class TelemetryService
             $count >= 6 => '6+',
             $count >= 2 => '2-5',
             $count === 1 => '1',
+            $count === 0 => '0',
             default => null,
         };
     }
@@ -1149,12 +1434,14 @@ class TelemetryService
             $reference = $now !== null ? $now->setTimezone($timezone) : new \DateTimeImmutable('now', $timezone);
             $cutoff = $reference->modify('-30 days')->format('Y-m-d H:i:s');
             // UserService::createUser stamps usr_LastLogin with usr_LoginCount = 0 before first sign-in.
-            $statement = Propel::getConnection()->prepare(
-                'SELECT COUNT(*) FROM user_usr WHERE usr_LoginCount > 0 AND usr_LastLogin >= ?'
-            );
-            $statement->execute([$cutoff]);
+            $result = UserQuery::create()
+                ->filterByLoginCount(0, Criteria::GREATER_THAN)
+                ->filterByLastLogin($cutoff, Criteria::GREATER_EQUAL)
+                ->doCount();
+            $count = $result->fetchColumn();
+            $result->close();
 
-            return self::activeUsersBucketFromCount((int) $statement->fetchColumn());
+            return $count === null ? null : self::activeUsersBucketFromCount((int) $count);
         } catch (\Throwable) {
             return null;
         }
@@ -1162,7 +1449,7 @@ class TelemetryService
 
     private static function pluginProperties(): array
     {
-        if (!isset($_SESSION) || !SystemURLs::getDocumentRoot()) {
+        if (!SystemConfig::isInitialized() || !SystemURLs::getDocumentRoot()) {
             return [];
         }
 
@@ -1233,6 +1520,7 @@ class TelemetryService
             'memory_limit_mb' => SystemService::getMemoryLimitMb(),
             'os_family'   => explode(' ', (string) php_uname('s'), 2)[0],
             'install_path_type' => empty(SystemURLs::getRootPath()) ? 'root' : 'subdirectory',
+            'telemetry_level' => self::baseLevel(),
         ];
 
         $churchCountry = self::churchCountry();

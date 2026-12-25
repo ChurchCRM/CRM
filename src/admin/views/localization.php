@@ -177,6 +177,42 @@ $sGlobalMessageClass = $sGlobalMessageClass ?? 'success';
         </div>
     </div>
 
+    <!-- Dates: February 29 observance -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card admin-scroll-anchor" id="section-annual-dates">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fa-solid fa-cake-candles me-2"></i><?= gettext('Dates') ?></h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-body-secondary mb-3">
+                        <?= gettext('Choose how a February 29 date is observed in other years. The recorded date never changes.') ?>
+                    </p>
+                    <div class="row">
+                        <div class="mb-3 col-md-4">
+                            <label class="form-label" for="sFeb29Observance"><?= gettext('In years without February 29, observe February 29 birthdays and anniversaries on:') ?></label>
+                            <select class="form-select" id="sFeb29Observance" name="sFeb29Observance">
+                                <option value="feb28" <?= ($localeSettings['sFeb29Observance'] === 'feb28') ? 'selected' : '' ?>><?= gettext('February 28') ?></option>
+                                <option value="mar1" <?= ($localeSettings['sFeb29Observance'] === 'mar1') ? 'selected' : '' ?>><?= gettext('March 1') ?></option>
+                                <option value="leap" <?= ($localeSettings['sFeb29Observance'] === 'leap') ? 'selected' : '' ?>><?= gettext('Leap years only (not observed in other years)') ?></option>
+                            </select>
+                            <small class="form-text text-body-secondary d-block">
+                                <?= gettext('Affects the Important Dates list, the staff Important Dates calendar, and the dates on a person or family. Ages are not affected.') ?>
+                            </small>
+                            <small class="form-text text-body-secondary d-block" id="feb29-affected-count">
+                                <?= sprintf(
+                                    gettext('%1$d people and %2$d families in this church have February 29 dates.'),
+                                    (int) $feb29Counts['people'],
+                                    (int) $feb29Counts['families']
+                                ) ?>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Date & Time Formats -->
     <div class="row">
         <div class="col-12">

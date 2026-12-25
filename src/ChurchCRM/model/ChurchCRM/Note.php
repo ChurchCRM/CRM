@@ -33,6 +33,14 @@ class Note extends BaseNote
     public const DELETED_FROM_GROUP = 'Deleted from group: %s';
     public const NOTE_DELETED = 'Note by %s deleted';
     public const EDITED_IN_MEMBER_PORTAL = 'Edited via the Member Portal: %s';
+    public const DIRECTORY_LISTED = 'Directory: Listed';
+    public const DIRECTORY_NOT_LISTED = 'Directory: Not listed';
+    public const DIRECTORY_LISTED_HIDES = 'Directory: Listed; hides %s';
+    public const DIRECTORY_NOT_LISTED_HIDES = 'Directory: Not listed; hides %s';
+    public const DIRECTORY_PORTAL_LISTED = 'Directory (via the Member Portal): Listed';
+    public const DIRECTORY_PORTAL_NOT_LISTED = 'Directory (via the Member Portal): Not listed';
+    public const DIRECTORY_PORTAL_LISTED_HIDES = 'Directory (via the Member Portal): Listed; hides %s';
+    public const DIRECTORY_PORTAL_NOT_LISTED_HIDES = 'Directory (via the Member Portal): Not listed; hides %s';
 
     /**
      * Locks the people this note points at, so a deletion that is checking
@@ -118,6 +126,14 @@ class Note extends BaseNote
             self::DELETED_FROM_GROUP => gettext('Deleted from group') . ': %s',
             self::NOTE_DELETED => gettext('Note by %s deleted'),
             self::EDITED_IN_MEMBER_PORTAL => gettext('Edited via the Member Portal: %s'),
+            self::DIRECTORY_LISTED => gettext('Directory: Listed'),
+            self::DIRECTORY_NOT_LISTED => gettext('Directory: Not listed'),
+            self::DIRECTORY_LISTED_HIDES => gettext('Directory: Listed; hides %s'),
+            self::DIRECTORY_NOT_LISTED_HIDES => gettext('Directory: Not listed; hides %s'),
+            self::DIRECTORY_PORTAL_LISTED => gettext('Directory (via the Member Portal): Listed'),
+            self::DIRECTORY_PORTAL_NOT_LISTED => gettext('Directory (via the Member Portal): Not listed'),
+            self::DIRECTORY_PORTAL_LISTED_HIDES => gettext('Directory (via the Member Portal): Listed; hides %s'),
+            self::DIRECTORY_PORTAL_NOT_LISTED_HIDES => gettext('Directory (via the Member Portal): Not listed; hides %s'),
             default => null,
         };
     }
@@ -146,6 +162,18 @@ class Note extends BaseNote
             'ZIP Code' => gettext('ZIP Code'),
             'Country' => gettext('Country'),
             'Wedding Date' => gettext('Wedding Date'),
+            // Stored words stay the lowercase English below; each maps to the catalog's
+            // canonical term, lowercased so the reader sees the same mid-sentence wording.
+            'family addresses' => mb_strtolower(gettext("Family's Addresses")),
+            'family home phone' => mb_strtolower(gettext('Family Home Phone')),
+            'address' => mb_strtolower(gettext('Address')),
+            'home phone' => mb_strtolower(gettext('Home Phone')),
+            'cell phone' => mb_strtolower(gettext('Cell Phone')),
+            'work phone' => mb_strtolower(gettext('Work Phone')),
+            'email' => mb_strtolower(gettext('Email')),
+            'work email' => mb_strtolower(gettext('Work Email')),
+            'birthday' => mb_strtolower(gettext('Birthday')),
+            'wedding date' => mb_strtolower(gettext('Wedding Date')),
             default => null,
         };
     }

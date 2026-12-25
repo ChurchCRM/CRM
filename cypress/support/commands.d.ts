@@ -32,8 +32,13 @@ declare namespace Cypress {
     rememberTestEnv(keys: string[]): Chainable<Record<string, unknown>>;
 
     /**
-     * Clear cookies and log in through the admin form. Use after cy.request(),
-     * which replaces the PHP session cy.session() would restore.
+     * Sign in as the admin with cy.request (GET then POST /session/begin), no page load.
+     */
+    adminRequestLogin(options?: { clearAll?: boolean }): Chainable<void>;
+
+    /**
+     * Clear cookies and log in through the admin form. For sign-in specs only;
+     * every other spec uses adminRequestLogin.
      */
     freshAdminFormLogin(options?: {
       clearAll?: boolean;
@@ -48,6 +53,7 @@ declare namespace Cypress {
      * Assert a staff page is signed in: the user menu is there and the sign-in form is not.
      */
     expectStaffSignedIn(options?: { timeout?: number }): Chainable<void>;
+    waitUntilAppReady(path?: string, timeout?: number): Chainable<void>;
     dismissSystemNotifications(): Chainable<void>;
 
     setupLoginSession(
@@ -626,6 +632,9 @@ declare namespace Cypress {
      */
     waitForLocales(timeout?: number): Chainable<void>;
 
+    /** Runs a shell command from the repository root; throws on a non-zero exit unless failOnNonZeroExit is false. */
+    shell(command: string, options?: { failOnNonZeroExit?: boolean }): Chainable<{ code: number; stdout: string; stderr: string }>;
+
     // ---------------------------------------------------------------
     // Database commands (cypress/support/api-commands.js)
     // ---------------------------------------------------------------
@@ -659,11 +668,17 @@ declare namespace Cypress {
     expireSignInThrottle(bucket: string, key?: string | number | null): Chainable<void>;
 
     /**
-     * End the grace of the tokens a person's remembered devices just replaced
+     * End the grace of the tokens a person's remembered devices replaced
      * (cypress/support/remembered-device.js).
-     * @param personId - The person whose devices' previous tokens stop signing in
+     * @param personId - The person whose devices' replaced tokens are past their grace
      */
     endDeviceTokenGrace(personId: number): Chainable<void>;
+
+    /** The person's person_device_pdv rows, oldest first (cypress/support/remembered-device.js). */
+    rememberedDevices(personId: number): Chainable<Array<Record<string, unknown>>>;
+
+    /** The person_device_token_pdt rows of the person's devices, oldest replacement first. */
+    replacedDeviceTokens(personId: number): Chainable<Array<Record<string, unknown>>>;
 
     /**
      * Wait for a toast notification with specific text

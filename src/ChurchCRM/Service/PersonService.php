@@ -47,18 +47,22 @@ class PersonService
             return self::$loginDeletionBlockedReasons = [];
         }
 
-        $personIds = [];
-        foreach (UserQuery::create()->find() as $user) {
-            $personIds[] = $user->getPersonId();
-        }
+        $personIds = array_map('intval', UserQuery::create()->select('PersonId')->find()->toArray());
+        $currentUser = AuthenticationManager::getCurrentUser();
+        $currentId = (int) $currentUser->getId();
+        $isAdmin = $currentUser->isAdmin();
+        // The signed-in administrator is always another signed-in-capable administrator for everyone else.
+        $othersAreSafe = $isAdmin && $currentUser->getAdmin() && $currentUser->canSignIn();
 
         $reasons = [];
-        if ($personIds !== []) {
-            foreach (PersonQuery::create()->filterById($personIds)->find() as $person) {
-                $reason = $person->getLoginDeletionBlockedReason();
-                if ($reason !== null) {
-                    $reasons[(int) $person->getId()] = $reason;
-                }
+        $userService = new UserService();
+        foreach ($personIds as $personId) {
+            if ($personId === $currentId) {
+                $reasons[$personId] = gettext("Can't delete yourself");
+            } elseif (!$isAdmin) {
+                $reasons[$personId] = gettext('Only an administrator can delete a person who has a login.');
+            } elseif (!$othersAreSafe && $userService->isLastAdmin($personId)) {
+                $reasons[$personId] = gettext('The last administrator cannot be deleted.');
             }
         }
 
@@ -82,7 +86,9 @@ class PersonService
             ->find()
             ->getData();
         if ($selfRegisteredFamilyIds !== []) {
-            $query->filterByFamId($selfRegisteredFamilyIds, Criteria::NOT_IN);
+            $query->filterByFamId(null, Criteria::ISNULL)
+                ->_or()
+                ->filterByFamId($selfRegisteredFamilyIds, Criteria::NOT_IN);
         }
 
         return $query;
@@ -280,7 +286,6 @@ class PersonService
 
         $persons = PersonQuery::create()->filterByActive()
             ->filterByFamId(null, Criteria::ISNOTNULL)
-            ->filterByFamId(0, Criteria::NOT_EQUAL)
             ->leftJoinWithFamily()
             ->useQuery('Family')
                 ->filterByDateDeactivated(null)
@@ -451,7 +456,6 @@ class PersonService
         $headPersons = PersonQuery::create()
             ->filterByFmrId($headRoles)
             ->filterByFamId(null, Criteria::ISNOTNULL)
-            ->filterByFamId(0, Criteria::NOT_EQUAL)
             ->orderByFamId()
             ->find();
 
@@ -509,7 +513,6 @@ class PersonService
             ->filterByFmrId(0)
             ->filterById(1, Criteria::NOT_EQUAL)
             ->filterByFamId(null, Criteria::ISNOTNULL)
-            ->filterByFamId(0, Criteria::NOT_EQUAL)
             ->count();
     }
 
@@ -648,7 +651,7 @@ class PersonService
             ->setBirthYear($birthYear >= 1000 && $birthYear <= 9999 ? $birthYear : null)
             ->setBirthMonth((int) $fields['birthMonth'])
             ->setBirthDay((int) $fields['birthDay'])
-            ->setFamId($createFamily ? 0 : $familyId)
+            ->setFamId($familyId > 0 ? $familyId : null)
             ->setFmrId($familyRoleId)
             ->setClsId((int) $fields['classificationId'])
             ->setGradeId($fields['gradeId'])
@@ -679,6 +682,8 @@ class PersonService
             $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
             $envelopeOriginal = array_key_exists('envelopeOriginal', $fields) ? (int) $fields['envelopeOriginal'] : $currentEnvelope;
             $writesEnvelope = $editor->isFinanceEnabled() && ($isNew ? $envelopeToSave > 0 : $envelopeToSave !== $envelopeOriginal);
+            // Read before the transaction opens, so its reads start after the locks below.
+            $storedFamilyId = $createFamily && !$isNew ? (int) PersonQuery::create()->filterById($person->getId())->select('FamId')->findOne($connection) : 0;
             $turnedOff = ($lockEnvelope || $writesEnvelope) && Propel::disableInstancePooling();
             $connection->beginTransaction();
             try {
@@ -694,7 +699,15 @@ class PersonService
                     $person->setEnvelope($currentEnvelope);
                 }
                 if ($createFamily) {
+                    if (!$isNew) {
+                        // The family row first, then the person: the order merges and deletions lock in.
+                        PersonDeletionService::lockFamily($storedFamilyId, $connection);
+                        PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Id'])->find($connection);
+                    }
+                    $hidden = DirectoryListingService::hiddenNow($person, $connection);
                     $family = (new Family())
+                        ->setDirectoryHideAddress($hidden['address'])
+                        ->setDirectoryHideHomePhone($hidden['homePhone'])
                         ->setName($fields['lastName'])
                         ->setAddress1($fields['address1'])
                         ->setAddress2($fields['address2'])

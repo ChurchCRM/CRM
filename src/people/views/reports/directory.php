@@ -16,6 +16,9 @@ if (!$cartDirectory) {
 ?>
 <div class="card">
   <div class="card-body">
+    <div class="alert alert-info" id="directory-opt-out-count">
+      <i class="fa-solid fa-user-slash me-2" aria-hidden="true"></i><?= InputUtils::escapeHTML(sprintf(gettext('People who asked not to be listed are left out: %d'), $optedOutCount)) ?>
+    </div>
     <form method="POST" id="directoryReportForm" action="<?= InputUtils::escapeAttribute($sRootPath . '/people/reports/directory') ?>">
 <?php if (!$cartDirectory) : ?>
       <div class="mb-3">

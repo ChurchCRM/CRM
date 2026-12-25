@@ -21,7 +21,9 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
     // The page may be the getting-ready 503, which reloads itself until the rebuild is done.
     const signIn = (password) => {
         cy.clearCookies();
-        cy.visit('/session/begin', { failOnStatusCode: false });
+        cy.task('rebuild:resume');
+        cy.waitUntilAppReady();
+        cy.visit('/session/begin');
         cy.get('input[name=User]', { timeout: 60000 }).type(username);
         cy.get('input[name=Password]').type(`${password}{enter}`);
     };
@@ -167,7 +169,7 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
     it('restores the demo backup from the Setup Dashboard', () => {
         signIn(newPassword);
         cy.location('pathname', { timeout: 30000 }).should('match', /\/admin\/setup$/);
-        cy.get('#setupChoiceRestore a').click();
+        cy.get('#restoreBackupSetup').click();
         cy.location('pathname').should('match', /\/admin\/system\/restore$/);
 
         cy.get('#restoreFile').selectFile(backupFile, { force: true });

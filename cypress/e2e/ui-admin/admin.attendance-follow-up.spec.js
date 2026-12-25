@@ -7,8 +7,10 @@ const HOUSEHOLDS = 200;
 
 describe("Staff follow up with a large congregation from the attendance report", () => {
     const lastName = `FollowUp${Date.now()}`;
+    let batchId;
     let eventId;
     let attendeeId;
+    let familyId;
 
     const api = (method, url, body = null) => cy.makePrivateAdminAPICall(method, url, body, 200);
 
@@ -22,44 +24,90 @@ describe("Staff follow up with a large congregation from the attendance report",
             { length: HOUSEHOLDS },
             (_, i) => `Person${i},${lastName},${i + 1},${i + 1} Main St,${lastName}ville,IL,62704`,
         );
-        cy.visit("/admin/import/people");
-        // A submit before the page binds its handler posts the form natively.
-        cy.window().should((win) => {
-            expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
+        const csv = ["FirstName,LastName,FamilyID,Address1,City,State,Zip", ...rows].join("\n");
+        cy.get("#csv-import-form").invoke("data", "csrf").then((csrf) => {
+            cy.window().then(async (win) => {
+                const form = new win.FormData();
+                form.append("csvFile", new win.Blob([csv], { type: "text/csv" }), "households.csv");
+                const root = win.CRM?.root || "";
+                const uploadRes = await win.fetch(`${root}/admin/api/import/csv/upload`, {
+                    method: "POST",
+                    headers: { "X-CSRF-Token": csrf },
+                    body: form,
+                    credentials: "same-origin",
+                });
+                expect(uploadRes.status).to.eq(200);
+                const upload = await uploadRes.json();
+                const mapping = Object.fromEntries((upload.headers || []).map((h) => [h, h]));
+                return { token: upload.token, mapping };
+            }).then(({ token, mapping }) => {
+                return api("POST", "/admin/api/import/csv/execute", { token, mapping }).then(({ body }) => {
+                    batchId = body.batchId;
+                    expect(batchId).to.be.a("number").and.to.be.greaterThan(0);
+                    expect(body.familiesCreated ?? body.families).to.eq(HOUSEHOLDS);
+                });
+            });
         });
-        cy.get("#csvFile").selectFile(
-            {
-                contents: Cypress.Buffer.from(["FirstName,LastName,FamilyID,Address1,City,State,Zip", ...rows].join("\n")),
-                fileName: "households.csv",
-                mimeType: "text/csv",
-            },
-            { force: true },
-        );
-        cy.get("#csv-import-form").submit();
-        cy.get("#mapping-card").should("be.visible");
-        cy.get("#execute-import").click();
-        cy.get("#summary-families", { timeout: 120000 }).should("have.text", String(HOUSEHOLDS));
     };
 
-    // Person search answers 15 at a time, so delete until it finds nobody.
-    const removeHouseholds = () =>
+    // Recover by the run-specific surname if the import committed but its response was lost.
+    const removeHouseholdsByName = () =>
         api("GET", `/api/persons/search/${lastName}`).then(({ body }) => {
             if (body.length === 0) {
                 return;
             }
+
             const familyIds = [];
             body.forEach(({ objid }) => {
                 api("GET", `/api/person/${objid}`).then(({ body: person }) => familyIds.push(person.FamId));
             });
-            cy.then(() => cy.cleanupFamilies(familyIds));
-            cy.then(removeHouseholds);
+            cy.then(() => cy.wrap(null)).then(() => cy.cleanupFamilies(familyIds));
+            cy.then(removeHouseholdsByName);
         });
 
+    const removeHouseholds = () => {
+        if (!batchId) {
+            return removeHouseholdsByName();
+        }
+
+        const batchUrl = `/admin/import/batches/${batchId}`;
+        return cy.request(batchUrl).then(({ body }) => {
+            return cy.window().then((win) => {
+                const document = new win.DOMParser().parseFromString(body, "text/html");
+                const csrf = document.querySelector('input[name="csrf_token"]')?.value;
+                const confirmation = document.querySelector('input[name="confirmation"]')?.value;
+                expect(csrf, "batch removal CSRF token").to.be.a("string").and.not.be.empty;
+                expect(confirmation, "batch removal confirmation").to.be.a("string").and.not.be.empty;
+
+                return cy.request({
+                    method: "POST",
+                    url: batchUrl,
+                    form: true,
+                    followRedirect: false,
+                    body: { csrf_token: csrf, confirmation },
+                }).then((response) => {
+                    expect(response.status).to.eq(303);
+                    expect(response.headers.location).to.include("/admin/import/batches");
+                    return cy.visit("/admin/import/batches").then(() => {
+                        cy.contains('[role="alert"]', "Import batch removed.").should("be.visible");
+                        cy.get(`#importBatches tbody tr[data-batch-id="${batchId}"]`).should("not.exist");
+                        return cy.makePrivateAdminAPICall("GET", `/api/person/${attendeeId}`, null, 404)
+                            .then(() => cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}`, null, 404));
+                    });
+                });
+            });
+        });
+    };
+
     before(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
+        cy.visit("/admin/import/people");
         importHouseholds();
         api("GET", `/api/persons/search/${lastName}`).then(({ body }) => {
             attendeeId = Number(body[0].objid);
+            api("GET", `/api/person/${attendeeId}`).then(({ body: person }) => {
+                familyId = Number(person.FamId);
+            });
             api("POST", "/api/events", {
                 Title: `Follow up ${lastName}`,
                 Type: EVENT_TYPE,
@@ -73,12 +121,15 @@ describe("Staff follow up with a large congregation from the attendance report",
         });
     });
 
-    beforeEach(() => cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 }));
+    beforeEach(() => cy.adminRequestLogin());
 
     after(() => {
-        api("DELETE", `/api/events/${eventId}/attendance/${attendeeId}`);
-        cy.cleanupEvents([eventId]);
-        removeHouseholds();
+        if (eventId === undefined || attendeeId === undefined) {
+            return removeHouseholds();
+        }
+        return api("DELETE", `/api/events/${eventId}/attendance/${attendeeId}`)
+            .then(() => cy.cleanupEvents([eventId]))
+            .then(() => removeHouseholds());
     });
 
     it("filters to those below the threshold and sends only them to the cart and labels", () => {

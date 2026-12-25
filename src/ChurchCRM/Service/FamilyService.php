@@ -202,6 +202,7 @@ class FamilyService
 
             $family->recordGeocode(['Latitude' => $lat, 'Longitude' => $lng]);
             $family->saveWithoutUpdateNote();
+            (new AddressSuggestionService())->record($family, $outcome->result);
 
             $this->logger->info(
                 'geocodeWithReason: geocoded family ' . $family->getId() . ' -> ' . $lat . ', ' . $lng
@@ -233,7 +234,8 @@ class FamilyService
      *   remaining: int,
      *   remainingNotFound: int,
      *   failures: list<array{id:int,name:string,address:string,editUrl:string,reason:string}>,
-     *   failuresTruncated: bool
+     *   failuresTruncated: bool,
+     *   addressSuggestions: int
      * }
      */
     public function geocodeAllMissingFamilies(int $skip = 0): array
@@ -331,6 +333,7 @@ class FamilyService
             'remainingNotFound' => $this->getGeocodeStatusCounts()['not_found'],
             'failures'          => $failures,
             'failuresTruncated' => $failed > count($failures),
+            'addressSuggestions' => count((new AddressSuggestionService())->pending()),
         ];
     }
 
@@ -403,7 +406,8 @@ class FamilyService
 
     /**
      * Make a person who belongs to no family the only member of a new family. The family takes
-     * the person's last name, address and home phone, and those fields move off the person.
+     * the person's last name, address and home phone, and those fields move off the person; what
+     * the person hid of them the family hides.
      *
      * @throws \InvalidArgumentException when the person already belongs to a family
      */
@@ -423,9 +427,12 @@ class FamilyService
                 throw new \InvalidArgumentException(gettext('Already in a family'));
             }
             $person->reload(false, $connection);
+            $hidden = DirectoryListingService::hiddenNow($person, $connection);
 
             $family = new Family();
             $family
+                ->setDirectoryHideAddress($hidden['address'])
+                ->setDirectoryHideHomePhone($hidden['homePhone'])
                 ->setName($person->getLastName())
                 ->setAddress1($person->getAddress1())
                 ->setAddress2($person->getAddress2())

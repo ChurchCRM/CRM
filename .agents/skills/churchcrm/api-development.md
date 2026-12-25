@@ -239,7 +239,7 @@ composer run openapi:private  # docs/openapi/generated/private-api.yaml
 
 Each command prints `OpenAPI spec written to: <path> (...)` on stderr. When the whole spec scrolls past on stdout, no file was written; check the arguments. `docs/openapi/generate.php` accepts `--output=FILE`, `--output FILE` or `-o FILE`, `--format`, and `--exclude` anywhere, and a missing info file, scan path or exclude path is a hard error.
 
-The master workflow commits `docs/openapi/generated/*.yaml`; a feature branch does not. The docs site (`docs.churchcrm.io`) reads those files from the tag named in `crm-release.json`. A published CRM release dispatches `crm-released`, and the docs workflow moves the pin after the release exists and merges the pin PR once CI and CodeRabbit pass.
+The `Docs: OpenAPI specs` workflow (`docs.yml`) is dispatched by hand in release Phase 1 (1.7) and opens one bot PR (`docs/openapi-specs`) with `docs/openapi/generated/*.yaml`; master takes no direct pushes and no push regenerates the files. A pull request only generates and validates. The docs site (`docs.churchcrm.io`) reads those files from the tag named in `crm-release.json`. A published CRM release dispatches `crm-released`, and the docs workflow moves the pin after the release exists and merges the pin PR once CI and CodeRabbit pass.
 
 ## Nominatim geocoding
 

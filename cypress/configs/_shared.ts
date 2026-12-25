@@ -495,7 +495,7 @@ export const dbTasks = {
           // The delete already committed, or the connection is closing.
         }
         try {
-          await connection.query('UPDATE person_per SET per_fam_ID = 0 WHERE per_fam_ID = ?', [familyId]);
+          await connection.query('UPDATE person_per SET per_fam_ID = NULL WHERE per_fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM note_nte WHERE nte_fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM family_custom WHERE fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM pledge_plg WHERE plg_FamID = ?', [familyId]);
@@ -843,6 +843,21 @@ export const pluginFixtureTasks = {
  * The install's telemetry milestone record (src/Include/TelemetryMilestones.php),
  * so a spec can prove a test install records, and so sends, no milestone.
  */
+/** Runs a shell command from the repository root, behind cy.shell(). */
+export const shellTasks = {
+  shell({ command, failOnNonZeroExit = true }: { command: string; failOnNonZeroExit?: boolean }) {
+    const { spawnSync } = require('child_process');
+    const path = require('path');
+    const result = spawnSync('sh', ['-c', command], { cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: 60000 });
+    const code = result.status ?? 1;
+    const { stdout = '', stderr = '' } = result;
+    if (code !== 0 && failOnNonZeroExit) {
+      throw new Error(`cy.shell failed (exit ${code}): ${command}\n${stderr || stdout}`);
+    }
+    return { code, stdout, stderr };
+  },
+};
+
 export const telemetryTasks = {
   'telemetry:milestoneRecord'() {
     const fs = require('fs');
@@ -908,7 +923,7 @@ export function setupCommonNodeEvents(on: any, config: any, extraTasks = {}) {
 
   // Every task must be registered in a single on('task', ...) call — a second
   // registration replaces the first rather than merging with it.
-  const tasks: Record<string, any> = { ...dbTasks, ...rebuildTasks, ...mailTasks, ...htaccessTasks, ...pluginFixtureTasks, ...gateCoverageTasks, ...extraTasks };
+  const tasks: Record<string, any> = { ...dbTasks, ...rebuildTasks, ...mailTasks, ...htaccessTasks, ...pluginFixtureTasks, ...gateCoverageTasks, ...shellTasks, ...extraTasks };
 
   // Register download verification tasks if available
   try {

@@ -23,7 +23,7 @@ describe("New payment: family lookup by envelope number (issue #11190)", () => {
     ["9190", "009190"].forEach((typed) => {
         it(`lists the family after typing envelope ${typed}`, () => {
             cy.setupAdminSession();
-            cy.visit("/finance/pledge/new?type=Payment");
+            cy.visit("/finance/payment/new");
             cy.get("#FamilyName-ts-control").type(typed);
             cy.get(".ts-dropdown .option").should("contain.text", `#${ENVELOPE}`);
             cy.get(".ts-dropdown .no-results").should("not.exist");

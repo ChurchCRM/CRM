@@ -69,7 +69,7 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
         try {
             (new ImportBatchService())->remove($id, is_string($confirmation) ? $confirmation : '');
             FlashService::set(gettext('Import batch removed.'));
-        } catch (DomainException | PersonDeletionBlockedException $error) {
+        } catch (DomainException | PersonDeletionBlockedException | UnexpectedValueException $error) {
             FlashService::set($error->getMessage(), 'danger');
             $location .= '/' . $id;
         } catch (Throwable $error) {

@@ -15,7 +15,9 @@ use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\PhotoInterface;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\FamilyPortalInvitationService;
+use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -353,6 +355,28 @@ class Family extends BaseFamily implements PhotoInterface
         return '';
     }
 
+    private function weddingAnnualDate(): AnnualDate
+    {
+        return AnnualDate::fromDate($this->getWeddingdate());
+    }
+
+    /** True on the day the wedding anniversary is observed (see AnnualDate for February 29). */
+    public function isWeddingAnniversaryToday(?\DateTimeInterface $today = null): bool
+    {
+        return $this->weddingAnnualDate()->isToday($today);
+    }
+
+    public function getWeddingAnniversaryOccurrence(int $year): ?\DateTimeImmutable
+    {
+        return $this->weddingAnnualDate()->occurrenceInYear($year);
+    }
+
+    /** Signed days to the observed anniversary: 0 today, positive upcoming, negative recent; null without a wedding date. */
+    public function getDaysUntilWeddingAnniversary(?\DateTimeInterface $today = null): ?int
+    {
+        return $this->weddingAnnualDate()->daysUntil($today);
+    }
+
     /**
      * Enforce the one invariant the second address carries: the "this is the
      * mailing address" flag is meaningless without an address to send mail to,
@@ -393,6 +417,18 @@ class Family extends BaseFamily implements PhotoInterface
     public function preUpdate(?ConnectionInterface $con = null): bool
     {
         $this->hookDataSnapshot = null;
+
+        $contactColumns = [
+            FamilyTableMap::COL_FAM_HOMEPHONE,
+            FamilyTableMap::COL_FAM_ADDRESS1, FamilyTableMap::COL_FAM_ADDRESS2, FamilyTableMap::COL_FAM_CITY, FamilyTableMap::COL_FAM_STATE, FamilyTableMap::COL_FAM_ZIP,
+            FamilyTableMap::COL_FAM_SECONDADDRESS1, FamilyTableMap::COL_FAM_SECONDADDRESS2, FamilyTableMap::COL_FAM_SECONDCITY, FamilyTableMap::COL_FAM_SECONDSTATE, FamilyTableMap::COL_FAM_SECONDZIP,
+        ];
+        if (array_filter($contactColumns, fn (string $column): bool => $this->isColumnModified($column)) !== []) {
+            $stored = DirectoryListingService::storedFamilyRow((int) $this->getId(), $con);
+            if ($stored !== null) {
+                DirectoryListingService::keepMemberCopiesHidden((int) $this->getId(), $stored, DirectoryListingService::contactRow($this), $con);
+            }
+        }
 
         if (HookManager::hasAction(Hooks::FAMILY_UPDATED)) {
             $row = FamilyQuery::create()

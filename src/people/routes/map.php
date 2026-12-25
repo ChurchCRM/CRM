@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\Classification;
 use ChurchCRM\dto\SystemConfig;
@@ -7,6 +8,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\Service\AddressSuggestionService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -80,6 +82,10 @@ function getMapView(Request $request, Response $response, array $args): Response
     $familyService = new FamilyService();
     $missingCoordinatesCount = $familyService->getMissingCoordinatesCount();
 
+    $addressSuggestionCount = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()
+        ? count((new AddressSuggestionService())->pending())
+        : 0;
+
     $pageArgs = [
         'sRootPath'          => SystemURLs::getRootPath(),
         'sPageTitle'         => $groupName !== null ? gettext('Group Map') : gettext('Congregation Map'),
@@ -96,6 +102,13 @@ function getMapView(Request $request, Response $response, array $args): Response
                 [gettext('Map')],
             ]),
         'sPageHeaderButtons' => PageHeader::buttons([
+            ...($addressSuggestionCount > 0 ? [[
+                'label'       => gettext('Address Suggestions') . ' (' . $addressSuggestionCount . ')',
+                'url'         => '/people/address-suggestions',
+                'icon'        => 'fa-map-pin',
+                'adminOnly'   => false,
+                'editRecords' => true,
+            ]] : []),
             ['label' => gettext('Find Neighbors'), 'url' => '/people/map/neighbors', 'icon' => 'fa-people-roof', 'adminOnly' => false],
             ['label' => gettext('Map Settings'), 'url' => '/admin/people#peopleMap', 'icon' => 'fa-sliders', 'adminOnly' => true],
             [

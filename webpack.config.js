@@ -132,6 +132,8 @@ module.exports = {
     'kiosk-settings': './webpack/kiosk-settings',
     'people-settings': './webpack/people-settings',
     'admin-grade-names': './webpack/admin-grade-names',
+    'admin-important-dates': './webpack/admin-important-dates',
+    'important-dates': './webpack/important-dates',
     'admin-import-batches': './webpack/admin-import-batches.js',
     'people-list': './webpack/people/person-list',
     'people-family-list': './webpack/people/family-list',
@@ -148,6 +150,7 @@ module.exports = {
     'people-attendance-report': './webpack/people/attendance-report.js',
     'people-sign-in-email': './webpack/people/sign-in-email.ts',
     'people-status-mismatches': './webpack/people/status-mismatches.ts',
+    'people-address-suggestions': './webpack/people/address-suggestions',
     'people-custom-fields-editor': './webpack/people/custom-fields-editor',
     'email-history-modal': './webpack/people/email-history-modal',
     'email-delete-queue': './webpack/people/email-delete-queue',
@@ -163,6 +166,7 @@ module.exports = {
     'groups-sundayschool-dashboard': './webpack/groups-sundayschool-dashboard',
     'groups-sundayschool-class-view': './webpack/groups-sundayschool-class-view',
     'repeat-event-editor': './webpack/repeat-event-editor',
+    'event-bulk-delete': './webpack/event-bulk-delete',
     'event-checkin': './webpack/event-checkin',
     'event-calendars': './webpack/event-calendars',
     'external-calendar': './webpack/external-calendar',
@@ -189,6 +193,7 @@ module.exports = {
     // Page-specific portal bundles, loaded by the templates that need them
     // (design §5.2 / #9865) rather than by every portal page.
     'portal-profile': './webpack/portal/portal-profile.ts',
+    'portal-directory-listing': './webpack/portal/portal-directory-listing.ts',
     'portal-family': './webpack/portal/portal-family.ts',
     'portal-giving': './webpack/portal/portal-giving.ts',
     'portal-giving-history': './webpack/portal/portal-giving-history.ts',

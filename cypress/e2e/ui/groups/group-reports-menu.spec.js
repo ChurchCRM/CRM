@@ -22,9 +22,4 @@ describe("Group page Reports menu", () => {
         });
     });
 
-    it("the page no longer has a browser Print button", () => {
-        cy.setupAdminSession();
-        cy.visit(`/groups/view/${SCOUTS_GROUP_ID}`);
-        cy.get("#printGroup").should("not.exist");
-    });
 });

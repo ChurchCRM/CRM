@@ -317,6 +317,7 @@ function getMapNeighbors(Request $request, Response $response, array $args): Res
  *                     @OA\Property(property="reason",  type="string",  description="Machine code: 'incomplete_address' | 'no_result' | 'unavailable' | 'error'")
  *                 )
  *             ),
+ *             @OA\Property(property="addressSuggestions", type="integer", description="Pending address suggestions waiting for review"),
  *             @OA\Property(property="failuresTruncated", type="boolean", description="True when failed > 20 and some failures are omitted from the array")
  *         )
  *     ),
