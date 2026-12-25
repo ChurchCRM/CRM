@@ -93,16 +93,44 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft['step'] = 3;
                         break;
                     case 3:
+                        // The skip confirmation refers to the settings and unreadable-record list that were displayed.
+                        $displayedRowErrors = $draft['rowErrors'] ?? null;
+                        $displayedSignature = is_array($displayedRowErrors)
+                            ? FinanceImportCsv::rowErrorSignature($draft['mode'], $draft['mapping'] ?? [], $draft['dateOrder'] ?? '', $draft['decimal'] ?? '', $displayedRowErrors)
+                            : null;
                         $draft['mapping'] = (array) ($body['mapping'] ?? []);
                         $draft['dateOrder'] = is_string($body['dateOrder'] ?? null) ? $body['dateOrder'] : '';
                         $draft['decimal'] = is_string($body['decimal'] ?? null) ? $body['decimal'] : '';
                         unset($draft['rowErrors']);
+                        $skipInvalid = $action === 'skip-invalid';
+                        $skipRefreshed = false;
                         try {
-                            $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $action === 'skip-invalid');
+                            if ($skipInvalid) {
+                                // Read the posted settings without skipping, so a stale confirmation is judged against the list they produce.
+                                try {
+                                    $records = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal']);
+                                    $skipInvalid = false;
+                                } catch (ImportRowsInvalidException $error) {
+                                    $token = $body['rowErrorToken'] ?? null;
+                                    $postedSignature = FinanceImportCsv::rowErrorSignature($draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $error->errors);
+                                    if (!is_string($token) || $displayedSignature === null || !hash_equals($displayedSignature, $token) || !hash_equals($displayedSignature, $postedSignature)) {
+                                        $skipInvalid = false;
+                                        $skipRefreshed = true;
+                                        throw $error;
+                                    }
+                                }
+                            }
+                            if ($skipInvalid || $action !== 'skip-invalid') {
+                                $records = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $skipInvalid);
+                            }
                         } catch (ImportRowsInvalidException $error) {
                             $draft['rowErrors'] = $error->errors;
+                            if ($skipRefreshed) {
+                                throw new InvalidArgumentException(gettext('The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.'));
+                            }
                             throw new InvalidArgumentException(sprintf(ngettext('%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.', '%d records cannot be read. Fix them in the file and upload it again, or skip them and continue.', count($error->errors)), count($error->errors)));
                         }
+                        $draft = financeImportReplaceRecords($draft, $records);
                         $draft['matchDetails'] = $service->matchFamilies($draft['records'], $service->families());
                         $draft['matches'] = array_map(static fn (array $match): ?int => $match['id'], $draft['matchDetails']);
                         unset($draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
@@ -204,7 +232,9 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $preview = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $overrides, reviewed: $draft['reviewed'] ?? []);
                         $draft['preview'] = $preview;
                         $draft['overrides'] = array_filter($overrides, static fn (array $match, int $number): bool => ($preview['matches'][$number] ?? null) === $match && in_array($number, $preview['included'], true), ARRAY_FILTER_USE_BOTH);
-                        $draft['reviewed'] = $preview['matches'] + ($draft['reviewed'] ?? []);
+                        // Gone evidence outlives a temporary CSV match, so the row keeps its Include control.
+                        $gone = array_filter($draft['reviewed'] ?? [], static fn (array $match): bool => ($match['gone'] ?? false) === true);
+                        $draft['reviewed'] = $gone + $preview['matches'] + ($draft['reviewed'] ?? []);
                         break;
                 }
             }
@@ -239,14 +269,91 @@ function financeImportNeedsReviewRefresh(array $draft): bool
     return ($draft['step'] ?? 1) === 6 && ($draft['duplicateReviewVersion'] ?? null) !== FinanceImportService::DUPLICATE_REVIEW_VERSION;
 }
 
+/*
+ * Review evidence belongs to a gift and is never forgotten while the draft lives: a row that needed a
+ * choice imports only when the current preview includes it. Previews and refreshes only add evidence;
+ * a new file or mapping moves it with its gift (financeImportReplaceRecords).
+ */
 function financeImportRefreshReview(array $draft, FinanceImportService $service): array
 {
+    // Listed for review even when its match has disappeared, or its family is skipped for now.
+    $gone = array_map(
+        static fn (array $match): array => ['reason' => $match['reason'] ?? 'duplicate', 'record' => 0, 'payments' => [], 'check' => null, 'gone' => true],
+        financeImportPriorReview($draft),
+    );
     $draft['overrides'] = [];
-    $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);
-    $draft['reviewed'] = $draft['preview']['matches'];
+    $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], reviewed: $gone);
+    $draft['reviewed'] = $draft['preview']['matches'] + $gone;
     $draft['duplicateReviewVersion'] = FinanceImportService::DUPLICATE_REVIEW_VERSION;
 
     return $draft;
+}
+
+/**
+ * Row numbers change meaning with a new file or mapping, so evidence is kept per gift. An unchanged row
+ * keeps its own; a gift on another row number takes the evidence of a row that is gone; the rest waits
+ * in $draft['gifts'] until the gift comes back.
+ */
+function financeImportReplaceRecords(array $draft, array $records): array
+{
+    $gift = static fn (array $record): string => serialize([$record['type'], $record['family'], $record['fund'], $record['date'], $record['cents'], $record['check']]);
+    $gifts = $draft['gifts'] ?? [];
+    $prior = financeImportPriorReview($draft);
+    foreach ($draft['records'] ?? [] as $number => $record) {
+        $gifts[$gift($record)][$number] = $prior[$number] ?? null;
+    }
+
+    $rows = [];
+    foreach ($records as $number => $record) {
+        $rows[$gift($record)][] = $number;
+    }
+    $reviewed = [];
+    foreach ($rows as $key => $numbers) {
+        $known = $gifts[$key] ?? [];
+        $current = array_intersect_key($known, array_flip($numbers));
+        $moved = array_filter(array_diff_key($known, $current), 'is_array');
+        foreach ($numbers as $number) {
+            if (!array_key_exists($number, $current)) {
+                $from = array_key_first($moved);
+                $current[$number] = $from === null ? null : $moved[$from];
+                unset($moved[$from ?? '']);
+            }
+        }
+        $gifts[$key] = $current + $moved;
+        $reviewed += array_filter($current, 'is_array');
+    }
+
+    unset($draft['preview']);
+
+    return ['records' => $records, 'reviewed' => $reviewed, 'gifts' => $gifts] + $draft;
+}
+
+/**
+ * The duplicate matches a pending step-six draft was reviewed against, keyed by CSV record number.
+ * Drafts from before match-specific review kept them only in the stored preview.
+ */
+function financeImportPriorReview(array $draft): array
+{
+    $prior = [];
+    foreach ([$draft['reviewed'] ?? null, $draft['preview']['matches'] ?? null] as $matches) {
+        if (is_array($matches)) {
+            foreach ($matches as $number => $match) {
+                if (is_array($match)) {
+                    $prior[$number] ??= $match;
+                }
+            }
+        }
+    }
+    foreach ((array) ($draft['overrides'] ?? []) as $number => $match) {
+        $prior[$number] ??= is_array($match) ? $match : [];
+    }
+    foreach ((array) ($draft['preview']['duplicates'] ?? []) as $number) {
+        if (is_int($number)) {
+            $prior[$number] ??= [];
+        }
+    }
+
+    return $prior;
 }
 
 function renderFinanceImport(Response $response, array $args): Response

@@ -75,3 +75,55 @@ function writeMessagesCatalog(string $dir, string $locale, array $translations):
         pack('V7', 0x950412de, 0, $count, 28, 28 + 8 * $count, 0, 0) . $idTable . $stringTable . $ids . $strings
     );
 }
+
+/**
+ * Serves the approved plugin registry from a local fixture so no test fetches it from GitHub.
+ * Installed plugins are written as core plugins under the fixture document root, which is private
+ * to this test process: the install cache under it is never shared with parallel tests.
+ *
+ * @param list<string> $approvedIds ids in the approved registry
+ * @param list<string> $installedIds plugin folders present on disk
+ */
+function useFixturePluginRegistry(array $approvedIds = [], array $installedIds = []): string
+{
+    $root = sys_get_temp_dir() . '/crm-plugin-registry-' . bin2hex(random_bytes(6));
+    mkdir($root . '/Include', 0700, true);
+    register_shutdown_function(static function () use ($root): void {
+        $entries = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($entries as $entry) {
+            $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
+        }
+        rmdir($root);
+    });
+
+    $plugins = array_map(static fn (string $id): array => [
+        'id' => $id,
+        'name' => $id,
+        'version' => '1.0.0',
+        'downloadUrl' => "https://example.test/$id.zip",
+        'sha256' => str_repeat('a', 64),
+        'risk' => 'low',
+        'riskSummary' => 'Test entry',
+    ], $approvedIds);
+    file_put_contents($root . '/registry.json', json_encode(['plugins' => $plugins], JSON_THROW_ON_ERROR));
+
+    foreach ($installedIds as $id) {
+        mkdir("$root/plugins/core/$id", 0700, true);
+        file_put_contents("$root/plugins/core/$id/plugin.json", json_encode([
+            'id' => $id,
+            'name' => $id,
+            'version' => '1.0.0',
+            'mainClass' => 'ExamplePlugin',
+        ], JSON_THROW_ON_ERROR));
+    }
+
+    putenv('CHURCHCRM_PLUGIN_FIXTURES=' . $root);
+    \ChurchCRM\dto\SystemURLs::init('', [], $root);
+    \ChurchCRM\Plugin\ApprovedPluginRegistry::reset();
+    \ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+
+    return $root;
+}

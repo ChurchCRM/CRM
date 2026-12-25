@@ -12,7 +12,7 @@
  */
 describe("API Private Cart - Duplicate Detection", () => {
     beforeEach(() => {
-        cy.setupStandardSession();
+        cy.setupStandardApiSession();
         // Ensure cart starts empty so the first add is never a duplicate.
         cy.request({
             method: "DELETE",
@@ -24,7 +24,7 @@ describe("API Private Cart - Duplicate Detection", () => {
 
     after(() => {
         // Leave the cart empty for subsequent specs.
-        cy.setupStandardSession();
+        cy.setupStandardApiSession();
         cy.request({
             method: "DELETE",
             url: "/api/cart/",

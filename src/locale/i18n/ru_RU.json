@@ -8520,5 +8520,16 @@
   "This address suggestion is no longer pending": "Это предложение адреса больше не ожидает рассмотрения",
   "Update {{total}} addresses with the suggested values?": "Обновить {{total}} адресов предложенными значениями?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Загрузите полный пакет выпуска ChurchCRM ещё раз (или попросите своего веб-хостинг-провайдера завершить его распаковку), а затем перезагрузите эту страницу.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Когда геокодирование сопоставляет адрес, отличающийся от сохранённого, показывайте разницу, чтобы человек мог её принять или отклонить. Адреса никогда не изменяются автоматически."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Когда геокодирование сопоставляет адрес, отличающийся от сохранённого, показывайте разницу, чтобы человек мог её принять или отклонить. Адреса никогда не изменяются автоматически.",
+  "Add Records": "Добавить записи",
+  "All Users": "Все пользователи",
+  "Delete Records": "Удалить записи",
+  "Edit Records": "Изменить записи",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d отмечено, %2$d не удалось отметить, и они остаются в корзине. Подробности смотрите в журнале приложения.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Попросите того, кто добавил триггер, создать его заново через соединение utf8mb4 или удалить его, а затем попробуйте снова.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM не смог бы вернуть свой текст в неизменном виде, если бы восстановление остановилось на полпути, поэтому он его не начал.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Восстановление не удалось: в этой базе данных есть пользовательский триггер \"%s\", созданный с набором символов %s.",
+  "Select an event to check the cart in to.": "Выберите событие, для которого нужно отметить корзину.",
+  "The cause is this database, not the backup file.": "Причина — эта база данных, а не файл резервной копии.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Изменилось сопоставление столбцов или настройки разбора, либо эти записи ещё не были перечислены. Перед тем как пропускать их, просмотрите обновлённый список записей, которые невозможно прочитать."
 }

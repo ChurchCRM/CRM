@@ -336,9 +336,8 @@ describe("7.8.3 upgrade: family email moves to people", () => {
                 const cart = (method, body) =>
                     cy.request({ method, url: "/api/cart/", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-                cy.setupAdminSession();
-                cy.visit(`/people/family/${fam.Both}`);
-                cy.get("#family-profile-header").parent().should("contain.text", addr("both-head")).and("not.contain.text", strayBoth);
+                cy.setupAdminApiSession();
+                cy.request(`/people/family/${fam.Both}`).its("body").should("include", addr("both-head")).and("not.include", strayBoth);
 
                 cart("DELETE", {});
                 cart("POST", { Family: fam.Both });

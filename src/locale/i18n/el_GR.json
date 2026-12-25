@@ -8420,5 +8420,16 @@
   "This address suggestion is no longer pending": "Αυτή η πρόταση διεύθυνσης δεν είναι πλέον σε εκκρεμότητα",
   "Update {{total}} addresses with the suggested values?": "Να ενημερωθούν {{total}} διευθύνσεις με τις προτεινόμενες τιμές;",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Ανεβάστε ξανά το πλήρες πακέτο έκδοσης του ChurchCRM (ή ζητήστε από τον πάροχο φιλοξενίας σας να ολοκληρώσει την εξαγωγή του) και, στη συνέχεια, φορτώστε ξανά αυτή τη σελίδα.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Όταν η γεωκωδικοποίηση αντιστοιχίζει μια διεύθυνση που διαφέρει από την αποθηκευμένη, εμφανίστε τη διαφορά για να την αποδεχτεί ή να την απορρίψει κάποιος. Οι διευθύνσεις δεν αλλάζουν ποτέ αυτόματα."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Όταν η γεωκωδικοποίηση αντιστοιχίζει μια διεύθυνση που διαφέρει από την αποθηκευμένη, εμφανίστε τη διαφορά για να την αποδεχτεί ή να την απορρίψει κάποιος. Οι διευθύνσεις δεν αλλάζουν ποτέ αυτόματα.",
+  "Add Records": "Προσθήκη εγγραφών",
+  "All Users": "Όλοι οι χρήστες",
+  "Delete Records": "Διαγραφή εγγραφών",
+  "Edit Records": "Επεξεργασία εγγραφών",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d άτομα καταχωρίστηκαν ως παρόντα, %2$d δεν μπόρεσαν να καταχωριστούν και παραμένουν στο καλάθι. Δείτε το αρχείο καταγραφής της εφαρμογής για λεπτομέρειες.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Ζητήστε από όποιον πρόσθεσε το trigger να το δημιουργήσει ξανά από μια σύνδεση utf8mb4 ή να το αφαιρέσει, και στη συνέχεια δοκιμάστε ξανά.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "Το ChurchCRM δεν μπορούσε να επαναφέρει το κείμενό του αμετάβλητο αν η επαναφορά σταματούσε στη μέση, γι' αυτό δεν ξεκίνησε.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Η επαναφορά απέτυχε: αυτή η βάση δεδομένων έχει ένα προσαρμοσμένο trigger, \"%s\", που δημιουργήθηκε με το σύνολο χαρακτήρων %s.",
+  "Select an event to check the cart in to.": "Επιλέξτε μια εκδήλωση στην οποία θα γίνει έλεγχος εισόδου για το καλάθι.",
+  "The cause is this database, not the backup file.": "Η αιτία είναι αυτή η βάση δεδομένων, όχι το αρχείο αντιγράφου ασφαλείας.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Οι αντιστοιχίσεις στηλών ή οι ρυθμίσεις ανάλυσης άλλαξαν, ή αυτές οι εγγραφές δεν είχαν καταχωριστεί ακόμη. Ελέγξτε την ενημερωμένη λίστα των εγγραφών που δεν μπορούν να διαβαστούν πριν τις παραλείψετε."
 }

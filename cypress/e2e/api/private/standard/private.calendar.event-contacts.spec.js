@@ -24,7 +24,7 @@ describe("API Private Calendar Event Contacts", () => {
     });
 
     it("clears both optional references when their contact is deleted", () => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.createPersonWithBirthday({ name: "EventContact", lastName: "FK13867" }).then((id) => { personId = id; });
         cy.makePrivateAdminAPICall("POST", "/api/events", {
             Title: "Contact FK13867", Type: 1, Start: "2030-02-03T09:00:00", End: "2030-02-03T10:00:00", PinnedCalendars: [],

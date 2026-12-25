@@ -10,6 +10,7 @@ use ChurchCRM\Backup\RestoreJob;
 use ChurchCRM\Backup\RestorePrivilegeException;
 use ChurchCRM\Backup\RestoreReservedNameException;
 use ChurchCRM\Backup\RestoreRolledBackException;
+use ChurchCRM\Backup\RestoreTriggerCharsetException;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SQLImportException;
@@ -181,7 +182,8 @@ try {
     $db->exec(mb_convert_encoding("CREATE TRIGGER `family_cyrillic` BEFORE UPDATE ON `family_fam` FOR EACH ROW SET NEW.`fam_City` = IF(NEW.`fam_City` = 'Киев', 'Kyiv', NEW.`fam_City`)", 'Windows-1251', 'UTF-8'));
     $restoreSession->execute($session);
     $withCyrillic = $snapshot($db);
-    Assert::exception(fn () => $restoreSqlBackup("$dir/failing.sql"), RestoreRolledBackException::class, '%a%family_cyrillic was created with character set cp1251%a%');
+    $refused = Assert::exception(fn () => $restoreSqlBackup("$dir/failing.sql"), RestoreRolledBackException::class, '%a%family_cyrillic was created with character set cp1251%a%');
+    Assert::type(RestoreTriggerCharsetException::class, $refused->getPrevious());
     Assert::same($withCyrillic, $snapshot($db));
     $db->exec('DROP TRIGGER `family_cyrillic`');
     $db->exec('SET NAMES latin1');

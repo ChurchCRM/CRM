@@ -139,6 +139,7 @@ $revision = $draft['revision'] ?? '';
                         <?php break;
                     case 3: ?>
                         <?php if (!empty($draft['rowErrors'])): ?>
+                            <input type="hidden" name="rowErrorToken" value="<?= $attr(FinanceImportCsv::rowErrorSignature($draft['mode'], $draft['mapping'] ?? [], $draft['dateOrder'] ?? '', $draft['decimal'] ?? '', $draft['rowErrors'])) ?>">
                             <div class="alert alert-warning" id="finance-row-errors">
                                 <p class="mb-2"><?= gettext('These records cannot be read:') ?></p>
                                 <ul class="mb-0">
@@ -426,6 +427,7 @@ $revision = $draft['revision'] ?? '';
                                                 ? sprintf(gettext('Check %1$d is also on CSV record %2$d.'), $record['check'], $check['record'])
                                                 : sprintf(gettext('Check %d is already recorded for this family.'), $record['check']);
                                             $reasonText = match (true) {
+                                                ($match['gone'] ?? false) === true => gettext('The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.'),
                                                 $match['reason'] === 'duplicateCheck' => $checkText($match),
                                                 $match['record'] > 0 => sprintf(gettext('Same date, amount, and fund as CSV record %d.'), $match['record']),
                                                 default => gettext('Same date, amount, and fund as a record already in ChurchCRM.'),

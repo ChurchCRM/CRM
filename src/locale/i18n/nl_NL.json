@@ -8420,5 +8420,16 @@
   "This address suggestion is no longer pending": "Deze adres suggestie is niet langer in behandeling",
   "Update {{total}} addresses with the suggested values?": "{{total}} adressen bijwerken met de voorgestelde waarden?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Upload het volledige releasepakket van ChurchCRM opnieuw (of vraag uw webhost om het uitpakken ervan te voltooien) en laad deze pagina vervolgens opnieuw.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Wanneer geocodering een adres vindt dat afwijkt van het opgeslagen adres, toon het verschil zodat iemand het kan accepteren of afwijzen. Adressen worden nooit automatisch gewijzigd."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Wanneer geocodering een adres vindt dat afwijkt van het opgeslagen adres, toon het verschil zodat iemand het kan accepteren of afwijzen. Adressen worden nooit automatisch gewijzigd.",
+  "Add Records": "Records toevoegen",
+  "All Users": "Alle gebruikers",
+  "Delete Records": "Records verwijderen",
+  "Edit Records": "Records bewerken",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d ingecheckt, %2$d konden niet worden ingecheckt en blijven in het werkbestand. Zie het applicatielogboek voor details.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Vraag degene die de trigger heeft toegevoegd om deze opnieuw aan te maken vanaf een utf8mb4-verbinding, of om deze te verwijderen, en probeer het daarna opnieuw.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM kon zijn tekst niet ongewijzigd terugzetten als het herstel halverwege zou stoppen, dus is het niet gestart.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Herstel mislukt: deze database heeft een aangepaste trigger, \"%s\", aangemaakt met de tekenset %s.",
+  "Select an event to check the cart in to.": "Selecteer een activiteit om het werkbestand bij in te checken.",
+  "The cause is this database, not the backup file.": "De oorzaak is deze database, niet het back-upbestand.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "De kolomkoppeling of de parseerinstellingen zijn gewijzigd, of deze records waren nog niet vermeld. Bekijk de bijgewerkte lijst met records die niet kunnen worden gelezen voordat u ze overslaat."
 }

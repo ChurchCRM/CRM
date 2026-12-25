@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\dto\ConfigItem;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
@@ -20,7 +21,10 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
 (new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
-SystemURLs::init('', [], APP_ROOT);
+useFixturePluginRegistry(
+    ['alpha-plugin', 'beta-plugin', 'gamma-plugin'],
+    ['alpha-plugin', 'beta-plugin', 'custom-plugin']
+);
 
 foreach ([
     -1 => null,
@@ -83,6 +87,7 @@ $configs->setValue(null, [
     'sTelemetryLifecycleVersion' => $configItem($currentVersion),
     'sTelemetryUpgradeFromVersion' => $configItem(''),
     'sTelemetryHeartbeatDate' => $configItem('2000-01-01'),
+    'plugin.alpha-plugin.enabled' => new ConfigItem('plugin.alpha-plugin.enabled', 'boolean', '1'),
 ]);
 
 $now = new \DateTimeImmutable('2026-11-30 12:00:00', new \DateTimeZone('America/Chicago'));
@@ -188,4 +193,8 @@ $monday = new \DateTimeImmutable('2026-12-21 12:00:00', new \DateTimeZone('UTC')
 $tuesday = $monday->modify('+1 day');
 Assert::false(array_key_exists('plugins_installed', TelemetryService::heartbeatProperties($currentVersion, $tuesday)));
 $mondayBeat = TelemetryService::heartbeatProperties($currentVersion, $monday);
-Assert::true(array_key_exists('plugins_installed', $mondayBeat) || !SystemConfig::isInitialized());
+$installedIds = $mondayBeat['plugins_installed'];
+sort($installedIds);
+Assert::same(['alpha-plugin', 'beta-plugin'], $installedIds);
+Assert::same(['alpha-plugin'], $mondayBeat['plugins_active']);
+Assert::same(1, $mondayBeat['plugins_custom_count']);

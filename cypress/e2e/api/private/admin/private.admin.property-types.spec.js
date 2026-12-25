@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+// private.admin.property-types.spec.js
+{
 /**
  * API tests for PropertyType CRUD endpoints
  *
@@ -15,7 +17,7 @@
  */
 describe("API Private Property Types", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     describe("GET /admin/api/property-types - List property types", () => {
@@ -254,3 +256,84 @@ describe("API Private Property Types", () => {
         });
     });
 });
+}
+
+// private.admin.property-definitions.spec.js
+{
+/**
+ * API tests for property definitions:
+ *   DELETE /admin/api/properties/definition/{propertyId}
+ *   POST /admin/api/properties/definitions (many at once)
+ *
+ * The admin-only rule is covered by the admin-app row in cypress/support/gates/admin.js.
+ */
+describe("Admin API Property Definitions", () => {
+    it("DELETE returns 404 for a non-existent property definition", () => {
+        cy.makePrivateAdminAPICall(
+            "DELETE",
+            "/admin/api/properties/definition/999999",
+            null,
+            404,
+        );
+    });
+});
+
+describe("Admin API bulk property definitions", () => {
+    it("POST answers 400 for an unknown record type", () => {
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/admin/api/properties/definitions",
+            { class: "x", propertyTypeId: 1, names: "Anything" },
+            400,
+        );
+    });
+
+    it("POST answers 400 for a property type of another record type", () => {
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/admin/api/properties/definitions",
+            { class: "p", propertyTypeId: 2, names: "Speaks Spanish" },
+            400,
+        );
+    });
+
+    it("POST skips blank, over-long and existing names", () => {
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/admin/api/properties/definitions",
+            { class: "g", propertyTypeId: 3, names: `\n   \n${"x".repeat(201)}\nyouth\nSCOUTS` },
+            200,
+        ).then((response) => {
+            expect(response.body).to.include({ created: 0, skipped: 5 });
+        });
+    });
+});
+}
+
+// private.admin.system-properties.spec.js
+{
+/**
+ * API tests for the admin person-properties lookup
+ *
+ * Covers:
+ *   GET /admin/api/system/properties/person
+ */
+describe("Admin API System Properties Endpoint", () => {
+    it("GET /admin/api/system/properties/person returns id/value pairs", () => {
+        cy.makePrivateAdminAPICall(
+            "GET",
+            `/admin/api/system/properties/person`,
+            null,
+            200,
+        ).then((resp) => {
+            expect(resp.body).to.be.an("array");
+            if (resp.body.length > 0) {
+                expect(resp.body[0]).to.have.property("id");
+                expect(resp.body[0]).to.have.property("value");
+                expect(resp.body[0].id).to.be.a("number");
+                expect(resp.body[0].value).to.be.a("string");
+            }
+        });
+    });
+});
+}

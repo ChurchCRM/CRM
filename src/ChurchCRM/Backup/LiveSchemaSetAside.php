@@ -452,7 +452,7 @@ final class LiveSchemaSetAside
         foreach ($triggers->fetchAll(\PDO::FETCH_NUM) as [$trigger, $table, $timing, $event, $body, $definer, $sqlMode, $client, $connectionCollation, $databaseCollation]) {
             $create = 'CREATE DEFINER=' . $this->account((string) $definer) . ' TRIGGER ' . self::quote($trigger) . " $timing $event ON " . self::quote(self::PREFIX . $table) . ' FOR EACH ROW ' . $body;
             if (!mb_check_encoding($create, 'ASCII') && !$this->canResend($create, $readAs, $this->encoding((string) $client))) {
-                throw new \RuntimeException('Trigger ' . $trigger . ' was created with character set ' . $client . ', which a rollback cannot send its text in');
+                throw new RestoreTriggerCharsetException((string) $trigger, (string) $client);
             }
             $context = ['client' => $client, 'collation' => $connectionCollation, 'database' => $databaseCollation];
             $insert->execute(['trigger', $table, $trigger, $create, $sqlMode, json_encode($context, JSON_THROW_ON_ERROR)]);

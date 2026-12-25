@@ -24,7 +24,7 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
 (new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
-SystemURLs::init('', [], APP_ROOT);
+$pluginRoot = useFixturePluginRegistry();
 
 $path = new \ReflectionProperty(SystemIdentity::class, 'path');
 $usePath = static function (string $file) use ($path): void {
@@ -132,11 +132,11 @@ TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::notSame($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
 
 // Same host with a different install subdirectory produces a distinct fallback ID.
-SystemURLs::init('/churchcrm', [], APP_ROOT);
+SystemURLs::init('/churchcrm', [], $pluginRoot);
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::notSame($hopeId, $GLOBALS['identityPayloads'][0]['distinct_id']);
-SystemURLs::init('', [], APP_ROOT);
+SystemURLs::init('', [], $pluginRoot);
 
 // Once SystemID.php becomes writable, install_observed carries the matching unconfigured_id.
 $_SERVER['HTTP_HOST'] = 'grace.example.org';

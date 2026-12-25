@@ -123,7 +123,7 @@ class InputUtils
         if (is_string($json)) {
             $trimmed = trim($json);
             try {
-                return json_decode($trimmed, true, 512);
+                return json_decode($trimmed, true, 512, JSON_THROW_ON_ERROR);
             } catch (\JsonException $e) {
                 throw new \InvalidArgumentException('Invalid JSON: ' . $e->getMessage());
             }

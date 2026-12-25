@@ -24,7 +24,7 @@ $resetCache = static function () use ($cacheDir): string {
     return $dir;
 };
 $resetCache();
-SystemURLs::init('', [], APP_ROOT);
+useFixturePluginRegistry();
 
 // Boundaries, and the value on each side of every one.
 foreach ([

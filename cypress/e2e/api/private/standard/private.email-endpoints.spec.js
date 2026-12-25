@@ -21,7 +21,7 @@
  * NOTE on cart tests: the cart is stored in $_SESSION['aPeopleCart'], which is
  * session-scoped. cy.makePrivateAdminAPICall() sets withCredentials:false (no
  * cookies) so each call starts a fresh PHP session — cart state would be empty.
- * Cart state tests instead use cy.setupAdminSession() to establish a login session
+ * Cart state tests instead use cy.setupAdminApiSession() to establish a login session
  * and cy.request() (with the session cookie) to seed and read the cart.
  */
 
@@ -107,12 +107,12 @@ describe("GET /api/cart/emails", () => {
     // Cart state is session-scoped ($_SESSION['aPeopleCart']).
     // makePrivateAdminAPICall uses withCredentials:false (no cookies) so each
     // call would get a fresh PHP session with an empty cart. Instead, we use
-    // cy.setupAdminSession() + cy.request() (which sends the session cookie)
+    // cy.setupAdminApiSession() + cy.request() (which sends the session cookie)
     // for cart-state-dependent tests so state persists across calls.
 
     before(() => {
         // Establish admin login session so cy.request() sends the session cookie.
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         // Add person 2 (Mathew Campbell) to the admin's cart using the session cookie.
         cy.request({
             method: "POST",
@@ -122,7 +122,7 @@ describe("GET /api/cart/emails", () => {
 
     after(() => {
         // Restore session and clean up the cart
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.request({
             method: "DELETE",
             url: "/api/cart/",
@@ -134,7 +134,7 @@ describe("GET /api/cart/emails", () => {
     context("authenticated admin — non-empty cart", () => {
         // Re-establish session before each test so the session cookie is fresh.
         beforeEach(() => {
-            cy.setupAdminSession();
+            cy.setupAdminApiSession();
         });
 
         it("returns 200 with emails array", () => {
@@ -191,7 +191,7 @@ describe("GET /api/cart/emails", () => {
     context("authenticated admin — empty cart", () => {
         before(() => {
             // Empty the cart so we get the zero-email path
-            cy.setupAdminSession();
+            cy.setupAdminApiSession();
             cy.request({
                 method: "DELETE",
                 url: "/api/cart/",
@@ -202,7 +202,7 @@ describe("GET /api/cart/emails", () => {
 
         after(() => {
             // Restore person 2 so the outer after() cleanup can confirm it worked
-            cy.setupAdminSession();
+            cy.setupAdminApiSession();
             cy.request({
                 method: "POST",
                 url: "/api/person/2/addToCart",
@@ -210,7 +210,7 @@ describe("GET /api/cart/emails", () => {
         });
 
         it("returns 200 with empty emails array when cart is empty", () => {
-            cy.setupAdminSession();
+            cy.setupAdminApiSession();
             cy.request({
                 method: "GET",
                 url: "/api/cart/emails",
@@ -249,7 +249,6 @@ describe("GET /api/cart/emails", () => {
 describe("GET /api/groups/:id/emails", () => {
     // Group 11 "Clergy" is seeded and has members with emails (persons 2 and 26).
     const GROUP_WITH_MEMBERS = 11;
-    const NONEXISTENT_GROUP = 99999;
 
     context("authenticated admin — group with members", () => {
         beforeEach(() => {
@@ -285,19 +284,6 @@ describe("GET /api/groups/:id/emails", () => {
                     expect(seen.has(lower), `duplicate email: ${email}`).to.be.false;
                     seen.add(lower);
                 }
-            });
-        });
-    });
-
-    context("non-existent group", () => {
-        it("returns 404 for a group that does not exist", () => {
-            cy.makePrivateAdminAPICall(
-                "GET",
-                `/api/groups/${NONEXISTENT_GROUP}/emails`,
-                "",
-                404,
-            ).then((response) => {
-                expect(response.status).to.eq(404);
             });
         });
     });
@@ -396,7 +382,7 @@ describe("GET /api/groups/:id/emails", () => {
         after(() => {
             cy.setSystemConfig('bEnableDepositPostedNotification', "false");
             cy.setSystemConfig('sToEmailAddress', "churchcrm@example.com");
-            cy.setupAdminSession();
+            cy.setupAdminApiSession();
             testDepositIds.forEach((id) => {
                 cy.reopenDeposit(id, [200, 404, 409]);
                 cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]);

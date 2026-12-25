@@ -8470,5 +8470,16 @@
   "This address suggestion is no longer pending": "Această sugestie de adresă nu mai este în așteptare",
   "Update {{total}} addresses with the suggested values?": "Actualizați {{total}} adrese cu valorile sugerate?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Încărcați din nou pachetul complet de versiune ChurchCRM (sau rugați furnizorul dvs. de găzduire web să finalizeze extragerea acestuia), apoi reîncărcați această pagină.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Când geocodificarea găsește o adresă diferită de cea stocată, afișați diferența pentru ca o persoană să o accepte sau să o respingă. Adresele nu sunt niciodată modificate automat."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Când geocodificarea găsește o adresă diferită de cea stocată, afișați diferența pentru ca o persoană să o accepte sau să o respingă. Adresele nu sunt niciodată modificate automat.",
+  "Add Records": "Adăugați înregistrări",
+  "All Users": "Toți utilizatorii",
+  "Delete Records": "Ștergeți înregistrări",
+  "Edit Records": "Editați înregistrări",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d înregistrați prin check-in, %2$d nu au putut fi înregistrați și rămân în coș. Consultați jurnalul aplicației pentru detalii.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Cereți persoanei care a adăugat triggerul să îl recreeze dintr-o conexiune utf8mb4 sau să îl elimine, apoi încercați din nou.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM nu își putea repune textul neschimbat dacă restaurarea s-ar fi oprit la jumătatea drumului, așa că nu a pornit-o.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Restaurarea a eșuat: această bază de date are un trigger personalizat, \"%s\", creat cu setul de caractere %s.",
+  "Select an event to check the cart in to.": "Selectați un eveniment la care să înregistrați coșul prin check-in.",
+  "The cause is this database, not the backup file.": "Cauza este această bază de date, nu fișierul copiei de rezervă.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Potrivirea coloanelor sau setările de analiză s-au schimbat, sau aceste înregistrări nu erau încă listate. Verificați lista actualizată a înregistrărilor care nu pot fi citite înainte de a le omite."
 }

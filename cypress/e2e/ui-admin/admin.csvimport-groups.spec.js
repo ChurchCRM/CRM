@@ -238,24 +238,7 @@ describe("Translated CSV import group types", () => {
             "POST", "/api/user/1/setting/ui.locale", { value }, 200
         );
 
-    after(() => {
-        if (originalLocale !== undefined) {
-            setAdminLanguage(originalLocale);
-        }
-
-        if (customOptionId !== undefined) {
-            cy.adminRequestLogin();
-            cy.sessionCsrfToken().then((csrf) => {
-                cy.request({
-                    method: "DELETE",
-                    url: `/admin/api/options/3/${customOptionId}`,
-                    headers: { "X-CSRF-Token": csrf },
-                });
-            });
-        }
-    });
-
-    it("translates seeded group types and preserves custom labels and option IDs", () => {
+    before(() => {
         cy.makePrivateAdminAPICall("GET", "/api/user/1/setting/ui.locale", null, 200)
             .then(({ body }) => {
                 originalLocale = body.value;
@@ -275,7 +258,28 @@ describe("Translated CSV import group types", () => {
                 expect(body.optionName).to.eq(customName);
             });
         });
+    });
 
+    after(() => {
+        if (originalLocale !== undefined) {
+            setAdminLanguage(originalLocale);
+        }
+
+        if (customOptionId !== undefined) {
+            cy.adminRequestLogin();
+            cy.sessionCsrfToken().then((csrf) => {
+                cy.request({
+                    method: "DELETE",
+                    url: `/admin/api/options/3/${customOptionId}`,
+                    headers: { "X-CSRF-Token": csrf },
+                });
+            });
+        }
+    });
+
+    it("translates seeded group types and preserves custom labels and option IDs", () => {
+
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.visit("/admin/import/people");
 

@@ -45,6 +45,7 @@ const checks = {
     'cypress api keys': script('lint/validate-cypress-api-keys.js'),
     'cypress commands': script('lint/validate-cypress-commands.js'),
     'cypress ui-admin naming': script('lint/validate-ui-admin-specs.js'),
+    'api specs api-only': script('lint/validate-api-specs-api-only.js'),
     'cypress smoke budget': script('lint/validate-smoke-budget.js'),
     'cypress force true': script('lint/validate-cypress-force-true.js'),
     'cypress spec coverage': script('lint/validate-cypress-spec-coverage.js'),

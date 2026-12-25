@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -79,11 +80,12 @@ class YearEndGivingService
     /**
      * Open deposits dated in the period, and open deposits of any date that hold a gift dated in it:
      * statements select gifts by their own date, so a later-dated deposit can still hold one.
+     * The year in progress counts through today, as its statements do.
      */
     public static function openDeposits(int $year, ?string $coveredThrough = null): int
     {
         $period = GivingStatementService::periodForYear($year);
-        $dates = ['min' => $period['startDate'], 'max' => $coveredThrough ?? $period['endDate']];
+        $dates = ['min' => $period['startDate'], 'max' => $coveredThrough ?? min($period['endDate'], DateTimeUtils::getTodayDate())];
 
         $dated = DepositQuery::create()
             ->filterByClosed(false)

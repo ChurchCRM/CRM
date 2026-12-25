@@ -5,6 +5,8 @@ const { main, preflight, annotations } = require('../../scripts/release/release-
 const SHA = 'a'.repeat(40);
 const ok = (out = '') => ({ code: 0, out });
 const fail = (out = 'nope') => ({ code: 1, out });
+// The script builds paths with path.join, which uses backslashes on Windows.
+const posix = (value) => value.replaceAll('\\', '/');
 
 // Routes a command line to a canned answer; `calls` records every command run.
 function fake(overrides = {}, extra = {}) {
@@ -29,7 +31,7 @@ function fake(overrides = {}, extra = {}) {
         ...overrides,
     };
     const run = async (cmd, args) => {
-        const line = [cmd, ...args].join(' ');
+        const line = posix([cmd, ...args].join(' '));
         calls.push(line);
         const key = Object.keys(routes).filter((k) => line.startsWith(k)).sort((a, b) => b.length - a.length)[0];
         return key ? routes[key] : ok('');
@@ -119,7 +121,7 @@ test('OpenAPI: fresh PASS, differing STALE WARN, only with PHP and dev dependenc
     const withPhp = { 'php -v': ok('PHP 8.4') };
     const fresh = await preflight(fake(withPhp, { exists: (p) => p.includes('swagger-php'), read: () => 'same' }));
     assert.equal(row(fresh, 'OpenAPI').status, 'PASS');
-    const stale = await preflight(fake(withPhp, { exists: (p) => p.includes('swagger-php'), read: (p) => (p.startsWith('/tmp/x') ? 'new' : 'old') }));
+    const stale = await preflight(fake(withPhp, { exists: (p) => p.includes('swagger-php'), read: (p) => (posix(p).startsWith('/tmp/x') ? 'new' : 'old') }));
     assert.match(row(stale, 'OpenAPI').reason, /stale: public-api.yaml, private-api.yaml/);
     const noDeps = await preflight(fake(withPhp));
     assert.equal(row(noDeps, 'OpenAPI').status, 'SKIP');
