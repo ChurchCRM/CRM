@@ -18,15 +18,23 @@ describe("Admin - Church Information Page", () => {
         cy.contains("Display Preview").should("be.visible");
     });
 
-    it("should have required fields marked", () => {
+    it("marks only the church name required, with country before state and postal code", () => {
         cy.visit("admin/system/church-info");
 
         cy.get("#sChurchName").should("have.attr", "required");
-        cy.get("#sChurchPhone").should("have.attr", "required");
-        cy.get("#sChurchEmail").should("have.attr", "required");
-        cy.get("#sChurchAddress").should("have.attr", "required");
-        cy.get("#sChurchCity").should("have.attr", "required");
-        cy.get("#sChurchZip").should("have.attr", "required");
+        ["#sChurchPhone", "#sChurchEmail", "#sChurchAddress", "#sChurchCity", "#sChurchZip"].forEach((selector) => {
+            cy.get(selector).should("not.have.attr", "required");
+        });
+        cy.contains("The only required field").should("be.visible");
+
+        // Country drives the state list and labels, so it comes first.
+        cy.get("#sChurchCountry").then(($country) => {
+            const country = $country[0];
+            const state = Cypress.$("#sChurchStateContainer")[0];
+            const zip = Cypress.$("#sChurchZip")[0];
+            expect(country.compareDocumentPosition(state) & Node.DOCUMENT_POSITION_FOLLOWING, "country before state").to.not.eq(0);
+            expect(country.compareDocumentPosition(zip) & Node.DOCUMENT_POSITION_FOLLOWING, "country before postal code").to.not.eq(0);
+        });
     });
 
     it("should display all church identity and contact fields", () => {
@@ -164,17 +172,39 @@ describe("Admin - Church Information Page", () => {
         cy.get("#sChurchName").should("have.attr", "required");
     });
 
-    it("should prevent saving when required address is empty", () => {
+    it("names the missing field when the church name is empty", () => {
         cy.visit("admin/system/church-info");
 
-        cy.get("#sChurchName").clear().type("Test Church");
-        cy.get("#sChurchPhone").clear().type("(555) 123-4567");
-        cy.get("#sChurchEmail").clear().type("test@example.com");
-
-        cy.get("#sChurchAddress").clear();
+        cy.get("#sChurchName").clear();
         cy.get("#church-info-form").submit();
 
-        cy.get("#sChurchAddress").should("have.attr", "required");
+        cy.contains("Please fill in the required fields: Church Name.").should("be.visible");
+        cy.get("#sChurchName").should("have.class", "is-invalid");
+    });
+
+    it("saves with only the church name, leaving the rest for later", () => {
+        const keys = ["sChurchName", "sChurchAddress", "sChurchCity", "sChurchState", "sChurchZip", "sChurchCountry", "sChurchPhone", "sChurchEmail"];
+        const saved = {};
+        keys.forEach((key) => {
+            cy.getSystemConfig(key).then((value) => {
+                saved[key] = value;
+            });
+        });
+
+        cy.visit("admin/system/church-info");
+        cy.get("#sChurchCountry", { timeout: 10000 }).siblings(".ts-wrapper").should("exist");
+        cy.get("#sChurchName").clear().type("Name Only Church");
+        ["#sChurchPhone", "#sChurchEmail", "#sChurchAddress", "#sChurchCity", "#sChurchZip"].forEach((selector) => {
+            cy.get(selector).clear();
+        });
+        cy.tomSelectByValue("#sChurchCountry", "");
+        cy.get("#church-info-form").submit();
+
+        cy.contains("Church information saved successfully", { timeout: 10000 }).should("be.visible");
+        cy.getSystemConfig("sChurchName").should("eq", "Name Only Church");
+        cy.getSystemConfig("sChurchAddress").should("eq", "");
+
+        keys.forEach((key) => cy.restoreSystemConfig(key, saved[key]));
     });
 
     it("should refuse a save without a valid CSRF token", () => {
