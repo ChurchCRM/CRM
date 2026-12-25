@@ -17,8 +17,6 @@ class PeopleCustomField
 
     /**
      * PeopleCustomField constructor.
-     *
-     * @param $name
      */
     public function __construct($masterField, $value)
     {

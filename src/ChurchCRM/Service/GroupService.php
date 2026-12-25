@@ -153,10 +153,6 @@ class GroupService
     /**
      * Add a user to a group without performing Auth checks. Intended for trusted imports.
      * Reuses the same internal behavior as addUserToGroup (special props handling).
-     *
-     * @param int $iGroupID
-     * @param int $iPersonID
-     * @param int $iRoleID
      */
     public function addUserToGroupInternal(int $iGroupID, int $iPersonID, int $iRoleID): array
     {

@@ -138,7 +138,6 @@ class FinancialService
      *
      * Includes family info, fund name, per-row amounts, and deposit association.
      *
-     * @param string $groupKey
      * @return array{
      *   groupKey: string,
      *   familyId: int,
@@ -235,7 +234,6 @@ class FinancialService
     /**
      * Delete ALL pledge rows sharing a GroupKey (multi-fund aware).
      *
-     * @param string $groupKey
      * @throws \InvalidArgumentException when the group key does not exist
      */
     public function deletePledgeGroup(string $groupKey): void
@@ -924,7 +922,6 @@ class FinancialService
      * Returns years in descending order (most recent first), limited to $maxYears.
      * Pass 0 for $maxYears for no limit.
      *
-     * @param int $familyId
      * @param int $maxYears Maximum years to return (0 = no limit)
      * @return int[] Array of 4-digit calendar years
      */

@@ -270,8 +270,6 @@ class DepositService {
      *   amountMax   float   Filter by maximum total deposit amount
      *
      * Returns an array of deposit row arrays, each including 'totalAmount' and 'tellerName'.
-     *
-     * @param array $filters
      */
     public function searchDeposits(array $filters = []): array
     {

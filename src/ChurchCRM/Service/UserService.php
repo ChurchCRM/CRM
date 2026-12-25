@@ -87,7 +87,6 @@ class UserService
 
     /**
      * Get user by ID (User PK = PersonId)
-     * @param int $userId
      * @return User|null
      */
     public function getUserById(int $userId)
@@ -97,7 +96,6 @@ class UserService
 
     /**
      * Check if a user is locked due to failed login attempts
-     * @param User $user
      */
     public function isUserLocked(User $user): bool
     {
