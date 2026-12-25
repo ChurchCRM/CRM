@@ -2,13 +2,14 @@
 
 Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php`, browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule, and bump the version below.
 
-**Catalogue version: 3**
+**Catalogue version: 4**
 
 | Version | Change |
 |---------|--------|
 | 1 | First catalogue. |
 | 2 | 7.9.3: heartbeat reports an explicit zero active-user bucket. |
 | 3 | 7.9.3: `log_error` at Error or above carries the logged exception's class, file, line and trace (never its message), and its dedupe key includes the exception class, file and line. |
+| 4 | 7.9.3: backup restore sends `restore_completed` (with `into_fresh_install`) instead of `start_fresh_completed`. |
 
 ## Day basis
 
@@ -39,6 +40,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 | `setup_started` | Setup wizard first render | lifecycle + `locale` (rendered locale) | every level | Once per install (milestone file) |
 | `setup_completed` | Schema built by the wizard | lifecycle + `unconfigured_id` | every level | Once per install |
 | `start_fresh_completed` | Schema built after Start Fresh | lifecycle | every level | Once per install |
+| `restore_completed` | Backup restore completed | lifecycle + `into_fresh_install` (boolean) | every level | Once per install |
 | `data_choice` | First data choice on a new install | lifecycle + `choice` (`demo`, `import`, `empty`, `restore`) | every level | Once per install; new installs only |
 | `first_login` | First staff sign-in of a new install | lifecycle | every level | Once per install; new installs only |
 | `import_completed` | First completed import of a new install | lifecycle + `import_type` (`people`, `roster`, `finance`) | every level | Once per install; new installs only |
