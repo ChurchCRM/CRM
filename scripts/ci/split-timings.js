@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 
 /**
- * cypress/split-timings.json holds one duration per sharded spec (api, ui, ui-admin). scripts/ci/shard-specs.js reads it
+ * cypress/split-timings.json holds one duration per spec of the CI suites (api, ui, ui-admin, smoke). scripts/ci/shard-specs.js reads it
  * to give every shard about the same run time.
  *
  *   node scripts/ci/split-timings.js check
  *       Fails on a malformed file, a duplicate, an unsorted list, or an entry whose spec no
  *       longer exists. A spec missing from the file is fine: it gets the average duration.
  *
- *   node scripts/ci/split-timings.js update [--area api|ui|ui-admin] LOG...
+ *   node scripts/ci/split-timings.js update [--area api|ui|ui-admin|smoke] LOG...
  *       Rewrites the file from the "Run Finished" tables of Cypress job logs
  *       (gh run view --job <id> --log > job.log). Several logs of one spec are averaged.
  *       --area names the spec folder the following logs ran; it keeps a name that exists
@@ -18,7 +18,7 @@
  *       The same, from the passing root Cypress jobs of one Actions run (needs GH_TOKEN and GITHUB_REPOSITORY).
  *       Master CI runs it after each run and caches the file for later runs to shard by.
  *       The cache key carries the committed file's hash, so a committed correction wins:
- *       quick CI starts a fresh cache line from it on the next master run.
+ *       the next master quick run starts a fresh cache line from it.
  *
  *   node scripts/ci/split-timings.js shard-report RUN_ID
  *       Lists the run's Cypress shard durations against the 60-minute shard timeout in the
@@ -30,7 +30,7 @@ const path = require('path');
 
 const root = path.join(__dirname, '..', '..');
 const timingsFile = path.join('cypress', 'split-timings.json');
-const AREAS = ['api', 'ui', 'ui-admin'];
+const AREAS = ['api', 'ui', 'ui-admin', 'smoke'];
 // Cypress spends about 2 s per spec file outside the spec: start-up and the row-count guard.
 const PER_SPEC_OVERHEAD_MS = 2000;
 // gh run view --log prints the escape byte as the two characters ^[.
@@ -151,18 +151,14 @@ function update(logs, repo = root) {
     return { updated: Object.keys(samples).length, total: durations.length };
 }
 
-// Quick CI job names read "cypress / Staff UI / root / PHP 8.4 / shard 0 / Cypress".
-const JOB_AREAS = [
-    ['/ API /', 'api'],
-    ['/ Admin UI /', 'ui-admin'],
-    ['/ Staff UI /', 'ui'],
-];
+// Smoke is a top-level job named "Smoke (root, PHP 8.4)"; other job names read "E2E testing / Staff UI shard 0 (root, PHP 8.4)"; runs before December 2026
+// read "cypress / Staff UI / root / PHP 8.4 / shard 0".
+const JOB_AREAS = { API: 'api', 'Admin UI': 'ui-admin', 'Staff UI': 'ui', Smoke: 'smoke' };
 
 function jobArea(name) {
-    if (!name.includes(' / root / ')) {
-        return null;
-    }
-    return JOB_AREAS.find(([label]) => name.includes(label))?.[1] ?? null;
+    const match = name.match(/^E2E testing \/ (.+?)(?: shard \d+)? \(root, /) ?? name.match(/\/ (API|Admin UI|Staff UI|Smoke) \/ root \//);
+    if (name.startsWith('Smoke (root, ')) return 'smoke';
+    return match ? JOB_AREAS[match[1]] ?? null : null;
 }
 
 // The cap is a hang guard; a balanced shard runs about 30 minutes.
@@ -241,7 +237,7 @@ if (require.main === module) {
     } else if (command === 'update-run' && rest.length === 1) {
         runLogs(rest[0]).then((logs) => {
             if (!logs.length) {
-                throw new Error(`Run ${rest[0]} has no passing quick CI root Cypress jobs to read.`);
+                throw new Error(`Run ${rest[0]} has no passing root Cypress jobs to read.`);
             }
             const result = update(logs);
             console.log(`Read ${logs.length} job logs. Updated ${result.updated} specs; ${result.total} in ${timingsFile}.`);

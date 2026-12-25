@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -9,7 +10,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $defaultSecurity = (int) array_search('bAll', $securityOptions, true);
 $securitySelect = static function (int $selected) use ($securityOptions): void {
     foreach ($securityOptions as $optionId => $optionName) {
-        echo '<option value="' . (int) $optionId . '"' . ($optionId === $selected ? ' selected' : '') . '>' . InputUtils::escapeHTML($optionName) . '</option>';
+        $label = CustomFieldUtils::securityOptionLabel($optionName);
+        echo '<option value="' . (int) $optionId . '"' . ($optionId === $selected ? ' selected' : '') . '>' . InputUtils::escapeHTML($label) . '</option>';
     }
 };
 ?>
@@ -149,6 +151,14 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                                         <button type="button" class="dropdown-item js-reorder-field" data-field-id="<?= InputUtils::escapeAttribute($id) ?>" data-direction="down"><i class="fa-solid fa-arrow-down me-2"></i><?= gettext('Move down') ?></button>
                                     <?php endif; ?>
                                     <?php if (!$isFirst || !$isLast) : ?>
+                                        <div class="dropdown-divider"></div>
+                                    <?php endif; ?>
+                                    <?php if ($field['invalidColumn'] ?? false) : ?>
+                                        <button type="button" class="dropdown-item js-repair-field"
+                                            data-field-name="<?= InputUtils::escapeAttribute($field['name']) ?>"
+                                            data-field-id="<?= InputUtils::escapeAttribute($id) ?>">
+                                            <i class="fa-solid fa-wrench me-2"></i><?= gettext('Repair') ?>
+                                        </button>
                                         <div class="dropdown-divider"></div>
                                     <?php endif; ?>
                                     <button type="button" class="dropdown-item text-danger js-delete-field"

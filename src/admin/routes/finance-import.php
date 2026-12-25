@@ -22,6 +22,12 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
         $draft = $_SESSION['financeImportDraft'][$userId] ?? [];
         $error = $_SESSION['financeImportError'][$userId] ?? '';
         unset($_SESSION['financeImportError'][$userId]);
+        if (financeImportNeedsReviewRefresh($draft)) {
+            $draft = financeImportRefreshReview($draft, new FinanceImportService());
+            $draft['revision'] = bin2hex(random_bytes(16));
+            $_SESSION['financeImportDraft'][$userId] = $draft;
+            $error = gettext('The duplicate review policy changed. Review the updated preview before importing.');
+        }
 
         return renderFinanceImport($response, [
             'draft' => $draft,
@@ -87,14 +93,41 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft['step'] = 3;
                         break;
                     case 3:
+                        // The skip confirmation refers to the settings and unreadable-record list that were displayed.
+                        $displayedRowErrors = $draft['rowErrors'] ?? null;
+                        $displayedSignature = is_array($displayedRowErrors)
+                            ? FinanceImportCsv::rowErrorSignature($draft['mode'], $draft['mapping'] ?? [], $draft['dateOrder'] ?? '', $draft['decimal'] ?? '', $displayedRowErrors)
+                            : null;
                         $draft['mapping'] = (array) ($body['mapping'] ?? []);
                         $draft['dateOrder'] = is_string($body['dateOrder'] ?? null) ? $body['dateOrder'] : '';
                         $draft['decimal'] = is_string($body['decimal'] ?? null) ? $body['decimal'] : '';
                         unset($draft['rowErrors']);
+                        $skipInvalid = $action === 'skip-invalid';
+                        $skipRefreshed = false;
                         try {
-                            $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $action === 'skip-invalid');
+                            if ($skipInvalid) {
+                                // Read the posted settings without skipping, so a stale confirmation is judged against the list they produce.
+                                try {
+                                    $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal']);
+                                    $skipInvalid = false;
+                                } catch (ImportRowsInvalidException $error) {
+                                    $token = $body['rowErrorToken'] ?? null;
+                                    $postedSignature = FinanceImportCsv::rowErrorSignature($draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $error->errors);
+                                    if (!is_string($token) || $displayedSignature === null || !hash_equals($displayedSignature, $token) || !hash_equals($displayedSignature, $postedSignature)) {
+                                        $skipInvalid = false;
+                                        $skipRefreshed = true;
+                                        throw $error;
+                                    }
+                                }
+                            }
+                            if ($skipInvalid || $action !== 'skip-invalid') {
+                                $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $skipInvalid);
+                            }
                         } catch (ImportRowsInvalidException $error) {
                             $draft['rowErrors'] = $error->errors;
+                            if ($skipRefreshed) {
+                                throw new InvalidArgumentException(gettext('The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.'));
+                            }
                             throw new InvalidArgumentException(sprintf(ngettext('%d record cannot be read. Fix it in the file and upload it again, or skip it and continue.', '%d records cannot be read. Fix them in the file and upload it again, or skip them and continue.', count($error->errors)), count($error->errors)));
                         }
                         $draft['matchDetails'] = $service->matchFamilies($draft['records'], $service->families());
@@ -113,6 +146,13 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             }
                         }
                         $draft['familyChoices'] = $familyChoices;
+                        $isSkipRow = isset($body['skipRow']) && ctype_digit((string) $body['skipRow']);
+                        if ($isSkipRow) {
+                            $skipRow = (int) $body['skipRow'];
+                            if (array_key_exists($skipRow, $draft['matches'] ?? [])) {
+                                $draft['familyChoices'][$skipRow] = 'skip';
+                            }
+                        }
                         $previousDetails = $draft['matchDetails'] ?? [];
                         if ($details !== $previousDetails) {
                             foreach ($details as $number => $detail) {
@@ -127,6 +167,9 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             }
                             $draft['matchDetails'] = $details;
                             throw new InvalidArgumentException(gettext('Family matches changed while you were reviewing them. Review the updated matches before continuing.'));
+                        }
+                        if ($isSkipRow) {
+                            break;
                         }
                         // Keep refreshed rows in manual review when their need for a choice outlasts an overlap.
                         foreach (array_keys($draft['matches'], null, true) as $number) {
@@ -164,12 +207,14 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft['fundChoices'] = $fundChoices;
                         $draft['fundNames'] = $fundNames;
                         $draft['funds'] = $service->mapFunds($draft['sources'], $draft['fundChoices'], $draft['fundNames']);
-                        $draft['overrides'] = [];
-                        $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);
-                        $draft['reviewed'] = $draft['preview']['matches'];
+                        $draft = financeImportRefreshReview($draft, $service);
                         $draft['step'] = 6;
                         break;
                     case 6:
+                        if (financeImportNeedsReviewRefresh($draft)) {
+                            $draft = financeImportRefreshReview($draft, $service);
+                            throw new InvalidArgumentException(gettext('The duplicate review policy changed. Review the updated preview before importing.'));
+                        }
                         if ($action === 'commit') {
                             $summaryId = $draft['id'];
                             try {
@@ -215,6 +260,21 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
         return renderFinanceImport($response, ['summary' => $summary]);
     });
 })->add(FinanceRoleAuthMiddleware::class);
+
+function financeImportNeedsReviewRefresh(array $draft): bool
+{
+    return ($draft['step'] ?? 1) === 6 && ($draft['duplicateReviewVersion'] ?? null) !== FinanceImportService::DUPLICATE_REVIEW_VERSION;
+}
+
+function financeImportRefreshReview(array $draft, FinanceImportService $service): array
+{
+    $draft['overrides'] = [];
+    $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);
+    $draft['reviewed'] = $draft['preview']['matches'];
+    $draft['duplicateReviewVersion'] = FinanceImportService::DUPLICATE_REVIEW_VERSION;
+
+    return $draft;
+}
 
 function renderFinanceImport(Response $response, array $args): Response
 {

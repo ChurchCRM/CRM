@@ -4,6 +4,7 @@ namespace ChurchCRM;
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
+use ChurchCRM\Backup\LiveSchemaSetAside;
 use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -311,6 +312,8 @@ class Bootstrapper
             ]);
         }
         
+        require_once __DIR__ . '/../errors/template.php';
+        standaloneActivateLocale();
         self::systemFailure(gettext('ChurchCRM could not start. The ChurchCRM log has the details.'), gettext('ChurchCRM could not start'));
     }
     
@@ -476,6 +479,8 @@ class Bootstrapper
         }
         LoggerUtils::getAppLogger()->error("ERROR connecting to database at '" . self::$databaseServerName . "' on port '" . $portDisplay . "' as user '" . self::$databaseUser . "' -  MySQL Error: '" . $error . "'");
         $reason = TelemetryService::databaseFailureReason($errorCode);
+        require_once __DIR__ . '/../errors/template.php';
+        standaloneActivateLocale();
         self::systemFailure(InputUtils::escapeHTML(DatabaseVersionService::connectionMessage($reason)), gettext('Database Connection Failed'), $reason, $errorCode);
         exit;
     }
@@ -502,7 +507,24 @@ class Bootstrapper
             $query = "SHOW TABLES FROM `" . self::$databaseName . "`";
             $statement = $connection->prepare($query);
             $statement->execute();
-            $results = $statement->fetchAll(\PDO::FETCH_ASSOC);
+            $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
+            if (LiveSchemaSetAside::restoreRecorded($results)) {
+                try {
+                    $ready = LiveSchemaSetAside::recoverAbandoned();
+                } catch (\Throwable $e) {
+                    self::$bootStrapLogger->error('Could not finish an interrupted restore: ' . $e->getMessage());
+                    $ready = false;
+                }
+                if (!$ready) {
+                    self::systemFailure(
+                        InputUtils::escapeHTML(gettext('A database restore is running or could not be finished yet. This page tries again in a few seconds.')),
+                        gettext('Database restore in progress'),
+                        refreshSeconds: self::REBUILD_RETRY_SECONDS
+                    );
+                }
+                $statement->execute();
+                $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
+            }
             if (count($results) === 0) {
                 self::$bootStrapLogger->debug("No database tables found");
                 return true;
@@ -517,6 +539,8 @@ class Bootstrapper
             self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($cause));
         } catch (\PDOException $e) {
             self::$bootStrapLogger->error("Database check failed: " . $e->getMessage());
+            require_once __DIR__ . '/../errors/template.php';
+            standaloneActivateLocale();
             self::systemFailure(InputUtils::escapeHTML(gettext('ChurchCRM could not read the database. Check the database name and user permissions with your web host.')), gettext('Database Access Failed'), 'database_access_failed');
             return true; // This line won't be reached due to systemFailure() calling exit()
         }
@@ -628,6 +652,9 @@ class Bootstrapper
         header('Retry-After: ' . self::REBUILD_RETRY_SECONDS);
         header('Cache-Control: no-store');
         require_once __DIR__ . '/../errors/template.php';
+        if (!isset($GLOBALS['localeInfo'])) {
+            standaloneActivateLocale();
+        }
         renderGettingReadyPage(SystemURLs::getRootPath(), self::REBUILD_RETRY_SECONDS);
         exit();
     }

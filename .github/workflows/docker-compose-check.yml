@@ -1,0 +1,26 @@
+name: "CI: validate compose security"
+
+on:
+  pull_request:
+    paths:
+      - 'docker/docker-compose*.yaml'
+      - 'docker/production/**'
+      - 'tests/docker/test-compose-security.test.js'
+      - '.github/workflows/docker-compose-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docker
+            tests/docker
+          filter: blob:none
+      - run: node --test tests/docker/test-compose-security.test.js

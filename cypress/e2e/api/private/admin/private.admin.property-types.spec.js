@@ -15,7 +15,7 @@
  */
 describe("API Private Property Types", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     describe("GET /admin/api/property-types - List property types", () => {

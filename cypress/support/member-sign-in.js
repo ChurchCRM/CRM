@@ -23,6 +23,7 @@ const BUCKETS = [
     "portal-signin.person",
     "portal-signin.office-notice",
     "portal-signin.throttle-audit",
+    "portal-device.reuse-notice",
 ];
 
 const checked = (sql) => (result) => {

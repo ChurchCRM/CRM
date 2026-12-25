@@ -104,8 +104,11 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             $query['year'] = $remembered;
         }
         $criteria = GivingStatementService::criteriaFromQuery($query);
-        $groups = ($query['preview'] ?? '') === '1' ? GivingStatementService::paymentsByStatement($criteria) : null;
-        $summary = $groups !== null ? GivingStatementService::summary($groups) : null;
+        $groups = ($query['preview'] ?? '') === '1'
+            ? GivingStatementService::paymentsByStatement($criteria, GivingStatementService::statementMode($criteria))
+            : null;
+        $anonymous = $groups !== null ? GivingStatementService::anonymousPayments($criteria) : [];
+        $summary = $groups !== null ? GivingStatementService::summary($groups, $anonymous) : null;
         $undepositedWarning = $groups !== null ? GivingStatementService::undepositedWarning($criteria) : '';
         $paymentsToConfirm = $groups !== null ? GivingStatementService::paymentsToConfirm($criteria, $groups) : [];
 
@@ -140,6 +143,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             'downloadQuery' => http_build_query(array_diff_key($query, ['preview' => true, 'output' => true])),
             'classifications' => FinanceReportOptions::classifications(),
             'families' => FinanceReportOptions::families(),
+            'people' => FinanceReportOptions::people(),
             'fundGroups' => FinanceReportOptions::fundGroups(),
             'deposits' => FinanceReportOptions::deposits(),
         ]);
@@ -160,9 +164,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $input = $request->getMethod() === 'POST' ? (array) $request->getParsedBody() : $request->getQueryParams();
 
         $criteria = GivingStatementService::criteriaFromQuery($input);
-        $groups = GivingStatementService::paymentsByStatement($criteria);
+        $groups = GivingStatementService::paymentsByStatement($criteria, GivingStatementService::statementMode($criteria));
+        $anonymous = GivingStatementService::anonymousPayments($criteria);
 
-        return SlimUtils::renderJSON($response, GivingStatementService::summary($groups) + [
+        return SlimUtils::renderJSON($response, GivingStatementService::summary($groups, $anonymous) + [
             'undepositedWarning' => GivingStatementService::undepositedWarning($criteria),
             'paymentsToConfirm' => GivingStatementService::paymentsToConfirm($criteria, $groups),
         ]);
@@ -191,7 +196,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             }
         }
         $criteria = GivingStatementService::criteriaFromQuery($input);
-        $groups = GivingStatementService::paymentsByStatement($criteria);
+        $groups = GivingStatementService::paymentsByStatement($criteria, GivingStatementService::statementMode($criteria));
         $csv = ($input['output'] ?? 'pdf') === 'csv';
         // The export lists every gift in the run, so anonymous gifts join it although no statement carries them.
         $anonymous = $csv ? GivingStatementService::anonymousPayments($criteria) : [];
@@ -203,16 +208,17 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
         }
 
+        [$dateStart, $dateEnd] = GivingStatementService::period($criteria);
         if ($csv) {
             [$headers, $rows] = GivingStatementService::csv($groups, $anonymous);
-            CsvExporter::create($headers, $rows, 'GivingStatement', 'UTF-8', true);
+            $basename = GivingStatementService::isYearToDate($dateStart, $dateEnd, $criteria['asOf']) ? 'GivingStatement-YearToDate' : 'GivingStatement';
+            CsvExporter::create($headers, $rows, $basename, 'UTF-8', true);
 
             return $response;
         }
 
-        [$dateStart, $dateEnd] = GivingStatementService::period($criteria);
         $families = GivingStatementService::families($groups, SystemConfig::getBooleanValue('bUseDonationEnvelopes'));
-        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance']));
+        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance'], $criteria['asOf']));
 
         $label = GivingStatementService::fileLabel((int) substr($dateEnd, 0, 4), count($families) === 1 ? $families[0]['salutation'] : '');
         return PdfResponse::create($response, $pdf, $label);
@@ -274,10 +280,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
 
         $families = GivingStatementService::families($groups);
-        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $criteria['dateStart'], $criteria['dateEnd']));
+        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $criteria['dateStart'], $criteria['dateEnd'], false, $criteria['asOf']));
 
         $filename = PdfFilename::create(GivingStatementService::fileLabel($year, (string) $family->getName()));
-        $mail = new GivingStatementEmail($emails, $family, $year, $pdf, $filename);
+        $mail = new GivingStatementEmail($emails, $family, $year, $pdf, $filename, $criteria['asOf']);
 
         if ($mail->send()) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailSent=' . $year);

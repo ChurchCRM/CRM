@@ -55,10 +55,11 @@ Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $firstSync['properties
 $normalizeRoute = new ReflectionMethod(TelemetryService::class, 'normalizePageRoute');
 Assert::same('/people/person', $normalizeRoute->invoke(null, '/churchcrm/people/person?personId=42#tab', '/churchcrm'));
 Assert::same('/people/person', $normalizeRoute->invoke(null, '/people/person?personId=42#tab', ''));
-SystemURLs::init('/churchcrm', [], APP_ROOT);
+$pluginRoot = useFixturePluginRegistry(['alpha-plugin'], ['alpha-plugin']);
+SystemURLs::init('/churchcrm', [], $pluginRoot);
 $subdirectoryEvent = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, 'install-id', '', '7.8.3');
 Assert::same('subdirectory', $subdirectoryEvent['properties']['install_path_type']);
-SystemURLs::init('', [], APP_ROOT);
+SystemURLs::init('', [], $pluginRoot);
 $rootEvent = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, 'install-id', '', '7.8.3');
 Assert::same('root', $rootEvent['properties']['install_path_type']);
 
@@ -107,14 +108,17 @@ Assert::same(1, count($sentEvents));
 
 SystemConfig::setValue('sTelemetryLifecycleVersion', '7.8.2');
 TelemetryService::syncLifecycle($sender);
-Assert::same('upgrade_completed', $sentEvents[1]['event']);
+Assert::same('upgrade_started', $sentEvents[1]['event']);
 Assert::same('7.8.2', $sentEvents[1]['properties']['from_version']);
-Assert::same($currentVersion, $sentEvents[1]['properties']['crm_version']);
+Assert::same($currentVersion, $sentEvents[1]['properties']['to_version']);
+Assert::same('upgrade_completed', $sentEvents[2]['event']);
+Assert::same('7.8.2', $sentEvents[2]['properties']['from_version']);
+Assert::same($currentVersion, $sentEvents[2]['properties']['crm_version']);
 
 SystemConfig::setValue('sTelemetryLifecycleVersion', '');
 SystemConfig::setValue('sTelemetryLevel', 'none');
 TelemetryService::syncLifecycle($sender);
-Assert::same(3, count($sentEvents));
+Assert::same(4, count($sentEvents));
 Assert::same($currentVersion, SystemConfig::getValue('sTelemetryLifecycleVersion'));
 SystemConfig::setValue('sTelemetryLifecycleVersion', '');
 

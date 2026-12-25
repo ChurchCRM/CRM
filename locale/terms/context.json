@@ -1,38 +1,23 @@
 {
-  "%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.": [
-    "src/people/views/report.php:113"
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": [
+    "src/event/routes/event.php:110"
   ],
-  "A bank transfer payment is in a deposit that is not closed yet. Close the deposit once the payment has cleared.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:1171"
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "Bank Transfer": [
-    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:199",
-    "src/ChurchCRM/Service/AdvancedDepositService.php:280",
-    "src/ChurchCRM/Service/DepositReportService.php:88"
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank.": [
-    "src/ChurchCRM/Service/FinanceImportCsv.php:36"
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "Check Number / Transfer Reference": [
-    "src/templates/reports/deposit.html.twig:66",
-    "webpack/finance-deposit-editor.js:64"
+  "Select an event to check the cart in to.": [
+    "src/event/routes/event.php:92"
   ],
-  "Finance changes recorded by the duplicate": [
-    "src/ChurchCRM/Service/PersonMergeService.php:975"
+  "The cause is this database, not the backup file.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "Only Below Threshold": [
-    "src/ChurchCRM/Service/PeopleReportService.php:103"
-  ],
-  "The person making this change no longer exists, so it was not saved. Sign in again.": [
-    "src/ChurchCRM/Service/FinanceAuditService.php:81"
-  ],
-  "Transfer Reference": [
-    "src/ChurchCRM/view/FinanceHistoryPresenter.php:180",
-    "src/finance/views/pledges/detail.php:122",
-    "src/finance/views/pledges/editor.php:157"
-  ],
-  "Transfer reference must be 255 characters or fewer.": [
-    "src/ChurchCRM/Service/FinanceImportCsv.php:194",
-    "src/ChurchCRM/Service/PledgeWriter.php:355"
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": [
+    "src/admin/routes/finance-import.php:129"
   ]
 }

@@ -34,7 +34,7 @@ function uploadLogoThroughUppy(
     },
 ) {
     cy.get("#church-logo-upload-btn").click();
-    cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
+    cy.get(".uppy-Dashboard--modal .uppy-Dashboard-inner", { timeout: 10000 }).should("be.visible");
 
     cy.get(".uppy-Dashboard-input").first().selectFile(file, { force: true });
 
@@ -117,7 +117,7 @@ describe("Admin - Church Logo", () => {
 
     beforeEach(() => {
         cy.makePrivateAdminAPICall("DELETE", LOGO_API_URL, null, 200);
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
     });
 
     after(() => {
@@ -138,7 +138,7 @@ describe("Admin - Church Logo", () => {
         cy.window().its("CRM.photoUploader", { timeout: 10000 }).should("exist");
 
         cy.get("#church-logo-upload-btn").click();
-        cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
+        cy.get(".uppy-Dashboard--modal .uppy-Dashboard-inner", { timeout: 10000 }).should("be.visible");
         cy.get('.uppy-DashboardTab[data-uppy-acquirer-id="Webcam"]').should(
             "not.exist",
         );
@@ -248,7 +248,7 @@ describe("Admin - Church Logo", () => {
             { imgBase64: `data:image/png;base64,${LOGO_PNG_BASE64}` },
             200,
         );
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.visit("/admin/system/church-info");
 
         cy.intercept("DELETE", `**${LOGO_API_URL}`).as("deleteLogo");

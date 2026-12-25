@@ -62,7 +62,7 @@ describe("Admin checks an imported year before sending statements", () => {
             ].join("\n")),
             fileName,
             mimeType: "text/csv",
-        }, { force: true });
+        });
         submit();
         submit();
         submit();

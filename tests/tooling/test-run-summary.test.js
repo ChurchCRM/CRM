@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const { check, render, retrySync, parseJUnitFailures, readCypressFailures, readFlakyTests } = require('../../scripts/ci/test-run-summary');
 
-const groups = ['build', 'php-integration-mysql', 'cypress'];
+const groups = ['build', 'php-integration', 'smoke', 'cypress'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
 test('all required test groups must pass', () => {
@@ -21,15 +21,15 @@ test('all required test groups must pass', () => {
     }
 });
 
-test('the merge queue subset jobs stay removed from the quick workflow', () => {
-    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
-    // The merge queue was removed on Dec 17, 2026, so its two targeted
-    // Cypress jobs must not reappear anywhere in the workflow, and in
-    // particular not in the test-summary gate's needs list.
-    assert.doesNotMatch(workflow, /test-merge-(ui|admin)-subset/);
-    const summary = workflow.split('\n  test-summary:\n')[1].split('    if:')[0];
-    assert.doesNotMatch(summary, /test-merge-ui-subset/);
-    assert.doesNotMatch(summary, /test-merge-admin-subset/);
+test('the full tier also requires its full-only jobs', () => {
+    const full = [...groups, 'full-only'];
+    const needs = { ...successful(), 'full-only': { result: 'skipped' } };
+    assert.equal(check(needs).ok, true);
+    assert.equal(check(needs, [], false, full).ok, false);
+    assert.match(check(needs, [], false, full).summary, /full-only \(skipped\)/);
+    assert.equal(check(needs, ['full-only'], false, full).ok, true);
+    needs['full-only'] = { result: 'success' };
+    assert.equal(check(needs, [], false, full).ok, true);
 });
 
 test('summary API reads retry transient failures with backoff, then give up', () => {
@@ -60,10 +60,11 @@ test('a change outside the zip and the suites passes with every group skipped, b
 test('change-filtered groups pass when skipped and listed, fail otherwise', () => {
     const needs = successful();
     needs['cypress'] = { result: 'skipped' };
-    needs['php-integration-mysql'] = { result: 'skipped' };
-    const gated = ['php-integration-mysql', 'cypress'];
+    needs['smoke'] = { result: 'skipped' };
+    needs['php-integration'] = { result: 'skipped' };
+    const gated = ['php-integration', 'smoke', 'cypress'];
     assert.equal(check(needs, gated).ok, true);
-    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration-mysql, cypress/);
+    assert.match(check(needs, gated).summary, /Groups skipped by the change filter: php-integration, smoke, cypress/);
     assert.equal(check(needs).ok, false);
     assert.equal(check(needs, ['cypress']).ok, false);
     needs['cypress'] = { result: 'failure' };
@@ -72,7 +73,7 @@ test('change-filtered groups pass when skipped and listed, fail otherwise', () =
 
 test('draft PRs pass with the Cypress groups skipped, and only then', () => {
     const needs = successful();
-    for (const name of ['cypress']) needs[name] = { result: 'skipped' };
+    for (const name of ['smoke', 'cypress']) needs[name] = { result: 'skipped' };
     assert.equal(check(needs, [], true).ok, true);
     assert.match(check(needs, [], true).summary, /Cypress groups skipped: draft PR/);
     // The same results without the draft flag fail: the excuse is the draft
@@ -84,19 +85,19 @@ test('draft PRs pass with the Cypress groups skipped, and only then', () => {
     assert.equal(check(needs, [], true).ok, false);
     // The non-Cypress groups stay required on drafts.
     const noIntegration = successful();
-    noIntegration['php-integration-mysql'] = { result: 'skipped' };
-    for (const name of ['cypress']) noIntegration[name] = { result: 'skipped' };
+    noIntegration['php-integration'] = { result: 'skipped' };
+    for (const name of ['smoke', 'cypress']) noIntegration[name] = { result: 'skipped' };
     assert.equal(check(noIntegration, [], true).ok, false);
 });
 
-test('draft PRs run every quick job except the Cypress groups', () => {
+test('draft PRs run every CI job except the Cypress groups', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     const jobIf = id => job(id).split('\n').find(line => line.trim().startsWith('if:')) ?? '';
-    for (const id of ['changes', 'build', 'php-integration-mysql', 'semgrep', 'test-summary']) {
+    for (const id of ['changes', 'build', 'php-integration', 'semgrep', 'test-summary']) {
         assert.doesNotMatch(jobIf(id), /pull_request\.draft/, id);
     }
-    for (const id of ['cypress']) {
+    for (const id of ['smoke', 'cypress']) {
         assert.match(jobIf(id), /!github\.event\.pull_request\.draft/, id);
     }
     assert.match(job('test-summary'), /DRAFT_PR: \$\{\{ github\.event_name == 'pull_request' && github\.event\.pull_request\.draft \}\}/);
@@ -205,70 +206,75 @@ test('the shared Cypress action gates on the test command and generates reports 
     assert.equal(report['continue-on-error'], true);
 });
 
-test('root jobs retain separate spec discovery, all shards, and required summary dependencies', () => {
+test('the Cypress phase holds one lane, runs every shard cell, and the summary requires every group', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
-    const groupsWorkflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/quick-cypress.yml'), 'utf8');
-    assert.doesNotMatch(workflow, /^  test-root:/m);
-    const cypress = workflow.split('\n  cypress:\n')[1].split(/\n  \S/)[0];
-    assert.match(cypress, /needs: \[build, changes\]\n/);
-    assert.match(cypress, /uses: .\/.github\/workflows\/quick-cypress.yml/);
-    assert.match(cypress, /group: \$\{\{ github.ref == 'refs\/heads\/master' && 'quick-cypress-master' \|\| format\('quick-cypress-lane-\{0\}', needs.changes.outputs.lane\) }}/);
+    const groupsWorkflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-cypress.yml'), 'utf8');
+    const job = (text, id) => text.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
+    const cypress = job(workflow, 'cypress');
+    assert.match(cypress, /needs: \[build, changes, smoke\]\n/);
+    assert.match(cypress, /uses: .\/.github\/workflows\/test-cypress.yml/);
     assert.match(cypress, /cancel-in-progress: false\n\s+queue: max/);
-    for (const [id, area, config, count] of [
-        ['test-api-root', 'api', 'docker-api', 1],
-        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 2],
-        ['test-staff-ui-root', 'ui', 'docker-ui', 4],
-    ]) {
-        const job = groupsWorkflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-        assert.doesNotMatch(job, /needs:/);
-        assert.match(job, /fail-fast: false/);
-        assert.ok(job.includes(`shard: [${Array.from({ length: count }, (_, index) => `'${index}'`).join(', ')}]`));
-        assert.ok(job.includes(`config-file: cypress/configs/${config}.config.ts`));
-        assert.ok(job.includes(`spec: cypress/e2e/${area}/**/*.spec.js`));
-        assert.ok(job.includes(`shard-total: ${count}`));
-        assert.match(job, /shard-index: \$\{\{ matrix.shard }}/);
-        assert.match(job, /uses: .\/.github\/workflows\/test-root-suite.yml/);
+    const suite = job(groupsWorkflow, 'suite');
+    assert.match(suite, /fail-fast: false/);
+    assert.match(suite, /uses: .\/.github\/actions\/cypress-shard/);
+    for (const [input, field] of [['php-version', 'php'], ['deployment', 'deployment'], ['test-name', 'test'], ['config-file', 'config'], ['spec', 'spec'], ['shard-total', 'total'], ['shard-index', 'index']]) {
+        assert.ok(suite.includes(`${input}: \${{ matrix.${field} }}`), input);
     }
     assert.match(groupsWorkflow, /\n  test-new-system:\n/);
-    const summary = workflow.split('\n  test-summary:\n')[1];
-    for (const group of groups) assert.ok(summary.split('    if:')[0].includes(group), group);
+    const summary = job(workflow, 'test-summary');
+    assert.match(summary, /needs: \[build, changes, php-integration, smoke, cypress, full-only\]/);
     assert.match(summary, /if: \$\{\{ !cancelled\(\)[\s\S]*NEEDS_JSON: \$\{\{ toJSON\(needs\) }}/);
-    assert.equal(workflow.match(/      - '.github\/workflows\/test-root-suite.yml'/g).length, 1);
-    const shared = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-root-suite.yml'), 'utf8');
-    assert.match(shared, /- name: Stop Docker\n      if: always\(\)/);
+    const shared = fs.readFileSync(path.join(__dirname, '../../.github/actions/cypress-shard/action.yml'), 'utf8');
+    assert.match(shared, /- name: Stop Docker\n      if: always\(\)\n      shell: bash\n      env:\n        DEPLOYMENT: \$\{\{ inputs\.deployment \}\}\n      run: npm run "docker:ci:\$\{DEPLOYMENT\}:down"/);
     assert.match(shared, /ROW_GUARD_REQUIRED=1/);
+    assert.match(shared, /ROW_GUARD_DB_PORT=\$\{\{ inputs\.deployment == 'subdir' && '3307' \|\| '3306' \}\}/);
     assert.match(shared, /shard-index: \$\{\{ inputs.shard-index }}/);
 });
 
-test('the full suite caps its concurrent jobs and keeps every shard', () => {
-    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-full.yml'), 'utf8');
+test('the full-only chains run one job at a time per lane', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-full-only.yml'), 'utf8');
     const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-    for (const [area, count] of [['api', 1], ['admin-ui', 2], ['ui', 4]]) {
-        const shards = [...job('test-suite').matchAll(new RegExp(`name: ${area}-shard-(\\d), .*index: '(\\d)', total: (\\d)`, 'g'))];
-        assert.deepEqual(shards.map(match => match.slice(1).join()), Array.from({ length: count }, (_, i) => `${i},${i},${count}`), area);
-    }
-    assert.match(job('test-suite'), /max-parallel: 6/);
-    assert.match(job('upgrade-mysql'), /max-parallel: 1/);
-    assert.match(job('upgrade-mariadb'), /needs: \[build, upgrade-mysql\][\s\S]*max-parallel: 1/);
     for (const [id, previous] of [
         ['test-new-system-subdir', 'test-new-system'],
         ['test-locale-root', 'test-new-system-subdir'],
         ['test-locale-subdir', 'test-locale-root'],
+        ['upgrade-mariadb', 'upgrade-mysql'],
         ['tier-journey-mysql', 'upgrade-mariadb'],
         ['tier-journey-mariadb', 'tier-journey-mysql'],
     ]) {
-        assert.ok(job(id).includes(`needs: [build, ${previous}]`), id);
-        assert.match(job(id), /!cancelled\(\) && needs\.build\.result == 'success'/);
+        assert.ok(job(id).includes(`needs: ${previous}\n`), id);
+        assert.match(job(id), /if: \$\{\{ !cancelled\(\) \}\}/);
     }
-    const summary = workflow.split('\n  full-summary:\n')[1];
-    for (const tierJob of ['tier-journey-mysql', 'tier-journey-mariadb']) {
-        assert.ok(summary.split('    if:')[0].includes(`- ${tierJob}`), `${tierJob} in test-summary needs`);
-        assert.ok(summary.includes(`needs.${tierJob}.result`), `${tierJob} in test-summary failure condition`);
+    for (const id of ['test-new-system', 'upgrade-mysql']) assert.doesNotMatch(job(id), /\n    needs:/, id);
+});
+
+test('the two upgrade jobs cover each engine version against both starting schemas', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-full-only.yml'), 'utf8');
+    const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
+    const seen = [];
+    for (const [id, engine] of [['upgrade-mysql', 'mysql'], ['upgrade-mariadb', 'mariadb']]) {
+        const steps = job(id).split('\n    - name: ').filter(step => step.includes('run-cypress-tests'));
+        const starts = [...job(id).matchAll(/Start Docker \(([^)]*)\)[\s\S]*?_IMAGE: (\S+)/g)].map(m => m[2]);
+        assert.deepEqual(starts.length, 4, id);
+        steps.forEach((step, i) => {
+            assert.match(step, /php-version: '8\.5'/);
+            assert.match(step, /spec: cypress\/e2e\/upgrade\/01-setup-and-restore\.spec\.js/);
+            seen.push(`${starts[i]} ${step.match(/UPGRADE_SQL_FILE=\S*\/(\S+)\.sql/)[1]}`);
+            if (i) assert.match(step, /if: \$\{\{ !cancelled\(\) }}/);
+        });
+        assert.equal(steps.length, 4, id);
+        assert.ok(starts.every(image => image.startsWith(`${engine}:`)), id);
     }
+    assert.deepEqual(seen.sort(), [
+        'mariadb:10.11 churchcrm-2.10.4', 'mariadb:10.11 churchinfo-1.3.1',
+        'mariadb:11.4 churchcrm-2.10.4', 'mariadb:11.4 churchinfo-1.3.1',
+        'mysql:8.0 churchcrm-2.10.4', 'mysql:8.0 churchinfo-1.3.1',
+        'mysql:8.4 churchcrm-2.10.4', 'mysql:8.4 churchinfo-1.3.1',
+    ]);
 });
 
 test('Docker image commands treat the reusable PHP version input as data', { skip: process.platform === 'win32' && 'the workflow step needs a POSIX shell' }, t => {
-    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-root-suite.yml'), 'utf8');
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/actions/cypress-shard/action.yml'), 'utf8');
     const step = workflow.split('    - name: Load Docker image\n')[1].split('\n    - name:')[0];
     assert.match(step, /PHP_VERSION: \$\{\{ inputs.php-version }}/);
     const script = step.split('      run: |\n')[1].split('\n').map(line => line.replace(/^ {8}/, '')).join('\n');
@@ -297,4 +303,11 @@ test('tests that passed only on retry are listed in the summary', () => {
     assert.match(summary, /### Passed only on retry/);
     assert.match(summary, /\| ui\/a\.spec\.js \| a › opens \|/);
     assert.doesNotMatch(render([], [], 'https://example.test/run', []), /Passed only on retry/);
+});
+
+test('Cypress groups the diff cannot reach pass and are named', () => {
+    const result = check(successful(), [], false, undefined, ['API', 'Setup wizard']);
+    assert.equal(result.ok, true);
+    assert.match(result.summary, /not run: API, Setup wizard/);
+    assert.doesNotMatch(check(successful()).summary, /not run/);
 });

@@ -12,7 +12,7 @@
  */
 describe("API Private Fundraisers", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     describe("GET /api/fundraisers - List fundraisers", () => {
@@ -229,7 +229,7 @@ describe("API Private Fundraisers", () => {
         });
 
         it("refuses to delete a fundraiser that has buyer numbers and no donated items", () => {
-            cy.setupAdminSession();
+            cy.setupAdminApiSession();
             cy.makePrivateAdminAPICall("POST", "/api/fundraisers", { title: `Cypress FR BUYERS ${Date.now()}` }, 201).then(
                 (createResp) => {
                     const id = createResp.body.fundraiser.id;

@@ -14,6 +14,7 @@ use ChurchCRM\model\ChurchCRM\TokenQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserConfig;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
+use ChurchCRM\model\ChurchCRM\UserConfigDefaultQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\model\ChurchCRM\UserSettingQuery;
@@ -292,15 +293,16 @@ class UserService
      *
      * Validates username length (3-50 chars) and uniqueness, then creates the
      * account with a random password. Sends a NewAccountEmail when email is
-     * configured.
+     * configured and $sendWelcomeEmail is true.
      *
-     * @param int    $personId Person this account belongs to
-     * @param array  $perms    Normalized perms from normalizeAccessMode()
-     * @param string $userName Desired login name
+     * @param int    $personId         Person this account belongs to
+     * @param array  $perms            Normalized perms from normalizeAccessMode()
+     * @param string $userName         Desired login name
+     * @param bool   $sendWelcomeEmail False for accounts nobody is told about, such as demo data
      * @return User The newly created user
      * @throws \RuntimeException on validation failure (duplicate username, too short/long)
      */
-    public function createUser(int $personId, array $perms, string $userName): User
+    public function createUser(int $personId, array $perms, string $userName, bool $sendWelcomeEmail = true): User
     {
         if ($personId <= 0) {
             throw new \RuntimeException(gettext('A valid person must be selected.'));
@@ -356,7 +358,7 @@ class UserService
             $newUser->updatePassword($rawPassword);
             $newUser->save();
             // Always write an explicit TRUE/FALSE bAddEvent row for the new user
-            // so they never silently inherit the shared default (peronId=0) value.
+            // so they never silently inherit the shared default value.
             $this->saveAddEventPermission($personId, (bool) ($perms['addEvent'] ?? false));
             $con->commit();
         } catch (\Throwable $e) {
@@ -364,7 +366,7 @@ class UserService
             throw $e;
         }
 
-        if (SystemConfig::isEmailEnabled()) {
+        if ($sendWelcomeEmail && SystemConfig::isEmailEnabled()) {
             $email = new NewAccountEmail($newUser, $rawPassword);
             if (!$email->send()) {
                 LoggerUtils::getAppLogger()->warning(
@@ -496,8 +498,8 @@ class UserService
     /**
      * Upsert the per-user bAddEvent (Manage Events) UserConfig permission row.
      *
-     * No-op when the Events module is disabled system-wide or when the default
-     * (peronId=0) seed row is missing. Clones field metadata from the default
+     * No-op when the Events module is disabled system-wide or when the global default
+     * row is missing. Clones field metadata from the default
      * row on first write — identical to the saveUserConfig() clone pattern.
      *
      * @param int  $personId Person ID of the user
@@ -506,10 +508,9 @@ class UserService
     private function saveAddEventPermission(int $personId, bool $enabled): void
     {
         // No early-return on isEventsEnabled() — always write the explicit row
-        // so the user never inherits the shared default (peronId=0) value later
+        // so the user never inherits the shared default value later
         // when the Events module is re-enabled.
-        $default = UserConfigQuery::create()
-            ->filterByPeronId(0)
+        $default = UserConfigDefaultQuery::create()
             ->filterByName('bAddEvent')
             ->findOne();
         if ($default === null) {
@@ -537,7 +538,7 @@ class UserService
     /**
      * Get merged default + per-user config rows for the editor view.
      *
-     * Returns each default config row (per_id=0) with the user's override values
+     * Returns each global default config row with the user's override values
      * applied where they exist. Replaces the N+1 raw SQL pattern in the legacy editor.
      *
      * Each row in the returned array has keys:
@@ -549,8 +550,7 @@ class UserService
     public function getUserConfigRows(int $personId): array
     {
         // Load all default config rows in one query
-        $defaults = UserConfigQuery::create()
-            ->filterByPeronId(0)
+        $defaults = UserConfigDefaultQuery::create()
             ->orderById()
             ->find();
 
@@ -629,9 +629,8 @@ class UserService
 
             if ($userConfig === null) {
                 // First time: clone from default row
-                $defaultConfig = UserConfigQuery::create()
+                $defaultConfig = UserConfigDefaultQuery::create()
                     ->filterById($id)
-                    ->filterByPeronId(0)
                     ->findOne();
 
                 if ($defaultConfig === null) {

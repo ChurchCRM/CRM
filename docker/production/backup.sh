@@ -21,6 +21,42 @@ set -a
 . ./.env
 set +a
 
+lock=.restore.lock
+owns_lock=0
+restart_web=0
+cnf=
+cleanup() {
+    status=$?
+    if [ -n "$cnf" ]; then
+        rm -f "$cnf"
+        docker compose exec -T -u mysql db rm -f /tmp/churchcrm-backup.cnf >/dev/null 2>&1 || true
+    fi
+    if [ "$restart_web" = 1 ]; then
+        docker compose start web || {
+            echo 'Could not restart the web service. Run docker compose start web.' >&2
+            status=1
+        }
+    fi
+    if [ "$owns_lock" = 1 ]; then
+        rmdir "$lock"
+    fi
+    exit "$status"
+}
+trap cleanup EXIT
+# dash does not run the EXIT trap for an untrapped HUP, so a closed
+# terminal would leave web stopped and the lock held.
+trap 'exit 1' INT TERM HUP
+
+# restore.sh already owns the lock during its safety copy.
+if [ "${1:-}" = --pre-restore ]; then
+    shift
+    [ -d "$lock" ] || fail 'The pre-restore backup requires the restore lock.'
+else
+    mkdir "$lock" 2>/dev/null \
+        || fail "A backup or restore is running from this folder. If none is, remove the $lock folder and run this again."
+    owns_lock=1
+fi
+
 target=${1:-backups/$(date +%Y%m%d-%H%M%S)}
 if [ -e "$target" ] && [ -n "$(ls -A "$target")" ]; then
     fail "$target already exists and is not empty."
@@ -37,29 +73,27 @@ sha256() {
     fi
 }
 
-web_running() {
-    docker compose ps --status running --services 2>/dev/null | grep -qx web
+running=$(docker compose ps --status running --services) \
+    || fail 'Could not check whether the web service is running.'
+if printf '%s\n' "$running" | grep -qx web; then
+    [ "$owns_lock" = 1 ] || fail 'The web service must be stopped before the pre-restore backup.'
+    restart_web=1
+    docker compose stop web || fail 'Could not stop the web service.'
+fi
+
+in_web() {
+    command=$1
+    shift
+    docker compose run --rm --no-deps -T --entrypoint "$command" web "$@"
 }
 
-# A running container also holds files outside its volumes, which a new one would not.
-in_web() {
-    if web_running; then
-        docker compose exec -T web "$@"
-    else
-        command=$1
-        shift
-        docker compose run --rm --no-deps -T --entrypoint "$command" web "$@"
-    fi
-}
+# A new container can read only the mounted data, not the stopped container's
+# writable layer. Require the current production volume before reading files.
+in_web sh -c 'grep -q " /var/lib/churchcrm " /proc/self/mountinfo' \
+    || fail 'The stack has no churchcrm-data volume, or it could not be checked. Add the volume from the current compose.yaml before running the backup again.'
 
 # The password goes in a file the database container reads, never on a command line.
 cnf=$(mktemp)
-cleanup() {
-    rm -f "$cnf"
-    docker compose exec -T -u mysql db rm -f /tmp/churchcrm-backup.cnf >/dev/null 2>&1 || true
-}
-trap cleanup EXIT
-trap 'exit 1' INT TERM
 quote_cnf() {
     printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
 }
@@ -81,6 +115,16 @@ folder_setting() {
 # Report Settings accepts any absolute folder; this backup covers the ones the
 # stack mounts. A backup that skipped issued receipts or the signature must not
 # report success.
+# An in-app restore that stopped part way keeps the previous data under crmrb_
+# names until the next page load puts it back. A dump now would save neither copy whole.
+unfinished_restore='A restore in ChurchCRM stopped before it finished. Open ChurchCRM in a browser once: that page load puts the data back. Then run the backup again.'
+pending=$(docker compose exec -T db mariadb --defaults-extra-file=/tmp/churchcrm-backup.cnf -N -B \
+    -e "SHOW TABLES LIKE 'crmrb\\_\\_state'" "$CHURCHCRM_DB_NAME") \
+    || fail 'The database could not be checked for an unfinished restore, so the backup stopped.'
+if [ -n "$(printf '%s' "$pending" | tr -d '\r')" ]; then
+    fail "$unfinished_restore"
+fi
+
 receipts_dir=$(folder_setting sCanadianReceiptArchivePath) || exit 1
 if [ -n "$receipts_dir" ] && [ "$receipts_dir" != /var/lib/churchcrm/receipts ]; then
     fail "Report Settings sets the receipt archive folder to $receipts_dir, which this backup does not cover. Move the receipts to /var/lib/churchcrm/receipts (the churchcrm-data volume), set that folder in Report Settings, and run the backup again."
@@ -94,6 +138,10 @@ docker compose exec -T db \
     mariadb-dump --defaults-extra-file=/tmp/churchcrm-backup.cnf \
     --single-transaction --routines --events --triggers \
     "$CHURCHCRM_DB_NAME" > "$target/database.sql"
+# A restore started in ChurchCRM during the dump leaves its record in it.
+if grep -q '^CREATE TABLE `crmrb__state`' "$target/database.sql"; then
+    fail "$unfinished_restore"
+fi
 
 archive='if [ -d "$1" ]; then tar czf - -C "$1" .; else tar czf - -T /dev/null; fi'
 archives='person-photos:/var/www/html/Images/Person family-photos:/var/www/html/Images/Family
@@ -105,36 +153,25 @@ for entry in $archives; do
     files="$files ${entry%%:*}.tar.gz"
 done
 
-data_mounted=0
-if in_web sh -c 'grep -q " /var/lib/churchcrm " /proc/self/mountinfo'; then
-    data_mounted=1
-fi
-
-# The church logo and letterhead are single files the web container links to
-# the data volume. A stopped container is read through that volume.
 mkdir "$target/church-images"
-if web_running; then
-    images=/var/www/html/Images
-elif [ "$data_mounted" = 1 ]; then
-    images=/var/lib/churchcrm
-else
-    fail 'The web service is stopped and this stack has no churchcrm-data volume, so the church logo and letterhead cannot be read. Start the web service with docker compose start web, or add the churchcrm-data volume from the current compose.yaml, and run the backup again.'
-fi
 for file in church-logo.png church-letterhead.png; do
-    # Skip only an image the install does not have. A copy that fails for an
-    # image that exists must stop the backup: reporting success without it
-    # would leave the restore silently missing the logo or letterhead.
-    if in_web sh -c 'test -f "$1"' probe "$images/$file"; then
-        in_web cat "$images/$file" > "$target/church-images/$file" \
-            || fail "The church image $file exists in the web container but could not be copied out, so the backup would be incomplete."
-        files="$files church-images/$file"
-    fi
+    image=/var/lib/churchcrm/$file
+    present=$(in_web sh -c 'if test -f "$1"; then echo present; elif test ! -e "$1"; then echo absent; else exit 1; fi' probe "$image") \
+        || fail "The church image $file could not be checked, so the backup would be incomplete."
+    case "$present" in
+        absent) ;;
+        present)
+            in_web cat "$image" > "$target/church-images/$file" \
+                || fail "The church image $file exists in the web container but could not be copied out, so the backup would be incomplete."
+            files="$files church-images/$file"
+            ;;
+        *) fail "The church image $file could not be checked, so the backup would be incomplete." ;;
+    esac
 done
 
-if [ "$data_mounted" = 0 ] && tar -tzf "$target/receipts.tar.gz" | grep -qv '^\./$'; then
-    echo 'Warning: the receipt archive is not on a volume, so replacing the web container loses it.' >&2
-    echo 'Add the churchcrm-data volume from the current compose.yaml, run docker compose up -d,' >&2
-    echo "then ./restore.sh $target to put the receipts on it." >&2
+if [ "$restart_web" = 1 ]; then
+    docker compose start web || fail 'Could not restart the web service.'
+    restart_web=0
 fi
 
 (cd "$target" && sha256 $files > SHA256SUMS)

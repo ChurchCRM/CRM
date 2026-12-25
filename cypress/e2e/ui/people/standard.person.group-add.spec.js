@@ -19,9 +19,9 @@ const personId = 2;
 const multiRoleGroupId = 1; // Angels class — has Teacher (1) + Student (2)
 const specialPropsGroupId = 23; // has grp_hasSpecialProps = 1
 
-// API-based data setup runs BEFORE cy.freshAdminFormLogin(). Despite withCredentials:false
+// API-based data setup runs BEFORE cy.adminRequestLogin(). Despite withCredentials:false
 // on makePrivateAPICall, CI confirmed that cy.setupAdminSession() is not sufficient —
-// the PHP session is still killed by cy.request(). cy.freshAdminFormLogin() is required.
+// the PHP session is still killed by cy.request(). cy.adminRequestLogin() is required.
 
 /**
  * Direct login — bypasses cy.session() cache so that earlier
@@ -54,7 +54,7 @@ describe("PersonView: Add to group with multiple roles", () => {
 
     it("should show role picker when selecting a multi-role group and add successfully", () => {
         // Login after API setup
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
 
         // Visit PersonView and open Add to Group modal
         cy.visit(`/people/view/${personId}`);
@@ -88,7 +88,7 @@ describe("PersonView: Add to group with multiple roles", () => {
 
     it("should allow selecting a specific role before adding", () => {
         // Login after API setup
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
 
         // Visit PersonView and open modal
         cy.visit(`/people/view/${personId}`);
@@ -140,7 +140,7 @@ describe("PersonView: Update Properties for group with special props", () => {
         );
 
         // Login after API setup
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
 
         // Visit PersonView and go to Groups tab
         cy.visit(`/people/view/${personId}`);
@@ -184,7 +184,7 @@ describe("PersonView: Update Properties for group with special props", () => {
         );
 
         // Login
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
 
         // Navigate directly to member properties page
         cy.visit(

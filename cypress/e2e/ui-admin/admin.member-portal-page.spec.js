@@ -149,7 +149,7 @@ describe("Admin → Member Portal page", () => {
         for (const [name] of PORTAL_SWITCHES) {
             cy.restoreSystemConfig(name, savedSwitches[name]);
         }
-        cy.exec(`rm -rf ${GOOD_DIR} ${BROKEN_DIR} ${WARNING_DIR}`, { failOnNonZeroExit: false });
+        cy.shell(`rm -rf ${GOOD_DIR} ${BROKEN_DIR} ${WARNING_DIR}`, { failOnNonZeroExit: false });
     });
 
     describe("As an administrator", () => {
