@@ -1,6 +1,10 @@
 # ChurchCRM
 
-<img src="src/Images/churchcrm-logo-ink-blue.svg" alt="ChurchCRM logo" width="240">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="src/Images/churchcrm-logo-paper-blue.svg">
+  <source media="(prefers-color-scheme: light)" srcset="src/Images/churchcrm-logo-ink-blue.svg">
+  <img src="src/Images/churchcrm-logo-ink-blue.svg" alt="ChurchCRM logo" width="240">
+</picture>
 
 ChurchCRM is free, open-source church management software. Churches self-host it to manage people and families, groups, events and attendance, giving, and volunteers, with no per-member fees and no subscription. Your data stays yours.
 
