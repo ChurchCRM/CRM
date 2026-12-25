@@ -4,6 +4,10 @@ const path = require('node:path');
 const { test } = require('node:test');
 
 const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/docker-release.yml'), 'utf8');
+const syncWorkflow = fs.readFileSync(
+    path.join(__dirname, '../../.github/workflows/dockerhub-description-sync.yml'),
+    'utf8',
+);
 const gate = workflow.split('\n  gate:')[1]?.split('\n  build-and-push:')[0] || '';
 const publish = workflow.split('\n  build-and-push:')[1] || '';
 
@@ -85,4 +89,25 @@ test('the publish-readme checkout is a cone-mode directory that includes the rea
         ? entries.some((entry) => readmeFile.startsWith(`${entry.replace(/\/$/, '')}/`))
         : entries.includes(readmeFile);
     assert.ok(covered, `${readmeFile} is covered by sparse-checkout ${JSON.stringify(entries)}`);
+});
+
+test('the Docker Hub description sync is dispatch-only and builds no image', () => {
+    assert.match(syncWorkflow, /^on:\n {2}workflow_dispatch:\n/m);
+    assert.doesNotMatch(syncWorkflow, /^ {2}(pull_request|push|schedule|release):/m);
+    assert.doesNotMatch(syncWorkflow, /build-push-action|setup-buildx|login-action|docker build|push: true/);
+});
+
+test('the Docker Hub description sync reuses the release publish step', () => {
+    assert.match(syncWorkflow, /^ {2}contents: read$/m);
+    assert.doesNotMatch(syncWorkflow, /contents: write/);
+    assert.match(syncWorkflow, /sparse-checkout: docker\n\s+persist-credentials: false/);
+    assert.match(
+        syncWorkflow,
+        /uses: peter-evans\/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5\.0\.0/,
+    );
+    assert.match(syncWorkflow, /username: \$\{\{ secrets\.DOCKERHUB_USERNAME \}\}/);
+    assert.match(syncWorkflow, /password: \$\{\{ secrets\.DOCKERHUB_TOKEN \}\}/);
+    assert.match(syncWorkflow, /repository: churchcrm\/crm/);
+    assert.match(syncWorkflow, /readme-filepath: docker\/DOCKERHUB-README\.md/);
+    assert.match(syncWorkflow, /short-description: Free, open-source church management software/);
 });
