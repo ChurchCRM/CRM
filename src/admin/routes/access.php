@@ -1,0 +1,167 @@
+<?php
+
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\AuthorizationService;
+use ChurchCRM\Authorization\CustomRoles;
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\RoleEditorService;
+use ChurchCRM\Service\UserRoleService;
+use ChurchCRM\Service\UserService;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\view\PageHeader;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Exception\HttpNotFoundException;
+use Slim\Routing\RouteCollectorProxy;
+use Slim\Views\PhpRenderer;
+
+$app->group('/system', function (RouteCollectorProxy $group): void {
+    // Users & Roles dashboard
+    $group->get('/access', function (Request $request, Response $response): Response {
+        $userService = new UserService();
+        $roleService = new UserRoleService();
+        $holders = array_count_values(array_merge([], ...array_values($roleService->rolesByUser())));
+
+        return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'access.php', [
+            'sRootPath' => SystemURLs::getRootPath(),
+            'sPageTitle' => gettext('Users & Roles'),
+            'sPageSubtitle' => gettext('Who can sign in, what each role allows, and how access is decided'),
+            'aBreadcrumbs' => PageHeader::breadcrumbs([
+                [gettext('Admin'), '/admin/'],
+                [gettext('Users & Roles')],
+            ]),
+            'sPageHeaderButtons' => PageHeader::buttons([
+                ['label' => gettext('Security Settings'), 'url' => '/admin/settings#securitySettings', 'icon' => 'fa-shield-halved'],
+                ['label' => gettext('New Role'), 'url' => '/admin/system/roles/new', 'icon' => 'fa-plus'],
+                ['label' => gettext('Add User'), 'url' => '/admin/system/users/new', 'icon' => 'fa-user-plus', 'class' => 'btn-primary'],
+            ]),
+            'csrfToken' => CSRFUtils::generateToken(),
+            'userStats' => $userService->getUserStats(),
+            'roles' => $roleService->catalog(),
+            'holders' => $holders,
+            'legacyLogins' => $userService->getLoginsRelyingOnLegacyPermissions(),
+            'legacyHonored' => (new AuthorizationService())->legacyFallbackEnabled(),
+            'modeSettings' => array_map(
+                static fn (array $setting): array => ['label' => gettext('Permission Model')] + $setting,
+                SystemConfig::getSettingsConfig(['sAuthorizationMode']),
+            ),
+        ]);
+    });
+
+    $group->get('/roles', function (Request $request, Response $response): Response {
+        $roleService = new UserRoleService();
+        $actor = AuthenticationManager::getCurrentUser();
+        $holders = array_count_values(array_merge([], ...array_values($roleService->rolesByUser())));
+        $customRoles = $builtinRoles = [];
+        foreach ($roleService->catalog() as $key => $role) {
+            $custom = isset(CustomRoles::all()[$key]);
+            $row = $role + [
+                'key' => $key,
+                'custom' => $custom,
+                'holders' => $holders[$key] ?? 0,
+                'permissions' => $roleService->permissionsOf($key),
+                'copyable' => $roleService->areasOf($key) !== [] && !in_array($key, ['administrator', 'legacy-administrator'], true),
+            ];
+            $custom ? $customRoles[] = $row : $builtinRoles[] = $row;
+        }
+
+        return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'roles.php', [
+            'sRootPath' => SystemURLs::getRootPath(),
+            'sPageTitle' => gettext('Roles'),
+            'sPageSubtitle' => gettext('What each role allows and how many logins hold it'),
+            'aBreadcrumbs' => PageHeader::breadcrumbs([
+                [gettext('Admin'), '/admin/'],
+                [gettext('Users & Roles'), '/admin/system/access'],
+                [gettext('Roles')],
+            ]),
+            'sPageHeaderButtons' => PageHeader::buttons($roleService->editRefusal($actor, null) !== null ? [] : [
+                ['label' => gettext('New Role'), 'url' => '/admin/system/roles/new', 'icon' => 'fa-plus', 'class' => 'btn-primary'],
+            ]),
+            'customRoles' => $customRoles,
+            'builtinRoles' => $builtinRoles,
+            'canCreate' => $roleService->editRefusal($actor, null) === null,
+        ]);
+    });
+
+    $group->get('/roles/new', 'adminRoleEditor');
+    $group->post('/roles/new', 'adminRoleEditor')->add(new CSRFMiddleware('role_editor'));
+    $group->get('/roles/{key:custom-[0-9a-f]+}/edit', 'adminRoleEditor');
+    $group->post('/roles/{key:custom-[0-9a-f]+}/edit', 'adminRoleEditor')->add(new CSRFMiddleware('role_editor'));
+    $group->post('/roles/{key:custom-[0-9a-f]+}/delete', function (Request $request, Response $response, array $args): Response {
+        try {
+            (new RoleEditorService())->delete(AuthenticationManager::getCurrentUser(), $args['key']);
+        } catch (RuntimeException $e) {
+            if (!isset(CustomRoles::all()[$args['key']])) {
+                throw new HttpNotFoundException($request, gettext('Role not found'));
+            }
+
+            return renderRoleEditor($response, $args['key'], CustomRoles::all()[$args['key']]['name'], (new UserRoleService())->areasOf($args['key']), $e->getMessage());
+        }
+
+        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/roles');
+    })->add(new CSRFMiddleware('role_editor'));
+});
+
+/** Create (no key) or edit a custom role. `?from=<key>` starts a new role with another role's access. */
+function adminRoleEditor(Request $request, Response $response, array $args): Response
+{
+    $key = $args['key'] ?? null;
+    if ($key !== null && !isset(CustomRoles::all()[$key])) {
+        throw new HttpNotFoundException($request, gettext('Role not found'));
+    }
+    $roleService = new UserRoleService();
+    if ($request->getMethod() !== 'POST') {
+        $from = $key ?? (string) ($request->getQueryParams()['from'] ?? '');
+
+        return renderRoleEditor($response, $key, $key === null ? '' : CustomRoles::all()[$key]['name'], $roleService->areasOf($from));
+    }
+
+    $body = (array) $request->getParsedBody();
+    $name = is_string($body['name'] ?? null) ? $body['name'] : '';
+    $areas = $roleService->selection($body['roles'] ?? []);
+    try {
+        (new RoleEditorService())->save(AuthenticationManager::getCurrentUser(), $key, $name, $areas);
+    } catch (RuntimeException $e) {
+        return renderRoleEditor($response, $key, $name, $areas, $e->getMessage());
+    }
+
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/roles');
+}
+
+/** @param list<string> $selected access areas ticked on the form */
+function renderRoleEditor(Response $response, ?string $key, string $name, array $selected, string $error = ''): Response
+{
+    $roleService = new UserRoleService();
+    $actor = AuthenticationManager::getCurrentUser();
+    $title = $key === null ? gettext('New Role') : gettext('Edit Role');
+    $cards = $roleService->areaCards($actor, $key, $selected);
+    // A copied area this administrator may not give is left out, so the form can be saved.
+    if ($key === null) {
+        $selected = array_values(array_intersect($selected, array_merge([], ...array_map(
+            static fn (array $group): array => array_column(array_filter($group['roles'], static fn (array $role): bool => $role['checked']), 'key'),
+            $cards,
+        ))));
+    }
+
+    return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'role-editor.php', [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => $title,
+        'sPageSubtitle' => gettext('Name the role and choose what it allows'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('Admin'), '/admin/'],
+            [gettext('Users & Roles'), '/admin/system/access'],
+            [gettext('Roles'), '/admin/system/roles'],
+            [$title],
+        ]),
+        'roleKey' => $key,
+        'roleName' => $name,
+        'holders' => $key === null ? 0 : count(array_filter($roleService->rolesByUser(), static fn (array $keys): bool => in_array($key, $keys, true))),
+        'refusal' => $roleService->editRefusal($actor, $key),
+        'roleGroups' => $cards,
+        'preview' => $roleService->preview(null, $selected, []),
+        'sErrorText' => $error,
+    ]);
+}

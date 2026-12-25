@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
+use ChurchCRM\Service\RoleEditorService;
 use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\SQLUtils;
@@ -176,6 +178,38 @@ try {
     Assert::false(in_array('communication.log.read', $keys(['email']), true));
     Assert::false(in_array('notes.private.read', $keys(['administrator']), true), 'the note routes need Notes');
     Assert::false(in_array('notes.private.read', $keys(['notes']), true));
+
+    // A role the church defines: what it grants follows its areas, within the editor's own access.
+    $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 3, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'administrator'");
+    $editor = new RoleEditorService();
+    $key = $editor->save($user(1), null, ' Office ', ['groups.manage', 'places-manager', 'administrator']);
+    Assert::same(['groups.manage', 'places-manager'], (new UserRoleService())->areasOf($key), 'administrator access is never part of a custom role');
+    (new UserRoleService())->saveRoles($user(1), $user(2), [$key], null, $con);
+    $can = static fn (string $permission): bool => (new AuthorizationService())->can($user(2), $permission, false);
+    Assert::true($can('groups.manage'));
+    Assert::false($can('people.create'));
+    $refused = static fn (callable $change, string $message) => Assert::exception($change, RuntimeException::class, $message);
+    $refused(static fn () => $editor->save($user(1), $key, 'Office', ['places-manager', 'finance']), 'Finance: Someone else must approve this role, and approvals are not available yet.');
+    $refused(static fn () => $editor->save($user(1), null, 'office', ['notes']), 'Another role already has this name.');
+    $refused(static fn () => $editor->save($user(1), null, 'Empty', []), 'Choose at least one thing this role can do.');
+    $refused(static fn () => $editor->save($user(3), $key, 'Office', ['places-manager']), 'Groups: Manage: You do not hold Groups: Manage yourself.');
+    $refused(static fn () => $editor->save($user(2), null, 'Mine', ['places-manager']), 'User must be an Admin');
+    $refused(static fn () => $editor->delete($user(1), $key), '1 login holds this role. Take the role away before you delete it.');
+    Assert::true($can('groups.manage'), 'a refused change leaves the role as it was');
+
+    $editor->save($user(1), $key, 'Office', ['places-manager']);
+    Assert::false($can('groups.manage'), 'an edit changes what a holder can do');
+    Assert::true($can('places.manage'));
+    (new UserRoleService())->saveRoles($user(1), $user(3), ['administrator', $key], null, $con);
+    $refused(static fn () => $editor->save($user(3), $key, 'Office 2', ['places-manager']), 'You cannot change a role you hold.');
+    (new UserRoleService())->saveRoles($user(1), $user(2), [], null, $con);
+    (new UserRoleService())->saveRoles($user(1), $user(3), [], null, $con);
+    $editor->delete($user(1), $key);
+    $refused(static fn () => $editor->delete($user(1), $key), 'Role not found');
+    Assert::same(
+        ['role.created', 'role.updated', 'role.deleted'],
+        $db->query('SELECT rau_Action FROM role_audit_rau WHERE rau_Subject_usr_ID IS NULL ORDER BY rau_ID')->fetchAll(PDO::FETCH_COLUMN),
+    );
 
     // The target's admin switch is removed on another connection after the target was loaded: its
     // administrator role is now all it has, and nobody else who can sign in is an administrator.

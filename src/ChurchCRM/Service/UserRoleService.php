@@ -6,6 +6,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\Authorization\BuiltinRoles;
+use ChurchCRM\Authorization\CustomRoles;
 use ChurchCRM\Authorization\Decision;
 use ChurchCRM\Authorization\PermissionDefinition;
 use ChurchCRM\Authorization\PermissionRegistry;
@@ -29,11 +30,14 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Who may give which built-in role to whom (RBAC architecture A6), what a set of
+ * Who may give which role to whom (RBAC architecture A6), what a set of
  * roles lets a person do, and the audited write of a role change.
  */
 final class UserRoleService
 {
+    /** Role kinds a login can hold. */
+    private const ASSIGNABLE_KINDS = ['builtin', CustomRoles::KIND];
+
     private AuthorizationService $authorization;
 
     /** @var array<int, array{owner: bool, keys: list<string>}> */
@@ -56,6 +60,153 @@ final class UserRoleService
      * @return array<string, array{group: string, name: string, description: string}>
      */
     public function catalog(): array
+    {
+        $catalog = $this->builtinCatalog();
+        foreach (CustomRoles::all() as $key => $role) {
+            $catalog[$key] = [
+                'group' => gettext('Custom roles'),
+                'name' => $role['name'],
+                'description' => sprintf(gettext('Includes: %s'), implode(', ', array_map(
+                    static fn (string $area): string => $catalog[$area]['name'],
+                    $this->areasOf($key),
+                ))),
+            ];
+        }
+
+        return $catalog;
+    }
+
+    /**
+     * The access areas a custom role is built from: the built-in roles, without the administrator ones.
+     *
+     * @return list<string>
+     */
+    public function areas(): array
+    {
+        return array_values(array_diff(array_keys($this->builtinCatalog()), ['administrator', 'legacy-administrator']));
+    }
+
+    /**
+     * The access areas a role covers in full.
+     *
+     * @return list<string>
+     */
+    public function areasOf(string $role): array
+    {
+        $held = array_map(self::grantId(...), AuthorizationService::roleGrants($role));
+
+        return array_values(array_filter(
+            $this->areas(),
+            static fn (string $area): bool => array_diff(array_map(self::grantId(...), BuiltinRoles::grants($area)), $held) === [],
+        ));
+    }
+
+    /**
+     * Role keys held by each login that holds any, in catalog order.
+     *
+     * @return array<int, list<string>>
+     */
+    public function rolesByUser(): array
+    {
+        $held = [];
+        $rows = UserRoleQuery::create()
+            ->useRoleQuery()
+                ->filterByKind(self::ASSIGNABLE_KINDS)
+            ->endUse()
+            ->withColumn('Role.Key', 'RoleKey')
+            ->select(['UserId', 'RoleKey'])
+            ->find();
+        foreach ($rows as $row) {
+            $held[(int) $row['UserId']][] = $row['RoleKey'];
+        }
+        $order = array_keys($this->catalog());
+
+        return array_map(static fn (array $keys): array => array_values(array_intersect($order, $keys)), $held);
+    }
+
+    /**
+     * Why the actor may not define or change this custom role, or null when allowed.
+     * A null key is a role not created yet.
+     */
+    public function editRefusal(User $actor, ?string $role): ?string
+    {
+        ['owner' => $owner, 'keys' => $keys] = $this->authorityOf($actor);
+        if (!$this->authorization->decideAll($owner, $keys)['roles.assign']->allowed) {
+            return gettext('You cannot give roles.');
+        }
+        if (!$owner && $role !== null && in_array($role, $keys, true)) {
+            return gettext('You cannot change a role you hold.');
+        }
+
+        return null;
+    }
+
+    /**
+     * Plain names of everything a role grants, whether or not its module is on.
+     *
+     * @return list<string>
+     */
+    public function permissionsOf(string $role): array
+    {
+        $scopes = [];
+        foreach (AuthorizationService::roleGrants($role) as $grant) {
+            $scopes[$grant['permission']][] = $grant['scope'];
+        }
+        $names = [];
+        foreach ($this->permissionLabels() as $permission => [, $label]) {
+            if (isset($scopes[$permission])) {
+                $names[] = in_array(BuiltinRoles::SCOPE_ALL, $scopes[$permission], true)
+                    ? $label
+                    : $label . ' (' . gettext('Only in the ministries they coordinate') . ')';
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Access areas grouped for the role form. An area the actor may not add or remove carries the reason.
+     *
+     * @param list<string> $selected
+     *
+     * @return list<array{group: string, roles: list<array{key: string, name: string, description: string, sensitive: bool, checked: bool, reason: ?string}>}>
+     */
+    public function areaCards(User $actor, ?string $role, array $selected): array
+    {
+        $current = $role === null ? [] : $this->areasOf($role);
+        $locked = $this->editRefusal($actor, $role);
+        $catalog = $this->builtinCatalog();
+        $groups = [];
+        foreach ($this->areas() as $area) {
+            $has = in_array($area, $current, true);
+            $reason = $locked ?? $this->refusal($actor, null, $area, !$has);
+            $groups[$catalog[$area]['group']][] = [
+                'key' => $area,
+                'name' => $catalog[$area]['name'],
+                'description' => $catalog[$area]['description'],
+                'sensitive' => $this->isSensitive($area),
+                'checked' => $reason === null ? in_array($area, $selected, true) : $has,
+                'reason' => $reason,
+            ];
+        }
+
+        return array_map(
+            static fn (string $group, array $roles): array => ['group' => $group, 'roles' => $roles],
+            array_keys($groups),
+            array_values($groups),
+        );
+    }
+
+    /** @param array{permission: string, scope: string} $grant */
+    private static function grantId(array $grant): string
+    {
+        return $grant['permission'] . '@' . $grant['scope'];
+    }
+
+    /**
+     * @return array<string, array{group: string, name: string, description: string}>
+     */
+    private function builtinCatalog(): array
     {
         $people = gettext('People & Families');
         $finance = gettext('Finance');
@@ -109,7 +260,7 @@ final class UserRoleService
 
     public function isSensitive(string $role): bool
     {
-        foreach (BuiltinRoles::grants($role) as $grant) {
+        foreach (AuthorizationService::roleGrants($role) as $grant) {
             if (PermissionRegistry::get($grant['permission'])?->sensitivity === PermissionDefinition::SENSITIVE) {
                 return true;
             }
@@ -208,7 +359,7 @@ final class UserRoleService
         $decisions = $this->authorization->decideAll($owner, $keys);
         $given = [];
         foreach ($keys as $key) {
-            foreach (BuiltinRoles::grants($key) as $grant) {
+            foreach (AuthorizationService::roleGrants($key) as $grant) {
                 $given[$grant['permission']] = true;
             }
         }
@@ -256,6 +407,8 @@ final class UserRoleService
         if ($target !== null && UserQuery::create()->filterByPersonId($target->getId())->lockForUpdate()->findOne($con) === null) {
             throw new RuntimeException(gettext('User not found'));
         }
+        // Another request may have changed what a custom role grants.
+        CustomRoles::reloadCommitted($con);
         // The answer from before the lock may be revoked by now.
         $this->authority[(int) $actor->getId()] = $this->committedAuthority($actor, $con);
         // The caller's target object was loaded before the lock.
@@ -311,14 +464,14 @@ final class UserRoleService
         }
 
         $roleIds = RoleQuery::create()
-            ->filterByKind('builtin')
+            ->filterByKind(self::ASSIGNABLE_KINDS)
             ->filterByKey(array_merge($added, $removed))
             ->find($con)
             ->toKeyValue('Key', 'Id');
         $now = new DateTimeImmutable();
         foreach ($added as $key) {
             if (!isset($roleIds[$key])) {
-                throw new RuntimeException('The built-in role ' . $key . ' is missing');
+                throw new RuntimeException('The role ' . $key . ' is missing');
             }
             (new UserRole())
                 ->setUserId($target->getId())
@@ -409,7 +562,7 @@ final class UserRoleService
     {
         $account = $this->committedAccount($actor, $con);
         $roles = RoleQuery::create()
-            ->filterByKind('builtin')
+            ->filterByKind(self::ASSIGNABLE_KINDS)
             ->useUserRoleQuery()
                 ->filterByUserId($actor->getId())
             ->endUse()
@@ -505,7 +658,7 @@ final class UserRoleService
     private function storedRoleKeys(User $user, ?ConnectionInterface $con = null): array
     {
         return RoleQuery::create()
-            ->filterByKind('builtin')
+            ->filterByKind(self::ASSIGNABLE_KINDS)
             ->useUserRoleQuery()
                 ->filterByUserId($user->getId())
             ->endUse()
@@ -534,12 +687,12 @@ final class UserRoleService
         $held = $this->authorityOf($actor)['keys'];
         $grants = [];
         foreach ($held as $key) {
-            foreach (BuiltinRoles::grants($key) as $grant) {
+            foreach (AuthorizationService::roleGrants($key) as $grant) {
                 $grants[$grant['permission']][$grant['scope']] = true;
             }
         }
 
-        foreach (BuiltinRoles::grants($role) as $grant) {
+        foreach (AuthorizationService::roleGrants($role) as $grant) {
             $scopes = $grants[$grant['permission']] ?? [];
             if (!isset($scopes[BuiltinRoles::SCOPE_ALL]) && !isset($scopes[$grant['scope']])) {
                 return false;

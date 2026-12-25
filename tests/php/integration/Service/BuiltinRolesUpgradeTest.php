@@ -92,7 +92,7 @@ try {
     Assert::false($users->isLastSignInCapableAdmin(2));
     Assert::false($users->isLastAdmin(1));
 
-    Assert::same(['legacy.admin'], $users->getLoginsRelyingOnLegacyPermissions());
+    Assert::same(['legacy.admin'], array_values($users->getLoginsRelyingOnLegacyPermissions()));
     $db['fresh']->exec('INSERT INTO person_signin_psi (psi_per_ID, psi_SignInDisabled) VALUES (2, 1)');
     Assert::same([], $users->getLoginsRelyingOnLegacyPermissions());
     $db['fresh']->exec('DELETE FROM person_signin_psi WHERE psi_per_ID = 2');

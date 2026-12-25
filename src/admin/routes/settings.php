@@ -19,7 +19,7 @@ $app->get('/settings', function (Request $request, Response $response): Response
             [gettext('Church Information'), '/admin/system/church-info', 'fa-church'],
             [gettext('Localization & Formats'), '/admin/system/localization', 'fa-globe'],
             [gettext('Feature Toggles'), '/admin/system/feature-toggles', 'fa-toggle-on'],
-            [gettext('System Users'), '/admin/system/users', 'fa-user-gear'],
+            [gettext('Users & Roles'), '/admin/system/access', 'fa-user-gear'],
             [gettext('Email Settings'), '/admin/email', 'fa-envelope'],
             [gettext('Plugins'), '/plugins/management', 'fa-plug'],
             [gettext('System Logs'), '/admin/system/logs', 'fa-file-lines'],

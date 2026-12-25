@@ -150,7 +150,7 @@ class UserService
     /**
      * User names of the logins that would lose a permission in Roles Only mode.
      *
-     * @return list<string>
+     * @return array<int, string> user name by user id
      */
     public function getLoginsRelyingOnLegacyPermissions(): array
     {
@@ -158,7 +158,7 @@ class UserService
         $userNames = [];
         foreach (UserQuery::create()->orderByUserName()->find() as $user) {
             if ($user->canSignIn() && $authorization->reliesOnLegacyPermissions($user)) {
-                $userNames[] = $user->getUserName();
+                $userNames[(int) $user->getId()] = $user->getUserName();
             }
         }
 
@@ -238,7 +238,6 @@ class UserService
     {
         $groups = [
             gettext('Accounts & Sign-in') => [
-                'sAuthorizationMode' => gettext('Permission Model'),
                 'iSessionTimeout' => gettext('Session Timeout (seconds)'),
                 'iMaxFailedLogins' => gettext('Failed Sign-ins Before Lockout'),
                 'iLoginLockoutMinutes' => gettext('Lockout Period (minutes)'),

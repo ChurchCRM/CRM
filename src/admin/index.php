@@ -65,6 +65,7 @@ require __DIR__ . '/routes/import.php';
 require __DIR__ . '/routes/finance-import.php';
 require __DIR__ . '/routes/export.php';
 require __DIR__ . '/routes/system.php';
+require __DIR__ . '/routes/access.php';
 require __DIR__ . '/routes/settings.php';
 require __DIR__ . '/routes/people.php';
 require __DIR__ . '/routes/people/custom-fields.php';

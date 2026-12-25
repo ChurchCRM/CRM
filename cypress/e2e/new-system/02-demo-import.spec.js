@@ -869,9 +869,9 @@ describe('02 - Demo Data Import', () => {
                 'donna.jackson',
             ].forEach((userName) => accountRow(userName));
 
-            accountRow('stephanie.scott').find('td:nth-child(3) [title="Administrator"]').should('exist');
+            accountRow('stephanie.scott').find('[data-cy="user-roles"]').should('contain.text', 'Legacy Administrator');
             accountRow('stephanie.scott').find('[data-cy="two-factor-required-badge"]').should('exist');
-            accountRow('donna.jackson').find('td:nth-child(3) [title="Custom permissions"]').should('exist');
+            accountRow('donna.jackson').find('[data-cy="user-roles"]').should('not.contain.text', 'Administrator');
             accountRow('donna.jackson').find('td:nth-child(6)').should('contain.text', '—');
             accountRow('cynthia.thompson').find('td:nth-child(6)').should('contain.text', 'Must change password');
             accountRow('kevin.thomas').find('td:nth-child(4)').should('contain.text', 'Never');

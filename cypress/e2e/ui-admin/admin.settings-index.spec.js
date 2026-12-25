@@ -12,7 +12,7 @@ describe("Admin Settings page", () => {
             "/admin/system/church-info",
             "/admin/system/localization",
             "/admin/system/feature-toggles",
-            "/admin/system/users",
+            "/admin/system/access",
             "/admin/email",
             "/admin/people",
             "/admin/member-portal",

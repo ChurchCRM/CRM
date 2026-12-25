@@ -76,39 +76,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div class="card-body">
         <p class="text-secondary"><?= gettext('Everyone with a login can view people and families. Give this person the roles they need.') ?></p>
 
-        <?php foreach ($roleGroups as $group): ?>
-        <h4 class="mt-3 mb-2"><?= InputUtils::escapeHTML($group['group']) ?></h4>
-        <div class="row g-2">
-            <?php foreach ($group['roles'] as $role):
-                $roleId = 'role-' . str_replace('.', '-', $role['key']);
-                $disabled = $role['reason'] !== null;
-            ?>
-            <div class="col-12 col-md-6">
-                <div class="d-flex flex-column h-100" data-cy="role-card" data-role="<?= InputUtils::escapeAttribute($role['key']) ?>">
-                <label class="form-selectgroup-item d-block flex-fill">
-                    <input type="checkbox" class="form-selectgroup-input" name="roles[]" id="<?= $roleId ?>" value="<?= InputUtils::escapeAttribute($role['key']) ?>"<?= $role['checked'] ? ' checked' : '' ?><?= $disabled ? ' disabled aria-describedby="' . $roleId . '-reason"' : '' ?>>
-                    <span class="form-selectgroup-label d-flex align-items-start text-start h-100 p-3">
-                        <span class="me-3 pt-1"><span class="form-selectgroup-check"></span></span>
-                        <span class="flex-fill">
-                            <span class="fw-bold text-body"><?= InputUtils::escapeHTML($role['name']) ?></span>
-                            <?php if ($role['sensitive']): ?>
-                            <span class="badge bg-warning-lt ms-1"><?= gettext('Needs approval') ?></span>
-                            <?php endif; ?>
-                            <span class="d-block small text-secondary mt-1"><?= InputUtils::escapeHTML($role['description']) ?></span>
-                        </span>
-                    </span>
-                </label>
-                <?php if ($disabled): ?>
-                <div class="small text-warning mt-1" id="<?= $roleId ?>-reason" data-cy="role-reason"><i class="fa-solid fa-lock me-1"></i><?= InputUtils::escapeHTML($role['reason']) ?></div>
-                <?php endif; ?>
-                </div>
-                <?php if ($disabled && $role['checked']): ?>
-                <input type="hidden" name="roles[]" value="<?= InputUtils::escapeAttribute($role['key']) ?>">
-                <?php endif; ?>
-            </div>
-            <?php endforeach; ?>
-        </div>
-        <?php endforeach; ?>
+        <?php require __DIR__ . '/partials/role-cards.php'; ?>
 
         <?php if (!empty($legacySwitches)): ?>
         <hr>
@@ -141,29 +109,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 
 <div class="col-lg-4">
-<div class="card" id="accessPreview">
-    <div class="card-header">
-        <h3 class="card-title"><?= gettext('What they can do') ?></h3>
-    </div>
-    <div class="card-body" id="accessPreviewBody" aria-live="polite">
-        <?php foreach ($preview as $group): ?>
-        <div class="mb-3">
-            <div class="small fw-bold text-uppercase text-secondary mb-1"><?= InputUtils::escapeHTML($group['group']) ?></div>
-            <ul class="list-unstyled mb-0">
-                <?php foreach ($group['rows'] as $row): ?>
-                <li class="d-flex align-items-start py-1" data-cy="preview-row" data-permission="<?= InputUtils::escapeAttribute($row['key']) ?>" data-allowed="<?= $row['allowed'] ? 'true' : 'false' ?>">
-                    <i class="fa-solid <?= $row['allowed'] ? 'fa-check text-success' : 'fa-circle-minus text-secondary' ?> me-2 mt-1"></i>
-                    <span><?= InputUtils::escapeHTML($row['label']) ?><?php if ($row['note'] !== null): ?><small class="d-block text-secondary"><?= InputUtils::escapeHTML($row['note']) ?></small><?php endif; ?></span>
-                </li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
-        <?php endforeach; ?>
-    </div>
-    <div class="card-footer small text-secondary">
-        <?= gettext('Changes take effect at the next login.') ?>
-    </div>
-</div>
+<?php $previewFooter = gettext('Changes take effect at the next login.'); require __DIR__ . '/partials/access-preview.php'; ?>
 </div>
 </div>
 

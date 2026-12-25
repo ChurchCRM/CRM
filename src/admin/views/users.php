@@ -17,6 +17,9 @@ $userService = new UserService();
 
 // Get all users and statistics
 $rsUsers = $userService->getAllUsers();
+if ($filterIds !== null) {
+    $rsUsers = array_filter($rsUsers->getData(), static fn (User $user): bool => in_array((int) $user->getId(), $filterIds, true));
+}
 $userStats = $userService->getUserStats();
 
 $bEmailEnabled = SystemConfig::isEmailEnabled();
@@ -111,25 +114,27 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-list me-2"></i><?= gettext('Users') ?></h3>
         <div class="card-tools ms-auto">
-            <span class="badge bg-info text-white"><?= $userStats['total'] ?> <?= gettext('total') ?></span>
+            <span class="badge bg-info text-white"><?= count($rsUsers) ?> <?= gettext('total') ?></span>
         </div>
     </div>
-    <div class="card-body border-bottom py-2 text-body-secondary small">
-        <span class="me-3"><i class="fa-solid fa-circle-check text-danger me-1"></i><?= gettext('Admin') ?></span>
-        <span><i class="fa-solid fa-cog text-azure me-1"></i><?= gettext('Custom') ?></span>
+    <?php if ($filterLabel !== null): ?>
+    <div class="card-body border-bottom py-2" data-cy="role-filter">
+        <?= sprintf(gettext('Showing: %s'), '<strong>' . InputUtils::escapeHTML($filterLabel) . '</strong>') ?>
+        <a class="ms-2" href="<?= SystemURLs::getRootPath() ?>/admin/system/users"><?= gettext('Show all users') ?></a>
     </div>
+    <?php endif; ?>
     <div class="card-body overflow-visible">
         <table class="table table-hover w-100" id="user-listing-table" data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
                 <thead>
                     <tr>
-                        <th><?= gettext('Name') ?></th>
+                        <th data-priority="1"><?= gettext('Name') ?></th>
                         <th><?= gettext('Login Name') ?></th>
-                        <th class="text-center"><?= gettext('Access') ?></th>
+                        <th data-priority="3"><?= gettext('Roles') ?></th>
                         <th class="text-center"><?= gettext('Last Login') ?></th>
                         <th class="text-center"><?= gettext('Failed Logins') ?></th>
                         <th class="text-center"><?= gettext('Status') ?></th>
                         <th class="text-center">2FA</th>
-                        <th class="text-center no-export w-1"><?= gettext('Actions') ?></th>
+                        <th class="text-center no-export w-1" data-priority="2"><?= gettext('Actions') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -141,11 +146,19 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                             <td>
                                 <code><?= InputUtils::escapeHTML($user->getUserName()) ?></code>
                             </td>
-                            <td class="text-center">
-                                <?php if ($user->isAdmin()): ?>
-                                <i class="fa-solid fa-circle-check text-danger fs-4" title="<?= gettext('Administrator') ?>"></i>
-                                <?php else: ?>
-                                <i class="fa-solid fa-cog text-azure fs-4" title="<?= gettext('Custom permissions') ?>"></i>
+                            <td data-cy="user-roles">
+                                <?php $userRoles = $rolesByUser[(int) $user->getId()] ?? []; $legacy = isset($legacyLogins[(int) $user->getId()]); ?>
+                                <?php if ($user->getIsOwner()): ?>
+                                <span class="badge bg-primary-lt text-primary"><?= gettext('Owner') ?></span>
+                                <?php endif; ?>
+                                <?php foreach ($userRoles as $roleKey): ?>
+                                <span class="badge bg-azure-lt text-azure"><?= InputUtils::escapeHTML($roles[$roleKey]['name']) ?></span>
+                                <?php endforeach; ?>
+                                <?php if ($legacy): ?>
+                                <span class="badge bg-warning-lt text-warning" title="<?= InputUtils::escapeAttribute(gettext('Some access comes from permission switches set before roles.')) ?>"><?= $user->getAdmin() ? gettext('Legacy Administrator') : gettext('Legacy permissions') ?></span>
+                                <?php endif; ?>
+                                <?php if ($userRoles === [] && !$legacy && !$user->getIsOwner()): ?>
+                                <span class="text-body-secondary">—</span>
                                 <?php endif; ?>
                             </td>
                             <td class="text-center"><?= (int) $user->getLoginCount() === 0 ? '<span class="text-body-secondary">' . gettext('Never') . '</span>' : $user->getLastLogin(SystemConfig::getValue('sDateTimeFormat')) ?></td>

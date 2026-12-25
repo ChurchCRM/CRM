@@ -2,7 +2,7 @@
 
 describe("Administrator selects the permission model", () => {
     const endpoint = "/admin/api/system/config/sAuthorizationMode";
-    const selector = "#securitySettings select[name='sAuthorizationMode']";
+    const selector = "#permissionModel select[name='sAuthorizationMode']";
     const coreAdmin = (method, body, status = 200) =>
         cy.personaAPICall("core-administrator", method, endpoint, body, status);
     const expectBoth = () => coreAdmin("GET", null).its("body.value").should("eq", "both");
@@ -28,8 +28,8 @@ describe("Administrator selects the permission model", () => {
     it("refuses roles-only while active logins rely on legacy permissions, and saves the default", () => {
         cy.setupPersonaSession("core-administrator");
         cy.intercept("POST", `**${endpoint}`).as("saveMode");
-        cy.visit("/admin/settings#securitySettings");
-        cy.get("#securitySettings .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
+        cy.visit("/admin/system/access");
+        cy.get("#permissionModel .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
         cy.get(selector).should("have.value", "both").select("roles-only");
         cy.wait("@saveMode").then(({ response }) => {
             expect(response.statusCode).to.eq(400);

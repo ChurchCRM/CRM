@@ -120,6 +120,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <dl class="row">
                     <dt class="col-sm-4"><?= gettext('Access level') ?></dt>
                     <dd class="col-sm-8" data-cy="user-access-level"><?= $user->isAdmin() ? gettext('Administrator') : gettext('Custom') ?></dd>
+                    <dt class="col-sm-4"><?= gettext('Roles') ?></dt>
+                    <dd class="col-sm-8 text-break" data-cy="user-roles"><?= InputUtils::escapeHTML($roleNames === [] ? gettext('None') : implode(', ', $roleNames)) ?></dd>
                 </dl>
                 <?php foreach ($permissionGroups as $permissionGroup): ?>
                     <div class="border rounded mb-3">

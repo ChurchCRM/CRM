@@ -69,17 +69,35 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
     // Users page
     $group->get('/users', function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
-        
+        $roleService = new UserRoleService();
+        $roles = $roleService->catalog();
+        $rolesByUser = $roleService->rolesByUser();
+        $legacyLogins = (new UserService())->getLoginsRelyingOnLegacyPermissions();
+        $params = $request->getQueryParams();
+        $filterRole = is_string($params['role'] ?? null) && isset($roles[$params['role']]) ? $params['role'] : null;
+        $filterLegacy = ($params['access'] ?? null) === 'legacy';
+
         $pageArgs = [
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('System Users'),
             'sPageSubtitle' => gettext('Manage system users, permissions, and two-factor authentication settings'),
+            'roles' => $roles,
+            'rolesByUser' => $rolesByUser,
+            'legacyLogins' => $legacyLogins,
+            'filterLabel' => $filterLegacy ? gettext('Legacy permissions') : ($filterRole === null ? null : $roles[$filterRole]['name']),
+            'filterIds' => match (true) {
+                $filterLegacy => array_keys($legacyLogins),
+                $filterRole !== null => array_keys(array_filter($rolesByUser, static fn (array $keys): bool => in_array($filterRole, $keys, true))),
+                default => null,
+            },
             'aBreadcrumbs' => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
+                [gettext('Users & Roles'), '/admin/system/access'],
                 [gettext('System Users')],
             ]),
             'sPageHeaderButtons' => PageHeader::buttons([
                 ['label' => gettext('Security Settings'), 'url' => '/admin/settings#securitySettings', 'icon' => 'fa-shield-halved'],
+                ['label' => gettext('Manage Roles'), 'url' => '/admin/system/roles', 'icon' => 'fa-user-shield'],
                 ['label' => gettext('Add User'), 'url' => '/admin/system/users/new', 'icon' => 'fa-user-plus'],
             ]),
         ];
@@ -921,6 +939,7 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'canAdminister' => $canAdminister,
         'canDelete' => $canAdminister && (new UserService())->getUserDeletionBlockedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
+        'roleNames' => array_column(array_intersect_key((new UserRoleService())->catalog(), array_flip((new AuthorizationService())->assignedRoleKeys($user))), 'name'),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([

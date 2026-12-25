@@ -1,5 +1,5 @@
 /**
- * Admin → User Editor: the person picker, the access preview for the unsaved
+ * Admin → User Editor and Role Editor: the person picker, the access preview for the unsaved
  * role selection (GET /admin/api/users/access-preview), and the confirmation
  * before a save removes every role.
  */
@@ -116,6 +116,25 @@ function initRemoveAllConfirm(form: HTMLFormElement): void {
   });
 }
 
+function initDeleteRole(form: HTMLFormElement): void {
+  let confirmed = false;
+  form.addEventListener("submit", (event) => {
+    if (confirmed) {
+      return;
+    }
+    event.preventDefault();
+    confirmAction(
+      t("Delete this role?"),
+      escapeHtml(t("This cannot be undone.")),
+      () => {
+        confirmed = true;
+        form.requestSubmit();
+      },
+      { tone: "danger", confirmLabel: t("Delete Role"), cancelLabel: t("Cancel") },
+    );
+  });
+}
+
 function init(): void {
   const personSelect = document.getElementById("personSelect") as HTMLSelectElement | null;
   if (personSelect && !personSelect.tomselect) {
@@ -125,6 +144,14 @@ function init(): void {
   if (form) {
     initPreview(form);
     initRemoveAllConfirm(form);
+  }
+  const roleForm = document.getElementById("roleEditorForm") as HTMLFormElement | null;
+  if (roleForm) {
+    initPreview(roleForm);
+  }
+  const deleteForm = document.getElementById("roleDeleteForm") as HTMLFormElement | null;
+  if (deleteForm) {
+    initDeleteRole(deleteForm);
   }
 }
 

@@ -162,7 +162,7 @@ final class AuthorizationService
         if (!$user->isNew() && self::hasRoleSchema()) {
             self::$assignedRoleKeys ??= new WeakMap();
             $assigned = self::$assignedRoleKeys[$user] ??= RoleQuery::create()
-                ->filterByKind('builtin')
+                ->filterByKind(['builtin', CustomRoles::KIND])
                 ->useUserRoleQuery()
                     ->filterByUserId($user->getId())
                 ->endUse()
@@ -254,11 +254,20 @@ final class AuthorizationService
         return $value === true;
     }
 
+    /**
+     * What a built-in or custom role grants. An unknown role grants nothing.
+     *
+     * @return list<array{permission: string, scope: string}>
+     */
+    public static function roleGrants(string $role): array
+    {
+        return BuiltinRoles::all()[$role] ?? CustomRoles::grants($role);
+    }
+
     private function holds(AccessPrincipal $principal, string $permission, string $scope): bool
     {
-        $roles = BuiltinRoles::all();
         foreach ($principal->roleKeys as $role) {
-            foreach ($roles[$role] ?? [] as $grant) {
+            foreach (self::roleGrants($role) as $grant) {
                 if ($grant['permission'] === $permission && $grant['scope'] === $scope) {
                     return true;
                 }
