@@ -4,5 +4,6 @@
   "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "",
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "",
   "Select an event to check the cart in to.": "",
-  "The cause is this database, not the backup file.": ""
+  "The cause is this database, not the backup file.": "",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": ""
 }
