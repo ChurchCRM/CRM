@@ -4,7 +4,6 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const baseline = require('../../scripts/lint/ui-conventions-baseline.json');
 const { repoPath, isSkipped } = require('../../scripts/lint/validate-ui-conventions');
 
 const root = path.resolve(__dirname, '../..');
@@ -33,10 +32,16 @@ test('checks source violations while ignoring runtime logs, non-source files and
 });
 
 test('a Windows relative path finds its baseline entry', () => {
-    const entry = Object.keys(baseline.inlineStyles)[0];
-    const rel = repoPath(entry.replaceAll('/', '\\'));
-    assert.equal(rel, entry);
-    assert.ok(baseline.inlineStyles[rel] > 0);
+    const baseline = {
+        inlineStyles: {
+            'src/example/page.php': 2,
+        },
+    };
+
+    const rel = repoPath('src\\example\\page.php');
+
+    assert.equal(rel, 'src/example/page.php');
+    assert.equal(baseline.inlineStyles[rel], 2);
 });
 
 test('a Windows relative path is skipped like its forward-slash form', () => {
