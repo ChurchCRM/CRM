@@ -26,7 +26,7 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
 (new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
-SystemURLs::init('', [], APP_ROOT);
+$pluginRoot = useFixturePluginRegistry();
 
 $path = new \ReflectionProperty(SystemIdentity::class, 'path');
 $usePath = static function (string $file) use ($path): void {
@@ -96,20 +96,27 @@ foreach (['demo', 'production'] as $index => $profile) {
 Assert::same(['existing-system-id', 'existing-system-id'], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
 Assert::same(['demo', 'production'], array_column(array_column($GLOBALS['identityPayloads'], 'properties'), 'install_profile'));
 
-// Fatal, log and upgrade-failure events pass the same system ID explicitly,
-// rather than relying on capture()/sendNow() defaulting distinct_id.
+// Two installations sharing one marker folder each send the same error once:
+// the daily marker is scoped by installation ID, not just profile and level.
 $GLOBALS['identityPayloads'] = [];
-TelemetryService::captureFatalError(['type' => E_ERROR, 'message' => 'Identity fatal check', 'file' => __FILE__, 'line' => 1]);
-TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Identity log check'));
-TelemetryService::captureUpgradeFailure('7.9.9', 'sql_error');
-Assert::same(['fatal_error', 'log_error', 'upgrade_failed'], array_column($GLOBALS['identityPayloads'], 'event'));
-Assert::same(
-    ['existing-system-id', 'existing-system-id', 'existing-system-id'],
-    array_column($GLOBALS['identityPayloads'], 'distinct_id')
-);
+foreach (['install-a-id', 'install-b-id'] as $sharedInstallId) {
+    $usePath($directory . '/' . $sharedInstallId . '.php');
+    SystemIdentity::ensure($sharedInstallId);
+    $configs->setValue(null, [
+        'sLanguage' => $value('en_US'),
+        'sTelemetryLevel' => $value('install'),
+        'sInstallDataProfile' => $value('production'),
+        'sSystemID' => $value($sharedInstallId),
+    ]);
+    TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Shared folder log check'));
+    TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Shared folder log check'));
+}
+Assert::same(['log_error', 'log_error'], array_column($GLOBALS['identityPayloads'], 'event'));
+Assert::same(['install-a-id', 'install-b-id'], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
+$usePath($directory . '/upgrade.php');
+SystemIdentity::ensure('existing-system-id');
 
-// Test profile emits nothing on those paths or version_mismatch: installId()
-// is null for test profiles and captureVersionMismatch keeps its explicit guard.
+// Test profile emits nothing on those paths or version_mismatch.
 $configs->setValue(null, [
     'sLanguage' => $value('en_US'),
     'sTelemetryLevel' => $value('install'),
@@ -161,11 +168,11 @@ TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::notSame($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
 
 // Same host with a different install subdirectory produces a distinct fallback ID.
-SystemURLs::init('/churchcrm', [], APP_ROOT);
+SystemURLs::init('/churchcrm', [], $pluginRoot);
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::notSame($hopeId, $GLOBALS['identityPayloads'][0]['distinct_id']);
-SystemURLs::init('', [], APP_ROOT);
+SystemURLs::init('', [], $pluginRoot);
 
 // Once SystemID.php becomes writable, install_observed carries the matching unconfigured_id.
 $_SERVER['HTTP_HOST'] = 'grace.example.org';

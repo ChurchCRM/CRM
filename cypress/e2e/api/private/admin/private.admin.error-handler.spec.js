@@ -92,7 +92,7 @@ const mvcApps = [
 mvcApps.forEach(({ prefix, label }) => {
   describe(`Error Handler — ${label} (MVC, admin session)`, () => {
     beforeEach(() => {
-      cy.setupAdminSession();
+      cy.setupAdminApiSession();
     });
 
     it(`should return 404 for unknown ${label} route`, () => {

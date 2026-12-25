@@ -35,8 +35,8 @@ const recordRow = (id, method, url, gate, body = {}) => ({
     deny: gate === "delete" ? deleteDeny : editDeny,
 });
 
-// Email needs attention (member sign-in): Edit Records on the API group and on the page.
-const signInEmailRow = (id, probe) => ({
+// Edit Records on an API group and on its page (Email needs attention, address suggestions).
+const editRecordsRow = (id, probe) => ({
     id,
     audience: "standard",
     classification: "people-records",
@@ -46,8 +46,13 @@ const signInEmailRow = (id, probe) => ({
 });
 
 export const SIGN_IN_EMAIL_GATES = [
-    signInEmailRow("sign-in-email-api", { api: { method: "GET", url: "/api/persons/sign-in-email/attention/counts" } }),
-    signInEmailRow("sign-in-email-page", { page: "/people/sign-in-email" }),
+    editRecordsRow("sign-in-email-api", { api: { method: "GET", url: "/api/persons/sign-in-email/attention/counts" } }),
+    editRecordsRow("sign-in-email-page", { page: "/people/sign-in-email" }),
+];
+
+export const ADDRESS_SUGGESTION_GATES = [
+    editRecordsRow("address-suggestions-api", { api: { method: "GET", url: "/api/address-suggestions" } }),
+    editRecordsRow("address-suggestions-page", { page: "/people/address-suggestions" }),
 ];
 
 export const STATUS_MISMATCH_GATES = [
@@ -95,6 +100,12 @@ export const RECORD_GATES = [
     recordRow("person-add-to-cart-api", "POST", "/api/person/2/addToCart", "edit"),
     recordRow("person-photo-delete-api", "DELETE", "/api/person/2/photo", "delete"),
     recordRow("person-delete-api", "DELETE", "/api/person/2", "delete"),
+    recordRow("person-important-date-add-api", "POST", "/api/person/2/important-dates", "edit"),
+    recordRow("person-important-date-update-api", "PUT", "/api/person/2/important-dates/1", "edit"),
+    recordRow("person-important-date-remove-api", "DELETE", "/api/person/2/important-dates/1", "edit"),
+    recordRow("family-important-date-add-api", "POST", "/api/family/1/important-dates", "edit"),
+    recordRow("family-important-date-update-api", "PUT", "/api/family/1/important-dates/1", "edit"),
+    recordRow("family-important-date-remove-api", "DELETE", "/api/family/1/important-dates/1", "edit"),
     recordRow("family-photo-upload-api", "POST", "/api/family/1/photo", "edit"),
     recordRow("family-photo-delete-api", "DELETE", "/api/family/1/photo", "edit"),
     recordRow("family-verify-api", "POST", "/api/family/1/verify", "edit"),
@@ -105,6 +116,8 @@ export const RECORD_GATES = [
     recordRow("family-relationship-create-api", "POST", "/api/family/1/relationships", "edit", { relatedFamilyId: 2, type: "sibling" }),
     recordRow("family-relationship-delete-api", "DELETE", "/api/family/1/relationships/1", "edit"),
     recordRow("geocoder-address-api", "POST", "/api/geocoder/address", "edit", { address: "1 Main St" }),
+    recordRow("address-suggestion-accept-api", "POST", "/api/address-suggestions/1/accept", "edit"),
+    recordRow("address-suggestion-dismiss-api", "POST", "/api/address-suggestions/1/dismiss", "edit"),
     recordRow("family-delete-api", "DELETE", "/api/family/1", "delete"),
     recordRow("persons-duplicate-emails-api", "GET", "/api/persons/duplicate/emails", "edit", null),
     recordRow("persons-self-register-approve-api", "POST", "/api/persons/self-register/approve", "edit"),

@@ -19,7 +19,7 @@ describe(
         // clearCookies → POST /session/begin → verify we landed past login.
 
         beforeEach(() => {
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
         });
 
         // The importer creates real people and families, and nothing used to

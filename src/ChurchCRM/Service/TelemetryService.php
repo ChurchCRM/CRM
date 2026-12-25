@@ -283,6 +283,29 @@ class TelemetryService
                 : SystemConfig::getValue('sTelemetryUpgradeFromVersion');
             $lifecycleEvent = self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion, $dbFromVersion);
             if ($lifecycleEvent !== null) {
+                if ($lifecycleEvent['event'] === 'upgrade_completed') {
+                    // An upgrade that arrived outside the in-app path (manual file
+                    // replacement, a Docker image swap, a hosting panel install) never
+                    // ran captureUpgradeStarted() on the old code, so emit the same
+                    // upgrade_started event here, destination-side, before completion.
+                    $startedVersion = $send === null
+                        ? (ConfigQuery::create()->findOneByName('sTelemetryUpgradeStartedVersion')?->getValue() ?? '')
+                        : self::upgradeStartedVersion();
+                    $startedEvent = self::buildUpgradeStartedEvent(
+                        (string) $lifecycleEvent['properties']['from_version'],
+                        $currentVersion,
+                        $startedVersion
+                    );
+                    if ($startedEvent !== null) {
+                        $startedAcknowledged = $send !== null
+                            ? $send($startedEvent['event'], $startedEvent['properties'])
+                            : self::sendNow($startedEvent['event'], $startedEvent['properties'], $systemId);
+                        if ($startedAcknowledged === false) {
+                            return;
+                        }
+                        self::recordUpgradeStartedVersion($currentVersion);
+                    }
+                }
                 $acknowledged = $send !== null
                     ? $send($lifecycleEvent['event'], $lifecycleEvent['properties'])
                     : self::sendNow($lifecycleEvent['event'], $lifecycleEvent['properties'], $systemId);
@@ -290,6 +313,8 @@ class TelemetryService
                     return;
                 }
                 SystemConfig::setValue('sTelemetryLifecycleVersion', $currentVersion);
+                // A later downgrade and re-upgrade to this version reports its own start.
+                self::recordUpgradeStartedVersion('');
                 if ($dbFromVersion !== '') {
                     SystemConfig::setValue('sTelemetryUpgradeFromVersion', '');
                 }
@@ -347,6 +372,52 @@ class TelemetryService
                 'from_version' => $fromVersion,
             ]),
         ];
+    }
+
+    /**
+     * The destination-side upgrade_started event for an upgrade that arrived outside the
+     * in-app path. Same event name and payload shape as captureUpgradeStarted(). Null when
+     * the move is not to a newer version, or when an upgrade_started for the destination
+     * version is already recorded (the in-app path records it before replacing the code,
+     * and a destination-side emission records it here), so each upgrade reports one start.
+     */
+    public static function buildUpgradeStartedEvent(string $fromVersion, string $toVersion, string $startedVersion = ''): ?array
+    {
+        if (self::installProfile() === 'test' || $fromVersion === '' || $toVersion === ''
+            || !version_compare($toVersion, $fromVersion, '>') || $startedVersion === $toVersion) {
+            return null;
+        }
+
+        return [
+            'event' => 'upgrade_started',
+            'properties' => array_merge(self::lifecycleProperties($fromVersion), [
+                'from_version' => $fromVersion,
+                'to_version' => $toVersion,
+            ]),
+        ];
+    }
+
+    private static function upgradeStartedVersion(): string
+    {
+        try {
+            $version = SystemConfig::isInitialized() ? SystemConfig::getValue('sTelemetryUpgradeStartedVersion') : '';
+
+            return is_string($version) ? $version : '';
+        } catch (\Throwable) {
+            return '';
+        }
+    }
+
+    /** Record the destination version an upgrade_started was acknowledged for, so it is never emitted twice. */
+    private static function recordUpgradeStartedVersion(string $toVersion): void
+    {
+        try {
+            if (SystemConfig::isInitialized()) {
+                SystemConfig::setValue('sTelemetryUpgradeStartedVersion', $toVersion);
+            }
+        } catch (\Throwable) {
+            // Telemetry bookkeeping must never break bootstrap.
+        }
     }
 
     /**
@@ -454,14 +525,10 @@ class TelemetryService
             if (self::installProfile() === 'test' || self::hasMilestone($event) || !self::isMilestoneWritable()) {
                 return;
             }
-            $installId = self::installId();
-            if ($installId === null) {
-                return;
-            }
             self::capture(
                 $event,
                 array_replace(self::lifecycleProperties(VersionUtils::getInstalledVersion()), $properties),
-                $installId,
+                null,
                 static function () use ($event): void {
                     self::claimMilestone($event);
                 },
@@ -573,13 +640,9 @@ class TelemetryService
         if (!self::capturesPageViews()) {
             return;
         }
-        $installId = self::installId();
-        if ($installId === null) {
-            return;
-        }
         self::capture('page_view', array_merge(self::baseProperties(), [
             'route' => self::normalizePageRoute($routePattern, SystemURLs::getRootPath()),
-        ]), $installId, null, true);
+        ]), null, null, true);
     }
 
     private static function normalizePageRoute(string $route, string $rootPath): string
@@ -606,14 +669,15 @@ class TelemetryService
             if (self::installProfile() === 'test' || $toVersion === $fromVersion) {
                 return;
             }
-            $installId = self::installId();
-            if ($installId === null) {
-                return;
-            }
             self::capture('upgrade_started', array_merge(self::lifecycleProperties($fromVersion), [
                 'from_version' => $fromVersion,
                 'to_version' => $toVersion,
-            ]), $installId);
+            ]), null, static function () use ($toVersion): void {
+                // Recorded only once PostHog acknowledges the send, so the first run of
+                // the new code knows this start was already reported and does not
+                // emit a second, destination-side upgrade_started for the same upgrade.
+                self::recordUpgradeStartedVersion($toVersion);
+            });
         } catch (\Throwable) {
             // Telemetry must never stop an upgrade.
         }
@@ -642,10 +706,6 @@ class TelemetryService
             if (in_array(self::installProfile(), ['test', 'demo'], true)) {
                 return;
             }
-            $installId = self::installId();
-            if ($installId === null) {
-                return;
-            }
             self::capture($event, array_merge(
                 [
                     '$lib' => 'churchcrm-php',
@@ -654,7 +714,7 @@ class TelemetryService
                     'is_admin' => $isAdmin,
                 ],
                 $extra,
-            ), $installId);
+            ));
         } catch (\Throwable $e) {
             error_log('TelemetryService::captureUpdateNotice failed: ' . $e->getMessage());
         }
@@ -666,14 +726,10 @@ class TelemetryService
             return;
         }
 
-        $installId = self::installId();
-        if ($installId === null) {
-            return;
-        }
         self::capture($completed ? 'upgrade_sql_completed' : 'upgrade_sql_failed', array_merge(self::baseProperties(), [
             'upgrade_version' => $version,
             'duration_ms' => $durationMs,
-        ]), $installId);
+        ]));
     }
 
     public static function captureUpgradeSqlError(string $version, int $durationMs, string $databaseError): void
@@ -684,15 +740,11 @@ class TelemetryService
         }
         $databaseError = self::sanitizeDatabaseError($databaseError);
 
-        $installId = self::installId();
-        if ($installId === null) {
-            return;
-        }
         self::capture('upgrade_sql_failed', array_merge(self::baseProperties(), [
             'upgrade_version' => $version,
             'duration_ms' => $durationMs,
             'database_error' => $databaseError,
-        ]), $installId);
+        ]));
     }
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
@@ -989,14 +1041,10 @@ class TelemetryService
             $properties['upgrade_script'] = $script;
         }
 
-        $installId = self::installId();
-        if ($installId === null) {
-            return;
-        }
         self::capture(
             'upgrade_failed',
             $properties,
-            $installId,
+            null,
             static function () use ($dedupeKey): void {
                 try {
                     SystemConfig::setValue('sTelemetryUpgradeFailureKey', $dedupeKey);
@@ -1033,14 +1081,10 @@ class TelemetryService
         if (!self::isEnabled()) {
             return;
         }
-        $installId = self::installId();
-        if ($installId === null) {
-            return;
-        }
         self::capture('upgrade_script_interrupted', array_merge(self::baseProperties(), [
             'upgrade_version' => $version,
             'elapsed_ms' => $elapsedMs,
-        ]), $installId);
+        ]));
     }
 
     /**
@@ -1053,10 +1097,6 @@ class TelemetryService
             return;
         }
 
-        $installId = self::installId();
-        if ($installId === null) {
-            return;
-        }
         $message = self::scrubLogMessage($record->message);
         $markerKey = $record->level->name . '|' . $message;
         $date = gmdate('Y-m-d');
@@ -1082,7 +1122,7 @@ class TelemetryService
         self::capture(
             'log_error',
             $properties,
-            $installId,
+            null,
             static function () use ($markerKey, $date, $scope): void {
                 self::claimLogMarkerToday($markerKey, null, $date, $scope);
             },
@@ -1131,10 +1171,6 @@ class TelemetryService
             return;
         }
 
-        $installId = self::installId();
-        if ($installId === null) {
-            return;
-        }
         $message = self::scrubFatalMessage($error['message']);
         $file = self::relativeSourcePath($error['file']);
         $markerKey = 'fatal|' . $error['type'] . '|' . $message . '|' . $file . ':' . $error['line'];
@@ -1150,7 +1186,7 @@ class TelemetryService
             'message' => $message,
             'file' => $file,
             'line' => $error['line'],
-        ]), $installId);
+        ]));
         if ($sent) {
             self::claimLogMarkerToday($markerKey, null, $date, $scope);
         }
@@ -1181,7 +1217,9 @@ class TelemetryService
 
     private static function defaultLogScope(): string
     {
-        return self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '');
+        // The installation ID scopes daily markers per install, so installs
+        // sharing one temp folder do not suppress each other's events.
+        return (self::installId() ?? '') . '|' . self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '');
     }
 
     private static function logMarkerPath(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): ?string

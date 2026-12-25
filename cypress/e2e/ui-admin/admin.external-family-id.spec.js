@@ -45,7 +45,7 @@ describe("An administrator records the church's own household numbers", () => {
     };
 
     beforeEach(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
     });
 
     after(() => {
@@ -103,7 +103,7 @@ describe("An administrator records the church's own household numbers", () => {
                 family(people.LateFirst.FamId).its("ExternalId").should("eq", lateId);
             });
 
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             cy.visit(`/people/family/${editedFamilyId}/edit`);
             cy.get("#ExternalID").should("have.value", editedId).clear();
             cy.get('button[name="FamilySubmit"]').click();
@@ -130,7 +130,7 @@ describe("An administrator records the church's own household numbers", () => {
         createFamily("Dormant", inactiveId).then((familyId) => {
             cy.makePrivateAdminAPICall("POST", `/api/family/${familyId}/activate/false`, null, 200);
 
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             uploadCsv("deactivated-family.csv", `FirstName,LastName,Household Number\nArrival,${lastName},${inactiveId}\n`);
             cy.get('.mapping-select[data-header="Household Number"]').select("ExternalFamilyID");
             cy.get("#execute-import").click();

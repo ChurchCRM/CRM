@@ -26,9 +26,11 @@ namespace ChurchCRM\Remote;
  *      git commit -m "chore(external): describe your change"
  *      git push origin External
  *
- * Changes go live to ALL installs on the next user login — no deploy needed.
- * The notifications TTL (default 300 s) controls how long previous fetch
- * results are cached in each session.
+ * Changes go live to ALL installs once the cached copy expires — no
+ * deploy needed. Consumers cache fetches install-wide (InstallCache),
+ * never per session, and sign-in performs no central-services fetch.
+ * On the test stack CHURCHCRM_CENTRAL_SERVICES_FIXTURES points at local
+ * notifications.json / feedback.json fixtures instead of these URLs.
  * ─────────────────────────────────────────────────────────────────────
  */
 class CentralServices
@@ -62,7 +64,8 @@ class CentralServices
      *
      * Maintainers curate this list by hand — installs never call the GitHub
      * API. Updating this file on the External branch updates the ballot on
-     * every install at its next login, with no release required.
+     * every install once its install-wide cache expires, with no release
+     * required.
      *
      * An item's "stage" is "voting" (the default when absent) or
      * "selected". Voting items are open for votes on their Discussion.

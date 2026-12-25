@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const YAML = require('yaml');
+const { REQUIRED_JOBS } = require('../../scripts/release/release-ci-gate');
 const { tierFor, FULL_CRON, runTitlePrefix } = require('../../scripts/ci/test-tiers');
 
 const dir = path.join(__dirname, '../../.github/workflows');
@@ -105,19 +106,23 @@ test('reusable workflows nest one level: no called workflow calls another', () =
 test('test-summary, the required check, is an unnamed job of the entry file that needs every group', () => {
     const summary = entry.jobs['test-summary'];
     assert.equal(summary.name, undefined);
-    assert.deepEqual(summary.needs, ['build', 'changes', 'php-integration', 'cypress', 'full-only']);
-    assert.equal(summary.if, '${{ !cancelled() }}');
+    assert.deepEqual(summary.needs, ['build', 'changes', 'php-integration', 'smoke', 'cypress', 'full-only']);
+    assert.equal(summary.if, "${{ !cancelled() && !startsWith(github.head_ref, 'locale/terms/') }}");
     assert.equal(summary.steps.at(-1).run, 'node scripts/ci/test-run-summary.js check');
 });
 
-test('smoke goes first: every other Cypress group needs it', () => {
-    const jobs = cypress.jobs;
-    assert.equal(jobs['test-smoke-root'].needs, undefined);
-    for (const id of Object.keys(jobs).filter((name) => name !== 'test-smoke-root')) {
-        assert.equal(jobs[id].needs, 'test-smoke-root', id);
-        assert.doesNotMatch(String(jobs[id].if ?? ''), /always\(\)|cancelled\(\)|failure\(\)/, id);
-    }
-    assert.deepEqual(Object.keys(jobs).sort(), ['suite', 'test-new-system', 'test-smoke-root']);
+test('smoke runs before the lane: its own job, outside the concurrency group, and cypress needs it', () => {
+    const smoke = entry.jobs.smoke;
+    assert.equal(smoke.name, 'Smoke (root, PHP 8.4)');
+    assert.equal(smoke.concurrency, undefined);
+    assert.equal(smoke.uses, undefined);
+    assert.deepEqual(smoke.needs, ['build', 'changes']);
+    assert.equal(smoke.if, entry.jobs.cypress.if);
+    assert.ok(entry.jobs.cypress.needs.includes('smoke'));
+    assert.ok(entry.jobs.cypress.concurrency);
+    assert.equal(cypress.jobs['test-smoke-root'], undefined);
+    assert.deepEqual(Object.keys(cypress.jobs).sort(), ['suite', 'test-new-system']);
+    for (const job of Object.values(cypress.jobs)) assert.equal(job.needs, undefined);
 });
 
 // A job its if: skips is skipped before its matrix expands, so GitHub shows the raw name
@@ -145,9 +150,18 @@ test('no job that its if: can skip names itself from the matrix', () => {
     }
 });
 
-test('the PR Semgrep job and the security scan run the same Semgrep command', () => {
-    const scan = (file) => fs.readFileSync(path.join(__dirname, '../../.github/workflows', file), 'utf8').match(/semgrep scan \\\n[\s\S]*?--error/)[0];
+test('the PR security job and the weekly scan run the same Semgrep and CodeQL steps', () => {
+    const scan = (file) => fs.readFileSync(path.join(__dirname, '../../.github/workflows', file), 'utf8').match(/semgrep scan \\\n[\s\S]*?category: \/language:javascript-typescript/)[0].replace(/^ +if: .*\n/gm, '');
     assert.equal(scan('build-test-package.yml'), scan('security-analysis.yml'));
+});
+
+test('the PR security job skips CodeQL unless run_codeql is set, and on drafts', () => {
+    const workflow = YAML.parse(fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8'));
+    const steps = Object.values(workflow.jobs).flatMap((job) => job.steps || []);
+    const guard = "${{ needs.changes.outputs.run_codeql == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}";
+    for (const name of ['Initialize CodeQL (JavaScript/TypeScript)', 'Run CodeQL']) {
+        assert.equal(steps.find((step) => step.name === name)?.if, guard);
+    }
 });
 
 test('the tier workflows request no permission a fork or bot pull request token cannot grant', () => {
@@ -163,4 +177,22 @@ test('the tier workflows request no permission a fork or bot pull request token 
     }
     const allowed = ['build-test-package.yml semgrep: security-events'];
     assert.deepEqual(writes.filter((w) => !allowed.includes(w)), []);
+});
+
+test('the release preflight job is read-only and never blocks the full tier', () => {
+    const job = parse('test-full-only.yml').jobs['release-preflight'];
+    assert.equal(job['continue-on-error'], true);
+    assert.deepEqual(job.permissions, { contents: 'read' });
+    assert.ok(job.steps.some((step) => step.run === 'npm run release:preflight'));
+    assert.ok(!REQUIRED_JOBS.some((name) => name.includes('Release preflight')));
+});
+
+test('the bot terms PR branch skips the workflows it cannot start; human branches still run', () => {
+    const guard = "${{ !startsWith(github.head_ref, 'locale/terms/') }}";
+    assert.equal(entry.jobs.changes.if, guard);
+    assert.equal(parse('locale-check.yml').jobs.check.if, guard);
+    assert.equal(parse('locale-terms-guard.yml').jobs['terms-guard'].if, guard);
+    const skips = (head) => head.startsWith('locale/terms/');
+    for (const head of ['', 'fix/x', 'locale/translate/7.9.3-1', 'feature/locale-terms']) assert.equal(skips(head), false);
+    assert.equal(skips('locale/terms/7.9.3'), true);
 });

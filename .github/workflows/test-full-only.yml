@@ -3,16 +3,17 @@ name: 'CI: full-tier jobs'
 # The jobs only the full tier runs, called by build-test-package.yml after its
 # build. It calls no reusable workflow: nesting stays one level deep.
 #
-# Two lanes, one job at a time each, so the full tier adds 2 jobs beside its
-# Cypress matrix:
+# Two lanes, one job at a time each, plus the Windows lint, so the full tier adds
+# 3 jobs beside its Cypress matrix:
 #   setup and locale: test-new-system (PHP 8.5) ->
 #     test-new-system-subdir -> test-locale-root -> test-locale-subdir
 #   upgrades: upgrade-mysql -> upgrade-mariadb -> tier-journey-mysql -> tier-journey-mariadb
+#     (an upgrade job runs one engine's four version x schema scenarios in sequence)
 #
 # Upgrade engines are picked from the fleet, not by recency: the two most-used versions
 # per engine in the latest fleet report (Dec 20, 2026, 674 reporting installs: MariaDB
 # 10.11 — 264 · 11.4 — 169 · 11.8 — 94 · 10.6 — 23; MySQL 8.0 — 77 · 8.4 — 19 · 5.7 — 6).
-# MySQL 8.0 sits in the warning tier, so its cells expect the security-risk warning.
+# MySQL 8.0 sits in the warning tier, so its scenarios expect the security-risk warning.
 # The tier journeys carry the newest engines (MySQL 9.7 / MariaDB 11.8) and the
 # below-minimum and warning-tier ones on PHP 8.4, so no engine version loses its
 # only coverage when the upgrade picks change. Cutting-edge PHP (8.5) pairs with
@@ -25,6 +26,23 @@ permissions:
   contents: read
 
 jobs:
+  # The node-only lint checks and tooling tests on Windows, for a path separator,
+  # spawned process or CRLF checkout that breaks only there. Few contributors use
+  # Windows, so a break found on master within a few hours is soon enough.
+  lint-windows:
+    name: Lint on Windows
+    timeout-minutes: 15
+    runs-on: windows-latest
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js and install dependencies
+        uses: ./.github/actions/checkout-node-npm
+      - name: Run the lint checks that need only Node
+        run: node scripts/lint/lint.js --node-only
+
   # ── New system setup wizard — root path (PHP 8.5) ────────────────────────
   test-new-system:
     name: Setup wizard (root, PHP 8.5)
@@ -262,42 +280,15 @@ jobs:
 
   # ═══════════════════════════════════════════════════════════════════════════
   # Upgrade tests
-  # Engine is the job. PHP version and starting schema are the matrix.
+  # One job per engine: its two versions each upgrade both starting schemas, one
+  # scenario after another on one setup. A failed scenario does not stop the next.
   # ═══════════════════════════════════════════════════════════════════════════
   upgrade-mysql:
-    name: Upgrade ${{ matrix.schema.label }} (${{ matrix.db_image }}, PHP ${{ matrix.php }})
-    timeout-minutes: 40
+    name: Upgrades on MySQL (8.0, 8.4; PHP 8.5)
+    timeout-minutes: 60
     permissions:
       contents: read
     runs-on: ubuntu-24.04
-    env:
-      MYSQL_IMAGE: ${{ matrix.db_image }}
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        php: ["8.5"]
-        db_image: ["mysql:8.0", "mysql:8.4"]
-        include:
-          - db_image: "mysql:8.0"
-            expect_db_warning: 'true'
-            expect_db_block: 'false'
-          - db_image: "mysql:8.4"
-            expect_db_warning: 'false'
-            expect_db_block: 'false'
-        schema: &upgrade_snapshots
-          - label: ChurchInfo 1.3.1
-            slug: churchinfo-1.3.1
-            sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
-            admin_user: Admin
-            admin_pass: churchinfoadmin
-            force_password_change: 'true'
-          - label: ChurchCRM 2.10.4
-            slug: churchcrm-2.10.4
-            sql_file: cypress/fixtures/upgrade/churchcrm-2.10.4.sql
-            admin_user: Admin
-            admin_pass: changeme
-            force_password_change: ''
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -314,19 +305,21 @@ jobs:
 
     - name: Load Docker image
       run: |
-        docker load < temp/docker-image-${{ matrix.php }}.tar.gz
-        docker tag churchcrm/crm:php${{ matrix.php }}-test churchcrm/crm:php8-debian
+        docker load < temp/docker-image-8.5.tar.gz
+        docker tag churchcrm/crm:php8.5-test churchcrm/crm:php8-debian
 
     - name: Generate file signatures
       run: node scripts/build/generate-signatures-node.js
 
-    - name: Prepare fresh install (docker-config.js --remove)
+    - name: Prepare fresh install (MySQL 8.0, ChurchInfo 1.3.1)
       run: node scripts/ci/docker-config.js --remove
 
-    - name: Start Docker (MySQL)
+    - name: Start Docker (MySQL 8.0, ChurchInfo 1.3.1)
+      env:
+        MYSQL_IMAGE: mysql:8.0
       run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system
 
-    - name: Wait for server
+    - name: Wait for server (MySQL 8.0, ChurchInfo 1.3.1)
       uses: ./.github/actions/wait-for-server
       with:
         url: http://127.0.0.1:8081/
@@ -334,53 +327,166 @@ jobs:
         docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml
         docker-compose-profile: ci-new-system
 
-    - name: Run Cypress upgrade test (MySQL, ${{ matrix.schema.label }})
+    - name: Upgrade test (MySQL 8.0, ChurchInfo 1.3.1)
       uses: ./.github/actions/run-cypress-tests
       with:
         config-file: cypress/configs/upgrade.config.ts
         spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
-        test-name: ${{ matrix.schema.slug }}
-        php-version: ${{ matrix.php }}
+        test-name: mysql-8.0-churchinfo-1.3.1
+        php-version: '8.5'
         deployment: mysql
         docker-compose-profile: ci-new-system
         docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml'
         extra-env: |
           DATABASE_PORT=3308
-          CYPRESS_UPGRADE_SQL_FILE=${{ matrix.schema.sql_file }}
-          CYPRESS_UPGRADE_ADMIN_USER=${{ matrix.schema.admin_user }}
-          CYPRESS_UPGRADE_ADMIN_PASS=${{ matrix.schema.admin_pass }}
-          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=${{ matrix.schema.force_password_change }}
-          CYPRESS_UPGRADE_EXPECT_DB_WARNING=${{ matrix.expect_db_warning == 'true' }}
-          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=${{ matrix.expect_db_block == 'true' }}
+          CYPRESS_UPGRADE_SQL_FILE=cypress/fixtures/upgrade/churchinfo-1.3.1.sql
+          CYPRESS_UPGRADE_ADMIN_USER=Admin
+          CYPRESS_UPGRADE_ADMIN_PASS=churchinfoadmin
+          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=true
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=true
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
 
-    - name: Stop Docker
+    - name: Stop Docker (MySQL 8.0, ChurchInfo 1.3.1)
+      if: always()
+      run: npm run docker:ci:new-system:down
+
+    - name: Prepare fresh install (MySQL 8.0, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      run: node scripts/ci/docker-config.js --remove
+
+    - name: Start Docker (MySQL 8.0, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      env:
+        MYSQL_IMAGE: mysql:8.0
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system
+
+    - name: Wait for server (MySQL 8.0, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Upgrade test (MySQL 8.0, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/upgrade.config.ts
+        spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
+        test-name: mysql-8.0-churchcrm-2.10.4
+        php-version: '8.5'
+        deployment: mysql
+        docker-compose-profile: ci-new-system
+        docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml'
+        extra-env: |
+          DATABASE_PORT=3308
+          CYPRESS_UPGRADE_SQL_FILE=cypress/fixtures/upgrade/churchcrm-2.10.4.sql
+          CYPRESS_UPGRADE_ADMIN_USER=Admin
+          CYPRESS_UPGRADE_ADMIN_PASS=changeme
+          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=true
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
+
+    - name: Stop Docker (MySQL 8.0, ChurchCRM 2.10.4)
+      if: always()
+      run: npm run docker:ci:new-system:down
+
+    - name: Prepare fresh install (MySQL 8.4, ChurchInfo 1.3.1)
+      if: ${{ !cancelled() }}
+      run: node scripts/ci/docker-config.js --remove
+
+    - name: Start Docker (MySQL 8.4, ChurchInfo 1.3.1)
+      if: ${{ !cancelled() }}
+      env:
+        MYSQL_IMAGE: mysql:8.4
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system
+
+    - name: Wait for server (MySQL 8.4, ChurchInfo 1.3.1)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Upgrade test (MySQL 8.4, ChurchInfo 1.3.1)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/upgrade.config.ts
+        spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
+        test-name: mysql-8.4-churchinfo-1.3.1
+        php-version: '8.5'
+        deployment: mysql
+        docker-compose-profile: ci-new-system
+        docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml'
+        extra-env: |
+          DATABASE_PORT=3308
+          CYPRESS_UPGRADE_SQL_FILE=cypress/fixtures/upgrade/churchinfo-1.3.1.sql
+          CYPRESS_UPGRADE_ADMIN_USER=Admin
+          CYPRESS_UPGRADE_ADMIN_PASS=churchinfoadmin
+          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=true
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=false
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
+
+    - name: Stop Docker (MySQL 8.4, ChurchInfo 1.3.1)
+      if: always()
+      run: npm run docker:ci:new-system:down
+
+    - name: Prepare fresh install (MySQL 8.4, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      run: node scripts/ci/docker-config.js --remove
+
+    - name: Start Docker (MySQL 8.4, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      env:
+        MYSQL_IMAGE: mysql:8.4
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system
+
+    - name: Wait for server (MySQL 8.4, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Upgrade test (MySQL 8.4, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/upgrade.config.ts
+        spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
+        test-name: mysql-8.4-churchcrm-2.10.4
+        php-version: '8.5'
+        deployment: mysql
+        docker-compose-profile: ci-new-system
+        docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml'
+        extra-env: |
+          DATABASE_PORT=3308
+          CYPRESS_UPGRADE_SQL_FILE=cypress/fixtures/upgrade/churchcrm-2.10.4.sql
+          CYPRESS_UPGRADE_ADMIN_USER=Admin
+          CYPRESS_UPGRADE_ADMIN_PASS=changeme
+          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=false
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
+
+    - name: Stop Docker (MySQL 8.4, ChurchCRM 2.10.4)
       if: always()
       run: npm run docker:ci:new-system:down
 
   upgrade-mariadb:
     needs: upgrade-mysql
     if: ${{ !cancelled() }}
-    name: Upgrade ${{ matrix.schema.label }} (${{ matrix.db_image }}, PHP ${{ matrix.php }})
-    timeout-minutes: 40
+    name: Upgrades on MariaDB (10.11, 11.4; PHP 8.5)
+    timeout-minutes: 60
     permissions:
       contents: read
     runs-on: ubuntu-24.04
-    env:
-      MARIADB_IMAGE: ${{ matrix.db_image }}
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        php: ["8.5"]
-        db_image: ["mariadb:10.11", "mariadb:11.4"]
-        include:
-          - db_image: "mariadb:10.11"
-            expect_db_warning: 'false'
-            expect_db_block: 'false'
-          - db_image: "mariadb:11.4"
-            expect_db_warning: 'false'
-            expect_db_block: 'false'
-        schema: *upgrade_snapshots
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -397,19 +503,21 @@ jobs:
 
     - name: Load Docker image
       run: |
-        docker load < temp/docker-image-${{ matrix.php }}.tar.gz
-        docker tag churchcrm/crm:php${{ matrix.php }}-test churchcrm/crm:php8-debian
+        docker load < temp/docker-image-8.5.tar.gz
+        docker tag churchcrm/crm:php8.5-test churchcrm/crm:php8-debian
 
     - name: Generate file signatures
       run: node scripts/build/generate-signatures-node.js
 
-    - name: Prepare fresh install (docker-config.js --remove)
+    - name: Prepare fresh install (MariaDB 10.11, ChurchInfo 1.3.1)
       run: node scripts/ci/docker-config.js --remove
 
-    - name: Start Docker (MariaDB)
+    - name: Start Docker (MariaDB 10.11, ChurchInfo 1.3.1)
+      env:
+        MARIADB_IMAGE: mariadb:10.11
       run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system
 
-    - name: Wait for server
+    - name: Wait for server (MariaDB 10.11, ChurchInfo 1.3.1)
       uses: ./.github/actions/wait-for-server
       with:
         url: http://127.0.0.1:8081/
@@ -417,26 +525,155 @@ jobs:
         docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml
         docker-compose-profile: ci-new-system
 
-    - name: Run Cypress upgrade test (MariaDB, ${{ matrix.schema.label }})
+    - name: Upgrade test (MariaDB 10.11, ChurchInfo 1.3.1)
       uses: ./.github/actions/run-cypress-tests
       with:
         config-file: cypress/configs/upgrade.config.ts
         spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
-        test-name: ${{ matrix.schema.slug }}
-        php-version: ${{ matrix.php }}
+        test-name: mariadb-10.11-churchinfo-1.3.1
+        php-version: '8.5'
         deployment: mariadb
         docker-compose-profile: ci-new-system
         docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml'
         extra-env: |
           DATABASE_PORT=3308
-          CYPRESS_UPGRADE_SQL_FILE=${{ matrix.schema.sql_file }}
-          CYPRESS_UPGRADE_ADMIN_USER=${{ matrix.schema.admin_user }}
-          CYPRESS_UPGRADE_ADMIN_PASS=${{ matrix.schema.admin_pass }}
-          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=${{ matrix.schema.force_password_change }}
-          CYPRESS_UPGRADE_EXPECT_DB_WARNING=${{ matrix.expect_db_warning == 'true' }}
-          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=${{ matrix.expect_db_block == 'true' }}
+          CYPRESS_UPGRADE_SQL_FILE=cypress/fixtures/upgrade/churchinfo-1.3.1.sql
+          CYPRESS_UPGRADE_ADMIN_USER=Admin
+          CYPRESS_UPGRADE_ADMIN_PASS=churchinfoadmin
+          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=true
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=false
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
 
-    - name: Stop Docker
+    - name: Stop Docker (MariaDB 10.11, ChurchInfo 1.3.1)
+      if: always()
+      run: npm run docker:ci:new-system:down
+
+    - name: Prepare fresh install (MariaDB 10.11, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      run: node scripts/ci/docker-config.js --remove
+
+    - name: Start Docker (MariaDB 10.11, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      env:
+        MARIADB_IMAGE: mariadb:10.11
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system
+
+    - name: Wait for server (MariaDB 10.11, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Upgrade test (MariaDB 10.11, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/upgrade.config.ts
+        spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
+        test-name: mariadb-10.11-churchcrm-2.10.4
+        php-version: '8.5'
+        deployment: mariadb
+        docker-compose-profile: ci-new-system
+        docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml'
+        extra-env: |
+          DATABASE_PORT=3308
+          CYPRESS_UPGRADE_SQL_FILE=cypress/fixtures/upgrade/churchcrm-2.10.4.sql
+          CYPRESS_UPGRADE_ADMIN_USER=Admin
+          CYPRESS_UPGRADE_ADMIN_PASS=changeme
+          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=false
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
+
+    - name: Stop Docker (MariaDB 10.11, ChurchCRM 2.10.4)
+      if: always()
+      run: npm run docker:ci:new-system:down
+
+    - name: Prepare fresh install (MariaDB 11.4, ChurchInfo 1.3.1)
+      if: ${{ !cancelled() }}
+      run: node scripts/ci/docker-config.js --remove
+
+    - name: Start Docker (MariaDB 11.4, ChurchInfo 1.3.1)
+      if: ${{ !cancelled() }}
+      env:
+        MARIADB_IMAGE: mariadb:11.4
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system
+
+    - name: Wait for server (MariaDB 11.4, ChurchInfo 1.3.1)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Upgrade test (MariaDB 11.4, ChurchInfo 1.3.1)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/upgrade.config.ts
+        spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
+        test-name: mariadb-11.4-churchinfo-1.3.1
+        php-version: '8.5'
+        deployment: mariadb
+        docker-compose-profile: ci-new-system
+        docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml'
+        extra-env: |
+          DATABASE_PORT=3308
+          CYPRESS_UPGRADE_SQL_FILE=cypress/fixtures/upgrade/churchinfo-1.3.1.sql
+          CYPRESS_UPGRADE_ADMIN_USER=Admin
+          CYPRESS_UPGRADE_ADMIN_PASS=churchinfoadmin
+          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=true
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=false
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
+
+    - name: Stop Docker (MariaDB 11.4, ChurchInfo 1.3.1)
+      if: always()
+      run: npm run docker:ci:new-system:down
+
+    - name: Prepare fresh install (MariaDB 11.4, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      run: node scripts/ci/docker-config.js --remove
+
+    - name: Start Docker (MariaDB 11.4, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      env:
+        MARIADB_IMAGE: mariadb:11.4
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system
+
+    - name: Wait for server (MariaDB 11.4, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Upgrade test (MariaDB 11.4, ChurchCRM 2.10.4)
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/upgrade.config.ts
+        spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
+        test-name: mariadb-11.4-churchcrm-2.10.4
+        php-version: '8.5'
+        deployment: mariadb
+        docker-compose-profile: ci-new-system
+        docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml'
+        extra-env: |
+          DATABASE_PORT=3308
+          CYPRESS_UPGRADE_SQL_FILE=cypress/fixtures/upgrade/churchcrm-2.10.4.sql
+          CYPRESS_UPGRADE_ADMIN_USER=Admin
+          CYPRESS_UPGRADE_ADMIN_PASS=changeme
+          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=false
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
+
+    - name: Stop Docker (MariaDB 11.4, ChurchCRM 2.10.4)
       if: always()
       run: npm run docker:ci:new-system:down
 
@@ -972,3 +1209,22 @@ jobs:
     - name: Stop Docker
       if: always()
       run: npm run docker:ci:new-system:down
+
+  # ── Release pre-flight: read-only report; findings are annotations, never a red run ──
+  release-preflight:
+    name: Release preflight
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - uses: ./.github/actions/checkout-node-npm
+
+    - name: Release preflight
+      run: npm run release:preflight
