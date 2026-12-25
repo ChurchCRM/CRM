@@ -4,10 +4,11 @@
 > Churches that can't justify Mailchimp's pricing, or don't want their member list held by a SaaS vendor, should be able to run their newsletters on [Listmonk](https://listmonk.app) (open source, AGPLv3, self-hosted). This RFC proposes a Listmonk plugin that is a **provider under [RFC 0008](0008-email-newsletters.md)**, not a second copy of today's Mailchimp plugin.
 
 **Status:** Proposed
+**Target release:** 7.10.0, with the RFC 0008 core it needs (NL-01, NL-03, NL-04, NL-05, NL-07)
 **Audience:** Workflow feature — community feedback via Discussions.
 **Date:** 2026-12-25
 **Owner:** @DawoudIO
-**Depends on:** [RFC 0008](0008-email-newsletters.md) (accepted with changes, no release committed) · **Related:** [#10884](https://github.com/ChurchCRM/CRM/issues/10884), [Discussion #11652](https://github.com/ChurchCRM/CRM/discussions/11652)
+**Depends on:** [RFC 0008](0008-email-newsletters.md) (accepted with changes) · **Related:** [#10884](https://github.com/ChurchCRM/CRM/issues/10884), [Discussion #11652](https://github.com/ChurchCRM/CRM/discussions/11652)
 **Numbering:** `0027` is provisional.
 
 ## Use case
