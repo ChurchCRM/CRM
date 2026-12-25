@@ -107,7 +107,10 @@ final class UserRoleService
     public function rolesByUser(): array
     {
         $held = [];
+        $ownerId = (int) (new OwnerService())->current()?->getId();
+        // The Owner can do everything, so any role they were given before says nothing about them.
         $rows = UserRoleQuery::create()
+            ->filterByUserId($ownerId, Criteria::NOT_EQUAL)
             ->useRoleQuery()
                 ->filterByKind(self::ASSIGNABLE_KINDS)
             ->endUse()
@@ -295,14 +298,19 @@ final class UserRoleService
      */
     public function cards(User $actor, ?User $target, array $selected): array
     {
-        $reason = $this->refusal($actor, $target);
+        $owner = $target !== null && $this->authorization->isOwner($target);
+        // The Owner has all of it: every role is shown on and locked, and the page says why once.
+        $reason = $owner ? '' : $this->refusal($actor, $target);
         $groups = [];
         foreach ($this->catalog() as $key => $role) {
+            if ($owner && $key === 'legacy-administrator') {
+                continue;
+            }
             $groups[$role['group']][] = [
                 'key' => $key,
                 'name' => $role['name'],
                 'description' => $role['description'],
-                'checked' => in_array($key, $selected, true),
+                'checked' => $owner || in_array($key, $selected, true),
                 'reason' => $reason,
             ];
         }

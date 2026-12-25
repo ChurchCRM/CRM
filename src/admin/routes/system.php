@@ -942,7 +942,7 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'canAdminister' => $canAdminister,
         'canDelete' => $canAdminister && (new UserService())->getUserDeletionBlockedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
-        'roleNames' => array_column(array_intersect_key((new UserRoleService())->catalog(), array_flip((new AuthorizationService())->assignedRoleKeys($user))), 'name'),
+        'roleNames' => $user->getIsOwner() ? [] : array_column(array_intersect_key((new UserRoleService())->catalog(), array_flip((new AuthorizationService())->assignedRoleKeys($user))), 'name'),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
@@ -1216,6 +1216,11 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
         $userName = InputUtils::sanitizeText((string) ($body['UserName'] ?? ''));
         $roles    = $roleService->selection($body['roles'] ?? []);
         $legacy   = $roleService->keptLegacy($user, $body['legacy'] ?? []);
+        if ($user->getIsOwner()) {
+            // The page shows the Owner every role, locked. What is stored stays as it is.
+            $roles  = (new AuthorizationService())->assignedRoleKeys($user);
+            $legacy = (new AuthorizationService())->legacySwitchRoleKeys($user);
+        }
 
         $pageArgs['sUserName'] = $userName;
         $pageArgs = array_merge($pageArgs, userEditorAccessArgs($user, $roles, $legacy));

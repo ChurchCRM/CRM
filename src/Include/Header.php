@@ -523,7 +523,11 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         <!-- User -->
         <?php
         $currentUserName = $currentUser->getName();
-        $userRole        = $currentUser->isAdmin() ? gettext('Administrator') : gettext('Member');
+        $userRole        = match (true) {
+            (bool) $currentUser->getIsOwner() => gettext('Owner'),
+            $currentUser->isAdmin() => gettext('Administrator'),
+            default => gettext('Member'),
+        };
 
         // Generate server-side SVG placeholder (data URI) so the avatar shows
         // immediately on page load while the client-side avatar loader runs.

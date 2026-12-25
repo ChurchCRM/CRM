@@ -66,6 +66,9 @@ try {
     Assert::null($emails->changeRefusal($owner, 'mine@example.com', $user(1)));
     Assert::exception(static fn () => (new PersonSignInService())->disable($owner, $user(2), 'test'), DomainException::class, "Only the Owner can change the Owner's login.");
 
+    // The seeded roles of the Owner are not counted or listed.
+    Assert::false(isset((new UserRoleService())->rolesByUser()[1]));
+
     // The Owner hands over with their password, to an administrator who can sign in.
     $refused(static fn () => $service->choose($user(1), 2, 'wrong'), 'That is not your password.');
     $refused(static fn () => $service->choose($user(1), 3, 'owner-test-value'), 'Choose an administrator who can sign in.');

@@ -121,7 +121,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <dt class="col-sm-4"><?= gettext('Access level') ?></dt>
                     <dd class="col-sm-8" data-cy="user-access-level"><?= $user->isAdmin() ? gettext('Administrator') : gettext('Custom') ?></dd>
                     <dt class="col-sm-4"><?= gettext('Roles') ?></dt>
-                    <dd class="col-sm-8 text-break" data-cy="user-roles"><?php if ($user->getIsOwner()): ?><span class="badge bg-primary text-white me-1"><i class="fa-solid fa-crown me-1"></i><?= gettext('Owner') ?></span><?php endif; ?><?= InputUtils::escapeHTML($roleNames === [] ? gettext('None') : implode(', ', $roleNames)) ?></dd>
+                    <dd class="col-sm-8 text-break" data-cy="user-roles"><?php if ($user->getIsOwner()): ?><span class="badge bg-primary text-white me-1"><i class="fa-solid fa-crown me-1"></i><?= gettext('Owner') ?></span><?php else: ?><?= InputUtils::escapeHTML($roleNames === [] ? gettext('None') : implode(', ', $roleNames)) ?><?php endif; ?></dd>
                 </dl>
                 <?php foreach ($permissionGroups as $permissionGroup): ?>
                     <div class="border rounded mb-3">

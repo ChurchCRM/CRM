@@ -75,7 +75,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
     <div class="card-body">
         <?php if ($isOwner): ?>
-        <div class="alert alert-info" role="status" data-cy="is-owner"><i class="fa-solid fa-crown me-2"></i><?= gettext('This person is the Owner and can do everything, so roles do not apply.') ?></div>
+        <div class="alert alert-info" role="status" data-cy="is-owner"><i class="fa-solid fa-crown me-2"></i><?= gettext('This person is the Owner and can do everything, so their roles cannot be changed.') ?></div>
         <?php else: ?>
         <p class="text-secondary"><?= gettext('Everyone with a login can view people and families. Give this person the roles they need.') ?></p>
         <?php endif; ?>
@@ -88,7 +88,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
         <?php require __DIR__ . '/partials/role-cards.php'; ?>
 
-        <?php if (!empty($legacySwitches)): ?>
+        <?php if (!$isOwner && !empty($legacySwitches)): ?>
         <hr>
         <h4 class="mb-1"><?= gettext('Legacy permissions') ?></h4>
         <p class="text-secondary small">

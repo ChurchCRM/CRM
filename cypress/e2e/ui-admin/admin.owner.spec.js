@@ -28,9 +28,12 @@ describe("Owner", () => {
 
         cy.visit(`/admin/system/users/${ADMIN}/edit`);
         cy.get('[data-cy="is-owner"]').should("be.visible");
-        cy.get('[data-cy="role-card"] input[type="checkbox"]').should("be.disabled");
+        cy.get('[data-cy="role-card"] input[type="checkbox"]').should("be.disabled").and("be.checked");
+        cy.get('[data-role="legacy-administrator"], [data-cy="legacy-reason"]').should("not.exist");
+        cy.get("#SaveButton").click();
+        cy.get(".alert-danger").should("not.exist");
         cy.visit("/admin/system/users");
-        cy.get('[data-cy="owner-badge"]').should("have.length", 1);
+        cy.get('[data-cy="owner-badge"]').should("have.length", 1).closest("td").find(".badge").should("have.length", 1);
     });
 
     it("protects the Owner's login from other administrators, and hands over with a password", () => {
