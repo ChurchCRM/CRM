@@ -47,7 +47,7 @@ describe("Review likely duplicates in a people import", () => {
     });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
@@ -101,6 +101,9 @@ describe("Review likely duplicates in a people import", () => {
         cy.get("#duplicate-review-rows tr").eq(1).should("contain.text", "Same phone number: 212-555-0100");
         cy.get("#duplicate-review-rows tr").eq(2).should("contain.text", `Same External Person ID: ${externalId}`);
         cy.get("#duplicate-review").should("contain.text", "Use existing record keeps the person’s details unchanged.");
+        cy.get("#duplicate-update-warning")
+            .should("be.visible")
+            .and("contain.text", "Changes to existing records stay in place.");
         cy.get("#execute-group-import").should("be.disabled");
         checkImportLayout("#group-preview-card", "#duplicate-review", "#accept-duplicate-recommendations");
         cy.request(`/api/persons/search/${surname}`).its("body").should("have.length", 3);

@@ -181,6 +181,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
     </div>
+    <div class="card-body pt-0 d-none" id="summary-household-notice">
+        <div class="alert alert-info mb-0">
+            <?= gettext('Households that already existed were left unchanged. Address, home phone, envelope, wedding date, custom fields and properties apply only to new households. Edit an existing household on its own page.') ?>
+        </div>
+    </div>
     <?php endif; ?>
     <?php if (!$rosterImport): ?>
     <div class="card-body d-none" id="duplicate-summary">
@@ -389,6 +394,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <h4 id="duplicate-review-title" tabindex="-1"><?= gettext('Likely Duplicates') ?></h4>
             <p><?= gettext('These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.') ?></p>
             <p><?= gettext('For name and contact matches, Use existing record keeps the person’s details unchanged. New people with the same Family ID join that person’s family when there is one clear match.') ?></p>
+            <div class="alert alert-warning d-none" role="alert" id="duplicate-update-warning">
+                <?= gettext('Removing an import batch deletes the records it created. Changes to existing records stay in place.') ?>
+            </div>
             <button type="button" class="btn btn-outline-primary mb-3" id="accept-duplicate-recommendations"><?= gettext('Accept All Recommendations') ?></button>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
@@ -415,7 +423,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <p id="preview-repeated-name-help" class="d-none"><?= gettext('Name repeated in the file: give rows for the same person the same External Person ID. Give different people different IDs.') ?></p>
             <p id="preview-existing-name-help" class="d-none"><?= gettext('Name already in ChurchCRM: add the group membership in ChurchCRM, or enter that person’s External Person ID if you also want to update their details from the CSV. A new ID adds another person.') ?></p>
             <p id="preview-new-namesake-help" class="d-none"><?= gettext('Rows with a blank Group and no External Person ID add a new person. Remove the row if the person exists, or use their External Person ID to update their details from the CSV.') ?></p>
-            <div class="table-responsive">
+            <div class="table-responsive" id="preview-people-review-table">
                 <table class="table table-sm mb-0">
                     <thead>
                         <tr>

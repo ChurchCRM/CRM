@@ -711,7 +711,13 @@ window.moment = moment;
         document.querySelectorAll(".setup-password-default").forEach((el) => {
           el.classList.toggle("d-none", hostConfigured);
         });
-        document.getElementById("setup-password-warning")?.classList.toggle("d-none", hostConfigured);
+        // An existing database keeps its own admin password.
+        const existingDatabase = response?.isFreshInstall === false;
+        document.getElementById("setup-default-password-row")?.classList.toggle("d-none", existingDatabase);
+        document.getElementById("setup-existing-db-note")?.classList.toggle("d-none", !existingDatabase);
+        document
+          .getElementById("setup-password-warning")
+          ?.classList.toggle("d-none", hostConfigured || existingDatabase);
         if (response?.htaccessWarning) {
           document.getElementById("htaccess-message").textContent = response.htaccessWarning;
           document.getElementById("htaccess-files").replaceChildren(
@@ -726,6 +732,7 @@ window.moment = moment;
           document.getElementById("htaccess-warning").classList.remove("d-none");
           document.getElementById("setup-complete-title").classList.add("d-none");
           document.getElementById("setup-incomplete-title").classList.remove("d-none");
+          document.getElementById("setup-init-guidance").classList.add("d-none");
           document.getElementById("setup-status-icon").className = "fa-solid fa-triangle-exclamation text-warning";
         }
         $("#continue-to-login")

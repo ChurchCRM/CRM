@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/template.php';
+standaloneActivateLocale();
 
 // English remains available when gettext itself is missing.
 $hasGettext = function_exists('gettext');

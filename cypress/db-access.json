@@ -61,6 +61,10 @@
             "kind": "schema",
             "reason": "Checks legacy version history and upgrade progress table absence after the configured database upgrade is blocked."
         },
+        "cypress/support/address-suggestion-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Address suggestions (#10273): only a live geocoding service writes a pending suggestion; no HTTP route takes one."
+        },
         "cypress/support/api-commands.js": {
             "kind": "fixture",
             "reason": "Registers cy.dbQuery()."
