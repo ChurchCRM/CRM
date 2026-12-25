@@ -36,8 +36,24 @@
  */
 
 describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
+    const createdKeys = [];
+    let closedDepositId;
+    const rememberPayment = ({ response }) => {
+        expect(response.statusCode).to.eq(200);
+        createdKeys.push(response.body.groupKey);
+    };
+
     beforeEach(() => {
         cy.setupAdminSession();
+    });
+
+    after(() => {
+        if (closedDepositId) {
+            cy.reopenDeposit(closedDepositId);
+        }
+        cy.then(() =>
+            createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])),
+        );
     });
 
     it("Add CASH payment", () => {
@@ -76,7 +92,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
         cy.get("#savePledgeBtn").click();
 
         // Wait for the API call to complete, then verify redirect and table
-        cy.wait("@submitPayment").its("response.statusCode").should("eq", 200);
+        cy.wait("@submitPayment").then(rememberPayment);
         cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
         cy.get("#paymentsTable").should("be.visible");
         cy.get("#paymentsTable").contains(paymentAmount).should("be.visible");
@@ -121,7 +137,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
         cy.get("#savePledgeBtn").click();
 
         // Wait for the API call to complete, then verify redirect and table
-        cy.wait("@submitCheckPayment").its("response.statusCode").should("eq", 200);
+        cy.wait("@submitCheckPayment").then(rememberPayment);
         cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
         cy.get("#paymentsTable").should("be.visible");
         cy.get("#paymentsTable").contains(paymentAmount).should("be.visible");
@@ -171,7 +187,7 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
         cy.get("#savePledgeBtn").click();
 
         // Wait for the API call to complete, then verify redirect and table
-        cy.wait("@submitSplitPayment").its("response.statusCode").should("eq", 200);
+        cy.wait("@submitSplitPayment").then(rememberPayment);
         cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
         cy.get("#paymentsTable").should("be.visible");
         cy.get("#paymentsTable").contains(totalAmount).should("be.visible");
@@ -184,5 +200,8 @@ describe("Finance Payment Submission - Issue #7257 Regression Test", () => {
         // Verify we're still on the deposit slip editor page
         cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
         cy.get("#Closed").should("be.checked");
+        cy.location("pathname").then((path) => {
+            closedDepositId = path.split("/").pop();
+        });
     });
 });

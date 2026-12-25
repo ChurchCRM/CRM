@@ -96,7 +96,7 @@ describe("2FA changes need the password or a code (#10200)", () => {
                 expect(resp.body.confirmationRequired).to.eq(true);
             });
         asUser("GET", "/api/user/current/2fa-status").its("body.IsEnabled").should("eq", true);
-        cy.makePrivateAdminAPICall("POST", "/admin/api/user/1/disableTwoFactor", null, 200);
+        cy.makePrivateAdminAPICall("POST", "/admin/api/user/1/disableTwoFactor", { password: Cypress.testEnv("admin.password") }, 200);
     });
 
     it("accepts a current authenticator code", () => {

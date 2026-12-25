@@ -49,8 +49,11 @@ describe('05 - Post-Reset Verification', () => {
 
         cy.url().then((url) => {
             if (url.includes('/admin/setup')) {
-                // No church name yet: the Setup Dashboard offers church info first.
-                cy.visit('/admin/system/church-info');
+                cy.request('/admin/api/system/config/sChurchName').its('body.value').then((churchName) => {
+                    if (!churchName) {
+                        cy.visit('/admin/system/church-info');
+                    }
+                });
             }
         });
 

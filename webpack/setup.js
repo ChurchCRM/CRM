@@ -808,7 +808,9 @@ window.moment = moment;
         return;
       }
       // The browser checks the rules the markup states; the server still checks everything.
-      const invalid = SETUP_VALUE_FIELDS.filter((id) => !document.getElementById(id).checkValidity());
+      // Browsers apply minlength only to text a person typed, not to autofilled or scripted values.
+      const isValid = (field) => field.checkValidity() && (field.value === "" || field.value.length >= field.minLength);
+      const invalid = SETUP_VALUE_FIELDS.filter((id) => !isValid(document.getElementById(id)));
       if (invalid.length > 0) {
         showFieldErrors(Object.fromEntries(invalid.map((id) => [id, fieldMessages[id]])));
         return;
