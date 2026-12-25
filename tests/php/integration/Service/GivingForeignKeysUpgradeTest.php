@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use ChurchCRM\Utils\SQLUtils;
+use Propel\Runtime\Connection\ConnectionWrapper;
+use Propel\Runtime\Connection\PdoConnection;
 use Tester\Assert;
 
 require dirname(__DIR__) . '/bootstrap.php';
@@ -19,13 +21,17 @@ $admin->exec("CREATE DATABASE `$schema` CHARACTER SET utf8mb4 COLLATE utf8mb4_un
 try {
     $connection = new PDO($dsn . ';dbname=' . $schema . ';charset=utf8mb4', $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $connection);
-    $upgrade = static function () use ($connection): void {
-        require APP_ROOT . '/mysql/upgrade/7.9.1-giving-foreign-keys.php';
+    $upgradePath = '/mysql/upgrade/7.9.3-giving-foreign-keys.php';
+    // UpgradeService hands scripts a Propel connection, whose results are not PDOStatements.
+    $propel = new ConnectionWrapper(new PdoConnection($dsn . ';dbname=' . $schema . ';charset=utf8mb4', $user, $password));
+    $upgrade = static function () use ($propel, $upgradePath): void {
+        $connection = $propel;
+        require APP_ROOT . $upgradePath;
     };
     $manifest = json_decode(file_get_contents(APP_ROOT . '/mysql/upgrade.json'), true, flags: JSON_THROW_ON_ERROR);
-    $release = array_values(array_filter($manifest, static fn (array $block): bool => $block['dbVersion'] === '7.9.1'));
-    Assert::count(1, $release);
-    Assert::contains('/mysql/upgrade/7.9.1-giving-foreign-keys.php', $release[0]['scripts']);
+    Assert::contains($upgradePath, $manifest['current']['scripts']);
+    Assert::contains('7.9.2', $manifest['current']['versions']);
+    Assert::same('7.9.3', $manifest['current']['dbVersion']);
 
     $constraints = static fn (): array => $connection->query("SELECT r.CONSTRAINT_NAME, k.COLUMN_NAME, k.REFERENCED_TABLE_NAME, k.REFERENCED_COLUMN_NAME, r.DELETE_RULE,
         c.COLUMN_TYPE, c.IS_NULLABLE FROM information_schema.REFERENTIAL_CONSTRAINTS r
@@ -43,7 +49,7 @@ try {
     }
 
     $connection->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered) VALUES (100, 'Fixture household', NOW())");
-    $connection->exec("INSERT INTO person_per (per_ID, per_FirstName, per_fam_ID, per_DateEntered) VALUES (100, 'Fixture donor', 100, NOW()), (101, 'Fixture individual', 0, NOW())");
+    $connection->exec("INSERT INTO person_per (per_ID, per_FirstName, per_fam_ID, per_DateEntered) VALUES (100, 'Fixture donor', 100, NOW()), (101, 'Fixture individual', NULL, NOW())");
     $connection->exec("INSERT INTO deposit_dep (dep_ID, dep_Date) VALUES (100, '2024-01-01'), (101, '2024-01-02')");
     $insert = static fn (string $values) => $connection->exec('INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_fundID, plg_depID, plg_PledgeOrPayment, plg_GroupKey, plg_amount, plg_NonDeductible, plg_aut_ResultID) VALUES ' . $values);
     $insert("(100, 100, 1, 100, 'Payment', 'split', 30, 2, 77), (100, 100, 1, 100, 'Payment', 'split', 20, 0, 0), (NULL, 101, 1, NULL, 'Payment', 'individual', 10, 0, 0)");
@@ -87,7 +93,7 @@ try {
         return $rows;
     };
     $before = $snapshot();
-    Assert::exception($upgrade, RuntimeException::class, 'Giving foreign keys require repair.%A%');
+    Assert::exception($upgrade, RuntimeException::class, 'Giving foreign keys require repair.%A%DELETE FROM database_upgrade_progress WHERE target_version = \'7.9.3\' AND script_path = \'' . $upgradePath . '\'%A%');
     Assert::same($before, $snapshot());
     Assert::same([], $constraints());
     $diagnostics = file_get_contents($log);
@@ -118,7 +124,7 @@ try {
     Assert::same($expected, $snapshot());
     $reject(fn () => $connection->exec('DELETE FROM deposit_dep WHERE dep_ID = 101'), 1451);
 } finally {
-    $connection = null;
+    $connection = $propel = null;
     $admin->exec("DROP DATABASE `$schema`");
     ini_set('error_log', $previousLog);
     unlink($log);

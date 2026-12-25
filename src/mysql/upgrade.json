@@ -411,8 +411,7 @@
       "/mysql/upgrade/7.9.1-bank-transfer.sql",
       "/mysql/upgrade/7.9.1-person-envelope.sql",
       "/mysql/upgrade/7.9.1-paddle-number-unique.php",
-      "/mysql/upgrade/7.9.1-person-directory-listing.sql",
-      "/mysql/upgrade/7.9.1-giving-foreign-keys.php"
+      "/mysql/upgrade/7.9.1-person-directory-listing.sql"
     ],
     "dbVersion": "7.9.1"
   },
@@ -434,7 +433,8 @@
       "/mysql/upgrade/7.9.3-people-foreign-keys-report.php",
       "/mysql/upgrade/7.9.3-people-foreign-keys.sql",
       "/mysql/upgrade/7.9.3-important-dates.sql",
-      "/mysql/upgrade/7.9.3-address-suggestions.sql"
+      "/mysql/upgrade/7.9.3-address-suggestions.sql",
+      "/mysql/upgrade/7.9.3-giving-foreign-keys.php"
     ],
     "dbVersion": "7.9.3"
   }

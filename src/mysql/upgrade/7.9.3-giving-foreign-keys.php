@@ -33,12 +33,11 @@
         }
         $groups = $connection->query("SELECT c.`$group` AS group_key, c.`$column` AS reference_id, COUNT(*) AS row_count
             $from WHERE $needsRepair GROUP BY c.`$group`, c.`$column`");
-        while ($row = $groups->fetch(PDO::FETCH_ASSOC)) {
+        foreach ($groups->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $blocked = true;
             // Server-local diagnostics identify records without sending giving details through telemetry.
             error_log("Giving FK repair required: $table.$column -> $parent.$key " . json_encode($row, JSON_INVALID_UTF8_SUBSTITUTE));
         }
-        $groups->closeCursor();
     }
 
     // Automatic-payment tables were removed by the historical upgrade. These IDs are evidence.
@@ -51,21 +50,19 @@
         WHERE NOT EXISTS (SELECT 1 FROM pledge_plg p WHERE p.plg_GroupKey = d.pdem_plg_GroupKey
             AND p.plg_PledgeOrPayment = \'Payment\' AND p.plg_depID <=> d.plg_depID)
         GROUP BY d.pdem_plg_GroupKey, d.plg_depID');
-    while ($row = $denominationGroups->fetch(PDO::FETCH_ASSOC)) {
+    foreach ($denominationGroups->fetchAll(PDO::FETCH_ASSOC) as $row) {
         error_log('Giving denomination review: reconcile this group and deposit against the cash-count records ' . json_encode($row, JSON_INVALID_UTF8_SUBSTITUTE));
     }
-    $denominationGroups->closeCursor();
     $denominationZero = $connection->query('SELECT COUNT(*) FROM pledge_denominations_pdem WHERE pdem_denominationID = 0')->fetchColumn();
     error_log("Giving FK audit: $denominationZero denomination rows with zero denomination ID; review against historical cash-count records.");
     $zeroDenominationGroups = $connection->query('SELECT pdem_plg_GroupKey AS group_key, plg_depID AS deposit_id, COUNT(*) AS row_count
         FROM pledge_denominations_pdem WHERE pdem_denominationID = 0 GROUP BY pdem_plg_GroupKey, plg_depID');
-    while ($row = $zeroDenominationGroups->fetch(PDO::FETCH_ASSOC)) {
+    foreach ($zeroDenominationGroups->fetchAll(PDO::FETCH_ASSOC) as $row) {
         error_log('Giving denomination review: verify historical denomination ID ' . json_encode($row, JSON_INVALID_UTF8_SUBSTITUTE));
     }
-    $zeroDenominationGroups->closeCursor();
 
     if ($blocked) {
-        throw new RuntimeException('Giving foreign keys require repair. See the server error log for each affected group and reference. Reconcile IDs against original giving and deposit records before retrying the upgrade.');
+        throw new RuntimeException('Giving foreign keys require repair. See the server error log for each affected group and reference. Reconcile IDs against original giving and deposit records; no giving record was changed. Then run DELETE FROM database_upgrade_progress WHERE target_version = \'7.9.3\' AND script_path = \'/mysql/upgrade/7.9.3-giving-foreign-keys.php\' and retry the upgrade.');
     }
 
     // Validate conversions under strict mode, including if a writer races the preflight.
