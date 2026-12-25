@@ -184,8 +184,8 @@ Cypress.Commands.add("shell", (command, { failOnNonZeroExit = true } = {}) => {
     return cy.task("shell", { command, failOnNonZeroExit });
 });
 
-Cypress.Commands.add("dbQuery", (sql, params = [], { fixture = null } = {}) => {
-    return cy.task("db:query", { sql, params, spec: Cypress.spec.relative, fixture }, { log: false });
+Cypress.Commands.add("dbQuery", (sql, params = [], { fixture = null, charset } = {}) => {
+    return cy.task("db:query", { sql, params, spec: Cypress.spec.relative, fixture, charset }, { log: false });
 });
 
 // ---------------------------------------------------------------------------
