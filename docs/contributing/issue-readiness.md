@@ -18,7 +18,7 @@ Maintainers refine readiness; reporters do not need to complete this checklist a
 
 ## When to use an epic
 
-Use an epic when work has multiple meaningful outcomes, crosses subsystems, or needs coordinated design/security decisions. Use GitHub's native sub-issues and the existing `Epic` label.
+Use an epic when work has multiple meaningful outcomes, crosses subsystems, or needs coordinated design/security decisions. Use GitHub's native sub-issues and the native `Epic` issue type.
 
 - Prefer vertical, end-to-end outcomes that can be tested and reviewed independently.
 - Use a bounded foundation task when needed for safety or to unblock later outcomes; state its consumers and safety gates.

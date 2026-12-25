@@ -70,6 +70,14 @@ Plugin registry URL: `CentralServices::PLUGIN_REGISTRY_URL` (External branch tod
 
 Before triaging or implementing an issue, read [`docs/contributing/issue-readiness.md`](docs/contributing/issue-readiness.md). Check existing issues/PRs first, size work by review burden and risk, use epics for independently meaningful outcomes or cross-subsystem work, and treat `good first issue` as a maintainer certification. Keep issue intake friendly and PRs focused. Human maintainers remain accountable for decisions and approvals.
 
+## Review bar and issue hygiene
+
+- Reviews judge harm only: data loss, wrong money, a workflow a church cannot complete, or a security or permission regression. Nitpicks are not blockers and are not posted as findings.
+- A review finding becomes a follow-up issue only when it is harm-class (the list above, or a defect that will fail in production). Anything below that bar is a non-blocking note inside the review, or it is dropped. Nothing is filed for something fixed in the same PR that found it.
+- Dedupe before filing: search open issues and PRs first, and update or link the existing item. One issue per defect.
+- Every issue carries the labels that fit it plus a native issue type (Task, Bug, Feature, Epic, or Question). The retired `bug` and `Epic` labels are never used; the native type carries that meaning.
+- Claim first: comment on the issue and be assigned before building, so two people never build the same thing.
+
 ## Pull requests
 
 - Open every PR from a fork with maintainer edits enabled (`maintainer_can_modify: true` when creating it through the API). Maintainers refresh branches with `master` so CI runs on current code; a PR that blocks maintainer edits waits on its author for every update.
