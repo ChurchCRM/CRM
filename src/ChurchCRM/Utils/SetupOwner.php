@@ -22,9 +22,22 @@ final class SetupOwner
             'userName'     => $userName,
             'passwordHash' => password_hash($password, PASSWORD_DEFAULT),
         ];
-        $contents = "<?php\n\nreturn " . var_export($values, true) . ";\n";
 
-        return @file_put_contents(self::path(), $contents, LOCK_EX) === strlen($contents);
+        return self::write($values);
+    }
+
+    /**
+     * A database reset returns to the seeded login on purpose. This tells the next install so,
+     * and replaces any account a failed install or failed delete left behind.
+     */
+    public static function allowSeededLogin(): bool
+    {
+        return self::write(['seededLogin' => true]);
+    }
+
+    public static function seededLoginAllowed(): bool
+    {
+        return is_file(self::path()) && ((@include self::path())['seededLogin'] ?? false) === true;
     }
 
     /** @return array{firstName: string, lastName: string, email: string, userName: string, passwordHash: string}|null */
@@ -46,6 +59,13 @@ final class SetupOwner
         if (is_file(self::path())) {
             @unlink(self::path());
         }
+    }
+
+    private static function write(array $values): bool
+    {
+        $contents = "<?php\n\nreturn " . var_export($values, true) . ";\n";
+
+        return @file_put_contents(self::path(), $contents, LOCK_EX) === strlen($contents);
     }
 
     private static function path(): string

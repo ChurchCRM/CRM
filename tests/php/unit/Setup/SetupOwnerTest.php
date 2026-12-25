@@ -7,6 +7,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\SetupOwner;
 use Slim\Factory\AppFactory;
 use Slim\Psr7\Factory\ServerRequestFactory;
+use ChurchCRM\Bootstrapper;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -89,3 +90,25 @@ Assert::false(file_exists($handover));
 Assert::false(file_exists($docRoot . '/Include/Config.php'));
 
 echo "ok\n";
+
+// A wizard install never keeps the seeded login: without the handover it needs an operator password or a reset.
+SetupOwner::clear();
+putenv('CHURCHCRM_ADMIN_PASSWORD');
+Assert::true(Bootstrapper::wouldKeepSeededLogin(true, null), 'handover lost');
+Assert::false(Bootstrapper::wouldKeepSeededLogin(false, null), 'unattended installs are unchanged');
+Assert::false(Bootstrapper::wouldKeepSeededLogin(true, ['userName' => 'pat']), 'handover present');
+foreach (['  ' => true, 'changeme' => true, 'Operator-Chosen-Admin-42' => false] as $password => $blocked) {
+    putenv('CHURCHCRM_ADMIN_PASSWORD=' . $password);
+    Assert::same($blocked, Bootstrapper::wouldKeepSeededLogin(true, null), $password);
+}
+putenv('CHURCHCRM_ADMIN_PASSWORD');
+
+// A reset replaces a leftover handover and lets the next install use the seeded login.
+Assert::true(SetupOwner::store('Pat', 'Lee', 'pat@example.com', 'pat', 'A-long-password-1'));
+Assert::false(SetupOwner::seededLoginAllowed());
+Assert::true(SetupOwner::allowSeededLogin());
+Assert::null(SetupOwner::read(), 'the stale account is gone');
+Assert::true(SetupOwner::seededLoginAllowed());
+Assert::false(Bootstrapper::wouldKeepSeededLogin(true, null), 'after a database reset');
+SetupOwner::clear();
+Assert::false(SetupOwner::seededLoginAllowed());

@@ -13,6 +13,7 @@ use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SetupOwner;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -214,6 +215,10 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
         try {
             $droppedCount = SchemaRebuildLock::run(function () use ($connection, $logger): int {
                 $installSource = TelemetryService::installSource();
+                if (!SetupOwner::allowSeededLogin()) {
+                    SetupOwner::clear();
+                    $logger->warning('Database reset could not write Include/SetupOwner.php; a setup wizard install must run setup again');
+                }
 
                 // Disable foreign key checks to avoid constraint violations during drop
                 $connection->exec('SET FOREIGN_KEY_CHECKS = 0;');

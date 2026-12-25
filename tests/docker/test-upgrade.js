@@ -79,8 +79,9 @@ function startWeb(image, mountConfig = false) {
         ? ['-e', 'CHURCHCRM_PERSISTENT_DATA=1', '-v', `${diskVolume}:/var/lib/churchcrm`]
         : ['-v', `${personVolume}:/var/www/html/Images/Person`, '-v', `${familyVolume}:/var/www/html/Images/Family`,
             ...(mountConfig ? ['-v', `${configFile}:/var/www/html/Include/Config.php:ro`] : [])];
+    // The hand-written wizard Config.php below has no setup account, so the first install needs the operator password.
     must(['run', '-d', '--name', webName, '--network', network, '--cap-drop', 'ALL',
-        '--security-opt', 'no-new-privileges', ...mounts, image]);
+        '--security-opt', 'no-new-privileges', '-e', `CHURCHCRM_ADMIN_PASSWORD=${secret}`, ...mounts, image]);
     waitFor('Apache', () => docker(['exec', webName, 'php', '-r',
         '$s = @fsockopen("127.0.0.1", 8080); exit($s ? 0 : 1);']).status === 0);
 }

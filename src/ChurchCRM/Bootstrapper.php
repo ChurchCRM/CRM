@@ -141,7 +141,7 @@ class Bootstrapper
         $schemaInstalled = false;
         try {
             $schemaInstalled = $isDatabaseEmpty
-                && self::installIntoEmptyDatabase($installedByWizard ? $setupLocale : null);
+                && self::installIntoEmptyDatabase($installedByWizard, $setupLocale);
         } catch (DatabaseBelowMinimumException $e) {
             self::stopForUnsupportedDatabase($e->getMessage());
 
@@ -548,7 +548,7 @@ class Bootstrapper
         }
     }
     /** True when this request installed the schema. */
-    private static function installIntoEmptyDatabase(?string $setupLocale): bool
+    private static function installIntoEmptyDatabase(bool $installedByWizard, ?string $setupLocale): bool
     {
         $blockMessage = DatabaseVersionService::getBlockMessage();
         if ($blockMessage !== null) {
@@ -562,7 +562,12 @@ class Bootstrapper
             if (!self::isDatabaseEmpty()) {
                 return false;
             }
-            self::installChurchCRMSchema($setupLocale);
+            $owner = SetupOwner::read();
+            if (self::wouldKeepSeededLogin($installedByWizard, $owner)) {
+                SchemaRebuildLock::release();
+                self::stopWithoutFirstAccount();
+            }
+            self::installChurchCRMSchema($installedByWizard ? $setupLocale : null, $owner);
 
             return true;
         } catch (\Throwable $e) {
@@ -660,7 +665,40 @@ class Bootstrapper
         renderGettingReadyPage(SystemURLs::getRootPath(), self::REBUILD_RETRY_SECONDS);
         exit();
     }
-    private static function installChurchCRMSchema(?string $setupLocale): void
+    /**
+     * A wizard install has no other way to learn who its first account belongs to. Without that
+     * account, an operator password or a database reset, installing would leave the public
+     * Admin/changeme login, so nothing is installed. Existing databases never reach this.
+     */
+    public static function wouldKeepSeededLogin(bool $installedByWizard, ?array $owner): bool
+    {
+        $operatorPassword = (string) getenv('CHURCHCRM_ADMIN_PASSWORD');
+
+        return $installedByWizard
+            && $owner === null
+            && (mb_trim($operatorPassword) === '' || $operatorPassword === 'changeme')
+            && !SetupOwner::seededLoginAllowed();
+    }
+
+    private static function stopWithoutFirstAccount(): never
+    {
+        $message = sprintf(
+            gettext('ChurchCRM could not read the account you entered in setup, so nothing was installed. Remove %s and run setup again.'),
+            'Include/Config.php'
+        );
+        self::$bootStrapLogger->error('Install stopped: Include/SetupOwner.php is missing or unreadable');
+        if (PHP_SAPI === 'cli') {
+            fwrite(STDERR, $message . PHP_EOL);
+            exit(1);
+        }
+        if (!SystemConfig::isInitialized()) {
+            SystemConfig::init();
+        }
+        self::systemFailure(InputUtils::escapeHTML($message));
+        exit();
+    }
+
+    private static function installChurchCRMSchema(?string $setupLocale, ?array $owner): void
     {
         self::$bootStrapLogger->info("Installing ChurchCRM Schema");
         $connection = Propel::getConnection();
@@ -668,7 +706,6 @@ class Bootstrapper
         $version->setVersion(VersionUtils::getInstalledVersion());
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
-        $owner = SetupOwner::read();
         $connection->transaction(function () use ($setupLocale, $version, $connection, $owner): void {
             $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
             if ($owner !== null) {
@@ -697,9 +734,7 @@ class Bootstrapper
             $version->setUpdateEnd(new \DateTime());
             $version->save($connection);
         });
-        if ($owner !== null) {
-            SetupOwner::clear();
-        }
+        SetupOwner::clear();
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
     }
 
