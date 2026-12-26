@@ -944,6 +944,7 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'user' => $user,
         'statusRows' => $statusRows,
         'canAdminister' => $canAdminister,
+        'canEdit' => OwnerService::protectedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canDelete' => $canAdminister && (new UserService())->getUserDeletionBlockedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
         'roleNames' => $user->getIsOwner() ? [] : array_values(array_map(
@@ -1185,9 +1186,13 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
     }
 
+    $actor = AuthenticationManager::getCurrentUser();
+    if (OwnerService::protectedReason($user, $actor) !== null) {
+        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users/' . $personId);
+    }
+
     $person = $user->getPerson();
     $sUser  = $person ? ($person->getLastName() . ', ' . $person->getFirstName()) : '';
-    $actor = AuthenticationManager::getCurrentUser();
 
     // Common page args
     $pageArgs = [

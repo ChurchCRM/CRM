@@ -202,9 +202,11 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                         <i class="fa-solid fa-ellipsis-vertical"></i>
                                     </button>
                                     <div class="dropdown-menu dropdown-menu-end">
+                                        <?php if (!$ownerProtected) { ?>
                                         <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/admin/system/users/<?= $user->getId() ?>/edit">
                                             <i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit User') ?>
                                         </a>
+                                        <?php } ?>
                                         <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/admin/system/users/<?= (int) $user->getId() ?>">
                                             <i class="fa-solid fa-eye me-2"></i><?= gettext('View Details') ?>
                                         </a>
@@ -234,7 +236,8 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                                 <i class="fa-solid fa-eraser me-2"></i><?= gettext('Reset Failed Logins') ?>
                                             </a>
                                         <?php } ?>
-                                        <?php if ($user->getTwoFactorAuthRequired()) { ?>
+                                        <?php if ($ownerProtected) { ?>
+                                        <?php } elseif ($user->getTwoFactorAuthRequired()) { ?>
                                             <a class="dropdown-item js-set-2fa-required" href="#" data-user_id="<?= (int) $user->getId() ?>" data-required="false">
                                                 <i class="fa-solid fa-shield me-2"></i><?= gettext('Remove 2FA requirement') ?>
                                             </a>

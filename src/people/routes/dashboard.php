@@ -74,6 +74,7 @@ $app->get('/dashboard', function (Request $request, Response $response): Respons
         'isAdmin'            => $isAdmin,
         'canEmail'           => $currentUser->isEmailEnabled(),
         'canEdit'            => $currentUser->isEditRecordsEnabled(),
+        'canManageGroups'    => $currentUser->isManageGroupsEnabled(),
     ];
 
     return $renderer->render($response, 'dashboard.php', $pageArgs);

@@ -32,9 +32,9 @@ $app->get('/finance', function (Request $request, Response $response): Response 
             ...($recordLinks ? [
                 [gettext('Donation Funds'), '/finance/funds', 'fa-piggy-bank'],
                 [gettext('Envelope Manager'), '/finance/envelopes', 'fa-envelope'],
-                [gettext('Statement Settings'), '/finance/statements/settings', 'fa-file-invoice'],
                 [gettext('Import Finance Records'), '/admin/import/finance', 'fa-file-import'],
             ] : []),
+            [gettext('Statement Settings'), '/finance/statements/settings', 'fa-file-invoice'],
             [gettext('Report Settings'), '/admin/system/report-settings', 'fa-file-lines'],
             [gettext('Pledge Reminders'), '/admin/finance/pledge-reminders', 'fa-bell'],
             [gettext('Zero Givers'), '/admin/finance/zero-givers', 'fa-user-check'],

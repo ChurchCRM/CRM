@@ -94,7 +94,7 @@ function getMapView(Request $request, Response $response, array $args): Response
             : gettext('View all families on an interactive map'),
         'aBreadcrumbs'       => $groupName !== null
             ? PageHeader::breadcrumbs([
-                [gettext('Groups'), '/groups/dashboard'],
+                AuthenticationManager::getCurrentUser()->isManageGroupsEnabled() ? [gettext('Groups'), '/groups/dashboard'] : [gettext('Groups')],
                 [gettext('Map')],
             ])
             : PageHeader::breadcrumbs([

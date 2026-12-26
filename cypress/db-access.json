@@ -79,7 +79,7 @@
         },
         "cypress/support/user-access.js": {
             "kind": "fixture",
-            "reason": "Turns legacy permission switches on for a login (#11718): the user editor only removes a switch, so no route turns one on."
+            "reason": "Turns legacy permission switches on for a login (#11718): the user editor only removes a switch, so no route turns one on. Also returns a church from roles only, which the app refuses."
         },
         "cypress/support/places-fixtures.js": {
             "kind": "fixture",
@@ -131,7 +131,7 @@
         },
         "cypress/support/owner-fixtures.js": {
             "kind": "fixture",
-            "reason": "Sets or clears the Owner. The app never leaves a church without one again, so no route can return the seed to that state."
+            "reason": "Sets or clears the Owner. The app never leaves a church without one again, so no route can return the seed to that state. Also sets the import ID of a seeded login."
         },
         "cypress/support/person-merge-fixtures.js": {
             "kind": "fixture",

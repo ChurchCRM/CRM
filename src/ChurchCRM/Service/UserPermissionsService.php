@@ -56,7 +56,7 @@ class UserPermissionsService
                         $this->isOff('bEnabledFinance') ? gettext('Finance is turned off for this church') : null
                     ),
                     $row(
-                        gettext('Change finance settings and import finance records'),
+                        gettext('Change finance settings'),
                         $user->isManageFinanceSettingsEnabled(),
                         $this->isOff('bEnabledFinance') ? gettext('Finance is turned off for this church') : null
                     ),

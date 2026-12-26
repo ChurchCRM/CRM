@@ -190,6 +190,21 @@ describe("Finance Settings hub", () => {
             }
         });
 
+        it("lets a Church Administrator change statement wording, and see no giving", () => {
+            const wording = "/finance/api/config/sGivingStatementOpening";
+            cy.setupPersonaSession("core-administrator");
+            cy.visit("/admin/finance");
+            cy.get("a.card[href$='/admin/import/finance']").should("not.exist");
+            cy.get("a.card[href$='/finance/statements/settings']").click();
+            cy.location("pathname").should("match", /\/finance\/statements\/settings$/);
+            cy.get("a[href*='/finance/reports/']").should("not.exist");
+            cy.personaAPICall("core-administrator", "GET", wording, null, 200).then(({ body }) => {
+                cy.personaAPICall("core-administrator", "POST", wording, { value: body.value }, 200);
+            });
+            cy.visit("/finance/reports/giving-statements");
+            cy.location("pathname").should("match", /\/v2\/access-denied$/);
+        });
+
         it("denies a finance-only user", () => {
             cy.setupFinanceOnlySession();
             for (const path of paths) {

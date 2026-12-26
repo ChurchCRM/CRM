@@ -129,6 +129,7 @@ Assert::notContains('finance.settings.manage', $held('finance'));
 Assert::notContains('notes.read', $held('office-staff'));
 Assert::same(['notes.read'], $held('notes.view'));
 Assert::same([], array_diff($held('office-staff'), $held('pastor')), 'in a small church the pastor also runs the office');
+Assert::same(['notes.read', 'notes.create'], array_values(array_diff($held('pastor'), $held('office-staff'))));
 Assert::same(['places.manage'], array_column(BuiltinRoles::grants(BuiltinRoles::PLACES_MANAGER), 'permission'));
 
 $scope = new PortalScope(Scope::TEAM, 8);

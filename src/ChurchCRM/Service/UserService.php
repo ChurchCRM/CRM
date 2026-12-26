@@ -516,6 +516,10 @@ class UserService
         // Rows loaded before the lock are stale, and Propel writes only what differs from them.
         UserTableMap::clearInstancePool();
         UserConfigTableMap::clearInstancePool();
+        $ownerReason = OwnerService::protectedReason(UserQuery::create()->findPk($user->getId(), $con), $actor);
+        if ($ownerReason !== null) {
+            throw new \RuntimeException($ownerReason);
+        }
         $this->updateUserWithConfig((int) $user->getId(), $this->legacyPermsKeeping($changes['legacyKept']), $userName, $newValue, $newPermission, $types);
 
         return $changes;

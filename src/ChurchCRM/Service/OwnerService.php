@@ -6,6 +6,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\Authorization\AuthorizationService;
+use ChurchCRM\Authorization\DisabledRoles;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\OwnerChangedEmail;
 use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
@@ -68,9 +69,22 @@ final class OwnerService
     }
 
     /**
+     * Why the actor may not mark this person inactive or deceased. Either leaves the Owner's place open, so
+     * it takes an administrator, who may then fill it.
+     */
+    public static function statusRefusal(int $personId, User $actor): ?string
+    {
+        if ($actor->isAdmin() || !UserQuery::create()->findPk($personId)?->getIsOwner()) {
+            return null;
+        }
+
+        return gettext('Only an administrator can mark the Owner inactive or deceased.');
+    }
+
+    /**
      * Handing over a login that is in use needs its Owner's password; filling a vacancy does not.
      *
-     * @throws RuntimeException when the password is wrong, or the actor may not choose this person
+     * @throws RuntimeException when the password is wrong, the actor may not choose this person, or the actor would not stay an administrator
      */
     public function choose(User $actor, int $userId, string $password): User
     {
@@ -83,6 +97,7 @@ final class OwnerService
         $owner = $con->transaction(function () use ($con, $actor, $userId, &$previous): User {
             // The row every role save locks first, so two choices cannot both win.
             $administrator = RoleQuery::create()->filterByKind('builtin')->filterByKey('administrator')->lockForUpdate()->findOne($con);
+            DisabledRoles::reloadCommitted($con);
             UserTableMap::clearInstancePool();
             $actor = UserQuery::create()->findPk($actor->getId(), $con);
             if ($actor === null || !$this->mayChoose($actor)) {
@@ -142,6 +157,9 @@ final class OwnerService
         }
         if (UserQuery::create()->findPk($actor->getId(), $con)->isAdmin()) {
             return;
+        }
+        if (in_array('administrator', DisabledRoles::keys(), true)) {
+            throw new RuntimeException(gettext('The Church Administrator role is disabled, and you need it to stay an administrator. Enable the role, then choose the new Owner.'));
         }
         $now = new DateTimeImmutable();
         (new UserRole())

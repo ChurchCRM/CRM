@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { finishRolesUpgrade, restoreRolesUpgrade } from "../../support/user-access";
+
 describe("Administrator selects the permission model", () => {
     const endpoint = "/admin/api/system/config/sAuthorizationMode";
     const coreAdmin = (method, body, status = 200) =>
@@ -34,5 +36,27 @@ describe("Administrator selects the permission model", () => {
         cy.visit("/admin/system/access");
         cy.get('[data-cy="legacy-card"]').should("contain", "Move them to roles").find('[data-cy="move-to-roles"]').should("be.visible");
         cy.get("#useRolesOnly").should("not.exist");
+    });
+
+    describe("once every login uses roles", () => {
+        let before;
+
+        beforeEach(() => {
+            finishRolesUpgrade().then((state) => {
+                before = state;
+            });
+        });
+
+        afterEach(() => {
+            cy.then(() => before && restoreRolesUpgrade(before));
+        });
+
+        it("switches to roles only, for good", () => {
+            coreAdmin("POST", { value: "roles-only" });
+            coreAdmin("GET", null).its("body.value").should("eq", "roles-only");
+            coreAdmin("POST", { value: "both" }, 400).its("body.message").should("contain", "cannot go back");
+            cy.personaAPICall("core-administrator", "GET", "/admin/api/system/config/iSMTPTimeout", null, 200);
+            cy.makePrivateFinanceOnlyAPICall("GET", "/api/donation-funds", null, 403);
+        });
     });
 });

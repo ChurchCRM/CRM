@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\dto\SystemURLs;
@@ -80,18 +81,20 @@ $app->get('/statements/settings', function (Request $request, Response $response
         $sections[] = ['id' => $id, 'title' => $title, 'icon' => $icon, 'settings' => $settings];
     }
 
+    $managesGiving = AuthenticationManager::getCurrentUser()->isFinanceEnabled();
     $pageArgs = [
         'sRootPath'    => SystemURLs::getRootPath(),
         'sPageTitle'   => gettext('Statement Settings'),
         'sPageSubtitle' => gettext('Letter wording, charity details, and PDF handling for giving statements'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
-            [gettext('Year-End Giving'), '/finance/reports/year-end'],
+            $managesGiving ? [gettext('Year-End Giving'), '/finance/reports/year-end'] : [gettext('Finance Settings'), '/admin/finance'],
             [gettext('Statement Settings')],
         ]),
         'sPageHeaderButtons' => PageHeader::buttons([
-            ['label' => gettext('Giving Statements'), 'url' => '/finance/reports/giving-statements', 'icon' => 'fa-file-invoice-dollar', 'adminOnly' => false],
+            ...($managesGiving ? [['label' => gettext('Giving Statements'), 'url' => '/finance/reports/giving-statements', 'icon' => 'fa-file-invoice-dollar', 'adminOnly' => false]] : []),
             ['label' => gettext('Report Settings'), 'url' => '/admin/system/report-settings', 'icon' => 'fa-signature', 'adminOnly' => false],
         ]),
+        'managesGiving' => $managesGiving,
         'sections'     => $sections,
         'termsSet'     => $termsSet,
         'fixedTerms'   => $termsSet === GivingStatementService::TERMS_CANADA

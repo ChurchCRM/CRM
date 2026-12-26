@@ -23,12 +23,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <?php endif; ?>
         </div>
     <?php endif; ?>
+    <?php if ($managesGiving) : ?>
     <div class="mb-3">
         <a class="btn btn-outline-primary" href="<?= SystemURLs::getRootPath() ?>/finance/reports/giving-statements/sample" target="_blank" rel="noopener">
             <i class="fa-solid fa-file-pdf me-1" aria-hidden="true"></i><?= gettext('Preview PDF') ?>
         </a>
         <span class="text-body-secondary ms-2"><?= gettext('Uses saved settings and fictional sample gifts only.') ?></span>
     </div>
+    <?php endif; ?>
     <p class="text-body-secondary">
         <?= gettext('The Tax ID printed on statements is set in Church Information.') ?>
         <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) : ?>

@@ -861,7 +861,7 @@ final class UserRoleService
             'finance.deposits.manage' => [$finance, gettext('Manage deposits and payments')],
             'finance.pledges.manage' => [$finance, gettext('Manage pledges')],
             'finance.reports.read' => [$finance, gettext('Read finance reports')],
-            'finance.settings.manage' => [$finance, gettext('Change finance settings and import finance records')],
+            'finance.settings.manage' => [$finance, gettext('Change finance settings')],
             'fundraisers.manage' => [$finance, gettext('Manage Fundraisers')],
             'events.read' => [$events, gettext('View events')],
             'events.create' => [$events, gettext('Add and edit events')],

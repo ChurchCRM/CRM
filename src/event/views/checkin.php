@@ -1,10 +1,12 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Utils\InputUtils;
 
 $sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$canWriteEvents = AuthenticationManager::getCurrentUser()->canWriteEvents();
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
@@ -33,9 +35,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <a href="<?= $sRootPath ?>/event/view/<?= $eventId ?>" class="btn btn-sm btn-outline-secondary">
                     <i class="fa-solid fa-eye me-1"></i><?= gettext('View Event') ?>
                 </a>
+                <?php if ($canWriteEvents): ?>
                 <a href="<?= $sRootPath ?>/event/editor/<?= $eventId ?>" class="btn btn-sm btn-outline-secondary">
                     <i class="fa-solid fa-pencil me-1"></i><?= gettext('Edit Event') ?>
                 </a>
+                <?php endif; ?>
                 <a href="<?= $sRootPath ?>/event/checkin" class="btn btn-sm btn-outline-secondary">
                     <i class="fa-solid fa-arrows-left-right me-1"></i><?= gettext('Change Event') ?>
                 </a>
@@ -81,11 +85,13 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
     </div>
+    <?php if ($canWriteEvents): ?>
     <div class="card-footer text-end">
         <a class="btn btn-primary" href="<?= $sRootPath ?>/event/editor">
             <i class="fa-solid fa-plus me-1"></i><?= gettext('Add New Event') ?>
         </a>
     </div>
+    <?php endif; ?>
 </div>
 <?php endif; ?>
 

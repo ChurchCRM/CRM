@@ -128,6 +128,10 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
             return SlimUtils::renderErrorJSON($response, gettext('Say whether 2FA is required.'), [], 400);
         }
         $user = $request->getAttribute('user');
+        $ownerReason = OwnerService::protectedReason($user, AuthenticationManager::getCurrentUser());
+        if ($ownerReason !== null) {
+            return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
+        }
         $user->setTwoFactorRequirement($required);
 
         return SlimUtils::renderJSON($response, ['required' => (bool) $user->getTwoFactorAuthRequired()]);

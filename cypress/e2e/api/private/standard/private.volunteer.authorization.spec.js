@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { setLegacySwitches } from "../../../../support/user-access";
+
 /**
  * Volunteer v2 — scoped authorization (#9706, epic #9701).
  *
@@ -158,10 +160,8 @@ const MANAGER_USERNAME = "john.plainauth@example.com";
 
 /** Restore person 900 to its seeded shape: the Notes switch only, no roles. */
 function restoreManagerUser() {
-    postUserEditor(PERSON_MANAGER, [
-        ["UserName", MANAGER_USERNAME],
-        ["legacy[]", "notes"],
-    ]);
+    postUserEditor(PERSON_MANAGER, [["UserName", MANAGER_USERNAME]]);
+    setLegacySwitches(PERSON_MANAGER, { notes: true });
 }
 
 before(() => {
@@ -295,7 +295,6 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
                 expect(keys).to.have.length(1);
                 postUserEditor(PERSON_MANAGER, [
                     ["UserName", MANAGER_USERNAME],
-                    ["legacy[]", "notes"],
                     ["roles[]", keys[0]],
                 ])
                     .its("status")
@@ -317,7 +316,6 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
             // Revoke: the same form without the role.
             postUserEditor(PERSON_MANAGER, [
                 ["UserName", MANAGER_USERNAME],
-                ["legacy[]", "notes"],
             ]).its("status").should("eq", 302);
             cy.makePrivatePlainAuthAPICall("GET", SCOPES_URL, null, 403);
         });
@@ -326,7 +324,6 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
             postUserEditor(PERSON_MANAGER, [
                 ["UserName", MANAGER_USERNAME],
                 ["accessMode", "self"],
-                ["legacy[]", "notes"],
             ]);
             cy.dbQuery(
                 "SELECT usr_Admin AS admin, usr_Notes AS notes FROM user_usr WHERE usr_per_ID = ?",
@@ -334,7 +331,7 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
             ).then((result) => {
                 expect(result.error).to.eq(null);
                 expect(Number(result.rows[0].admin)).to.eq(0);
-                expect(Number(result.rows[0].notes)).to.eq(1);
+                expect(Number(result.rows[0].notes)).to.eq(0);
             });
             restoreManagerUser();
         });

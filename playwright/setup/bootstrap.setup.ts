@@ -89,6 +89,9 @@ setup('setup-demo-dashboards', async ({ page }, testInfo) => {
   await humanSelect(stateField, 'IL');
 
   await humanType(page.locator('#sChurchZip'), '62701');
+  // With coordinates given, saving does not wait on the public geocoding service.
+  await humanType(page.locator('#iChurchLatitude'), '39.7990');
+  await humanType(page.locator('#iChurchLongitude'), '-89.6440');
 
   await humanPause(page, 500);
   await humanClick(page.locator('#church-info-form button[type=submit]'));

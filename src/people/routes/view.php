@@ -18,6 +18,7 @@ use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\PersonPortalAccessService;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\PortalGrantService;
@@ -33,6 +34,7 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
@@ -111,7 +113,9 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         if (!$person->isUser()) {
             $headerButtons[] = ['label' => gettext('Make User'), 'url' => '/admin/system/users/new?personId=' . $iPersonID, 'icon' => 'fa-person-chalkboard'];
         } else {
-            $headerButtons[] = ['label' => gettext('Edit User'), 'url' => '/admin/system/users/' . $iPersonID . '/edit', 'icon' => 'fa-user-secret'];
+            if (OwnerService::protectedReason(UserQuery::create()->findPk($iPersonID), $currentUser) === null) {
+                $headerButtons[] = ['label' => gettext('Edit User'), 'url' => '/admin/system/users/' . $iPersonID . '/edit', 'icon' => 'fa-user-secret'];
+            }
             $headerButtons[] = ['label' => gettext('View User'), 'url' => '/admin/system/users/' . $iPersonID, 'icon' => 'fa-eye'];
         }
     } elseif ($person->isUser() && $person->getId() === $currentUser->getId()) {

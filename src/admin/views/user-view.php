@@ -66,13 +66,15 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <?php if ($canAdminister): ?>
 <div class="d-flex flex-wrap gap-2 mb-3" data-cy="user-admin-actions">
+    <?php if ($canEdit): ?>
     <a class="btn btn-primary" href="<?= SystemURLs::getRootPath() ?>/admin/system/users/<?= $viewedUserId ?>/edit">
         <i class="fa-solid fa-pencil me-2" aria-hidden="true"></i><?= gettext('Edit User') ?>
     </a>
     <a class="btn btn-outline-primary" href="<?= SystemURLs::getRootPath() ?>/admin/system/user/<?= $viewedUserId ?>/changePassword">
         <i class="fa-solid fa-key me-2" aria-hidden="true"></i><?= gettext('Change Password') ?>
     </a>
-    <?php if ($canResetPassword): ?>
+    <?php endif; ?>
+    <?php if ($canEdit && $canResetPassword): ?>
         <button type="button" class="btn btn-outline-secondary js-reset-user-password" data-user_id="<?= $viewedUserId ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getFullName()) ?>">
             <?= gettext('Reset Password via Email') ?>
         </button>
@@ -82,7 +84,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <?= gettext('Reset Failed Logins') ?>
         </button>
     <?php endif; ?>
-    <?php if ($user->is2FactorAuthEnabled()): ?>
+    <?php if ($canEdit && $user->is2FactorAuthEnabled()): ?>
         <button type="button" class="btn btn-outline-warning js-disable-2fa" data-user_id="<?= $viewedUserId ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getFullName()) ?>">
             <?= gettext('Disable 2FA') ?>
         </button>

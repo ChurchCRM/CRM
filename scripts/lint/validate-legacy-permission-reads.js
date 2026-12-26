@@ -29,6 +29,9 @@ const PATTERNS = [
     new RegExp(`\\busr_(${SWITCHES}|Notes)\\b`),
     new RegExp(`(->|::)(get|filterBy)(${SWITCHES})\\s*\\(`),
     /->is(AddRecords|EditRecords|DeleteRecords|ManageGroups|Finance|ManageFundraisers|ManageMinistries|ManageMyMinistries|Notes)\s*\(/,
+    // Other records have notes too, so only a user's count.
+    /(user|owner|actor)\w*(\(\))?\??->getNotes\s*\(/i,
+    /UserQuery::create\(\).*filterByNotes\s*\(/,
     /['"](bAddEvent|bEmailMailto)['"]/,
 ];
 

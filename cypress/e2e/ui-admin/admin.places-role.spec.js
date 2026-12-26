@@ -1,5 +1,8 @@
+import { setLegacySwitches } from "../../support/user-access";
+
 const staff = "groups-only";
-const editor = "/admin/system/users/905/edit";
+const staffId = 905;
+const editor = `/admin/system/users/${staffId}/edit`;
 const places = "/api/locations";
 const name = "Places12591 Staff Office";
 
@@ -10,13 +13,15 @@ describe("Place management through a role", () => {
         cy.visit(editor);
         cy.get("#role-office-staff").then(($role) => {
             const removing = $role.prop("checked") && !assigned;
+            const replacing = Cypress.$("#userEditorForm [data-legacy]").length > 0;
             if ($role.prop("checked") !== assigned) {
                 cy.get('[data-cy="role-card"][data-role="office-staff"]').click();
             }
             cy.get("#SaveButton").click();
-            // Office Staff is this person's only role, so removing it asks first.
-            if (removing) {
-                cy.get(".bootbox").should("contain", "Remove every role?").find(".btn-warning").click();
+            // Replacing old permissions, or removing the only role, asks first.
+            if (replacing || removing) {
+                const question = replacing ? "Move this person to roles?" : "Remove every role?";
+                cy.get(".bootbox").should("contain", question).find(".btn-warning").click();
             }
         });
         cy.wait("@saveUser").its("response.statusCode").should("eq", 302);
@@ -26,6 +31,7 @@ describe("Place management through a role", () => {
 
     after(() => {
         saveRole(false);
+        setLegacySwitches(staffId, { manageGroups: true });
         cy.makePrivateAdminAPICall("GET", places).then(({ body }) => {
             for (const place of body.Locations.filter((location) => location.Name === name)) {
                 cy.makePrivateAdminAPICall("DELETE", `${places}/${place.Id}`, null, 204);
@@ -37,7 +43,7 @@ describe("Place management through a role", () => {
         cy.personaAPICall(staff, "POST", places, { Name: name }, 403);
 
         saveRole(true);
-        cy.visit("/admin/system/users/905");
+        cy.visit(`/admin/system/users/${staffId}`);
         cy.get('[data-cy="user-roles"]').should("contain", "Office Staff");
         cy.contains('[data-cy="permission-row"]', "Manage Groups and Roles").should("have.attr", "data-granted", "true");
         cy.contains('[data-cy="permission-row"]', "Manage places").should("have.attr", "data-granted", "true");

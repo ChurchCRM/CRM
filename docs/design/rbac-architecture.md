@@ -164,12 +164,13 @@ Administrator access is not an area, so a custom role never decides who the last
 | Feature | Permission |
 |---|---|
 | Users, roles, settings, system, plugins, backups, upgrade, logs, people and attendance import, Login as Person, property types, option lists, custom fields | `system.admin` |
-| Finance settings, statement settings, signature image, finance import | `finance.settings.manage` |
+| Finance settings, statement settings, signature image | `finance.settings.manage` |
+| Finance import | `finance.settings.manage` and `finance.deposits.manage` |
 | CSV export, People Report CSV | `export.people` ([#13800](https://github.com/ChurchCRM/CRM/pull/13800); `system.admin` until it merges) |
 | Other users' email log | `communication.log.read` ([#13800](https://github.com/ChurchCRM/CRM/pull/13800); `system.admin` until it merges) |
 | Other users' private notes | `notes.private.read` |
 
-`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`. A new admin page is administrators-only until it is added there. Folders on the server (signature storage, receipt archive) stay with administrators.
+`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`. A new admin page is administrators-only until it is added there. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
 
 ## 5. Authorization service and the cutover seam
 
@@ -204,7 +205,9 @@ New code calls a `User` predicate or `can()`. It never reads a `usr_*` permissio
 
 - Nobody else can delete the Owner's login, disable its sign-in, change its password, turn off its 2FA, change its sign-in email or change its roles (`OwnerService::protectedReason()`).
 - Handing over ownership needs the Owner's password. The previous Owner stays an administrator, their V1 switches are turned off, and every administrator is emailed.
-- When the Owner can no longer sign in, any administrator chooses a new one.
+- When the Owner can no longer sign in, any administrator chooses a new one. Marking the Owner inactive or deceased opens the place, so only an administrator can do it, on the Owner's own record. A family status change or a merge never does it as a side effect. Only the Owner can merge the Owner's record, because a merge can change the email that receives their password reset.
+- Nobody else can edit the Owner's login: its name, password, API key, two-factor settings and per-user settings. An administrator can still clear failed sign-ins.
+- An Owner who would lose administrator access by handing over, because Church Administrator is disabled, is asked to enable it first.
 - Only the Owner resets the database, or any administrator while there is no Owner.
 - Login as Person never opens a staff account, so never the Owner's.
 

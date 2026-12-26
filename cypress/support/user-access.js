@@ -29,6 +29,39 @@ export function setLegacySwitches(personId, switches) {
         .then(({ error }) => expect(error, sql).to.eq(null));
 }
 
+const SWITCH_COLUMNS = [...Object.values(COLUMNS), "usr_DeleteRecords", "usr_ManageFundraisers"];
+const CONFIG_SWITCHES = "ucfg_name IN ('bAddEvent', 'bEmailMailto')";
+const run = (sql, params = []) =>
+    cy.dbQuery(sql, params, { fixture: FILE }).then(({ error, rows }) => {
+        expect(error, sql).to.eq(null);
+        return rows;
+    });
+
+/** Turns every login's legacy switches off, and yields what restoreRolesUpgrade() needs. */
+export function finishRolesUpgrade() {
+    return run(`SELECT usr_per_ID, ${SWITCH_COLUMNS.join(", ")} FROM user_usr`).then((users) =>
+        run(`SELECT ucfg_per_id, ucfg_name, ucfg_permission FROM userconfig_ucfg WHERE ${CONFIG_SWITCHES}`).then((config) => {
+            run(`UPDATE user_usr SET ${SWITCH_COLUMNS.map((column) => `${column} = 0`).join(", ")}`);
+            run(`UPDATE userconfig_ucfg SET ucfg_permission = 'FALSE' WHERE ${CONFIG_SWITCHES}`);
+            return cy.then(() => ({ users, config }));
+        }),
+    );
+}
+
+/** Puts the switches back and returns the church to both permission models, which the app refuses to do. */
+export function restoreRolesUpgrade({ users, config }) {
+    run("DELETE FROM config_cfg WHERE cfg_name = 'sAuthorizationMode'");
+    for (const user of users) {
+        run(`UPDATE user_usr SET ${SWITCH_COLUMNS.map((column) => `${column} = ?`).join(", ")} WHERE usr_per_ID = ?`, [
+            ...SWITCH_COLUMNS.map((column) => user[column]),
+            user.usr_per_ID,
+        ]);
+    }
+    for (const row of config) {
+        run("UPDATE userconfig_ucfg SET ucfg_permission = ? WHERE ucfg_per_id = ? AND ucfg_name = ?", [row.ucfg_permission, row.ucfg_per_id, row.ucfg_name]);
+    }
+}
+
 const editorRequest = (personId, { headers = {}, ...options } = {}) =>
     cy.rememberTestEnv(["admin.api.key"]).then(() =>
         cy.request({
