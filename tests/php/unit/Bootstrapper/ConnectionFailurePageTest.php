@@ -36,7 +36,7 @@ $catalogRoot = APP_ROOT . '/locale/textdomain';
 $catalog = $catalogRoot . '/fr_FR/LC_MESSAGES/messages.mo';
 $translations = json_decode(file_get_contents(APP_ROOT . '/locale/i18n/fr_FR.json'), true);
 if (!is_file($catalog)) {
-    writeMessagesCatalog($catalogRoot, 'fr_FR', array_filter($translations, 'is_string'));
+    writeMessagesCatalog($catalogRoot, 'fr_FR', array_filter($translations, is_string(...)));
     register_shutdown_function(static function () use ($catalog): void {
         unlink($catalog);
     });

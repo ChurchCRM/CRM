@@ -37,7 +37,7 @@ class RequestUtils
             return $peer;
         }
 
-        $forwarded = array_map('trim', explode(',', (string) ($server['HTTP_X_FORWARDED_FOR'] ?? '')));
+        $forwarded = array_map(trim(...), explode(',', (string) ($server['HTTP_X_FORWARDED_FOR'] ?? '')));
         foreach (array_reverse($forwarded) as $address) {
             if (filter_var($address, FILTER_VALIDATE_IP) === false) {
                 return $peer;
@@ -64,7 +64,7 @@ class RequestUtils
         if (str_starts_with($address, str_repeat("\0", 10) . "\xff\xff")) {
             $forms[4] = substr($address, 12);
         }
-        foreach (array_filter(array_map('trim', explode(',', $trustedProxies))) as $entry) {
+        foreach (array_filter(array_map(trim(...), explode(',', $trustedProxies))) as $entry) {
             [$net, $bits] = array_pad(explode('/', $entry, 2), 2, null);
             $netPacked = @inet_pton($net);
             if ($netPacked === false || !isset($forms[strlen($netPacked)])) {

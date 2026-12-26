@@ -111,7 +111,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
                 );
             }
             if ($setting['name'] === 'sNewPersonNotificationRecipientIDs') {
-                $ids = array_filter(explode(',', SystemConfig::getValue($setting['name'])), 'is_numeric');
+                $ids = array_filter(explode(',', SystemConfig::getValue($setting['name'])), is_numeric(...));
                 $setting['type'] = 'persons';
                 $setting['selected'] = array_map(
                     fn ($person) => ['id' => $person->getId(), 'text' => $person->getFullName()],

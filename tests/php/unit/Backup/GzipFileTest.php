@@ -31,7 +31,7 @@ try {
 
     // Concatenated members, with boundaries both inside and across read chunks
     $parts = ['first', bin2hex(random_bytes(40000)), '', 'last'];
-    file_put_contents("$dir/members.sql.gz", implode('', array_map('gzencode', $parts)));
+    file_put_contents("$dir/members.sql.gz", implode('', array_map(gzencode(...), $parts)));
     GzipFile::decompress("$dir/members.sql.gz", "$dir/members.sql");
     Assert::same(implode('', $parts), file_get_contents("$dir/members.sql"));
 
@@ -48,6 +48,6 @@ try {
         );
     }
 } finally {
-    array_map('unlink', glob("$dir/*"));
+    array_map(unlink(...), glob("$dir/*"));
     rmdir($dir);
 }

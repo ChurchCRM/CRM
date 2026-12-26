@@ -47,7 +47,7 @@ class PersonService
             return self::$loginDeletionBlockedReasons = [];
         }
 
-        $personIds = array_map('intval', UserQuery::create()->select('PersonId')->find()->toArray());
+        $personIds = array_map(intval(...), UserQuery::create()->select('PersonId')->find()->toArray());
         $currentUser = AuthenticationManager::getCurrentUser();
         $currentId = (int) $currentUser->getId();
         $isAdmin = $currentUser->isAdmin();
@@ -446,7 +446,7 @@ class PersonService
         $families = $familyQuery->orderByName()->find();
 
         // Build head of household roles array
-        $headRoles = array_filter(array_map('intval', explode(',', $dirRoleHead ?: '1')));
+        $headRoles = array_filter(array_map(intval(...), explode(',', $dirRoleHead ?: '1')));
         $spouseRole = max(0, (int) $dirRoleSpouse);
         if ($spouseRole > 0) {
             $headRoles[] = $spouseRole;

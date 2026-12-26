@@ -8,8 +8,8 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 require __DIR__ . '/../_charity-details-banner.php';
 
-$selected = static fn (string $key): array => array_map('strval', (array) ($query[$key] ?? []));
-$selectedFamilies = array_map('strval', $criteria['familyIds']);
+$selected = static fn (string $key): array => array_map(strval(...), (array) ($query[$key] ?? []));
+$selectedFamilies = array_map(strval(...), $criteria['familyIds']);
 $selectedPersonId = (int) ($criteria['personId'] ?? 0);
 $selectedClasses = $selected('classList');
 $selectedFunds = $selected('funds');
@@ -33,8 +33,8 @@ $answer = static fn (string $key, string $default = ''): string => is_scalar($qu
 $kept = static fn (string $key): string => $canadianFresh ? '' : $answer($key);
 $perFamily = static fn (string $key, int $id): string => !$canadianFresh && is_array($query[$key] ?? null) && is_scalar($query[$key][$id] ?? null) ? (string) $query[$key][$id] : '';
 $checked = static fn (bool $on): string => $on ? 'checked' : '';
-$included = array_map('strval', (array) ($query['family'] ?? []));
-$chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'] : (array) ($query['family'] ?? []));
+$included = array_map(strval(...), (array) ($query['family'] ?? []));
+$chosen = array_map(strval(...), $canadianPage !== null ? $canadianPage['selection'] : (array) ($query['family'] ?? []));
 ?>
 <form method="post" action="<?= InputUtils::escapeAttribute($base . '?template=canadian') ?>" id="canadianReportForm">
     <?= \ChurchCRM\Utils\CSRFUtils::getTokenInputField() ?>

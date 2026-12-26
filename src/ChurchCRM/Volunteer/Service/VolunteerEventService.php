@@ -767,7 +767,7 @@ class VolunteerEventService
             $teamNames[(int) $team->getId()] = (string) $team->getName();
         }
 
-        $gaps = $this->assignments()->getGaps(array_map('intval', array_column($occurrences, 'Id')));
+        $gaps = $this->assignments()->getGaps(array_map(intval(...), array_column($occurrences, 'Id')));
 
         $byEvent = [];
         foreach ($occurrences as $row) {
@@ -843,7 +843,7 @@ class VolunteerEventService
         $ministryOfSchedule = [];
         foreach (
             VolunteerScheduleQuery::create()
-                ->filterById(array_unique(array_map('intval', array_column($occurrences, 'ScheduleId'))), Criteria::IN)
+                ->filterById(array_unique(array_map(intval(...), array_column($occurrences, 'ScheduleId'))), Criteria::IN)
                 ->filterByMinistryId($ministryId, Criteria::NOT_EQUAL)
                 ->select(['Id', 'MinistryId'])
                 ->find() as $row
@@ -858,8 +858,8 @@ class VolunteerEventService
             return [];
         }
 
-        $assignedPerOccurrence = array_count_values(array_map('intval', VolunteerAssignmentQuery::create()
-            ->filterByOccurrenceId(array_map('intval', array_column($occurrences, 'Id')), Criteria::IN)
+        $assignedPerOccurrence = array_count_values(array_map(intval(...), VolunteerAssignmentQuery::create()
+            ->filterByOccurrenceId(array_map(intval(...), array_column($occurrences, 'Id')), Criteria::IN)
             ->filterByStatus(VolunteerAssignmentService::LIVE_STATUSES, Criteria::IN)
             ->select(['OccurrenceId'])
             ->find()
@@ -1204,7 +1204,7 @@ class VolunteerEventService
     private function rosterCheckIns(int $eventId): ?array
     {
         $groupIds = array_map(
-            'intval',
+            intval(...),
             EventAudienceQuery::create()->filterByEventId($eventId)->select(['GroupId'])->find()->toArray()
         );
         if ($groupIds === []) {
@@ -1212,7 +1212,7 @@ class VolunteerEventService
         }
 
         $members = array_unique(array_map(
-            'intval',
+            intval(...),
             Person2group2roleP2g2rQuery::create()->filterByGroupId($groupIds, Criteria::IN)->select(['PersonId'])->find()->toArray()
         ));
 

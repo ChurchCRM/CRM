@@ -86,7 +86,7 @@ $app->post('/reports/group-directory', function (Request $request, Response $res
             $propertyIds[] = $match[1];
         }
     }
-    $onlyPersonIds = !empty($body['OnlyCart']) ? array_map('intval', array_filter(explode(',', Cart::getCartIdString()))) : null;
+    $onlyPersonIds = !empty($body['OnlyCart']) ? array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))) : null;
 
     $report = (new GroupReportService())->build($groupId, $roleId, $fields, $propertyIds, $onlyPersonIds);
     if ($report === null) {
@@ -103,9 +103,9 @@ $app->post('/reports/group-directory', function (Request $request, Response $res
 
 // Photo book: the members of each named group with their photos, or every Sunday School class when none is named.
 $app->get('/reports/photo-book', function (Request $request, Response $response) {
-    $groupIds = array_values(array_filter(array_map('intval', explode(',', (string) ($request->getQueryParams()['GroupID'] ?? '')))));
+    $groupIds = array_values(array_filter(array_map(intval(...), explode(',', (string) ($request->getQueryParams()['GroupID'] ?? '')))));
     if ($groupIds === []) {
-        $groupIds = array_map('intval', GroupQuery::create()->filterByType(4)->orderByName()->find()->getPrimaryKeys(false));
+        $groupIds = array_map(intval(...), GroupQuery::create()->filterByType(4)->orderByName()->find()->getPrimaryKeys(false));
     }
 
     $pdf = (new MpdfRenderer())->renderToString('photo-book', fn (): array => [

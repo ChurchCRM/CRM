@@ -964,7 +964,7 @@ class VolunteerAssignmentService
      */
     public function getGaps(array $occurrenceIds): array
     {
-        $occurrenceIds = array_values(array_unique(array_map('intval', $occurrenceIds)));
+        $occurrenceIds = array_values(array_unique(array_map(intval(...), $occurrenceIds)));
         if ($occurrenceIds === []) {
             return [];
         }
@@ -1105,7 +1105,7 @@ class VolunteerAssignmentService
             $query->filterByTeamId($teamIds, Criteria::IN);
         }
 
-        return array_map('intval', $query->select(['Id'])->find()->toArray());
+        return array_map(intval(...), $query->select(['Id'])->find()->toArray());
     }
 
     /**
@@ -1317,7 +1317,7 @@ class VolunteerAssignmentService
      */
     public function getEventStaffingSummary(array $eventIds, User $user): array
     {
-        $eventIds = array_values(array_filter(array_unique(array_map('intval', $eventIds))));
+        $eventIds = array_values(array_filter(array_unique(array_map(intval(...), $eventIds))));
         if ($eventIds === []) {
             return [];
         }
@@ -1337,7 +1337,7 @@ class VolunteerAssignmentService
                 ->where(['byMinistry', 'byTeam'], Criteria::LOGICAL_OR);
         }
 
-        $scheduleIds = array_map('intval', $scheduleQuery->select(['Id'])->find()->toArray());
+        $scheduleIds = array_map(intval(...), $scheduleQuery->select(['Id'])->find()->toArray());
         if ($scheduleIds === []) {
             return [];
         }
@@ -1652,7 +1652,7 @@ class VolunteerAssignmentService
             ? []
             : $this->conflictingPositions($occurrenceId, $qualifiedIds, (int) $position->getId());
         // Already on this position for this occurrence: assigning them again is a 409 (I1).
-        $alreadyAssigned = $occurrenceId === null ? [] : array_flip(array_map('intval', VolunteerAssignmentQuery::create()
+        $alreadyAssigned = $occurrenceId === null ? [] : array_flip(array_map(intval(...), VolunteerAssignmentQuery::create()
             ->filterByOccurrenceId($occurrenceId)
             ->filterByPositionId((int) $position->getId())
             ->filterByStatus(self::REUSABLE_STATUSES, Criteria::NOT_IN)
@@ -2102,7 +2102,7 @@ class VolunteerAssignmentService
         }
 
         $query = VolunteerSwapQuery::create()
-            ->filterByAssignmentId(array_map('intval', $assignmentIds), Criteria::IN);
+            ->filterByAssignmentId(array_map(intval(...), $assignmentIds), Criteria::IN);
 
         if ($status !== null && $status !== '') {
             $query->filterByStatus($status);
@@ -2496,7 +2496,7 @@ class VolunteerAssignmentService
     /** @return int[] */
     private function ministryOccurrenceIds(int $ministryId): array
     {
-        $scheduleIds = array_map('intval', VolunteerScheduleQuery::create()
+        $scheduleIds = array_map(intval(...), VolunteerScheduleQuery::create()
             ->filterByMinistryId($ministryId)
             ->select(['Id'])
             ->find()
@@ -2505,7 +2505,7 @@ class VolunteerAssignmentService
             return [];
         }
 
-        return array_map('intval', VolunteerOccurrenceQuery::create()
+        return array_map(intval(...), VolunteerOccurrenceQuery::create()
             ->filterByScheduleId($scheduleIds, Criteria::IN)
             ->select(['Id'])
             ->find()

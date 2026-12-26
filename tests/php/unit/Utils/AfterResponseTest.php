@@ -102,6 +102,6 @@ try {
     Assert::same('the response', $body, 'web, output filter: the body is sent whole');
     Assert::true(str_ends_with($work, "second\n") && substr_count($work, "\n") === 2, 'web, output filter: the work still runs, in order');
 } finally {
-    array_map('unlink', glob($dir . '/*') ?: []);
+    array_map(unlink(...), glob($dir . '/*') ?: []);
     rmdir($dir);
 }

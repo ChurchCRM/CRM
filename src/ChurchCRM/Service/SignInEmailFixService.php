@@ -143,7 +143,7 @@ final class SignInEmailFixService
                 continue;
             }
             $loserIds = array_column($row['losers'], 'personId');
-            $wantedLosers = array_map('intval', $wanted['loserIds']);
+            $wantedLosers = array_map(intval(...), $wanted['loserIds']);
             sort($loserIds);
             sort($wantedLosers);
             if ((int) $wanted['keeperId'] !== $row['keeper']['personId'] || $loserIds !== $wantedLosers) {

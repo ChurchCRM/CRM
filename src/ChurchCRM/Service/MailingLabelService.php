@@ -151,11 +151,11 @@ class MailingLabelService
      */
     public static function labels(array $entries, int $bulk, bool $toParents, bool $onlyComplete): array
     {
-        $personIds = array_map('intval', array_keys($entries));
+        $personIds = array_map(intval(...), array_keys($entries));
         if ($personIds === []) {
             return [];
         }
-        $householdIds = array_map('intval', array_keys(array_filter(
+        $householdIds = array_map(intval(...), array_keys(array_filter(
             $entries,
             static fn (array $modes): bool => in_array('fam', $modes, true)
         )));
@@ -283,9 +283,9 @@ class MailingLabelService
      */
     private static function roleIds(string $list): array
     {
-        $ids = array_filter(array_map('trim', explode(',', $list)), 'is_numeric');
+        $ids = array_filter(array_map(trim(...), explode(',', $list)), is_numeric(...));
 
-        return array_values(array_unique(array_map('intval', $ids)));
+        return array_values(array_unique(array_map(intval(...), $ids)));
     }
 
     /**
@@ -520,7 +520,7 @@ class MailingLabelService
             }
             $center = trim(substr($row, strrpos($row, ' ')), " ,\t\n\r\0\x0B");
             foreach (preg_split('/\s*,\s*/', trim(substr($row, 0, strpos($row, '_')), " ,\t\n\r\0\x0B")) ?: [] as $code) {
-                [$start, $end] = array_map('intval', explode('-', $code) + [1 => $code]);
+                [$start, $end] = array_map(intval(...), explode('-', $code) + [1 => $code]);
                 for ($prefix = $start; $prefix <= $end; $prefix++) {
                     $byPrefix[$prefix] = $center;
                 }

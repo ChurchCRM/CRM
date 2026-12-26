@@ -88,13 +88,13 @@ class ClassificationService
     /** @return int[] */
     private function read(string $key): array
     {
-        $parts = array_filter(array_map('trim', explode(',', (string) SystemConfig::getValue($key))), fn (string $p): bool => $p !== '');
-        $digits = array_filter($parts, 'ctype_digit');
+        $parts = array_filter(array_map(trim(...), explode(',', (string) SystemConfig::getValue($key))), fn (string $p): bool => $p !== '');
+        $digits = array_filter($parts, ctype_digit(...));
         if (count($digits) !== count($parts)) {
             LoggerUtils::getAppLogger()->warning('Encountered invalid configuration(s) for ' . $key . ', please fix this');
         }
 
-        return array_values(array_unique(array_map('intval', $digits)));
+        return array_values(array_unique(array_map(intval(...), $digits)));
     }
 
     /** @param int[] $ids */

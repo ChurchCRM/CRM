@@ -261,7 +261,7 @@ class VolunteerScheduleService
             ->find()
             ->toArray();
 
-        return array_map('intval', $ids);
+        return array_map(intval(...), $ids);
     }
 
     /**
@@ -1909,7 +1909,7 @@ class VolunteerScheduleService
         }
 
         if ($keep !== []) {
-            $query->filterByPositionId(array_map('intval', $keep), Criteria::NOT_IN);
+            $query->filterByPositionId(array_map(intval(...), $keep), Criteria::NOT_IN);
         }
 
         $deleted = 0;

@@ -202,7 +202,7 @@ class AdvancedDepositService
             }
         }
         foreach (['funds', 'family', 'classList', 'method'] as $key) {
-            if (isset($input[$key]) && (!is_array($input[$key]) || count(array_filter($input[$key], 'is_scalar')) !== count($input[$key]))) {
+            if (isset($input[$key]) && (!is_array($input[$key]) || count(array_filter($input[$key], is_scalar(...))) !== count($input[$key]))) {
                 return gettext('Invalid report filters.');
             }
             foreach ($input[$key] ?? [] as $value) {

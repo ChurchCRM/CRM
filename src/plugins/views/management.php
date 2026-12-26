@@ -276,7 +276,7 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
                                     <?php endforeach; ?>
                                 </select>
                             <?php elseif ($settingType === 'multiselect' && !empty($setting['options'])): ?>
-                                <?php $selectedValues = !empty($settingValue) ? array_map('trim', explode(',', $settingValue)) : []; ?>
+                                <?php $selectedValues = !empty($settingValue) ? array_map(trim(...), explode(',', $settingValue)) : []; ?>
                                 <select class="form-select plugin-setting"
                                         id="<?= $pluginId ?>-<?= $settingKey ?>"
                                         data-setting-key="<?= $settingKey ?>"
@@ -295,7 +295,7 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
                             <?php elseif ($settingType === 'checkboxes' && !empty($setting['options'])): ?>
                                 <?php
                                     $defaultValues = (!empty($setting['default']) && is_array($setting['default'])) ? $setting['default'] : [];
-                                    $selectedValues = !empty($settingValue) ? array_map('trim', explode(',', $settingValue)) : $defaultValues;
+                                    $selectedValues = !empty($settingValue) ? array_map(trim(...), explode(',', $settingValue)) : $defaultValues;
                                 ?>
                                 <div class="d-flex flex-wrap gap-3 mt-1">
                                     <?php foreach ($setting['options'] as $idx => $opt):

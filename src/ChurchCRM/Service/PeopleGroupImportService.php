@@ -121,7 +121,7 @@ final class PeopleGroupImportService
                 $unresolved[] = $line;
                 continue;
             }
-            $names = array_filter(array_map('trim', explode(';', InputUtils::sanitizeText($group))), static fn (string $name): bool => $name !== '');
+            $names = array_filter(array_map(trim(...), explode(';', InputUtils::sanitizeText($group))), static fn (string $name): bool => $name !== '');
             $entries[$line] = ['groups' => $names === [] ? [''] : $names];
             $members[$line] = [
                 'personId' => $personId ?? -$line,

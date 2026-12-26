@@ -246,7 +246,7 @@ function postPeopleDirectory(Request $request, Response $response): Response
 
     $ids = fn (string $key): array => array_values(array_map(
         fn ($value): int => InputUtils::filterInt($value),
-        array_filter((array) ($post[$key] ?? []), 'is_scalar')
+        array_filter((array) ($post[$key] ?? []), is_scalar(...))
     ));
     $flag = fn (string $key): bool => isset($post[$key]);
 
@@ -278,7 +278,7 @@ function postPeopleDirectory(Request $request, Response $response): Response
     $options = [
         'classifications' => $classifications === [] ? null : $classifications,
         'groups' => $ids('GroupID'),
-        'cartIds' => $cartDirectory ? array_map('intval', array_filter(explode(',', Cart::getCartIdString()))) : null,
+        'cartIds' => $cartDirectory ? array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))) : null,
         'excludeInactive' => $flag('bExcludeInactive'),
         'headRoles' => $ids('sDirRoleHead'),
         'spouseRoles' => $ids('sDirRoleSpouse'),

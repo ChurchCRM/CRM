@@ -74,7 +74,7 @@ final class GivingScope
      */
     public static function holdsHeadRole(Person $person): bool
     {
-        $headRoles = array_map('intval', explode(',', (string) SystemConfig::getValue('sDirRoleHead')));
+        $headRoles = array_map(intval(...), explode(',', (string) SystemConfig::getValue('sDirRoleHead')));
 
         return PledgeWriter::familyOf($person) !== null && in_array((int) $person->getFmrId(), $headRoles, true);
     }

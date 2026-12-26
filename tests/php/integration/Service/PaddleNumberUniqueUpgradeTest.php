@@ -155,7 +155,7 @@ try {
     $upgrade();
     Assert::same([
         [60, 1], [61, 2], [62, 16777215], [70, 1], [71, 16777215], [72, 3], [73, 2], [74, 16777214],
-    ], array_map(static fn (array $row): array => array_map('intval', $row), $overflowRows()));
+    ], array_map(static fn (array $row): array => array_map(intval(...), $row), $overflowRows()));
     Assert::same([[61, 2], [71, 16777215], [72, 3]], array_map(
         static fn (array $context): array => [(int) $context['paddleId'], (int) $context['newNumber']],
         array_slice($renumbered(), $warningsBefore),
