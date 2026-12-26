@@ -294,6 +294,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/quill-editor.min.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/repeat-event-editor.min.js') ?>"></script>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">

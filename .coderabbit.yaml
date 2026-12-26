@@ -158,6 +158,12 @@ reviews:
         Do not ask for locale:build or messages.po.
         Do not post the light/dark and tablet/phone UI pass as an inline comment; the
         "UI validation recorded" pre-merge check reads the PR description for it.
+        Do not suggest filing a follow-up issue for a preference finding (style,
+        naming, taste-driven refactors, speculative cleanup); preferences are
+        omitted, never converted into backlog items or issue suggestions. A
+        follow-up issue may be suggested for real work the PR should not carry: a
+        genuine defect at any severity, missing work the change depends on, or
+        tests for real behavior.
     - path: "**/*.{lock,json}"
       instructions: |
         Dependency bump. Read release notes for breaking changes, security fixes,

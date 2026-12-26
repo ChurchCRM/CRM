@@ -73,8 +73,6 @@ class Tanzania extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Tanzania.
-     *
-     * @return void
      */
     public function initialize(): void
     {
@@ -185,7 +183,6 @@ class Tanzania extends AbstractProvider
      * Add Eid al-Fitr if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlFitr(DateTimeZone $tz): void
     {
@@ -206,7 +203,6 @@ class Tanzania extends AbstractProvider
      * Add Eid al-Adha if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlAdha(DateTimeZone $tz): void
     {
@@ -227,7 +223,6 @@ class Tanzania extends AbstractProvider
      * Add Mawlid (Prophet's Birthday) if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addMawlid(DateTimeZone $tz): void
     {

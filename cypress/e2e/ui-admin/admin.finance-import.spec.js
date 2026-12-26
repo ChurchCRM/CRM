@@ -658,6 +658,34 @@ describe("Admin finance CSV import", () => {
         readRecords(2, "Refresh second").should("be.empty");
     });
 
+    it("keeps a row for review when the gift it matched is deleted before the preview refreshes", () => {
+        const include = '#finance-duplicates input[name="include[2]"]';
+        postGift("Payment", "2022-12-13", 53, "Gone first").then((groupKey) => {
+            reviewOneRow("Gone repeat", "", "2022-12-13", 53);
+            deleteGift(groupKey);
+        });
+        // Back to the fund step and on again rebuilds the preview from the reviewed matches.
+        postStep({ action: "back" }).then(() => postStep({ "fund[0]": "1" }));
+        cy.visit(path);
+        cy.get("#finance-duplicates tbody tr")
+            .should("have.length", 1)
+            .and("contain", "The record this row was reviewed against is no longer in ChurchCRM.");
+        cy.get(include).should("not.be.checked");
+        count("imported", 0);
+
+        cy.get(include).check();
+        submit("preview");
+        cy.get(include).should("be.checked");
+        count("imported", 1);
+        cy.get(include).uncheck();
+        submit("preview");
+        count("imported", 0);
+
+        submit("commit");
+        count("imported", 0);
+        readRecords(2, "Gone repeat").should("be.empty");
+    });
+
     it("skips an included exact gift when another identical gift is recorded before commit", () => {
         postGift("Payment", "2022-12-09", 47, "Added first");
         reviewOneRow("Added repeat", "", "2022-12-09", 47).then(({ doc }) => {

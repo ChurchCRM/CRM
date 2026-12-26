@@ -511,8 +511,13 @@ class FundRaiserService
      * Why the person cannot be recorded as the buyer of an item in the fundraiser, or null when
      * they can. A sale counts only while its buyer holds a paddle number in the item's
      * fundraiser, so a buyer without one is refused. An unassigned buyer records no sale.
+     *
+     * Call it inside the sale's transaction, before the item is saved. It reads the latest
+     * committed buyer numbers and holds a share lock on the buyer's number until the sale
+     * commits: a removal or reassignment saved first refuses the sale, and one saved later
+     * waits for the sale and then leaves its recorded buyer and price in place.
      */
-    public function getBuyerBlocker(int $fundraiserId, ?int $buyerId): ?string
+    public function getBuyerBlocker(int $fundraiserId, ?int $buyerId, ConnectionInterface $con): ?string
     {
         if ($buyerId === null) {
             return null;
@@ -521,7 +526,8 @@ class FundRaiserService
         $holdsPaddle = $buyerId > 0 && PaddleNumQuery::create()
             ->filterByPnFrId($fundraiserId)
             ->filterByPnPerId($buyerId)
-            ->exists();
+            ->lockForShare()
+            ->exists($con);
 
         return $holdsPaddle
             ? null

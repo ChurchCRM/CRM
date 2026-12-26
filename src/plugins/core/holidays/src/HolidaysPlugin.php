@@ -71,7 +71,6 @@ class HolidaysPlugin extends AbstractPlugin
      * Filter callback: append one HolidayCalendarProvider per configured country.
      *
      * @param array $calendars Existing system calendars
-     * @return array
      */
     public function registerSystemCalendars(array $calendars): array
     {

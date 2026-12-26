@@ -576,6 +576,25 @@ function csvEnvelopeNumber(mixed $raw, int $max): ?int
     return $num <= $max ? $num : null;
 }
 
+function csvMailingFlag(string $value): ?bool
+{
+    return match (strtolower(trim($value))) {
+        '1', 'true', 'yes', 'y', 't' => true,
+        '0', 'false', 'no', 'n', 'f' => false,
+        default => null,
+    };
+}
+
+function csvRepeatsFamilyValue(Family $family, string $field, string $value): bool
+{
+    return match ($field) {
+        'WeddingDate' => $family->getWeddingdate('Y-m-d') !== null
+            && $family->getWeddingdate('Y-m-d') === DateTimeUtils::parseFullDate($value),
+        'MailingAddress' => $family->isSecondAddressMailing() === csvMailingFlag($value),
+        default => trim((string) $family->{'get' . $field}()) === $value,
+    };
+}
+
 /**
  * Runs an envelope guard inside the import transaction. A conflict leaves the
  * rest of the row imported and records the CSV value as unused.
@@ -1046,12 +1065,23 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $extensionFields = array_slice($fieldCatalog, count(csvCoreFieldLabels()));
 
         $mappings = [];
+        $usedRosterFields = [];
         foreach ($headers as $header) {
-            $mappings[$header] = match (true) {
-                $mode === 'roster' => autoMapRosterHeader($header),
-                $source === ImportSourceProfiles::GENERIC => autoMapHeader($header, $extensionFields, $headers),
-                default => null,
-            };
+            if ($mode === 'roster') {
+                $field = autoMapRosterHeader($header);
+                if ($field !== null && isset($usedRosterFields[$field])) {
+                    $field = null;
+                }
+                if ($field !== null) {
+                    $usedRosterFields[$field] = true;
+                }
+                $mappings[$header] = $field;
+            } else {
+                $mappings[$header] = match (true) {
+                    $source === ImportSourceProfiles::GENERIC => autoMapHeader($header, $extensionFields, $headers),
+                    default => null,
+                };
+            }
         }
         if ($mode === 'csv') {
             $aliases = ImportSourceProfiles::peopleAliases($source);
@@ -1439,8 +1469,10 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $personPropPrompts[(int) $prop->getProId()] = (string) $prop->getProPrompt();
         }
         $familyPropPrompts = [];
+        $familyPropNames = [];
         foreach (PropertyQuery::create()->filterByProClass('f')->find() as $prop) {
             $familyPropPrompts[(int) $prop->getProId()] = (string) $prop->getProPrompt();
+            $familyPropNames[(int) $prop->getProId()] = $prop->getProName();
         }
 
         // Fallback default country from system settings — matches the interactive
@@ -1541,7 +1573,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
                 $line = $offset + 1;
                 $unused->line = $line;
-                $unused->name = trim(($data['FirstName'] ?? '') . ' ' . ($data['LastName'] ?? ''));
+                $rowName = $people->withSavedName($data);
+                $unused->name = trim(($rowName['FirstName'] ?? '') . ' ' . ($rowName['LastName'] ?? ''));
                 $familyEnvelopeRejected = false;
                 $placements = $withGroups ? ($plan['rows'][$line] ?? []) : [];
                 $externalId = $data['ExternalPersonID'] ?? '';
@@ -1606,6 +1639,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $familyKey = $externalFamilyId !== '' ? 'external:' . $externalFamilyId : 'row:' . $line;
                 }
                 $family = null;
+                $createdFamilyOnRow = false;
 
                 if ($isNew && $familyKey !== null) {
                     if (!isset($familyCache[$familyKey]) && $externalFamilyId !== '') {
@@ -1639,11 +1673,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         // Only recognised Yes/No values set the flag; anything else (e.g. a
                         // street address in a column headed "Mailing Address") is ignored.
                         if (!empty($data['MailingAddress'])) {
-                            $isMailing = match (strtolower(trim((string) $data['MailingAddress']))) {
-                                '1', 'true', 'yes', 'y', 't'  => true,
-                                '0', 'false', 'no', 'n', 'f' => false,
-                                default                      => null,
-                            };
+                            $isMailing = csvMailingFlag($data['MailingAddress']);
                             if ($isMailing !== null) {
                                 $family->setSecondIsMailing($isMailing);
                             } else {
@@ -1689,6 +1719,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         $family->setImportBatchId($batchId)->save($con);
                         $familyCache[$familyKey] = $family;
                         $createdFamilyIds[$family->getId()] = true;
+                        $createdFamilyOnRow = true;
 
                         // Note provenance is a best-effort side effect — don't fail the import if the rewrite hits an edge case.
                         try {
@@ -1705,25 +1736,40 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         $claimedFamilyIds[$family->getId()] = true;
                     }
 
-                    // Apply family custom fields / properties every row (not just on
-                    // family creation) so values that first appear on a later row for
-                    // the same family aren't silently dropped. writeCustomFields()
-                    // and writeProperties() are both no-ops when the row supplies
-                    // nothing relevant for the family. A family that was matched
-                    // rather than created by this file keeps its record as it is.
-                    if (!isset($createdFamilyIds[$family->getId()])) {
-                        $familyCustoms = $familyProps = [];
-                    }
-                    if (!empty($familyCustoms)) {
+                    // Later members may supply custom values for a family created by this import.
+                    if (isset($createdFamilyIds[$family->getId()])) {
                         foreach ($familyCustoms as $col => $raw) {
                             if (trim((string) $raw) !== '' && formatCustomFieldValue($familyCustomTypes[$col], (string) $raw) === null) {
                                 $unused->add($familyCustomNames[$col] ?? $col, (string) $raw, gettext('Not a valid value for this custom field'));
                             }
                         }
                         writeCustomFields($con, 'family_custom', 'fam_ID', $family->getId(), $familyCustoms, $familyCustomTypes);
-                    }
-                    if (!empty($familyProps)) {
                         writeProperties($con, $family->getId(), $familyProps, $familyPropPrompts, $batchId);
+                    }
+                }
+
+                $familyCreatedByImport = $family !== null && isset($createdFamilyIds[$family->getId()]);
+                if (!$createdFamilyOnRow) {
+                    // Exports may repeat household values on every member's row.
+                    $problem = gettext('This value is only imported on the row that creates the family');
+                    foreach (['SecondAddress1', 'SecondAddress2', 'SecondCity', 'SecondState', 'SecondZip', 'SecondCountry', 'MailingAddress', 'WeddingDate'] as $field) {
+                        $value = $data[$field] ?? '';
+                        if ($value !== '' && !($familyCreatedByImport && csvRepeatsFamilyValue($family, $field, $value))) {
+                            $unused->add(csvCoreFieldLabels()[$field], $value, $problem);
+                        }
+                    }
+                }
+                if (!$familyCreatedByImport) {
+                    $problem = gettext('This value is only imported for families created by this import');
+                    foreach ($familyCustoms as $col => $raw) {
+                        if ($raw !== '') {
+                            $unused->add($familyCustomNames[$col], $raw, $problem);
+                        }
+                    }
+                    foreach ($familyProps as $proId => $raw) {
+                        if ($raw !== '') {
+                            $unused->add($familyPropNames[$proId], $raw, $problem);
+                        }
                     }
                 }
 
@@ -1864,7 +1910,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 if (isset($data['BirthMonth']) && $data['BirthMonth'] !== '') {
                     $bm = (int) $data['BirthMonth'];
-                    if ($bm >= 1 && $bm <= 12) {
+                    if (ctype_digit($data['BirthMonth']) && $bm >= 1 && $bm <= 12) {
                         $person->setBirthMonth($bm);
                     } else {
                         $unused->add(csvCoreFieldLabels()['BirthMonth'], (string) $data['BirthMonth'], gettext('Not a month from 1 to 12'));
@@ -1872,7 +1918,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 if (isset($data['BirthDay']) && $data['BirthDay'] !== '') {
                     $bd = (int) $data['BirthDay'];
-                    if ($bd >= 1 && $bd <= 31) {
+                    if (ctype_digit($data['BirthDay']) && $bd >= 1 && $bd <= 31) {
                         // Cross-validate against the effective BirthMonth (set from
                         // the combined BirthDate or the standalone BirthMonth column
                         // above) when both are known. This matches checkdate() validation

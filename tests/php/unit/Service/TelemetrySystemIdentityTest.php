@@ -73,6 +73,7 @@ SystemIdentity::ensure('existing-system-id');
 // Database down: no configuration at all, install failures still carry the file ID.
 $configs = new \ReflectionProperty(SystemConfig::class, 'configs');
 $configs->setValue(null, null);
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('database_unreachable');
 TelemetryService::captureRequirementsFailure(['cURL']);
@@ -137,11 +138,13 @@ Assert::null(SystemIdentity::ensure());
 $configs->setValue(null, null);
 $previousHost = $_SERVER['HTTP_HOST'] ?? null;
 $_SERVER['HTTP_HOST'] = 'grace.example.org';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 $graceId = $GLOBALS['identityPayloads'][0]['distinct_id'];
 Assert::match('install-%h%', $graceId);
 $_SERVER['HTTP_HOST'] = 'grace.example.org:8443';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('config_not_writable');
 Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
@@ -149,6 +152,7 @@ Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
 // the fallback scope is server-derived (device, inode, real path), not request metadata.
 foreach (['hope.example.org', '[2001:db8::1]:8080', '[2001:db8::2]', 'evil.example.org:9999'] as $varyingHost) {
     $_SERVER['HTTP_HOST'] = $varyingHost;
+    (new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
     $GLOBALS['identityPayloads'] = [];
     TelemetryService::captureInstallFailure('schema_import_failed');
     Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
@@ -167,6 +171,7 @@ Assert::same([$graceId], array_column($GLOBALS['identityPayloads'], 'distinct_id
 // A different install subdirectory in the request path does not change the fallback ID,
 // but a different server-side document root (a separate installation) does.
 SystemURLs::init('/churchcrm', [], $pluginRoot);
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);

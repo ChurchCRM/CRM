@@ -507,8 +507,6 @@ class   SystemConfig
 
     /**
      * Map SystemConfig types to settings panel types
-     * @param string $configType
-     * @return string
      */
     private static function mapConfigTypeToSettingType(string $configType): string
     {

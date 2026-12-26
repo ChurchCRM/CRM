@@ -1,10 +1,12 @@
+import ApexCharts from "apexcharts";
+
 import { confirmAction, promptAction } from "./common/confirm-action";
 
 /**
  * Deposit editor (/finance/deposit/{id}).
  * Config comes from window.depositEditorConfig (see finance/views/deposits/editor.php).
- * Webpack entry (skin/v2/finance-deposit-editor.min.js). i18next, DataTables, bootbox
- * and ApexCharts come from the global skin bundle.
+ * Webpack entry (skin/v2/finance-deposit-editor.min.js). i18next, DataTables and bootbox
+ * come from the global skin bundle.
  */
 (() => {
   const config = window.depositEditorConfig;
@@ -347,7 +349,7 @@ import { confirmAction, promptAction } from "./common/confirm-action";
       return;
     }
 
-    fundChart = new window.ApexCharts(element, {
+    fundChart = new ApexCharts(element, {
       chart: {
         type: "bar",
         height: Math.max(200, config.fundLabels.length * 40),

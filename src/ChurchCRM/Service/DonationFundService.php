@@ -66,8 +66,6 @@ class DonationFundService
 
     /**
      * Get total count of all donation funds.
-     *
-     * @return int
      */
     public function getCount(): int
     {

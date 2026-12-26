@@ -1,7 +1,8 @@
 /// <reference types="cypress" />
-
 import { absoluteUrl } from "../../../../support/urls";
 
+// finance-pledge-writer.spec.js
+{
 // The audit log's snapshots carry each row's id, which no other endpoint exposes.
 describe("Office pledge entry through PledgeWriter", () => {
     const date = "2024-08-05";
@@ -254,3 +255,203 @@ describe("Office pledge entry through PledgeWriter", () => {
         });
     });
 });
+}
+
+// finance-person-pledges.spec.js
+{
+// Seed: Natalie (43) and Rhonda (44) Diaz are in family 9.
+describe("GET /api/payments/person/{personId}/pledges", () => {
+    const date = "2016-06-05";
+    const createdKeys = [];
+    let fyId;
+
+    const record = (body) =>
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", body, 200).then(({ body: created }) => createdKeys.push(created.groupKey));
+    const entry = (type, amount, credit) => ({
+        type,
+        iMethod: "CASH",
+        Date: date,
+        FYID: fyId,
+        schedule: "Once",
+        FundSplit: JSON.stringify([{ FundID: "2", Amount: amount, NonDeductible: 0, Comment: "" }]),
+        ...credit,
+    });
+
+    before(() => {
+        cy.makePrivateAdminAPICall("GET", `/api/fiscalyear?date=${date}`, null, 200).then(({ body }) => {
+            fyId = body.fyId;
+            record(entry("Pledge", 120, { PersonID: 44 }));
+            record(entry("Payment", 40, { PersonID: 44 }));
+            record(entry("Payment", 25, { PersonID: 43 }));
+            record(entry("Payment", 500, { FamilyID: 9 }));
+        });
+    });
+
+    after(() => {
+        createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
+    });
+
+    it("counts only the person's own gifts toward their pledge", () => {
+        cy.makePrivateAdminAPICall("GET", `/api/payments/person/44/pledges?fyid=${fyId}`, null, 200).then(({ body }) => {
+            expect(body.pledges).to.have.length(1);
+            expect(body.pledges[0]).to.include({ fundId: 2, fund: "New Building Fund", pledged: 120, given: 40, remaining: 80 });
+            expect(body.pledges[0].groupKey).to.be.oneOf(createdKeys);
+        });
+    });
+
+    it("lists no pledge for a person who only gave", () => {
+        cy.makePrivateAdminAPICall("GET", `/api/payments/person/43/pledges?fyid=${fyId}`, null, 200).its("body.pledges").should("deep.equal", []);
+    });
+});
+}
+
+// pledge-update-with-denominations.spec.js
+{
+/**
+ * Regression tests for issue #9376:
+ *   PUT /api/payments/{groupKey} was failing with
+ *   "Table 'churchcrm.pledge_denominations_pdem' doesn't exist"
+ *   because PR #8482 added code referencing this table but never created it.
+ *
+ * The table is now created by:
+ *   - src/mysql/upgrade/7.6.4-pledge-denominations.sql  (upgrade path)
+ *   - src/mysql/install/Install.sql                      (fresh install)
+ *   - cypress/data/seed.sql                              (test DB)
+ *
+ * Key finding: updatePledgeOrPayment() executes a DELETE from pledge_denominations_pdem
+ * unconditionally on EVERY PUT — even when cashDenominations is absent — so the missing
+ * table broke all pledge/payment edits regardless of denomination data.
+ *
+ * Requires: Docker / local environment with seeded data.
+ */
+
+describe("Pledge update regression — pledge_denominations_pdem table (#9376)", () => {
+    const getPaymentPayload = (overrides = {}) => ({
+        type: "Payment",
+        iMethod: "CASH",
+        Date: "2025-10-25",
+        FamilyID: "1",
+        FYID: 29,
+        tScanString: "",
+        FundSplit: JSON.stringify([
+            {
+                FundID: "1",
+                Amount: 100.0,
+                NonDeductible: 0,
+                Comment: "",
+            },
+        ]),
+        ...overrides,
+    });
+
+    describe("Scenario 1 — PUT /api/payments/{groupKey} succeeds (table-existence regression)", () => {
+        it("PUT /api/payments/{groupKey} returns 200 after prior creation (not 500 missing-table error)", () => {
+            // Step 1: create a pledge to obtain a real GroupKey
+            cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", getPaymentPayload(), 200).then(
+                (createResp) => {
+                    const groupKey = createResp.body.groupKey;
+                    expect(groupKey).to.be.a("string").and.to.have.length.greaterThan(0);
+
+                    // Step 2: update the pledge — this executes
+                    //   DELETE FROM pledge_denominations_pdem WHERE pdem_plg_GroupKey = ?
+                    // which was failing with "Table doesn't exist" before the fix.
+                    cy.makePrivateAdminAPICall(
+                        "PUT",
+                        "/api/payments/" + groupKey,
+                        getPaymentPayload(),
+                        200,
+                    ).then((updateResp) => {
+                        expect(updateResp.body).to.have.property("groupKey", groupKey);
+                        const payment = updateResp.body.payment;
+                        expect(payment).to.have.property("GroupKey", groupKey);
+                        // Response must not contain any table-not-found error string
+                        const bodyStr = JSON.stringify(updateResp.body).toLowerCase();
+                        expect(bodyStr).to.not.include("doesn't exist");
+                        expect(bodyStr).to.not.include("pdoexception");
+                    });
+                },
+            );
+        });
+
+        it("PUT /api/payments/{nonexistent} returns 404 (not 500)", () => {
+            cy.makePrivateAdminAPICall(
+                "PUT",
+                "/api/payments/does-not-exist-groupkey-9376",
+                getPaymentPayload(),
+                404,
+            ).then((resp) => {
+                expect(resp.body.success).to.equal(false);
+                // Must NOT be a DB/table error — 404 is the expected not-found response
+                const bodyStr = JSON.stringify(resp.body).toLowerCase();
+                expect(bodyStr).to.not.include("doesn't exist");
+                expect(bodyStr).to.not.include("pdoexception");
+            });
+        });
+
+        it("Finance role required — unauthenticated PUT returns 401", () => {
+            cy.request({
+                method: "PUT",
+                url: "/api/payments/some-group-key",
+                failOnStatusCode: false,
+                body: getPaymentPayload(),
+            }).then((resp) => {
+                expect(resp.status).to.equal(401);
+            });
+        });
+    });
+
+    describe("Scenario 2 — PUT with cashDenominations field does not error (regression guard)", () => {
+        it("PUT with cashDenominations JSON and a DepositID completes without table-not-found error", () => {
+            // Note: processCurrencyDenominations() is defined in FinancialService but is
+            // not called from the PUT handler, so cashDenominations in the request body is
+            // currently ignored server-side.  This test still verifies the fix: the
+            // unconditional DELETE FROM pledge_denominations_pdem inside updatePledgeOrPayment
+            // no longer throws "Table doesn't exist" — whether or not denomination data is
+            // present in the request body.
+            cy.makePrivateAdminAPICall(
+                "POST",
+                "/api/deposits",
+                {
+                    depositType: "Bank",
+                    depositComment: "9376 regression test",
+                    depositDate: "2025-10-25",
+                },
+                200,
+            ).then((depResp) => {
+                // POST /api/deposits returns the deposit record; Propel maps dep_ID → Id
+                const depositId = depResp.body.Id;
+                expect(depositId, "POST /api/deposits must return an Id").to.be.a("number").and.to.be.greaterThan(0);
+
+                // Create pledge targeting this deposit
+                cy.makePrivateAdminAPICall(
+                    "POST",
+                    "/api/payments/pledges",
+                    getPaymentPayload({ DepositID: depositId }),
+                    200,
+                ).then((createResp) => {
+                    const groupKey = createResp.body.groupKey;
+                    expect(groupKey).to.be.a("string").and.to.have.length.greaterThan(0);
+
+                    // PUT with cashDenominations payload — the field is currently a no-op
+                    // server-side, but the DELETE FROM pledge_denominations_pdem must succeed.
+                    const denominations = JSON.stringify([{ currencyID: 1, Count: 5 }]);
+                    cy.makePrivateAdminAPICall(
+                        "PUT",
+                        "/api/payments/" + groupKey,
+                        getPaymentPayload({
+                            DepositID: depositId,
+                            cashDenominations: denominations,
+                        }),
+                        200,
+                    ).then((updateResp) => {
+                        expect(updateResp.body).to.have.property("groupKey", groupKey);
+                        const bodyStr = JSON.stringify(updateResp.body).toLowerCase();
+                        expect(bodyStr).to.not.include("doesn't exist");
+                        expect(bodyStr).to.not.include("pdoexception");
+                    });
+                });
+            });
+        });
+    });
+});
+}
