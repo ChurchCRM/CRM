@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2r;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -396,7 +397,7 @@ class GroupService
         }
     }
 
-    public function getGroupMemberDetails(int $groupId): array
+    public function getGroupMemberDetails(int $groupId, User $viewer): array
     {
         $memberships = Person2group2roleP2g2rQuery::create()
             ->filterByGroupId($groupId)
@@ -409,7 +410,13 @@ class GroupService
         $members = [];
         foreach ($memberships as $membership) {
             $person = $membership->getPerson();
-            $member = $membership->toArray(includeForeignObjects: true);
+            $member = $membership->toArray();
+            $member['Person'] = $person->toArray(includeLazyLoadColumns: false);
+            $family = $person->getFamily();
+            if ($family !== null) {
+                $member['Person']['Family'] = $family->toArray(includeLazyLoadColumns: false);
+            }
+            $member['Person']['BirthYear'] = $person->getVisibleBirthYear($viewer);
             $member['Person']['Address1'] = $person->getResolvedAddress1();
             $member['Person']['Address2'] = $person->getResolvedAddress2();
             $member['Person']['City'] = $person->getResolvedCity();
