@@ -265,6 +265,10 @@ final class DemoGivingService
         return $existingDepositId;
     }
 
+    /**
+     * @param Family[] $families
+     * @param array<string, int> $funds
+     */
     private function givingHouseholds(array $families, array $funds): array
     {
         $households = [];
