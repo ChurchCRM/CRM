@@ -52,14 +52,18 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
                 'blockedMessage' => $blockedMessage,
             ]);
         }
+        $dbVersion = VersionUtils::getDBVersion();
+        $softwareVersion = VersionUtils::getInstalledVersion();
+
+        // Another browser may have finished the upgrade after this one saw the data refusal.
+        if (!empty($_SESSION['dbUpgradeRetry']) && $softwareVersion === $dbVersion) {
+            unset($_SESSION['dbUpgradeError'], $_SESSION['dbUpgradeRetry']);
+        }
         if (!empty($_SESSION['dbUpgradeError'])) {
             $errorMessage = $_SESSION['dbUpgradeError'];
             // Preserve the failure until an administrator repairs it; avoid automatic retry loops.
             unset($_SESSION['dbUpgradePending']);
         }
-
-        $dbVersion = VersionUtils::getDBVersion();
-        $softwareVersion = VersionUtils::getInstalledVersion();
 
         if (empty($errorMessage) && $softwareVersion === $dbVersion && !empty($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY])) {
             $counts = InstallSetupService::getChurchInfoMoveCounts();

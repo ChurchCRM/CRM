@@ -25,10 +25,10 @@ $scriptPaths = [];
 $server = null;
 $router = $temp . '/router.php';
 file_put_contents($router, '<?php $_SERVER["SCRIPT_NAME"] = getenv("UPGRADE_TEST_PREFIX") . "/external/index.php"; if (str_ends_with($_SERVER["REQUEST_URI"], "/legacy-deploy")) { require ' . var_export($temp . '/legacy.php', true) . '; } elseif (str_contains($_SERVER["REQUEST_URI"], "/external/")) { require ' . var_export($root . '/external/index.php', true) . '; } else { require ' . var_export($root . '/Include/LoadConfigs.php', true) . '; echo "Application ready"; }');
-$request = static function (string $path) use ($temp, $origin): array {
+$request = static function (string $path, string $jar = 'cookies') use ($temp, $origin): array {
     $headers = [];
     $curl = curl_init($origin . $path);
-    curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_PROXY => '', CURLOPT_COOKIEFILE => $temp . '/cookies', CURLOPT_COOKIEJAR => $temp . '/cookies', CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$headers): int {
+    curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_PROXY => '', CURLOPT_COOKIEFILE => $temp . '/' . $jar, CURLOPT_COOKIEJAR => $temp . '/' . $jar, CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$headers): int {
         if (str_contains($line, ':')) { [$name, $value] = explode(':', $line, 2); $headers[strtolower(trim($name))] = trim($value); }
         return strlen($line);
     }]);
@@ -128,6 +128,9 @@ try {
         file_put_contents($manifestPath, json_encode([['versions' => ['7.8.0'], 'scripts' => [$refusalPath], 'dbVersion' => $installed]], JSON_THROW_ON_ERROR));
         [$status, $headers, $body] = $request($prefix . '/');
         Assert::true($status === 302 && $headers['location'] === $path, 'A refused check redirects to the failure page');
+        $request($prefix . '/', 'other-cookies');
+        [$status, $headers, $body] = $request($path, 'other-cookies');
+        Assert::true($status === 200 && str_contains($body, 'Database Upgrade Failed'), 'A second browser sees the same refusal');
         for ($i = 0; $i < 2; $i++) {
             [$status, $headers, $body] = $request($path);
             Assert::true($status === 200 && !isset($headers['refresh']) && str_contains($body, 'Database Upgrade Failed') && !str_contains($body, 'Row 500'), 'Reloading the failure page checks again and still shows the safe error');
@@ -137,6 +140,9 @@ try {
         [$status, $headers, $body] = $request($path);
         Assert::true(in_array($status, [302, 303], true) && !str_contains($body, 'Database Upgrade Failed'), 'After the repair, the same browser continues the upgrade');
         Assert::same($installed, (string) $db->query('SELECT ver_version FROM version_ver ORDER BY ver_ID DESC LIMIT 1')->fetchColumn(), 'The repaired upgrade finishes with no manual journal change');
+        [$status, $headers, $body] = $request($path, 'other-cookies');
+        Assert::true($status === 302 && !str_contains($body, 'Database Upgrade Failed'), 'A browser that saw the refusal stops showing it once another browser finishes the upgrade');
+        unlink($temp . '/other-cookies');
         proc_terminate($server); proc_close($server); $server = null;
         unlink($root . '/Include/Config.php');
         unlink($temp . '/cookies');
