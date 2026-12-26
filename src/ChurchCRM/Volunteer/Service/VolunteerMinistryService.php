@@ -124,9 +124,9 @@ class VolunteerMinistryService
         ['background' => '00838F', 'foreground' => 'FFFFFF'],
     ];
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
-    private VolunteerAuthorizationService $authz;
+    private readonly VolunteerAuthorizationService $authz;
 
     public function __construct(?VolunteerAuthorizationService $authz = null)
     {

@@ -13,7 +13,7 @@ class RedirectUtils
      */
     public static function redirect(string $sRelativeURL): void
     {
-        if (substr($sRelativeURL, 0, 1) != '/') {
+        if (!str_starts_with($sRelativeURL, '/')) {
             $sRelativeURL = '/' . $sRelativeURL;
         }
         if (substr($sRelativeURL, 0, strlen(SystemURLs::getRootPath())) != SystemURLs::getRootPath()) {

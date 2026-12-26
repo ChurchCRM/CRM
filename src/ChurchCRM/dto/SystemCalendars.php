@@ -83,13 +83,7 @@ class SystemCalendars
 
     public static function getCalendarById($id, User $user): ?SystemCalendar
     {
-        $requestedCalendar = null;
-        foreach (self::getCalendarsFor($user) as $calendar) {
-            if ($calendar->getId() == $id) {
-                $requestedCalendar = $calendar;
-                break;
-            }
-        }
+        $requestedCalendar = array_find(self::getCalendarsFor($user), static fn (SystemCalendar $calendar): bool => $calendar->getId() == $id);
 
         return $requestedCalendar;
     }

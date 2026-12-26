@@ -81,7 +81,7 @@ $app->group('', function (RouteCollectorProxy $group): void {
         $linkedEvent = $occurrence->getEventId() === null
             ? null
             : EventQuery::create()->findPk((int) $occurrence->getEventId());
-        $eventLocation = $linkedEvent === null ? null : $linkedEvent->getLocation();
+        $eventLocation = $linkedEvent?->getLocation();
 
         $ministryName = $ministry === null ? gettext('Ministry') : $ministry->getName();
         $scheduleName = $schedule === null ? gettext('Schedule') : $schedule->getName();

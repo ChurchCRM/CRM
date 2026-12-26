@@ -49,10 +49,10 @@ class HolidayCalendarProvider implements SystemCalendar
         'B2D8A8', // sage
     ];
 
-    private string $yasumiCountry;
+    private readonly string $yasumiCountry;
 
     /** @var string[] Lowercase category names; empty means "all". */
-    private array $categories;
+    private readonly array $categories;
 
     /** Yasumi locale for titles; resolved from the request on first use when null. */
     private ?string $locale;

@@ -72,13 +72,7 @@ class SlimUtils
      */
     public static function containsSensitiveValue(string $message): bool
     {
-        foreach (self::SENSITIVE_VALUE_PATTERNS as $pattern) {
-            if (preg_match($pattern, $message) === 1) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::SENSITIVE_VALUE_PATTERNS, static fn (string $pattern): bool => preg_match($pattern, $message) === 1);
     }
 
     /**

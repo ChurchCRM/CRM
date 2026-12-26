@@ -24,7 +24,7 @@ final class ReportFonts implements LanguageToFontInterface
     /** @var array<string, array<string, mixed>> */
     private array $fontData;
 
-    private LanguageToFont $mpdf;
+    private readonly LanguageToFont $mpdf;
 
     public function __construct()
     {

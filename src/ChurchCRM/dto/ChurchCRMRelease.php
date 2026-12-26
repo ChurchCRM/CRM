@@ -4,7 +4,7 @@ namespace ChurchCRM\dto;
 
 use ChurchCRM\Utils\DateTimeUtils;
 
-class ChurchCRMRelease
+class ChurchCRMRelease implements \Stringable
 {
     public int $MAJOR = 0;
     public int $MINOR = 0;
