@@ -50,6 +50,11 @@ if ($mode === 'plain') {
         }
     }
     file_put_contents($files[0], serialize([new ChurchCRMRelease(['name' => '99.0.1'])]), LOCK_EX);
+    // Seed an empty, unexpired summary cache too: signing in refreshes a
+    // missing summary from the live feed, which would change the notice
+    // text and link the specs assert on. Restore puts the real caches back.
+    InstallCache::put('release-summary', [], 3600, CentralServices::RELEASE_SUMMARY_URL);
+    chmod($files[1], 0644);
     return;
 }
 
