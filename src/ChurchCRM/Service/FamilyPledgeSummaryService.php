@@ -187,7 +187,7 @@ class FamilyPledgeSummaryService
         // Convert pledges associative array to indexed array and sort by fund name
         foreach ($familiesPledges as &$family) {
             $family['pledges'] = array_values($family['pledges']);
-            usort($family['pledges'], function ($a, $b): int {
+            usort($family['pledges'], function (array $a, array $b): int {
                 return strcasecmp($a['fund_name'], $b['fund_name']);
             });
         }
@@ -273,7 +273,7 @@ class FamilyPledgeSummaryService
         }
 
         // Sort by family name
-        usort($familiesPledges, function ($a, $b): int {
+        usort($familiesPledges, function (array $a, array $b): int {
             return strcasecmp($a['family_name'], $b['family_name']);
         });
 
