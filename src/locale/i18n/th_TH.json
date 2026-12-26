@@ -7912,7 +7912,6 @@
   "Showing the first %1$d of %2$d.": "กำลังแสดง %1$d รายการแรกจาก %2$d รายการ",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "ขอบคุณสำหรับความช่วยเหลือของคุณในการสร้างความแตกต่าง เราซาบซึ้งในของถวายของคุณมาก!",
   "The person is not in a family": "บุคคลนี้ไม่ได้อยู่ในครอบครัว",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "ค่าเหล่านี้ไม่ได้นำเข้า โปรดแก้ไขในไฟล์ของคุณ แล้วนำเข้าแถวที่แก้ไขแล้วอีกครั้ง",
   "This import could not use %d value from the file. It is listed below.": {
     "other": "การนำเข้านี้ไม่สามารถใช้ค่า %d ค่าจากไฟล์ได้ ค่าเหล่านั้นแสดงอยู่ด้านล่าง"
   },

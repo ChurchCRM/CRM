@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "מציג את %1$d הראשונים מתוך %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "תודה על עזרתך לחולל שינוי. אנו מעריכים מאוד את תרומתך!",
   "The person is not in a family": "האדם אינו במשפחה",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "ערכים אלה לא יובאו. תקן אותם בקובץ שלך, ולאחר מכן יבא שוב את השורות המתוקנות.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "ייבוא זה לא הצליח להשתמש ב-%d ערך מהקובץ. הוא רשום להלן.",
     "other": "ייבוא זה לא הצליח להשתמש ב-%d ערכים מהקובץ. הם רשומים להלן."

@@ -8041,7 +8041,6 @@
   "Showing the first %1$d of %2$d.": "Показано перші %1$d з %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Дякуємо за вашу допомогу у творенні змін. Ми дуже цінуємо вашу пожертву!",
   "The person is not in a family": "Особа не в сім'ї",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Ці значення не було імпортовано. Виправте їх у своєму файлі, а потім імпортуйте виправлені рядки ще раз.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Цей імпорт не зміг використати %d значення з файлу. Його наведено нижче.",
     "few": "Цей імпорт не зміг використати %d значення з файлу. Їх наведено нижче.",

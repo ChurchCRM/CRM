@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "%2$d இல் முதல் %1$d ஐக் காட்டுகிறது.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "மாற்றத்தை ஏற்படுத்த உதவியதற்கு நன்றி. உங்கள் காணிக்கையை நாங்கள் மிகவும் பாராட்டுகிறோம்!",
   "The person is not in a family": "அந்த நபர் ஒரு குடும்பத்தில் இல்லை",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "இந்த மதிப்புகள் இறக்குமதி செய்யப்படவில்லை. அவற்றை உங்கள் கோப்பில் திருத்தவும், பின்னர் திருத்தப்பட்ட வரிசைகளை மீண்டும் இறக்குமதி செய்யவும்.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "இந்த இறக்குமதி கோப்பிலிருந்து %d மதிப்பைப் பயன்படுத்த முடியவில்லை. அது கீழே பட்டியலிடப்பட்டுள்ளது.",
     "other": "இந்த இறக்குமதி கோப்பிலிருந்து %d மதிப்புகளைப் பயன்படுத்த முடியவில்லை. அவை கீழே பட்டியலிடப்பட்டுள்ளன."

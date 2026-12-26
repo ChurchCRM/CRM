@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:18+0000\n"
+"POT-Creation-Date: 2026-12-26 17:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9018,6 +9018,9 @@ msgid "For the people in a group, open that group and export its member list as 
 msgstr ""
 
 msgid "For this many days after installation, administrators sign in to the Setup Dashboard. Set to 0 to turn it off."
+msgstr ""
+
+msgid "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import."
 msgstr ""
 
 msgid "Force Import"
@@ -21101,6 +21104,9 @@ msgstr ""
 msgid "The record could not be found."
 msgstr ""
 
+msgid "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it."
+msgstr ""
+
 msgid "The records in this import batch changed. Review the updated counts before removing it."
 msgstr ""
 
@@ -21574,9 +21580,6 @@ msgid "These teams of %1$s are linked to a Sunday School class: %2$s. Unlink the
 msgstr ""
 
 msgid "These values are the External Family ID of one family and the envelope number or name of another. Check that each gift goes to the intended family."
-msgstr ""
-
-msgid "These values were not imported. Correct them in your file, then import the corrected rows again."
 msgstr ""
 
 msgid "They already said yes. They get a short confirmation instead of a request to respond."
@@ -22226,6 +22229,12 @@ msgid "This user must set a new password the next time they sign in."
 msgstr ""
 
 msgid "This user must set up 2FA"
+msgstr ""
+
+msgid "This value is only imported for families created by this import"
+msgstr ""
+
+msgid "This value is only imported on the row that creates the family"
 msgstr ""
 
 msgid "This version of ChurchCRM does not use a template at this path, so the override is never rendered."

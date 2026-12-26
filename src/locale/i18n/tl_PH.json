@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "Ipinapakita ang unang %1$d ng %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Salamat sa iyong tulong sa paggawa ng pagbabago. Lubos naming pinahahalagahan ang iyong kaloob!",
   "The person is not in a family": "Ang tao ay wala sa isang pamilya",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Hindi na-import ang mga halagang ito. Itama ang mga ito sa iyong file, pagkatapos ay i-import muli ang mga itinama na hanay.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Hindi nagamit ng import na ito ang %d halaga mula sa file. Nakalista ito sa ibaba.",
     "other": "Hindi nagamit ng import na ito ang %d halaga mula sa file. Nakalista ang mga ito sa ibaba."

@@ -8041,7 +8041,6 @@
   "Showing the first %1$d of %2$d.": "Zobrazuje sa prvých %1$d z %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Ďakujeme za vašu pomoc pri vytváraní zmeny. Váš dar si veľmi vážime!",
   "The person is not in a family": "Osoba nie je v rodine",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Tieto hodnoty neboli importované. Opravte ich vo svojom súbore a potom opravené riadky importujte znova.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Tento import nemohol použiť %d hodnotu zo súboru. Je uvedená nižšie.",
     "few": "Tento import nemohol použiť %d hodnoty zo súboru. Sú uvedené nižšie.",

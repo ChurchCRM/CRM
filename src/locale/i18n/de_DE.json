@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "Es werden die ersten %1$d von %2$d angezeigt.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Vielen Dank für Ihre Hilfe, einen Unterschied zu machen. Wir schätzen Ihre Spende sehr!",
   "The person is not in a family": "Die Person ist in keiner Familie",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Diese Werte wurden nicht importiert. Korrigieren Sie sie in Ihrer Datei und importieren Sie die korrigierten Zeilen dann erneut.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Dieser Import konnte %d Wert aus der Datei nicht verwenden. Er ist unten aufgeführt.",
     "other": "Dieser Import konnte %d Werte aus der Datei nicht verwenden. Sie sind unten aufgeführt."

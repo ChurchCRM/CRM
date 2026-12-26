@@ -7998,7 +7998,6 @@
   "Showing the first %1$d of %2$d.": "Prikazuju se prvih %1$d od %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Hvala vam na pomoći u stvaranju promjene. Vrlo cijenimo vaš dar!",
   "The person is not in a family": "Osoba nije u obitelji",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Ove vrijednosti nisu uvezene. Ispravite ih u svojoj datoteci, a zatim ponovno uvezite ispravljene retke.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Ovaj uvoz nije mogao upotrijebiti %d vrijednost iz datoteke. Navedena je u nastavku.",
     "few": "Ovaj uvoz nije mogao upotrijebiti %d vrijednosti iz datoteke. Navedene su u nastavku.",

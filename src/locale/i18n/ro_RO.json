@@ -7998,7 +7998,6 @@
   "Showing the first %1$d of %2$d.": "Se afișează primele %1$d din %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Vă mulțumim pentru ajutorul dvs. în a face o diferență. Apreciem foarte mult donația dvs.!",
   "The person is not in a family": "Persoana nu este într-o familie",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Aceste valori nu au fost importate. Corectează-le în fișierul tău, apoi importă din nou rândurile corectate.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Acest import nu a putut folosi %d valoare din fișier. Este listată mai jos.",
     "few": "Acest import nu a putut folosi %d valori din fișier. Sunt listate mai jos.",

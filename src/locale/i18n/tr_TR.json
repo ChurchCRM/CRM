@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "%2$d içinden ilk %1$d gösteriliyor.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Fark yaratmadaki yardımınız için teşekkür ederiz. Bağışınızı çok takdir ediyoruz!",
   "The person is not in a family": "Kişi bir ailede değil",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Bu değerler içe aktarılmadı. Bunları dosyanızda düzeltin, ardından düzeltilen satırları yeniden içe aktarın.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Bu içe aktarım dosyadan %d değeri kullanamadı. Aşağıda listelenmiştir.",
     "other": "Bu içe aktarım dosyadan %d değeri kullanamadı. Bunlar aşağıda listelenmiştir."

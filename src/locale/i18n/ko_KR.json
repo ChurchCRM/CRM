@@ -7912,7 +7912,6 @@
   "Showing the first %1$d of %2$d.": "%2$d개 중 처음 %1$d개를 표시하고 있습니다.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "변화를 만드는 데 도움을 주셔서 감사합니다. 귀하의 헌금에 진심으로 감사드립니다!",
   "The person is not in a family": "그 사람은 가족에 속해 있지 않습니다",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "이 값들은 가져오지 않았습니다. 파일에서 수정한 다음 수정된 행을 다시 가져오세요.",
   "This import could not use %d value from the file. It is listed below.": {
     "other": "이 가져오기에서는 파일의 값 %d개를 사용할 수 없었습니다. 아래에 나열되어 있습니다."
   },

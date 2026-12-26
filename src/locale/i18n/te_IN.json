@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "%2$d లో మొదటి %1$d చూపుతోంది.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "మార్పు తీసుకురావడంలో మీ సహాయానికి ధన్యవాదాలు. మీ విరాళాన్ని మేము ఎంతో అభినందిస్తున్నాము!",
   "The person is not in a family": "ఆ వ్యక్తి కుటుంబంలో లేరు",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "ఈ విలువలు దిగుమతి చేయబడలేదు. వాటిని మీ ఫైల్‌లో సరిచేయండి, ఆపై సరిచేసిన వరుసలను మళ్లీ దిగుమతి చేయండి.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "ఈ దిగుమతి ఫైల్ నుండి %d విలువను ఉపయోగించలేకపోయింది. అది క్రింద జాబితా చేయబడింది.",
     "other": "ఈ దిగుమతి ఫైల్ నుండి %d విలువలను ఉపయోగించలేకపోయింది. అవి క్రింద జాబితా చేయబడ్డాయి."

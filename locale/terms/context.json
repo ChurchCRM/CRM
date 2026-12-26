@@ -1,23 +1,15 @@
 {
-  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": [
-    "src/event/routes/event.php:110"
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": [
+    "src/admin/views/csv-import.php:240",
+    "src/admin/views/import-batches.php:96"
   ],
-  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": [
-    "src/ChurchCRM/Backup/RestoreJob.php:415"
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": [
+    "src/admin/views/finance-import.php:430"
   ],
-  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": [
-    "src/ChurchCRM/Backup/RestoreJob.php:415"
+  "This value is only imported for families created by this import": [
+    "src/admin/routes/api/import.php:1763"
   ],
-  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": [
-    "src/ChurchCRM/Backup/RestoreJob.php:415"
-  ],
-  "Select an event to check the cart in to.": [
-    "src/event/routes/event.php:92"
-  ],
-  "The cause is this database, not the backup file.": [
-    "src/ChurchCRM/Backup/RestoreJob.php:415"
-  ],
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": [
-    "src/admin/routes/finance-import.php:129"
+  "This value is only imported on the row that creates the family": [
+    "src/admin/routes/api/import.php:1754"
   ]
 }

@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "Wys die eerste %1$d van %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Dankie vir jou hulp om 'n verskil te maak. Ons waardeer jou gift baie!",
   "The person is not in a family": "Die persoon is nie in 'n gesin nie",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Hierdie waardes is nie ingevoer nie. Korregeer hulle in jou lêer en voer dan die gekorrigeerde rye weer in.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Hierdie invoer kon nie %d waarde uit die lêer gebruik nie. Dit word hieronder gelys.",
     "other": "Hierdie invoer kon nie %d waardes uit die lêer gebruik nie. Hulle word hieronder gelys."

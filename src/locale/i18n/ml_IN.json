@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "%2$d-ൽ ആദ്യത്തെ %1$d കാണിക്കുന്നു.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "മാറ്റം വരുത്താൻ സഹായിച്ചതിന് നന്ദി. നിങ്ങളുടെ കാഴ്ചയെ ഞങ്ങൾ വളരെയധികം വിലമതിക്കുന്നു!",
   "The person is not in a family": "ആ വ്യക്തി ഒരു കുടുംബത്തിലല്ല",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "ഈ മൂല്യങ്ങൾ ഇറക്കുമതി ചെയ്തില്ല. നിങ്ങളുടെ ഫയലിൽ അവ തിരുത്തുക, തുടർന്ന് തിരുത്തിയ വരികൾ വീണ്ടും ഇറക്കുമതി ചെയ്യുക.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "ഈ ഇറക്കുമതിക്ക് ഫയലിൽ നിന്ന് %d മൂല്യം ഉപയോഗിക്കാനായില്ല. അത് താഴെ പട്ടികപ്പെടുത്തിയിരിക്കുന്നു.",
     "other": "ഈ ഇറക്കുമതിക്ക് ഫയലിൽ നിന്ന് %d മൂല്യങ്ങൾ ഉപയോഗിക്കാനായില്ല. അവ താഴെ പട്ടികപ്പെടുത്തിയിരിക്കുന്നു."
