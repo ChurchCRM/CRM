@@ -412,9 +412,14 @@ export class CartManager {
           }),
         })
           .done((data) => {
-            this.showNotification("success", i18next.t("Cart emptied to group successfully"));
-            this.refreshCartCount();
-            this.resetAllButtons();
+            if (data?.status === "partial_success") {
+              this.showNotification("warning", data.message);
+              this.refreshCartCount();
+            } else {
+              this.showNotification("success", i18next.t("Cart emptied to group successfully"));
+              this.refreshCartCount();
+              this.resetAllButtons();
+            }
           })
           .fail((error) => {
             this.showNotification("danger", i18next.t("Failed to empty cart to group"));
