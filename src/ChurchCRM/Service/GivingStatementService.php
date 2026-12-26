@@ -1446,9 +1446,9 @@ class GivingStatementService
         }
 
         [$closing, $questions, $sincerely] = Bootstrapper::inChurchLocale(static fn (): array => [
-            SystemConfig::getValue('sGivingStatementClosing'),
-            SystemConfig::getValue('sGivingStatementQuestions'),
-            SystemConfig::getValue('sReceiptClosing'),
+            SystemConfig::getStatementWording('sGivingStatementClosing'),
+            SystemConfig::getStatementWording('sGivingStatementQuestions'),
+            SystemConfig::getStatementWording('sReceiptClosing'),
         ]);
 
         return [
