@@ -7,7 +7,10 @@ updateMenu?.querySelectorAll("[data-update-notice-target]").forEach((link) => {
       keepalive: true,
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", "X-CSRF-Token": updateMenu.dataset.csrfToken },
-      body: JSON.stringify({ target: link.dataset.updateNoticeTarget }),
+      body: JSON.stringify({
+        target: link.dataset.updateNoticeTarget,
+        version: updateMenu.dataset.updateNoticeVersion,
+      }),
     }).catch(() => {});
   });
 });
