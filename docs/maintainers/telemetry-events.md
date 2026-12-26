@@ -2,13 +2,14 @@
 
 Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php`, browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule, and bump the version below.
 
-**Catalogue version: 3**
+**Catalogue version: 4**
 
 | Version | Change |
 |---------|--------|
 | 1 | First catalogue. |
 | 2 | 7.9.3: heartbeat reports an explicit zero active-user bucket. |
 | 3 | 7.9.3: `log_error` at Error or above carries the logged exception's class, file, line and trace (never its message), and its dedupe key includes the exception class, file and line. |
+| 4 | `setup_completed` fires for a schema install by any install method, not only the wizard, and carries `setup_method` (`wizard`, `env`, `installer`). |
 
 ## Day basis
 
@@ -37,7 +38,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 | `upgrade_completed` | Lifecycle sync finds the installed version differs from the covered version | lifecycle + plugin properties + `from_version` | every level | Same as above |
 | `heartbeat` | Lifecycle sync on a request | lifecycle + `telemetry_level`, `active_users_bucket` (`0`, `1`, `2-5`, `6+`; absent when the count is unavailable) | every level | One per UTC day (`sTelemetryHeartbeatDate`), claimed after acknowledgement |
 | `setup_started` | Setup wizard first render | lifecycle + `locale` (rendered locale) | every level | Once per install (milestone file) |
-| `setup_completed` | Schema built by the wizard | lifecycle + `unconfigured_id` | every level | Once per install |
+| `setup_completed` | Schema built into an empty database by any install method, except after Start Fresh | lifecycle + `setup_method` (`wizard`, `env`, `installer`) + `unconfigured_id` | every level | Once per install |
 | `start_fresh_completed` | Schema built after Start Fresh | lifecycle | every level | Once per install |
 | `data_choice` | First data choice on a new install | lifecycle + `choice` (`demo`, `import`, `empty`, `restore`) | every level | Once per install; new installs only |
 | `first_login` | First staff sign-in of a new install | lifecycle | every level | Once per install; new installs only |

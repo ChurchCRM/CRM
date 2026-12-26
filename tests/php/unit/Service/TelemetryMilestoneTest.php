@@ -67,6 +67,7 @@ Assert::same(['setup_completed'], $events());
 $properties = $GLOBALS['milestonePayloads'][0]['properties'];
 Assert::same('wizard', $properties['install_source']);
 Assert::true(isset($properties['crm_version']));
+Assert::same('wizard', $properties['setup_method']);
 Assert::match('install-%h%', $properties['unconfigured_id']);
 Assert::notContains('Private Church Name', json_encode($GLOBALS['milestonePayloads'], JSON_THROW_ON_ERROR));
 
@@ -79,12 +80,41 @@ TelemetryService::captureSchemaInstalled(true);
 TelemetryService::captureStartFreshCompleted();
 Assert::same(['setup_completed', 'start_fresh_completed'], $events());
 
-// A schema install without the wizard is not a completed setup.
+// A schema install without the wizard is a completed setup too, split by setup_method.
+// An installer such as Softaculous records its own install source.
 $newInstall();
+$configs->getValue(null)['sInstallSource']->setValue('softaculous');
 TelemetryService::captureSchemaInstalled(false);
-Assert::same([], $events());
+TelemetryService::captureSchemaInstalled(false);
+Assert::same(['setup_completed'], $events());
+Assert::same('installer', $GLOBALS['milestonePayloads'][0]['properties']['setup_method']);
+
+// A hand-written config file with no recorded source is reported as an installer setup.
+$newInstall();
+$configs->getValue(null)['sInstallSource']->setValue('');
+TelemetryService::captureSchemaInstalled(false);
+Assert::same(['setup_completed'], $events());
+Assert::same('installer', $GLOBALS['milestonePayloads'][0]['properties']['setup_method']);
+
+// A Docker or PaaS install configured from environment values.
+$newInstall();
+$configs->getValue(null)['sInstallSource']->setValue('docker');
+putenv('CHURCHCRM_DB_HOST=db');
+TelemetryService::captureSchemaInstalled(false);
+putenv('CHURCHCRM_DB_HOST');
+Assert::same(['setup_completed'], $events());
+Assert::same('env', $GLOBALS['milestonePayloads'][0]['properties']['setup_method']);
+
+// The wizard stays wizard even when the container also carries database environment values.
+$newInstall();
+putenv('CHURCHCRM_DB_HOST=db');
+TelemetryService::captureSchemaInstalled(true);
+putenv('CHURCHCRM_DB_HOST');
+Assert::same(['setup_completed'], $events());
+Assert::same('wizard', $GLOBALS['milestonePayloads'][0]['properties']['setup_method']);
 
 // An install older than this event reports only the start fresh.
+$newInstall();
 TelemetryService::markStartFreshPending();
 TelemetryService::captureSchemaInstalled(true);
 Assert::same(['start_fresh_completed'], $events());
@@ -131,9 +161,9 @@ foreach (['demo', 'empty', 'restore'] as $choice) {
     TelemetryService::captureSchemaInstalled(false);
     TelemetryService::captureDataChoice($choice);
     TelemetryService::captureImportCompleted('roster');
-    Assert::same(['data_choice', 'import_completed'], $events());
-    Assert::same($choice, $GLOBALS['milestonePayloads'][0]['properties']['choice']);
-    Assert::same('roster', $GLOBALS['milestonePayloads'][1]['properties']['import_type']);
+    Assert::same(['setup_completed', 'data_choice', 'import_completed'], $events());
+    Assert::same($choice, $GLOBALS['milestonePayloads'][1]['properties']['choice']);
+    Assert::same('roster', $GLOBALS['milestonePayloads'][2]['properties']['import_type']);
 }
 
 // Unknown values are never sent.
@@ -141,7 +171,7 @@ $newInstall();
 TelemetryService::captureSchemaInstalled(false);
 TelemetryService::captureDataChoice('Grace Church members.csv');
 TelemetryService::captureImportCompleted('Grace Church members.csv');
-Assert::same([], $events());
+Assert::same(['setup_completed'], $events());
 
 // An install upgraded from before these milestones has no new-install record and reports none of them.
 $newInstall();
