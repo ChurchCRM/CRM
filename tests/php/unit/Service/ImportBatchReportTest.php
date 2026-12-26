@@ -50,6 +50,32 @@ Assert::true(count($largeDecoded['unusedValues']) > 0);
 Assert::true(count($largeDecoded['unusedValues']) < 200);
 Assert::same($items[0], $largeDecoded['unusedValues'][0]);
 
+// More rejected cells than the 200-entry stored cap (#13768): the true total
+// survives even when the byte budget trims the stored subset below the cap.
+$overCapItems = [];
+for ($i = 1; $i <= 250; $i++) {
+    $overCapItems[] = [
+        'row' => $i + 1,
+        'who' => $longName . ' ' . $i,
+        'field' => 'Classification',
+        'value' => $longVal,
+        'reason' => 'Did not match any classification in ChurchCRM',
+    ];
+}
+$overCap = [
+    'rows' => 250,
+    'expected' => ['people' => 250, 'families' => 250],
+    'unusedValues' => $overCapItems,
+    'unusedValuesTotal' => 250,
+];
+$overCapJson = ImportBatchService::encodeReport($overCap);
+Assert::true(strlen($overCapJson) <= ImportBatchService::MAX_REPORT_BYTES);
+$overCapDecoded = json_decode($overCapJson, true, flags: JSON_THROW_ON_ERROR);
+Assert::same(250, $overCapDecoded['unusedValuesTotal']);
+Assert::true(count($overCapDecoded['unusedValues']) > 0);
+Assert::true(count($overCapDecoded['unusedValues']) < 200);
+Assert::same($overCapItems[0], $overCapDecoded['unusedValues'][0]);
+
 // Tight budget that cannot fit even one entry still preserves unusedValuesTotal and valid JSON.
 $tinyJson = ImportBatchService::encodeReport($large, 250);
 Assert::true(strlen($tinyJson) <= 250);
