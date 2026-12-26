@@ -426,7 +426,8 @@
       "/mysql/upgrade/7.9.3-badge-count-indexes.sql",
       "/mysql/upgrade/7.9.3-device-token-family.sql",
       "/mysql/upgrade/7.9.3-important-dates.sql",
-      "/mysql/upgrade/7.9.3-address-suggestions.sql"
+      "/mysql/upgrade/7.9.3-address-suggestions.sql",
+      "/mysql/upgrade/7.9.3-legacy-schema-parity.php"
     ],
     "dbVersion": "7.9.3"
   }
