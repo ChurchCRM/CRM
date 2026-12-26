@@ -13,7 +13,7 @@ class PeopleCustomField
     private string $formattedValue;
     private ?string $link = null;
     private string $icon = 'fa fa-tag';
-    private string $displayValue;
+    private readonly string $displayValue;
 
     /**
      * PeopleCustomField constructor.

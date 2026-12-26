@@ -6,7 +6,7 @@ use ChurchCRM\Utils\MiscUtils;
 
 class Prerequisite implements \JsonSerializable
 {
-    private string $name;
+    private readonly string $name;
     private $testFunction;
     private ?bool $savedTestResult = null;
 

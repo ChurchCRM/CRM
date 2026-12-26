@@ -12,7 +12,7 @@ use ChurchCRM\dto\SystemConfig;
  * (`sFeb29Observance`) is read in occurrenceInYear() and nowhere else.
  * Recorded dates are never changed; only the day an occurrence falls on.
  */
-final class AnnualDate
+final readonly class AnnualDate
 {
     public const FEB28 = 'feb28';
     public const MAR1 = 'mar1';
@@ -24,7 +24,7 @@ final class AnnualDate
     private ?int $month;
     private ?int $day;
 
-    public function __construct(?int $month, ?int $day, private readonly ?int $year = null)
+    public function __construct(?int $month, ?int $day, private ?int $year = null)
     {
         $valid = $month !== null && $day !== null && $month >= 1 && $month <= 12 && $day >= 1 && $day <= self::daysInMonth($month, 2000);
         $this->month = $valid ? $month : null;
