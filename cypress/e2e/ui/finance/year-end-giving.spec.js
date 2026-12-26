@@ -126,9 +126,9 @@ describe("Year-End Giving counts payments saved with no deposit", () => {
     });
     beforeEach(() => cy.setupAdminSession());
 
-    it("a payment saved without a deposit turns the Payments step to a warning", () => {
+    it("a payment saved without a deposit turns the Payments to Confirm step to a warning", () => {
         cy.visit(`${yearEndPath}?year=1994`);
         cy.get("#year option:selected").should("have.value", "1994");
-        cy.get("#yearChecklist").should("contain", "1 payments are not on any deposit yet.").and("not.contain", "Every payment in this year is on a deposit.");
+        cy.get("#yearConfirm").should("contain", "On statements, to confirm: 1").find(".avatar").should("have.class", "bg-warning");
     });
 });

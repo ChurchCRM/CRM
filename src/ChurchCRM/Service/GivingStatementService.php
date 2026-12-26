@@ -48,6 +48,11 @@ class GivingStatementService
     public const CANADIAN_PAGE_SIZE = 50;
     public const CANADIAN_PAGE_MAX = 100;
 
+    public const CONFIRM_PROBLEM = 'problem';
+    public const CONFIRM_OPEN_DEPOSIT = 'openDeposit';
+    public const CONFIRM_NO_DEPOSIT = 'noDeposit';
+    public const CONFIRM_IMPORTED = 'imported';
+
     private const CAD_SYMBOLS = ['$', 'CAD', 'CAD $', 'CAD$', '$ CAD', '$CAD', 'CA$', 'C$'];
 
     /** Sample data stays independent of the donor/payment query and model paths. */
@@ -329,7 +334,14 @@ class GivingStatementService
         return iterator_to_array(self::anonymousQuery($criteria)->find());
     }
 
+    /** Payment rows in the run with no family and no person, flagged as a problem or not. */
     public static function anonymousPaymentCount(array $criteria): int
+    {
+        return self::paymentQuery($criteria, true)->filterByFamId(null)->filterByPerId(null)->count();
+    }
+
+    /** Payment rows the CSV lists with no family and no person: those not flagged as a problem. */
+    public static function csvAnonymousPaymentCount(array $criteria): int
     {
         return self::anonymousQuery($criteria)->count();
     }
@@ -339,7 +351,12 @@ class GivingStatementService
         return self::paymentQuery($criteria)->filterByFamId(null)->filterByPerId(null);
     }
 
-    private static function paymentQuery(array $criteria): PledgeQuery
+    /**
+     * The payments of a run. A payment flagged as a problem (plg_Problem on any of its fund rows)
+     * is on no US statement: the church cannot stand behind it. The Canadian checks read the ledger through
+     * PledgeQuery::filterForTaxReport() and refuse a receipt that includes one instead.
+     */
+    private static function paymentQuery(array $criteria, bool $withProblems = false): PledgeQuery
     {
         $byDeposit = $criteria['depositId'] > 0;
         $personId = (int) ($criteria['personId'] ?? 0);
@@ -366,6 +383,9 @@ class GivingStatementService
                 $query->condition('family', PledgeTableMap::COL_PLG_FAMID . ' IN ?', $criteria['familyIds'])
                     ->where(['givenBy', 'family'], Criteria::LOGICAL_OR);
             }
+        }
+        if (!$withProblems) {
+            $query->filterByPaymentFlagged(false);
         }
 
         return $query;
@@ -486,6 +506,213 @@ class GivingStatementService
         }
 
         return implode(' ', $parts);
+    }
+
+    /**
+     * Which list a payment is named on before statements go out, or null for none. A payment
+     * flagged as a problem is left off every statement. A credit card or bank draft in a deposit
+     * that is not closed, and a payment on no deposit, stay on the statements for staff to
+     * confirm. An imported payment is never on a deposit, so it is only counted.
+     *
+     * @param ?bool $depositClosed null when the payment is on no deposit
+     */
+    public static function confirmCategory(bool $problem, ?string $method, ?bool $depositClosed, bool $imported): ?string
+    {
+        if ($problem) {
+            return self::CONFIRM_PROBLEM;
+        }
+        if ($depositClosed === null) {
+            return $imported ? self::CONFIRM_IMPORTED : self::CONFIRM_NO_DEPOSIT;
+        }
+        if (!$depositClosed && in_array($method, ['CREDITCARD', 'BANKDRAFT'], true)) {
+            return self::CONFIRM_OPEN_DEPOSIT;
+        }
+
+        return null;
+    }
+
+    /**
+     * The run's payments to look at before statements go out, by list (confirmCategory()).
+     * Flagged payments are listed whether or not their statement is in the run, under the
+     * statement paymentsByStatement() would put them on, so each list's amounts are exactly what
+     * the PDF, the email and the CSV leave out. The other lists name only payments on a
+     * statement in $groups. A deposit-date run over a period reaches a payment only through its
+     * deposit's date, so its problem list also names the flagged payments recorded in the period
+     * that are on no deposit or on a deposit dated outside it; undepositedWarning() names the
+     * unflagged ones.
+     *
+     * @param array<string, Pledge[]> $groups the run, as paymentsByStatement() returned it
+     *
+     * @return array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
+     */
+    public static function paymentsToConfirm(array $criteria, array $groups): array
+    {
+        $statementOf = [];
+        foreach ($groups as $key => $payments) {
+            foreach ($payments as $payment) {
+                $statementOf[(int) $payment->getId()] = (string) $key;
+            }
+        }
+        $find = static fn (PledgeQuery $query): array => PledgeQuery::markPaymentFlagged(iterator_to_array($query
+            ->withColumn(PledgeTableMap::COL_IMPORT_BATCH_ID, 'ConfirmImportBatch')
+            ->find()));
+        $payments = $find(self::paymentQuery($criteria, true));
+        if ($criteria['byDepositDate'] && $criteria['depositId'] <= 0) {
+            $byPaymentDate = $criteria;
+            $byPaymentDate['byDepositDate'] = false;
+            $payments = self::mergePayments($payments, $find(self::paymentQuery($byPaymentDate, true)->filterByPaymentFlagged()));
+        }
+        $flagged = array_filter($payments, static fn (Pledge $payment): bool => $payment->isPaymentFlagged());
+        $statementOf += self::statementKeys($flagged, self::statementMode($criteria), (int) ($criteria['singleDonorId'] ?? 0));
+
+        $depositIds = array_values(array_unique(array_filter(array_map(static fn (Pledge $payment): int => (int) $payment->getDepId(), $payments))));
+        $closed = [];
+        if ($depositIds !== []) {
+            foreach (DepositQuery::create()->filterById($depositIds, Criteria::IN)->select(['Id', 'Closed'])->find() as $row) {
+                $closed[(int) $row['Id']] = (bool) $row['Closed'];
+            }
+        }
+        $imported = [];
+        foreach ($payments as $payment) {
+            if ($payment->getVirtualColumn('ConfirmImportBatch') !== null) {
+                $imported[(int) $payment->getId()] = true;
+            }
+        }
+
+        return self::confirmLists($payments, $statementOf, $closed, $imported);
+    }
+
+    /**
+     * The payments of both lists, each payment once.
+     *
+     * @param Pledge[] $payments
+     * @param Pledge[] $more
+     *
+     * @return Pledge[]
+     */
+    public static function mergePayments(array $payments, array $more): array
+    {
+        $byId = [];
+        foreach ([...$payments, ...$more] as $payment) {
+            $byId[(int) $payment->getId()] ??= $payment;
+        }
+
+        return array_values($byId);
+    }
+
+    /**
+     * Sorts payments into the payments-to-confirm lists. A flagged payment with no statement key
+     * is anonymous; any other payment with none is not in the run and is not listed.
+     *
+     * @param Pledge[] $payments
+     * @param array<int, string> $statementOf statement key by payment id
+     * @param array<int, bool> $depositClosed whether each deposit is closed, by deposit id
+     * @param array<int, true> $imported ids of imported payments
+     *
+     * @return array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
+     */
+    public static function confirmLists(array $payments, array $statementOf, array $depositClosed, array $imported): array
+    {
+        $listed = array_fill_keys([self::CONFIRM_PROBLEM, self::CONFIRM_OPEN_DEPOSIT, self::CONFIRM_NO_DEPOSIT, self::CONFIRM_IMPORTED], []);
+        foreach ($payments as $payment) {
+            $id = (int) $payment->getId();
+            $category = self::confirmCategory(
+                $payment->isPaymentFlagged(),
+                $payment->getMethod(),
+                $depositClosed[(int) $payment->getDepId()] ?? null,
+                isset($imported[$id])
+            );
+            if ($category === self::CONFIRM_PROBLEM) {
+                $listed[$category][] = [$statementOf[$id] ?? 'anonymous', $payment];
+            } elseif ($category !== null && isset($statementOf[$id])) {
+                $listed[$category][] = [$statementOf[$id], $payment];
+            }
+        }
+
+        return array_combine(array_keys($listed), array_map(self::confirmList(...), array_keys($listed), $listed));
+    }
+
+    /**
+     * One list: its gift and allocation counts, its total and sentence, and, except for imported
+     * payments, its payments by statement, each statement with its total.
+     *
+     * @param array<int, array{0: string, 1: Pledge}> $entries statement key and payment
+     *
+     * @return array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}
+     */
+    private static function confirmList(string $category, array $entries): array
+    {
+        $payments = array_column($entries, 1);
+        $counts = self::countGiftsAndAllocations($payments);
+        $count = $counts['gifts'];
+        $total = CurrencyFormatter::format(self::totals($payments)['total'] / 100);
+        $text = $count === 0 ? '' : sprintf(match ($category) {
+            self::CONFIRM_PROBLEM => ngettext(
+                '%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.',
+                '%1$d payments (%2$s) are marked as a problem, so they are left off every statement and the CSV.',
+                $count
+            ),
+            self::CONFIRM_OPEN_DEPOSIT => ngettext(
+                '%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.',
+                '%1$d credit card or bank draft payments (%2$s) are in deposits that are not closed yet. They are on the statements: confirm they cleared, then close the deposits.',
+                $count
+            ),
+            self::CONFIRM_NO_DEPOSIT => ngettext(
+                '%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.',
+                '%1$d payments (%2$s) are not on any deposit. They are on the statements: confirm them, or put them on a deposit.',
+                $count
+            ),
+            default => ngettext(
+                '%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.',
+                '%1$d imported payments (%2$s) are not on any deposit, as imported payments never are. They are on the statements.',
+                $count
+            ),
+        }, $count, $total);
+
+        $statements = [];
+        $cents = [];
+        foreach ($category === self::CONFIRM_IMPORTED ? [] : $entries as [$key, $payment]) {
+            $statements[$key] ??= ['name' => self::statementName($key, $payment), 'url' => self::statementUrl($key, $payment), 'total' => '', 'payments' => []];
+            $cents[$key] = ($cents[$key] ?? 0) + self::totals([$payment])['total'];
+            $statements[$key]['payments'][] = [
+                'url' => FinancialService::viewUrl((string) $payment->getGroupKey(), Pledge::TYPE_PAYMENT),
+                'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
+                'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
+                'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
+                'amount' => CurrencyFormatter::format((float) $payment->getAmount()),
+            ];
+        }
+        foreach ($statements as $key => $statement) {
+            $statements[$key]['total'] = CurrencyFormatter::format($cents[$key] / 100);
+        }
+
+        return [
+            'count' => $count,
+            'allocations' => $counts['allocations'],
+            'total' => $total,
+            'text' => $text,
+            'statements' => array_values($statements),
+        ];
+    }
+
+    /** The name a statement is addressed by in the payments-to-confirm lists. */
+    private static function statementName(string $key, Pledge $payment): string
+    {
+        if (str_starts_with($key, 'person-')) {
+            return PersonQuery::create()->findPk((int) substr($key, 7))?->getFullName() ?? '';
+        }
+
+        return $key === 'anonymous' ? gettext('Anonymous') : ($payment->getFamily()?->getName() ?? '');
+    }
+
+    /** The family or person page a payments-to-confirm statement links to; empty for anonymous gifts. */
+    private static function statementUrl(string $key, Pledge $payment): string
+    {
+        if (str_starts_with($key, 'person-')) {
+            return Person::getViewURIForId((int) substr($key, 7));
+        }
+
+        return $key === 'anonymous' || (int) $payment->getFamId() <= 0 ? '' : Family::getFamilyViewURIForId((int) $payment->getFamId());
     }
 
     /**

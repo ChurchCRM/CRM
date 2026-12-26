@@ -77,6 +77,10 @@
             "kind": "fixture",
             "reason": "Creates stored event contacts without a contact writer, and an assigned kiosk for volunteer deletion tests."
         },
+        "cypress/support/problem-payment-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A payment flagged as a problem (plg_Problem), which older tools and migrations set and no route or screen writes (#13437)."
+        },
         "cypress/support/places-fixtures.js": {
             "kind": "fixture",
             "reason": "Sets up stored event-to-place references and an events-only account for the Places API spec."
