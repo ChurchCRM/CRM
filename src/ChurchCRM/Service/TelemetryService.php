@@ -786,7 +786,8 @@ class TelemetryService
 
     /**
      * A failed first install has no configuration yet, but it has the system ID file, so its attempts and the
-     * install that finally succeeds share one ID. Sent at every level.
+     * install that finally succeeds share one ID. Sent at every level, once per install, reason and UTC day,
+     * so a church that retries a typo five times counts once.
      */
     public static function captureInstallFailure(string $reason, ?string $serverVersion = null, ?int $databaseErrorCode = null): void
     {
@@ -794,8 +795,14 @@ class TelemetryService
         if ($installId === null) {
             return;
         }
+        $reason = in_array($reason, self::INSTALL_FAILURE_REASONS, true) ? $reason : 'other';
+        $markerKey = 'install_failed|' . $reason;
+        $date = gmdate('Y-m-d');
+        if (!self::canLogToday($markerKey, $installId, $date)) {
+            return;
+        }
         $properties = array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
-            'failure_reason' => in_array($reason, self::INSTALL_FAILURE_REASONS, true) ? $reason : 'other',
+            'failure_reason' => $reason,
         ]);
         if ($databaseErrorCode !== null) {
             $properties['database_error_code'] = $databaseErrorCode;
@@ -806,7 +813,16 @@ class TelemetryService
             // succeeded before a later step failed).
             $properties = array_merge($properties, self::databaseProperties($serverVersion));
         }
-        self::capture('install_failed', $properties, $installId);
+        self::capture(
+            'install_failed',
+            $properties,
+            $installId,
+            static function () use ($markerKey, $installId, $date): void {
+                self::claimLogMarkerToday($markerKey, $installId, $date);
+            },
+            false,
+            'log:' . $date . ':' . $installId . ':' . $markerKey
+        );
     }
 
     /** Report a completed setup that proceeded past failed system checks, by their fixed English names. */

@@ -992,7 +992,7 @@ class ChurchCRMReleaseManager
             $prevRelease = $release;
         }
 
-        $nextVersionStr = $nextRelease !== null ? $nextRelease->__toString() : null;
+        $nextVersionStr = $nextRelease?->__toString();
         $latestVersionStr = !empty($releasesAhead)
             ? end($releasesAhead)->__toString()
             : ($latestStable !== null ? $latestStable->__toString() : $installedVersionStr);

@@ -7,6 +7,7 @@
  * Also handles the "Refresh Coordinates" button for families without coordinates.
  */
 import L from "../leaflet-global";
+import { escapeHtml } from "../utils/escape-html";
 import { initFamilyGivingTable } from "./family-giving-table";
 import { initFamilyRelationships } from "./family-relationships";
 import { initRefreshCoordinatesBtn } from "./geo-refresh";
@@ -161,7 +162,7 @@ function initFamilyCheckin() {
       })
       .catch((err) => {
         const msg = err?.message || t("Family check-in failed. Please try again.");
-        window.CRM.notify(msg, { type: "danger", delay: 5000 });
+        window.CRM.notify(escapeHtml(msg), { type: "danger", delay: 5000 });
         $submit.prop("disabled", false).html(`<i class="fa-solid fa-check me-1"></i>${t("Check In")}`);
       });
   });

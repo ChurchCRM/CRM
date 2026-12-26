@@ -73,11 +73,15 @@ $app->get('/calendars/print', function (Request $request, Response $response) {
     if (isset($query['calendars']) && is_string($query['calendars'])) {
         $calendars = array_values(preg_grep('/^(user|system)-\d+$/', explode(',', $query['calendars'])));
     }
+    $view = ($query['view'] ?? '') === 'list' ? 'list' : 'grid';
 
-    $monthUrl = static function (string $modifier) use ($month, $calendars): string {
-        $params = ['month' => $month->modify($modifier)->format('Y-m')];
+    $printUrl = static function (string $targetMonth, string $targetView) use ($calendars): string {
+        $params = ['month' => $targetMonth];
         if ($calendars !== null) {
             $params['calendars'] = implode(',', $calendars);
+        }
+        if ($targetView === 'list') {
+            $params['view'] = 'list';
         }
 
         return SystemURLs::getRootPath() . '/event/calendars/print?' . http_build_query($params);
@@ -87,11 +91,15 @@ $app->get('/calendars/print', function (Request $request, Response $response) {
 
     return $renderer->render($response, 'calendar-print.php', [
         'sPageTitle'       => gettext('Calendar'),
-        'previousMonthUrl' => $monthUrl('-1 month'),
-        'nextMonthUrl'     => $monthUrl('+1 month'),
+        'view'             => $view,
+        'gridViewUrl'      => $printUrl($month->format('Y-m'), 'grid'),
+        'listViewUrl'      => $printUrl($month->format('Y-m'), 'list'),
+        'previousMonthUrl' => $printUrl($month->modify('-1 month')->format('Y-m'), $view),
+        'nextMonthUrl'     => $printUrl($month->modify('+1 month')->format('Y-m'), $view),
         'printArgs'        => [
             'month'     => $month->format('Y-m'),
             'calendars' => $calendars,
+            'view'      => $view,
             'timeZone'  => DateTimeUtils::getConfiguredTimezone()->getName(),
             'strict'    => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
         ],

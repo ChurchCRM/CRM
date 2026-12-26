@@ -19,8 +19,6 @@ class Botswana extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Botswana.
-     *
-     * @return void
      */
     public function initialize(): void
     {

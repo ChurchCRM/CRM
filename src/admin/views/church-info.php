@@ -10,10 +10,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 // Ensure variables have defaults (sGlobalMessage and sGlobalMessageClass are
 // consumed by Footer.php via showGlobalMessage() → window.CRM.notify())
-$sGlobalMessage      = $sGlobalMessage ?? '';
-$sGlobalMessageClass = $sGlobalMessageClass ?? 'success';
-$validationError     = $validationError ?? '';
-$socialNetworks      = $socialNetworks ?? [];
+$sGlobalMessage      ??= '';
+$sGlobalMessageClass ??= 'success';
+$validationError     ??= '';
+$socialNetworks      ??= [];
 
 // Only the networks the admin has actually filled in are previewed.
 $setSocialNetworks = array_values(array_filter(
