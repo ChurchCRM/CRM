@@ -9,3 +9,10 @@ export const flagAsProblem = (groupKey) =>
         expect(result.error, "flag the payment").to.be.null;
         expect(result.rows.affectedRows, `rows of payment ${groupKey}`).to.be.greaterThan(0);
     });
+
+/** Flags one fund row of the payment, as older fund edits left some split payments. */
+export const flagFundRow = (groupKey, fundId) =>
+    cy.dbQuery("UPDATE pledge_plg SET plg_Problem = 1 WHERE plg_GroupKey = ? AND plg_PledgeOrPayment = 'Payment' AND plg_fundID = ?", [groupKey, fundId], { fixture: FILE }).then((result) => {
+        expect(result.error, "flag the fund row").to.be.null;
+        expect(result.rows.affectedRows, `fund ${fundId} row of payment ${groupKey}`).to.equal(1);
+    });

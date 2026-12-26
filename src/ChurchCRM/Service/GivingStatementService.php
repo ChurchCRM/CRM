@@ -53,9 +53,6 @@ class GivingStatementService
     public const CONFIRM_NO_DEPOSIT = 'noDeposit';
     public const CONFIRM_IMPORTED = 'imported';
 
-    /** Payments a payments-to-confirm list names at most; its count and total cover them all. */
-    private const CONFIRM_LIST_LIMIT = 100;
-
     private const CAD_SYMBOLS = ['$', 'CAD', 'CAD $', 'CAD$', '$ CAD', '$CAD', 'CA$', 'C$'];
 
     /** Sample data stays independent of the donor/payment query and model paths. */
@@ -348,8 +345,8 @@ class GivingStatementService
     }
 
     /**
-     * The payments of a run. A payment flagged as a problem (plg_Problem) is on no US statement:
-     * the church cannot stand behind it. The Canadian checks read the ledger through
+     * The payments of a run. A payment flagged as a problem (plg_Problem on any of its fund rows)
+     * is on no US statement: the church cannot stand behind it. The Canadian checks read the ledger through
      * PledgeQuery::filterForTaxReport() and refuse a receipt that includes one instead.
      */
     private static function paymentQuery(array $criteria, bool $withProblems = false): PledgeQuery
@@ -381,7 +378,7 @@ class GivingStatementService
             }
         }
         if (!$withProblems) {
-            $query->where('COALESCE(' . PledgeTableMap::COL_PLG_PROBLEM . ', 0) = 0');
+            $query->filterByPaymentFlagged(false);
         }
 
         return $query;
@@ -539,7 +536,7 @@ class GivingStatementService
      *
      * @param array<string, Pledge[]> $groups the run, as paymentsByStatement() returned it
      *
-     * @return array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>, more: int}>
+     * @return array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
      */
     public static function paymentsToConfirm(array $criteria, array $groups): array
     {
@@ -550,15 +547,16 @@ class GivingStatementService
             }
         }
         $find = static fn (PledgeQuery $query): array => iterator_to_array($query
+            ->withPaymentFlagged()
             ->withColumn(PledgeTableMap::COL_IMPORT_BATCH_ID, 'ConfirmImportBatch')
             ->find());
         $payments = $find(self::paymentQuery($criteria, true));
         if ($criteria['byDepositDate'] && $criteria['depositId'] <= 0) {
             $byPaymentDate = $criteria;
             $byPaymentDate['byDepositDate'] = false;
-            $payments = self::mergePayments($payments, $find(self::paymentQuery($byPaymentDate, true)->filterByProblem(true)));
+            $payments = self::mergePayments($payments, $find(self::paymentQuery($byPaymentDate, true)->filterByPaymentFlagged()));
         }
-        $flagged = array_filter($payments, static fn (Pledge $payment): bool => (bool) $payment->getProblem());
+        $flagged = array_filter($payments, static fn (Pledge $payment): bool => $payment->isPaymentFlagged());
         $statementOf += self::statementKeys($flagged, self::statementMode($criteria), (int) ($criteria['singleDonorId'] ?? 0));
 
         $depositIds = array_values(array_unique(array_filter(array_map(static fn (Pledge $payment): int => (int) $payment->getDepId(), $payments))));
@@ -605,7 +603,7 @@ class GivingStatementService
      * @param array<int, bool> $depositClosed whether each deposit is closed, by deposit id
      * @param array<int, true> $imported ids of imported payments
      *
-     * @return array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>, more: int}>
+     * @return array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
      */
     public static function confirmLists(array $payments, array $statementOf, array $depositClosed, array $imported): array
     {
@@ -613,7 +611,7 @@ class GivingStatementService
         foreach ($payments as $payment) {
             $id = (int) $payment->getId();
             $category = self::confirmCategory(
-                (bool) $payment->getProblem(),
+                $payment->isPaymentFlagged(),
                 $payment->getMethod(),
                 $depositClosed[(int) $payment->getDepId()] ?? null,
                 isset($imported[$id])
@@ -634,7 +632,7 @@ class GivingStatementService
      *
      * @param array<int, array{0: string, 1: Pledge}> $entries statement key and payment
      *
-     * @return array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>, more: int}
+     * @return array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}
      */
     private static function confirmList(string $category, array $entries): array
     {
@@ -667,13 +665,9 @@ class GivingStatementService
 
         $statements = [];
         $cents = [];
-        $shown = 0;
         foreach ($category === self::CONFIRM_IMPORTED ? [] : $entries as [$key, $payment]) {
             $statements[$key] ??= ['name' => self::statementName($key, $payment), 'url' => self::statementUrl($key, $payment), 'total' => '', 'payments' => []];
             $cents[$key] = ($cents[$key] ?? 0) + self::totals([$payment])['total'];
-            if ($shown++ >= self::CONFIRM_LIST_LIMIT) {
-                continue;
-            }
             $statements[$key]['payments'][] = [
                 'url' => FinancialService::viewUrl((string) $payment->getGroupKey(), Pledge::TYPE_PAYMENT),
                 'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
@@ -691,8 +685,7 @@ class GivingStatementService
             'allocations' => $counts['allocations'],
             'total' => $total,
             'text' => $text,
-            'statements' => array_values(array_filter($statements, static fn (array $statement): bool => $statement['payments'] !== [])),
-            'more' => $category === self::CONFIRM_IMPORTED ? 0 : max(0, $counts['allocations'] - self::CONFIRM_LIST_LIMIT),
+            'statements' => array_values($statements),
         ];
     }
 

@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
-import { flagAsProblem } from "../../../support/problem-payment-fixtures";
+import { flagAsProblem, flagFundRow } from "../../../support/problem-payment-fixtures";
 
 // Treasurer prepares a year's statements (#13437). A payment flagged as a problem is left off
 // every US statement and named; a card payment in an open deposit and a payment on no deposit
@@ -319,5 +319,72 @@ describe("Treasurer keeps a flagged payment off the statements", () => {
             cy.contains("[data-confirm-payment]", "#5103").should("contain", "35.00");
             cy.contains("[data-confirm-payment]", "#5104").should("contain", "45.00");
         });
+    });
+});
+
+describe("Treasurer keeps a split payment with one flagged fund row off the statements", () => {
+    const year = 2007;
+    const run = `${Date.now()}`.slice(-6);
+    const familyName = `SplitFlag${run}`;
+    const keys = {};
+    let depositId;
+    let familyId;
+    let fyId;
+
+    const split = (...funds) => JSON.stringify(funds.map(([FundID, Amount]) => ({ FundID, Amount, NonDeductible: 0, Comment: "" })));
+    const payment = (fields) => ({ type: "Payment", FYID: fyId, FamilyID: String(familyId), Date: `${year}-05-01`, DepositID: depositId, ...fields });
+    const addPayment = (name, fields) =>
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payment(fields), 200).then(({ body }) => {
+            keys[name] = body.groupKey;
+        });
+    const legacy = (FundSplit) => payment({ iMethod: "CHECK", iCheckNo: "5201", FundSplit });
+    const expectOnlyCleanGiftOnStatements = () => {
+        cy.visit(`${statements}?preview=1&year=${year}&familyId=${familyId}`);
+        cy.get("#previewGifts").should("have.text", "1");
+        cy.get("#previewTotal").should("contain", "100.00");
+        cy.get(`#paymentsToConfirm [data-confirm="problem"]`).within(() => {
+            cy.get("[data-confirm-text]").should("contain", "1 payment").and("contain", "100.00");
+            cy.get("[data-confirm-payment]").should("have.length", 2);
+        });
+        cy.request(`${statements}/download?output=csv&year=${year}&familyId=${familyId}`).then(({ body }) => {
+            expect(String(body)).to.not.include("5201");
+        });
+    };
+
+    before(() => {
+        cy.makePrivateAdminAPICall("GET", `/api/fiscalyear?date=${year}-06-01`, null, 200).then(({ body }) => {
+            fyId = body.fyId;
+        });
+        cy.makePrivateAdminAPICall("POST", "/api/families", {
+            family: { name: familyName, address1: "14 Sample Lane", city: "Sample City", state: "MI", zip: "48000", country: "US" },
+            members: [{ firstName: "Split", lastName: familyName, roleId: 1, gender: 2, email: `split.flag.${run}@example.com` }],
+        }, 201).then(({ body }) => {
+            familyId = body.family.id;
+        });
+        cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: familyName, depositDate: `${year}-05-01` }, 200).then(({ body }) => {
+            depositId = body.Id;
+        });
+        cy.then(() => {
+            addPayment("clean", { iMethod: "CASH", FundSplit: split(["1", 100]) });
+            addPayment("legacy", { iMethod: "CHECK", iCheckNo: "5201", FundSplit: split(["1", 40], ["2", 60]) });
+        });
+        cy.then(() => flagFundRow(keys.legacy, 1));
+    });
+    beforeEach(() => cy.setupAdminSession());
+    after(() => {
+        cy.then(() => Object.values(keys).forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])));
+        cy.then(() => depositId && cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, [200, 404]));
+        cy.then(() => familyId && cy.cleanupFamilies([familyId]));
+    });
+
+    it("leaves the whole payment off and lists it whole to confirm", () => {
+        expectOnlyCleanGiftOnStatements();
+    });
+
+    it("gives the same totals after the payment is saved again and after its funds change", () => {
+        cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(keys.legacy)}`, legacy(split(["1", 40], ["2", 60])), 200);
+        expectOnlyCleanGiftOnStatements();
+        cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(keys.legacy)}`, legacy(split(["1", 60], ["2", 40])), 200);
+        expectOnlyCleanGiftOnStatements();
     });
 });

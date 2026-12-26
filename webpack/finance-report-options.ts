@@ -22,7 +22,6 @@ interface ConfirmList {
   total: string;
   text: string;
   statements: { name: string; url: string; total: string; payments: ConfirmPayment[] }[];
-  more: number;
 }
 
 interface PreviewRecipient {
@@ -154,12 +153,6 @@ function confirmSection(category: string, list: ConfirmList, labels: DOMStringMa
       body.append(row);
     });
   });
-  if (list.more > 0) {
-    const more = element("td", "text-secondary", (labels.labelMore ?? "%d").replace("%d", String(list.more)));
-    more.colSpan = 4;
-    body.append(element("tr"));
-    body.lastElementChild?.append(more);
-  }
   table.append(body);
   const responsive = element("div", "table-responsive");
   responsive.append(table);

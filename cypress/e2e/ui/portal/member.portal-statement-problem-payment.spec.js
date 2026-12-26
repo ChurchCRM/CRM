@@ -1,11 +1,11 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
-import { flagAsProblem } from "../../../support/problem-payment-fixtures";
+import { flagAsProblem, flagFundRow } from "../../../support/problem-payment-fixtures";
 
 // A member downloads their statements from the Member Portal (#13437). A payment flagged as a
 // problem is on no statement, so the portal's statements total what staff send, and the gift
-// list names it and totals the same.
+// list names it and totals the same. One flagged fund row flags the whole split payment.
 const year = 2005;
 const kept = "130.00";
 const withProblem = "170.00";
@@ -52,6 +52,10 @@ describe("Member downloads statements that leave a flagged payment off", () => {
         cy.then(() => {
             addPayment({ amount: 130 });
             addPayment({ amount: 40, iMethod: "CHECK", iCheckNo: "5050" }).then((key) => flagAsProblem(key));
+            addPayment({
+                amount: 40, iMethod: "CHECK", iCheckNo: "5060",
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: 25, NonDeductible: 0, Comment: "" }, { FundID: "2", Amount: 15, NonDeductible: 0, Comment: "" }]),
+            }).then((key) => flagFundRow(key, 1));
         });
     });
     after(() => {
@@ -67,10 +71,10 @@ describe("Member downloads statements that leave a flagged payment off", () => {
         cy.signInAsMember(email);
 
         statementText(`/portal/giving/statement?year=${year}`).then((text) => {
-            expect(text).to.include(familyName).and.include(kept).and.not.include(withProblem).and.not.include("5050");
+            expect(text).to.include(familyName).and.include(kept).and.not.include(withProblem).and.not.include("5050").and.not.include("5060").and.not.include("145.00");
         });
         statementText(`/portal/giving/${year}/statement`).then((text) => {
-            expect(text).to.include(kept).and.not.include(withProblem).and.not.include("5050");
+            expect(text).to.include(kept).and.not.include(withProblem).and.not.include("5050").and.not.include("5060").and.not.include("145.00");
         });
     });
 
@@ -80,8 +84,10 @@ describe("Member downloads statements that leave a flagged payment off", () => {
         cy.signInAsMember(email);
         cy.visit(`/portal/giving?year=${year}`);
 
-        cy.get('[data-cy="giving-history"] tbody tr').should("have.length", 2);
-        cy.get('[data-cy="not-on-statement-row"]').should("have.length", 1).within(() => {
+        cy.get('[data-cy="giving-history"] tbody tr').should("have.length", 4);
+        cy.get('[data-cy="not-on-statement-row"]').should("have.length", 3);
+        cy.contains('[data-cy="not-on-statement-row"]', "15.00").should("exist");
+        cy.contains('[data-cy="not-on-statement-row"]', "40.00").within(() => {
             cy.get('[data-cy="not-on-statement"]').should("be.visible").and("have.text", "Not on a giving statement");
             cy.get('[data-cy="statement-elsewhere"]').should("not.exist");
             cy.get(".visually-hidden").should("contain.text", "not counted in the total");

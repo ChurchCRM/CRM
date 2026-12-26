@@ -19,6 +19,22 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class PledgeQuery extends BasePledgeQuery
 {
+    public const PAYMENT_FLAGGED = 'PaymentFlagged';
+
+    /** A row whose payment has a fund row flagged as a problem: the payment is one group key. */
+    private const FLAGGED_PAYMENT_SQL = "(COALESCE(pledge_plg.plg_Problem, 0) <> 0 OR (pledge_plg.plg_GroupKey <> '' AND EXISTS (SELECT 1 FROM pledge_plg flagged_plg WHERE flagged_plg.plg_GroupKey = pledge_plg.plg_GroupKey AND flagged_plg.plg_PledgeOrPayment = 'Payment' AND flagged_plg.plg_Problem <> 0)))";
+
+    /** Loads, on each row, whether its payment is flagged (Pledge::isPaymentFlagged()). */
+    public function withPaymentFlagged(): self
+    {
+        return $this->withColumn(self::FLAGGED_PAYMENT_SQL, self::PAYMENT_FLAGGED);
+    }
+
+    public function filterByPaymentFlagged(bool $flagged = true): self
+    {
+        return $this->where(($flagged ? '' : 'NOT ') . self::FLAGGED_PAYMENT_SQL);
+    }
+
     public function filterByDepositPayments(int $depositId): self
     {
         return $this->filterByDepId($depositId)->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT);

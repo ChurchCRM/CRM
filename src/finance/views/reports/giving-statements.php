@@ -437,8 +437,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                     data-label-method="<?= InputUtils::escapeAttribute(gettext('Method')) ?>"
                     data-label-fund="<?= InputUtils::escapeAttribute(gettext('Fund')) ?>"
                     data-label-amount="<?= InputUtils::escapeAttribute(gettext('Amount')) ?>"
-                    data-label-review="<?= InputUtils::escapeAttribute(gettext('Review')) ?>"
-                    data-label-more="<?= InputUtils::escapeAttribute(gettext('More payments not listed: %d')) ?>">
+                    data-label-review="<?= InputUtils::escapeAttribute(gettext('Review')) ?>">
                     <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-clipboard-check me-2"></i><?= gettext('Payments to Confirm') ?></h3></div>
                     <div class="list-group list-group-flush" id="modalConfirmList"></div>
                 </div>

@@ -57,6 +57,7 @@ final class PortalGivingHistoryService
         $payments = iterator_to_array($this->payments()
             ->filterByDate(['min' => $period['startDate'], 'max' => min($period['endDate'], DateTimeUtils::getTodayDate())])
             ->leftJoinWithDonationFund()
+            ->withPaymentFlagged()
             ->orderByDate(Criteria::DESC)
             ->orderById(Criteria::DESC)
             ->find());
@@ -64,7 +65,7 @@ final class PortalGivingHistoryService
         foreach ($payments as $row) {
             $amount = (float) $row->getAmount();
             $fund = $row->getDonationFund()?->getName() ?? gettext('Undesignated');
-            $notOnStatement = (bool) $row->getProblem();
+            $notOnStatement = $row->isPaymentFlagged();
             $rows[] = [
                 'date'               => DateTimeUtils::formatDate($row->getDate('Y-m-d')),
                 'givenBy'            => $row->getDonor()?->getFullName() ?? gettext('Household'),
@@ -157,7 +158,7 @@ final class PortalGivingHistoryService
         $left = array_filter(
             $payments,
             fn (Pledge $payment): bool => !isset($offered[(int) $payment->getId()])
-                && !$payment->getProblem()
+                && !$payment->isPaymentFlagged()
                 && !($withHouseholdStatement && (int) $payment->getFamId() === $this->scope->familyId)
         );
 
