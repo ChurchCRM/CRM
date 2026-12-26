@@ -125,7 +125,7 @@ $app->post('/{fundraiserId}/batch-winner', function (Request $request, Response 
                 if ($donatedItem === null) {
                     continue;
                 }
-                $blocker = $fundRaiserService->getBuyerBlocker($fundraiserId, $buyer);
+                $blocker = $fundRaiserService->getBuyerBlocker($fundraiserId, $buyer, $con);
                 if ($blocker !== null) {
                     FlashService::set($blocker, 'danger');
 

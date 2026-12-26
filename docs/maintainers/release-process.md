@@ -201,8 +201,9 @@ These are what to do when a step above does not run as written. Each one was nee
 
 `release-publish.yml` stops when full CI has no qualifying passing run on the supplied SHA. Start one on that exact commit (2.1) and retry. If the gates pass but drafting fails, recover with these steps:
 
-1. Draft: download the ZIP from the green full CI run on the release commit (`gh run download <run id> --pattern 'ChurchCRM-*'`), then `gh release create <version> ChurchCRM-<version>.zip --target <commit sha> --generate-notes --notes-start-tag <previous version> --draft`. A draft shows `untagged-<hash>` in its URL; `gh release view <version> --json tagName` still shows the version, and the git tag appears at Publish.
-2. Next-version PR: `gh workflow run release-prepare.yml --ref master -f version=<next version>`.
+1. Draft: download the ZIP from the green full CI run on the release commit (`gh run download <run id> --pattern 'ChurchCRM-*'`), download the demo import pack CSVs from that same commit (`mkdir -p import-pack && for f in people giving-detail pledges; do gh api "repos/ChurchCRM/CRM/contents/src/admin/demo/import-pack/$f.csv?ref=<commit sha>" -H "Accept: application/vnd.github.raw" > "import-pack/$f.csv"; done`), then run `gh release create <version> ChurchCRM-<version>.zip import-pack/people.csv import-pack/giving-detail.csv import-pack/pledges.csv --target <commit sha> --generate-notes --notes-start-tag <previous version> --draft`. A draft shows `untagged-<hash>` in its URL; `gh release view <version> --json tagName` still shows the version, and the git tag appears at Publish.
+2. Verify assets before publishing: run `gh release view <version> --json assets --jq '.assets[].name'` and confirm `ChurchCRM-<version>.zip`, `people.csv`, `giving-detail.csv`, and `pledges.csv` are all listed on the draft.
+3. Next-version PR: `gh workflow run release-prepare.yml --ref master -f version=<next version>`.
 
 Publish first. Merge the `Start <next> release` PR after the release's marketing capture run has finished (3.3). Bookkeeping reads the next version from `master`, or from the PR's `build/<next>` branch until it merges, so no re-run is needed. Merge that PR once the capture is done.
 
