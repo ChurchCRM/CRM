@@ -22,7 +22,7 @@
  */
 
 import "../src/skin/scss/system-settings-panel.scss";
-import { escapeAttribute } from "./utils/escape-html";
+import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 (() => {
   // Setting type definitions with rendering and value extraction
@@ -30,8 +30,12 @@ import { escapeAttribute } from "./utils/escape-html";
     boolean: {
       render: (setting, value) => {
         const isOn = value === "1" || value === "true" || value === true;
+        const note = setting.note
+          ? `<div class="text-warning small mt-1" id="${escapeAttribute(setting.name)}Problem"><i class="fa-solid fa-triangle-exclamation me-1"></i>${escapeHtml(resolve(setting.note))}</div>`
+          : "";
         return `
-                    <div class="col-md-6 col-lg-4 mb-3 d-flex align-items-center">
+                    <div class="${note ? "col-12" : "col-md-6 col-lg-4"} mb-3">
+                        <div class="d-flex align-items-center">
                         <label class="form-check form-switch mb-0">
                             <input type="checkbox" class="form-check-input setting-input"
                                    id="${setting.name}" name="${setting.name}" value="1"
@@ -39,6 +43,8 @@ import { escapeAttribute } from "./utils/escape-html";
                             <span class="form-check-label fw-bold small">${escapeAttribute(resolve(setting.label))}</span>
                         </label>
                         ${hint(setting)}
+                        </div>
+                        ${note}
                     </div>
                 `;
       },

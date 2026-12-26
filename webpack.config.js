@@ -207,6 +207,7 @@ module.exports = {
     'portal-teams': './webpack/portal/teams.ts',
     // Passkeys (member sign-in #10463): adding one, and signing in with one.
     'portal-passkeys': './webpack/portal/portal-passkeys.ts',
+    'staff-passkeys': './webpack/staff-passkeys.ts',
     'telemetry': './webpack/telemetry',
     'debug': './webpack/debug',
     'finance-dashboard': './webpack/finance-dashboard',

@@ -41,6 +41,10 @@
             "kind": "schema",
             "reason": "Schema spec for #8672: the user_settings foreign key, its ON DELETE CASCADE and the 7.8.5 upgrade block that removes orphaned settings have no HTTP surface."
         },
+        "cypress/e2e/api/private/admin/private.admin.staff-passkeys-schema.spec.js": {
+            "kind": "schema",
+            "reason": "Staff passkey schema: user_passkey_upk columns, the unique credential hash, and the foreign key to user_usr with ON DELETE CASCADE have no HTTP surface."
+        },
         "cypress/e2e/api/private/standard/private.volunteer.setup.spec.js": {
             "kind": "schema",
             "reason": "Volunteer v2 schema spec (#9705): columns, UNIQUE keys, foreign keys, ON DELETE rules and enum domains have no HTTP surface."

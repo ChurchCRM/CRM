@@ -2,7 +2,9 @@
 
 namespace ChurchCRM\Service;
 
-use ChurchCRM\dto\ChurchMetaData;
+use ChurchCRM\Authentication\WebAuthn\PasskeyChallengeStore;
+use ChurchCRM\Authentication\WebAuthn\PasskeyCodec;
+use ChurchCRM\Authentication\WebAuthn\WebAuthnClient;
 use ChurchCRM\Emails\signin\PasskeyAddedEmail;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonPasskey;
@@ -25,11 +27,8 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use DateTimeImmutable;
 use DateTimeInterface;
-use lbuchs\WebAuthn\WebAuthn;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ServerRequestInterface;
-use RuntimeException;
-use stdClass;
 use Throwable;
 
 /**
@@ -53,18 +52,9 @@ final class PasskeyService
 
     private const SESSION_KEY = 'PortalPasskeyChallenge';
     private const OFFER_KEY = 'PortalPasskeyOffer';
-    private const ADD = 'add';
-    private const SIGN_IN = 'sign-in';
-    private const SIGN_IN_CHALLENGES_KEPT = 5;
-    private const ADD_SECONDS = 300;
-    private const SIGN_IN_SECONDS = 600;
-    private const CEREMONY_SECONDS = 300;
     private const FAILURES_PER_IP_PER_HOUR = 20;
     private const HOUR = 3600;
     private const DB_TIME = 'Y-m-d H:i:s';
-    private const TRANSPORTS = ['ble', 'hybrid', 'internal', 'nfc', 'smart-card', 'usb'];
-    private const MAX_CLIENT_DATA_BYTES = 8192;
-    private const MAX_AUTHENTICATOR_BYTES = 65536;
 
     /**
      * "A recent email sign-in" (§6.3): this session itself was started by an
@@ -133,28 +123,15 @@ final class PasskeyService
         $userHandle ??= random_bytes(32);
 
         $email = trim((string) $person->getEmail());
-        $webAuthn = self::webAuthn();
-        $args = $webAuthn->getCreateArgs(
+        $created = WebAuthnClient::creationOptions(
             $userHandle,
             $email !== '' ? $email : $person->getFullName(),
             $person->getFullName(),
-            self::CEREMONY_SECONDS,
-            'required',
-            'required',
-            null,
             $exclude
         );
-        // Attestation is not checked against any root, so none is asked for.
-        $args->publicKey->attestation = 'none';
-        $args->publicKey->extensions = new stdClass();
-        $_SESSION[self::SESSION_KEY][self::ADD] = [
-            'challenge' => self::toBase64Url($webAuthn->getChallenge()->getBinaryString()),
-            'personId' => $personId,
-            'userHandle' => self::toBase64Url($userHandle),
-            'expiresAt' => time() + self::ADD_SECONDS,
-        ];
+        self::challenges()->rememberAdd($personId, $created['challenge'], $userHandle);
 
-        return self::toArray($args->publicKey);
+        return $created['publicKey'];
     }
 
     /**
@@ -173,7 +150,7 @@ final class PasskeyService
         string $userAgent,
     ): ?string {
         $personId = (int) $person->getId();
-        $challenge = self::takeAddChallenge($personId);
+        $challenge = self::challenges()->takeAdd($personId);
         if ($challenge === null) {
             return gettext('That took too long. Please try again.');
         }
@@ -182,10 +159,7 @@ final class PasskeyService
         }
 
         try {
-            if (!self::isOwnClientData($clientDataJson, 'webauthn.create') || strlen($attestationObject) > self::MAX_AUTHENTICATOR_BYTES) {
-                throw new RuntimeException('client data or attestation not accepted');
-            }
-            $created = self::webAuthn()->processCreate($clientDataJson, $attestationObject, $challenge['challenge'], true, true, false, false);
+            $created = WebAuthnClient::processCreate($clientDataJson, $attestationObject, $challenge['challenge'], false);
         } catch (Throwable $e) {
             LoggerUtils::getAuthLogger()->info('A passkey could not be added', ['personId' => $personId, 'exception' => $e->getMessage()]);
 
@@ -200,7 +174,7 @@ final class PasskeyService
 
         $now = self::now();
         $label = RememberedDeviceService::labelFor($userAgent);
-        $knownTransports = array_values(array_intersect(self::TRANSPORTS, $transports));
+        $knownTransports = WebAuthnClient::knownTransports($transports);
         (new PersonPasskey())
             ->setPersonId($personId)
             ->setCredentialId(self::toBase64Url($credentialId))
@@ -227,16 +201,10 @@ final class PasskeyService
      */
     public function signInOptions(): array
     {
-        $webAuthn = self::webAuthn();
-        $args = $webAuthn->getGetArgs([], self::CEREMONY_SECONDS, true, true, true, true, true, 'required');
-        $live = array_filter(
-            (array) ($_SESSION[self::SESSION_KEY][self::SIGN_IN] ?? []),
-            static fn (mixed $expiresAt): bool => is_int($expiresAt) && $expiresAt >= time()
-        );
-        $live[self::toBase64Url($webAuthn->getChallenge()->getBinaryString())] = time() + self::SIGN_IN_SECONDS;
-        $_SESSION[self::SESSION_KEY][self::SIGN_IN] = array_slice($live, -self::SIGN_IN_CHALLENGES_KEPT, null, true);
+        $options = WebAuthnClient::requestOptions();
+        self::challenges()->rememberSignIn($options['challenge']);
 
-        return self::toArray($args->publicKey);
+        return $options['publicKey'];
     }
 
     /**
@@ -259,7 +227,7 @@ final class PasskeyService
             return PasskeySignInOutcome::FAILED;
         }
 
-        $challenge = self::takeSignInChallenge($clientDataJson);
+        $challenge = self::challenges()->takeSignIn($clientDataJson);
         if ($challenge === null) {
             return PasskeySignInOutcome::EXPIRED;
         }
@@ -358,17 +326,17 @@ final class PasskeyService
 
     public static function toBase64Url(string $binary): string
     {
-        return rtrim(strtr(base64_encode($binary), '+/', '-_'), '=');
+        return PasskeyCodec::toBase64Url($binary);
     }
 
     public static function fromBase64Url(string $text): ?string
     {
-        if ($text === '' || preg_match('/^[A-Za-z0-9_-]+$/', $text) !== 1) {
-            return null;
-        }
-        $binary = base64_decode(strtr($text, '-_', '+/'), true);
+        return PasskeyCodec::fromBase64Url($text);
+    }
 
-        return $binary === false ? null : $binary;
+    private static function challenges(): PasskeyChallengeStore
+    {
+        return new PasskeyChallengeStore(self::SESSION_KEY);
     }
 
     private static function needsRecentEmailSignIn(): string
@@ -387,106 +355,38 @@ final class PasskeyService
         string $userHandle,
         string $challenge,
     ): bool {
-        if ($userHandle !== '' && !hash_equals((string) $passkey->getUserHandle(), self::toBase64Url($userHandle))) {
-            return false;
-        }
-        if (!self::isOwnClientData($clientDataJson, 'webauthn.get') || strlen($authenticatorData) > self::MAX_AUTHENTICATOR_BYTES) {
+        if (!WebAuthnClient::userHandleMatches((string) $passkey->getUserHandle(), $userHandle)) {
             return false;
         }
 
         $previous = (int) $passkey->getSignCount();
         try {
-            $webAuthn = self::webAuthn();
-            $webAuthn->processGet($clientDataJson, $authenticatorData, $signature, (string) $passkey->getPublicKey(), $challenge, $previous, true, true);
+            $counter = WebAuthnClient::verifiedSignCount(
+                $clientDataJson,
+                $authenticatorData,
+                $signature,
+                (string) $passkey->getPublicKey(),
+                $challenge,
+                $previous,
+                false
+            );
         } catch (Throwable $e) {
             LoggerUtils::getAuthLogger()->info('A passkey assertion was not accepted', ['passkeyId' => $passkey->getId(), 'exception' => $e->getMessage()]);
 
             return false;
         }
 
-        // Synced passkeys keep no counter and report 0 on every use, which the
-        // library returns as null. processGet() has already refused a counter
-        // that did not go up, including a drop to 0 from a stored count.
-        $counter = $webAuthn->getSignatureCounter() ?? 0;
+        // A synced passkey reports 0 forever. Storing 0 again is a no-op.
+        // Any higher count is written only when the stored count is still the
+        // one just checked, so two uses of one counter value both fail.
         if ($counter === 0) {
             return $previous === 0;
         }
 
-        // The conditional update makes two uses of one counter value fail, as a cloned key would.
         return PersonPasskeyQuery::create()
             ->filterById($passkey->getId())
             ->filterBySignCount($previous)
             ->update(['SignCount' => $counter]) === 1;
-    }
-
-    /**
-     * Checks lbuchs/webauthn leaves to the caller or checks loosely: the
-     * origin is this site's host exactly (not merely ending in it), and the
-     * request is neither cross-origin nor token-bound.
-     */
-    private static function isOwnClientData(string $clientDataJson, string $type): bool
-    {
-        if (strlen($clientDataJson) > self::MAX_CLIENT_DATA_BYTES) {
-            return false;
-        }
-        $clientData = json_decode($clientDataJson, true);
-        if (!is_array($clientData) || ($clientData['type'] ?? null) !== $type || ($clientData['crossOrigin'] ?? false) === true) {
-            return false;
-        }
-        if (($clientData['tokenBinding']['status'] ?? null) === 'present') {
-            return false;
-        }
-
-        return is_string($clientData['origin'] ?? null) && PasskeySite::acceptsOrigin($clientData['origin']);
-    }
-
-    private static function webAuthn(): WebAuthn
-    {
-        $name = trim((string) ChurchMetaData::getChurchName());
-
-        return new WebAuthn($name !== '' ? $name : 'ChurchCRM', PasskeySite::rpId(), null, true);
-    }
-
-    /**
-     * @return array{challenge: string, userHandle: string|null}|null
-     */
-    private static function takeAddChallenge(int $personId): ?array
-    {
-        $stored = $_SESSION[self::SESSION_KEY][self::ADD] ?? null;
-        unset($_SESSION[self::SESSION_KEY][self::ADD]);
-        if (!is_array($stored) || (int) ($stored['expiresAt'] ?? 0) < time() || ($stored['personId'] ?? null) !== $personId) {
-            return null;
-        }
-        $challenge = self::fromBase64Url((string) ($stored['challenge'] ?? ''));
-        if ($challenge === null) {
-            return null;
-        }
-
-        return [
-            'challenge' => $challenge,
-            'userHandle' => is_string($stored['userHandle'] ?? null) ? self::fromBase64Url($stored['userHandle']) : null,
-        ];
-    }
-
-    /**
-     * The login page may ask for options more than once (the autofill request,
-     * then the button), so each sign-in challenge waits under its own value
-     * until the answer names it. Each is used once.
-     */
-    private static function takeSignInChallenge(string $clientDataJson): ?string
-    {
-        if (strlen($clientDataJson) > self::MAX_CLIENT_DATA_BYTES) {
-            return null;
-        }
-        $clientData = json_decode($clientDataJson, true);
-        $named = is_array($clientData) && is_string($clientData['challenge'] ?? null) ? $clientData['challenge'] : '';
-        $expiresAt = $_SESSION[self::SESSION_KEY][self::SIGN_IN][$named] ?? null;
-        if ($named === '' || $expiresAt === null) {
-            return null;
-        }
-        unset($_SESSION[self::SESSION_KEY][self::SIGN_IN][$named]);
-
-        return is_int($expiresAt) && $expiresAt >= time() ? self::fromBase64Url($named) : null;
     }
 
     private function auditThrottled(string $ipKey): void
@@ -512,14 +412,6 @@ final class PasskeyService
                 'exception' => $e->getMessage(),
             ]);
         }
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private static function toArray(stdClass $options): array
-    {
-        return json_decode(json_encode($options, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
     }
 
     private static function now(): DateTimeImmutable

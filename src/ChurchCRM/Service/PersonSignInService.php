@@ -12,6 +12,8 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Portal\Auth\MemberSignInRule;
 use ChurchCRM\Portal\Auth\SignInAudit;
 use ChurchCRM\Portal\Auth\SignInAuditEvent;
@@ -70,6 +72,11 @@ final class PersonSignInService
         $connection = Propel::getWriteConnection(PersonSigninTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
+            UserQuery::create()->filterByPersonId($personId)->lockForUpdate()->findOne($connection);
+            $state = $this->stateFor($personId);
+            if ($state->getSignInDisabled()) {
+                throw new DomainException(gettext('Sign-in is already disabled for this person.'), 409);
+            }
             $state->setSignInDisabled(true)
                 ->setDisabledByUserId((int) $actor->getPersonId())
                 ->setDisabledAt($this->now())
@@ -77,7 +84,8 @@ final class PersonSignInService
                 ->endAllSessions()
                 ->save($connection);
             $devicesRemoved = PersonDeviceQuery::create()->filterByPersonId($personId)->delete($connection);
-            $passkeysRemoved = PersonPasskeyQuery::create()->filterByPersonId($personId)->delete($connection);
+            $passkeysRemoved = PersonPasskeyQuery::create()->filterByPersonId($personId)->delete($connection)
+                + UserPasskeyQuery::create()->filterByUserId($personId)->delete($connection);
             $connection->commit();
         } catch (Throwable $e) {
             $connection->rollBack();

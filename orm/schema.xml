@@ -2141,6 +2141,33 @@
         </vendor>
     </table>
 
+    <table name="user_passkey_upk" idMethod="native" phpName="UserPasskey"
+           description="A WebAuthn passkey a staff user added. Separate from member passkeys. The credential id is base64url text, looked up by its SHA-256 hash">
+        <column name="upk_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="upk_usr_ID" phpName="UserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="upk_CredentialId" phpName="CredentialId" type="LONGVARCHAR" required="true"/>
+        <column name="upk_CredentialHash" phpName="CredentialHash" type="CHAR" size="64" required="true"/>
+        <column name="upk_PublicKey" phpName="PublicKey" type="LONGVARCHAR" required="true"/>
+        <column name="upk_SignCount" phpName="SignCount" type="BIGINT" required="true" defaultValue="0"/>
+        <column name="upk_UserHandle" phpName="UserHandle" type="VARCHAR" size="128"/>
+        <column name="upk_Transports" phpName="Transports" type="VARCHAR" size="255"/>
+        <column name="upk_Label" phpName="Label" type="VARCHAR" size="255"/>
+        <column name="upk_CreatedAt" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
+        <column name="upk_LastUsedAt" phpName="LastUsedAt" type="TIMESTAMP"/>
+        <foreign-key foreignTable="user_usr" name="fk_upk_user" phpName="User" refPhpName="UserPasskey" onDelete="cascade">
+            <reference local="upk_usr_ID" foreign="usr_per_ID"/>
+        </foreign-key>
+        <unique name="upk_credential_uidx">
+            <unique-column name="upk_CredentialHash"/>
+        </unique>
+        <index name="upk_user_idx">
+            <index-column name="upk_usr_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
     <table name="portal_grant_pgr" idMethod="native" phpName="PortalGrant"
            description="A portal capability an administrator gave one person on one scope (design §8.3). Rule-derived grants are never stored">
         <column name="pgr_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>

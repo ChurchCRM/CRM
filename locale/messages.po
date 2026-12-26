@@ -18,6 +18,69 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
+msgid "A passkey was added to your staff sign-in"
+msgstr ""
+
+msgid "A passkey was added to your staff sign-in at %1$s on %2$s, from %3$s."
+msgstr ""
+
+msgid "A passkey was added to your staff sign-in at %1$s on %2$s."
+msgstr ""
+
+msgid "A passkey was removed from your staff sign-in"
+msgstr ""
+
+msgid "A passkey was removed from your staff sign-in at %1$s on %2$s, from %3$s."
+msgstr ""
+
+msgid "A passkey was removed from your staff sign-in at %1$s on %2$s."
+msgstr ""
+
+msgid "An administrator removed a passkey from your staff sign-in at %1$s on %2$s."
+msgstr ""
+
+msgid "Enter your password to add or remove a passkey."
+msgstr ""
+
+msgid "If you didn't add it, remove it on the Two-Factor Authentication page and contact the church office."
+msgstr ""
+
+msgid "If you didn't remove it, contact the church office and change your password."
+msgstr ""
+
+msgid "Staff and administrators can sign in with a passkey. A verified passkey finishes that sign-in without an authenticator code. Password sign-in still works. A required authenticator app is unchanged."
+msgstr ""
+
+msgid "No passkey was used. Try again, or sign in with your username and password."
+msgstr ""
+
+msgid "No passkeys yet."
+msgstr ""
+
+msgid "Remove this passkey? The person will no longer be able to sign in with it."
+msgstr ""
+
+msgid "Set a new password before managing passkeys."
+msgstr ""
+
+msgid "Sign in with Windows Hello, Face ID, Touch ID, or a passkey saved in your password manager. Your username, password and authenticator app stay available."
+msgstr ""
+
+msgid "Signed in with a passkey"
+msgstr ""
+
+msgid "Staff passkeys"
+msgstr ""
+
+msgid "That passkey could not be used. Sign in with your username and password."
+msgstr ""
+
+msgid "That passkey is not on this account."
+msgstr ""
+
+msgid "That password did not match."
+msgstr ""
+
 #, php-format
 msgid "\"%s\" is not a kind of calendar this page knows about."
 msgstr ""
@@ -25563,6 +25626,9 @@ msgstr ""
 msgid "system user API key regenerated"
 msgstr ""
 
+msgid "system user added a passkey"
+msgstr ""
+
 msgid "system user changed password"
 msgstr ""
 
@@ -25575,10 +25641,16 @@ msgstr ""
 msgid "system user login reset"
 msgstr ""
 
+msgid "system user passkey removed by an administrator"
+msgstr ""
+
 msgid "system user password changed by admin"
 msgstr ""
 
 msgid "system user password reset"
+msgstr ""
+
+msgid "system user removed a passkey"
 msgstr ""
 
 msgid "system user reset their password from an emailed link"

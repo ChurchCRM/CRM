@@ -12,6 +12,7 @@ use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FirstWalkService;
+use ChurchCRM\Service\StaffPasskeyService;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\UserSetting;
@@ -108,6 +109,12 @@ class LocalAuthentication implements IAuthenticationProvider
         $this->passwordStamp = hash('sha256', $user->getPassword());
     }
 
+    /** SHA-256 of the password hash this session signed in with, or null. */
+    public function getPasswordStamp(): ?string
+    {
+        return $this->passwordStamp;
+    }
+
     private function setCurrentUser(?User $user): void
     {
         $this->currentUser = $user;
@@ -127,7 +134,7 @@ class LocalAuthentication implements IAuthenticationProvider
         $this->bPendingTwoFactorAuth = false;
     }
 
-    private function prepareSuccessfulLoginOperations(): void
+    private function prepareSuccessfulLoginOperations(string $loginNote = 'login'): void
     {
         // Regenerate session ID to prevent session fixation attacks.
         // delete_old_session=true ensures the old session file is removed.
@@ -148,7 +155,8 @@ class LocalAuthentication implements IAuthenticationProvider
         }
         $this->currentUser->setFailedLogins(0);
         $this->currentUser->save();
-        $this->currentUser->createTimeLineNote('login');
+        $this->currentUser->createTimeLineNote($loginNote);
+        StaffPasskeyService::rememberSignIn($this->currentUser);
 
         if ($this->currentUser->getSetting(UserSetting::UI_LOCALE) === null) {
             $locale = LocaleService::preferredLocale($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
@@ -166,6 +174,20 @@ class LocalAuthentication implements IAuthenticationProvider
         FinanceSessionService::selectDeposit($this->currentUser->getCurrentDeposit());
 
         TelemetryService::captureFirstLogin();
+    }
+
+    /**
+     * Opens a fully authenticated session after a user-verified passkey.
+     * The authenticator already verified the user, so the authenticator-app
+     * step is not pending. A forced password change or an overdue
+     * authenticator-app enrollment still applies on the next request.
+     */
+    public function completeVerifiedSignIn(User $user): void
+    {
+        $this->setCurrentUser($user);
+        $this->bPendingTwoFactorAuth = false;
+        $this->tPendingTwoFactorStarted = null;
+        $this->prepareSuccessfulLoginOperations('login-passkey');
     }
 
     public function authenticate(AuthenticationRequest $AuthenticationRequest): AuthenticationResult

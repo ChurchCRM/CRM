@@ -547,7 +547,7 @@ class User extends BaseUser
      * with no signed-in user (a password reset from an emailed link), is credited to
      * the account's own person.
      */
-    public function createTimeLineNote($type): void
+    public function createTimeLineNote($type, ?string $detail = null): void
     {
         $text = match ($type) {
             'created' => gettext('system user created'),
@@ -562,17 +562,25 @@ class User extends BaseUser
             '2fa-enrolled' => gettext('system user turned on two-factor authentication'),
             '2fa-removed' => gettext('system user turned off two-factor authentication'),
             '2fa-disabled' => gettext('system user two-factor authentication disabled by admin'),
+            'passkey-added' => gettext('system user added a passkey'),
+            'passkey-removed' => gettext('system user removed a passkey'),
+            'passkey-removed-admin' => gettext('system user passkey removed by an administrator'),
             'login' => gettext('Signed in'),
+            'login-passkey' => gettext('Signed in with a passkey'),
             default => null,
         };
         if ($text === null) {
             return;
         }
+        if ($detail !== null && $detail !== '') {
+            $text .= ' (' . $detail . ')';
+        }
 
         $note = new Note();
         $note->setPerId($this->getPersonId());
-        $note->setEntered($type === 'login' ? (int) $this->getId() : self::timelineAuthorId((int) $this->getId()));
-        $note->setType($type === 'login' ? self::NOTE_TYPE_LOGIN : self::NOTE_TYPE_ACCOUNT);
+        $isSignIn = $type === 'login' || $type === 'login-passkey';
+        $note->setEntered($isSignIn ? (int) $this->getId() : self::timelineAuthorId((int) $this->getId()));
+        $note->setType($isSignIn ? self::NOTE_TYPE_LOGIN : self::NOTE_TYPE_ACCOUNT);
         $note->setText($text);
         $note->save();
     }
