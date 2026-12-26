@@ -630,7 +630,7 @@ function applyEventExtendedFields(Event $event, array $input): void
  *     tags={"Calendar"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
- *     @OA\Response(response=200, description="Person object"),
+ *     @OA\Response(response=200, description="Person object. A hidden birth year is null for viewers without Edit Records."),
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Event or primary contact not found")
  * )
@@ -641,7 +641,9 @@ function getEventPrimaryContact(Request $request, Response $response, array $arg
     $Event = $request->getAttribute('event');
     $Contact = $Event->getPersonRelatedByPrimaryContactPersonId();
     if ($Contact) {
-        return SlimUtils::renderStringJSON($response, $Contact->toJSON());
+        $data = $Contact->toArray();
+        $data['BirthYear'] = $Contact->getVisibleBirthYear(AuthenticationManager::getCurrentUser());
+        return SlimUtils::renderJSON($response, $data);
     }
     throw new HttpNotFoundException($request);
 }
@@ -654,7 +656,7 @@ function getEventPrimaryContact(Request $request, Response $response, array $arg
  *     tags={"Calendar"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
- *     @OA\Response(response=200, description="Person object"),
+ *     @OA\Response(response=200, description="Person object. A hidden birth year is null for viewers without Edit Records."),
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Event or secondary contact not found")
  * )
@@ -665,7 +667,9 @@ function getEventSecondaryContact(Request $request, Response $response, array $a
     if (empty($Contact)) {
         throw new HttpNotFoundException($request);
     }
-    return SlimUtils::renderStringJSON($response, $Contact->toJSON());
+    $data = $Contact->toArray();
+    $data['BirthYear'] = $Contact->getVisibleBirthYear(AuthenticationManager::getCurrentUser());
+    return SlimUtils::renderJSON($response, $data);
 }
 
 /**

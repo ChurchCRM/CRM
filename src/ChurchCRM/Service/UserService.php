@@ -59,7 +59,6 @@ class UserService
 
     /**
      * Get user dashboard statistics efficiently with minimal DB queries
-     * @return array
      */
     public function getUserStats(): array
     {
@@ -88,7 +87,6 @@ class UserService
 
     /**
      * Get user by ID (User PK = PersonId)
-     * @param int $userId
      * @return User|null
      */
     public function getUserById(int $userId)
@@ -98,8 +96,6 @@ class UserService
 
     /**
      * Check if a user is locked due to failed login attempts
-     * @param User $user
-     * @return bool
      */
     public function isUserLocked(User $user): bool
     {
@@ -545,7 +541,6 @@ class UserService
      *   id, name, value, type, tooltip, permission
      *
      * @param int $personId Person ID of the user whose config to fetch
-     * @return array
      */
     public function getUserConfigRows(int $personId): array
     {
