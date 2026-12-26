@@ -334,9 +334,10 @@ class GivingStatementService
         return iterator_to_array(self::anonymousQuery($criteria)->find());
     }
 
+    /** Payment rows in the run with no family and no person, flagged as a problem or not. */
     public static function anonymousPaymentCount(array $criteria): int
     {
-        return self::anonymousQuery($criteria)->count();
+        return self::paymentQuery($criteria, true)->filterByFamId(null)->filterByPerId(null)->count();
     }
 
     private static function anonymousQuery(array $criteria): PledgeQuery

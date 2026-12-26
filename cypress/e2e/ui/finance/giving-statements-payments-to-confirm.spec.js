@@ -169,7 +169,7 @@ describe("Treasurer confirms payments before sending statements", () => {
             .and("contain", "Left off statements as a problem: 2")
             .and("contain", "On statements, to confirm: 2")
             .and("not.contain", "Imported");
-        cy.get("#yearChecklist").should("not.contain", "not on any deposit yet");
+        cy.get("#yearChecklist").should("not.contain", "not on any deposit yet").and("contain", "2 gifts have no giver");
         cy.get("#yearConfirmDetails").should("not.be.visible");
         cy.get("#yearConfirmToggle").click();
         cy.get("#yearConfirmDetails [data-confirm-payment]").should("have.length", 4).and("be.visible");
