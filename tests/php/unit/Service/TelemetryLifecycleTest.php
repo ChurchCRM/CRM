@@ -409,6 +409,18 @@ Assert::same('upgrade_completed', $markerless['event']);
 Assert::same('7.8.4', $markerless['properties']['from_version']);
 Assert::same('install_observed', TelemetryService::buildLifecycleEvent('default', 'church-guid', '', '7.9.0', '7.9.0')['event']);
 
+// Only a version string in the recorded database format is emitted as from_version.
+Assert::true(TelemetryService::isRecordedVersion('7.8.4'));
+Assert::true(TelemetryService::isRecordedVersion('7.9.0-beta1'));
+Assert::false(TelemetryService::isRecordedVersion(''));
+Assert::false(TelemetryService::isRecordedVersion('<script>alert(1)</script>'));
+Assert::false(TelemetryService::isRecordedVersion("7.8.4\nextra"));
+Assert::false(TelemetryService::isRecordedVersion(str_repeat('1.', 40) . '1'));
+$forged = TelemetryService::buildLifecycleEvent('default', 'church-guid', '', '7.9.0', 'attacker text');
+Assert::same('install_observed', $forged['event']);
+$forgedWithMarker = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.5.0', '7.9.0', 'attacker text');
+Assert::same('7.5.0', $forgedWithMarker['properties']['from_version']);
+
 // syncLifecycle consumes sTelemetryUpgradeFromVersion and clears it once acknowledged.
 $configs->setValue(null, [
     'sLanguage' => $value('en_US'),

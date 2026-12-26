@@ -348,6 +348,12 @@ class TelemetryService
     }
 
     /** Build a lifecycle event for an installation with uncovered version state. */
+    /** A version string in the form `version_ver` records, such as 7.8.4 or 7.9.0-beta1. */
+    public static function isRecordedVersion(string $version): bool
+    {
+        return strlen($version) <= 50 && preg_match('/^\d+\.\d+\.\d+(?:[-+.][0-9A-Za-z.\-]+)?$/D', $version) === 1;
+    }
+
     public static function buildLifecycleEvent(string $level, string $systemId, string $coveredVersion, string $currentVersion, string $dbFromVersion = ''): ?array
     {
         if (self::installProfile() === 'test' || $systemId === '' || $coveredVersion === $currentVersion) {
@@ -355,7 +361,7 @@ class TelemetryService
         }
 
         $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
-        $recordedFrom = $dbFromVersion !== '' && $dbFromVersion !== $currentVersion ? $dbFromVersion : '';
+        $recordedFrom = self::isRecordedVersion($dbFromVersion) && $dbFromVersion !== $currentVersion ? $dbFromVersion : '';
         if ($coveredVersion === '' && $recordedFrom === '') {
             $unconfiguredId = self::unconfiguredInstallId();
             if ($unconfiguredId !== null && $unconfiguredId !== $systemId) {
