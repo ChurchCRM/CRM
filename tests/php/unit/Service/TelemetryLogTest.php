@@ -40,3 +40,26 @@ Assert::false(str_contains($scrubbedFatal, 'churchcrm_user'));
 Assert::false(str_contains($scrubbedFatal, 'Stack trace'));
 Assert::false(str_contains($scrubbedFatal, 'Bootstrapper::init'));
 Assert::true(str_contains($scrubbedFatal, 'Uncaught Error: Database connection failed'));
+
+// Custom/unapproved plugin exception sources are replaced with generic 'plugin' labels.
+$exceptionProps = new ReflectionMethod(TelemetryService::class, 'exceptionProperties');
+$srcRoot = dirname(__DIR__, 4) . '/src';
+$coreProps = $exceptionProps->invoke(null, [
+    'exception_class' => \RuntimeException::class,
+    'file' => $srcRoot . '/ChurchCRM/Service/PersonService.php',
+    'line' => 42,
+    'trace' => "#0 {$srcRoot}/ChurchCRM/Service/PersonService.php(42): run()\n#1 {$srcRoot}/plugins/community/secret-custom-plugin/src/Route.php(12): handle()",
+]);
+Assert::same(\RuntimeException::class, $coreProps['exception_class']);
+Assert::same('src/ChurchCRM/Service/PersonService.php', $coreProps['exception_file']);
+Assert::same("src/ChurchCRM/Service/PersonService.php:42\nplugin:12", $coreProps['exception_trace']);
+
+$pluginProps = $exceptionProps->invoke(null, [
+    'exception_class' => \RuntimeException::class,
+    'file' => $srcRoot . '/plugins/community/secret-custom-plugin/src/Route.php',
+    'line' => 12,
+    'trace' => "#0 {$srcRoot}/plugins/community/secret-custom-plugin/src/Route.php(12): handle()",
+]);
+Assert::same('plugin', $pluginProps['exception_class']);
+Assert::same('plugin', $pluginProps['exception_file']);
+Assert::same('plugin:12', $pluginProps['exception_trace']);

@@ -1177,17 +1177,70 @@ class TelemetryService
         // Frame arguments can carry member details or secrets, so a frame keeps only its file and line.
         preg_match_all('/^#\d+ (?!\[internal function\])(.+?)\((\d+)\): /m', (string) ($context['trace'] ?? ''), $frames, PREG_SET_ORDER);
         $trace = array_map(
-            static fn (array $frame): string => self::relativeSourcePath($frame[1]) . ':' . $frame[2],
+            static fn (array $frame): string => self::exceptionSourcePath($frame[1]) . ':' . $frame[2],
             array_slice($frames, 0, self::MAX_TRACE_FRAMES)
         );
 
+        // An anonymous class name carries its full file path after a null byte.
+        $rawClass = explode("\0", $exception, 2)[0];
+        $rawFile = (string) ($context['file'] ?? '');
+        $sourcePath = $rawFile !== '' ? self::exceptionSourcePath($rawFile) : '';
+
         return array_filter([
-            // An anonymous class name carries its full file path after a null byte.
-            'exception_class' => explode("\0", $exception, 2)[0],
-            'exception_file' => self::relativeSourcePath((string) ($context['file'] ?? '')),
+            'exception_class' => self::exceptionClassName($rawClass, $sourcePath),
+            'exception_file' => $sourcePath,
             'exception_line' => (int) ($context['line'] ?? 0),
             'exception_trace' => implode("\n", $trace),
         ]);
+    }
+
+    private static function isApprovedCommunityPlugin(string $pluginId): bool
+    {
+        if ($pluginId === '') {
+            return false;
+        }
+        try {
+            $approved = \ChurchCRM\Plugin\ApprovedPluginRegistry::all();
+
+            return is_array($approved) && array_key_exists($pluginId, $approved);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private static function exceptionSourcePath(string $file): string
+    {
+        $relative = self::relativeSourcePath($file);
+        if (str_starts_with($relative, 'src/plugins/community/')) {
+            $pluginId = explode('/', substr($relative, strlen('src/plugins/community/')))[0] ?? '';
+
+            return self::isApprovedCommunityPlugin($pluginId) ? $relative : 'plugin';
+        }
+        if (str_starts_with($relative, 'src/')) {
+            return $relative;
+        }
+
+        return 'plugin';
+    }
+
+    private static function exceptionClassName(string $className, string $sourcePath): string
+    {
+        if ($sourcePath === 'plugin') {
+            return 'plugin';
+        }
+        if (
+            !str_contains($className, '\\')
+            || str_starts_with($className, 'ChurchCRM\\')
+            || str_starts_with($className, 'Propel\\')
+            || str_starts_with($className, 'Slim\\')
+            || str_starts_with($className, 'Monolog\\')
+            || str_starts_with($className, 'GuzzleHttp\\')
+            || str_starts_with($className, 'Symfony\\')
+        ) {
+            return $className;
+        }
+
+        return 'plugin';
     }
 
     public const FATAL_ERROR_TYPES = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];
