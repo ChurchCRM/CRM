@@ -20,9 +20,13 @@
   }
 }
 
-/* Light grey rules fade out on office printers and photocopies. */
+/* Light grey rules fade out on office printers and photocopies across all themes. */
 .calendar-print-grid {
   --fc-forma-border: #a6a6a6;
+  --fc-breezy-border: #a6a6a6;
+  --fc-monarch-border: #a6a6a6;
+  --fc-pulse-border: #a6a6a6;
+  --fc-classic-border: #a6a6a6;
 }
 
 .calendar-print-grid .calendar-print-chip {
