@@ -111,6 +111,7 @@ class DirectoryReportService
 
     /**
      * @param array<string, mixed> $layout
+     * @param array<string, mixed> $options
      */
     private function buildPdf(array $options, array $layout): string
     {
