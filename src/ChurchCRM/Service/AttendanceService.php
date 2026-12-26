@@ -21,18 +21,18 @@ class AttendanceService
      * Number of days within which the most recent attendance must fall
      * to be counted as part of an active streak.
      */
-    private const STREAK_FRESHNESS_DAYS = 60;
+    private const int STREAK_FRESHNESS_DAYS = 60;
 
     /**
      * Minimum threshold in days for streak gap detection.
      * Used as a floor when median gap is very small (e.g. daily events).
      */
-    private const STREAK_MIN_THRESHOLD_DAYS = 14;
+    private const int STREAK_MIN_THRESHOLD_DAYS = 14;
 
     /**
      * Multiplier applied to the median gap to determine the streak threshold.
      */
-    private const STREAK_MEDIAN_MULTIPLIER = 2;
+    private const int STREAK_MEDIAN_MULTIPLIER = 2;
 
     /**
      * Check-ins of the given people at the events that started in the range, up to now.

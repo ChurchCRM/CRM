@@ -86,7 +86,7 @@ class SystemService
      * the same order it sorts chronologically, which is what lets the rate-limit
      * claim below be a single conditional UPDATE.
      */
-    private const TIMER_JOBS_TIMESTAMP_FORMAT = 'Y-m-d H:i:s';
+    private const string TIMER_JOBS_TIMESTAMP_FORMAT = 'Y-m-d H:i:s';
 
     /**
      * Run the scheduled ("timer") jobs.

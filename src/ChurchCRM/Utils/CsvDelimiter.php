@@ -7,7 +7,7 @@ use League\Csv\Reader;
 class CsvDelimiter
 {
     // Excel saves "CSV" with semicolons in locales that use a decimal comma (pt, es, fr, de and others).
-    private const CANDIDATES = [',', ';', "\t"];
+    private const array CANDIDATES = [',', ';', "\t"];
 
     /**
      * Picks the delimiter that splits the header row into the most columns.

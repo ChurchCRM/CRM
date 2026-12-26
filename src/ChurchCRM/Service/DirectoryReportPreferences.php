@@ -41,7 +41,7 @@ class DirectoryReportPreferences
         'photo',
     ];
 
-    private const MAX_VALUE = 50;
+    private const int MAX_VALUE = 50;
 
     /**
      * Hard cap on numbered chunks per list. Allows large directory option lists

@@ -35,10 +35,10 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class VolunteerClassLinkService
 {
-    public const SUNDAY_SCHOOL_GROUP_TYPE = 4;
+    public const int SUNDAY_SCHOOL_GROUP_TYPE = 4;
 
     /** Core reads teachers by this role NAME (SundaySchoolService, ClassAttendance, the class page). */
-    public const TEACHER_ROLE_NAME = 'Teacher';
+    public const string TEACHER_ROLE_NAME = 'Teacher';
 
     /**
      * Every membership write asks this once per row, so it is remembered for the request.

@@ -16,7 +16,7 @@ use RuntimeException;
  */
 class CanadianReceiptArchiveService
 {
-    private const REF_PATTERN = '/^[0-9]{4}\/[A-Za-z0-9-]{1,60}-[a-f0-9]{16}\.pdf$/D';
+    private const string REF_PATTERN = '/^[0-9]{4}\/[A-Za-z0-9-]{1,60}-[a-f0-9]{16}\.pdf$/D';
 
     public static function isConfigured(): bool
     {

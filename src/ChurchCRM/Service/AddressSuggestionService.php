@@ -26,11 +26,11 @@ use Propel\Runtime\Propel;
  */
 class AddressSuggestionService
 {
-    private const SETTING = 'bSuggestAddressCorrections';
+    private const string SETTING = 'bSuggestAddressCorrections';
 
-    private const MAX_LENGTH = 50;
+    private const int MAX_LENGTH = 50;
 
-    private const MAX_FAMILY_STREET_LENGTH = 255;
+    private const int MAX_FAMILY_STREET_LENGTH = 255;
 
     public function isEnabled(): bool
     {

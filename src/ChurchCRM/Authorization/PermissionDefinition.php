@@ -7,8 +7,8 @@ namespace ChurchCRM\Authorization;
 /** One staff permission the registry knows. */
 final class PermissionDefinition
 {
-    public const ORDINARY = 'ordinary';
-    public const SENSITIVE = 'sensitive';
+    public const string ORDINARY = 'ordinary';
+    public const string SENSITIVE = 'sensitive';
 
     public function __construct(
         public readonly string $key,

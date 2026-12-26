@@ -24,12 +24,12 @@ class CSRFUtils
     /**
      * Session key for storing the CSRF token
      */
-    private const SESSION_KEY = 'csrf_token';
+    private const string SESSION_KEY = 'csrf_token';
 
     /**
      * Token lifetime in seconds (default: 2 hours)
      */
-    private const TOKEN_LIFETIME = 7200;
+    private const int TOKEN_LIFETIME = 7200;
 
     /**
      * Ensure a PHP session is active before touching $_SESSION.

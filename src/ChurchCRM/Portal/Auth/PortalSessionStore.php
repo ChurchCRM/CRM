@@ -12,9 +12,9 @@ use RuntimeException;
  */
 final class PortalSessionStore
 {
-    private const PRINCIPAL_KEY = 'PortalPrincipal';
-    private const LAST_ACTIVITY_KEY = 'PortalLastActivity';
-    private const DEVICE_KEY = 'PortalDeviceId';
+    private const string PRINCIPAL_KEY = 'PortalPrincipal';
+    private const string LAST_ACTIVITY_KEY = 'PortalLastActivity';
+    private const string DEVICE_KEY = 'PortalDeviceId';
 
     public static function load(): ?PortalPrincipal
     {

@@ -14,7 +14,7 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 final class RememberedDeviceCookie
 {
-    public const NAME = 'CRM-portal-device';
+    public const string NAME = 'CRM-portal-device';
 
     public static function read(ServerRequestInterface $request): string
     {

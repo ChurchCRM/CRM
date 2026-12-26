@@ -17,7 +17,7 @@ use Slim\Views\PhpRenderer;
 
 class PersonCustomFieldsController
 {
-    private const SECURITY_LIST_ID = 5;
+    private const int SECURITY_LIST_ID = 5;
 
     public static function show(Request $request, Response $response): Response
     {

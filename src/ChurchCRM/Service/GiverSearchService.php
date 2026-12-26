@@ -15,7 +15,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class GiverSearchService
 {
-    public const LIMIT = 15;
+    public const int LIMIT = 15;
 
     /**
      * @return array<int, array{type: string, familyId: ?int, personId: ?int, text: string}>

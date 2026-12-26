@@ -37,7 +37,7 @@ class GradePromotionService
     public const TRIGGER_MANUAL = 'manual';
     public const SET_DATE_CONFIG = 'sGradePromotionSetDate';
     public const DATE_SETTINGS = ['iGradePromotionMonth', 'iGradePromotionDay'];
-    private const MARKER_FORMAT = 'Y-m-d H:i:s.u';
+    private const string MARKER_FORMAT = 'Y-m-d H:i:s.u';
 
     public static function run(): void
     {

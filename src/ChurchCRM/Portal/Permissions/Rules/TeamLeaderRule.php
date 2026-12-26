@@ -19,7 +19,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class TeamLeaderRule implements BulkPortalRule
 {
-    public const KEY = 'core.team-leader';
+    public const string KEY = 'core.team-leader';
 
     public function getKey(): string
     {

@@ -34,7 +34,7 @@ use DateTimeZone;
 class PortalCalendarFeed
 {
     /** RFC 5545 §3.1: a content line is at most 75 octets before folding. */
-    private const FOLD_OCTETS = 75;
+    private const int FOLD_OCTETS = 75;
 
     /**
      * @param array<int, array<string, mixed>> $events as PortalCalendarService::eventsBetween() shapes them

@@ -35,8 +35,8 @@ class PeopleReportService
     public const LABEL_PERSON = 'indiv';
     public const LABEL_HOUSEHOLD = 'fam';
 
-    private const FAMILY_ROLE_HEAD = 1;
-    private const FAMILY_ROLE_SPOUSE = 2;
+    private const int FAMILY_ROLE_HEAD = 1;
+    private const int FAMILY_ROLE_SPOUSE = 2;
 
     /**
      * A report with 'labelGrouping' addresses its labels itself (each row carries a LabelMode);

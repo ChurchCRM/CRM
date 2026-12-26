@@ -10,7 +10,7 @@ use Propel\Runtime\Connection\ConnectionWrapper;
 final class LegacyZeroDateRepair
 {
     // DATE and DATETIME columns carried by the ChurchInfo restore schema.
-    private const COLUMNS = [
+    private const array COLUMNS = [
         'events_event' => ['event_start', 'event_end'],
         'autopayment_aut' => ['aut_NextPayDate', 'aut_DateLastEdited'],
         'canvassdata_can' => ['can_date'],
@@ -35,8 +35,8 @@ final class LegacyZeroDateRepair
         'version_ver' => ['ver_date', 'ver_update_start', 'ver_update_end'],
     ];
 
-    private const ZERO_DATE = '^(0000-|[0-9]{4}-00-|[0-9]{4}-[0-9]{2}-00)';
-    private const STAGED_COLUMN = 'ChurchCRM zero-date repair: ';
+    private const string ZERO_DATE = '^(0000-|[0-9]{4}-00-|[0-9]{4}-[0-9]{2}-00)';
+    private const string STAGED_COLUMN = 'ChurchCRM zero-date repair: ';
 
     public static function run(ConnectionWrapper $connection): void
     {

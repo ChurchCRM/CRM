@@ -11,13 +11,13 @@ namespace ChurchCRM\Service;
  */
 class LabelSheetService
 {
-    private const PAPER = [
+    private const array PAPER = [
         'letter' => ['format' => 'Letter', 'width' => 215.9, 'height' => 279.4],
         'A4' => ['format' => 'A4', 'width' => 210.0, 'height' => 297.0],
     ];
 
     /** Left/top: where the first label starts. NX/NY: labels across/down. */
-    private const FORMATS = [
+    private const array FORMATS = [
         'Tractor' => ['name' => 'Tractor', 'paper' => 'letter', 'left' => 6.5, 'top' => 5, 'NX' => 1, 'NY' => 10, 'gapX' => 3.175, 'gapY' => 0, 'width' => 120, 'height' => 26.5, 'size' => 12],
         '5160' => ['name' => '5160', 'paper' => 'letter', 'left' => 4, 'top' => 11.5, 'NX' => 3, 'NY' => 10, 'gapX' => 3.175, 'gapY' => 0, 'width' => 66.675, 'height' => 25.4, 'size' => 11],
         '5161' => ['name' => '5161', 'paper' => 'letter', 'left' => 1, 'top' => 10.7, 'NX' => 2, 'NY' => 10, 'gapX' => 3.967, 'gapY' => 0, 'width' => 101.6, 'height' => 25.4, 'size' => 11],
@@ -29,11 +29,11 @@ class LabelSheetService
         'L7163' => ['name' => 'L7163', 'paper' => 'A4', 'left' => 5, 'top' => 15, 'NX' => 2, 'NY' => 7, 'gapX' => 2.5, 'gapY' => 0, 'width' => 99.1, 'height' => 38.1, 'size' => 10],
     ];
 
-    private const FONT_FAMILIES = ['Courier', 'Helvetica', 'Times'];
-    private const CSS_FAMILIES = ['courier' => 'monospace', 'times' => 'serif'];
+    private const array FONT_FAMILIES = ['Courier', 'Helvetica', 'Times'];
+    private const array CSS_FAMILIES = ['courier' => 'monospace', 'times' => 'serif'];
 
     /** Free space kept below the last row so rounding never starts a stray page. */
-    private const BOTTOM_SLACK = 2.0;
+    private const float BOTTOM_SLACK = 2.0;
 
     /**
      * @return string[] every format except the name-tag stock

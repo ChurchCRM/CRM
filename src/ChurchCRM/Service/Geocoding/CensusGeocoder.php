@@ -15,13 +15,13 @@ class CensusGeocoder extends AbstractHttpGeocoder
 {
     public const NAME = 'US Census';
 
-    private const ENDPOINT = 'https://geocoding.geo.census.gov/geocoder/locations/';
-    private const BENCHMARK = 'Public_AR_Current';
+    private const string ENDPOINT = 'https://geocoding.geo.census.gov/geocoder/locations/';
+    private const string BENCHMARK = 'Public_AR_Current';
 
-    private const COUNTRY_NAME = 'United States';
+    private const string COUNTRY_NAME = 'United States';
 
     /** The service is slower than Nominatim, but GeocoderChain also caps the whole lookup. */
-    private const TIMEOUT_SECONDS = 10;
+    private const int TIMEOUT_SECONDS = 10;
 
     public function getName(): string
     {

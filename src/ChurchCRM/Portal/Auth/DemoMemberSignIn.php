@@ -10,14 +10,14 @@ use ChurchCRM\Service\InstallSetupService;
 
 final class DemoMemberSignIn
 {
-    public const CONFIG = 'aDemoPortalMembers';
+    public const string CONFIG = 'aDemoPortalMembers';
 
-    private const EMAILS = [
+    private const array EMAILS = [
         'nancy.hernandez@demo.churchcrm.io',
         'richard.scott2@demo.churchcrm.io',
     ];
 
-    private const CODE = '121040';
+    private const string CODE = '121040';
 
     /** @param Person[] $people */
     public static function seed(array $people): void

@@ -16,7 +16,7 @@ use Propel\Runtime\Collection\ObjectCollection;
  */
 class ImportantDatesCalendar implements StaffOnlySystemCalendar
 {
-    private const MAX_YEARS = 2;
+    private const int MAX_YEARS = 2;
 
     public static function isAvailable(): bool
     {

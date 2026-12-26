@@ -23,15 +23,15 @@ use ChurchCRM\Utils\LoggerUtils;
  */
 final class SignInThrottle
 {
-    public const BUCKET_IP = 'signin.ip';
-    public const BUCKET_LOCKOUT = 'signin.lockout';
-    public const BUCKET_PASSWORD_RESET = 'password-reset.account';
+    public const string BUCKET_IP = 'signin.ip';
+    public const string BUCKET_LOCKOUT = 'signin.lockout';
+    public const string BUCKET_PASSWORD_RESET = 'password-reset.account';
 
-    private const PASSWORD_RESETS_PER_HOUR = 3;
-    private const MAX_FAILED_LOGINS_STORED = 255;
+    private const int PASSWORD_RESETS_PER_HOUR = 3;
+    private const int MAX_FAILED_LOGINS_STORED = 255;
 
     // Checked instead of a real hash so a refused sign-in takes as long as a wrong password.
-    private const TIMING_HASH = '$2y$12$dWkDuZyb9136YiL7gTJtFudIhwFpvr7flI3yJoY3.mrG.HQrEcfiu';
+    private const string TIMING_HASH = '$2y$12$dWkDuZyb9136YiL7gTJtFudIhwFpvr7flI3yJoY3.mrG.HQrEcfiu';
 
     public static function isIpThrottled(): bool
     {

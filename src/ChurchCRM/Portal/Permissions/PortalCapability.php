@@ -14,7 +14,7 @@ use Closure;
  */
 final class PortalCapability
 {
-    public const OWNER_CORE = 'core';
+    public const string OWNER_CORE = 'core';
 
     /**
      * @param Closure(): bool|null $available

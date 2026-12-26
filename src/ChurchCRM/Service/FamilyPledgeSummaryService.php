@@ -12,8 +12,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
 
 class FamilyPledgeSummaryService
 {
-    private const ANONYMOUS = 0;
-    private const NO_FAMILY = -1;
+    private const int ANONYMOUS = 0;
+    private const int NO_FAMILY = -1;
 
     /**
      * Get family pledge summary for a given fiscal year

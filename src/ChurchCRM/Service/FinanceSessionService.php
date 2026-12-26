@@ -9,9 +9,9 @@ use ChurchCRM\Utils\FiscalYearUtils;
  */
 class FinanceSessionService
 {
-    private const END_YEAR_KEY = 'iFinanceEndYear';
-    private const REPORT_FISCAL_YEAR_KEY = 'idefaultFY';
-    private const DEPOSIT_KEY = 'iCurrentDeposit';
+    private const string END_YEAR_KEY = 'iFinanceEndYear';
+    private const string REPORT_FISCAL_YEAR_KEY = 'idefaultFY';
+    private const string DEPOSIT_KEY = 'iCurrentDeposit';
 
     /** Fiscal year, named by the calendar year it ends in, picked on the dashboard or reports index. */
     public static function rememberedEndYear(): ?int

@@ -12,15 +12,15 @@ use ChurchCRM\Utils\GeoUtils;
  */
 final class AddressComparator
 {
-    private const STREET_SUFFIXES = [
+    private const array STREET_SUFFIXES = [
         'street' => 'st', 'avenue' => 'ave', 'av' => 'ave', 'road' => 'rd', 'drive' => 'dr', 'boulevard' => 'blvd',
         'lane' => 'ln', 'court' => 'ct', 'circle' => 'cir', 'place' => 'pl', 'terrace' => 'ter', 'terr' => 'ter',
         'parkway' => 'pkwy', 'trail' => 'trl', 'highway' => 'hwy', 'square' => 'sq', 'route' => 'rte',
     ];
 
-    private const SUFFIX_TOKENS = ['st', 'ave', 'rd', 'dr', 'blvd', 'ln', 'ct', 'cir', 'pl', 'ter', 'pkwy', 'trl', 'hwy', 'sq', 'way', 'loop', 'run', 'path', 'walk', 'row'];
+    private const array SUFFIX_TOKENS = ['st', 'ave', 'rd', 'dr', 'blvd', 'ln', 'ct', 'cir', 'pl', 'ter', 'pkwy', 'trl', 'hwy', 'sq', 'way', 'loop', 'run', 'path', 'walk', 'row'];
 
-    private const STREET_WORDS = [
+    private const array STREET_WORDS = [
         'north' => 'n', 'south' => 's', 'east' => 'e', 'west' => 'w',
         'northeast' => 'ne', 'northwest' => 'nw', 'southeast' => 'se', 'southwest' => 'sw',
         'first' => '1st', 'second' => '2nd', 'third' => '3rd', 'fourth' => '4th', 'fifth' => '5th', 'sixth' => '6th',
@@ -28,11 +28,11 @@ final class AddressComparator
         'saint' => 'st', 'fort' => 'ft', 'mount' => 'mt',
     ];
 
-    private const UPPERCASE_TOKENS = ['N', 'S', 'E', 'W', 'NE', 'NW', 'SE', 'SW', 'PO', 'FM', 'CR', 'SR', 'US', 'RM'];
+    private const array UPPERCASE_TOKENS = ['N', 'S', 'E', 'W', 'NE', 'NW', 'SE', 'SW', 'PO', 'FM', 'CR', 'SR', 'US', 'RM'];
 
-    private const POSTAL_STATE_COUNTRIES = ['US', 'CA', 'AU'];
+    private const array POSTAL_STATE_COUNTRIES = ['US', 'CA', 'AU'];
 
-    private const UNIT_PATTERN = '/(?:\s*#\s*[\w-]+|\s+(?:apt|apartment|unit|suite|ste|lot|bldg|building|floor|fl|rm|room)(?!\p{L})\.?\s*#?\s*[\w-]+)+$/iu';
+    private const string UNIT_PATTERN = '/(?:\s*#\s*[\w-]+|\s+(?:apt|apartment|unit|suite|ste|lot|bldg|building|floor|fl|rm|room)(?!\p{L})\.?\s*#?\s*[\w-]+)+$/iu';
 
     /**
      * The values the matched address suggests, keyed by the field they would replace.

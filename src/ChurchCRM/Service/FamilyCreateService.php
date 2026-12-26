@@ -35,8 +35,8 @@ use Propel\Runtime\Propel;
  */
 final class FamilyCreateService
 {
-    public const FAMILY_ROLE_LIST = 2;
-    public const CLASSIFICATION_LIST = 1;
+    public const int FAMILY_ROLE_LIST = 2;
+    public const int CLASSIFICATION_LIST = 1;
 
     /** @var array<string, string> field path => message */
     private array $errors = [];

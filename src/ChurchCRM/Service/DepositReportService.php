@@ -17,7 +17,7 @@ use ChurchCRM\Utils\InputUtils;
  */
 class DepositReportService
 {
-    private const TICKET_VALUE_WIDTH = 40;
+    private const int TICKET_VALUE_WIDTH = 40;
 
     public static function depositId(array $input): int
     {
