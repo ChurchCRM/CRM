@@ -313,6 +313,9 @@ class ChurchCRMReleaseManager
         return null;
     }
 
+    /**
+     * @param ChurchCRMRelease[] $rs
+     */
     private static function getReleaseNextPatch(array $rs, ChurchCRMRelease $currentRelease)
     {
         $eligibleUpgradeTargetReleases = array_values(array_filter($rs, function (ChurchCRMRelease $r) use ($currentRelease): bool {
@@ -322,6 +325,9 @@ class ChurchCRMReleaseManager
         return self::getHighestReleaseInArray($eligibleUpgradeTargetReleases);
     }
 
+    /**
+     * @param ChurchCRMRelease[] $rs
+     */
     private static function getReleaseNextMinor(array $rs, ChurchCRMRelease $currentRelease)
     {
         $eligibleUpgradeTargetReleases = array_values(array_filter($rs, function (ChurchCRMRelease $r) use ($currentRelease): bool {
@@ -331,6 +337,9 @@ class ChurchCRMReleaseManager
         return self::getHighestReleaseInArray($eligibleUpgradeTargetReleases);
     }
 
+    /**
+     * @param ChurchCRMRelease[] $rs
+     */
     private static function getReleaseNextMajor(array $rs, ChurchCRMRelease $currentRelease)
     {
         $eligibleUpgradeTargetReleases = array_values(array_filter($rs, function (ChurchCRMRelease $r) use ($currentRelease): bool {
