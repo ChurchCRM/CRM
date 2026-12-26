@@ -865,6 +865,9 @@ describe('01 - Setup Wizard', () => {
             cy.contains('Church information saved successfully', { timeout: 30000 }).should('be.visible');
             cy.get('#globalSearch').should('exist');
             cy.get('#firstWalk').should('not.exist');
+
+            cy.visit('/admin/people');
+            cy.get("#peopleMap select[name='sGeocoderProviders']").should('have.value', 'US Census, Nominatim');
         });
     });
 
