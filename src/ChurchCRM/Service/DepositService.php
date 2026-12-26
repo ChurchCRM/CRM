@@ -374,7 +374,7 @@ class DepositService {
 
         // Sanitise / whitelist IDs to positive integers
         $safeIds = array_values(array_filter(
-            array_map('intval', $ids),
+            array_map(intval(...), $ids),
             fn(int $id): bool => $id > 0
         ));
 

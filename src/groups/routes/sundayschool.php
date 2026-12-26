@@ -44,12 +44,12 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
 
     // Class ids named by ?GroupID=1,2 or, when none is named, every Sunday School class.
     $classIds = function (Request $request): array {
-        $ids = array_values(array_filter(array_map('intval', explode(',', (string) ($request->getQueryParams()['GroupID'] ?? '')))));
+        $ids = array_values(array_filter(array_map(intval(...), explode(',', (string) ($request->getQueryParams()['GroupID'] ?? '')))));
         if ($ids !== []) {
             return $ids;
         }
 
-        return array_map('intval', GroupQuery::create()->filterByType(4)->orderByName()->find()->getPrimaryKeys(false));
+        return array_map(intval(...), GroupQuery::create()->filterByType(4)->orderByName()->find()->getPrimaryKeys(false));
     };
 
     // Class list: teachers, then students with family contacts, for each class. One click, no form.
@@ -66,7 +66,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
     // Needs the group-management role of this app.
     $group->get('/reports/class-attendance', function (Request $request, Response $response) {
         $query = $request->getQueryParams();
-        $groupIds = array_slice(array_values(array_filter(array_map('intval', explode(',', (string) ($query['GroupID'] ?? ''))))), 0, 50);
+        $groupIds = array_slice(array_values(array_filter(array_map(intval(...), explode(',', (string) ($query['GroupID'] ?? ''))))), 0, 50);
         $first = DateTimeUtils::normalizeDate($query['FirstSunday'] ?? '');
         $last = DateTimeUtils::normalizeDate($query['LastSunday'] ?? '');
         if ($first === '' || $last === '' || $first === '1970-01-01' || $last === '1970-01-01' || $last < $first) {

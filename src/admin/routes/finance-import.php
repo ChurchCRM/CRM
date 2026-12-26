@@ -311,7 +311,7 @@ function financeImportReplaceRecords(array $draft, array $records): array
     foreach ($rows as $key => $numbers) {
         $known = $gifts[$key] ?? [];
         $current = array_intersect_key($known, array_flip($numbers));
-        $moved = array_filter(array_diff_key($known, $current), 'is_array');
+        $moved = array_filter(array_diff_key($known, $current), is_array(...));
         foreach ($numbers as $number) {
             if (!array_key_exists($number, $current)) {
                 $from = array_key_first($moved);
@@ -320,7 +320,7 @@ function financeImportReplaceRecords(array $draft, array $records): array
             }
         }
         $gifts[$key] = $current + $moved;
-        $reviewed += array_filter($current, 'is_array');
+        $reviewed += array_filter($current, is_array(...));
     }
 
     unset($draft['preview']);

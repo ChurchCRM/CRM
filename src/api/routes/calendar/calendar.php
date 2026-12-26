@@ -484,7 +484,7 @@ function putCalendarMinistryGrants(Request $request, Response $response, array $
     try {
         $ministries = (new VolunteerCalendarService())->replaceGrants(
             $calendar,
-            array_map('intval', $ministryIds),
+            array_map(intval(...), $ministryIds),
             AuthenticationManager::getCurrentUser()
         );
     } catch (VolunteerException $e) {

@@ -370,8 +370,8 @@ class ImportantDateService
             ->with('Type')
             ->with('Family');
         if ($typeIds !== []) {
-            $personQuery->filterByTypeId(array_map('intval', $typeIds));
-            $familyQuery->filterByTypeId(array_map('intval', $typeIds));
+            $personQuery->filterByTypeId(array_map(intval(...), $typeIds));
+            $familyQuery->filterByTypeId(array_map(intval(...), $typeIds));
         }
 
         $fromDay = $from->format('Y-m-d');

@@ -257,7 +257,7 @@ function searchPortalGrantScopesAPI(Request $request, Response $response, array 
 {
     $params = $request->getQueryParams();
     $query = $params['q'] ?? '';
-    $exclude = is_string($params['exclude'] ?? null) ? array_values(array_filter(array_map('intval', explode(',', $params['exclude'])))) : [];
+    $exclude = is_string($params['exclude'] ?? null) ? array_values(array_filter(array_map(intval(...), explode(',', $params['exclude'])))) : [];
 
     try {
         $choices = (new PortalGrantService())->scopeChoices((string) $args['type'], is_string($query) ? $query : '', $exclude);

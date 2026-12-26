@@ -68,7 +68,7 @@ class HolidayCalendarProvider implements SystemCalendar
     public function __construct(string $yasumiCountry, array $categories = [], ?string $locale = null, ?HolidayTitleTranslations $titles = null)
     {
         $this->yasumiCountry = $yasumiCountry;
-        $this->categories = array_map('strtolower', $categories);
+        $this->categories = array_map(strtolower(...), $categories);
         $this->locale = $locale === null ? null : HolidayLocale::resolve($locale);
         $this->titles = $titles;
     }

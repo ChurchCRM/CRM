@@ -90,7 +90,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         if ($canadian && ($reviewing || $canadianError !== '')) {
             // Check Again and a failed download re-check every family on the page, not only the included ones.
             $canadianPage = GivingStatementService::canadianPage($query);
-            $reviewed = array_map('intval', array_filter(explode(',', is_scalar($query['reviewed'] ?? null) ? (string) $query['reviewed'] : '')));
+            $reviewed = array_map(intval(...), array_filter(explode(',', is_scalar($query['reviewed'] ?? null) ? (string) $query['reviewed'] : '')));
             // A first review, or a new page, starts from the suggestions; Check Again keeps the answers.
             $canadianFresh = $reviewing && $reviewed !== $canadianPage['familyIds'];
             try {

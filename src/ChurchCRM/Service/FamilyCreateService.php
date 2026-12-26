@@ -397,7 +397,7 @@ final class FamilyCreateService
             ->setDateEntered(new \DateTimeImmutable())
             ->setEnteredBy($user->getId());
         if ($data['birthDate'] !== '') {
-            [$year, $month, $day] = array_map('intval', explode('-', $data['birthDate']));
+            [$year, $month, $day] = array_map(intval(...), explode('-', $data['birthDate']));
             $person->setBirthYear($year)->setBirthMonth($month)->setBirthDay($day);
         }
         $person->save($connection);

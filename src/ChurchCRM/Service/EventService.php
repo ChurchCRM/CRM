@@ -495,7 +495,7 @@ class EventService
      */
     public function deleteImpact(array $ids): array
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $ids), static fn (int $id): bool => $id > 0)));
         $events = [];
         $attendanceTotal = 0;
         $refusedCount = 0;
@@ -531,7 +531,7 @@ class EventService
      */
     public function deleteEvents(array $ids, string $actorName): int
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $ids), static fn (int $id): bool => $id > 0)));
         sort($ids);
         if ($ids === []) {
             return 0;

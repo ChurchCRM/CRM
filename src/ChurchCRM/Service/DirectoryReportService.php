@@ -58,8 +58,8 @@ class DirectoryReportService
         $people = $this->people($options);
         $this->loadCustomFields((array) ($options['customFieldOrders'] ?? []), $people);
 
-        $headRoles = array_map('intval', (array) ($options['headRoles'] ?? []));
-        $spouseRoles = array_map('intval', (array) ($options['spouseRoles'] ?? []));
+        $headRoles = array_map(intval(...), (array) ($options['headRoles'] ?? []));
+        $spouseRoles = array_map(intval(...), (array) ($options['spouseRoles'] ?? []));
 
         $households = [];
         $singles = [];
@@ -179,11 +179,11 @@ class DirectoryReportService
             $query->filterByLiving();
         }
         if (($options['classifications'] ?? null) !== null) {
-            $query->filterByClsId(array_map('intval', $options['classifications']), Criteria::IN);
+            $query->filterByClsId(array_map(intval(...), $options['classifications']), Criteria::IN);
         }
         if (!empty($options['groups'])) {
             $memberIds = Person2group2roleP2g2rQuery::create()
-                ->filterByGroupId(array_map('intval', $options['groups']), Criteria::IN)
+                ->filterByGroupId(array_map(intval(...), $options['groups']), Criteria::IN)
                 ->select('PersonId')
                 ->distinct()
                 ->find()
@@ -191,7 +191,7 @@ class DirectoryReportService
             $query->filterById($memberIds, Criteria::IN);
         }
         if (($options['cartIds'] ?? null) !== null) {
-            $query->filterById(array_map('intval', $options['cartIds']), Criteria::IN);
+            $query->filterById(array_map(intval(...), $options['cartIds']), Criteria::IN);
         }
         if (!empty($options['excludeInactive'])) {
             $query->where('Family.DateDeactivated IS NULL');
@@ -214,7 +214,7 @@ class DirectoryReportService
 
         // Only fields the signed-in user may see; a posted order must not widen that.
         foreach ((new CustomFieldService())->getVisiblePersonFields() as $field) {
-            if (in_array((int) $field->getOrder(), array_map('intval', $orders), true) && preg_match(self::CUSTOM_FIELD_PATTERN, (string) $field->getId()) === 1) {
+            if (in_array((int) $field->getOrder(), array_map(intval(...), $orders), true) && preg_match(self::CUSTOM_FIELD_PATTERN, (string) $field->getId()) === 1) {
                 $this->customFields[] = $field;
             }
         }

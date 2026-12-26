@@ -164,7 +164,7 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
         }
 
         $mailchimpListMembers = $list['members'] ?? [];
-        $mailchimpEmails = array_map('strtolower', array_column($mailchimpListMembers, 'email'));
+        $mailchimpEmails = array_map(strtolower(...), array_column($mailchimpListMembers, 'email'));
         // Convert to set for O(1) lookup
         $mailchimpEmailSet = array_flip($mailchimpEmails);
         

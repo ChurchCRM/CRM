@@ -151,7 +151,7 @@ class ReportPresetService
             return mb_strlen($value) <= self::MAX_TEXT ? $value : null;
         }
         if ($type === 'choice') {
-            return in_array($value, array_map('strval', $rule[1]), true) ? $value : null;
+            return in_array($value, array_map(strval(...), $rule[1]), true) ? $value : null;
         }
         if ($value === '') {
             return '';

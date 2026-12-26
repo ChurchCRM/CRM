@@ -185,7 +185,7 @@ final class ImportPersonMatcher
             return $personId;
         }
 
-        [$last, $given] = array_map('trim', explode(',', $value, 2));
+        [$last, $given] = array_map(trim(...), explode(',', $value, 2));
         $given = preg_split('/\s+/u', $given, -1, PREG_SPLIT_NO_EMPTY);
         if ($last === '' || $given === []) {
             return null;

@@ -179,7 +179,7 @@ function getMapNeighbors(Request $request, Response $response, array $args): Res
     $maxDistance  = isset($params['maxDistance']) ? (float)$params['maxDistance'] : 10.0;
     $classificationIds = [];
     if (!empty($params['classificationIds'])) {
-        $classificationIds = array_map('intval', explode(',', (string)$params['classificationIds']));
+        $classificationIds = array_map(intval(...), explode(',', (string)$params['classificationIds']));
     }
 
     /** @var \ChurchCRM\model\ChurchCRM\Family $selectedFamily */

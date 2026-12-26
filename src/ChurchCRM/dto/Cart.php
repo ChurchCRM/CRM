@@ -20,7 +20,7 @@ class Cart
      */
     public static function getPersonIds(): array
     {
-        return array_values(array_map('intval', array_filter($_SESSION[self::SESSION_KEY] ?? [], 'is_numeric')));
+        return array_values(array_map(intval(...), array_filter($_SESSION[self::SESSION_KEY] ?? [], is_numeric(...))));
     }
 
     public static function hasPerson($PersonID): bool

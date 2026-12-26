@@ -104,7 +104,7 @@ final class FinanceImportCsv
                 throw new InvalidArgumentException(gettext('The file contains no records.'));
             }
 
-            return ['headers' => array_map('trim', $headers), 'rows' => $rows];
+            return ['headers' => array_map(trim(...), $headers), 'rows' => $rows];
         } finally {
             fclose($stream);
         }

@@ -126,7 +126,7 @@ class PledgeReminderService
     {
         $ids = $people->filterByFamId(0, Criteria::GREATER_THAN)->select('FamId')->distinct()->find()->toArray();
 
-        return array_map('intval', $ids);
+        return array_map(intval(...), $ids);
     }
 
     /**

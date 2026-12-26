@@ -1137,7 +1137,7 @@ class TelemetryService
         if ($record->message === 'User lacks required role' && isset($record->context['role_name'])) {
             $properties['route_pattern'] = $record->context['route_pattern'] ?? null;
             $properties['required_role'] = $record->context['role_name'];
-            $properties['role_flags'] = array_filter($record->context['role_flags'] ?? [], 'is_bool');
+            $properties['role_flags'] = array_filter($record->context['role_flags'] ?? [], is_bool(...));
         }
 
         self::capture(
