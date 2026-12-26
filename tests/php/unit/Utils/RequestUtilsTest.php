@@ -42,3 +42,19 @@ $trustCases = [
 foreach ($trustCases as $label => [$ip, $trusted, $expected]) {
     Assert::same($expected, RequestUtils::isTrustedProxy($ip, $trusted), $label);
 }
+
+$httpsCases = [
+    'HTTPS on'                                          => [['HTTPS' => 'on'], null, true],
+    'HTTPS off is not https'                            => [['HTTPS' => 'off'], null, false],
+    'port 443 without HTTPS is not https'               => [['SERVER_PORT' => '443'], null, false],
+    'a trusted proxy forwarding https'                  => [['REMOTE_ADDR' => '10.0.0.2', 'HTTP_X_FORWARDED_PROTO' => 'https'], $proxies, true],
+    'an untrusted proxy forwarding https is not https'  => [['REMOTE_ADDR' => '203.0.113.7', 'HTTP_X_FORWARDED_PROTO' => 'https'], $proxies, false],
+    'a trusted proxy forwarding http is not https'      => [['REMOTE_ADDR' => '10.0.0.2', 'HTTP_X_FORWARDED_PROTO' => 'http'], $proxies, false],
+    'no trusted proxies configured ignores the header'  => [['REMOTE_ADDR' => '10.0.0.2', 'HTTP_X_FORWARDED_PROTO' => 'https'], '', false],
+    'direct HTTPS wins before the proxy header'         => [['HTTPS' => 'on', 'REMOTE_ADDR' => '203.0.113.7', 'HTTP_X_FORWARDED_PROTO' => 'http'], '', true],
+    'an empty request is not https'                     => [[], null, false],
+];
+
+foreach ($httpsCases as $label => [$server, $trusted, $expected]) {
+    Assert::same($expected, RequestUtils::isHttps($server, $trusted), $label);
+}
