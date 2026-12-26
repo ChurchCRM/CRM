@@ -144,6 +144,84 @@ describe("People import reports values it could not use", () => {
         });
     });
 
+    it("reports malformed birthday parts and unused family values by source row", () => {
+        const externalPersonId = `${lastName}-person`;
+        const externalFamilyId = `${lastName}-family`;
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+        visitPeopleImport();
+        attach(
+            [
+                "FirstName,LastName,ExternalPersonID,ExternalFamilyID,BirthMonth,BirthDay,SecondAddress1",
+                `Alex,${lastName},${externalPersonId},${externalFamilyId},09,08,1 Oak St`,
+            ].join("\n"),
+            "saved-household.csv",
+        );
+        cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.body.unusedValuesTotal").should("eq", 0);
+        cy.get("#restart-import-summary").click();
+
+        attach(
+            [
+                "FirstName,LastName,ExternalPersonID,ExternalFamilyID,FamilyID,BirthMonth,BirthDay,WeddingDate,SecondAddress1,SecondCity,MailingAddress,Emergency Phone,Single Parent",
+                `,,${externalPersonId},,,3abc,14.5,,2 Oak St,,,,`,
+                `Blair,${lastName},,${externalFamilyId},,,,2010-03-04,3 Oak St,,,555-0101,Yes`,
+                `Casey,${lastName},,,new,04,05,2011-05-06,4 Oak St,,Yes,,`,
+                `Ellis,${lastName},,,new,,,2011-05-06,4 Oak St,,True,,`,
+                `Dana,${lastName},,,new,,,2012-05-06,5 Oak St,Springfield,0,555-0102,Yes`,
+            ].join("\n"),
+            "unused-household-values.csv",
+        );
+        cy.get("#execute-import").click();
+        cy.get("#accept-duplicate-recommendations").click();
+        cy.get("#execute-group-import").click();
+        cy.wait("@execute").then(({ response }) => {
+            expect(response.statusCode).to.eq(200);
+            expect(response.body.updated).to.eq(1);
+        });
+
+        const creationRow = "This value is only imported on the row that creates the family";
+        const newFamily = "This value is only imported for families created by this import";
+        const expected = [
+            ["2", `Alex ${lastName}`, "Birth Month", "3abc", "Not a month from 1 to 12"],
+            ["2", `Alex ${lastName}`, "Birth Day", "14.5", "Not a day from 1 to 31"],
+            ["2", `Alex ${lastName}`, "Second Address 1", "2 Oak St", creationRow],
+            ["3", `Blair ${lastName}`, "Wedding Date", "2010-03-04", creationRow],
+            ["3", `Blair ${lastName}`, "Second Address 1", "3 Oak St", creationRow],
+            ["3", `Blair ${lastName}`, "Emergency Phone", "555-0101", newFamily],
+            ["3", `Blair ${lastName}`, "Single Parent", "Yes", newFamily],
+            ["6", `Dana ${lastName}`, "Wedding Date", "2012-05-06", creationRow],
+            ["6", `Dana ${lastName}`, "Second Address 1", "5 Oak St", creationRow],
+            ["6", `Dana ${lastName}`, "Second City", "Springfield", creationRow],
+            ["6", `Dana ${lastName}`, "Mailing Address", "0", creationRow],
+        ].sort();
+        cy.get("#summary-unused-notice").should("contain.text", `could not use ${expected.length} values`);
+        unusedRows("#summary-unused-values").then((rows) => expect(rows.sort()).to.deep.eq(expected));
+        cy.get("#summary-check-import").click();
+        cy.get("#importBatchMatches").should("not.exist");
+        unusedRows("#importBatchUnusedValues").then((rows) => expect(rows.sort()).to.deep.eq(expected));
+
+        cy.request(`/api/persons/search/${lastName}`).its("body").then((people) => {
+            expect(people).to.have.length(5);
+            const idOf = (firstName) => people.find(({ text }) => text.startsWith(`${firstName} `)).objid;
+            cy.request(`/api/person/${idOf("Alex")}`).its("body").then((person) => {
+                expect(person).to.include({ BirthMonth: 9, BirthDay: 8 });
+                cy.request(`/api/person/${idOf("Blair")}`).its("body.FamId").should("eq", person.FamId);
+                cy.request(`/api/family/${person.FamId}`).its("body.SecondAddress1").should("eq", "1 Oak St");
+                cy.request(`/api/people/properties/family/${person.FamId}`).its("body").should((properties) => {
+                    expect(properties.map(({ name }) => name)).not.to.include("Single Parent");
+                });
+            });
+            cy.request(`/api/person/${idOf("Casey")}`).its("body").then((person) => {
+                expect(person).to.include({ BirthMonth: 4, BirthDay: 5 });
+                cy.request(`/api/person/${idOf("Dana")}`).its("body.FamId").should("eq", person.FamId);
+                cy.request(`/api/family/${person.FamId}`).its("body.SecondAddress1").should("eq", "4 Oak St");
+                cy.request(`/api/people/properties/family/${person.FamId}`).its("body").should((properties) => {
+                    expect(properties.map(({ name }) => name)).to.include("Single Parent");
+                });
+            });
+        });
+    });
+
     it("reports a later household envelope that differs from the family number", () => {
         const csv = [
             "FamilyID,FirstName,LastName,Envelope",
