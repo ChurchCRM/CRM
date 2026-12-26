@@ -266,6 +266,49 @@ test('CHURCHCRM_URL alone updates indented, double-quoted, commented and CRLF as
     }
 });
 
+test('CHURCHCRM_URL alone matches escaped single- and double-quoted assignments on subsequent starts', { skip }, (t) => {
+    if (spawnSync('php', ['-v']).error) {
+        t.skip('php is not installed');
+        return;
+    }
+    const { app, run } = fixture(t);
+    const configPath = path.join(app, 'Include/Config.php');
+    fs.writeFileSync(configPath, "<?php\r\n    $URL[0] = 'http://localhost/'; // site address\r\n$sDATABASE = 'crm';\r\n");
+
+    const apostropheUrl = "https://o'brien@crm.example.org/";
+    const first = run('0', { CHURCHCRM_URL: apostropheUrl });
+    assert.equal(first.status, 0, first.stderr);
+    const expectedFirst = "<?php\r\n    $URL[0] = 'https://o\\'brien@crm.example.org/'; // site address\r\n$sDATABASE = 'crm';\r\n";
+    assert.equal(fs.readFileSync(configPath, 'utf8'), expectedFirst);
+
+    const second = run('0', { CHURCHCRM_URL: apostropheUrl });
+    assert.equal(second.status, 0, second.stderr);
+    assert.equal(fs.readFileSync(configPath, 'utf8'), expectedFirst);
+
+    const updated = run('0', { CHURCHCRM_URL: 'https://crm.example.org/' });
+    assert.equal(updated.status, 0, updated.stderr);
+    assert.equal(
+        fs.readFileSync(configPath, 'utf8'),
+        "<?php\r\n    $URL[0] = 'https://crm.example.org/'; // site address\r\n$sDATABASE = 'crm';\r\n",
+    );
+
+    const escapedCases = [
+        "<?php\n$URL[0] = 'https://a\\\\b@crm.example.org/'; // backslash\n",
+        '<?php\r\n$URL[0] = "https://o\\"brien\\\\test@crm.example.org/"; // "quoted"\r\n',
+    ];
+    for (const [original, expected] of [
+        [escapedCases[0], "<?php\n$URL[0] = 'https://crm.example.org/'; // backslash\n"],
+        [escapedCases[1], '<?php\r\n$URL[0] = \'https://crm.example.org/\'; // "quoted"\r\n'],
+    ]) {
+        const sub = fixture(t);
+        const subConfig = path.join(sub.app, 'Include/Config.php');
+        fs.writeFileSync(subConfig, original);
+        const res = sub.run('0', { CHURCHCRM_URL: 'https://crm.example.org/' });
+        assert.equal(res.status, 0, JSON.stringify(original) + res.stderr);
+        assert.equal(fs.readFileSync(subConfig, 'utf8'), expected, JSON.stringify(original));
+    }
+});
+
 test('CHURCHCRM_URL alone keeps the saved configuration when the write fails', { skip }, (t) => {
     if (spawnSync('php', ['-v']).error) {
         t.skip('php is not installed');

@@ -212,8 +212,9 @@ elif [ -n "${CHURCHCRM_URL:-}" ]; then
         $q = "\x27";
         $escaped = addcslashes((string) getenv("CHURCHCRM_URL"), "\x27\\");
         // Accept the assignment formats PHP accepts: leading whitespace, single
-        // or double quotes, a trailing comment, and CRLF line endings.
-        $pattern = "/^([ \\t]*)\\\$URL\\[0\\]\\s*=\\s*(?:\x27[^\x27\r\n]*\x27|\"[^\"\r\n]*\")\\s*;([^\r\n]*?)(\r?)$/m";
+        // or double quotes (including escaped characters), a trailing comment,
+        // and CRLF line endings.
+        $pattern = "/^([ \\t]*)\\\$URL\\[0\\]\\s*=\\s*(?:\x27(?:[^\x27\\\\\r\n]|\\\\[^\r\n])*\x27|\"(?:[^\"\\\\\r\n]|\\\\[^\r\n])*\")\\s*;([^\r\n]*?)(\r?)$/m";
         if ($config === false || preg_match($pattern, $config, $match, PREG_OFFSET_CAPTURE) !== 1) {
             fwrite(STDERR, "ChurchCRM: CHURCHCRM_URL is set but Include/Config.php has no \$URL[0] assignment to update.\n");
             exit(1);
