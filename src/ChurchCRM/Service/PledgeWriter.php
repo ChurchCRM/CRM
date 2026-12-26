@@ -221,7 +221,7 @@ final class PledgeWriter
                 throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
 
-            $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($existing));
+            $before = array_map(FinanceAuditService::snapshotRow(...), iterator_to_array($existing));
             $problem = array_any(iterator_to_array($existing), static fn (Pledge $row): bool => (bool) $row->getProblem());
             if (!$input->personGiven) {
                 $this->keepDonor($input, $existing->getFirst());
@@ -553,7 +553,7 @@ final class PledgeWriter
             FinanceAuditService::ENTITY_PLEDGE_GROUP,
             $groupKey,
             null,
-            array_map([FinanceAuditService::class, 'snapshotRow'], $rows),
+            array_map(FinanceAuditService::snapshotRow(...), $rows),
             $this->actorPersonId,
             $con
         );
