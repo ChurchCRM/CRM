@@ -308,14 +308,6 @@ class UserService
             throw new \RuntimeException(gettext('A valid person must be selected.'));
         }
 
-        if (PersonQuery::create()->findPk($personId) === null) {
-            throw new \RuntimeException(gettext('The selected person was not found.'));
-        }
-
-        if (UserQuery::create()->findPk($personId) !== null) {
-            throw new \RuntimeException(gettext('This person already has a user account.'));
-        }
-
         if (strlen($userName) < 3) {
             throw new \RuntimeException(gettext('Login must be at least 3 characters!'));
         }
@@ -339,6 +331,15 @@ class UserService
         $con = \Propel\Runtime\Propel::getWriteConnection('default');
         $con->beginTransaction();
         try {
+            // Removing the person (an import batch, a delete) locks this row first, so a login
+            // created here is either in that removal's inventory or refused because the person is gone.
+            if (PersonQuery::create()->filterById($personId)->lockForUpdate()->findOne($con) === null) {
+                throw new \RuntimeException(gettext('The selected person was not found.'));
+            }
+            if (UserQuery::create()->findPk($personId, $con) !== null) {
+                throw new \RuntimeException(gettext('This person already has a user account.'));
+            }
+
             $newUser = new User();
             $newUser->setPersonId($personId)
                 ->setNeedPasswordChange(true)
