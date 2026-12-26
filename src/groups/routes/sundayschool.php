@@ -33,7 +33,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
-$app->group('/sundayschool', function (RouteCollectorProxy $group) {
+$app->group('/sundayschool', function (RouteCollectorProxy $group): void {
 
     // Redirect /groups/sundayschool to dashboard
     $group->get('', function (Request $request, Response $response) {
