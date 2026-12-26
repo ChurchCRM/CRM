@@ -105,7 +105,7 @@ class   SystemConfig
             foreach ($familyRoles as $familyRole) {
                 $roles[] = $familyRole->getOptionName() . ':' . $familyRole->getOptionId();
             }
-        } catch (Exception $e) {
+        } catch (Exception) {
         }
 
         return ['Choices' => $roles];

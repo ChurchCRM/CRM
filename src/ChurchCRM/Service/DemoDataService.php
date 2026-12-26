@@ -2303,7 +2303,7 @@ class DemoDataService
         }
         try {
             $destination = $photo->getStoragePath('jpg');
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             $this->addWarning('Failed to import demo portrait', ['type' => $type, 'id' => $entity->getId(), 'asset' => $asset]);
 
             return;
