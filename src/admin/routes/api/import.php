@@ -123,8 +123,8 @@ const CSV_FIELD_ALIASES = [
     'Gender'         => ['gender', 'sex'],
     'Envelope'       => ['envelope', 'envelope_number', 'envelope number'],
     'ExternalPersonID' => ['externalpersonid', 'external_person_id', 'external person id', 'externalid', 'external_id', 'external id'],
-    'Address1'       => ['address1', 'address_1', 'address 1', 'address', 'street', 'street_address'],
-    'Address2'       => ['address2', 'address_2', 'address 2'],
+    'Address1'       => ['address1', 'address_1', 'address', 'street', 'street_address'],
+    'Address2'       => ['address2', 'address_2'],
     'City'           => ['city', 'town'],
     'State'          => ['state', 'province', 'region'],
     'Zip'            => ['zip', 'zipcode', 'zip_code', 'postal', 'postal_code', 'postcode'],
@@ -210,6 +210,13 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
         if (in_array($normalized, CSV_FIELD_ALIASES[$field], true)) {
             return $field;
         }
+    }
+    // Spaced street headers come last: a custom field with the same name, or another
+    // column for the same street line, keeps precedence.
+    $spaced = ['address 1' => 'Address1', 'address 2' => 'Address2'][$normalized] ?? null;
+    $others = array_map(static fn (string $other): string => strtolower(trim($other)), $headers);
+    if ($spaced !== null && array_intersect($others, CSV_FIELD_ALIASES[$spaced]) === []) {
+        return $spaced;
     }
 
     return null;
