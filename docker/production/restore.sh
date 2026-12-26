@@ -53,6 +53,7 @@ stage=checking
 safety=
 web_was_running=0
 db_ready=0
+version_probe=
 cleanup() {
     status=$?
     if [ "$stage" = saving ] && [ "$web_was_running" = 1 ]; then
@@ -60,6 +61,9 @@ cleanup() {
     fi
     if [ "$stage" = replacing ]; then
         docker compose stop web >/dev/null 2>&1 || true
+    fi
+    if [ -n "$version_probe" ]; then
+        docker rm -f "$version_probe" >/dev/null 2>&1 || true
     fi
     if [ "$db_ready" = 1 ]; then
         sql -e "DROP DATABASE IF EXISTS \`$scratch\`" >/dev/null 2>&1 || true
@@ -164,9 +168,9 @@ sql "$scratch" < "$backup/database.sql" || untouched 'The database backup does n
 schema=$(sql -N -B -e "SELECT ver_version FROM \`$scratch\`.version_ver ORDER BY ver_ID DESC LIMIT 1" 2>/dev/null) || schema=
 [ -n "$schema" ] || untouched 'The database backup has no ChurchCRM version: it is not a ChurchCRM database.'
 
-# Compose starts this image at the end, so check it rather than a running
-# container: a newer image pulled under the same tag would migrate the restore.
-image=$(in_image php -r '$c = json_decode((string) file_get_contents("/var/www/html/composer.json"), true); echo $c["version"] ?? "";') || image=
+# The probe's image ID survives a pull that moves the configured tag.
+version_probe=churchcrm-restore-${work##*/}
+image=$(docker compose run --name "$version_probe" --no-deps -T --entrypoint php web -r '$c = json_decode((string) file_get_contents("/var/www/html/composer.json"), true); echo $c["version"] ?? "";') || image=
 if [ "$schema" != "$image" ]; then
     config=
     if before_790 "$schema"; then
@@ -174,6 +178,10 @@ if [ "$schema" != "$image" ]; then
     fi
     untouched "The backup is ChurchCRM $schema and the web image is ChurchCRM $image.$config Set the web image in compose.yaml to churchcrm/crm:$schema-php8-apache, run docker compose up -d, and run this again. Upgrade after the restore, from a backup you have tested."
 fi
+checked_image_id=$(docker inspect --type container --format '{{.Image}}' "$version_probe") \
+    && [ -n "$checked_image_id" ] || untouched 'The image ID of the version check could not be read.'
+docker rm "$version_probe" >/dev/null || untouched 'The version check container could not be removed.'
+version_probe=
 if before_790 "$image"; then
     in_image sh -c 'test -s /var/www/html/Include/Config.php' \
         || untouched "ChurchCRM $image does not write Include/Config.php from .env and none is mounted, so it would open the setup wizard. Mount the Config.php from the installation the backup came from at /var/www/html/Include/Config.php in the web service's volumes, run docker compose up -d, and run this again."
@@ -271,7 +279,14 @@ if [ -n "$years" ]; then
     cp "$work/later" "$safety/receipts-after-backup.txt"
 fi
 
-docker compose up -d --wait
+# Health checks can trigger migrations as soon as the container starts.
+docker compose up --no-start --no-deps web
+web_container=$(docker compose ps --all --quiet web)
+web_image_id=$(docker inspect --type container --format '{{.Image}}' "$web_container") \
+    || fail 'The image ID of the stopped web container could not be read.'
+[ "$web_image_id" = "$checked_image_id" ] \
+    || fail "The web image changed during the restore. Set the web image in compose.yaml to churchcrm/crm:$schema-php8-apache and run the restore again before starting web."
+docker compose start --wait web
 root=$(docker compose exec -T web curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://127.0.0.1:8080/) || root=
 sign_in=$(docker compose exec -T web curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/session/begin) || sign_in=
 case $root in

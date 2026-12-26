@@ -24,7 +24,9 @@ if (/ (exec|run) /.test(' ' + joined + ' ') && (/ mariadb (?!.* -e )/.test(joine
 }
 fs.appendFileSync(env.FAKE_LOG, JSON.stringify({ args: joined, input: input.length }) + '\\n');
 const setting = (live, backup) => (joined.includes('_restore_check') ? env[backup] : env[live]) || '';
-if (args[1] === 'ps') {
+if (joined === 'compose ps --all --quiet web') {
+    process.stdout.write('web-container\\n');
+} else if (args[1] === 'ps') {
     if (env.FAKE_PS_FAIL === '1') process.exit(1);
     const lastWebChange = fs.readFileSync(env.FAKE_LOG, 'utf8').trim().split('\\n')
         .map(line => JSON.parse(line).args).filter(call => /^compose (stop|start) web$/.test(call)).pop();
@@ -80,6 +82,10 @@ if (args[1] === 'ps') {
     process.stdout.write(fs.readFileSync(env.FAKE_TARBALL));
 } else if (joined.includes('composer.json')) {
     process.stdout.write(env.FAKE_IMAGE);
+} else if (args[0] === 'inspect' && args.at(-1) === 'web-container') {
+    process.stdout.write(env.FAKE_PULLED_IMAGE_ID || 'sha256:checked\\n');
+} else if (args[0] === 'inspect' && args.at(-1).startsWith('churchcrm-restore-')) {
+    process.stdout.write('sha256:checked\\n');
 } else if (joined.includes('Include/Config.php')) {
     process.exit(env.FAKE_CONFIG === '0' ? 1 : 0);
 } else if (joined.includes('test -f')) {
@@ -249,6 +255,16 @@ test('receipts in the backup need the data volume before anything is replaced', 
     assert.equal(replacedLive(result.calls), false);
 });
 
+test('a web image pulled during restore is never started', { skip }, (t) => {
+    const { stack, run, backup } = fixture(t, { FAKE_PULLED_IMAGE_ID: 'sha256:newer\n' });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /web image changed during the restore/);
+    assert.match(result.stderr, /web service is stopped/);
+    assert.equal(index(result.calls, /^compose start web|^compose start --wait|^compose up -d --wait$| curl /), -1);
+    assert.equal(fs.existsSync(path.join(stack, '.restore.lock')), false);
+});
+
 test('a verified backup saves the live data, then replaces it and only adds receipts', { skip }, (t) => {
     const { stack, run, backup } = fixture(t);
     const result = run('restore.sh', backup());
@@ -274,8 +290,10 @@ test('a verified backup saves the live data, then replaces it and only adds rece
     assert.doesNotMatch(receipts[0].args.split(" -c ")[1], /find|rm /);
     assert.match(calls.at(-1).args, /^compose exec -T -u mysql db rm -f/);
     assert.equal(index(calls, /compose cp \S+ db:|exec -u root/), -1, 'nothing needs a capability the db service drops');
-    const start = index(calls, /^compose up -d --wait$/);
-    assert.ok(start > liveLoad);
+    const start = index(calls, /^compose start --wait web$/);
+    const create = index(calls, /^compose up --no-start --no-deps web$/);
+    const inspect = index(calls, /^inspect .* web-container$/);
+    assert.ok(liveLoad < create && create < inspect && inspect < start);
     assert.ok(index(calls, /session\/begin/) > start);
     assert.ok(index(calls, /--entrypoint php web -r .*composer\.json/) < stop, 'the version check reads the image Compose starts');
     assert.equal(index(calls, /exec -T web php/), -1);
@@ -545,7 +563,7 @@ test('receipts issued after the backup reopen their years in the register', { sk
     assert.equal(result.status, 0, result.stderr);
     const reopen = index(result.calls, /DELETE FROM canadian_receipt_year_cdry WHERE cdry_Year IN \(2025,2026\)$/);
     assert.ok(reopen > index(result.calls, /mariadb --defaults-extra-file=\S+ churchcrm$/));
-    assert.ok(reopen < index(result.calls, /^compose up -d --wait$/));
+    assert.ok(reopen < index(result.calls, /^compose start --wait web$/));
     assert.match(result.stderr, /2 receipt\(s\) were issued after this backup/);
     assert.match(result.stderr, /Receipt issuing for 2025,2026 is closed/);
     const safety = path.join(stack, 'backups', fs.readdirSync(path.join(stack, 'backups'))[0]);
@@ -626,7 +644,7 @@ test('the logo and letterhead are written to the data volume before the web serv
     assert.equal(result.status, 0, result.stderr);
     const put = index(result.calls, /^compose run --rm --no-deps -T --entrypoint sh web -c cat > "\/var\/lib\/churchcrm\/\$1" put church-logo\.png$/);
     assert.ok(put !== -1 && result.calls[put].input > 0);
-    assert.ok(put < index(result.calls, /^compose up -d --wait$/));
+    assert.ok(put < index(result.calls, /^compose start --wait web$/));
     assert.equal(index(result.calls, /exec -T web sh -c cat/), -1);
 });
 
@@ -636,7 +654,7 @@ test('a restore that comes up at the setup wizard stops the web service again', 
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /did not answer with its sign-in page/);
     assert.match(result.stderr, /the web service is stopped/);
-    assert.ok(result.calls.findLastIndex((call) => /^compose stop web$/.test(call.args)) > index(result.calls, /^compose up -d --wait$/));
+    assert.ok(result.calls.findLastIndex((call) => /^compose stop web$/.test(call.args)) > index(result.calls, /^compose start --wait web$/));
 });
 
 test('backup and restore quote and escape passwords containing # and backslashes in MariaDB option files', { skip }, (t) => {
