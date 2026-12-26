@@ -132,6 +132,10 @@ describe("Admin import batches", () => {
     // Everything a repeated import could add to.
     function snapshot(beforeIds) {
         const state = {};
+        // Counted from the dashboard too, which also sees a household with no one in it.
+        peopleCounts().then((counts) => {
+            state.counts = counts;
+        });
         readPack("people.csv").then((packPeople) => {
             exportPeople().then((rows) => {
                 const people = imported(rows, beforeIds);
