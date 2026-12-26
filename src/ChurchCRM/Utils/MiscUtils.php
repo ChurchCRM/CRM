@@ -95,7 +95,7 @@ class MiscUtils
         try {
             $birthDate = MiscUtils::birthDate($per_BirthYear, $per_BirthMonth, $per_BirthDay);
         } catch (\Throwable $ex) {
-            return false;
+            return '';
         }
 
         if ($bFlags || empty($per_BirthYear)) {
