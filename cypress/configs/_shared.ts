@@ -146,6 +146,25 @@ async function waitForPaddleWriters(connection: any, fundraiserId: number, count
   return false;
 }
 
+/**
+ * Waits until another session is in a sale's locking read of this fundraiser's buyer
+ * numbers. The read finishes at once unless a buyer number change holds the row.
+ */
+async function waitForSaleBuyerCheck(connection: any, fundraiserId: number, finished: () => boolean): Promise<boolean> {
+  const check = new RegExp(`\\bpaddlenum_pn\\b[\\s\\S]*\\bpn_fr_ID\\s*=\\s*['"]?${fundraiserId}\\b[\\s\\S]*\\b(?:FOR\\s+SHARE|LOCK\\s+IN\\s+SHARE\\s+MODE)\\b`, 'i');
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline && !finished()) {
+    const [rows] = await connection.query(
+      'SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND INFO IS NOT NULL',
+    );
+    if ((rows as { queryText: string }[]).some((row) => check.test(row.queryText))) {
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return false;
+}
+
 /** Posts a fundraiser form and follows its redirect in the same session, where the flash message shows. */
 async function postFundraiserForm(url: string, apiKey: string, body: Record<string, string>) {
   const response = await fetch(url, {
@@ -426,6 +445,30 @@ export const dbTasks = {
         done = true;
       });
       const waited = await waitForPaddleWriters(connection, fundraiserId, 1, () => done);
+      await connection.query('COMMIT');
+      return { waited, ...(await response) };
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
+   * Removes a buyer number, or reassigns it to `reassignTo`, from a connection that takes
+   * no fundraiser lock, holds the change uncommitted while the sale runs, then commits.
+   */
+  async 'fundraiser:paddleChangedDuringSale'({ fundraiserId, paddleId, reassignTo, apiKey, request }: { fundraiserId: number; paddleId: number; reassignTo?: number; apiKey: string; request: { url: string; body: Record<string, string> } }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('START TRANSACTION');
+      if (reassignTo === undefined) {
+        await connection.query('DELETE FROM paddlenum_pn WHERE pn_ID = ? AND pn_fr_ID = ?', [paddleId, fundraiserId]);
+      } else {
+        await connection.query('UPDATE paddlenum_pn SET pn_per_ID = ? WHERE pn_ID = ? AND pn_fr_ID = ?', [reassignTo, paddleId, fundraiserId]);
+      }
+      let done = false;
+      const response = postFundraiserForm(request.url, apiKey, request.body).finally(() => {
+        done = true;
+      });
+      const waited = await waitForSaleBuyerCheck(connection, fundraiserId, () => done);
       await connection.query('COMMIT');
       return { waited, ...(await response) };
     } finally {
