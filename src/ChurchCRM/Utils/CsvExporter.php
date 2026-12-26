@@ -132,7 +132,7 @@ class CsvExporter
      */
     public function insertHeaders(array $headers): self
     {
-        $processed = array_map([$this, 'processValue'], $headers);
+        $processed = array_map($this->processValue(...), $headers);
         $this->writer->insertOne($processed);
         return $this;
     }
@@ -145,7 +145,7 @@ class CsvExporter
      */
     public function insertRow(array $row): self
     {
-        $processed = array_map([$this, 'processValue'], $row);
+        $processed = array_map($this->processValue(...), $row);
         $this->writer->insertOne($processed);
         return $this;
     }

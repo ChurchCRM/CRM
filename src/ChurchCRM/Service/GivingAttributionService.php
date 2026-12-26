@@ -173,7 +173,7 @@ final class GivingAttributionService
     {
         $rows = PledgeQuery::create()->filterByPerId($personId)->orderById()->lockForUpdate()->find($con);
         foreach ($this->byGroup($rows) as $groupKey => $groupRows) {
-            $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($groupRows));
+            $before = array_map(FinanceAuditService::snapshotRow(...), iterator_to_array($groupRows));
             foreach ($groupRows as $row) {
                 if ($row->getFamId() === null) {
                     $row->delete($con);

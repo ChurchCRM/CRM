@@ -69,19 +69,19 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('url', [$this, 'url']),
-            new TwigFunction('asset', [$this, 'asset']),
-            new TwigFunction('theme_asset', [$this, 'themeAsset']),
-            new TwigFunction('csrf_field', [$this, 'csrfField'], ['is_safe' => ['html']]),
-            new TwigFunction('nonce', [$this, 'nonce']),
-            new TwigFunction('portal_can', [$this, 'portalCan']),
+            new TwigFunction('url', $this->url(...)),
+            new TwigFunction('asset', $this->asset(...)),
+            new TwigFunction('theme_asset', $this->themeAsset(...)),
+            new TwigFunction('csrf_field', $this->csrfField(...), ['is_safe' => ['html']]),
+            new TwigFunction('nonce', $this->nonce(...)),
+            new TwigFunction('portal_can', $this->portalCan(...)),
         ];
     }
 
     public function getFilters(): array
     {
         return [
-            new TwigFilter('email_wrap', [$this, 'emailWrap'], ['pre_escape' => 'html', 'is_safe' => ['html']]),
+            new TwigFilter('email_wrap', $this->emailWrap(...), ['pre_escape' => 'html', 'is_safe' => ['html']]),
         ];
     }
 
