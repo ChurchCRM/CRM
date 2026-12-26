@@ -155,6 +155,9 @@ final class LocationService
         return $rows->getArrayCopy('LocationId');
     }
 
+    /**
+     * @param array<string, mixed> $usage
+     */
     private function describe(Location $location, array $usage = []): array
     {
         return [

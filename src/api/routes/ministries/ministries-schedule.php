@@ -221,6 +221,8 @@ function volunteerScheduleToArray(VolunteerSchedule $schedule): array
  * One occurrence for the wire. `start` / `end` are the volunteers' times, resolved by
  * VolunteerScheduleService::resolveOccurrenceWindow() from the anchored event plus the
  * schedule's offsets (D20, D21); both are null once the event was deleted.
+ *
+ * @param array<string, mixed> $counts
  */
 function volunteerOccurrenceToArray(
     VolunteerOccurrence $occurrence,
@@ -316,6 +318,8 @@ function volunteerOccurrenceGapList(array $counts): array
 /**
  * One requirement for the wire. `source` says which level the row came from, so a staffing
  * screen can show "overridden for this week" without re-deriving the merge.
+ *
+ * @param array<string, mixed> $counts
  */
 function volunteerRequirementToArray(VolunteerRequirement $requirement, array $counts = []): array
 {
@@ -1210,6 +1214,7 @@ function volunteerUpsertRequirement(
  *     @OA\Response(response=404, description="No such requirement"),
  *     @OA\Response(response=200, description="Deleted")
  * )
+ * @param array<string, mixed> $args
  */
 function deleteVolunteerRequirement(Request $request, Response $response, array $args): Response
 {

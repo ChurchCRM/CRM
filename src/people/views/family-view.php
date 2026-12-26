@@ -378,6 +378,9 @@ $currentUser = AuthenticationManager::getCurrentUser();
         <?php }
 
         // Helper: "can sign in to the Member Portal" line under a member's email
+        /**
+         * @param array<int, mixed> $portalStatuses
+         */
         function renderPortalSignInStatus($person, array $portalStatuses): void {
             $status = $portalStatuses[(int) $person->getId()] ?? null;
             if ($status === null) { return; } ?>

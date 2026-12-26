@@ -25,6 +25,7 @@ class PledgeReminderService
     /**
      * Turn untrusted form values into the criteria every other method takes.
      *
+     * @param array<string, mixed> $input
      * @return array{fiscalYearId: int, fundIds: int[], familyIds: int[], classificationIds: int[], onlyWithPledge: bool, onlyOwing: bool}
      */
     public static function criteriaFromInput(array $input): array
@@ -49,6 +50,9 @@ class PledgeReminderService
         return Bootstrapper::inChurchLocale(static fn (): array => self::buildDocument($criteria));
     }
 
+    /**
+     * @param array<string, mixed> $criteria
+     */
     private static function buildDocument(array $criteria): array
     {
         $funds = [];
@@ -87,6 +91,7 @@ class PledgeReminderService
     }
 
     /**
+     * @param array<string, mixed> $criteria
      * @return \ChurchCRM\model\ChurchCRM\Family[]
      */
     private static function eligibleFamilies(array $criteria): array
@@ -133,6 +138,7 @@ class PledgeReminderService
      * @param \ChurchCRM\model\ChurchCRM\Family $family
      * @param int[] $selectedFunds
      * @param array<int, string> $funds
+     * @param array<string, mixed> $criteria
      */
     private static function letter($family, array $criteria, array $selectedFunds, array $funds): ?array
     {

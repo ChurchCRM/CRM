@@ -33,6 +33,9 @@ function viewGroupNotFound(Request $request, Response $response, array $args): R
     return $renderer->render($response->withStatus(404), 'not-found-view.php', $pageArgs);
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function viewGroup(Request $request, Response $response, array $args): Response
 {
     $iGroupID = (int) ($args['groupID'] ?? 0);

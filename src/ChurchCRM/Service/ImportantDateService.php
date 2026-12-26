@@ -499,7 +499,11 @@ class ImportantDateService
         return $type;
     }
 
-    /** Month and day are required; the year is optional, and the whole date must exist. */
+    /**
+     * Month and day are required; the year is optional, and the whole date must exist.
+     *
+     * @param array<string, mixed> $input
+     */
     private function applyDate(PersonImportantDate|FamilyImportantDate $record, array $input): void
     {
         $month = filter_var($input['month'] ?? null, FILTER_VALIDATE_INT);

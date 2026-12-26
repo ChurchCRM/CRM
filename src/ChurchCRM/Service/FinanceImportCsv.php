@@ -141,6 +141,9 @@ final class FinanceImportCsv
         ];
     }
 
+    /**
+     * @param array<string, mixed> $csv
+     */
     public static function map(array $csv, string $mode, array $mapping, string $dateOrder = 'iso', string $decimal = '.', bool $skipInvalid = false): array
     {
         if (!isset(self::dateOrders()[$dateOrder])) {

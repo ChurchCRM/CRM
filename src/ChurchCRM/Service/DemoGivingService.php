@@ -302,6 +302,9 @@ final class DemoGivingService
         return $households;
     }
 
+    /**
+     * @param array<string, mixed> $household
+     */
     private static function offering(array $household, Deposit $deposit, int $year, string $date, Randomizer $random): PledgeGroupInput
     {
         $factor = $random->getInt(85, 120);

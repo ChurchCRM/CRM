@@ -16,6 +16,9 @@ class ChurchCRMRelease
 
     private const VERSION_PATTERN = '/^\d+\.\d+\.\d+/';
 
+    /**
+     * @param array<string, mixed> $releaseArray
+     */
     public function __construct(array $releaseArray)
     {
         $this->rawRelease = $releaseArray;

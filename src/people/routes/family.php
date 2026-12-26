@@ -274,7 +274,7 @@ function viewFamilyNotFound(Request $request, Response $response, array $args): 
  *
  * @param Request $request HTTP request
  * @param Response $response HTTP response
- * @param array $args Route arguments (id = family ID)
+ * @param array<string, mixed> $args Route arguments (id = family ID)
  * @return Response Rendered family profile page or redirect if not found
  */
 function viewFamily(Request $request, Response $response, array $args): Response

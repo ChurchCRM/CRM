@@ -228,6 +228,7 @@ function createVolunteerScope(Request $request, Response $response): Response
  *     @OA\Response(response=404, description="No such grant"),
  *     @OA\Response(response=200, description="Revoked")
  * )
+ * @param array<string, mixed> $args
  */
 function deleteVolunteerScope(Request $request, Response $response, array $args): Response
 {

@@ -26,6 +26,9 @@ $app->group('/properties', function (RouteCollectorProxy $group): void {
     $group->delete('/types/{id:[0-9]+}', 'deletePropertyType')->add(new CSRFMiddleware('property_type_delete'));
 })->add(AdminRoleAuthMiddleware::class);
 
+/**
+ * @param array<string, mixed> $args
+ */
 function listProperties(Request $request, Response $response, array $args): Response
 {
     AuthenticationManager::redirectHomeIfNotAdmin();
@@ -106,6 +109,9 @@ function listProperties(Request $request, Response $response, array $args): Resp
     return $renderer->render($response, 'property-list.php', $pageArgs);
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function listPropertyTypes(Request $request, Response $response, array $args): Response
 {
     AuthenticationManager::redirectHomeIfNotAdmin();
@@ -151,6 +157,9 @@ function listPropertyTypes(Request $request, Response $response, array $args): R
     return $renderer->render($response, 'property-type-list.php', $pageArgs);
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function deletePropertyType(Request $request, Response $response, array $args): Response
 {
     AuthenticationManager::redirectHomeIfNotAdmin();

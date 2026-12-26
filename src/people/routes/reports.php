@@ -323,6 +323,7 @@ function peopleDirectoryBadRequest(Response $response): Response
 }
 
 /**
+ * @param array<string, mixed> $args
  * @return array{service: PeopleReportService, slug: string, report: array, values: array, missing: string[]}
  */
 function resolvePeopleReport(Request $request, array $args): array
@@ -402,6 +403,7 @@ function getPeopleReportCsv(Request $request, Response $response, array $args): 
  * The resolved parameters as query-string values, so the CSV link and the
  * labels run the same report the page shows.
  *
+ * @param array<string, mixed> $report
  * @return array<string, mixed>
  */
 function peopleReportQueryParams(array $report, array $values): array

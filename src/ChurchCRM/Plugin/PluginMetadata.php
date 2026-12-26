@@ -29,6 +29,9 @@ class PluginMetadata
     private bool $hasTest;
     private bool $cspCompatible;
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function __construct(array $data, string $path)
     {
         $this->id = $data['id'] ?? '';

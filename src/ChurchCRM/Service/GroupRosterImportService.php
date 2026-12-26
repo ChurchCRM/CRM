@@ -68,6 +68,9 @@ final class GroupRosterImportService
         return $this->groups->planMemberships($plan, $members);
     }
 
+    /**
+     * @param array<string, mixed> $plan
+     */
     public function preview(array $plan): array
     {
         $groups = $plan['groups'];
@@ -95,6 +98,9 @@ final class GroupRosterImportService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $plan
+     */
     public function execute(array $plan, int $batchId): array
     {
         $summary = GroupImportService::summary($plan);

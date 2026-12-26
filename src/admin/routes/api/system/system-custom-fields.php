@@ -116,6 +116,7 @@ function getPersonPropertyOptions(Request $request, Response $response, array $a
  *     @OA\Response(response=403, description="Admin role required"),
  *     @OA\Response(response=404, description="Custom field not found")
  * )
+ * @param array<string, mixed> $args
  */
 function moveCustomField(Request $request, Response $response, array $args): Response
 {
@@ -155,6 +156,7 @@ function moveCustomField(Request $request, Response $response, array $args): Res
  *     @OA\Response(response=403, description="Admin role required"),
  *     @OA\Response(response=404, description="Custom field not found")
  * )
+ * @param array<string, mixed> $args
  */
 function deleteCustomField(Request $request, Response $response, array $args): Response
 {
@@ -193,6 +195,7 @@ function deleteCustomField(Request $request, Response $response, array $args): R
  *     @OA\Response(response=403, description="Admin role required"),
  *     @OA\Response(response=404, description="Custom field not found")
  * )
+ * @param array<string, mixed> $args
  */
 function repairCustomField(Request $request, Response $response, array $args): Response
 {

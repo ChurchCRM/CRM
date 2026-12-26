@@ -181,7 +181,11 @@ final class AddressComparator
         return array_values(preg_split('/[^\p{L}\p{N}]+/u', $ascii, -1, PREG_SPLIT_NO_EMPTY) ?: []);
     }
 
-    /** A state is only compared where the country has a state list. */
+    /**
+     * A state is only compared where the country has a state list.
+     *
+     * @param array<string, mixed> $matched
+     */
     private static function suggestedState(string $country, string $stored, array $matched): ?string
     {
         $states = (new States($country))->getAll();

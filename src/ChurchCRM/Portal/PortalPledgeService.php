@@ -140,6 +140,9 @@ final class PortalPledgeService
         return $result;
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     public function create(array $input): array
     {
         $owner = (string) ($input['owner'] ?? self::OWNER_ME);
@@ -258,6 +261,7 @@ final class PortalPledgeService
     /**
      * @param Pledge[] $saved the rows of a pledge being ended: it keeps their fiscal year, and their funds even when closed
      *
+     * @param array<string, mixed> $input
      * @return array{funds: array<int, array{fundId: int, amount: float}>, schedule: string, start: string, end: ?string, fyId: int, last: ?string, gifts: int}
      */
     private function plan(array $input, array $saved = []): array
@@ -331,6 +335,7 @@ final class PortalPledgeService
      * comment the office entered.
      *
      * @param ?Pledge[] $saved the rows of the pledge being changed
+     * @param array<string, mixed> $plan
      */
     private function writeInput(string $owner, array $plan, ?array $saved = null): PledgeGroupInput
     {
@@ -460,6 +465,8 @@ final class PortalPledgeService
 
     /**
      * One pledge per owner, fund and fiscal year (D13): the page offers Edit instead.
+     *
+     * @param array<string, mixed> $plan
      */
     private function refuseSecondPledge(string $owner, array $plan, ?string $exceptGroupKey, ConnectionInterface $con): void
     {
@@ -620,6 +627,9 @@ final class PortalPledgeService
         return self::withoutProgressKeys($card);
     }
 
+    /**
+     * @param array<string, mixed> $card
+     */
     private static function withoutProgressKeys(array $card): array
     {
         $card['lines'] = array_map(static function (array $line): array {

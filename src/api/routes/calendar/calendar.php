@@ -89,6 +89,7 @@ function getSystemCalendars(Request $request, Response $response, array $args): 
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="System calendar not found")
  * )
+ * @param array<string, mixed> $args
  */
 function getSystemCalendarEvents(Request $request, Response $response, array $args): Response
 {
@@ -118,6 +119,7 @@ function getSystemCalendarEvents(Request $request, Response $response, array $ar
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Calendar or event not found")
  * )
+ * @param array<string, mixed> $args
  */
 function getSystemCalendarEventById(Request $request, Response $response, array $args): Response
 {
@@ -148,6 +150,7 @@ function getSystemCalendarEventById(Request $request, Response $response, array 
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Calendar or events not found")
  * )
+ * @param array<string, mixed> $args
  */
 function getSystemCalendarFullCalendarEvents(Request $request, Response $response, array $args): Response
 {
@@ -194,6 +197,7 @@ function getSystemCalendarFullCalendarEvents(Request $request, Response $respons
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Calendar not found")
  * )
+ * @param array<string, mixed> $args
  */
 function getUserCalendars(Request $request, Response $response, array $args): Response
 {

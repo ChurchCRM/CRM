@@ -45,6 +45,9 @@ final class ImportPersonMatcher
         }
     }
 
+    /**
+     * @param array<string, mixed> $row
+     */
     public function duplicateCandidates(array $row): array
     {
         $externalId = $row['ExternalPersonID'] ?? '';
@@ -142,6 +145,9 @@ final class ImportPersonMatcher
     }
 
     // A blank name cell on a row whose External Person ID matches a saved person keeps that person's name.
+    /**
+     * @param array<string, mixed> $row
+     */
     public function withSavedName(array $row): array
     {
         $personId = $this->byExternalId($row['ExternalPersonID'] ?? '');
@@ -156,6 +162,9 @@ final class ImportPersonMatcher
 
     // A new person needs both names. A row that names a saved person by External Person ID may leave a name cell
     // blank even when the saved record's cell is blank too: that person keeps the name they have.
+    /**
+     * @param array<string, mixed> $row
+     */
     public function lacksName(array $row): bool
     {
         return (empty($row['FirstName']) || empty($row['LastName']))
