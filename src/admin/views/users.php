@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Service\UserService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
@@ -17,6 +18,9 @@ $userService = new UserService();
 
 // Get all users and statistics
 $rsUsers = $userService->getAllUsers();
+if ($filterIds !== null) {
+    $rsUsers = array_filter($rsUsers->getData(), static fn (User $user): bool => in_array((int) $user->getId(), $filterIds, true));
+}
 $userStats = $userService->getUserStats();
 
 $bEmailEnabled = SystemConfig::isEmailEnabled();
@@ -107,33 +111,37 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
     </div>
 </div>
 
+<?php require __DIR__ . '/partials/owner-card.php'; ?>
+
 <div class="card">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-list me-2"></i><?= gettext('Users') ?></h3>
         <div class="card-tools ms-auto">
-            <span class="badge bg-info text-white"><?= $userStats['total'] ?> <?= gettext('total') ?></span>
+            <span class="badge bg-info text-white"><?= count($rsUsers) ?> <?= gettext('total') ?></span>
         </div>
     </div>
-    <div class="card-body border-bottom py-2 text-body-secondary small">
-        <span class="me-3"><i class="fa-solid fa-circle-check text-danger me-1"></i><?= gettext('Admin') ?></span>
-        <span><i class="fa-solid fa-cog text-azure me-1"></i><?= gettext('Custom') ?></span>
+    <?php if ($filterLabel !== null): ?>
+    <div class="card-body border-bottom py-2" data-cy="role-filter">
+        <?= sprintf(gettext('Showing: %s'), '<strong>' . InputUtils::escapeHTML($filterLabel) . '</strong>') ?>
+        <a class="ms-2" href="<?= SystemURLs::getRootPath() ?>/admin/system/users"><?= gettext('Show all users') ?></a>
     </div>
+    <?php endif; ?>
     <div class="card-body overflow-visible">
         <table class="table table-hover w-100" id="user-listing-table" data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
                 <thead>
                     <tr>
-                        <th><?= gettext('Name') ?></th>
+                        <th data-priority="1"><?= gettext('Name') ?></th>
                         <th><?= gettext('Login Name') ?></th>
-                        <th class="text-center"><?= gettext('Access') ?></th>
+                        <th data-priority="3"><?= gettext('Roles') ?></th>
                         <th class="text-center"><?= gettext('Last Login') ?></th>
                         <th class="text-center"><?= gettext('Failed Logins') ?></th>
                         <th class="text-center"><?= gettext('Status') ?></th>
                         <th class="text-center">2FA</th>
-                        <th class="text-center no-export w-1"><?= gettext('Actions') ?></th>
+                        <th class="text-center no-export w-1" data-priority="2"><?= gettext('Actions') ?></th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($rsUsers as $user) { ?>
+                    <?php foreach ($rsUsers as $user) { $ownerProtected = OwnerService::protectedReason($user, AuthenticationManager::getCurrentUser()) !== null; ?>
                         <tr>
                             <td>
                                 <a href="<?= SystemURLs::getRootPath() ?>/admin/system/users/<?= (int) $user->getId() ?>"><?= InputUtils::escapeHTML($user->getPerson()->getFullName()) ?></a>
@@ -141,11 +149,19 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                             <td>
                                 <code><?= InputUtils::escapeHTML($user->getUserName()) ?></code>
                             </td>
-                            <td class="text-center">
-                                <?php if ($user->isAdmin()): ?>
-                                <i class="fa-solid fa-circle-check text-danger fs-4" title="<?= gettext('Administrator') ?>"></i>
-                                <?php else: ?>
-                                <i class="fa-solid fa-cog text-azure fs-4" title="<?= gettext('Custom permissions') ?>"></i>
+                            <td data-cy="user-roles">
+                                <?php $userRoles = $rolesByUser[(int) $user->getId()] ?? []; $legacy = isset($legacyLogins[(int) $user->getId()]); ?>
+                                <?php if ($user->getIsOwner()): ?>
+                                <span class="badge bg-primary text-white" data-cy="owner-badge"><i class="fa-solid fa-crown me-1"></i><?= gettext('Owner') ?></span>
+                                <?php endif; ?>
+                                <?php foreach ($userRoles as $roleKey): ?>
+                                <span class="badge <?= $roles[$roleKey]['disabled'] ? 'bg-secondary-lt text-secondary' : 'bg-azure-lt text-azure' ?>"><?= InputUtils::escapeHTML($roles[$roleKey]['disabled'] ? sprintf(gettext('%s (disabled)'), $roles[$roleKey]['name']) : $roles[$roleKey]['name']) ?></span>
+                                <?php endforeach; ?>
+                                <?php if ($legacy): ?>
+                                <span class="badge bg-warning-lt text-warning" title="<?= InputUtils::escapeAttribute(gettext('Some access comes from permission switches set before roles.')) ?>"><?= $user->getAdmin() ? gettext('Legacy Administrator') : gettext('Legacy permissions') ?></span>
+                                <?php endif; ?>
+                                <?php if ($userRoles === [] && !$legacy && !$user->getIsOwner()): ?>
+                                <span class="text-body-secondary" title="<?= InputUtils::escapeAttribute(gettext('No role. Can view people and families, and change nothing.')) ?>"><?= gettext('View only') ?></span>
                                 <?php endif; ?>
                             </td>
                             <td class="text-center"><?= (int) $user->getLoginCount() === 0 ? '<span class="text-body-secondary">' . gettext('Never') . '</span>' : $user->getLastLogin(SystemConfig::getValue('sDateTimeFormat')) ?></td>
@@ -186,9 +202,11 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                         <i class="fa-solid fa-ellipsis-vertical"></i>
                                     </button>
                                     <div class="dropdown-menu dropdown-menu-end">
+                                        <?php if (!$ownerProtected) { ?>
                                         <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/admin/system/users/<?= $user->getId() ?>/edit">
                                             <i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit User') ?>
                                         </a>
+                                        <?php } ?>
                                         <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/admin/system/users/<?= (int) $user->getId() ?>">
                                             <i class="fa-solid fa-eye me-2"></i><?= gettext('View Details') ?>
                                         </a>
@@ -203,10 +221,12 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                         <?php } ?>
                                         <?php } ?>
                                         <div class="dropdown-divider"></div>
+                                        <?php if (!$ownerProtected) { ?>
                                         <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/admin/system/user/<?= $user->getId() ?>/changePassword">
                                             <i class="fa-solid fa-wrench me-2"></i><?= gettext('Change Password') ?>
                                         </a>
-                                        <?php if ($bEmailEnabled && $user->getId() != AuthenticationManager::getCurrentUser()->getId() && !empty($user->getEmail())) { ?>
+                                        <?php } ?>
+                                        <?php if (!$ownerProtected && $bEmailEnabled && $user->getId() != AuthenticationManager::getCurrentUser()->getId() && !empty($user->getEmail())) { ?>
                                             <a class="dropdown-item js-reset-user-password" href="#" data-user_id="<?= (int) $user->getId() ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getPerson()->getFullName()) ?>">
                                                 <i class="fa-solid fa-paper-plane me-2"></i><?= gettext('Reset Password via Email') ?>
                                             </a>
@@ -216,7 +236,8 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                                 <i class="fa-solid fa-eraser me-2"></i><?= gettext('Reset Failed Logins') ?>
                                             </a>
                                         <?php } ?>
-                                        <?php if ($user->getTwoFactorAuthRequired()) { ?>
+                                        <?php if ($ownerProtected) { ?>
+                                        <?php } elseif ($user->getTwoFactorAuthRequired()) { ?>
                                             <a class="dropdown-item js-set-2fa-required" href="#" data-user_id="<?= (int) $user->getId() ?>" data-required="false">
                                                 <i class="fa-solid fa-shield me-2"></i><?= gettext('Remove 2FA requirement') ?>
                                             </a>
@@ -225,12 +246,12 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                                 <i class="fa-solid fa-shield-halved me-2"></i><?= gettext('Require 2FA') ?>
                                             </a>
                                         <?php } ?>
-                                        <?php if ($user->is2FactorAuthEnabled()) { ?>
+                                        <?php if (!$ownerProtected && $user->is2FactorAuthEnabled()) { ?>
                                             <a class="dropdown-item js-disable-2fa" href="#" data-user_id="<?= (int) $user->getId() ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getPerson()->getFullName()) ?>">
                                                 <i class="fa-solid fa-shield-halved me-2"></i><?= gettext('Disable 2FA') ?>
                                             </a>
                                         <?php } ?>
-                                        <?php if ($user->getId() != AuthenticationManager::getCurrentUser()->getId()) { ?>
+                                        <?php if (!$ownerProtected && $user->getId() != AuthenticationManager::getCurrentUser()->getId()) { ?>
                                             <?php if ($user->getSignInBlockedReason() === User::SIGN_IN_BLOCKED_DISABLED) { ?>
                                             <a class="dropdown-item js-enable-sign-in" href="#" data-person_id="<?= (int) $user->getPersonId() ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getPerson()->getFullName()) ?>">
                                                 <i class="fa-solid fa-user-check me-2"></i><?= gettext('Enable sign-in') ?>

@@ -23,7 +23,8 @@ describe('Administrator diagnoses and manages another login', () => {
             cy.contains('dt', 'Two-factor authentication enrolled').next('dd').should('have.text', 'No');
             cy.contains('dt', 'Last successful login').next('dd').should('not.be.empty');
         });
-        cy.get('[data-cy="user-access-level"]').should('have.text', 'Custom');
+        cy.get('[data-cy="user-roles"]').should('contain.text', 'Legacy permissions');
+        cy.contains('[data-cy="permission-row"]', 'View people and families').should('contain', 'Every login has this');
         cy.get('[data-cy="permission-row"]').should('have.length.greaterThan', 10);
         cy.get('[data-cy="permission-row"][data-granted="false"]').each((row) => {
             cy.wrap(row).find('[data-cy="permission-reason"]').invoke('text').should('not.be.empty');

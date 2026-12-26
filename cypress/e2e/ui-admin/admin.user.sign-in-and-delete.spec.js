@@ -20,7 +20,7 @@ const createLogin = () => {
                 method: "POST",
                 url: "/admin/system/users/new",
                 form: true,
-                body: { csrf_token: csrfToken, PersonID: PERSON, UserName: tag, accessMode: "custom", Notes: "1" },
+                body: { csrf_token: csrfToken, PersonID: PERSON, UserName: tag, "roles[]": "pastor" },
             }),
         );
 };

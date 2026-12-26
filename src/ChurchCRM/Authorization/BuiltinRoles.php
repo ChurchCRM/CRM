@@ -7,7 +7,8 @@ namespace ChurchCRM\Authorization;
 use LogicException;
 
 /**
- * One built-in role per V1 switch, plus Legacy Administrator (RBAC architecture §4).
+ * The five roles a church can give (UserRoleService::CHURCH_ROLES), and the pieces custom roles are
+ * built from. A piece also stands in for the V1 switch it mirrors (RBAC architecture §4).
  * `ministries.manage-mine` is the only grant whose scope is not the whole church.
  */
 final class BuiltinRoles
@@ -16,6 +17,17 @@ final class BuiltinRoles
     public const SCOPE_MY_MINISTRIES = 'my-ministries';
     public const PLACES_MANAGER = 'places-manager';
 
+    /** Running the church's system does not mean seeing its money or its pastoral notes. */
+    public const array NOT_FOR_ADMINISTRATOR = [
+        'finance.deposits.manage',
+        'finance.pledges.manage',
+        'finance.reports.read',
+        'fundraisers.manage',
+        'notes.read',
+        'notes.create',
+        'notes.private.read',
+    ];
+
     /**
      * @return array<string, list<array{permission: string, scope: string}>>
      */
@@ -23,7 +35,38 @@ final class BuiltinRoles
     {
         static $roles;
 
+        $office = [
+            'people.create',
+            'families.create',
+            'cart.to-family',
+            'people.update',
+            'families.update',
+            'people.properties.assign',
+            'whycame.update',
+            'people.verify',
+            'groups.member-properties.update',
+            'groups.manage',
+            'groups.properties.manage',
+            'sundayschool.manage',
+            'events.create',
+            'calendars.manage',
+            'places.manage',
+            'email.mailto',
+        ];
+
         return $roles ??= [
+            'office-staff' => self::grantsFor($office),
+            'pastor' => self::grantsFor([...$office, 'notes.read', 'notes.create']),
+            'finance-manager' => self::grantsFor([
+                'finance.deposits.manage',
+                'finance.pledges.manage',
+                'finance.reports.read',
+                'finance.settings.manage',
+                'fundraisers.manage',
+            ]),
+            'notes.view' => self::grantsFor([
+                'notes.read',
+            ]),
             'people.add' => self::grantsFor([
                 'people.create',
                 'families.create',
@@ -51,6 +94,12 @@ final class BuiltinRoles
                 'finance.pledges.manage',
                 'finance.reports.read',
             ]),
+            'finance.settings' => self::grantsFor([
+                'finance.deposits.manage',
+                'finance.pledges.manage',
+                'finance.reports.read',
+                'finance.settings.manage',
+            ]),
             'fundraisers.manage' => self::grantsFor([
                 'fundraisers.manage',
             ]),
@@ -74,11 +123,7 @@ final class BuiltinRoles
                 'email.mailto',
             ]),
             self::PLACES_MANAGER => self::grantsFor(['places.manage']),
-            'administrator' => self::grantsFor([
-                'system.admin',
-                'roles.assign',
-                'places.manage',
-            ]),
+            'administrator' => self::grantsFor(array_values(array_diff(PermissionRegistry::keys(), self::NOT_FOR_ADMINISTRATOR))),
             'legacy-administrator' => self::grantsFor(PermissionRegistry::keys()),
         ];
     }

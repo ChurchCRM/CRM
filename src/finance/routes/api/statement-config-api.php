@@ -3,7 +3,7 @@
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
-use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\FinanceSettingsRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -12,7 +12,7 @@ use Slim\Routing\RouteCollectorProxy;
 /**
  * Admin REST API for statement-related SystemConfig keys.
  *
- * Admin only: AdminRoleAuthMiddleware on the group, inside the module's Finance role gate.
+ * Finance settings: FinanceSettingsRoleAuthMiddleware on the group, inside the module's Finance role gate.
  * Saves also need the session CSRF token in X-CSRF-Token (API-key requests skip it).
  *
  * Mounted at /finance/api/config/{configName} via src/finance/index.php.
@@ -80,4 +80,4 @@ $app->group('/api/config/{configName}', function (RouteCollectorProxy $group) us
 
         return SlimUtils::renderJSON($response, ['value' => SystemConfig::getValue($configName)]);
     })->add(new CSRFMiddleware());
-})->add(AdminRoleAuthMiddleware::class);
+})->add(FinanceSettingsRoleAuthMiddleware::class);

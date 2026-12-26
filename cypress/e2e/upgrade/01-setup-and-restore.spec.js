@@ -42,17 +42,15 @@ describe('Upgrade via Restore', () => {
         password: 'changeme'
     };
 
-    let setupAdmin = {
-        username: 'admin',
-        password: 'changeme'
-    };
+    // The wizard's Owner signs in with their email address.
+    const ownerEmail = 'owner@testchurch.org';
 
     let upgradeSqlFile;
     let snapshotVersion;
     let upgradeAdminUser = 'Admin';
     let upgradeAdminPass = 'changeme';
 
-    // New password set during forced password change on the fresh install.
+    // Password the Owner chooses in the setup wizard.
     // Configured in upgrade.config.ts so it can be overridden without editing this file.
     let newAdminPassword = 'AdminP@ss1234!';
 
@@ -90,8 +88,6 @@ describe('Upgrade via Restore', () => {
             'db.name',
             'db.user',
             'db.password',
-            'admin.username',
-            'admin.password',
             'UPGRADE_SQL_FILE',
             'UPGRADE_ADMIN_USER',
             'UPGRADE_ADMIN_PASS',
@@ -108,10 +104,6 @@ describe('Upgrade via Restore', () => {
                 user: Cypress.testEnv('db.user') || 'churchcrm',
                 password: Cypress.testEnv('db.password') || 'changeme'
             };
-            setupAdmin = {
-                username: Cypress.testEnv('admin.username') || 'admin',
-                password: Cypress.testEnv('admin.password') || 'changeme'
-            };
             upgradeSqlFile = Cypress.testEnv('UPGRADE_SQL_FILE');
             snapshotVersion = upgradeSqlFile?.match(/churchcrm-([\d.]+)\.sql$/)?.[1];
             upgradeAdminUser = Cypress.testEnv('UPGRADE_ADMIN_USER') || 'Admin';
@@ -124,6 +116,14 @@ describe('Upgrade via Restore', () => {
             verifyPassword = forcesPasswordChange ? postUpgradePassword : upgradeAdminPass;
         });
     });
+
+    const fillOwnerFields = () => {
+        cy.get('#OWNER_FIRST_NAME').clear().type('Church');
+        cy.get('#OWNER_LAST_NAME').clear().type('Admin');
+        cy.get('#OWNER_EMAIL').clear().type(ownerEmail);
+        cy.get('#OWNER_PASSWORD').clear().type(newAdminPassword, { log: false });
+        cy.get('#OWNER_PASSWORD_CONFIRM').clear().type(newAdminPassword, { log: false });
+    };
 
     describe('Database below the minimum', () => {
         before(function () {
@@ -142,6 +142,8 @@ describe('Upgrade via Restore', () => {
             cy.get('#DB_NAME').clear().type(dbConfig.name);
             cy.get('#DB_USER').clear().type(dbConfig.user);
             cy.get('#DB_PASSWORD').clear().type(dbConfig.password);
+
+            fillOwnerFields();
 
             cy.get('#submit-setup').click();
             cy.wait('@setupPost').its('response.body').should((body) => {
@@ -187,6 +189,8 @@ describe('Upgrade via Restore', () => {
             cy.get('#DB_NAME').clear().type(dbConfig.name);
             cy.get('#DB_USER').clear().type(dbConfig.user);
             cy.get('#DB_PASSWORD').clear().type(dbConfig.password);
+
+            fillOwnerFields();
 
             cy.get('#submit-setup').click();
             cy.wait('@setupPost').its('response.body.correct').should('eq', true);
@@ -245,16 +249,10 @@ describe('Upgrade via Restore', () => {
             });
         });
 
-        it('should complete forced password change', () => {
+        it('signs in as the Owner from the wizard', () => {
             cy.visit('/login');
-            cy.get('input[name=User]').type(setupAdmin.username);
-            cy.get('input[name=Password]').type(setupAdmin.password + '{enter}');
-            cy.url({ timeout: 15000 }).should('include', '/account/password');
-
-            cy.get('#OldPassword').type(setupAdmin.password);
-            cy.get('#NewPassword1').type(newAdminPassword);
-            cy.get('#NewPassword2').type(newAdminPassword);
-            cy.get('button[type=submit]').click();
+            cy.get('input[name=User]').type(ownerEmail);
+            cy.get('input[name=Password]').type(newAdminPassword + '{enter}', { log: false });
 
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
             cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'en_US');
@@ -262,7 +260,7 @@ describe('Upgrade via Restore', () => {
 
         it('should fill church info to complete first-run setup', () => {
             cy.visit('/login');
-            cy.get('input[name=User]').type(setupAdmin.username);
+            cy.get('input[name=User]').type(ownerEmail);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
             cy.get('#startChurchSetup').click();
@@ -290,7 +288,7 @@ describe('Upgrade via Restore', () => {
 
         it('should verify fresh install is working', () => {
             cy.visit('/login');
-            cy.get('input[name=User]').type(setupAdmin.username);
+            cy.get('input[name=User]').type(ownerEmail);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
             cy.expectStaffSignedIn({ timeout: 15000 });
             cy.get('.page, .page-wrapper, .navbar').should('exist');
@@ -311,7 +309,7 @@ describe('Upgrade via Restore', () => {
 
         it('should navigate to restore page', () => {
             cy.visit('/login');
-            cy.get('input[name=User]').type(setupAdmin.username);
+            cy.get('input[name=User]').type(ownerEmail);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
             cy.expectStaffSignedIn({ timeout: 15000 });
 
@@ -321,7 +319,7 @@ describe('Upgrade via Restore', () => {
 
         it('should restore the old SQL file and auto-upgrade', () => {
             cy.visit('/login');
-            cy.get('input[name=User]').type(setupAdmin.username);
+            cy.get('input[name=User]').type(ownerEmail);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
             cy.expectStaffSignedIn({ timeout: 15000 });
 

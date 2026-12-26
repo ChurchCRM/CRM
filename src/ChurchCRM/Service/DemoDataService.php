@@ -1865,19 +1865,15 @@ class DemoDataService
             }
 
             try {
-                $perms = array_fill_keys(['addRecords', 'editRecords', 'deleteRecords', 'manageGroups', 'finance', 'manageFundraisers', 'manageMinistries', 'manageMyMinistries', 'notes', 'addEvent'], 0);
-                foreach ($account['permissions'] ?? [] as $permission) {
-                    $perms[$permission] = 1;
-                }
-                $perms['admin'] = ($account['access'] ?? '') === 'admin' ? 1 : 0;
-
                 // One transaction, so a failed step leaves no half-configured account for a reload to skip.
-                Propel::getWriteConnection(GroupTableMap::DATABASE_NAME)->transaction(function () use ($userService, $actor, $personId, $perms, $account, $today): void {
-                    $user = $userService->createUser($personId, $perms, $account['userName'], false);
+                Propel::getWriteConnection(GroupTableMap::DATABASE_NAME)->transaction(function () use ($userService, $actor, $personId, $account, $today): void {
+                    $con = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
+                    $roleService = new UserRoleService();
+                    // Before anything is read in this transaction.
+                    $roleService->lockRoleSave($actor, null, $con);
+                    $user = $userService->createUser($personId, $account['userName'], false);
                     $this->applyDemoUserState($user, $account, $today);
-                    if ($account['placesManager'] ?? false) {
-                        (new PlacesRoleService())->changeAssignment($actor, $user, true, false);
-                    }
+                    $roleService->saveRoles($actor, $user, $account['roles'] ?? [], null, $con);
                 });
                 $this->importResult['imported']['users']++;
             } catch (\Throwable $e) {

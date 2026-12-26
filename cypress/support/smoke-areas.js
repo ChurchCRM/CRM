@@ -21,14 +21,14 @@ export const SMOKE_AREAS = [
     { area: "Reports", page: "/people/reports", personas: ALL_STAFF },
     { area: "Events", page: "/event/dashboard", personas: ALL_STAFF },
     { area: "Account", page: "/account/", personas: ALL_STAFF },
-    { area: "Groups", page: "/groups/dashboard", personas: ["church-admin", "staff-all-but-admin", "groups-only"] },
+    { area: "Groups", page: "/groups/dashboard", personas: ["church-admin", "core-administrator", "staff-all-but-admin", "groups-only"] },
     {
         area: "Finance",
         page: "/finance/",
         personas: ["church-admin", "staff-all-but-admin", "finance-only", "finance-no-fundraisers"],
     },
     { area: "Fundraisers", page: "/fundraiser/", personas: ["church-admin", "staff-all-but-admin"] },
-    { area: "Ministries", page: "/ministries/dashboard", personas: ["church-admin"] },
+    { area: "Ministries", page: "/ministries/dashboard", personas: ["church-admin", "core-administrator"] },
     { area: "Places", page: "/locations/", personas: ["church-admin", "core-administrator", "places-manager"] },
     { area: "Admin", page: "/admin/", personas: ["church-admin", "core-administrator"] },
 ];

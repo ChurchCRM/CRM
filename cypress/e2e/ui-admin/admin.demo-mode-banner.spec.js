@@ -66,14 +66,12 @@ describe("Demo mode notice", () => {
         cy.get(item).should("not.exist");
     });
 
-    it("shows the host-password message on Start Fresh when passwordConfiguredByHost is true", () => {
+    it("shows how to sign back in on Start Fresh", () => {
         cy.intercept("DELETE", "**/admin/api/database/reset", {
             statusCode: 200,
             body: {
                 success: true,
-                defaultUsername: "admin",
-                defaultPassword: null,
-                passwordConfiguredByHost: true,
+                signInUserName: "admin",
             },
         }).as("startFreshReset");
 
@@ -86,34 +84,9 @@ describe("Demo mode notice", () => {
 
         cy.get(".bootbox .alert-info")
             .should("be.visible")
-            .and("contain.text", "Default admin username")
+            .and("contain.text", "Sign back in as")
             .and("contain.text", "admin")
-            .and("contain.text", "Use the admin password configured by your host.")
+            .and("contain.text", "with the password you were just using.")
             .and("not.contain.text", "changeme");
-    });
-
-    it("shows default credentials on Start Fresh when passwordConfiguredByHost is false", () => {
-        cy.intercept("DELETE", "**/admin/api/database/reset", {
-            statusCode: 200,
-            body: {
-                success: true,
-                defaultUsername: "admin",
-                defaultPassword: "changeme",
-                passwordConfiguredByHost: false,
-            },
-        }).as("startFreshReset");
-
-        freshLogin("admin.username", "admin.password");
-        cy.visit("/people/dashboard");
-        cy.get("#notificationCenterMenu").click();
-        cy.get(`${item} .js-start-fresh`).click();
-        cy.get(".bootbox .btn-danger").click();
-        cy.wait("@startFreshReset");
-
-        cy.get(".bootbox .alert-info")
-            .should("be.visible")
-            .and("contain.text", "Default admin credentials")
-            .and("contain.text", "admin")
-            .and("contain.text", "changeme");
     });
 });

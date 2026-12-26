@@ -75,8 +75,8 @@ describe('02c - Canada demo gift group keys', () => {
 
     beforeEach(() => {
         cy.visit('/login');
-        cy.get('input[name=User]').type('admin');
-        cy.get('input[name=Password]').type('changeme{enter}');
+        cy.get('input[name=User]').type('owner@testchurch.org');
+        cy.get('input[name=Password]').type('OwnerP@ss1234!{enter}', { log: false });
         cy.expectStaffSignedIn({ timeout: 15000 });
     });
 

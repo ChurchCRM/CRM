@@ -460,6 +460,12 @@ final class PersonMergeService
         if ((int) $duplicate->getId() === $actorId) {
             $blockers[] = gettext('You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.');
         }
+        // A merge can change the email that receives the Owner's password reset link.
+        $actor = UserQuery::create()->findPk($actorId, $con);
+        $ownerReason = OwnerService::protectedReason($winnerUser, $actor) ?? OwnerService::protectedReason($duplicateUser, $actor);
+        if ($ownerReason !== null) {
+            $blockers[] = $ownerReason;
+        }
         if ($winnerUser !== null && $duplicateUser !== null) {
             if ($duplicateUser->getIsOwner() && !$winnerUser->getIsOwner()) {
                 $blockers[] = gettext("The duplicate's login is the owner of this install, and the kept record's login is not. Keep the owner's record instead.");
@@ -482,6 +488,9 @@ final class PersonMergeService
         if ($winnerUser !== null && empty($winner->getDateDeceased()) && !empty($duplicate->getDateDeceased())
             && (new UserService())->isLastSignInCapableAdmin((int) $winner->getId())) {
             $blockers[] = gettext("The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the only administrator who can sign in.");
+        }
+        if ($winnerUser?->getIsOwner() && empty($winner->getDateDeceased()) && !empty($duplicate->getDateDeceased())) {
+            $blockers[] = gettext("The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the Owner's. Clear the date on the duplicate first.");
         }
 
         $familyId = (int) $duplicate->getFamId();

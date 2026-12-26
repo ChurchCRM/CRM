@@ -138,7 +138,7 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
                     <?php if (GivingStatementService::isCanadianChurch()) : ?>
                         <div class="alert alert-info mb-0" role="status" id="canadian-receipts-info"><?= gettext('Your church country is Canada, so Canadian official receipts are also available when you generate statements.') ?> <a href="<?= $root ?>/finance/receipts" id="receiptRegisterLink"><?= gettext('Receipt Register') ?></a></div>
                     <?php endif; ?>
-                    <?php if ($isAdmin) : ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isManageFinanceSettingsEnabled()) : ?>
                     <a href="<?= $root ?>/finance/statements/settings" class="btn btn-outline-primary" id="statementSettingsLink"><i class="fa-solid fa-sliders me-1"></i><?= gettext('Statement Settings') ?></a>
                     <?php endif; ?>
                     <a href="<?= $root ?>/finance/reports/giving-statements/sample" class="btn btn-outline-secondary" id="sampleLetter" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Preview Sample Letter') ?></a>

@@ -66,13 +66,15 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <?php if ($canAdminister): ?>
 <div class="d-flex flex-wrap gap-2 mb-3" data-cy="user-admin-actions">
+    <?php if ($canEdit): ?>
     <a class="btn btn-primary" href="<?= SystemURLs::getRootPath() ?>/admin/system/users/<?= $viewedUserId ?>/edit">
         <i class="fa-solid fa-pencil me-2" aria-hidden="true"></i><?= gettext('Edit User') ?>
     </a>
     <a class="btn btn-outline-primary" href="<?= SystemURLs::getRootPath() ?>/admin/system/user/<?= $viewedUserId ?>/changePassword">
         <i class="fa-solid fa-key me-2" aria-hidden="true"></i><?= gettext('Change Password') ?>
     </a>
-    <?php if ($canResetPassword): ?>
+    <?php endif; ?>
+    <?php if ($canEdit && $canResetPassword): ?>
         <button type="button" class="btn btn-outline-secondary js-reset-user-password" data-user_id="<?= $viewedUserId ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getFullName()) ?>">
             <?= gettext('Reset Password via Email') ?>
         </button>
@@ -82,7 +84,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <?= gettext('Reset Failed Logins') ?>
         </button>
     <?php endif; ?>
-    <?php if ($user->is2FactorAuthEnabled()): ?>
+    <?php if ($canEdit && $user->is2FactorAuthEnabled()): ?>
         <button type="button" class="btn btn-outline-warning js-disable-2fa" data-user_id="<?= $viewedUserId ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getFullName()) ?>">
             <?= gettext('Disable 2FA') ?>
         </button>
@@ -118,8 +120,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
             <div class="card-body">
                 <dl class="row">
-                    <dt class="col-sm-4"><?= gettext('Access level') ?></dt>
-                    <dd class="col-sm-8" data-cy="user-access-level"><?= $user->isAdmin() ? gettext('Administrator') : gettext('Custom') ?></dd>
+                    <dt class="col-sm-4"><?= gettext('Roles') ?></dt>
+                    <dd class="col-sm-8 text-break" data-cy="user-roles"><?php if ($user->getIsOwner()): ?><span class="badge bg-primary text-white me-1"><i class="fa-solid fa-crown me-1"></i><?= gettext('Owner') ?></span><?php else: ?><?= InputUtils::escapeHTML($roleNames === [] ? gettext('View only') : implode(', ', $roleNames)) ?><?php endif; ?></dd>
                 </dl>
                 <?php foreach ($permissionGroups as $permissionGroup): ?>
                     <div class="border rounded mb-3">
@@ -134,6 +136,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                         <span class="badge bg-success-lt text-success"><?= gettext('Yes') ?></span>
                                     <?php else: ?>
                                         <span class="badge bg-secondary-lt text-secondary"><?= gettext('No') ?></span>
+                                    <?php endif; ?>
+                                    <?php if ($permission['reason'] !== null): ?>
                                         <span class="small text-body-secondary ms-1" data-cy="permission-reason"><?= InputUtils::escapeHTML($permission['reason']) ?></span>
                                     <?php endif; ?>
                                 </div>

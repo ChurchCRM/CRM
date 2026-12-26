@@ -151,7 +151,7 @@ class PageHeader
         return ['label' => gettext('People Settings'), 'url' => '/admin/people', 'icon' => 'fa-sliders'];
     }
 
-    /** Header button back to the Finance settings hub; admin-only like the hub itself. */
+    /** Header button back to the Finance settings hub, for whoever may change finance settings. */
     public static function financeSettingsButton(): string
     {
         return self::buttons([self::financeSettingsLink()]);
@@ -160,10 +160,10 @@ class PageHeader
     /**
      * The Finance Settings button as an entry for buttons(), for a page that shows it beside its own buttons.
      *
-     * @return array{label: string, url: string, icon: string}
+     * @return array{label: string, url: string, icon: string, adminOnly: bool}
      */
     public static function financeSettingsLink(): array
     {
-        return ['label' => gettext('Finance Settings'), 'url' => '/admin/finance', 'icon' => 'fa-sliders'];
+        return ['label' => gettext('Finance Settings'), 'url' => '/admin/finance', 'icon' => 'fa-sliders', 'adminOnly' => !AuthenticationManager::getCurrentUser()->isManageFinanceSettingsEnabled()];
     }
 }

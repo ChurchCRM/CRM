@@ -7,7 +7,10 @@ use ChurchCRM\Emails\users\AccountDeletedEmail;
 use ChurchCRM\Emails\users\ResetPasswordEmail;
 use ChurchCRM\Emails\users\UnlockedEmail;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\PersonSignInService;
+use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
@@ -47,6 +50,10 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
      * )
      */
     $group->post('/password/reset', function (Request $request, Response $response, array $args): Response {
+        $ownerReason = OwnerService::protectedReason($request->getAttribute('user'), AuthenticationManager::getCurrentUser());
+        if ($ownerReason !== null) {
+            return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
+        }
         if (!SystemConfig::isEmailEnabled()) {
             // Don't reset if we can't deliver the new credentials — the user
             // would be locked out. Admin should use "Change Password" instead
@@ -87,6 +94,10 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
      * )
      */
     $group->post('/disableTwoFactor', function (Request $request, Response $response, array $args): Response {
+        $ownerReason = OwnerService::protectedReason($request->getAttribute('user'), AuthenticationManager::getCurrentUser());
+        if ($ownerReason !== null) {
+            return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
+        }
         $user = $request->getAttribute('user');
         $user->disableTwoFactorAuthentication();
         $user->createTimeLineNote('2fa-disabled');
@@ -117,6 +128,10 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
             return SlimUtils::renderErrorJSON($response, gettext('Say whether 2FA is required.'), [], 400);
         }
         $user = $request->getAttribute('user');
+        $ownerReason = OwnerService::protectedReason($user, AuthenticationManager::getCurrentUser());
+        if ($ownerReason !== null) {
+            return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
+        }
         $user->setTwoFactorRequirement($required);
 
         return SlimUtils::renderJSON($response, ['required' => (bool) $user->getTwoFactorAuthRequired()]);
@@ -223,3 +238,29 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
         return SlimUtils::renderJSON($response, ['user' => $user->getName(), 'userId' => $user->getId(), 'addEvent' => $user->isAddEvent()]);
     });
 })->add(AdminRoleAuthMiddleware::class)->add(UserMiddleware::class);
+
+/**
+ * @OA\Get(
+ *     path="/api/users/access-preview",
+ *     summary="What a person could do with an unsaved set of roles (Admin role required)",
+ *     description="Decided by the authorization service, as the app enforces it. Leave out userId for an account not created yet.",
+ *     tags={"Admin"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="userId", in="query", required=false, @OA\Schema(type="integer")),
+ *     @OA\Parameter(name="roles[]", in="query", required=false, @OA\Schema(type="array", @OA\Items(type="string"))),
+ *     @OA\Response(response=200, description="Permission rows grouped by area",
+ *         @OA\JsonContent(@OA\Property(property="groups", type="array", @OA\Items(type="object")))
+ *     ),
+ *     @OA\Response(response=403, description="Admin role required")
+ * )
+ */
+$app->get('/api/users/access-preview', function (Request $request, Response $response): Response {
+    $params = $request->getQueryParams();
+    $userId = (int) ($params['userId'] ?? 0);
+    $target = $userId > 0 ? UserQuery::create()->findPk($userId) : null;
+    $roles = new UserRoleService();
+
+    return SlimUtils::renderJSON($response, [
+        'groups' => $roles->preview($target, $roles->selection($params['roles'] ?? []), []),
+    ]);
+})->add(AdminRoleAuthMiddleware::class);

@@ -18,13 +18,13 @@ import { backupAndRestoreFull, IMAGES_ROOT, photoFiles, writeLegacyPhoto } from 
  * could itself be the first touch.
  */
 describe("03b - Photo GUID lazy heal after restore", () => {
-    const adminCredentials = { username: "admin", password: "changeme" };
+    const ownerCredentials = { username: "owner@testchurch.org", password: "OwnerP@ss1234!" };
 
     const loginAsAdmin = () => {
         cy.clearCookies();
         cy.visit("/login");
-        cy.get("input[name=User]").type(adminCredentials.username);
-        cy.get("input[name=Password]").type(adminCredentials.password + "{enter}");
+        cy.get("input[name=User]").type(ownerCredentials.username);
+        cy.get("input[name=Password]").type(ownerCredentials.password + "{enter}");
         cy.expectStaffSignedIn({ timeout: 15000 });
     };
 

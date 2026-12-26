@@ -1,4 +1,4 @@
-const allow = ["church-admin", "staff-all-but-admin", "groups-only"];
+const allow = ["church-admin", "core-administrator", "staff-all-but-admin", "groups-only"];
 const deny = ["finance-only", "finance-no-fundraisers", "office-staff", "notes-only-staff", "zero-permission-staff"];
 
 export const GROUPS_GATES = [

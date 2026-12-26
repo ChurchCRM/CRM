@@ -121,11 +121,17 @@ class FamilyStatusService
         $deactivated = [];
         $kept = [];
         $reserved = [];
+        $owner = (new OwnerService())->current();
+        $ownerName = null;
         foreach (PersonQuery::create()->filterByFamId($family->getId())->find() as $person) {
             if (!$this->isActiveMember($person)) {
                 continue;
             }
             $personId = (int) $person->getId();
+            if ($personId !== $editorId && $personId === (int) $owner?->getId()) {
+                $ownerName = $person->getFullName();
+                continue;
+            }
             if ($personId === $editorId || $userService->isLastSignInCapableAdmin($personId)) {
                 $kept[] = $person->getFullName();
                 continue;
@@ -144,6 +150,9 @@ class FamilyStatusService
         }
         if ($kept !== []) {
             $messages[] = sprintf(gettext('Still active, because you cannot set yourself or the only administrator who can sign in inactive: %s.'), implode(', ', $kept));
+        }
+        if ($ownerName !== null) {
+            $messages[] = sprintf(gettext('Still active, because they are the Owner: %s.'), $ownerName);
         }
         if ($reserved !== []) {
             $messages[] = sprintf(gettext('Still active, because only an administrator can set people with a staff account or portal permissions inactive: %s.'), implode(', ', $reserved));

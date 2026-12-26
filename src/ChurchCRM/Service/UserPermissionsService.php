@@ -20,11 +20,13 @@ class UserPermissionsService
         $eventsOff = !User::isEventsEnabled();
         $notGranted = gettext('Not granted to this account');
 
-        $row = function (string $label, bool $granted, ?string $moduleOff = null, ?string $denied = null) use ($notGranted): array {
+        $everyLogin = gettext('Every login has this');
+
+        $row = function (string $label, bool $granted, ?string $moduleOff = null, ?string $denied = null, ?string $because = null) use ($notGranted): array {
             return [
                 'label' => $label,
                 'granted' => $granted,
-                'reason' => $granted ? null : $moduleOff ?? $denied ?? $notGranted,
+                'reason' => $granted ? $because : $moduleOff ?? $denied ?? $notGranted,
             ];
         };
 
@@ -32,6 +34,7 @@ class UserPermissionsService
             [
                 'group' => gettext('People & Families'),
                 'rows' => [
+                    $row(gettext('View people and families'), (new AuthorizationService())->can($user, 'directory.read'), because: $everyLogin),
                     $row(gettext('Add people and families'), $user->isAddRecordsEnabled()),
                     $row(gettext('Edit people and families'), $user->isEditRecordsEnabled()),
                     $row(gettext('Delete people and families'), $user->isDeleteRecordsEnabled()),
@@ -53,6 +56,11 @@ class UserPermissionsService
                         $this->isOff('bEnabledFinance') ? gettext('Finance is turned off for this church') : null
                     ),
                     $row(
+                        gettext('Change finance settings'),
+                        $user->isManageFinanceSettingsEnabled(),
+                        $this->isOff('bEnabledFinance') ? gettext('Finance is turned off for this church') : null
+                    ),
+                    $row(
                         gettext('Manage Fundraisers'),
                         $user->isManageFundraisersEnabled(),
                         $this->isOff('bEnabledFundraiser') ? gettext('Fundraisers are turned off for this church') : null
@@ -65,7 +73,8 @@ class UserPermissionsService
                     $row(
                         gettext('View events'),
                         $user->canViewEvents(),
-                        $eventsOff ? gettext('Events are turned off for this church') : null
+                        $eventsOff ? gettext('Events are turned off for this church') : null,
+                        because: $everyLogin
                     ),
                     $row(
                         gettext('Add and edit events'),

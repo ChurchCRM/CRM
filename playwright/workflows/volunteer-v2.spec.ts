@@ -52,7 +52,7 @@ let coordinatorUserId = 0;
 
 
 /**
- * Creates Paul's login with only Manage My Ministries, sets a password he can sign in
+ * Creates Paul's login with only the Ministries: Manage Mine role, sets a password he can sign in
  * with, and makes him coordinator of the seeded ministry.
  */
 async function ensureCoordinator(page: Page): Promise<number> {
@@ -64,9 +64,7 @@ async function ensureCoordinator(page: Page): Promise<number> {
 
   await page.goto(`/admin/system/users/new?personId=${personId}`);
   await expect(page.locator('#UserName')).toBeVisible({ timeout: 30000 });
-  await page.locator('input[name="accessMode"][value="custom"]').check({ force: true });
-  await expect(page.locator('#customPermissions')).toBeVisible();
-  await page.locator('#ManageMyMinistries').check({ force: true });
+  await page.locator('#role-ministries-manage-mine').check({ force: true });
   await humanClick(page.locator('#SaveButton'));
   await page.waitForURL(/\/admin\/system\/users\/?$/, { timeout: 30000 });
   coordinatorUserId = personId;

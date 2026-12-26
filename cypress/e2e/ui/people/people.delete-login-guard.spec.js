@@ -77,7 +77,7 @@ describe("API People - deleting a person with a login is guarded", () => {
                 body: {
                     PersonID: ids.adminMember,
                     UserName: `lg${Date.now()}`,
-                    accessMode: "admin",
+                    roles: ["administrator"],
                 },
             })
                 .its("status")

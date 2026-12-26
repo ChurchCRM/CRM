@@ -528,6 +528,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                   <span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i><?= gettext("Yes") ?></span>
                   <?php else: ?>
                   <span class="badge bg-secondary-lt text-secondary"><i class="fa-solid fa-xmark me-1"></i><?= gettext("No") ?></span>
+                  <?php endif; ?>
+                  <?php if ($permission['reason'] !== null): ?>
                   <span class="small text-body-secondary ms-1" data-cy="permission-reason"><?= InputUtils::escapeHTML($permission['reason']) ?></span>
                   <?php endif; ?>
                 </div>

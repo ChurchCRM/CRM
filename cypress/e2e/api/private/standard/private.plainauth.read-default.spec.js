@@ -9,7 +9,7 @@
  *
  * Test user: john.plainauth (user ID 900, `plainauth.api.key`)
  *   - Permissions: Notes=1 only (Admin=0, EditRecords=0, AddRecords=0).
- *   - Staff can read people and families; person note writes also require Edit Records.
+ *   - Staff can read people and families; Notes also allows writing notes.
  */
 describe("Read-default policy — plain authenticated user can read any family/person", () => {
     // -----------------------------------------------------------------------
@@ -58,17 +58,15 @@ describe("Read-default policy — plain authenticated user can read any family/p
     });
 
     // -----------------------------------------------------------------------
-    // POST /api/person/{personId}/note — write still requires edit permission
-    // Plain-auth user has Notes=1 but no EditRecords, so canEditPerson()
-    // returns false → POST /person/{id}/note must be blocked (403).
+    // POST /api/person/{personId}/note — needs only the notes permission
     // -----------------------------------------------------------------------
-    describe("POST /api/person/{personId}/note - write requires edit permission", () => {
-        it("plain-auth user (no EditRecords) CANNOT create note on person 2 → 403", () => {
+    describe("POST /api/person/{personId}/note - write requires the notes permission", () => {
+        it("plain-auth user (Notes=1, no EditRecords) can POST note to person 2 → 201", () => {
             cy.makePrivatePlainAuthAPICall(
                 "POST",
                 "/api/person/2/note",
                 { text: "<p>test note</p>" },
-                403,
+                201,
             );
         });
     });

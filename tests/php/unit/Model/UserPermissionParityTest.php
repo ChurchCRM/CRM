@@ -6,6 +6,8 @@ declare(strict_types=1);
  * Compares RBAC predicates with the recorded V1 answers.
  */
 
+use ChurchCRM\Authorization\AuthorizationService;
+use ChurchCRM\Authorization\PermissionRegistry;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Map\RoleTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserRoleTableMap;
@@ -86,37 +88,95 @@ foreach ($actual as $index => $fixture) {
     Assert::same(normalize($baseline), normalize($fixture), $name);
 }
 
-applyModules(['bEnabledFinance' => true]);
+applyModules(['bEnabledFinance' => true, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
 $connection = Propel::getConnection('default');
 $connection->exec("CREATE TABLE version_ver (ver_ID INTEGER, ver_version TEXT)");
 $connection->exec("INSERT INTO version_ver VALUES (1, '7.8.8')");
 $connection->exec("CREATE TABLE role_rol (rol_ID INTEGER, rol_Key TEXT, rol_Kind TEXT)");
-$connection->exec("INSERT INTO role_rol VALUES (1, 'administrator', 'builtin'), (2, 'people.edit', 'builtin')");
+$connection->exec("INSERT INTO role_rol VALUES (1, 'administrator', 'builtin'), (2, 'people.edit', 'builtin'), (3, 'places-manager', 'builtin'), (4, 'legacy-administrator', 'builtin')");
 $connection->exec("CREATE TABLE user_role_uro (uro_usr_ID INTEGER, uro_rol_ID INTEGER)");
-$connection->exec("INSERT INTO user_role_uro VALUES (100, 1), (101, 1), (101, 2)");
+$connection->exec("INSERT INTO user_role_uro VALUES (100, 1), (101, 2), (104, 3), (110, 4)");
 
-$coreAdmin = (new User())->setPersonId(100)->setAdmin(true)->setIsOwner(false)->setFinance(true);
+$coreAdmin = (new User())->setPersonId(100)->setIsOwner(false)->setAdmin(true)->setFinance(true);
 $coreAdmin->setNew(false);
+$editor = (new User())->setPersonId(101)->setIsOwner(false)->setFinance(true);
+$editor->setNew(false);
+$placesManager = (new User())->setPersonId(104)->setIsOwner(false)->setAddRecords(true);
+$placesManager->setNew(false);
+$legacy = (new User())->setPersonId(105)->setAdmin(true);
+$legacySwitches = (new User())->setPersonId(106)
+    ->setAddRecords(true)->setEditRecords(true)->setDeleteRecords(true)->setManageGroups(true)
+    ->setFinance(true)->setManageFundraisers(true)->setManageMinistries(true)->setManageMyMinistries(true)->setNotes(true);
+$legacySwitches->addUserConfig(permissionRow('bAddEvent', true));
+$legacySwitches->addUserConfig(permissionRow('bEmailMailto', true));
+$legacySwitches->addUserConfig(permissionRow('bPluginExample', true));
+$owner = (new User())->setPersonId(102)->setIsOwner(true);
+$authorization = new AuthorizationService();
+
+// The default mode honors each V1 grant alongside the assigned role grants.
+Assert::true($coreAdmin->isAdmin());
+Assert::true($coreAdmin->isFinanceEnabled());
+Assert::true($coreAdmin->isEditRecordsEnabled());
+Assert::true($editor->isEditRecordsEnabled());
+Assert::true($editor->isFinanceEnabled());
+Assert::false($editor->isAdmin());
+Assert::true($placesManager->isManagePlacesEnabled());
+Assert::true($placesManager->isAddRecordsEnabled());
+Assert::true($legacySwitches->isEnabledSecurity('bPluginExample'));
+foreach (PermissionRegistry::keys() as $permission) {
+    Assert::true($authorization->can($legacy, $permission), $permission);
+}
+Assert::false($authorization->can($legacy, 'system.admin', false));
+foreach ([$legacy, $legacySwitches, $coreAdmin, $editor, $placesManager] as $switchHolder) {
+    Assert::true($authorization->reliesOnLegacyPermissions($switchHolder));
+}
+Assert::false($authorization->reliesOnLegacyPermissions($owner));
+Assert::false($authorization->reliesOnLegacyPermissions((new User())->setPersonId(107)->setIsOwner(false)));
+
+// A login with only a plugin userconfig grant blocks Roles Only until disabled or covered by a role.
+$pluginOnly = (new User())->setPersonId(108)->setIsOwner(false);
+$pluginOnly->addUserConfig(permissionRow('bPluginExample', true));
+Assert::true($authorization->reliesOnLegacyPermissions($pluginOnly));
+
+$pluginDisabled = (new User())->setPersonId(109)->setIsOwner(false);
+$pluginDisabled->addUserConfig(permissionRow('bPluginExample', false));
+Assert::false($authorization->reliesOnLegacyPermissions($pluginDisabled));
+
+$pluginCoveredByRole = (new User())->setPersonId(110)->setIsOwner(false);
+$pluginCoveredByRole->setNew(false);
+$pluginCoveredByRole->addUserConfig(permissionRow('bPluginExample', true));
+Assert::false($authorization->reliesOnLegacyPermissions($pluginCoveredByRole));
+
+applyModules(['sAuthorizationMode' => 'roles-only', 'bEnabledFinance' => true, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
 Assert::true($coreAdmin->isAdmin());
 Assert::false($coreAdmin->isFinanceEnabled());
+Assert::false($coreAdmin->canReadNotes());
+Assert::false($coreAdmin->canReadPrivateNotes());
 Assert::false($coreAdmin->isEnabledSecurity('bFinance'));
-Assert::false($coreAdmin->isEditRecordsEnabled());
-
-$editor = (new User())->setPersonId(101)->setIsOwner(false);
-$editor->setNew(false);
-Assert::true($editor->isAdmin());
+Assert::true($coreAdmin->isEditRecordsEnabled());
+Assert::true($coreAdmin->isDeleteRecordsEnabled());
 Assert::true($editor->isEditRecordsEnabled());
-Assert::true($editor->isEnabledSecurity('bEditRecords'));
-Assert::false($editor->isAddRecordsEnabled());
-
-$owner = (new User())->setPersonId(102)->setIsOwner(true);
-Assert::true($owner->isAdmin());
-Assert::true($owner->isFinanceEnabled());
+Assert::false($editor->isFinanceEnabled());
+Assert::true($placesManager->isManagePlacesEnabled());
+Assert::false($placesManager->isAddRecordsEnabled());
+Assert::false($legacySwitches->isEnabledSecurity('bPluginExample'));
+foreach (PermissionRegistry::keys() as $permission) {
+    $staffDefault = in_array($permission, ['directory.read', 'events.read'], true);
+    Assert::same($staffDefault, $authorization->can($legacy, $permission), $permission);
+    Assert::same($staffDefault, $authorization->can($legacySwitches, $permission), $permission);
+    Assert::true($authorization->can($owner, $permission), $permission);
+    Assert::false($authorization->can(PortalMemberUser::forPerson(103)->setIsOwner(true), $permission), $permission);
+}
 Assert::true($owner->isEnabledSecurity('bPluginExample'));
 Assert::false(PortalMemberUser::forPerson(103)->setIsOwner(true)->isEnabledSecurity('bPluginExample'));
-applyModules(['bEnabledFinance' => false]);
+applyModules(['sAuthorizationMode' => 'roles-only', 'bEnabledFinance' => false]);
 Assert::false($owner->isFinanceEnabled());
 Assert::false($owner->isEnabledSecurity('bFinance'));
+
+applyModules(['sAuthorizationMode' => 'both', 'bEnabledFinance' => true]);
+Assert::true($coreAdmin->isFinanceEnabled());
+Assert::true($editor->isFinanceEnabled());
+Assert::true($legacy->isAdmin());
 
 /**
  * @param array<mixed> $value

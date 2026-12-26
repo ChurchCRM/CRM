@@ -8,7 +8,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Slim\MvcAppFactory;
-use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\AdminAppRoleAuthMiddleware;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
 // A signed-in person who is not an administrator has no Admin Dashboard.
 // A signed-out visit is a normal protected page: the app sends them to staff
@@ -23,7 +23,7 @@ if (rtrim((string) strtok($_SERVER['REQUEST_URI'], '?'), '/') === rtrim(SystemUR
 $app = MvcAppFactory::create('/admin', [
     'dashboardUrl' => '/admin/',
     'dashboardText' => gettext('Back to Admin Dashboard'),
-    'roleMiddleware' => AdminRoleAuthMiddleware::class,
+    'roleMiddleware' => AdminAppRoleAuthMiddleware::class,
 ]);
 
 // Initialize plugin system so hook-based plugins have their listeners registered
@@ -65,6 +65,7 @@ require __DIR__ . '/routes/import.php';
 require __DIR__ . '/routes/finance-import.php';
 require __DIR__ . '/routes/export.php';
 require __DIR__ . '/routes/system.php';
+require __DIR__ . '/routes/access.php';
 require __DIR__ . '/routes/settings.php';
 require __DIR__ . '/routes/people.php';
 require __DIR__ . '/routes/people/custom-fields.php';

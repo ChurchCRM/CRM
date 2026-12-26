@@ -9,8 +9,10 @@ use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Plugins\ExternalBackup\ExternalBackupPlugin;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
+use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\Propel;
@@ -42,7 +44,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
      * @OA\Delete(
      *     path="/api/database/reset",
      *     summary="Drop all database tables and views, clear uploaded images, and destroy the session (Admin role required)",
-     *     description="This operation is irreversible. After reset the session is destroyed and default credentials (admin/changeme) apply.",
+     *     description="This operation is irreversible. After reset the session is destroyed; the person who ran it signs back in with the same user name and password, as the Owner.",
      *     tags={"Admin"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Response(response=200, description="Database reset completed",
@@ -50,8 +52,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="success", type="boolean"),
      *             @OA\Property(property="msg", type="string"),
      *             @OA\Property(property="dropped", type="integer"),
-     *             @OA\Property(property="defaultUsername", type="string"),
-     *             @OA\Property(property="defaultPassword", type="string")
+     *             @OA\Property(property="signInUserName", type="string")
      *         )
      *     ),
      *     @OA\Response(response=403, description="Admin role required"),
@@ -209,10 +210,26 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
         $connection = Propel::getConnection();
         $logger = LoggerUtils::getAppLogger();
 
+        $currentUser = AuthenticationManager::getCurrentUser();
+        // Whoever resets becomes the Owner of the new database.
+        if (!(new OwnerService())->mayChoose($currentUser)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Only the Owner can reset the database.'), [], 403, null, $request);
+        }
+
         $logger->info('Database reset started');
 
         try {
-            $droppedCount = SchemaRebuildLock::run(function () use ($connection, $logger): int {
+            $droppedCount = SchemaRebuildLock::run(function () use ($connection, $logger, $currentUser): int {
+                $person = $currentUser->getPerson();
+                if (!SetupOwner::store([
+                    'firstName'    => $person->getFirstName(),
+                    'lastName'     => $person->getLastName(),
+                    'email'        => $person->getEmail(),
+                    'userName'     => $currentUser->getUserName(),
+                    'passwordHash' => $currentUser->getPassword(),
+                ])) {
+                    throw new \RuntimeException('Include/SetupOwner.php could not be written; nothing was erased.');
+                }
                 $installSource = TelemetryService::installSource();
 
                 // Disable foreign key checks to avoid constraint violations during drop
@@ -336,19 +353,13 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                 $cookieParams['secure'] ? '; secure' : ''
             );
 
-            $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-            $hasConfiguredAdminPassword = $configuredAdminPassword !== false && mb_trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
-
             return SlimUtils::renderJSON(
                 $response->withHeader('Set-Cookie', $expiredCookie),
                 [
                     'success' => true,
                     'msg' => gettext('The database has been cleared.'),
                     'dropped' => $droppedCount,
-                    // Provide default credentials for post-reset login (matches other UI flows)
-                    'defaultUsername' => 'admin',
-                    'defaultPassword' => $hasConfiguredAdminPassword ? null : 'changeme',
-                    'passwordConfiguredByHost' => $hasConfiguredAdminPassword,
+                    'signInUserName' => $currentUser->getUserName(),
                 ]
             );
         } catch (\Throwable $e) {

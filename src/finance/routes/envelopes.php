@@ -277,7 +277,7 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         'sPageSubtitle' => gettext('Assign and manage donation envelope numbers'),
         'aBreadcrumbs' => PageHeader::breadcrumbs(array_values(array_filter([
             [gettext('Finance'), '/finance/'],
-            AuthenticationManager::getCurrentUser()->isAdmin() ? [gettext('Finance Settings'), '/admin/finance'] : null,
+            AuthenticationManager::getCurrentUser()->isManageFinanceSettingsEnabled() ? [gettext('Finance Settings'), '/admin/finance'] : null,
             [gettext('Envelope Manager')],
         ]))),
         'sPageHeaderButtons' => PageHeader::buttons([

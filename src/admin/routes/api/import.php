@@ -1789,7 +1789,14 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 if (!empty($data['WorkPhone']))  $person->setWorkPhone($data['WorkPhone']);
                 if (!empty($data['MobilePhone'])) $person->setCellPhone($data['MobilePhone']);
-                if (!empty($data['Email']))      $person->setEmail($data['Email']);
+                if (!empty($data['Email'])) {
+                    $emailRefusal = $emailPolicy->changeRefusal($person, $data['Email'], AuthenticationManager::getCurrentUser());
+                    if ($emailRefusal === null) {
+                        $person->setEmail($data['Email']);
+                    } else {
+                        $unused->add(gettext('Email'), $data['Email'], $emailRefusal);
+                    }
+                }
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
                 if (!empty($data['Envelope'])) {
                     // A new household keeps this legacy column on the family. Copying it onto the person makes one number match both.

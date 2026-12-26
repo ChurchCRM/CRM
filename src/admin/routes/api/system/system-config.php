@@ -1,5 +1,7 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\Service\EnvelopeService;
@@ -9,18 +11,26 @@ use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Service\UserService;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 
+// Registered first so it takes precedence over the general setting route.
+$app->post('/api/system/config/{configName:sAuthorizationMode}[/]', 'setConfigValueByNameAPI')
+    ->add(new CSRFMiddleware())
+    ->add(AdminRoleAuthMiddleware::class);
+
+// AdminAppRoleAuthMiddleware gates the app, and lets finance settings holders reach their settings.
 $app->group('/api/system/config/{configName}', function (RouteCollectorProxy $group): void {
     $group->get('', 'getConfigValueByNameAPI');
     $group->post('', 'setConfigValueByNameAPI');
     $group->get('/', 'getConfigValueByNameAPI');
     $group->post('/', 'setConfigValueByNameAPI');
-})->add(AdminRoleAuthMiddleware::class);
+});
 
 /**
  * @OA\Get(
@@ -60,7 +70,7 @@ function getConfigValueByNameAPI(Request $request, Response $response, array $ar
  *     path="/admin/api/system/config/{configName}",
  *     operationId="setSystemConfigValue",
  *     summary="Set the value of a system setting",
- *     description="An empty value for a password setting keeps the stored password. A number setting takes a number; it takes an empty value only when its shipped default is empty.",
+ *     description="An empty value for a password setting keeps the stored password. A number setting takes a number; it takes an empty value only when its shipped default is empty. A session request that sets sAuthorizationMode needs an X-CSRF-Token header.",
  *     tags={"Admin"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="configName", in="path", required=true, @OA\Schema(type="string"), example="iSMTPTimeout"),
@@ -70,9 +80,9 @@ function getConfigValueByNameAPI(Request $request, Response $response, array $ar
  *     @OA\Response(response=200, description="Setting saved (password settings return an empty value)",
  *         @OA\JsonContent(@OA\Property(property="value", type="string", example="10"))
  *     ),
- *     @OA\Response(response=400, description="A number setting was given a value that is not a number, or a Member Portal sign-in setting failed its check (for example, member sign-in while email is off)"),
+ *     @OA\Response(response=400, description="A number setting was given a value that is not a number, or a Member Portal sign-in setting failed its check (for example, member sign-in while email is off), or Roles Only was chosen while active logins still rely on legacy permissions"),
  *     @OA\Response(response=401, description="Unauthorized"),
- *     @OA\Response(response=403, description="Admin role required"),
+ *     @OA\Response(response=403, description="Admin role required, or the CSRF token is missing for sAuthorizationMode"),
  *     @OA\Response(response=404, description="Configuration item not found")
  * )
  */
@@ -111,6 +121,26 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
             $value = (new MemberSignInSettingsService())->normalize($configName, $value);
         } catch (\InvalidArgumentException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
+        }
+    }
+
+    if ($configName === 'sAuthorizationMode') {
+        if (!in_array($value, ['both', 'roles-only'], true)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid permission model.'), [], 400, null, $request);
+        }
+        if ($value === 'roles-only' && !(new AuthorizationService())->can(AuthenticationManager::getCurrentUser(), 'system.admin', false)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Sign in with an administrator role or as the Owner before switching to roles only.'), [], 400, null, $request);
+        }
+        if ($value === 'both' && !(new AuthorizationService())->legacyFallbackEnabled()) {
+            return SlimUtils::renderErrorJSON($response, gettext('This church uses roles only and cannot go back to the old permissions.'), [], 400, null, $request);
+        }
+        $losingAccess = $value === 'roles-only' ? (new UserService())->getLoginsRelyingOnLegacyPermissions() : [];
+        if ($losingAccess !== []) {
+            return SlimUtils::renderErrorJSON($response, sprintf(
+                gettext('Logins that would lose access (%1$d): %2$s. Assign them roles or remove their legacy permissions before switching to roles only.'),
+                count($losingAccess),
+                implode(', ', array_slice($losingAccess, 0, 10)) . (count($losingAccess) > 10 ? ', …' : ''),
+            ), [], 400, null, $request);
         }
     }
 

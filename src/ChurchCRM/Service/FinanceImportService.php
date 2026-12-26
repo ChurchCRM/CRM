@@ -248,7 +248,7 @@ final class FinanceImportService
 
     public function commit(string $id, array $records, array $matches, array $funds, array $overrides, array $reviewed, string $filename): array
     {
-        AuthService::requireUserGroupMembership('bAdmin');
+        AuthService::requireUserGroupMembership('financeSettings');
         AuthService::requireUserGroupMembership('bFinance');
         $userId = AuthenticationManager::getCurrentUser()->getId();
         $connection = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);

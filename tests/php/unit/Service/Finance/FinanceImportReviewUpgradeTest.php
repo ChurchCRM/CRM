@@ -38,6 +38,7 @@ $db->exec('PRAGMA query_only = ON');
 $user = new class extends User {
     public function isFinanceEnabled(): bool { return true; }
     public function isAdmin(): bool { return true; }
+    public function isManageFinanceSettingsEnabled(): bool { return true; }
 };
 $user->setPersonId(7);
 $token = CSRFUtils::generateToken();

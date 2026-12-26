@@ -203,9 +203,12 @@ describe("Notes Visibility Policy (#9036)", () => {
                 });
         });
 
-        it("john.plainauth (Notes=1, no EditRecords) CANNOT POST person note → 403", () => {
+        it("john.plainauth (Notes=1, no EditRecords) can POST person note → 201", () => {
             cy.makePrivatePlainAuthAPICall("POST", "/api/person/2/note",
-                { text: "<p>Should fail</p>", private: false }, 403);
+                { text: "<p>Written without edit access</p>", private: false }, 201)
+                .then(resp => {
+                    cy.makePrivateAdminAPICall("DELETE", `/api/note/${resp.body.note.id}`, null, 200);
+                });
         });
 
         it("noperm.user (Notes=0) CANNOT POST person note → 403", () => {

@@ -16,19 +16,21 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="alert alert-info" role="status" id="canadian-receipts-info">
             <?= gettext('Your church country is Canada, so Canadian official receipts are available on Giving Statements and ordinary statements are marked as not an official donation receipt.') ?> <?= gettext('Official receipts need a registration number in the form 123456789RR0001, a signature image, and a receipt archive folder, where the original of every issued receipt is kept.') ?>
             <strong class="ms-1"><?= TaxSignatureService::hasUploaded() ? gettext('Signature on file') : gettext('No signature on file') ?></strong>
-            <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) : ?>
+            <?php if (AuthenticationManager::getCurrentUser()->isManageFinanceSettingsEnabled()) : ?>
                 <a href="<?= SystemURLs::getRootPath() ?>/admin/system/report-settings" id="signature-upload-link"><?= gettext('Upload or replace the signature') ?></a>
             <?php else : ?>
                 <?= gettext('An administrator uploads it under Report Settings.') ?>
             <?php endif; ?>
         </div>
     <?php endif; ?>
+    <?php if ($managesGiving) : ?>
     <div class="mb-3">
         <a class="btn btn-outline-primary" href="<?= SystemURLs::getRootPath() ?>/finance/reports/giving-statements/sample" target="_blank" rel="noopener">
             <i class="fa-solid fa-file-pdf me-1" aria-hidden="true"></i><?= gettext('Preview PDF') ?>
         </a>
         <span class="text-body-secondary ms-2"><?= gettext('Uses saved settings and fictional sample gifts only.') ?></span>
     </div>
+    <?php endif; ?>
     <p class="text-body-secondary">
         <?= gettext('The Tax ID printed on statements is set in Church Information.') ?>
         <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) : ?>
