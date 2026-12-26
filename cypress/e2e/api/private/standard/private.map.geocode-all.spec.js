@@ -87,8 +87,8 @@ describe("API Private Map — POST /api/map/geocode-all", { retries: 2 }, () => 
             );
         });
 
-        // The live geocoders sometimes rate-limit a CI runner; "unavailable" is the
-        // correct answer then, so it passes. A wrong or missing location does not.
+        // "unavailable" while the seed keeps geocoding off. On a stack with a service
+        // picked, a wrong or missing location fails.
         it("Omitting skip defaults to zero and geocodes the pending address", { retries: 0 }, () => {
             cy.makePrivateAdminAPICall("POST", "/api/map/geocode-all", {}, 200, 30000).then(({ body }) => {
                 expect(body.skip).to.equal(0);

@@ -135,19 +135,21 @@ describe("People Settings hub", () => {
             cy.get("#sChurchCity").should("exist");
         });
 
-        it("picks geocoding services in order and auto-saves the ranking", () => {
+        it("picks one geocoding service and auto-saves it", () => {
+            // The test seed leaves the setting blank (geocoding off, #14031);
+            // this test starts from the shipped Nominatim default.
+            cy.setSystemConfig("sGeocoderProviders", "Nominatim");
             cy.intercept("POST", "**/admin/api/system/config/sGeocoderProviders").as("saveProviders");
             cy.visit("/admin/people");
             cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
 
-            // Nominatim is the default; US Census is opt-in
-            cy.get("#peopleMap .ts-control .item").should("have.length", 1).and("contain", "Nominatim");
-            cy.get("#peopleMap .ts-control").click();
-            cy.get("#peopleMap .ts-dropdown .option").contains("US Census").click({ force: true });
+            cy.get("#peopleMap select[name='sGeocoderProviders'] option").should("have.length", 3);
+            cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "Nominatim");
+            cy.get("#peopleMap select[name='sGeocoderProviders']").select("US Census, Nominatim");
 
             cy.wait("@saveProviders").then((interception) => {
                 expect(interception.response.statusCode).to.eq(200);
-                expect(interception.request.body.value).to.eq("Nominatim,US Census");
+                expect(interception.request.body.value).to.eq("US Census, Nominatim");
             });
         });
 

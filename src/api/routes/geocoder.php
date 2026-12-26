@@ -29,7 +29,7 @@ $app->group('/geocoder', function (RouteCollectorProxy $group): void {
  *         @OA\JsonContent(
  *             @OA\Property(property="Latitude", type="number", format="float"),
  *             @OA\Property(property="Longitude", type="number", format="float"),
- *             @OA\Property(property="Status", type="string", enum={"found", "not_found", "unavailable"}, description="not_found: the services answered and have no such address. unavailable: no service could answer; try again later. Latitude and Longitude are 0 in both cases.")
+ *             @OA\Property(property="Status", type="string", enum={"found", "not_found", "unavailable"}, description="not_found: the services answered and have no such address. unavailable: no service could answer, or geocoding is turned off; try again later. Latitude and Longitude are 0 in both cases.")
  *         )
  *     ),
  *     @OA\Response(response=400, description="Empty or invalid request body"),

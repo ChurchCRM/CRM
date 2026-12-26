@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Utils\AfterResponse;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -137,7 +138,8 @@ class FamilyService
      *   'no_result'          — Nominatim returned no usable coordinates (address
      *                          exists but could not be matched, or API was unreachable)
      *   'unavailable'        — no geocoding provider could answer (timeout, rate limit,
-     *                          5xx); the family stays retryable
+     *                          5xx, geocoding turned off), or the record changed during
+     *                          the lookup; the family stays retryable
      *   'error'              — an unexpected exception was thrown
      *
      * A definitive answer (coordinates, no match, incomplete address) is stored on the record, so a
@@ -191,13 +193,14 @@ class FamilyService
                 $this->logger->warning(
                     'geocodeWithReason: no result from any geocoding provider for family ' . $family->getId()
                 );
-                $family->recordGeocode(null);
-                $family->saveWithoutUpdateNote();
-                return ['success' => false, 'reason' => 'no_result'];
+                $stored = $family->storeGeocodeIfUnchanged(null);
+                return ['success' => false, 'reason' => $stored ? 'no_result' : 'unavailable'];
             }
 
-            $family->recordGeocode(['Latitude' => $lat, 'Longitude' => $lng]);
-            $family->saveWithoutUpdateNote();
+            if (!$family->storeGeocodeIfUnchanged(['Latitude' => $lat, 'Longitude' => $lng])) {
+                $this->logger->info('geocodeWithReason: address changed during the lookup, answer dropped for family ' . $family->getId());
+                return ['success' => false, 'reason' => 'unavailable'];
+            }
             (new AddressSuggestionService())->record($family, $outcome->result);
 
             $this->logger->info(
@@ -663,10 +666,6 @@ class FamilyService
             $family->reload();
         }
 
-        if ($addressChanged && empty($family->getLatitude())) {
-            $this->autoGeocodeFamily($family);
-        }
-
         $familyId = (int) $family->getId();
         $customFieldService = new CustomFieldService();
         $familyMessage = null;
@@ -736,7 +735,20 @@ class FamilyService
         }
 
         $family = FamilyQuery::create()->findPk($familyId);
-        $family->updateLanLng();
+
+        // Geocoding asks a live service and can take seconds, so the save does
+        // not wait for it: the lookup runs after the response is sent (#14031).
+        // The family map's bulk geocode fills in anything it misses.
+        AfterResponse::defer(static function () use ($familyId, $addressChanged): void {
+            $deferredFamily = FamilyQuery::create()->findPk($familyId);
+            if ($deferredFamily === null) {
+                return;
+            }
+            if ($addressChanged && empty($deferredFamily->getLatitude())) {
+                (new FamilyService())->autoGeocodeFamily($deferredFamily);
+            }
+            $deferredFamily->updateLanLng();
+        });
 
         // No visible family custom fields means no values and nothing to lock or write, as before.
         if ($customValues !== []) {

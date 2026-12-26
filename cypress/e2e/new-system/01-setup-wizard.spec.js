@@ -848,6 +848,9 @@ describe('01 - Setup Wizard', () => {
             cy.get('#sChurchState').should('have.value', 'IL');
 
             cy.get('#sChurchZip').clear().type('62701');
+            // Entered coordinates keep the save off the live geocoder.
+            cy.get('#iChurchLatitude').clear().type('39.8');
+            cy.get('#iChurchLongitude').clear().type('-89.65');
             cy.get('#sChurchZip').should('have.value', '62701');
 
             // Submit via the real button, settled first - a programmatic
@@ -862,6 +865,9 @@ describe('01 - Setup Wizard', () => {
             cy.contains('Church information saved successfully', { timeout: 30000 }).should('be.visible');
             cy.get('#globalSearch').should('exist');
             cy.get('#firstWalk').should('not.exist');
+
+            cy.visit('/admin/people');
+            cy.get("#peopleMap select[name='sGeocoderProviders']").should('have.value', 'US Census, Nominatim');
         });
     });
 
