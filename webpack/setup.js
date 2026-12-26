@@ -559,7 +559,15 @@ window.moment = moment;
     "DB_PASSWORD",
     "URL",
     "ROOT_PATH",
+    "OWNER_FIRST_NAME",
+    "OWNER_LAST_NAME",
+    "OWNER_EMAIL",
+    "OWNER_USERNAME",
+    "OWNER_PASSWORD",
+    "OWNER_PASSWORD_CONFIRM",
   ];
+  // A language change never sends a password; the server also drops them from the page it renders.
+  const PASSWORD_FIELDS = ["DB_PASSWORD", "OWNER_PASSWORD", "OWNER_PASSWORD_CONFIRM"];
   const installButton = document.getElementById("submit-setup");
   const installLabel = installButton?.textContent.trim();
 
@@ -704,20 +712,10 @@ window.moment = moment;
           document.getElementById("db-version-message").textContent = response.databaseWarning;
           document.getElementById("db-version-warning").classList.remove("d-none");
         }
-        const hostConfigured = Boolean(response?.passwordConfiguredByHost);
-        document.querySelectorAll(".setup-password-host").forEach((el) => {
-          el.classList.toggle("d-none", !hostConfigured);
-        });
-        document.querySelectorAll(".setup-password-default").forEach((el) => {
-          el.classList.toggle("d-none", hostConfigured);
-        });
-        // An existing database keeps its own admin password.
-        const existingDatabase = response?.isFreshInstall === false;
-        document.getElementById("setup-default-password-row")?.classList.toggle("d-none", existingDatabase);
-        document.getElementById("setup-existing-db-note")?.classList.toggle("d-none", !existingDatabase);
-        document
-          .getElementById("setup-password-warning")
-          ?.classList.toggle("d-none", hostConfigured || existingDatabase);
+        const ownerUserName = response?.ownerUserName;
+        document.getElementById("setup-account-username").textContent = ownerUserName ?? "";
+        document.getElementById("setup-account-created").classList.toggle("d-none", !ownerUserName);
+        document.getElementById("setup-account-existing").classList.toggle("d-none", Boolean(ownerUserName));
         if (response?.htaccessWarning) {
           document.getElementById("htaccess-message").textContent = response.htaccessWarning;
           document.getElementById("htaccess-files").replaceChildren(
@@ -768,19 +766,22 @@ window.moment = moment;
     const form = document.getElementById("setup-form");
     if (!form) return;
 
+    const passwordFields = PASSWORD_FIELDS.map((id) => document.getElementById(id));
+    const setPasswordsDisabled = (disabled) => {
+      for (const field of passwordFields) {
+        field.disabled = disabled;
+      }
+    };
     document.getElementById("LOCALE").addEventListener("change", () => {
-      const password = document.getElementById("DB_PASSWORD");
-      password.disabled = true;
+      setPasswordsDisabled(true);
       try {
         form.submit();
       } finally {
-        password.disabled = false;
+        setPasswordsDisabled(false);
       }
     });
 
-    window.addEventListener("pageshow", () => {
-      document.getElementById("DB_PASSWORD").disabled = false;
-    });
+    window.addEventListener("pageshow", () => setPasswordsDisabled(false));
 
     for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {
       document.getElementById(id).addEventListener("input", clearSetupProblem);
@@ -810,6 +811,13 @@ window.moment = moment;
       }
       // The browser checks the rules the markup states; the server still checks everything.
       const invalid = SETUP_VALUE_FIELDS.filter((id) => !document.getElementById(id).checkValidity());
+      const passwordConfirm = document.getElementById("OWNER_PASSWORD_CONFIRM");
+      if (
+        !invalid.includes(passwordConfirm.id) &&
+        passwordConfirm.value !== document.getElementById("OWNER_PASSWORD").value
+      ) {
+        invalid.push(passwordConfirm.id);
+      }
       if (invalid.length > 0) {
         showFieldErrors(Object.fromEntries(invalid.map((id) => [id, fieldMessages[id]])));
         return;

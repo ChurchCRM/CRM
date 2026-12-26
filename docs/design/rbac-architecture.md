@@ -240,7 +240,7 @@ All access goes through Propel models and the service; no page writes these tabl
 
 ## 9. Setup wizard (A7)
 
-Today the wizard still shows the seeded `admin` / `changeme` login (`src/setup/templates/setup-steps.php`). The rebuilt wizard asks for church name, the Owner's name, email and password (no default), and which built-in roles or templates to create. It creates the Owner and nothing else; other accounts are created afterwards from the user editor. Existing installs are not re-run through the wizard; the upgrade marks an Owner (§8 step 1.4).
+The wizard asks for the Owner's first and last name, email, username and password (no default) and creates that account as the install's Owner (`src/setup/templates/setup-steps.php`, handed to the schema install through `SetupOwner`). It creates the Owner and nothing else; other accounts are created afterwards from the user editor. Still to come: the church name and which built-in roles or templates to create. Existing installs are not re-run through the wizard; the upgrade marks an Owner (§8 step 1.4).
 
 ## 10. Administrator workflow
 

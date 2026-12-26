@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { captureScreen } from '../support/capture';
-import { ADMIN_INITIAL_PASSWORD, ADMIN_USERNAME, ADMIN_WORKING_PASSWORD, CHURCH_NAME, DB } from '../support/env';
+import { ADMIN_ACCOUNT, ADMIN_USERNAME, ADMIN_WORKING_PASSWORD, CHURCH_NAME, DB } from '../support/env';
 import { skipFirstWalk } from '../support/first-walk';
 import { humanClick, humanPause, humanSelect, humanType, settle } from '../support/human';
 import { applyLocale } from '../support/locale-session';
@@ -48,6 +48,13 @@ setup('setup-demo-dashboards', async ({ page }, testInfo) => {
   await humanType(page.locator('#DB_USER'), DB.user);
   await humanType(page.locator('#DB_PASSWORD'), DB.password);
 
+  await humanType(page.locator('#OWNER_FIRST_NAME'), ADMIN_ACCOUNT.firstName);
+  await humanType(page.locator('#OWNER_LAST_NAME'), ADMIN_ACCOUNT.lastName);
+  await humanType(page.locator('#OWNER_EMAIL'), ADMIN_ACCOUNT.email);
+  await humanType(page.locator('#OWNER_USERNAME'), ADMIN_USERNAME);
+  await humanType(page.locator('#OWNER_PASSWORD'), ADMIN_WORKING_PASSWORD);
+  await humanType(page.locator('#OWNER_PASSWORD_CONFIRM'), ADMIN_WORKING_PASSWORD);
+
   await humanPause(page, 1200);
   await humanClick(page.locator('#submit-setup'));
 
@@ -57,22 +64,12 @@ setup('setup-demo-dashboards', async ({ page }, testInfo) => {
   await expect(page.locator('input[name=User]')).toBeVisible({ timeout: 30000 });
   await settle(page, 1500);
 
-  // First admin login — forced password change.
+  // First sign-in with the account created in the wizard.
   await page.goto('/session/begin');
   await humanType(page.locator('input[name=User]'), ADMIN_USERNAME);
-  await humanType(page.locator('input[name=Password]'), ADMIN_INITIAL_PASSWORD);
+  await humanType(page.locator('input[name=Password]'), ADMIN_WORKING_PASSWORD);
   await humanPause(page, 300);
   await page.locator('input[name=Password]').press('Enter');
-  // waitForURL (not waitForNavigation, which only fires on the first
-  // navigation event) correctly handles the /login -> /account/password
-  // redirect regardless of how many hops it takes.
-  await page.waitForURL(/\/account\/password/, { timeout: 30000 });
-
-  await humanType(page.locator('#OldPassword'), ADMIN_INITIAL_PASSWORD);
-  await humanType(page.locator('#NewPassword1'), ADMIN_WORKING_PASSWORD);
-  await humanType(page.locator('#NewPassword2'), ADMIN_WORKING_PASSWORD);
-  await humanPause(page, 400);
-  await humanClick(page.locator('button[type=submit]'));
 
   // With no church name yet, the admin lands on the Setup Dashboard and picks
   // Set Up Your Church. The demo data import (next test) overwrites this with

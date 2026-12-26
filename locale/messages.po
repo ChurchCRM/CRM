@@ -3737,9 +3737,6 @@ msgstr ""
 msgid "Change your password"
 msgstr ""
 
-msgid "Change your password right after you sign in."
-msgstr ""
-
 msgid "Changed"
 msgstr ""
 
@@ -5386,6 +5383,9 @@ msgid "Create or edit property type categories"
 msgstr ""
 
 msgid "Create today's class event and link it to this class for kiosk check-in"
+msgstr ""
+
+msgid "Create your account"
 msgstr ""
 
 msgid "Create, edit, and remove places used by the church."
@@ -7290,6 +7290,9 @@ msgid "Enter a starting number from 0 to %d."
 msgstr ""
 
 msgid "Enter a street address first."
+msgstr ""
+
+msgid "Enter a username of 3 to 50 characters with no spaces."
 msgstr ""
 
 msgid "Enter a valid check number."
@@ -19047,6 +19050,9 @@ msgstr ""
 msgid "Sign in with a user name and password from the old system."
 msgstr ""
 
+msgid "Sign in with the account you created:"
+msgstr ""
+
 msgid "Sign in with the password already stored in that database."
 msgstr ""
 
@@ -21713,6 +21719,9 @@ msgstr ""
 msgid "This dashboard is now your main dashboard."
 msgstr ""
 
+msgid "This database already has ChurchCRM accounts. Sign in with one of them."
+msgstr ""
+
 msgid "This date was canceled. Nothing more is needed from you."
 msgstr ""
 
@@ -23264,6 +23273,9 @@ msgstr ""
 msgid "Use a valid date with a four-digit year and the selected date order."
 msgstr ""
 
+msgid "Use at least 8 characters. Do not use your name, your username or a common password."
+msgstr ""
+
 msgid "Use authenticator app instead"
 msgstr ""
 
@@ -24704,6 +24716,9 @@ msgid "You will be logged out and redirected to the login page."
 msgstr ""
 
 msgid "You will sign in again with the default administrator account and enter your church information."
+msgstr ""
+
+msgid "You will sign in with this account when setup finishes. It is the Owner of this ChurchCRM, with full administrator access."
 msgstr ""
 
 msgid "You'll receive backup codes that can be used if you lose access to your app"

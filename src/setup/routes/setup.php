@@ -5,6 +5,8 @@ use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\EmailAddress;
+use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\URLValidator;
@@ -33,7 +35,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         $view = ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? ''];
         if ($renderPage === 'setup-steps.php') {
             $formValues = (array) $request->getParsedBody();
-            unset($formValues['DB_PASSWORD']);
+            unset($formValues['DB_PASSWORD'], $formValues['OWNER_PASSWORD'], $formValues['OWNER_PASSWORD_CONFIRM']);
             $view['formValues'] = $formValues;
             $view['locales'] = setup_locale_catalog();
             $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
@@ -132,6 +134,12 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             'DB_PASSWORD'    => [fn ($v): bool => is_valid_db_password($v), $messages['DB_PASSWORD']],
             'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), $messages['URL']],
             'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), $messages['ROOT_PATH']],
+            'OWNER_FIRST_NAME' => [fn ($v): bool => is_valid_person_name($v), $messages['OWNER_FIRST_NAME']],
+            'OWNER_LAST_NAME'  => [fn ($v): bool => is_valid_person_name($v), $messages['OWNER_LAST_NAME']],
+            'OWNER_EMAIL'      => [fn ($v): bool => mb_strlen(mb_trim($v)) <= 100 && EmailAddress::isValid($v), $messages['OWNER_EMAIL']],
+            'OWNER_USERNAME'   => [fn ($v): bool => is_valid_owner_username($v), $messages['OWNER_USERNAME']],
+            'OWNER_PASSWORD'   => [fn ($v): bool => is_valid_owner_password($v, $setupData), $messages['OWNER_PASSWORD']],
+            'OWNER_PASSWORD_CONFIRM' => [fn ($v): bool => $v === ($setupData['OWNER_PASSWORD'] ?? null), $messages['OWNER_PASSWORD_CONFIRM']],
         ];
         $checks['LOCALE'] = [fn (): bool => $localeIsSupported, gettext('Select a language.')];
         $setupData['LOCALE'] = $locale;
@@ -185,6 +193,34 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
         $databaseWarning = DatabaseVersionService::getSecurityRiskMessage($connection['version']);
 
+        // Held until the request ends, so a racing install cannot swap the first account under this Config.php.
+        $setupLock = fopen($docRoot . '/Include/Config.php.example', 'r');
+        flock($setupLock, LOCK_EX);
+        if (file_exists($configFile)) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'reason' => 'setup_already_complete'], 403);
+        }
+
+        // An empty database gets its first account from the wizard; a database that already
+        // holds an install keeps its own accounts. Saved before Config.php, so a failure leaves setup open.
+        if (!$connection['databaseEmpty']) {
+            SetupOwner::clear();
+        } elseif (!SetupOwner::store(
+            mb_trim($setupData['OWNER_FIRST_NAME']),
+            mb_trim($setupData['OWNER_LAST_NAME']),
+            mb_trim($setupData['OWNER_EMAIL']),
+            $setupData['OWNER_USERNAME'],
+            $setupData['OWNER_PASSWORD']
+        )) {
+            TelemetryService::captureInstallFailure('config_not_writable', $connection['version']);
+
+            return SlimUtils::renderJSON($response, [
+                'valid'   => true,
+                'correct' => false,
+                'reason'  => 'config_not_writable',
+                'message' => gettext('ChurchCRM could not save Include/Config.php. Ask your web host to make the Include folder writable.'),
+            ]);
+        }
+
         $template = file_get_contents($docRoot . '/Include/Config.php.example');
         $template = strtr($template, [
             '||DB_SERVER_NAME||'   => escape_php_single_quoted($dbServerName),
@@ -212,6 +248,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             if ($handle !== false) {
                 unlink($configFile);
             }
+            SetupOwner::clear();
             TelemetryService::captureInstallFailure('config_not_writable', $connection['version']);
 
             return SlimUtils::renderJSON($response, [
@@ -248,15 +285,12 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             }
         }
 
-        $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-        $hasConfiguredAdminPassword = $configuredAdminPassword !== false && trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
-
         $result = [
-            'valid'                    => true,
-            'correct'                  => true,
-            'databaseWarning'          => $databaseWarning,
-            'isFreshInstall'           => $connection['databaseEmpty'],
-            'passwordConfiguredByHost' => $connection['databaseEmpty'] && $hasConfiguredAdminPassword,
+            'valid'           => true,
+            'correct'         => true,
+            'databaseWarning' => $databaseWarning,
+            'isFreshInstall'  => $connection['databaseEmpty'],
+            'ownerUserName'   => $connection['databaseEmpty'] ? $setupData['OWNER_USERNAME'] : null,
         ];
         if ($htaccessFailures !== []) {
             $result['htaccessFailures'] = $htaccessFailures;
@@ -379,7 +413,42 @@ function setup_field_messages(): array
         'DB_PASSWORD'    => gettext('Enter the password for the database user.'),
         'URL'            => gettext('Enter the web address, starting with http:// or https://.') . ' ' . gettext('It must end with /.'),
         'ROOT_PATH'      => gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.'),
+        'OWNER_FIRST_NAME' => gettext('First name is required'),
+        'OWNER_LAST_NAME'  => gettext('Last name is required'),
+        'OWNER_EMAIL'      => EmailAddress::validationMessage(),
+        'OWNER_USERNAME'   => gettext('Enter a username of 3 to 50 characters with no spaces.'),
+        'OWNER_PASSWORD'   => gettext('Use at least 8 characters. Do not use your name, your username or a common password.'),
+        'OWNER_PASSWORD_CONFIRM' => gettext('Passwords do not match'),
     ];
+}
+
+// Fits per_FirstName / per_LastName (50 characters).
+function is_valid_person_name(string $value): bool
+{
+    $name = mb_trim($value);
+
+    return $name !== '' && mb_strlen($name) <= 50;
+}
+
+// Fits usr_UserName; a space would make the sign-in name ambiguous to type.
+function is_valid_owner_username(string $value): bool
+{
+    return preg_match('/^\S{3,50}$/u', $value) === 1;
+}
+
+// The sign-in rules of a new install (iMinPasswordLength, aDisallowedPasswords) plus the
+// retired seeded default; SystemConfig is not readable before the database exists.
+function is_valid_owner_password(string $value, array $setupData): bool
+{
+    $obvious = ['changeme', 'password', 'christian'];
+    foreach (['OWNER_FIRST_NAME', 'OWNER_LAST_NAME', 'OWNER_USERNAME', 'OWNER_EMAIL'] as $field) {
+        if (is_string($setupData[$field] ?? null)) {
+            $obvious[] = mb_strtolower(mb_trim($setupData[$field]));
+        }
+    }
+
+    // User::isPasswordValid() never accepts a blank password.
+    return mb_trim($value) !== '' && strlen($value) >= 8 && !in_array(mb_strtolower($value), $obvious, true);
 }
 
 function sanitize_db_field($value)

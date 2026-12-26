@@ -27,6 +27,7 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\Utils\RequestUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
+use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
@@ -34,6 +35,7 @@ use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
 use Monolog\LogRecord;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Connection\Exception\ConnectionException;
 use Propel\Runtime\Connection\ConnectionWrapper;
@@ -62,6 +64,7 @@ class Bootstrapper
     private static ?string $rootPath = null;
     private static ?bool $lockURL = null;
     private static ?array $allowableURLs = null;
+    private static bool $installedByWizard = false;
 
     private static ?Logger $bootStrapLogger = null;
     private static ?ServiceContainerInterface $serviceContainer = null;
@@ -105,6 +108,7 @@ class Bootstrapper
         self::$rootPath = $sRootPath;
         self::$lockURL = $bLockURL;
         self::$allowableURLs = $URL;
+        self::$installedByWizard = $installedByWizard;
 
         try {
             SystemURLs::init($sRootPath, $URL, dirname(__DIR__));
@@ -139,7 +143,7 @@ class Bootstrapper
         $schemaInstalled = false;
         try {
             $schemaInstalled = $isDatabaseEmpty
-                && self::installIntoEmptyDatabase($installedByWizard ? $setupLocale : null);
+                && self::installIntoEmptyDatabase($installedByWizard, $setupLocale);
         } catch (DatabaseBelowMinimumException $e) {
             self::stopForUnsupportedDatabase($e->getMessage());
 
@@ -499,15 +503,33 @@ class Bootstrapper
         require_once __DIR__ . '/Config/PropelDatabaseMap.php';
         self::$bootStrapLogger->debug("Initialized Propel ORM");
     }
+    /**
+     * Every table and view in the database.
+     *
+     * @return list<string>
+     * @throws \PDOException when there is no such database, which must not read as an empty one
+     */
+    private static function tableNames(): array
+    {
+        $statement = Propel::getConnection()->prepare(
+            'SELECT t.TABLE_NAME FROM information_schema.SCHEMATA s'
+            . ' LEFT JOIN information_schema.TABLES t ON t.TABLE_SCHEMA = s.SCHEMA_NAME WHERE s.SCHEMA_NAME = ?'
+        );
+        $statement->execute([self::$databaseName]);
+        $names = $statement->fetchAll(\PDO::FETCH_COLUMN);
+        if ($names === []) {
+            throw new \PDOException('Unknown database ' . self::$databaseName);
+        }
+
+        // An empty database is one row without a table.
+        return array_values(array_filter($names, 'is_string'));
+    }
+
     private static function isDatabaseEmpty(): bool
     {
         self::$bootStrapLogger->debug("Checking for ChurchCRM Database tables");
         try {
-            $connection = Propel::getConnection();
-            $query = "SHOW TABLES FROM `" . self::$databaseName . "`";
-            $statement = $connection->prepare($query);
-            $statement->execute();
-            $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
+            $results = self::tableNames();
             if (LiveSchemaSetAside::restoreRecorded($results)) {
                 try {
                     $ready = LiveSchemaSetAside::recoverAbandoned();
@@ -522,8 +544,7 @@ class Bootstrapper
                         refreshSeconds: self::REBUILD_RETRY_SECONDS
                     );
                 }
-                $statement->execute();
-                $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
+                $results = self::tableNames();
             }
             if (count($results) === 0) {
                 self::$bootStrapLogger->debug("No database tables found");
@@ -546,7 +567,7 @@ class Bootstrapper
         }
     }
     /** True when this request installed the schema. */
-    private static function installIntoEmptyDatabase(?string $setupLocale): bool
+    private static function installIntoEmptyDatabase(bool $installedByWizard, ?string $setupLocale): bool
     {
         $blockMessage = DatabaseVersionService::getBlockMessage();
         if ($blockMessage !== null) {
@@ -560,7 +581,12 @@ class Bootstrapper
             if (!self::isDatabaseEmpty()) {
                 return false;
             }
-            self::installChurchCRMSchema($setupLocale);
+            $owner = SetupOwner::read();
+            if (self::wouldKeepSeededLogin($installedByWizard, $owner)) {
+                SchemaRebuildLock::release();
+                self::stopWithoutFirstAccount();
+            }
+            self::installChurchCRMSchema($installedByWizard ? $setupLocale : null, $owner);
 
             return true;
         } catch (\Throwable $e) {
@@ -658,7 +684,70 @@ class Bootstrapper
         renderGettingReadyPage(SystemURLs::getRootPath(), self::REBUILD_RETRY_SECONDS);
         exit();
     }
-    private static function installChurchCRMSchema(?string $setupLocale): void
+    /**
+     * A wizard install has no other way to learn who its first account belongs to. Without that
+     * account, an operator password or a database reset, installing would leave the public
+     * Admin/changeme login, so nothing is installed. Existing databases never reach this.
+     */
+    public static function wouldKeepSeededLogin(bool $installedByWizard, ?array $owner): bool
+    {
+        $operatorPassword = (string) getenv('CHURCHCRM_ADMIN_PASSWORD');
+
+        return $installedByWizard
+            && $owner === null
+            && (mb_trim($operatorPassword) === '' || $operatorPassword === 'changeme')
+            && !SetupOwner::seededLoginAllowed();
+    }
+
+    /**
+     * Run a database reset's drops with the marker that lets the next install use the seeded
+     * login. Call it while holding the schema rebuild lock. Returns null, without running
+     * $drop, when the marker cannot be saved and the next start would refuse to install.
+     * The marker does not survive a reset that leaves tables behind.
+     */
+    public static function runDatabaseReset(callable $drop): mixed
+    {
+        if (!SetupOwner::allowSeededLogin()) {
+            if (self::wouldKeepSeededLogin(self::$installedByWizard, null)) {
+                return null;
+            }
+            // A recoverable reset must still not leave an old account for the next install.
+            SetupOwner::clear();
+        }
+        try {
+            return $drop();
+        } finally {
+            // A check that fails cannot say the database is empty, so the marker goes then too.
+            $emptied = false;
+            try {
+                $emptied = self::tableNames() === [];
+            } finally {
+                if (!$emptied) {
+                    SetupOwner::clear();
+                }
+            }
+        }
+    }
+
+    private static function stopWithoutFirstAccount(): never
+    {
+        $message = sprintf(
+            gettext('ChurchCRM could not read the account you entered in setup, so nothing was installed. Remove %s and run setup again.'),
+            'Include/Config.php'
+        );
+        self::$bootStrapLogger->error('Install stopped: Include/SetupOwner.php is missing or unreadable');
+        if (PHP_SAPI === 'cli') {
+            fwrite(STDERR, $message . PHP_EOL);
+            exit(1);
+        }
+        if (!SystemConfig::isInitialized()) {
+            SystemConfig::init();
+        }
+        self::systemFailure(InputUtils::escapeHTML($message));
+        exit();
+    }
+
+    private static function installChurchCRMSchema(?string $setupLocale, ?array $owner): void
     {
         self::$bootStrapLogger->info("Installing ChurchCRM Schema");
         $connection = Propel::getConnection();
@@ -666,10 +755,12 @@ class Bootstrapper
         $version->setVersion(VersionUtils::getInstalledVersion());
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
-        $connection->transaction(function () use ($setupLocale, $version, $connection): void {
-            // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
+        $connection->transaction(function () use ($setupLocale, $version, $connection, $owner): void {
             $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-            if ($adminPassword !== false && mb_trim($adminPassword) !== '') {
+            if ($owner !== null) {
+                self::createWizardOwner($owner, $connection);
+            } elseif ($adminPassword !== false && mb_trim($adminPassword) !== '') {
+                // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
                 $admin = UserQuery::create()->findPk(1, $connection);
                 $admin->updatePassword($adminPassword);
                 if (self::isInstallPasswordStrong($admin, $adminPassword)) {
@@ -692,7 +783,31 @@ class Bootstrapper
             $version->setUpdateEnd(new \DateTime());
             $version->save($connection);
         });
+        SetupOwner::clear();
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
+    }
+
+    /**
+     * The seeded first account becomes the person who ran the setup wizard: their name
+     * and email, the username and password they chose, and the install's Owner. The
+     * seeded default credentials never exist on a wizard install.
+     *
+     * @param array{firstName: string, lastName: string, email: string, userName: string, passwordHash: string} $owner
+     */
+    private static function createWizardOwner(array $owner, ConnectionInterface $connection): void
+    {
+        $admin = UserQuery::create()->findPk(1, $connection);
+        $admin->getPerson($connection)
+            ->setFirstName($owner['firstName'])
+            ->setLastName($owner['lastName'])
+            ->setEmail($owner['email'])
+            ->save($connection);
+        $admin->setUserName($owner['userName'])
+            ->setPassword($owner['passwordHash'])
+            ->setNeedPasswordChange(false)
+            ->setIsOwner(true)
+            ->save($connection);
+        self::$bootStrapLogger->info('Created the Owner account from the setup wizard');
     }
     /**
      * Only a strong operator password clears the Admin's forced first-sign-in change:
