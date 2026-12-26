@@ -30,7 +30,7 @@ use ChurchCRM\Utils\InputUtils;
 /** @var bool $bIsManager */
 /** @var int $iDays */
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 ?>
 <?php require SystemURLs::getDocumentRoot() . '/Include/Header.php'; ?>
 
