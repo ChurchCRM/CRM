@@ -3,7 +3,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\InputUtils;
 
-$sRootPath    = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath    ??= SystemURLs::getRootPath();
 $fundraiserId = (int) $fundraiserId;
 $status       = $fundraiser->getStatus() ?: 'Active';
 $frType       = $fundraiser->getType() ?: 'Auction';

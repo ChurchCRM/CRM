@@ -21,9 +21,8 @@ $roleDescriptions = [
     'VolunteerCoordinator' => gettext('Manage My Ministries access, with a ministry or team to manage'),
 ];
 
-$roleDescription = isset($roleDescriptions[$missingRole])
-    ? $roleDescriptions[$missingRole]
-    : gettext('Required Permission');
+$roleDescription = $roleDescriptions[$missingRole]
+    ?? gettext('Required Permission');
 
 // Prepare variables for shared error partial
 $code = 403;

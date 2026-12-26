@@ -4,7 +4,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 <form method="post" action="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/donated-items/editor<?= $itemId > 0 ? '/' . $itemId : '' ?>" name="DonatedItemEditor">

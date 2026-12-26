@@ -7,8 +7,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 // sGlobalMessage / sGlobalMessageClass are consumed by Footer.php via
 // showGlobalMessage() → window.CRM.notify()
-$sGlobalMessage      = $sGlobalMessage ?? '';
-$sGlobalMessageClass = $sGlobalMessageClass ?? 'success';
+$sGlobalMessage      ??= '';
+$sGlobalMessageClass ??= 'success';
 ?>
 
 <form method="POST"
