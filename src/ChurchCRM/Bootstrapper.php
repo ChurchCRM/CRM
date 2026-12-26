@@ -869,10 +869,17 @@ class Bootstrapper
                 . "\n### Log\n\nThe ChurchCRM log records the specific reason. Paste the matching lines here, with names removed: " . standaloneLoggingDocsUrl() . "\n";
             renderErrorPage($rootPath, $title, '❌', 'danger', $content, $issueBody, $refreshSeconds);
         } catch (\Throwable) {
-            echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . gettext('ChurchCRM Error') . '</title></head><body><h1>' . gettext('ChurchCRM Error') . '</h1><p>' . $message . '</p></body></html>';
+            echo self::systemFailureFallbackHtml($message, $refreshSeconds);
         }
         exit();
     }
+    
+        private static function systemFailureFallbackHtml(string $message, int $refreshSeconds): string
+        {
+        $refreshTag = $refreshSeconds > 0 ? '<meta http-equiv="refresh" content="' . $refreshSeconds . '">' : '';
+
+        return '<!DOCTYPE html><html><head><meta charset="utf-8">' . $refreshTag . '<title>' . gettext('ChurchCRM Error') . '</title></head><body><h1>' . gettext('ChurchCRM Error') . '</h1><p>' . $message . '</p></body></html>';
+        }
 
     public static function isDBCurrent(): bool
     {
