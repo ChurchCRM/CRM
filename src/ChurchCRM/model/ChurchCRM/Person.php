@@ -972,6 +972,9 @@ class Person extends BasePerson implements PhotoInterface
             $perCustom->delete($con);
         }
 
+        // Onboarding answers go with the person; an upgraded database has no cascading foreign key for them.
+        WhyCameQuery::create()->filterByPerId($this->getId())->delete($con);
+
         $user = UserQuery::create()->findPk($this->getId(), $con);
         if ($user !== null) {
             $user->delete($con);
