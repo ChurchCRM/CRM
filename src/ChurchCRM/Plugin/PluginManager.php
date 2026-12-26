@@ -265,7 +265,7 @@ class PluginManager
 
         if (!empty($namespace)) {
             spl_autoload_register(function ($class) use ($namespace, $srcPath) {
-                if (strpos($class, $namespace) === 0) {
+                if (str_starts_with($class, $namespace)) {
                     $relativeClass = substr($class, strlen($namespace));
                     $file = $srcPath . '/' . str_replace('\\', '/', $relativeClass) . '.php';
 
@@ -742,13 +742,7 @@ class PluginManager
             return false;
         }
 
-        foreach (array_keys(self::$discoveredPlugins) as $pluginId) {
-            if (self::isPluginActive($pluginId)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(array_keys(self::$discoveredPlugins), static fn (string $pluginId): bool => self::isPluginActive($pluginId));
     }
 
     /**
@@ -1007,9 +1001,7 @@ class PluginManager
                 if (!empty($items)) {
                     foreach ($items as $item) {
                         $parent = strtolower($item['parent'] ?? 'custom');
-                        if (!isset($menuItems[$parent])) {
-                            $menuItems[$parent] = [];
-                        }
+                        $menuItems[$parent] ??= [];
                         $menuItems[$parent][] = $item;
                     }
                 }

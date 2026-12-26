@@ -17,6 +17,7 @@ tone_instructions: >-
   Concise. Hard blocks only: security, authz, data leak, upgrade breakage,
   missing tests, unwrapped strings, Query View work, date/money contract. No nits.
   Never post nitpick or trivial-severity comments.
+  Apply AGENTS.md ROI; harm takes precedence.
 
 reviews:
   profile: chill

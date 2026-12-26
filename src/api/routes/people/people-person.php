@@ -241,11 +241,9 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
         $personJSON = $person->exportTo('JSON');
         $personData = json_decode($personJSON, true);
         $personData['singlePersonCustom'] = $person->getVisibleCustomFieldValues();
+        $personData['BirthYear'] = $person->getVisibleBirthYear($currentUser);
         if (!$currentUser->isEditRecordsEnabled()) {
             unset($personData['Flags']);
-            if ($person->hideAge()) {
-                $personData['BirthYear'] = null;
-            }
         }
 
         return SlimUtils::renderStringJSON($response, json_encode($personData));

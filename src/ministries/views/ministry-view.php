@@ -52,7 +52,7 @@ use ChurchCRM\Utils\InputUtils;
 /** @var array<int, array{id: int, name: string}> $aTeams the teams of this ministry the team leader runs */
 /** @var bool $bSundaySchool the ministry provides teachers for Sunday School (D29) */
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 $bShowTeamFilters = !$bTeamView || count($aTeams) > 1;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';

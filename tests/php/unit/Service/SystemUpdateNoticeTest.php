@@ -47,7 +47,7 @@ $registry = new ReflectionProperty(NotificationService::class, 'notifications');
 $noticeFor = function (array $session) use ($user, $load, $registry): ?array {
     $_SESSION = $session + [
         'AuthenticationProvider' => new class($user) extends LocalAuthentication {
-            public function __construct(private User $user) {}
+            public function __construct(private readonly User $user) {}
 
             public function getCurrentUser(): ?User
             {
