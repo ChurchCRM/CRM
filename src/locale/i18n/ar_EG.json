@@ -8620,5 +8620,16 @@
   "This address suggestion is no longer pending": "لم يعد اقتراح العنوان هذا معلقًا",
   "Update {{total}} addresses with the suggested values?": "تحديث {{total}} عنوانًا بالقيم المقترحة؟",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "حمّل حزمة إصدار ChurchCRM الكاملة مرة أخرى (أو اطلب من مضيف الويب الخاص بك إنهاء استخراجها)، ثم أعد تحميل هذه الصفحة.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "عندما يطابق تحديد الموقع الجغرافي عنوانًا يختلف عن العنوان المحفوظ، اعرض الفرق ليقبله الشخص أو يرفضه. لا تُغيَّر العناوين تلقائيًا أبدًا."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "عندما يطابق تحديد الموقع الجغرافي عنوانًا يختلف عن العنوان المحفوظ، اعرض الفرق ليقبله الشخص أو يرفضه. لا تُغيَّر العناوين تلقائيًا أبدًا.",
+  "Add Records": "إضافة السجلات",
+  "All Users": "جميع المستخدمين",
+  "Delete Records": "حذف السجلات",
+  "Edit Records": "تعديل السجلات",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "تم تسجيل حضور %1$d شخصًا، وتعذّر تسجيل حضور %2$d شخصًا ويبقون في السلة. راجع سجل التطبيق للحصول على التفاصيل.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "اطلب ممن أضاف المُشغِّل إعادة إنشائه من اتصال utf8mb4، أو إزالته، ثم حاول مرة أخرى.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "لم يتمكن ChurchCRM من إعادة نصه دون تغيير إذا توقفت الاستعادة في منتصف الطريق، لذلك لم يبدأ.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "فشلت الاستعادة: تحتوي قاعدة البيانات هذه على مُشغِّل مخصص، \"%s\"، تم إنشاؤه باستخدام مجموعة الأحرف %s.",
+  "Select an event to check the cart in to.": "اختر حدثًا لتسجيل حضور من في السلة فيه.",
+  "The cause is this database, not the backup file.": "السبب هو قاعدة البيانات هذه، وليس ملف النسخة الاحتياطية.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "تغيّرت مطابقات الأعمدة أو إعدادات التحليل، أو لم تكن هذه السجلات مدرجة بعد. راجع القائمة المحدّثة للسجلات التي لا يمكن قراءتها قبل تخطيها."
 }

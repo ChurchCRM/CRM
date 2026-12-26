@@ -658,6 +658,34 @@ describe("Admin finance CSV import", () => {
         readRecords(2, "Refresh second").should("be.empty");
     });
 
+    it("keeps a row for review when the gift it matched is deleted before the preview refreshes", () => {
+        const include = '#finance-duplicates input[name="include[2]"]';
+        postGift("Payment", "2022-12-13", 53, "Gone first").then((groupKey) => {
+            reviewOneRow("Gone repeat", "", "2022-12-13", 53);
+            deleteGift(groupKey);
+        });
+        // Back to the fund step and on again rebuilds the preview from the reviewed matches.
+        postStep({ action: "back" }).then(() => postStep({ "fund[0]": "1" }));
+        cy.visit(path);
+        cy.get("#finance-duplicates tbody tr")
+            .should("have.length", 1)
+            .and("contain", "The record this row was reviewed against is no longer in ChurchCRM.");
+        cy.get(include).should("not.be.checked");
+        count("imported", 0);
+
+        cy.get(include).check();
+        submit("preview");
+        cy.get(include).should("be.checked");
+        count("imported", 1);
+        cy.get(include).uncheck();
+        submit("preview");
+        count("imported", 0);
+
+        submit("commit");
+        count("imported", 0);
+        readRecords(2, "Gone repeat").should("be.empty");
+    });
+
     it("skips an included exact gift when another identical gift is recorded before commit", () => {
         postGift("Payment", "2022-12-09", 47, "Added first");
         reviewOneRow("Added repeat", "", "2022-12-09", 47).then(({ doc }) => {
@@ -790,6 +818,61 @@ describe("Admin finance CSV import", () => {
         cy.get("#finance-import-check").click();
         cy.get('#importBatchSkipped [data-reason="invalidRow"]').should("have.text", "2").prev().should("have.text", "Rows that could not be read");
         readRecords(2, "Unreadable Kept").should("have.length", 2);
+    });
+
+    it("refreshes the unreadable-record list before accepting skip after parsing settings change", () => {
+        const csv = [
+            "Family Name,Date,Amount,Fund,Method,Note",
+            "Hart,2022-08-01,15,General Fund,Cash,Skip Refresh Kept",
+            "Hart,2022-13-45,20,General Fund,Cash,Skip Refresh Bad Date",
+            "Hart,2022-08-03,12.50,General Fund,Cash,Skip Refresh Dot Amount",
+        ].join("\n");
+        // A retry starts from a clean draft, whatever step an earlier attempt left open.
+        postStep({ action: "cancel" })
+            .then(() => postStep({ mode: "Payment" }))
+            .then(() => uploadCsvStep(csv))
+            .then(() => readFormState())
+            .then(({ doc }) => postStep({ ...readDefaultMapping(doc), decimal: "." }))
+            .then(() => readFormState())
+            .then(({ doc }) => {
+                const listed = Array.from(doc.querySelectorAll("#finance-row-errors li"), (item) => item.textContent);
+                expect(listed).to.have.length(1);
+                expect(listed[0]).to.include("CSV record 3: ");
+                const token = doc.querySelector('input[name="rowErrorToken"]')?.getAttribute("value");
+                expect(token).to.be.a("string").and.not.be.empty;
+                // Change the decimal separator while the older list is displayed, then skip with that list's token.
+                return postStep({ ...readDefaultMapping(doc), decimal: ",", rowErrorToken: token, action: "skip-invalid" });
+            })
+            .then(() => readFormState())
+            .then(({ doc }) => {
+                expect(doc.querySelector('[role="alert"]')?.textContent).to.include("Review the updated list of records that cannot be read before skipping them");
+                expect(doc.querySelector("#finance-decimal")?.value).to.eq(",");
+                const listed = Array.from(doc.querySelectorAll("#finance-row-errors li"), (item) => item.textContent);
+                expect(listed).to.have.length(2);
+                expect(listed[0]).to.include("CSV record 3: ");
+                expect(listed[1]).to.include("CSV record 4: ").and.to.include("using , as the decimal separator");
+                expect(doc.querySelector('button[name="action"][value="skip-invalid"]')).to.not.eq(null);
+                expect(doc.querySelector("#finance-import-counts"), "the stale skip does not reach the preview").to.eq(null);
+            });
+
+        cy.visit(path);
+        cy.get("#finance-row-errors li").should("have.length", 2);
+        // Changing a source column in the browser and pressing Skip also shows the refreshed list first.
+        cy.get("#finance-map-amount").then(($select) => {
+            const note = Array.from($select[0].options).find((option) => option.textContent.startsWith("Note ("));
+            cy.get("#finance-map-amount").select(note.value);
+        });
+        submit("skip-invalid");
+        cy.get('[role="alert"]').should("contain.text", "Review the updated list of records that cannot be read before skipping them");
+        cy.get("#finance-row-errors li").should("have.length", 3).each(($item) => {
+            cy.wrap($item).should("contain.text", "decimal separator");
+        });
+        submit("skip-invalid");
+        cy.get("#finance-row-errors").should("not.exist");
+        cy.get('button[name="action"][value="skip-invalid"]').should("not.exist");
+        cy.get("#finance-family-counts").should("exist");
+        submit("cancel");
+        cy.get('input[name="mode"]').should("exist");
     });
 
     it("rolls back the file and new fund when a row cannot be saved", () => {

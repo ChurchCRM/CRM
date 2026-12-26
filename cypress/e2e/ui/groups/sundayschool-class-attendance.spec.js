@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { inOwnCookieJar } from "../../../support/cookie-jar";
 import { pdfDrawing, pdfFillCount, pdfText } from "../../../support/pdf-text";
 import { buildBlankPng } from "../../../support/synthetic-png";
 
@@ -58,7 +59,12 @@ describe("Sunday School class attendance sheet", () => {
 describe("Attendance month headings follow the church's language", () => {
     const CLOSED_SHADE = "0.784 0.784 0.784";
     const range = "FirstSunday=2027-01-03&LastSunday=2027-05-30";
-    const post = (url, value) => cy.makePrivateAPICall(Cypress.testEnv("admin.api.key"), "POST", url, { value }, 200);
+    // The setters use the admin API key, whose response carries a session cookie
+    // of its own; run them in their own cookie jar so they cannot replace the
+    // admin session setupAdminSession() put in the browser, which the sheet
+    // request below relies on for the staff (personal) locale (cookie-jar.js).
+    const post = (url, value) =>
+        inOwnCookieJar(() => cy.makePrivateAPICall(Cypress.testEnv("admin.api.key"), "POST", url, { value }, 200));
     const setChurchLocale = (value) => post("/admin/api/system/config/sLanguage", value);
     const setUserLocale = (value) => post("/api/user/1/setting/ui.locale", value);
     const sheet = (noSchool) => cy.request({

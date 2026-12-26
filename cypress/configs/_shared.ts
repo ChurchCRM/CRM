@@ -25,7 +25,7 @@
 // default and ci-root stacks, DATABASE_SUBDIR_PORT (3307) for ci-subdir —
 // the workflows export DATABASE_PORT accordingly, and an isolated local
 // stack on another port must export it too.
-async function openDbConnection(multipleStatements: boolean) {
+async function openDbConnection(multipleStatements: boolean, charset?: string) {
   const mysql = require('mysql2/promise');
   return mysql.createConnection({
     host: process.env.DATABASE_HOST || '127.0.0.1',
@@ -34,7 +34,8 @@ async function openDbConnection(multipleStatements: boolean) {
     password: process.env.MYSQL_PASSWORD || 'changeme',
     database: process.env.MYSQL_DATABASE || 'churchcrm',
     multipleStatements,
-    dateStrings: true
+    dateStrings: true,
+    ...(charset ? { charset } : {})
   });
 }
 
@@ -138,6 +139,25 @@ async function waitForPaddleWriters(connection: any, fundraiserId: number, count
     );
     const waiting = (rows as { queryText: string }[]).filter((row) => isPaddleWriteFor(row.queryText, fundraiserId));
     if (waiting.length >= count) {
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return false;
+}
+
+/**
+ * Waits until another session is in a sale's locking read of this fundraiser's buyer
+ * numbers. The read finishes at once unless a buyer number change holds the row.
+ */
+async function waitForSaleBuyerCheck(connection: any, fundraiserId: number, finished: () => boolean): Promise<boolean> {
+  const check = new RegExp(`\\bpaddlenum_pn\\b[\\s\\S]*\\bpn_fr_ID\\s*=\\s*['"]?${fundraiserId}\\b[\\s\\S]*\\b(?:FOR\\s+SHARE|LOCK\\s+IN\\s+SHARE\\s+MODE)\\b`, 'i');
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline && !finished()) {
+    const [rows] = await connection.query(
+      'SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND INFO IS NOT NULL',
+    );
+    if ((rows as { queryText: string }[]).some((row) => check.test(row.queryText))) {
       return true;
     }
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -432,6 +452,30 @@ export const dbTasks = {
     }
   },
   /**
+   * Removes a buyer number, or reassigns it to `reassignTo`, from a connection that takes
+   * no fundraiser lock, holds the change uncommitted while the sale runs, then commits.
+   */
+  async 'fundraiser:paddleChangedDuringSale'({ fundraiserId, paddleId, reassignTo, apiKey, request }: { fundraiserId: number; paddleId: number; reassignTo?: number; apiKey: string; request: { url: string; body: Record<string, string> } }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('START TRANSACTION');
+      if (reassignTo === undefined) {
+        await connection.query('DELETE FROM paddlenum_pn WHERE pn_ID = ? AND pn_fr_ID = ?', [paddleId, fundraiserId]);
+      } else {
+        await connection.query('UPDATE paddlenum_pn SET pn_per_ID = ? WHERE pn_ID = ? AND pn_fr_ID = ?', [reassignTo, paddleId, fundraiserId]);
+      }
+      let done = false;
+      const response = postFundraiserForm(request.url, apiKey, request.body).finally(() => {
+        done = true;
+      });
+      const waited = await waitForSaleBuyerCheck(connection, fundraiserId, () => done);
+      await connection.query('COMMIT');
+      return { waited, ...(await response) };
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
    * Inserts a family, holds its row, and deletes that row once the request is
    * waiting on the lock, so the write sees the family disappear under it.
    * `url` and `body` contain the token FAMILY_ID, replaced with the new id.
@@ -507,9 +551,9 @@ export const dbTasks = {
       await closeDbConnection(connection);
     }
   },
-  async 'db:query'({ sql, params, spec = null, fixture = null }: { sql: string; params?: unknown[]; spec?: string | null; fixture?: string | null }) {
+  async 'db:query'({ sql, params, spec = null, fixture = null, charset }: { sql: string; params?: unknown[]; spec?: string | null; fixture?: string | null; charset?: string }) {
     refuseUnlisted({ spec, fixture, sql });
-    const connection = await openDbConnection(false);
+    const connection = await openDbConnection(false, charset);
     try {
       const [rows] = await connection.query(sql, params || []);
       return { rows, error: null };

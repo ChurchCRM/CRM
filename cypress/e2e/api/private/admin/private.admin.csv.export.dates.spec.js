@@ -43,7 +43,7 @@ describe("API Private Admin — CSV export date filters", () => {
             });
 
     before(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.useChurchTimeZone();
         cy.getSystemConfig("sDatePickerFormat").then((value) => {
             originalFormat = value;
@@ -51,14 +51,14 @@ describe("API Private Admin — CSV export date filters", () => {
     });
 
     after(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         cy.restoreSystemConfig("sDatePickerFormat", originalFormat);
         cy.useHostTimeZone();
     });
 
     ["m/d/Y", "d/m/Y", "Y-m-d"].forEach((format) => {
         it(`filters on Enter Date typed as ${format}`, () => {
-            cy.setupAdminSession();
+            cy.setupAdminApiSession();
             cy.setSystemConfig("sDatePickerFormat", format);
             exportRows(format, typed(format, 1900)).should("be.greaterThan", 0);
             exportRows(format, typed(format, 2090)).should("eq", 0);

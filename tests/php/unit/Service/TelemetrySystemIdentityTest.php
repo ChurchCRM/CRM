@@ -24,7 +24,7 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
 (new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
-SystemURLs::init('', [], APP_ROOT);
+$pluginRoot = useFixturePluginRegistry();
 
 $path = new \ReflectionProperty(SystemIdentity::class, 'path');
 $usePath = static function (string $file) use ($path): void {
@@ -71,6 +71,7 @@ SystemIdentity::ensure('existing-system-id');
 // Database down: no configuration at all, install failures still carry the file ID.
 $configs = new \ReflectionProperty(SystemConfig::class, 'configs');
 $configs->setValue(null, null);
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('database_unreachable');
 TelemetryService::captureRequirementsFailure(['cURL']);
@@ -101,15 +102,18 @@ Assert::null(SystemIdentity::ensure());
 $configs->setValue(null, null);
 $previousHost = $_SERVER['HTTP_HOST'] ?? null;
 $_SERVER['HTTP_HOST'] = 'grace.example.org';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 $graceId = $GLOBALS['identityPayloads'][0]['distinct_id'];
 Assert::match('install-%h%', $graceId);
 $_SERVER['HTTP_HOST'] = 'grace.example.org:8443';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('config_not_writable');
 Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
 $_SERVER['HTTP_HOST'] = 'hope.example.org';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 $hopeId = $GLOBALS['identityPayloads'][0]['distinct_id'];
@@ -119,24 +123,28 @@ Assert::notContains('hope.example.org', json_encode($GLOBALS['identityPayloads']
 
 // Bracketed IPv6 hosts keep the full address and strip only a trailing port.
 $_SERVER['HTTP_HOST'] = '[2001:db8::1]:8080';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 $ipv6First = $GLOBALS['identityPayloads'][0]['distinct_id'];
 $_SERVER['HTTP_HOST'] = '[2001:db8::1]';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::same($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
 $_SERVER['HTTP_HOST'] = '[2001:db8::2]:8080';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::notSame($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
 
 // Same host with a different install subdirectory produces a distinct fallback ID.
-SystemURLs::init('/churchcrm', [], APP_ROOT);
+SystemURLs::init('/churchcrm', [], $pluginRoot);
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::notSame($hopeId, $GLOBALS['identityPayloads'][0]['distinct_id']);
-SystemURLs::init('', [], APP_ROOT);
+SystemURLs::init('', [], $pluginRoot);
 
 // Once SystemID.php becomes writable, install_observed carries the matching unconfigured_id.
 $_SERVER['HTTP_HOST'] = 'grace.example.org';

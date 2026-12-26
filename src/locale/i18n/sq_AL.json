@@ -8420,5 +8420,16 @@
   "This address suggestion is no longer pending": "Ky sugjerim adrese nuk është më në pritje",
   "Update {{total}} addresses with the suggested values?": "Të përditësohen {{total}} adresa me vlerat e sugjeruara?",
   "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page.": "Ngarkoni përsëri paketën e plotë të versionit të ChurchCRM (ose kërkojini ofruesit tuaj të strehimit në ueb ta përfundojë nxjerrjen e saj), pastaj ringarkoni këtë faqe.",
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Kur gjeokodimi përputh një adresë që ndryshon nga ajo e ruajtur, shfaqni ndryshimin që një person ta pranojë ose ta refuzojë. Adresat nuk ndryshojnë kurrë automatikisht."
+  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": "Kur gjeokodimi përputh një adresë që ndryshon nga ajo e ruajtur, shfaqni ndryshimin që një person ta pranojë ose ta refuzojë. Adresat nuk ndryshojnë kurrë automatikisht.",
+  "Add Records": "Shto rekorde",
+  "All Users": "Të gjithë përdoruesit",
+  "Delete Records": "Fshi rekorde",
+  "Edit Records": "Ndrysho rekorde",
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": "%1$d u regjistruan, %2$d nuk mund të regjistroheshin dhe mbeten në shportë. Shihni regjistrin e aplikacionit për detaje.",
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": "Kërkojini personit që shtoi trigger-in ta rikrijojë atë nga një lidhje utf8mb4, ose ta heqë atë, pastaj provoni përsëri.",
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": "ChurchCRM nuk mund ta kthente tekstin e tij të pandryshuar nëse rikthimi ndalonte në mes, prandaj nuk e filloi atë.",
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Rikthimi dështoi: kjo bazë të dhënash ka një trigger të personalizuar, \"%s\", të krijuar me grupin e karaktereve %s.",
+  "Select an event to check the cart in to.": "Zgjidhni një ngjarje ku të regjistroni personat në shportë.",
+  "The cause is this database, not the backup file.": "Shkaku është kjo bazë të dhënash, jo skedari rezervë.",
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Përputhjet e kolonave ose cilësimet e analizimit ndryshuan, ose këto rekorde nuk ishin renditur ende. Rishikoni listën e përditësuar të rekordeve që nuk mund të lexohen përpara se t'i kaloni ato."
 }

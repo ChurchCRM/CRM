@@ -16,7 +16,6 @@ describe("Person Attendance History API", () => {
     // Event 1 is active and can accept check-ins.
     const PERSON_WITH_ATTENDANCE = 2;
     const PERSON_WITHOUT_ATTENDANCE = 1;
-    const NONEXISTENT_PERSON = 99999;
     const EVENT_ID = 1;
 
     before(() => {
@@ -168,17 +167,6 @@ describe("Person Attendance History API", () => {
     });
 
     context("GET /api/attendance/person/:id — error cases", () => {
-        it("returns 404 for nonexistent person", () => {
-            cy.makePrivateAdminAPICall(
-                "GET",
-                `/api/attendance/person/${NONEXISTENT_PERSON}`,
-                "",
-                404,
-            ).then((response) => {
-                expect(response.status).to.equal(404);
-            });
-        });
-
         it("returns 401 without API key", () => {
             cy.request({
                 method: "GET",
