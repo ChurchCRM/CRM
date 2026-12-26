@@ -1,6 +1,6 @@
 /**
- * First run: the setup-mode language picker, and Start Fresh, which erases the
- * demo data and every setting, back to a clean install.
+ * First run: the setup-mode language picker, and Start Fresh, which deletes
+ * all church data and uploaded photos, back to a clean install.
  */
 
 import { buildAdminAPIUrl, buildAPIUrl } from "./api-utils";
@@ -12,7 +12,7 @@ document.addEventListener("click", (e) => {
 
   confirmAction(
     i18next.t("Start Fresh"),
-    `<p>${i18next.t("This erases the demo data and every setting, and returns ChurchCRM to a new install.")}</p>` +
+    `<p>${i18next.t("This deletes all church data, including demo data, real records, uploaded person and family photos, and every setting, and returns ChurchCRM to a new install. This cannot be undone.")}</p>` +
       `<p class="mb-0">${i18next.t("You will sign in again with the default administrator account and enter your church information.")}</p>`,
     () => {
       document.querySelectorAll(".js-start-fresh").forEach((el) => {
@@ -33,7 +33,7 @@ document.addEventListener("click", (e) => {
             : `<strong>${i18next.t("Default admin credentials")}:</strong> <code>${window.CRM.escapeHtml(data.defaultUsername)}</code> / <code>${window.CRM.escapeHtml(data.defaultPassword)}</code>`;
           alertAction(
             i18next.t("Ready for your church"),
-            `<p>${i18next.t("The demo data is gone. Sign in with the default administrator account to set up your church.")}</p>` +
+            `<p>${i18next.t("All church data is gone. Sign in with the default administrator account to set up your church.")}</p>` +
               `<div class="alert alert-info mb-0">${credentials}</div>`,
             {
               onClose: () => {
@@ -73,7 +73,7 @@ function applyLanguage(select, updateChurchLanguage = true) {
     .then(() => window.location.assign(window.location.pathname))
     .catch(() => {
       select.disabled = false;
-      window.CRM.notify(i18next.t("Error"), { type: "danger" });
+      window.CRM.notify(i18next.t("Language change failed. Please try again."), { type: "danger" });
     });
 }
 
