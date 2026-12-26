@@ -12,7 +12,7 @@ use Closure;
  * key: while it is off the capability is denied for everyone. Core may add an
  * `available` check for a switch that is not a single setting.
  */
-final class PortalCapability
+final readonly class PortalCapability
 {
     public const OWNER_CORE = 'core';
 
@@ -20,13 +20,13 @@ final class PortalCapability
      * @param Closure(): bool|null $available
      */
     public function __construct(
-        public readonly string $key,
-        public readonly string $label,
-        public readonly string $description,
-        public readonly string $owner,
-        public readonly string $scopeType = Scope::NONE,
-        public readonly ?string $featureSwitch = null,
-        private readonly ?Closure $available = null,
+        public string $key,
+        public string $label,
+        public string $description,
+        public string $owner,
+        public string $scopeType = Scope::NONE,
+        public ?string $featureSwitch = null,
+        private ?Closure $available = null,
     ) {
     }
 

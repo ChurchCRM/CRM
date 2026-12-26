@@ -14,9 +14,9 @@ use ChurchCRM\Portal\Auth\PortalMemberUser;
  * only and is never written to the session, and it is never a staff session:
  * `validateUserSessionIsActive()` answers no.
  */
-final class PortalMemberAuthentication implements IAuthenticationProvider
+final readonly class PortalMemberAuthentication implements IAuthenticationProvider
 {
-    public function __construct(private readonly PortalMemberUser $member)
+    public function __construct(private PortalMemberUser $member)
     {
     }
 

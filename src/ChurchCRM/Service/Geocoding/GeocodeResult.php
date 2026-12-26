@@ -6,16 +6,16 @@ namespace ChurchCRM\Service\Geocoding;
  * One provider's answer: coordinates plus the address the provider matched.
  * The matched address lets a caller compare it with what is stored.
  */
-final class GeocodeResult
+final readonly class GeocodeResult
 {
     /**
      * @param array{street?: string, houseNumber?: string, city?: string, state?: string, stateCode?: string, zip?: string, country?: string, countryCode?: string} $address
      */
     public function __construct(
-        public readonly float $latitude,
-        public readonly float $longitude,
-        public readonly string $provider,
-        public readonly array $address = [],
+        public float $latitude,
+        public float $longitude,
+        public string $provider,
+        public array $address = [],
     ) {
     }
 

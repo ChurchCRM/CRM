@@ -7,9 +7,9 @@ use DomainException;
 use League\Csv\Reader;
 use Propel\Runtime\Connection\ConnectionInterface;
 
-final class PeopleGroupImportService
+final readonly class PeopleGroupImportService
 {
-    public function __construct(private readonly ConnectionInterface $connection, private readonly GroupImportService $groups)
+    public function __construct(private ConnectionInterface $connection, private GroupImportService $groups)
     {
     }
 

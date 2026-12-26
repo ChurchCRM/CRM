@@ -6,11 +6,11 @@ use DomainException;
 use League\Csv\Reader;
 use Propel\Runtime\Connection\ConnectionInterface;
 
-final class GroupRosterImportService
+final readonly class GroupRosterImportService
 {
-    private readonly GroupImportService $groups;
+    private GroupImportService $groups;
 
-    public function __construct(private readonly ConnectionInterface $connection, ?int $groupType)
+    public function __construct(private ConnectionInterface $connection, ?int $groupType)
     {
         $this->groups = new GroupImportService($connection, $groupType);
     }

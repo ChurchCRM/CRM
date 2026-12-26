@@ -18,9 +18,9 @@ use Propel\Runtime\ActiveQuery\Criteria;
  * with who gave each for a member with the household grant, otherwise only the gifts
  * credited to the member.
  */
-final class PortalGivingHistoryService
+final readonly class PortalGivingHistoryService
 {
-    public function __construct(private readonly Person $actor, private readonly GivingScope $scope)
+    public function __construct(private Person $actor, private GivingScope $scope)
     {
     }
 

@@ -26,18 +26,18 @@ use ChurchCRM\Utils\DateTimeUtils;
  * configured long-date format and 12- or 24-hour clock are used — never a raw DB
  * string and never UTC.
  */
-final class VolunteerEmailContext
+final readonly class VolunteerEmailContext
 {
     public function __construct(
-        private readonly string $ministryName,
-        private readonly ?string $teamName = null,
-        private readonly ?string $positionName = null,
-        private readonly ?\DateTimeInterface $start = null,
-        private readonly ?\DateTimeInterface $end = null,
-        private readonly ?string $locationName = null,
-        private readonly ?int $occurrenceId = null,
-        private readonly ?int $teamId = null,
-        private readonly bool $portalLinks = false
+        private string $ministryName,
+        private ?string $teamName = null,
+        private ?string $positionName = null,
+        private ?\DateTimeInterface $start = null,
+        private ?\DateTimeInterface $end = null,
+        private ?string $locationName = null,
+        private ?int $occurrenceId = null,
+        private ?int $teamId = null,
+        private bool $portalLinks = false
     ) {
     }
 
