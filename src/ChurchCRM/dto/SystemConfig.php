@@ -131,6 +131,9 @@ class   SystemConfig
         ];
     }
 
+    /**
+     * @return array<string, ConfigItem>
+     */
     private static function buildConfigs(): array
     {
         return [
