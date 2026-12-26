@@ -11,8 +11,8 @@ use ChurchCRM\Utils\InputUtils;
  *   $emailHistoryShowTo    bool, show the recipient address column (family / admin views)
  * Each subject is a link that opens #email-history-modal (see email-history-modal.php).
  */
-$emailHistoryRows = $emailHistoryRows ?? [];
-$emailHistoryShowTo = $emailHistoryShowTo ?? false;
+$emailHistoryRows ??= [];
+$emailHistoryShowTo ??= false;
 ?>
 <?php if (empty($emailHistoryRows)) : ?>
     <div class="text-center text-body-secondary py-4" data-email-history-empty>

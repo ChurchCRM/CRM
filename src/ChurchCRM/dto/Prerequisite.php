@@ -40,9 +40,7 @@ class Prerequisite implements \JsonSerializable
     public function isPrerequisiteMet(): ?bool
     {
         $callable = $this->testFunction;
-        if ($this->savedTestResult === null) {
-            $this->savedTestResult = (bool) $callable();
-        }
+        $this->savedTestResult ??= (bool) $callable();
 
         return $this->savedTestResult;
     }

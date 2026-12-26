@@ -178,9 +178,7 @@ class PersonService
                 if ($group !== null) {
                     $listId = $group->getRoleListId();
                     $optionId = $membership->getRoleId();
-                    if (!isset($roleLookupsNeeded[$listId])) {
-                        $roleLookupsNeeded[$listId] = [];
-                    }
+                    $roleLookupsNeeded[$listId] ??= [];
                     $roleLookupsNeeded[$listId][$optionId] = true;
                 }
             }
@@ -196,9 +194,7 @@ class PersonService
                     ->filterByOptionId($optionIdArray)
                     ->find();
 
-                if (!isset($roleNameMap[$listId])) {
-                    $roleNameMap[$listId] = [];
-                }
+                $roleNameMap[$listId] ??= [];
                 foreach ($roles as $role) {
                     $roleNameMap[$listId][$role->getOptionId()] = $role->getOptionName();
                 }

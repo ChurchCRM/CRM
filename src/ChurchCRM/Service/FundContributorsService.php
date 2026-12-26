@@ -96,18 +96,12 @@ class FundContributorsService
         foreach ($payments as $payment) {
             $famId = self::bucketOf($payment);
 
-            if (!isset($paymentsByFamily[$famId])) {
-                $paymentsByFamily[$famId] = 0.0;
-            }
+            $paymentsByFamily[$famId] ??= 0.0;
             $paymentsByFamily[$famId] += (float) $payment->getAmount();
 
-            if (!isset($paymentGroupKeys[$famId])) {
-                $paymentGroupKeys[$famId] = (string) $payment->getGroupKey();
-            }
+            $paymentGroupKeys[$famId] ??= (string) $payment->getGroupKey();
 
-            if (!isset($paymentFamilyInfo[$famId])) {
-                $paymentFamilyInfo[$famId] = $this->familyRow($payment->getFamily(), $famId);
-            }
+            $paymentFamilyInfo[$famId] ??= $this->familyRow($payment->getFamily(), $famId);
         }
 
         // Build per-family contributor rows from pledges

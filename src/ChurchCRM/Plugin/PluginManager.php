@@ -1001,9 +1001,7 @@ class PluginManager
                 if (!empty($items)) {
                     foreach ($items as $item) {
                         $parent = strtolower($item['parent'] ?? 'custom');
-                        if (!isset($menuItems[$parent])) {
-                            $menuItems[$parent] = [];
-                        }
+                        $menuItems[$parent] ??= [];
                         $menuItems[$parent][] = $item;
                     }
                 }

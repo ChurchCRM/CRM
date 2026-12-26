@@ -309,9 +309,7 @@ function eventVolunteerAuthz(): VolunteerAuthorizationService
 {
     static $authz = null;
 
-    if ($authz === null) {
-        $authz = new VolunteerAuthorizationService();
-    }
+    $authz ??= new VolunteerAuthorizationService();
 
     return $authz;
 }
@@ -355,9 +353,7 @@ function eventVolunteerCalendars(): VolunteerCalendarService
 {
     static $calendars = null;
 
-    if ($calendars === null) {
-        $calendars = new VolunteerCalendarService(eventVolunteerAuthz());
-    }
+    $calendars ??= new VolunteerCalendarService(eventVolunteerAuthz());
 
     return $calendars;
 }

@@ -815,9 +815,7 @@ class Bootstrapper
 
     private static function buildConnectionManagerConfig(): array
     {
-        if (self::$databasePort === null) {
-            self::$databasePort = self::DEFAULT_MYSQL_PORT;
-        }
+        self::$databasePort ??= self::DEFAULT_MYSQL_PORT;
         return [
             'dsn' => Bootstrapper::getDSN(),
             'user' => self::$databaseUser,
