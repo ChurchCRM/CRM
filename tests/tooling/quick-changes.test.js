@@ -130,14 +130,14 @@ test('a finance-only pull request runs the finance UI specs', () => {
     assert.equal(result.scope, 'areas');
     assert.deepEqual(result.areas, ['finance']);
     assert.ok(result.staff.split(',').every((spec) => spec.startsWith('cypress/e2e/ui/finance/') || spec === 'cypress/e2e/ui/security/finance-page-guards.spec.js'));
-    assert.equal(result.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js');
+    assert.equal(result.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js,cypress/e2e/ui-admin/admin.import-batches.spec.js');
 });
 
 test('an admin-only pull request runs the admin UI specs of its area', () => {
     const finance = selectUiSpecs(['src/admin/routes/finance-import.php', 'src/admin/views/finance-import.php']);
     assert.equal(finance.scope, 'areas');
     assert.equal(finance.staff, '');
-    assert.equal(finance.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js');
+    assert.equal(finance.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js,cypress/e2e/ui-admin/admin.import-batches.spec.js');
 
     const settings = selectUiSpecs(['src/admin/views/settings.php']);
     assert.equal(settings.scope, 'areas');
