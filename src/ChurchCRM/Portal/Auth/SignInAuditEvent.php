@@ -28,6 +28,7 @@ enum SignInAuditEvent: string
     case LOGIN_AS_STARTED = 'login_as_started';
     case LOGIN_AS_STOPPED = 'login_as_stopped';
     case FAMILY_CONFIRMED = 'family_confirmed';
+    case FORMER_USER_TOLD = 'former_user_told';
 
     /** For staff screens: the audit view on Admin → Member Portal. */
     public function label(): string
@@ -53,6 +54,7 @@ enum SignInAuditEvent: string
             self::LOGIN_AS_STARTED => gettext('Login as Person started'),
             self::LOGIN_AS_STOPPED => gettext('Login as Person stopped'),
             self::FAMILY_CONFIRMED => gettext('Family details confirmed'),
+            self::FORMER_USER_TOLD => gettext('Former Member Portal user told how to sign in'),
         };
     }
 }

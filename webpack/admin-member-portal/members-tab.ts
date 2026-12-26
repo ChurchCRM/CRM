@@ -313,6 +313,21 @@ function openSharedEmailFix(): void {
   attention?.openSharedEmailFix();
 }
 
+/** The Sign-in tab's "Email needs attention" link: this tab and every email problem. */
+function openEmailAttention(): void {
+  const link = document.getElementById("portal-members-tab");
+  const tabs = (window.bootstrap as unknown as { Tab?: { getOrCreateInstance(el: Element): { show(): void } } }).Tab;
+  if (link && tabs) {
+    tabs.getOrCreateInstance(link).show();
+  }
+  setProblem("");
+  if (currentList === "email-attention") {
+    table?.draw();
+  } else {
+    showList("email-attention");
+  }
+}
+
 export function wireMembersTab(): void {
   const picker = document.getElementById("memberListPicker");
   const tableElement = document.getElementById(TABLE_ID) as HTMLTableElement | null;
@@ -346,6 +361,13 @@ export function wireMembersTab(): void {
     link.addEventListener("click", (event) => {
       event.preventDefault();
       openSharedEmailFix();
+    });
+  }
+
+  for (const link of document.querySelectorAll<HTMLElement>("[data-open-email-attention]")) {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      openEmailAttention();
     });
   }
 

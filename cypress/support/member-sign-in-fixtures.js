@@ -173,3 +173,22 @@ export const recordLinkConfirmation = (familyId, text) =>
         "INSERT INTO note_nte (nte_per_ID, nte_fam_ID, nte_Private, nte_Text, nte_DateEntered, nte_EnteredBy, nte_Type) VALUES (NULL, ?, 0, ?, NOW(), -2, 'verify')",
         [familyId, text],
     );
+
+const REMOVAL_NOTE = "Member Portal account removed by the upgrade";
+
+/** The note the 7.8.3 upgrade leaves on each person whose self-service account it removed, written by no route today. */
+export const recordAccountRemovals = (personIds) => {
+    personIds.forEach((personId) =>
+        db("INSERT INTO note_nte (nte_per_ID, nte_fam_ID, nte_Private, nte_Text, nte_DateEntered, nte_EnteredBy, nte_EditedBy, nte_Type) VALUES (?, 0, 0, ?, NOW(), -4, 0, 'user')", [
+            personId,
+            REMOVAL_NOTE,
+        ]),
+    );
+};
+
+/** Removes the notes recordAccountRemovals() wrote, and the audit rows of the emails sent to those people. */
+export const clearAccountRemovals = (personIds) => {
+    const marks = personIds.map(() => "?").join(",");
+    db(`DELETE FROM note_nte WHERE nte_Text = ? AND nte_per_ID IN (${marks})`, [REMOVAL_NOTE, ...personIds]);
+    db(`DELETE FROM portal_signin_audit_psa WHERE psa_Event = 'former_user_told' AND psa_per_ID IN (${marks})`, personIds);
+};

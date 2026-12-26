@@ -148,6 +148,36 @@ final class MemberSignInListService
         return $this->maySignInNowQuery()->count();
     }
 
+    /**
+     * Of these people, the ones who may sign in now.
+     *
+     * @param int[] $personIds
+     *
+     * @return int[]
+     */
+    public function maySignInNowAmong(array $personIds): array
+    {
+        return $personIds === [] ? [] : $this->idsOf($this->maySignInNowQuery()->filterById($personIds, Criteria::IN));
+    }
+
+    /**
+     * Of these people, the ones the member rule lets in but whose email stops them.
+     *
+     * @param int[] $personIds
+     *
+     * @return int[]
+     */
+    public function emailAttentionAmong(array $personIds): array
+    {
+        return $personIds === [] ? [] : $this->idsOf($this->emailAttentionQuery()->filterById($personIds, Criteria::IN));
+    }
+
+    /** @return int[] */
+    private function idsOf(PersonQuery $query): array
+    {
+        return array_map(intval(...), $query->select('Id')->find()->toArray());
+    }
+
     public function countNeverSignedIn(): int
     {
         return $this->neverSignedInQuery()->count();

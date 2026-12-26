@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\FormerSelfServiceUserNoticeService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\UserService;
@@ -86,6 +87,7 @@ $app->get('/', function (Request $request, Response $response) {
         'timerJobsLastRun'     => $timerJobsLastRun?->format('Y-m-d H:i:s'),
         'timerJobsCronCommand' => '/usr/bin/php ' . SystemURLs::getDocumentRoot() . '/cli/timerjobs.php',
         'formerPortalAccounts' => (new MemberSignInSettingsService())->formerAccountsToNotify(),
+        'formerUsersOffer'     => (new FormerSelfServiceUserNoticeService())->summary(),
         'hasEmail'             => $hasEmail,
         'userStats'            => (new UserService())->getUserStats(),
         'hasHttps'             => RequestUtils::isHttps(),

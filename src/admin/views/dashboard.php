@@ -195,6 +195,26 @@ $healthStatus = $integrityPassed && !$hasOrphanedFiles && !$adminService->hasCri
     </div>
     <?php endif; ?>
 
+    <?php if (!empty($formerUsersOffer['offered'])): ?>
+    <div class="alert alert-info" role="alert" id="former-users-email-notice">
+        <div class="d-flex align-items-start">
+            <div class="me-3">
+                <i class="fa-solid fa-envelope-open-text fa-2x"></i>
+            </div>
+            <div class="flex-grow-1">
+                <h4 class="alert-heading mb-2"><?= gettext('Tell people how to sign in now.') ?></h4>
+                <p class="mb-2">
+                    <?= sprintf(gettext('Email the %d people who used to sign in to the Member Portal.'), (int) $formerUsersOffer['pending']) ?>
+                    <?= gettext('Their old username and password no longer work.') ?>
+                </p>
+                <a href="<?= SystemURLs::getRootPath() ?>/admin/member-portal#portal-signin" class="btn btn-primary" id="former-users-email-review">
+                    <?= gettext('Review and send') ?>
+                </a>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
 <?php
 $root = SystemURLs::getRootPath();
 
