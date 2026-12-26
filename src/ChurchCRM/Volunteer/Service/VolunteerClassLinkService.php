@@ -48,6 +48,16 @@ final class VolunteerClassLinkService
     private static array $linkedTeamByGroup = [];
 
     /**
+     * Role list id => Teacher option id or null when the list has no Teacher role.
+     *
+     * @var array<int, int|null>
+     */
+    private static array $teacherRoleByList = [];
+
+    /** Depth of import scopes that reuse the Teacher-role lookup across planning and writes. */
+    private static int $teacherRoleCacheDepth = 0;
+
+    /**
      * D29: only a ministry that provides teachers for Sunday School may link a team to a
      * class, follow a class's meetings or give its events a class.
      *
@@ -81,11 +91,56 @@ final class VolunteerClassLinkService
         self::$linkedTeamByGroup = [];
     }
 
+    /**
+     * Reuse the Teacher-role lookup for the lifetime of an import service.
+     * Other writes keep querying the current role list so a concurrent role edit cannot leave them with a stale answer.
+     */
+    public static function beginTeacherRoleCache(): void
+    {
+        self::$teacherRoleCacheDepth++;
+    }
+
+    public static function endTeacherRoleCache(): void
+    {
+        if (self::$teacherRoleCacheDepth === 0) {
+            return;
+        }
+        self::$teacherRoleCacheDepth--;
+        if (self::$teacherRoleCacheDepth === 0) {
+            self::$teacherRoleByList = [];
+        }
+    }
+
+    /** Called from the model hooks that can rename, add or remove a role option. */
+    public static function forgetTeacherRoles(?int $listId = null): void
+    {
+        if ($listId === null) {
+            self::$teacherRoleByList = [];
+
+            return;
+        }
+
+        unset(self::$teacherRoleByList[$listId]);
+    }
+
     /** `lst_OptionID` of the role named Teacher in the class's role list, or null. */
     public static function teacherRoleId(Group $group): ?int
     {
+        $listId = (int) $group->getRoleListId();
+        if (self::$teacherRoleCacheDepth === 0) {
+            return self::loadTeacherRoleId($listId);
+        }
+        if (!array_key_exists($listId, self::$teacherRoleByList)) {
+            self::$teacherRoleByList[$listId] = self::loadTeacherRoleId($listId);
+        }
+
+        return self::$teacherRoleByList[$listId];
+    }
+
+    private static function loadTeacherRoleId(int $listId): ?int
+    {
         $option = ListOptionQuery::create()
-            ->filterById((int) $group->getRoleListId())
+            ->filterById($listId)
             ->filterByOptionName(self::TEACHER_ROLE_NAME)
             ->findOne();
 
