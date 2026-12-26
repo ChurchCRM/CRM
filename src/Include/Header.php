@@ -179,6 +179,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           ],
           'currency' => CurrencyFormatter::toArray(),
           'dataTablePageLength' => (int) $tableSize,
+          'dataTableAllLabel' => gettext('All'),
           'dataTableLanguageUrl' => SystemURLs::getRootPath() . '/locale/vendor/datatables/' . $localeInfo->getDataTables() . '.json',
           'localeConfig' => $localeInfo->getLocaleConfigArray(),
       ]) ?>);
