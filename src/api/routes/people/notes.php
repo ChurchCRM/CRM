@@ -41,7 +41,7 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
      *     path="/person/{personId}/notes",
      *     operationId="getPersonNotes",
      *     summary="List user-type notes for a person",
-     *     description="Returns all notes of type 'note' for the person, filtered by visibility for the current user. Requires Notes=1 or Admin. Private notes authored by others are excluded for Notes=1 users; admins see all including private.",
+     *     description="Returns all notes of type 'note' for the person, filtered by visibility for the current user. Requires Notes access. Private notes are visible to their author and users with notes.private.read.",
      *     tags={"People"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer", example=1)),
@@ -81,7 +81,7 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         $result = [];
         foreach ($notes as $note) {
-            // isVisibleTo() enforces: public→all, private→author only.
+            // isVisibleTo() applies private-note visibility.
             // Notes=1 non-admin non-author users get private notes filtered out
             // (returns 200 with subset, not 403).
             if ($note->isVisibleTo($currentUser)) {
@@ -105,7 +105,7 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
      *         @OA\JsonContent(
      *             required={"text"},
      *             @OA\Property(property="text", type="string", description="HTML note content (Quill output)"),
-     *             @OA\Property(property="private", type="boolean", description="Mark note as private (visible to admins and author only)", example=false)
+     *             @OA\Property(property="private", type="boolean", description="Mark note as private (visible to the author and users with notes.private.read)", example=false)
      *         )
      *     ),
      *     @OA\Response(response=201, description="Note created",
@@ -157,7 +157,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
      *     path="/family/{familyId}/notes",
      *     operationId="getFamilyNotes",
      *     summary="List user-type notes for a family",
-     *     description="Returns all notes of type 'note' for the family, filtered by visibility for the current user. Requires Notes=1 or Admin. Private notes authored by others are excluded for Notes=1 users; admins see all including private.",
+     *     description="Returns all notes of type 'note' for the family, filtered by visibility for the current user. Requires Notes access. Private notes are visible to their author and users with notes.private.read.",
      *     tags={"Families"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="familyId", in="path", required=true, @OA\Schema(type="integer", example=1)),
@@ -196,7 +196,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         $result = [];
         foreach ($notes as $note) {
-            // isVisibleTo() enforces: public→all, private→author only.
+            // isVisibleTo() applies private-note visibility.
             if ($note->isVisibleTo($currentUser)) {
                 $result[] = noteToArray($note);
             }
@@ -218,7 +218,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
      *         @OA\JsonContent(
      *             required={"text"},
      *             @OA\Property(property="text", type="string", description="HTML note content (Quill output)"),
-     *             @OA\Property(property="private", type="boolean", description="Mark note as private (visible to admins and author only)", example=false)
+     *             @OA\Property(property="private", type="boolean", description="Mark note as private (visible to the author and users with notes.private.read)", example=false)
      *         )
      *     ),
      *     @OA\Response(response=201, description="Note created",
@@ -269,7 +269,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
      *     path="/note/{noteId}",
      *     operationId="getNote",
      *     summary="Get a single note by ID",
-     *     description="Returns the note if it is visible to the current user. Admins see all notes including private. Notes=1 non-admin users see only public notes and their own private notes. Returns 404 for notes not visible to the current user (including private notes the caller cannot read — to avoid leaking note existence).",
+     *     description="Returns the note if it is visible to the current user. Private notes are visible to their author and users with notes.private.read. Returns 404 for notes not visible to the current user (including private notes the caller cannot read — to avoid leaking note existence).",
      *     tags={"People"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="noteId", in="path", required=true, @OA\Schema(type="integer", example=1)),
@@ -286,7 +286,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
         $note = $request->getAttribute('note');
         $currentUser = AuthenticationManager::getCurrentUser();
 
-        // isVisibleTo() implements: public→all, private→author+admin.
+        // isVisibleTo() applies private-note visibility.
         // 404 (not 403) is intentional: avoids leaking that a private note exists.
         if (!$note->isVisibleTo($currentUser)) {
             return SlimUtils::renderErrorJSON($response, gettext('Note not found.'), [], 404);
@@ -300,7 +300,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
      *     path="/note/{noteId}",
      *     operationId="updateNote",
      *     summary="Update a note's text and/or privacy",
-     *     description="Only the note's author or an admin may update an ordinary user note; system timeline entries are immutable. Omitting private preserves the stored privacy flag.",
+     *     description="The note author or an administrator who may read the note may update an ordinary user note; system timeline entries are immutable. Omitting private preserves the stored privacy flag.",
      *     tags={"People"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="noteId", in="path", required=true, @OA\Schema(type="integer", example=1)),
@@ -331,11 +331,8 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
             return SlimUtils::renderErrorJSON($response, gettext('System timeline entries cannot be edited'), [], 403);
         }
 
-        // Editing requires reading the note. Admins see all notes (including
-        // private) via canReadPrivateNotes() → isAdmin(), so they may edit any note.
-        // Non-admin non-authors are rejected.
         $isAuthor = $note->getEnteredBy() === $currentUser->getId();
-        $adminMayEdit = $currentUser->isAdmin();
+        $adminMayEdit = $currentUser->isAdmin() && $note->isVisibleTo($currentUser);
         if (!$isAuthor && !$adminMayEdit) {
             return SlimUtils::renderErrorJSON($response, gettext('You do not have permission to edit this note.'), [], 403);
         }
@@ -366,7 +363,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
      *     path="/note/{noteId}",
      *     operationId="deleteNote",
      *     summary="Delete a note",
-     *     description="Deletes an ordinary user note. Requires Notes permission. Only the note's author or an admin may delete it; system timeline entries cannot be deleted through this API.",
+     *     description="Deletes an ordinary user note. Requires Notes permission. The note author or an administrator who may read the note may delete it; system timeline entries cannot be deleted through this API.",
      *     tags={"People"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="noteId", in="path", required=true, @OA\Schema(type="integer", example=1)),
@@ -389,7 +386,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
             return SlimUtils::renderErrorJSON($response, gettext('System timeline entries cannot be deleted'), [], 403);
         }
 
-        if (!$currentUser->isAdmin() && $note->getEnteredBy() !== $currentUser->getId()) {
+        if ($note->getEnteredBy() !== $currentUser->getId() && (!$currentUser->isAdmin() || !$note->isVisibleTo($currentUser))) {
             return SlimUtils::renderErrorJSON($response, gettext('Only the note author or an admin may delete this note'), [], 403);
         }
 

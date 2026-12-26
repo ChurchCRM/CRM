@@ -117,7 +117,7 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
         });
     });
 
-    beforeEach(() => cy.setupStandardSession());
+    beforeEach(() => cy.setupAdminSession());
 
     // The family the inactive-family test deactivates. Restored in afterEach so a
     // failed assertion cannot leave the seed household inactive for later specs.
