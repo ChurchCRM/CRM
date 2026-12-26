@@ -1,6 +1,6 @@
 import ApexCharts from "apexcharts";
-
 import { confirmAction, promptAction } from "./common/confirm-action";
+import { escapeHtml } from "./utils/escape-html";
 
 /**
  * Deposit editor (/finance/deposit/{id}).
@@ -260,7 +260,7 @@ import { confirmAction, promptAction } from "./common/confirm-action";
         .fail((jqXHR) => {
           const message =
             jqXHR.responseJSON?.message || i18next.t("There was a problem retrieving the requested object");
-          window.CRM.notify(message, { type: "danger", delay: 7000 });
+          window.CRM.notify(escapeHtml(message), { type: "danger", delay: 7000 });
         });
     });
 
@@ -325,7 +325,7 @@ import { confirmAction, promptAction } from "./common/confirm-action";
         })
         .fail((jqXHR) => {
           const message = jqXHR.responseJSON?.message || jqXHR.responseJSON?.error || i18next.t("Error saving deposit");
-          window.CRM.notify(message, { type: "danger", delay: 6000 });
+          window.CRM.notify(escapeHtml(message), { type: "danger", delay: 6000 });
           saveButton.prop("disabled", false).html(originalHtml);
         });
     });
