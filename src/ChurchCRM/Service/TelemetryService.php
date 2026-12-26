@@ -1276,7 +1276,9 @@ class TelemetryService
 
     private static function defaultLogScope(): string
     {
-        return self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '');
+        // The installation ID scopes daily markers per install, so installs
+        // sharing one temp folder do not suppress each other's events.
+        return (self::installId() ?? '') . '|' . self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '');
     }
 
     private static function logMarkerPath(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): ?string

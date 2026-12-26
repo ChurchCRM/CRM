@@ -7,6 +7,8 @@ namespace ChurchCRM\Service;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\SystemIdentity;
+use Monolog\Level;
+use Monolog\LogRecord;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -94,6 +96,40 @@ foreach (['demo', 'production'] as $index => $profile) {
 }
 Assert::same(['existing-system-id', 'existing-system-id'], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
 Assert::same(['demo', 'production'], array_column(array_column($GLOBALS['identityPayloads'], 'properties'), 'install_profile'));
+
+// Two installations sharing one marker folder each send the same error once:
+// the daily marker is scoped by installation ID, not just profile and level.
+$GLOBALS['identityPayloads'] = [];
+foreach (['install-a-id', 'install-b-id'] as $sharedInstallId) {
+    $usePath($directory . '/' . $sharedInstallId . '.php');
+    SystemIdentity::ensure($sharedInstallId);
+    $configs->setValue(null, [
+        'sLanguage' => $value('en_US'),
+        'sTelemetryLevel' => $value('install'),
+        'sInstallDataProfile' => $value('production'),
+        'sSystemID' => $value($sharedInstallId),
+    ]);
+    TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Shared folder log check'));
+    TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Shared folder log check'));
+}
+Assert::same(['log_error', 'log_error'], array_column($GLOBALS['identityPayloads'], 'event'));
+Assert::same(['install-a-id', 'install-b-id'], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
+$usePath($directory . '/upgrade.php');
+SystemIdentity::ensure('existing-system-id');
+
+// Test profile emits nothing on those paths or version_mismatch.
+$configs->setValue(null, [
+    'sLanguage' => $value('en_US'),
+    'sTelemetryLevel' => $value('install'),
+    'sInstallDataProfile' => $value('test'),
+    'sSystemID' => $value('existing-system-id'),
+]);
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureVersionMismatch('7.9.9', 'database_newer');
+TelemetryService::captureFatalError(['type' => E_ERROR, 'message' => 'Test profile fatal check', 'file' => __FILE__, 'line' => 2]);
+TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Test profile log check'));
+TelemetryService::captureUpgradeFailure('7.9.8', 'sql_error');
+Assert::same([], $GLOBALS['identityPayloads']);
 
 // A folder the web server cannot write: the database copy, then the host- and path-scoped fallback hash.
 $usePath($directory . '/missing/SystemID.php');
