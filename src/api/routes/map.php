@@ -261,7 +261,7 @@ function getMapNeighbors(Request $request, Response $response, array $args): Res
     }
 
     // sort by numeric distance
-    usort($items, function ($a, $b) {
+    usort($items, function ($a, $b): int {
         return $a['distance'] <=> $b['distance'];
     });
 
