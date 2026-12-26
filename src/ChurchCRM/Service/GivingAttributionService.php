@@ -20,10 +20,10 @@ use Propel\Runtime\Propel;
  */
 final class GivingAttributionService
 {
-    public const ACTION_CHANGE = 'attribution.change';
-    public const ACTION_FAMILY_MERGE = 'attribution.family-merge';
-    public const ACTION_FAMILY_CHANGE = 'attribution.family-change';
-    public const ACTION_PERSON_DELETED = 'attribution.person-deleted';
+    public const string ACTION_CHANGE = 'attribution.change';
+    public const string ACTION_FAMILY_MERGE = 'attribution.family-merge';
+    public const string ACTION_FAMILY_CHANGE = 'attribution.family-change';
+    public const string ACTION_PERSON_DELETED = 'attribution.person-deleted';
 
     private FinanceAuditService $audit;
 

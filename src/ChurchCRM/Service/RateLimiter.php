@@ -22,7 +22,7 @@ use Propel\Runtime\Exception\PropelException;
  */
 final class RateLimiter
 {
-    private const MAX_WRITE_TRIES = 5;
+    private const int MAX_WRITE_TRIES = 5;
 
     public function __construct(
         private readonly string $bucket,

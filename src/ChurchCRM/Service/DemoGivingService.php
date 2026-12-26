@@ -24,13 +24,13 @@ use RuntimeException;
  */
 final class DemoGivingService
 {
-    public const GENERAL_FUND = 'General Fund';
-    private const OFFERING = 'Demo Sunday offering';
-    private const ADDITIONAL_FUNDS = ['Missions & Outreach' => 30, 'Building Fund' => 24, 'Benevolence' => 18, 'Youth Ministry' => 10];
+    public const string GENERAL_FUND = 'General Fund';
+    private const string OFFERING = 'Demo Sunday offering';
+    private const array ADDITIONAL_FUNDS = ['Missions & Outreach' => 30, 'Building Fund' => 24, 'Benevolence' => 18, 'Youth Ministry' => 10];
     /** Percent of a monthly amount given each time. */
-    private const GIFT_SHARE = ['Weekly' => 23, 'Biweekly' => 46, 'Monthly' => 100];
+    private const array GIFT_SHARE = ['Weekly' => 23, 'Biweekly' => 46, 'Monthly' => 100];
     /** A Sunday: bi-weekly givers alternate on the weeks counted from it. */
-    private const FORTNIGHT_START = '2000-01-02';
+    private const string FORTNIGHT_START = '2000-01-02';
 
     public function __construct(private PledgeWriter $writer)
     {

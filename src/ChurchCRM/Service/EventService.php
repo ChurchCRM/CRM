@@ -76,7 +76,7 @@ class EventService
     /**
      * Fallback start time when neither the caller nor the event type supplies one.
      */
-    private const DEFAULT_START_TIME = '09:00:00';
+    private const string DEFAULT_START_TIME = '09:00:00';
 
     private RecurrenceDateGenerator $recurrenceDateGenerator;
 

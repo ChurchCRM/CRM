@@ -14,12 +14,12 @@ use ChurchCRM\dto\SystemConfig;
  */
 final class AnnualDate
 {
-    public const FEB28 = 'feb28';
-    public const MAR1 = 'mar1';
-    public const LEAP = 'leap';
+    public const string FEB28 = 'feb28';
+    public const string MAR1 = 'mar1';
+    public const string LEAP = 'leap';
 
     /** Years searched in each direction for an occurrence (a Feb 29 under `leap` recurs every 4 years, 8 across a century skip). */
-    private const SEARCH_YEARS = 8;
+    private const int SEARCH_YEARS = 8;
 
     private ?int $month;
     private ?int $day;

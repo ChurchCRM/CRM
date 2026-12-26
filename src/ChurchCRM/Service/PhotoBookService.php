@@ -19,7 +19,7 @@ class PhotoBookService
     public const FRAME_WIDTH_MM = 38;
     public const FRAME_HEIGHT_MM = 46;
 
-    private const CLASS_ROLES = ['Teacher', 'Student'];
+    private const array CLASS_ROLES = ['Teacher', 'Student'];
 
     /**
      * @param int[] $groupIds

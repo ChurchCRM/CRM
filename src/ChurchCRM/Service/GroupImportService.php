@@ -13,8 +13,8 @@ use Propel\Runtime\Connection\ConnectionInterface;
 
 final class GroupImportService
 {
-    private const GROUP_TYPE_LIST = 3;
-    private const LOCK_NAME = 'churchcrm-group-import';
+    private const int GROUP_TYPE_LIST = 3;
+    private const string LOCK_NAME = 'churchcrm-group-import';
 
     private GroupService $groupService;
     private array $existing = [];

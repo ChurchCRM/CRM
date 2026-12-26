@@ -60,7 +60,7 @@ class PortalSelfService
      *
      * @var array<string, array{0: string, 1: string}>
      */
-    private const PERSON_FIELDS = [
+    private const array PERSON_FIELDS = [
         'title' => ['getTitle', 'setTitle'],
         'firstName' => ['getFirstName', 'setFirstName'],
         'middleName' => ['getMiddleName', 'setMiddleName'],
@@ -78,7 +78,7 @@ class PortalSelfService
      *
      * @var array<string, array{0: string, 1: string}>
      */
-    private const FAMILY_FIELDS = [
+    private const array FAMILY_FIELDS = [
         'address1' => ['getAddress1', 'setAddress1'],
         'address2' => ['getAddress2', 'setAddress2'],
         'city' => ['getCity', 'setCity'],

@@ -34,9 +34,9 @@ use Propel\Runtime\Propel;
  */
 final class PortalPledgeService
 {
-    public const OWNER_ME = 'me';
-    public const OWNER_HOUSEHOLD = 'household';
-    public const SCHEDULES = ['Once', 'Weekly', 'Monthly', 'Quarterly'];
+    public const string OWNER_ME = 'me';
+    public const string OWNER_HOUSEHOLD = 'household';
+    public const array SCHEDULES = ['Once', 'Weekly', 'Monthly', 'Quarterly'];
 
     public function __construct(private Person $actor, private GivingScope $scope)
     {

@@ -13,7 +13,7 @@ use Propel\Runtime\Propel;
 
 class Cart
 {
-    private const SESSION_KEY = 'aPeopleCart';
+    private const string SESSION_KEY = 'aPeopleCart';
 
     /**
      * @return int[]

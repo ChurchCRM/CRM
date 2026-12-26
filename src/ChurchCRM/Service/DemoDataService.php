@@ -81,20 +81,20 @@ use Random\Randomizer;
 
 class DemoDataService
 {
-    private const DATA_PATH = __DIR__ . '/../../admin/demo';
+    private const string DATA_PATH = __DIR__ . '/../../admin/demo';
 
-    private const GROUP_ROSTER_SEED = 12121;
+    private const int GROUP_ROSTER_SEED = 12121;
 
-    private const PORTRAIT_REFERENCE_YEAR = 2026;
-    private const OPERATING_FUND_ID = 1;
+    private const int PORTRAIT_REFERENCE_YEAR = 2026;
+    private const int OPERATING_FUND_ID = 1;
 
-    private const DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
+    private const array DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
 
-    private const DEMO_NOTIFICATION_REASON = 'demo data import';
+    private const string DEMO_NOTIFICATION_REASON = 'demo data import';
 
-    private const EVENT_SEASON_WEEKS = 12;
+    private const int EVENT_SEASON_WEEKS = 12;
 
-    private const DIRECTORY_CLASSIFICATION = 'Demo Directory Member';
+    private const string DIRECTORY_CLASSIFICATION = 'Demo Directory Member';
 
     /** A demo account shown as locked stays locked until an administrator unlocks it. */
     private const DEMO_LOCKOUT_SECONDS = 10 * 365 * 24 * 60 * 60;

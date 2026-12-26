@@ -13,7 +13,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
 /** The baseline every signed-in person has (member sign-in design §8.3, source 1). */
 final class EveryoneRule implements BulkPortalRule
 {
-    public const KEY = 'core.everyone';
+    public const string KEY = 'core.everyone';
 
     public function getKey(): string
     {

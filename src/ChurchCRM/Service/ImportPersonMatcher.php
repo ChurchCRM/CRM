@@ -16,7 +16,7 @@ final class ImportPersonMatcher
     private array $savedNames = [];
     private array $savedNameParts = [];
 
-    private const CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
+    private const array CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
 
     private array $contacts = [];
 

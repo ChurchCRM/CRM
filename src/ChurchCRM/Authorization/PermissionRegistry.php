@@ -10,7 +10,7 @@ namespace ChurchCRM\Authorization;
  */
 final class PermissionRegistry
 {
-    public const SINCE = '7.9.0';
+    public const string SINCE = '7.9.0';
 
     /** @var array<string, PermissionDefinition>|null */
     private static ?array $byKey = null;
