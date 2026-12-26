@@ -8,16 +8,13 @@ use ChurchCRM\model\ChurchCRM\Person;
 
 class BirthdayEmail extends BaseEmail
 {
-    private Person $person;
-
     /**
      * @param string[] $toAddresses
      */
-    public function __construct(array $toAddresses, Person $person)
+    public function __construct(array $toAddresses, private readonly Person $person)
     {
-        $this->person = $person;
         parent::__construct($toAddresses);
-        $this->setLogContext((int) $person->getId());
+        $this->setLogContext((int) $this->person->getId());
         $this->mail->Subject = $this->getSubSubject();
         $this->mail->isHTML(true);
         $this->mail->msgHTML($this->buildMessage());

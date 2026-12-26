@@ -6,16 +6,11 @@ use ChurchCRM\Emails\BaseEmail;
 
 class NotificationEmail extends BaseEmail
 {
-    private string $notificationSource;
-    private string $eventName;
-
     /**
      * @param string[] $toAddresses
      */
-    public function __construct(array $toAddresses, string $notificationSource, string $eventName = '')
+    public function __construct(array $toAddresses, private readonly string $notificationSource, private readonly string $eventName = '')
     {
-        $this->notificationSource = $notificationSource;
-        $this->eventName = $eventName;
         parent::__construct($toAddresses);
         $this->mail->Subject = $this->getSubSubject();
         $this->mail->isHTML(true);

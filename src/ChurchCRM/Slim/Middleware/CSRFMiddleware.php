@@ -17,17 +17,15 @@ use Slim\Exception\HttpForbiddenException;
  */
 class CSRFMiddleware implements MiddlewareInterface
 {
-    private string $formId;
-
     /**
      * @param string $formId Retained for backward compatibility; CSRF tokens are
      *                       now session-wide so the identifier is not used for
      *                       validation. Defaults to 'default' so the middleware
      *                       can be applied globally without per-route wiring.
      */
-    public function __construct(string $formId = 'default')
-    {
-        $this->formId = $formId;
+    public function __construct(
+        private readonly string $formId = 'default',
+    ) {
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface

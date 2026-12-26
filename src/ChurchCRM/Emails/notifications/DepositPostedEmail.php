@@ -9,16 +9,11 @@ use ChurchCRM\Utils\DateTimeUtils;
 
 class DepositPostedEmail extends NotificationEmail
 {
-    private Deposit $deposit;
-    private float $total;
-
     /**
      * @param string[] $toAddresses
      */
-    public function __construct(array $toAddresses, Deposit $deposit, float $total)
+    public function __construct(array $toAddresses, private readonly Deposit $deposit, private readonly float $total)
     {
-        $this->deposit = $deposit;
-        $this->total = $total;
         parent::__construct($toAddresses, 'Deposit Posted');
         $this->mail->Subject = $this->getSubSubject();
         $this->mail->isHTML(true);

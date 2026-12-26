@@ -9,8 +9,6 @@ namespace ChurchCRM\Volunteer\Email;
  */
 class VolunteerSignupConfirmEmail extends BaseVolunteerEmail
 {
-    private ?string $recordedByName;
-
     /**
      * @param string[] $toAddresses
      */
@@ -18,10 +16,8 @@ class VolunteerSignupConfirmEmail extends BaseVolunteerEmail
         array $toAddresses,
         string $recipientName,
         VolunteerEmailContext $context,
-        ?string $recordedByName = null
+        private readonly ?string $recordedByName = null
     ) {
-        $this->recordedByName = $recordedByName;
-
         parent::__construct($toAddresses, $recipientName, $context);
     }
 

@@ -6,31 +6,16 @@ use JsonSerializable;
 
 class UiNotification implements JsonSerializable
 {
-    private string $id;
-    private string $dismissSettingKey;
-    private string $title;
-    private string $message;
-    private string $url;
-    private string $type;
-    private string $icon;
-
     public function __construct(
-        string $id,
-        string $dismissSettingKey,
-        string $title,
-        string $message = '',
-        string $url = '',
-        string $type = 'info',
-        string $icon = 'info-circle',
-        private string $details = '',
+        private readonly string $id,
+        private readonly string $dismissSettingKey,
+        private readonly string $title,
+        private readonly string $message = '',
+        private readonly string $url = '',
+        private readonly string $type = 'info',
+        private readonly string $icon = 'info-circle',
+        private readonly string $details = '',
     ) {
-        $this->id = $id;
-        $this->dismissSettingKey = $dismissSettingKey;
-        $this->title = $title;
-        $this->message = $message;
-        $this->url = $url;
-        $this->type = $type;
-        $this->icon = $icon;
     }
 
     public function getId(): string

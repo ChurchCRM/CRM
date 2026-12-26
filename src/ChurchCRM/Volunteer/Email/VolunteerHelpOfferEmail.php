@@ -30,12 +30,6 @@ use ChurchCRM\dto\SystemURLs;
  */
 class VolunteerHelpOfferEmail extends BaseVolunteerEmail
 {
-    private string $offeringPersonName;
-
-    private int $ministryId;
-
-    private bool $joinedPool;
-
     /**
      * @param string[] $toAddresses
      * @param bool     $joinedPool true when this click is what put them in the pool
@@ -44,14 +38,10 @@ class VolunteerHelpOfferEmail extends BaseVolunteerEmail
         array $toAddresses,
         string $recipientName,
         VolunteerEmailContext $context,
-        string $offeringPersonName,
-        int $ministryId,
-        bool $joinedPool
+        private readonly string $offeringPersonName,
+        private readonly int $ministryId,
+        private readonly bool $joinedPool
     ) {
-        $this->offeringPersonName = $offeringPersonName;
-        $this->ministryId = $ministryId;
-        $this->joinedPool = $joinedPool;
-
         parent::__construct($toAddresses, $recipientName, $context);
     }
 

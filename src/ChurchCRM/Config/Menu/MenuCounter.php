@@ -4,17 +4,12 @@ namespace ChurchCRM\Config\Menu;
 
 class MenuCounter
 {
-    private $name;
-    private $css;
-    private $initValue;
-    private $title;
-
-    public function __construct($name, $css, $initValue = 0, $title = '')
-    {
-        $this->name = $name;
-        $this->css = $css;
-        $this->initValue = $initValue;
-        $this->title = $title;
+    public function __construct(
+        private $name,
+        private $css,
+        private $initValue = 0,
+        private $title = '',
+    ) {
     }
 
     /**

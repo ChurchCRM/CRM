@@ -16,12 +16,6 @@ class VolunteerSwapResolvedEmail extends BaseVolunteerEmail
     public const DECISION_APPROVED = 'approved';
     public const DECISION_REJECTED = 'rejected';
 
-    private string $proposerName;
-
-    private string $substituteName;
-
-    private string $decision;
-
     /**
      * @param string[] $toAddresses
      * @param string $decision self::DECISION_APPROVED or self::DECISION_REJECTED
@@ -30,14 +24,10 @@ class VolunteerSwapResolvedEmail extends BaseVolunteerEmail
         array $toAddresses,
         string $recipientName,
         VolunteerEmailContext $context,
-        string $proposerName,
-        string $substituteName,
-        string $decision
+        private readonly string $proposerName,
+        private readonly string $substituteName,
+        private readonly string $decision
     ) {
-        $this->proposerName = $proposerName;
-        $this->substituteName = $substituteName;
-        $this->decision = $decision;
-
         parent::__construct($toAddresses, $recipientName, $context);
     }
 
