@@ -79,6 +79,8 @@ describe("Admin import batches", () => {
         cy.get('#finance-import-counts [data-count="imported"]').should(($count) => {
             expect(Number($count.text())).to.be.greaterThan(0);
         });
+        // Every row of the sample giving files must import.
+        cy.get('#finance-import-counts [data-count="skipped"]').should("have.text", "0");
         cy.get('#finance-import-counts [data-count="imported"]').invoke("text").then((imported) => {
             cy.get('#finance-import-counts [data-count="skipped"]').invoke("text").then((skipped) => {
                 cy.get("#finance-import-check").click();
@@ -145,6 +147,10 @@ describe("Admin import batches", () => {
         cy.get("#csvFile").selectFile(`${pack}/people.csv`, { force: true });
         cy.get('#csv-import-form button[type="submit"]').click();
         cy.wait("@uploadPeople").its("response.statusCode").should("eq", 200);
+        // Every column in the sample file must match a field without help.
+        cy.get("#mapping-tbody .mapping-select").should("have.length.greaterThan", 0).each(($select) => {
+            expect($select.val(), $select.attr("data-header")).to.not.equal("");
+        });
         cy.get("#import-group-type").select("Bible Study");
         cy.get("#preview-import").click();
         cy.wait("@previewPeople").its("response.statusCode").should("eq", 200);
@@ -154,11 +160,9 @@ describe("Admin import batches", () => {
         cy.get("#summary-families").invoke("text").as("importedFamilies", { type: "static" });
         cy.get("#summary-check-import").click();
         cy.get("#importBatchRows").should("contain.text", "247");
-        // The demo pack has 5 "Visitor" classifications the import cannot use,
-        // so Check Import lists them instead of reporting a clean run (#13187).
-        cy.get("#importBatchMatches").should("not.exist");
-        cy.get("#importBatchUnusedNotice").should("contain.text", "could not use 5 values");
-        cy.get("#importBatchUnusedValues tbody tr").should("have.length", 5);
+        // The sample file must import without any value being left out.
+        cy.get("#importBatchUnusedNotice").should("not.exist");
+        cy.get("#importBatchMatches").should("be.visible");
         expectLanded("people", 247);
         cy.get("@importedFamilies").then((families) => expectLanded("families", Number(families)));
         cy.get("@beforePeople").then((before) => {

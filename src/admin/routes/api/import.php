@@ -211,7 +211,6 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
             return $field;
         }
     }
-
     return null;
 }
 
@@ -1102,6 +1101,14 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     if ($field !== null && !isset($suggestions[$field])) {
                         $mappings[$header] = $field;
                     }
+                }
+            }
+            // Spaced street headers match last, so custom fields, other columns and
+            // spreadsheet profile suggestions keep precedence.
+            foreach ($headers as $header) {
+                $field = ['address 1' => 'Address1', 'address 2' => 'Address2'][strtolower(trim($header))] ?? null;
+                if ($field !== null && $mappings[$header] === null && !in_array($field, $mappings, true)) {
+                    $mappings[$header] = $field;
                 }
             }
         }
