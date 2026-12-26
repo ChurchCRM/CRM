@@ -10,8 +10,6 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\model\ChurchCRM\Config;
-use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SQLUtils;
@@ -84,17 +82,6 @@ class UpgradeService
             return true;
         }
 
-        try {
-            $fromConfig = ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion');
-            if ($fromConfig === null || $fromConfig->getValue() === '') {
-                $fromConfig = $fromConfig ?? (new Config())->setName('sTelemetryUpgradeFromVersion');
-                $fromConfig->setValue($db_version);
-                $fromConfig->save();
-            }
-        } catch (\Throwable $e) {
-            $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage());
-        }
-
         // Before the progress table, the zero-date repair, and every upgrade script.
         $blockMessage = DatabaseVersionService::getBlockMessage();
         if ($blockMessage !== null) {
@@ -123,6 +110,11 @@ class UpgradeService
             $locked = SchemaRebuildLock::acquire();
             if (!$locked) {
                 throw new \RuntimeException('A database upgrade is already running. Try again shortly.', 409);
+            }
+            try {
+                TelemetryService::recordUpgradeSource(VersionUtils::getDBVersion(), $installed_version);
+            } catch (\Throwable $e) {
+                $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage());
             }
             // This journal must work before legacy application tables are migrated.
             $progressRepository = new UpgradeProgressRepository($connection);

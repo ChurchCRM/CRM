@@ -6,6 +6,7 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Config;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -39,6 +40,7 @@ class TelemetryService
     // Environment variable a channel that cannot write config itself (Docker, a
     // hosting panel) uses to name the install source at install time.
     private const INSTALL_SOURCE_ENV_VAR = 'CHURCHCRM_INSTALL_SOURCE';
+    private const UPGRADE_SOURCE_KEY = 'sTelemetryUpgradeFromVersion';
     private const PLUGIN_ID_LIMIT = 100;
     private const CAPTURE_TIMEOUT_SECONDS = 5;
 
@@ -279,10 +281,9 @@ class TelemetryService
             $coveredVersion = $send === null
                 ? (ConfigQuery::create()->findOneByName('sTelemetryLifecycleVersion')?->getValue() ?? '')
                 : SystemConfig::getValue('sTelemetryLifecycleVersion');
-            $dbFromVersion = $send === null
-                ? (ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion')?->getValue() ?? '')
-                : SystemConfig::getValue('sTelemetryUpgradeFromVersion');
-            $lifecycleEvent = self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion, $dbFromVersion);
+            $upgradeSource = self::upgradeSource();
+            $recordedFrom = $upgradeSource !== null && $upgradeSource['to'] === $currentVersion ? $upgradeSource['from'] : '';
+            $lifecycleEvent = self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion, $recordedFrom);
             if ($lifecycleEvent !== null) {
                 if ($lifecycleEvent['event'] === 'upgrade_completed') {
                     // An upgrade that arrived outside the in-app path (manual file
@@ -316,9 +317,12 @@ class TelemetryService
                 SystemConfig::setValue('sTelemetryLifecycleVersion', $currentVersion);
                 // A later downgrade and re-upgrade to this version reports its own start.
                 self::recordUpgradeStartedVersion('');
-                if ($dbFromVersion !== '') {
-                    SystemConfig::setValue('sTelemetryUpgradeFromVersion', '');
-                }
+                $coveredVersion = $currentVersion;
+            }
+
+            // Also clears a record left by a request that stopped after the marker was written.
+            if ($upgradeSource !== null && ($upgradeSource['to'] !== $currentVersion || $coveredVersion === $currentVersion)) {
+                self::retireUpgradeSource($upgradeSource['raw']);
             }
 
             // One heartbeat per UTC day records reporting presence, including container health checks (docs/maintainers/telemetry-events.md).
@@ -406,6 +410,74 @@ class TelemetryService
             return is_string($version) ? $version : '';
         } catch (\Throwable) {
             return '';
+        }
+    }
+
+    /**
+     * Record the version a database upgrade to $toVersion starts from, for the from_version of
+     * upgrade_completed. Call it while holding the schema upgrade lock. A later request of the
+     * same upgrade keeps the first source; an upgrade to another version replaces it.
+     */
+    public static function recordUpgradeSource(string $fromVersion, string $toVersion): void
+    {
+        if ($fromVersion === '' || $fromVersion === $toVersion) {
+            return;
+        }
+        $current = self::storedUpgradeSource();
+        if ($current !== null && self::decodeUpgradeSource($current)['to'] === $toVersion) {
+            return;
+        }
+        $value = json_encode(['from' => $fromVersion, 'to' => $toVersion], JSON_THROW_ON_ERROR);
+        if ($current === null) {
+            (new Config())->setName(self::UPGRADE_SOURCE_KEY)->setValue($value)->save();
+        } else {
+            ConfigQuery::create()->filterByName(self::UPGRADE_SOURCE_KEY)->update(['Value' => $value]);
+        }
+    }
+
+    /** The column, not the row object: a pooled row can predate another process's write. */
+    private static function storedUpgradeSource(): ?string
+    {
+        $value = ConfigQuery::create()->filterByName(self::UPGRADE_SOURCE_KEY)->select('Value')->findOne();
+
+        return $value === null ? null : (string) $value;
+    }
+
+    /**
+     * The recorded upgrade source, read from the database rather than the SystemConfig cache,
+     * which predates a record written later in the same request.
+     *
+     * @return array{from: string, to: string, raw: string}|null raw is the stored value, for retiring exactly it
+     */
+    private static function upgradeSource(): ?array
+    {
+        try {
+            $value = self::storedUpgradeSource();
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $value === null ? null : self::decodeUpgradeSource($value) + ['raw' => $value];
+    }
+
+    /** @return array{from: string, to: string} A value without a target, such as a bare version, matches no upgrade. */
+    private static function decodeUpgradeSource(string $value): array
+    {
+        $decoded = json_decode($value, true);
+        if (!is_array($decoded) || !is_string($decoded['from'] ?? null) || !is_string($decoded['to'] ?? null)) {
+            return ['from' => '', 'to' => ''];
+        }
+
+        return ['from' => $decoded['from'], 'to' => $decoded['to']];
+    }
+
+    /** Only the value this sync read: an upgrade may have recorded a newer one since. */
+    private static function retireUpgradeSource(string $observedValue): void
+    {
+        try {
+            ConfigQuery::create()->filterByName(self::UPGRADE_SOURCE_KEY)->filterByValue($observedValue)->delete();
+        } catch (\Throwable $e) {
+            error_log('TelemetryService could not retire the upgrade source: ' . $e->getMessage());
         }
     }
 

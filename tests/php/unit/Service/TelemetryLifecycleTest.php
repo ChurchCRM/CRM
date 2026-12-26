@@ -409,14 +409,13 @@ Assert::same('upgrade_completed', $markerless['event']);
 Assert::same('7.8.4', $markerless['properties']['from_version']);
 Assert::same('install_observed', TelemetryService::buildLifecycleEvent('default', 'church-guid', '', '7.9.0', '7.9.0')['event']);
 
-// syncLifecycle consumes sTelemetryUpgradeFromVersion and clears it once acknowledged.
+// syncLifecycle reports an upgrade from the lifecycle marker and records its start.
 $configs->setValue(null, [
     'sLanguage' => $value('en_US'),
     'sSystemID' => $value('church-guid'),
     'sInstallDataProfile' => $value(''),
     'sTelemetryLevel' => $value('default'),
     'sTelemetryLifecycleVersion' => $value('7.5.0'),
-    'sTelemetryUpgradeFromVersion' => $value('7.8.4'),
     'sTelemetryUpgradeStartedVersion' => $value(''),
     'sTelemetryHeartbeatDate' => $value(gmdate('Y-m-d')),
 ]);
@@ -427,11 +426,10 @@ TelemetryService::syncLifecycle(static function (string $event, array $propertie
 });
 Assert::same(2, count($capturedEvents));
 Assert::same('upgrade_started', $capturedEvents[0]['event']);
-Assert::same('7.8.4', $capturedEvents[0]['properties']['from_version']);
+Assert::same('7.5.0', $capturedEvents[0]['properties']['from_version']);
 Assert::same(VersionUtils::getInstalledVersion(), $capturedEvents[0]['properties']['to_version']);
 Assert::same('upgrade_completed', $capturedEvents[1]['event']);
-Assert::same('7.8.4', $capturedEvents[1]['properties']['from_version']);
-Assert::same('', SystemConfig::getValue('sTelemetryUpgradeFromVersion'));
+Assert::same('7.5.0', $capturedEvents[1]['properties']['from_version']);
 Assert::same('', SystemConfig::getValue('sTelemetryUpgradeStartedVersion'));
 
 // A second sync for the same version emits nothing: the lifecycle marker covers the
