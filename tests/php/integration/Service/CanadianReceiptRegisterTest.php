@@ -90,7 +90,7 @@ try {
     Assert::exception(fn () => CanadianDonationReceiptSourceQuery::create()->findOne()->delete(), Throwable::class);
 
     // Cancelling keeps the row and its number, and frees its payments.
-    $refused(fn () => CanadianDonationReceiptService::cancel($second->getId(), ' ', $key('cancel-one')), 'reason');
+    $refused(fn (): CanadianDonationReceipt => CanadianDonationReceiptService::cancel($second->getId(), ' ', $key('cancel-one')), 'reason');
     $cancelled = CanadianDonationReceiptService::cancel($second->getId(), 'Spoiled print', $key('cancel-one'));
     Assert::same(CanadianDonationReceipt::STATE_CANCELLED, $cancelled->getState());
     Assert::null($cancelled->getActiveAnnualKey());
@@ -104,7 +104,7 @@ try {
     chmod($archive . '/' . $first->getPdfRef(), 0600);
     file_put_contents($archive . '/' . $first->getPdfRef(), $pdf . 'tampered');
     Assert::false(CanadianReceiptArchiveService::isIntact((string) $first->getPdfRef(), (string) $first->getPdfSha256()));
-    Assert::exception(fn () => CanadianDonationReceiptService::original($first->getId()), RuntimeException::class);
+    Assert::exception(fn (): array => CanadianDonationReceiptService::original($first->getId()), RuntimeException::class);
     Assert::true(CanadianReceiptArchiveService::restore((string) $first->getPdfRef(), (string) $first->getPdfSha256(), $pdf));
     Assert::same($pdf, CanadianDonationReceiptService::original($first->getId())['bytes']);
     // Issuance: numbers skip every serial ever used, a failed store keeps its number cancelled, a retry repeats its result.
@@ -204,7 +204,7 @@ try {
     $lost = $archive . '/' . CanadianDonationReceiptQuery::create()->findPk($issued['receiptId'])->getPdfRef();
     chmod($lost, 0600);
     unlink($lost);
-    Assert::exception(fn () => CanadianDonationReceiptService::original($issued['receiptId']), RuntimeException::class);
+    Assert::exception(fn (): array => CanadianDonationReceiptService::original($issued['receiptId']), RuntimeException::class);
     Assert::same(['restored' => 1, 'intact' => 2, 'rejected' => 0, 'absent' => 0], CanadianDonationReceiptService::restore($export));
     unlink($export);
     Assert::same($bytes, CanadianDonationReceiptService::original($issued['receiptId'])['bytes']);
@@ -244,7 +244,7 @@ try {
     // A damaged original is reported as missing; a staging copy that cannot be written fails the export.
     $kept = CanadianDonationReceiptQuery::create()->findPk($issued['receiptId']);
     Assert::false(CanadianReceiptArchiveService::copyVerified((string) $kept->getPdfRef(), str_repeat('0', 64), $archive . '-unused.pdf'));
-    Assert::exception(fn () => CanadianReceiptArchiveService::copyVerified((string) $kept->getPdfRef(), (string) $kept->getPdfSha256(), $archive . '/missing-folder/copy.pdf'), RuntimeException::class);
+    Assert::exception(fn (): bool => CanadianReceiptArchiveService::copyVerified((string) $kept->getPdfRef(), (string) $kept->getPdfSha256(), $archive . '/missing-folder/copy.pdf'), RuntimeException::class);
 
     // A historical serial the serial index treats as equal to a generated one counts as used.
     CanadianDonationReceiptService::import(['serial' => '２０２３-99', 'year' => '2023', 'familyId' => '40', 'kind' => 'annual', 'donorName' => 'Sam Roy',
@@ -261,13 +261,13 @@ try {
     Assert::true(CanadianDonationReceiptService::needsMatching($outside));
     Assert::contains('OUT-1 covers gifts', implode(' ', CanadianDonationReceiptService::conflicts(60, 2023, [$gift])));
     Assert::contains('not in ChurchCRM', implode(' ', CanadianDonationReceiptService::reviewFlags([$outside])[$outside->getId()] ?? []));
-    $refused(fn () => CanadianDonationReceiptService::matchGifts($outside->getId(), [], false), 'none of them');
-    $refused(fn () => CanadianDonationReceiptService::matchGifts($outside->getId(), [4], false), 'Choose only payments');
+    $refused(fn (): CanadianDonationReceipt => CanadianDonationReceiptService::matchGifts($outside->getId(), [], false), 'none of them');
+    $refused(fn (): CanadianDonationReceipt => CanadianDonationReceiptService::matchGifts($outside->getId(), [4], false), 'Choose only payments');
     Assert::same([6], array_map(static fn ($payment): int => (int) $payment->getId(), CanadianDonationReceiptService::unreceiptedPayments($outside)));
     CanadianDonationReceiptService::matchGifts($outside->getId(), [6], false);
     Assert::false(CanadianDonationReceiptService::needsMatching($outside));
     Assert::same(['A payment is already on receipt No. OUT-1.'], CanadianDonationReceiptService::conflicts(60, 2023, [$gift]));
-    $refused(fn () => CanadianDonationReceiptService::matchGifts($outside->getId(), [], true), 'no gifts left');
+    $refused(fn (): CanadianDonationReceipt => CanadianDonationReceiptService::matchGifts($outside->getId(), [], true), 'no gifts left');
     $matched = CanadianDonationReceiptEventQuery::create()->filterByReceiptId($outside->getId())->filterByAction('match')->findOne();
     Assert::same('Matched to 1 payment in ChurchCRM.', CanadianDonationReceiptService::eventText($matched));
 

@@ -1334,7 +1334,7 @@ class DemoDataService
 
                 $linkGroupNames  = array_values(array_unique(array_filter(
                     array_map('trim', explode(';', $data['link_groups'] ?? '')),
-                    fn (string $s) => $s !== ''
+                    fn (string $s): bool => $s !== ''
                 )));
                 $event = new Event();
                 $event->setType($typeId);

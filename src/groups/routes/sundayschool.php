@@ -201,7 +201,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
             ];
             $rsAssignedPropertyIds[] = $rec->getPropertyId();
         }
-        usort($rsAssignedRows, fn ($a, $b) => [$a['prt_Name'], $a['pro_Name']] <=> [$b['prt_Name'], $b['pro_Name']]);
+        usort($rsAssignedRows, fn ($a, $b): int => [$a['prt_Name'], $a['pro_Name']] <=> [$b['prt_Name'], $b['pro_Name']]);
 
         $allGroupPropertyDefs = PropertyQuery::create()->filterByProClass('g')->orderByProName()->find();
 
