@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "Az első %1$d megjelenítése a %2$d közül.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Köszönjük a segítségét a változás elérésében. Nagyon értékeljük az adományát!",
   "The person is not in a family": "A személy nincs családban",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Ezek az értékek nem lettek importálva. Javítsa ki őket a fájljában, majd importálja újra a javított sorokat.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Ez az importálás nem tudta használni a fájl %d értékét. Ez alább van felsorolva.",
     "other": "Ez az importálás nem tudta használni a fájl %d értékét. Ezek alább vannak felsorolva."

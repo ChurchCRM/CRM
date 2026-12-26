@@ -1,0 +1,6 @@
+{
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "",
+  "This value is only imported for families created by this import": "",
+  "This value is only imported on the row that creates the family": ""
+}

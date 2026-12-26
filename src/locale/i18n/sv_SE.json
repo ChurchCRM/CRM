@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "Visar de första %1$d av %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Tack för din hjälp att göra skillnad. Vi uppskattar din gåva mycket!",
   "The person is not in a family": "Personen är inte i en familj",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Dessa värden importerades inte. Korrigera dem i din fil och importera sedan de korrigerade raderna igen.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Denna import kunde inte använda %d värde från filen. Det listas nedan.",
     "other": "Denna import kunde inte använda %d värden från filen. De listas nedan."

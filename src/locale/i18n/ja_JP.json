@@ -7912,7 +7912,6 @@
   "Showing the first %1$d of %2$d.": "%2$d 件中、最初の %1$d 件を表示しています。",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "変化をもたらすためのご協力ありがとうございます。あなたの献金を心から感謝いたします！",
   "The person is not in a family": "その人は家族に属していません",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "これらの値はインポートされませんでした。ファイルで修正してから、修正した行を再度インポートしてください。",
   "This import could not use %d value from the file. It is listed below.": {
     "other": "このインポートでは、ファイルの %d 件の値を使用できませんでした。それらは以下に表示されています。"
   },

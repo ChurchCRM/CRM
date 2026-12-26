@@ -7912,7 +7912,6 @@
   "Showing the first %1$d of %2$d.": "Menampilkan %1$d pertama dari %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Terima kasih atas bantuan Anda dalam membuat perbedaan. Kami sangat menghargai donasi Anda!",
   "The person is not in a family": "Orang tersebut tidak berada dalam sebuah keluarga",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Nilai-nilai ini tidak diimpor. Perbaiki nilai-nilai tersebut dalam file Anda, lalu impor kembali baris yang sudah diperbaiki.",
   "This import could not use %d value from the file. It is listed below.": {
     "other": "Impor ini tidak dapat menggunakan %d nilai dari file. Nilai-nilai tersebut dicantumkan di bawah ini."
   },

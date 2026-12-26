@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "Kuvatakse esimesed %1$d / %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Täname sind abi eest muutuse loomisel. Hindame sinu annetust väga!",
   "The person is not in a family": "Isik ei ole peres",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Neid väärtusi ei imporditud. Paranda need oma failis ja impordi parandatud read seejärel uuesti.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "See import ei saanud kasutada failist %d väärtust. See on loetletud allpool.",
     "other": "See import ei saanud kasutada failist %d väärtust. Need on loetletud allpool."

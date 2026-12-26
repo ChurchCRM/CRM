@@ -8127,7 +8127,6 @@
   "Showing the first %1$d of %2$d.": "عرض أول %1$d من %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "شكرًا لمساعدتك في إحداث فرق. نحن نقدر تبرعك كثيرًا!",
   "The person is not in a family": "الشخص ليس في عائلة",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "لم يتم استيراد هذه القيم. صححها في ملفك، ثم استورد الصفوف المصححة مرة أخرى.",
   "This import could not use %d value from the file. It is listed below.": {
     "zero": "لم يتمكن هذا الاستيراد من استخدام %d قيمة من الملف. وهي مدرجة أدناه.",
     "one": "لم يتمكن هذا الاستيراد من استخدام %d قيمة من الملف. وهي مدرجة أدناه.",

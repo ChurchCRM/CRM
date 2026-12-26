@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "%2$d में से पहले %1$d दिखाए जा रहे हैं।",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "बदलाव लाने में आपकी सहायता के लिए धन्यवाद। हम आपके दान की बहुत सराहना करते हैं!",
   "The person is not in a family": "व्यक्ति किसी परिवार में नहीं है",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "ये मान आयात नहीं किए गए। इन्हें अपनी फ़ाइल में सुधारें, फिर सुधारित पंक्तियों को फिर से आयात करें।",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "यह आयात फ़ाइल से %d मान का उपयोग नहीं कर सका। वह नीचे सूचीबद्ध है।",
     "other": "यह आयात फ़ाइल से %d मानों का उपयोग नहीं कर सका। वे नीचे सूचीबद्ध हैं।"

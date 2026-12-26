@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "De eerste %1$d van %2$d worden weergegeven.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Bedankt voor uw hulp om het verschil te maken. Wij waarderen uw gift zeer!",
   "The person is not in a family": "De persoon zit niet in een gezin",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Deze waarden zijn niet geïmporteerd. Corrigeer ze in uw bestand en importeer de gecorrigeerde rijen opnieuw.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Deze import kon %d waarde uit het bestand niet gebruiken. Deze staat hieronder vermeld.",
     "other": "Deze import kon %d waarden uit het bestand niet gebruiken. Ze staan hieronder vermeld."

@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "Po shfaqen %1$d të parat nga %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Faleminderit për ndihmën tuaj në sjelljen e ndryshimit. E vlerësojmë shumë dhurimin tuaj!",
   "The person is not in a family": "Personi nuk është në një familje",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Këto vlera nuk u importuan. Korrigjoji në skedarin tënd, pastaj importo përsëri rreshtat e korrigjuar.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Ky import nuk mundi të përdorte %d vlerë nga skedari. Ajo renditet më poshtë.",
     "other": "Ky import nuk mundi të përdorte %d vlera nga skedari. Ato renditen më poshtë."

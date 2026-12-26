@@ -7955,7 +7955,6 @@
   "Showing the first %1$d of %2$d.": "ከ%2$d ውስጥ የመጀመሪያዎቹን %1$d በማሳየት ላይ።",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "ለውጥ ለማምጣት ስላደረጉት እርዳታ እናመሰግናለን። ስጦታዎን በጣም እናደንቃለን!",
   "The person is not in a family": "ሰውዬው በቤተሰብ ውስጥ አይደለም",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "እነዚህ እሴቶች አልገቡም። በፋይልዎ ውስጥ ያርሟቸው፣ ከዚያም የተስተካከሉትን ረድፎች እንደገና ያስገቡ።",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "ይህ ማስገባት ከፋይሉ %d እሴት መጠቀም አልቻለም። ከታች ተዘርዝሯል።",
     "other": "ይህ ማስገባት ከፋይሉ %d እሴቶችን መጠቀም አልቻለም። ከታች ተዘርዝረዋል።"
