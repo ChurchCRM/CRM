@@ -19,8 +19,6 @@ class Namibia extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Namibia.
-     *
-     * @return void
      */
     public function initialize(): void
     {

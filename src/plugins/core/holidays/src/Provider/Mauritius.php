@@ -35,8 +35,6 @@ class Mauritius extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Mauritius.
-     *
-     * @return void
      */
     public function initialize(): void
     {
@@ -117,7 +115,6 @@ class Mauritius extends AbstractProvider
      * Add Eid al-Fitr if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlFitr(DateTimeZone $tz): void
     {

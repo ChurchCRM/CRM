@@ -19,8 +19,6 @@ class Zimbabwe extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Zimbabwe.
-     *
-     * @return void
      */
     public function initialize(): void
     {

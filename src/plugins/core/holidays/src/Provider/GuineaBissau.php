@@ -55,8 +55,6 @@ class GuineaBissau extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for GuineaBissau.
-     *
-     * @return void
      */
     public function initialize(): void
     {
@@ -141,7 +139,6 @@ class GuineaBissau extends AbstractProvider
      * Add Eid al-Fitr if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlFitr(DateTimeZone $tz): void
     {
@@ -162,7 +159,6 @@ class GuineaBissau extends AbstractProvider
      * Add Eid al-Adha if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlAdha(DateTimeZone $tz): void
     {

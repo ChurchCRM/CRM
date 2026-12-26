@@ -34,7 +34,6 @@ class PledgeQuery extends BasePledgeQuery
      * @param array $familyIds Optional family IDs to filter
      * @param array $classificationIds Optional classification IDs to filter
      * @param bool $byDepositDate True to apply the date range to the deposit date instead of the payment date
-     * @return self
      */
     public function filterForTaxReport(
         string $dateStart = '',
@@ -71,7 +70,6 @@ class PledgeQuery extends BasePledgeQuery
      * @param array $classificationIds Optional classification IDs to filter
      * @param string $datetype 'Payment' for pledge date, 'Deposit' for deposit date
      * @param string $sort Sort order: 'deposit', 'fund', or 'family'
-     * @return self
      */
     public function filterForAdvancedDeposit(
         string $dateStart = '',
@@ -136,7 +134,6 @@ class PledgeQuery extends BasePledgeQuery
      *
      * @param string $dateStart Start date (Y-m-d format)
      * @param string $dateEnd End date (Y-m-d format)
-     * @return self
      */
     public function filterForZeroGivers(
         string $dateStart = '',
