@@ -878,7 +878,7 @@ class Bootstrapper
     {
         // Entry points call this after init() too, where a rebuild can still take version_ver away.
         try {
-            $dbVersion = VersionUtils::getDBVersion();
+            $dbVersion = VersionUtils::getDBVersion(true);
         } catch (\Throwable $e) {
             self::gettingReadyIfRebuilding();
             throw $e;

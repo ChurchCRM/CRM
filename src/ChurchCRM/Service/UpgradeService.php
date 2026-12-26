@@ -124,6 +124,9 @@ class UpgradeService
             if (!$locked) {
                 throw new \RuntimeException('A database upgrade is already running. Try again shortly.', 409);
             }
+            if (method_exists(VersionUtils::class, 'resetCache')) {
+                VersionUtils::resetCache();
+            }
             // This journal must work before legacy application tables are migrated.
             $progressRepository = new UpgradeProgressRepository($connection);
             $progressRepository->ensureTable();
@@ -208,6 +211,12 @@ class UpgradeService
                         }
                         $version->setUpdateEnd(new \DateTimeImmutable());
                         $version->save();
+
+                        // The row just written is the current DB version; drop the
+                        // request cache so later steps read it instead of the old one.
+                        if (method_exists(VersionUtils::class, 'resetCache')) {
+                            VersionUtils::resetCache();
+                        }
 
                         // increment the number of scripts executed.
                         // If no scripts run, then there is no supported upgrade path defined in the JSON file
