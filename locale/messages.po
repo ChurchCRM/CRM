@@ -938,6 +938,9 @@ msgstr ""
 msgid "A new deposit has been posted."
 msgstr ""
 
+msgid "A new household with several members is quicker with Add New Family."
+msgstr ""
+
 msgid "A one-time pledge has no later gifts to end. Change or delete it instead."
 msgstr ""
 
@@ -1575,6 +1578,9 @@ msgstr ""
 msgid "Add new roles, but not modify or rename the Student and the Teacher roles."
 msgstr ""
 
+msgid "Add one person step by step"
+msgstr ""
+
 msgid "Add optional features, like email or payment tools, by turning plugins on or off."
 msgstr ""
 
@@ -1633,6 +1639,12 @@ msgid "Add this address to your calendar app. It updates on its own when the chu
 msgstr ""
 
 msgid "Add this ministry's events here: a workday, a class that meets every Sunday. They go on the church calendar, and once they are created you are asked whether to staff them."
+msgstr ""
+
+msgid "Add this person to an existing family, or skip this step."
+msgstr ""
+
+msgid "Add this person to groups now, or skip this step."
 msgstr ""
 
 msgid "Add to Buyer List"
@@ -1814,6 +1826,9 @@ msgid "After amount (100.00 ¤)"
 msgstr ""
 
 msgid "After the family is created you land on its page, where you can upload photos, check in to an event or send a verification."
+msgstr ""
+
+msgid "After the person is created you land on their page, where you can add a photo, an address, notes and properties."
 msgstr ""
 
 msgid "Age"
@@ -5317,6 +5332,9 @@ msgid "Create New Event"
 msgstr ""
 
 msgid "Create New Fundraiser"
+msgstr ""
+
+msgid "Create Person"
 msgstr ""
 
 msgid "Create Repeat Events"
@@ -11556,6 +11574,9 @@ msgid "Leave blank to keep existing"
 msgstr ""
 
 msgid "Leave blank to keep existing password"
+msgstr ""
+
+msgid "Leave blank to use the family name."
 msgstr ""
 
 msgid "Leave blank to use the system temporary directory. Otherwise, enter an existing writable directory protected from web access."
@@ -20960,6 +20981,9 @@ msgid "The permission was removed."
 msgstr ""
 
 msgid "The permissions could not be loaded."
+msgstr ""
+
+msgid "The person could not be created."
 msgstr ""
 
 msgid "The person giving is not in that family."

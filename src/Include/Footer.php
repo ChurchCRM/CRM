@@ -30,7 +30,7 @@ $rootPath = InputUtils::escapeAttribute(SystemURLs::getRootPath());
   <!-- Floating Action Buttons -->
   <div class="fab-container" id="fab-container">
     <?php if (AuthenticationManager::getCurrentUser()->isAddRecordsEnabled()): ?>
-    <a href="<?= $rootPath ?>/people/person/new" class="fab-button fab-person">
+    <a href="<?= $rootPath ?>/people/person/wizard" class="fab-button fab-person">
       <span class="fab-label" id="fab-person-label"></span>
       <div class="fab-icon">
         <i class="fa-solid fa-person-half-dress"></i>

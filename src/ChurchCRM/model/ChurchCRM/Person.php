@@ -376,16 +376,34 @@ class Person extends BasePerson implements PhotoInterface
         return $classificationName;
     }
 
-    public function postInsert(?ConnectionInterface $con = null): void
-    {
-        $this->createTimeLineNote('create');
+    private bool $createAnnouncementHeld = false;
 
+    /**
+     * For a save inside a larger transaction: the caller calls announceCreate() after it commits.
+     */
+    public function holdCreateAnnouncement(): void
+    {
+        $this->createAnnouncementHeld = true;
+    }
+
+    /** Sends the new-person email and fires PERSON_CREATED. */
+    public function announceCreate(): void
+    {
         // Unaffiliated persons only — Family::postInsert() sends one email per family.
         if (empty($this->getFamId())) {
             NewPersonOrFamilyEmail::sendIfConfigured($this);
         }
 
         HookManager::doAction(Hooks::PERSON_CREATED, $this);
+    }
+
+    public function postInsert(?ConnectionInterface $con = null): void
+    {
+        $this->createTimeLineNote('create');
+
+        if (!$this->createAnnouncementHeld) {
+            $this->announceCreate();
+        }
     }
 
     /**
