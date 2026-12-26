@@ -324,6 +324,37 @@ describe("Member Portal sign-in by email", () => {
         mailTo(member.email).should("have.length", 0);
     });
 
+    describe("with a 24-hour sDateTimeFormat (#14391)", () => {
+        let savedDateTimeFormat;
+
+        before(() => {
+            inOwnCookieJar(() => {
+                cy.getSystemConfig("sDateTimeFormat").then((value) => {
+                    savedDateTimeFormat = value;
+                });
+            });
+            setConfig("sDateTimeFormat", "d.m.Y H:i");
+        });
+
+        after(() => {
+            inOwnCookieJar(() => {
+                cy.restoreSystemConfig("sDateTimeFormat", savedDateTimeFormat);
+            });
+        });
+
+        it("formats the expiry time in the sign-in email with a 24-hour clock", () => {
+            askInBrowser();
+            signInEmail(member.email).then(({ text }) => {
+                expect(text, "email expiry time uses HH:mm").to.match(
+                    /The code and the button work once, until [^.\n]+\b([01]\d|2[0-3]):[0-5]\d\./,
+                );
+                expect(text, "email expiry time omits AM/PM").to.not.match(
+                    /The code and the button work once, until [^.\n]+\b(AM|PM)\b/i,
+                );
+            });
+        });
+    });
+
     describe("a code and link already emailed", () => {
         const adminPost = (url, body = null) => inOwnCookieJar(() => cy.makePrivateAdminAPICall("POST", url, body, 200));
 

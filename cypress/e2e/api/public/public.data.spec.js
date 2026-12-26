@@ -82,53 +82,15 @@ describe("API Public Data", () => {
     });
 
     // --- Path traversal and invalid inputs must all 404 ---
-    it("Path traversal attempt returns 404", () => {
-        cy.request({
-            method: "GET",
-            url: "/api/public/data/countries/../locale/messages/states",
-            failOnStatusCode: false,
-        }).then((resp) => {
-            expect(resp.status).to.eq(404);
-        });
-    });
-
-    it("Country code too short (1 char) returns 404", () => {
-        cy.request({
-            method: "GET",
-            url: "/api/public/data/countries/u/states",
-            failOnStatusCode: false,
-        }).then((resp) => {
-            expect(resp.status).to.eq(404);
-        });
-    });
-
-    it("Country code too long (3 chars) returns 404", () => {
-        cy.request({
-            method: "GET",
-            url: "/api/public/data/countries/usa/states",
-            failOnStatusCode: false,
-        }).then((resp) => {
-            expect(resp.status).to.eq(404);
-        });
-    });
-
-    it("Country code with digit returns 404", () => {
-        cy.request({
-            method: "GET",
-            url: "/api/public/data/countries/u1/states",
-            failOnStatusCode: false,
-        }).then((resp) => {
-            expect(resp.status).to.eq(404);
-        });
-    });
-
-    it("Country code with special character returns 404", () => {
-        cy.request({
-            method: "GET",
-            url: "/api/public/data/countries/u./states",
-            failOnStatusCode: false,
-        }).then((resp) => {
-            expect(resp.status).to.eq(404);
+    it("rejects a path traversal and malformed country codes with 404", () => {
+        [
+            "/api/public/data/countries/../locale/messages/states",
+            "/api/public/data/countries/u/states",
+            "/api/public/data/countries/usa/states",
+            "/api/public/data/countries/u1/states",
+            "/api/public/data/countries/u./states",
+        ].forEach((url) => {
+            cy.request({ method: "GET", url, failOnStatusCode: false }).its("status").should("eq", 404);
         });
     });
 });

@@ -98,7 +98,7 @@ describe("Admin API group membership imports", () => {
             });
         });
 
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.freshAdminApiLogin();
         cy.sessionCsrfToken().then((csrf) => {
             const mapping = { FirstName: "FirstName", LastName: "LastName", ExternalPersonID: "ExternalPersonID", Group: "Group", GroupRole: "GroupRole" };
             upload("csv", csrf, [header, ...csvRows].join("\n")).then((token) => {
@@ -147,7 +147,7 @@ describe("Admin API group membership imports", () => {
     });
 
     it("previews the same matches it commits and uses only explicitly mapped columns", () => {
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.freshAdminApiLogin();
         cy.sessionCsrfToken().then((csrf) => {
             const peopleMapping = { FirstName: "FirstName", LastName: "LastName", Group: "Group" };
             const peopleCsv = [
@@ -250,7 +250,7 @@ describe("Admin API group membership imports", () => {
     });
 
     it("matches roster names written Last, First with a trailing middle name, and leaves the rest to manual resolving", () => {
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.freshAdminApiLogin();
         cy.sessionCsrfToken().then((csrf) => {
             const people = [
                 "FirstName,MiddleName,LastName,ExternalPersonID,Group",
@@ -290,7 +290,7 @@ describe("Admin API group membership imports", () => {
     });
 
     it("skips both same-name group rows without IDs and imports a blank Group row as a new person", () => {
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.freshAdminApiLogin();
         cy.sessionCsrfToken().then((csrf) => {
             const mapping = { FirstName: "FirstName", LastName: "LastName", Group: "Group" };
             const header = "FirstName,LastName,Group";
@@ -349,7 +349,7 @@ describe("Admin API group membership imports", () => {
     });
 
     it("refuses a people import until First Name and Last Name are both mapped", () => {
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.freshAdminApiLogin();
         cy.sessionCsrfToken().then((csrf) => {
             upload("csv", csrf, `FirstName,LastName,Group\nNoName,${surname},`).then((token) => {
                 const message = "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.";

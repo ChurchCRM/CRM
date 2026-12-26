@@ -244,7 +244,6 @@ class SlimUtils
 
     /**
      * Get Slim error middleware config from environment
-     * @return array
      */
     public static function getErrorMiddlewareConfig(): array
     {

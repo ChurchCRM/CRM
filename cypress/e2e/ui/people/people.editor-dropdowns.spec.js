@@ -34,7 +34,7 @@ describe("Person and Family editor dropdowns", () => {
         createOption(1, CLASSIFICATION, "classificationId");
         createOption(2, FAMILY_ROLE, "roleId");
 
-        cy.freshAdminFormLogin({ clearAll: true, visible: true });
+        cy.adminRequestLogin({ clearAll: true });
         cy.visit("/people/person/new");
         cy.get("#FirstName").type("Dropdowns");
         cy.get("#LastName").type(LAST_NAME);

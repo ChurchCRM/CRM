@@ -1,55 +1,23 @@
 {
-  "Accept Selected": [
-    "src/people/views/address-suggestions.php:17",
-    "webpack/people/address-suggestions.js:79"
+  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": [
+    "src/event/routes/event.php:110"
   ],
-  "Address Suggestions": [
-    "src/people/routes/address-suggestions.php:17",
-    "src/people/routes/address-suggestions.php:21",
-    "src/people/routes/map.php:106"
+  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "Address suggestions to review: {{total}}": [
-    "webpack/people/map-view.js:73"
+  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "Address updated from a geocoding suggestion": [
-    "src/ChurchCRM/Service/AddressSuggestionService.php:226"
+  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "All donors": [
-    "src/finance/views/reports/giving-statements.php:320"
+  "Select an event to check the cart in to.": [
+    "src/event/routes/event.php:92"
   ],
-  "Filter by Donor": [
-    "src/finance/views/reports/giving-statements.php:318"
+  "The cause is this database, not the backup file.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "Geocoding matched a different address. Nothing changes until you accept it.": [
-    "src/people/routes/address-suggestions.php:18"
-  ],
-  "Includes all gifts credited to this donor across all families, matching their individual portal statement.": [
-    "src/finance/views/reports/giving-statements.php:325"
-  ],
-  "Matched by %s": [
-    "src/people/views/address-suggestions.php:35",
-    "src/people/views/partials/address-suggestion-banner.php:17"
-  ],
-  "No address suggestions to review.": [
-    "src/people/views/address-suggestions.php:49"
-  ],
-  "Suggest address corrections from geocoding": [
-    "src/admin/routes/people.php:67"
-  ],
-  "Suggested address correction": [
-    "src/people/views/partials/address-suggestion-banner.php:16"
-  ],
-  "The address suggestion could not be saved": [
-    "src/api/routes/people/address-suggestions.php:95",
-    "webpack/people/address-suggestions.js:16"
-  ],
-  "This address suggestion is no longer pending": [
-    "src/api/routes/people/address-suggestions.php:99"
-  ],
-  "Update {{total}} addresses with the suggested values?": [
-    "webpack/people/address-suggestions.js:80"
-  ],
-  "When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.": [
-    "src/ChurchCRM/dto/SystemConfig.php:177"
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": [
+    "src/admin/routes/finance-import.php:129"
   ]
 }

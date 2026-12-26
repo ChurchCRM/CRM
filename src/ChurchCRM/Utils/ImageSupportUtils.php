@@ -94,7 +94,6 @@ class ImageSupportUtils
      * Check if a file extension is allowed.
      *
      * @param string $extension File extension (with or without leading dot)
-     * @return bool
      */
     public static function isAllowedExtension(string $extension): bool
     {
@@ -106,7 +105,6 @@ class ImageSupportUtils
      * Check if a MIME type is allowed.
      *
      * @param string $mimeType MIME type string (e.g. 'image/jpeg')
-     * @return bool
      */
     public static function isAllowedMimeType(string $mimeType): bool
     {

@@ -68,7 +68,7 @@ describe("Person view — mailing address escaping (#12785)", () => {
     const people = {};
 
     before(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         createPerson("Markup").then((id) => {
             people.markup = id;
         });
@@ -97,7 +97,7 @@ describe("Person view — mailing address escaping (#12785)", () => {
     });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
     });
 
     it("does not render markup typed into the family address as elements", () => {

@@ -20,7 +20,7 @@ const REFUSED = [
 ];
 
 describe("portal-only: the API is closed outside the portal", () => {
-    beforeEach(() => cy.setupPersonaSession("portal-only"));
+    beforeEach(() => cy.setupPersonaApiSession("portal-only"));
 
     REFUSED.forEach(([method, url]) => {
         it(`${method} ${url} is refused`, () =>
