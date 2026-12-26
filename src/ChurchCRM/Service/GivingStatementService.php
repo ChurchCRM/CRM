@@ -1293,7 +1293,11 @@ class GivingStatementService
         return $counts;
     }
 
-    /** Fingerprint of what the treasurer reviewed, every listed gift field included, so a download can tell the gifts or address changed since. */
+    /**
+     * Fingerprint of what the treasurer reviewed, every listed gift field included, so a download can tell the gifts or address changed since.
+     *
+     * @param Pledge[] $payments
+     */
     private static function canadianSnapshot(Family $family, array $payments): string
     {
         return hash('sha256', json_encode([
