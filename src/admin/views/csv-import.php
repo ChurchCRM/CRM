@@ -187,6 +187,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
     <?php endif; ?>
+    <div class="card-body d-none" id="summary-skipped-reasons"></div>
     <?php if (!$rosterImport): ?>
     <div class="card-body d-none" id="duplicate-summary">
         <dl class="row mb-0">
@@ -255,6 +256,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
     <?php endif; ?>
     <div class="card-footer">
+        <a href="#" class="btn btn-outline-primary me-2 d-none" id="summary-skipped-download" data-batch-url="<?= SystemURLs::getRootPath() ?>/admin/import/batches/">
+            <i class="fa-solid fa-download me-2"></i><?= gettext('Download CSV') ?>
+        </a>
         <a href="#" class="btn btn-primary me-2" id="summary-check-import" data-batch-url="<?= SystemURLs::getRootPath() ?>/admin/import/batches/">
             <i class="fa-solid fa-list-check me-2"></i><?= gettext('Check Import') ?>
         </a>

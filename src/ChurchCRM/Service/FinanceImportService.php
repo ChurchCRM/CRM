@@ -377,14 +377,30 @@ final class FinanceImportService
             $report['expected'][$kind] = array_sum(array_column($totals, 'count'));
             $report['cents'][$kind] = array_sum(array_column($totals, 'cents'));
         }
-        $reasons = array_count_values($result['skipped']);
+        $skipped = [
+            'unmatched' => [],
+            'duplicate' => [],
+            'duplicateCheck' => [],
+            'refund' => [],
+            'zero' => [],
+            'invalid' => [],
+        ];
+        foreach ($result['skipped'] as $number => $reason) {
+            if (isset($skipped[$reason])) {
+                $skipped[$reason][] = (int) $number;
+            }
+        }
+        foreach ($skipped as &$lines) {
+            sort($lines);
+        }
+        unset($lines);
         $report['skipped'] = [
-            'unmatchedFamily' => $reasons['unmatched'] ?? 0,
-            'duplicateGift' => $reasons['duplicate'] ?? 0,
-            'duplicateCheck' => $reasons['duplicateCheck'] ?? 0,
-            'refundGift' => $reasons['refund'] ?? 0,
-            'zeroGift' => $reasons['zero'] ?? 0,
-            'invalidRow' => $reasons['invalid'] ?? 0,
+            'unmatchedFamily' => $skipped['unmatched'],
+            'duplicateGift' => $skipped['duplicate'],
+            'duplicateCheck' => $skipped['duplicateCheck'],
+            'refundGift' => $skipped['refund'],
+            'zeroGift' => $skipped['zero'],
+            'invalidRow' => $skipped['invalid'],
         ];
         $overridden = array_count_values(array_merge([], ...array_values($result['overridden'])));
         $report['notes'] = [

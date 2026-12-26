@@ -433,7 +433,8 @@
       "/mysql/upgrade/7.9.3-people-foreign-keys-report.php",
       "/mysql/upgrade/7.9.3-people-foreign-keys.sql",
       "/mysql/upgrade/7.9.3-important-dates.sql",
-      "/mysql/upgrade/7.9.3-address-suggestions.sql"
+      "/mysql/upgrade/7.9.3-address-suggestions.sql",
+      "/mysql/upgrade/7.9.3-import-batch-skipped-rows.sql"
     ],
     "dbVersion": "7.9.3"
   }

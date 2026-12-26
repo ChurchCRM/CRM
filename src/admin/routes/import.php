@@ -49,6 +49,19 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
         return renderImportBatches($response, $verification);
     });
 
+    $group->get('/batches/{id:[0-9]+}/skipped.csv', function (Request $request, Response $response, array $args): Response {
+        $download = (new ImportBatchService())->skippedDownload((int) $args['id']);
+        if ($download === null) {
+            throw new HttpNotFoundException($request);
+        }
+        $response->getBody()->write($download['csv']);
+
+        return $response
+            ->withHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->withHeader('Content-Disposition', 'attachment; filename="' . $download['filename'] . '"')
+            ->withHeader('Cache-Control', 'no-store');
+    });
+
     $group->post('/batches/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $id = (int) $args['id'];
         $confirmation = ((array) $request->getParsedBody())['confirmation'] ?? '';

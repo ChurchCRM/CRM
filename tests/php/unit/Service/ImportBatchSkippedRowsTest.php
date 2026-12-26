@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\Service\ImportBatchService;
+use ChurchCRM\Utils\CsvDelimiter;
+use League\Csv\Reader;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/bootstrap.php';
+
+$details = ImportBatchService::explain([
+    'noName' => 12,
+    'ambiguousPerson' => [5, 3, 5, 0],
+    'notAReason' => [2],
+    'unavailablePerson' => [],
+    'existingPerson' => '4',
+]);
+
+Assert::same([
+    'noName' => ['label' => 'Rows with no first or last name', 'count' => 12, 'rows' => []],
+    'ambiguousPerson' => ['label' => 'Rows that matched more than one person in ChurchCRM', 'count' => 2, 'rows' => [3, 5]],
+    'existingPerson' => ['label' => 'Rows for a person already in ChurchCRM or earlier in the file', 'count' => 4, 'rows' => []],
+], $details);
+
+Assert::same([], ImportBatchService::listedSkipLines([], [4 => true]));
+Assert::same([3, 5], ImportBatchService::listedSkipLines([5, 3, 5, 0], [3 => true, 5 => true]));
+Assert::same(2, ImportBatchService::listedSkipLines([3, 4], [4 => true]));
+Assert::same(1, ImportBatchService::listedSkipLines([3], []));
+
+Assert::null(ImportBatchService::skippedCsv([]));
+Assert::null(ImportBatchService::skippedCsv(['skippedRows' => ['header' => ['FirstName'], 'rows' => []]]));
+Assert::null(ImportBatchService::skippedCsv(['skippedRows' => ['header' => ['FirstName'], 'rows' => [2 => 'not-a-row']]]));
+
+$csv = ImportBatchService::skippedCsv([
+    'skippedRows' => [
+        'header' => ['FirstName', 'LastName', 'Email'],
+        'rows' => [
+            4 => ['NoLast', '', 'nolast@example.com'],
+            3 => ['', 'Smith, Jr.', '=hidden'],
+        ],
+    ],
+]);
+
+$parsed = Reader::fromString($csv);
+$parsed->setHeaderOffset(0);
+$parsed->setEscape('');
+Assert::same(['', 'Smith, Jr.', "\t=hidden"], array_values($parsed->nth(0)));
+Assert::same(['NoLast', '', 'nolast@example.com'], array_values($parsed->nth(1)));
+
+$quoted = 'text\\",=1+1,"';
+$escaped = ImportBatchService::skippedCsv([
+    'skippedRows' => [
+        'header' => ['Note'],
+        'rows' => [2 => [$quoted]],
+    ],
+]);
+$quotedReader = Reader::fromString($escaped);
+$quotedReader->setHeaderOffset(0);
+$quotedReader->setEscape('');
+Assert::same([$quoted], array_values($quotedReader->nth(0)));
+Assert::same(1, count($quotedReader->nth(0)));
+
+$surname = 'Smith\\" Jr';
+$downloaded = ImportBatchService::skippedCsv([
+    'skippedRows' => [
+        'header' => ['LastName'],
+        'rows' => [2 => [$surname], 3 => [$quoted]],
+    ],
+]);
+$path = tempnam(sys_get_temp_dir(), 'csv-skipped-round-trip-');
+try {
+    file_put_contents($path, str_replace("\n", "\r\n", $downloaded));
+    $uploaded = CsvDelimiter::reader($path)->setHeaderOffset(0);
+    $rows = iterator_to_array($uploaded->getRecords());
+    Assert::same([$surname, $quoted], array_column($rows, 'LastName'));
+    unset($uploaded);
+} finally {
+    unlink($path);
+}
+
+// Formula neutralization must not turn distinct input headings into duplicate CSV headers.
+$colliding = ImportBatchService::skippedCsv([
+    'skippedRows' => [
+        'header' => ['=Note', "\t=Note", 'Email'],
+        'rows' => [2 => ['first', 'second', 'a@example.com']],
+    ],
+]);
+$collidingReader = Reader::fromString($colliding);
+$collidingReader->setHeaderOffset(0);
+$collidingReader->setEscape('');
+Assert::same(["\t=Note", "\t=Note (2)", 'Email'], $collidingReader->getHeader());
+
+// Oversized skippedRows payloads are dropped so the batch report never exceeds column capacity.
+$oversized = [
+    'rows' => 10,
+    'skipped' => ['noName' => [2, 3]],
+    'skippedRows' => [
+        'header' => ['Note'],
+        'rows' => [2 => [str_repeat('x', 2000)]],
+    ],
+];
+$bounded = json_decode(ImportBatchService::encodeReport($oversized, 500), true, flags: JSON_THROW_ON_ERROR);
+Assert::false(isset($bounded['skippedRows']));
+Assert::same([2, 3], $bounded['skipped']['noName']);
+
+// If skipped row-number lists still exceed column capacity after dropping skippedRows,
+// collapse them to integer counts so the report fits without rolling back the import.
+$manySkipped = [
+    'rows' => 200,
+    'skipped' => ['noName' => range(2, 151)],
+    'unusedValues' => [['line' => 2, 'name' => 'Ada', 'field' => 'Email', 'value' => 'bad', 'problem' => 'invalid']],
+    'unusedValuesTotal' => 1,
+    'skippedRows' => [
+        'header' => ['Note'],
+        'rows' => [2 => [str_repeat('x', 2000)]],
+    ],
+];
+$collapsedJson = ImportBatchService::encodeReport($manySkipped, 300);
+Assert::true(strlen($collapsedJson) <= 300);
+$collapsed = json_decode($collapsedJson, true, flags: JSON_THROW_ON_ERROR);
+Assert::false(isset($collapsed['skippedRows']));
+Assert::same(150, $collapsed['skipped']['noName']);
+Assert::same(1, count($collapsed['unusedValues']));

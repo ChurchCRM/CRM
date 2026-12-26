@@ -480,6 +480,32 @@ $(document).ready(() => {
         $("#summary-household-notice").toggleClass("d-none", !(data.updated > 0));
         $("#summary-families").text(data.families);
         $("#summary-skipped").text(data.skipped ?? 0);
+        const reasons = data.skippedReasons ?? [];
+        const $reasons = $("#summary-skipped-reasons")
+          .empty()
+          .toggleClass("d-none", reasons.length === 0);
+        for (const reason of reasons) {
+          const $reason = $("<div>").addClass("row");
+          $reason.append($("<div>").addClass("col-9 col-sm-8").text(reason.label));
+          $reason.append($("<div>").addClass("col-3 col-sm-4").attr("data-reason", reason.reason).text(reason.count));
+          if (reason.rows?.length) {
+            $reason.append(
+              $("<div>")
+                .addClass("col-12 text-secondary small mb-2")
+                .attr("data-rows", reason.reason)
+                .text(reason.rows.join(", ")),
+            );
+          }
+          $reasons.append($reason);
+        }
+        const $download = $("#summary-skipped-download");
+        if (reasons.some((reason) => reason.rows?.length) && Number(data.batchId) > 0) {
+          $download
+            .removeClass("d-none")
+            .attr("href", `${$download.data("batch-url")}${Number(data.batchId)}/skipped.csv`);
+        } else {
+          $download.addClass("d-none").attr("href", "#");
+        }
         $("#group-summary").toggleClass("d-none", data.membershipsAdded === undefined);
         $("#summary-memberships-added").text(data.membershipsAdded);
         $("#summary-memberships-skipped").text(data.membershipsSkipped);
