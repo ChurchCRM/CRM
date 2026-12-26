@@ -50,14 +50,14 @@ foreach (['fk_di_donor', 'fk_di_buyer', 'fk_fr_fund', 'fk_pn_fundraiser', 'fk_nt
     Assert::true(str_contains($install, $name), "Install.sql still carries $name for new installs");
 }
 
-// The unshipped 7.9.3 scripts are deleted outright; the shipped 7.9.1 files stay
-// in place, frozen and unregistered (validate-upgrade-script-version forbids
-// editing or deleting a shipped script), until the cleanup PR removes them.
+// The unshipped 7.9.3 scripts are deleted outright, and the cleanup PR that
+// stacked on the rollback deleted the shipped 7.9.1 files as well: nothing of
+// the blocking pattern is left in the tree to copy back into the chain.
 foreach (['7.9.3-event-foreign-keys.php', '7.9.3-people-foreign-keys-report.php', '7.9.3-people-foreign-keys.sql'] as $file) {
     Assert::false(file_exists(APP_ROOT . '/mysql/upgrade/' . $file), "$file is deleted");
 }
-foreach (['7.9.1-membership-note-foreign-keys.sql', '7.9.1-fundraiser-foreign-keys.php', '7.9.1-paddle-number-unique.php'] as $file) {
-    Assert::true(file_exists(APP_ROOT . '/mysql/upgrade/' . $file), "$file stays frozen in place");
+foreach (['7.9.1-membership-note-foreign-keys.sql', '7.9.1-membership-note-foreign-keys-report.php', '7.9.1-fundraiser-foreign-keys.php', '7.9.1-paddle-number-unique.php'] as $file) {
+    Assert::false(file_exists(APP_ROOT . '/mysql/upgrade/' . $file), "$file is removed by the cleanup");
 }
 
 $dsn = getenv('UPGRADE_TEST_DSN');
