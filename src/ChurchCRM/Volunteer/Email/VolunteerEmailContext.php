@@ -23,7 +23,7 @@ use ChurchCRM\Utils\DateTimeUtils;
  * `VolunteerScheduleService::resolveOccurrenceWindow()`, i.e. wall-clock in
  * `sTimeZone` like every other V2 timestamp (timezone-handling.md), and are
  * rendered through `DateTimeUtils::formatDate($d, true)` so the site's
- * configured long-date format and a 12-hour clock are used — never a raw DB
+ * configured long-date format and 12- or 24-hour clock are used — never a raw DB
  * string and never UTC.
  */
 final class VolunteerEmailContext
