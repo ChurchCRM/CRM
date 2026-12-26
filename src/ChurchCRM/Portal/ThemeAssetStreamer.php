@@ -53,13 +53,7 @@ class ThemeAssetStreamer
         if (str_starts_with($path, '/') || preg_match('/^[A-Za-z]:/', $path) === 1) {
             return false;
         }
-        foreach (explode('/', $path) as $segment) {
-            if ($segment === '' || $segment === '.' || $segment === '..') {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all(explode('/', $path), static fn (string $segment): bool => !in_array($segment, ['', '.', '..'], true));
     }
 
     /**
