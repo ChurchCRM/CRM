@@ -234,7 +234,7 @@ class Bootstrapper
             } else {
                 // DB version is newer than software — user must upgrade the software
                 $requestUri = $_SERVER['REQUEST_URI'] ?? $_SERVER['SCRIPT_NAME'] ?? '';
-                $isOnUpgradePage = (strpos($requestUri, '/external/system') !== false);
+                $isOnUpgradePage = str_contains($requestUri, '/external/system');
 
                 if (!$isOnUpgradePage) {
                     self::$bootStrapLogger->warning("Database ($dbVersion) is newer than software ($softwareVersion); redirecting to version mismatch page");

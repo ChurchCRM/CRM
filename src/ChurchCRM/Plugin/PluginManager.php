@@ -265,7 +265,7 @@ class PluginManager
 
         if (!empty($namespace)) {
             spl_autoload_register(function ($class) use ($namespace, $srcPath) {
-                if (strpos($class, $namespace) === 0) {
+                if (str_starts_with($class, $namespace)) {
                     $relativeClass = substr($class, strlen($namespace));
                     $file = $srcPath . '/' . str_replace('\\', '/', $relativeClass) . '.php';
 
