@@ -973,9 +973,10 @@ class TelemetryService
     }
 
     /**
-     * Hashed from the document root's device and inode plus host and install path, which leaks no server
-     * name or path, so repeated attempts on a server that cannot write the system ID file stay one
-     * installation without colliding across cloned images or hosting templates.
+     * Hashed from the document root's device, inode and real path only: server-derived, never request
+     * metadata, so varying Host values cannot mint extra daily markers for one failed installation,
+     * and the hash leaks no server name or path. Separate installations on one host have separate
+     * paths and inodes, so they stay distinct in a shared marker folder.
      */
     private static function unconfiguredInstallId(): ?string
     {
@@ -992,13 +993,10 @@ class TelemetryService
         if ($stat === false) {
             return null;
         }
-        $rawHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
-        $host = str_starts_with($rawHost, '[')
-            ? (preg_replace('/\]:\d+$/', ']', $rawHost) ?? $rawHost)
-            : (preg_replace('/:\d+$/', '', $rawHost) ?? $rawHost);
-        $rootPath = rtrim((string) SystemURLs::getRootPath(), '/');
+        $realRoot = realpath($root);
+        $scope = $realRoot === false ? $root : $realRoot;
 
-        return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $host . '|' . $rootPath), 0, 32);
+        return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $scope), 0, 32);
     }
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */

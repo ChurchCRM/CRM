@@ -130,7 +130,7 @@ TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app',
 TelemetryService::captureUpgradeFailure('7.9.8', 'sql_error');
 Assert::same([], $GLOBALS['identityPayloads']);
 
-// A folder the web server cannot write: the database copy, then the host- and path-scoped fallback hash.
+// A folder the web server cannot write: the database copy, then the server-scoped fallback hash.
 $usePath($directory . '/missing/SystemID.php');
 Assert::same('restored-database-id', SystemIdentity::ensure('restored-database-id'));
 Assert::null(SystemIdentity::ensure());
@@ -145,33 +145,38 @@ $_SERVER['HTTP_HOST'] = 'grace.example.org:8443';
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('config_not_writable');
 Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
-$_SERVER['HTTP_HOST'] = 'hope.example.org';
-$GLOBALS['identityPayloads'] = [];
-TelemetryService::captureInstallFailure('schema_import_failed');
-$hopeId = $GLOBALS['identityPayloads'][0]['distinct_id'];
-Assert::match('install-%h%', $hopeId);
-Assert::notSame($graceId, $hopeId);
-Assert::notContains('hope.example.org', json_encode($GLOBALS['identityPayloads'], JSON_THROW_ON_ERROR));
+// Varying request Host values cannot mint a new fallback identity or extra daily markers:
+// the fallback scope is server-derived (device, inode, real path), not request metadata.
+foreach (['hope.example.org', '[2001:db8::1]:8080', '[2001:db8::2]', 'evil.example.org:9999'] as $varyingHost) {
+    $_SERVER['HTTP_HOST'] = $varyingHost;
+    $GLOBALS['identityPayloads'] = [];
+    TelemetryService::captureInstallFailure('schema_import_failed');
+    Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
+    Assert::notContains($varyingHost, json_encode($GLOBALS['identityPayloads'], JSON_THROW_ON_ERROR));
+}
 
-// Bracketed IPv6 hosts keep the full address and strip only a trailing port.
-$_SERVER['HTTP_HOST'] = '[2001:db8::1]:8080';
+// Setup requirements reporting keeps its daily limit across varying Host values too.
+$_SERVER['HTTP_HOST'] = 'grace.example.org';
 $GLOBALS['identityPayloads'] = [];
-TelemetryService::captureInstallFailure('schema_import_failed');
-$ipv6First = $GLOBALS['identityPayloads'][0]['distinct_id'];
-$_SERVER['HTTP_HOST'] = '[2001:db8::1]';
-$GLOBALS['identityPayloads'] = [];
-TelemetryService::captureInstallFailure('schema_import_failed');
-Assert::same($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
-$_SERVER['HTTP_HOST'] = '[2001:db8::2]:8080';
-$GLOBALS['identityPayloads'] = [];
-TelemetryService::captureInstallFailure('schema_import_failed');
-Assert::notSame($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
+TelemetryService::captureRequirementsFailure(['cURL']);
+$_SERVER['HTTP_HOST'] = 'evil.example.org';
+TelemetryService::captureRequirementsFailure(['cURL']);
+Assert::same(['requirements_failed'], array_column($GLOBALS['identityPayloads'], 'event'));
+Assert::same([$graceId], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
 
-// Same host with a different install subdirectory produces a distinct fallback ID.
+// A different install subdirectory in the request path does not change the fallback ID,
+// but a different server-side document root (a separate installation) does.
 SystemURLs::init('/churchcrm', [], $pluginRoot);
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
-Assert::notSame($hopeId, $GLOBALS['identityPayloads'][0]['distinct_id']);
+Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
+$otherRoot = $directory . '/other-install';
+mkdir($otherRoot);
+SystemURLs::init('', [], $otherRoot);
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureInstallFailure('schema_import_failed');
+Assert::match('install-%h%', $GLOBALS['identityPayloads'][0]['distinct_id']);
+Assert::notSame($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
 SystemURLs::init('', [], $pluginRoot);
 
 // Once SystemID.php becomes writable, install_observed carries the matching unconfigured_id.
