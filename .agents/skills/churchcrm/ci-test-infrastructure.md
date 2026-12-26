@@ -106,7 +106,7 @@ The test database is built from two files, mounted in order by `docker/docker-co
 `seed.sql` is test data only. `npm run lint` (`seed data only`) fails on a `CREATE TABLE` for an installed table or an `INSERT` without a column list.
 
 - A schema change edits `Install.sql` and the upgrade script, never the seed. `db-schema-migration.md` covers dropped columns.
-- The seed keeps the `DELETE FROM` lines for tables `Install.sql` pre-fills, the custom-field and `groupprop_N` tables the app creates at run time, and an `ALTER TABLE … AUTO_INCREMENT` per table that needs it. `family_custom` and `person_custom` hold rows past the last family and person; a counter left at max+1 hands a new family an id those tables already hold, and every spec that creates a family then fails.
+- The seed builds on the rows `Install.sql` ships: it adds fixture rows, updates the few defaults specs need changed, and keeps a `DELETE FROM` only for a pre-filled table whose contents the fixtures replace outright. It also keeps the custom-field and `groupprop_N` tables the app creates at run time, and an `ALTER TABLE … AUTO_INCREMENT` per table that needs it. `family_custom` and `person_custom` hold rows past the last family and person; a counter left at max+1 hands a new family an id those tables already hold, and every spec that creates a family then fails.
 - `startNewRelease.js` appends the new version to the seed's `version_ver` insert at release start.
 - Specs read seeded records by their documented ids and names. A spec that needs a record it changes creates its own.
 
