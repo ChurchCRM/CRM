@@ -73,6 +73,10 @@
             "kind": "fixture",
             "reason": "A gift with no fund, from older releases, written directly because the payment routes require a fund."
         },
+        "cypress/support/rbac-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Assigns built-in RBAC roles before the role assignment UI exists and removes the temporary assignments after testing."
+        },
         "cypress/support/event-reference-fixtures.js": {
             "kind": "fixture",
             "reason": "Creates stored event contacts without a contact writer, and an assigned kiosk for volunteer deletion tests."

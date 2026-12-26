@@ -6,7 +6,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Emails\TestEmail;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\Plugin\PluginManager;
-use ChurchCRM\Service\EmailLogService;
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -45,7 +45,7 @@ function adminEmailSettingsPageArgs(array $settings, string $message, string $me
             [gettext('Email Settings')],
         ]),
         'sPageHeaderButtons'   => PageHeader::buttons([
-            ['label' => gettext('Email Log'), 'url' => '/admin/email/log', 'icon' => 'fa-envelope-open-text'],
+            ...(AuthenticationManager::getCurrentUser()->canReadCommunicationLog() ? [['label' => gettext('Email Log'), 'url' => '/admin/email/log', 'icon' => 'fa-envelope-open-text']] : []),
             ['label' => gettext('Email Debug'), 'url' => '/admin/email/debug', 'icon' => 'fa-stethoscope'],
         ]),
         'bEmailEnabled'        => SystemConfig::getBooleanValue('bEnabledEmail'),
@@ -147,32 +147,6 @@ $app->post('/email', function (Request $request, Response $response): Response {
     'iDoNotEmailPropertyId' => 'text',
     'sEmailPreheader'       => 'text',
 ]));
-
-$app->get('/email/log', function (Request $request, Response $response): Response {
-    $renderer = new PhpRenderer(__DIR__ . '/../views/');
-
-    $pageArgs = [
-        'sRootPath'          => SystemURLs::getRootPath(),
-        'sPageTitle'         => gettext('Email Log'),
-        'sPageSubtitle'      => gettext('Every email ChurchCRM sent, newest first'),
-        'aBreadcrumbs'       => PageHeader::breadcrumbs([
-            [gettext('Admin'), '/admin/'],
-            [gettext('Email Log')],
-        ]),
-        'sPageHeaderButtons' => PageHeader::buttons([
-            ['label' => gettext('Email Settings'), 'url' => '/admin/email', 'icon' => 'fa-sliders'],
-            ['label' => gettext('Email Debug'), 'url' => '/admin/email/debug', 'icon' => 'fa-stethoscope'],
-        ]),
-        'emailLog'           => [
-            'facets'         => (new EmailLogService())->getLogFacets(),
-            'pageUrl'        => '/admin/email/log',
-            'showSender'     => true,
-            'canDeleteQueue' => true,
-        ],
-    ];
-
-    return $renderer->render($response, 'email-log.php', $pageArgs);
-});
 
 // Email Debug page — GET shows the SMTP settings; POST sends a test message to
 // the church's own email address so an admin can confirm SMTP works end-to-end.
