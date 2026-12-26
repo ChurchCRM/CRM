@@ -195,13 +195,7 @@ class ThemeAssetStreamer
             return true;
         }
 
-        foreach (explode(',', $headerValue) as $candidate) {
-            if (self::normalizeEtag($candidate) === self::normalizeEtag($etag)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(explode(',', $headerValue), static fn (string $candidate): bool => self::normalizeEtag($candidate) === self::normalizeEtag($etag));
     }
 
     private static function normalizeEtag(string $etag): string
