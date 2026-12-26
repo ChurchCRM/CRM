@@ -16,6 +16,7 @@ use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Service\DatabaseBelowMinimumException;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\SystemService;
+use ChurchCRM\Service\UpgradeDataRepairRequiredException;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
@@ -187,7 +188,8 @@ class Bootstrapper
                 if (session_status() !== PHP_SESSION_ACTIVE) {
                     @session_start();
                 }
-                if (!empty($_SESSION['dbUpgradeError'])) {
+                // Data the upgrade refused is checked again on every request, so repairing it lets the upgrade continue.
+                if (!empty($_SESSION['dbUpgradeError']) && empty($_SESSION['dbUpgradeRetry'])) {
                     // Keep a failed upgrade on the error page until an administrator repairs it.
                     $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
                     if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
@@ -196,6 +198,7 @@ class Bootstrapper
                     self::$initialized = true;
                     return;
                 } else {
+                    unset($_SESSION['dbUpgradeError'], $_SESSION['dbUpgradeRetry']);
                     try {
                         self::$bootStrapLogger->info("Auto-upgrading database from $dbVersion to $softwareVersion");
                         if (!UpgradeService::upgradeDatabaseVersion(true)) {
@@ -212,6 +215,16 @@ class Bootstrapper
                     } catch (DatabaseBelowMinimumException $e) {
                         self::stopForUnsupportedDatabase($e->getMessage());
 
+                        return;
+                    } catch (UpgradeDataRepairRequiredException $e) {
+                        self::$bootStrapLogger->error('Database auto-upgrade needs data repair: ' . $e->getMessage(), ['exception' => $e]);
+                        $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
+                        $_SESSION['dbUpgradeRetry'] = true;
+                        $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
+                        if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
+                            RedirectUtils::redirect('external/system/db-upgrade');
+                        }
+                        self::$initialized = true;
                         return;
                     } catch (\Throwable $e) {
                         if ($e->getCode() === 409) {

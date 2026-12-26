@@ -43,6 +43,12 @@ final class UpgradeProgressRepository
         $statement->execute([$targetVersion, $scriptPath, 'complete']);
     }
 
+    public function forget(string $targetVersion, string $scriptPath): void
+    {
+        $statement = $this->connection->prepare('DELETE FROM database_upgrade_progress WHERE target_version = ? AND script_path = ?');
+        $statement->execute([$targetVersion, $scriptPath]);
+    }
+
     public function setStatus(string $targetVersion, string $scriptPath, string $status, ?string $expectedStatus = null): bool
     {
         $sql = 'UPDATE database_upgrade_progress SET status = ? WHERE target_version = ? AND script_path = ?';

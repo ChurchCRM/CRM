@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Service\UpgradeDataRepairRequiredException;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\SQLUtils;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
@@ -62,10 +63,10 @@ try {
     $legacy->exec('INSERT INTO event_audience (event_id,group_id) VALUES (100,100),(100,9999),(9999,100),(9999,9999)');
     $legacy->exec("INSERT INTO eventcounts_evtcnt (evtcnt_eventid,evtcnt_countid,evtcnt_countname,evtcnt_countcount) VALUES (100,9999,'Removed definition',42)");
     $before = $constraints($legacy);
-    Assert::exception($upgrade, RuntimeException::class, '%a%DELETE FROM database_upgrade_progress WHERE target_version = \'7.9.3\' AND script_path = \'/mysql/upgrade/7.9.3-event-foreign-keys.php\'%a%event_attend.person_id%a%9999%a%');
+    Assert::exception($upgrade, UpgradeDataRepairRequiredException::class, '%a%load any ChurchCRM page: the upgrade checks again.%a%event_attend.person_id%a%9999%a%');
     Assert::same($before, $constraints($legacy), 'Audit blocks before any FK is installed');
     Assert::same(2, (int) $legacy->query('SELECT COUNT(*) FROM event_attend')->fetchColumn());
-    Assert::same([[100, 100]], $legacy->query('SELECT event_id,group_id FROM event_audience')->fetchAll(PDO::FETCH_NUM));
+    Assert::same([[100, 100], [100, 9999], [9999, 100], [9999, 9999]], $legacy->query('SELECT event_id,group_id FROM event_audience ORDER BY event_id,group_id')->fetchAll(PDO::FETCH_NUM), 'A refusal keeps audience links an administrator may be restoring');
     Assert::same(0, (int) $legacy->query('SELECT location_id FROM events_event WHERE event_id=100')->fetchColumn());
 
     // Restore the missing parent, as an administrator would after reviewing the audit.

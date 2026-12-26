@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\LegacyZeroDateRepair;
+use ChurchCRM\Service\UpgradeDataRepairRequiredException;
 use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Utils\SQLImportException;
 use ChurchCRM\Utils\VersionUtils;
@@ -134,6 +135,37 @@ try {
         $db->query("SELECT RELEASE_LOCK('$lockName')");
     }
     Assert::true(UpgradeService::upgradeDatabaseVersion(true), 'Busy requests do not create a started checkpoint');
+
+    $db = $newDatabase();
+    $manifest([['versions' => ['7.8.0'], 'scripts' => ['/scripts/repair.php', '/scripts/0.sql'], 'dbVersion' => '7.8.1']]);
+    file_put_contents($tempRoot . '/scripts/repair.php', <<<'PHP'
+        <?php
+        if ((int) $connection->query('SELECT COUNT(*) FROM request_runs WHERE id = 500')->fetchColumn() === 0) {
+            throw new \ChurchCRM\Service\UpgradeDataRepairRequiredException('Row 500 needs repair');
+        }
+        PHP);
+    $progress = static fn (): array => $db->query("SELECT status FROM database_upgrade_progress WHERE script_path = '/scripts/repair.php'")->fetchAll(PDO::FETCH_COLUMN);
+    for ($attempt = 0; $attempt < 2; $attempt++) {
+        $_SESSION = [];
+        Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), UpgradeDataRepairRequiredException::class, 'Row 500 needs repair');
+        Assert::same([], $progress(), 'A refusal leaves no checkpoint, so the check runs again');
+        Assert::same('7.8.0', VersionUtils::getDBVersion());
+    }
+    $db->exec('INSERT INTO request_runs VALUES (500)');
+    $_SESSION = [];
+    Assert::false(UpgradeService::upgradeDatabaseVersion(true), 'Repaired data passes the check');
+    Assert::same(['complete'], $progress());
+    Assert::true(UpgradeService::upgradeDatabaseVersion(true), 'The upgrade finishes after the repair without touching the journal');
+    Assert::same('7.8.1', VersionUtils::getDBVersion());
+
+    $db = $newDatabase();
+    $manifest([['versions' => ['7.8.0'], 'scripts' => ['/scripts/broken.php'], 'dbVersion' => '7.8.1']]);
+    file_put_contents($tempRoot . '/scripts/broken.php', '<?php $connection->exec("INSERT INTO request_runs VALUES (88)"); throw new RuntimeException("Broken part way");');
+    Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), RuntimeException::class, 'Broken part way');
+    $_SESSION = [];
+    $error = Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), RuntimeException::class);
+    Assert::contains('/scripts/broken.php failed or was interrupted', $error->getMessage(), 'Any other PHP failure keeps the script blocked');
+    Assert::same(1, (int) $db->query('SELECT COUNT(*) FROM request_runs')->fetchColumn(), 'A blocked script does not run twice');
 
 } finally {
     Propel::getServiceContainer()->closeConnections();

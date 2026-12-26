@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Service\UpgradeDataRepairRequiredException;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\Propel;
 
@@ -11,10 +12,6 @@ $execute = static function (string $sql) use ($connection, $logger): void {
     $connection->exec($sql);
     $logger->info('Event FK migration statement', ['sql' => $sql, 'seconds' => microtime(true) - $start]);
 };
-
-// An audience link has no history once either parent is gone.
-$execute('DELETE a FROM event_audience a LEFT JOIN events_event e ON a.event_id = e.event_id WHERE e.event_id IS NULL');
-$execute('DELETE a FROM event_audience a LEFT JOIN group_grp g ON a.group_id = g.grp_ID WHERE g.grp_ID IS NULL');
 
 // Table, column, parent table/key, delete action, nullable, supporting index.
 $references = [
@@ -35,33 +32,45 @@ $references = [
     ['eventcounts_evtcnt', 'evtcnt_eventid', 'events_event', 'event_id', 'CASCADE', false, null],
 ];
 
-// Audit every relationship before any DDL. A zero on an optional link means no parent.
-// Missing nonzero parents require a church administrator to identify the intended record.
-$problems = [];
-foreach ([...$references, ['eventcounts_evtcnt', 'evtcnt_countid', 'eventcountnames_evctnm', 'evctnm_countid', null, false, null]] as [$table, $column, $parent, $key, $action, $nullable]) {
-    $join = "FROM `$table` c LEFT JOIN `$parent` p ON c.`$column` = p.`$key`";
-    $missing = "c.`$column` <> 0 AND p.`$key` IS NULL";
-    $auditStart = microtime(true);
-    $counts = $connection->query("SELECT COUNT(CASE WHEN c.`$column` = 0 THEN 1 END) AS sentinel,
-        COUNT(CASE WHEN $missing THEN 1 END) AS dangling,
-        COUNT(CASE WHEN c.`$column` IS NULL THEN 1 END) AS nulls $join")->fetch(\PDO::FETCH_ASSOC);
-    $logger->info("Event FK audit $table.$column", $counts + ['seconds' => microtime(true) - $auditStart]);
-    if ($action === null) {
-        // A deleted definition leaves its recorded count and name as history.
-        if ((int) $counts['dangling'] > 0 || (int) $counts['sentinel'] > 0) {
-            $snapshots = $connection->query("SELECT c.evtcnt_eventid, c.evtcnt_countid $join WHERE $missing OR c.`$column` = 0 LIMIT 20")->fetchAll(\PDO::FETCH_ASSOC);
-            $logger->info('Preserving recorded counts with missing definitions', ['examples' => $snapshots]);
+// The audience cleanup commits only with a clean audit, so a refusal keeps rows an administrator may be restoring.
+$connection->beginTransaction();
+try {
+    // An audience link has no history once either parent is gone.
+    $execute('DELETE a FROM event_audience a LEFT JOIN events_event e ON a.event_id = e.event_id WHERE e.event_id IS NULL');
+    $execute('DELETE a FROM event_audience a LEFT JOIN group_grp g ON a.group_id = g.grp_ID WHERE g.grp_ID IS NULL');
+
+    // Audit every relationship before any DDL. A zero on an optional link means no parent.
+    // Missing nonzero parents require a church administrator to identify the intended record.
+    $problems = [];
+    foreach ([...$references, ['eventcounts_evtcnt', 'evtcnt_countid', 'eventcountnames_evctnm', 'evctnm_countid', null, false, null]] as [$table, $column, $parent, $key, $action, $nullable]) {
+        $join = "FROM `$table` c LEFT JOIN `$parent` p ON c.`$column` = p.`$key`";
+        $missing = "c.`$column` <> 0 AND p.`$key` IS NULL";
+        $auditStart = microtime(true);
+        $counts = $connection->query("SELECT COUNT(CASE WHEN c.`$column` = 0 THEN 1 END) AS sentinel,
+            COUNT(CASE WHEN $missing THEN 1 END) AS dangling,
+            COUNT(CASE WHEN c.`$column` IS NULL THEN 1 END) AS nulls $join")->fetch(\PDO::FETCH_ASSOC);
+        $logger->info("Event FK audit $table.$column", $counts + ['seconds' => microtime(true) - $auditStart]);
+        if ($action === null) {
+            // A deleted definition leaves its recorded count and name as history.
+            if ((int) $counts['dangling'] > 0 || (int) $counts['sentinel'] > 0) {
+                $snapshots = $connection->query("SELECT c.evtcnt_eventid, c.evtcnt_countid $join WHERE $missing OR c.`$column` = 0 LIMIT 20")->fetchAll(\PDO::FETCH_ASSOC);
+                $logger->info('Preserving recorded counts with missing definitions', ['examples' => $snapshots]);
+            }
+            continue;
         }
-        continue;
+        if ((int) $counts['dangling'] > 0 || (!$nullable && ((int) $counts['sentinel'] > 0 || (int) $counts['nulls'] > 0))) {
+            $predicate = $nullable ? $missing : "($missing OR c.`$column` = 0 OR c.`$column` IS NULL)";
+            $values = $connection->query("SELECT DISTINCT c.`$column` $join WHERE $predicate LIMIT 20")->fetchAll(\PDO::FETCH_COLUMN);
+            $problems[] = "$table.$column -> $parent.$key: " . json_encode($counts) . '; example invalid IDs ' . json_encode($values);
+        }
     }
-    if ((int) $counts['dangling'] > 0 || (!$nullable && ((int) $counts['sentinel'] > 0 || (int) $counts['nulls'] > 0))) {
-        $predicate = $nullable ? $missing : "($missing OR c.`$column` = 0 OR c.`$column` IS NULL)";
-        $values = $connection->query("SELECT DISTINCT c.`$column` $join WHERE $predicate LIMIT 20")->fetchAll(\PDO::FETCH_COLUMN);
-        $problems[] = "$table.$column -> $parent.$key: " . json_encode($counts) . '; example invalid IDs ' . json_encode($values);
+    if ($problems !== []) {
+        throw new UpgradeDataRepairRequiredException('Event foreign keys require data repair. Restore the missing parents or correct the listed references; preserve attendance and count history. Then load any ChurchCRM page: the upgrade checks again. ' . implode(' | ', $problems));
     }
-}
-if ($problems !== []) {
-    throw new \RuntimeException('Event foreign keys require data repair. Restore the missing parents or correct the listed references; preserve attendance and count history. Then run DELETE FROM database_upgrade_progress WHERE target_version = \'7.9.3\' AND script_path = \'/mysql/upgrade/7.9.3-event-foreign-keys.php\' and retry the upgrade. ' . implode(' | ', $problems));
+    $connection->commit();
+} catch (\Throwable $e) {
+    $connection->rollBack();
+    throw $e;
 }
 
 $columnInfo = $connection->prepare('SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?');

@@ -30,6 +30,11 @@ in the server log. An administrator must repair the migration and its checkpoint
 or restore a database backup. A concurrent request waits on the continuation page
 instead of recording a permanent failure. Failure pages do not automatically retry.
 
+A PHP script that finds data it will not change on its own throws
+`UpgradeDataRepairRequiredException` before it alters the schema, and logs the rows
+to repair. The upgrader removes that script's checkpoint, and the bootstrapper checks
+again on every request, so the upgrade continues as soon as the data is repaired.
+
 This limits cumulative request time. A single long-running file can still time
 out, and a failure between applying SQL and recording completion still needs
 administrator recovery. Automatic idempotent retries, retry metadata, and splitting

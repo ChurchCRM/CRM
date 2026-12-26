@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Service\UpgradeDataRepairRequiredException;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\Propel;
 
@@ -19,7 +20,7 @@ use Propel\Runtime\Propel;
         ['family_email_move_fem', 'fem_ID', 'fem_per_ID', 'person_per', 'per_ID', 'history'],
     ];
 
-    $blocked = false;
+    $problems = [];
     $emptyCustomCleanup = [];
     foreach ($references as [$table, $id, $column, $parent, $parentId, $policy]) {
         $zeroCount = (int) $db->query("SELECT COUNT(*) FROM `$table` WHERE `$column` = 0")->fetchColumn();
@@ -56,7 +57,9 @@ use Propel\Runtime\Propel;
                 'preferences' => 'Removing the preference of a deleted login.',
                 default => 'Restore the missing parent, correct the reference, or review and remove the orphan before retrying.',
             };
-            $blocked = $blocked || in_array($policy, ['optional', 'review', 'custom'], true);
+            if (in_array($policy, ['optional', 'review', 'custom'], true)) {
+                $problems["$table.$column -> $parent.$parentId"][] = (int) $row['rowId'];
+            }
             $logger->warning('People foreign keys: ' . $message, [
                 'table' => $table, 'rowKey' => $id, 'referenceColumn' => $column,
                 'parentTable' => $parent, 'parentKey' => $parentId, ...$row,
@@ -66,10 +69,14 @@ use Propel\Runtime\Propel;
     $negativeTypes = $db->query('SELECT prt_ID FROM propertytype_prt WHERE prt_ID < 0')->fetchAll(\PDO::FETCH_COLUMN);
     if ($negativeTypes !== []) {
         $logger->warning('People foreign keys: reassign negative property type IDs before retrying', ['ids' => $negativeTypes]);
-        $blocked = true;
+        $problems['propertytype_prt.prt_ID < 0'] = array_map('intval', $negativeTypes);
     }
-    if ($blocked) {
-        throw new \RuntimeException('People foreign keys: unresolved owner or definition references. See the application log for the affected tables and IDs before retrying.');
+    if ($problems !== []) {
+        $listed = [];
+        foreach ($problems as $reference => $ids) {
+            $listed[] = "$reference: " . count($ids) . ' row(s), first IDs ' . json_encode(array_slice($ids, 0, 20));
+        }
+        throw new UpgradeDataRepairRequiredException('People foreign keys require data repair. For each listed row, restore the missing parent, point the row at an existing record, or remove the row; the warnings above name every row. Then load any ChurchCRM page: the upgrade checks again. ' . implode(' | ', $listed));
     }
     foreach ($emptyCustomCleanup as $sql) {
         $db->exec($sql);
