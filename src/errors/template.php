@@ -14,18 +14,27 @@ if (is_file(dirname(__FILE__) . '/../Include/PostHogProject.php')) {
 }
 
 /**
- * Report that a blocking error page was shown, as a telemetry event.
- *
- * Pages on an install that never got configured (php_unsupported, config_invalid) report as
- * install_failed, like the setup wizard's failures. A database failure on a configured install
- * (any database_* reason, passed by Bootstrapper with the MySQL error number) reports as
- * database_failed instead, so the fleet counts never mix "never got in" with "was running,
- * now down".
- *
- * The page cannot load the autoloader, configuration or telemetry settings, so like install_failed in
- * TelemetryService this is sent at every level. Fixed reason codes only, once per UTC day, one second at
- * most, and every failure is swallowed: reporting must never change what the page shows.
+ * getenv, then $_ENV, then $_SERVER. This file cannot load TelemetryService, which reads
+ * environment values in that order. Empty and whitespace are absent.
  */
+function standaloneEnvironmentValue($name)
+{
+    $value = getenv($name);
+    if (!is_string($value)) {
+        if (isset($_ENV[$name]) && is_string($_ENV[$name])) {
+            $value = $_ENV[$name];
+        } elseif (isset($_SERVER[$name]) && is_string($_SERVER[$name])) {
+            $value = $_SERVER[$name];
+        }
+    }
+    if (!is_string($value)) {
+        return null;
+    }
+    $value = trim($value);
+
+    return $value === '' ? null : $value;
+}
+
 function standaloneInstallProfile($root, $distinctId = null, $gitCheckout = null)
 {
     if (getenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY') === '1' || getenv('PHP_TEST_DISPOSABLE_DB') === '1') {
@@ -39,15 +48,9 @@ function standaloneInstallProfile($root, $distinctId = null, $gitCheckout = null
         return 'test';
     }
     foreach (array('CI', 'CONTINUOUS_INTEGRATION') as $name) {
-        $value = getenv($name);
-        if (!is_string($value)) {
-            if (isset($_ENV[$name]) && is_string($_ENV[$name])) {
-                $value = $_ENV[$name];
-            } elseif (isset($_SERVER[$name]) && is_string($_SERVER[$name])) {
-                $value = $_SERVER[$name];
-            }
-        }
-        if (is_string($value) && !in_array(strtolower(trim($value)), array('', '0', 'false'), true)) {
+        $value = standaloneEnvironmentValue($name);
+        // Empty, 0 and false are not a CI runner. Any other set value is.
+        if ($value !== null && !in_array(strtolower($value), array('0', 'false'), true)) {
             return 'test';
         }
     }
@@ -107,6 +110,69 @@ function standaloneUnconfiguredInstallId($root)
     return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $host . '|' . $rootPath), 0, 32);
 }
 
+/** Docker or Podman from the runtime marker files, or null on a normal host. */
+function standaloneContainer($inDocker = null, $inPodman = null)
+{
+    if ($inDocker === null) {
+        $inDocker = is_file('/.dockerenv');
+    }
+    if ($inPodman === null) {
+        $inPodman = is_file('/run/.containerenv');
+    }
+    if ($inDocker) {
+        return 'docker';
+    }
+    if ($inPodman) {
+        return 'podman';
+    }
+
+    return null;
+}
+
+function standaloneInstallFailureProperties($reason, $installProfile, $databaseErrorCode = null, $inDocker = null, $inPodman = null)
+{
+    $properties = array(
+        'failure_reason' => $reason,
+        'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
+        'crm_version' => getChurchCRMVersion(),
+        'install_profile' => $installProfile,
+        '$lib' => 'churchcrm-php',
+        '$geoip_disable' => true,
+        '$process_person_profile' => false,
+    );
+    $installSource = standaloneEnvironmentValue('CHURCHCRM_INSTALL_SOURCE');
+    if ($installSource !== null) {
+        $properties['install_source'] = $installSource;
+    }
+    $container = standaloneContainer($inDocker, $inPodman);
+    if ($container !== null) {
+        $properties['container'] = $container;
+    }
+    if ($databaseErrorCode !== null) {
+        $properties['database_error_code'] = (int) $databaseErrorCode;
+    }
+
+    return $properties;
+}
+
+/**
+ * Report that a blocking error page was shown, as a telemetry event.
+ *
+ * Pages on an install that never got configured (php_unsupported, config_invalid) report as
+ * install_failed, like the setup wizard's failures. A database failure on a configured install
+ * (any database_* reason, passed by Bootstrapper with the MySQL error number) reports as
+ * database_failed instead, so the fleet counts never mix "never got in" with "was running,
+ * now down".
+ *
+ * The page cannot load the autoloader, configuration or telemetry settings, so like install_failed in
+ * TelemetryService this is sent at every level. Fixed reason codes only, once per UTC day, one second at
+ * most, and every failure is swallowed: reporting must never change what the page shows.
+ *
+ * crm_version is read from composer.json. install_profile uses the same test, CI, git checkout,
+ * development system ID and demo-host rules as TelemetryService::installProfile(). install_source is
+ * the CHURCHCRM_INSTALL_SOURCE value an image or panel sets before bootstrap can record one, and
+ * container is docker or podman when this process is inside a container.
+ */
 function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
 {
     if (!defined('POSTHOG_PROJECT_KEY')) {
@@ -140,17 +206,7 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
         // A configured install whose database broke is not an install failure.
         $event = strpos($reason, 'database_') === 0 ? 'database_failed' : 'install_failed';
 
-        $properties = array(
-            'failure_reason' => $reason,
-            'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
-            'install_profile' => $installProfile,
-            '$lib' => 'churchcrm-php',
-            '$geoip_disable' => true,
-            '$process_person_profile' => false,
-        );
-        if ($databaseErrorCode !== null) {
-            $properties['database_error_code'] = (int) $databaseErrorCode;
-        }
+        $properties = standaloneInstallFailureProperties($reason, $installProfile, $databaseErrorCode);
 
         $payload = json_encode(array(
             'api_key' => POSTHOG_PROJECT_KEY,
