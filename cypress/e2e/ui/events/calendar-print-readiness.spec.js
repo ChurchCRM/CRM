@@ -113,6 +113,18 @@ describe("Calendar print readiness", () => {
         });
     });
 
+    it("reports ready after moving past the month whose print preload failed", () => {
+        openCalendar((request) => {
+            request.alias = "failedPrintPreload";
+            request.reply({ statusCode: 500 });
+        });
+        showFailedMonth();
+
+        cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", "2031-04-15"));
+        cy.window().its("CRM.isCalendarLoading").should("eq", false);
+        cy.get(PRINT_STATUS).should("contain.text", READY_MESSAGE).and("not.contain.text", FAILED_MESSAGE);
+    });
+
     it("refuses to print when a selected calendar feed failed", () => {
         openCalendar((request) => {
             request.alias = "failedPrintPreload";
