@@ -19,14 +19,15 @@ final class GroupRosterImportService
     {
         $columns = [];
         foreach ($mapping as $header => $field) {
-            if (!in_array($field, ['Group', 'Person', 'GroupRole'], true) || isset($columns[$field]) ||
+            if (!in_array($field, ['Group', 'Person', 'FirstName', 'LastName', 'GroupRole'], true) || isset($columns[$field]) ||
                 !in_array((string) $header, $csv->getHeader(), true)) {
                 throw new DomainException(gettext('Map each import field to one CSV column.'));
             }
             $columns[$field] = $header;
         }
-        if (!isset($columns['Group'], $columns['Person'])) {
-            throw new DomainException(gettext('Map the group and person columns to continue.'));
+        $hasSplitName = isset($columns['FirstName'], $columns['LastName']);
+        if (!isset($columns['Group']) || (!isset($columns['Person']) && !$hasSplitName)) {
+            throw new DomainException(gettext('Map the group column and either a person column or both first and last name columns to continue.'));
         }
 
         $people = new ImportPersonMatcher($this->connection);
@@ -34,9 +35,17 @@ final class GroupRosterImportService
         $unmatched = [];
         foreach ($csv->getRecords() as $offset => $record) {
             $line = $offset + 1;
-            $value = trim((string) ($record[$columns['Person']] ?? ''));
+            $personValue = isset($columns['Person']) ? trim((string) ($record[$columns['Person']] ?? '')) : '';
+            $splitName = $hasSplitName
+                ? trim(trim((string) ($record[$columns['FirstName']] ?? '')) . ' ' . trim((string) ($record[$columns['LastName']] ?? '')))
+                : '';
+            $value = $personValue !== '' ? $personValue : $splitName;
             $group = trim((string) ($record[$columns['Group']] ?? ''));
-            $personId = $value === '' ? null : ($people->byExternalId($value) ?? $people->byWrittenName($value));
+            $personId = match (true) {
+                $personValue !== '' => $people->byExternalId($personValue) ?? $people->byWrittenName($personValue),
+                $splitName !== '' => $people->byWrittenName($splitName),
+                default => null,
+            };
             if ($personId && !$people->isLiving($personId)) {
                 $personId = null;
             }

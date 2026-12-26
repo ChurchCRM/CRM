@@ -141,4 +141,49 @@ describe("Import a season of group rosters", () => {
             }
         });
     });
+
+    it("auto-maps and imports a roster using separate First Name and Last Name columns (#13402)", () => {
+        const splitGroup = `${suffix} SplitNames`;
+        cy.adminRequestLogin();
+        cy.intercept("POST", "**/admin/api/import/roster/upload").as("splitUpload");
+        cy.intercept("POST", "**/admin/api/import/roster/preview").as("splitPreview");
+        cy.intercept("POST", "**/admin/api/import/roster/execute").as("splitExecute");
+
+        cy.visit("/admin/import/rosters");
+        cy.get('a[href$="/admin/demo/import-pack/group-roster.csv"]').should("be.visible");
+        cy.request("/admin/demo/import-pack/group-roster.csv").its("body").should("include", "First Name,Last Name");
+
+        const splitCsv = [
+            "Group,First Name,Last Name,Role",
+            `${splitGroup},Jordan,${suffix},Member`,
+        ].join("\n");
+        cy.get("#dropzone").selectFile(
+            { contents: Cypress.Buffer.from(splitCsv), fileName: "split-roster.csv", mimeType: "text/csv" },
+            { action: "drag-drop" },
+        );
+        cy.get('#csv-import-form button[type="submit"]').click();
+        cy.wait("@splitUpload").its("response.statusCode").should("eq", 200);
+        cy.get('#mapping-tbody .mapping-select[data-header="Group"]').should("have.value", "Group");
+        cy.get('#mapping-tbody .mapping-select[data-header="First Name"]').should("have.value", "FirstName");
+        cy.get('#mapping-tbody .mapping-select[data-header="Last Name"]').should("have.value", "LastName");
+        cy.get('#mapping-tbody .mapping-select[data-header="Role"]').should("have.value", "GroupRole");
+        cy.get("#import-group-type").select("Sunday School Class");
+
+        cy.get("#preview-import").click();
+        cy.wait("@splitPreview").its("response.statusCode").should("eq", 200);
+        cy.get("#roster-match-card").should("not.be.visible");
+        cy.get("#group-preview-card").should("be.visible");
+        cy.get("#execute-group-import").click();
+        cy.wait("@splitExecute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-memberships-added").should("have.text", "1");
+
+        cy.makePrivateAdminAPICall("GET", "/api/groups/", null, 200).then(({ body }) => {
+            const created = body.find(({ Name }) => Name === splitGroup);
+            expect(created, "split-name group created").to.exist;
+            cy.makePrivateAdminAPICall("GET", `/api/groups/${created.Id}/members`, null, 200).then(({ body: membersBody }) => {
+                expect(membersBody.Person2group2roleP2g2rs.map(({ Person }) => Person.FirstName)).to.deep.eq(["Jordan"]);
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${created.Id}`, null, 200);
+            });
+        });
+    });
 });

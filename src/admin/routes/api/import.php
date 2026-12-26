@@ -639,6 +639,8 @@ function csvRosterFieldCatalog(): array
     return [
         ['key' => 'Group', 'label' => gettext('Group'), 'group' => $group],
         ['key' => 'Person', 'label' => gettext('Name or ID in File'), 'group' => $group],
+        ['key' => 'FirstName', 'label' => gettext('First Name'), 'group' => $group],
+        ['key' => 'LastName', 'label' => gettext('Last Name'), 'group' => $group],
         ['key' => 'GroupRole', 'label' => gettext('Group Role'), 'group' => $group],
     ];
 }
@@ -648,6 +650,12 @@ function autoMapRosterHeader(string $header): ?string
     $name = mb_strtolower(trim($header));
     if (in_array($name, CSV_FIELD_ALIASES['Group'], true)) {
         return 'Group';
+    }
+    if (in_array($name, CSV_FIELD_ALIASES['FirstName'], true)) {
+        return 'FirstName';
+    }
+    if (in_array($name, CSV_FIELD_ALIASES['LastName'], true)) {
+        return 'LastName';
     }
     if (in_array($name, ['person', 'person name', 'name', 'full name', 'person match value', ...CSV_FIELD_ALIASES['ExternalPersonID']], true)) {
         return 'Person';
