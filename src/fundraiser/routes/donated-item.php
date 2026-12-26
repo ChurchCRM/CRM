@@ -183,7 +183,7 @@ $app->post('/{fundraiserId}/donated-items/editor[/{itemId}]', function (Request 
 
         $blocker = $iDonor !== null && PersonQuery::create()->findPk($iDonor) === null
             ? gettext('Invalid person ID')
-            : (new FundRaiserService())->getBuyerBlocker($fundraiserId, $iBuyer);
+            : (new FundRaiserService())->getBuyerBlocker($fundraiserId, $iBuyer, $con);
         if ($blocker !== null) {
             FlashService::set($blocker, 'danger');
 
