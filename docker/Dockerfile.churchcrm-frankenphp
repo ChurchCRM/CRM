@@ -70,6 +70,7 @@ FROM base AS prod
 # Install provenance only: read once at install time and stamped into config
 # as sInstallSource (see TelemetryService). Not application configuration.
 ENV CHURCHCRM_INSTALL_SOURCE=docker
+ENV CHURCHCRM_CONTAINER=1
 
 # Use non-root user
 USER www
