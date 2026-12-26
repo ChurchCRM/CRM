@@ -27,7 +27,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\RequestUtils;
 
-$telemetryEnabled = TelemetryService::isEnabled();
+$telemetryEnabled = TelemetryService::isEnabled() && TelemetryService::installProfile() !== 'test';
 
 // PostHog serves assets from the -assets subdomain: https://us-assets.i.posthog.com
 $posthogAssetsDomain = $telemetryEnabled
