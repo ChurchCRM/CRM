@@ -233,6 +233,7 @@ Use the output block in `maintainer-review-gates.md`. The GitHub body starts wit
 
 - Hard blocks → `REQUEST_CHANGES`
 - Follow-ups only → `COMMENT`
+- Low-ROI findings → never `REQUEST_CHANGES`. Under George's high ROI definition (`AGENTS.md`), a finding that is an edge case, craft or polish, speculative cleanup, or tech debt that neither speeds nor improves the process is a note at most and never holds a review open. The two rules are one system: the merge bar stays harm only (data loss, wrong money, an uncompletable workflow, or a security or permission regression), and everything below that bar is ranked by the definition, not blocked on.
 - Leave `--approve` and merge to maintainers
 - Be thankful and keep to comments that pay for themselves
 - You may say old PRs with blocking issues may be closed for inactivity, without naming a timeline

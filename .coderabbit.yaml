@@ -17,6 +17,11 @@ tone_instructions: >-
   Concise. Hard blocks only: security, authz, data leak, upgrade breakage,
   missing tests, unwrapped strings, Query View work, date/money contract. No nits.
   Never post nitpick or trivial-severity comments.
+  Apply George's high ROI definition (AGENTS.md): a low-ROI finding (edge
+  case, craft or polish, speculative cleanup, tech debt that neither speeds
+  nor improves the process) is a note at most, never grounds for requesting
+  changes. The merge bar is harm only: data loss, wrong money, an
+  uncompletable workflow, a security or permission regression.
 
 reviews:
   profile: chill

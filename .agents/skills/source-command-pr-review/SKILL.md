@@ -26,6 +26,7 @@ Run `node scripts/dev/pr-review-prepass.js <PR>` first (Token discipline, rule 4
 - Draft in chat first. Do not post until a maintainer says to post.
 - Do not approve. Do not merge.
 - Hard blocks → Request changes. Everything else → Comment.
+- Low ROI never blocks: a finding that is low ROI under George's high ROI definition (`AGENTS.md`) — an edge case, craft or polish, speculative cleanup, or tech debt that neither speeds nor improves the process — is a note at most, never grounds for Request changes. The merge bar is harm only: data loss, wrong money, an uncompletable workflow, a security or permission regression.
 - Every draft includes the church-user impact line from `pr-review.md` Phase 6.
 - UI changes: require a tablet/mobile manual pass. Ask for screenshots if they exist. Do not block only because shots are missing.
 - UI changes: check `playwright/` for anything the diff removes or renames (ids, routes, settings, labels). Request changes if a spec or video would break; a missing new capture is only a follow-up.
