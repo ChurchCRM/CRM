@@ -118,7 +118,7 @@ class FamilyPledgeSummaryService
             // Aggregate pledges by fund (sum amounts for same family-fund combination)
             if (!isset($familiesPledges[$famId]['pledges'][$fundId])) {
                 // Get payment amount for this family/fund combination
-                $paymentAmount = isset($familyPayments[$famId][$fundId]) ? $familyPayments[$famId][$fundId] : 0.0;
+                $paymentAmount = $familyPayments[$famId][$fundId] ?? 0.0;
                 
                 $familiesPledges[$famId]['pledges'][$fundId] = [
                     'fund_id' => $fundId,
