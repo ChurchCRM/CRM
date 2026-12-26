@@ -137,7 +137,7 @@ class Photo
                 'Family' => Family::storeGuidIfMissing($this->id),
                 default => null,
             };
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         }
 
@@ -159,7 +159,7 @@ class Photo
                 'Family' => FamilyQuery::create()->filterById($id)->select('Guid')->findOne(),
                 default => null,
             };
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // A schema from before the GUID columns (mid-upgrade) still finds legacy-named photos.
             return null;
         }
@@ -579,7 +579,7 @@ class Photo
             $extension = pathinfo($this->photoURI, PATHINFO_EXTENSION);
             try {
                 $targetPath = $target->getStoragePath($extension);
-            } catch (\RuntimeException $e) {
+            } catch (\RuntimeException) {
                 return false;
             }
             if (!rename($this->photoURI, $targetPath)) {
@@ -604,7 +604,7 @@ class Photo
         $target = new self($this->photoType, $id);
         try {
             $dest = $target->getStoragePath(pathinfo($this->photoURI, PATHINFO_EXTENSION));
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             return false;
         }
         $backups = [];
