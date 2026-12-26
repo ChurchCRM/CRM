@@ -46,4 +46,37 @@
   .calendar-print-grid {
     min-width: 40rem;
   }
+
+  .calendar-print-list {
+    min-width: 0;
+  }
+}
+
+/* Keep the printed list strictly black text on white with no link decoration. */
+.calendar-print-list,
+.calendar-print-list * {
+  color: #000;
+  background-color: #fff;
+  text-decoration: none;
+}
+
+.calendar-print-list .fc-list-event-dot {
+  display: none;
+}
+
+.calendar-print-list .fc-list-day-cushion {
+  background-color: #fff;
+  border-bottom: 1px solid #000;
+  font-weight: 600;
+}
+
+.calendar-print-list .fc-list-event td {
+  border-color: #a6a6a6;
+  padding: 0.25rem 0.5rem;
+}
+
+.calendar-print-list a {
+  color: #000;
+  pointer-events: none;
+  text-decoration: none;
 }
