@@ -2,7 +2,7 @@
 
 namespace ChurchCRM\Utils;
 
-class ExecutionTime
+class ExecutionTime implements \Stringable
 {
     // inspired from https://stackoverflow.com/a/22885011
     private float $startTime;
