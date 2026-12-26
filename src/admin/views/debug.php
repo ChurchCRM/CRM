@@ -517,7 +517,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-12 col-md-6">
-                    <p id="telemetry-default-description"><?= gettext('Send error reports, install/upgrade events and system info so problems can be fixed. No page views, no church data.') ?></p>
+                    <p id="telemetry-default-description"><?= gettext('Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.') ?></p>
                     <label class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" id="telemetry-page-usage"
                                <?= $telemetryLevel === TelemetryService::LEVEL_FULL ? 'checked' : '' ?>>
@@ -544,6 +544,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                                 <tr><td><?= gettext('PHP Version') ?></td><td><?= gettext('Plan runtime support') ?></td></tr>
                                 <tr><td><?= gettext('OS family') ?></td><td><?= gettext('Understand deployments') ?></td></tr>
                                 <tr><td><?= gettext('Time zone and whether installed in a subdirectory') ?></td><td><?= gettext('Understand deployments') ?></td></tr>
+                                <tr><td><?= gettext('People and family counts as ranges, including empty tables') ?></td><td><?= gettext('Understand church size without sending records') ?></td></tr>
                                 <tr><td><?= gettext('Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins') ?></td><td><?= gettext('Understand plugin usage') ?></td></tr>
                                 <tr><td><?= gettext('Install and upgrade problems: failed checks, missing or changed release files, database errors') ?></td><td><?= gettext('Fix installation and upgrade failures') ?></td></tr>
                                 <tr><td><?= gettext('Denied access: page pattern, required permission and permission flags') ?></td><td><?= gettext('Find permission problems') ?></td></tr>
