@@ -41,6 +41,11 @@ $calendarHandler = function (Request $request, Response $response): Response {
         }
     }
 
+    $calendarTheme = \ChurchCRM\Service\CalendarTheme::resolve(
+        SystemConfig::getValue('sCalendarTheme'),
+        SystemConfig::getValue('sCalendarColor')
+    );
+
     return PortalTwig::render(
         $response,
         'calendar/index.html.twig',
@@ -48,6 +53,7 @@ $calendarHandler = function (Request $request, Response $response): Response {
             'pageTitle' => gettext('Calendar'),
             'calendars' => $calendars,
             'hasCalendars' => $calendars !== [],
+            'calendarTheme' => $calendarTheme,
             // Everything the page's bundle needs, as one JSON blob the layout
             // prints verbatim rather than a scatter of data- attributes. It is
             // Markup so autoescape leaves it alone, and it is encoded with
@@ -59,6 +65,7 @@ $calendarHandler = function (Request $request, Response $response): Response {
                 // wall-clock times as the church means them no matter where
                 // the member is reading from (timezone-handling.md).
                 'timeZone' => DateTimeUtils::getConfiguredTimezone()->getName(),
+                'theme' => $calendarTheme['theme'],
                 'maxWindowDays' => PortalCalendarService::MAX_WINDOW_DAYS,
                 'strictMonth' => SystemConfig::getBooleanValue('bCalendarStrictMonth'),
                 'strictPrint' => SystemConfig::getBooleanValue('bCalendarStrictPrint'),

@@ -23,7 +23,7 @@
     "scripts": {
         "env:check": "node scripts/dev/check-environment.js",
         "build": "node scripts/build/build.js",
-        "build:frontend": "NODE_ENV=production npm run build:webpack",
+        "build:frontend": "node scripts/build/copy-fc-themes.js && NODE_ENV=production npm run build:webpack",
         "build:webpack": "webpack",
         "build:webpack:watch": "webpack --watch",
         "build:php": "npm run composer:install",
