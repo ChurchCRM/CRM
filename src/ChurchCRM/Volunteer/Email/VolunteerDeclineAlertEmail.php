@@ -15,14 +15,14 @@ namespace ChurchCRM\Volunteer\Email;
  */
 class VolunteerDeclineAlertEmail extends BaseVolunteerEmail
 {
-    private string $volunteerName;
+    private readonly string $volunteerName;
 
-    private int $stillNeeded;
+    private readonly int $stillNeeded;
 
-    private ?string $reason;
+    private readonly ?string $reason;
 
     /** @var array<int, array{name: string, accepted: bool}> */
-    private array $assignedSince;
+    private readonly array $assignedSince;
 
     /**
      * @param string[]                                        $toAddresses

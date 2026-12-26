@@ -98,7 +98,7 @@ class VolunteerScheduleService
     public const MAX_HORIZON_WEEKS = 52;
     public const DEFAULT_HORIZON_WEEKS = 8;
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
     public function __construct()
     {

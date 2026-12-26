@@ -78,7 +78,7 @@ class EventService
      */
     private const DEFAULT_START_TIME = '09:00:00';
 
-    private RecurrenceDateGenerator $recurrenceDateGenerator;
+    private readonly RecurrenceDateGenerator $recurrenceDateGenerator;
 
     public function __construct(?RecurrenceDateGenerator $recurrenceDateGenerator = null)
     {

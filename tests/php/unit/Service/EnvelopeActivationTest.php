@@ -11,7 +11,7 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 $configs = new ReflectionProperty(SystemConfig::class, 'configs');
 $flag = static function (string $stored): object {
     return new class($stored) {
-        public function __construct(private string $stored) {}
+        public function __construct(private readonly string $stored) {}
 
         public function getBooleanValue(): bool
         {

@@ -25,9 +25,9 @@ final class GivingAttributionService
     public const ACTION_FAMILY_CHANGE = 'attribution.family-change';
     public const ACTION_PERSON_DELETED = 'attribution.person-deleted';
 
-    private FinanceAuditService $audit;
+    private readonly FinanceAuditService $audit;
 
-    public function __construct(private int $actorPersonId)
+    public function __construct(private readonly int $actorPersonId)
     {
         $this->audit = new FinanceAuditService();
     }

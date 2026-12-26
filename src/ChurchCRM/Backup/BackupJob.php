@@ -22,12 +22,12 @@ class BackupJob extends JobBase
 {
     public const array DUMP_SETTINGS = ['add-drop-table' => true];
 
-    private string $BackupFileBaseName;
+    private readonly string $BackupFileBaseName;
     private ?\SplFileInfo $BackupFile = null;
     public string $BackupDownloadFileName;
     public bool $ExceedsUploadLimit = false;
 
-    private string $tempDir;
+    private readonly string $tempDir;
 
     public function __construct(string $BaseName, string $BackupType)
     {
