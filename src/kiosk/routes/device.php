@@ -147,7 +147,7 @@ function getAdultFamilyMembers(Person $person): array
     }
 
     // Sort alphabetically so the picker is predictable regardless of DB order.
-    usort($members, fn ($a, $b): int =>
+    usort($members, fn (array $a, array $b): int =>
         strcmp($a['LastName'], $b['LastName']) ?: strcmp($a['FirstName'], $b['FirstName'])
     );
 

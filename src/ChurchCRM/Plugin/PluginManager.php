@@ -703,7 +703,7 @@ class PluginManager
         }
 
         // Sort: core plugins first, then by name
-        usort($result, function ($a, $b): int {
+        usort($result, function (array $a, array $b): int {
             if ($a['type'] !== $b['type']) {
                 return $a['type'] === 'core' ? -1 : 1;
             }
