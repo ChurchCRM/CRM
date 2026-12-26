@@ -99,6 +99,10 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         }
 
         $setupData = (array) $request->getParsedBody();
+        // Activate the wizard's selected language first, so every message this
+        // response builds, the token one included, is in that language.
+        $locale = $setupData['LOCALE'] ?? LocaleService::DEFAULT_LOCALE;
+        activate_setup_locale(is_supported_setup_locale($locale) ? $locale : LocaleService::DEFAULT_LOCALE);
         if (!CSRFUtils::verifyRequest($setupData)) {
             return SlimUtils::renderJSON($response, [
                 'valid'   => false,
@@ -107,7 +111,6 @@ $app->group('/', function (RouteCollectorProxy $group): void {
                 'message' => gettext('Security token missing. Please refresh the page.'),
             ], 403);
         }
-        $locale = $setupData['LOCALE'] ?? LocaleService::DEFAULT_LOCALE;
         try {
             $catalog = LocaleService::getSupportedLocales();
         } catch (\RuntimeException $e) {
