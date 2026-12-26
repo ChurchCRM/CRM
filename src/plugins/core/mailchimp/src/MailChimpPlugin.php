@@ -252,7 +252,7 @@ class MailChimpPlugin extends AbstractPlugin
                 ),
                 'details' => $accountInfo,
             ];
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return [
                 'success' => false,
                 'message' => gettext('MailChimp connection failed.'),

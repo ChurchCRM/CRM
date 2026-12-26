@@ -46,7 +46,7 @@ trait HasRecordGuid
     {
         try {
             $guid = static::storeGuidIfMissing((int) $this->getId(), $con);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // A schema from before the GUID columns (mid-upgrade) saves without one.
             return;
         }
@@ -70,7 +70,7 @@ trait HasRecordGuid
         try {
             $guid = $this->getGuid();
             $known = !$this->exportingRecord;
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $guid = null;
             $known = false;
         }
@@ -107,7 +107,7 @@ trait HasRecordGuid
                 ->filterById(array_keys($byId), Criteria::IN)
                 ->select(['Id', 'Guid'])
                 ->find();
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return;
         }
 

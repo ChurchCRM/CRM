@@ -50,7 +50,7 @@ class SystemCalendars
         try {
             PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
             $calendars = HookManager::applyFilters(Hooks::SYSTEM_CALENDARS_REGISTER, $calendars);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Plugin discovery failure must not break core calendars
         }
 

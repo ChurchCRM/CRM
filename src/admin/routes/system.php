@@ -693,7 +693,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 static fn ($l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $systemCheckEnabled = false;
         }
 
@@ -719,7 +719,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             try {
                 $showPercentage = $info->shouldShowTranslationPercentage();
                 $percentage     = $showPercentage ? $info->getTranslationPercentage() : 100;
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 $showPercentage = false;
             }
 

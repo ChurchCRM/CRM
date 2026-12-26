@@ -123,7 +123,7 @@ class AuthenticationManager
         try {
             $user = self::getCurrentUser();
             return $user !== null;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return false;
         }
     }

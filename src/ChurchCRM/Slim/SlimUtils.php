@@ -170,7 +170,7 @@ class SlimUtils
             } else {
                 $logger->info($msg, $logContext);
             }
-        } catch (\Throwable $logEx) {
+        } catch (\Throwable) {
             // If logging fails, do not expose details to the client; fail silently
         }
 
@@ -235,7 +235,7 @@ class SlimUtils
             // If root is empty string (installed at /), just return endpoint
             // If root is /churchcrm, return /churchcrm/api or /churchcrm/v2
             return $rootPath . $endpoint;
-        } catch (Exception $e) {
+        } catch (Exception) {
             // If SystemURLs not initialized yet, fall back to endpoint only
             // This shouldn't happen in normal operation but provides safety
             return $endpoint;

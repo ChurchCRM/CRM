@@ -294,7 +294,7 @@ class PluginManager
         try {
             $enabledKey = "plugin.{$pluginId}.enabled";
             return SystemConfig::getBooleanValue($enabledKey);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Config key doesn't exist - plugin is not enabled
             // This prevents plugin issues from breaking the main application
             return false;
@@ -316,7 +316,7 @@ class PluginManager
             $reason = SystemConfig::getValue("plugin.{$pluginId}.quarantined");
 
             return $reason !== '' && $reason !== null && $reason !== '0';
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return false;
         }
     }
@@ -385,7 +385,7 @@ class PluginManager
             $reason = SystemConfig::getValue("plugin.{$pluginId}.quarantined");
 
             return is_string($reason) && $reason !== '' ? $reason : null;
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         }
     }
@@ -418,14 +418,14 @@ class PluginManager
                     'reason' => 'Installed from a URL that is not on the approved plugin list.',
                 ];
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // fall through
         }
 
         // Compare recorded provenance against the current registry.
         try {
             $provenanceJson = SystemConfig::getValue("plugin.{$pluginId}.provenance");
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $provenanceJson = '';
         }
 

@@ -155,7 +155,7 @@ class HolidaysPlugin extends AbstractPlugin
             if ($country instanceof Country) {
                 return $country->getCountryNameYasumi();
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Swallow — treat as "no country"
         }
 

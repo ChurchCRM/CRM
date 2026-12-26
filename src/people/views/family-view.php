@@ -515,7 +515,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                             }
                         }
                     }
-                } catch (\Throwable $e) {
+                } catch (\Throwable) {
                     // Query failed — show column but with no data
                     $ssGroups = [];
                 }
