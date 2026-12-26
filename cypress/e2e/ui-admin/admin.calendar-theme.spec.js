@@ -21,16 +21,21 @@ describe("Calendar theme and colour settings (#12190)", () => {
     it("filters colours to the chosen theme and loads only that theme and palette CSS", () => {
         cy.setupAdminSession();
         cy.intercept("POST", "**/admin/api/system/config/sCalendarTheme").as("saveTheme");
-        cy.intercept("POST", "**/admin/api/system/config/sCalendarColor").as("saveColor");
+        cy.intercept("POST", "**/admin/api/system/config/sCalendarColor", (req) => {
+            if (req.body?.value === "emerald") {
+                req.alias = "saveEmerald";
+            }
+        });
 
         cy.visit("admin/settings#calendarSettings");
+        cy.get("#calendarSettings .settings-panel-fields").should("not.be.disabled");
         cy.get('#calendarSettings select[name="sCalendarTheme"]').select("breezy");
         cy.wait("@saveTheme").its("response.statusCode").should("eq", 200);
         cy.get('#calendarSettings select[name="sCalendarColor"] option:not([disabled])').then(($opts) => {
             expect(Array.from($opts, (o) => o.value)).to.deep.eq(["amber", "emerald", "indigo", "rose"]);
         });
         cy.get('#calendarSettings select[name="sCalendarColor"]').select("emerald");
-        cy.wait("@saveColor").its("response.statusCode").should("eq", 200);
+        cy.wait("@saveEmerald").its("response.statusCode").should("eq", 200);
 
         cy.visit("/event/calendars");
         cy.get('link[href*="/skin/v2/fc-themes/breezy/theme.css"]').should("exist");

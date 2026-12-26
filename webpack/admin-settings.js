@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
       autoSave: true,
       columns: Number(panel.dataset.columns) || 3,
       onSave: reload ? () => setTimeout(() => window.location.reload(), 800) : null,
+      onLoad: panel.id === "calendarSettings" ? wireCalendarThemeColors : null,
     });
   });
-  wireCalendarThemeColors();
 });
