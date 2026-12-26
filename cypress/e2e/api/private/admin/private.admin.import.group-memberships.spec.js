@@ -169,7 +169,7 @@ describe("Admin API group membership imports", () => {
                         line: 7, name: `Jordan ${surname}`, matchedName: `Jordan ${surname}`, personId: null, matchedLine: 2,
                     }],
                     ambiguousPeople: [{
-                        line: 4, name: `Jordan ${surname}`, repeatedName: true, existingName: false, sharedExternalId: false,
+                        line: 4, name: `Jordan ${surname}`, repeatedName: true, existingName: false, sharedExternalId: false, inChurchCRM: false,
                     }],
                     newNamesakes: [],
                     blockedTeachers: [],
@@ -320,16 +320,16 @@ describe("Admin API group membership imports", () => {
                     ambiguousPeople: [
                         {
                             line: 2, name: `John ${surname}`,
-                            repeatedName: true, existingName: false, sharedExternalId: false,
+                            repeatedName: true, existingName: false, sharedExternalId: false, inChurchCRM: false,
                         },
                         {
                             line: 3, name: `JOHN ${surname}`,
-                            repeatedName: true, existingName: false, sharedExternalId: false,
+                            repeatedName: true, existingName: false, sharedExternalId: false, inChurchCRM: false,
                         },
                         {
                             // Ana is repeated in the file and already saved: both conditions apply.
                             line: 5, name: `Ana ${surname}`,
-                            repeatedName: true, existingName: true, sharedExternalId: false,
+                            repeatedName: true, existingName: true, sharedExternalId: false, inChurchCRM: true,
                         },
                     ],
                     newNamesakes: [{ line: 4, name: `Ana ${surname}` }],

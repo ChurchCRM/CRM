@@ -101,12 +101,18 @@ final class PeopleGroupImportService
                 // Each condition is reported on its own: one row can repeat a name in
                 // the file, match a saved name, and carry a shared saved External
                 // Person ID in any combination, and the preview advises on each.
+                $existingName = $people->hasSavedName($name);
+                $sharedExternalId = $externalId !== '' && $people->hasSharedSavedExternalId($externalId);
                 $ambiguousPeople[] = [
                     'line' => $line,
                     'name' => $name,
                     'repeatedName' => ($nameCounts[ImportPersonMatcher::nameKey($name)] ?? 0) > 1,
-                    'existingName' => $people->hasSavedName($name),
-                    'sharedExternalId' => $externalId !== '' && $people->hasSharedSavedExternalId($externalId),
+                    'existingName' => $existingName,
+                    'sharedExternalId' => $sharedExternalId,
+                    // Compatibility for an already-open older import page, which
+                    // reads only this flag: true keeps its advice pointed at
+                    // ChurchCRM (saved name or shared saved ID), false at the CSV.
+                    'inChurchCRM' => $existingName || $sharedExternalId,
                 ];
             }
             if ($personId !== null && !$people->isLiving($personId)) {

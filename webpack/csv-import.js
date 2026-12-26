@@ -233,9 +233,7 @@ $(document).ready(() => {
     const $rows = $("#preview-people-review-rows").empty();
     const repeatedName = i18next.t("Name repeated in the file. Row will be skipped.");
     const existingName = i18next.t("Name already in ChurchCRM. Row will be skipped.");
-    const sharedExternalId = i18next.t(
-      "External Person ID matches multiple people in ChurchCRM. Row will be skipped.",
-    );
+    const sharedExternalId = i18next.t("External Person ID matches multiple people in ChurchCRM. Row will be skipped.");
     const ambiguousMatch = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
     const newNamesake = i18next.t("Name already in ChurchCRM. A new person will be added.");
     const people = [
