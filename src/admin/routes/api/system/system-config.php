@@ -70,7 +70,7 @@ function getConfigValueByNameAPI(Request $request, Response $response, array $ar
  *     @OA\Response(response=200, description="Setting saved (password settings return an empty value)",
  *         @OA\JsonContent(@OA\Property(property="value", type="string", example="10"))
  *     ),
- *     @OA\Response(response=400, description="A number setting was given a value that is not a number, or a Member Portal sign-in setting failed its check (for example, member sign-in while email is off)"),
+ *     @OA\Response(response=400, description="A number setting was given a value that is not a number, a setting with a whole-number range was given a fractional, negative or out-of-range value, or a Member Portal sign-in setting failed its check (for example, member sign-in while email is off)"),
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=403, description="Admin role required"),
  *     @OA\Response(response=404, description="Configuration item not found")
@@ -104,6 +104,14 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
     $blankAllowed = $value === '' && $configItem->getDefault() === '';
     if ($configItem->getType() === 'number' && !is_numeric($value) && !$blankAllowed) {
         return SlimUtils::renderErrorJSON($response, gettext('This setting must be a number'), [], 400, null, $request);
+    }
+
+    // Settings with a whole-number range (the public calendar feed
+    // settings, #13296) reject fractional, negative and out-of-range
+    // values instead of letting the feed coerce them to an integer or 0.
+    $rangeError = SystemConfig::rangedWholeNumberError($configName, $value);
+    if ($rangeError !== null) {
+        return SlimUtils::renderErrorJSON($response, $rangeError, [], 400, null, $request);
     }
 
     if (MemberSignInSettingsService::owns($configName)) {
