@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\Base\PledgeQuery as BasePledgeQuery;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
+use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
@@ -21,18 +22,64 @@ class PledgeQuery extends BasePledgeQuery
 {
     public const PAYMENT_FLAGGED = 'PaymentFlagged';
 
-    /** A row whose payment has a fund row flagged as a problem: the payment is one group key. */
-    private const FLAGGED_PAYMENT_SQL = "(COALESCE(pledge_plg.plg_Problem, 0) <> 0 OR (pledge_plg.plg_GroupKey <> '' AND EXISTS (SELECT 1 FROM pledge_plg flagged_plg WHERE flagged_plg.plg_GroupKey = pledge_plg.plg_GroupKey AND flagged_plg.plg_PledgeOrPayment = 'Payment' AND flagged_plg.plg_Problem <> 0)))";
-
-    /** Loads, on each row, whether its payment is flagged (Pledge::isPaymentFlagged()). */
-    public function withPaymentFlagged(): self
+    /**
+     * The group keys of payments with a fund row flagged as a problem. A payment is one group key,
+     * and one flagged fund row flags all of it.
+     *
+     * @param string[]|null $groupKeys only these payments; null for every payment
+     *
+     * @return string[]
+     */
+    public static function flaggedPaymentKeys(?array $groupKeys = null): array
     {
-        return $this->withColumn(self::FLAGGED_PAYMENT_SQL, self::PAYMENT_FLAGGED);
+        $query = self::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)->filterByProblem(true);
+        if ($groupKeys !== null) {
+            $groupKeys = array_values(array_unique(array_filter($groupKeys, static fn (string $key): bool => $key !== '')));
+            if ($groupKeys === []) {
+                return [];
+            }
+            $query->filterByGroupKey($groupKeys, Criteria::IN);
+        }
+        $keys = array_map(strval(...), $query->select(['GroupKey'])->distinct()->find()->getData());
+
+        return array_values(array_filter($keys, static fn (string $key): bool => $key !== ''));
     }
 
+    /**
+     * Marks each row with whether its payment is flagged, for Pledge::isPaymentFlagged().
+     *
+     * @param Pledge[] $rows
+     *
+     * @return Pledge[]
+     */
+    public static function markPaymentFlagged(array $rows): array
+    {
+        $flagged = array_fill_keys(self::flaggedPaymentKeys(array_map(static fn (Pledge $row): string => (string) $row->getGroupKey(), $rows)), true);
+        foreach ($rows as $row) {
+            $row->setVirtualColumn(self::PAYMENT_FLAGGED, isset($flagged[(string) $row->getGroupKey()]));
+        }
+
+        return $rows;
+    }
+
+    /** Rows whose payment is, or is not, flagged as a problem on any of its fund rows. */
     public function filterByPaymentFlagged(bool $flagged = true): self
     {
-        return $this->where(($flagged ? '' : 'NOT ') . self::FLAGGED_PAYMENT_SQL);
+        $keys = self::flaggedPaymentKeys();
+        if ($flagged) {
+            $this->condition('rowFlagged', PledgeTableMap::COL_PLG_PROBLEM . ' = ?', 1);
+            if ($keys === []) {
+                return $this->where(['rowFlagged']);
+            }
+
+            return $this->condition('paymentFlagged', PledgeTableMap::COL_PLG_GROUPKEY . ' IN ?', $keys)
+                ->where(['rowFlagged', 'paymentFlagged'], Criteria::LOGICAL_OR);
+        }
+        $this->condition('rowNotSet', PledgeTableMap::COL_PLG_PROBLEM . ' IS NULL')
+            ->condition('rowClear', PledgeTableMap::COL_PLG_PROBLEM . ' = ?', 0)
+            ->where(['rowNotSet', 'rowClear'], Criteria::LOGICAL_OR);
+
+        return $keys === [] ? $this : $this->filterByGroupKey($keys, Criteria::NOT_IN);
     }
 
     public function filterByDepositPayments(int $depositId): self

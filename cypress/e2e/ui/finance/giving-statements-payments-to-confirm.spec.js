@@ -388,3 +388,52 @@ describe("Treasurer keeps a split payment with one flagged fund row off the stat
         expectOnlyCleanGiftOnStatements();
     });
 });
+
+describe("Treasurer downloads the CSV when every donor gift is flagged", () => {
+    const year = 2009;
+    const run = `${Date.now()}`.slice(-6);
+    const familyName = `CsvOnly${run}`;
+    const keys = {};
+    let familyId;
+
+    const addPayment = (name, fields) =>
+        cy
+            .makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+                type: "Payment", iMethod: "CASH", Date: `${year}-04-01`,
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: fields.amount, NonDeductible: 0, Comment: "" }]),
+                ...fields,
+            }, 200)
+            .then(({ body }) => {
+                keys[name] = body.groupKey;
+            });
+
+    before(() => {
+        cy.makePrivateAdminAPICall("POST", "/api/families", {
+            family: { name: familyName, address1: "18 Sample Lane", city: "Sample City", state: "MI", zip: "48000", country: "US" },
+            members: [{ firstName: "Csv", lastName: familyName, roleId: 1, gender: 2, email: `csv.only.${run}@example.com` }],
+        }, 201).then(({ body }) => {
+            familyId = body.family.id;
+        });
+        cy.then(() => {
+            addPayment("flagged", { amount: 50, iMethod: "CHECK", iCheckNo: "5909", FamilyID: String(familyId) });
+            addPayment("anonymous", { amount: 12, FamilyID: null });
+        });
+        cy.then(() => flagAsProblem(keys.flagged));
+    });
+    beforeEach(() => cy.setupAdminSession());
+    after(() => {
+        cy.then(() => Object.values(keys).forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])));
+        cy.then(() => familyId && cy.cleanupFamilies([familyId]));
+    });
+
+    it("offers the CSV of the anonymous gift and no PDF in Year-End Giving", () => {
+        cy.visit(`/finance/reports/year-end?year=${year}`);
+        cy.get("#yearEmpty").should("not.exist");
+        cy.get("#yearPdf").should("not.exist");
+        cy.get("#yearCsv").should("be.visible").invoke("attr", "href").then((href) => {
+            cy.request(href).then(({ body }) => {
+                expect(String(body)).to.include("12.00").and.not.include("5909");
+            });
+        });
+    });
+});

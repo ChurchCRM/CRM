@@ -17,6 +17,7 @@ $period = http_build_query([
 ]);
 $statementsUrl = $root . '/finance/reports/giving-statements?' . $period;
 $hasStatements = $overview['statements']['gifts'] > 0;
+$hasCsv = $hasStatements || $overview['csvAnonymous'] > 0;
 $setupProblems = GivingStatementService::statementSetupProblems();
 $statementsBlocked = GivingStatementService::statementsBlocked();
 $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
@@ -173,15 +174,15 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
                     <?php if ($statementsBlocked) : ?>
                         <div class="alert alert-danger mb-0" role="alert" id="yearChurchNameMissing"><?= gettext('Statements cannot be generated until the church name is filled in on Church Information.') ?></div>
                     <?php endif; ?>
-                    <?php if ($hasStatements) : ?>
-                        <?php if (!$statementsBlocked) : ?>
+                    <?php if ($hasCsv) : ?>
+                        <?php if ($hasStatements && !$statementsBlocked) : ?>
                         <a class="btn btn-primary" id="yearPdf" href="<?= InputUtils::escapeAttribute($root . '/finance/reports/giving-statements/download?output=pdf&' . $period) ?>"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?></a>
                         <?php endif; ?>
                         <a class="btn btn-outline-primary" id="yearCsv" href="<?= InputUtils::escapeAttribute($root . '/finance/reports/giving-statements/download?output=csv&' . $period) ?>"><i class="fa-solid fa-file-csv me-1"></i><?= gettext('Download CSV') ?></a>
                     <?php else : ?>
                         <div class="alert alert-warning mb-0" id="yearEmpty"><strong><?= gettext('No Data Found') ?></strong></div>
                     <?php endif; ?>
-                    <a class="btn btn-outline-secondary" id="customStatements" href="<?= InputUtils::escapeAttribute($statementsUrl . ($hasStatements ? '&preview=1' : '')) ?>"><i class="fa-solid fa-sliders me-1"></i><?= gettext('Review and Filter') ?></a>
+                    <a class="btn btn-outline-secondary" id="customStatements" href="<?= InputUtils::escapeAttribute($statementsUrl . ($hasCsv ? '&preview=1' : '')) ?>"><i class="fa-solid fa-sliders me-1"></i><?= gettext('Review and Filter') ?></a>
                     <div class="form-text"><?= gettext('Download sends every donor in the year. Review and Filter shows the totals first and lets you narrow by family, fund, class or date.') ?></div>
                 </div>
             </div>

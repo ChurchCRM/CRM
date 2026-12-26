@@ -340,6 +340,12 @@ class GivingStatementService
         return self::paymentQuery($criteria, true)->filterByFamId(null)->filterByPerId(null)->count();
     }
 
+    /** Payment rows the CSV lists with no family and no person: those not flagged as a problem. */
+    public static function csvAnonymousPaymentCount(array $criteria): int
+    {
+        return self::anonymousQuery($criteria)->count();
+    }
+
     private static function anonymousQuery(array $criteria): PledgeQuery
     {
         return self::paymentQuery($criteria)->filterByFamId(null)->filterByPerId(null);
@@ -547,10 +553,9 @@ class GivingStatementService
                 $statementOf[(int) $payment->getId()] = (string) $key;
             }
         }
-        $find = static fn (PledgeQuery $query): array => iterator_to_array($query
-            ->withPaymentFlagged()
+        $find = static fn (PledgeQuery $query): array => PledgeQuery::markPaymentFlagged(iterator_to_array($query
             ->withColumn(PledgeTableMap::COL_IMPORT_BATCH_ID, 'ConfirmImportBatch')
-            ->find());
+            ->find()));
         $payments = $find(self::paymentQuery($criteria, true));
         if ($criteria['byDepositDate'] && $criteria['depositId'] <= 0) {
             $byPaymentDate = $criteria;

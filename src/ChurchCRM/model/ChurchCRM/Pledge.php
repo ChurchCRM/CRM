@@ -24,7 +24,7 @@ class Pledge extends BasePledge
 
     /**
      * Whether the payment this row belongs to is flagged as a problem. A payment is one group key, and
-     * one flagged fund row flags all of it; PledgeQuery::withPaymentFlagged() loads the group's flag.
+     * one flagged fund row flags all of it; PledgeQuery::markPaymentFlagged() loads the group's flag.
      */
     public function isPaymentFlagged(): bool
     {

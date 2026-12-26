@@ -54,13 +54,12 @@ final class PortalGivingHistoryService
         $rows = [];
         $funds = [];
         $total = 0.0;
-        $payments = iterator_to_array($this->payments()
+        $payments = PledgeQuery::markPaymentFlagged(iterator_to_array($this->payments()
             ->filterByDate(['min' => $period['startDate'], 'max' => min($period['endDate'], DateTimeUtils::getTodayDate())])
             ->leftJoinWithDonationFund()
-            ->withPaymentFlagged()
             ->orderByDate(Criteria::DESC)
             ->orderById(Criteria::DESC)
-            ->find());
+            ->find()));
         $elsewhere = $this->statementsElsewhere($year, $payments, $withHouseholdStatement);
         foreach ($payments as $row) {
             $amount = (float) $row->getAmount();

@@ -117,7 +117,8 @@ class YearEndGivingService
      *   mailOnly: int,
      *   openDeposits: int,
      *   toConfirm: array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array<string, mixed>>, more: int}>,
-     *   unassigned: int
+     *   unassigned: int,
+     *   csvAnonymous: int
      * }
      */
     public static function overview(int $year): array
@@ -155,6 +156,7 @@ class YearEndGivingService
             'openDeposits' => self::openDeposits($year, $coveredThrough),
             'toConfirm' => GivingStatementService::paymentsToConfirm($criteria, $groups),
             'unassigned' => $unassigned,
+            'csvAnonymous' => GivingStatementService::csvAnonymousPaymentCount($criteria),
         ];
     }
 }
