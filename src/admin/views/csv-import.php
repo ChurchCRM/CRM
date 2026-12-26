@@ -240,7 +240,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div class="card-body d-none" id="summary-unused-values">
         <div class="alert alert-warning" role="status" id="summary-unused-notice"></div>
         <h4><?= gettext('Values Not Imported') ?></h4>
-        <p><?= gettext('These values were not imported. Correct them in your file, then import the corrected rows again.') ?></p>
+        <p><?= gettext('For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.') ?></p>
         <div class="table-responsive">
             <table class="table table-sm mb-0">
                 <thead>
