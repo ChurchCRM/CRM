@@ -17,8 +17,10 @@ const MONTHS = [
     "December",
 ];
 
+// Placeholder ("-") and separator ("-----------------------") options are not
+// real choices, so any hyphen-only text is excluded.
 const optionTexts = ($select) =>
-    [...$select[0].options].map((option) => option.text.trim()).filter((text) => text !== "" && text !== "-");
+    [...$select[0].options].map((option) => option.text.trim()).filter((text) => text !== "" && !/^-+$/.test(text));
 
 describe("Family editor added member row dropdowns (#12443)", () => {
     beforeEach(() => cy.setupAdminSession());
