@@ -62,13 +62,7 @@ class AdminService
      */
     public function hasCriticalWarnings(): bool
     {
-        foreach ($this->getSystemWarnings() as $warning) {
-            if ($warning['severity'] === 'danger') {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->getSystemWarnings(), static fn (array $warning): bool => $warning['severity'] === 'danger');
     }
 
     /**

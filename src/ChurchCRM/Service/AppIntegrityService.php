@@ -646,14 +646,7 @@ class AppIntegrityService
             // Twig's compile cache for the portal — generated at runtime.
             '/^Include\/cache\//',
         ];
-
-        foreach ($excludePatterns as $pattern) {
-            if (preg_match($pattern, $relativePath)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($excludePatterns, static fn (string $pattern): bool => preg_match($pattern, $relativePath) === 1);
     }
 
     /**
