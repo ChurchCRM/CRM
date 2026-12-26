@@ -736,7 +736,7 @@ function csvDuplicateDecisions(array $duplicates, mixed $decisions): array
 }
 
 /**
- * @param array<int, mixed> $externalIds
+ * @param array<int|string, string> $externalIds
  */
 function csvHasFamilyId(string $familyId, array $externalIds): bool
 {
@@ -750,7 +750,7 @@ function csvHasFamilyId(string $familyId, array $externalIds): bool
  *
  * @param iterable<int, array<string, string|null>> $records rows keyed by their file offset
  * @param array<string, string> $mapping CSV header => CRM field key
- * @return array{rowErrors: list<array{row: int, column: string, field: string, message: string}>, externalIds: array<string, string>}
+ * @return array{rowErrors: list<array{row: int, column: string, field: string, message: string}>, externalIds: array<int|string, string>}
  */
 function scanCsvExternalIds(iterable $records, array $mapping): array
 {
