@@ -282,7 +282,7 @@ function setup_locale_catalog(): array
     if ($catalog === null) {
         try {
             $catalog = LocaleService::getSupportedLocales();
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             $catalog = [
                 'English' => ['localeCode' => 'en-US', 'locale' => LocaleService::DEFAULT_LOCALE, 'languageCode' => 'en', 'countryCode' => 'US', 'nativeName' => 'English', 'isRTL' => false],
             ];

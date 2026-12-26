@@ -47,7 +47,7 @@ class LoggerUtils
         try {
             $level = SystemConfig::getValue('sLogLevel');
             return Level::tryFrom(intval($level)) ?? Level::Info;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Config not initialized (e.g., during setup) - use INFO level
             return Level::Info;
         }
@@ -89,7 +89,7 @@ class LoggerUtils
             if ($docRoot && is_dir($docRoot . '/logs') && is_writable($docRoot . '/logs')) {
                 return $docRoot . '/logs/' . date('Y-m-d') . '-' . $type . '.log';
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Config not initialized or logs directory not accessible
         }
         
@@ -110,7 +110,7 @@ class LoggerUtils
             if ($docRoot && is_dir($docRoot . '/logs') && is_writable($docRoot . '/logs')) {
                 return $docRoot . '/logs/' . $type . '.log';
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Config not initialized or logs directory not accessible
         }
         

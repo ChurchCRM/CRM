@@ -389,7 +389,7 @@ class PortalCalendarService
     {
         try {
             $raw = SystemConfig::getValue(self::CONFIG_NAME);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return [];
         }
 

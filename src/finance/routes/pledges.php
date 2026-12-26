@@ -115,7 +115,7 @@ $renderGroup = function (Request $request, Response $response, string $groupKey,
     $financialService = new FinancialService();
     try {
         $pledge = $financialService->getPledgesByGroupKey($groupKey);
-    } catch (\InvalidArgumentException $e) {
+    } catch (\InvalidArgumentException) {
         return $response->withStatus(404);
     }
 

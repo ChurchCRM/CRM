@@ -138,7 +138,7 @@ class HolidayCalendarProvider implements SystemCalendar
                     $events->push($this->yasumiHolidayToEvent($holiday));
                 }
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Never break the calendar UI on a Yasumi failure.
         }
 
@@ -163,7 +163,7 @@ class HolidayCalendarProvider implements SystemCalendar
     {
         try {
             return (string) Bootstrapper::getCurrentLocale()->getLocale();
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return HolidayLocale::FALLBACK;
         }
     }
@@ -198,14 +198,14 @@ class HolidayCalendarProvider implements SystemCalendar
         if (!empty($start)) {
             try {
                 $startYear = (int) (new \DateTimeImmutable($start))->format('Y');
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 // ignore, keep default
             }
         }
         if (!empty($end)) {
             try {
                 $endYear = (int) (new \DateTimeImmutable($end))->format('Y');
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 // ignore, keep default
             }
         }

@@ -43,7 +43,7 @@ $app->group('/api/system/logs', function (RouteCollectorProxy $group): void {
         // Reset app logger level to apply new level immediately
         try {
             LoggerUtils::resetAppLoggerLevel();
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Logger might not be initialized yet, which is fine
         }
 
