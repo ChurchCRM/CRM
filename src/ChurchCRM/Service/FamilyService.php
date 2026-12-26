@@ -74,8 +74,6 @@ class FamilyService
      *
      * "Missing coordinates" means latitude IS NULL or equals 0.
      * Families without an Address1 are excluded because they cannot be geocoded.
-     *
-     * @return FamilyQuery
      */
     private function buildMissingCoordinatesQuery(): FamilyQuery
     {
@@ -95,8 +93,6 @@ class FamilyService
 
     /**
      * Get count of active families that are missing usable coordinate data.
-     *
-     * @return int
      */
     public function getMissingCoordinatesCount(): int
     {

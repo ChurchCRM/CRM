@@ -58,20 +58,12 @@ describe('Error Handler — /api/public (public JSON API)', () => {
 // ─── /external — unauthenticated JSON API ────────────────────────────────────
 
 describe('Error Handler — /external (public register API)', () => {
-  it('should return 404 for unknown external route', () => {
-    cy.request({
-      url: '/external/this-route-does-not-exist',
-      failOnStatusCode: false,
-    }).then((response) => {
-      expect(response.status).to.equal(404);
-    });
-  });
-
   it('should NOT expose a stack trace', () => {
     cy.request({
       url: '/external/this-route-does-not-exist',
       failOnStatusCode: false,
     }).then((response) => {
+      expect(response.status).to.equal(404);
       const body = JSON.stringify(response.body);
       expect(body).to.not.match(/Stack trace/i);
       expect(body).to.not.match(/\.php:\d+/);
@@ -92,16 +84,7 @@ const mvcApps = [
 mvcApps.forEach(({ prefix, label }) => {
   describe(`Error Handler — ${label} (MVC, admin session)`, () => {
     beforeEach(() => {
-      cy.setupAdminSession();
-    });
-
-    it(`should return 404 for unknown ${label} route`, () => {
-      cy.request({
-        url: `${prefix}/this-route-does-not-exist`,
-        failOnStatusCode: false,
-      }).then((response) => {
-        expect(response.status).to.equal(404);
-      });
+      cy.setupAdminApiSession();
     });
 
     it(`should NOT expose a stack trace on ${label}`, () => {
@@ -109,6 +92,7 @@ mvcApps.forEach(({ prefix, label }) => {
         url: `${prefix}/this-route-does-not-exist`,
         failOnStatusCode: false,
       }).then((response) => {
+        expect(response.status).to.equal(404);
         const body = JSON.stringify(response.body);
         expect(body).to.not.match(/Stack trace/i);
         expect(body).to.not.match(/\.php:\d+/);

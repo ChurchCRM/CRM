@@ -123,7 +123,7 @@ class InputUtils
         if (is_string($json)) {
             $trimmed = trim($json);
             try {
-                return json_decode($trimmed, true, 512);
+                return json_decode($trimmed, true, 512, JSON_THROW_ON_ERROR);
             } catch (\JsonException $e) {
                 throw new \InvalidArgumentException('Invalid JSON: ' . $e->getMessage());
             }
@@ -171,7 +171,6 @@ class InputUtils
      *
      * @param mixed $data
      * @param int $flags Optional additional JSON_* flags (combined with bitwise OR)
-     * @return string
      * @throws \JsonException
      */
     public static function jsonEncodeForScript($data, int $flags = 0): string

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 20:58+0000\n"
+"POT-Creation-Date: 2026-12-25 04:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,6 +37,10 @@ msgid "# Pledges"
 msgstr ""
 
 msgid "% Paid"
+msgstr ""
+
+#, php-format
+msgid "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details."
 msgstr ""
 
 #, php-format
@@ -1430,6 +1434,9 @@ msgstr ""
 msgid "Add Property Type"
 msgstr ""
 
+msgid "Add Records"
+msgstr ""
+
 msgid "Add Recurring Event"
 msgstr ""
 
@@ -1566,6 +1573,9 @@ msgid "Add more characters, and mix upper and lower case, numbers, and symbols."
 msgstr ""
 
 msgid "Add new roles, but not modify or rename the Student and the Teacher roles."
+msgstr ""
+
+msgid "Add optional features, like email or payment tools, by turning plugins on or off."
 msgstr ""
 
 msgid "Add or edit individual person records"
@@ -1901,6 +1911,9 @@ msgid "All Time"
 msgstr ""
 
 msgid "All Types"
+msgstr ""
+
+msgid "All Users"
 msgstr ""
 
 msgid "All checks passing"
@@ -2481,6 +2494,10 @@ msgid "Ask us for help getting your files on Discord."
 msgstr ""
 
 #, php-format
+msgid "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again."
+msgstr ""
+
+#, php-format
 msgid "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions."
 msgstr ""
 
@@ -2827,6 +2844,9 @@ msgid "Back to Places"
 msgstr ""
 
 msgid "Back to Pledge Dashboard"
+msgstr ""
+
+msgid "Back to Setup"
 msgstr ""
 
 msgid "Back to Users"
@@ -4449,6 +4469,9 @@ msgstr ""
 msgid "ChurchCRM cannot read its release check. Ask your web host to make the ChurchCRM folder readable, or continue."
 msgstr ""
 
+msgid "ChurchCRM cannot start because its required program files (the vendor folder) are missing."
+msgstr ""
+
 msgid "ChurchCRM could not check folder permissions"
 msgstr ""
 
@@ -4471,6 +4494,10 @@ msgid "ChurchCRM could not find the database server. Check the database server a
 msgstr ""
 
 msgid "ChurchCRM could not finish the install. Try again, or ask your web host to check the server error log."
+msgstr ""
+
+#, php-format
+msgid "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start."
 msgstr ""
 
 msgid "ChurchCRM could not read its configuration file."
@@ -4507,6 +4534,12 @@ msgid "ChurchCRM matches each column by name automatically. Anything it cannot m
 msgstr ""
 
 msgid "ChurchCRM releases carry security and bug fixes."
+msgstr ""
+
+msgid "ChurchCRM setup could not finish this request."
+msgstr ""
+
+msgid "ChurchCRM setup ran into an unexpected error. Return to the setup wizard and try again."
 msgstr ""
 
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
@@ -6001,6 +6034,9 @@ msgstr ""
 msgid "Delete Queue"
 msgstr ""
 
+msgid "Delete Records"
+msgstr ""
+
 msgid "Delete Selected"
 msgstr ""
 
@@ -6733,6 +6769,9 @@ msgid "Edit Property"
 msgstr ""
 
 msgid "Edit Property Type"
+msgstr ""
+
+msgid "Edit Records"
 msgstr ""
 
 msgid "Edit User"
@@ -9568,6 +9607,9 @@ msgstr ""
 msgid "Go"
 msgstr ""
 
+msgid "Go back to the setup wizard to continue installing ChurchCRM."
+msgstr ""
+
 msgid "Go to Dashboard"
 msgstr ""
 
@@ -10147,6 +10189,9 @@ msgstr ""
 msgid "Household: one statement per family. Individual: one per person. Both: members who are not a head of household get their own."
 msgstr ""
 
+msgid "Households that already existed were left unchanged. Address, home phone, envelope, wedding date, custom fields and properties apply only to new households. Edit an existing household on its own page."
+msgstr ""
+
 msgid "How"
 msgstr ""
 
@@ -10652,6 +10697,9 @@ msgid "Includes time component. Default: m/d/Y g:i a"
 msgstr ""
 
 msgid "Incomplete"
+msgstr ""
+
+msgid "Incomplete Upload"
 msgstr ""
 
 msgid "Incorrect password supplied for current user"
@@ -17383,6 +17431,10 @@ msgstr ""
 msgid "Restore failed: the file is not a SQL backup. The database was not changed."
 msgstr ""
 
+#, php-format
+msgid "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s."
+msgstr ""
+
 msgid "Restore from a backup file. Erases existing data."
 msgstr ""
 
@@ -18334,6 +18386,9 @@ msgstr ""
 msgid "Select an Action"
 msgstr ""
 
+msgid "Select an event to check the cart in to."
+msgstr ""
+
 msgid "Select an event type…"
 msgstr ""
 
@@ -18990,6 +19045,9 @@ msgid "Sign in with a passkey"
 msgstr ""
 
 msgid "Sign in with a user name and password from the old system."
+msgstr ""
+
+msgid "Sign in with the password already stored in that database."
 msgstr ""
 
 msgid "Sign in with your admin account"
@@ -20116,6 +20174,9 @@ msgstr ""
 msgid "That Member Portal theme folder does not exist."
 msgstr ""
 
+msgid "That action is not supported at this setup address. Return to the setup wizard and try again."
+msgstr ""
+
 msgid "That assignment belongs to someone else"
 msgstr ""
 
@@ -20213,6 +20274,9 @@ msgid "That response could not be recorded"
 msgstr ""
 
 msgid "That role is not one of this group's roles."
+msgstr ""
+
+msgid "That setup address does not exist. Check the address or return to the setup wizard."
 msgstr ""
 
 msgid "That status cannot be set directly"
@@ -20409,6 +20473,10 @@ msgstr ""
 msgid "The cart could not be added"
 msgstr ""
 
+#, php-format
+msgid "The cause is this database, not the backup file."
+msgstr ""
+
 msgid "The change could not be saved."
 msgstr ""
 
@@ -20453,6 +20521,9 @@ msgid "The code and the button work once, until %s."
 msgstr ""
 
 msgid "The code or link went to an address that is no longer their email"
+msgstr ""
+
+msgid "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them."
 msgstr ""
 
 msgid "The confirmation email could not be sent. Please try again later."
@@ -23115,6 +23186,9 @@ msgid "Upload session expired. Please upload the file again."
 msgstr ""
 
 msgid "Upload the authorized tax signature in Report Settings."
+msgstr ""
+
+msgid "Upload the complete ChurchCRM release package again (or ask your web host to finish extracting it), then reload this page."
 msgstr ""
 
 msgid "Upload the file here. Supported formats"

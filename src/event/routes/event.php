@@ -5,6 +5,7 @@ use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
+use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsRoleAuthMiddleware;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\view\PageHeader;
@@ -40,6 +41,8 @@ $app->get('/cart-to-event', function (Request $request, Response $response) {
         $cartCount = count($aPeopleInCart);
     }
 
+    $flash = FlashService::take();
+
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     return $renderer->render($response, 'cart-to-event.php', [
@@ -55,6 +58,8 @@ $app->get('/cart-to-event', function (Request $request, Response $response) {
         'aEvents'           => $eventQuery->find(),
         'aEventTypes'       => EventTypeQuery::create()->find(),
         'selectedEventType' => $selectedEventType,
+        'sGlobalMessage'      => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
 })->add(new AddEventsRoleAuthMiddleware());
 
@@ -66,33 +71,49 @@ $app->post('/cart-to-event', function (Request $request, Response $response) {
     );
 
     $body = $request->getParsedBody();
+    $iEventID = (int) ($body['eventId'] ?? 0);
+    $backUrl = SystemURLs::getRootPath() . '/event/cart-to-event';
+    $typeId = (int) ($body['typeId'] ?? 0);
+    if ($typeId > 0) {
+        $backUrl .= '?typeId=' . $typeId;
+    }
+    $redirectBack = function (string $message) use ($response, $backUrl) {
+        FlashService::set($message, 'danger');
 
-    if (!empty($body['Submit']) && Cart::hasPeople() && !empty($body['eventId'])) {
-        $iEventID = (int) $body['eventId'];
-        $event = EventQuery::create()->findPk($iEventID);
-        $iCount = 0;
+        return $response->withHeader('Location', $backUrl)->withStatus(302);
+    };
 
-        if ($event !== null) {
-            foreach (Cart::getPersonIds() as $element) {
-                try {
-                    $event->checkInPerson((int) $element);
-                    $iCount++;
-                } catch (\Throwable $ex) {
-                    $logger = LoggerUtils::getAppLogger();
-                    $logger->error('An error occurred when saving event attendance', ['exception' => $ex]);
-                }
-            }
-        }
-
-        Cart::emptyAll();
-
-        return $response
-            ->withHeader('Location', SystemURLs::getRootPath() . '/event/checkin/' . $iEventID . '?addedCount=' . $iCount)
-            ->withStatus(302);
+    if (!Cart::hasPeople()) {
+        return $redirectBack(gettext('Your cart is empty'));
     }
 
-    // If form wasn't properly submitted, redirect back
+    $event = $iEventID > 0 ? EventQuery::create()->findPk($iEventID) : null;
+    if ($event === null) {
+        return $redirectBack(gettext('Select an event to check the cart in to.'));
+    }
+
+    $iCount = 0;
+    $iFailed = 0;
+    foreach (Cart::getPersonIds() as $personId) {
+        try {
+            $event->checkInPerson((int) $personId);
+            Cart::removePerson($personId);
+            $iCount++;
+        } catch (\Throwable $ex) {
+            $iFailed++;
+            LoggerUtils::getAppLogger()->error('An error occurred when saving event attendance', ['exception' => $ex]);
+        }
+    }
+
+    if ($iFailed > 0) {
+        return $redirectBack(sprintf(
+            gettext('%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.'),
+            $iCount,
+            $iFailed
+        ));
+    }
+
     return $response
-        ->withHeader('Location', SystemURLs::getRootPath() . '/event/cart-to-event')
+        ->withHeader('Location', SystemURLs::getRootPath() . '/event/checkin/' . $iEventID . '?addedCount=' . $iCount)
         ->withStatus(302);
 })->add(new AddEventsRoleAuthMiddleware());

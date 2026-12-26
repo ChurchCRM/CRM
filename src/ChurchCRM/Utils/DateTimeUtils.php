@@ -371,7 +371,10 @@ class DateTimeUtils
         $dateFormat = str_replace("F", $monthName, $dateFormat);
 
         if ($bWithTime) {
-            return $dateObj->format($dateFormat . ' g:i A');
+            $dateTimeFormat = preg_replace('/\\\\./s', '', (string) SystemConfig::getValue('sDateTimeFormat'));
+            $timeFormat = $dateTimeFormat !== null && preg_match('/[HG]/', $dateTimeFormat) === 1 ? ' H:i' : ' g:i A';
+
+            return $dateObj->format($dateFormat . $timeFormat);
         }
 
         return $dateObj->format($dateFormat);

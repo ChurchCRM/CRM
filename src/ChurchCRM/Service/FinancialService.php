@@ -138,7 +138,6 @@ class FinancialService
      *
      * Includes family info, fund name, per-row amounts, and deposit association.
      *
-     * @param string $groupKey
      * @return array{
      *   groupKey: string,
      *   familyId: int,
@@ -235,7 +234,6 @@ class FinancialService
     /**
      * Delete ALL pledge rows sharing a GroupKey (multi-fund aware).
      *
-     * @param string $groupKey
      * @throws \InvalidArgumentException when the group key does not exist
      */
     public function deletePledgeGroup(string $groupKey): void
@@ -659,7 +657,6 @@ class FinancialService
      *
      * @param string|null $fyStartDate Fiscal year start date; null = all time
      * @param string|null $fyEndDate   Fiscal year end date;   null = all time
-     * @return float|null
      */
     public function getYtdPaymentTotal(?string $fyStartDate = null, ?string $fyEndDate = null): ?float
     {
@@ -785,7 +782,6 @@ class FinancialService
      *
      * @param string|null $fyStartDate Fiscal year start date; null = all time
      * @param string|null $fyEndDate   Fiscal year end date;   null = all time
-     * @return float|null
      */
     public function getYtdPledgeTotal(?string $fyStartDate = null, ?string $fyEndDate = null): ?float
     {
@@ -805,7 +801,6 @@ class FinancialService
      *
      * @param string|null $fyStartDate Fiscal year start date; null = all time
      * @param string|null $fyEndDate   Fiscal year end date;   null = all time
-     * @return int
      */
     public function getYtdPaymentCount(?string $fyStartDate = null, ?string $fyEndDate = null): int
     {
@@ -844,8 +839,6 @@ class FinancialService
     /**
      * The deposit in hand: the session's open deposit, else the newest open deposit.
      * A closed session deposit is returned only when no deposit is open.
-     *
-     * @return Deposit|null
      */
     public function getCurrentDeposit(): ?Deposit
     {
@@ -861,8 +854,6 @@ class FinancialService
 
     /**
      * Get current deposit ID from session.
-     *
-     * @return int|null
      */
     public function getCurrentDepositId(): ?int
     {
@@ -931,7 +922,6 @@ class FinancialService
      * Returns years in descending order (most recent first), limited to $maxYears.
      * Pass 0 for $maxYears for no limit.
      *
-     * @param int $familyId
      * @param int $maxYears Maximum years to return (0 = no limit)
      * @return int[] Array of 4-digit calendar years
      */

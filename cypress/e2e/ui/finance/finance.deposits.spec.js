@@ -3,8 +3,21 @@
 import { basePath } from "../../../support/urls";
 
 describe("Finance Deposits", () => {
+    const createdKeys = [];
+    const createdDepositIds = [];
+
     beforeEach(() => {
         cy.setupAdminSession();
+    });
+
+    // The payment tests below record gifts dated today on family 1, which the portal
+    // specs expect to have none this year, so the payments are removed again, along
+    // with the deposit created to hold one of them. Deposit 5 is seeded and stays;
+    // only the payment added to it goes.
+    after(() => {
+        cy.setupAdminSession();
+        createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
+        cy.then(() => createdDepositIds.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404])));
     });
 
     for (const [format, path, text] of [
@@ -147,7 +160,9 @@ describe("Finance Deposits", () => {
         cy.get("#depositComment").type(name);
         cy.get("#addNewDeposit").click();
 
-        cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
+        cy.location("pathname")
+            .should("match", /\/finance\/deposit\/\d+$/)
+            .then((path) => createdDepositIds.push(path.split("/").pop()));
 
         cy.get(".btn-success").click();
         cy.url().should("contain", "/finance/payment/new");
@@ -157,7 +172,9 @@ describe("Finance Deposits", () => {
         cy.get("#CheckNo").type(uniqueSeed);
         cy.get("#FamilyID").invoke("val", "1");
 
+        cy.intercept("POST", "**/api/payments/pledges").as("createDepositPayment");
         cy.get("#savePledgeBtn").click();
+        cy.wait("@createDepositPayment").then(({ response }) => createdKeys.push(response.body.groupKey));
         cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
     });
 
@@ -174,7 +191,9 @@ describe("Finance Deposits", () => {
         cy.get("#CheckNo").type("111");
         cy.get("#FamilyID").invoke("val", "1");
 
+        cy.intercept("POST", "**/api/payments/pledges").as("deposit5Payment");
         cy.get("#savePledgeBtn").click();
+        cy.wait("@deposit5Payment").then(({ response }) => createdKeys.push(response.body.groupKey));
         cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
     });
 

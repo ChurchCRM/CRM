@@ -141,4 +141,20 @@ describe("Import a season of group rosters", () => {
             }
         });
     });
+
+    it("suggests only the first matching column per roster field when headers share an alias (#14444)", () => {
+        const csv = [
+            "Group,Person,Full Name,Role",
+            "Choir,Taylor,Taylor Alias,Member",
+        ].join("\n");
+
+        cy.adminRequestLogin();
+        cy.intercept("POST", "**/admin/api/import/roster/upload").as("aliasUpload");
+        cy.visit("/admin/import/rosters");
+        upload(csv, "@aliasUpload");
+        cy.get('.mapping-select[data-header="Group"]').should("have.value", "Group");
+        cy.get('.mapping-select[data-header="Person"]').should("have.value", "Person");
+        cy.get('.mapping-select[data-header="Full Name"]').should("have.value", "");
+        cy.get('.mapping-select[data-header="Role"]').should("have.value", "GroupRole");
+    });
 });
