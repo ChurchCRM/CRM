@@ -238,6 +238,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="alert alert-warning" role="status" id="summary-unused-notice"></div>
         <h4><?= gettext('Values Not Imported') ?></h4>
         <p><?= gettext('These values were not imported. Correct them in your file, then import the corrected rows again.') ?></p>
+        <p id="summary-unused-shown" class="d-none"></p>
         <div class="table-responsive">
             <table class="table table-sm mb-0">
                 <thead>

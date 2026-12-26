@@ -501,6 +501,14 @@ $(document).ready(() => {
                   count: unusedTotal,
                 }),
           );
+          $("#summary-unused-shown")
+            .text(
+              i18next.t("Showing the first {{shown}} of {{total}}.", {
+                shown: unusedValues.length,
+                total: unusedTotal,
+              }),
+            )
+            .toggleClass("d-none", unusedTotal <= unusedValues.length);
           showRowTable("#summary-unused-values", unusedValues, ["line", "name", "field", "value", "problem"]);
         }
         const $check = $("#summary-check-import");
