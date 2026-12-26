@@ -36,6 +36,119 @@ describe("Admin import batches", () => {
     const verifiedCount = (kind, column) =>
         cy.get(`#importBatchCounts tr[data-kind="${kind}"] [data-count="${column}"]`).invoke("text");
 
+    // Every value in the sample files is quoted or comma free, and none spans a line.
+    function parseCsv(text) {
+        const [header, ...rows] = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/)
+            .map((line) => [...line.matchAll(/("(?:[^"]|"")*"|[^,]*)(,|$)/g)].slice(0, -1)
+                .map(([, cell]) => cell.startsWith('"') ? cell.slice(1, -1).replaceAll('""', '"') : cell));
+        return rows.map((cells) => Object.fromEntries(header.map((name, i) => [name, cells[i] ?? ""])));
+    }
+
+    const readPack = (file) => cy.readFile(`${pack}/${file}`).then(parseCsv);
+
+    function exportPeople() {
+        cy.visit("/admin/export/csv");
+        return cy.get("form").filter((_, form) => !!form.querySelector('[name="Format"]')).then(($form) => {
+            $form.find('input[type="checkbox"]').not('[name^="Skip"]').prop("checked", true);
+            return cy.request({
+                method: "POST",
+                url: "/admin/export/csv",
+                headers: { "content-type": "application/x-www-form-urlencoded" },
+                body: $form.serialize(),
+            }).then(({ body }) => parseCsv(body));
+        });
+    }
+
+    const sorted = (values) => [...values].sort();
+    const fullName = (row) => `${row["First Name"]} ${row["Last Name"]}`;
+    const PERSON_COLUMNS = ["Title", "First Name", "Middle Name", "Last Name", "Address 1", "Address 2", "City", "State", "Zip",
+        "Country", "Home Phone", "Email", "Classification", "Family Role"];
+    const personKey = (row, cellColumn, birthDate) =>
+        [...PERSON_COLUMNS.map((column) => row[column]), row[cellColumn], birthDate, row.Gender.toLowerCase()].join("|");
+    // A row with no Family ID is a household of its own.
+    const households = (rows) => sorted(Object.values(Cypress._.groupBy(rows, (row) => row["Family ID"] || fullName(row)))
+        .map((members) => sorted(members.map(fullName)).join(", ")));
+    const imported = (rows, beforeIds) => rows.filter((row) => !beforeIds.includes(row["Person Id"]));
+    const moneyKey = (envelope, type, date, fund, amount) => [envelope, type, date, fund, Number(amount).toFixed(2)].join("|");
+
+    // Who each imported person is in each group named by the sample file.
+    function groupMembers(people, groupNames) {
+        const names = new Map(people.map((row) => [row["Person Id"], fullName(row)]));
+        const found = {};
+        cy.request("/api/groups/").its("body").then((groups) => {
+            groupNames.forEach((groupName) => {
+                const group = groups.find(({ Name }) => Name === groupName);
+                expect(group, groupName).to.not.equal(undefined);
+                cy.request(`/api/groups/${group.Id}/members`).its("body.Person2group2roleP2g2rs").then((members) => {
+                    found[groupName] = sorted(members.map(({ PersonId }) => names.get(String(PersonId))).filter(Boolean));
+                });
+            });
+        });
+        return cy.wrap(found);
+    }
+
+    // Gifts and pledges recorded for the households holding these envelope numbers.
+    function recordedMoney(people, envelopes) {
+        const found = [];
+        envelopes.forEach((envelope) => {
+            const familyId = people.find((row) => row["Envelope Number"] === envelope)["Family ID"];
+            cy.request(`/api/payments/family/${familyId}/list?fyid=0`).its("body.data").then((rows) => {
+                found.push(...rows.map((row) => moneyKey(envelope, row.PledgeOrPayment, row.Date, row.Fund, row.Amount)));
+            });
+        });
+        return cy.wrap(found).then(sorted);
+    }
+
+    function verifyImport(beforeIds) {
+        readPack("people.csv").then((packPeople) => {
+            exportPeople().then((rows) => {
+                const people = imported(rows, beforeIds);
+                expect(sorted(people.map((row) => personKey(row, "Cell Phone", row["Birth Date"])))).to.deep.equal(sorted(packPeople.map((row) =>
+                    // A row with no country gets the church's default country.
+                    personKey({ ...row, Country: row.Country || "United States" }, "Mobile Phone",
+                        [row["Birth Year"], row["Birth Month"], row["Birth Day"]].join("-")))));
+                expect(households(people), "households").to.deep.equal(households(packPeople));
+
+                const expectedGroups = {};
+                packPeople.forEach((row) => row.Group.split(";").filter(Boolean).forEach((group) => {
+                    expectedGroups[group] = sorted([...(expectedGroups[group] ?? []), fullName(row)]);
+                }));
+                groupMembers(people, Object.keys(expectedGroups)).should("deep.equal", expectedGroups);
+
+                readPack("giving-detail.csv").then((gifts) => {
+                    readPack("pledges.csv").then((pledges) => {
+                        const expected = sorted([
+                            ...gifts.map((row) => moneyKey(row["Envelope Number"], "Payment", row.Date, row.Category, row.Amount)),
+                            ...pledges.map((row) => moneyKey(row["Envelope Number"], "Pledge", row["Pledge Start"], row.Category, row["Pledged Amount"])),
+                        ]);
+                        const envelopes = Cypress._.uniq([...gifts, ...pledges].map((row) => row["Envelope Number"]));
+                        recordedMoney(people, envelopes).should("deep.equal", expected);
+                    });
+                });
+            });
+        });
+    }
+
+    // Everything a repeated import could add to.
+    function snapshot(beforeIds) {
+        const state = {};
+        readPack("people.csv").then((packPeople) => {
+            exportPeople().then((rows) => {
+                const people = imported(rows, beforeIds);
+                state.people = sorted(rows.map((row) => `${row["Person Id"]}|${row["Family ID"]}`));
+                const groupNames = Cypress._.uniq(packPeople.flatMap((row) => row.Group.split(";").filter(Boolean)));
+                groupMembers(people, groupNames).then((members) => {
+                    state.members = members;
+                });
+                const envelopes = Cypress._.uniq(people.map((row) => row["Envelope Number"]).filter((value) => value !== "0" && value !== ""));
+                recordedMoney(people, envelopes).then((money) => {
+                    state.money = money;
+                });
+            });
+        });
+        return cy.wrap(state);
+    }
+
     function expectLanded(kind, count) {
         verifiedCount(kind, "expected").should("eq", String(count));
         verifiedCount(kind, "landed").should("eq", String(count));
@@ -60,7 +173,7 @@ describe("Admin import batches", () => {
         cy.wait("@financeImport", { responseTimeout: 120000 }).its("response.statusCode").should("eq", 303);
     }
 
-    function importFinance(file, mode) {
+    function importFinance(file, mode, { repeat = false } = {}) {
         cy.visit("/admin/import/finance");
         cy.get(`input[name="mode"][value="${mode}"]`).check();
         submitFinance();
@@ -76,6 +189,10 @@ describe("Admin import batches", () => {
         });
         submitFinance();
         submitFinance("commit");
+        if (repeat) {
+            cy.get('#finance-import-counts [data-count="imported"]').should("have.text", "0");
+            return;
+        }
         cy.get('#finance-import-counts [data-count="imported"]').should(($count) => {
             expect(Number($count.text())).to.be.greaterThan(0);
         });
@@ -140,6 +257,7 @@ describe("Admin import batches", () => {
         cy.intercept("POST", "**/admin/import/finance").as("financeImport");
         peopleCounts().as("beforePeople", { type: "static" });
         cy.request("/api/groups/").its("body").as("beforeGroups", { type: "static" });
+        exportPeople().then((rows) => rows.map((row) => row["Person Id"])).as("beforeIds", { type: "static" });
         cy.request("/api/donation-funds").its("body.funds").as("beforeFunds", { type: "static" });
         cy.request("/api/payments/family/2/list?fyid=0").its("body.data").as("beforeGiving", { type: "static" });
 
@@ -194,6 +312,37 @@ describe("Admin import batches", () => {
 
         importFinance("giving-detail.csv", "Payment");
         importFinance("pledges.csv", "Pledge");
+
+        cy.get("@beforeIds").then((beforeIds) => verifyImport(beforeIds));
+
+        // Importing all three files a second time must add nothing.
+        cy.request(batchPage).then(({ body }) => batchIds(body)).as("firstRunBatches", { type: "static" });
+        cy.get("@beforeIds").then((beforeIds) => {
+            snapshot(beforeIds).then((first) => {
+                cy.visit("/admin/import/people");
+                cy.get("#dropzone").selectFile(`${pack}/people.csv`, { action: "drag-drop" });
+                cy.get('#csv-import-form button[type="submit"]').click();
+                cy.wait("@uploadPeople").its("response.statusCode").should("eq", 200);
+                cy.get("#import-group-type").select("Bible Study");
+                cy.get("#preview-import").click();
+                cy.wait("@previewPeople").its("response.statusCode").should("eq", 200);
+                // Everyone is recognised by External Person ID, and the recommendation is to update them.
+                cy.contains("button", "Accept All Recommendations").click();
+                cy.get("#execute-group-import").click();
+                cy.wait("@importPeople", { responseTimeout: 120000 }).its("response.statusCode").should("eq", 200);
+                cy.get("#summary-imported").should("have.text", "0");
+                cy.get("#summary-updated").should("have.text", "247");
+                importFinance("giving-detail.csv", "Payment", { repeat: true });
+                importFinance("pledges.csv", "Pledge", { repeat: true });
+                snapshot(beforeIds).should("deep.equal", first);
+            });
+        });
+        // The steps below work on the first run's batches, so set the repeat run's aside.
+        cy.get("@firstRunBatches").then((firstRun) => {
+            cy.request(batchPage).then(({ body }) => {
+                earlierBatches = [...earlierBatches, ...batchIds(body).filter((id) => !firstRun.includes(id))];
+            });
+        });
 
         cy.visit("/admin/import");
         cy.contains("a", "Import Batches").click();
