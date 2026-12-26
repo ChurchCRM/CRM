@@ -49,6 +49,8 @@ class Deposit extends BaseDeposit
             ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
             ->update(['DepId' => null], $con);
 
+        PledgeDenominationQuery::create()->filterByDepId($this->getId())->delete($con);
+
         return true;
     }
 

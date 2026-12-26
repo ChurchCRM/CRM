@@ -139,7 +139,7 @@
         },
         "cypress/e2e/api/private/finance/finance-deposit-guards.spec.js": {
             "kind": "fixture",
-            "reason": "Puts a legacy pledge row on a deposit, a state only API calls made before the guard could write, to prove deposits ignore it."
+            "reason": "Puts legacy pledge and cash-denomination records on deposits to verify deposit reporting and deletion."
         },
         "cypress/e2e/ui-admin/admin.restore-trigger-charset.spec.js": {
             "kind": "schema",

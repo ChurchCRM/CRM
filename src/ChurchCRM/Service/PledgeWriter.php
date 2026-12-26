@@ -390,6 +390,9 @@ final class PledgeWriter
             return false;
         }
         $deposits = DepositQuery::create()->filterById($depositIds)->orderById()->lockForShare()->select(['Id', 'Closed'])->find($con);
+        if ($deposits->count() !== count($depositIds)) {
+            throw new \UnexpectedValueException(gettext('Deposit not found'));
+        }
         foreach ($deposits as $deposit) {
             if ((bool) $deposit['Closed']) {
                 return true;
