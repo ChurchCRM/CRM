@@ -665,7 +665,13 @@ class Bootstrapper
         $version = new Version();
         $version->setVersion(VersionUtils::getInstalledVersion());
         $version->setUpdateStart(new \DateTime());
-        SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
+        $installDir = SystemURLs::getDocumentRoot() . '/mysql/install';
+        SQLUtils::sqlImport($installDir . '/disable-fk-checks.sql', $connection);
+        try {
+            SQLUtils::sqlImport($installDir . '/Install.sql', $connection);
+        } finally {
+            SQLUtils::sqlImport($installDir . '/restore-fk-checks.sql', $connection);
+        }
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
             // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
             $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');

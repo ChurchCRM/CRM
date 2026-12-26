@@ -26,11 +26,17 @@ function engineOf(image) {
     throw new Error(`${usage()}; ${image} is not a mysql or mariadb image`);
 }
 
-// A throwaway CI database needs no binary log and no flush to disk on every
-// commit. MySQL 8 turns the binary log on by default, and with both, each
-// CREATE TABLE waits on disk: the integration suite took twice as long on
-// MySQL 8.4 as on MariaDB 11.8.
-const SERVER_FLAGS = ['--skip-log-bin', '--innodb-flush-log-at-trx-commit=2'];
+// A throwaway CI database needs no binary log, doublewrite buffer,
+// per-table tablespaces, or flush to disk on every commit. MySQL 8's
+// transactional data dictionary also writes redo log records for every
+// CREATE TABLE and ALTER TABLE, so startServiceDatabase disables InnoDB redo
+// logging on MySQL after startup.
+const SERVER_FLAGS = [
+    '--skip-log-bin',
+    '--innodb-flush-log-at-trx-commit=0',
+    '--innodb-doublewrite=0',
+    '--innodb-file-per-table=0',
+];
 
 function containerArgs(image) {
     const engine = engineOf(image);
@@ -98,6 +104,12 @@ async function startServiceDatabase(image, run = execFileSync, wait = delay) {
     }
     run('docker', containerArgs(image), { stdio: 'inherit' });
     await waitUntilHealthy(run, wait);
+    if (engineOf(image) === 'mysql') {
+        // MySQL 8's transactional data dictionary writes redo log records for
+        // every DDL statement; disabling redo logging avoids those writes on a
+        // throwaway CI instance.
+        run('docker', ['exec', CONTAINER, 'mysql', '-h127.0.0.1', '-uroot', `-p${PASSWORD}`, '-e', 'ALTER INSTANCE DISABLE INNODB REDO_LOG'], { stdio: 'inherit' });
+    }
 }
 
 function stopServiceDatabase(run = execFileSync) {
