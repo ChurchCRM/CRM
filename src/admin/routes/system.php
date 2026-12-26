@@ -1064,7 +1064,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
             \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed: ' . $e->getMessage(), [
                 'personId'  => $personId,
                 'userName'  => $userName,
-                'exception' => get_class($e),
+                'exception' => $e::class,
                 'file'      => $e->getFile(),
                 'line'      => $e->getLine(),
             ]);
