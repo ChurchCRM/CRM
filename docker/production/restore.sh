@@ -8,13 +8,16 @@
 #
 # Then it stops the web service so nothing changes, saves the live data with
 # backup.sh, and replaces the database, photos, signature, custom themes,
-# community plugins, logo and letterhead. The backup's receipts are added to
-# the receipt archive: issued receipts are never deleted or overwritten. A
-# receipt register must retain every live serial and cancellation. An archived
-# PDF missing from the backup's register reopens its year until reconciled. The
-# web service starts last and must answer with the sign-in page; otherwise it
-# is stopped again. If the live data cannot be saved, the web service is
-# started again and nothing has changed.
+# community plugins, logo and letterhead. A destination with no config_cfg
+# table — an empty database, or one that was dropped — is saved with
+# backup.sh --missing-schema, which does not read settings, and the restore
+# continues. backup.sh on its own still stops when that table cannot be read.
+# The backup's receipts are added to the receipt archive: issued receipts are
+# never deleted or overwritten. A receipt register must retain every live
+# serial and cancellation. An archived PDF missing from the backup's register
+# reopens its year until reconciled. The web service starts last and must
+# answer with the sign-in page; otherwise it is stopped again. If the live
+# data cannot be saved, the web service is started again and nothing has changed.
 #
 # Usage, from the folder that holds compose.yaml and .env:
 #   ./restore.sh FOLDER
@@ -195,6 +198,14 @@ if [ -n "$value" ] && [ "$value" != /var/www/html/Images/TaxSignatures ]; then
     untouched "The backup's Report Settings set the signature storage folder to $value, and this stack restores the signature only to the built-in folder. On the installation the backup came from, clear that setting, upload the signature again, and make a new backup with backup.sh."
 fi
 
+live_schema=$(sql -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$db' AND table_name = 'config_cfg'") \
+    || untouched 'The live database could not be checked, so nothing was changed.'
+live_schema=$(printf '%s' "$live_schema" | tr -d '\r')
+case $live_schema in
+    0|1) ;;
+    *) untouched 'The live database could not be checked, so nothing was changed.' ;;
+esac
+
 safety=backups/pre-restore-$(date +%Y%m%d-%H%M%S)
 stamp=$safety
 copy=1
@@ -202,13 +213,21 @@ while [ -e "$safety" ]; do
     copy=$((copy + 1))
     safety=$stamp-$copy
 done
-echo "The backup checks out (ChurchCRM $schema). Stopping the web service so nothing changes, then saving the current data to $safety."
+if [ "$live_schema" = 1 ]; then
+    echo "The backup checks out (ChurchCRM $schema). Stopping the web service so nothing changes, then saving the current data to $safety."
+else
+    echo "The backup checks out (ChurchCRM $schema). The destination database has no ChurchCRM schema, so its settings cannot be read. Stopping the web service, saving whatever is there to $safety, then continuing."
+fi
 if docker compose ps --status running --services 2>/dev/null | grep -qx web; then
     web_was_running=1
 fi
 stage=saving
 docker compose stop web
-sh "$(dirname "$0")/backup.sh" --pre-restore "$safety" || untouched 'The current data could not be saved.'
+if [ "$live_schema" = 1 ]; then
+    sh "$(dirname "$0")/backup.sh" --pre-restore "$safety" || untouched 'The current data could not be saved.'
+else
+    sh "$(dirname "$0")/backup.sh" --pre-restore --missing-schema "$safety" || untouched 'The current data could not be saved.'
+fi
 
 registered=$(sql -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$scratch' AND table_name = 'canadian_receipt_cdr'") \
     || untouched "The backup's receipt register could not be read."
@@ -246,7 +265,8 @@ if [ "$registered" = 1 ]; then
 fi
 
 stage=replacing
-sql -e "DROP DATABASE \`$db\`; CREATE DATABASE \`$db\`"
+# IF EXISTS: a database someone already dropped is recreated and loaded.
+sql -e "DROP DATABASE IF EXISTS \`$db\`; CREATE DATABASE \`$db\`"
 sql "$db" < "$backup/database.sql"
 replace='set -e; mkdir -p "$1"; cd "$1"; find . -mindepth 1 ! -path ./.htaccess -delete; tar xzf - --exclude=./.htaccess'
 for entry in person-photos:/var/www/html/Images/Person family-photos:/var/www/html/Images/Family \
