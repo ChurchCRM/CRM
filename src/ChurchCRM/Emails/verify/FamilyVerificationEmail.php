@@ -7,16 +7,13 @@ use ChurchCRM\Emails\BaseEmail;
 
 class FamilyVerificationEmail extends BaseEmail
 {
-    protected string $familyName;
-
     /**
      * @param string[] $emails
      */
-    public function __construct(array $emails, string $familyName, bool $updated = false)
+    public function __construct(array $emails, protected string $familyName, bool $updated = false)
     {
         parent::__construct($emails);
-        $this->familyName = $familyName;
-        $this->mail->Subject = $familyName . ': ' . gettext("Please verify your family's information") . ($updated ? ' ** Updated **' : '');
+        $this->mail->Subject = $this->familyName . ': ' . gettext("Please verify your family's information") . ($updated ? ' ** Updated **' : '');
         $this->mail->isHTML(true);
         $this->mail->msgHTML($this->buildMessage());
     }

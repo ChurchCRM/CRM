@@ -24,16 +24,14 @@ use ChurchCRM\dto\SystemConfig;
 class CsvExporter
 {
     private Writer $writer;
-    private string $charset;
     /**
      * Constructor
      *
      * @param string $charset Character set for encoding (default: UTF-8)
      * @throws Exception
      */
-    public function __construct(string $charset = 'UTF-8')
+    public function __construct(private string $charset = 'UTF-8')
     {
-        $this->charset = $charset;
         // Create a writer using a temporary file with seek support
         $tempFile = tmpfile();
         if ($tempFile === false) {

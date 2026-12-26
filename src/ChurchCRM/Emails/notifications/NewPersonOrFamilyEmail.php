@@ -13,9 +13,6 @@ use ChurchCRM\Utils\LoggerUtils;
 
 class NewPersonOrFamilyEmail extends BaseEmail
 {
-    /** @var Family|Person|mixed */
-    private $relatedObject;
-
     /**
      * Send the new-person/family notification if a recipient list is configured.
      * No-op when sNewPersonNotificationRecipientIDs is empty. Email failures are
@@ -36,13 +33,11 @@ class NewPersonOrFamilyEmail extends BaseEmail
     }
 
     /**
-     * @param Family|Person|mixed $RelatedObject
+     * @param Family|Person|mixed $relatedObject
      * @throws \PHPMailer\PHPMailer\Exception
      */
-    public function __construct($RelatedObject)
+    public function __construct(private $relatedObject)
     {
-        $this->relatedObject = $RelatedObject;
-
         $toAddresses = [];
         $recipientPeople = explode(',', SystemConfig::getValue('sNewPersonNotificationRecipientIDs'));
 

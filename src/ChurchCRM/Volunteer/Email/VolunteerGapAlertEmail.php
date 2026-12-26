@@ -14,9 +14,6 @@ namespace ChurchCRM\Volunteer\Email;
  */
 class VolunteerGapAlertEmail extends BaseVolunteerEmail
 {
-    /** @var array<string, int> position name → how many more are needed */
-    private array $shortPositions;
-
     /**
      * @param string[] $toAddresses
      * @param array<string, int> $shortPositions
@@ -25,10 +22,8 @@ class VolunteerGapAlertEmail extends BaseVolunteerEmail
         array $toAddresses,
         string $recipientName,
         VolunteerEmailContext $context,
-        array $shortPositions
+        private array $shortPositions
     ) {
-        $this->shortPositions = $shortPositions;
-
         parent::__construct($toAddresses, $recipientName, $context);
     }
 
