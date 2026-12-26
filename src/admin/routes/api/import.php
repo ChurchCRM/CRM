@@ -211,14 +211,6 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
             return $field;
         }
     }
-    // Spaced street headers come last: a custom field with the same name, or another
-    // column for the same street line, keeps precedence.
-    $spaced = ['address 1' => 'Address1', 'address 2' => 'Address2'][$normalized] ?? null;
-    $others = array_map(static fn (string $other): string => strtolower(trim($other)), $headers);
-    if ($spaced !== null && array_intersect($others, CSV_FIELD_ALIASES[$spaced]) === []) {
-        return $spaced;
-    }
-
     return null;
 }
 
@@ -1109,6 +1101,14 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     if ($field !== null && !isset($suggestions[$field])) {
                         $mappings[$header] = $field;
                     }
+                }
+            }
+            // Spaced street headers match last, so custom fields, other columns and
+            // spreadsheet profile suggestions keep precedence.
+            foreach ($headers as $header) {
+                $field = ['address 1' => 'Address1', 'address 2' => 'Address2'][strtolower(trim($header))] ?? null;
+                if ($field !== null && $mappings[$header] === null && !in_array($field, $mappings, true)) {
+                    $mappings[$header] = $field;
                 }
             }
         }

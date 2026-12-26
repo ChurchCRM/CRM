@@ -329,6 +329,13 @@ describe(
             matched("Address1", "Address1");
             matched("Address 1", "");
             matched("Address 2", "Address2");
+
+            visitPeopleImport();
+            cy.get("#dropzone").selectFile("cypress/fixtures/test_street_address_import.csv", { action: "drag-drop" });
+            cy.get("#csv-import-form").submit();
+            cy.get("#mapping-card").should("be.visible");
+            matched("Street Address 1", "Address1");
+            matched("Address 1", "");
         });
 
         it("Verify CSV Import rejects duplicate column headers with a 400", () => {
