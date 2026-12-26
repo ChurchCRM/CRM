@@ -5,6 +5,7 @@ namespace ChurchCRM\Backup;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\PhotoStorageService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Utils\FileSystemUtils;
@@ -367,10 +368,6 @@ class RestoreJob extends JobBase
             // Config key might not exist in restored database - that's OK
             LoggerUtils::getAppLogger()->debug('Could not disable external backup plugin (config may not exist): ' . $e->getMessage());
         }
-
-        // Restored photos keep their file names. A photo still stored under its legacy
-        // {id}.ext name moves to the record's GUID name the first time it is shown or
-        // changed after the restore (ChurchCRM\dto\Photo), never in bulk here.
     }
 
     /**
@@ -470,6 +467,9 @@ class RestoreJob extends JobBase
                 case BackupType::FULL_BACKUP:
                     $this->restoreFullBackup();
                     break;
+            }
+            if (in_array((int) $this->BackupType, [BackupType::SQL, BackupType::GZSQL], true)) {
+                PhotoStorageService::removeUnreferencedGuidPhotos();
             }
             $this->postRestoreCleanup();
             if ($intoFreshInstall) {

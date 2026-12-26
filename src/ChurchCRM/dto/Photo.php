@@ -47,7 +47,7 @@ class Photo
     /** @var array<string, array<int, string>> legacy {id}.Ext files with a non-lowercase extension, per photo type */
     private static array $mixedCaseLegacy = [];
 
-    private const GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+    private const GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD';
 
     private string $photoType;
     private int $id;

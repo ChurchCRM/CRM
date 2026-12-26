@@ -1,3 +1,5 @@
+import { clearRecordGuid, recordGuid, storedGuid } from '../../support/photo-guid-fixtures';
+
 const sqlBackup = (backupType = 2) =>
     cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: backupType }, timeout: 60000 }).then((response) => {
         const backupName = response.body.BackupDownloadFileName.replace(/^.*[\\/]/, '');
@@ -206,6 +208,74 @@ describe('Admin Restore Database', () => {
         cy.get('#dropzone').should('be.visible');
         cy.get('#restoreFile').should('exist');
         cy.get('#submitRestore').should('be.visible');
+    });
+
+    describe('SQL-only photo reconciliation', () => {
+        const records = [
+            { type: 'Person', dir: 'cypress/data/images/people', url: '/api/person/31/photo', id: 31 },
+            { type: 'Family', dir: 'cypress/data/images/family', url: '/api/family/9/photo', id: 9 },
+        ];
+        const testFiles = new Set();
+        const expectPhoto = (url) => cy.request(url).its('headers.content-type').should('include', 'image/png');
+
+        after(() => {
+            for (const path of testFiles) {
+                cy.shell(`node -e "require('node:fs').rmSync(process.argv[1], { force: true })" ${path}`);
+            }
+        });
+
+        it('removes GUID copies made after the backup and still serves the legacy photos', () => {
+            const png = Cypress.Buffer.from(
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+                'base64',
+            );
+            for (const { type, dir, id } of records) {
+                clearRecordGuid(type, id);
+                const legacyFile = `${dir}/${id}.png`;
+                testFiles.add(legacyFile);
+                cy.writeFile(legacyFile, png, null);
+            }
+            let referencedPhoto;
+            expectPhoto('/api/person/10/photo');
+            recordGuid('Person', 10).then((guid) => {
+                referencedPhoto = `cypress/data/images/people/${guid}.png`;
+                cy.readFile(referencedPhoto, null).should('exist');
+            });
+            sqlBackup().as('beforeHeal', { type: 'static' });
+
+            const orphanFiles = [];
+            for (const { type, dir, url, id } of records) {
+                expectPhoto(url);
+                recordGuid(type, id).then((guid) => {
+                    const copy = `${dir}/${guid}.png`;
+                    testFiles.add(copy);
+                    orphanFiles.push(copy);
+                    cy.readFile(copy, null).should('exist');
+                });
+            }
+
+            cy.get('@beforeHeal').then((backup) => {
+                cy.adminRequestLogin();
+                submitRestore(backup, 'Before photo heal.sql');
+            });
+            cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
+            cy.location('pathname', { timeout: 30000 }).should('match', /\/session(\/begin)?\/?$/);
+            cy.then(() => {
+                cy.readFile(referencedPhoto, null).should('exist');
+                for (const copy of orphanFiles) {
+                    cy.readFile(copy, null).should('not.exist');
+                }
+            });
+            cy.adminRequestLogin();
+            for (const { type, dir, url, id } of records) {
+                storedGuid(type, id).should('eq', null);
+                cy.readFile(`${dir}/${id}.png`, null).should('exist');
+                expectPhoto(url);
+                recordGuid(type, id).then((guid) => {
+                    testFiles.add(`${dir}/${guid}.png`);
+                });
+            }
+        });
     });
 
     [
