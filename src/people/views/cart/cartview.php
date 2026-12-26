@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
@@ -24,6 +25,9 @@ $ListTitleText = gettext('Your cart contains') . ' ' . count($cartPeople) . ' ' 
         <a href="<?= SystemURLs::getRootPath() ?>/people/cart/to-family" class="btn btn-outline-success" title="<?= gettext('Add cart items to a family') ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext('To Family') ?></a>
       <?php } ?>
       <a href="<?= SystemURLs::getRootPath() ?>/event/cart-to-event" class="btn btn-outline-info" title="<?= gettext('Check in to an event') ?>"><i class="fa-solid fa-ticket me-2"></i><?= gettext('Check In') ?></a>
+      <?php if (SystemConfig::getBooleanValue('bEnabledFundraiser') && AuthenticationManager::getCurrentUser()->isManageFundraisersEnabled()) { ?>
+        <a href="<?= SystemURLs::getRootPath() ?>/fundraiser/cart-to-fundraiser" id="cartToFundraiser" class="btn btn-outline-primary" title="<?= gettext('Add cart items to a fundraiser buyer list') ?>"><i class="fa-solid fa-gavel me-2"></i><?= gettext('To Fundraiser') ?></a>
+      <?php } ?>
       <a href="<?= SystemURLs::getRootPath() ?>/people/map?groupId=0" class="btn btn-outline-info" title="<?= gettext('Map cart items') ?>"><i class="fa-solid fa-map-marker me-2"></i><?= gettext('Map') ?></a>
       <a href="<?= SystemURLs::getRootPath() ?>/people/labels/name-tags?labeltype=74536&labelfont=Times&labelfontsize=36" class="btn btn-outline-secondary" title="<?= gettext('Print name tags') ?>"><i class="fa-solid fa-file-pdf me-2"></i><?= gettext('Tags') ?></a>
       <button type="button" id="cartLabels" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#labelsModal" title="<?= gettext('Generate mailing labels') ?>"><i class="fa-solid fa-tags me-2"></i><?= gettext('Labels') ?></button>

@@ -28,6 +28,7 @@ $app->group('', function (RouteCollectorProxy $group): void {
     require __DIR__ . '/routes/paddle-num.php';
     require __DIR__ . '/routes/donated-item.php';
     require __DIR__ . '/routes/donors.php';
+    require __DIR__ . '/routes/cart-to-fundraiser.php';
     require __DIR__ . '/routes/batch-winner.php';
     require __DIR__ . '/routes/reports.php';
     require __DIR__ . '/routes/statement.php';
