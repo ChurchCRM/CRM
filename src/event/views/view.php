@@ -111,7 +111,7 @@ $inactive = (int) $event->getInActive() === 1;
           <div class="card-options gap-1">
             <?php if (!empty($attendees)): ?>
               <button type="button" id="event-add-attendees-to-cart" class="btn btn-sm btn-outline-primary"
-                      data-person-ids="<?= InputUtils::escapeAttribute(implode(',', array_unique(array_map('intval', array_column($attendees, 'personId'))))) ?>">
+                      data-person-ids="<?= InputUtils::escapeAttribute(implode(',', array_unique(array_map(intval(...), array_column($attendees, 'personId'))))) ?>">
                 <i class="fa-solid fa-cart-plus me-1"></i><?= gettext('Add All to Cart') ?>
               </button>
             <?php endif; ?>

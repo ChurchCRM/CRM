@@ -463,7 +463,7 @@ function volunteerDashboardFailedNotifications(array $occurrenceIds): int
         return 0;
     }
 
-    $assignmentIds = array_map('intval', VolunteerAssignmentQuery::create()
+    $assignmentIds = array_map(intval(...), VolunteerAssignmentQuery::create()
         ->filterByOccurrenceId($occurrenceIds, Criteria::IN)
         ->select(['Id'])
         ->find()
@@ -521,7 +521,7 @@ function volunteerDashboardActiveOnly(array $occurrenceIds): array
         return [];
     }
 
-    return array_map('intval', VolunteerOccurrenceQuery::create()
+    return array_map(intval(...), VolunteerOccurrenceQuery::create()
         ->filterById($occurrenceIds, Criteria::IN)
         ->useScheduleQuery()
             ->useMinistryQuery()

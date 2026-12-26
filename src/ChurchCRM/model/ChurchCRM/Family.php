@@ -176,8 +176,8 @@ class Family extends BaseFamily implements PhotoInterface
             return false;
         }
 
-        $primary = array_map('mb_strtolower', $this->getPrimaryAddressParts());
-        $second = array_map('mb_strtolower', $this->getSecondaryAddressParts());
+        $primary = array_map(mb_strtolower(...), $this->getPrimaryAddressParts());
+        $second = array_map(mb_strtolower(...), $this->getSecondaryAddressParts());
 
         return $primary !== $second;
     }

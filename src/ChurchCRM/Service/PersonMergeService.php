@@ -309,7 +309,7 @@ final class PersonMergeService
      */
     private function familyIds(array $personIds, ConnectionInterface $con): array
     {
-        $ids = array_map('intval', PersonQuery::create()->filterById($personIds, Criteria::IN)->select(['FamId'])->find($con)->toArray());
+        $ids = array_map(intval(...), PersonQuery::create()->filterById($personIds, Criteria::IN)->select(['FamId'])->find($con)->toArray());
         $ids = array_values(array_unique(array_filter($ids)));
         sort($ids);
 
@@ -392,7 +392,7 @@ final class PersonMergeService
         return match ($key) {
             'Gender' => $person->getGenderName(),
             'BirthDate' => $this->displayBirthDate($person),
-            'Address' => implode(', ', array_filter(array_map('trim', [
+            'Address' => implode(', ', array_filter(array_map(trim(...), [
                 (string) $person->getAddress1(), (string) $person->getAddress2(), (string) $person->getCity(),
                 (string) $person->getState(), (string) $person->getZip(), (string) $person->getCountry(),
             ]), fn (string $part): bool => $part !== '')),
@@ -531,7 +531,7 @@ final class PersonMergeService
      */
     private function familiesLeftWithoutHead(Person $winner, Person $duplicate, bool $takeDuplicateRole, ?ConnectionInterface $con): array
     {
-        $headRoles = array_map('intval', array_filter(explode(',', (string) SystemConfig::getValue('sDirRoleHead')), 'is_numeric'));
+        $headRoles = array_map(intval(...), array_filter(explode(',', (string) SystemConfig::getValue('sDirRoleHead')), is_numeric(...)));
         $winnerRole = $takeDuplicateRole && $this->hasFamilyRolePick($winner, $duplicate) ? (int) $duplicate->getFmrId() : (int) $winner->getFmrId();
         $names = [];
         foreach (array_unique(array_filter([(int) $winner->getFamId(), (int) $duplicate->getFamId()])) as $familyId) {

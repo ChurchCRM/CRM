@@ -113,7 +113,7 @@ final class ConfigLoader
             dbUser: (string)$sUSER,
             dbPassword: (string)$sPASSWORD,
             rootPath: (string)$sRootPath,
-            urls: array_map('strval', $URL),
+            urls: array_map(strval(...), $URL),
             installedByWizard: $installedByWizard === true,
             setupLocale: is_string($setupLocale) ? $setupLocale : null,
         );

@@ -1333,7 +1333,7 @@ class DemoDataService
                 }
 
                 $linkGroupNames  = array_values(array_unique(array_filter(
-                    array_map('trim', explode(';', $data['link_groups'] ?? '')),
+                    array_map(trim(...), explode(';', $data['link_groups'] ?? '')),
                     fn (string $s) => $s !== ''
                 )));
                 $event = new Event();
@@ -1345,7 +1345,7 @@ class DemoDataService
                 $event->setEnd($end->format('Y-m-d H:i:s'));
                 $event->setInActive(($data['inactive'] ?? 'false') === 'true' ? 1 : 0);
                 $event->setURL($data['external_url'] ?? '');
-                foreach (array_filter(array_map('trim', explode(';', $data['calendars'] ?? ''))) as $calendarKey) {
+                foreach (array_filter(array_map(trim(...), explode(';', $data['calendars'] ?? ''))) as $calendarKey) {
                     if (isset($calendars[$calendarKey])) {
                         $event->addCalendar($calendars[$calendarKey]);
                     } else {

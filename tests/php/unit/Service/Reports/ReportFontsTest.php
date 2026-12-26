@@ -55,6 +55,6 @@ try {
     $document->WriteHTML('<html lang="en"><body style="font-family: serif">Église <b>王小明</b> 김민준 山田 𠀋 القاهرة שלום हिन्दी ไทย ሰላም 𓀀 ༀ <code>mono</code></body></html>');
     Assert::same('%PDF-', substr($document->Output('', 'S'), 0, 5));
 } finally {
-    array_map('unlink', glob($shipped . '/*'));
+    array_map(unlink(...), glob($shipped . '/*'));
     rmdir($shipped);
 }

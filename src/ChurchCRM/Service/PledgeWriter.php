@@ -213,7 +213,7 @@ final class PledgeWriter
             }
             $input->importBatchId ??= $existing->getFirst()?->getImportBatchId();
             $sourceDeposits = PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->select(['DepId'])->find($con)->toArray();
-            if (self::anyDepositClosed(array_map('intval', $sourceDeposits), $con)) {
+            if (self::anyDepositClosed(array_map(intval(...), $sourceDeposits), $con)) {
                 throw new \DomainException(gettext('Cannot edit a payment in a closed deposit'));
             }
             if ($input->depositId !== null && self::anyDepositClosed([$input->depositId], $con)) {

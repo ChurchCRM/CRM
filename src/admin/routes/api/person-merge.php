@@ -112,7 +112,7 @@ function mergePersonRecordsAPI(Request $request, Response $response): Response
     if ($winnerId <= 0 || $duplicateId <= 0 || !is_string($planHash) || $planHash === '') {
         return SlimUtils::renderErrorJSON($response, gettext('Choose the person to keep and the duplicate.'), [], 400, null, $request);
     }
-    $picks = array_filter((array) ($body['picks'] ?? []), 'is_string');
+    $picks = array_filter((array) ($body['picks'] ?? []), is_string(...));
 
     try {
         $moved = (new PersonMergeService())->merge(

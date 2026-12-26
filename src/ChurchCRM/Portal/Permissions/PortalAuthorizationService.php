@@ -302,7 +302,7 @@ final class PortalAuthorizationService implements PortalAuthorization
             if ($query === null) {
                 continue;
             }
-            $found = array_map('intval', $query->filterById(array_values($typeIds), Criteria::IN)->select('Id')->find()->getData());
+            $found = array_map(intval(...), $query->filterById(array_values($typeIds), Criteria::IN)->select('Id')->find()->getData());
             foreach (array_diff($typeIds, $found) as $id) {
                 $missing[$type . ':' . $id] = true;
             }

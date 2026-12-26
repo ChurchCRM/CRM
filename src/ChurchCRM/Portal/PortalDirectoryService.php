@@ -80,7 +80,7 @@ final class PortalDirectoryService
 
         $known = array_flip($known);
         $ids = static fn (mixed $value): array => array_values(array_filter(
-            array_map('intval', is_array($value) ? $value : []),
+            array_map(intval(...), is_array($value) ? $value : []),
             static fn (int $id): bool => isset($known[$id])
         ));
         $mode = static fn (mixed $value): string => in_array($value, self::DATE_MODES, true) ? $value : self::DATE_WITHOUT_YEAR;
@@ -413,7 +413,7 @@ final class PortalDirectoryService
     {
         $role = (int) $person->getFmrId();
         foreach (['sDirRoleHead', 'sDirRoleSpouse', 'sDirRoleChild'] as $rank => $config) {
-            if (in_array($role, array_map('intval', explode(',', (string) SystemConfig::getValue($config))), true)) {
+            if (in_array($role, array_map(intval(...), explode(',', (string) SystemConfig::getValue($config))), true)) {
                 return $rank;
             }
         }
@@ -534,6 +534,6 @@ final class PortalDirectoryService
     {
         $ids = ListOptionQuery::create()->filterById(self::CLASSIFICATION_LIST)->select(['OptionId'])->find()->toArray();
 
-        return [...array_map('intval', $ids), 0];
+        return [...array_map(intval(...), $ids), 0];
     }
 }

@@ -248,7 +248,7 @@ function volunteerAssignmentActor(): User
  */
 function volunteerAssignmentPersonNames(array $personIds): array
 {
-    $personIds = array_values(array_unique(array_filter(array_map('intval', $personIds))));
+    $personIds = array_values(array_unique(array_filter(array_map(intval(...), $personIds))));
     if ($personIds === []) {
         return [];
     }
@@ -271,7 +271,7 @@ function volunteerAssignmentPersonNames(array $personIds): array
  */
 function volunteerAssignmentPositionNames(array $positionIds): array
 {
-    $positionIds = array_values(array_unique(array_filter(array_map('intval', $positionIds))));
+    $positionIds = array_values(array_unique(array_filter(array_map(intval(...), $positionIds))));
     if ($positionIds === []) {
         return [];
     }
@@ -320,7 +320,7 @@ function volunteerScopedOccurrenceIds(
         $scheduleQuery->filterByMinistryId($ministryId);
     }
 
-    $scheduleIds = array_map('intval', $scheduleQuery->select(['Id'])->find()->toArray());
+    $scheduleIds = array_map(intval(...), $scheduleQuery->select(['Id'])->find()->toArray());
     if ($scheduleIds === []) {
         return [];
     }
@@ -333,7 +333,7 @@ function volunteerScopedOccurrenceIds(
         $query->filterByOccurrenceDate($to, Criteria::LESS_EQUAL);
     }
 
-    return array_map('intval', $query
+    return array_map(intval(...), $query
         ->limit(VolunteerScheduleService::MAX_OCCURRENCE_LIST)
         ->select(['Id'])
         ->find()
@@ -596,7 +596,7 @@ function getVolunteerAssignment(Request $request, Response $response): Response
         // The same shape GET /notifications returns, from the same builder — one
         // outbox row must not look different depending on which read found it.
         'notifications' => array_map(
-            'volunteerNotificationToArray',
+            volunteerNotificationToArray(...),
             $service->getNotificationService()->listForAssignment((int) $assignment->getId())
         ),
     ]);
@@ -796,7 +796,7 @@ function listVolunteerAssignmentNotifications(Request $request, Response $respon
     $rows = (new VolunteerNotificationService())->listForAssignment((int) $assignment->getId());
 
     return SlimUtils::renderJSON($response, [
-        'notifications' => array_map('volunteerNotificationToArray', $rows),
+        'notifications' => array_map(volunteerNotificationToArray(...), $rows),
     ]);
 }
 

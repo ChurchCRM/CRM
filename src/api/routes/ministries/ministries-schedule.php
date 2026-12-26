@@ -443,7 +443,7 @@ function listVolunteerSchedules(Request $request, Response $response): Response
     $schedules = $query->orderByName()->find();
 
     return SlimUtils::renderJSON($response, [
-        'schedules' => array_map('volunteerScheduleToArray', iterator_to_array($schedules, false)),
+        'schedules' => array_map(volunteerScheduleToArray(...), iterator_to_array($schedules, false)),
     ]);
 }
 
@@ -480,7 +480,7 @@ function listVolunteerTeamSchedules(Request $request, Response $response): Respo
     $schedules = $query->orderByName()->find();
 
     return SlimUtils::renderJSON($response, [
-        'schedules' => array_map('volunteerScheduleToArray', iterator_to_array($schedules, false)),
+        'schedules' => array_map(volunteerScheduleToArray(...), iterator_to_array($schedules, false)),
     ]);
 }
 
@@ -888,7 +888,7 @@ function listVolunteerScheduleRequirements(Request $request, Response $response)
         ->find();
 
     return SlimUtils::renderJSON($response, [
-        'requirements' => array_map('volunteerRequirementToArray', iterator_to_array($requirements, false)),
+        'requirements' => array_map(volunteerRequirementToArray(...), iterator_to_array($requirements, false)),
     ]);
 }
 
@@ -981,7 +981,7 @@ function listVolunteerOccurrenceRequirements(Request $request, Response $respons
         'occurrenceId' => (int) $occurrence->getId(),
         'scheduleId' => $schedule === null ? null : (int) $schedule->getId(),
         'scheduleName' => $schedule === null ? null : $schedule->getName(),
-        'requirements' => array_map('volunteerRequirementToArray', array_values($effective)),
+        'requirements' => array_map(volunteerRequirementToArray(...), array_values($effective)),
         'overridden' => volunteerRequirementsAreOverridden($effective),
         'positions' => volunteerCandidatePositions($schedule),
         // Which positions the SCHEDULE asks for. The editor needs them because the merge
@@ -1080,7 +1080,7 @@ function volunteerRenderEffectiveRequirements(Response $response, VolunteerOccur
 
     return SlimUtils::renderJSON($response, [
         'occurrenceId' => (int) $occurrence->getId(),
-        'requirements' => array_map('volunteerRequirementToArray', array_values($effective)),
+        'requirements' => array_map(volunteerRequirementToArray(...), array_values($effective)),
         'overridden' => volunteerRequirementsAreOverridden($effective),
     ]);
 }

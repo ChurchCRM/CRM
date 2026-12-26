@@ -332,7 +332,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
     $group->get('/csv', function (Request $request, Response $response, array $args): Response {
         $queryParams  = $request->getQueryParams();
         $idsParam     = $queryParams['ids'] ?? '';
-        $ids          = array_filter(array_map('intval', explode(',', $idsParam)), fn(int $id): bool => $id > 0);
+        $ids          = array_filter(array_map(intval(...), explode(',', $idsParam)), fn(int $id): bool => $id > 0);
 
         if (empty($ids)) {
             return SlimUtils::renderErrorJSON($response, gettext('No valid deposit IDs provided'), [], 400);
@@ -347,7 +347,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
 
         $filename = 'ChurchCRM-Deposits-' . date(SystemConfig::getValue('sDateFilenameFormat')) . '.csv';
         // Headers defined once in DepositService::EXPORT_HEADERS — all CSV endpoints share this list
-        $headers  = array_map('gettext', DepositService::EXPORT_HEADERS);
+        $headers  = array_map(gettext(...), DepositService::EXPORT_HEADERS);
 
         $exporter = new CsvExporter();
         $exporter->insertHeaders($headers);
@@ -387,7 +387,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         }
 
         $filename = 'ChurchCRM-Deposit-' . $id . '-' . date(SystemConfig::getValue('sDateFilenameFormat')) . '.csv';
-        $headers  = array_map('gettext', DepositService::EXPORT_HEADERS);
+        $headers  = array_map(gettext(...), DepositService::EXPORT_HEADERS);
 
         $exporter = new CsvExporter();
         $exporter->insertHeaders($headers);

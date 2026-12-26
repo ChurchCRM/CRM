@@ -541,7 +541,7 @@ class GivingStatementService
 
         $heads = [];
         if ($familyIds !== []) {
-            $headRoles = array_map('intval', explode(',', (string) SystemConfig::getValue('sDirRoleHead')));
+            $headRoles = array_map(intval(...), explode(',', (string) SystemConfig::getValue('sDirRoleHead')));
             $rows = PersonQuery::create()
                 ->filterByFamId(array_keys($familyIds), Criteria::IN)
                 ->filterByFmrId($headRoles, Criteria::IN)
@@ -561,7 +561,7 @@ class GivingStatementService
             ->find()
             ->getData();
 
-        return ['heads' => $heads, 'deceased' => array_fill_keys(array_map('intval', $deceased), true)];
+        return ['heads' => $heads, 'deceased' => array_fill_keys(array_map(intval(...), $deceased), true)];
     }
 
     /**

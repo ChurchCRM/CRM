@@ -127,7 +127,7 @@ function listVolunteerScopes(Request $request, Response $response): Response
     $scopes = $authz->listScopes($personId, $ministryId, $teamId);
 
     return SlimUtils::renderJSON($response, [
-        'scopes' => array_map('volunteerScopeToArray', $scopes),
+        'scopes' => array_map(volunteerScopeToArray(...), $scopes),
     ]);
 }
 

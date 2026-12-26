@@ -206,7 +206,7 @@ final class FamilyMergeService
                 PersonDeletionService::lockFamily($familyId, $con);
             }
             PersonDeletionService::lockPeople(
-                array_map('intval', PersonQuery::create()->filterByFamId($familyIds, Criteria::IN)->select(['Id'])->find($con)->toArray()),
+                array_map(intval(...), PersonQuery::create()->filterByFamId($familyIds, Criteria::IN)->select(['Id'])->find($con)->toArray()),
                 $con,
             );
             $customFields = new CustomFieldService();
@@ -504,7 +504,7 @@ final class FamilyMergeService
             $warnings[] = sprintf(gettext('The %s family is inactive. The kept family stays active.'), (string) $duplicate->getName());
         }
 
-        $headRoles = array_map('intval', array_filter(explode(',', (string) SystemConfig::getValue('sDirRoleHead')), 'is_numeric'));
+        $headRoles = array_map(intval(...), array_filter(explode(',', (string) SystemConfig::getValue('sDirRoleHead')), is_numeric(...)));
         $heads = array_values(array_filter([...$winnerMembers, ...$duplicateMembers], static fn (Person $member): bool => in_array((int) $member->getFmrId(), $headRoles, true)));
         if (count($heads) > 1) {
             $warnings[] = sprintf(

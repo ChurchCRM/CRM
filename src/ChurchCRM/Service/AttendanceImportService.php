@@ -37,7 +37,7 @@ class AttendanceImportService
     {
         $personIds = [];
         $unmatchedIds = [];
-        foreach (array_unique(array_filter(array_map('trim', $ids), static fn (string $id): bool => $id !== '')) as $id) {
+        foreach (array_unique(array_filter(array_map(trim(...), $ids), static fn (string $id): bool => $id !== '')) as $id) {
             $personId = $this->findPersonId($id, $idNamespace);
             if ($personId === null) {
                 $unmatchedIds[] = $id;

@@ -195,7 +195,7 @@ final class ImportBatchService
             'notes' => self::explain($report['notes'] ?? []),
             'updatedPeople' => self::updatedPeople((array) ($report['updatedPeople'] ?? []), $connection),
             'updatedPeopleTotal' => (int) ($report['notes']['updated'] ?? count((array) ($report['updatedPeople'] ?? []))),
-            'unusedValues' => array_values(array_filter((array) ($report['unusedValues'] ?? []), 'is_array')),
+            'unusedValues' => array_values(array_filter((array) ($report['unusedValues'] ?? []), is_array(...))),
             'unusedValuesTotal' => (int) ($report['unusedValuesTotal'] ?? count((array) ($report['unusedValues'] ?? []))),
             'families' => self::sampleFamilies($records, $connection),
             'attached' => $summary['attached'],
@@ -206,7 +206,7 @@ final class ImportBatchService
     {
         $connection = Propel::getWriteConnection(ImportBatchTableMap::DATABASE_NAME);
         // Read before the transaction opens, so its snapshot starts after the person locks wait.
-        $people = array_map('intval', PersonQuery::create()->filterByImportBatchId($id)->select(['Id'])->find($connection)->toArray());
+        $people = array_map(intval(...), PersonQuery::create()->filterByImportBatchId($id)->select(['Id'])->find($connection)->toArray());
         [$photos, $groupPropertyTables] = $connection->transaction(function () use ($id, $confirmation, $connection, $people): array {
             $batch = ImportBatchQuery::create()->filterById($id)->lockForUpdate()->findOne($connection);
             if ($batch === null) {
@@ -338,7 +338,7 @@ final class ImportBatchService
 
     private static function updatedPeople(array $entries, ConnectionInterface $connection): array
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $entries), static fn (int $id): bool => $id > 0)));
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $entries), static fn (int $id): bool => $id > 0)));
         if ($ids === []) {
             return [];
         }

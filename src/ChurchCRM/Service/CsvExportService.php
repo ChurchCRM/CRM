@@ -67,7 +67,7 @@ class CsvExportService
     /** Limits the hand-built person_per query to the ids the ORM calls active. */
     private static function activePeopleSql(): string
     {
-        $ids = array_map('intval', PersonQuery::create()->filterByActive()->select('Id')->find()->toArray());
+        $ids = array_map(intval(...), PersonQuery::create()->filterByActive()->select('Id')->find()->toArray());
 
         return $ids === [] ? ' AND 1 = 0 ' : ' AND per_ID IN (' . implode(',', $ids) . ') ';
     }

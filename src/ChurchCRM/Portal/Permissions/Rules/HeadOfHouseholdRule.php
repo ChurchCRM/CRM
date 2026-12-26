@@ -52,7 +52,7 @@ final class HeadOfHouseholdRule implements BulkPortalRule
 
     public function grantsForPeople(array $personIds): iterable
     {
-        $headRoles = array_map('intval', array_filter(explode(',', SystemConfig::getValue('sDirRoleHead')), 'is_numeric'));
+        $headRoles = array_map(intval(...), array_filter(explode(',', SystemConfig::getValue('sDirRoleHead')), is_numeric(...)));
         if ($headRoles === []) {
             return;
         }

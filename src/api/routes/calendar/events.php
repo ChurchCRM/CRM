@@ -919,7 +919,7 @@ function createRepeatEvents(Request $request, Response $response, array $args): 
             'recurWOM'       => $recurWom,
             'rangeStart'     => $input['RangeStart'],
             'rangeEnd'       => $input['RangeEnd'],
-            'pinnedCalendars' => array_map('intval', is_array($input['PinnedCalendars'] ?? null) ? $input['PinnedCalendars'] : []),
+            'pinnedCalendars' => array_map(intval(...), is_array($input['PinnedCalendars'] ?? null) ? $input['PinnedCalendars'] : []),
             'linkedGroupId'  => (int) ($input['LinkedGroupId'] ?? 0),
             'place'          => $service->placeFields($input),
             'inactive'       => (int) ($input['Inactive'] ?? 0),
@@ -1757,7 +1757,7 @@ function checkinAll(Request $request, Response $response, array $args): Response
             ->select(['Id'])
             ->find()
             ->toArray();
-        $livingIdSet = array_flip(array_map('intval', $livingIds));
+        $livingIdSet = array_flip(array_map(intval(...), $livingIds));
     } else {
         $livingIdSet = [];
     }
@@ -1857,7 +1857,7 @@ function checkinPeople(Request $request, Response $response, array $args): Respo
         return SlimUtils::renderErrorJSON($response, gettext('Cannot check in to an inactive event. Activate the event first.'), [], 409);
     }
 
-    $requestedIds = array_values(array_unique(array_filter(array_map('intval', $personIds), static fn (int $id): bool => $id > 0)));
+    $requestedIds = array_values(array_unique(array_filter(array_map(intval(...), $personIds), static fn (int $id): bool => $id > 0)));
     if (PersonQuery::create()->filterById($requestedIds)->count() !== count($requestedIds)) {
         return SlimUtils::renderErrorJSON($response, gettext('Invalid person ID'), [], 400);
     }
@@ -1988,7 +1988,7 @@ function generateRecurringEvents(Request $request, Response $response, array $ar
             'rangeStart'      => $startDate,
             'rangeEnd'        => $endDate,
             'skipExisting'    => $skipExisting,
-            'pinnedCalendars' => array_map('intval', is_array($pinnedCalendarIds) ? $pinnedCalendarIds : []),
+            'pinnedCalendars' => array_map(intval(...), is_array($pinnedCalendarIds) ? $pinnedCalendarIds : []),
             'linkedGroupId'   => (int) $eventType->getGroupId(),
         ]);
     } catch (\InvalidArgumentException $e) {

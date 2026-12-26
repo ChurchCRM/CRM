@@ -589,7 +589,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
         $con = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
         $familyPhoto = $family->getPhoto();
         $memberPhotos = [];
-        $memberIds = $deleteMembers ? array_map('intval', PersonQuery::create()->filterByFamId($familyId)->select(['Id'])->find($con)->toArray()) : [];
+        $memberIds = $deleteMembers ? array_map(intval(...), PersonQuery::create()->filterByFamId($familyId)->select(['Id'])->find($con)->toArray()) : [];
         try {
             $con->transaction(function () use ($family, $familyId, $deleteMembers, $memberIds, $con, &$memberPhotos): void {
                 // Acquire the same lock as family-note writers before the first
