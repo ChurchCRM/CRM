@@ -9,7 +9,9 @@ use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\Map\DonatedItemTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PaddleNumTableMap;
 use ChurchCRM\model\ChurchCRM\MultibuyQuery;
+use ChurchCRM\model\ChurchCRM\PaddleNum;
 use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -505,6 +507,56 @@ class FundRaiserService
             ->findOne();
 
         return $highest !== null ? (int) $highest->getPnNum() + 1 : 1;
+    }
+
+    /**
+     * Gives the next free paddle numbers, in the order given, to the people who are not yet
+     * buyers in the fundraiser. IDs that no longer match a person record are skipped.
+     *
+     * @param  int[] $personIds
+     * @return array{added: int, existing: int}|null null when the fundraiser is gone
+     */
+    public function addBuyers(int $fundraiserId, array $personIds): ?array
+    {
+        $con = Propel::getServiceContainer()->getWriteConnection(PaddleNumTableMap::DATABASE_NAME);
+
+        return $con->transaction(function () use ($fundraiserId, $personIds, $con): ?array {
+            if (!self::lockForPaddleChange($fundraiserId, $con)) {
+                return null;
+            }
+
+            $existingPersonIds = [];
+            foreach (PersonQuery::create()->filterById($personIds)->find($con) as $person) {
+                $existingPersonIds[$person->getId()] = true;
+            }
+
+            $nextNumber = 1;
+            $buyerIds   = [];
+            foreach (PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->find($con) as $paddle) {
+                $buyerIds[$paddle->getPnPerId()] = true;
+                $nextNumber = max($nextNumber, $paddle->getPnNum() + 1);
+            }
+
+            $result = ['added' => 0, 'existing' => 0];
+            foreach (array_unique($personIds) as $personId) {
+                if (!isset($existingPersonIds[$personId])) {
+                    continue;
+                }
+                if (isset($buyerIds[$personId])) {
+                    $result['existing']++;
+                    continue;
+                }
+                (new PaddleNum())
+                    ->setPnNum($nextNumber)
+                    ->setPnFrId($fundraiserId)
+                    ->setPnPerId($personId)
+                    ->save($con);
+                $nextNumber++;
+                $result['added']++;
+            }
+
+            return $result;
+        });
     }
 
     /**
