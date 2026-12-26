@@ -38,9 +38,9 @@ class VolunteerHelpOfferEmail extends BaseVolunteerEmail
         array $toAddresses,
         string $recipientName,
         VolunteerEmailContext $context,
-        private string $offeringPersonName,
-        private int $ministryId,
-        private bool $joinedPool
+        private readonly string $offeringPersonName,
+        private readonly int $ministryId,
+        private readonly bool $joinedPool
     ) {
         parent::__construct($toAddresses, $recipientName, $context);
     }

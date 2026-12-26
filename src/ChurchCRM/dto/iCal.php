@@ -14,9 +14,9 @@ use Propel\Runtime\Collection\ObjectCollection;
 
 class iCal
 {
-    private string $icsHeader;
+    private readonly string $icsHeader;
 
-    public function __construct(private ObjectCollection $eventsArray, string $CalendarName)
+    public function __construct(private readonly ObjectCollection $eventsArray, string $CalendarName)
     {
         $this->icsHeader = "BEGIN:VCALENDAR\r\n" .
                     "VERSION:2.0\r\n" .

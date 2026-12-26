@@ -11,7 +11,7 @@ class BirthdayEmail extends BaseEmail
     /**
      * @param string[] $toAddresses
      */
-    public function __construct(array $toAddresses, private Person $person)
+    public function __construct(array $toAddresses, private readonly Person $person)
     {
         parent::__construct($toAddresses);
         $this->setLogContext((int) $this->person->getId());

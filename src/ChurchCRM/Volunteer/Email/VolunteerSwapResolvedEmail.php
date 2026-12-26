@@ -24,9 +24,9 @@ class VolunteerSwapResolvedEmail extends BaseVolunteerEmail
         array $toAddresses,
         string $recipientName,
         VolunteerEmailContext $context,
-        private string $proposerName,
-        private string $substituteName,
-        private string $decision
+        private readonly string $proposerName,
+        private readonly string $substituteName,
+        private readonly string $decision
     ) {
         parent::__construct($toAddresses, $recipientName, $context);
     }

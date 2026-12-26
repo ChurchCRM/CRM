@@ -5,9 +5,9 @@ namespace ChurchCRM\data;
 class Country implements \JsonSerializable
 {
     public function __construct(
-        private string $countryCode,
-        private string $countryName,
-        private ?string $countryNameYasumi = null,
+        private readonly string $countryCode,
+        private readonly string $countryName,
+        private readonly ?string $countryNameYasumi = null,
     ) {
     }
 

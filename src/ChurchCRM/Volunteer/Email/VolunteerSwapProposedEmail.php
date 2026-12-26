@@ -18,8 +18,8 @@ class VolunteerSwapProposedEmail extends BaseVolunteerEmail
         array $toAddresses,
         string $recipientName,
         VolunteerEmailContext $context,
-        private string $proposerName,
-        private string $substituteName
+        private readonly string $proposerName,
+        private readonly string $substituteName
     ) {
         parent::__construct($toAddresses, $recipientName, $context);
     }

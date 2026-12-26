@@ -12,7 +12,7 @@ class DepositPostedEmail extends NotificationEmail
     /**
      * @param string[] $toAddresses
      */
-    public function __construct(array $toAddresses, private Deposit $deposit, private float $total)
+    public function __construct(array $toAddresses, private readonly Deposit $deposit, private readonly float $total)
     {
         parent::__construct($toAddresses, 'Deposit Posted');
         $this->mail->Subject = $this->getSubSubject();
