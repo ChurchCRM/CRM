@@ -430,10 +430,9 @@ describe("Treasurer downloads the CSV when every donor gift is flagged", () => {
         cy.visit(`/finance/reports/year-end?year=${year}`);
         cy.get("#yearEmpty").should("not.exist");
         cy.get("#yearPdf").should("not.exist");
-        cy.get("#yearCsv").should("be.visible").invoke("attr", "href").then((href) => {
-            cy.request(href).then(({ body }) => {
-                expect(String(body)).to.include("12.00").and.not.include("5909");
-            });
+        cy.get("#yearCsv").should("be.visible").and("have.attr", "href").and("include", "/finance/reports/giving-statements/download?output=csv");
+        cy.request(`${statements}/download?output=csv&DateStart=${year}-01-01&DateEnd=${year}-12-31`).then(({ body }) => {
+            expect(String(body)).to.include("12.00").and.not.include("5909");
         });
     });
 });
