@@ -36,7 +36,7 @@ $root = SystemURLs::getRootPath() . '/admin/system';
         <label class="form-label required" for="ownerPassword"><?= gettext('Your password') ?></label>
         <input type="password" class="form-control" id="ownerPassword" name="password" required autocomplete="current-password">
         <?php endif; ?>
-        <div class="form-text"><?= gettext('Every administrator is told about this change by email.') ?></div>
+        <div class="form-text"><?= gettext('Every administrator is told about this change by email, and so is the church email address.') ?></div>
         <?php endif; ?>
     </div>
     <div class="card-footer text-end">

@@ -7,6 +7,7 @@ namespace ChurchCRM\Service;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\Authorization\DisabledRoles;
+use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\OwnerChangedEmail;
 use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
@@ -189,7 +190,10 @@ final class OwnerService
         }
     }
 
-    /** Tells every administrator, and the previous Owner even when they can no longer sign in. */
+    /**
+     * Tells every administrator, the previous Owner even when they can no longer sign in, and the church's
+     * own address, which someone other than the administrators may read.
+     */
     private function notify(User $actor, User $owner, ?User $previous): void
     {
         if (!SystemConfig::isEmailEnabled()) {
@@ -197,17 +201,19 @@ final class OwnerService
         }
         $recipients = [];
         foreach ([$owner, $previous, ...$this->candidates()] as $admin) {
-            if ($admin !== null) {
-                $recipients[(int) $admin->getId()] = $admin;
+            $address = trim((string) $admin?->getEmail());
+            if ($address !== '') {
+                $recipients[mb_strtolower($address)] ??= [$address, $admin->getPerson()->getFirstName(), (int) $admin->getId()];
             }
         }
-        foreach ($recipients as $admin) {
-            if (empty($admin->getEmail())) {
-                continue;
-            }
+        $churchEmail = trim(ChurchMetaData::getChurchEmail());
+        if ($churchEmail !== '') {
+            $recipients[mb_strtolower($churchEmail)] ??= [$churchEmail, ChurchMetaData::getChurchName(), null];
+        }
+        foreach ($recipients as [$address, $name, $personId]) {
             try {
-                (new OwnerChangedEmail($admin, $owner->getFullName(), $actor->getFullName()))
-                    ->setLogContext((int) $admin->getId(), sentByUserId: (int) $actor->getId())
+                (new OwnerChangedEmail($address, $name, $owner->getFullName(), $actor->getFullName()))
+                    ->setLogContext($personId, sentByUserId: (int) $actor->getId())
                     ->send();
             } catch (Throwable $e) {
                 LoggerUtils::getAppLogger()->warning('Owner change notification failed', ['exception' => $e]);

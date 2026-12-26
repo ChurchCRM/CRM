@@ -126,8 +126,17 @@ try {
     $db->exec('UPDATE person_per SET per_DateDeceased = CURDATE() WHERE per_ID = 2');
     Assert::true($service->isVacant());
     $refused(static fn () => $service->choose($user(3), 3, ''), 'Only the Owner can choose a new Owner.');
+    // The change is emailed to administrators and to the church's own address, once each.
+    $db->exec("UPDATE person_per SET per_Email = CONCAT('person', per_ID, '@example.test')");
+    foreach (['bEnabledEmail' => '1', 'sSMTPHost' => '127.0.0.1:1', 'iSMTPTimeout' => '1', 'sChurchEmail' => 'office@example.test'] as $name => $value) {
+        SystemConfig::setValue($name, $value);
+    }
     $service->choose($user(1), 1, '');
     Assert::same([1], $owners());
+    $told = $db->query("SELECT eml_Address FROM email_log_eml WHERE eml_Kind = 'ownerchanged' ORDER BY eml_Address")->fetchAll(PDO::FETCH_COLUMN);
+    Assert::contains('office@example.test', $told);
+    Assert::contains('person1@example.test', $told);
+    Assert::same(array_unique($told), $told);
     Assert::same([], (new UserRoleService())->rolesByUser(), 'the Owner is shown without other roles');
 } finally {
     Propel::getServiceContainer()->closeConnections();

@@ -204,7 +204,7 @@ New code calls a `User` predicate or `can()`. It never reads a `usr_*` permissio
 ## 6. Owner safeguards
 
 - Nobody else can delete the Owner's login, disable its sign-in, change its password, turn off its 2FA, change its sign-in email or change its roles (`OwnerService::protectedReason()`).
-- Handing over ownership needs the Owner's password. The previous Owner stays an administrator, their V1 switches are turned off, and every administrator is emailed.
+- Handing over ownership needs the Owner's password. The previous Owner stays an administrator, their V1 switches are turned off, and every administrator and the church's own email address are told by email.
 - When the Owner can no longer sign in, any administrator chooses a new one. Marking the Owner inactive or deceased opens the place, so only an administrator can do it, on the Owner's own record. A family status change or a merge never does it as a side effect. Only the Owner can merge the Owner's record, because a merge can change the email that receives their password reset.
 - Nobody else can edit the Owner's login: its name, password, API key, two-factor settings and per-user settings. An administrator can still clear failed sign-ins.
 - An Owner who would lose administrator access by handing over, because Church Administrator is disabled, is asked to enable it first.
