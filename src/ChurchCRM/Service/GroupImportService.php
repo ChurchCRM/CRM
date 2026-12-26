@@ -16,11 +16,11 @@ final class GroupImportService
     private const GROUP_TYPE_LIST = 3;
     private const LOCK_NAME = 'churchcrm-group-import';
 
-    private GroupService $groupService;
+    private readonly GroupService $groupService;
     private array $existing = [];
     private array $roles = [];
 
-    public function __construct(private ConnectionInterface $connection, private ?int $groupType)
+    public function __construct(private readonly ConnectionInterface $connection, private readonly ?int $groupType)
     {
         if ($groupType !== null && !isset(self::groupTypes()[$groupType])) {
             throw new DomainException(gettext('Select a valid group type.'));

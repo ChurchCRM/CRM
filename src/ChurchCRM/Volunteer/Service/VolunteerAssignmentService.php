@@ -105,17 +105,17 @@ class VolunteerAssignmentService
         VolunteerAssignment::STATUS_CANCELLED,
     ];
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
-    private VolunteerAuthorizationService $authz;
+    private readonly VolunteerAuthorizationService $authz;
 
-    private VolunteerMinistryService $ministries;
+    private readonly VolunteerMinistryService $ministries;
 
-    private VolunteerQualificationService $qualifications;
+    private readonly VolunteerQualificationService $qualifications;
 
-    private VolunteerScheduleService $schedules;
+    private readonly VolunteerScheduleService $schedules;
 
-    private VolunteerNotificationService $notifications;
+    private readonly VolunteerNotificationService $notifications;
 
     public function __construct(
         ?VolunteerAuthorizationService $authz = null,

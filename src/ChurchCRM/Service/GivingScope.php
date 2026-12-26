@@ -20,12 +20,12 @@ use Propel\Runtime\Connection\ConnectionInterface;
  * everything recorded to the family and everything credited to them; anyone
  * else, a spouse included, sees only what is credited to them.
  */
-final class GivingScope
+final readonly class GivingScope
 {
     private function __construct(
-        public readonly int $personId,
-        public readonly ?int $familyId,
-        public readonly bool $household,
+        public int $personId,
+        public ?int $familyId,
+        public bool $household,
     ) {
     }
 

@@ -71,7 +71,7 @@ $app->group('/api/system/logs', function (RouteCollectorProxy $group): void {
         $filename = $args['filename'] ?? '';
 
         // Security: Check for path traversal first
-        if (strpos($filename, '..') !== false) {
+        if (str_contains($filename, '..')) {
             $response->getBody()->write('Invalid file path');
             return $response->withStatus(400);
         }
@@ -125,7 +125,7 @@ $app->group('/api/system/logs', function (RouteCollectorProxy $group): void {
         $filename = $args['filename'] ?? '';
 
         // Security: Check for path traversal
-        if (strpos($filename, '..') !== false) {
+        if (str_contains($filename, '..')) {
             return $response->withStatus(400);
         }
 
@@ -169,7 +169,7 @@ $app->group('/api/system/logs', function (RouteCollectorProxy $group): void {
         $filename = $args['filename'] ?? '';
 
         // Security: Check for path traversal first
-        if (strpos($filename, '..') !== false) {
+        if (str_contains($filename, '..')) {
             $response->getBody()->write('Invalid file path');
             return $response->withStatus(400);
         }

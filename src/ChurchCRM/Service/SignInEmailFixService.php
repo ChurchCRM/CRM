@@ -26,7 +26,7 @@ use Throwable;
  * through SignInEmailPolicy, so it follows the rules, and is audited, as the
  * same change on the person's page.
  */
-final class SignInEmailFixService
+final readonly class SignInEmailFixService
 {
     public const FIX = 'fix';
     public const BY_HAND = 'by_hand';
@@ -36,8 +36,8 @@ final class SignInEmailFixService
     /** The most rows one request may apply or confirm. */
     public const MAX_ROWS = 500;
 
-    private readonly MemberSignInRule $rule;
-    private readonly SignInEmailPolicy $policy;
+    private MemberSignInRule $rule;
+    private SignInEmailPolicy $policy;
 
     public function __construct(?MemberSignInRule $rule = null, ?SignInEmailPolicy $policy = null)
     {

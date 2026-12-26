@@ -32,7 +32,7 @@ use Propel\Runtime\Propel;
  * columns; plg_amount holds the fiscal-year total, as office pledges do. Ending a
  * pledge moves its last gift date, so the total shrinks to the gifts up to the end.
  */
-final class PortalPledgeService
+final readonly class PortalPledgeService
 {
     public const OWNER_ME = 'me';
     public const OWNER_HOUSEHOLD = 'household';

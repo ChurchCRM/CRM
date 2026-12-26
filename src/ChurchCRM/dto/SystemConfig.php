@@ -420,7 +420,7 @@ class   SystemConfig
                 //don't delete dynamic keys like plugin.* configs - they're managed by plugins
                 // Preserve the pre-rename wording snapshot for downgrades.
                 $downgradeKeys = ['sTaxReport1', 'sTaxReport2', 'sTaxReport3'];
-                if (strpos($config->getName(), 'plugin.') !== 0 && !in_array($config->getName(), $downgradeKeys, true)) {
+                if (!str_starts_with($config->getName(), 'plugin.') && !in_array($config->getName(), $downgradeKeys, true)) {
                     $config->delete();
                 }
             }
@@ -510,26 +510,20 @@ class   SystemConfig
      */
     private static function mapConfigTypeToSettingType(string $configType): string
     {
-        switch ($configType) {
-            case 'number':
-                return 'number';
-            case 'boolean':
-                return 'boolean';
-            case 'choice':
-                return 'choice';
-            case 'password':
-                return 'password';
-            case 'text':
-            default:
-                return 'text';
-        }
+        return match ($configType) {
+            'number' => 'number',
+            'boolean' => 'boolean',
+            'choice' => 'choice',
+            'password' => 'password',
+            default => 'text',
+        };
     }
 
     public static function getValue(string $name)
     {
         if (!isset(self::$configs[$name])) {
             // For dynamic config keys (like plugin.*), query the database directly
-            if (strpos($name, 'plugin.') === 0) {
+            if (str_starts_with($name, 'plugin.')) {
                 $dbConfig = \ChurchCRM\model\ChurchCRM\ConfigQuery::create()->findOneByName($name);
                 return $dbConfig ? $dbConfig->getValue() : '';
             }
@@ -622,7 +616,7 @@ class   SystemConfig
 
         if (!isset(self::$configs[$name])) {
             // For dynamic config keys (like plugin.*), handle directly via database
-            if (strpos($name, 'plugin.') === 0) {
+            if (str_starts_with($name, 'plugin.')) {
                 // Find or create the config row by name
                 $dbConfig = ConfigQuery::create()->findOneByName($name);
                 if (!$dbConfig) {

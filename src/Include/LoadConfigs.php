@@ -20,7 +20,7 @@ use ChurchCRM\Service\TelemetryService;
 //   /churchcrm/api/index.php  →  dirname → /churchcrm/api  →  dirname → /churchcrm
 //   /api/index.php            →  dirname → /api             →  dirname → /  → ''
 $_crm_script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
-$_crm_root   = dirname(dirname($_crm_script));
+$_crm_root   = dirname($_crm_script, 2);
 if ($_crm_root === '/' || $_crm_root === '.') {
     $_crm_root = '';
 }

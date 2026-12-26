@@ -114,7 +114,7 @@ class SystemURLs
             $validURL = false;
             foreach ($URL as $value) {
                 $base = substr($value, 0, -strlen('/'));
-                if (strpos($currentURL, (string) $value) === 0) {
+                if (str_starts_with($currentURL, (string) $value)) {
                     $validURL = true;
                     break;
                 }

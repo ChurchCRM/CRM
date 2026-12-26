@@ -6,7 +6,7 @@ use DomainException;
 use League\Csv\Reader;
 use Propel\Runtime\Connection\ConnectionInterface;
 
-final class GroupRosterImportService
+final readonly class GroupRosterImportService
 {
     private GroupImportService $groups;
 

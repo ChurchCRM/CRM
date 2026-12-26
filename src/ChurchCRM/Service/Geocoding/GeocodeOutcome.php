@@ -7,16 +7,16 @@ namespace ChurchCRM\Service\Geocoding;
  * no such address; "unavailable" means it did not answer (timeout, 429, 5xx),
  * so the address may still resolve later.
  */
-final class GeocodeOutcome
+final readonly class GeocodeOutcome
 {
     public const FOUND = 'found';
     public const NOT_FOUND = 'not_found';
     public const UNAVAILABLE = 'unavailable';
 
     private function __construct(
-        public readonly string $status,
-        public readonly ?GeocodeResult $result = null,
-        public readonly ?int $retryAfterSeconds = null,
+        public string $status,
+        public ?GeocodeResult $result = null,
+        public ?int $retryAfterSeconds = null,
     ) {
     }
 

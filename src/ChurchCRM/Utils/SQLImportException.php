@@ -10,7 +10,7 @@ class SQLImportException extends \RuntimeException
         $this->databaseError = $databaseError;
     }
 
-    private string $databaseError;
+    private readonly string $databaseError;
 
     public function getDatabaseError(): string
     {

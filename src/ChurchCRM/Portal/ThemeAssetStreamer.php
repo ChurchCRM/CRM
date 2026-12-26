@@ -53,13 +53,7 @@ class ThemeAssetStreamer
         if (str_starts_with($path, '/') || preg_match('/^[A-Za-z]:/', $path) === 1) {
             return false;
         }
-        foreach (explode('/', $path) as $segment) {
-            if ($segment === '' || $segment === '.' || $segment === '..') {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all(explode('/', $path), static fn (string $segment): bool => !in_array($segment, ['', '.', '..'], true));
     }
 
     /**
@@ -194,14 +188,7 @@ class ThemeAssetStreamer
         if (trim($headerValue) === '*') {
             return true;
         }
-
-        foreach (explode(',', $headerValue) as $candidate) {
-            if (self::normalizeEtag($candidate) === self::normalizeEtag($etag)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(explode(',', $headerValue), static fn (string $candidate): bool => self::normalizeEtag($candidate) === self::normalizeEtag($etag));
     }
 
     private static function normalizeEtag(string $etag): string

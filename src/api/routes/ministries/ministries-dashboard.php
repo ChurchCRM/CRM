@@ -385,7 +385,7 @@ function volunteerDashboardContext(
         'occurrenceStatus' => $occurrence->getStatus(),
         'eventId' => $occurrence->getEventId() === null ? null : (int) $occurrence->getEventId(),
         'scheduleId' => $schedule === null ? null : (int) $schedule->getId(),
-        'scheduleName' => $schedule === null ? null : $schedule->getName(),
+        'scheduleName' => $schedule?->getName(),
         'ministryId' => $ministryId,
         'ministryName' => $ministryId === null ? null : ($ministryNames[$ministryId] ?? null),
         'teamId' => $teamId,

@@ -364,7 +364,7 @@ class VonagePlugin extends AbstractPlugin
         } catch (\Throwable $e) {
             $this->log('SMS send exception: ' . $e->getMessage(), 'error', [
                 'to'        => $formattedTo,
-                'exception' => get_class($e),
+                'exception' => $e::class,
             ]);
         }
 

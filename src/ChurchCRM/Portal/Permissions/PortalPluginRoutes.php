@@ -14,12 +14,12 @@ use Slim\Interfaces\RouteInterface;
  * `$capability` is a capability key, checked with `RequirePortalCapability::any()`,
  * or a `RequirePortalCapability` for a scoped check such as `onRouteArgument()`.
  */
-final class PortalPluginRoutes
+final readonly class PortalPluginRoutes
 {
     /**
      * @param RouteCollectorProxyInterface<ResponseInterface> $group
      */
-    public function __construct(private readonly RouteCollectorProxyInterface $group)
+    public function __construct(private RouteCollectorProxyInterface $group)
     {
     }
 

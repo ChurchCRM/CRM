@@ -47,8 +47,8 @@ final class VolunteerPortalMemberMiddleware implements MiddlewareInterface
             return $handler->handle($request);
         }
 
-        $next = new class ($handler) implements RequestHandlerInterface {
-            public function __construct(private readonly RequestHandlerInterface $handler)
+        $next = new readonly class ($handler) implements RequestHandlerInterface {
+            public function __construct(private RequestHandlerInterface $handler)
             {
             }
 

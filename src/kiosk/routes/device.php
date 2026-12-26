@@ -403,7 +403,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
             }
 
             $family   = $person->getFamily();
-            $familyId = $family !== null ? $family->getId() : null;
+            $familyId = $family?->getId();
 
             $status = $statusOverride ?? (int) $person->getVirtualColumn('status');
 
