@@ -45,7 +45,7 @@ for (const group of groups) {
             + sortKey(group.name, role, person.externalId);
         const eligible = everyone.filter((person) => {
             const age = ageOn(person, rule.schoolAge ? schoolYearStart : ageDate);
-            return !members.has(person) && age !== null && age >= min && age <= max
+            return !members.has(person) && !person.dateDeceased && age !== null && age >= min && age <= max
                 && (rule.gender === undefined || person.gender?.toLowerCase() === genders[rule.gender]);
         });
         for (const person of eligible.sort((a, b) => rank(a).localeCompare(rank(b))).slice(0, rule.limit)) {
