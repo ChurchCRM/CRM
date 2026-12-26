@@ -34,7 +34,7 @@ $app->get('/{fundraiserId}/batch-winner', function (Request $request, Response $
     foreach (DonatedItemQuery::create()->filterByFrId($fundraiserId)->find() as $donatedItem) {
         $donatedItemModels[] = $donatedItem;
     }
-    usort($donatedItemModels, function ($a, $b) {
+    usort($donatedItemModels, function ($a, $b): int {
         $aItem = (string) $a->getItem();
         $bItem = (string) $b->getItem();
         $letterCmp = strcmp(substr($aItem, 0, 1), substr($bItem, 0, 1));

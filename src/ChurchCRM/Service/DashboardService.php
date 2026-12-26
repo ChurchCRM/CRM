@@ -176,7 +176,7 @@ class DashboardService
         }
 
         // Remove empty groups
-        $ageGroups = array_filter($ageGroups, function ($count) {
+        $ageGroups = array_filter($ageGroups, function ($count): bool {
             return $count > 0;
         });
 
