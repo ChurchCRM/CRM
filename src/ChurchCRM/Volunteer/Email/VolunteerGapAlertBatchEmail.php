@@ -9,22 +9,14 @@ namespace ChurchCRM\Volunteer\Email;
  */
 class VolunteerGapAlertBatchEmail extends BaseVolunteerEmail
 {
-    /** @var array<int, array{context: VolunteerEmailContext, positions: array<string, int>}> */
-    private array $occurrences;
-
-    private bool $portalLinks;
-
     /**
      * @param string[] $toAddresses
      * @param array<int, array{context: VolunteerEmailContext, positions: array<string, int>}> $occurrences
      *        in date order, each with position name → how many more are needed
      */
-    public function __construct(array $toAddresses, string $recipientName, array $occurrences, bool $portalLinks)
+    public function __construct(array $toAddresses, string $recipientName, private array $occurrences, private bool $portalLinks)
     {
-        $this->occurrences = $occurrences;
-        $this->portalLinks = $portalLinks;
-
-        parent::__construct($toAddresses, $recipientName, $occurrences[0]['context']);
+        parent::__construct($toAddresses, $recipientName, $this->occurrences[0]['context']);
     }
 
     protected function getSubSubject(): string
