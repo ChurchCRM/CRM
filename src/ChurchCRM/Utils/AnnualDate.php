@@ -21,8 +21,8 @@ final class AnnualDate
     /** Years searched in each direction for an occurrence (a Feb 29 under `leap` recurs every 4 years, 8 across a century skip). */
     private const SEARCH_YEARS = 8;
 
-    private ?int $month;
-    private ?int $day;
+    private readonly ?int $month;
+    private readonly ?int $day;
 
     public function __construct(?int $month, ?int $day, private readonly ?int $year = null)
     {

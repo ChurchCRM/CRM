@@ -8,9 +8,9 @@ use Propel\Runtime\Connection\ConnectionInterface;
 
 final class GroupRosterImportService
 {
-    private GroupImportService $groups;
+    private readonly GroupImportService $groups;
 
-    public function __construct(private ConnectionInterface $connection, ?int $groupType)
+    public function __construct(private readonly ConnectionInterface $connection, ?int $groupType)
     {
         $this->groups = new GroupImportService($connection, $groupType);
     }

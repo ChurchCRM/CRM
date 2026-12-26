@@ -7,7 +7,7 @@ use Propel\Runtime\Connection\ConnectionWrapper;
 /** Keeps the raw pre-migration journal isolated because Propel tables may not be upgrade-ready yet. */
 final class UpgradeProgressRepository
 {
-    public function __construct(private ConnectionWrapper $connection)
+    public function __construct(private readonly ConnectionWrapper $connection)
     {
     }
 

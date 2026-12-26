@@ -7,27 +7,27 @@ namespace ChurchCRM\Plugin;
  */
 class PluginMetadata
 {
-    private string $id;
-    private string $name;
-    private string $description;
-    private string $version;
-    private string $author;
-    private ?string $authorUrl;
-    private string $type;
-    private string $minimumCRMVersion;
-    private array $dependencies;
-    private string $mainClass;
-    private string $path;
-    private array $settings;
-    private array $menuItems;
-    private array $hooks;
-    private ?string $settingsUrl;
-    private array $help;
-    private ?string $routesFile;
-    private ?string $portalRoutesFile;
+    private readonly string $id;
+    private readonly string $name;
+    private readonly string $description;
+    private readonly string $version;
+    private readonly string $author;
+    private readonly ?string $authorUrl;
+    private readonly string $type;
+    private readonly string $minimumCRMVersion;
+    private readonly array $dependencies;
+    private readonly string $mainClass;
+    private readonly string $path;
+    private readonly array $settings;
+    private readonly array $menuItems;
+    private readonly array $hooks;
+    private readonly ?string $settingsUrl;
+    private readonly array $help;
+    private readonly ?string $routesFile;
+    private readonly ?string $portalRoutesFile;
     private array $portal;
-    private bool $hasTest;
-    private bool $cspCompatible;
+    private readonly bool $hasTest;
+    private readonly bool $cspCompatible;
 
     public function __construct(array $data, string $path)
     {

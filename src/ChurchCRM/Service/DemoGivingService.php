@@ -32,7 +32,7 @@ final class DemoGivingService
     /** A Sunday: bi-weekly givers alternate on the weeks counted from it. */
     private const FORTNIGHT_START = '2000-01-02';
 
-    public function __construct(private PledgeWriter $writer)
+    public function __construct(private readonly PledgeWriter $writer)
     {
     }
 

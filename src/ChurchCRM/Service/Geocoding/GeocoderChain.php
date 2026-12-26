@@ -53,9 +53,9 @@ class GeocoderChain
     private static array $restingUntil = [];
 
     /** @var GeocoderProviderInterface[] */
-    private array $providers;
+    private readonly array $providers;
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
     /**
      * @param GeocoderProviderInterface[] $providers in order of preference

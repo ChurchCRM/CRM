@@ -95,7 +95,7 @@ Assert::contains('"people_bucket":"51-200"', $serialized);
 $resetCache();
 $countingConnection = new class($sqlite) extends PdoConnection {
     public int $sizeCountQueries = 0;
-    public function __construct(private PdoConnection $inner) {}
+    public function __construct(private readonly PdoConnection $inner) {}
     public function getAttribute(int $attribute): mixed { return $this->inner->getAttribute($attribute); }
     public function prepare(string $statement, array $driverOptions = [])
     {

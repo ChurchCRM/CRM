@@ -27,7 +27,7 @@ use Propel\Runtime\Propel;
  */
 class FundRaiserService
 {
-    private \Psr\Log\LoggerInterface $logger;
+    private readonly \Psr\Log\LoggerInterface $logger;
 
     public function __construct()
     {

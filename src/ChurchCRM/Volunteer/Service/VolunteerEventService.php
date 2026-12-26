@@ -66,9 +66,9 @@ class VolunteerEventService
     public const CLASS_EVENTS_MOVE = 'move';
     public const CLASS_EVENTS_DELETE = 'delete';
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
-    private VolunteerAuthorizationService $authz;
+    private readonly VolunteerAuthorizationService $authz;
 
     private ?VolunteerAssignmentService $assignments = null;
 

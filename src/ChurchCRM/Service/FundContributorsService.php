@@ -20,7 +20,7 @@ class FundContributorsService
     private const ANONYMOUS = 0;
     private const NO_FAMILY = -1;
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
     public function __construct()
     {

@@ -20,7 +20,7 @@ use Propel\Runtime\Propel;
 
 class RestoreJob extends JobBase
 {
-    private \SplFileInfo $RestoreFile;
+    private readonly \SplFileInfo $RestoreFile;
     public array $Messages = [];
     private bool $databaseReplaced = false;
 

@@ -44,12 +44,12 @@ final class PledgeWriter
     /** Entries on different funds can lock the same group-key gap, so creations deadlock more than once. */
     private const CREATE_ATTEMPTS = 5;
 
-    private FinanceAuditService $audit;
+    private readonly FinanceAuditService $audit;
 
     /** @var list<\Closure(): void> */
     private array $heldHooks = [];
 
-    public function __construct(private int $actorPersonId)
+    public function __construct(private readonly int $actorPersonId)
     {
         $this->audit = new FinanceAuditService();
     }

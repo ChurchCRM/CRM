@@ -29,7 +29,7 @@ foreach ([
     'sChurchName' => 'Sample Test Church', 'sChurchTaxId' => 'TEST-TAX-ID',
 ] as $name => $value) {
     $settings[] = new class($name, $value) {
-        public function __construct(private string $name, private string $value) {}
+        public function __construct(private readonly string $name, private string $value) {}
         public function getName(): string { return $this->name; }
         public function getValue(): string { return $this->value; }
     };

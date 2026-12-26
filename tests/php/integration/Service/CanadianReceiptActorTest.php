@@ -112,7 +112,7 @@ try {
     // A receipt write runs as the signed-in person and is refused once that person is gone.
     $signIn = static function (int $personId): void {
         $_SESSION['AuthenticationProvider'] = new class ($personId) implements IAuthenticationProvider {
-            public function __construct(private int $personId)
+            public function __construct(private readonly int $personId)
             {
             }
 

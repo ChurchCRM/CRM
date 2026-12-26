@@ -38,7 +38,7 @@ final class PortalPledgeService
     public const OWNER_HOUSEHOLD = 'household';
     public const SCHEDULES = ['Once', 'Weekly', 'Monthly', 'Quarterly'];
 
-    public function __construct(private Person $actor, private GivingScope $scope)
+    public function __construct(private readonly Person $actor, private readonly GivingScope $scope)
     {
     }
 
