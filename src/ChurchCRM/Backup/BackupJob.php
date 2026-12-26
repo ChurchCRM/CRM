@@ -155,8 +155,8 @@ class BackupJob extends JobBase
     private function shouldBackupImageFile(SplFileInfo $ImageFile): bool
     {
         // Always exclude extraneous files (can be regenerated): initials or remote images
-        $isExtraneousFile = strpos($ImageFile->getFileName(), '-initials') !== false ||
-            strpos($ImageFile->getFileName(), '-remote') !== false;
+        $isExtraneousFile = str_contains($ImageFile->getFileName(), '-initials') ||
+            str_contains($ImageFile->getFileName(), '-remote');
 
         // A photo heal publishes {guid}.ext through a {guid}.ext.{pid}.tmp file that vanishes
         // once renamed; archiving it would fail the backup or capture a half-written copy.
