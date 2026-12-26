@@ -197,7 +197,7 @@ HTML;
  */
 function getQuillEditorContent($inputId)
 {
-    return isset($_POST[$inputId]) ? $_POST[$inputId] : '';
+    return $_POST[$inputId] ?? '';
 }
 
 ?>
