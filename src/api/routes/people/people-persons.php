@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -134,7 +135,7 @@ $app->group('/persons', function (RouteCollectorProxy $group): void {
      *     description="Returns self-registered persons still awaiting review who are not part of a self-registered family, newest first: individuals from the public form, and people proposed for an existing family in the Member Portal (with FamilyName set).",
      *     tags={"People"},
      *     security={{"ApiKeyAuth":{}}},
-     *     @OA\Response(response=200, description="List of self-registered persons",
+     *     @OA\Response(response=200, description="List of self-registered persons. Hidden birth years are null for viewers without Edit Records.",
      *         @OA\JsonContent(type="object",
      *             @OA\Property(property="people", type="array", @OA\Items(type="object"))
      *         )
@@ -149,9 +150,11 @@ $app->group('/persons', function (RouteCollectorProxy $group): void {
             ->find();
 
         $rows = [];
+        $viewer = AuthenticationManager::getCurrentUser();
         foreach ($people as $person) {
             $family = $person->getFamily();
             $rows[] = array_merge($person->toArray(), [
+                'BirthYear' => $person->getVisibleBirthYear($viewer),
                 // Set for someone proposed for an existing family, so staff see
                 // which family they are about to add them to.
                 'FamilyName' => $family === null ? '' : (string) $family->getName(),

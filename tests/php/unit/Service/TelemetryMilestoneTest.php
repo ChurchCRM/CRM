@@ -10,6 +10,8 @@ use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
+
 function curl_init(string $url): object { return new \stdClass(); }
 function curl_setopt_array(object $handle, array $options): bool
 {
@@ -172,6 +174,12 @@ TelemetryService::captureSetupStarted('fr_FR');
 TelemetryService::captureSetupStarted('de_DE');
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::same(['setup_started', 'install_failed'], $events());
+// Retrying the same failure on the same day is one failed install; another reason is a new event.
+TelemetryService::captureInstallFailure('schema_import_failed');
+TelemetryService::captureInstallFailure('schema_import_failed');
+Assert::same(['setup_started', 'install_failed'], $events());
+TelemetryService::captureInstallFailure('config_not_writable');
+Assert::same(['setup_started', 'install_failed', 'install_failed'], $events());
 Assert::same('fr_FR', $GLOBALS['milestonePayloads'][0]['properties']['locale']);
 Assert::notSame('', $GLOBALS['milestonePayloads'][0]['distinct_id']);
 Assert::same($GLOBALS['milestonePayloads'][1]['distinct_id'], $GLOBALS['milestonePayloads'][0]['distinct_id']);
