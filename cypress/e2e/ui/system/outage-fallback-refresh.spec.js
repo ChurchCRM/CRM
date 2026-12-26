@@ -14,24 +14,24 @@
  * should stay put. The refreshing fallback markup itself is covered by
  * BootstrapperTest::testSystemFailureFallbackRefreshesWhenRequested().
  */
-describe('Outage fallback refresh', () => {
+describe("Outage fallback refresh", () => {
     const nonRefreshingErrorPages = [
-        { path: '/errors/not-found.php', status: 404 },
-        { path: '/errors/config-error.php', status: 500 },
-        { path: '/errors/php-error.php', status: 500 },
+        { url: "/errors/not-found.php?path=old-page.php", status: 404 },
+        { url: "/errors/config-error.php", status: 503 },
+        { url: "/errors/php-error.php", status: 503 },
     ];
 
-    nonRefreshingErrorPages.forEach(({ path, status }) => {
-        it(`${path} does not auto-refresh`, () => {
-            cy.request({ url: path, failOnStatusCode: false }).then((response) => {
-                expect(response.status).to.eq(status);
+    nonRefreshingErrorPages.forEach(({ url, status }) => {
+        it(`${url} does not auto-refresh`, () => {
+            cy.request({ url, failOnStatusCode: false }).then((response) => {
+                expect(response.status).to.equal(status);
                 expect(response.body).to.not.match(/http-equiv=["']refresh["']/i);
             });
         });
     });
 
-    it('renders no meta refresh tag in the browser for a non-refreshing error page', () => {
-        cy.visit('/errors/not-found.php', { failOnStatusCode: false });
-        cy.get('meta[http-equiv="refresh"]').should('not.exist');
+    it("renders no meta refresh tag in the browser for a non-refreshing error page", () => {
+        cy.visit("/errors/not-found.php?path=old-page.php", { failOnStatusCode: false });
+        cy.get('meta[http-equiv="refresh"]').should("not.exist");
     });
 });
