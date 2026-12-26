@@ -22,7 +22,7 @@ use RuntimeException;
  * Demo gifts are historical: the writer records and audits them but runs no giving hooks.
  * A family that already has a pledge for a year or a payment on a Sunday keeps it, so a reload adds nothing.
  */
-final class DemoGivingService
+final readonly class DemoGivingService
 {
     public const GENERAL_FUND = 'General Fund';
     private const OFFERING = 'Demo Sunday offering';
@@ -32,7 +32,7 @@ final class DemoGivingService
     /** A Sunday: bi-weekly givers alternate on the weeks counted from it. */
     private const FORTNIGHT_START = '2000-01-02';
 
-    public function __construct(private readonly PledgeWriter $writer)
+    public function __construct(private PledgeWriter $writer)
     {
     }
 

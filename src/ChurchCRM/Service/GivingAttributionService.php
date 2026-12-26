@@ -18,16 +18,16 @@ use Propel\Runtime\Propel;
  * (#9313, A31, I5). Every change updates the rows in place, keeps
  * plg_EditedBy, and writes one finance audit entry per group.
  */
-final class GivingAttributionService
+final readonly class GivingAttributionService
 {
     public const ACTION_CHANGE = 'attribution.change';
     public const ACTION_FAMILY_MERGE = 'attribution.family-merge';
     public const ACTION_FAMILY_CHANGE = 'attribution.family-change';
     public const ACTION_PERSON_DELETED = 'attribution.person-deleted';
 
-    private readonly FinanceAuditService $audit;
+    private FinanceAuditService $audit;
 
-    public function __construct(private readonly int $actorPersonId)
+    public function __construct(private int $actorPersonId)
     {
         $this->audit = new FinanceAuditService();
     }
