@@ -10,8 +10,8 @@ require dirname(__DIR__, 3) . '/bootstrap.php';
 
 $configs = new ReflectionProperty(SystemConfig::class, 'configs');
 $setFiscalMonth = static function (int $month) use ($configs): void {
-    $configs->setValue(null, ['iFYMonth' => new class($month) {
-        public function __construct(private readonly int $month) {}
+    $configs->setValue(null, ['iFYMonth' => new readonly class($month) {
+        public function __construct(private int $month) {}
         public function getValue(): string { return (string) $this->month; }
     }]);
 };
