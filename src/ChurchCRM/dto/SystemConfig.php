@@ -510,19 +510,13 @@ class   SystemConfig
      */
     private static function mapConfigTypeToSettingType(string $configType): string
     {
-        switch ($configType) {
-            case 'number':
-                return 'number';
-            case 'boolean':
-                return 'boolean';
-            case 'choice':
-                return 'choice';
-            case 'password':
-                return 'password';
-            case 'text':
-            default:
-                return 'text';
-        }
+        return match ($configType) {
+            'number' => 'number',
+            'boolean' => 'boolean',
+            'choice' => 'choice',
+            'password' => 'password',
+            default => 'text',
+        };
     }
 
     public static function getValue(string $name)
