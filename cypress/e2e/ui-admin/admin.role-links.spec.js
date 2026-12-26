@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { stripBasePath } from "../../support/urls";
 import { editorAccess, saveEditorRoles } from "../../support/user-access";
 
 const PERSON = 901;
@@ -9,7 +10,7 @@ const SKIP = /\/session\/|\/api\/|\/portal|logout|download|export|backup|\.[a-z]
 
 const pathsIn = (body) =>
     [...new DOMParser().parseFromString(body, "text/html").querySelectorAll("a[href^='/']")]
-        .map((link) => link.getAttribute("href").split("#")[0])
+        .map((link) => stripBasePath(link.getAttribute("href")).split("#")[0])
         .filter((path) => path !== "" && !path.startsWith("//") && !SKIP.test(path));
 const open = (url) => cy.request({ url, failOnStatusCode: false, log: false });
 const refused = ({ status, redirects = [] }) => status === 403 || redirects.some((redirect) => redirect.includes("access-denied"));
@@ -43,12 +44,12 @@ describe("Every link a role is shown opens for that role", () => {
                 const dead = [];
                 [...shownOn].forEach(([path, page]) =>
                     open(path).then((response) => {
-                        if (refused(response)) {
+                        if (refused(response) || response.status >= 400) {
                             dead.push(`${path} on ${page}`);
                         }
                     }),
                 );
-                cy.then(() => expect(dead, "links that are refused").to.deep.eq([]));
+                cy.then(() => expect(dead, "links that are refused or missing").to.deep.eq([]));
             });
         });
     }

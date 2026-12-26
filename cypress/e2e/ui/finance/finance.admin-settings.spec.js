@@ -240,11 +240,11 @@ describe("Finance Settings hub", () => {
             cy.get('#sidebar a[href$="/admin/system/users"]').should("not.exist");
             cy.visit("/admin/finance");
             cy.get("a.card").then(($cards) => {
-                const paths = [...$cards].map((card) => new URL(card.href).pathname);
-                expect(paths).to.have.length(9);
-                for (const path of paths) {
-                    cy.visit(path);
-                    cy.location("pathname").should("eq", path);
+                const urls = [...$cards].map((card) => card.href);
+                expect(urls).to.have.length(9);
+                for (const url of urls) {
+                    cy.visit(url);
+                    cy.location("href").should("eq", url);
                     cy.get(".page-title").should("be.visible");
                 }
             });
