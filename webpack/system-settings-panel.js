@@ -56,7 +56,8 @@ import { escapeAttribute } from "./utils/escape-html";
                                data-type="number"
                                value="${value || ""}"
                                ${setting.min !== undefined ? `min="${setting.min}"` : ""}
-                               ${setting.max !== undefined ? `max="${setting.max}"` : ""}>
+                               ${setting.max !== undefined ? `max="${setting.max}"` : ""}
+                               ${setting.step !== undefined ? `step="${setting.step}"` : ""}>
                     </div>
                 `,
       getValue: (el) => el.value,
