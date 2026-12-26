@@ -251,7 +251,7 @@ final class StaffPasskeyService
         $connection = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
-            $locked = UserQuery::create()->filterByPersonId($userId)->lockForUpdate()->findOne($connection);
+            $locked = self::lockUser($userId, $connection);
             if (!self::enrollmentAllowed($locked) || !self::passwordStampMatches($passwordStamp, (string) $locked->getPassword())) {
                 $connection->rollBack();
 
@@ -370,7 +370,7 @@ final class StaffPasskeyService
         $connection->beginTransaction();
         $locked = null;
         try {
-            $locked = UserQuery::create()->filterByPersonId((int) $user->getId())->lockForUpdate()->findOne($connection);
+            $locked = self::lockUser((int) $user->getId(), $connection);
             if (!self::signInAllowed($locked)) {
                 $connection->rollBack();
                 $failures->hit($ipKey);
@@ -444,7 +444,7 @@ final class StaffPasskeyService
         $connection = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
-            $locked = UserQuery::create()->filterByPersonId($userId)->lockForUpdate()->findOne($connection);
+            $locked = self::lockUser($userId, $connection);
             if ((int) $actor->getId() === $userId) {
                 $block = $locked instanceof User ? $this->managementBlock($locked) : null;
                 if ($block !== null) {
@@ -502,6 +502,25 @@ final class StaffPasskeyService
         $confirmedUserId = $_SESSION[self::CONFIRMED_USER] ?? null;
 
         return is_int($until) && $until >= time() && (int) $confirmedUserId === (int) $user->getId();
+    }
+
+    /**
+     * Lock the user row and read it past Propel's instance pool, so a User
+     * loaded earlier in the request cannot hide a password, lock, or
+     * forced-password change. Pooling is restored only when this call turned it off.
+     */
+    private static function lockUser(int $userId, ConnectionInterface $connection): ?User
+    {
+        $turnedOff = Propel::disableInstancePooling();
+        try {
+            $locked = UserQuery::create()->filterByPersonId($userId)->lockForUpdate()->findOne($connection);
+
+            return $locked instanceof User ? $locked : null;
+        } finally {
+            if ($turnedOff) {
+                Propel::enableInstancePooling();
+            }
+        }
     }
 
     private function challenges(): PasskeyChallengeStore

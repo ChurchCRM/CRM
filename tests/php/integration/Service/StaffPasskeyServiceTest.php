@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\StaffPasskeyManagementBlockedException;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
+use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserPasskey;
 use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
@@ -168,6 +169,69 @@ try {
     Assert::same([], $openPlan['blockers']);
     $merge->merge(23, 24, [], true, $openPlan['planHash'], 1);
     Assert::same([23], array_map('intval', $db->query('SELECT upk_usr_ID FROM user_passkey_upk WHERE upk_CredentialHash = ' . $db->quote(hash('sha256', 'staff-passkey-kept')))->fetchAll(PDO::FETCH_COLUMN)));
+
+    $db->exec("UPDATE user_usr SET usr_Password = 'pool-start', usr_FailedLogins = 0, usr_NeedPasswordChange = 0 WHERE usr_per_ID = 20");
+    Propel::enableInstancePooling();
+    UserTableMap::clearInstancePool();
+    $lockUser = new ReflectionMethod(StaffPasskeyService::class, 'lockUser');
+    $cached = UserQuery::create()->findPk(20);
+    $stamp = hash('sha256', (string) $cached->getPassword());
+    $db->exec("UPDATE user_usr SET usr_Password = 'pool-replaced' WHERE usr_per_ID = 20");
+    Assert::true(StaffPasskeyService::passwordStampMatches($stamp, (string) UserQuery::create()->findPk(20)->getPassword()));
+    $connection = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
+    $connection->beginTransaction();
+    $fresh = $lockUser->invoke(null, 20, $connection);
+    $connection->commit();
+    Assert::false(StaffPasskeyService::passwordStampMatches($stamp, (string) $fresh->getPassword()));
+    Assert::true(Propel::isInstancePoolingEnabled());
+
+    UserTableMap::clearInstancePool();
+    $cached = UserQuery::create()->findPk(20);
+    Assert::true(StaffPasskeyService::signInAllowed($cached));
+    $max = SignInThrottle::maxFailedLogins();
+    $db->exec('UPDATE user_usr SET usr_FailedLogins = ' . $max . ' WHERE usr_per_ID = 20');
+    $lockout = new RateLimiter(SignInThrottle::BUCKET_LOCKOUT, 1, max(1, SystemConfig::getIntValue('iLoginLockoutMinutes')) * 60);
+    $lockout->clear('20');
+    $lockout->hit('20');
+    Assert::true(StaffPasskeyService::signInAllowed(UserQuery::create()->findPk(20)));
+    $connection->beginTransaction();
+    $fresh = $lockUser->invoke(null, 20, $connection);
+    $connection->commit();
+    Assert::false(StaffPasskeyService::signInAllowed($fresh));
+    Assert::true(Propel::isInstancePoolingEnabled());
+    $db->exec('UPDATE user_usr SET usr_FailedLogins = 0 WHERE usr_per_ID = 20');
+    $lockout->clear('20');
+
+    UserTableMap::clearInstancePool();
+    $cached = UserQuery::create()->findPk(20);
+    Assert::false((bool) $cached->getNeedPasswordChange());
+    $pooledKey = (new UserPasskey())
+        ->setUserId(20)
+        ->setCredentialId('c3RhZmYtcGFzc2tleS1wb29s')
+        ->setCredentialHash(hash('sha256', 'staff-passkey-pool'))
+        ->setPublicKey('policy-test')
+        ->setSignCount(0)
+        ->setCreatedAt(new DateTimeImmutable('now'));
+    $pooledKey->save();
+    $pooledId = (int) $pooledKey->getId();
+    $db->exec('UPDATE user_usr SET usr_NeedPasswordChange = 1 WHERE usr_per_ID = 20');
+    Assert::false((bool) UserQuery::create()->findPk(20)->getNeedPasswordChange());
+    $blocked = false;
+    try {
+        $service->remove(20, $pooledId, UserQuery::create()->findPk(20));
+    } catch (StaffPasskeyManagementBlockedException $e) {
+        $blocked = true;
+        Assert::same(gettext('Set a new password before managing passkeys.'), $e->getMessage());
+    }
+    Assert::true($blocked);
+    Assert::true(UserPasskeyQuery::create()->filterById($pooledId)->exists());
+    Assert::true(Propel::isInstancePoolingEnabled());
+
+    Propel::disableInstancePooling();
+    $connection->beginTransaction();
+    $lockUser->invoke(null, 20, $connection);
+    $connection->commit();
+    Assert::false(Propel::isInstancePoolingEnabled());
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
 }
