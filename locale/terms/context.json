@@ -8,11 +8,23 @@
   "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": [
     "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
+  "Keep plugin usage current": [
+    "src/admin/views/debug.php:548"
+  ],
+  "Plugin details are also sent each Monday (UTC) at both sharing levels": [
+    "src/admin/views/debug.php:548"
+  ],
+  "Record whether Default or Full sharing is selected": [
+    "src/admin/views/debug.php:549"
+  ],
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": [
     "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
   "Select an event to check the cart in to.": [
     "src/event/routes/event.php:92"
+  ],
+  "Telemetry sharing level": [
+    "src/admin/views/debug.php:549"
   ],
   "The cause is this database, not the backup file.": [
     "src/ChurchCRM/Backup/RestoreJob.php:415"
