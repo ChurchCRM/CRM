@@ -25,7 +25,9 @@ Assert::notContains('127.0.0.1', substr($page, (int) strpos($page, 'issues/new')
 foreach (['127.0.0.1', '<b>admin</b>', '&lt;b&gt;admin', 'secret', 'MySQL'] as $detail) {
     Assert::notContains($detail, substr($page, 0, (int) strpos($page, 'issues/new')), "the page does not show '$detail'");
 }
-Assert::contains('ChurchCRM could not', $page, 'the page gives a plain-language reason');
+Assert::contains('The database server is not answering', $page, 'the page names a server outage as the likely cause');
+Assert::contains('<meta http-equiv="refresh" content="30">', $page, 'the page tries again on its own');
+Assert::notContains('Check the database server address and port', $page, 'setup advice stays in the setup wizard');
 
 $issueLink = substr($page, (int) strpos($page, 'issues/new'));
 Assert::contains('href="https://docs.churchcrm.io/administration/logging-and-diagnostics"', $page, 'the page links the logging docs');
@@ -69,7 +71,6 @@ rmdir($probeDir);
 if ($hostTranslates) {
     Assert::contains('<html lang="fr-FR" dir="ltr"', $localizedPage);
     Assert::contains('Échec de la connexion à la base de données', $localizedPage);
-    Assert::contains('Vérifiez l&#039;adresse et le port du serveur de base de données', $localizedPage);
 } else {
     Assert::contains('Database Connection Failed', $localizedPage);
 }
