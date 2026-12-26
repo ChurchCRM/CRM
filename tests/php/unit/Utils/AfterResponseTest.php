@@ -20,7 +20,7 @@ ini_set('error_log', (string) tempnam(sys_get_temp_dir(), 'crm-after-response-')
 $logged = new TestHandler();
 LoggerUtils::getAppLogger()->pushHandler($logged);
 
-AfterResponse::defer(function (): void {
+AfterResponse::defer(function (): never {
     throw new RuntimeException('deferred work failed on purpose');
 });
 AfterResponse::defer(function () use (&$ran): void {
