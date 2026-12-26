@@ -1,11 +1,12 @@
 # FrankenPHP Dockerfile for ChurchCRM
 #
 # FrankenPHP bundles Caddy and PHP in a single binary, so no separate
-# web server container is needed. Use this image with the Caddyfile in
-# docker/frankenphp/Caddyfile.
+# web server container is needed. See docker/examples/README.md for the
+# compiled release context and the Caddyfile used by the Compose build.
 #
 # Build:
-#   docker build -f Dockerfile.churchcrm-frankenphp -t churchcrm/crm:frankenphp .
+#   docker build --target prod --build-context caddy=docker/examples/frankenphp \
+#     -f docker/Dockerfile.churchcrm-frankenphp temp/docker-reference
 #
 # Required PHP extensions for ChurchCRM:
 #   bcmath, curl, exif, gd, gettext, iconv, intl, mbstring,
@@ -57,11 +58,11 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && \
     sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^expose_php.*$/expose_php = Off/g' $PHP_INI_DIR/php.ini
 
-# Create non-root user
-RUN groupadd -r www && useradd -r -g www www
+# Caddy saves its running configuration and runtime data as this user.
+RUN groupadd -r www && useradd -r -g www www && chown -R www:www /config /data
 
 # Copy the Caddyfile that routes ChurchCRM's Slim sub-applications correctly
-COPY ./frankenphp/Caddyfile /etc/caddy/Caddyfile
+COPY --from=caddy Caddyfile /etc/frankenphp/Caddyfile
 
 
 # Production stage - minimal runtime
@@ -70,6 +71,8 @@ FROM base AS prod
 # Install provenance only: read once at install time and stamped into config
 # as sInstallSource (see TelemetryService). Not application configuration.
 ENV CHURCHCRM_INSTALL_SOURCE=docker
+
+COPY --chown=www:www . /var/www/html/
 
 # Use non-root user
 USER www

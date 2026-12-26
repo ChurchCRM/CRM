@@ -38,6 +38,8 @@
     # Document root: path to ChurchCRM's src/ directory
     root * /var/www/html
 
+    redir /setup /setup/
+
     # Enable compression for all responses
     encode zstd br gzip
 
