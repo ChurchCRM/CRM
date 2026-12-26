@@ -294,7 +294,7 @@ class Cart
      */
     public static function getEmailRecipients(): array
     {
-        $cartIds = array_values(array_filter(self::getPersonIds(), fn ($id): bool => $id > 0));
+        $cartIds = array_values(array_filter(self::getPersonIds(), fn (int $id): bool => $id > 0));
         if (empty($cartIds)) {
             return [];
         }

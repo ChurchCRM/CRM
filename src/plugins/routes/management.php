@@ -30,8 +30,8 @@ $group->get('[/]', function (Request $request, Response $response): Response {
     $plugins = PluginManager::getAllPlugins();
 
     // Separate core and community plugins
-    $corePlugins = array_filter($plugins, fn ($p): bool => $p['type'] === 'core');
-    $communityPlugins = array_filter($plugins, fn ($p): bool => $p['type'] !== 'core');
+    $corePlugins = array_filter($plugins, fn (array $p): bool => $p['type'] === 'core');
+    $communityPlugins = array_filter($plugins, fn (array $p): bool => $p['type'] !== 'core');
 
     $pageArgs = [
         'sRootPath'          => SystemURLs::getRootPath(),
