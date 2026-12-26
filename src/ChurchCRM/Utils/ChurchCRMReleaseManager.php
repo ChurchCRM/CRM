@@ -300,6 +300,9 @@ class ChurchCRMReleaseManager
         return $isEqual;
     }
 
+    /**
+     * @param array<int, mixed> $eligibleUpgradeTargetReleases
+     */
     private static function getHighestReleaseInArray(array $eligibleUpgradeTargetReleases)
     {
         if (count($eligibleUpgradeTargetReleases) > 0) {

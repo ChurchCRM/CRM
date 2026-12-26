@@ -1780,6 +1780,9 @@ class TelemetryService
         return true;
     }
 
+    /**
+     * @param array<string, mixed> $properties
+     */
     private static function sendNow(
         string $event,
         array $properties,

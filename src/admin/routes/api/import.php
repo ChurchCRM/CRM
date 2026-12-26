@@ -299,6 +299,8 @@ function buildCsvImportFieldCatalog(): array
  * Excel and headers stay unique across the four extension buckets (a
  * person property and a family property that happen to share a name won't
  * collide).
+ *
+ * @param array<string, mixed> $field
  */
 function csvColumnHeaderFor(array $field): string
 {
@@ -614,6 +616,9 @@ function csvEnvelopeRejected(CsvUnusedValues $unused, string $raw, string $probl
 // import_batch.report is a TEXT column (64 KB), so only this many unused values are kept with the batch.
 const CSV_UNUSED_VALUES_STORED = 200;
 
+/**
+ * @param array<string, mixed> $body
+ */
 function csvGroupType(array $body): ?int
 {
     $type = $body['groupType'] ?? '';
@@ -730,6 +735,9 @@ function csvDuplicateDecisions(array $duplicates, mixed $decisions): array
     return $matches;
 }
 
+/**
+ * @param array<int, mixed> $externalIds
+ */
 function csvHasFamilyId(string $familyId, array $externalIds): bool
 {
     // A mapped External Family ID can identify the household using source ID "0".

@@ -724,6 +724,9 @@ class DemoDataService
         });
     }
 
+    /**
+     * @param array<string, mixed> $famData
+     */
     private function importDemoFamily(array $famData, DateTimeImmutable $today, bool $firstFamily): Family
     {
         $family = new Family();
@@ -920,6 +923,9 @@ class DemoDataService
         }
     }
 
+    /**
+     * @param array<string, mixed> $m
+     */
     private function applyDemoPersonStatus(Person $person, array $m, DateTimeImmutable $today): void
     {
         if (($m['active'] ?? true) === false) {
@@ -1048,7 +1054,10 @@ class DemoDataService
         return $rosters;
     }
 
-    /** @param array<int, string> $members Person ID to role name. */
+    /**
+     * @param array<int, string> $members Person ID to role name.
+     * @param array<string, mixed> $data
+     */
     private function saveDemoGroup(array $data, array $members): void
     {
         $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
@@ -1547,6 +1556,7 @@ class DemoDataService
     }
 
     /**
+     * @param array<string, mixed> $data
      * @return int[] the ids of the occurrences its schedules generated
      */
     private function importMinistry(
@@ -1616,6 +1626,7 @@ class DemoDataService
      *
      * @param array<string, VolunteerPosition> $positions the team's positions by name
      *
+     * @param array<string, mixed> $data
      * @return int[] the ids of its occurrences
      */
     private function importSchedule(
@@ -1886,6 +1897,9 @@ class DemoDataService
         }
     }
 
+    /**
+     * @param array<string, mixed> $account
+     */
     private function applyDemoUserState(User $user, array $account, DateTimeImmutable $today): void
     {
         $state = $account['state'] ?? 'normal';
@@ -2174,7 +2188,11 @@ class DemoDataService
         }
     }
 
-    /** A fixed month/day in prev or curr year, or a day offset from today. */
+    /**
+     * A fixed month/day in prev or curr year, or a day offset from today.
+     *
+     * @param array<string, mixed> $fr
+     */
     private function demoFundraiserDate(array $fr, string $offsetKey, int $prevYear, int $currYear, bool $entered = false): string
     {
         if (isset($fr[$offsetKey])) {
@@ -2218,6 +2236,9 @@ class DemoDataService
     }
 
 
+    /**
+     * @param array<int, mixed> $members
+     */
     private static function familyPortrait(Family $family, array $members): string
     {
         if (count($members) === 1) {
@@ -2238,6 +2259,9 @@ class DemoDataService
     }
 
 
+    /**
+     * @param array<string, mixed> $member
+     */
     private static function personPortrait(array $member): string
     {
         $birthYear = (int) ($member['birthYear'] ?? 0);
