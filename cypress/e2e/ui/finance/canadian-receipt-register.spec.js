@@ -469,6 +469,8 @@ describe("Canadian receipt register", () => {
                         const text = lines.join(" ");
                         // The bilingual CRA banner ("DRAFT — NOT AN OFFICIAL RECEIPT / ÉBAUCHE") is fixed text, so DRAFT itself stays.
                         expect(text).to.include("ENTWURF").and.include("Nicht zugewiesen");
+                        expect(text).to.include("Vielen Dank für Ihre Hilfe").and.include("Kirchenbüro").and.include("Mit freundlichen Grüßen");
+                        ["Thank you for your help", "Sincerely", "Gracias", "Merci"].forEach((value) => expect(text).to.not.include(value));
                         ["BORRADOR", "No designado", "Undesignated"].forEach((value) => expect(text).to.not.include(value));
                     });
                 });
@@ -526,39 +528,6 @@ describe("Canadian receipt register", () => {
                 cy.document().then((document) => expect(document.documentElement.scrollWidth).to.be.at.most(width));
             }
         }
-    });
-
-    it("resolves receipt closing and questions wording in the church locale when staff locale differs", () => {
-        createFamily("LocaleFixture", "Lucie").then((localeFamilyId) => {
-            addPayment(localeFamilyId, `${year}-06-15`, 75);
-            setEnvelope(localeFamilyId, secondEnvelope + 1);
-            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "fr_CA" }, 200);
-            cy.adminRequestLogin();
-            cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
-                const token = csrf(page);
-                cy.request({
-                    method: "POST",
-                    url: `${statements}?template=canadian`,
-                    body: { ...answers([localeFamilyId], ["Lucie LocaleFixture"]), review: "1", csrf_token: token },
-                }).then(({ body: html }) => {
-                    const snapshot = { [localeFamilyId]: String(html).match(new RegExp(`name="snapshot\\[${localeFamilyId}\\]" value="([a-f0-9]+)"`))[1] };
-                    cy.request({
-                        method: "POST",
-                        url: `${statements}/download`,
-                        encoding: "binary",
-                        body: { ...answers([localeFamilyId], ["Lucie LocaleFixture"]), snapshot, csrf_token: token },
-                    }).then((response) => {
-                        expect(response.status).to.eq(200);
-                        expect(response.headers["content-type"]).to.include("application/pdf");
-                        return pdfText(response.body);
-                    }).then((lines) => {
-                        const text = lines.join(" ");
-                        expect(text).to.include("Thank you for your help in making a difference");
-                    });
-                });
-            });
-            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
-        });
     });
 
     it("keeps receipts and originals from users without Finance access", () => {
