@@ -258,7 +258,7 @@ $app->group('/api/options', function (RouteCollectorProxy $group): void {
     });
 
     // Toggle a classification in/out of a comma-separated ID setting (classifications list only — listId 1)
-    $toggleClassificationFlag = fn (string $toggleMethod, string $responseKey, string $wrongListMessage) =>
+    $toggleClassificationFlag = fn (string $toggleMethod, string $responseKey, string $wrongListMessage): \Closure =>
         function (Request $request, Response $response, array $args) use ($toggleMethod, $responseKey, $wrongListMessage): Response {
             $listId = (int) $args['listId'];
             $optionId = (int) $args['optionId'];

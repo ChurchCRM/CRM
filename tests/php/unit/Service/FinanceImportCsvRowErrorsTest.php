@@ -16,7 +16,7 @@ $csv = ['headers' => ['Family', 'Date', 'Amount', 'Fund'], 'rows' => [
 ]];
 $mapping = ['family' => '0', 'date' => '1', 'amount' => '2', 'fund' => '3'];
 
-$error = Assert::exception(fn () => FinanceImportCsv::map($csv, 'Payment', $mapping), ImportRowsInvalidException::class);
+$error = Assert::exception(fn (): array => FinanceImportCsv::map($csv, 'Payment', $mapping), ImportRowsInvalidException::class);
 Assert::same([3, 5], array_keys($error->errors), 'Every unreadable record is reported in one pass');
 Assert::match('CSV record 3: %a%', $error->errors[3]);
 Assert::match('CSV record 5: %a%decimal separator.', $error->errors[5]);

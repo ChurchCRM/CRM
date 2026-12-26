@@ -84,7 +84,7 @@ $allPersonCustomFields = PersonCustomMasterQuery::create()->find();
 // We reuse the already-fetched $allPersonCustomFields collection (sorted in PHP) to avoid
 // an extra DB round-trip.
 $exportCustomFields = iterator_to_array($allPersonCustomFields, false);
-usort($exportCustomFields, fn($a, $b) => $a->getOrder() <=> $b->getOrder());
+usort($exportCustomFields, fn($a, $b): int => $a->getOrder() <=> $b->getOrder());
 $customFieldService = new CustomFieldService();
 $exportCustomFields = array_values(array_filter(
     $exportCustomFields,

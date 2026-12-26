@@ -264,7 +264,7 @@ class PluginManager
         $namespace = $lastSeparator !== false ? substr($mainClass, 0, $lastSeparator + 1) : '';
 
         if (!empty($namespace)) {
-            spl_autoload_register(function ($class) use ($namespace, $srcPath) {
+            spl_autoload_register(function ($class) use ($namespace, $srcPath): void {
                 if (strpos($class, $namespace) === 0) {
                     $relativeClass = substr($class, strlen($namespace));
                     $file = $srcPath . '/' . str_replace('\\', '/', $relativeClass) . '.php';
@@ -703,7 +703,7 @@ class PluginManager
         }
 
         // Sort: core plugins first, then by name
-        usort($result, function ($a, $b) {
+        usort($result, function (array $a, array $b): int {
             if ($a['type'] !== $b['type']) {
                 return $a['type'] === 'core' ? -1 : 1;
             }

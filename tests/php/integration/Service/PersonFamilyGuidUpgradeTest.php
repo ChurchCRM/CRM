@@ -178,8 +178,8 @@ try {
     Assert::exception(static fn () => $connection->prepare('INSERT INTO family_fam (fam_DateEntered, fam_Guid) VALUES (NOW(), ?)')->execute([$existingGuid]), PDOException::class);
 
     // Saving an existing GUID-less record gives it a GUID, photo or not.
-    $guidlessPerson = array_key_last(array_filter($readGuids()['people'], static fn ($guid) => $guid === null));
-    $guidlessFamily = array_key_last(array_filter($readGuids()['families'], static fn ($guid) => $guid === null));
+    $guidlessPerson = array_key_last(array_filter($readGuids()['people'], static fn ($guid): bool => $guid === null));
+    $guidlessFamily = array_key_last(array_filter($readGuids()['families'], static fn ($guid): bool => $guid === null));
     PersonQuery::create()->findPk($guidlessPerson)->setMiddleName('Saved')->save();
     FamilyQuery::create()->findPk($guidlessFamily)->setCity('Saved')->save();
     $saved = $readGuids();

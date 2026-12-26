@@ -112,7 +112,7 @@ try {
     BackupJob::dumpDatabase($schemaDsn, $user, $password, "$dir/leftover.sql");
     Assert::contains('CREATE TABLE `crmrb_leftover`', file_get_contents("$dir/leftover.sql"));
     Assert::true(LiveSchemaSetAside::recoverAbandoned());
-    Assert::exception(fn () => LiveSchemaSetAside::begin($db), RestoreReservedNameException::class);
+    Assert::exception(fn (): LiveSchemaSetAside => LiveSchemaSetAside::begin($db), RestoreReservedNameException::class);
     Assert::same(['crmrb_leftover'], $setAsideNames($db));
     $db->exec('DROP TABLE `crmrb_leftover`');
 
@@ -290,7 +290,7 @@ sleep(300);
         $admin->exec("REVOKE ALL PRIVILEGES, GRANT OPTION FROM '$restricted'@'%'");
         $admin->exec('GRANT ' . implode(', ', $grants) . " ON `$schema`.* TO '$restricted'@'%'");
         $limited = new PDO($schemaDsn, $restricted, $restrictedPassword, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-        Assert::exception(fn () => LiveSchemaSetAside::begin($limited), RestorePrivilegeException::class);
+        Assert::exception(fn (): LiveSchemaSetAside => LiveSchemaSetAside::begin($limited), RestorePrivilegeException::class);
         $limited = null;
         Assert::same($live, $snapshot($db), "without $privilege");
     }
@@ -299,7 +299,7 @@ sleep(300);
     $admin->exec("REVOKE ALL PRIVILEGES, GRANT OPTION FROM '$restricted'@'%'");
     $admin->exec("GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX, REFERENCES, LOCK TABLES, TRIGGER, CREATE VIEW, SHOW VIEW ON `$schema`.* TO '$restricted'@'%'");
     $limited = new PDO($schemaDsn, $restricted, $restrictedPassword, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-    $refusal = Assert::exception(fn () => LiveSchemaSetAside::begin($limited), RestorePrivilegeException::class);
+    $refusal = Assert::exception(fn (): LiveSchemaSetAside => LiveSchemaSetAside::begin($limited), RestorePrivilegeException::class);
     Assert::true((bool) preg_match('/\b(1227|1419)\b/', $refusal->getMessage()));
     $limited = null;
     Assert::same($live, $snapshot($db), 'trigger definer');
@@ -350,7 +350,7 @@ sleep(300);
     BackupJob::dumpDatabase($schemaDsn, $user, $password, "$dir/church-probe.sql");
     Assert::contains('CREATE TABLE `crmrb__probe`', file_get_contents("$dir/church-probe.sql"));
     $withChurchTable = $snapshot($db);
-    Assert::exception(fn () => LiveSchemaSetAside::begin($db), RestoreReservedNameException::class);
+    Assert::exception(fn (): LiveSchemaSetAside => LiveSchemaSetAside::begin($db), RestoreReservedNameException::class);
     Assert::same($withChurchTable, $snapshot($db));
     Assert::same(7, (int) $db->query('SELECT `id` FROM `crmrb__probe`')->fetchColumn());
     $db->exec('DROP TABLE `crmrb__probe`');
@@ -358,7 +358,7 @@ sleep(300);
     // A live table whose copy would take the record's name is refused before anything moves.
     $db->exec('CREATE TABLE `_state` (`id` INT PRIMARY KEY) ENGINE=InnoDB');
     $withStateTable = $snapshot($db);
-    Assert::exception(fn () => LiveSchemaSetAside::begin($db), RestoreReservedNameException::class, '%a%: _state');
+    Assert::exception(fn (): LiveSchemaSetAside => LiveSchemaSetAside::begin($db), RestoreReservedNameException::class, '%a%: _state');
     Assert::same($withStateTable, $snapshot($db));
     $db->exec('DROP TABLE `_state`');
 

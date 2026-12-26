@@ -61,7 +61,7 @@ Assert::same(['database_engine' => 'mariadb', 'database_version' => '10.11'], Te
 Assert::same(['database_engine' => 'mysql', 'database_version' => '8.4'], TelemetryService::databaseProperties('8.4.5-private-host'));
 Assert::same([], TelemetryService::databaseProperties('private-host'));
 
-$value = static fn (string $value) => new class($value) {
+$value = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
     public function setValue(string $value): void { $this->value = $value; }
@@ -145,7 +145,7 @@ foreach (['production', 'demo', 'test'] as $profile) {
     }
 }
 
-$mutable = static fn (string $v) => new class($v) {
+$mutable = static fn (string $v): object => new class($v) {
     public function __construct(private string $v) {}
     public function getValue(): string { return $this->v; }
     public function setValue(string $v): void { $this->v = $v; }

@@ -9,6 +9,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\Exceptions\PersonMergeBlockedException;
+use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEventQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
@@ -148,7 +149,7 @@ try {
         'The person making this change no longer exists, so it was not saved. Sign in again.'
     );
     Assert::false(CanadianDonationReceiptService::isYearReconciled(2021));
-    Assert::exception(static fn () => CanadianDonationReceiptService::cancel(1, 'Wrong donor', str_repeat('a', 32)), UnexpectedValueException::class, '%A%no longer exists%A%');
+    Assert::exception(static fn (): CanadianDonationReceipt => CanadianDonationReceiptService::cancel(1, 'Wrong donor', str_repeat('a', 32)), UnexpectedValueException::class, '%A%no longer exists%A%');
     Assert::same('issued', $db->query('SELECT cdr_State FROM canadian_receipt_cdr WHERE cdr_ID = 1')->fetchColumn());
     Assert::same(0, $named(999));
 
@@ -197,7 +198,7 @@ try {
     $second->beginTransaction();
     PersonDeletionService::lockPeople([28], $second);
     $first->beginTransaction();
-    Assert::exception(static fn () => CanadianDonationReceiptService::import($imported, [], null, str_repeat('b', 32)), Throwable::class);
+    Assert::exception(static fn (): CanadianDonationReceipt => CanadianDonationReceiptService::import($imported, [], null, str_repeat('b', 32)), Throwable::class);
     Assert::exception(static fn () => PersonDeletionService::lockFamily(30, $second), Throwable::class);
     $first->rollBack();
     $second->rollBack();

@@ -55,7 +55,7 @@ $app->group('/api', function (RouteCollectorProxy $group): void {
 
 // Public plugin status endpoint - no admin required
 // Used by PersonView.js/FamilyView.js to check if MailChimp tab should be shown
-$app->get('/status/{pluginId}', function (Request $request, Response $response, array $args) {
+$app->get('/status/{pluginId}', function (Request $request, Response $response, array $args): Response {
     $pluginId = $args['pluginId'];
     $plugin = PluginManager::getPlugin($pluginId);
 

@@ -114,7 +114,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
                 $ids = array_filter(explode(',', SystemConfig::getValue($setting['name'])), 'is_numeric');
                 $setting['type'] = 'persons';
                 $setting['selected'] = array_map(
-                    fn ($person) => ['id' => $person->getId(), 'text' => $person->getFullName()],
+                    fn ($person): array => ['id' => $person->getId(), 'text' => $person->getFullName()],
                     iterator_to_array(PersonQuery::create()->filterById($ids)->find()),
                 );
             }

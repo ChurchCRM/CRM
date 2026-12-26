@@ -57,6 +57,6 @@ foreach ($written as $name => $value) {
 }
 
 Assert::exception(
-    static fn () => SystemConfig::getStatementWording('sChurchName'),
+    static fn (): string => SystemConfig::getStatementWording('sChurchName'),
     InvalidArgumentException::class,
 );

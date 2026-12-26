@@ -159,7 +159,7 @@ try {
     ], $installShape['foreignKeys']);
 
     $refused = static function (PDO $connection, string $sql, int $code, string $message): void {
-        $error = Assert::exception(static fn () => $connection->exec($sql), PDOException::class, null);
+        $error = Assert::exception(static fn (): int|false => $connection->exec($sql), PDOException::class, null);
         Assert::same($code, $error->errorInfo[1], $message);
     };
     $count = static fn (PDO $connection, string $sql): int => (int) $connection->query($sql)->fetchColumn();

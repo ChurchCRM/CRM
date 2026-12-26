@@ -5,6 +5,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -16,7 +17,7 @@ $app->get('/self-register', function (Request $request, Response $response): Res
 
     $familyQuery = fn () => FamilyQuery::create()->filterByEnteredBy(Person::SELF_REGISTER);
     // Members of a self-registered family count under their family.
-    $individualQuery = fn () => PersonService::selfRegisteredPersonQuery();
+    $individualQuery = fn (): PersonQuery => PersonService::selfRegisteredPersonQuery();
 
     $pendingCount = $familyQuery()->filterByNeedsReview(true)->count()
         + $individualQuery()->filterByNeedsReview(true)->count();

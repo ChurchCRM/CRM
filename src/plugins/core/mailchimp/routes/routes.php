@@ -140,7 +140,7 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
         }
 
         // Filter MailChimp members once - keep those NOT in CRM
-        $missingMembers = array_filter($mailchimpListMembers, function ($member) use ($crmEmails) {
+        $missingMembers = array_filter($mailchimpListMembers, function (array $member) use ($crmEmails): bool {
             $email = strtolower($member['email']);
             return !isset($crmEmails[$email]);
         });

@@ -80,7 +80,7 @@ Assert::same('7.8.2', $upgrade['properties']['from_version']);
 Assert::same('7.8.3', $upgrade['properties']['crm_version']);
 Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'telemetry_level', ...$containerKey, 'setup_locale', 'plugins_installed', 'plugins_active', 'plugins_custom_count', 'from_version'], array_keys($upgrade['properties']));
 
-$configValue = static fn (string $value) => new class($value) {
+$configValue = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
     public function setValue(string $value): void { $this->value = $value; }

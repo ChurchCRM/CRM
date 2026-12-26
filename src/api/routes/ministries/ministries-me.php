@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\VolunteerAssignment;
 use ChurchCRM\model\ChurchCRM\VolunteerAssignmentQuery;
 use ChurchCRM\Volunteer\VolunteerException;
+use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrence;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
@@ -696,7 +697,7 @@ function listMyVolunteerHelpWanted(Request $request, Response $response): Respon
 
     $ministries = $service->listHelpWantedMinistries();
     $ministryIds = array_map(
-        static fn ($ministry): int => (int) $ministry->getId(),
+        static fn (VolunteerMinistry $ministry): int => (int) $ministry->getId(),
         $ministries
     );
 

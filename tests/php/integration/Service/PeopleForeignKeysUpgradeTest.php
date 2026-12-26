@@ -108,7 +108,7 @@ try {
         Assert::same(1, (int) $row[9]);
     }
     $refused = static function (PDO $connection, string $sql, int $code): void {
-        $error = Assert::exception(static fn () => $connection->exec($sql), PDOException::class);
+        $error = Assert::exception(static fn (): int|false => $connection->exec($sql), PDOException::class);
         Assert::same($code, $error->errorInfo[1], $sql);
     };
     foreach ($db as $key => $connection) {

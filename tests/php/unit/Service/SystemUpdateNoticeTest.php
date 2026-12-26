@@ -24,7 +24,7 @@ mkdir($documentRoot . '/Include/cache', 0o777, true);
 copy(APP_ROOT . '/composer.json', $documentRoot . '/composer.json');
 SystemURLs::init('/crm', [], $documentRoot);
 $cacheFile = $documentRoot . '/Include/cache/releases.ser';
-$cacheRelease = static fn (string $version) => file_put_contents($cacheFile, serialize([new ChurchCRMRelease(['name' => $version])]));
+$cacheRelease = static fn (string $version): int|false => file_put_contents($cacheFile, serialize([new ChurchCRMRelease(['name' => $version])]));
 
 $user = new class extends User {
     public bool $admin = false;

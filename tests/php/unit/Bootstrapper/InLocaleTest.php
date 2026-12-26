@@ -31,7 +31,7 @@ Assert::same($before, setlocale(LC_ALL, '0'), 'a locale the server has: the requ
 
 Assert::same($beforeLanguage, getenv('LANGUAGE'), 'the request catalog selection is restored');
 Assert::exception(static function (): void {
-    Bootstrapper::inLocale('C', static function (): void {
+    Bootstrapper::inLocale('C', static function (): never {
         Assert::same('C', getenv('LANGUAGE'));
         throw new RuntimeException('render failed');
     });

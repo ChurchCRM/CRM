@@ -20,6 +20,7 @@ use ChurchCRM\Service\PersonMergeService;
 use ChurchCRM\Service\PledgeWriter;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\TransactionConflict;
+use Propel\Runtime\Collection\ObjectCollection;
 use Propel\Runtime\Connection\ConnectionFactory;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
@@ -178,7 +179,7 @@ try {
     $second->beginTransaction();
     PersonDeletionService::lockPeople([25], $second);
     $first->beginTransaction();
-    Assert::exception(static fn () => (new PledgeWriter(25))->create($gift()), Throwable::class);
+    Assert::exception(static fn (): string => (new PledgeWriter(25))->create($gift()), Throwable::class);
     Assert::exception(static fn () => PersonDeletionService::lockFamily(30, $second), Throwable::class);
     $first->rollBack();
     $second->rollBack();
@@ -235,7 +236,7 @@ try {
         'type' => 'Payment', 'PersonID' => 51, 'Date' => date('Y-m-d'), 'FYID' => 29, 'iMethod' => 'CASH',
         'FundSplit' => [(object) ['FundID' => 1, 'Amount' => 10]],
     ]);
-    Assert::null($race($lockPerson(52), "UPDATE person_per SET per_LastName = 'Clerk-Smith' WHERE per_ID = 52", static fn () => (new PledgeWriter(52))->create($personGift())));
+    Assert::null($race($lockPerson(52), "UPDATE person_per SET per_LastName = 'Clerk-Smith' WHERE per_ID = 52", static fn (): string => (new PledgeWriter(52))->create($personGift())));
     Assert::same(1, $entries(52));
 
     // Crediting an existing gift to a person waits on a deletion of its acting person, then is refused.
@@ -311,7 +312,7 @@ try {
             'SELECT per_ID FROM person_per WHERE per_ID = 1 FOR UPDATE',
             "INSERT INTO pledge_plg (plg_FamID, plg_FYID, plg_date, plg_amount, plg_PledgeOrPayment, plg_fundID, plg_method, plg_CheckNo, plg_depID, plg_NonDeductible, plg_GroupKey)
                 VALUES (30, 29, CURDATE(), 5, 'Payment', 1, 'CHECK', '777', 9, 0, 'other-777')",
-        ], static fn () => (new FinancialService())->updatePledgeOrPayment($edit, $onNine)),
+        ], static fn (): string => (new FinancialService())->updatePledgeOrPayment($edit, $onNine)),
         Exception::class,
         "Check number '777' for selected family already exists."
     );
@@ -327,13 +328,13 @@ try {
     $second->beginTransaction();
     PersonDeletionService::lockPeople([35], $second);
     $first->beginTransaction();
-    Assert::exception(static fn () => PersonDeletionService::lockFamilyMembers(32, [33, 40], [35], $first), Throwable::class);
+    Assert::exception(static fn (): ObjectCollection => PersonDeletionService::lockFamilyMembers(32, [33, 40], [35], $first), Throwable::class);
     PersonDeletionService::lockPeople([40], $second);
     $first->rollBack();
     $second->rollBack();
     $first->beginTransaction();
     Assert::same([33, 40], array_map(static fn ($member): int => (int) $member->getId(), iterator_to_array(PersonDeletionService::lockFamilyMembers(32, [33, 40], [35], $first), false)));
-    Assert::exception(static fn () => PersonDeletionService::lockFamilyMembers(32, [33], [35], $first), UnexpectedValueException::class, "This family's members just changed. Try again.");
+    Assert::exception(static fn (): ObjectCollection => PersonDeletionService::lockFamilyMembers(32, [33], [35], $first), UnexpectedValueException::class, "This family's members just changed. Try again.");
     $first->rollBack();
 
     // A write that loses a deadlock starts over and records once. Another process, made the heavier
@@ -387,7 +388,7 @@ try {
     $createdBefore = $logged('payment.create', 22);
     $updatedBefore = $logged('payment.update', 1);
 
-    $restarted = $deadlocked(22, static fn () => (new PledgeWriter(22))->create($gift()));
+    $restarted = $deadlocked(22, static fn (): string => (new PledgeWriter(22))->create($gift()));
     Assert::equal([[1, '10.00', 30]], $group($restarted));
     Assert::same($rowsBefore + 1, $count('1 = 1'));
     Assert::same($createdBefore + 1, $logged('payment.create', 22));
@@ -399,7 +400,7 @@ try {
         'type' => 'Payment', 'FamilyID' => 30, 'Date' => date('Y-m-d'), 'FYID' => 29, 'iMethod' => 'CASH',
         'FundSplit' => json_encode([['FundID' => 1, 'Amount' => 15], ['FundID' => 2, 'Amount' => 5]]),
     ];
-    $deadlocked(1, static fn () => (new FinancialService())->updatePledgeOrPayment($edit, $restarted));
+    $deadlocked(1, static fn (): string => (new FinancialService())->updatePledgeOrPayment($edit, $restarted));
     Assert::equal([[1, '15.00', 30], [2, '5.00', 30]], $group($restarted));
     Assert::same($rowsBefore + 2, $count('1 = 1'));
     Assert::same($updatedBefore + 1, $logged('payment.update', 1));

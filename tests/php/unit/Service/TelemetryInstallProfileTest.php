@@ -78,7 +78,7 @@ Assert::same('test', TelemetryService::resolveInstallProfile('production', false
 unset($_SERVER['CI']);
 Assert::same('production', TelemetryService::resolveInstallProfile('production', false));
 
-$value = static fn (string $value) => new class($value) {
+$value = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
 };

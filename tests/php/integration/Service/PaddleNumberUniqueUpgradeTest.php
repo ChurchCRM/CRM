@@ -91,7 +91,7 @@ try {
         ['40', '10', '1', '21'], ['41', '10', '6', '22'], ['42', '10', '2', '23'], ['43', '10', '7', null],
         ['44', '10', '8', '24'], ['45', '10', '5', '25'], ['46', '11', '1', '21'], ['47', '11', '2', '22'],
         ['48', '10', null, null], ['49', '10', null, null],
-    ], array_map(static fn (array $row): array => array_map(static fn ($value) => $value === null ? null : (string) $value, $row), $snapshot($legacy)[0]));
+    ], array_map(static fn (array $row): array => array_map(static fn ($value): ?string => $value === null ? null : (string) $value, $row), $snapshot($legacy)[0]));
     Assert::same(array_slice($before, 1), array_slice($snapshot($legacy), 1));
     Assert::same([
         ['paddleId' => 41, 'fundraiserId' => 10, 'oldNumber' => 1, 'personId' => 22, 'newNumber' => 6],
@@ -99,7 +99,7 @@ try {
         ['paddleId' => 44, 'fundraiserId' => 10, 'oldNumber' => 1, 'personId' => 24, 'newNumber' => 8],
         ['paddleId' => 47, 'fundraiserId' => 11, 'oldNumber' => 1, 'personId' => 22, 'newNumber' => 2],
     ], array_map(
-        static fn (array $context): array => array_map(static fn ($value) => $value === null ? null : (int) $value, $context),
+        static fn (array $context): array => array_map(static fn ($value): ?int => $value === null ? null : (int) $value, $context),
         $renumbered(),
     ));
     Assert::same([true, true, true, true], $committedAtWarning);

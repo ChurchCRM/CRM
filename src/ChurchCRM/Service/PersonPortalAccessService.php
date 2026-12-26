@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authorization\EffectiveGrant;
+use ChurchCRM\Authorization\Scope;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonPasskeyQuery;
 use ChurchCRM\model\ChurchCRM\User;
@@ -121,7 +122,7 @@ final class PersonPortalAccessService
     private function permissions(int $personId): array
     {
         $grants = (new PortalAuthorizationService())->effectiveGrantsForPerson($personId);
-        $scopeNames = PortalGrantService::scopeNames(array_map(static fn (EffectiveGrant $grant) => $grant->scope, $grants));
+        $scopeNames = PortalGrantService::scopeNames(array_map(static fn (EffectiveGrant $grant): Scope => $grant->scope, $grants));
 
         $rows = [];
         foreach ($grants as $grant) {
