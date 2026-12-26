@@ -1,42 +1,40 @@
 # Docker Compose Reference Templates
 
-To run a published release, use [`../production/compose.yaml`](../production/compose.yaml) and the [installation guide](https://docs.churchcrm.io/installation/docker). The files here are **unsupported illustrations** of alternate architectures, not working release-image recipes: they build from local Dockerfiles rather than the published tags, the nginx example's build context is wrong for the directory it lives in, and no image or workflow exists for FrankenPHP, so its base image can break unnoticed. The automated test suite does not use them. See [`../DOCKER_RELEASE.md`](../DOCKER_RELEASE.md).
+These **unsupported reference examples** build local images for nginx + PHP-FPM or FrankenPHP. For a supported deployment, use the [published deployment recipe](../production/compose.yaml) and the [Docker installation guide](https://docs.churchcrm.io/installation/docker).
 
-## Included Templates
+## Quick start
 
-### docker-compose.nginx.yaml
-Reference example of **nginx + PHP-FPM** (two containers) instead of Apache.
+From the root of a clean ChurchCRM checkout, use Docker Compose, Node.js and the GitHub CLI to prepare the compiled release files. Both builds read the extracted application from `temp/docker-reference/`.
 
-**When to use:**
-- Self-hosted deployments preferring nginx + PHP-FPM
-- Environments requiring separate web server and application process
-
-**Quick start:**
 ```bash
-docker compose -f examples/docker-compose.nginx.yaml up -d
+mkdir -p temp
+gh release download --repo ChurchCRM/CRM --pattern 'ChurchCRM-*.zip' --output temp/reference-release.zip
+node docker/prepare-release-context.js temp/reference-release.zip temp/docker-reference
 ```
 
-Serves on `http://127.0.0.1` (loopback only). Edit `examples/nginx/default.conf` to customize.
+Export `MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` with your own strong secrets, then choose one example.
 
-### docker-compose.frankenphp.yaml
-Reference example of **FrankenPHP** (single container bundling Caddy + PHP).
+### nginx + PHP-FPM
 
-**When to use:**
-- Minimal deployment footprint (one web service)
-- Modern PHP deployment with automatic HTTPS support (Caddy)
-
-**Quick start:**
 ```bash
-docker compose -f examples/docker-compose.frankenphp.yaml up -d
+docker compose -p "${COMPOSE_PROJECT_NAME:-churchcrm-nginx}" -f docker/examples/docker-compose.nginx.yaml up -d --build
 ```
 
-Serves on `http://127.0.0.1` (loopback only). Edit `examples/frankenphp/Caddyfile` to customize.
+nginx mounts `docker/examples/nginx/default.conf` and reads the same application files as PHP-FPM.
 
-## Common Setup for Both
+### FrankenPHP
 
-1. Set `MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` to strong secrets
-2. Open the site and finish the setup wizard, which writes `Include/Config.php` for you. Do not copy `docker/Config.php`: it is the development config, with the dev database host and password
-3. Both examples publish the web port on loopback only. Put a TLS reverse proxy in front for remote access
+```bash
+docker compose -p "${COMPOSE_PROJECT_NAME:-churchcrm-frankenphp}" -f docker/examples/docker-compose.frankenphp.yaml up -d --build
+```
+
+The build copies `docker/examples/frankenphp/Caddyfile` into the FrankenPHP image.
+
+### Finish setup
+
+Open `http://127.0.0.1/` to reach the setup wizard. If port 80 is in use, set `WEBSERVER_PORT` before starting Compose and include that port in the URL. In the wizard, use database host `database`, database and user `churchcrm`, and the `MYSQL_PASSWORD` you supplied. The wizard writes `Include/Config.php` into the application volume.
+
+Each example publishes its port on loopback. Use a TLS reverse proxy for remote access. The application volume is populated on the first start and keeps those files across rebuilds. Use a fresh project for a fresh-install preview.
 
 ## For Development / Testing
 

@@ -8,15 +8,18 @@ const path = require('path');
 const dockerDir = path.join(__dirname, '..', '..', 'docker');
 const blockedPrefix = /^(DOCKER_BIND_|MYSQL_|DATABASE_|WEBSERVER_|MAILSERVER_)/;
 
-function render(files, profile, environment) {
+function render(files, profile, environment, useCheckout = false) {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'compose-security-'));
     try {
-        fs.writeFileSync(path.join(directory, '.env'), '');
-        const args = ['compose'];
+        const envFile = path.join(directory, '.env');
+        fs.writeFileSync(envFile, '');
+        const args = ['compose', '--env-file', envFile];
         for (const filename of files) {
             const source = path.join(dockerDir, filename);
-            const target = path.join(directory, path.basename(source));
-            fs.copyFileSync(source, target);
+            const target = useCheckout ? source : path.join(directory, path.basename(source));
+            if (!useCheckout) {
+                fs.copyFileSync(source, target);
+            }
             args.push('-f', target);
         }
         if (profile) {
@@ -148,5 +151,29 @@ describe('compose development boundaries', () => {
                 MYSQL_PASSWORD: 'test-app',
             }).status, 0, filename);
         }
+    });
+
+    it('resolves reference build and server configuration inputs from the checkout', () => {
+        const credentials = { MYSQL_ROOT_PASSWORD: 'test-root', MYSQL_PASSWORD: 'test-app' };
+        const reference = (name) => services(
+            render([`examples/docker-compose.${name}.yaml`], undefined, credentials, true), name,
+        );
+        const nginx = reference('nginx');
+        const frankenphp = reference('frankenphp');
+        const release = path.resolve(dockerDir, '../temp/docker-reference');
+        for (const [build, dockerfile] of [
+            [nginx['php-fpm'].build, 'Dockerfile.churchcrm-fpm-php8'],
+            [frankenphp.churchcrm.build, 'Dockerfile.churchcrm-frankenphp'],
+        ]) {
+            assert.equal(build.context, release);
+            const resolved = path.resolve(build.context, build.dockerfile);
+            assert.equal(resolved, path.join(dockerDir, dockerfile));
+            assert.equal(fs.statSync(resolved).isFile(), true);
+        }
+        const caddyfile = path.join(frankenphp.churchcrm.build.additional_contexts.caddy, 'Caddyfile');
+        assert.equal(fs.statSync(caddyfile).isFile(), true);
+        const nginxConfig = nginx.webserver.volumes.find((mount) => mount.target === '/etc/nginx/conf.d/default.conf');
+        assert.equal(nginxConfig.source, path.join(dockerDir, 'examples/nginx/default.conf'));
+        assert.equal(fs.statSync(nginxConfig.source).isFile(), true);
     });
 });
