@@ -210,17 +210,17 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
 
         openPrintView();
         cy.get("#calendarPrintGridView").should("have.attr", "aria-current", "page");
-        cy.get("#calendarPrintGrid .fc-list").should("not.exist");
+        cy.get('#calendarPrintGrid [role="list"]').should("not.exist");
 
         cy.get("#calendarPrintListView").click();
         cy.location("search").should("include", `month=${MONTH}`).and("include", "view=list").and("include", "user-1");
         cy.get('#calendarPrintSheet[data-loaded="true"]', { timeout: 20000 }).should("exist");
         cy.get("#calendarPrintListView").should("have.attr", "aria-current", "page");
-        cy.get("#calendarPrintGrid .fc-list").should("exist").and("contain", CROSSING).and("not.contain", NEXT_MONTH);
+        cy.get('#calendarPrintGrid.calendar-print-list [role="list"]').should("exist").and("contain", CROSSING).and("not.contain", NEXT_MONTH);
 
         cy.get("#calendarPrintNext").click();
         cy.location("search").should("include", "month=2031-04").and("include", "view=list").and("include", "user-1");
         cy.get('#calendarPrintSheet[data-loaded="true"]', { timeout: 20000 }).should("exist");
-        cy.get("#calendarPrintGrid .fc-list").should("exist").and("contain", NEXT_MONTH);
+        cy.get('#calendarPrintGrid.calendar-print-list [role="list"]').should("exist").and("contain", NEXT_MONTH);
     });
 });

@@ -60,21 +60,6 @@
   text-decoration: none;
 }
 
-.calendar-print-list .fc-list-event-dot {
-  display: none;
-}
-
-.calendar-print-list .fc-list-day-cushion {
-  background-color: #fff;
-  border-bottom: 1px solid #000;
-  font-weight: 600;
-}
-
-.calendar-print-list .fc-list-event td {
-  border-color: #a6a6a6;
-  padding: 0.25rem 0.5rem;
-}
-
 .calendar-print-list a {
   color: #000;
   pointer-events: none;
