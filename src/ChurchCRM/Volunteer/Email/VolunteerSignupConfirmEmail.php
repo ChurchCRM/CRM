@@ -16,7 +16,7 @@ class VolunteerSignupConfirmEmail extends BaseVolunteerEmail
         array $toAddresses,
         string $recipientName,
         VolunteerEmailContext $context,
-        private ?string $recordedByName = null
+        private readonly ?string $recordedByName = null
     ) {
         parent::__construct($toAddresses, $recipientName, $context);
     }

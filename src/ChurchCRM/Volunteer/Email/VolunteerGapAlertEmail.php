@@ -22,7 +22,7 @@ class VolunteerGapAlertEmail extends BaseVolunteerEmail
         array $toAddresses,
         string $recipientName,
         VolunteerEmailContext $context,
-        private array $shortPositions
+        private readonly array $shortPositions
     ) {
         parent::__construct($toAddresses, $recipientName, $context);
     }

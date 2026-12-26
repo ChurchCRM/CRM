@@ -7,14 +7,14 @@ use JsonSerializable;
 class UiNotification implements JsonSerializable
 {
     public function __construct(
-        private string $id,
-        private string $dismissSettingKey,
-        private string $title,
-        private string $message = '',
-        private string $url = '',
-        private string $type = 'info',
-        private string $icon = 'info-circle',
-        private string $details = '',
+        private readonly string $id,
+        private readonly string $dismissSettingKey,
+        private readonly string $title,
+        private readonly string $message = '',
+        private readonly string $url = '',
+        private readonly string $type = 'info',
+        private readonly string $icon = 'info-circle',
+        private readonly string $details = '',
     ) {
     }
 

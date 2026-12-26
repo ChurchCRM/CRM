@@ -14,7 +14,7 @@ class VolunteerGapAlertBatchEmail extends BaseVolunteerEmail
      * @param array<int, array{context: VolunteerEmailContext, positions: array<string, int>}> $occurrences
      *        in date order, each with position name → how many more are needed
      */
-    public function __construct(array $toAddresses, string $recipientName, private array $occurrences, private bool $portalLinks)
+    public function __construct(array $toAddresses, string $recipientName, private array $occurrences, private readonly bool $portalLinks)
     {
         parent::__construct($toAddresses, $recipientName, $this->occurrences[0]['context']);
     }

@@ -9,7 +9,7 @@ class NotificationEmail extends BaseEmail
     /**
      * @param string[] $toAddresses
      */
-    public function __construct(array $toAddresses, private string $notificationSource, private string $eventName = '')
+    public function __construct(array $toAddresses, private readonly string $notificationSource, private readonly string $eventName = '')
     {
         parent::__construct($toAddresses);
         $this->mail->Subject = $this->getSubSubject();

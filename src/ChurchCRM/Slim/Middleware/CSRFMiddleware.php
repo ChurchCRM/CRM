@@ -24,7 +24,7 @@ class CSRFMiddleware implements MiddlewareInterface
      *                       can be applied globally without per-route wiring.
      */
     public function __construct(
-        private string $formId = 'default',
+        private readonly string $formId = 'default',
     ) {
     }
 
