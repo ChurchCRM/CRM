@@ -1,10 +1,8 @@
 // temporal-polyfill must come first: it sets globalThis.Temporal, which FC reads at module load.
 import "temporal-polyfill/global";
 import { Calendar } from "fullcalendar/all";
-import formaTheme from "fullcalendar/themes/forma";
 import "fullcalendar/skeleton.css";
-import "fullcalendar/themes/forma/theme.css";
-import "fullcalendar/themes/forma/palettes/blue.css";
+import { resolveFcTheme } from "./common/fc-theme";
 import "./calendar-print.css";
 import { applyFcLocale } from "./common/fc-locale";
 import { strictMonthOptions } from "./common/fc-strict-month";
@@ -64,7 +62,7 @@ function initPrintView() {
   const calendarIds = args.calendars ? Promise.resolve(args.calendars) : allCalendarIds();
 
   const calendar = new Calendar(document.getElementById("calendarPrintGrid"), {
-    plugins: [formaTheme],
+    plugins: [resolveFcTheme(args.theme)],
     ...strictMonthOptions(args.strict),
     initialView: "dayGridMonth",
     initialDate: `${args.month}-01`,

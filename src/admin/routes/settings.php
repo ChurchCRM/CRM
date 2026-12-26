@@ -107,7 +107,7 @@ $app->get('/settings', function (Request $request, Response $response): Response
             return $setting;
         }, SystemConfig::getSettingsConfig(['iDoNotSmsPropertyId']))],
         ...($eventsOn ? [['id' => 'calendarSettings', 'title' => gettext('Calendar'), 'icon' => 'fa-solid fa-calendar', 'settings' => SystemConfig::getSettingsConfig([
-            'sCalendarDefaultView', 'sCalendarMobileDefaultView', 'sCalendarTheme',
+            'sCalendarDefaultView', 'sCalendarMobileDefaultView', 'sCalendarTheme', 'sCalendarColor',
             'sCalendarPrintView', 'sCalendarPrintStyle',
         ])]] : []),
         ...($eventsOn ? [['id' => 'publicCalendarSettings', 'title' => gettext('Public Calendar'), 'icon' => 'fa-solid fa-calendar', 'settings' => array_map(static function (array $setting) use ($calendarLabels): array {
