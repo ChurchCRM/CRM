@@ -27,6 +27,7 @@ class PledgeComparisonService
     }
 
     /**
+     * @param array<string, mixed> $query
      * @return array{firstFyId: int, secondFyId: int}
      */
     public static function criteriaFromQuery(array $query): array

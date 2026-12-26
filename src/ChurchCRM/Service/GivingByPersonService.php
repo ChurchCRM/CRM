@@ -44,6 +44,7 @@ class GivingByPersonService
     /**
      * Defaults to the current fiscal year and every fund.
      *
+     * @param array<string, mixed> $query
      * @return array{fyId: int, fundId: ?int}
      */
     public static function criteriaFromQuery(array $query): array

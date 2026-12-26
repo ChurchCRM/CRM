@@ -38,6 +38,7 @@ $app->group('/groups/{groupId:[0-9]+}/formprops', function (RouteCollectorProxy 
  *     @OA\Response(response=403, description="ManageGroup role required"),
  *     @OA\Response(response=404, description="Group not found")
  * )
+ * @param array<string, mixed> $args
  */
 function reorderGroupFormProp(Request $request, Response $response, array $args): Response
 {
@@ -107,6 +108,7 @@ function reorderGroupFormProp(Request $request, Response $response, array $args)
  *     @OA\Response(response=403, description="ManageGroup role required"),
  *     @OA\Response(response=404, description="Group not found")
  * )
+ * @param array<string, mixed> $args
  */
 function deleteGroupFormProp(Request $request, Response $response, array $args): Response
 {

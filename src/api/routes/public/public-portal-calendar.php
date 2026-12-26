@@ -75,6 +75,7 @@ $app->group('/public/portal-calendar', function (RouteCollectorProxy $group): vo
  *     ),
  *     @OA\Response(response=404, description="Unknown token, a token that has been reset, or a person who may no longer sign in")
  * )
+ * @param array<string, mixed> $args
  */
 function getPortalCalendarFeed(Request $request, Response $response, array $args): Response
 {

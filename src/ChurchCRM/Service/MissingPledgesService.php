@@ -29,6 +29,7 @@ class MissingPledgesService
     /**
      * Defaults to families that pledged last fiscal year and have not pledged this year.
      *
+     * @param array<string, mixed> $query
      * @return array{pledgedFyId: int, missingFyId: int}
      */
     public static function criteriaFromQuery(array $query): array

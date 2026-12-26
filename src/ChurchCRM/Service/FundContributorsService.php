@@ -288,6 +288,9 @@ class FundContributorsService
         return ['family_id' => (int) $family->getId(), 'family_name' => (string) $family->getName(), 'envelope' => (string) ($family->getEnvelope() ?? '')];
     }
 
+    /**
+     * @return array<string, float|int>
+     */
     private function emptyStats(): array
     {
         return [

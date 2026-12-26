@@ -33,6 +33,10 @@ class GroupReportService
         return Bootstrapper::inChurchLocale(fn (): ?array => $this->buildDirectory($groupId, $roleId, $fields, $propertyIds, $onlyPersonIds));
     }
 
+    /**
+     * @param string[] $fields
+     * @param string[] $propertyIds
+     */
     private function buildDirectory(int $groupId, int $roleId, array $fields, array $propertyIds, ?array $onlyPersonIds): ?array
     {
         $group = GroupQuery::create()->findPk($groupId);

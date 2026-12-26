@@ -803,6 +803,7 @@ class VolunteerMinistryService
      * Runs inside the caller's transaction, after the caller asserted ministry
      * scope, so a team leader never gets here.
      *
+     * @param array<string, mixed> $fields
      * @return int how many teachers were imported
      *
      * @throws VolunteerException
@@ -843,7 +844,10 @@ class VolunteerMinistryService
         return (new VolunteerQualificationService($this->authz, $this))->importQualifications($teacherIds, $position, $actor);
     }
 
-    /** @throws VolunteerException 400 when no position of this team was named */
+    /**
+     * @param array<string, mixed> $fields
+     * @throws VolunteerException 400 when no position of this team was named
+     */
     private function resolveImportPosition(VolunteerTeam $team, Group $class, int $teacherCount, array $fields, User $actor): VolunteerPosition
     {
         $positionId = (int) ($fields['importPositionId'] ?? 0);

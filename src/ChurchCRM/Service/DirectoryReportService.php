@@ -109,6 +109,10 @@ class DirectoryReportService
         return Bootstrapper::inChurchLocale(fn (): string => $this->buildPdf($options, $layout));
     }
 
+    /**
+     * @param array<string, mixed> $layout
+     * @param array<string, mixed> $options
+     */
     private function buildPdf(array $options, array $layout): string
     {
         [$format, $sheetWidth, $sheetHeight] = self::PAPER[$layout['paper']] ?? self::PAPER['legal'];

@@ -106,6 +106,7 @@ final class GroupImportService
      *
      * @param array<int, array{personId: int, name: string, role: string}> $members keyed by CSV row;
      *        a negative personId stands for a person the file will create
+     * @param array<string, mixed> $plan
      */
     public function planMemberships(array $plan, array $members): array
     {
@@ -161,6 +162,9 @@ final class GroupImportService
         return $plan;
     }
 
+    /**
+     * @param array<string, mixed> $plannedGroup
+     */
     public function add(array $plannedGroup, int $personId, string $roleName, array &$summary, int $batchId): bool
     {
         $name = $plannedGroup['name'];
@@ -210,6 +214,9 @@ final class GroupImportService
         return $this->roles[$listId];
     }
 
+    /**
+     * @param array<string, mixed> $plan
+     */
     public static function summary(array $plan): array
     {
         return [
@@ -221,6 +228,9 @@ final class GroupImportService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     */
     public static function skipReasons(array $summary): array
     {
         return [

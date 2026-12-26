@@ -105,6 +105,7 @@ function getMemberPortalListSummaryAPI(Request $request, Response $response): Re
  *     @OA\Response(response=400, description="An unknown list or email problem"),
  *     @OA\Response(response=403, description="Admin role required")
  * )
+ * @param array<string, mixed> $args
  */
 function getMemberPortalListAPI(Request $request, Response $response, array $args): Response
 {
@@ -221,6 +222,7 @@ function getMemberPortalPermissionsAPI(Request $request, Response $response): Re
  *     @OA\Response(response=403, description="Admin role required"),
  *     @OA\Response(response=404, description="No such capability")
  * )
+ * @param array<string, mixed> $args
  */
 function getMemberPortalPermissionHoldersAPI(Request $request, Response $response, array $args): Response
 {
@@ -252,6 +254,7 @@ function getMemberPortalPermissionHoldersAPI(Request $request, Response $respons
  *     @OA\Response(response=400, description="A scope type with no picker"),
  *     @OA\Response(response=403, description="Admin role required")
  * )
+ * @param array<string, mixed> $args
  */
 function searchPortalGrantScopesAPI(Request $request, Response $response, array $args): Response
 {
