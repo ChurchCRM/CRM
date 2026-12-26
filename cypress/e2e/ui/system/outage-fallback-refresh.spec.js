@@ -12,7 +12,7 @@
  * error pages for non-refreshing failures must not emit a meta refresh,
  * so the refresh added for outage fallbacks cannot leak onto pages that
  * should stay put. The refreshing fallback markup itself is covered by
- * BootstrapperTest::testSystemFailureFallbackRefreshesWhenRequested().
+ * SystemFailureFallbackTest.
  */
 describe("Outage fallback refresh", () => {
     const nonRefreshingErrorPages = [
