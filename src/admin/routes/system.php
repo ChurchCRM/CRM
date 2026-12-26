@@ -6,6 +6,7 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\data\GradePresets;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\LocaleInfo;
+use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -307,7 +308,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $hasOrphanedFiles = count($orphanedFiles) > 0;
         $prerequisiteWarnings = array_filter(
             AppIntegrityService::getPhpPrerequisites(),
-            fn ($check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
+            fn (Prerequisite $check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
         );
         $hasWarnings = $integrityCheckFailed || $hasOrphanedFiles || $prerequisiteWarnings !== [];
         
@@ -690,7 +691,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         try {
             $availableSystem = LocaleService::getAvailableSystemLocales();
             $availableNormalized = array_unique(array_map(
-                static fn ($l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
+                static fn (string $l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
         } catch (\Throwable $e) {

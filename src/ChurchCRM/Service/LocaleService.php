@@ -189,7 +189,7 @@ class LocaleService
         $supportedLocales ??= self::getSupportedLocales();
         $availableLocales = self::getAvailableSystemLocales();
 
-        $availableNormalized = array_map(static function ($locale) {
+        $availableNormalized = array_map(static function (string $locale) {
             return preg_replace('/(\.[^.]*)?(@.*)?$/', '', $locale);
         }, $availableLocales);
         $availableNormalized = array_unique($availableNormalized);
