@@ -618,9 +618,9 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
 <?php endif; ?>
 <?php
     // Unified page header defaults (backward-compatible)
-    $sPageSubtitle = $sPageSubtitle ?? '';
-    $aBreadcrumbs = $aBreadcrumbs ?? [];
-    $sPageHeaderButtons = $sPageHeaderButtons ?? '';
+    $sPageSubtitle ??= '';
+    $aBreadcrumbs ??= [];
+    $sPageHeaderButtons ??= '';
     ?>
     <div class="page-header">
       <div class="container-xl">

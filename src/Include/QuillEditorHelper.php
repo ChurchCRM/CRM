@@ -48,7 +48,7 @@ function getQuillEditorContainer(string $editorId, string $inputId, ?string $con
     $editorId = InputUtils::escapeAttribute($editorId);
     $inputId = InputUtils::escapeAttribute($inputId);
     $cssClasses = InputUtils::escapeAttribute($cssClasses);
-    $content = $content ?? '';
+    $content ??= '';
 
     // Normalise size: compact | default | tall. Anything else falls back to default.
     // Legacy callers may pass a pixel string (e.g. "100px") — translate those to
