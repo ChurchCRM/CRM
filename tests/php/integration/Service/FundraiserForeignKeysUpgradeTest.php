@@ -107,7 +107,7 @@ try {
     Assert::same($constraints($db['install']), $constraints($legacy));
 
     $reject = static function (PDO $connection, string $sql, int $code): void {
-        $error = Assert::exception(static fn () => $connection->exec($sql), PDOException::class);
+        $error = Assert::exception(static fn (): int|false => $connection->exec($sql), PDOException::class);
         Assert::same($code, (int) $error->errorInfo[1], $sql);
     };
     foreach ($db as $connection) {

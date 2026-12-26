@@ -79,7 +79,7 @@ $app->post('/reports/group-directory', function (Request $request, Response $res
     $groupId = InputUtils::filterInt($body['GroupID'] ?? '');
     $roleId = InputUtils::filterInt($body['GroupRole'] ?? '');
 
-    $fields = array_values(array_filter(GroupReportService::FIELDS, fn (string $field) => !empty($body[$field . 'Enable'])));
+    $fields = array_values(array_filter(GroupReportService::FIELDS, fn (string $field): bool => !empty($body[$field . 'Enable'])));
     $propertyIds = [];
     foreach (array_keys($body) as $name) {
         if (preg_match('/^(c\d+)enable$/', (string) $name, $match) === 1) {

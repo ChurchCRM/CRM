@@ -78,7 +78,7 @@ TelemetryService::captureRequirementsFailure(['cURL']);
 Assert::same(['existing-system-id', 'existing-system-id'], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
 
 // Demo to production: one identity while install_profile changes; the file wins over a different database copy.
-$value = static fn (string $value) => new class($value) {
+$value = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
 };

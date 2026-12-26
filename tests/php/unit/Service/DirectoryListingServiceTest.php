@@ -68,7 +68,7 @@ foreach ([
     'the old phone field' => ['listed' => true, 'show' => ['phone' => false]],
     'a value that is not a boolean' => ['listed' => true, 'show' => ['birthday' => 'no']],
 ] as $input) {
-    Assert::exception(static fn () => DirectoryListingService::validated($input), InvalidArgumentException::class);
+    Assert::exception(static fn (): array => DirectoryListingService::validated($input), InvalidArgumentException::class);
 }
 
 // sDirRoleHead = 1, sDirRoleSpouse = 2 by default; 3 is a child.
@@ -103,7 +103,7 @@ Assert::same(
 // still the person's, with them at its head or as its spouse, is checked under a lock (Cypress covers it).
 foreach (['familyHomePhone', 'familyAddress', 'wedding'] as $householdField) {
     Assert::exception(
-        static fn () => DirectoryListingService::choose($person(7, 1), ['show' => [$householdField => false]], 1),
+        static fn (): array => DirectoryListingService::choose($person(7, 1), ['show' => [$householdField => false]], 1),
         InvalidArgumentException::class,
         'Send familyId, the family whose addresses, home phone or wedding date the form showed.'
     );
