@@ -22,6 +22,7 @@ $(document).ready(() => {
   const headers = { "X-CSRF-Token": $form.data("csrf") };
   let lastUploadHeaders = [];
   let lastUploadSource = "";
+  let pendingExecuteMapping = null;
 
   // --- Uppy ---
   const uppy = new Uppy({
@@ -161,13 +162,23 @@ $(document).ready(() => {
         .filter((select) => select.value)
         .map((select) => [select.dataset.header, select.value]),
     );
-    if (action === "execute" && lastUploadHeaders.length > 0) {
-      const remembered = Object.fromEntries(
-        $(mappingSelects)
-          .toArray()
-          .map((select) => [select.dataset.header, select.value]),
-      );
-      saveMapping(mode, lastUploadSource, lastUploadHeaders, remembered);
+    if (action === "execute") {
+      // Capture the submitted snapshot now, but persist it only when the
+      // execute request succeeds (see executeImport), so a failed import
+      // does not overwrite a usable remembered mapping.
+      pendingExecuteMapping =
+        lastUploadHeaders.length > 0
+          ? {
+              mode,
+              source: lastUploadSource,
+              headers: [...lastUploadHeaders],
+              mapping: Object.fromEntries(
+                $(mappingSelects)
+                  .toArray()
+                  .map((select) => [select.dataset.header, select.value]),
+              ),
+            }
+          : null;
     }
     const groupType = $("#import-group-type").val();
     const resolutions = Object.fromEntries(
@@ -473,6 +484,15 @@ $(document).ready(() => {
   function executeImport($button) {
     importRequest("execute")
       .done((data) => {
+        if (pendingExecuteMapping) {
+          saveMapping(
+            pendingExecuteMapping.mode,
+            pendingExecuteMapping.source,
+            pendingExecuteMapping.headers,
+            pendingExecuteMapping.mapping,
+          );
+          pendingExecuteMapping = null;
+        }
         $("#mapping-card, #group-preview-card").addClass("d-none");
         setStatus("idle");
         $("#summary-imported").text(data.imported);
@@ -508,6 +528,7 @@ $(document).ready(() => {
         $("#summary-card").removeClass("d-none");
       })
       .fail((xhr) => {
+        pendingExecuteMapping = null;
         if (Array.isArray(xhr.responseJSON?.rowErrors) && xhr.responseJSON.rowErrors.length > 0) {
           // The file has to be corrected and uploaded again, so keep the row list
           // on screen until it is dismissed and return to the upload step.
