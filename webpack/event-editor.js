@@ -112,7 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .catch((err) => {
               saveBtn.disabled = false;
               if (window.CRM?.notify) {
-                window.CRM.notify(err.serverMessage || t("Failed to save event. Please try again."), {
+                window.CRM.notify(escapeHtml(err.serverMessage || t("Failed to save event. Please try again.")), {
                   type: "danger",
                 });
               }
@@ -133,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 })
                 .catch((err) => {
                   if (window.CRM?.notify) {
-                    window.CRM.notify(err.serverMessage || t("Failed to delete event. Please try again."), {
+                    window.CRM.notify(escapeHtml(err.serverMessage || t("Failed to delete event. Please try again.")), {
                       type: "danger",
                     });
                   }

@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { deactivateFamilyOnly, reactivateFamilyOnly } from "../../../support/people-status-fixtures";
+import { inOwnCookieJar } from "../../../support/cookie-jar";
 
 // Event type 3 "Other" has no seed events in 2001, so every count below is exact.
 const EVENT_TYPE = 3;
@@ -118,6 +119,17 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
 
     beforeEach(() => cy.setupStandardSession());
 
+    // The family the inactive-family test deactivates. Restored in afterEach so a
+    // failed assertion cannot leave the seed household inactive for later specs.
+    let inactiveFamilyId;
+
+    afterEach(() => {
+        if (inactiveFamilyId !== undefined) {
+            reactivateFamilyOnly(inactiveFamilyId);
+            inactiveFamilyId = undefined;
+        }
+    });
+
     it("shows each member's percentage, highlights those below the threshold and exports the same rows", () => {
         runReport({ groupId });
 
@@ -194,8 +206,16 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
     });
 
     it("marks the people whose family is inactive", () => {
-        api("GET", `/api/person/${NEVER}`).then(({ body }) => {
-            const familyId = body.FamId;
+        // The fixture read uses the admin API key, whose response carries a session
+        // cookie of its own; run it in its own cookie jar so it cannot replace the
+        // staff session setupStandardSession() put in the browser (cookie-jar.js).
+        let familyId;
+        inOwnCookieJar(() =>
+            api("GET", `/api/person/${NEVER}`).then(({ body }) => {
+                familyId = body.FamId;
+            }),
+        ).then(() => {
+            inactiveFamilyId = familyId;
             deactivateFamilyOnly(familyId);
             runReport({ groupId });
 
