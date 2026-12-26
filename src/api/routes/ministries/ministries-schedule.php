@@ -1092,13 +1092,7 @@ function volunteerRenderEffectiveRequirements(Response $response, VolunteerOccur
  */
 function volunteerRequirementsAreOverridden(array $effective): bool
 {
-    foreach ($effective as $requirement) {
-        if ($requirement->getOccurrenceId() !== null) {
-            return true;
-        }
-    }
-
-    return false;
+    return array_any($effective, static fn (VolunteerRequirement $requirement): bool => $requirement->getOccurrenceId() !== null);
 }
 
 /**

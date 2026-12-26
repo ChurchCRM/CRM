@@ -1098,13 +1098,7 @@ function setEventTime(Request $request, Response $response, array $args): Respon
 
 function eventDatesAreValid(mixed $start, mixed $end): bool
 {
-    foreach ([$start, $end] as $dateTime) {
-        if (!is_string($dateTime) || DateTimeUtils::parseIsoDate(substr($dateTime, 0, 10), 1) === '') {
-            return false;
-        }
-    }
-
-    return true;
+    return array_all([$start, $end], static fn (mixed $dateTime): bool => is_string($dateTime) && DateTimeUtils::parseIsoDate(substr($dateTime, 0, 10), 1) !== '');
 }
 
 /**

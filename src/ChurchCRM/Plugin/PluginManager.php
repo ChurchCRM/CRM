@@ -742,13 +742,7 @@ class PluginManager
             return false;
         }
 
-        foreach (array_keys(self::$discoveredPlugins) as $pluginId) {
-            if (self::isPluginActive($pluginId)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(array_keys(self::$discoveredPlugins), static fn (string $pluginId): bool => self::isPluginActive($pluginId));
     }
 
     /**
