@@ -210,7 +210,7 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
 
         openPrintView();
         cy.get("#calendarPrintGridView").should("have.attr", "aria-current", "page");
-        cy.get('#calendarPrintGrid [role="list"]').should("not.exist");
+        cy.get("#calendarPrintGrid.calendar-print-list").should("not.exist");
 
         cy.get("#calendarPrintListView").click();
         cy.location("search").should("include", `month=${MONTH}`).and("include", "view=list").and("include", "user-1");
