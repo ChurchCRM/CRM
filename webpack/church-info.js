@@ -203,7 +203,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const stateLabel = document.getElementById("sChurchStateLabel");
     const zipLabel = document.getElementById("sChurchZipLabel");
     if (stateLabel) {
-      stateLabel.textContent = countryCode === "US" ? t("State") : countryCode === "CA" ? t("Province") : t("State / Province");
+      stateLabel.textContent =
+        countryCode === "US" ? t("State") : countryCode === "CA" ? t("Province") : t("State / Province");
     }
     if (zipLabel) {
       zipLabel.textContent = countryCode === "US" ? t("ZIP Code") : t("Postal Code");

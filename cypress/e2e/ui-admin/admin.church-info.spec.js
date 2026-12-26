@@ -182,29 +182,39 @@ describe("Admin - Church Information Page", () => {
         cy.get("#sChurchName").should("have.class", "is-invalid");
     });
 
-    it("saves with only the church name, leaving the rest for later", () => {
+    describe("name-only save", () => {
         const keys = ["sChurchName", "sChurchAddress", "sChurchCity", "sChurchState", "sChurchZip", "sChurchCountry", "sChurchPhone", "sChurchEmail"];
         const saved = {};
-        keys.forEach((key) => {
-            cy.getSystemConfig(key).then((value) => {
-                saved[key] = value;
+
+        // Read saved[key] when cleanup runs, after the capture callbacks
+        // below have executed; reading it while queueing would pass undefined
+        // and restore nothing. after() also cleans up if an assertion fails.
+        after(() => {
+            cy.then(() => {
+                keys.forEach((key) => cy.restoreSystemConfig(key, saved[key]));
             });
         });
 
-        cy.visit("admin/system/church-info");
-        cy.get("#sChurchCountry", { timeout: 10000 }).siblings(".ts-wrapper").should("exist");
-        cy.get("#sChurchName").clear().type("Name Only Church");
-        ["#sChurchPhone", "#sChurchEmail", "#sChurchAddress", "#sChurchCity", "#sChurchZip"].forEach((selector) => {
-            cy.get(selector).clear();
+        it("saves with only the church name, leaving the rest for later", () => {
+            keys.forEach((key) => {
+                cy.getSystemConfig(key).then((value) => {
+                    saved[key] = value;
+                });
+            });
+
+            cy.visit("admin/system/church-info");
+            cy.get("#sChurchCountry", { timeout: 10000 }).siblings(".ts-wrapper").should("exist");
+            cy.get("#sChurchName").clear().type("Name Only Church");
+            ["#sChurchPhone", "#sChurchEmail", "#sChurchAddress", "#sChurchCity", "#sChurchZip"].forEach((selector) => {
+                cy.get(selector).clear();
+            });
+            cy.tomSelectByValue("#sChurchCountry", "");
+            cy.get("#church-info-form").submit();
+
+            cy.contains("Church information saved successfully", { timeout: 10000 }).should("be.visible");
+            cy.getSystemConfig("sChurchName").should("eq", "Name Only Church");
+            cy.getSystemConfig("sChurchAddress").should("eq", "");
         });
-        cy.tomSelectByValue("#sChurchCountry", "");
-        cy.get("#church-info-form").submit();
-
-        cy.contains("Church information saved successfully", { timeout: 10000 }).should("be.visible");
-        cy.getSystemConfig("sChurchName").should("eq", "Name Only Church");
-        cy.getSystemConfig("sChurchAddress").should("eq", "");
-
-        keys.forEach((key) => cy.restoreSystemConfig(key, saved[key]));
     });
 
     it("should refuse a save without a valid CSRF token", () => {
