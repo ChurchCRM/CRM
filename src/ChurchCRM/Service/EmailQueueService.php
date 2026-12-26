@@ -52,7 +52,7 @@ class EmailQueueService
     public const CLI_MAX_SECONDS = 300;
     public const CLI_MAX_MESSAGES = 1000;
 
-    private const PAGE_SIZE = 50;
+    private const int PAGE_SIZE = 50;
 
     /**
      * Queues one message per recipient, all or none.

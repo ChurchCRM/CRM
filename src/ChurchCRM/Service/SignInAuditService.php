@@ -24,8 +24,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class SignInAuditService
 {
-    public const DEFAULT_PAGE_SIZE = 25;
-    public const MAX_PAGE_SIZE = 100;
+    public const int DEFAULT_PAGE_SIZE = 25;
+    public const int MAX_PAGE_SIZE = 100;
 
     /**
      * @param string|null $from    first day, Y-m-d, in the church's time zone

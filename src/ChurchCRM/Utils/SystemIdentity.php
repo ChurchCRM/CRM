@@ -12,7 +12,7 @@ use Ramsey\Uuid\Uuid;
  */
 final class SystemIdentity
 {
-    private const ID_PATTERN = '[A-Za-z0-9-]{1,64}';
+    private const string ID_PATTERN = '[A-Za-z0-9-]{1,64}';
 
     private static ?string $path = null;
 

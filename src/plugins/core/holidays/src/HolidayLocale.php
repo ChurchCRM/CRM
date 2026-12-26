@@ -17,10 +17,10 @@ use Yasumi\Yasumi;
  */
 final class HolidayLocale
 {
-    public const FALLBACK = 'en_US';
+    public const string FALLBACK = 'en_US';
 
     /** ChurchCRM locales that Yasumi spells differently. */
-    private const ALIASES = [
+    private const array ALIASES = [
         'zh_CN' => 'zh_Hans_CN',
         'zh_TW' => 'zh_Hant_TW',
         'tl_PH' => 'fil_PH',

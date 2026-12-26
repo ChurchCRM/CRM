@@ -36,7 +36,7 @@ use Throwable;
  */
 final class PortalAuthorizationService implements PortalAuthorization
 {
-    public const STATUS_ON = 'on';
+    public const string STATUS_ON = 'on';
 
     /** @var array<int, EffectiveGrant[]> */
     private static array $grantMemo = [];

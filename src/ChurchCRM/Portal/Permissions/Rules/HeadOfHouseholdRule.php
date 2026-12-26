@@ -18,7 +18,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class HeadOfHouseholdRule implements BulkPortalRule
 {
-    public const KEY = 'core.head-of-household';
+    public const string KEY = 'core.head-of-household';
 
     public function getKey(): string
     {

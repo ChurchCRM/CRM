@@ -49,16 +49,16 @@ use Throwable;
  */
 final class RememberedDeviceService
 {
-    public const KIND_BROWSER = 'browser';
-    public const AUDIT_PREVIOUS_TOKEN = 'previous_token';
-    public const AUDIT_NO_EMAIL = 'no_email';
-    public const AUDIT_NOTICE_THROTTLED = 'notice_throttled';
-    public const BUCKET_REUSE_NOTICE = 'portal-device.reuse-notice';
+    public const string KIND_BROWSER = 'browser';
+    public const string AUDIT_PREVIOUS_TOKEN = 'previous_token';
+    public const string AUDIT_NO_EMAIL = 'no_email';
+    public const string AUDIT_NOTICE_THROTTLED = 'notice_throttled';
+    public const string BUCKET_REUSE_NOTICE = 'portal-device.reuse-notice';
 
-    private const DB_TIME = 'Y-m-d H:i:s';
-    private const KEEP_REMOVED_DAYS = 30;
-    private const REUSE_NOTICES_PER_PERSON_PER_DAY = 3;
-    private const DAY = 86400;
+    private const string DB_TIME = 'Y-m-d H:i:s';
+    private const int KEEP_REMOVED_DAYS = 30;
+    private const int REUSE_NOTICES_PER_PERSON_PER_DAY = 3;
+    private const int DAY = 86400;
 
     public static function lifetimeDays(): int
     {

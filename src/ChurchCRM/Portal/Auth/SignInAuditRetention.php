@@ -18,12 +18,12 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class SignInAuditRetention
 {
-    public const UNMATCHED_DAYS = 30;
-    public const IDENTIFIER_DAYS = 90;
+    public const int UNMATCHED_DAYS = 30;
+    public const int IDENTIFIER_DAYS = 90;
 
-    private const DAILY_BUCKET = 'signin-audit.retention';
-    private const DAILY_KEY = 'daily';
-    private const DAY_SECONDS = 86400;
+    private const string DAILY_BUCKET = 'signin-audit.retention';
+    private const string DAILY_KEY = 'daily';
+    private const int DAY_SECONDS = 86400;
 
     /**
      * @param bool $force run even though today's run has happened

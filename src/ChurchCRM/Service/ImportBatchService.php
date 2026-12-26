@@ -35,7 +35,7 @@ use Propel\Runtime\Propel;
 
 final class ImportBatchService
 {
-    public const MAX_REPORT_BYTES = 60000;
+    public const int MAX_REPORT_BYTES = 60000;
 
     public static function start(string $filename, ConnectionInterface $connection): int
     {

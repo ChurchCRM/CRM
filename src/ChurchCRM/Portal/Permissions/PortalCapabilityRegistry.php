@@ -19,8 +19,8 @@ use Throwable;
  */
 final class PortalCapabilityRegistry
 {
-    private const PLUGIN_KEY_PATTERN = '/^plugin\.([a-z0-9][a-z0-9-]*)\.[a-z0-9][a-z0-9._-]*$/';
-    private const SCOPE_TYPE_PATTERN = '/^[a-z][a-z0-9_-]{0,31}$/';
+    private const string PLUGIN_KEY_PATTERN = '/^plugin\.([a-z0-9][a-z0-9-]*)\.[a-z0-9][a-z0-9._-]*$/';
+    private const string SCOPE_TYPE_PATTERN = '/^[a-z][a-z0-9_-]{0,31}$/';
 
     /** @var array<string, PortalCapability> */
     private static array $capabilities = [];

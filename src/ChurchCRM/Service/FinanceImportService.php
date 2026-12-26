@@ -21,7 +21,7 @@ use UnexpectedValueException;
 final class FinanceImportService
 {
     // Increment when the duplicate-review policy changes so pending drafts require a new review.
-    public const DUPLICATE_REVIEW_VERSION = 2;
+    public const int DUPLICATE_REVIEW_VERSION = 2;
 
     public function families(): array
     {

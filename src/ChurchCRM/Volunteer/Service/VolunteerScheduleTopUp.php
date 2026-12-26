@@ -21,10 +21,10 @@ use Propel\Runtime\Exception\PropelException;
 final class VolunteerScheduleTopUp
 {
     /** The day (Y-m-d) the top-up last ran: claimed before it runs, like the birthday mail. */
-    public const LAST_RUN_DATE_CONFIG = 'sLastVolunteerTopUpRunDate';
+    public const string LAST_RUN_DATE_CONFIG = 'sLastVolunteerTopUpRunDate';
 
     /** JSON `{ranAt, schedules, created, failed, assigned, skipped, unqualified}` of the last run, for Admin → Ministry Settings. */
-    public const LAST_RESULT_CONFIG = 'sLastVolunteerTopUpResult';
+    public const string LAST_RESULT_CONFIG = 'sLastVolunteerTopUpResult';
 
     /**
      * @param bool $force run even though today's run has happened ("Run background jobs now")

@@ -33,7 +33,7 @@ class SlimUtils
      * Each pattern here requires credential-like *context* — an assignment, a
      * connection string, key material, or a full address (#9737).
      */
-    private const SENSITIVE_VALUE_PATTERNS = [
+    private const array SENSITIVE_VALUE_PATTERNS = [
         // password=…, api_key: …, Authorization: Bearer …, {"password":"…"},
         // ['token' => '…'] — a credential name, optionally quoted as a JSON or
         // map key, followed by a separator and a value, with whitespace

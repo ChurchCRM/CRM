@@ -13,9 +13,9 @@ use Monolog\Level;
 class   SystemConfig
 {
     // Built-in giving statement wording; getStatementWording() translates it when unchanged.
-    private const STATEMENT_OPENING = 'This letter shows our record of your contributions for';
-    private const STATEMENT_CLOSING = 'Thank you for your help in making a difference. We greatly appreciate your gift!';
-    private const STATEMENT_QUESTIONS = 'If you have any questions or corrections for this statement, please contact the church office.';
+    private const string STATEMENT_OPENING = 'This letter shows our record of your contributions for';
+    private const string STATEMENT_CLOSING = 'Thank you for your help in making a difference. We greatly appreciate your gift!';
+    private const string STATEMENT_QUESTIONS = 'If you have any questions or corrections for this statement, please contact the church office.';
 
     /**
      * @var \ChurchCRM\model\ChurchCRM\Config[]|null

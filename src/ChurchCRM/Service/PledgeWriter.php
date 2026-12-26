@@ -39,10 +39,10 @@ use Propel\Runtime\Propel;
  */
 final class PledgeWriter
 {
-    public const MAX_AMOUNT = 999999.99;
+    public const float MAX_AMOUNT = 999999.99;
 
     /** Entries on different funds can lock the same group-key gap, so creations deadlock more than once. */
-    private const CREATE_ATTEMPTS = 5;
+    private const int CREATE_ATTEMPTS = 5;
 
     private FinanceAuditService $audit;
 

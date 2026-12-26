@@ -17,19 +17,19 @@ use ChurchCRM\Portal\Permissions\Rules\TeamLeaderRule;
  */
 final class CorePortalCapabilities
 {
-    public const PROFILE_EDIT = 'portal.profile.edit';
-    public const DEVICES_MANAGE = 'portal.devices.manage';
-    public const FAMILY_VIEW = 'portal.family.view';
-    public const FAMILY_CONTACTS_VIEW = 'portal.family.contacts.view';
-    public const FAMILY_EDIT = 'portal.family.edit';
-    public const FAMILY_CONFIRM = 'portal.family.confirm';
-    public const CALENDAR_VIEW = 'portal.calendar.view';
-    public const DIRECTORY_VIEW = 'portal.directory.view';
-    public const VOLUNTEER_USE = 'portal.volunteer.use';
-    public const TEAM_MANAGE = 'volunteer.team.manage';
-    public const TEAM_SUBSTITUTES = 'volunteer.team.substitutes';
-    public const GIVING_PLEDGES = 'portal.giving.pledges';
-    public const GIVING_HOUSEHOLD = 'portal.giving.household';
+    public const string PROFILE_EDIT = 'portal.profile.edit';
+    public const string DEVICES_MANAGE = 'portal.devices.manage';
+    public const string FAMILY_VIEW = 'portal.family.view';
+    public const string FAMILY_CONTACTS_VIEW = 'portal.family.contacts.view';
+    public const string FAMILY_EDIT = 'portal.family.edit';
+    public const string FAMILY_CONFIRM = 'portal.family.confirm';
+    public const string CALENDAR_VIEW = 'portal.calendar.view';
+    public const string DIRECTORY_VIEW = 'portal.directory.view';
+    public const string VOLUNTEER_USE = 'portal.volunteer.use';
+    public const string TEAM_MANAGE = 'volunteer.team.manage';
+    public const string TEAM_SUBSTITUTES = 'volunteer.team.substitutes';
+    public const string GIVING_PLEDGES = 'portal.giving.pledges';
+    public const string GIVING_HOUSEHOLD = 'portal.giving.household';
 
     public static function register(): void
     {

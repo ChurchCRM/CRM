@@ -9,9 +9,9 @@ namespace ChurchCRM\Service\Geocoding;
  */
 final class GeocodeOutcome
 {
-    public const FOUND = 'found';
-    public const NOT_FOUND = 'not_found';
-    public const UNAVAILABLE = 'unavailable';
+    public const string FOUND = 'found';
+    public const string NOT_FOUND = 'not_found';
+    public const string UNAVAILABLE = 'unavailable';
 
     private function __construct(
         public readonly string $status,

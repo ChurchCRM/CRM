@@ -34,8 +34,8 @@ use Throwable;
  */
 final class PortalPermissionsService
 {
-    public const DEFAULT_PAGE_SIZE = 25;
-    public const MAX_PAGE_SIZE = 100;
+    public const int DEFAULT_PAGE_SIZE = 25;
+    public const int MAX_PAGE_SIZE = 100;
 
     /** @var array<string, array<int, list<array<string, mixed>>>>|null capability → person → grants */
     private ?array $holders = null;

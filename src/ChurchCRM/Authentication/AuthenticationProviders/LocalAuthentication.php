@@ -28,7 +28,7 @@ class LocalAuthentication implements IAuthenticationProvider
 {
     private ?int $currentUserId = null;
     private ?User $currentUser = null;
-    private const PENDING_TWO_FACTOR_TTL = 600;
+    private const int PENDING_TWO_FACTOR_TTL = 600;
 
     private ?bool $bPendingTwoFactorAuth = null;
     private ?int $tPendingTwoFactorStarted = null;

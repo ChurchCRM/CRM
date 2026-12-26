@@ -28,13 +28,13 @@ use Throwable;
  */
 final class SignInEmailFixService
 {
-    public const FIX = 'fix';
-    public const BY_HAND = 'by_hand';
-    public const BY_HAND_FAMILIES = 'families';
-    public const BY_HAND_NO_ADULT = 'no_adult';
+    public const string FIX = 'fix';
+    public const string BY_HAND = 'by_hand';
+    public const string BY_HAND_FAMILIES = 'families';
+    public const string BY_HAND_NO_ADULT = 'no_adult';
 
     /** The most rows one request may apply or confirm. */
-    public const MAX_ROWS = 500;
+    public const int MAX_ROWS = 500;
 
     private readonly MemberSignInRule $rule;
     private readonly SignInEmailPolicy $policy;

@@ -34,7 +34,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class DirectoryReportService
 {
-    private const CUSTOM_FIELD_PATTERN = '/^c\d+$/';
+    private const string CUSTOM_FIELD_PATTERN = '/^c\d+$/';
 
     /** @var array<string, bool> */
     private array $show = [];
@@ -89,7 +89,7 @@ class DirectoryReportService
     }
 
     /** Paper name => [mPDF format, width mm, height mm] of one portrait sheet. */
-    private const PAPER = [
+    private const array PAPER = [
         'letter' => ['Letter', 215.9, 279.4],
         'legal' => ['Legal', 215.9, 355.6],
         'a4' => ['A4', 210.0, 297.0],

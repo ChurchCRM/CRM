@@ -14,7 +14,7 @@ class ChurchCRMRelease
     private string $versionString = '0.0.0';
     private bool $hasVersion = false;
 
-    private const VERSION_PATTERN = '/^\d+\.\d+\.\d+/';
+    private const string VERSION_PATTERN = '/^\d+\.\d+\.\d+/';
 
     public function __construct(array $releaseArray)
     {

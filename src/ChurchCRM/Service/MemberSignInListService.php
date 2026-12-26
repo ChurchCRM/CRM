@@ -34,15 +34,15 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class MemberSignInListService
 {
-    public const EVERYONE = 'everyone';
-    public const MAY_SIGN_IN = 'may-sign-in';
-    public const SIGNED_IN_RECENTLY = 'signed-in-recently';
-    public const NEVER_SIGNED_IN = 'never-signed-in';
-    public const EMAIL_ATTENTION = 'email-attention';
-    public const FAMILIES_CONFIRMED = 'families-confirmed';
-    public const FAMILY_EMAILS_NOT_MOVED = 'family-emails-not-moved';
+    public const string EVERYONE = 'everyone';
+    public const string MAY_SIGN_IN = 'may-sign-in';
+    public const string SIGNED_IN_RECENTLY = 'signed-in-recently';
+    public const string NEVER_SIGNED_IN = 'never-signed-in';
+    public const string EMAIL_ATTENTION = 'email-attention';
+    public const string FAMILIES_CONFIRMED = 'families-confirmed';
+    public const string FAMILY_EMAILS_NOT_MOVED = 'family-emails-not-moved';
 
-    public const LISTS = [
+    public const array LISTS = [
         self::EVERYONE,
         self::MAY_SIGN_IN,
         self::SIGNED_IN_RECENTLY,
@@ -52,7 +52,7 @@ final class MemberSignInListService
         self::FAMILY_EMAILS_NOT_MOVED,
     ];
 
-    public const EMAIL_PROBLEMS = [
+    public const array EMAIL_PROBLEMS = [
         SignInReason::NO_EMAIL,
         SignInReason::INVALID_EMAIL,
         SignInReason::SHARED_EMAIL,
@@ -60,15 +60,15 @@ final class MemberSignInListService
     ];
 
     /** Kinds of unconfirmed address (§9): moved from the family email, or a replacement after the first sign-in. */
-    public const UNCONFIRMED_MOVED = SignInEmailPolicy::SOURCE_FAMILY_EMAIL;
-    public const UNCONFIRMED_REPLACEMENT = 'replacement';
+    public const string UNCONFIRMED_MOVED = SignInEmailPolicy::SOURCE_FAMILY_EMAIL;
+    public const string UNCONFIRMED_REPLACEMENT = 'replacement';
 
-    public const RECENT_DAYS = 30;
-    public const DEFAULT_PAGE_SIZE = 25;
-    public const MAX_PAGE_SIZE = 100;
+    public const int RECENT_DAYS = 30;
+    public const int DEFAULT_PAGE_SIZE = 25;
+    public const int MAX_PAGE_SIZE = 100;
 
-    private const SIGNIN = 'signin';
-    private const NORMALIZED_EMAIL = 'CONVERT(LOWER(TRIM(Person.Email)) USING utf8mb4) COLLATE utf8mb4_bin';
+    private const string SIGNIN = 'signin';
+    private const string NORMALIZED_EMAIL = 'CONVERT(LOWER(TRIM(Person.Email)) USING utf8mb4) COLLATE utf8mb4_bin';
 
     private readonly MemberSignInRule $rule;
 

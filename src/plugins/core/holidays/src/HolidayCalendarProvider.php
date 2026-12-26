@@ -33,10 +33,10 @@ class HolidayCalendarProvider implements SystemCalendar
      * Reserve [10000, PHP_INT_MAX) for plugin-contributed system calendars so
      * we never collide with the small core IDs (0..9).
      */
-    private const ID_OFFSET = 10000;
+    private const int ID_OFFSET = 10000;
 
     /** Distinct pastel background colours, one per country (black text works on all). */
-    private const CALENDAR_BG_COLORS = [
+    private const array CALENDAR_BG_COLORS = [
         '91CAF9', // blue
         '95E6B3', // green
         'FAC56E', // amber

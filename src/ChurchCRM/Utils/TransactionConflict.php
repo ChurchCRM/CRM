@@ -15,7 +15,7 @@ use Propel\Runtime\Propel;
 final class TransactionConflict
 {
     /** ER_CHECKREAD ("Record has changed since last read") and ER_LOCK_DEADLOCK. */
-    private const ERROR_CODES = [1020, 1213];
+    private const array ERROR_CODES = [1020, 1213];
 
     public static function is(\Throwable $e): bool
     {

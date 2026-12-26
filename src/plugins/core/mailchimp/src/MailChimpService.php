@@ -14,8 +14,8 @@ use DrewM\MailChimp\MailChimp;
  */
 class MailChimpService
 {
-    private const LIST_CACHE = 'mailchimp-lists';
-    private const LIST_CACHE_TTL_SECONDS = 3600;
+    private const string LIST_CACHE = 'mailchimp-lists';
+    private const int LIST_CACHE_TTL_SECONDS = 3600;
 
     private ?MailChimp $client = null;
     private bool $connectionVerified = false;

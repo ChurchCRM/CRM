@@ -55,15 +55,15 @@ use DateTimeImmutable;
 class PortalCalendarSubscription
 {
     /** 32 bytes of entropy, written as 64 hex characters. */
-    private const TOKEN_BYTES = 32;
+    private const int TOKEN_BYTES = 32;
 
-    private const HASH_PREFIX = 'sha256:';
+    private const string HASH_PREFIX = 'sha256:';
 
     /** The feed starts three months back, so a member's app keeps recent history. */
-    private const WINDOW_MONTHS_BACK = 3;
+    private const int WINDOW_MONTHS_BACK = 3;
 
     /** …and runs eighteen months ahead, which covers next year's planning. */
-    private const WINDOW_MONTHS_AHEAD = 18;
+    private const int WINDOW_MONTHS_AHEAD = 18;
 
     /**
      * The calendars this member may tick, each flagged with whether they have.

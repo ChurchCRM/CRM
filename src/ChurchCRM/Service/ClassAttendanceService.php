@@ -14,11 +14,11 @@ class ClassAttendanceService
 {
     public const MAX_SUNDAYS = 60;
     public const MAX_EXTRA_ROWS = 50;
-    private const SUNDAY_SCHOOL_GROUP_TYPE = 4;
-    private const PAGE_WIDTH_MM = 245;
-    private const NAME_WIDTH_MM = 55;
-    private const PHOTO_WIDTH_MM = 10;
-    private const MAX_DAY_WIDTH_MM = 7;
+    private const int SUNDAY_SCHOOL_GROUP_TYPE = 4;
+    private const int PAGE_WIDTH_MM = 245;
+    private const int NAME_WIDTH_MM = 55;
+    private const int PHOTO_WIDTH_MM = 10;
+    private const int MAX_DAY_WIDTH_MM = 7;
 
     /**
      * The Sundays from $first to $last (inclusive, one week apart), each flagged when school is closed.

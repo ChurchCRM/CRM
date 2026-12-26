@@ -15,7 +15,7 @@ use Propel\Runtime\Exception\PropelException;
  */
 class FamilyRelationshipService
 {
-    private const REVERSE_TYPES = [
+    private const array REVERSE_TYPES = [
         'parent'             => 'child',
         'child'              => 'parent',
         'sibling'            => 'sibling',

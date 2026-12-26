@@ -36,7 +36,7 @@ use Throwable;
  */
 final class PersonSignInService
 {
-    public const REASON_MAX_LENGTH = 255;
+    public const int REASON_MAX_LENGTH = 255;
 
     /**
      * @return array{devicesRemoved: int, passkeysRemoved: int}

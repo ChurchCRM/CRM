@@ -61,7 +61,7 @@ class PluginInstaller
     public const MAX_ENTRIES = 2000;
 
     /** Allowed file extensions inside a community plugin zip. */
-    private const ALLOWED_EXTENSIONS = [
+    private const array ALLOWED_EXTENSIONS = [
         'php', 'js', 'mjs', 'ts', 'json', 'css', 'html', 'twig', 'md', 'txt',
         'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico',
         'woff', 'woff2', 'ttf', 'eot',
@@ -79,7 +79,7 @@ class PluginInstaller
      * legitimate plugin needs them and several can be executed by PHP-FPM
      * depending on server configuration.
      */
-    private const DENIED_EXTENSIONS = [
+    private const array DENIED_EXTENSIONS = [
         // Dangerous PHP variants — blocked regardless of server config.
         'php3', 'php4', 'php5', 'php6', 'php7', 'php8', 'phar', 'phtml', 'pht',
         // Other server-executable / binary types.

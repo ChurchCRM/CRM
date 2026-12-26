@@ -41,13 +41,13 @@ use ChurchCRM\Service\DashboardLandingService;
 class PortalExtension extends AbstractExtension implements GlobalsInterface
 {
     /** Session key holding the flash messages the next portal page renders. */
-    private const FLASH_SESSION_KEY = 'aPortalFlash';
+    private const string FLASH_SESSION_KEY = 'aPortalFlash';
 
     /** The stock logo ChurchMetaData::getChurchLogoURL() falls back to, drawn for a light background. */
-    private const STOCK_LOGO = '/Images/churchcrm-logo-ink-blue.svg';
+    private const string STOCK_LOGO = '/Images/churchcrm-logo-ink-blue.svg';
 
     /** ChurchCRM's paper + blue mark, drawn for a dark background. */
-    private const STOCK_LOGO_ON_DARK = '/Images/churchcrm-symbol-paper-blue.svg';
+    private const string STOCK_LOGO_ON_DARK = '/Images/churchcrm-symbol-paper-blue.svg';
 
     public function __construct(
         private readonly string $themeName,

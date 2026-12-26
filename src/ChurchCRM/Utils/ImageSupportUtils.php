@@ -81,14 +81,14 @@ class ImageSupportUtils
      * the codec's own buffer plus GD's 4-byte raster). One figure for every
      * format keeps the limit the same whatever the file type.
      */
-    private const DECODE_BYTES_PER_PIXEL = 8;
+    private const int DECODE_BYTES_PER_PIXEL = 8;
 
     /**
      * Share of memory_limit a decode may use; the rest is left for the resized
      * copy, the PNG encoder and the rest of the request. At the 256M shipped
      * default this allows 16.7 MP, so MAX_SOURCE_PIXELS is the binding limit.
      */
-    private const DECODE_MEMORY_SHARE = 0.5;
+    private const float DECODE_MEMORY_SHARE = 0.5;
 
     /**
      * Check if a file extension is allowed.

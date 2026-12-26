@@ -10,9 +10,9 @@ use InvalidArgumentException;
 
 class TaxSignatureService
 {
-    private const MAX_BYTES = 2097152;
-    private const MAX_WIDTH = 2000;
-    private const MAX_HEIGHT = 1000;
+    private const int MAX_BYTES = 2097152;
+    private const int MAX_WIDTH = 2000;
+    private const int MAX_HEIGHT = 1000;
 
     /** Default folder, inside the app, relative to the document root. */
     public const DEFAULT_DIRECTORY = 'Images/TaxSignatures';
