@@ -661,6 +661,7 @@ class Bootstrapper
     private static function installChurchCRMSchema(?string $setupLocale): void
     {
         self::$bootStrapLogger->info("Installing ChurchCRM Schema");
+        self::quarantinePhotosFromEarlierInstall();
         $connection = Propel::getConnection();
         $version = new Version();
         $version->setVersion(VersionUtils::getInstalledVersion());
@@ -693,6 +694,108 @@ class Bootstrapper
             $version->save($connection);
         });
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
+    }
+
+    /**
+     * Move photos an earlier install left in the Images folders out of the way of
+     * this one. This runs only on the empty-database install path: the new database
+     * numbers its records from 1 again and Photo still finds files by that legacy
+     * record-number name, so a leftover 1.jpg would be shown on the new person 1
+     * and then copied to that person's GUID name, making the wrong match permanent.
+     *
+     * The files are moved aside, not deleted: an administrator may be about to
+     * restore a backup that needs them, and a database-only backup does not hold
+     * them. Upgrades and restores never reach this path, so their photos stay
+     * untouched; Reset Database clears the folders itself before it gets here.
+     */
+    private static function quarantinePhotosFromEarlierInstall(): void
+    {
+        try {
+            $imagesRoot = SystemURLs::getImagesRoot();
+
+            // The canonical uppercase folders Photo uses, plus the lowercase
+            // variants older versions wrote. realpath() deduplicates the list on
+            // case-insensitive filesystems so one physical folder is never
+            // processed twice.
+            $photoDirs = [];
+            foreach (['Person', 'person', 'Family', 'family'] as $name) {
+                $candidate = $imagesRoot . '/' . $name;
+                if (is_dir($candidate)) {
+                    $real = realpath($candidate);
+                    if ($real !== false && !isset($photoDirs[$real])) {
+                        $photoDirs[$real] = $name;
+                    }
+                }
+            }
+
+            $movable = [];
+            foreach ($photoDirs as $dir => $name) {
+                $entries = scandir($dir);
+                if ($entries === false) {
+                    continue;
+                }
+                foreach ($entries as $entry) {
+                    // Dotfiles stay: the .htaccess in each folder is what blocks
+                    // direct web access to the photos in it.
+                    if (!str_starts_with($entry, '.')) {
+                        $movable[] = [$dir, $name, $entry];
+                    }
+                }
+            }
+
+            if ($movable !== []) {
+                $quarantineDir = self::createPhotoQuarantineDir($imagesRoot);
+                if ($quarantineDir !== null) {
+                    $moved = [];
+                    foreach ($movable as [$dir, $name, $entry]) {
+                        $targetDir = $quarantineDir . '/' . $name;
+                        if (!is_dir($targetDir) && !@mkdir($targetDir, 0755, true)) {
+                            self::$bootStrapLogger->warning('Install: failed to create photo quarantine folder', ['dir' => $targetDir]);
+                            continue;
+                        }
+                        if (@rename($dir . '/' . $entry, $targetDir . '/' . $entry)) {
+                            $moved[] = $name . '/' . $entry;
+                        } else {
+                            self::$bootStrapLogger->warning('Install: failed to move an earlier install photo aside', ['file' => $name . '/' . $entry]);
+                        }
+                    }
+                    if ($moved !== []) {
+                        self::$bootStrapLogger->info('Install: moved photos from an earlier install aside so the new records cannot claim them', [
+                            'quarantineDir' => $quarantineDir,
+                            'files' => $moved,
+                        ]);
+                    }
+                }
+            }
+
+            // A fresh install starts from the canonical folders; create any an
+            // earlier install only ever made in lowercase.
+            foreach (['Person', 'Family'] as $name) {
+                $dir = $imagesRoot . '/' . $name;
+                if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
+                    self::$bootStrapLogger->warning('Install: failed to recreate images directory', ['dir' => $dir]);
+                }
+            }
+        } catch (\Throwable $e) {
+            // Photo housekeeping never blocks an install.
+            self::$bootStrapLogger->warning('Install: failed to move earlier-install photos aside', ['error' => $e->getMessage()]);
+        }
+    }
+
+    private static function createPhotoQuarantineDir(string $imagesRoot): ?string
+    {
+        $stamp = date('Ymd-His');
+        $dir = $imagesRoot . '/Quarantine/' . $stamp;
+        $suffix = 1;
+        while (file_exists($dir)) {
+            $dir = $imagesRoot . '/Quarantine/' . $stamp . '-' . $suffix++;
+        }
+        if (!@mkdir($dir, 0755, true)) {
+            self::$bootStrapLogger->warning('Install: failed to create photo quarantine folder', ['dir' => $dir]);
+            return null;
+        }
+
+        return $dir;
     }
     /**
      * Only a strong operator password clears the Admin's forced first-sign-in change:

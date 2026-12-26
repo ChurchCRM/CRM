@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { ACCOUNT_VIEWPORTS } from "../../support/account-layout";
+import { IMAGES_ROOT, photoFiles, writeLegacyPhoto } from "../../support/photo-guid-migration";
 
 function captureSetupLayout(page, selector) {
     cy.document().then((document) => {
@@ -689,6 +690,12 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('installs with the browser locale and opens the localized first login', () => {
+            // Photos an earlier install left behind, named by record number the way
+            // installs before the GUID names stored them. The fresh database numbers
+            // its records from 1 again, so these are not the new records' photos.
+            writeLegacyPhoto('Person', 1, 'jpg');
+            writeLegacyPhoto('Family', 1, 'jpg');
+
             // The server checks answer in the language the wizard is rendered in
             // (es_MX here), so the check is reported under its Spanish name.
             const failedCheck = 'La carpeta Images/Family tiene permisos de escritura';
@@ -727,6 +734,18 @@ describe('01 - Setup Wizard', () => {
             cy.contains('#setup-success h3', 'Configuración guardada').should('be.visible');
             cy.contains('#setup-success code', 'admin').should('be.visible');
             cy.contains('#setup-success code', 'changeme').should('be.visible');
+
+            // The install moved the earlier install's photos aside: out of the
+            // folders the new records claim photos from, and kept, not deleted.
+            photoFiles().then((files) => {
+                expect(files, 'Person/1.jpg moved aside').to.not.have.property('Person/1.jpg');
+                expect(files, 'Family/1.jpg moved aside').to.not.have.property('Family/1.jpg');
+            });
+            cy.shell(`find ${IMAGES_ROOT}/Quarantine -type f -name '1.jpg'`).then(({ stdout }) => {
+                expect(stdout, 'quarantined photos kept').to.contain('Person/1.jpg');
+                expect(stdout, 'quarantined photos kept').to.contain('Family/1.jpg');
+            });
+            cy.shell(`rm -rf ${IMAGES_ROOT}/Quarantine`);
             
             // Wait for footer with login button to appear and be visible
             cy.get('#setup-footer', { timeout: 10000 }).should('be.visible');
@@ -908,6 +927,17 @@ describe('01 - Setup Wizard', () => {
                     expect(response.body.people.length).to.be.lessThan(3);
                 }
             });
+        });
+
+        it('should not show the earlier install photo on the new first person', () => {
+            cy.visit('/login');
+            cy.get('input[name=User]').type(adminCredentials.username);
+            cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
+            cy.expectStaffSignedIn({ timeout: 15000 });
+
+            // Person 1 is the record the fresh database numbered first; the photo
+            // the earlier install left under that record number is not theirs.
+            cy.request('/api/person/1/avatar').its('body.hasPhoto').should('eq', false);
         });
 
         it('should start with the "Other" event type (#10561)', () => {
