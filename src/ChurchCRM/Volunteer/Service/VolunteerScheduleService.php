@@ -1248,9 +1248,7 @@ class VolunteerScheduleService
         foreach ($query->orderByStart()->select(['Title', 'Start'])->find() as $row) {
             $title = (string) $row['Title'];
             $key = mb_strtolower(trim($title));
-            if (!isset($series[$key])) {
-                $series[$key] = ['title' => $title, 'nextStart' => (string) $row['Start'], 'count' => 0];
-            }
+            $series[$key] ??= ['title' => $title, 'nextStart' => (string) $row['Start'], 'count' => 0];
             $series[$key]['count']++;
         }
 
@@ -1394,9 +1392,7 @@ class VolunteerScheduleService
             ->find();
         foreach ($templates as $template) {
             $positionId = (int) $template->getPositionId();
-            if (!isset($effective[$positionId])) {
-                $effective[$positionId] = $template;
-            }
+            $effective[$positionId] ??= $template;
         }
 
         if ($effective === []) {

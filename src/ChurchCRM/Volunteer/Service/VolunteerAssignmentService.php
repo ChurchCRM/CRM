@@ -1368,15 +1368,13 @@ class VolunteerAssignmentService
                 continue;
             }
 
-            if (!isset($summary[$eventId])) {
-                $summary[$eventId] = [
-                    'gapCount' => 0,
-                    'liveCount' => 0,
-                    'requiredCount' => 0,
-                    'staffed' => true,
-                    'occurrenceIds' => [],
-                ];
-            }
+            $summary[$eventId] ??= [
+                'gapCount' => 0,
+                'liveCount' => 0,
+                'requiredCount' => 0,
+                'staffed' => true,
+                'occurrenceIds' => [],
+            ];
 
             $summary[$eventId]['gapCount'] += $gaps['gapCount'];
             $summary[$eventId]['liveCount'] += $gaps['liveCount'];
