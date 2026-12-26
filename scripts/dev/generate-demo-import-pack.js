@@ -6,7 +6,10 @@ const demo = path.join(__dirname, "../../src/admin/demo");
 const readData = (file) => JSON.parse(readFileSync(path.join(demo, file), "utf8"));
 const { families, individuals } = readData("people.json");
 const groups = readData("groups.json");
-const { giving_families: givingFamilies } = readData("finance.json");
+// The pack's own giving plan: the in-app demo generates its giving in DemoGivingService.
+const { giving_families: givingFamilies } = JSON.parse(
+    readFileSync(path.join(__dirname, "demo-import-pack-giving.json"), "utf8"),
+);
 
 const seed = "churchcrm-kansas-city-v1";
 const years = { prev: 2024, curr: 2025 };
@@ -17,11 +20,42 @@ const personIds = new Set();
 const payments = [];
 const pledges = [];
 
+// Ages are measured on fixed dates so repeated runs produce identical files.
+const ageDate = [years.curr, 12, 31];
+const schoolYearStart = [years.curr, 9, 1];
+const genders = [undefined, "male", "female"];
+const ageOn = ({ birthYear, birthMonth, birthDay }, [year, month, day]) => {
+    if (!birthYear) {
+        return null;
+    }
+    const age = year - birthYear - (month < birthMonth || (month === birthMonth && day < birthDay) ? 1 : 0);
+    return age >= 0 ? age : null;
+};
+const sortKey = (...parts) => createHash("sha256").update(JSON.stringify([seed, ...parts])).digest("hex");
+const everyone = [...families.flatMap((family) => family.members), ...individuals];
+
+// Same roster rules as DemoDataService::buildDemoGroupRosters(): preferred people first, then
+// others who match, up to the limit. The other picks can differ from the in-app demo.
 for (const group of groups) {
-    for (const member of group.members) {
-        const names = memberships.get(member.email) ?? new Set();
+    const members = new Set();
+    for (const [role, rule] of Object.entries(group.rosters)) {
+        const [min, max] = rule.schoolAge ?? rule.age;
+        const preferred = new Set(rule.preferred ?? []);
+        const rank = (person) => (preferred.has(person.externalId) || preferred.has(person.email) ? "0" : "1")
+            + sortKey(group.name, role, person.externalId);
+        const eligible = everyone.filter((person) => {
+            const age = ageOn(person, rule.schoolAge ? schoolYearStart : ageDate);
+            return !members.has(person) && age !== null && age >= min && age <= max
+                && (rule.gender === undefined || person.gender?.toLowerCase() === genders[rule.gender]);
+        });
+        for (const person of eligible.sort((a, b) => rank(a).localeCompare(rank(b))).slice(0, rule.limit)) {
+            members.add(person);
+        }
+    }
+    for (const person of members) {
+        const names = memberships.get(person) ?? new Set();
         names.add(group.name);
-        memberships.set(member.email, names);
+        memberships.set(person, names);
     }
 }
 
@@ -43,7 +77,7 @@ function addPerson(person, family, envelope) {
         person.gender, address.line1, address.line2, address.city, address.state, address.zip, address.country,
         family?.contact?.phone?.home, person.phone, person.email, person.birthYear, person.birthMonth,
         person.birthDay, person.classification, ["", "Head of Household", "Spouse", "Child"][person.familyRole],
-        family?.weddingDate?.slice(0, 10), [...(memberships.get(person.email) ?? [])].join(";"),
+        family?.weddingDate?.slice(0, 10), [...(memberships.get(person) ?? [])].join(";"),
     ]);
 }
 
