@@ -116,3 +116,30 @@ Assert::same($money('495.00'), $ledger['csvTotal']); // $200.00 CSV + $295.00 fl
 Assert::same($money('75.00'), $lists[GivingStatementService::CONFIRM_OPEN_DEPOSIT]['total']);
 Assert::same(['Smith'], array_column($lists[GivingStatementService::CONFIRM_OPEN_DEPOSIT]['statements'], 'name'));
 Assert::same(0, $lists[GivingStatementService::CONFIRM_NO_DEPOSIT]['count']);
+
+// A Deposit Date run reaches a payment only through its deposit's date. Its problem list also names
+// the period's flagged payments on no deposit or on a deposit dated outside the period, each once,
+// so the run's own selection still reconciles: ledger minus problem list is statements plus CSV.
+$smithNoDeposit = $payment(9, 'chk-4', '35.00', $smith, ['problem' => true, 'deposit' => null]);
+$smithOutside = $payment(10, 'chk-5', '45.00', $smith, ['problem' => true, 'deposit' => 3]);
+$byDepositDate = [...$smithSplit, ...$smithFlagged];
+$flaggedByPaymentDate = [...$smithFlagged, $smithNoDeposit, $smithOutside];
+$selection = GivingStatementService::mergePayments($byDepositDate, $flaggedByPaymentDate);
+Assert::same([1, 2, 3, 4, 9, 10], array_map(static fn (Pledge $row): int => (int) $row->getId(), $selection));
+
+$depositRun = GivingStatementService::summary(['family-1' => $smithSplit], []);
+$depositLists = GivingStatementService::confirmLists(
+    $selection,
+    array_fill_keys([1, 2, 3, 4, 9, 10], 'family-1'),
+    [1 => true, 3 => true],
+    []
+);
+$depositProblem = $depositLists[GivingStatementService::CONFIRM_PROBLEM];
+Assert::same(3, $depositProblem['count']);
+Assert::same(4, $depositProblem['allocations']);
+Assert::same($money('330.00'), $depositProblem['total']);
+Assert::same(0, $depositLists[GivingStatementService::CONFIRM_NO_DEPOSIT]['count']);
+$depositLedger = GivingStatementService::summary(['family-1' => $selection], []);
+Assert::same($money('430.00'), $depositLedger['csvTotal']);
+Assert::same($money('100.00'), $depositRun['csvTotal']); // $430.00 - $330.00 flagged
+Assert::same($money('100.00'), $depositRun['total']);

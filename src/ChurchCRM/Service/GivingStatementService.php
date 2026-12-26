@@ -532,8 +532,10 @@ class GivingStatementService
      * Flagged payments are listed whether or not their statement is in the run, under the
      * statement paymentsByStatement() would put them on, so each list's amounts are exactly what
      * the PDF, the email and the CSV leave out. The other lists name only payments on a
-     * statement in $groups. A deposit-date run reaches no payment on no deposit, so
-     * undepositedWarning() names those instead.
+     * statement in $groups. A deposit-date run over a period reaches a payment only through its
+     * deposit's date, so its problem list also names the flagged payments recorded in the period
+     * that are on no deposit or on a deposit dated outside it; undepositedWarning() names the
+     * unflagged ones.
      *
      * @param array<string, Pledge[]> $groups the run, as paymentsByStatement() returned it
      *
@@ -547,9 +549,15 @@ class GivingStatementService
                 $statementOf[(int) $payment->getId()] = (string) $key;
             }
         }
-        $payments = iterator_to_array(self::paymentQuery($criteria, true)
+        $find = static fn (PledgeQuery $query): array => iterator_to_array($query
             ->withColumn(PledgeTableMap::COL_IMPORT_BATCH_ID, 'ConfirmImportBatch')
             ->find());
+        $payments = $find(self::paymentQuery($criteria, true));
+        if ($criteria['byDepositDate'] && $criteria['depositId'] <= 0) {
+            $byPaymentDate = $criteria;
+            $byPaymentDate['byDepositDate'] = false;
+            $payments = self::mergePayments($payments, $find(self::paymentQuery($byPaymentDate, true)->filterByProblem(true)));
+        }
         $flagged = array_filter($payments, static fn (Pledge $payment): bool => (bool) $payment->getProblem());
         $statementOf += self::statementKeys($flagged, self::statementMode($criteria), (int) ($criteria['singleDonorId'] ?? 0));
 
@@ -568,6 +576,24 @@ class GivingStatementService
         }
 
         return self::confirmLists($payments, $statementOf, $closed, $imported);
+    }
+
+    /**
+     * The payments of both lists, each payment once.
+     *
+     * @param Pledge[] $payments
+     * @param Pledge[] $more
+     *
+     * @return Pledge[]
+     */
+    public static function mergePayments(array $payments, array $more): array
+    {
+        $byId = [];
+        foreach ([...$payments, ...$more] as $payment) {
+            $byId[(int) $payment->getId()] ??= $payment;
+        }
+
+        return array_values($byId);
     }
 
     /**

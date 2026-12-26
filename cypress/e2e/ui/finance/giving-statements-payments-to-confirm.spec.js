@@ -239,3 +239,85 @@ describe("Treasurer confirms payments before sending statements", () => {
         cy.get('input[name="payments[]"]').should("have.length", 4);
     });
 });
+
+describe("Treasurer keeps a flagged payment off the statements", () => {
+    const year = 2004;
+    const run = `${Date.now()}`.slice(-6);
+    const familyName = `FlaggedSpec${run}`;
+    const keys = {};
+    const depositIds = {};
+    let familyId;
+    let fyId;
+
+    const split = (...funds) => JSON.stringify(funds.map(([FundID, Amount]) => ({ FundID, Amount, NonDeductible: 0, Comment: "" })));
+    const payment = (fields) => ({ type: "Payment", iMethod: "CHECK", FYID: fyId, FamilyID: String(familyId), ...fields });
+    const addPayment = (name, fields) =>
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payment(fields), 200).then(({ body }) => {
+            keys[name] = body.groupKey;
+        });
+    const editPayment = (name, fields) => cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(keys[name])}`, payment(fields), 200);
+    const deposit = (name, date) =>
+        cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: `${familyName} ${name}`, depositDate: date }, 200).then(({ body }) => {
+            depositIds[name] = body.Id;
+        });
+    const problemList = (container) => `${container} [data-confirm="problem"]`;
+
+    before(() => {
+        cy.makePrivateAdminAPICall("GET", `/api/fiscalyear?date=${year}-06-01`, null, 200).then(({ body }) => {
+            fyId = body.fyId;
+        });
+        cy.makePrivateAdminAPICall("POST", "/api/families", {
+            family: { name: familyName, address1: "14 Sample Lane", city: "Sample City", state: "MI", zip: "48000", country: "US" },
+            members: [{ firstName: "Flagged", lastName: familyName, roleId: 1, gender: 2, email: `flagged.${run}@example.com` }],
+        }, 201).then(({ body }) => {
+            familyId = body.family.id;
+        });
+        deposit("inPeriod", `${year}-06-01`);
+        deposit("nextYear", `${year + 1}-01-15`);
+        cy.then(() => {
+            addPayment("clean", { Date: `${year}-06-01`, iMethod: "CASH", DepositID: depositIds.inPeriod, FundSplit: split(["1", 100]) });
+            addPayment("refunded", { Date: `${year}-06-01`, iCheckNo: "5101", DepositID: depositIds.inPeriod, FundSplit: split(["1", 60]) });
+            addPayment("split", { Date: `${year}-06-01`, iCheckNo: "5102", DepositID: depositIds.inPeriod, FundSplit: split(["1", 50]) });
+            addPayment("noDeposit", { Date: `${year}-07-01`, iCheckNo: "5103", FundSplit: split(["1", 35]) });
+            addPayment("nextYear", { Date: `${year}-12-20`, iCheckNo: "5104", DepositID: depositIds.nextYear, FundSplit: split(["1", 45]) });
+        });
+        cy.then(() => ["refunded", "split", "noDeposit", "nextYear"].forEach((name) => flagAsProblem(keys[name])));
+    });
+    beforeEach(() => cy.setupAdminSession());
+    after(() => {
+        cy.then(() => Object.values(keys).forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])));
+        cy.then(() => Object.values(depositIds).forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404])));
+        cy.then(() => familyId && cy.cleanupFamilies([familyId]));
+    });
+
+    it("keeps a payment flagged when its funds are changed", () => {
+        editPayment("refunded", { Date: `${year}-06-01`, iCheckNo: "5101", DepositID: depositIds.inPeriod, FundSplit: split(["2", 60]) });
+        editPayment("split", { Date: `${year}-06-01`, iCheckNo: "5102", DepositID: depositIds.inPeriod, FundSplit: split(["1", 30], ["2", 20]) });
+
+        cy.visit(`${statements}?preview=1&year=${year}&familyId=${familyId}`);
+        cy.get("#previewGifts").should("have.text", "1");
+        cy.get("#previewTotal").should("contain", "100.00");
+        cy.get(problemList("#paymentsToConfirm")).within(() => {
+            cy.get("[data-confirm-text]").should("contain", "4 payments").and("contain", "190.00");
+            cy.get("[data-confirm-payment]").should("have.length", 5);
+            cy.contains("[data-confirm-payment]", "#5101").should("contain", "New Building Fund").and("contain", "60.00");
+            cy.contains("[data-confirm-payment]", "#5102").should("exist");
+        });
+        cy.request(`${statements}/download?output=csv&year=${year}&familyId=${familyId}`).then(({ body }) => {
+            expect(String(body)).to.not.include("5101").and.not.include("5102");
+        });
+    });
+
+    it("names every flagged payment of the period once in a Deposit Date preview", () => {
+        cy.visit(`${statements}?preview=1&DateStart=${year}-01-01&DateEnd=${year}-12-31&datetype=Deposit&familyId=${familyId}`);
+        cy.get("#previewGifts").should("have.text", "1");
+        cy.get("#previewTotal").should("contain", "100.00");
+        cy.get("#undepositedWarning").should("not.exist");
+        cy.get(problemList("#paymentsToConfirm")).within(() => {
+            cy.get("[data-confirm-text]").should("contain", "4 payments").and("contain", "190.00").and("not.contain", "Payment Date");
+            cy.get("[data-confirm-statement-total]").should("have.length", 1).and("contain", "190.00");
+            cy.contains("[data-confirm-payment]", "#5103").should("contain", "35.00");
+            cy.contains("[data-confirm-payment]", "#5104").should("contain", "45.00");
+        });
+    });
+});
