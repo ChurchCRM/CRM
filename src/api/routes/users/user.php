@@ -54,6 +54,7 @@ function genAPIKey(Request $request, Response $response, array $args): Response
  *     @OA\Response(response=403, description="This setting is administrator-only"),
  *     @OA\Response(response=404, description="Unknown user configuration key")
  * )
+ * @param array<string, mixed> $args
  */
 function updateUserConfig(Request $request, Response $response, array $args): Response
 {
