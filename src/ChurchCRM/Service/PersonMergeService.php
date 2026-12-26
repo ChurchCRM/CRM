@@ -921,8 +921,16 @@ final class PersonMergeService
             foreach ($presetCopies as $preset) {
                 $preset->setUserId($winnerId)->save($con);
             }
-            foreach ($passkeyCopies as $passkey) {
-                $passkey->setUserId($winnerId)->save($con);
+            // A kept person whose sign-in is already disabled must not inherit
+            // these keys: turning sign-in back on would revive them.
+            $winnerSignInDisabled = PersonSigninQuery::create()
+                ->filterByPersonId($winnerId)
+                ->filterBySignInDisabled(true)
+                ->exists($con);
+            if (!$winnerSignInDisabled) {
+                foreach ($passkeyCopies as $passkey) {
+                    $passkey->setUserId($winnerId)->save($con);
+                }
             }
         } else {
             UserConfigQuery::create()->filterByPeronId($duplicateId)->delete($con);

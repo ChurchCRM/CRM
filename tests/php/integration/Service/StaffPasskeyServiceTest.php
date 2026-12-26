@@ -2,11 +2,16 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Exceptions\StaffPasskeyManagementBlockedException;
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserPasskey;
 use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Service\PersonMergeService;
 use ChurchCRM\Service\StaffPasskeyService;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SQLUtils;
@@ -85,6 +90,84 @@ try {
     Assert::same(20, (int) UserPasskeyQuery::create()->findPk($movedId)->getUserId());
     Assert::true($service->remove(20, $movedId, UserQuery::create()->findPk(20)));
     Assert::null(UserPasskeyQuery::create()->findPk($movedId));
+
+    $jordan = UserQuery::create()->findPk(20);
+    $stamp = hash('sha256', (string) $jordan->getPassword());
+    Assert::true(StaffPasskeyService::passwordStampMatches($stamp, (string) $jordan->getPassword()));
+    $jordan->setPassword('replacement-login-hash')->save();
+    $replaced = UserQuery::create()->findPk(20);
+    Assert::false(StaffPasskeyService::passwordStampMatches($stamp, (string) $replaced->getPassword()));
+    Assert::false(StaffPasskeyService::passwordStampMatches(null, (string) $replaced->getPassword()));
+
+    $stale = UserQuery::create()->findPk(20);
+    Assert::true(StaffPasskeyService::signInAllowed($stale));
+    SignInThrottle::lockAccount(UserQuery::create()->findPk(20), 900);
+    Assert::true(StaffPasskeyService::signInAllowed($stale));
+    $connection = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
+    $connection->beginTransaction();
+    $locked = UserQuery::create()->filterByPersonId(20)->lockForUpdate()->findOne($connection);
+    Assert::false(StaffPasskeyService::signInAllowed($locked));
+    $connection->commit();
+    SignInThrottle::unlockAccount(UserQuery::create()->findPk(20));
+
+    $held = (new UserPasskey())
+        ->setUserId(20)
+        ->setCredentialId('c3RhZmYtcGFzc2tleS1oZWxk')
+        ->setCredentialHash(hash('sha256', 'staff-passkey-held'))
+        ->setPublicKey('policy-test')
+        ->setSignCount(0)
+        ->setLabel('Held key')
+        ->setCreatedAt(new DateTimeImmutable('now'));
+    $held->save();
+    $heldId = (int) $held->getId();
+    UserQuery::create()->findPk(20)->setNeedPasswordChange(true)->save();
+    $blocked = false;
+    try {
+        $service->remove(20, $heldId, UserQuery::create()->findPk(20));
+    } catch (StaffPasskeyManagementBlockedException $e) {
+        $blocked = true;
+        Assert::same(gettext('Set a new password before managing passkeys.'), $e->getMessage());
+    }
+    Assert::true($blocked);
+    Assert::true(UserPasskeyQuery::create()->filterById($heldId)->exists());
+    Assert::true($service->remove(20, $heldId, UserQuery::create()->findPk(1)));
+    Assert::null(UserPasskeyQuery::create()->findPk($heldId));
+    UserQuery::create()->findPk(20)->setNeedPasswordChange(false)->save();
+
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES
+        (21, 'Riley', 'Kept', NOW()), (22, 'Riley', 'Kept', NOW())");
+    $db->exec("INSERT INTO user_usr (usr_per_ID, usr_UserName, usr_NeedPasswordChange, usr_Password) VALUES (22, 'riley', 0, 'duplicate-hash')");
+    $db->exec("INSERT INTO person_signin_psi (psi_per_ID, psi_SignInDisabled) VALUES (21, 1)");
+    $carried = (new UserPasskey())
+        ->setUserId(22)
+        ->setCredentialId('c3RhZmYtcGFzc2tleS1jYXJyeQ')
+        ->setCredentialHash(hash('sha256', 'staff-passkey-carry'))
+        ->setPublicKey('policy-test')
+        ->setSignCount(0)
+        ->setCreatedAt(new DateTimeImmutable('now'));
+    $carried->save();
+    $merge = new PersonMergeService();
+    $plan = $merge->preview(PersonQuery::create()->findPk(21), PersonQuery::create()->findPk(22), 1);
+    Assert::same([], $plan['blockers']);
+    $merge->merge(21, 22, [], true, $plan['planHash'], 1);
+    Assert::same([21], array_map('intval', $db->query("SELECT usr_per_ID FROM user_usr WHERE usr_UserName = 'riley'")->fetchAll(PDO::FETCH_COLUMN)));
+    Assert::same(0, (int) $db->query('SELECT COUNT(*) FROM user_passkey_upk WHERE upk_usr_ID IN (21, 22)')->fetchColumn());
+
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES
+        (23, 'Casey', 'Open', NOW()), (24, 'Casey', 'Open', NOW())");
+    $db->exec("INSERT INTO user_usr (usr_per_ID, usr_UserName, usr_NeedPasswordChange, usr_Password) VALUES (24, 'casey', 0, 'open-hash')");
+    $kept = (new UserPasskey())
+        ->setUserId(24)
+        ->setCredentialId('c3RhZmYtcGFzc2tleS1rZXB0')
+        ->setCredentialHash(hash('sha256', 'staff-passkey-kept'))
+        ->setPublicKey('policy-test')
+        ->setSignCount(0)
+        ->setCreatedAt(new DateTimeImmutable('now'));
+    $kept->save();
+    $openPlan = $merge->preview(PersonQuery::create()->findPk(23), PersonQuery::create()->findPk(24), 1);
+    Assert::same([], $openPlan['blockers']);
+    $merge->merge(23, 24, [], true, $openPlan['planHash'], 1);
+    Assert::same([23], array_map('intval', $db->query('SELECT upk_usr_ID FROM user_passkey_upk WHERE upk_CredentialHash = ' . $db->quote(hash('sha256', 'staff-passkey-kept')))->fetchAll(PDO::FETCH_COLUMN)));
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
 }

@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\AccountDeletedEmail;
 use ChurchCRM\Emails\users\ResetPasswordEmail;
 use ChurchCRM\Emails\users\UnlockedEmail;
+use ChurchCRM\Exceptions\StaffPasskeyManagementBlockedException;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\StaffPasskeyService;
@@ -258,7 +259,12 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
                 return SlimUtils::renderJSON($response, ['success' => false, 'message' => $problem], 403);
             }
         }
-        if (!$service->remove((int) $user->getId(), (int) $args['passkeyId'], $actor)) {
+        try {
+            $removed = $service->remove((int) $user->getId(), (int) $args['passkeyId'], $actor);
+        } catch (StaffPasskeyManagementBlockedException $e) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'message' => $e->getMessage()], 403);
+        }
+        if (!$removed) {
             return SlimUtils::renderJSON($response, ['success' => false, 'message' => gettext('That passkey is not on this account.')], 404);
         }
 

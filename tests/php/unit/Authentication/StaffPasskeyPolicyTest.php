@@ -58,6 +58,15 @@ Assert::false(PasskeyRelyingParty::originMatchesHost('https://evil.church.exampl
 
 Assert::false(StaffPasskeyService::satisfiesAuthenticatorRequirement());
 
+$hash = 'stored-password-hash';
+$stamp = hash('sha256', $hash);
+Assert::true(StaffPasskeyService::passwordStampMatches($stamp, $hash));
+Assert::false(StaffPasskeyService::passwordStampMatches(null, $hash));
+Assert::false(StaffPasskeyService::passwordStampMatches('', $hash));
+Assert::false(StaffPasskeyService::passwordStampMatches($stamp, 'replacement-password-hash'));
+Assert::false(StaffPasskeyService::signInAllowed(null));
+Assert::false(StaffPasskeyService::enrollmentAllowed(null));
+
 $requests = new ServerRequestFactory();
 $request = static fn (string $uri, string $host) => $requests->createServerRequest('GET', $uri, ['HTTP_HOST' => $host]);
 

@@ -1,8 +1,10 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Authentication\WebAuthn\PasskeyCodec;
 use ChurchCRM\Authentication\WebAuthn\StaffPasskeySite;
+use ChurchCRM\Exceptions\StaffPasskeyManagementBlockedException;
 use ChurchCRM\Service\StaffPasskeyService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -120,12 +122,14 @@ function addOwnStaffPasskey(Request $request, Response $response, array $args): 
 
     $body = (array) $request->getParsedBody();
     $transports = is_array($body['transports'] ?? null) ? array_values(array_filter($body['transports'], 'is_string')) : [];
+    $provider = AuthenticationManager::getAuthenticationProvider();
     $saved = $service->add(
         $user,
         (string) PasskeyCodec::fromBase64Url((string) ($body['clientDataJSON'] ?? '')),
         (string) PasskeyCodec::fromBase64Url((string) ($body['attestationObject'] ?? '')),
         $transports,
-        $request->getHeaderLine('User-Agent')
+        $request->getHeaderLine('User-Agent'),
+        $provider instanceof LocalAuthentication ? $provider->getPasswordStamp() : null
     );
     if ($saved !== null) {
         return SlimUtils::renderJSON($response, ['message' => $saved], 400);
@@ -156,7 +160,12 @@ function removeOwnStaffPasskey(Request $request, Response $response, array $args
     if ($problem !== null) {
         return SlimUtils::renderJSON($response, ['message' => $problem], 403);
     }
-    if (!$service->remove((int) $user->getId(), (int) $args['passkeyId'], $user)) {
+    try {
+        $removed = $service->remove((int) $user->getId(), (int) $args['passkeyId'], $user);
+    } catch (StaffPasskeyManagementBlockedException $e) {
+        return SlimUtils::renderJSON($response, ['message' => $e->getMessage()], 403);
+    }
+    if (!$removed) {
         return SlimUtils::renderJSON($response, ['message' => gettext('That passkey is not on this account.')], 404);
     }
 

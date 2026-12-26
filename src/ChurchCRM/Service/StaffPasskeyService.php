@@ -9,11 +9,13 @@ use ChurchCRM\Authentication\WebAuthn\PasskeyCodec;
 use ChurchCRM\Authentication\WebAuthn\StaffPasskeySite;
 use ChurchCRM\Authentication\WebAuthn\WebAuthnClient;
 use ChurchCRM\Emails\users\StaffPasskeyChangedEmail;
+use ChurchCRM\Exceptions\StaffPasskeyManagementBlockedException;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserPasskey;
 use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use Propel\Runtime\Connection\ConnectionInterface;
 use ChurchCRM\Portal\Auth\PasskeySignInOutcome;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -72,24 +74,43 @@ final class StaffPasskeyService
     }
 
     /**
+     * The session stamp is the SHA-256 of the password hash it signed in with.
+     * A missing stamp, or a hash that no longer matches, refuses enrollment.
+     */
+    public static function passwordStampMatches(?string $stamp, string $passwordHash): bool
+    {
+        return $stamp !== null
+            && $stamp !== ''
+            && hash_equals($stamp, hash('sha256', $passwordHash));
+    }
+
+    /** The locked account may still finish a passkey sign-in. */
+    public static function signInAllowed(?User $user): bool
+    {
+        return $user instanceof User
+            && !$user->isLocked()
+            && $user->getSignInBlockedReason() === null;
+    }
+
+    /**
      * Record a verified assertion only while that credential row still exists.
      * Last-used is stored to the second, so a second use in the same second
      * changes no column. The row still has to be there after the write.
      */
-    public static function recordAssertionUse(int $passkeyId, int $previous, int $counter): bool
+    public static function recordAssertionUse(int $passkeyId, int $previous, int $counter, ?ConnectionInterface $con = null): bool
     {
         if ($counter !== 0 && UserPasskeyQuery::create()
             ->filterById($passkeyId)
             ->filterBySignCount($previous)
-            ->update(['SignCount' => $counter]) !== 1) {
+            ->update(['SignCount' => $counter], $con) !== 1) {
             return false;
         }
 
         UserPasskeyQuery::create()
             ->filterById($passkeyId)
-            ->update(['LastUsedAt' => self::now()->format(self::DB_TIME)]);
+            ->update(['LastUsedAt' => self::now()->format(self::DB_TIME)], $con);
 
-        return UserPasskeyQuery::create()->filterById($passkeyId)->exists();
+        return UserPasskeyQuery::create()->filterById($passkeyId)->exists($con);
     }
 
     public static function rememberSignIn(User $user): void
@@ -205,7 +226,7 @@ final class StaffPasskeyService
     /**
      * @param list<string> $transports
      */
-    public function add(User $user, string $clientDataJson, string $attestationObject, array $transports, string $userAgent): ?string
+    public function add(User $user, string $clientDataJson, string $attestationObject, array $transports, string $userAgent, ?string $passwordStamp): ?string
     {
         $userId = (int) $user->getId();
         $challenge = $this->challenges()->takeAdd($userId);
@@ -231,7 +252,7 @@ final class StaffPasskeyService
         $connection->beginTransaction();
         try {
             $locked = UserQuery::create()->filterByPersonId($userId)->lockForUpdate()->findOne($connection);
-            if (!self::enrollmentAllowed($locked)) {
+            if (!self::enrollmentAllowed($locked) || !self::passwordStampMatches($passwordStamp, (string) $locked->getPassword())) {
                 $connection->rollBack();
 
                 return $locked instanceof User && $locked->getNeedPasswordChange()
@@ -345,24 +366,42 @@ final class StaffPasskeyService
             return PasskeySignInOutcome::FAILED;
         }
 
-        if ($user->isLocked() || $user->getSignInBlockedReason() !== null) {
+        $connection = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
+        $locked = null;
+        try {
+            $locked = UserQuery::create()->filterByPersonId((int) $user->getId())->lockForUpdate()->findOne($connection);
+            if (!self::signInAllowed($locked)) {
+                $connection->rollBack();
+                $failures->hit($ipKey);
+                LoggerUtils::getAuthLogger()->warning('Staff passkey sign-in refused: account cannot sign in', [
+                    'username' => $locked instanceof User ? $locked->getUserName() : $user->getUserName(),
+                    'locked' => $locked instanceof User && $locked->isLocked(),
+                    'reason' => $locked instanceof User ? $locked->getSignInBlockedReason() : null,
+                ]);
+
+                return PasskeySignInOutcome::FAILED;
+            }
+            if (!self::recordAssertionUse((int) $passkey->getId(), $previous, $counter, $connection)) {
+                $connection->rollBack();
+                $failures->hit($ipKey);
+                LoggerUtils::getAuthLogger()->info('Staff passkey sign-in refused: credential was removed or the sign count was already used', ['passkeyId' => $passkey->getId()]);
+
+                return PasskeySignInOutcome::FAILED;
+            }
+            $connection->commit();
+        } catch (Throwable $e) {
+            $connection->rollBack();
             $failures->hit($ipKey);
-            LoggerUtils::getAuthLogger()->warning('Staff passkey sign-in refused: account cannot sign in', [
-                'username' => $user->getUserName(),
-                'locked' => $user->isLocked(),
-                'reason' => $user->getSignInBlockedReason(),
+            LoggerUtils::getAuthLogger()->info('Staff passkey sign-in refused: account could not be confirmed', [
+                'userId' => (int) $user->getId(),
+                'passkeyId' => $passkey->getId(),
+                'exception' => $e->getMessage(),
             ]);
 
             return PasskeySignInOutcome::FAILED;
         }
-
-        if (!self::recordAssertionUse((int) $passkey->getId(), $previous, $counter)) {
-            $failures->hit($ipKey);
-            LoggerUtils::getAuthLogger()->info('Staff passkey sign-in refused: credential was removed or the sign count was already used', ['passkeyId' => $passkey->getId()]);
-
-            return PasskeySignInOutcome::FAILED;
-        }
-        $this->signedInUser = $user;
+        $this->signedInUser = $locked;
 
         return PasskeySignInOutcome::SIGNED_IN;
     }
@@ -398,14 +437,21 @@ final class StaffPasskeyService
     /**
      * Removes one of the user's passkeys. An administrator passes themselves
      * as the actor; the account holder passes their own user. False when it
-     * isn't theirs.
+     * isn't theirs. A forced password change on the account holder throws.
      */
     public function remove(int $userId, int $passkeyId, User $actor): bool
     {
         $connection = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
-            UserQuery::create()->filterByPersonId($userId)->lockForUpdate()->findOne($connection);
+            $locked = UserQuery::create()->filterByPersonId($userId)->lockForUpdate()->findOne($connection);
+            if ((int) $actor->getId() === $userId) {
+                $block = $locked instanceof User ? $this->managementBlock($locked) : null;
+                if ($block !== null) {
+                    $connection->rollBack();
+                    throw new StaffPasskeyManagementBlockedException($block);
+                }
+            }
             $passkey = UserPasskeyQuery::create()
                 ->filterByUserId($userId)
                 ->filterById($passkeyId)

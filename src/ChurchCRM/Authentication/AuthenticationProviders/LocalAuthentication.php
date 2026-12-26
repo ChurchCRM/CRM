@@ -109,6 +109,12 @@ class LocalAuthentication implements IAuthenticationProvider
         $this->passwordStamp = hash('sha256', $user->getPassword());
     }
 
+    /** SHA-256 of the password hash this session signed in with, or null. */
+    public function getPasswordStamp(): ?string
+    {
+        return $this->passwordStamp;
+    }
+
     private function setCurrentUser(?User $user): void
     {
         $this->currentUser = $user;
