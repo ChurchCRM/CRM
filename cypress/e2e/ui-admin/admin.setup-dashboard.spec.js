@@ -197,6 +197,15 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get("#setupState").should("have.attr", "data-state", "demo");
         cy.get("#setupChoiceDemo .js-start-fresh").should("be.visible");
         cy.get("#finishSetup").should("not.exist");
+
+        // The confirmation names everything the reset deletes, then cancel.
+        cy.get("#setupChoiceDemo .js-start-fresh").click();
+        cy.get(".bootbox").should("be.visible")
+            .and("contain.text", "deletes all church data")
+            .and("contain.text", "uploaded person and family photos")
+            .and("contain.text", "cannot be undone");
+        cy.get(".bootbox .btn-secondary").click();
+        cy.get(".bootbox").should("not.be.visible");
     });
 
     it("walks a church through numbered steps, then optional tuning, in demo mode too", () => {
