@@ -4,15 +4,11 @@ namespace ChurchCRM\data;
 
 class Country implements \JsonSerializable
 {
-    private string $countryCode;
-    private string $countryName;
-    private ?string $countryNameYasumi = null;
-
-    public function __construct(string $CountryCode, string $CountryName, ?string $CountryNameYasumi = null)
-    {
-        $this->countryCode = $CountryCode;
-        $this->countryName = $CountryName;
-        $this->countryNameYasumi = $CountryNameYasumi;
+    public function __construct(
+        private readonly string $countryCode,
+        private readonly string $countryName,
+        private readonly ?string $countryNameYasumi = null,
+    ) {
     }
 
     public function getCountryCode(): string
