@@ -19,8 +19,6 @@ class EquatorialGuinea extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for EquatorialGuinea.
-     *
-     * @return void
      */
     public function initialize(): void
     {

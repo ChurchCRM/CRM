@@ -1065,12 +1065,23 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $extensionFields = array_slice($fieldCatalog, count(csvCoreFieldLabels()));
 
         $mappings = [];
+        $usedRosterFields = [];
         foreach ($headers as $header) {
-            $mappings[$header] = match (true) {
-                $mode === 'roster' => autoMapRosterHeader($header),
-                $source === ImportSourceProfiles::GENERIC => autoMapHeader($header, $extensionFields, $headers),
-                default => null,
-            };
+            if ($mode === 'roster') {
+                $field = autoMapRosterHeader($header);
+                if ($field !== null && isset($usedRosterFields[$field])) {
+                    $field = null;
+                }
+                if ($field !== null) {
+                    $usedRosterFields[$field] = true;
+                }
+                $mappings[$header] = $field;
+            } else {
+                $mappings[$header] = match (true) {
+                    $source === ImportSourceProfiles::GENERIC => autoMapHeader($header, $extensionFields, $headers),
+                    default => null,
+                };
+            }
         }
         if ($mode === 'csv') {
             $aliases = ImportSourceProfiles::peopleAliases($source);

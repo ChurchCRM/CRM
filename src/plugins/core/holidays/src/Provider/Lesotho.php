@@ -19,8 +19,6 @@ class Lesotho extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Lesotho.
-     *
-     * @return void
      */
     public function initialize(): void
     {

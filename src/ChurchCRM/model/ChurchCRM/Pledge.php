@@ -39,9 +39,6 @@ class Pledge extends BasePledge
 
     /**
      * Code to be run before deleting the object in database.
-     *
-     *
-     * @return bool
      */
     public function preDelete(?ConnectionInterface $con = null): bool
     {
