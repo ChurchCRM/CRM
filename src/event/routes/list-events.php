@@ -201,9 +201,7 @@ $app->get('/dashboard', function (Request $request, Response $response) {
             foreach ($allMonthEvents as $evt) {
                 foreach ($evt['counts'] ?? [] as $c) {
                     $name = $c['name'];
-                    if (!isset($countTotals[$name])) {
-                        $countTotals[$name] = ['total' => 0, 'n' => 0];
-                    }
+                    $countTotals[$name] ??= ['total' => 0, 'n' => 0];
                     $countTotals[$name]['total'] += (int) $c['count'];
                     $countTotals[$name]['n']++;
                 }

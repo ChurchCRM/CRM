@@ -71,9 +71,7 @@ class FamilyPledgeSummaryService
             $fundId = $fund ? (int) $fund->getId() : ($rawFundId ?: -1);
             $fundName = $fund ? $fund->getName() : gettext('Other');
             
-            if (!isset($familyPayments[$famId])) {
-                $familyPayments[$famId] = [];
-            }
+            $familyPayments[$famId] ??= [];
             if (!isset($familyPayments[$famId][$fundId])) {
                 $familyPayments[$famId][$fundId] = 0.0;
             }
@@ -81,17 +79,11 @@ class FamilyPledgeSummaryService
             $familyPayments[$famId][$fundId] += (float) $payment->getAmount();
 
             // Save family/fund metadata so we can backfill payment-only rows later
-            if (!isset($familyInfo[$famId])) {
-                $familyInfo[$famId] = $this->familyRow($payment->getFamily(), $famId);
-            }
-            if (!isset($fundInfo[$fundId])) {
-                $fundInfo[$fundId] = $fundName;
-            }
+            $familyInfo[$famId] ??= $this->familyRow($payment->getFamily(), $famId);
+            $fundInfo[$fundId] ??= $fundName;
 
             // Count individual payment records per fund
-            if (!isset($fundPaymentCounts[$fundId])) {
-                $fundPaymentCounts[$fundId] = 0;
-            }
+            $fundPaymentCounts[$fundId] ??= 0;
             $fundPaymentCounts[$fundId]++;
         }
 
@@ -139,9 +131,7 @@ class FamilyPledgeSummaryService
             }
             
             // Count individual pledge records per fund
-            if (!isset($fundPledgeCounts[$fundId])) {
-                $fundPledgeCounts[$fundId] = 0;
-            }
+            $fundPledgeCounts[$fundId] ??= 0;
             $fundPledgeCounts[$fundId]++;
 
             // Add this pledge amount to the fund total

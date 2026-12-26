@@ -210,9 +210,7 @@ class FundRaiserService
 
         foreach ($buyerRows as $row) {
             $id = (int) $row['frId'];
-            if (!isset($summaries[$id])) {
-                $summaries[$id] = ['items' => 0, 'raised' => 0.0, 'est' => 0.0, 'buyers' => 0];
-            }
+            $summaries[$id] ??= ['items' => 0, 'raised' => 0.0, 'est' => 0.0, 'buyers' => 0];
             $summaries[$id]['buyers'] = (int) $row['buyers'];
         }
 

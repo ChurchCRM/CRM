@@ -747,14 +747,12 @@ class FinancialService
                 $dates[] = $date;
             }
             $fundId = (int) $row['FundId'];
-            if (!isset($funds[$fundId])) {
-                $funds[$fundId] = [
-                    'fundId' => $fundId,
-                    'name'   => $row['FundName'] ?? gettext('Unknown Fund'),
-                    'total'  => 0.0,
-                    'byDate' => [],
-                ];
-            }
+            $funds[$fundId] ??= [
+                'fundId' => $fundId,
+                'name'   => $row['FundName'] ?? gettext('Unknown Fund'),
+                'total'  => 0.0,
+                'byDate' => [],
+            ];
             $amount = (float) $row['TotalAmount'];
             $funds[$fundId]['byDate'][$date] = $amount;
             $funds[$fundId]['total'] += $amount;

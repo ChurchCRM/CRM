@@ -75,12 +75,10 @@ function listProperties(Request $request, Response $response, array $args): Resp
     foreach ($properties as $prop) {
         $prt = $prop->getPropertyType();
         $prtId = $prt->getPrtId();
-        if (!isset($groups[$prtId])) {
-            $groups[$prtId] = [
-                'name' => $prt->getPrtName(),
-                'properties' => [],
-            ];
-        }
+        $groups[$prtId] ??= [
+            'name' => $prt->getPrtName(),
+            'properties' => [],
+        ];
         $groups[$prtId]['properties'][] = [
             'pro_ID' => $prop->getProId(),
             'pro_Name' => $prop->getProName(),

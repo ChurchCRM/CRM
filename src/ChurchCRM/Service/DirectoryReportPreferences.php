@@ -90,9 +90,7 @@ class DirectoryReportPreferences
     public function save(User $user, array $options): void
     {
         $classifications = $options['classifications'] ?? [];
-        if ($classifications === null) {
-            $classifications = [];
-        }
+        $classifications ??= [];
 
         $this->assertIdListWithinLimit($classifications);
         $this->assertIdListWithinLimit($options['groups'] ?? []);
