@@ -1163,6 +1163,9 @@ msgstr ""
 msgid "A4"
 msgstr ""
 
+msgid "Add your church name to unlock the rest of ChurchCRM."
+msgstr ""
+
 msgid "AM / PM"
 msgstr ""
 
@@ -6655,6 +6658,12 @@ msgstr ""
 
 #. plugin:vonage:link:3:label
 msgid "E.164 Phone Number Format"
+msgstr ""
+
+msgid "e.g., +1 555 555 5555"
+msgstr ""
+
+msgid "Email address is not valid."
 msgstr ""
 
 msgid "ENE"
@@ -15082,6 +15091,9 @@ msgstr ""
 msgid "PHPMailer SMTP session"
 msgstr ""
 
+msgid "Please fill in the required fields: %s."
+msgstr ""
+
 msgid "PNG, JPG, GIF or WebP. A wide banner of roughly 3.5:1 (for example 700x200) works best; transparent PNG preferred."
 msgstr ""
 
@@ -16177,6 +16189,9 @@ msgstr ""
 msgid "Possible duplicates you matched to an existing person"
 msgstr ""
 
+msgid "Postal Code"
+msgstr ""
+
 msgid "Pre-flight"
 msgstr ""
 
@@ -16439,6 +16454,9 @@ msgid "Proposed substitute"
 msgstr ""
 
 msgid "Provide only PNG or JPEG signature image data."
+msgstr ""
+
+msgid "Province"
 msgstr ""
 
 msgid "Public Calendar"
@@ -17813,6 +17831,9 @@ msgid "SSE"
 msgstr ""
 
 msgid "SSW"
+msgstr ""
+
+msgid "State / Province"
 msgstr ""
 
 msgid "SW"
@@ -20406,6 +20427,9 @@ msgid "The Member Portal theme folder \"%s\" was not found."
 msgstr ""
 
 msgid "The Member Portal theme was changed."
+msgstr ""
+
+msgid "The only required field. Everything else on this page can be completed later."
 msgstr ""
 
 msgid "The PDF temporary directory does not exist or is not accessible."

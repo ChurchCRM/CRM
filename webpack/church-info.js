@@ -197,7 +197,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ── Church country → church state ───────────────────────────────────────
 
+  // State/ZIP labels follow the chosen country instead of assuming US terms.
+  function updateLocationLabels(countryCode) {
+    const t = (text) => (window.i18next ? i18next.t(text) : text);
+    const stateLabel = document.getElementById("sChurchStateLabel");
+    const zipLabel = document.getElementById("sChurchZipLabel");
+    if (stateLabel) {
+      stateLabel.textContent =
+        countryCode === "US" ? t("State") : countryCode === "CA" ? t("Province") : t("State / Province");
+    }
+    if (zipLabel) {
+      zipLabel.textContent = countryCode === "US" ? t("ZIP Code") : t("Postal Code");
+    }
+  }
+
   populateCountrySelect($countrySelect, userSelectedCountry, (preselected) => {
+    updateLocationLabels(preselected || "");
     let stateReady;
     if (preselected) {
       stateReady = updateStateField(stateContainer, "sChurchState", "sChurchState", preselected, userSelectedState);
@@ -218,6 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $countrySelect.on("change", function () {
+    updateLocationLabels(this.value);
     updateStateField(stateContainer, "sChurchState", "sChurchState", this.value, "").always(() => {
       // Do NOT mutate initialAddressSnapshot here. The country mismatch between
       // the snapshot (geocoded country) and the new value already keeps the
