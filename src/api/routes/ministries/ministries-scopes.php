@@ -78,7 +78,7 @@ function volunteerScopeToArray(VolunteerScope $scope): array
         'scopeId' => $scopeId,
         // Null when the polymorphic target has been deleted. The column carries no
         // foreign key (§2.15), so an orphan row is possible and must not blow up a listing.
-        'scopeName' => $target !== null ? $target->getName() : null,
+        'scopeName' => $target?->getName(),
         'grantedDate' => $scope->getGrantedDate('Y-m-d H:i:s'),
         'grantedByPersonId' => $scope->getGrantedByPersonId() === null
             ? null

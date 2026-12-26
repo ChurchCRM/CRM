@@ -255,7 +255,7 @@ function getEvent(Request $request, Response $response, $args): Response
     $data['MinistryName'] = null;
     if ($ministryId !== null) {
         $ministry = VolunteerMinistryQuery::create()->findPk($ministryId);
-        $data['MinistryName'] = $ministry === null ? null : $ministry->getName();
+        $data['MinistryName'] = $ministry?->getName();
     }
 
     $counts = [];
