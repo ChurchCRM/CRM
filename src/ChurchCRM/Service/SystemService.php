@@ -42,7 +42,7 @@ class SystemService
     {
         try {
             return Propel::getServiceContainer()->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION);
-        } catch (\Exception $exc) {
+        } catch (\Exception) {
             return 'Could not obtain DB Server Version';
         }
     }

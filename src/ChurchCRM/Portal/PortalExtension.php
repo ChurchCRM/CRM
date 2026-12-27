@@ -66,6 +66,9 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
         $_SESSION[self::FLASH_SESSION_KEY][] = ['type' => $type, 'message' => $message];
     }
 
+    /**
+     * @return TwigFunction[]
+     */
     public function getFunctions(): array
     {
         return [
@@ -78,6 +81,9 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
         ];
     }
 
+    /**
+     * @return TwigFilter[]
+     */
     public function getFilters(): array
     {
         return [

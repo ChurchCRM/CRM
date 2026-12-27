@@ -64,6 +64,9 @@ class ReleaseEmailService
             && filter_var(ChurchMetaData::getChurchEmail(), FILTER_VALIDATE_EMAIL) !== false;
     }
 
+    /**
+     * @param array<string, mixed> $state
+     */
     private function recordFirstSeen(?string $stored, array $state, string $latest, int $now): void
     {
         $state['version'] = $latest;
