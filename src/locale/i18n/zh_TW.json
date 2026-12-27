@@ -8368,5 +8368,54 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "還原失敗：此資料庫有一個自訂觸發器 \"%s\"，它是使用字元集 %s 建立的。",
   "Select an event to check the cart in to.": "選擇一個活動，將購物車中的人員簽到到該活動。",
   "The cause is this database, not the backup file.": "原因是此資料庫，而不是備份檔案。",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "欄位比對或解析設定已變更，或者這些記錄尚未列出。在略過無法讀取的記錄之前，請查看更新後的此類記錄清單。"
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "欄位比對或解析設定已變更，或者這些記錄尚未列出。在略過無法讀取的記錄之前，請查看更新後的此類記錄清單。",
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "一筆標記為「不在奉獻報表上」的禮物不會計入總額，也不會出現在您的報表上。請就此聯絡教會辦公室。",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "兩個層級都會傳送錯誤報告、安裝/升級事件、系統資訊，以及人數和家庭規模的大致範圍（包括零）。兩者都不會傳送個人記錄。",
+  "Complete this form to unlock the rest of ChurchCRM.": "填寫此表單以解鎖 ChurchCRM 的其餘功能。",
+  "Email address is not valid.": "電子郵件地址無效。",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "外部人員 ID 與 ChurchCRM 中的多個人相符。將跳過該列。",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "外部人員 ID 與 ChurchCRM 中的多個人相符：請更正 ChurchCRM 中儲存的外部人員 ID，使每個人都有自己的 ID，或者在 ChurchCRM 中新增群組成員資格。",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "對於只能在建立家庭時匯入的值，請編輯家庭記錄。對於其他值，請在重試匯入之前查看原因。",
+  "Grid": "格線",
+  "Imported, on no deposit: %d": "已匯入，不在存款中：%d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "請包括群組名稱以及該人員的外部人員 ID、全名，或分開的名字和姓氏欄。如果有角色欄，也請新增。",
+  "Layout": "版面配置",
+  "Left off statements as a problem: %d": "因有問題而未列入報表：%d",
+  "List": "清單",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "請使用每個資料表重新進行備份（管理 → 備份資料庫，或在 phpMyAdmin 中匯出整個資料庫），然後重試。",
+  "Map the group column and either a person column or both first and last name columns to continue.": "請對應群組欄以及人員欄，或名字和姓氏兩欄，以繼續。",
+  "Name already in ChurchCRM. Row will be skipped.": "該名稱已存在於 ChurchCRM 中。將跳過該列。",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "今年沒有任何付款被標記為有問題、在未關閉的存款中等待，或不在存款中。",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "任何層級都不會傳送個人或家庭的個人記錄、捐贈者或奉獻詳情、內容、教會聯絡方式、您的網址或伺服器名稱。",
+  "Not on a giving statement": "不在奉獻報表上",
+  "On statements, to confirm: %d": "在報表上，待確認：%d",
+  "Payments to Confirm": "待確認的付款",
+  "People and family counts as ranges, including empty tables": "人數和家庭數量以範圍表示，包括空表",
+  "Please fill in the required fields: %s.": "請填寫必填欄位：%s。",
+  "Postal Code": "郵遞區號",
+  "Province": "省",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "還原失敗：備份中沒有這些資料表：%s。看起來只匯出了資料庫的一部分。",
+  "Sample group roster file": "範例群組名冊檔案",
+  "State / Province": "州 / 省",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "該列所對照審核的記錄已不在 ChurchCRM 中。請選擇是否包括它。",
+  "This value is only imported for families created by this import": "此值僅針對由此次匯入建立的家庭匯入",
+  "This value is only imported on the row that creates the family": "此值僅在建立家庭的那一列匯入",
+  "Understand church size without sending records": "無需傳送記錄即可了解教會的規模",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "未計入總額",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "other": "%1$d 筆信用卡或銀行匯票付款（%2$s）所在的存款尚未關閉。它們已列在報表上：請確認已入帳，然後關閉該存款。"
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "other": "%1$d 筆匯入的付款（%2$s）不在任何存款中，因為匯入的付款從來都不會在存款中。它們已列在報表上。"
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "other": "%1$d 筆付款（%2$s）被標記為有問題，因此不會列在任何報表和 CSV 中。"
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "other": "%1$d 筆付款（%2$s）不在任何存款中。它們已列在報表上：請確認它們，或將它們放入存款中。"
+  },
+  "%s and %d more": {
+    "other": "%s 以及另外 %d 個"
+  }
 }

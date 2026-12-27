@@ -8418,5 +8418,59 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "மீட்டமைப்பு தோல்வியடைந்தது: இந்தத் தரவுத்தளத்தில் %s எழுத்துத் தொகுப்பைக் கொண்டு உருவாக்கப்பட்ட \"%s\" என்ற தனிப்பயன் தூண்டுதல் (trigger) உள்ளது.",
   "Select an event to check the cart in to.": "வண்டியில் உள்ளவர்களை வருகைப் பதிவு செய்வதற்கு ஒரு நிகழ்வைத் தேர்ந்தெடுக்கவும்.",
   "The cause is this database, not the backup file.": "காரணம் காப்புப்பிரதி கோப்பு அல்ல, இந்தத் தரவுத்தளம்தான்.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "நெடுவரிசைப் பொருத்தங்கள் அல்லது பாகுபடுத்தல் அமைப்புகள் மாறிவிட்டன, அல்லது இந்தப் பதிவுகள் இன்னும் பட்டியலிடப்படவில்லை. படிக்க முடியாத பதிவுகளைத் தவிர்ப்பதற்கு முன், அவற்றின் புதுப்பிக்கப்பட்ட பட்டியலை மதிப்பாய்வு செய்யவும்."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "நெடுவரிசைப் பொருத்தங்கள் அல்லது பாகுபடுத்தல் அமைப்புகள் மாறிவிட்டன, அல்லது இந்தப் பதிவுகள் இன்னும் பட்டியலிடப்படவில்லை. படிக்க முடியாத பதிவுகளைத் தவிர்ப்பதற்கு முன், அவற்றின் புதுப்பிக்கப்பட்ட பட்டியலை மதிப்பாய்வு செய்யவும்.",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "%1$d கிரெடிட் கார்டு அல்லது வங்கி வரைவு கட்டணம் (%2$s) இன்னும் மூடப்படாத வைப்பில் உள்ளது. இது அறிக்கைகளில் உள்ளது: அது தீர்ந்துவிட்டதை உறுதிப்படுத்தி, பின்னர் வைப்பை மூடவும்.",
+    "other": "%1$d கிரெடிட் கார்டு அல்லது வங்கி வரைவு கட்டணங்கள் (%2$s) இன்னும் மூடப்படாத வைப்பில் உள்ளன. அவை அறிக்கைகளில் உள்ளன: அவை தீர்ந்துவிட்டதை உறுதிப்படுத்தி, பின்னர் வைப்பை மூடவும்."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "%1$d இறக்குமதி செய்யப்பட்ட கட்டணம் (%2$s) எந்த வைப்பிலும் இல்லை, ஏனெனில் இறக்குமதி செய்யப்பட்ட கட்டணங்கள் ஒருபோதும் வைப்பில் இருக்காது. இது அறிக்கைகளில் உள்ளது.",
+    "other": "%1$d இறக்குமதி செய்யப்பட்ட கட்டணங்கள் (%2$s) எந்த வைப்பிலும் இல்லை, ஏனெனில் இறக்குமதி செய்யப்பட்ட கட்டணங்கள் ஒருபோதும் வைப்பில் இருக்காது. அவை அறிக்கைகளில் உள்ளன."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "%1$d கட்டணம் (%2$s) சிக்கலாகக் குறிக்கப்பட்டுள்ளது, எனவே அது ஒவ்வொரு அறிக்கையிலிருந்தும் CSV இலிருந்தும் விடப்படுகிறது.",
+    "other": "%1$d கட்டணங்கள் (%2$s) சிக்கலாகக் குறிக்கப்பட்டுள்ளன, எனவே அவை ஒவ்வொரு அறிக்கையிலிருந்தும் CSV இலிருந்தும் விடப்படுகின்றன."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "%1$d கட்டணம் (%2$s) எந்த வைப்பிலும் இல்லை. இது அறிக்கைகளில் உள்ளது: அதை உறுதிப்படுத்தவும், அல்லது வைப்பில் சேர்க்கவும்.",
+    "other": "%1$d கட்டணங்கள் (%2$s) எந்த வைப்பிலும் இல்லை. அவை அறிக்கைகளில் உள்ளன: அவற்றை உறுதிப்படுத்தவும், அல்லது வைப்பில் சேர்க்கவும்."
+  },
+  "%s and %d more": {
+    "one": "%s மற்றும் மேலும் %d",
+    "other": "%s மற்றும் மேலும் %d"
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "\"கொடை அறிக்கையில் இல்லை\" எனக் குறிக்கப்பட்ட கொடை மொத்தத்திலோ உங்கள் அறிக்கைகளிலோ கணக்கிடப்படாது. இது குறித்து திருச்சபை அலுவலகத்தைத் தொடர்பு கொள்ளவும்.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "இரு நிலைகளும் பிழை அறிக்கைகள், நிறுவல்/மேம்படுத்தல் நிகழ்வுகள், கணினி தகவல்கள் மற்றும் மக்கள் மற்றும் குடும்ப அளவுகளின் பரந்த வரம்புகளை (பூஜ்ஜியம் உட்பட) அனுப்புகின்றன. எதுவும் தனிப்பட்ட பதிவுகளை அனுப்பாது.",
+  "Complete this form to unlock the rest of ChurchCRM.": "ChurchCRM இன் மீதமுள்ள பகுதியைத் திறக்க இந்தப் படிவத்தை நிரப்பவும்.",
+  "Email address is not valid.": "மின்னஞ்சல் முகவரி செல்லுபடியாகாது.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "வெளிப்புற நபர் ID ChurchCRM இல் உள்ள பல நபர்களுடன் பொருந்துகிறது. வரிசை தவிர்க்கப்படும்.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "வெளிப்புற நபர் ID ChurchCRM இல் உள்ள பல நபர்களுடன் பொருந்துகிறது: ஒவ்வொரு நபருக்கும் தனித்த ID இருக்கும்படி ChurchCRM இல் சேமிக்கப்பட்ட வெளிப்புற நபர் IDகளைத் திருத்தவும், அல்லது ChurchCRM இல் குழு உறுப்பினர் நிலையைச் சேர்க்கவும்.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "குடும்பம் உருவாக்கப்படும்போது மட்டுமே இறக்குமதி செய்யக்கூடிய மதிப்புகளுக்கு, குடும்பப் பதிவைத் திருத்தவும். பிற மதிப்புகளுக்கு, இறக்குமதியை மீண்டும் முயற்சிக்கும் முன் காரணத்தை மதிப்பாய்வு செய்யவும்.",
+  "Grid": "கட்டம்",
+  "Imported, on no deposit: %d": "இறக்குமதி செய்யப்பட்டது, வைப்பில் இல்லை: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "குழுவின் பெயரையும் நபரின் வெளிப்புற நபர் ID, முழுப் பெயர், அல்லது தனித்தனி முதல் மற்றும் கடைசி பெயர் நெடுவரிசைகளைச் சேர்க்கவும். பாத்திர நெடுவரிசை இருந்தால் அதையும் சேர்க்கவும்.",
+  "Layout": "தளவமைப்பு",
+  "Left off statements as a problem: %d": "சிக்கலாக அறிக்கைகளில் இருந்து விடப்பட்டது: %d",
+  "List": "பட்டியல்",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "ஒவ்வொரு அட்டவணையுடனும் காப்புப்பிரதியை மீண்டும் உருவாக்கவும் (நிர்வாகம் → தரவுத்தளத்தை காப்புப்பிரதி எடுக்கவும், அல்லது phpMyAdmin இல் முழு தரவுத்தளத்தையும் ஏற்றுமதி செய்யவும்), பின்னர் மீண்டும் முயற்சிக்கவும்.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "தொடர குழு நெடுவரிசையையும் ஒரு நபர் நெடுவரிசையையோ அல்லது முதல் மற்றும் கடைசி பெயர் நெடுவரிசைகள் இரண்டையுமோ வரைபடமாக்கவும்.",
+  "Name already in ChurchCRM. Row will be skipped.": "பெயர் ஏற்கனவே ChurchCRM இல் உள்ளது. வரிசை தவிர்க்கப்படும்.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "இந்த ஆண்டில் எந்தக் கட்டணமும் சிக்கலாகக் குறிக்கப்படவில்லை, திறந்த வைப்பில் காத்திருக்கவில்லை, அல்லது வைப்பில் இல்லாமலும் இல்லை.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "எந்த நிலையும் தனிப்பட்ட மக்கள் அல்லது குடும்பப் பதிவுகள், நன்கொடையாளர் அல்லது கொடை விவரங்கள், உள்ளடக்கம், திருச்சபையின் தொடர்பு விவரங்கள், உங்கள் வலை முகவரி அல்லது சேவையகப் பெயரை அனுப்பாது.",
+  "Not on a giving statement": "கொடை அறிக்கையில் இல்லை",
+  "On statements, to confirm: %d": "அறிக்கைகளில், உறுதிப்படுத்த: %d",
+  "Payments to Confirm": "உறுதிப்படுத்த வேண்டிய கட்டணங்கள்",
+  "People and family counts as ranges, including empty tables": "மக்கள் மற்றும் குடும்ப எண்ணிக்கைகள் வரம்புகளாக, காலி அட்டவணைகள் உட்பட",
+  "Please fill in the required fields: %s.": "தேவையான புலங்களை நிரப்பவும்: %s.",
+  "Postal Code": "அஞ்சல் குறியீடு",
+  "Province": "மாகாணம்",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "மீட்டமைப்பு தோல்வியடைந்தது: காப்புப்பிரதியில் இந்த அட்டவணைகள் இல்லை: %s. தரவுத்தளத்தின் ஒரு பகுதி மட்டுமே ஏற்றுமதி செய்யப்பட்டதாகத் தெரிகிறது.",
+  "Sample group roster file": "மாதிரி குழு பட்டியல் கோப்பு",
+  "State / Province": "மாநிலம் / மாகாணம்",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "இந்த வரிசை மதிப்பாய்வு செய்யப்பட்ட பதிவு இனி ChurchCRM இல் இல்லை. அதைச் சேர்க்கலாமா எனத் தேர்ந்தெடுக்கவும்.",
+  "This value is only imported for families created by this import": "இந்த மதிப்பு இந்த இறக்குமதியால் உருவாக்கப்பட்ட குடும்பங்களுக்கு மட்டுமே இறக்குமதி செய்யப்படும்",
+  "This value is only imported on the row that creates the family": "இந்த மதிப்பு குடும்பத்தை உருவாக்கும் வரிசையில் மட்டுமே இறக்குமதி செய்யப்படும்",
+  "Understand church size without sending records": "பதிவுகளை அனுப்பாமல் திருச்சபையின் அளவைப் புரிந்துகொள்ளுங்கள்",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "மொத்தத்தில் கணக்கிடப்படவில்லை"
 }

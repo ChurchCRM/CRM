@@ -8418,5 +8418,59 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Gjenoppretting mislyktes: denne databasen har en egendefinert trigger, \"%s\", opprettet med tegnsettet %s.",
   "Select an event to check the cart in to.": "Velg en hendelse å sjekke kurven inn til.",
   "The cause is this database, not the backup file.": "Årsaken er denne databasen, ikke sikkerhetskopifilen.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Kolonnetreffene eller innstillingene for tolking er endret, eller disse postene var ikke listet opp ennå. Se gjennom den oppdaterte listen over poster som ikke kan leses, før du hopper over dem."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Kolonnetreffene eller innstillingene for tolking er endret, eller disse postene var ikke listet opp ennå. Se gjennom den oppdaterte listen over poster som ikke kan leses, før du hopper over dem.",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "%1$d betaling med kredittkort eller banktrekk (%2$s) er i et innskudd som ennå ikke er lukket. Den er på oppgavene: bekreft at den er gått gjennom, og lukk deretter innskuddet.",
+    "other": "%1$d betalinger med kredittkort eller banktrekk (%2$s) er i et innskudd som ennå ikke er lukket. De er på oppgavene: bekreft at de er gått gjennom, og lukk deretter innskuddet."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "%1$d importert betaling (%2$s) er ikke på noe innskudd, slik importerte betalinger aldri er. Den er på oppgavene.",
+    "other": "%1$d importerte betalinger (%2$s) er ikke på noe innskudd, slik importerte betalinger aldri er. De er på oppgavene."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "%1$d betaling (%2$s) er merket som et problem, så den utelates fra alle oppgaver og CSV-en.",
+    "other": "%1$d betalinger (%2$s) er merket som et problem, så de utelates fra alle oppgaver og CSV-en."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "%1$d betaling (%2$s) er ikke på noe innskudd. Den er på oppgavene: bekreft den, eller sett den på et innskudd.",
+    "other": "%1$d betalinger (%2$s) er ikke på noe innskudd. De er på oppgavene: bekreft dem, eller sett dem på et innskudd."
+  },
+  "%s and %d more": {
+    "one": "%s og %d til",
+    "other": "%s og %d til"
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "En gave merket \"Ikke på en gaveoppgave\" telles ikke med i totalen eller på oppgavene dine. Ta kontakt med kirkekontoret om dette.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Begge nivåer sender feilrapporter, installasjons-/oppgraderingshendelser, systeminformasjon og brede størrelsesområder for personer og familier (inkludert null). Ingen sender enkeltoppføringer.",
+  "Complete this form to unlock the rest of ChurchCRM.": "Fyll ut dette skjemaet for å låse opp resten av ChurchCRM.",
+  "Email address is not valid.": "E-postadressen er ikke gyldig.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "Ekstern person-ID samsvarer med flere personer i ChurchCRM. Raden hoppes over.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "Ekstern person-ID samsvarer med flere personer i ChurchCRM: rett opp de eksterne person-ID-ene som er lagret i ChurchCRM, slik at hver person har sin egen ID, eller legg til gruppemedlemskapet i ChurchCRM.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "For verdier som bare kan importeres når en familie opprettes, rediger familieoppføringen. For andre verdier, se over årsaken før du prøver importen på nytt.",
+  "Grid": "Rutenett",
+  "Imported, on no deposit: %d": "Importert, ikke på noe innskudd: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "Ta med gruppenavnet og personens eksterne person-ID, fulle navn, eller separate kolonner for fornavn og etternavn. Legg til en rollekolonne hvis du har en.",
+  "Layout": "Oppsett",
+  "Left off statements as a problem: %d": "Utelatt fra oppgaver som problem: %d",
+  "List": "Liste",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "Lag sikkerhetskopien på nytt med hver tabell (Admin → Sikkerhetskopier database, eller eksporter hele databasen i phpMyAdmin), og prøv igjen.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "Koble gruppekolonnen og enten en personkolonne eller både fornavn- og etternavnskolonnen for å fortsette.",
+  "Name already in ChurchCRM. Row will be skipped.": "Navnet finnes allerede i ChurchCRM. Raden hoppes over.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "Ingen betaling i dette året er merket som et problem, venter i et åpent innskudd eller mangler innskudd.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Ingen nivåer sender enkeltoppføringer for personer eller familier, giver- eller gavdetaljer, innhold, kirkens kontaktinformasjon, nettadressen din eller servernavnet.",
+  "Not on a giving statement": "Ikke på en gaveoppgave",
+  "On statements, to confirm: %d": "På oppgaver, til bekreftelse: %d",
+  "Payments to Confirm": "Betalinger som skal bekreftes",
+  "People and family counts as ranges, including empty tables": "Antall personer og familier som områder, inkludert tomme tabeller",
+  "Please fill in the required fields: %s.": "Fyll inn de obligatoriske feltene: %s.",
+  "Postal Code": "Postnummer",
+  "Province": "Provins",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "Gjenoppretting mislyktes: sikkerhetskopien mangler disse tabellene: %s. Det ser ut som om bare en del av databasen ble eksportert.",
+  "Sample group roster file": "Eksempelfil for gruppeliste",
+  "State / Province": "Delstat / Provins",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "Oppføringen denne raden ble kontrollert mot, finnes ikke lenger i ChurchCRM. Velg om den skal tas med.",
+  "This value is only imported for families created by this import": "Denne verdien importeres bare for familier som opprettes av denne importen",
+  "This value is only imported on the row that creates the family": "Denne verdien importeres bare på raden som oppretter familien",
+  "Understand church size without sending records": "Forstå kirkens størrelse uten å sende oppføringer",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "telles ikke med i totalen"
 }
