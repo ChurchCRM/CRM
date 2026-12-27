@@ -616,7 +616,7 @@ class Bootstrapper
         self::$initialized = true;
     }
 
-    /** Once per blocked session; lifecycle sync keeps the heartbeat going when the config table is readable. */
+    /** Once per blocked session. */
     private static function reportUnsupportedDatabase(string $message): void
     {
         if (PHP_SAPI !== 'cli') {
@@ -628,9 +628,12 @@ class Bootstrapper
             }
         }
         try {
-            TelemetryService::captureInstallFailure('database_below_minimum', SystemService::getDBServerVersion());
             if (SystemConfig::isInitialized()) {
+                // An existing church that cannot move to the new release.
+                TelemetryService::captureUpgradeFailure(VersionUtils::getInstalledVersion(), 'database_below_minimum');
                 TelemetryService::captureHeartbeat();
+            } else {
+                TelemetryService::captureInstallFailure('database_below_minimum', SystemService::getDBServerVersion());
             }
         } catch (\Throwable $e) {
             self::$bootStrapLogger->warning('Telemetry for the blocked database failed', ['exception' => $e]);

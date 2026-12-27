@@ -155,8 +155,9 @@ $configs->setValue(null, [
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureUpgradeFailure('7.8.4', 'no_upgrade_path');
 TelemetryService::captureUpgradeFailure('7.8.4', 'no_upgrade_path');
+TelemetryService::captureUpgradeFailure('7.8.4', 'database_below_minimum');
 TelemetryService::captureUpgradeFailure('7.8.4', 'Some free text from an exception');
-Assert::same(['no_upgrade_path', 'other'], array_column(array_column($GLOBALS['lifecyclePayloads'], 'properties'), 'failure_reason'));
+Assert::same(['no_upgrade_path', 'database_below_minimum', 'other'], array_column(array_column($GLOBALS['lifecyclePayloads'], 'properties'), 'failure_reason'));
 
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureUpgradeFailure('7.8.4', 'sql_error', 'mysql/upgrade/7.8.4.sql', "Duplicate entry 'secret@example.org' for key 'person.email'");

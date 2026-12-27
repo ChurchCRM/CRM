@@ -547,7 +547,7 @@ class TelemetryService
     }
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
-    public const UPGRADE_FAILURE_REASONS = ['files_not_replaced', 'no_upgrade_path', 'script_interrupted', 'sql_error'];
+    public const UPGRADE_FAILURE_REASONS = ['database_below_minimum', 'files_not_replaced', 'no_upgrade_path', 'script_interrupted', 'sql_error'];
 
     /** Sent at every level so failed upgrades get fixed. */
     public static function captureUpgradeFailure(string $version, string $reason, ?string $upgradeScript = null, ?string $databaseError = null): void
