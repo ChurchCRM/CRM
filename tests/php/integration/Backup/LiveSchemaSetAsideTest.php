@@ -11,6 +11,7 @@ use ChurchCRM\Backup\RestorePrivilegeException;
 use ChurchCRM\Backup\RestoreReservedNameException;
 use ChurchCRM\Backup\RestoreRolledBackException;
 use ChurchCRM\Backup\RestoreTriggerCharsetException;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SQLImportException;
@@ -24,6 +25,7 @@ use Propel\Runtime\Propel;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/integration/bootstrap.php';
+SystemURLs::init('', [], APP_ROOT);
 
 // A restore moves the live schema aside, imports, and keeps the import or puts the live schema back (#13859).
 $dsn = getenv('UPGRADE_TEST_DSN');
