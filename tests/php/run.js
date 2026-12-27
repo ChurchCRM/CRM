@@ -37,6 +37,7 @@ function run(selected, { repo = root, env = process.env, spawn = spawnSync } = {
         throw new Error('Integration tests require PHP_TEST_DISPOSABLE_DB=1 and UPGRADE_TEST_DSN/USER/PASSWORD.');
     }
     let isolated;
+    let status = 1;
     try {
         const childEnv = { ...env, PHP_TEST_APP_ROOT: path.join(repo, 'src'), PHP_TEST_ISOLATED: '0' };
         if (selected.suite === 'integration') {
@@ -62,9 +63,22 @@ function run(selected, { repo = root, env = process.env, spawn = spawnSync } = {
         args.push(selected.target);
         const result = spawn('php', args, { cwd: repo, env: childEnv, stdio: 'inherit' });
         if (result.error) throw result.error;
-        return result.status ?? 1;
+        status = result.status ?? 1;
+        return status;
     } finally {
-        if (isolated) fs.rmSync(isolated, { recursive: true, force: true });
+        if (isolated) {
+            try {
+                const logs = path.join(isolated, 'src', 'logs');
+                if (status !== 0 && selected.junit && fs.existsSync(logs)) {
+                    const reports = path.join(repo, 'temp', 'php-tests', 'logs');
+                    fs.mkdirSync(reports, { recursive: true });
+                    const runLogs = fs.mkdtempSync(path.join(reports, 'integration-'));
+                    fs.cpSync(logs, path.join(runLogs, 'src', 'logs'), { recursive: true });
+                }
+            } finally {
+                fs.rmSync(isolated, { recursive: true, force: true });
+            }
+        }
     }
 }
 

@@ -19,8 +19,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Routing\RouteCollectorProxy;
 use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\PhotoStorageService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -213,8 +213,6 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
         try {
             $droppedCount = SchemaRebuildLock::run(function () use ($connection, $logger): int {
-                $installSource = TelemetryService::installSource();
-
                 // Disable foreign key checks to avoid constraint violations during drop
                 $connection->exec('SET FOREIGN_KEY_CHECKS = 0;');
 
@@ -239,7 +237,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                         $droppedCount++;
                         $logger->debug("Dropped $objectType: $objectName");
                     } catch (\PDOException $e) {
-                        $logger->warning("Failed to drop $objectType $objectName:" . $e->getMessage());
+                        $logger->warning('Failed to drop a database object', ['type' => $objectType, 'name' => $objectName, 'exception' => $e]);
                     }
                 }
 
@@ -248,75 +246,9 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
                 $logger->info("Database reset completed - dropped $droppedCount objects (tables and views)");
 
-                // Remove uploaded person and family photos from the Images directory.
-                // We clean both the canonical uppercase paths (Person / Family) that
-                // the Photo class uses, and legacy lowercase variants (person / family)
-                // written by older ChurchCRM versions. realpath() deduplicates the list
-                // on case-insensitive filesystems (e.g. macOS) so we never clean the
-                // same physical directory twice.
-                // Fix for GHSA-r68j-h5c6-w6gh: the original code used only lowercase
-                // paths which silently skipped cleanup on Linux (case-sensitive FS).
-                try {
-                    $imagesRoot = SystemURLs::getImagesRoot();
-                    $canonicalDirs = [$imagesRoot . '/Person', $imagesRoot . '/Family'];
+                PhotoStorageService::deleteAll();
 
-                    // Build deduplicated list of real paths to delete.
-                    $dirsToClean = [];
-                    foreach ([
-                        $imagesRoot . '/Person', $imagesRoot . '/person',
-                        $imagesRoot . '/Family', $imagesRoot . '/family',
-                    ] as $candidate) {
-                        if (is_dir($candidate)) {
-                            $real = realpath($candidate);
-                            if ($real !== false && !in_array($real, $dirsToClean, true)) {
-                                $dirsToClean[] = $real;
-                            }
-                        }
-                    }
-
-                    foreach ($dirsToClean as $dir) {
-                        FileSystemUtils::recursiveRemoveDirectory($dir);
-                    }
-
-                    // After removing the real target directories, clean up any dangling symlinks
-                    // so the recreation loop can create real directories at the canonical paths.
-                    // The blocking scenario: the canonical uppercase path (e.g. Images/Person)
-                    // was itself a symlink to the real directory. After recursiveRemoveDirectory()
-                    // deleted the target, the symlink entry at that canonical path remains and
-                    // would cause mkdir('Images/Person') to fail because the path is already
-                    // occupied. On a case-sensitive filesystem, a dangling symlink at
-                    // 'Images/person' (lowercase) does NOT block 'mkdir(Images/Person)' — those
-                    // are distinct paths — but we include all four candidates for completeness.
-                    foreach ([
-                        $imagesRoot . '/Person', $imagesRoot . '/person',
-                        $imagesRoot . '/Family', $imagesRoot . '/family',
-                    ] as $candidate) {
-                        if (is_link($candidate) && !is_dir($candidate)) {
-                            if (!unlink($candidate)) {
-                                $logger->warning('DB reset: failed to remove dangling symlink', ['path' => $candidate]);
-                            }
-                        }
-                    }
-
-                    // Recreate only the canonical uppercase directories.
-                    // mkdir() failure is non-fatal but must be logged: a missing
-                    // directory causes subsequent photo uploads to fail silently.
-                    foreach ($canonicalDirs as $dir) {
-                        if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
-                            $logger->warning('DB reset: failed to recreate images directory', ['dir' => $dir]);
-                        }
-                    }
-
-                    $logger->info('Database reset: cleared person and family Images directories', [
-                        'personDir' => $imagesRoot . '/Person',
-                        'familyDir' => $imagesRoot . '/Family',
-                        'dirsCleared' => count($dirsToClean),
-                    ]);
-                } catch (\Throwable $e) {
-                    $logger->warning('Failed to clear Images directories during DB reset', ['error' => $e->getMessage()]);
-                }
-
-                TelemetryService::markStartFreshPending($installSource);
+                TelemetryService::captureStartFresh();
 
                 return $droppedCount;
             });

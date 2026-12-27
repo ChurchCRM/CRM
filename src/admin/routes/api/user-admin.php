@@ -65,7 +65,7 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
             // Password is already rotated in the DB and the user did not receive
             // it — they are effectively locked out. Surface a 500 to the admin
             // UI so it's clear the action failed and manual follow-up is needed.
-            LoggerUtils::getAppLogger()->error('Password reset email failed for user ' . $user->getUserName() . ': ' . $email->getError());
+            LoggerUtils::getAppLogger()->error('Password reset email failed', ['userId' => $user->getId(), 'error' => $email->getError()]);
             return SlimUtils::renderJSON(
                 $response->withStatus(500),
                 ['success' => false, 'error' => gettext('Password was reset but the email could not be sent. The user is locked out — share the new password manually or use Change Password.')]
@@ -139,7 +139,7 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
         $user->createTimeLineNote('login-reset');
         $email = new UnlockedEmail($user);
         if (!$email->send()) {
-            LoggerUtils::getAppLogger()->warning($email->getError());
+            LoggerUtils::getAppLogger()->warning('Account unlocked email failed', ['userId' => $user->getId(), 'error' => $email->getError()]);
         }
 
         return SlimUtils::renderSuccessJSON($response);
@@ -193,7 +193,7 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
         if (SystemConfig::getBooleanValue('bSendUserDeletedEmail')) {
             $email = new AccountDeletedEmail($user);
             if (!$email->send()) {
-                LoggerUtils::getAppLogger()->warning($email->getError());
+                LoggerUtils::getAppLogger()->warning('Account deleted email failed', ['error' => $email->getError()]);
             }
         }
 

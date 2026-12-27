@@ -22,6 +22,7 @@ $(document).ready(() => {
   const headers = { "X-CSRF-Token": $form.data("csrf") };
   let lastUploadHeaders = [];
   let lastUploadSource = "";
+  let pendingExecuteMapping = null;
 
   // --- Uppy ---
   const uppy = new Uppy({
@@ -161,13 +162,23 @@ $(document).ready(() => {
         .filter((select) => select.value)
         .map((select) => [select.dataset.header, select.value]),
     );
-    if (action === "execute" && lastUploadHeaders.length > 0) {
-      const remembered = Object.fromEntries(
-        $(mappingSelects)
-          .toArray()
-          .map((select) => [select.dataset.header, select.value]),
-      );
-      saveMapping(mode, lastUploadSource, lastUploadHeaders, remembered);
+    if (action === "execute") {
+      // Capture the submitted snapshot now, but persist it only when the
+      // execute request succeeds (see executeImport), so a failed import
+      // does not overwrite a usable remembered mapping.
+      pendingExecuteMapping =
+        lastUploadHeaders.length > 0
+          ? {
+              mode,
+              source: lastUploadSource,
+              headers: [...lastUploadHeaders],
+              mapping: Object.fromEntries(
+                $(mappingSelects)
+                  .toArray()
+                  .map((select) => [select.dataset.header, select.value]),
+              ),
+            }
+          : null;
     }
     const groupType = $("#import-group-type").val();
     const resolutions = Object.fromEntries(
@@ -232,7 +243,9 @@ $(document).ready(() => {
   function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes, hasUnresolvedGroups = false }) {
     const $rows = $("#preview-people-review-rows").empty();
     const repeatedName = i18next.t("Name repeated in the file. Row will be skipped.");
-    const existingName = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
+    const existingName = i18next.t("Name already in ChurchCRM. Row will be skipped.");
+    const sharedExternalId = i18next.t("External Person ID matches multiple people in ChurchCRM. Row will be skipped.");
+    const ambiguousMatch = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
     const newNamesake = i18next.t("Name already in ChurchCRM. A new person will be added.");
     const people = [
       ...reusedPeople.map(({ line, name, matchedName, personId, matchedLine }) => ({
@@ -251,10 +264,17 @@ $(document).ready(() => {
                 interpolation: { escapeValue: false },
               }),
       })),
-      ...ambiguousPeople.map(({ line, name, inChurchCRM }) => ({
-        line,
-        name,
-        match: inChurchCRM ? existingName : repeatedName,
+      ...ambiguousPeople.map((person) => ({
+        line: person.line,
+        name: person.name,
+        match:
+          [
+            person.repeatedName ? repeatedName : null,
+            person.existingName ? existingName : null,
+            person.sharedExternalId ? sharedExternalId : null,
+          ]
+            .filter(Boolean)
+            .join(" ") || ambiguousMatch,
       })),
       ...newNamesakes.map(({ line, name }) => ({ line, name, match: newNamesake })),
     ];
@@ -271,9 +291,16 @@ $(document).ready(() => {
     $("#preview-ambiguous-people-help").toggleClass("d-none", !hasRetryGuidance);
     $("#preview-repeated-name-help").toggleClass(
       "d-none",
-      ambiguousPeople.every(({ inChurchCRM }) => inChurchCRM),
+      !ambiguousPeople.some(({ repeatedName: repeated }) => repeated),
     );
-    $("#preview-existing-name-help").toggleClass("d-none", !ambiguousPeople.some(({ inChurchCRM }) => inChurchCRM));
+    $("#preview-existing-name-help").toggleClass(
+      "d-none",
+      !ambiguousPeople.some(({ existingName: existing }) => existing),
+    );
+    $("#preview-shared-external-id-help").toggleClass(
+      "d-none",
+      !ambiguousPeople.some(({ sharedExternalId: shared }) => shared),
+    );
     $("#preview-new-namesake-help").toggleClass("d-none", newNamesakes.length === 0);
   }
 
@@ -473,6 +500,15 @@ $(document).ready(() => {
   function executeImport($button) {
     importRequest("execute")
       .done((data) => {
+        if (pendingExecuteMapping) {
+          saveMapping(
+            pendingExecuteMapping.mode,
+            pendingExecuteMapping.source,
+            pendingExecuteMapping.headers,
+            pendingExecuteMapping.mapping,
+          );
+          pendingExecuteMapping = null;
+        }
         $("#mapping-card, #group-preview-card").addClass("d-none");
         setStatus("idle");
         $("#summary-imported").text(data.imported);
@@ -508,6 +544,7 @@ $(document).ready(() => {
         $("#summary-card").removeClass("d-none");
       })
       .fail((xhr) => {
+        pendingExecuteMapping = null;
         if (Array.isArray(xhr.responseJSON?.rowErrors) && xhr.responseJSON.rowErrors.length > 0) {
           // The file has to be corrected and uploaded again, so keep the row list
           // on screen until it is dismissed and return to the upload step.

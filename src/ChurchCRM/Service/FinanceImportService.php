@@ -21,7 +21,7 @@ use UnexpectedValueException;
 final class FinanceImportService
 {
     // Increment when the duplicate-review policy changes so pending drafts require a new review.
-    public const DUPLICATE_REVIEW_VERSION = 2;
+    public const int DUPLICATE_REVIEW_VERSION = 2;
 
     public function families(): array
     {
@@ -324,6 +324,9 @@ final class FinanceImportService
         }
     }
 
+    /**
+     * @param array<string, mixed> $preview
+     */
     public function recordRefusal(array $preview, string $reason): string
     {
         $id = bin2hex(random_bytes(16));
@@ -369,6 +372,9 @@ final class FinanceImportService
             ->save($connection);
     }
 
+    /**
+     * @param array<string, mixed> $result
+     */
     private static function batchReport(array $result, int $rows): array
     {
         $report = ['rows' => $rows, 'expected' => ['funds' => $result['fundsCreated']], 'cents' => []];
