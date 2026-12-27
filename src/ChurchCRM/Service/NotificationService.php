@@ -263,10 +263,11 @@ class NotificationService
             InstallCache::put(self::REMOTE_CACHE, $data, $ttl, $source);
 
             return $data;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             LoggerUtils::getAppLogger()->warning('Error processing remote notifications', ['error' => $e->getMessage()]);
+            InstallCache::put(self::REMOTE_CACHE, $empty, self::REMOTE_DEFAULT_TTL, $source);
 
-            return null;
+            return $empty;
         }
     }
 

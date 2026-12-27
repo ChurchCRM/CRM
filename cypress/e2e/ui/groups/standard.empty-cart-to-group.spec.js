@@ -260,4 +260,37 @@ describe("Empty Cart to Group", () => {
         });
         cy.get('[id^="crm-group-select-modal-"] .ts-control').should("have.length", 2);
     });
+
+    it("reports partial success when some people cannot be added to the group", () => {
+        cy.intercept("POST", "**/api/cart/emptyToGroup", {
+            statusCode: 200,
+            body: {
+                status: "partial_success",
+          message: "1 people added successfully; 1 people could not be added and remain in the cart.",
+                successCount: 1,
+                failedCount: 1,
+                failedPeople: [2147483647],
+            },
+        }).as("emptyToGroup");
+
+        cy.visit("/people/cart");
+        cy.window().its("CRM.localesLoaded").should("eq", true);
+        cy.get("#cart-dropdown-menu", { timeout: 5000 }).should("not.contain", "undefined");
+        cy.get(".nav-item.dropdown [data-bs-toggle='dropdown'] .fa-cart-shopping").closest("[data-bs-toggle='dropdown']").click();
+        cy.get("#emptyCartToGroup").should("be.visible").click();
+
+        cy.get(".modal.show").should("be.visible");
+        cy.get(".modal.show .ts-control").first().click();
+        cy.get(".modal.show input[type='text']").first().type("Clergy", { delay: 50 });
+        cy.get(".ts-dropdown .option").contains("Clergy").click();
+        cy.get('[data-group-select="confirm"]', { timeout: 5000 }).should("not.be.disabled").click();
+
+        cy.wait("@emptyToGroup");
+        cy.get("#crm-toasts").should(
+            "contain.text",
+            "1 people added successfully; 1 people could not be added and remain in the cart.",
+        );
+        cy.get("#crm-toasts").should("not.contain.text", "Cart emptied to group successfully");
+    cy.get("#iconCount").should("have.text", "1");
+    });
 });
