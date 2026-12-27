@@ -742,6 +742,8 @@ describe('01 - Setup Wizard', () => {
             cy.contains('#setup-success h3', 'Configuración guardada').should('be.visible');
             cy.contains('#setup-success code', 'admin').should('be.visible');
             cy.contains('#setup-success code', 'changeme').should('be.visible');
+            cy.get('#setup-password-warning').should('be.visible');
+            cy.get('#setup-telemetry-note').should('be.visible').and('contain', 'Admin → Debug');
             
             // Wait for footer with login button to appear and be visible
             cy.get('#setup-footer', { timeout: 10000 }).should('be.visible');

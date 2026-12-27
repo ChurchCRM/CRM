@@ -85,10 +85,10 @@ class BirthdayEmailService
                 if ($birthdayEmail->send()) {
                     $sentCount++;
                 } else {
-                    $logger?->warning('BirthdayEmailService: failed to send to person ID ' . $person->getId() . ': ' . $birthdayEmail->getError());
+                    $logger?->warning('BirthdayEmailService: failed to send', ['personId' => $person->getId(), 'error' => $birthdayEmail->getError()]);
                 }
             } catch (\Exception $e) {
-                $logger?->warning('BirthdayEmailService: exception sending to person ID ' . $person->getId() . ': ' . $e->getMessage());
+                $logger?->warning('BirthdayEmailService: exception while sending', ['personId' => $person->getId(), 'exception' => $e]);
             }
         }
 
