@@ -198,8 +198,8 @@ $app->group('/persons', function (RouteCollectorProxy $group): void {
      */
     $group->post('/self-register/approve', function (Request $request, Response $response, array $args): Response {
         $body = $request->getParsedBody() ?? [];
-        $familyIds = array_values(array_filter(array_map('intval', (array) ($body['families'] ?? []))));
-        $personIds = array_values(array_filter(array_map('intval', (array) ($body['persons'] ?? []))));
+        $familyIds = array_values(array_filter(array_map(intval(...), (array) ($body['families'] ?? []))));
+        $personIds = array_values(array_filter(array_map(intval(...), (array) ($body['persons'] ?? []))));
 
         $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
         $con->beginTransaction();
@@ -304,7 +304,7 @@ function getEmailDupesAPI(Request $request, Response $response, array $args): Re
 
     $idsByEmail = [];
     foreach ($shared as $row) {
-        $idsByEmail[$row['EmailKey']] = array_map('intval', explode(',', $row['Ids']));
+        $idsByEmail[$row['EmailKey']] = array_map(intval(...), explode(',', $row['Ids']));
     }
 
     $people = [];
@@ -528,7 +528,7 @@ function getPersonsWithBirthdays(Request $request, Response $response, array $ar
     }
     
     // Sort by days until birthday (ascending: today first, then upcoming, then recent past at end)
-    usort($formattedList, function ($a, $b) {
+    usort($formattedList, function (array $a, array $b): int {
         return $a['DaysUntil'] <=> $b['DaysUntil'];
     });
     

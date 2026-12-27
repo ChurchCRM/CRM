@@ -63,7 +63,7 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
                 }
             }
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Payment search failed', ['exception' => $e]);
         }
 
         return array_slice($searchResults, 0, SystemConfig::getIntValue('bSearchIncludePaymentsMax')); // since Propel ORM won't handle limit() nicely, do it in PHP
@@ -93,7 +93,7 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
                 }
             }
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Payment search failed', ['exception' => $e]);
         }
 
         return $searchResults;

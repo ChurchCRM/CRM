@@ -211,7 +211,6 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
             return $field;
         }
     }
-
     return null;
 }
 
@@ -300,6 +299,8 @@ function buildCsvImportFieldCatalog(): array
  * Excel and headers stay unique across the four extension buckets (a
  * person property and a family property that happen to share a name won't
  * collide).
+ *
+ * @param array<string, mixed> $field
  */
 function csvColumnHeaderFor(array $field): string
 {
@@ -339,9 +340,9 @@ function writeCustomFields(ConnectionInterface $con, string $table, string $pkCo
     if (empty($safeColumns)) {
         return;
     }
-    $columnList   = '`' . $pkColumn . '`, ' . implode(', ', array_map(fn ($c) => '`' . $c . '`', $safeColumns));
+    $columnList   = '`' . $pkColumn . '`, ' . implode(', ', array_map(fn ($c): string => '`' . $c . '`', $safeColumns));
     $placeholders = '?' . str_repeat(', ?', count($safeColumns));
-    $updateClause = implode(', ', array_map(fn ($c) => '`' . $c . '` = VALUES(`' . $c . '`)', $safeColumns));
+    $updateClause = implode(', ', array_map(fn ($c): string => '`' . $c . '` = VALUES(`' . $c . '`)', $safeColumns));
     $sql = sprintf(
         'INSERT INTO `%s` (%s) VALUES (%s) ON DUPLICATE KEY UPDATE %s',
         $table,
@@ -615,6 +616,9 @@ function csvEnvelopeRejected(CsvUnusedValues $unused, string $raw, string $probl
 // import_batch.report is a TEXT column (64 KB), so only this many unused values are kept with the batch.
 const CSV_UNUSED_VALUES_STORED = 200;
 
+/**
+ * @param array<string, mixed> $body
+ */
 function csvGroupType(array $body): ?int
 {
     $type = $body['groupType'] ?? '';
@@ -639,6 +643,8 @@ function csvRosterFieldCatalog(): array
     return [
         ['key' => 'Group', 'label' => gettext('Group'), 'group' => $group],
         ['key' => 'Person', 'label' => gettext('Name or ID in File'), 'group' => $group],
+        ['key' => 'FirstName', 'label' => gettext('First Name'), 'group' => $group],
+        ['key' => 'LastName', 'label' => gettext('Last Name'), 'group' => $group],
         ['key' => 'GroupRole', 'label' => gettext('Group Role'), 'group' => $group],
     ];
 }
@@ -648,6 +654,12 @@ function autoMapRosterHeader(string $header): ?string
     $name = mb_strtolower(trim($header));
     if (in_array($name, CSV_FIELD_ALIASES['Group'], true)) {
         return 'Group';
+    }
+    if (in_array($name, CSV_FIELD_ALIASES['FirstName'], true)) {
+        return 'FirstName';
+    }
+    if (in_array($name, CSV_FIELD_ALIASES['LastName'], true)) {
+        return 'LastName';
     }
     if (in_array($name, ['person', 'person name', 'name', 'full name', 'person match value', ...CSV_FIELD_ALIASES['ExternalPersonID']], true)) {
         return 'Person';
@@ -731,6 +743,9 @@ function csvDuplicateDecisions(array $duplicates, mixed $decisions): array
     return $matches;
 }
 
+/**
+ * @param array<int|string, string> $externalIds
+ */
 function csvHasFamilyId(string $familyId, array $externalIds): bool
 {
     // A mapped External Family ID can identify the household using source ID "0".
@@ -743,7 +758,7 @@ function csvHasFamilyId(string $familyId, array $externalIds): bool
  *
  * @param iterable<int, array<string, string|null>> $records rows keyed by their file offset
  * @param array<string, string> $mapping CSV header => CRM field key
- * @return array{rowErrors: list<array{row: int, column: string, field: string, message: string}>, externalIds: array<string, string>}
+ * @return array{rowErrors: list<array{row: int, column: string, field: string, message: string}>, externalIds: array<int|string, string>}
  */
 function scanCsvExternalIds(iterable $records, array $mapping): array
 {
@@ -1065,12 +1080,23 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $extensionFields = array_slice($fieldCatalog, count(csvCoreFieldLabels()));
 
         $mappings = [];
+        $usedRosterFields = [];
         foreach ($headers as $header) {
-            $mappings[$header] = match (true) {
-                $mode === 'roster' => autoMapRosterHeader($header),
-                $source === ImportSourceProfiles::GENERIC => autoMapHeader($header, $extensionFields, $headers),
-                default => null,
-            };
+            if ($mode === 'roster') {
+                $field = autoMapRosterHeader($header);
+                if ($field !== null && isset($usedRosterFields[$field])) {
+                    $field = null;
+                }
+                if ($field !== null) {
+                    $usedRosterFields[$field] = true;
+                }
+                $mappings[$header] = $field;
+            } else {
+                $mappings[$header] = match (true) {
+                    $source === ImportSourceProfiles::GENERIC => autoMapHeader($header, $extensionFields, $headers),
+                    default => null,
+                };
+            }
         }
         if ($mode === 'csv') {
             $aliases = ImportSourceProfiles::peopleAliases($source);
@@ -1082,7 +1108,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
             }
             if ($source !== ImportSourceProfiles::GENERIC) {
-                $ignoredHeaders = array_map('mb_strtolower', ImportSourceProfiles::peopleIgnoredHeaders($source));
+                $ignoredHeaders = array_map(mb_strtolower(...), ImportSourceProfiles::peopleIgnoredHeaders($source));
                 foreach ($headers as $header) {
                     if ($mappings[$header] !== null || in_array(mb_strtolower(trim($header)), $ignoredHeaders, true)) {
                         continue;
@@ -1091,6 +1117,14 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     if ($field !== null && !isset($suggestions[$field])) {
                         $mappings[$header] = $field;
                     }
+                }
+            }
+            // Spaced street headers match last, so custom fields, other columns and
+            // spreadsheet profile suggestions keep precedence.
+            foreach ($headers as $header) {
+                $field = ['address 1' => 'Address1', 'address 2' => 'Address2'][strtolower(trim($header))] ?? null;
+                if ($field !== null && $mappings[$header] === null && !in_array($field, $mappings, true)) {
+                    $mappings[$header] = $field;
                 }
             }
         }

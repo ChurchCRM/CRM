@@ -191,7 +191,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
                 }
                 $pdf = (string) $file->getStream();
             }
-            $payments = array_map('intval', array_filter((array) ($body['payments'] ?? []), 'is_scalar'));
+            $payments = array_map(intval(...), array_filter((array) ($body['payments'] ?? []), is_scalar(...)));
             $receipt = CanadianDonationReceiptService::import($body, $payments, $pdf, $key($body));
             FlashService::set(sprintf(gettext('Receipt No. %s is in the register.'), $receipt->getSerial()));
 
@@ -278,7 +278,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
     $group->post('/{id:[0-9]+}/match', function (Request $request, Response $response, array $args) use ($back, $failed): Response {
         $body = (array) $request->getParsedBody();
         try {
-            $payments = array_map('intval', array_filter((array) ($body['payments'] ?? []), 'is_scalar'));
+            $payments = array_map(intval(...), array_filter((array) ($body['payments'] ?? []), is_scalar(...)));
             CanadianDonationReceiptService::matchGifts((int) $args['id'], $payments, ($body['noneMatch'] ?? '') === '1');
             FlashService::set(gettext('The gifts on this receipt are matched. Receipts can be issued for this family and year again.'));
         } catch (InvalidArgumentException | UnexpectedValueException $error) {

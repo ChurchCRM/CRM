@@ -13,16 +13,16 @@ class GeoUtils
      * Street-type words that may follow a bare street number ("5 Avenue" -> "5th Avenue").
      * English only; addresses in other languages are left untouched.
      */
-    private const STREET_TYPES = 'st|str|street|ave|avenue|pl|place|ter|terr|terrace|rd|road|ln|lane|way|ct|court|'
+    private const string STREET_TYPES = 'st|str|street|ave|avenue|pl|place|ter|terr|terrace|rd|road|ln|lane|way|ct|court|'
         . 'dr|drive|blvd|boulevard|cir|circle|pkwy|parkway|trl|trail|hwy|highway|loop|run|path|walk|row|sq|square';
 
     /**
      * Trailing unit designators that geocoders cannot use ("Apt 215", "#231", "Unit B", "Suite 4").
      */
     /** Words that put a route number in front of a street type ("FM 1960 Rd"): that number is not a numbered street. */
-    private const ROUTE_PREFIXES = 'fm|rm|cr|sr|us|ih|sh|pr|hwy|highway|route|rte|rt|county|co|state';
+    private const string ROUTE_PREFIXES = 'fm|rm|cr|sr|us|ih|sh|pr|hwy|highway|route|rte|rt|county|co|state';
 
-    private const UNIT_DESIGNATORS = '#|apt\.?|apartment|unit|suite|ste\.?|lot|bldg\.?|building|fl\.?|floor|rm\.?|room';
+    private const string UNIT_DESIGNATORS = '#|apt\.?|apartment|unit|suite|ste\.?|lot|bldg\.?|building|fl\.?|floor|rm\.?|room';
 
     /**
      * Normalise a street line before it is sent to a geocoder.

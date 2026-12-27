@@ -24,12 +24,12 @@ class CSRFUtils
     /**
      * Session key for storing the CSRF token
      */
-    private const SESSION_KEY = 'csrf_token';
+    private const string SESSION_KEY = 'csrf_token';
 
     /**
      * Token lifetime in seconds (default: 2 hours)
      */
-    private const TOKEN_LIFETIME = 7200;
+    private const int TOKEN_LIFETIME = 7200;
 
     /**
      * Ensure a PHP session is active before touching $_SESSION.
@@ -139,8 +139,8 @@ class CSRFUtils
     /**
      * Verify the CSRF token carried in request data.
      *
-     * @param array  $requestData The request data (typically $_POST or the parsed body)
-     * @param string $formId      Ignored — retained for backward compatibility.
+     * @param array<string, mixed> $requestData The request data (typically $_POST or the parsed body)
+     * @param string               $formId      Ignored — retained for backward compatibility.
      * @return bool True if the token is valid, false otherwise
      */
     public static function verifyRequest(array $requestData, string $formId = 'default'): bool

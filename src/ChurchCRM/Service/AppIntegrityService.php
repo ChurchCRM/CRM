@@ -619,7 +619,6 @@ class AppIntegrityService
             '/^composer\.lock$/',
             '/^Include\/Config\.php$/',
             '/^Include\/SystemID\.php$/',
-            '/^Include\/TelemetryMilestones\.php$/',
             '/^propel\/propel\.php$/',
             '/^integrityCheck\.json$/',
             '/^Images\/Person\/thumbnails\//',
@@ -647,13 +646,7 @@ class AppIntegrityService
             '/^Include\/cache\//',
         ];
 
-        foreach ($excludePatterns as $pattern) {
-            if (preg_match($pattern, $relativePath)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($excludePatterns, static fn (string $pattern): bool => preg_match($pattern, $relativePath) === 1);
     }
 
     /**

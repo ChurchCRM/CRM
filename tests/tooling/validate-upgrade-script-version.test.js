@@ -16,18 +16,15 @@ test('allows edits to the next release script and to files outside the upgrade f
     assert.deepEqual(check(['src/mysql/upgrade/7.9.0-drop-fam-email.sql', 'src/mysql/install/Install.sql']), []);
 });
 
-test('allows the unreleased event foreign key script to move into 7.9.3', () => {
-    const oldScript = '/mysql/upgrade/7.9.2-event-foreign-keys.php';
-    const newScript = '/mysql/upgrade/7.9.3-event-foreign-keys.php';
-    const changes = {
-        changedFiles: [`src${oldScript}`],
-        addedFiles: [`src${newScript}`],
-        baseJson: { 'pre-7.9.2': { scripts: [oldScript] }, current: { dbVersion: '7.9.3', scripts: [] } },
-        headJson: { 'pre-7.9.2': { scripts: [] }, current: { dbVersion: '7.9.3', scripts: [newScript] } },
-    };
-    assert.deepEqual(checkUpgradeScriptVersions(changes), []);
-    assert.equal(checkUpgradeScriptVersions({ ...changes, addedFiles: [] }).length, 1);
-    assert.equal(checkUpgradeScriptVersions({ ...changes, changedFiles: [...changes.changedFiles, 'src/mysql/upgrade/7.9.2-bank-transfer.sql'] }).length, 1);
+test('treats the source of a rename as a deletion for a retired script', () => {
+    const retired = 'src/mysql/upgrade/7.9.1-paddle-number-unique.php';
+    assert.deepEqual(checkUpgradeScriptVersions({ addedFiles: [], changedFiles: [retired], deletedFiles: [retired], baseJson: json, headJson: json }), []);
+});
+
+test('allows deleting a retired upgrade script but not editing one', () => {
+    const retired = 'src/mysql/upgrade/7.9.1-fundraiser-foreign-keys.php';
+    assert.deepEqual(checkUpgradeScriptVersions({ addedFiles: [], changedFiles: [retired], deletedFiles: [retired], baseJson: json, headJson: json }), []);
+    assert.equal(check([retired]).length, 1);
 });
 
 test('allows the restored pre-6.0.0 chain but not a new script named for a shipped 7.x release', () => {

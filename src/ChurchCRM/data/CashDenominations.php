@@ -10,9 +10,9 @@ use ChurchCRM\dto\SystemConfig;
  */
 final class CashDenominations
 {
-    public const FALLBACK = 'USD';
+    public const string FALLBACK = 'USD';
 
-    private const TABLE = [
+    private const array TABLE = [
         'USD' => ['coins' => [0.01, 0.05, 0.10, 0.25, 0.50, 1.00], 'bills' => [1, 2, 5, 10, 20, 50, 100]],
         'CAD' => ['coins' => [0.05, 0.10, 0.25, 0.50, 1.00, 2.00], 'bills' => [5, 10, 20, 50, 100]],
         'AUD' => ['coins' => [0.05, 0.10, 0.20, 0.50, 1.00, 2.00], 'bills' => [5, 10, 20, 50, 100]],
@@ -28,9 +28,9 @@ final class CashDenominations
     ];
 
     /** ISO 4217 currencies without a minor unit: their coins print as whole amounts. */
-    private const ZERO_DECIMAL = ['JPY'];
+    private const array ZERO_DECIMAL = ['JPY'];
 
-    private const SYMBOLS = [
+    private const array SYMBOLS = [
         '€' => 'EUR',
         '£' => 'GBP',
         'R$' => 'BRL',
@@ -45,7 +45,7 @@ final class CashDenominations
     ];
 
     /** Symbols several currencies share resolve by the church country; '*' is any other country. */
-    private const SHARED_SYMBOLS = [
+    private const array SHARED_SYMBOLS = [
         '$' => ['CA' => 'CAD', 'AU' => 'AUD', 'NZ' => 'NZD', '*' => 'USD'],
         'KR' => ['SE' => 'SEK', 'DK' => 'DKK', '*' => self::FALLBACK],
         'KR.' => ['SE' => 'SEK', 'DK' => 'DKK', '*' => self::FALLBACK],
@@ -57,9 +57,18 @@ final class CashDenominations
      */
     public static function forChurch(): array
     {
+        return self::forCurrency(self::churchCurrencyCode());
+    }
+
+    /**
+     * The church's ISO 4217 currency code, derived from the configured currency
+     * symbol and church country; USD when the symbol names no known currency.
+     */
+    public static function churchCurrencyCode(): string
+    {
         $country = Countries::toISO(SystemConfig::getValue('sChurchCountry'));
 
-        return self::forCurrency(self::currencyCode(SystemConfig::getValue('sCurrencySymbol'), $country));
+        return self::currencyCode(SystemConfig::getValue('sCurrencySymbol'), $country);
     }
 
     /**

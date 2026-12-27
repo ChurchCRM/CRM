@@ -883,10 +883,6 @@ export const pluginFixtureTasks = {
   }
 };
 
-/**
- * The install's telemetry milestone record (src/Include/TelemetryMilestones.php),
- * so a spec can prove a test install records, and so sends, no milestone.
- */
 /** Runs a shell command from the repository root, behind cy.shell(). */
 export const shellTasks = {
   shell({ command, failOnNonZeroExit = true }: { command: string; failOnNonZeroExit?: boolean }) {
@@ -899,15 +895,6 @@ export const shellTasks = {
       throw new Error(`cy.shell failed (exit ${code}): ${command}\n${stderr || stdout}`);
     }
     return { code, stdout, stderr };
-  },
-};
-
-export const telemetryTasks = {
-  'telemetry:milestoneRecord'() {
-    const fs = require('fs');
-    const path = require('path');
-    const file = path.resolve(__dirname, '../../src/Include/TelemetryMilestones.php');
-    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
   },
 };
 

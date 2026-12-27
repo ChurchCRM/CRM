@@ -43,7 +43,7 @@ $zip->addFromString('churchcrm/upgraded.txt', $next);
 $zip->close();
 $publishedSha256 = hash_file('sha256', $package);
 
-$release = static fn (string $version, ?string $digest) => new ChurchCRMRelease([
+$release = static fn (string $version, ?string $digest): ChurchCRMRelease => new ChurchCRMRelease([
     'name' => $version,
     'tag_name' => $version,
     'assets' => [[
@@ -79,18 +79,18 @@ try {
     $_SESSION = [];
     $before = $downloads();
     Assert::exception(
-        static fn () => ChurchCRMReleaseManager::downloadRelease($release($next, 'sha256:' . hash('sha256', 'another archive'))),
+        static fn (): array => ChurchCRMReleaseManager::downloadRelease($release($next, 'sha256:' . hash('sha256', 'another archive'))),
         \RuntimeException::class,
         'The downloaded release does not match its published checksum. Please try again.'
     );
     Assert::same($before, $downloads());
     Assert::exception(
-        static fn () => ChurchCRMReleaseManager::downloadRelease($release($next, null)),
+        static fn (): array => ChurchCRMReleaseManager::downloadRelease($release($next, null)),
         \RuntimeException::class,
         'This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.'
     );
     Assert::exception(
-        static fn () => ChurchCRMReleaseManager::downloadRelease($release('1.0.0', 'sha256:' . $publishedSha256)),
+        static fn (): array => ChurchCRMReleaseManager::downloadRelease($release('1.0.0', 'sha256:' . $publishedSha256)),
         \RuntimeException::class,
         'This release is older than the installed version. Downgrades are not supported.'
     );
