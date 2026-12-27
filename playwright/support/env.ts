@@ -21,12 +21,9 @@ export const MAILPIT_URL = (
   process.env.CHURCHCRM_MAILPIT_URL || `http://127.0.0.1:${process.env.MAILSERVER_GUI_PORT || 8025}`
 ).replace(/\/+$/, '');
 
-export const ADMIN_USERNAME = process.env.CHURCHCRM_TEST_USERNAME || 'admin';
+export const ADMIN_USERNAME = process.env.CHURCHCRM_TEST_USERNAME || 'admin@example.com';
 
-// Password on a fresh install, before the forced first-login change.
-export const ADMIN_INITIAL_PASSWORD = process.env.CHURCHCRM_TEST_PASSWORD || 'changeme';
-
-// Password global-setup changes the admin account to. The instance is a
+// Password the setup wizard gives the Owner. The instance is a
 // throwaway fresh install every run, so this does not need to be a secret —
 // it only needs to satisfy the app's password policy.
 export const ADMIN_WORKING_PASSWORD = 'MarketingVisuals!2026';

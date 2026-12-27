@@ -258,7 +258,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
             <button class="btn btn-ghost-success AddToCart" id="AddFamilyToCart" data-cart-id="<?= $family->getId() ?>" data-cart-type="family">
                 <i class="fa-solid fa-cart-plus me-1"></i><span class="cartActionDescription"><?= gettext('Cart') ?></span>
             </button>
-            <?php if (AuthenticationManager::getCurrentUser()->isNotesEnabled()) { ?>
+            <?php if (AuthenticationManager::getCurrentUser()->canWriteNotes()) { ?>
             <button type="button" class="btn btn-ghost-info" data-open-note-family="<?= (int) $family->getId() ?>">
                 <i class="fa-solid fa-note-sticky me-1"></i><?= gettext('Add Note') ?>
             </button>

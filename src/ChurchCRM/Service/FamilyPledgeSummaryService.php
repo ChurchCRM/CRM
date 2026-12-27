@@ -358,8 +358,6 @@ class FamilyPledgeSummaryService
     }
 
     /**
-     * Get current fiscal year ID
-     *
      * @return int Current fiscal year ID
      */
     public function getCurrentFiscalYearId(): int

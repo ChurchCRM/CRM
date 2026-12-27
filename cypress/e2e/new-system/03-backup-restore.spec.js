@@ -13,21 +13,20 @@
  */
 
 describe('03 - Backup and Restore', () => {
+    // The Owner created by the wizard in spec 01
+    const ownerCredentials = {
+        username: 'owner@testchurch.org',
+        password: 'OwnerP@ss1234!'
+    };
+
     // The restore page's file input is hidden (d-none); its drop zone opens it.
     const chooseRestoreFile = (file) => cy.get('#restoreFile').selectFile(file, { force: true });
 
-    // Default admin credentials
-    const adminCredentials = {
-        username: 'admin',
-        password: 'changeme'
-    };
-
-    // Helper function to login, handling forced password-change redirect on first login
+    // Helper function to login as the Owner
     const loginAsAdmin = () => {
-        // Test 02 resets password back to 'changeme' after testing forced change
-        const password = adminCredentials.password;
+        const password = ownerCredentials.password;
         cy.visit('/login');
-        cy.get('input[name=User]').type(adminCredentials.username);
+        cy.get('input[name=User]').type(ownerCredentials.username);
         cy.get('input[name=Password]').type(password + '{enter}');
         cy.expectStaffSignedIn({ timeout: 15000 });
     };

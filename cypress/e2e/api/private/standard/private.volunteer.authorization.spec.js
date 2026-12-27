@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { setLegacySwitches } from "../../../../support/user-access";
+
 /**
  * Volunteer v2 — scoped authorization (#9706, epic #9701).
  *
@@ -9,8 +11,8 @@
  *
  *   - the scope CRUD surface  `/api/ministries/scopes`
  *   - the idempotent grant    (§6.6: second POST is 200 with the SAME id, never 409)
- *   - the `usr_ManageMinistries` round trip through the user-administration
- *     surface (`/admin/system/users/{personId}/edit`), proving the new column
+ *   - the Ministries: Manage All role round trip through the user-administration
+ *     surface (`/admin/system/users/{personId}/edit`), proving the role
  *     drives `User::isManageMinistriesEnabled()` and therefore the middleware
  *   - the §4.7 member-path exemption on the API-key branch of AuthMiddleware
  *
@@ -132,15 +134,14 @@ function pageRequest(url, apiKey) {
  * POST the admin user editor as a form, authenticated by API key.
  * CSRFMiddleware skips validation when X-API-Key is present
  * (CSRFMiddleware.php:40-44), so no token round trip is needed.
- * `form: true` is required: the editor reads $request->getParsedBody().
+ * The editor reads $request->getParsedBody(); `fields` is a list of [name, value] pairs.
  */
 function postUserEditor(personId, fields) {
     return cy.request({
         method: "POST",
         url: `/admin/system/users/${personId}/edit`,
-        headers: { "x-api-key": Cypress.testEnv("admin.api.key") },
-        form: true,
-        body: fields,
+        headers: { "x-api-key": Cypress.testEnv("admin.api.key"), "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(fields).toString(),
         failOnStatusCode: false,
         followRedirect: false,
         withCredentials: false,
@@ -157,13 +158,10 @@ function getUserEditor(personId) {
 /** The plainauth user's stored login — the editor rejects a short/duplicate name. */
 const MANAGER_USERNAME = "john.plainauth@example.com";
 
-/** Restore person 900 to its seeded shape: Notes only, no volunteer manager. */
+/** Restore person 900 to its seeded shape: the Notes switch only, no roles. */
 function restoreManagerUser() {
-    postUserEditor(PERSON_MANAGER, {
-        UserName: MANAGER_USERNAME,
-        accessMode: "custom",
-        Notes: "1",
-    });
+    postUserEditor(PERSON_MANAGER, [["UserName", MANAGER_USERNAME]]);
+    setLegacySwitches(PERSON_MANAGER, { notes: true });
 }
 
 before(() => {
@@ -244,44 +242,63 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
     });
 
     // ---------------------------------------------------------------------
-    // usr_ManageMinistries — the new column, end to end
+    // Ministries: Manage All — the role, end to end
     // ---------------------------------------------------------------------
-    describe("usr_ManageMinistries round trip through the user editor", () => {
-        afterEach(() => {
+    describe("Every ministry through a role the church makes", () => {
+        const managerRole = /<input[^>]*value="ministries\.manage-all"[^>]*>/;
+        const roleName = `${FIXTURE_PREFIX} ministries lead`;
+        const adminForm = (url, fields) =>
+            cy.request({
+                method: "POST",
+                url,
+                headers: { "x-api-key": Cypress.testEnv("admin.api.key"), "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams(fields).toString(),
+                followRedirect: false,
+                withCredentials: false,
+            });
+        const customRoleKeys = () =>
+            pageRequest("/admin/system/roles", Cypress.testEnv("admin.api.key")).then(({ body }) =>
+                Cypress.$(new DOMParser().parseFromString(body, "text/html"))
+                    .find('[data-cy="role"]')
+                    .filter((_, card) => card.textContent.includes(roleName))
+                    .map((_, card) => card.dataset.role)
+                    .get(),
+            );
+        const removeRole = () => {
             restoreManagerUser();
-        });
+            customRoleKeys().then((keys) => {
+                keys.forEach((key) => adminForm(`/admin/system/roles/${key}/delete`, []));
+            });
+        };
 
-        it("renders an unchecked Manage Ministries checkbox for a user without it", () => {
+        beforeEach(removeRole);
+        afterEach(removeRole);
+
+        it("does not offer the permission on its own", () => {
             getUserEditor(PERSON_MANAGER).then((resp) => {
                 expect(resp.status).to.eq(200);
-                expect(resp.body).to.include('name="ManageMinistries"');
-                const field = resp.body.match(
-                    /<input[^>]*name="ManageMinistries"[^>]*>/,
-                );
-                expect(field, "the ManageMinistries input").to.not.eq(null);
-                expect(field[0]).to.not.include("checked");
+                expect(resp.body).to.not.match(managerRole);
             });
         });
 
-        it("grants and revokes global manager authority through the editor", () => {
+        it("grants and revokes global manager authority with the role", () => {
             // Before: denied by the role middleware.
             cy.makePrivatePlainAuthAPICall("GET", SCOPES_URL, null, 403);
 
-            postUserEditor(PERSON_MANAGER, {
-                UserName: MANAGER_USERNAME,
-                accessMode: "custom",
-                Notes: "1",
-                ManageMinistries: "1",
-            }).then((resp) => {
-                expect(resp.status).to.be.oneOf([200, 302]);
-            });
-
-            // The editor reads the stored column back as checked.
-            getUserEditor(PERSON_MANAGER).then((resp) => {
-                const field = resp.body.match(
-                    /<input[^>]*name="ManageMinistries"[^>]*>/,
-                );
-                expect(field[0]).to.include("checked");
+            adminForm("/admin/system/roles/new", [
+                ["name", roleName],
+                ["roles[]", "ministries.manage-all"],
+            ])
+                .its("status")
+                .should("eq", 302);
+            customRoleKeys().then((keys) => {
+                expect(keys).to.have.length(1);
+                postUserEditor(PERSON_MANAGER, [
+                    ["UserName", MANAGER_USERNAME],
+                    ["roles[]", keys[0]],
+                ])
+                    .its("status")
+                    .should("eq", 302);
             });
 
             // And the role middleware now lets the same key through.
@@ -296,24 +313,25 @@ describe("Volunteer v2 scoped authorization (#9706)", () => {
                 expect(resp.body).to.have.property("isAdmin", false);
             });
 
-            // Revoke: the same form without the checkbox.
-            restoreManagerUser();
+            // Revoke: the same form without the role.
+            postUserEditor(PERSON_MANAGER, [
+                ["UserName", MANAGER_USERNAME],
+            ]).its("status").should("eq", 302);
             cy.makePrivatePlainAuthAPICall("GET", SCOPES_URL, null, 403);
         });
 
         it("never makes a self-service account, even when the old mode is posted", () => {
-            postUserEditor(PERSON_MANAGER, {
-                UserName: MANAGER_USERNAME,
-                accessMode: "self",
-                Notes: "1",
-            });
+            postUserEditor(PERSON_MANAGER, [
+                ["UserName", MANAGER_USERNAME],
+                ["accessMode", "self"],
+            ]);
             cy.dbQuery(
                 "SELECT usr_Admin AS admin, usr_Notes AS notes FROM user_usr WHERE usr_per_ID = ?",
                 [PERSON_MANAGER],
             ).then((result) => {
                 expect(result.error).to.eq(null);
                 expect(Number(result.rows[0].admin)).to.eq(0);
-                expect(Number(result.rows[0].notes)).to.eq(1);
+                expect(Number(result.rows[0].notes)).to.eq(0);
             });
             restoreManagerUser();
         });

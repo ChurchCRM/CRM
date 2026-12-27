@@ -469,8 +469,6 @@ class PluginManager
     }
 
     /**
-     * Enable a plugin.
-     *
      * @throws \RuntimeException If dependencies are not met
      */
     public static function enablePlugin(string $pluginId): bool
@@ -525,8 +523,6 @@ class PluginManager
     }
 
     /**
-     * Disable a plugin.
-     *
      * @throws \RuntimeException If plugin not found or if other plugins depend on this one
      */
     public static function disablePlugin(string $pluginId): bool
