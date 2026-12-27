@@ -96,8 +96,8 @@ $app->get('/', function (Request $request, Response $response): Response {
     // Pass the filtered ID list so the service skips unrelated rows on large installs.
     $service     = new FundRaiserService();
     $allIds      = array_merge(
-        array_map(fn($fr) => (int) $fr->getId(), $activeFundraisers),
-        array_map(fn($fr) => (int) $fr->getId(), $archivedFundraisers)
+        array_map(fn($fr): int => (int) $fr->getId(), $activeFundraisers),
+        array_map(fn($fr): int => (int) $fr->getId(), $archivedFundraisers)
     );
     $summaries   = $service->getListSummaries($allIds);
     $widgetStats = $service->getWidgetStats();

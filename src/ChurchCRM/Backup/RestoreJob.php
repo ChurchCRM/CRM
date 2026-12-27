@@ -5,6 +5,7 @@ namespace ChurchCRM\Backup;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\PhotoStorageService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Utils\FileSystemUtils;
@@ -35,7 +36,7 @@ class RestoreJob extends JobBase
         LoggerUtils::getAppLogger()->info('Beginning to process incoming archive for restoration');
         if ($this->isIncomingFileFailed() || ($_FILES['restoreFile']['error'] ?? null) === UPLOAD_ERR_INI_SIZE) {
             $message = 'The selected file exceeds this server\'s maximum upload size of: ' . SystemService::getMaxUploadFileSize();
-            LoggerUtils::getAppLogger()->error($message);
+            LoggerUtils::getAppLogger()->error('Restore file exceeds the maximum upload size', ['maxUploadSize' => SystemService::getMaxUploadFileSize()]);
 
             throw new \Exception($message, 500);
         }
@@ -63,7 +64,7 @@ class RestoreJob extends JobBase
     private function backupExtension(string $filename): string
     {
         if (!preg_match('/\.(sql|sql\.gz|tar\.gz)$/i', $filename, $match)) {
-            LoggerUtils::getAppLogger()->warning('Blocked invalid backup filename: ' . $filename);
+            LoggerUtils::getAppLogger()->warning('Blocked invalid backup filename', ['file' => $filename]);
             throw new \Exception(gettext('Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.'), 400);
         }
 
@@ -89,7 +90,7 @@ class RestoreJob extends JobBase
             // A short or truncated gzip is still a gzip. libmagic reports that as
             // application/octet-stream, and decompress is what reports the damage.
             if (!in_array($mimeType, $allowedMimeTypes, true) && !$this->hasGzipMagic($tmpPath)) {
-                LoggerUtils::getAppLogger()->warning('Blocked file with invalid MIME type: ' . $mimeType);
+                LoggerUtils::getAppLogger()->warning('Blocked file with invalid MIME type', ['mimeType' => $mimeType]);
                 throw new \Exception(gettext('Invalid file type. The uploaded file does not appear to be a valid backup file.'), 400);
             }
         }
@@ -146,7 +147,7 @@ class RestoreJob extends JobBase
 
         $statement = '/^\s*(?:\/\*!\d*\s*)?(?:SET|DROP|CREATE|INSERT|REPLACE|USE|LOCK|UNLOCK|START|BEGIN|COMMIT|ALTER|DELIMITER|SELECT|TRUNCATE|UPDATE|DELETE|RENAME|GRANT|CALL)\b/i';
         if (str_contains($head, "\0") || !preg_match($statement, $head)) {
-            LoggerUtils::getAppLogger()->warning('Restore refused: file content is not SQL: ' . $path);
+            LoggerUtils::getAppLogger()->warning('Restore refused: file content is not SQL', ['path' => $path]);
 
             throw new NotSqlException();
         }
@@ -175,7 +176,7 @@ class RestoreJob extends JobBase
                 $setAside->putBack();
             } catch (\Throwable $putBackError) {
                 $this->databaseReplaced = true;
-                LoggerUtils::getAppLogger()->error('Could not put the previous database back: ' . $putBackError);
+                LoggerUtils::getAppLogger()->error('Could not put the previous database back', ['error' => $putBackError]);
 
                 throw new RestorePutBackException('Import failed and the previous database was not put back', 0, $importError);
             }
@@ -275,11 +276,11 @@ class RestoreJob extends JobBase
         foreach ($iterator as $file) {
             $pathname = $file->getPathname();
             if (is_link($pathname)) {
-                LoggerUtils::getAppLogger()->warning('Restore: rejecting symlink in archive: ' . $pathname);
+                LoggerUtils::getAppLogger()->warning('Restore: rejecting symlink in archive', ['path' => $pathname]);
                 throw new Exception('Restore aborted: archive contains a symlink which is not allowed.');
             }
             if (str_contains($file->getFilename(), '..') || str_contains($pathname, '/../') || str_contains($pathname, '/..')) {
-                LoggerUtils::getAppLogger()->warning('Restore: rejecting path traversal entry: ' . $pathname);
+                LoggerUtils::getAppLogger()->warning('Restore: rejecting path traversal entry', ['path' => $pathname]);
                 throw new Exception('Restore aborted: archive contains a path traversal entry which is not allowed.');
             }
         }
@@ -309,7 +310,7 @@ class RestoreJob extends JobBase
 
             $filePath = $file->getPathname();
             if (!ImageSupportUtils::isAllowedExtension($file->getExtension())) {
-                LoggerUtils::getAppLogger()->warning('Restore: removing file with non-image extension from backup: ' . $filePath);
+                LoggerUtils::getAppLogger()->warning('Restore: removing file with non-image extension from backup', ['path' => $filePath]);
                 if (!unlink($filePath)) {
                     throw new Exception('Restore aborted: could not remove non-image file from backup (' . $file->getFilename() . '). Check file permissions.');
                 }
@@ -319,7 +320,7 @@ class RestoreJob extends JobBase
             // Check MIME type for all other files — remove non-images (see ImageSupportUtils for allowed types)
             $mimeType = $finfo->file($filePath);
             if (!ImageSupportUtils::isAllowedMimeType($mimeType)) {
-                LoggerUtils::getAppLogger()->warning('Restore: removing non-image file from backup: ' . $filePath . ' (MIME: ' . $mimeType . ')');
+                LoggerUtils::getAppLogger()->warning('Restore: removing non-image file from backup', ['path' => $filePath, 'mimeType' => $mimeType]);
                 if (!unlink($filePath)) {
                     // Cannot remove non-image file — abort to prevent it reaching the webroot
                     throw new Exception('Restore aborted: could not remove non-image file from backup (' . $file->getFilename() . '). Check file permissions.');
@@ -367,10 +368,6 @@ class RestoreJob extends JobBase
             // Config key might not exist in restored database - that's OK
             LoggerUtils::getAppLogger()->debug('Could not disable external backup plugin (config may not exist): ' . $e->getMessage());
         }
-
-        // Restored photos keep their file names. A photo still stored under its legacy
-        // {id}.ext name moves to the record's GUID name the first time it is shown or
-        // changed after the restore (ChurchCRM\dto\Photo), never in bulk here.
     }
 
     /**
@@ -409,6 +406,16 @@ class RestoreJob extends JobBase
                     $cause->runningVersion,
                     $cause->backupVersion,
                 );
+            }
+            if ($cause instanceof RestoreMissingTablesException) {
+                $shown = array_slice($cause->tables, 0, 10);
+                $more = count($cause->tables) - count($shown);
+                $list = implode(', ', $shown);
+                if ($more > 0) {
+                    $list = sprintf(ngettext('%s and %d more', '%s and %d more', $more), $list, $more);
+                }
+
+                return sprintf(gettext('Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.'), $list) . ' ' . gettext('Your previous data was put back, so ChurchCRM works as before.') . ' ' . gettext('Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.');
             }
             if ($cause instanceof RestoreTriggerCharsetException) {
                 return sprintf(
@@ -471,14 +478,14 @@ class RestoreJob extends JobBase
                     $this->restoreFullBackup();
                     break;
             }
-            $this->postRestoreCleanup();
-            if ($intoFreshInstall) {
-                TelemetryService::captureStartFreshCompleted();
-                TelemetryService::captureDataChoice('restore');
+            if (in_array((int) $this->BackupType, [BackupType::SQL, BackupType::GZSQL], true)) {
+                PhotoStorageService::removeUnreferencedGuidPhotos();
             }
+            $this->postRestoreCleanup();
+            TelemetryService::captureRestoreCompleted($intoFreshInstall);
             LoggerUtils::getAppLogger()->info('Finished executing restore job.');
         } catch (\Throwable $ex) {
-            LoggerUtils::getAppLogger()->error('Error restoring backup: ' . $ex);
+            LoggerUtils::getAppLogger()->error('Error restoring backup', ['exception' => $ex]);
 
             // Re-throw so the caller returns a failure status. Swallowing this made a
             // failed restore render as "Database Restored Successfully!" in the UI.

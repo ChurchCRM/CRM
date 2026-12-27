@@ -8,8 +8,8 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 require __DIR__ . '/../_charity-details-banner.php';
 
-$selected = static fn (string $key): array => array_map('strval', (array) ($query[$key] ?? []));
-$selectedFamilies = array_map('strval', $criteria['familyIds']);
+$selected = static fn (string $key): array => array_map(strval(...), (array) ($query[$key] ?? []));
+$selectedFamilies = array_map(strval(...), $criteria['familyIds']);
 $selectedPersonId = (int) ($criteria['personId'] ?? 0);
 $selectedClasses = $selected('classList');
 $selectedFunds = $selected('funds');
@@ -33,8 +33,8 @@ $answer = static fn (string $key, string $default = ''): string => is_scalar($qu
 $kept = static fn (string $key): string => $canadianFresh ? '' : $answer($key);
 $perFamily = static fn (string $key, int $id): string => !$canadianFresh && is_array($query[$key] ?? null) && is_scalar($query[$key][$id] ?? null) ? (string) $query[$key][$id] : '';
 $checked = static fn (bool $on): string => $on ? 'checked' : '';
-$included = array_map('strval', (array) ($query['family'] ?? []));
-$chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'] : (array) ($query['family'] ?? []));
+$included = array_map(strval(...), (array) ($query['family'] ?? []));
+$chosen = array_map(strval(...), $canadianPage !== null ? $canadianPage['selection'] : (array) ($query['family'] ?? []));
 ?>
 <form method="post" action="<?= InputUtils::escapeAttribute($base . '?template=canadian') ?>" id="canadianReportForm">
     <?= \ChurchCRM\Utils\CSRFUtils::getTokenInputField() ?>
@@ -395,19 +395,19 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
             </div>
             <div class="modal-body">
                 <div class="row g-3" id="modalSummary">
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                         <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
                         <div class="h2 mb-0" id="modalStatements"></div>
                         <span class="badge bg-secondary-lt text-secondary mt-1 d-none" id="modalInactive"><?= gettext('Inactive') ?> <span id="modalInactiveCount"></span></span>
                     </div>
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                         <div class="text-secondary"><?= gettext('Gifts') ?></div>
                         <div class="h2 mb-0" id="modalGifts"></div>
                         <div class="small text-secondary"><span id="modalAllocations"></span> <?= gettext('Allocations') ?></div>
                     </div>
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                         <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
-                        <div class="h2 mb-0" id="modalTotal"></div>
+                        <div class="h2 mb-0 text-break" id="modalTotal"></div>
                         <div class="small text-secondary d-none" id="modalCsvReconcile"></div>
                     </div>
                 </div>

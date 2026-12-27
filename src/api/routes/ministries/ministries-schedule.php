@@ -221,6 +221,8 @@ function volunteerScheduleToArray(VolunteerSchedule $schedule): array
  * One occurrence for the wire. `start` / `end` are the volunteers' times, resolved by
  * VolunteerScheduleService::resolveOccurrenceWindow() from the anchored event plus the
  * schedule's offsets (D20, D21); both are null once the event was deleted.
+ *
+ * @param array<string, mixed> $counts
  */
 function volunteerOccurrenceToArray(
     VolunteerOccurrence $occurrence,
@@ -316,6 +318,8 @@ function volunteerOccurrenceGapList(array $counts): array
 /**
  * One requirement for the wire. `source` says which level the row came from, so a staffing
  * screen can show "overridden for this week" without re-deriving the merge.
+ *
+ * @param array<string, mixed> $counts
  */
 function volunteerRequirementToArray(VolunteerRequirement $requirement, array $counts = []): array
 {
@@ -443,7 +447,7 @@ function listVolunteerSchedules(Request $request, Response $response): Response
     $schedules = $query->orderByName()->find();
 
     return SlimUtils::renderJSON($response, [
-        'schedules' => array_map('volunteerScheduleToArray', iterator_to_array($schedules, false)),
+        'schedules' => array_map(volunteerScheduleToArray(...), iterator_to_array($schedules, false)),
     ]);
 }
 
@@ -480,7 +484,7 @@ function listVolunteerTeamSchedules(Request $request, Response $response): Respo
     $schedules = $query->orderByName()->find();
 
     return SlimUtils::renderJSON($response, [
-        'schedules' => array_map('volunteerScheduleToArray', iterator_to_array($schedules, false)),
+        'schedules' => array_map(volunteerScheduleToArray(...), iterator_to_array($schedules, false)),
     ]);
 }
 
@@ -888,7 +892,7 @@ function listVolunteerScheduleRequirements(Request $request, Response $response)
         ->find();
 
     return SlimUtils::renderJSON($response, [
-        'requirements' => array_map('volunteerRequirementToArray', iterator_to_array($requirements, false)),
+        'requirements' => array_map(volunteerRequirementToArray(...), iterator_to_array($requirements, false)),
     ]);
 }
 
@@ -981,7 +985,7 @@ function listVolunteerOccurrenceRequirements(Request $request, Response $respons
         'occurrenceId' => (int) $occurrence->getId(),
         'scheduleId' => $schedule === null ? null : (int) $schedule->getId(),
         'scheduleName' => $schedule?->getName(),
-        'requirements' => array_map('volunteerRequirementToArray', array_values($effective)),
+        'requirements' => array_map(volunteerRequirementToArray(...), array_values($effective)),
         'overridden' => volunteerRequirementsAreOverridden($effective),
         'positions' => volunteerCandidatePositions($schedule),
         // Which positions the SCHEDULE asks for. The editor needs them because the merge
@@ -1080,7 +1084,7 @@ function volunteerRenderEffectiveRequirements(Response $response, VolunteerOccur
 
     return SlimUtils::renderJSON($response, [
         'occurrenceId' => (int) $occurrence->getId(),
-        'requirements' => array_map('volunteerRequirementToArray', array_values($effective)),
+        'requirements' => array_map(volunteerRequirementToArray(...), array_values($effective)),
         'overridden' => volunteerRequirementsAreOverridden($effective),
     ]);
 }
@@ -1204,6 +1208,7 @@ function volunteerUpsertRequirement(
  *     @OA\Response(response=404, description="No such requirement"),
  *     @OA\Response(response=200, description="Deleted")
  * )
+ * @param array<string, mixed> $args
  */
 function deleteVolunteerRequirement(Request $request, Response $response, array $args): Response
 {

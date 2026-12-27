@@ -90,7 +90,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         if ($canadian && ($reviewing || $canadianError !== '')) {
             // Check Again and a failed download re-check every family on the page, not only the included ones.
             $canadianPage = GivingStatementService::canadianPage($query);
-            $reviewed = array_map('intval', array_filter(explode(',', is_scalar($query['reviewed'] ?? null) ? (string) $query['reviewed'] : '')));
+            $reviewed = array_map(intval(...), array_filter(explode(',', is_scalar($query['reviewed'] ?? null) ? (string) $query['reviewed'] : '')));
             // A first review, or a new page, starts from the suggestions; Check Again keeps the answers.
             $canadianFresh = $reviewing && $reviewed !== $canadianPage['familyIds'];
             try {
@@ -210,14 +210,14 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
 
         [$dateStart, $dateEnd] = GivingStatementService::period($criteria);
         if ($csv) {
-            [$headers, $rows] = GivingStatementService::csv($groups, $anonymous);
+            [$headers, $rows] = GivingStatementService::csv($groups, $anonymous, $criteria['singleDonorId']);
             $basename = GivingStatementService::isYearToDate($dateStart, $dateEnd, $criteria['asOf']) ? 'GivingStatement-YearToDate' : 'GivingStatement';
             CsvExporter::create($headers, $rows, $basename, 'UTF-8', true);
 
             return $response;
         }
 
-        $families = GivingStatementService::families($groups, SystemConfig::getBooleanValue('bUseDonationEnvelopes'));
+        $families = GivingStatementService::families($groups, SystemConfig::getBooleanValue('bUseDonationEnvelopes'), $criteria['singleDonorId']);
         $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance'], $criteria['asOf']));
 
         $label = GivingStatementService::fileLabel((int) substr($dateEnd, 0, 4), count($families) === 1 ? $families[0]['salutation'] : '');
@@ -288,7 +288,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         if ($mail->send()) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailSent=' . $year);
         }
-        LoggerUtils::getAppLogger()->error('Giving statement email failed to send for family ' . $familyId . ' year ' . $year);
+        LoggerUtils::getAppLogger()->error('Giving statement email failed to send', ['familyId' => $familyId, 'year' => $year]);
         RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailError=SendFailed');
 
         return $response;

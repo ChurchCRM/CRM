@@ -18,6 +18,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\TablePageSize;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\view\MenuRenderer;
 use ChurchCRM\Service\DashboardLandingService;
@@ -123,12 +124,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
 
   <?php
   // Initialize window.CRM and body scripts
-  $tableSizeSetting = $currentUser->getSetting("ui.table.size");
-  if (empty($tableSizeSetting)) {
-      $tableSize = 10;
-  } else {
-      $tableSize = $tableSizeSetting->getValue();
-  }
+  $tableSize = TablePageSize::normalize($currentUser->getSettingValue('ui.table.size'));
   ?>
   <script nonce="<?= SystemURLs::getCSPNonce() ?>">
       window.CRM.applyPageConfig(<?= InputUtils::jsonEncodeForScript([
@@ -178,7 +174,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               'distinctID' => SystemIdentity::current(),
           ],
           'currency' => CurrencyFormatter::toArray(),
-          'dataTablePageLength' => (int) $tableSize,
+          'dataTablePageLength' => $tableSize,
           'dataTableAllLabel' => gettext('All'),
           'dataTableLanguageUrl' => SystemURLs::getRootPath() . '/locale/vendor/datatables/' . $localeInfo->getDataTables() . '.json',
           'localeConfig' => $localeInfo->getLocaleConfigArray(),
@@ -267,7 +263,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         }
         ?>
         <div class="nav-item dropdown <?= $showUpdateMenu ? '' : 'd-none' ?>" id="systemUpdateMenuItem"
-             <?php if ($showUpdateMenu && !$setupMode) { ?>data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>"<?php } ?>>
+             <?php if ($showUpdateMenu && !$setupMode) { ?>data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-update-notice-version="<?= InputUtils::escapeAttribute($updateVersionLabel) ?>"<?php } ?>>
           <a class="nav-link px-0" data-bs-toggle="dropdown" href="#"
              id="upgradeMenu" title="<?= gettext('New Release') ?>">
             <i class="fa-solid fa-download"></i>
@@ -394,8 +390,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         $twoFAGrace = $currentUser->getTwoFactorGraceStatus() === 'within-grace';
         $twoFADaysLeft = $twoFAGrace ? $currentUser->getTwoFactorGraceDaysRemaining() : 0;
         $telemetryPrompt = $currentUser->isAdmin() && !$setupMode
-            && !TelemetryService::capturesPageViews()
-            && SystemConfig::getValue('sTelemetryAskedVersion') === '';
+            && !TelemetryService::isLevelChosen();
         $centerCount = count($centerNotifications) + ($demoDataLoaded ? 1 : 0) + ($twoFAGrace ? 1 : 0) + ($telemetryPrompt ? 1 : 0);
         $centerBadgeClass = ($twoFAGrace && $twoFADaysLeft <= 1) ? 'bg-danger' : 'bg-primary';
         foreach ($centerNotifications as $centerNotification) {

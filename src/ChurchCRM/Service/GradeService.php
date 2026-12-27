@@ -290,6 +290,6 @@ class GradeService
      */
     private static function personIdsInGrade(int $gradeId, ?ConnectionInterface $con = null): array
     {
-        return array_map('intval', PersonQuery::create()->filterByGradeId($gradeId)->select(['Id'])->find($con)->toArray());
+        return array_map(intval(...), PersonQuery::create()->filterByGradeId($gradeId)->select(['Id'])->find($con)->toArray());
     }
 }

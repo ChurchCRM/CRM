@@ -1675,8 +1675,8 @@ function volunteerSetupMemberRows(
     $qualifications = (new VolunteerQualificationService($service->getAuthorizationService(), $service))->getQualificationsByPerson($positionIds);
 
     $personIds = array_values(array_unique(array_merge(
-        array_map('intval', array_keys($membership)),
-        array_map('intval', array_keys($qualifications))
+        array_map(intval(...), array_keys($membership)),
+        array_map(intval(...), array_keys($qualifications))
     )));
 
     if ($personIds === []) {
@@ -1845,7 +1845,7 @@ function addVolunteerTeamPoolMember(Request $request, Response $response): Respo
         $result = (new VolunteerMinistryService())->addPoolMemberForTeam(
             $team,
             $personId,
-            array_map('intval', $positionIds),
+            array_map(intval(...), $positionIds),
             volunteerSetupActor()
         );
     } catch (\Throwable $e) {

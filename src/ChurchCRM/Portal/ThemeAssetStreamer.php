@@ -26,7 +26,7 @@ class ThemeAssetStreamer
      *
      * @var array<string, string>
      */
-    private const ALLOWED_TYPES = [
+    private const array ALLOWED_TYPES = [
         'css' => 'text/css',
         'js' => 'text/javascript',
         'png' => 'image/png',
@@ -112,7 +112,7 @@ class ThemeAssetStreamer
         }
 
         $url = SystemURLs::getRootPath() . '/portal/theme/' . rawurlencode($resolvedTheme) . '/'
-            . implode('/', array_map('rawurlencode', explode('/', $path)));
+            . implode('/', array_map(rawurlencode(...), explode('/', $path)));
 
         if ($resolved === null) {
             return $url;

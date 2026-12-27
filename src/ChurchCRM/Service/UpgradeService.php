@@ -10,8 +10,6 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\model\ChurchCRM\Config;
-use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SQLUtils;
@@ -24,7 +22,10 @@ use Propel\Runtime\Propel;
 
 class UpgradeService
 {
-    private const ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
+    private const string ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
+
+    /** Log context for a failure that another telemetry event or log record already describes in full. */
+    private const array NOT_TELEMETRY = ['telemetry' => false];
 
     /** A container updates by replacing the image, never in place. The image sets CHURCHCRM_CONTAINER=1; a database moved to a native host does not have it. */
     public static function isContainerInstall(): bool
@@ -84,27 +85,16 @@ class UpgradeService
             return true;
         }
 
-        try {
-            $fromConfig = ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion');
-            if ($fromConfig === null || $fromConfig->getValue() === '') {
-                $fromConfig ??= (new Config())->setName('sTelemetryUpgradeFromVersion');
-                $fromConfig->setValue($db_version);
-                $fromConfig->save();
-            }
-        } catch (\Throwable $e) {
-            $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage());
-        }
-
         // Before the progress table, the zero-date repair, and every upgrade script.
         $blockMessage = DatabaseVersionService::getBlockMessage();
         if ($blockMessage !== null) {
-            $logger->warning($blockMessage);
+            $logger->warning('Upgrade blocked: the database version is below the minimum', ['reason' => $blockMessage]);
             throw new DatabaseBelowMinimumException($blockMessage);
         }
 
         $databaseNotice = DatabaseVersionService::getSecurityRiskMessage();
         if ($databaseNotice !== null) {
-            $logger->warning('Upgrading a database without vendor security fixes: ' . $databaseNotice);
+            $logger->warning('Upgrading a database without vendor security fixes', ['notice' => $databaseNotice]);
         }
 
         // An older release manager may still be loaded during deployment. Its
@@ -124,10 +114,14 @@ class UpgradeService
             if (!$locked) {
                 throw new \RuntimeException('A database upgrade is already running. Try again shortly.', 409);
             }
+            // Large upgrades continue over several requests; the first one knows where they started.
+            $_SESSION['dbUpgradeFrom'] ??= VersionUtils::getDBVersion();
+
             // This journal must work before legacy application tables are migrated.
             $progressRepository = new UpgradeProgressRepository($connection);
             $progressRepository->ensureTable();
             if ($progressRepository->find($installed_version, self::ZERO_DATE_REPAIR) === null) {
+                TelemetryService::captureUpgradeStarted(VersionUtils::getDBVersion(), $installed_version);
                 LegacyZeroDateRepair::run($connection);
                 $progressRepository->recordComplete($installed_version, self::ZERO_DATE_REPAIR);
             }
@@ -158,12 +152,7 @@ class UpgradeService
                             }
                             if ($status !== null) {
                                 if ($status === 'started') {
-                                    $wasStarted = $progressRepository->setStatus($dbUpdate['dbVersion'], $dbScript, 'reported', 'started');
-                                    $startedAt = new \DateTimeImmutable($progressRow['started_at']);
-                                    $elapsedMs = max(0, (time() - $startedAt->getTimestamp()) * 1000);
-                                    if ($wasStarted) {
-                                        TelemetryService::captureUpgradeInterruption($dbUpdate['dbVersion'], $elapsedMs);
-                                    }
+                                    $progressRepository->setStatus($dbUpdate['dbVersion'], $dbScript, 'reported', 'started');
                                 }
                                 $failureReason = 'script_interrupted';
                                 throw new \RuntimeException("Upgrade file $dbScript failed or was interrupted. Check the server logs and repair or restore the database before retrying.");
@@ -175,20 +164,11 @@ class UpgradeService
                             $scriptName = SystemURLs::getDocumentRoot() . $dbScript;
 
                             $logger->info('Upgrade DB - ' . $scriptName);
-                            $sqlDurationMs = null;
                             if (pathinfo($scriptName, PATHINFO_EXTENSION) === 'sql') {
-                                $sqlStartedAt = hrtime(true);
                                 try {
                                     SQLUtils::sqlImport($scriptName, $connection);
-                                    $sqlDurationMs = (int) ((hrtime(true) - $sqlStartedAt) / 1_000_000);
                                 } catch (\Throwable $e) {
-                                    $durationMs = (int) ((hrtime(true) - $sqlStartedAt) / 1_000_000);
                                     $progressRepository->setStatus($dbUpdate['dbVersion'], $dbScript, 'reported', 'started');
-                                    if ($e instanceof SQLImportException) {
-                                        TelemetryService::captureUpgradeSqlError($dbUpdate['dbVersion'], $durationMs, $e->getDatabaseError());
-                                    } else {
-                                        TelemetryService::captureUpgradeSqlDuration($dbUpdate['dbVersion'], $durationMs, false);
-                                    }
                                     throw $e;
                                 }
                             } elseif (pathinfo($scriptName, PATHINFO_EXTENSION) === 'php') {
@@ -197,9 +177,6 @@ class UpgradeService
                                 throw new \Exception("Invalid upgrade file specified: $scriptName");
                             }
                             $progressRepository->setStatus($dbUpdate['dbVersion'], $dbScript, 'complete');
-                            if ($sqlDurationMs !== null) {
-                                TelemetryService::captureUpgradeSqlDuration($dbUpdate['dbVersion'], $sqlDurationMs, true);
-                            }
                             $scriptsThisRequest++;
                         }
                         $startedAt = $progressRepository->earliestStart($dbUpdate['dbVersion']);
@@ -215,13 +192,13 @@ class UpgradeService
                     }
                 } catch (\Throwable $exc) {
                     $logger->error(
-                        'Failure executing upgrade script(s): ' . $exc->getMessage(),
+                        'Failure executing upgrade script(s)',
                         [
                             'exception'                 => $exc,
                             'scriptName'                => $scriptName,
                             'version'                   => $version?->getVersion(),
                             'numUpgradeScriptsExecuted' => $upgradeScriptsExecuted,
-                        ]
+                        ] + self::NOT_TELEMETRY
                     );
 
                     throw $exc;
@@ -236,6 +213,8 @@ class UpgradeService
             if (VersionUtils::getDBVersion() !== $installed_version) {
                 return false;
             }
+            TelemetryService::captureUpgradeCompleted($_SESSION['dbUpgradeFrom'], $installed_version);
+            unset($_SESSION['dbUpgradeFrom']);
 
             // Mark session to avoid immediate redirect loop while bootstrapper re-reads DB version.
             if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -249,16 +228,22 @@ class UpgradeService
 
             return true;
         } catch (\Throwable $exc) {
-            if (!$exc instanceof SQLImportException && $exc->getCode() !== 409) {
+            $databaseError = $exc instanceof SQLImportException ? $exc->getDatabaseError() : null;
+            if ($databaseError !== null) {
+                $failureReason = 'sql_error';
+            }
+            if ($exc->getCode() !== 409) {
                 TelemetryService::captureUpgradeFailure(
                     isset($version) ? $version->getVersion() : $installed_version,
                     $failureReason,
-                    isset($scriptName) ? self::upgradeScriptPath($scriptName) : null
+                    isset($scriptName) ? self::upgradeScriptPath($scriptName) : null,
+                    $databaseError
                 );
             }
             $logger->error(
-                'Database upgrade failed: ' . $exc->getMessage(),
-                ['exception' => $exc]
+                'Database upgrade failed',
+                // upgrade_failed says why, except for a PHP script that threw, so only that sends this record.
+                ['exception' => $exc] + ($exc->getCode() === 409 || $failureReason !== 'other' ? self::NOT_TELEMETRY : [])
             );
 
             throw $exc; //allow the method requesting the upgrade to handle this failure also.

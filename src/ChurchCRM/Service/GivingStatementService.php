@@ -38,7 +38,7 @@ class GivingStatementService
     public const PERIOD_CALENDAR = 'calendar';
     public const PERIOD_FISCAL = 'fiscal';
 
-    private const FIRST_YEAR = 1990;
+    private const int FIRST_YEAR = 1990;
 
     /**
      * Families on one page of a Canadian receipt review. A page posts five fields
@@ -48,12 +48,12 @@ class GivingStatementService
     public const CANADIAN_PAGE_SIZE = 50;
     public const CANADIAN_PAGE_MAX = 100;
 
-    public const CONFIRM_PROBLEM = 'problem';
-    public const CONFIRM_OPEN_DEPOSIT = 'openDeposit';
-    public const CONFIRM_NO_DEPOSIT = 'noDeposit';
-    public const CONFIRM_IMPORTED = 'imported';
+    public const string CONFIRM_PROBLEM = 'problem';
+    public const string CONFIRM_OPEN_DEPOSIT = 'openDeposit';
+    public const string CONFIRM_NO_DEPOSIT = 'noDeposit';
+    public const string CONFIRM_IMPORTED = 'imported';
 
-    private const CAD_SYMBOLS = ['$', 'CAD', 'CAD $', 'CAD$', '$ CAD', '$CAD', 'CA$', 'C$'];
+    private const array CAD_SYMBOLS = ['$', 'CAD', 'CAD $', 'CAD$', '$ CAD', '$CAD', 'CA$', 'C$'];
 
     /** Sample data stays independent of the donor/payment query and model paths. */
     public static function sampleDocument(): array
@@ -93,6 +93,7 @@ class GivingStatementService
      *
      * `asOf` is the church's today, read once so the selection, the document and the email of a run agree.
      *
+     * @param array<string, mixed> $query
      * @return array{dateStart: string, dateEnd: string, asOf: string, depositId: int, byDepositDate: bool, minimumCents: int, fundIds: int[], familyIds: int[], personId: int, singleDonorId: int, classificationIds: int[], remittance: bool}
      */
     public static function criteriaFromQuery(array $query): array
@@ -147,6 +148,8 @@ class GivingStatementService
     /**
      * When staff filter a statement run to one donor (with no family filter), group all of
      * that donor's credited gifts across families into a single individual statement.
+     *
+     * @param array<string, mixed> $criteria
      */
     public static function statementMode(array $criteria): ?string
     {
@@ -244,7 +247,11 @@ class GivingStatementService
         return $dateStart <= $today && $dateEnd > $today;
     }
 
-    /** The last day a run counts: its end date, or the run's today when the period runs past it. */
+    /**
+     * The last day a run counts: its end date, or the run's today when the period runs past it.
+     *
+     * @param array<string, mixed> $criteria
+     */
     private static function effectiveEnd(array $criteria): string
     {
         return min($criteria['dateEnd'], $criteria['asOf']);
@@ -276,6 +283,7 @@ class GivingStatementService
      * FinanceRoleAuthMiddleware and the Member Portal only asks for the signed-in member's own scope.
      * A `personId` in the criteria adds that person's gifts in any family to the families' gifts.
      *
+     * @param array<string, mixed> $criteria
      * @return array<string, Pledge[]>
      */
     public static function paymentsByStatement(array $criteria, ?string $mode = null): array
@@ -355,6 +363,8 @@ class GivingStatementService
      * The payments of a run. A payment flagged as a problem (plg_Problem on any of its fund rows)
      * is on no US statement: the church cannot stand behind it. The Canadian checks read the ledger through
      * PledgeQuery::filterForTaxReport() and refuse a receipt that includes one instead.
+     *
+     * @param array<string, mixed> $criteria
      */
     private static function paymentQuery(array $criteria, bool $withProblems = false): PledgeQuery
     {
@@ -398,6 +408,7 @@ class GivingStatementService
      * single chosen deposit never includes them. The payment-date filters of the run
      * (period, funds, families, classifications) apply, so the count matches the run.
      *
+     * @param array<string, mixed> $criteria
      * @return array{count: int, total: string}|null null when the run cannot drop undeposited payments
      */
     public static function undepositedExcluded(array $criteria): ?array
@@ -432,6 +443,7 @@ class GivingStatementService
      * does not), so the run's gifts plus both excluded groups reconcile against the
      * period's payments by Payment Date.
      *
+     * @param array<string, mixed> $criteria
      * @return array{count: int, total: string}|null null when the run cannot drop deposited payments
      */
     public static function outsidePeriodDepositExcluded(array $criteria): ?array
@@ -733,7 +745,7 @@ class GivingStatementService
             return 'person-' . $personId;
         }
         $heads = $recipients['heads'][$familyId] ?? [];
-        if (isset($recipients['deceased'][$personId])) {
+        if (isset($recipients['deceased'][$personId]) && $personId !== $explicitPersonId) {
             $personId = 0;
         }
         if ($mode === self::MODE_INDIVIDUAL) {
@@ -768,7 +780,7 @@ class GivingStatementService
 
         $heads = [];
         if ($familyIds !== []) {
-            $headRoles = array_map('intval', explode(',', (string) SystemConfig::getValue('sDirRoleHead')));
+            $headRoles = array_map(intval(...), explode(',', (string) SystemConfig::getValue('sDirRoleHead')));
             $rows = PersonQuery::create()
                 ->filterByFamId(array_keys($familyIds), Criteria::IN)
                 ->filterByFmrId($headRoles, Criteria::IN)
@@ -788,12 +800,13 @@ class GivingStatementService
             ->find()
             ->getData();
 
-        return ['heads' => $heads, 'deceased' => array_fill_keys(array_map('intval', $deceased), true)];
+        return ['heads' => $heads, 'deceased' => array_fill_keys(array_map(intval(...), $deceased), true)];
     }
 
     /**
      * The dates a statement covers: the deposit's date when one deposit was chosen, else the chosen range.
      *
+     * @param array<string, mixed> $criteria
      * @return array{0: string, 1: string}
      */
     public static function period(array $criteria): array
@@ -813,16 +826,16 @@ class GivingStatementService
      *
      * @param array<string, Pledge[]> $groups
      */
-    public static function families(array $groups, bool $withEnvelope = false): array
+    public static function families(array $groups, bool $withEnvelope = false, int $explicitPersonId = 0): array
     {
-        return Bootstrapper::inChurchLocale(static fn (): array => self::buildFamilies($groups, $withEnvelope));
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildFamilies($groups, $withEnvelope, $explicitPersonId));
     }
 
-    private static function buildFamilies(array $groups, bool $withEnvelope): array
+    private static function buildFamilies(array $groups, bool $withEnvelope, int $explicitPersonId = 0): array
     {
         $families = [];
         foreach ($groups as $key => $payments) {
-            $recipient = self::recipient((string) $key, $payments);
+            $recipient = self::recipient((string) $key, $payments, $explicitPersonId);
             $totals = self::totals($payments);
             $showGivenBy = $recipient['person'] === null && array_filter($payments, static fn (Pledge $pledge): bool => $pledge->getPerId() !== null) !== [];
 
@@ -944,14 +957,15 @@ class GivingStatementService
      *
      * @return array{person: ?Person, salutation: string, address: array<string, string>, envelope: string}
      */
-    private static function recipient(string $key, array $payments): array
+    private static function recipient(string $key, array $payments, int $explicitPersonId = 0): array
     {
         $person = str_starts_with($key, 'person-') ? PersonQuery::create()->findPk((int) substr($key, 7)) : null;
         $deceasedName = $person !== null && $person->getDateDeceased() !== null ? $person->getFullName() : null;
-        if ($deceasedName !== null) {
+        $family = $person !== null ? $person->getFamily() : $payments[0]->getFamily();
+        $isExplicitPerson = $explicitPersonId > 0 && $person !== null && (int) $person->getId() === $explicitPersonId;
+        if ($deceasedName !== null && !($family instanceof Family) && !$isExplicitPerson) {
             $person = null;
         }
-        $family = $person !== null ? $person->getFamily() : $payments[0]->getFamily();
 
         if ($person !== null) {
             $address = (string) $person->getAddress1() === '' && $family instanceof Family ? $family->getMailingAddressParts() : [
@@ -1043,9 +1057,9 @@ class GivingStatementService
      * @param Pledge[] $anonymous
      * @return array{0: string[], 1: array<int, array<int, string|int|float|null>>}
      */
-    public static function csv(array $groups, array $anonymous = []): array
+    public static function csv(array $groups, array $anonymous = [], int $explicitPersonId = 0): array
     {
-        return Bootstrapper::inChurchLocale(static fn (): array => self::buildCsv($groups, $anonymous));
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildCsv($groups, $anonymous, $explicitPersonId));
     }
 
     /**
@@ -1053,7 +1067,7 @@ class GivingStatementService
      * @param Pledge[] $anonymous
      * @return array{0: string[], 1: array<int, array<int, string|int|float|null>>}
      */
-    private static function buildCsv(array $groups, array $anonymous): array
+    private static function buildCsv(array $groups, array $anonymous, int $explicitPersonId = 0): array
     {
         $headers = [
             'fam_ID', 'fam_Name', 'fam_Address1', 'fam_Address2', 'fam_City', 'fam_State', 'fam_Zip', 'fam_Country', 'fam_envelope',
@@ -1066,7 +1080,7 @@ class GivingStatementService
             $statement = str_starts_with((string) $key, 'person-')
                 ? PersonQuery::create()->findPk((int) substr((string) $key, 7))?->getFullName()
                 : $payments[0]->getFamily()?->getName();
-            $sets[] = [$payments, self::recipient((string) $key, $payments), $statement];
+            $sets[] = [$payments, self::recipient((string) $key, $payments, $explicitPersonId), $statement];
         }
         if ($anonymous !== []) {
             $sets[] = [$anonymous, ['salutation' => gettext('Anonymous'), 'address' => [], 'envelope' => ''], ''];
@@ -1383,6 +1397,7 @@ class GivingStatementService
      * travels with it, so each page of a run holds the same families even after
      * the setting changes.
      *
+     * @param array<string, mixed> $input
      * @return array{selection: int[], page: int, pages: int, size: int, familyIds: int[]}
      */
     public static function canadianPage(array $input): array
@@ -1409,6 +1424,8 @@ class GivingStatementService
      * would stop that family's receipt, receipts already in the register included,
      * and the family's issued annual receipt for the year, if it has one.
      * The date check waits for issuance.
+     *
+     * @param array<string, mixed> $options
      */
     public static function canadianReview(array $options, ?int $ignoreReceiptId = null): array
     {
@@ -1503,7 +1520,11 @@ class GivingStatementService
         return $counts;
     }
 
-    /** Fingerprint of what the treasurer reviewed, every listed gift field included, so a download can tell the gifts or address changed since. */
+    /**
+     * Fingerprint of what the treasurer reviewed, every listed gift field included, so a download can tell the gifts or address changed since.
+     *
+     * @param Pledge[] $payments
+     */
     private static function canadianSnapshot(Family $family, array $payments): string
     {
         return hash('sha256', json_encode([
@@ -1673,9 +1694,9 @@ class GivingStatementService
         }
 
         [$closing, $questions, $sincerely] = Bootstrapper::inChurchLocale(static fn (): array => [
-            SystemConfig::getValue('sGivingStatementClosing'),
-            SystemConfig::getValue('sGivingStatementQuestions'),
-            SystemConfig::getValue('sReceiptClosing'),
+            SystemConfig::getStatementWording('sGivingStatementClosing'),
+            SystemConfig::getStatementWording('sGivingStatementQuestions'),
+            SystemConfig::getStatementWording('sReceiptClosing'),
         ]);
 
         return [

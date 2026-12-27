@@ -8,7 +8,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 // GET /admin/api/system/feature-toggles?settings=bEnabledFinance,bEnabledEvents
 $app->get('/api/system/feature-toggles', function (Request $request, Response $response): Response {
-    $names = array_filter(array_map('trim', explode(',', (string) ($request->getQueryParams()['settings'] ?? ''))));
+    $names = array_filter(array_map(trim(...), explode(',', (string) ($request->getQueryParams()['settings'] ?? ''))));
     if ($names === []) {
         return SlimUtils::renderErrorJSON($response, gettext('Invalid request data'), [], 400);
     }
