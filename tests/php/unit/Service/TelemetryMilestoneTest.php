@@ -81,6 +81,13 @@ TelemetryService::captureStartFreshCompleted();
 Assert::same(['setup_completed', 'start_fresh_completed'], $events());
 
 // A schema install without the wizard is a completed setup too, split by setup_method.
+// Isolate container detection: inside the Docker dev container /.dockerenv exists, and an
+// inherited CHURCHCRM_DB_HOST would also classify the install as env instead of installer.
+$containerResolver = new \ReflectionProperty(TelemetryService::class, 'containerResolver');
+$containerResolver->setValue(null, static fn (): ?string => null);
+$inheritedDbHost = getenv('CHURCHCRM_DB_HOST');
+putenv('CHURCHCRM_DB_HOST');
+unset($_ENV['CHURCHCRM_DB_HOST'], $_SERVER['CHURCHCRM_DB_HOST']);
 // An installer such as Softaculous records its own install source.
 $newInstall();
 $configs->getValue(null)['sInstallSource']->setValue('softaculous');
@@ -95,6 +102,9 @@ $configs->getValue(null)['sInstallSource']->setValue('');
 TelemetryService::captureSchemaInstalled(false);
 Assert::same(['setup_completed'], $events());
 Assert::same('installer', $GLOBALS['milestonePayloads'][0]['properties']['setup_method']);
+if (is_string($inheritedDbHost)) {
+    putenv('CHURCHCRM_DB_HOST=' . $inheritedDbHost);
+}
 
 // A Docker or PaaS install configured from environment values.
 $newInstall();
