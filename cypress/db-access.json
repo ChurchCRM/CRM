@@ -5,6 +5,10 @@
             "kind": "fixture",
             "reason": "Defines the db:query task behind cy.dbQuery(), and the rebuild:* tasks that pause a database rebuild."
         },
+        "cypress/configs/new-system.config.ts": {
+            "kind": "fixture",
+            "reason": "The appDb:* tasks break the installed app's database (revoked grants, missing version row) so the recovery pages can be requested, then restore it (#13267)."
+        },
         "cypress/configs/row-count-guard.ts": {
             "kind": "fixture",
             "reason": "Read-only row counts for the test-database drift guard (#9769)."
@@ -143,7 +147,7 @@
         },
         "cypress/e2e/api/private/finance/finance-deposit-guards.spec.js": {
             "kind": "fixture",
-            "reason": "Puts a legacy pledge row on a deposit, a state only API calls made before the guard could write, to prove deposits ignore it."
+            "reason": "Puts legacy pledge and cash-denomination records on deposits to verify deposit reporting and deletion."
         },
         "cypress/e2e/ui-admin/admin.restore-trigger-charset.spec.js": {
             "kind": "schema",

@@ -89,17 +89,35 @@ TelemetryService::markStartFreshPending();
 TelemetryService::captureSchemaInstalled(true);
 Assert::same(['start_fresh_completed'], $events());
 
-// Restore into a fresh install.
+// Restore into a fresh install sends restore_completed (not start_fresh_completed), once per install.
 $newInstall();
-TelemetryService::captureStartFreshCompleted();
-TelemetryService::captureStartFreshCompleted();
-Assert::same(['start_fresh_completed'], $events());
+TelemetryService::captureRestoreCompleted(true);
+TelemetryService::captureRestoreCompleted(true);
+Assert::same(['restore_completed'], $events());
+Assert::true($GLOBALS['milestonePayloads'][0]['properties']['into_fresh_install']);
+Assert::same('wizard', $GLOBALS['milestonePayloads'][0]['properties']['install_source']);
+Assert::true(isset($GLOBALS['milestonePayloads'][0]['properties']['crm_version']));
+Assert::notContains('Private Church Name', json_encode($GLOBALS['milestonePayloads'], JSON_THROW_ON_ERROR));
+
+// Restore into an existing install sends restore_completed with into_fresh_install = false, once per install.
+$newInstall();
+TelemetryService::captureRestoreCompleted(false);
+TelemetryService::captureRestoreCompleted(false);
+Assert::same(['restore_completed'], $events());
+Assert::false($GLOBALS['milestonePayloads'][0]['properties']['into_fresh_install']);
+
+// RestoreJob::execute() records restore_completed and never conflates a restore with start_fresh_completed.
+$restoreJobSource = (string) file_get_contents(APP_ROOT . '/ChurchCRM/Backup/RestoreJob.php');
+Assert::true(str_contains($restoreJobSource, 'TelemetryService::captureRestoreCompleted($intoFreshInstall)'));
+Assert::false(str_contains($restoreJobSource, 'captureStartFreshCompleted'));
 
 // Test systems send nothing and record nothing.
 $newInstall('test');
 TelemetryService::captureSchemaInstalled(true);
 TelemetryService::markStartFreshPending();
 TelemetryService::captureStartFreshCompleted();
+TelemetryService::captureRestoreCompleted(true);
+TelemetryService::captureRestoreCompleted(false);
 Assert::same([], $events());
 Assert::false(is_file($path->getValue()));
 
@@ -244,10 +262,12 @@ $GLOBALS['milestoneCurlResponse'] = false;
 $GLOBALS['milestoneCurlStatus'] = 0;
 
 TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureRestoreCompleted(true);
 TelemetryService::captureUpgradeFailure('7.9.2', 'sql_error');
 TelemetryService::captureRequirementsFailure(['cURL']);
 
 Assert::false(str_contains((string) @file_get_contents($path->getValue()), "// setup_completed\n"));
+Assert::false(str_contains((string) @file_get_contents($path->getValue()), "// restore_completed\n"));
 Assert::same('', SystemConfig::getValue('sTelemetryUpgradeFailureKey'));
 
 // Once PostHog acknowledges with HTTP 200, each event delivers and claims its marker once.
@@ -257,11 +277,15 @@ $GLOBALS['milestonePayloads'] = [];
 
 TelemetryService::captureSchemaInstalled(true);
 TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureRestoreCompleted(true);
+TelemetryService::captureRestoreCompleted(false);
 TelemetryService::captureUpgradeFailure('7.9.2', 'sql_error');
 TelemetryService::captureUpgradeFailure('7.9.2', 'sql_error');
 TelemetryService::captureRequirementsFailure(['cURL']);
 TelemetryService::captureRequirementsFailure(['cURL']);
 
-Assert::same(['setup_completed', 'upgrade_failed', 'requirements_failed'], $events());
+Assert::same(['setup_completed', 'restore_completed', 'upgrade_failed', 'requirements_failed'], $events());
+Assert::true($GLOBALS['milestonePayloads'][1]['properties']['into_fresh_install']);
 Assert::true(str_contains((string) @file_get_contents($path->getValue()), "// setup_completed\n"));
+Assert::true(str_contains((string) @file_get_contents($path->getValue()), "// restore_completed\n"));
 Assert::notSame('', SystemConfig::getValue('sTelemetryUpgradeFailureKey'));

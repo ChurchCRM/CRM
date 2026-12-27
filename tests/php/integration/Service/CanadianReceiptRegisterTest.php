@@ -167,7 +167,7 @@ try {
     $batch = GivingStatementService::canadianBatch($answers(40, 'Sam Roy'));
     // The fund fallback and the DRAFT marker print in the church's language, not the signed-in user's.
     $db->exec("INSERT INTO pledge_plg (plg_plgID, plg_FamID, plg_FYID, plg_date, plg_amount, plg_method, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
-        VALUES (5, 40, 28, '2023-08-01', 10.00, 'CASH', 'Payment', 0, 0, 'cash|5')");
+        VALUES (5, 40, 28, '2023-08-01', 10.00, 'CASH', 'Payment', NULL, 0, 'cash|5')");
     bind_textdomain_codeset('messages', 'UTF-8');
     writeMessagesCatalog($archive . '-locale', 'de_DE', ['Undesignated' => 'Nicht zugewiesen']);
     bindtextdomain('messages', $archive . '-locale');
