@@ -657,6 +657,7 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 -- Table structure for table `pledge_plg`
 --
 
+-- install-only: #14521 adds the giving foreign keys to existing installs
 CREATE TABLE `pledge_plg` (
   `plg_plgID` mediumint(9) NOT NULL auto_increment,
   `plg_FamID` mediumint(9) unsigned default NULL,
