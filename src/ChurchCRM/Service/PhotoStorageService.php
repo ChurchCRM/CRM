@@ -26,6 +26,16 @@ final class PhotoStorageService
 
         foreach (['Person', 'person', 'Family', 'family'] as $name) {
             $directory = SystemURLs::getImagesRoot() . '/' . $name;
+            if (is_link($directory) && !is_dir($directory)) {
+                if (!@unlink($directory)) {
+                    $logger->warning('Could not delete dangling photo folder symlink', ['folder' => $name]);
+                    continue;
+                }
+                if (in_array($name, ['Person', 'Family'], true) && !is_dir($directory) && !@mkdir($directory, 0755, true)) {
+                    $logger->warning('Could not recreate photo folder', ['folder' => $name]);
+                }
+                continue;
+            }
             foreach (is_dir($directory) ? (scandir($directory) ?: []) : [] as $entry) {
                 if (str_starts_with($entry, '.')) {
                     continue;
