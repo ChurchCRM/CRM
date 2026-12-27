@@ -46,6 +46,7 @@ class TelemetryService
 
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
+    private static ?string $fallbackMarkerDirectory = null;
     private static ?string $milestonePath = null;
     /** @var (\Closure(): ?string)|null */
     private static ?\Closure $containerResolver = null;
@@ -306,7 +307,7 @@ class TelemetryService
                     $startedEvent = self::buildUpgradeStartedEvent(
                         (string) $lifecycleEvent['properties']['from_version'],
                         $currentVersion,
-                        $startedVersion
+                        $startedVersion !== '' ? $startedVersion : self::sessionUpgradeStartedVersion()
                     );
                     if ($startedEvent !== null) {
                         $startedAcknowledged = $send !== null
@@ -510,6 +511,14 @@ class TelemetryService
         }
     }
 
+    /** The start bootstrap reported while the old schema could not store it. */
+    private static function sessionUpgradeStartedVersion(): string
+    {
+        $version = $_SESSION['telemetryUpgradeStartedVersion'] ?? '';
+
+        return is_string($version) ? $version : '';
+    }
+
     /**
      * Schema-safe upgrade_started emitted when bootstrap stops before migration completes.
      * Deduplicated via sTelemetryUpgradeStartedVersion when writable and session fallback otherwise.
@@ -521,8 +530,8 @@ class TelemetryService
                 return false;
             }
             $startedVersion = self::upgradeStartedVersion();
-            if ($startedVersion === '' && isset($_SESSION['telemetryUpgradeStartedVersion']) && is_string($_SESSION['telemetryUpgradeStartedVersion'])) {
-                $startedVersion = $_SESSION['telemetryUpgradeStartedVersion'];
+            if ($startedVersion === '') {
+                $startedVersion = self::sessionUpgradeStartedVersion();
             }
             $event = self::buildUpgradeStartedEvent($fromVersion, $toVersion, $startedVersion);
             if ($event === null) {
@@ -1024,7 +1033,7 @@ class TelemetryService
         sort($failedRequirements);
         $markerKey = 'requirements|' . implode('|', $failedRequirements);
         $date = gmdate('Y-m-d');
-        $scope = self::defaultLogScope();
+        $scope = self::logScope($installId);
         if ($installId === null || !self::canLogToday($markerKey, null, $date, $scope)) {
             return;
         }
@@ -1112,13 +1121,10 @@ class TelemetryService
     {
         $markerKey = 'version_mismatch|' . $state . '|' . $dbVersion;
         $date = gmdate('Y-m-d');
-        $scope = self::defaultLogScope();
-        if (self::installProfile() === 'test' || !in_array($state, self::VERSION_MISMATCH_STATES, true)
-            || !self::canLogToday($markerKey, null, $date, $scope)) {
-            return;
-        }
         $installId = self::installId();
-        if ($installId === null) {
+        $scope = self::logScope($installId);
+        if ($installId === null || !in_array($state, self::VERSION_MISMATCH_STATES, true)
+            || !self::canLogToday($markerKey, null, $date, $scope)) {
             return;
         }
         self::capture(
@@ -1284,7 +1290,8 @@ class TelemetryService
             $markerKey .= '|' . $exception['exception_class'] . '|' . ($exception['exception_file'] ?? '') . ':' . ($exception['exception_line'] ?? '');
         }
         $date = gmdate('Y-m-d');
-        $scope = self::defaultLogScope();
+        $installId = self::installId();
+        $scope = self::logScope($installId);
         if (!self::canLogToday($markerKey, null, $date, $scope)) {
             return;
         }
@@ -1306,7 +1313,7 @@ class TelemetryService
         self::capture(
             'log_error',
             $properties,
-            null,
+            $installId ?? '',
             static function () use ($markerKey, $date, $scope): void {
                 self::claimLogMarkerToday($markerKey, null, $date, $scope);
             },
@@ -1450,7 +1457,8 @@ class TelemetryService
         $file = self::relativeSourcePath($error['file']);
         $markerKey = 'fatal|' . $error['type'] . '|' . $message . '|' . $file . ':' . $error['line'];
         $date = gmdate('Y-m-d');
-        $scope = self::defaultLogScope();
+        $installId = self::installId();
+        $scope = self::logScope($installId);
         if (!self::canLogToday($markerKey, null, $date, $scope)) {
             return;
         }
@@ -1461,7 +1469,7 @@ class TelemetryService
             'message' => $message,
             'file' => $file,
             'line' => $error['line'],
-        ]));
+        ]), $installId ?? '');
         if ($sent) {
             self::claimLogMarkerToday($markerKey, null, $date, $scope);
         }
@@ -1490,43 +1498,72 @@ class TelemetryService
         return basename($file);
     }
 
-    private static function defaultLogScope(): string
+    /**
+     * The installation ID scopes daily markers per install, so installs sharing one temp folder do not
+     * suppress each other's events. Callers send the event under the same ID: a restore can change it mid-request.
+     */
+    private static function logScope(?string $installId): string
     {
-        // The installation ID scopes daily markers per install, so installs
-        // sharing one temp folder do not suppress each other's events.
-        return (self::installId() ?? '') . '|' . self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '');
+        return ($installId ?? '') . '|' . self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '');
     }
 
-    private static function logMarkerPath(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): ?string
+    /**
+     * Daily markers go to the server's temp folder, or to this install's cache folder when that cannot hold them.
+     *
+     * @return list<string>
+     */
+    private static function markerDirectories(): array
     {
-        $directory = self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry';
-        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
-            return null;
-        }
-        $scope = $installId ?? $scope ?? self::defaultLogScope();
-
-        return $directory . '/' . sha1(($date ?? gmdate('Y-m-d')) . '|' . $scope . '|' . $key);
+        return [
+            self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry',
+            self::$fallbackMarkerDirectory ??= dirname(__DIR__, 2) . '/Include/cache/telemetry',
+        ];
     }
 
+    private static function isMarkerDirectoryUsable(string $directory): bool
+    {
+        return (@is_dir($directory) || @mkdir($directory, 0700, true) || @is_dir($directory)) && @is_writable($directory);
+    }
+
+    private static function logMarkerName(string $key, ?string $installId, ?string $date, ?string $scope): string
+    {
+        return sha1(($date ?? gmdate('Y-m-d')) . '|' . ($installId ?? $scope ?? self::logScope(self::installId())) . '|' . $key);
+    }
+
+    /** False when already sent today, or when no folder could record it: an unrecorded event would repeat on every request. */
     private static function canLogToday(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): bool
     {
-        $marker = self::logMarkerPath($key, $installId, $date, $scope);
-        if ($marker === null) {
-            return $installId === null;
+        $marker = self::logMarkerName($key, $installId, $date, $scope);
+        foreach (self::markerDirectories() as $directory) {
+            if (@file_exists($directory . '/' . $marker)) {
+                return false;
+            }
         }
 
-        return !file_exists($marker);
+        return array_any(self::markerDirectories(), self::isMarkerDirectoryUsable(...));
     }
 
     private static function claimLogMarkerToday(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): void
     {
-        $marker = self::logMarkerPath($key, $installId, $date, $scope);
-        if ($marker === null) {
+        $marker = self::logMarkerName($key, $installId, $date, $scope);
+        foreach (self::markerDirectories() as $directory) {
+            if (!self::isMarkerDirectoryUsable($directory)) {
+                continue;
+            }
+            $handle = @fopen($directory . '/' . $marker, 'x');
+            if ($handle !== false) {
+                fclose($handle);
+            }
+            if ($directory === self::$fallbackMarkerDirectory) {
+                // Nothing else empties this folder, unlike the server's temp folder.
+                foreach (glob($directory . '/*') ?: [] as $old) {
+                    if (@filemtime($old) < time() - 2 * 86400) {
+                        @unlink($old);
+                    }
+                }
+            }
+
             return;
-        }
-        $handle = @fopen($marker, 'x');
-        if ($handle !== false) {
-            fclose($handle);
         }
     }
 

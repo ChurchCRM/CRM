@@ -4,7 +4,7 @@ Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Servi
 
 ## Day basis
 
-- **Install-side dedupe days are UTC calendar days** (`gmdate('Y-m-d')`): the heartbeat (`sTelemetryHeartbeatDate`), and the once-per-day markers for `install_failed`, `requirements_failed`, `install_gaps`, `version_mismatch`, `upgrade_failed` and `log_error`.
+- **Install-side dedupe days are UTC calendar days** (`gmdate('Y-m-d')`): the heartbeat (`sTelemetryHeartbeatDate`), and the once-per-day markers for `install_failed`, `requirements_failed`, `install_gaps`, `version_mismatch`, `upgrade_failed` and `log_error`. The markers are empty files in the server's temp folder, or in `Include/cache/telemetry` when that folder cannot hold them. When neither can, the event is not sent, because it would repeat on every request.
 - **Fleet report days are Pacific calendar days** (`America/Los_Angeles`) of the event timestamp. A heartbeat sent at 23:00 UTC can fall on a different report day than the UTC day that claimed it; read per-day counts with that in mind.
 - A `heartbeat` in the trailing **30** Pacific days shows **reporting presence** only: a Docker health check that loads the front page produces one, so a heartbeat does not show that anyone used the install. **Used (active) installs** are the installs whose latest heartbeat carries an `active_users_bucket` of `1`, `2-5` or `6+` — users who signed in within the last 30 days in the install's own timezone. A bucket of `0` is a successful count of nobody signed in; a missing bucket means the activity is unknown, because the count failed or the heartbeat predates the bucket.
 - Release-day figures in the report are Pacific calendar days from the release date, not rolling 24-hour windows.
@@ -59,7 +59,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 
 When the page can see them: `install_source` (the `CHURCHCRM_INSTALL_SOURCE` environment value), `container` (`docker` when `/.dockerenv` exists, otherwise `podman` when `/run/.containerenv` exists), and `database_error_code` (the MySQL error number the caller passes).
 
-`install_profile` uses the same test override, CI, git checkout, development system ID, and Softaculous demo-host rules as `TelemetryService::installProfile()`. Profile `test` sends nothing. Each reason is sent once per UTC day per install, matching the install_failed dedupe.
+`install_profile` uses the same test override, CI, git checkout, development system ID, and Softaculous demo-host rules as `TelemetryService::installProfile()`. Profile `test` sends nothing. Each reason is sent once per UTC day per install, matching the install_failed dedupe; a failed or rejected delivery is retried by the next error page.
 
 ## Contract changes
 
