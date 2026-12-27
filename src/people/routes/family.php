@@ -211,7 +211,7 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
             ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->orderByProName()->find()
             : [],
         'customFields' => (new CustomFieldService())->getVisibleFamilyFields(),
-        'canAddNotes' => $user->isNotesEnabled(),
+        'canAddNotes' => $user->canWriteNotes(),
         'wizardConfig' => [
             'familyRoles' => $options(PersonCreateService::FAMILY_ROLE_LIST),
             'classifications' => $options(PersonCreateService::CLASSIFICATION_LIST),
@@ -332,7 +332,7 @@ function viewFamily(Request $request, Response $response, array $args): Response
                 ->distinct()
                 ->find()
                 ->toArray();
-            $unique = array_unique(array_map('intval', array_filter($fyids, fn($v) => $v !== null && $v !== 0)));
+            $unique = array_unique(array_map(intval(...), array_filter($fyids, fn($v): bool => $v !== null && $v !== 0)));
             rsort($unique);
             return $unique;
         })(),

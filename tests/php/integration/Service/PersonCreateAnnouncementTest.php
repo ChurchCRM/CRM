@@ -27,7 +27,7 @@ $admin->exec("CREATE DATABASE `$name`");
 
 // Email is off, so every attempted new-person email logs this warning outside any transaction.
 $emailAttempts = static fn (): int => array_sum(array_map(
-    static fn (string $log): int => substr_count((string) file_get_contents($log), 'New Person Notification Email Error'),
+    static fn (string $log): int => substr_count((string) file_get_contents($log), 'New person or family notification email failed'),
     glob(APP_ROOT . '/logs/*.log'),
 ));
 

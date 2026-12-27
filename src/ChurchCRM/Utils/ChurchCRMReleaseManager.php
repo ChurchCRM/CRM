@@ -22,17 +22,17 @@ class ChurchCRMReleaseManager
     public const GITHUB_USER_NAME = 'ChurchCRM';
     public const GITHUB_REPOSITORY_NAME = 'CRM';
 
-    private const RELEASE_DOWNLOAD_PREFIX = 'churchcrm-release-';
-    private const RELEASE_DOWNLOAD_TTL = 86400;
+    private const string RELEASE_DOWNLOAD_PREFIX = 'churchcrm-release-';
+    private const int RELEASE_DOWNLOAD_TTL = 86400;
 
     /** @var bool true when an upgrade is in progress */
     private static ?bool $isUpgradeInProgress = null;
 
-    private const RELEASE_CACHE_TTL = 3600;
-    private const RELEASE_RETRY_DELAY = 900;
-    private const ALL_STABLE_CACHE = 'releases-all-stable';
-    private const RELEASE_SUMMARY_CACHE = 'release-summary';
-    private const RELEASE_SUMMARY_TTL = 300;
+    private const int RELEASE_CACHE_TTL = 3600;
+    private const int RELEASE_RETRY_DELAY = 900;
+    private const string ALL_STABLE_CACHE = 'releases-all-stable';
+    private const string RELEASE_SUMMARY_CACHE = 'release-summary';
+    private const int RELEASE_SUMMARY_TTL = 300;
 
     public static function refreshReleaseSummary(): void
     {
@@ -225,7 +225,6 @@ class ChurchCRMReleaseManager
     private static function fetchReleases(Client $client, bool $allowPrerelease): ?array
     {
         $api = $client->repo()->releases();
-        $warning = $allowPrerelease ? 'Failed to fetch all releases from GitHub API' : 'Failed to fetch latest release from GitHub API';
 
         try {
             if (!$allowPrerelease) {
@@ -239,7 +238,6 @@ class ChurchCRMReleaseManager
                     return $release->isPreRelease() ? [] : [$release];
                 }
 
-                $warning = 'Failed to fetch earlier releases from GitHub API';
             }
 
             $eligibleReleases = [];
@@ -257,7 +255,7 @@ class ChurchCRMReleaseManager
             usort($eligibleReleases, fn (ChurchCRMRelease $a, ChurchCRMRelease $b): int => version_compare($b->__toString(), $a->__toString()));
             return $eligibleReleases;
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($warning, ['error' => $e->getMessage()]);
+            LoggerUtils::getAppLogger()->warning('Failed to fetch releases from GitHub API', ['allowPrerelease' => $allowPrerelease, 'error' => $e->getMessage()]);
             return null;
         }
     }
@@ -376,7 +374,7 @@ class ChurchCRMReleaseManager
                 $logger->debug('Current version ' . $currentRelease . ' is at or ahead of highest available release ' . $rs[0] . '. No upgrade available.');
                 return null;
             }
-            $logger->warning('Could not identify a suitable upgrade target release.  Current software version: ' . $currentRelease . '.  Highest available release: ' . (!empty($rs) ? $rs[0] : 'None'));
+            $logger->warning('Could not identify a suitable upgrade target release', ['current' => (string) $currentRelease, 'highest' => !empty($rs) ? (string) $rs[0] : null]);
             return null;
         }
 
@@ -451,7 +449,7 @@ class ChurchCRMReleaseManager
                     $logger->error('Failed to download release file', ['url' => $url, 'error' => $error]);
                     throw new \RuntimeException(gettext('Failed to download the release file from GitHub after multiple attempts. Please check your server\'s internet connection and try again.') . ' Error: ' . $error);
                 }
-                $logger->warning('Download attempt ' . $attempt . ' failed, retrying...', ['url' => $url, 'error' => $error]);
+                $logger->warning('Download attempt failed, retrying', ['attempt' => $attempt, 'url' => $url, 'error' => $error]);
                 sleep($attempt);
             }
 
@@ -601,10 +599,10 @@ class ChurchCRMReleaseManager
             $error = TelemetryService::lastFatalError() ?? error_get_last();
             if ($error !== null && in_array($error['type'], TelemetryService::FATAL_ERROR_TYPES, true)) {
                 $reason = 'Fatal error: ' . TelemetryService::scrubFatalMessage($error['message']);
-                $logger->error('Upgrade stopped by a fatal error: ' . $error['message']);
+                $logger->error('Upgrade stopped by a fatal error', ['error' => $error['message']]);
             } else {
                 $reason = 'Maximum execution time threshold exceeded: ' . ini_get('max_execution_time') . '.';
-                $logger->warning('Maximum execution time threshold exceeded: ' . ini_get('max_execution_time'));
+                $logger->warning('Maximum execution time threshold exceeded', ['maxExecutionTime' => ini_get('max_execution_time')]);
             }
 
             // Discard any output already buffered (e.g. by the do-upgrade route's
@@ -658,6 +656,8 @@ class ChurchCRMReleaseManager
         $logger->info('PHP max_execution_time is now: ' . ini_get('max_execution_time'));
 
         $archive = @fopen($zipFilename, 'rb');
+        $startedVersion = null;
+        $codeDeploySuccessful = false;
         try {
             if ($archive === false || !@flock($archive, LOCK_SH | LOCK_NB)) {
                 throw new \RuntimeException('Could not lock the upgrade archive: ' . $zipFilename);
@@ -686,8 +686,7 @@ class ChurchCRMReleaseManager
             }
             $logger->info('Hash validation succeeded on ' . $zipFilename . ' Got: ' . $actualSha256);
 
-            // Sent before the code is replaced, while the installed version is still the old one.
-            TelemetryService::captureUpgradeStarted($targetVersion);
+            $startedVersion = $targetVersion;
             // Pre-flight validation: Check if we can create the Upgrade directory
             $docRoot = SystemURLs::getDocumentRoot();
             $upgradeDir = $docRoot . '/Upgrade';
@@ -736,7 +735,6 @@ class ChurchCRMReleaseManager
             }
 
             $zip = new \ZipArchive();
-            $codeDeploySuccessful = false;
 
             $openResult = $zip->open($zipFilename);
             if ($openResult === true) {
@@ -821,13 +819,18 @@ class ChurchCRMReleaseManager
                         ]);
                     }
                 } catch (\Exception $e) {
-                    $logger->error('Automatic database upgrade failed: ' . $e->getMessage(), ['exception' => $e]);
+                    $logger->error('Automatic database upgrade failed', ['exception' => $e]);
                     // rethrow so the API caller is made aware of the failure
                     throw $e;
                 }
             } else {
                 $logger->warning('Skipping automatic database upgrade because code deployment did not complete successfully');
             }
+        } catch (\Throwable $e) {
+            if ($startedVersion !== null && !$codeDeploySuccessful) {
+                TelemetryService::captureUpgradeFailure($startedVersion, 'files_not_replaced');
+            }
+            throw $e;
         } finally {
             if ($archive !== false) {
                 fclose($archive);

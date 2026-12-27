@@ -6,7 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 
 class Countries
 {
-    private const LEGACY_ALIASES = [
+    private const array LEGACY_ALIASES = [
         'US'            => 'US',
         'USA'           => 'US',
         'United States' => 'US',
@@ -284,7 +284,7 @@ class Countries
     {
         self::initializeCountries();
 
-        return array_map([self::class, 'getSingleName'], self::$countries);
+        return array_map(self::getSingleName(...), self::$countries);
     }
 
     public static function getAll(): array

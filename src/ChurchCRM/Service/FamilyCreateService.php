@@ -132,7 +132,7 @@ final class FamilyCreateService
         $note = null;
         $noteText = trim((string) ($input['note']['text'] ?? ''));
         if ($noteText !== '') {
-            if (!$user->isNotesEnabled()) {
+            if (!$user->canWriteNotes()) {
                 $this->errors['note'] = gettext('You do not have permission to add notes');
             }
             $note = ['text' => InputUtils::sanitizeHTML($noteText), 'private' => !empty($input['note']['private'])];

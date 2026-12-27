@@ -67,6 +67,7 @@ class AuthService
         return match ($role) {
             'bManageGroups' => $currentUser->isManageGroupsEnabled(),
             'bFinance' => $currentUser->isFinanceEnabled(),
+            'financeSettings' => $currentUser->isManageFinanceSettingsEnabled(),
             'bAdmin' => $currentUser->isAdmin(),
             default => false,
         };

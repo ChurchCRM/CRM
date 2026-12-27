@@ -81,20 +81,20 @@ use Random\Randomizer;
 
 class DemoDataService
 {
-    private const DATA_PATH = __DIR__ . '/../../admin/demo';
+    private const string DATA_PATH = __DIR__ . '/../../admin/demo';
 
-    private const GROUP_ROSTER_SEED = 12121;
+    private const int GROUP_ROSTER_SEED = 12121;
 
-    private const PORTRAIT_REFERENCE_YEAR = 2026;
-    private const OPERATING_FUND_ID = 1;
+    private const int PORTRAIT_REFERENCE_YEAR = 2026;
+    private const int OPERATING_FUND_ID = 1;
 
-    private const DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
+    private const array DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
 
-    private const DEMO_NOTIFICATION_REASON = 'demo data import';
+    private const string DEMO_NOTIFICATION_REASON = 'demo data import';
 
-    private const EVENT_SEASON_WEEKS = 12;
+    private const int EVENT_SEASON_WEEKS = 12;
 
-    private const DIRECTORY_CLASSIFICATION = 'Demo Directory Member';
+    private const string DIRECTORY_CLASSIFICATION = 'Demo Directory Member';
 
     /** A demo account shown as locked stays locked until an administrator unlocks it. */
     private const DEMO_LOCKOUT_SECONDS = 10 * 365 * 24 * 60 * 60;
@@ -288,7 +288,7 @@ class DemoDataService
                 SystemConfig::setValue($toggle, '1');
             } catch (Exception $e) {
                 $this->addWarning("Failed to enable {$toggle}", ['error' => $e->getMessage()]);
-                $logger->warning("Failed to enable {$toggle}", ['error' => $e->getMessage()]);
+                $logger->warning('Failed to enable a demo feature', ['toggle' => $toggle, 'error' => $e->getMessage()]);
             }
         }
 
@@ -1192,7 +1192,7 @@ class DemoDataService
     private function addWarning(string $message, array $context = []): void
     {
         $this->importResult['warnings'][] = $message;
-        $this->logger->warning($message, $context);
+        $this->logger->warning('Demo import warning', ['message' => $message] + $context);
     }
 
     /**
@@ -1342,8 +1342,8 @@ class DemoDataService
                 }
 
                 $linkGroupNames  = array_values(array_unique(array_filter(
-                    array_map('trim', explode(';', $data['link_groups'] ?? '')),
-                    fn (string $s) => $s !== ''
+                    array_map(trim(...), explode(';', $data['link_groups'] ?? '')),
+                    fn (string $s): bool => $s !== ''
                 )));
                 $event = new Event();
                 $event->setType($typeId);
@@ -1354,7 +1354,7 @@ class DemoDataService
                 $event->setEnd($end->format('Y-m-d H:i:s'));
                 $event->setInActive(($data['inactive'] ?? 'false') === 'true' ? 1 : 0);
                 $event->setURL($data['external_url'] ?? '');
-                foreach (array_filter(array_map('trim', explode(';', $data['calendars'] ?? ''))) as $calendarKey) {
+                foreach (array_filter(array_map(trim(...), explode(';', $data['calendars'] ?? ''))) as $calendarKey) {
                     if (isset($calendars[$calendarKey])) {
                         $event->addCalendar($calendars[$calendarKey]);
                     } else {
@@ -1876,19 +1876,15 @@ class DemoDataService
             }
 
             try {
-                $perms = array_fill_keys(['addRecords', 'editRecords', 'deleteRecords', 'manageGroups', 'finance', 'manageFundraisers', 'manageMinistries', 'manageMyMinistries', 'notes', 'addEvent'], 0);
-                foreach ($account['permissions'] ?? [] as $permission) {
-                    $perms[$permission] = 1;
-                }
-                $perms['admin'] = ($account['access'] ?? '') === 'admin' ? 1 : 0;
-
                 // One transaction, so a failed step leaves no half-configured account for a reload to skip.
-                Propel::getWriteConnection(GroupTableMap::DATABASE_NAME)->transaction(function () use ($userService, $actor, $personId, $perms, $account, $today): void {
-                    $user = $userService->createUser($personId, $perms, $account['userName'], false);
+                Propel::getWriteConnection(GroupTableMap::DATABASE_NAME)->transaction(function () use ($userService, $actor, $personId, $account, $today): void {
+                    $con = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
+                    $roleService = new UserRoleService();
+                    // Before anything is read in this transaction.
+                    $roleService->lockRoleSave($actor, null, $con);
+                    $user = $userService->createUser($personId, $account['userName'], false);
                     $this->applyDemoUserState($user, $account, $today);
-                    if ($account['placesManager'] ?? false) {
-                        (new PlacesRoleService())->changeAssignment($actor, $user, true, false);
-                    }
+                    $roleService->saveRoles($actor, $user, $account['roles'] ?? [], null, $con);
                 });
                 $this->importResult['imported']['users']++;
             } catch (\Throwable $e) {

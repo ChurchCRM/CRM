@@ -186,7 +186,7 @@ final class PersonCreateService
             ->setDateEntered(new \DateTimeImmutable())
             ->setEnteredBy($user->getId());
         if ($data['birthDate'] !== '') {
-            [$year, $month, $day] = array_map('intval', explode('-', $data['birthDate']));
+            [$year, $month, $day] = array_map(intval(...), explode('-', $data['birthDate']));
             $person->setBirthYear($year)->setBirthMonth($month)->setBirthDay($day);
         }
         $person->holdCreateAnnouncement();
@@ -245,7 +245,7 @@ final class PersonCreateService
             try {
                 $person->announceCreate();
             } catch (\Throwable $e) {
-                LoggerUtils::getAppLogger()->warning('New Person Notification Email Error: ' . $e->getMessage());
+                LoggerUtils::getAppLogger()->warning('New person notification email failed', ['exception' => $e]);
             }
         }
     }

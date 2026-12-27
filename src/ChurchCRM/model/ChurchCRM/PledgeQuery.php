@@ -21,7 +21,7 @@ use Propel\Runtime\ActiveQuery\FilterExpression\ColumnToQueryFilter;
  */
 class PledgeQuery extends BasePledgeQuery
 {
-    public const PAYMENT_FLAGGED = 'PaymentFlagged';
+    public const string PAYMENT_FLAGGED = 'PaymentFlagged';
 
     /**
      * The group keys, among these payments, of those with a fund row flagged as a problem. A payment
@@ -257,18 +257,18 @@ class PledgeQuery extends BasePledgeQuery
      */
     private function filterByFamiliesAndClassifications(array $familyIds, array $classificationIds): void
     {
-        $familyIds = array_values(array_unique(array_map('intval', $familyIds)));
+        $familyIds = array_values(array_unique(array_map(intval(...), $familyIds)));
 
         if (!empty($classificationIds)) {
             $classifiedFamilyIds = FamilyQuery::create()
                 ->usePersonQuery()
-                    ->filterByClsId(array_map('intval', $classificationIds), Criteria::IN)
+                    ->filterByClsId(array_map(intval(...), $classificationIds), Criteria::IN)
                 ->endUse()
                 ->select('Id')
                 ->distinct()
                 ->find()
                 ->toArray();
-            $classifiedFamilyIds = array_map('intval', $classifiedFamilyIds);
+            $classifiedFamilyIds = array_map(intval(...), $classifiedFamilyIds);
             $familyIds = empty($familyIds) ? $classifiedFamilyIds : array_values(array_intersect($familyIds, $classifiedFamilyIds));
 
             // No family qualifies: match nothing rather than dropping the filter.

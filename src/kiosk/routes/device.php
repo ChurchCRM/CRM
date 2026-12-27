@@ -92,7 +92,7 @@ function getAdultFamilyMembers(Person $person): array
     // Pre-compute role-based adult IDs (Head/Spouse) once; used as a fallback
     // for members whose birth date is unset or incomplete.
     $roleBasedAdultIds = array_map(
-        fn ($p) => (int) $p->getId(),
+        fn ($p): int => (int) $p->getId(),
         $family->getAdults()
     );
 
@@ -147,7 +147,7 @@ function getAdultFamilyMembers(Person $person): array
     }
 
     // Sort alphabetically so the picker is predictable regardless of DB order.
-    usort($members, fn ($a, $b) =>
+    usort($members, fn (array $a, array $b): int =>
         strcmp($a['LastName'], $b['LastName']) ?: strcmp($a['FirstName'], $b['FirstName'])
     );
 
@@ -328,7 +328,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         // Log notification result — send() returns ['status' => '', 'methods' => ['email: 1', 'sms: 1', ...]]
         // A method is successful when its string ends with ': 1' (PHP bool true cast to string)
         $methods = $status['methods'] ?? [];
-        $anySuccess = !empty(array_filter($methods, fn ($m) => str_ends_with((string) $m, '1')));
+        $anySuccess = !empty(array_filter($methods, fn ($m): bool => str_ends_with((string) $m, '1')));
         $logContext = [
             'personId' => $personId,
             'personName' => $Person->getFirstName() . ' ' . $Person->getLastName(),

@@ -132,7 +132,8 @@ try {
     Assert::same(500, $rendered->getStatusCode());
     Assert::same(['success' => false, 'message' => GENERIC_ERROR, 'error' => GENERIC_ERROR, 'code' => 500], $body);
     Assert::notContains('short-secret', (string) $rendered->getBody());
-    Assert::true($logged->hasError(GENERIC_ERROR));
+    Assert::true($logged->hasError('API request failed'));
+    Assert::same(GENERIC_ERROR, $logged->getRecords()[0]->context['response']);
     Assert::count(1, $logged->getRecords());
     $logged->clear();
 
@@ -171,7 +172,8 @@ try {
         Assert::same($status, $body['code']);
         Assert::count(1, $logged->getRecords());
         Assert::same($level, $logged->getRecords()[0]->level);
-        Assert::same('Uncaught exception: User not found', $logged->getRecords()[0]->message);
+        Assert::same('Uncaught exception', $logged->getRecords()[0]->message);
+        Assert::same('User not found', $logged->getRecords()[0]->context['exception']->getMessage());
         $logged->clear();
     }
 } finally {

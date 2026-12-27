@@ -48,23 +48,23 @@ use Throwable;
  */
 final class PasskeyService
 {
-    public const RECENT_EMAIL_SIGN_IN_MINUTES = 15;
-    public const BUCKET_FAILURES_IP = 'portal-passkey.ip';
+    public const int RECENT_EMAIL_SIGN_IN_MINUTES = 15;
+    public const string BUCKET_FAILURES_IP = 'portal-passkey.ip';
 
-    private const SESSION_KEY = 'PortalPasskeyChallenge';
-    private const OFFER_KEY = 'PortalPasskeyOffer';
-    private const ADD = 'add';
-    private const SIGN_IN = 'sign-in';
-    private const SIGN_IN_CHALLENGES_KEPT = 5;
-    private const ADD_SECONDS = 300;
-    private const SIGN_IN_SECONDS = 600;
-    private const CEREMONY_SECONDS = 300;
-    private const FAILURES_PER_IP_PER_HOUR = 20;
-    private const HOUR = 3600;
-    private const DB_TIME = 'Y-m-d H:i:s';
-    private const TRANSPORTS = ['ble', 'hybrid', 'internal', 'nfc', 'smart-card', 'usb'];
-    private const MAX_CLIENT_DATA_BYTES = 8192;
-    private const MAX_AUTHENTICATOR_BYTES = 65536;
+    private const string SESSION_KEY = 'PortalPasskeyChallenge';
+    private const string OFFER_KEY = 'PortalPasskeyOffer';
+    private const string ADD = 'add';
+    private const string SIGN_IN = 'sign-in';
+    private const int SIGN_IN_CHALLENGES_KEPT = 5;
+    private const int ADD_SECONDS = 300;
+    private const int SIGN_IN_SECONDS = 600;
+    private const int CEREMONY_SECONDS = 300;
+    private const int FAILURES_PER_IP_PER_HOUR = 20;
+    private const int HOUR = 3600;
+    private const string DB_TIME = 'Y-m-d H:i:s';
+    private const array TRANSPORTS = ['ble', 'hybrid', 'internal', 'nfc', 'smart-card', 'usb'];
+    private const int MAX_CLIENT_DATA_BYTES = 8192;
+    private const int MAX_AUTHENTICATOR_BYTES = 65536;
 
     /**
      * "A recent email sign-in" (§6.3): this session itself was started by an

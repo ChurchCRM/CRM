@@ -118,7 +118,7 @@ class FinanceAuditService
     {
         $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
 
-        return array_map([self::class, 'snapshotRow'], iterator_to_array($rows));
+        return array_map(self::snapshotRow(...), iterator_to_array($rows));
     }
 
     /**

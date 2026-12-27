@@ -340,9 +340,9 @@ function writeCustomFields(ConnectionInterface $con, string $table, string $pkCo
     if (empty($safeColumns)) {
         return;
     }
-    $columnList   = '`' . $pkColumn . '`, ' . implode(', ', array_map(fn ($c) => '`' . $c . '`', $safeColumns));
+    $columnList   = '`' . $pkColumn . '`, ' . implode(', ', array_map(fn ($c): string => '`' . $c . '`', $safeColumns));
     $placeholders = '?' . str_repeat(', ?', count($safeColumns));
-    $updateClause = implode(', ', array_map(fn ($c) => '`' . $c . '` = VALUES(`' . $c . '`)', $safeColumns));
+    $updateClause = implode(', ', array_map(fn ($c): string => '`' . $c . '` = VALUES(`' . $c . '`)', $safeColumns));
     $sql = sprintf(
         'INSERT INTO `%s` (%s) VALUES (%s) ON DUPLICATE KEY UPDATE %s',
         $table,
@@ -643,6 +643,8 @@ function csvRosterFieldCatalog(): array
     return [
         ['key' => 'Group', 'label' => gettext('Group'), 'group' => $group],
         ['key' => 'Person', 'label' => gettext('Name or ID in File'), 'group' => $group],
+        ['key' => 'FirstName', 'label' => gettext('First Name'), 'group' => $group],
+        ['key' => 'LastName', 'label' => gettext('Last Name'), 'group' => $group],
         ['key' => 'GroupRole', 'label' => gettext('Group Role'), 'group' => $group],
     ];
 }
@@ -652,6 +654,12 @@ function autoMapRosterHeader(string $header): ?string
     $name = mb_strtolower(trim($header));
     if (in_array($name, CSV_FIELD_ALIASES['Group'], true)) {
         return 'Group';
+    }
+    if (in_array($name, CSV_FIELD_ALIASES['FirstName'], true)) {
+        return 'FirstName';
+    }
+    if (in_array($name, CSV_FIELD_ALIASES['LastName'], true)) {
+        return 'LastName';
     }
     if (in_array($name, ['person', 'person name', 'name', 'full name', 'person match value', ...CSV_FIELD_ALIASES['ExternalPersonID']], true)) {
         return 'Person';
@@ -1100,7 +1108,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
             }
             if ($source !== ImportSourceProfiles::GENERIC) {
-                $ignoredHeaders = array_map('mb_strtolower', ImportSourceProfiles::peopleIgnoredHeaders($source));
+                $ignoredHeaders = array_map(mb_strtolower(...), ImportSourceProfiles::peopleIgnoredHeaders($source));
                 foreach ($headers as $header) {
                     if ($mappings[$header] !== null || in_array(mb_strtolower(trim($header)), $ignoredHeaders, true)) {
                         continue;
@@ -1815,7 +1823,14 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 if (!empty($data['WorkPhone']))  $person->setWorkPhone($data['WorkPhone']);
                 if (!empty($data['MobilePhone'])) $person->setCellPhone($data['MobilePhone']);
-                if (!empty($data['Email']))      $person->setEmail($data['Email']);
+                if (!empty($data['Email'])) {
+                    $emailRefusal = $emailPolicy->changeRefusal($person, $data['Email'], AuthenticationManager::getCurrentUser());
+                    if ($emailRefusal === null) {
+                        $person->setEmail($data['Email']);
+                    } else {
+                        $unused->add(gettext('Email'), $data['Email'], $emailRefusal);
+                    }
+                }
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
                 if (!empty($data['Envelope'])) {
                     // A new household keeps this legacy column on the family. Copying it onto the person makes one number match both.

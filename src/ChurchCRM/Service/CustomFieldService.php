@@ -686,7 +686,7 @@ class CustomFieldService
         $table = 'groupprop_' . $groupId;
         $this->assertTable($table);
 
-        $personIds = array_values(array_unique(array_map('intval', $personIds)));
+        $personIds = array_values(array_unique(array_map(intval(...), $personIds)));
         if ($personIds === []) {
             return [];
         }

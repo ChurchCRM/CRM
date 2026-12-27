@@ -18,7 +18,7 @@ class Mauritius extends AbstractProvider
     /**
      * Estimated Gregorian dates for Eid al-Fitr, keyed by year.
      */
-    private const EID_AL_FITR_DATES = [
+    private const array EID_AL_FITR_DATES = [
         2024 => '04-10',
         2025 => '03-31',
         2026 => '03-20',

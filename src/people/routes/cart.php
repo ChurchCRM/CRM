@@ -173,7 +173,7 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
                 'cartPersons'   => $cartPersons,
                 'familyRoles'   => $familyRoles,
                 'families'      => $families,
-                'sErrorText'    => implode('<br>', array_map([InputUtils::class, 'escapeHTML'], $errors)),
+                'sErrorText'    => implode('<br>', array_map(InputUtils::escapeHTML(...), $errors)),
                 'sSuccessText'  => '',
                 'formValues'    => $body,
             ];

@@ -15,8 +15,9 @@ final class ImportPersonMatcher
     private array $people = [];
     private array $savedNames = [];
     private array $savedNameParts = [];
+    private array $savedExternalIdCounts = [];
 
-    private const CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
+    private const array CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
 
     private array $contacts = [];
 
@@ -36,6 +37,10 @@ final class ImportPersonMatcher
             $name = trim(trim((string) $person['FirstName']) . ' ' . trim((string) $person['LastName']));
             $living = $person['DateDeceased'] === null;
             $this->savedNameParts[$person['Id']] = [trim((string) $person['FirstName']), trim((string) $person['LastName'])];
+            if ((string) $person['ExternalId'] !== '') {
+                $externalId = (string) $person['ExternalId'];
+                $this->savedExternalIdCounts[$externalId] = ($this->savedExternalIdCounts[$externalId] ?? 0) + 1;
+            }
             $this->remember($person['Id'], (string) $person['ExternalId'], $name, $living, (string) $person['MiddleName']);
             if ($withContacts && $living) {
                 foreach (self::contactKeys($person) as $key => $value) {
@@ -194,7 +199,7 @@ final class ImportPersonMatcher
             return $personId;
         }
 
-        [$last, $given] = array_map('trim', explode(',', $value, 2));
+        [$last, $given] = array_map(trim(...), explode(',', $value, 2));
         $given = preg_split('/\s+/u', $given, -1, PREG_SPLIT_NO_EMPTY);
         if ($last === '' || $given === []) {
             return null;
@@ -218,6 +223,12 @@ final class ImportPersonMatcher
         $initial = static fn (string $name): string => mb_convert_case(mb_substr(trim($name), 0, 1), MB_CASE_FOLD);
 
         return $saved === '' || $initial($saved) === $initial($written);
+    }
+
+    // True when the ID is stored on more than one saved person, so it cannot pick between them.
+    public function hasSharedSavedExternalId(string $value): bool
+    {
+        return ($this->savedExternalIdCounts[$value] ?? 0) > 1;
     }
 
     public function hasSavedName(string $value): bool

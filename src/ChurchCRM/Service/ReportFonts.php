@@ -14,9 +14,9 @@ use Mpdf\Language\LanguageToFontInterface;
  */
 final class ReportFonts implements LanguageToFontInterface
 {
-    public const BASE = 'dejavusanscondensed';
+    public const string BASE = 'dejavusanscondensed';
 
-    private const GENERIC = [self::BASE, 'dejavuserifcondensed', 'dejavusansmono'];
+    private const array GENERIC = [self::BASE, 'dejavuserifcondensed', 'dejavusansmono'];
 
     /** @var array<string, string> primary language subtag => named family */
     private array $named = [];

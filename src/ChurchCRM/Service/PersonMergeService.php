@@ -72,12 +72,12 @@ use Propel\Runtime\Propel;
  */
 final class PersonMergeService
 {
-    public const NOTE_TYPE = 'merge';
-    public const TAKE_DUPLICATE = 'duplicate';
-    public const FAMILY_ROLE_PICK = 'familyRole';
+    public const string NOTE_TYPE = 'merge';
+    public const string TAKE_DUPLICATE = 'duplicate';
+    public const string FAMILY_ROLE_PICK = 'familyRole';
 
     /** Geocoding follows the address it was computed from. */
-    private const ADDRESS_GEOCODE_COLUMNS = ['Latitude', 'Longitude', 'GeocodeTriedAt'];
+    private const array ADDRESS_GEOCODE_COLUMNS = ['Latitude', 'Longitude', 'GeocodeTriedAt'];
 
     /**
      * What the merge would do, for the confirmation screen.
@@ -309,7 +309,7 @@ final class PersonMergeService
      */
     private function familyIds(array $personIds, ConnectionInterface $con): array
     {
-        $ids = array_map('intval', PersonQuery::create()->filterById($personIds, Criteria::IN)->select(['FamId'])->find($con)->toArray());
+        $ids = array_map(intval(...), PersonQuery::create()->filterById($personIds, Criteria::IN)->select(['FamId'])->find($con)->toArray());
         $ids = array_values(array_unique(array_filter($ids)));
         sort($ids);
 
@@ -392,7 +392,7 @@ final class PersonMergeService
         return match ($key) {
             'Gender' => $person->getGenderName(),
             'BirthDate' => $this->displayBirthDate($person),
-            'Address' => implode(', ', array_filter(array_map('trim', [
+            'Address' => implode(', ', array_filter(array_map(trim(...), [
                 (string) $person->getAddress1(), (string) $person->getAddress2(), (string) $person->getCity(),
                 (string) $person->getState(), (string) $person->getZip(), (string) $person->getCountry(),
             ]), fn (string $part): bool => $part !== '')),
@@ -460,6 +460,12 @@ final class PersonMergeService
         if ((int) $duplicate->getId() === $actorId) {
             $blockers[] = gettext('You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.');
         }
+        // A merge can change the email that receives the Owner's password reset link.
+        $actor = UserQuery::create()->findPk($actorId, $con);
+        $ownerReason = OwnerService::protectedReason($winnerUser, $actor) ?? OwnerService::protectedReason($duplicateUser, $actor);
+        if ($ownerReason !== null) {
+            $blockers[] = $ownerReason;
+        }
         if ($winnerUser !== null && $duplicateUser !== null) {
             if ($duplicateUser->getIsOwner() && !$winnerUser->getIsOwner()) {
                 $blockers[] = gettext("The duplicate's login is the owner of this install, and the kept record's login is not. Keep the owner's record instead.");
@@ -482,6 +488,9 @@ final class PersonMergeService
         if ($winnerUser !== null && empty($winner->getDateDeceased()) && !empty($duplicate->getDateDeceased())
             && (new UserService())->isLastSignInCapableAdmin((int) $winner->getId())) {
             $blockers[] = gettext("The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the only administrator who can sign in.");
+        }
+        if ($winnerUser?->getIsOwner() && empty($winner->getDateDeceased()) && !empty($duplicate->getDateDeceased())) {
+            $blockers[] = gettext("The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the Owner's. Clear the date on the duplicate first.");
         }
 
         $familyId = (int) $duplicate->getFamId();
@@ -531,7 +540,7 @@ final class PersonMergeService
      */
     private function familiesLeftWithoutHead(Person $winner, Person $duplicate, bool $takeDuplicateRole, ?ConnectionInterface $con): array
     {
-        $headRoles = array_map('intval', array_filter(explode(',', (string) SystemConfig::getValue('sDirRoleHead')), 'is_numeric'));
+        $headRoles = array_map(intval(...), array_filter(explode(',', (string) SystemConfig::getValue('sDirRoleHead')), is_numeric(...)));
         $winnerRole = $takeDuplicateRole && $this->hasFamilyRolePick($winner, $duplicate) ? (int) $duplicate->getFmrId() : (int) $winner->getFmrId();
         $names = [];
         foreach (array_unique(array_filter([(int) $winner->getFamId(), (int) $duplicate->getFamId()])) as $familyId) {
