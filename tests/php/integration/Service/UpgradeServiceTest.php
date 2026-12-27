@@ -126,6 +126,8 @@ try {
 
     $db = $newDatabase();
     $manifest([['versions' => ['7.8.0'], 'scripts' => ['/scripts/0.sql'], 'dbVersion' => '7.8.1']]);
+    $db->exec("CREATE TABLE config_cfg (cfg_name VARCHAR(50) NOT NULL DEFAULT '', cfg_value TEXT, PRIMARY KEY (cfg_name))");
+    $upgradeSource = static fn () => $db->query("SELECT cfg_value FROM config_cfg WHERE cfg_name = 'sTelemetryUpgradeFromVersion'")->fetchColumn();
     $lockName = 'churchcrm-rebuild-' . sha1((string) $db->query('SELECT DATABASE()')->fetchColumn());
     $db->query("SELECT GET_LOCK('$lockName', 0)");
     try {
@@ -133,7 +135,9 @@ try {
     } finally {
         $db->query("SELECT RELEASE_LOCK('$lockName')");
     }
+    Assert::false($upgradeSource(), 'A rejected request records no upgrade source');
     Assert::true(UpgradeService::upgradeDatabaseVersion(true), 'Busy requests do not create a started checkpoint');
+    Assert::same('7.8.0', $upgradeSource(), 'The source is the version before the scripts ran');
 
 } finally {
     Propel::getServiceContainer()->closeConnections();
