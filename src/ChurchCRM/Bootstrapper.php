@@ -189,6 +189,7 @@ class Bootstrapper
                 }
                 if (!empty($_SESSION['dbUpgradeError'])) {
                     // Keep a failed upgrade on the error page until an administrator repairs it.
+                    TelemetryService::capturePendingUpgradeStarted($dbVersion, $softwareVersion);
                     $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
                     if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
                         RedirectUtils::redirect('external/system/db-upgrade');
@@ -200,6 +201,7 @@ class Bootstrapper
                         self::$bootStrapLogger->info("Auto-upgrading database from $dbVersion to $softwareVersion");
                         if (!UpgradeService::upgradeDatabaseVersion(true)) {
                             $_SESSION['dbUpgradePending'] = true;
+                            TelemetryService::capturePendingUpgradeStarted($dbVersion, $softwareVersion);
                             $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
                             if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
                                 RedirectUtils::redirect('external/system/db-upgrade');
@@ -216,6 +218,7 @@ class Bootstrapper
                     } catch (\Throwable $e) {
                         if ($e->getCode() === 409) {
                             $_SESSION['dbUpgradePending'] = true;
+                            TelemetryService::capturePendingUpgradeStarted($dbVersion, $softwareVersion);
                             $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
                             if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
                                 RedirectUtils::redirect('external/system/db-upgrade');
@@ -227,6 +230,7 @@ class Bootstrapper
                         // message in session — the error page is unauthenticated, so we must
                         // not expose SQL, table names, or filesystem paths.
                         self::$bootStrapLogger->error('Database auto-upgrade failed: ' . $e->getMessage(), ['exception' => $e]);
+                        TelemetryService::capturePendingUpgradeStarted($dbVersion, $softwareVersion);
                         $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
                         RedirectUtils::redirect('external/system/db-upgrade');
                     }
