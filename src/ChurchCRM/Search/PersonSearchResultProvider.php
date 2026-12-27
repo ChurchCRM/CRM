@@ -52,7 +52,7 @@ class PersonSearchResultProvider extends BaseSearchResultProvider
                 }
             }
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Person search failed', ['exception' => $e]);
         }
 
         return $searchResults;

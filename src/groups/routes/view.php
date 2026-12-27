@@ -33,6 +33,9 @@ function viewGroupNotFound(Request $request, Response $response, array $args): R
     return $renderer->render($response->withStatus(404), 'not-found-view.php', $pageArgs);
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function viewGroup(Request $request, Response $response, array $args): Response
 {
     $iGroupID = (int) ($args['groupID'] ?? 0);
@@ -92,7 +95,7 @@ function viewGroup(Request $request, Response $response, array $args): Response
         ];
         $rsAssignedPropertyIds[] = $rec->getPropertyId();
     }
-    usort($rsAssignedRows, fn ($a, $b) => [$a['prt_Name'], $a['pro_Name']] <=> [$b['prt_Name'], $b['pro_Name']]);
+    usort($rsAssignedRows, fn (array $a, array $b): int => [$a['prt_Name'], $a['pro_Name']] <=> [$b['prt_Name'], $b['pro_Name']]);
 
     // All group property definitions (for the "Assign" dropdown)
     $allGroupPropertyDefs = PropertyQuery::create()

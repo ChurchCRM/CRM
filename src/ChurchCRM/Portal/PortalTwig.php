@@ -356,8 +356,6 @@ class PortalTwig
      * The compile cache directory, created on first use. When it cannot be
      * written (a read-only deployment, say), templates are compiled in memory
      * instead of failing the request.
-     *
-     * @return string|false
      */
     private static function getCacheDirectory(): string|false
     {

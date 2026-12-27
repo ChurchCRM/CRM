@@ -6,6 +6,7 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\data\GradePresets;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\LocaleInfo;
+use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -307,7 +308,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $hasOrphanedFiles = count($orphanedFiles) > 0;
         $prerequisiteWarnings = array_filter(
             AppIntegrityService::getPhpPrerequisites(),
-            fn ($check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
+            fn (Prerequisite $check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
         );
         $hasWarnings = $integrityCheckFailed || $hasOrphanedFiles || $prerequisiteWarnings !== [];
         
@@ -468,24 +469,33 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             $socialNetworks[$index]['url'] = trim($body[$network['config']] ?? '');
         }
 
-        // Validation: Required fields
-        $validationError = '';
-        if (empty($churchName)) {
-            $validationError = gettext('Church name is required.');
-        } elseif (empty($churchAddress)) {
-            $validationError = gettext('Street address is required.');
-        } elseif (empty($churchCity)) {
-            $validationError = gettext('City is required.');
-        } elseif (empty($churchState)) {
-            $validationError = gettext('State is required.');
-        } elseif (empty($churchZip)) {
-            $validationError = gettext('ZIP code is required.');
-        } elseif (empty($churchCountry)) {
-            $validationError = gettext('Country is required.');
-        } elseif (empty($churchPhone)) {
-            $validationError = gettext('Phone number is required.');
-        } elseif (empty($churchEmail)) {
-            $validationError = gettext('Email address is required.');
+        // All eight identity/contact/location fields are required (setup
+        // checks only the church name because the name cannot be saved until
+        // the whole form is complete). Name every missing field, not just
+        // the first one.
+        $requiredFields = [
+            gettext('Church Name')     => $churchName,
+            gettext('Phone Number')    => $churchPhone,
+            gettext('Email Address')   => $churchEmail,
+            gettext('Street Address')  => $churchAddress,
+            gettext('Country')         => $churchCountry,
+            gettext('City')            => $churchCity,
+            gettext('State / Province') => $churchState,
+            gettext('Postal Code')     => $churchZip,
+        ];
+        $missingFields = [];
+        foreach ($requiredFields as $label => $value) {
+            if ($value === '') {
+                $missingFields[] = $label;
+            }
+        }
+        $validationError = $missingFields === []
+            ? ''
+            : sprintf(gettext('Please fill in the required fields: %s.'), implode(', ', $missingFields));
+
+        if ($churchEmail !== '' && filter_var($churchEmail, FILTER_VALIDATE_EMAIL) === false) {
+            $emailError = gettext('Email address is not valid.');
+            $validationError = $validationError === '' ? $emailError : $validationError . ' ' . $emailError;
         }
 
         // Social link validation — blank is fine ("not set"); anything else
@@ -583,7 +593,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         if ($manualLat !== null && $manualLng !== null) {
             $latitude  = (string) $manualLat;
             $longitude = (string) $manualLng;
-        } elseif ($address !== '') {
+        } elseif ($address !== '' && !$firstSave) {
+            // The first save completes setup; it must not stall on a
+            // synchronous address lookup. Coordinates can be added
+            // afterwards with "Generate Coordinates" on this page.
             $coords = GeoUtils::getLatLong($address, $city, $state, $zip, $country);
             if ($coords['Latitude'] !== 0.0 || $coords['Longitude'] !== 0.0) {
                 $latitude  = (string) $coords['Latitude'];
@@ -690,10 +703,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         try {
             $availableSystem = LocaleService::getAvailableSystemLocales();
             $availableNormalized = array_unique(array_map(
-                static fn ($l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
+                static fn (string $l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $systemCheckEnabled = false;
         }
 
@@ -719,7 +732,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             try {
                 $showPercentage = $info->shouldShowTranslationPercentage();
                 $percentage     = $showPercentage ? $info->getTranslationPercentage() : 100;
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 $showPercentage = false;
             }
 
@@ -875,6 +888,9 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
 
 });
 
+/**
+ * @param array<string, mixed> $args
+ */
 function adminViewUserAccount(Request $request, Response $response, array $args): Response
 {
     $personId = (int) $args['personId'];
@@ -929,6 +945,9 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
     ]);
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function adminChangeUserPassword(Request $request, Response $response, array $args): Response
 {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -1061,10 +1080,11 @@ function adminUserEditorNew(Request $request, Response $response): Response
             }
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
-            \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed: ' . $e->getMessage(), [
+            \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed', [
+                'error' => $e->getMessage(),
                 'personId'  => $personId,
                 'userName'  => $userName,
-                'exception' => get_class($e),
+                'exception' => $e::class,
                 'file'      => $e->getFile(),
                 'line'      => $e->getLine(),
             ]);
@@ -1117,6 +1137,8 @@ function adminUserEditorNew(Request $request, Response $response): Response
  *
  * GET  /admin/system/users/{personId}/edit  — shows the edit form
  * POST /admin/system/users/{personId}/edit  — saves account + per-user config; re-renders on error
+ *
+ * @param array<string, mixed> $args
  */
 function adminUserEditorEdit(Request $request, Response $response, array $args): Response
 {

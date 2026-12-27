@@ -20,12 +20,12 @@ use Propel\Runtime\Connection\ConnectionInterface;
  * everything recorded to the family and everything credited to them; anyone
  * else, a spouse included, sees only what is credited to them.
  */
-final class GivingScope
+final readonly class GivingScope
 {
     private function __construct(
-        public readonly int $personId,
-        public readonly ?int $familyId,
-        public readonly bool $household,
+        public int $personId,
+        public ?int $familyId,
+        public bool $household,
     ) {
     }
 
@@ -74,7 +74,7 @@ final class GivingScope
      */
     public static function holdsHeadRole(Person $person): bool
     {
-        $headRoles = array_map('intval', explode(',', (string) SystemConfig::getValue('sDirRoleHead')));
+        $headRoles = array_map(intval(...), explode(',', (string) SystemConfig::getValue('sDirRoleHead')));
 
         return PledgeWriter::familyOf($person) !== null && in_array((int) $person->getFmrId(), $headRoles, true);
     }

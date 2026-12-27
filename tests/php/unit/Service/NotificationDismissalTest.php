@@ -38,7 +38,7 @@ $user = new class extends User {
 };
 $_SESSION = [
     'AuthenticationProvider' => new class($user) extends LocalAuthentication {
-        public function __construct(private User $user) {}
+        public function __construct(private readonly User $user) {}
 
         public function getCurrentUser(): ?User
         {

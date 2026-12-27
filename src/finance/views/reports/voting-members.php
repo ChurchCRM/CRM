@@ -6,7 +6,7 @@ use ChurchCRM\Utils\FiscalYearUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $value = static fn (string $key): string => InputUtils::escapeAttribute(is_scalar($query[$key] ?? null) ? (string) $query[$key] : '');
-$selected = is_array($query['classList']) ? array_filter($query['classList'], 'is_scalar') : [];
+$selected = is_array($query['classList']) ? array_filter($query['classList'], is_scalar(...)) : [];
 ?>
 <?php
 $presetReport = 'voting-members';
@@ -22,7 +22,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                 <label class="form-label" for="votingClasses"><?= gettext('Classifications to review') ?></label>
                 <select multiple required class="form-select" name="classList[]" id="votingClasses" aria-describedby="votingClassHelp">
                     <?php foreach ($classifications as $option) : ?>
-                        <option value="<?= (int) $option->getOptionId() ?>" <?= in_array((string) $option->getOptionId(), array_map('strval', $selected), true) ? 'selected' : '' ?>><?= InputUtils::escapeHTML($option->getOptionName()) ?></option>
+                        <option value="<?= (int) $option->getOptionId() ?>" <?= in_array((string) $option->getOptionId(), array_map(strval(...), $selected), true) ? 'selected' : '' ?>><?= InputUtils::escapeHTML($option->getOptionName()) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <div class="form-text" id="votingClassHelp"><?= gettext('Choose the classifications your church uses. No classification is assumed to confer voting rights.') ?></div>

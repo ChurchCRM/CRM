@@ -4,7 +4,7 @@ namespace ChurchCRM\Service;
 
 final class ImportSourceProfiles
 {
-    public const GENERIC = 'spreadsheet';
+    public const string GENERIC = 'spreadsheet';
 
     private static function profiles(): array
     {
@@ -53,6 +53,9 @@ final class ImportSourceProfiles
         return self::profiles()[$source]['giving'];
     }
 
+    /**
+     * @param string[] $headers
+     */
     public static function suggestColumns(array $headers, array $aliasesByField): array
     {
         $normalized = array_map(static fn (string $header): string => mb_strtolower(trim($header)), $headers);

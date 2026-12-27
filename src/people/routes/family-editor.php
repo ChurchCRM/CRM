@@ -41,7 +41,7 @@ $app->group('/family', function (RouteCollectorProxy $group): void {
 
 function familyEditorDenied(Response $response, string $role): Response
 {
-    LoggerUtils::getAppLogger()->warning('Security Redirect Request due to Role: ' . $role);
+    LoggerUtils::getAppLogger()->warning('Security redirect: the user lacks a role', ['role' => $role]);
 
     return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=' . urlencode($role));
 }
@@ -161,6 +161,9 @@ function familyEditorBlankMember(int $roleId = 0): array
     ];
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function familyEditor(Request $request, Response $response, array $args): Response
 {
     $user = AuthenticationManager::getCurrentUser();
