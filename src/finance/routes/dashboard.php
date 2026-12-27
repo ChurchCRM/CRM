@@ -66,8 +66,7 @@ $app->get('/', function (Request $request, Response $response) {
         'sPageHeaderButtons' => PageHeader::buttons([
             // Finance role users can reach this dashboard (FinanceRoleAuthMiddleware),
             // so all finance-management buttons are available to them — no Admin required.
-            // Settings live in the admin Finance Settings hub, so this link is admin-only (default).
-            ['label' => gettext('Finance Settings'), 'url' => '/admin/finance', 'icon' => 'fa-cog'],
+            PageHeader::financeSettingsLink(),
             ['label' => gettext('Donation Funds'), 'url' => '/finance/funds', 'icon' => 'fa-hand-holding-dollar', 'adminOnly' => false],
             ['label' => gettext('Manage Envelopes'), 'url' => '/finance/envelopes', 'icon' => 'fa-envelope', 'adminOnly' => false],
         ]),
