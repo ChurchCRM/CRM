@@ -22,6 +22,7 @@ use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Portal\PortalSelfService;
 use ChurchCRM\Service\EmailSignInService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\Service\RememberedDeviceService;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -129,7 +130,8 @@ final class SignInEmailPolicy
             return gettext('Only an administrator can change the email of a person who has a staff account or portal permissions.');
         }
 
-        return null;
+        // A password reset link goes to this address.
+        return OwnerService::protectedReason(UserQuery::create()->findPk($person->getId()), $actor);
     }
 
     /**

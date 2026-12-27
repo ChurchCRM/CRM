@@ -9,7 +9,6 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Emails\notifications\ReleaseUpdateEmail;
 use ChurchCRM\model\ChurchCRM\Config;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
-use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\VersionUtils;
@@ -132,7 +131,9 @@ class ReleaseEmailService
     protected function adminEmails(): array
     {
         $addresses = [];
-        foreach (UserQuery::create()->filterByAdmin(true)->joinWith('Person')->find() as $admin) {
+        $owners = new OwnerService();
+        $owner = $owners->current();
+        foreach ([...($owner?->canSignIn() ? [$owner] : []), ...$owners->candidates()] as $admin) {
             $address = trim((string) $admin->getEmail());
             if (filter_var($address, FILTER_VALIDATE_EMAIL)) {
                 $addresses[strtolower($address)] = $address;

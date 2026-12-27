@@ -60,7 +60,7 @@ use ChurchCRM\Utils\InputUtils;
         </a>
     </div>
     <div class="col-6 col-md-4 col-lg">
-        <a href="<?= $sRootPath ?>/groups/dashboard" class="card card-sm text-decoration-none">
+        <<?= $canManageGroups ? 'a href="' . $sRootPath . '/groups/dashboard"' : 'div' ?> class="card card-sm text-decoration-none">
             <div class="card-body">
                 <div class="row align-items-center">
                     <div class="col-auto">
@@ -74,11 +74,11 @@ use ChurchCRM\Utils\InputUtils;
                     </div>
                 </div>
             </div>
-        </a>
+        </<?= $canManageGroups ? 'a' : 'div' ?>>
     </div>
     <div class="col-6 col-md-4 col-lg">
         <?php if ($sundaySchoolEnabled): ?>
-        <a href="<?= $sRootPath ?>/groups/sundayschool" class="card card-sm text-decoration-none">
+        <<?= $canManageGroups ? 'a href="' . $sRootPath . '/groups/sundayschool"' : 'div' ?> class="card card-sm text-decoration-none">
             <div class="card-body">
                 <div class="row align-items-center">
                     <div class="col-auto">
@@ -92,7 +92,7 @@ use ChurchCRM\Utils\InputUtils;
                     </div>
                 </div>
             </div>
-        </a>
+        </<?= $canManageGroups ? 'a' : 'div' ?>>
         <?php else: ?>
         <div class="card card-sm opacity-50">
             <div class="card-body">

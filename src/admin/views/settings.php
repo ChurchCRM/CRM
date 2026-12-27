@@ -35,7 +35,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div id="<?= InputUtils::escapeAttribute($section['id']) ?>" class="mb-3"
              data-title="<?= InputUtils::escapeAttribute($section['title']) ?>"
              data-icon="<?= InputUtils::escapeAttribute($section['icon']) ?>"
-
+             data-csrf-token="<?= InputUtils::escapeAttribute($csrfToken) ?>"
              data-settings="<?= InputUtils::jsonEncodeForAttribute($section['settings']) ?>"></div>
     <?php endforeach; ?>
 </div>

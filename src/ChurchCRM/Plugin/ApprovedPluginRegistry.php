@@ -81,22 +81,32 @@ class ApprovedPluginRegistry
      */
     public static function all(): array
     {
-        if (self::$cache === null) {
-            $cached = InstallCache::get(self::CACHE_NAME, self::registrySource());
-            if ($cached !== null) {
-                if (array_key_exists('available', $cached) && is_bool($cached['available']) && is_array($cached['entries'] ?? null)) {
-                    self::$available = $cached['available'];
-                    self::$cache = $cached['entries'];
-                } else {
-                    self::$available = true;
-                    self::$cache = $cached;
-                }
-            } else {
-                self::fetchRemoteRegistry();
-            }
+        if (!self::isCached()) {
+            self::fetchRemoteRegistry();
         }
 
         return self::$cache;
+    }
+
+    /** Whether the registry can be read without a network request. Loads the shared cache when it is current. */
+    public static function isCached(): bool
+    {
+        if (self::$cache !== null) {
+            return true;
+        }
+        $cached = InstallCache::get(self::CACHE_NAME, self::registrySource());
+        if ($cached === null) {
+            return false;
+        }
+        if (array_key_exists('available', $cached) && is_bool($cached['available']) && is_array($cached['entries'] ?? null)) {
+            self::$available = $cached['available'];
+            self::$cache = $cached['entries'];
+        } else {
+            self::$available = true;
+            self::$cache = $cached;
+        }
+
+        return true;
     }
 
     /**
@@ -224,7 +234,7 @@ class ApprovedPluginRegistry
     {
         foreach (self::REQUIRED_KEYS as $key) {
             if (!isset($entry[$key]) || !is_string($entry[$key]) || $entry[$key] === '') {
-                LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (missing key "' . $key . '"): ' . ($entry['id'] ?? '(unknown)'), [
+                LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (missing key)', [
                     'key' => $key,
                     'entry' => $entry['id'] ?? '(unknown)',
                 ]);
@@ -234,7 +244,7 @@ class ApprovedPluginRegistry
         }
 
         if (!preg_match('/^https:\/\//i', (string) $entry['downloadUrl'])) {
-            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (non-HTTPS downloadUrl): ' . $entry['id'], [
+            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (non-HTTPS downloadUrl)', [
                 'entry' => $entry['id'],
             ]);
 
@@ -242,7 +252,7 @@ class ApprovedPluginRegistry
         }
 
         if (isset($entry['homepage']) && (!is_string($entry['homepage']) || !preg_match('/^https:\/\//i', $entry['homepage']))) {
-            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (non-HTTPS homepage): ' . $entry['id'], [
+            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (non-HTTPS homepage)', [
                 'entry' => $entry['id'],
             ]);
 
@@ -250,7 +260,7 @@ class ApprovedPluginRegistry
         }
 
         if (!preg_match('/^[a-f0-9]{64}$/i', (string) $entry['sha256'])) {
-            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid sha256): ' . $entry['id'], [
+            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid sha256)', [
                 'entry' => $entry['id'],
             ]);
 
@@ -258,7 +268,7 @@ class ApprovedPluginRegistry
         }
 
         if (!preg_match('/^[a-z0-9][a-z0-9-]*$/', (string) $entry['id'])) {
-            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid id): ' . $entry['id'], [
+            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid id)', [
                 'entry' => $entry['id'],
             ]);
 
@@ -266,7 +276,7 @@ class ApprovedPluginRegistry
         }
 
         if (!in_array(strtolower((string) $entry['risk']), self::RISK_LEVELS, true)) {
-            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid risk level): ' . $entry['id'], [
+            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid risk level)', [
                 'entry' => $entry['id'],
                 'risk' => $entry['risk'] ?? null,
             ]);
@@ -276,7 +286,7 @@ class ApprovedPluginRegistry
 
         if (isset($entry['permissions'])) {
             if (!is_array($entry['permissions'])) {
-                LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (permissions not an array): ' . $entry['id'], [
+                LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (permissions not an array)', [
                     'entry' => $entry['id'],
                 ]);
 
@@ -284,7 +294,7 @@ class ApprovedPluginRegistry
             }
             foreach ($entry['permissions'] as $perm) {
                 if (!is_string($perm) || !in_array($perm, self::KNOWN_PERMISSIONS, true)) {
-                    LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (unknown permission tag): ' . $entry['id'], [
+                    LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (unknown permission tag)', [
                         'entry' => $entry['id'],
                         'permission' => $perm,
                     ]);

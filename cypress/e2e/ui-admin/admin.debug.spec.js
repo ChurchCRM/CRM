@@ -85,6 +85,15 @@ describe("Admin Debug", () => {
         cy.contains("#env-app tr", "Install Source").find("code").should("have.text", "Unknown");
     });
 
+    it("explains in plain words what is and is not sent", () => {
+        cy.visit("/admin/system/debug#telemetry");
+        cy.get("#telemetry details summary").click();
+        cy.contains("#telemetry tr", "Size as a range, never an exact number").should("be.visible").and("contain", "churches of every size");
+        cy.contains("#telemetry tr", "Pages used, such as Groups or Events").should("contain", "Only if you turn it on");
+        cy.contains("#telemetry li", "Donors, giving or other financial data").should("be.visible");
+        cy.get("#telemetry").should("not.contain", "Monday");
+    });
+
     it("View email debug", () => {
         cy.visit("admin/email/debug");
 

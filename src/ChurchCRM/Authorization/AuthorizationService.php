@@ -21,7 +21,7 @@ final class AuthorizationService
 
     private static ?bool $roleSchemaAvailable = null;
 
-    public function can(User $user, string $permission): bool
+    public function can(User $user, string $permission, bool $allowLegacy = true): bool
     {
         $definition = PermissionRegistry::get($permission);
         if ($user instanceof PortalMemberUser || $definition === null) {
@@ -37,12 +37,49 @@ final class AuthorizationService
         $principal = new AccessPrincipal(
             false,
             !$staffDefault && $this->isOwner($user),
-            $staffDefault ? [] : $this->roleKeysFor($user),
+            $staffDefault ? [] : DisabledRoles::without($this->assignedRoleKeys($user)),
             [], // This compatibility seam asks only for whole-church grants.
             $modules,
         );
 
-        return $this->decide($principal, $permission)->allowed;
+        $decision = $this->decide($principal, $permission);
+        if ($decision->allowed || !$allowLegacy || !$this->legacyFallbackEnabled()
+            || !in_array($decision->reason, [Decision::NO_GRANT, Decision::SCOPE_REQUIRED], true)
+        ) {
+            return $decision->allowed;
+        }
+
+        return $this->decide(new AccessPrincipal(
+            false,
+            false,
+            $this->legacyRoleKeysFor($user, $permission),
+            [],
+            $modules,
+        ), $permission)->allowed;
+    }
+
+    /** True when a permission switch, not a role, is the only source of one of the user's permissions. */
+    public function reliesOnLegacyPermissions(User $user): bool
+    {
+        if ($user instanceof PortalMemberUser || !$this->legacyFallbackEnabled()) {
+            return false;
+        }
+        foreach (PermissionRegistry::keys() as $permission) {
+            if ($this->can($user, $permission) && !$this->can($user, $permission, false)) {
+                return true;
+            }
+        }
+        if ($this->isOwner($user) || in_array('legacy-administrator', DisabledRoles::without($this->assignedRoleKeys($user)), true)) {
+            return false;
+        }
+        foreach ($user->getUserConfigs() as $config) {
+            $name = (string) $config->getName();
+            if ($name !== 'bAddEvent' && $name !== 'bEmailMailto' && $config->getPermission() === 'TRUE') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function canUseSecuritySetting(User $user, string $name): bool
@@ -68,8 +105,9 @@ final class AuthorizationService
         // Plugin menu items can name a per-user permission from userconfig_ucfg.
         return !$user instanceof PortalMemberUser
             && ($this->isOwner($user)
-                || in_array('legacy-administrator', $this->roleKeysFor($user), true)
-                || $this->hasUserConfigGrant($user, $name));
+                || in_array('legacy-administrator', DisabledRoles::without($this->assignedRoleKeys($user)), true)
+                || ($this->legacyFallbackEnabled()
+                    && ($user->getAdmin() || $this->hasUserConfigGrant($user, $name))));
     }
 
     public function decide(AccessPrincipal $principal, string $permission): Decision
@@ -104,32 +142,88 @@ final class AuthorizationService
         return $this->decide($principal, 'directory.read')->allowed;
     }
 
-    /** @return list<string> */
-    private function roleKeysFor(User $user): array
+    /**
+     * Every registry permission decided for an unsaved set of roles.
+     *
+     * @param list<string> $roleKeys
+     *
+     * @return array<string, Decision>
+     */
+    public function decideAll(bool $owner, array $roleKeys): array
+    {
+        $modules = [];
+        foreach (PermissionRegistry::all() as $definition) {
+            if ($definition->module !== null) {
+                $modules[$definition->module] = SystemConfig::getBooleanValue($definition->module);
+            }
+        }
+        $principal = new AccessPrincipal(false, $owner, array_values(array_unique($roleKeys)), [], $modules);
+
+        $decisions = [];
+        foreach (PermissionRegistry::keys() as $permission) {
+            $decisions[$permission] = $this->decide($principal, $permission);
+        }
+
+        return $decisions;
+    }
+
+    /**
+     * Every role the login holds, including disabled ones, which give nothing.
+     *
+     * @return list<string>
+     */
+    public function assignedRoleKeys(User $user): array
     {
         $assigned = [];
         if (!$user->isNew() && self::hasRoleSchema()) {
             self::$assignedRoleKeys ??= new WeakMap();
             $assigned = self::$assignedRoleKeys[$user] ??= RoleQuery::create()
-                ->filterByKind('builtin')
+                ->filterByKind(['builtin', CustomRoles::KIND])
                 ->useUserRoleQuery()
                     ->filterByUserId($user->getId())
                 ->endUse()
                 ->select(['Key'])
                 ->find()
                 ->toArray();
-            // The Places role can coexist with V1 permissions before role conversion.
-            if (array_diff($assigned, [BuiltinRoles::PLACES_MANAGER]) !== []) {
-                return $assigned;
-            }
         }
 
-        // Until conversion assigns roles, the current staff editor still writes V1 switches.
+        return $assigned;
+    }
+
+    public function legacyFallbackEnabled(): bool
+    {
+        return SystemConfig::getConfigItem('sAuthorizationMode')?->getValue() !== 'roles-only';
+    }
+
+    /** @return list<string> */
+    private function legacyRoleKeysFor(User $user, string $permission): array
+    {
         if ($user->getAdmin()) {
-            return [...$assigned, 'legacy-administrator'];
+            return ['legacy-administrator'];
         }
 
-        return [...$assigned, ...array_keys(array_filter([
+        return $this->switchRoleKeys(
+            $user,
+            in_array($permission, ['events.create', 'calendars.manage'], true),
+            $permission === 'email.mailto',
+        );
+    }
+
+    /**
+     * The built-in role each permission switch that is on for this login mirrors,
+     * whether or not the permission model still honors the switches.
+     *
+     * @return list<string>
+     */
+    public function legacySwitchRoleKeys(User $user): array
+    {
+        return [...($user->getAdmin() ? ['legacy-administrator'] : []), ...$this->switchRoleKeys($user, true, true)];
+    }
+
+    /** @return list<string> */
+    private function switchRoleKeys(User $user, bool $events, bool $email): array
+    {
+        return array_keys(array_filter([
             'people.add' => $user->isAddRecords(),
             'people.edit' => $user->isEditRecords(),
             'people.delete' => $user->isDeleteRecords(),
@@ -139,9 +233,9 @@ final class AuthorizationService
             'ministries.manage-all' => $user->isManageMinistries(),
             'ministries.manage-mine' => $user->isManageMyMinistries(),
             'notes' => $user->isNotes(),
-            'events.add' => $this->hasUserConfigGrant($user, 'bAddEvent'),
-            'email' => $this->hasUserConfigGrant($user, 'bEmailMailto'),
-        ]))];
+            'events.add' => $events && $this->hasUserConfigGrant($user, 'bAddEvent'),
+            'email' => $email && $this->hasUserConfigGrant($user, 'bEmailMailto'),
+        ]));
     }
 
     private static function hasRoleSchema(): bool
@@ -149,7 +243,7 @@ final class AuthorizationService
         return self::$roleSchemaAvailable ??= version_compare(VersionUtils::getDBVersion(), '7.8.8', '>=');
     }
 
-    private function isOwner(User $user): bool
+    public function isOwner(User $user): bool
     {
         return ($user->isNew() || self::hasRoleSchema()) && (bool) $user->getIsOwner();
     }
@@ -176,11 +270,20 @@ final class AuthorizationService
         return $value === true;
     }
 
+    /**
+     * What a built-in or custom role grants. An unknown role grants nothing.
+     *
+     * @return list<array{permission: string, scope: string}>
+     */
+    public static function roleGrants(string $role): array
+    {
+        return BuiltinRoles::all()[$role] ?? CustomRoles::grants($role);
+    }
+
     private function holds(AccessPrincipal $principal, string $permission, string $scope): bool
     {
-        $roles = BuiltinRoles::all();
         foreach ($principal->roleKeys as $role) {
-            foreach ($roles[$role] ?? [] as $grant) {
+            foreach (self::roleGrants($role) as $grant) {
                 if ($grant['permission'] === $permission && $grant['scope'] === $scope) {
                     return true;
                 }

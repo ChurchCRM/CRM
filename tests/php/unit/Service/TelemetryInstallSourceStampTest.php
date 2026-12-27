@@ -58,10 +58,8 @@ putenv('PHP_TEST_DISPOSABLE_DB');
 $stampWizard = static function (string $stored, ?string $envValue = null) use ($stamp): array {
     $stamp($stored, $envValue);
     TelemetryService::stampWizardInstallSource();
-    $event = TelemetryService::buildLifecycleEvent('default', 'church-guid', '', '7.9.0');
-    Assert::same('install_observed', $event['event']);
 
-    return [SystemConfig::getValue('sInstallSource'), $event['properties']['install_source']];
+    return [SystemConfig::getValue('sInstallSource'), TelemetryService::baseProperties()['install_source']];
 };
 
 Assert::same(['wizard', 'wizard'], $stampWizard(''));
