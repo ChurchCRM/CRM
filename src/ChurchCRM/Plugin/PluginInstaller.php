@@ -741,13 +741,18 @@ HTACCESS;
             @unlink($tmp);
             throw new \RuntimeException('Plugin zip exceeds the ' . self::MAX_ZIP_BYTES . ' byte download limit.');
         }
-        if ($ok === false || $errno !== 0) {
+        $transportFailed = $ok === false || $errno !== 0;
+        if ($transportFailed || $httpCode < 200 || $httpCode >= 300) {
             @unlink($tmp);
-            throw new \RuntimeException('Plugin download failed.');
-        }
-        if ($httpCode < 200 || $httpCode >= 300) {
-            @unlink($tmp);
-            throw new \RuntimeException('Plugin download failed.');
+            LoggerUtils::getAppLogger()->warning('Plugin download failed', [
+                'httpStatus' => $httpCode,
+                'curlErrno' => $errno,
+                'curlError' => $error,
+            ]);
+            $reason = $transportFailed
+                ? sprintf('cURL error %d (%s)', $errno, $error)
+                : sprintf('HTTP %d', $httpCode);
+            throw new \RuntimeException(sprintf('Plugin download failed (%s).', $reason));
         }
 
         return $tmp;
