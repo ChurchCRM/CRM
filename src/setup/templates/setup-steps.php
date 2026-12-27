@@ -6,11 +6,12 @@ use ChurchCRM\Utils\InputUtils;
 
 // Setup wizard - standalone, no Config.php dependency
 $rootPath = $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '';
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '80') === '443');
-$scheme = $isHttps ? 'https' : 'http';
-$normalizedRootPath = rtrim($rootPath, '/');
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$detectedURL = $scheme . '://' . $host . ($normalizedRootPath === '' ? '' : $normalizedRootPath) . '/';
+$configuredUrl = getenv('CHURCHCRM_URL');
+$detectedURL = setup_detected_url(
+    $rootPath,
+    $_SERVER,
+    is_string($configuredUrl) && $configuredUrl !== '' ? $configuredUrl : null,
+);
 $formValue = static fn (string $field, string $default = ''): string => is_string($formValues[$field] ?? null)
     ? $formValues[$field]
     : $default;
