@@ -3,7 +3,6 @@
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
-use ChurchCRM\Utils\VersionUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -33,9 +32,6 @@ $app->post('/api/system/telemetry-consent', function (Request $request, Response
         : TelemetryService::LEVEL_DEFAULT;
 
     SystemConfig::setValue('sTelemetryLevel', $level);
-
-    SystemConfig::setValue('sTelemetryAskedVersion', VersionUtils::getInstalledVersion());
-    TelemetryService::syncLifecycle();
 
     return SlimUtils::renderJSON($response, ['status' => 'ok']);
 });

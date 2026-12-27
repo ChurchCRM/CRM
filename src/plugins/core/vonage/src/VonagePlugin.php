@@ -205,21 +205,21 @@ class VonagePlugin extends AbstractPlugin
             ];
         } catch (VonageRequestException $e) {
             // 4xx from Vonage API — almost always bad credentials
-            $this->log('Vonage settings validation failed (auth): ' . $e->getMessage(), 'error');
+            $this->log('Vonage settings validation failed (auth)', 'error', ['exception' => $e]);
 
             return [
                 'success' => false,
                 'message' => gettext('Invalid API credentials. Please verify your API Key and API Secret.'),
             ];
         } catch (VonageServerException $e) {
-            $this->log('Vonage settings validation failed (server): ' . $e->getMessage(), 'error');
+            $this->log('Vonage settings validation failed (server)', 'error', ['exception' => $e]);
 
             return [
                 'success' => false,
                 'message' => gettext('Vonage server error. Please try again later.'),
             ];
         } catch (\Throwable $e) {
-            $this->log('Vonage settings validation failed: ' . $e->getMessage(), 'error');
+            $this->log('Vonage settings validation failed', 'error', ['exception' => $e]);
 
             return [
                 'success' => false,
@@ -302,7 +302,7 @@ class VonagePlugin extends AbstractPlugin
             $credentials  = new Basic($this->apiKey, $this->apiSecret);
             $this->client = new Client($credentials);
         } catch (\Throwable $e) {
-            $this->log('Failed to initialise Vonage client: ' . $e->getMessage(), 'error');
+            $this->log('Failed to initialise Vonage client', 'error', ['exception' => $e]);
         }
     }
 
@@ -341,7 +341,8 @@ class VonagePlugin extends AbstractPlugin
             // Collection iterates over message parts (usually just one for short messages)
             $sent = $response->current();
             if ($sent->getStatus() === 0) {
-                $this->log("SMS sent to $formattedTo", 'info', [
+                $this->log('SMS sent', 'info', [
+                    'to' => $formattedTo,
                     'messageId'        => $sent->getMessageId(),
                     'remainingBalance' => $sent->getRemainingBalance(),
                     'network'          => $sent->getNetwork(),
@@ -357,12 +358,13 @@ class VonagePlugin extends AbstractPlugin
             ]);
         } catch (VonageRequestException $e) {
             // 4xx — bad number, blocked, etc.
-            $this->log('SMS rejected: ' . $e->getMessage(), 'error', ['to' => $formattedTo]);
+            $this->log('SMS rejected', 'error', ['exception' => $e, 'to' => $formattedTo]);
         } catch (VonageServerException $e) {
             // 5xx — Vonage side issue
-            $this->log('Vonage server error sending SMS: ' . $e->getMessage(), 'error', ['to' => $formattedTo]);
+            $this->log('Vonage server error sending SMS', 'error', ['exception' => $e, 'to' => $formattedTo]);
         } catch (\Throwable $e) {
-            $this->log('SMS send exception: ' . $e->getMessage(), 'error', [
+            $this->log('SMS send exception', 'error', [
+                'error' => $e->getMessage(),
                 'to'        => $formattedTo,
                 'exception' => $e::class,
             ]);

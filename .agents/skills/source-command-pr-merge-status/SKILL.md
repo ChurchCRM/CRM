@@ -19,4 +19,4 @@ Follow "Getting a PR to fully green" in `.agents/skills/pr-review-fix.md`. Its f
 
 Report each gate as clear or blocking with the reason, what you resolved, and what the author must change. Post `@coderabbitai approve` only after the maintainer says yes.
 
-A low-ROI finding never counts as a blocker here: under George's high ROI definition (`AGENTS.md`), an edge case, craft or polish, speculative cleanup, or tech debt that neither speeds nor improves the process is a note at most and never holds a PR open. Report a PR as blocked only on the harm bar (data loss, wrong money, an uncompletable workflow, a security or permission regression), red CI, or a missing required approval.
+Harm blocks even in an edge case (data loss, wrong money, a workflow a church cannot complete, or a security or permission regression). A feature or bug fix with no new or updated tests also blocks under the [maintainer gates](../churchcrm/maintainer-review-gates.md#hard-blocks--request-changes). Apply the ROI definition in `AGENTS.md` after checking those gates. Low-ROI findings are review notes at most. Report red CI and missing required approvals as blocking.

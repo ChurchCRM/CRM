@@ -28,7 +28,7 @@ class NewPersonOrFamilyEmail extends BaseEmail
         $email = new self($relatedObject);
         if (!$email->send()) {
             $label = $relatedObject instanceof Family ? 'New Family' : 'New Person';
-            LoggerUtils::getAppLogger()->warning($label . ' Notification Email Error: ' . $email->getError());
+            LoggerUtils::getAppLogger()->warning('New person or family notification email failed', ['type' => $label, 'error' => $email->getError()]);
         }
     }
 

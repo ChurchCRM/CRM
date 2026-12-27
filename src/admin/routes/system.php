@@ -1087,7 +1087,8 @@ function adminUserEditorNew(Request $request, Response $response): Response
             }
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
-            \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed: ' . $e->getMessage(), [
+            \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed', [
+                'error' => $e->getMessage(),
                 'personId'  => $personId,
                 'userName'  => $userName,
                 'exception' => $e::class,

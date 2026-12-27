@@ -390,8 +390,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         $twoFAGrace = $currentUser->getTwoFactorGraceStatus() === 'within-grace';
         $twoFADaysLeft = $twoFAGrace ? $currentUser->getTwoFactorGraceDaysRemaining() : 0;
         $telemetryPrompt = $currentUser->isAdmin() && !$setupMode
-            && !TelemetryService::capturesPageViews()
-            && SystemConfig::getValue('sTelemetryAskedVersion') === '';
+            && !TelemetryService::isLevelChosen();
         $centerCount = count($centerNotifications) + ($demoDataLoaded ? 1 : 0) + ($twoFAGrace ? 1 : 0) + ($telemetryPrompt ? 1 : 0);
         $centerBadgeClass = ($twoFAGrace && $twoFADaysLeft <= 1) ? 'bg-danger' : 'bg-primary';
         foreach ($centerNotifications as $centerNotification) {
