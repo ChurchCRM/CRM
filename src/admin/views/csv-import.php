@@ -422,6 +422,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <p id="preview-ambiguous-people-help" class="d-none"><?= gettext('To import skipped rows, correct them in the CSV and upload it again. If you have already imported this file, upload only the skipped rows.') ?></p>
             <p id="preview-repeated-name-help" class="d-none"><?= gettext('Name repeated in the file: give rows for the same person the same External Person ID. Give different people different IDs.') ?></p>
             <p id="preview-existing-name-help" class="d-none"><?= gettext('Name already in ChurchCRM: add the group membership in ChurchCRM, or enter that person’s External Person ID if you also want to update their details from the CSV. A new ID adds another person.') ?></p>
+            <p id="preview-shared-external-id-help" class="d-none"><?= gettext('External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.') ?></p>
             <p id="preview-new-namesake-help" class="d-none"><?= gettext('Rows with a blank Group and no External Person ID add a new person. Remove the row if the person exists, or use their External Person ID to update their details from the CSV.') ?></p>
             <div class="table-responsive" id="preview-people-review-table">
                 <table class="table table-sm mb-0">
