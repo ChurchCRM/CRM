@@ -61,15 +61,15 @@ describe("Treasurer issues Canadian receipts for a large church one page at a ti
                 }, 200).then(({ body: payment }) => paymentKeys.push(payment.groupKey));
             });
         });
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.request(register).then(({ body: page }) => cy.request({
             method: "POST", url: `${register}/reconcile`, form: true,
             body: { year: String(year), acknowledge: "1", csrf_token: page.match(/name="csrf_token" value="([^"]+)"/)[1] },
         }));
     });
-    beforeEach(() => cy.freshAdminFormLogin({ enabled: true }));
+    beforeEach(() => cy.adminRequestLogin());
     after(() => {
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         paymentKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));
         if (familyIds.length) cy.cleanupFamilies(familyIds);
         cy.makePrivateAdminAPICall("DELETE", "/admin/api/system/tax-signature", null, 200);

@@ -16,7 +16,7 @@ function duration(value) {
 }
 
 function render(jobs, artifacts, runUrl, cypressFailures = null, flakyTests = []) {
-    const visible = jobs.filter(job => !['test-summary', 'full-summary'].includes(job.name));
+    const visible = jobs.filter(job => job.name !== 'test-summary');
     const lines = [
         '## Test overview', '',
         'Open a job for failed tests and logs. JUnit artifacts contain test results; debug artifacts contain screenshots and Docker/PHP logs.', '',
@@ -134,11 +134,10 @@ function readCypressFailures(directory) {
     return failures.sort((a, b) => `${a.spec} ${a.test}`.localeCompare(`${b.spec} ${b.test}`));
 }
 
-const required = ['build', 'php-integration-mysql', 'php-integration-mariadb-11-8', 'cypress'];
-const cypressGroups = ['cypress'];
+const required = ['build', 'php-integration', 'smoke', 'cypress'];
+const cypressGroups = ['smoke', 'cypress'];
 
-function check(needs, skipGroups = [], draftPR = false) {
-    const requiredGroups = required;
+function check(needs, skipGroups = [], draftPR = false, requiredGroups = required, unselected = []) {
     const gated = name => needs[name]?.result === 'skipped' && skipGroups.includes(name);
     // A draft PR never starts the Cypress groups, so a skipped Cypress group
     // is the expected state there, not a failure. Marking the PR ready starts
@@ -150,7 +149,8 @@ function check(needs, skipGroups = [], draftPR = false) {
         const skipped = requiredGroups.filter(gated);
         const note = skipped.length ? ` Groups skipped by the change filter: ${skipped.join(', ')}.` : '';
         const draftNote = requiredGroups.some(draftSkipped) ? ' Cypress groups skipped: draft PR (they run when the PR is marked ready).' : '';
-        return { ok: true, summary: `**Overall: ✅ PASSED**${note}${draftNote}\n` };
+        const selectionNote = unselected.length ? ` Cypress groups this diff cannot reach, not run: ${unselected.join(', ')}.` : '';
+        return { ok: true, summary: `**Overall: ✅ PASSED**${note}${draftNote}${selectionNote}\n` };
     }
     return { ok: false, summary: `**Overall: ❌ FAILED**\nRequired groups did not pass: ${bad.map(name => `${name} (${cell(needs[name]?.result ?? 'missing')})`).join(', ')}.\n` };
 }
@@ -177,16 +177,27 @@ function retrySync(fn, attempts = 3, delayMs = 5000, sleepFn = sleep) {
 }
 
 function main() {
-    if (process.argv[2] === 'junit') {
+    const command = process.argv[2];
+    if (command === 'junit' || command === 'junit-log') {
         const files = fs.globSync(process.argv[3]);
+        const failures = files.flatMap(file => parseJUnitFailures(fs.readFileSync(file, 'utf8')));
+        if (command === 'junit-log') {
+            for (const failure of failures) {
+                console.log('Cypress failure %j', failure);
+            }
+            if (!failures.length) console.log('No failing Cypress tests were reported in JUnit.');
+            return;
+        }
         const lines = files.length
-            ? renderCypressFailures(files.flatMap(file => parseJUnitFailures(fs.readFileSync(file, 'utf8'))))
+            ? renderCypressFailures(failures)
             : ['No Cypress JUnit report files were found.'];
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n## ${cell(process.argv[4])}\n\n${lines.join('\n')}\n`);
         return;
     }
     if (process.argv[2] === 'check') {
-        const result = check(JSON.parse(process.env.NEEDS_JSON), (process.env.SKIP_GROUPS || '').split(',').filter(Boolean), process.env.DRAFT_PR === 'true');
+        const list = value => (value || '').split(',').filter(Boolean);
+        const requiredGroups = list(process.env.REQUIRED_GROUPS);
+        const result = check(JSON.parse(process.env.NEEDS_JSON), list(process.env.SKIP_GROUPS), process.env.DRAFT_PR === 'true', requiredGroups.length ? requiredGroups : required, list(process.env.UNSELECTED_GROUPS));
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n${result.summary}`);
         process.exitCode = result.ok ? 0 : 1;
         return;

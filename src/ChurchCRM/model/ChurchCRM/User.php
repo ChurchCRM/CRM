@@ -627,6 +627,14 @@ class User extends BaseUser
         $setting->save();
     }
 
+    public function clearSetting(string $name): void
+    {
+        $setting = $this->getSetting($name);
+        if ($setting !== null) {
+            $setting->delete();
+        }
+    }
+
     public function getSettingValue($name)
     {
         $userSetting = $this->getSetting($name);
@@ -761,7 +769,7 @@ class User extends BaseUser
         }
         try {
             return explode(',', Crypto::decryptWithPassword($encrypted, KeyManagerUtils::getTwoFASecretKey()));
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return [];
         }
     }
@@ -930,7 +938,7 @@ class User extends BaseUser
             }
 
             return false;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return false;
         }
     }

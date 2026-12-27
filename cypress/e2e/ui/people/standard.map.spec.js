@@ -183,7 +183,27 @@ describe("Find Neighbors (/people/map/neighbors)", () => {
     });
 
     describe("Update All Coordinates (#9846)", () => {
+        let noCoordsFamilyId;
+
+        after(() => {
+            if (noCoordsFamilyId) {
+                cy.makePrivateAdminAPICall("DELETE", `/api/family/${noCoordsFamilyId}?deleteMembers=true`, null, 200);
+            }
+        });
+
         it("Runs every batch from one click, passing the failure count as skip", () => {
+            const familyName = `MapNoCoords${Cypress._.random(0, 1e6)}`;
+            cy.makePrivateAdminAPICall(
+                "POST",
+                "/api/families",
+                {
+                    family: { name: familyName, address1: "1 Nowhere Lane", city: "Notacity", state: "ZZ", zip: "00000" },
+                    members: [{ firstName: "Pat" }],
+                },
+                201,
+            ).then(({ body }) => {
+                noCoordsFamilyId = body.family.id;
+            });
             const calls = [];
             cy.intercept("POST", "**/api/map/geocode-all", (req) => {
                 calls.push(req.body);
@@ -193,26 +213,15 @@ describe("Find Neighbors (/people/map/neighbors)", () => {
             cy.get("#geocodeAllBtn").should("exist").click();
             cy.get(".bootbox .btn-primary").click();
 
-            // Working panel shows while batches run
-            cy.get("#geocodeAllResults [role='status']").should("exist");
-
-            // The run ends when the button is re-enabled; the seed data has a
-            // handful of families with fake addresses, so at least one call
-            // happens and the last one carries the running failure count.
-            cy.get("#geocodeAllBtn", { timeout: 180000 }).should("not.be.disabled");
+            // A fake address never geocodes, so the run always ends with this family
+            // in the failure list; the working panel can come and go too fast to see.
+            cy.get("#geocodeAllResults .alert-warning .list-group-item", { timeout: 180000 }).should("contain", familyName);
+            cy.get("#geocodeAllBtn").should("not.be.disabled");
             cy.wrap(null).then(() => {
                 expect(calls.length).to.be.at.least(1);
                 expect(calls[0]).to.deep.include({ skip: 0 });
                 for (const body of calls) {
                     expect(body.skip).to.be.a("number").and.be.at.least(0);
-                }
-            });
-
-            // Either a success toast (nothing failed) or the failure panel listing
-            // every unresolved family from the whole run.
-            cy.get("body").then(($body) => {
-                if ($body.find("#geocodeAllResults .alert-warning").length > 0) {
-                    cy.get("#geocodeAllResults .alert-warning .list-group-item").should("have.length.at.least", 1);
                 }
             });
         });

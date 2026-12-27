@@ -13,7 +13,7 @@
  */
 describe("API Private Admin — CSV Export", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     it("should export personal records as CSV", () => {

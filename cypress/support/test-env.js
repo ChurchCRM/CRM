@@ -50,6 +50,38 @@ Cypress.mailpitUrl = () => {
 };
 
 /**
+ * Signs in with requests: GET then POST of /session/begin, so the browser cookie jar
+ * holds the session without loading a page. Use it wherever the sign-in form is not
+ * under test; freshAdminFormLogin is for the sign-in specs.
+ */
+Cypress.Commands.add("adminRequestLogin", (options = {}) =>
+    cy.env(["admin.username", "admin.password"]).then((env) => {
+        const username = env["admin.username"];
+        const password = env["admin.password"];
+        if (!username || !password) {
+            missing("admin.username");
+        }
+        if (options.clearAll) {
+            cy.clearAllCookies();
+        } else {
+            cy.clearCookies();
+        }
+        cy.request("/session/begin");
+        cy.request({
+            method: "POST",
+            url: "/session/begin",
+            form: true,
+            followRedirect: false,
+            body: { User: username, Password: password },
+            log: false,
+        })
+            .its("status")
+            .should("eq", 302);
+        cy.getCookies().should("satisfy", (cookies) => cookies.some((cookie) => cookie.name.startsWith("CRM-")));
+    }),
+);
+
+/**
  * Form login that does not go through cy.session(). Specs that call the API
  * before cy.visit() need this: cy.request() replaces the PHP session.
  */

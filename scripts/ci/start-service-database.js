@@ -26,6 +26,12 @@ function engineOf(image) {
     throw new Error(`${usage()}; ${image} is not a mysql or mariadb image`);
 }
 
+// A throwaway CI database needs no binary log and no flush to disk on every
+// commit. MySQL 8 turns the binary log on by default, and with both, each
+// CREATE TABLE waits on disk: the integration suite took twice as long on
+// MySQL 8.4 as on MariaDB 11.8.
+const SERVER_FLAGS = ['--skip-log-bin', '--innodb-flush-log-at-trx-commit=2'];
+
 function containerArgs(image) {
     const engine = engineOf(image);
     const env = engine === 'mariadb'
@@ -43,6 +49,7 @@ function containerArgs(image) {
         '--health-timeout', '5s',
         '--health-retries', '30',
         image,
+        ...SERVER_FLAGS,
     ];
 }
 
@@ -135,6 +142,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+    SERVER_FLAGS,
     CONTAINER,
     PASSWORD,
     HOST_PORT,

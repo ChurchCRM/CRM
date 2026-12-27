@@ -657,9 +657,10 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 -- Table structure for table `pledge_plg`
 --
 
+-- install-only: #14521 adds the giving foreign keys to existing installs
 CREATE TABLE `pledge_plg` (
   `plg_plgID` mediumint(9) NOT NULL auto_increment,
-  `plg_FamID` mediumint(9) default NULL,
+  `plg_FamID` mediumint(9) unsigned default NULL,
   `plg_PerID` mediumint(9) unsigned default NULL,
   `plg_FYID` mediumint(9) default NULL,
   `plg_date` date default NULL,
@@ -673,7 +674,7 @@ CREATE TABLE `pledge_plg` (
   `plg_DateLastEdited` date NOT NULL default '2016-01-01',
   `plg_EditedBy` mediumint(9) NOT NULL default '0',
   `plg_PledgeOrPayment` enum('Pledge','Payment') NOT NULL default 'Pledge',
-  `plg_fundID` tinyint(3) unsigned default NULL,
+  `plg_fundID` tinyint(3) default NULL,
   `plg_depID` mediumint(9) unsigned default NULL,
   `plg_CheckNo` bigint(16) unsigned default NULL,
   `plg_TransferReference` varchar(255) DEFAULT NULL,
@@ -692,7 +693,11 @@ CREATE TABLE `pledge_plg` (
   INDEX `idx_plg_depID` (`plg_depID`),
   INDEX `idx_plg_PerID` (`plg_PerID`),
   INDEX `idx_plg_GroupKey` (`plg_GroupKey`),
-  KEY `pledge_plg_import_batch_idx` (`import_batch_id`)
+  KEY `pledge_plg_import_batch_idx` (`import_batch_id`),
+  CONSTRAINT `fk_plg_family` FOREIGN KEY (`plg_FamID`) REFERENCES `family_fam` (`fam_ID`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_plg_donor` FOREIGN KEY (`plg_PerID`) REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_plg_fund` FOREIGN KEY (`plg_fundID`) REFERENCES `donationfund_fun` (`fun_ID`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_plg_deposit` FOREIGN KEY (`plg_depID`) REFERENCES `deposit_dep` (`dep_ID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -1104,7 +1109,8 @@ CREATE TABLE `pledge_denominations_pdem` (
   PRIMARY KEY (`pdem_id`),
   KEY `pdem_groupkey_idx`           (`pdem_plg_GroupKey`),
   KEY `pdem_deposit_denom_idx`      (`plg_depID`, `pdem_denominationID`),
-  UNIQUE KEY `pdem_groupkey_denom_uidx` (`pdem_plg_GroupKey`, `pdem_denominationID`)
+  UNIQUE KEY `pdem_groupkey_denom_uidx` (`pdem_plg_GroupKey`, `pdem_denominationID`),
+  CONSTRAINT `fk_pdem_deposit` FOREIGN KEY (`plg_depID`) REFERENCES `deposit_dep` (`dep_ID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -1842,6 +1848,94 @@ CREATE TABLE `role_audit_rau` (
   `rau_Detail`         text                           DEFAULT NULL,
   `rau_Time`           datetime              NOT NULL,
   PRIMARY KEY (`rau_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `address_suggestion_asg` (
+  `asg_ID`                int(10) unsigned      NOT NULL AUTO_INCREMENT,
+  `asg_fam_ID`            mediumint(9) unsigned DEFAULT NULL,
+  `asg_per_ID`            mediumint(9) unsigned DEFAULT NULL,
+  `asg_Provider`          varchar(50)           NOT NULL DEFAULT '',
+  `asg_Address1`          varchar(255)          DEFAULT NULL,
+  `asg_City`              varchar(50)           DEFAULT NULL,
+  `asg_State`             varchar(50)           DEFAULT NULL,
+  `asg_Zip`               varchar(50)           DEFAULT NULL,
+  `asg_Country`           varchar(50)           DEFAULT NULL,
+  `asg_Status`            varchar(20)           NOT NULL DEFAULT 'pending',
+  `asg_AddressHash`       char(40)              NOT NULL DEFAULT '',
+  `asg_DateCreated`       datetime              NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `asg_DateResolved`      datetime              DEFAULT NULL,
+  `asg_ResolvedBy_per_ID` mediumint(9) unsigned DEFAULT NULL,
+  PRIMARY KEY (`asg_ID`),
+  KEY `idx_asg_fam_ID` (`asg_fam_ID`),
+  KEY `idx_asg_per_ID` (`asg_per_ID`),
+  KEY `idx_asg_Status` (`asg_Status`),
+  CONSTRAINT `fk_asg_family` FOREIGN KEY (`asg_fam_ID`)
+      REFERENCES `family_fam` (`fam_ID`) ON DELETE CASCADE,
+  CONSTRAINT `fk_asg_person` FOREIGN KEY (`asg_per_ID`)
+      REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `important_date_type_idt` (
+  `idt_ID`             int(11)              NOT NULL AUTO_INCREMENT,
+  `idt_Key`            varchar(50)          NOT NULL,
+  `idt_Name`           varchar(100)         NOT NULL,
+  `idt_AppliesTo`      varchar(10)          NOT NULL,
+  `idt_AllowMultiple`  tinyint(1) unsigned  NOT NULL DEFAULT 0,
+  `idt_ShowOnCalendar` tinyint(1) unsigned  NOT NULL DEFAULT 1,
+  `idt_Active`         tinyint(1) unsigned  NOT NULL DEFAULT 1,
+  `idt_Order`          smallint(5)          NOT NULL DEFAULT 0,
+  PRIMARY KEY (`idt_ID`),
+  UNIQUE KEY `idt_key_uidx` (`idt_Key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `important_date_type_idt` (`idt_ID`, `idt_Key`, `idt_Name`, `idt_AppliesTo`, `idt_AllowMultiple`, `idt_ShowOnCalendar`, `idt_Active`, `idt_Order`) VALUES
+  (1, 'baptism', 'Baptism', 'person', 0, 1, 1, 0),
+  (2, 'dedication', 'Dedication', 'person', 0, 1, 1, 1),
+  (3, 'confirmation', 'Confirmation', 'person', 0, 1, 1, 2),
+  (4, 'first-communion', 'First Communion', 'person', 0, 1, 0, 3),
+  (5, 'spiritual-birthday', 'Spiritual Birthday', 'person', 0, 1, 0, 4),
+  (6, 'ordination', 'Ordination', 'person', 0, 1, 0, 5),
+  (7, 'house-blessing', 'House Blessing', 'family', 0, 1, 0, 6);
+
+CREATE TABLE `person_important_date_pid` (
+  `pid_ID`             int(11)               NOT NULL AUTO_INCREMENT,
+  `pid_per_ID`         mediumint(9) unsigned NOT NULL,
+  `pid_idt_ID`         int(11)               NOT NULL,
+  `pid_Month`          tinyint(3) unsigned   NOT NULL,
+  `pid_Day`            tinyint(3) unsigned   NOT NULL,
+  `pid_Year`           smallint(5) unsigned           DEFAULT NULL,
+  `pid_Note`           varchar(255)                   DEFAULT NULL,
+  `pid_DateEntered`    datetime              NOT NULL,
+  `pid_EnteredBy`      mediumint(9) unsigned          DEFAULT NULL,
+  `pid_DateLastEdited` datetime                       DEFAULT NULL,
+  `pid_EditedBy`       mediumint(9) unsigned          DEFAULT NULL,
+  PRIMARY KEY (`pid_ID`),
+  KEY `pid_owner_type_idx` (`pid_per_ID`, `pid_idt_ID`),
+  KEY `pid_type_month_day_idx` (`pid_idt_ID`, `pid_Month`, `pid_Day`),
+  CONSTRAINT `fk_pid_person` FOREIGN KEY (`pid_per_ID`)
+      REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE,
+  CONSTRAINT `fk_pid_type` FOREIGN KEY (`pid_idt_ID`)
+      REFERENCES `important_date_type_idt` (`idt_ID`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `family_important_date_fid` (
+  `fid_ID`             int(11)               NOT NULL AUTO_INCREMENT,
+  `fid_fam_ID`         mediumint(9) unsigned NOT NULL,
+  `fid_idt_ID`         int(11)               NOT NULL,
+  `fid_Month`          tinyint(3) unsigned   NOT NULL,
+  `fid_Day`            tinyint(3) unsigned   NOT NULL,
+  `fid_Year`           smallint(5) unsigned           DEFAULT NULL,
+  `fid_Note`           varchar(255)                   DEFAULT NULL,
+  `fid_DateEntered`    datetime              NOT NULL,
+  `fid_EnteredBy`      mediumint(9) unsigned          DEFAULT NULL,
+  `fid_DateLastEdited` datetime                       DEFAULT NULL,
+  `fid_EditedBy`       mediumint(9) unsigned          DEFAULT NULL,
+  PRIMARY KEY (`fid_ID`),
+  KEY `fid_owner_type_idx` (`fid_fam_ID`, `fid_idt_ID`),
+  KEY `fid_type_month_day_idx` (`fid_idt_ID`, `fid_Month`, `fid_Day`),
+  CONSTRAINT `fk_fid_family` FOREIGN KEY (`fid_fam_ID`)
+      REFERENCES `family_fam` (`fam_ID`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fid_type` FOREIGN KEY (`fid_idt_ID`)
+      REFERENCES `important_date_type_idt` (`idt_ID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`)

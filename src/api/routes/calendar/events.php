@@ -67,6 +67,8 @@ $app->group('/events', function (RouteCollectorProxy $group): void {
         'RangeStart' => 'date?',
         'RangeEnd'   => 'date?',
     ]))->add(new AddEventsRoleAuthMiddleware());
+    $group->post('/delete-preview', 'previewEventsDelete')->add(new AddEventsRoleAuthMiddleware());
+    $group->post('/bulk-delete', 'bulkDeleteEvents')->add(new AddEventsRoleAuthMiddleware());
     $group->post('/{id}', 'updateEvent')->add(new InputSanitizationMiddleware(['Title' => 'text', 'Room' => 'text', 'Desc' => 'html', 'Text' => 'html']))->add(new AddEventsOrMinistryRoleAuthMiddleware())->add(new EventsMiddleware());
     $group->post('/{id}/time', 'setEventTime')->add(new AddEventsOrMinistryRoleAuthMiddleware())->add(new EventsMiddleware());
     $group->post('/{id}/checkin', 'checkinPerson')->add(new AddEventsRoleAuthMiddleware())->add(new EventsMiddleware());
@@ -253,7 +255,7 @@ function getEvent(Request $request, Response $response, $args): Response
     $data['MinistryName'] = null;
     if ($ministryId !== null) {
         $ministry = VolunteerMinistryQuery::create()->findPk($ministryId);
-        $data['MinistryName'] = $ministry === null ? null : $ministry->getName();
+        $data['MinistryName'] = $ministry?->getName();
     }
 
     $counts = [];
@@ -307,9 +309,7 @@ function eventVolunteerAuthz(): VolunteerAuthorizationService
 {
     static $authz = null;
 
-    if ($authz === null) {
-        $authz = new VolunteerAuthorizationService();
-    }
+    $authz ??= new VolunteerAuthorizationService();
 
     return $authz;
 }
@@ -321,6 +321,7 @@ function eventVolunteerAuthz(): VolunteerAuthorizationService
  * "No ministry" option, the API accepts an explicit `null`, and neither may be confused
  * with "the key was absent", which means "leave the current value alone".
  *
+ * @param array<string, mixed> $input
  * @return array{0: bool, 1: ?int} [the key was present, the requested ministry id]
  */
 function eventMinistryFromInput(array $input): array
@@ -353,9 +354,7 @@ function eventVolunteerCalendars(): VolunteerCalendarService
 {
     static $calendars = null;
 
-    if ($calendars === null) {
-        $calendars = new VolunteerCalendarService(eventVolunteerAuthz());
-    }
+    $calendars ??= new VolunteerCalendarService(eventVolunteerAuthz());
 
     return $calendars;
 }
@@ -522,6 +521,7 @@ function resolveEventMinistryId(Response $response, array $input, ?int $currentM
  * Runs BEFORE the event is saved, like `eventWriteGuard()`, so a refused audience leaves no row.
  *
  * @param array<int, int> $currentGroupIds the groups now linked (empty for a new event)
+ * @param array<string, mixed> $input
  */
 function eventAudienceGuard(Response $response, array $input, array $currentGroupIds, ?int $ministryId): ?Response
 {
@@ -569,6 +569,8 @@ function eventAudienceGuard(Response $response, array $input, array $currentGrou
  * ministry must leave no event behind, which a post-save hook could not guarantee. See the
  * explicit `setMinistryId()` calls in newEvent/updateEvent — and note that `updateEvent` copies
  * only an explicit field list, so `MinistryId` never reaches the row from the payload.
+ *
+ * @param array<string, mixed> $input
  */
 function applyEventExtendedFields(Event $event, array $input): void
 {
@@ -628,7 +630,7 @@ function applyEventExtendedFields(Event $event, array $input): void
  *     tags={"Calendar"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
- *     @OA\Response(response=200, description="Person object"),
+ *     @OA\Response(response=200, description="Person object. A hidden birth year is null for viewers without Edit Records."),
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Event or primary contact not found")
  * )
@@ -639,7 +641,9 @@ function getEventPrimaryContact(Request $request, Response $response, array $arg
     $Event = $request->getAttribute('event');
     $Contact = $Event->getPersonRelatedByPrimaryContactPersonId();
     if ($Contact) {
-        return SlimUtils::renderStringJSON($response, $Contact->toJSON());
+        $data = $Contact->toArray();
+        $data['BirthYear'] = $Contact->getVisibleBirthYear(AuthenticationManager::getCurrentUser());
+        return SlimUtils::renderJSON($response, $data);
     }
     throw new HttpNotFoundException($request);
 }
@@ -652,7 +656,7 @@ function getEventPrimaryContact(Request $request, Response $response, array $arg
  *     tags={"Calendar"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
- *     @OA\Response(response=200, description="Person object"),
+ *     @OA\Response(response=200, description="Person object. A hidden birth year is null for viewers without Edit Records."),
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Event or secondary contact not found")
  * )
@@ -663,7 +667,9 @@ function getEventSecondaryContact(Request $request, Response $response, array $a
     if (empty($Contact)) {
         throw new HttpNotFoundException($request);
     }
-    return SlimUtils::renderStringJSON($response, $Contact->toJSON());
+    $data = $Contact->toArray();
+    $data['BirthYear'] = $Contact->getVisibleBirthYear(AuthenticationManager::getCurrentUser());
+    return SlimUtils::renderJSON($response, $data);
 }
 
 /**
@@ -913,7 +919,7 @@ function createRepeatEvents(Request $request, Response $response, array $args): 
             'recurWOM'       => $recurWom,
             'rangeStart'     => $input['RangeStart'],
             'rangeEnd'       => $input['RangeEnd'],
-            'pinnedCalendars' => array_map('intval', is_array($input['PinnedCalendars'] ?? null) ? $input['PinnedCalendars'] : []),
+            'pinnedCalendars' => array_map(intval(...), is_array($input['PinnedCalendars'] ?? null) ? $input['PinnedCalendars'] : []),
             'linkedGroupId'  => (int) ($input['LinkedGroupId'] ?? 0),
             'place'          => $service->placeFields($input),
             'inactive'       => (int) ($input['Inactive'] ?? 0),
@@ -1092,13 +1098,7 @@ function setEventTime(Request $request, Response $response, array $args): Respon
 
 function eventDatesAreValid(mixed $start, mixed $end): bool
 {
-    foreach ([$start, $end] as $dateTime) {
-        if (!is_string($dateTime) || DateTimeUtils::parseIsoDate(substr($dateTime, 0, 10), 1) === '') {
-            return false;
-        }
-    }
-
-    return true;
+    return array_all([$start, $end], static fn (mixed $dateTime): bool => is_string($dateTime) && DateTimeUtils::parseIsoDate(substr($dateTime, 0, 10), 1) !== '');
 }
 
 /**
@@ -1133,6 +1133,103 @@ function deleteEvent(Request $request, Response $response, array $args): Respons
     }
 
     return SlimUtils::renderSuccessJSON($response);
+}
+
+/**
+ * @OA\Post(
+ *     path="/events/delete-preview",
+ *     operationId="previewEventsDelete",
+ *     summary="Impact summary for deleting several events",
+ *     description="Lists each event with its attendance record count and any reason core would refuse to delete it. Nothing is deleted.",
+ *     tags={"Calendar"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\RequestBody(required=true, @OA\JsonContent(required={"ids"}, @OA\Property(property="ids", type="array", @OA\Items(type="integer")))),
+ *     @OA\Response(response=200, description="Impact summary"),
+ *     @OA\Response(response=400, description="No ids, too many, or an id that is not a positive integer"),
+ *     @OA\Response(response=403, description="AddEvents role required")
+ * )
+ */
+function previewEventsDelete(Request $request, Response $response): Response
+{
+    $ids = bulkEventIds($request);
+    if ($ids === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Select between 1 and 500 events.'), [], 400);
+    }
+
+    return SlimUtils::renderJSON($response, (new EventService())->deleteImpact($ids));
+}
+
+/**
+ * @OA\Post(
+ *     path="/events/bulk-delete",
+ *     operationId="bulkDeleteEvents",
+ *     summary="Delete several events at once",
+ *     description="All or nothing: when any selected event is refused (people checked in, kiosk assigned) none is deleted and the response is 409. Attendance records of the deleted events are deleted with them.",
+ *     tags={"Calendar"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\RequestBody(required=true, @OA\JsonContent(required={"ids"}, @OA\Property(property="ids", type="array", @OA\Items(type="integer")))),
+ *     @OA\Response(response=200, description="Events deleted", @OA\JsonContent(@OA\Property(property="deleted", type="integer"))),
+ *     @OA\Response(response=400, description="No ids, too many, or an id that is not a positive integer"),
+ *     @OA\Response(response=403, description="AddEvents role required"),
+ *     @OA\Response(response=409, description="A selected event cannot be deleted")
+ * )
+ */
+function bulkDeleteEvents(Request $request, Response $response): Response
+{
+    $ids = bulkEventIds($request);
+    if ($ids === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Select between 1 and 500 events.'), [], 400);
+    }
+
+    try {
+        $deleted = (new EventService())->deleteEvents($ids, AuthenticationManager::getCurrentUser()->getFullName());
+    } catch (EventDeleteRefusedException $e) {
+        return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
+    }
+
+    return SlimUtils::renderJSON($response, ['success' => true, 'deleted' => $deleted]);
+}
+
+/**
+ * Selected event ids, or null when the selection is empty, over 500, or any element
+ * is not a positive integer. A bad element rejects the whole selection: intval() would
+ * turn an array into 1 and a string such as "12abc" into 12.
+ *
+ * @return int[]|null
+ */
+function bulkEventIds(Request $request): ?array
+{
+    $body = $request->getParsedBody();
+    $raw = is_array($body) ? ($body['ids'] ?? null) : null;
+    if (!is_array($raw) || $raw === []) {
+        return null;
+    }
+
+    $ids = [];
+    foreach ($raw as $value) {
+        $id = positiveEventId($value);
+        if ($id === null) {
+            return null;
+        }
+        $ids[$id] = $id;
+    }
+
+    return count($ids) > 500 ? null : array_values($ids);
+}
+
+function positiveEventId(mixed $value): ?int
+{
+    if (is_int($value)) {
+        return $value > 0 ? $value : null;
+    }
+
+    if (is_string($value) && preg_match('/^[1-9]\d*$/', $value) === 1) {
+        $id = (int) $value;
+
+        return (string) $id === $value ? $id : null;
+    }
+
+    return null;
 }
 
 /**
@@ -1654,7 +1751,7 @@ function checkinAll(Request $request, Response $response, array $args): Response
             ->select(['Id'])
             ->find()
             ->toArray();
-        $livingIdSet = array_flip(array_map('intval', $livingIds));
+        $livingIdSet = array_flip(array_map(intval(...), $livingIds));
     } else {
         $livingIdSet = [];
     }
@@ -1754,7 +1851,7 @@ function checkinPeople(Request $request, Response $response, array $args): Respo
         return SlimUtils::renderErrorJSON($response, gettext('Cannot check in to an inactive event. Activate the event first.'), [], 409);
     }
 
-    $requestedIds = array_values(array_unique(array_filter(array_map('intval', $personIds), static fn (int $id): bool => $id > 0)));
+    $requestedIds = array_values(array_unique(array_filter(array_map(intval(...), $personIds), static fn (int $id): bool => $id > 0)));
     if (PersonQuery::create()->filterById($requestedIds)->count() !== count($requestedIds)) {
         return SlimUtils::renderErrorJSON($response, gettext('Invalid person ID'), [], 400);
     }
@@ -1788,6 +1885,7 @@ function checkinPeople(Request $request, Response $response, array $args): Respo
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=403, description="AddEvents role required")
  * )
+ * @param array<string, mixed> $args
  */
 function deleteAttendance(Request $request, Response $response, array $args): Response
 {
@@ -1885,7 +1983,7 @@ function generateRecurringEvents(Request $request, Response $response, array $ar
             'rangeStart'      => $startDate,
             'rangeEnd'        => $endDate,
             'skipExisting'    => $skipExisting,
-            'pinnedCalendars' => array_map('intval', is_array($pinnedCalendarIds) ? $pinnedCalendarIds : []),
+            'pinnedCalendars' => array_map(intval(...), is_array($pinnedCalendarIds) ? $pinnedCalendarIds : []),
             'linkedGroupId'   => (int) $eventType->getGroupId(),
         ]);
     } catch (\InvalidArgumentException $e) {

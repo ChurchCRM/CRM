@@ -6,11 +6,12 @@ use ChurchCRM\Utils\InputUtils;
 
 // Setup wizard - standalone, no Config.php dependency
 $rootPath = $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '';
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '80') === '443');
-$scheme = $isHttps ? 'https' : 'http';
-$normalizedRootPath = rtrim($rootPath, '/');
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$detectedURL = $scheme . '://' . $host . ($normalizedRootPath === '' ? '' : $normalizedRootPath) . '/';
+$configuredUrl = getenv('CHURCHCRM_URL');
+$detectedURL = setup_detected_url(
+    $rootPath,
+    $_SERVER,
+    is_string($configuredUrl) && $configuredUrl !== '' ? $configuredUrl : null,
+);
 $formValue = static fn (string $field, string $default = ''): string => is_string($formValues[$field] ?? null)
     ? $formValues[$field]
     : $default;
@@ -242,10 +243,7 @@ require_once __DIR__ . '/header.php';
                         <p id="db-version-message"></p>
                         <p class="mb-0"><?= gettext('Administrators will see this warning on every page until the database is moved to a version that still gets security fixes. Moving now, while there is little data, is easiest.') ?></p>
                     </div>
-                    <p class="text-body-secondary small"><?= gettext('Send error reports, install/upgrade events and system info so problems can be fixed. No page views, no church data.') ?></p>
-                    <p class="text-body-secondary small"><?= gettext('A daily check-in while in use, software and database versions, locale, country, installation type and a random installation ID help count active installs.') ?></p>
-                    <p class="text-body-secondary small"><?= gettext('In Admin → Telemetry, turn on Share which pages are used to select Full. Full also sends page views.') ?></p>
-                    <p class="text-body-secondary small"><?= gettext('No tier sends people, donors, giving, content, church contact details, your web address or server name.') ?></p>
+                    <p class="text-body-secondary small" id="setup-telemetry-note"><?= gettext('ChurchCRM tells the project which version you run, your language and country, and about errors, under a random ID.') ?> <?= gettext('It never sends your people, donors, giving or church details. You can see everything it shares in Admin → Debug.') ?></p>
                     <div class="card bg-surface-secondary mb-4">
                         <div class="card-body">
                             <p class="text-body-secondary mb-2"><?= gettext('Sign in with your admin account') ?>:</p>
@@ -253,18 +251,19 @@ require_once __DIR__ . '/header.php';
                                 <span class="text-body-secondary me-2"><?= gettext('Username') ?>:</span>
                                 <code class="h5 mb-0">admin</code>
                             </div>
-                            <div class="d-flex justify-content-center align-items-center">
+                            <div class="d-flex justify-content-center align-items-center" id="setup-default-password-row">
                                 <span class="text-body-secondary me-2"><?= gettext('Password') ?>:</span>
                                 <span class="text-body-secondary setup-password-host d-none"><?= gettext('Use the admin password configured by your host.') ?></span>
                                 <code class="h5 mb-0 setup-password-default">changeme</code>
                             </div>
+                            <p class="text-body-secondary mb-0 d-none" id="setup-existing-db-note"><?= gettext('Sign in with the password already stored in that database.') ?></p>
                         </div>
                     </div>
                     <div class="alert alert-warning" id="setup-password-warning">
                         <i class="fa-solid fa-triangle-exclamation me-2"></i>
-                        <?= gettext('Change your password right after you sign in.') ?>
+                        <?= gettext('Write this sign-in down now. You use it once, then choose a new password before anything else. Keep the new password safe: a new installation cannot email you a reset link.') ?>
                     </div>
-                    <p class="text-body-secondary small mt-3 mb-0"><?= gettext('Finish setup creates the database tables. It may take a moment.') ?></p>
+                    <p class="text-body-secondary small mt-3 mb-0" id="setup-init-guidance"><?= gettext('Finish setup creates the database tables. It may take a moment. Then sign in with the admin account above.') ?></p>
                 </div>
             </div>
             <div class="modal-footer justify-content-center border-0" id="setup-footer">

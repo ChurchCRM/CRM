@@ -96,7 +96,7 @@ $app->group('/labels', function (RouteCollectorProxy $group): void {
         if ($reportSlug !== '') {
             $entries = (new PeopleReportService())->labelEntries($reportSlug, $query, $mode);
         } else {
-            $entries = array_fill_keys(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))), [$mode]);
+            $entries = array_fill_keys(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))), [$mode]);
         }
 
         $bulk = $presort ? ($quiet ? MailingLabelService::BULK_QUIET : MailingLabelService::BULK_NOTED) : MailingLabelService::BULK_NONE;
@@ -131,7 +131,7 @@ $app->group('/labels', function (RouteCollectorProxy $group): void {
     $group->get('/name-tags', function (Request $request, Response $response): Response {
         ['type' => $labelType, 'font' => $fontName, 'size' => $fontSize] = readLabelSheetOptions($request);
         $layout = LabelSheetService::layout($labelType);
-        $personIds = array_map('intval', array_filter(explode(',', Cart::getCartIdString())));
+        $personIds = array_map(intval(...), array_filter(explode(',', Cart::getCartIdString())));
 
         $pdf = (new LabelSheetService())->renderPdf(
             $labelType,

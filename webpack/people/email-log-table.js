@@ -4,10 +4,12 @@
  * server, and kept in the query string so a reload or a badge link opens the same view.
  */
 import { buildAPIUrl } from "../api-utils";
+import { pageLengths } from "../common/page-lengths";
 import { escapeAttribute, escapeHtml } from "../utils/escape-html";
 
 const FILTERS = { status: "email-log-status", kind: "email-log-kind", sentBy: "email-log-sent-by" };
-const PAGE_LENGTHS = [10, 25, 50, 100];
+// The server returns at most this many rows per request.
+const MAX_PAGE = 100;
 const STATUS_BADGES = {
   sent: "bg-success-lt text-success",
   failed: "bg-danger-lt text-danger",
@@ -61,7 +63,7 @@ function fetchPage(data, callback) {
       callback({ draw: data.draw, recordsTotal: body.total, recordsFiltered: body.total, data: body.rows }),
     )
     .catch((error) => {
-      window.CRM.notify(error.message, { type: "danger", delay: 6000 });
+      window.CRM.notify(escapeHtml(error.message), { type: "danger", delay: 6000 });
       callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
     });
 }
@@ -125,7 +127,8 @@ function init() {
   if (!tableEl) return;
 
   const shared = window.CRM.plugin?.dataTable ?? {};
-  const pageLength = PAGE_LENGTHS.includes(shared.pageLength) ? shared.pageLength : 100;
+  const lengths = pageLengths(shared.pageLength, MAX_PAGE);
+  const pageLength = lengths.includes(shared.pageLength) ? shared.pageLength : MAX_PAGE;
   const table = $(tableEl).DataTable({
     ...shared,
     serverSide: true,
@@ -134,7 +137,7 @@ function init() {
     searchDelay: 400,
     search: { search: applyQueryString() },
     pageLength,
-    lengthMenu: PAGE_LENGTHS,
+    lengthMenu: lengths,
     layout: { topStart: "search", topEnd: null, bottomStart: "pageLength", bottomEnd: ["info", "paging"] },
     buttons: [],
     ajax: fetchPage,

@@ -20,6 +20,9 @@ DELETE FROM `config_cfg`;
 DELETE FROM `donationfund_fun`;
 DELETE FROM `eventcountnames_evctnm`;
 DELETE FROM `event_types`;
+DELETE FROM `family_important_date_fid`;
+DELETE FROM `person_important_date_pid`;
+DELETE FROM `important_date_type_idt`;
 DELETE FROM `list_lst`;
 DELETE FROM `person_per`;
 DELETE FROM `propertytype_prt`;
@@ -189,7 +192,7 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('sDefaultCountry','United States'),
 ('sDefaultState','MO'),
 ('sDirectoryDisclaimer1','Every effort was made to insure the accuracy of this directory.  If there are any errors or omissions, please contact the church office.This directory is for the use of the people of'),
-('sLogLevel','100'),
+('sLogLevel','200'),
 ('sPHPMailerSMTPSecure',''),
 ('sPledgeSummary2','as of'),
 ('sReminderSigner','Elder Joe Smith'),
@@ -1484,8 +1487,8 @@ INSERT INTO `pledge_plg` (`plg_plgID`, `plg_FamID`, `plg_FYID`, `plg_date`, `plg
 (17,10,22,'2018-03-04',90.00,'Once','CASH','','2018-03-04',1,'Payment',1,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
 (18,10,22,'2018-03-04',140.00,'Once','CASH','','2018-03-04',1,'Payment',2,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
 (19,10,22,'2018-03-04',95.00,'Once','CASH','','2018-03-04',1,'Payment',3,5,NULL,NULL,'',0,0,0,0.00,'cash|0|10|1|2018-03-04'),
-(20,9,23,'2019-09-19',11.00,'Quarterly','CASH','','2019-09-09',1,'Pledge',1,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
-(21,9,23,'2019-09-19',333.00,'Quarterly','CASH','','2019-09-09',1,'Pledge',2,0,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
+(20,9,23,'2019-09-19',11.00,'Quarterly','CASH','','2019-09-09',1,'Pledge',1,NULL,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
+(21,9,23,'2019-09-19',333.00,'Quarterly','CASH','','2019-09-09',1,'Pledge',2,NULL,NULL,NULL,'',0,0,0,0.00,'cash|0|9|1|2019-09-19'),
 (22,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|0|0|1|2021-04-25'),
 (23,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|1|0|1|2021-04-25'),
 (24,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|2|0|1|2021-04-25'),
@@ -1723,7 +1726,7 @@ INSERT INTO `version_ver` (`ver_ID`, `ver_version`, `ver_update_start`, `ver_upd
 (91,'7.7.1','2026-09-19 05:49:02','2026-09-19 05:49:02'),
 (92,'7.8.0','2026-09-26 19:44:44','2026-09-26 19:44:44'),
 (93,'7.8.1','2026-10-10 20:13:31','2026-10-10 20:13:31'),
-(94,'7.8.2','2026-10-18 23:31:54','2026-10-18 23:31:54'),(95,'7.8.3','2026-10-25 17:26:57','2026-10-25 17:26:57'),(96,'7.8.4','2026-11-05 23:50:03','2026-11-05 23:50:03'),(97,'7.8.5','2026-11-12 20:16:14','2026-11-12 20:16:14'),(98,'7.8.6','2026-11-17 02:16:50','2026-11-17 02:16:50'),(99,'7.8.7','2026-11-22 07:29:19','2026-11-22 07:29:19'),(100,'7.8.8','2026-11-23 07:45:53','2026-11-23 07:45:53'),(101,'7.9.0','2026-11-25 21:50:59','2026-11-25 21:50:59'),(102,'7.9.1','2026-12-15 07:40:05','2026-12-15 07:40:05'),(103,'7.9.2','2026-12-22 08:37:14','2026-12-22 08:37:14'),(104,'7.9.3','2026-12-22 23:12:47','2026-12-22 23:12:47');
+(94,'7.8.2','2026-10-18 23:31:54','2026-10-18 23:31:54'),(95,'7.8.3','2026-10-25 17:26:57','2026-10-25 17:26:57'),(96,'7.8.4','2026-11-05 23:50:03','2026-11-05 23:50:03'),(97,'7.8.5','2026-11-12 20:16:14','2026-11-12 20:16:14'),(98,'7.8.6','2026-11-17 02:16:50','2026-11-17 02:16:50'),(99,'7.8.7','2026-11-22 07:29:19','2026-11-22 07:29:19'),(100,'7.8.8','2026-11-23 07:45:53','2026-11-23 07:45:53'),(101,'7.9.0','2026-11-25 21:50:59','2026-11-25 21:50:59'),(102,'7.9.1','2026-12-15 07:40:05','2026-12-15 07:40:05'),(103,'7.9.2','2026-12-22 08:37:14','2026-12-22 08:37:14'),(104,'7.9.3','2026-12-22 23:12:47','2026-12-22 23:12:47'),(105,'7.10.0','2026-12-27 19:25:44','2026-12-27 19:25:44');
 
 -- Keep bulk geocoding fast. All ordinary seed addresses have coordinates so the
 -- dedicated Main Street family below is the only address the batch geocodes.
@@ -1762,6 +1765,36 @@ ON DUPLICATE KEY UPDATE
     `per_fam_ID` = VALUES(`per_fam_ID`),
     `per_DateDeactivated` = NULL;
 
+INSERT INTO `important_date_type_idt` (`idt_ID`, `idt_Key`, `idt_Name`, `idt_AppliesTo`, `idt_AllowMultiple`, `idt_ShowOnCalendar`, `idt_Active`, `idt_Order`) VALUES
+(1,'baptism','Baptism','person',0,1,1,0),
+(2,'dedication','Dedication','person',0,1,1,1),
+(3,'confirmation','Confirmation','person',0,1,1,2),
+(4,'first-communion','First Communion','person',0,1,1,3),
+(5,'spiritual-birthday','Spiritual Birthday','person',0,1,1,4),
+(6,'ordination','Ordination','person',0,1,1,5),
+(7,'house-blessing','House Blessing','family',0,1,1,6);
+INSERT INTO `person_important_date_pid` (`pid_ID`, `pid_per_ID`, `pid_idt_ID`, `pid_Month`, `pid_Day`, `pid_Year`, `pid_Note`, `pid_DateEntered`, `pid_EnteredBy`, `pid_DateLastEdited`, `pid_EditedBy`) VALUES
+(1,6,1,4,6,1980,'Easter service','2026-11-01 10:00:00',1,NULL,NULL),
+(2,7,1,6,15,1975,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(3,8,2,9,18,2016,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(4,14,1,5,21,NULL,'Year not recorded','2026-11-01 10:00:00',1,NULL,NULL),
+(5,16,3,5,15,2016,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(6,28,5,2,29,2024,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(7,9,2,1,12,2016,'Infant dedication','2026-11-01 10:00:00',1,NULL,NULL),
+(8,10,2,3,8,2015,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(9,18,1,7,19,1975,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(10,21,3,8,24,2015,'Confirmed with the youth class','2026-11-01 10:00:00',1,NULL,NULL),
+(11,26,5,11,2,2005,'Youth retreat','2026-11-01 10:00:00',1,NULL,NULL),
+(12,34,1,12,13,1990,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(13,43,1,3,30,1986,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(14,30,2,1,26,2013,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(15,23,3,12,1,2022,NULL,'2026-11-01 10:00:00',1,NULL,NULL);
+INSERT INTO `family_important_date_fid` (`fid_ID`, `fid_fam_ID`, `fid_idt_ID`, `fid_Month`, `fid_Day`, `fid_Year`, `fid_Note`, `fid_DateEntered`, `fid_EnteredBy`, `fid_DateLastEdited`, `fid_EditedBy`) VALUES
+(1,3,7,10,7,2012,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(2,5,7,3,15,2019,'New home','2026-11-01 10:00:00',1,NULL,NULL),
+(3,9,7,8,3,2021,NULL,'2026-11-01 10:00:00',1,NULL,NULL),
+(4,13,7,12,20,2015,NULL,'2026-11-01 10:00:00',1,NULL,NULL);
+
 -- Next ids preserve the established fixture allocation.
 ALTER TABLE `calendars` AUTO_INCREMENT = 95;
 ALTER TABLE `donateditem_di` AUTO_INCREMENT = 11;
@@ -1774,6 +1807,9 @@ ALTER TABLE `events_event` AUTO_INCREMENT = 5;
 ALTER TABLE `event_attend` AUTO_INCREMENT = 3;
 ALTER TABLE `family_fam` AUTO_INCREMENT = 46;
 ALTER TABLE `group_grp` AUTO_INCREMENT = 50;
+ALTER TABLE `important_date_type_idt` AUTO_INCREMENT = 8;
+ALTER TABLE `person_important_date_pid` AUTO_INCREMENT = 16;
+ALTER TABLE `family_important_date_fid` AUTO_INCREMENT = 5;
 ALTER TABLE `menu_links` AUTO_INCREMENT = 4;
 ALTER TABLE `pledge_plg` AUTO_INCREMENT = 36;
 ALTER TABLE `propertytype_prt` AUTO_INCREMENT = 5;

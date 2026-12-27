@@ -41,15 +41,15 @@ The scripts are rerun-safe and registered in the `current` (7.9.0) bucket of `up
 | My Giving (Giving tab) | `GET /portal/giving?year=` | nav: `portal.family.view` or `portal.giving.pledges`; the tabs, gifts and own statement need `portal.giving.pledges` |
 | Pledges tab ("My Pledges") | `GET /portal/giving/pledges` | `portal.giving.pledges`; otherwise 303 to `/portal/giving` |
 | Member's statement or giving summary | `GET /portal/giving/{year}/statement` | `portal.giving.pledges` |
-| Household statement (master) | `GET /portal/giving/statement?year=` | household adult |
+| Household statement (master) | `GET /portal/giving/statement?year=` | household adult; anyone else, a head of household under 18 included, gets only the gifts credited to them with `portal.giving.pledges` (an empty statement when there are none), otherwise 303 to `/portal/giving`; during Login as Person also an administrator with Finance and `portal.giving.pledges`, otherwise 404 |
 | Pledges API | `/api/portal/giving/pledges` (`GET`, `POST`, `PUT /{id}`, `POST /{id}/end`, `DELETE /{id}`, `GET /{id}/gifts`) | `portal.giving.pledges`, portal session, CSRF |
 
-- Tabs: Giving (`/portal/giving`), then Pledges (`/portal/giving/pledges`, pledges only); My Giving opens on Giving. With `portal.giving.pledges` off, or during Login as Person without Finance, there are no tabs and Giving shows the year picker and the household statement only.
+- Tabs: Giving (`/portal/giving`), then Pledges (`/portal/giving/pledges`, pledges only); My Giving opens on Giving. With `portal.giving.pledges` off there are no tabs and Giving shows the year picker and the household statement only. During Login as Person without Finance, or with `portal.giving.pledges` off, Giving shows no years, gifts or statements ("Giving is hidden during Login as Person.").
 - Statements, per year on the Giving tab:
 
   | Member | Household statement (master's, `/portal/giving/statement?year=`) | Own statement (`/portal/giving/{year}/statement`) |
   |---|---|---|
-  | Household adult (head or spouse, `PortalSelfService::isAdultOf`) | always, whatever the tabs (owner decision 4) | with the tabs, when they have gifts in scope, as "My gifts"; left out for a head under `household` mode, where it is the same PDF |
+  | Household adult (head or spouse, `PortalSelfService::isAdultOf`) | always, whatever the tabs (owner decision 4), except during Login as Person without the tabs | with the tabs, when they have gifts in scope, as "My gifts"; left out for a head under `household` mode, where it is the same PDF |
   | Anyone else | none ("Contribution statements are issued to the adults…" while the tabs are off) | with the tabs, when they have gifts in scope ("Download statement") |
 
   The year list is the family's years since it was entered (household adults, "No contributions" marked) plus the years with gifts in scope; it opens on the year just ended without the tabs, on this year with them.

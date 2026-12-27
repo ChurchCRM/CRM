@@ -38,8 +38,10 @@
         <!-- Setup CSS bundle (includes Bootstrap and Font Awesome) -->
         <link rel="stylesheet" href="<?= SystemURLs::assetVersioned($isRTL ? '/skin/v2/setup-rtl.min.css' : '/skin/v2/setup.min.css') ?>">
         
+        <?php if ($loadSetupScript ?? true): ?>
         <!-- Setup JS bundle (includes jQuery, Bootstrap, bs-stepper, and setup.js logic) -->
         <script src="<?= SystemURLs::assetVersioned('/skin/v2/setup.min.js') ?>" defer></script>
+        <?php endif; ?>
 
         <title>ChurchCRM: <?= $sPageTitle ?? 'Setup' ?></title>
 

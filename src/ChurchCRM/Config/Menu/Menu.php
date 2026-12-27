@@ -116,6 +116,7 @@ class Menu
         $peopleMenu->addSubMenu(new MenuItem(gettext('Add New Family'), 'people/family/wizard', $isAddRecordsEnabled, 'fa-people-roof'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Listing'), 'people/family', true, 'fa-people-roof'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Map'), 'people/map', true, 'fa-map'));
+        $peopleMenu->addSubMenu(new MenuItem(gettext('Important Dates'), 'people/important-dates', true, 'fa-calendar-day'));
         $selfRegisterItem = new MenuItem(gettext('Self Registrations'), 'people/self-register', true, 'fa-user-clock');
         // Count loads from the API after page load in Footer.js so the menu adds no query.
         $selfRegisterItem->addCounter(new MenuCounter('selfRegisterPending', 'bg-warning text-dark d-none', 0, gettext('Pending review')));
@@ -266,13 +267,7 @@ class Menu
 
             foreach ($pluginMenuItems as $parentKey => $items) {
                 // Find the parent menu (case-insensitive match)
-                $parentMenu = null;
-                foreach ($menus as $menuKey => $menu) {
-                    if (strtolower($menuKey) === $parentKey) {
-                        $parentMenu = $menu;
-                        break;
-                    }
-                }
+                $parentMenu = array_find($menus, static fn (MenuItem $menu, string $menuKey): bool => strtolower($menuKey) === $parentKey);
 
                 if ($parentMenu === null) {
                     // Parent menu not found, skip these items
@@ -295,7 +290,7 @@ class Menu
                     }
                 }
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Don't let plugin errors break the menu
             // Silently fail - plugins may not be initialized yet
         }

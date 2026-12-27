@@ -7,9 +7,9 @@
  * - Group with ID=1 must exist
  * - At least one group property definition must exist (pro_Class='g')
  *
- * API-based data setup runs BEFORE cy.freshAdminFormLogin(). Despite withCredentials:false
+ * API-based data setup runs BEFORE cy.adminRequestLogin(). Despite withCredentials:false
  * on makePrivateAPICall, CI confirmed that cy.setupAdminSession() is not sufficient —
- * the PHP session is still killed by cy.request(). cy.freshAdminFormLogin() is required.
+ * the PHP session is still killed by cy.request(). cy.adminRequestLogin() is required.
  */
 
 /**
@@ -71,7 +71,7 @@ describe("UI: Group Property Assignment (/groups/view/{id})", () => {
             });
 
             // Step 2: Login after all API setup
-            cy.freshAdminFormLogin();
+            cy.adminRequestLogin();
 
             // Step 3: UI only from here
             cy.get("@prop").then((prop) => {
@@ -127,7 +127,7 @@ describe("UI: Group Property Assignment (/groups/view/{id})", () => {
             });
 
             // Login AFTER API setup
-            cy.freshAdminFormLogin();
+            cy.adminRequestLogin();
         });
 
         afterEach(() => {
@@ -241,7 +241,7 @@ describe("UI: GroupPropsFormEditor Delete button (CSP regression #8520)", () => 
         );
 
         // Now login and create a test field via UI
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/groups/${groupID}/properties/form`);
         cy.get("select#newFieldType").select("1");
         cy.get("input#newFieldName").clear().type(fieldName);
@@ -250,7 +250,7 @@ describe("UI: GroupPropsFormEditor Delete button (CSP regression #8520)", () => 
     });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/groups/${groupID}/properties/form`);
     });
 
@@ -320,7 +320,7 @@ describe("UI: GroupPropsFormEditor Back button and Show in Profile (#9381)", () 
         );
 
         // Login and create a test field if it doesn't already exist
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/groups/${groupID}/properties/form`);
         cy.get("body").then(($body) => {
             if (!$body.find(`input[value="${testFieldName}"]`).length) {
@@ -333,7 +333,7 @@ describe("UI: GroupPropsFormEditor Back button and Show in Profile (#9381)", () 
     });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/groups/${groupID}/properties/form`);
     });
 

@@ -14,8 +14,7 @@ import base from './base.config'
  * and the --spec cypress/e2e/ui/**\/\*.spec.js CLI filter would then find
  * zero matching ui specs in that shard, causing exit-code 1.
  *
- * CI jobs: test-type.name == "ui-shard-{0,1,2}" in test-root / test-subdir
- * matrices (build-test-package.yml, build-test-full.yml).
+ * CI jobs: the Staff UI cells of the tier matrix (scripts/ci/test-tiers.js).
  */
 export default defineConfig({
   chromeWebSecurity: false,

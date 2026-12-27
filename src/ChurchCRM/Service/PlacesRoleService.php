@@ -46,7 +46,7 @@ final class PlacesRoleService
             ->exists();
     }
 
-    public function changeAssignment(User $actor, User $target, bool $grant): void
+    public function changeAssignment(User $actor, User $target, bool $grant, bool $notify = true): void
     {
         $con = Propel::getWriteConnection('default');
         $con->beginTransaction();
@@ -99,7 +99,7 @@ final class PlacesRoleService
             throw $e;
         }
 
-        if (SystemConfig::isEmailEnabled() && !empty($target->getEmail())) {
+        if ($notify && SystemConfig::isEmailEnabled() && !empty($target->getEmail())) {
             try {
                 (new PlacesRoleChangedEmail($target, $grant))
                     ->setLogContext($target->getId(), sentByUserId: $actor->getId())

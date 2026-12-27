@@ -47,10 +47,8 @@ boots and serves the setup page. For a real installation use
 photo volumes and health checks. Place a TLS reverse proxy in front for remote
 access.
 
-The files under `docker/examples/` illustrate alternative architectures. They
-are **not** working release-image recipes: they build from local Dockerfiles
-rather than the published tags, and the nginx example's build context is wrong
-for the directory it lives in. `docker/examples/nginx/default.conf` routes each
+The [unsupported reference examples](examples/README.md) build local images
+from an extracted release archive. `docker/examples/nginx/default.conf` routes each
 Slim front controller to its own `index.php`. A new directory with its own
 `index.php` has to be added there. The image allowlist uses `allow all` so it
 does not inherit the parent `deny all`, and each bare front-controller URL
@@ -193,7 +191,7 @@ The production Compose mounts work independently of this opt-in.
 
 ```bash
 node --test tests/docker/test-release-context.test.js
-node docker/prepare-release-context.js ChurchCRM-7.7.0.zip build-context
+node docker/prepare-release-context.js ChurchCRM-<version>.zip build-context
 mkdir -p build-context/apache
 cp docker/apache/* build-context/apache/
 docker build --target prod -f docker/Dockerfile.churchcrm-apache-php8 -t churchcrm-check:apache build-context

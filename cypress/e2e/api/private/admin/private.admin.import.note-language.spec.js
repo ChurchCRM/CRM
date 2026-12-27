@@ -45,7 +45,7 @@ describe("CSV import timeline note language", () => {
 
     it("stores the note once and shows it in English and in French", () => {
         setAdminLanguage("fr_FR");
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.freshAdminApiLogin();
         cy.sessionCsrfToken().then(importPeople);
 
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${surname}`, null, 200).then(({ body }) => {

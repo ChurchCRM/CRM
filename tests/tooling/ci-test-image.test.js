@@ -128,22 +128,19 @@ test('a CI image build pulls the PHP base image without the runner Docker Hub lo
 });
 
 test('CI jobs pull the hashed image and build on a miss', () => {
-    const quick = read('.github/workflows/build-test-package.yml');
-    const full = read('.github/workflows/build-test-full.yml');
+    const pipeline = read('.github/workflows/build-test-package.yml');
     const locale = read('.github/workflows/locale-generate-terms.yml');
     const capture = read('.github/actions/marketing-capture/action.yml');
-    for (const text of [quick, full, locale, capture]) {
+    for (const text of [pipeline, locale, capture]) {
         assert.equal(text.includes('ci-test-image:latest'), false, text.slice(0, 40));
         assert.equal(text.includes('${{ github.token }}') && text.includes('docker login'), false);
     }
-    assert.match(quick, /ci-test-image\.sh ensure "8\.4"/);
-    assert.match(quick, /packages: read/);
-    assert.match(full, /ci-test-image\.sh ensure "\$version"/);
-    assert.match(full, /for version in 8\.4 8\.5/);
+    assert.match(pipeline, /packages: read/);
+    assert.match(pipeline, /ci-test-image\.sh ensure "\$version"/);
+    assert.match(pipeline, /for version in \$IMAGES; do/);
     assert.match(locale, /ci-test-image\.sh pull-compose 8\.5/);
     assert.match(capture, /ci-test-image\.sh pull-compose 8\.5/);
-    assert.equal(quick.includes('--build-arg PHP_VERSION'), false);
-    assert.equal(full.includes('--build-arg PHP_VERSION'), false);
+    assert.equal(pipeline.includes('--build-arg PHP_VERSION'), false);
 });
 
 test('the CI image builds the slim ci stage and the parallel compose files use it', () => {

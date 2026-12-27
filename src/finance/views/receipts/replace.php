@@ -21,6 +21,7 @@ $answer = static fn (string $key, string $default = ''): string => is_scalar($in
 $perFamily = static fn (string $key, string $default = ''): string => is_array($input[$key] ?? null) && is_scalar($input[$key][$id] ?? null) ? (string) $input[$key][$id] : $default;
 $checked = static fn (bool $on): string => $on ? 'checked' : '';
 $blocked = $review === [] || $review['problems'] !== [] || $problems !== [];
+$changed = $review !== [] && !in_array($perFamily('snapshot'), ['', $review['snapshot']], true);
 ?>
 
 <?php if ($error !== '') : ?><div class="alert alert-danger" role="alert" id="replaceError"><?= InputUtils::escapeHTML($error) ?></div><?php endif; ?>
@@ -38,6 +39,8 @@ $blocked = $review === [] || $review['problems'] !== [] || $problems !== [];
     <div class="card mb-3"><div class="card-body">
         <p><?= InputUtils::escapeHTML(sprintf(gettext('The replacement covers every gift recorded for %1$d now: %2$s. Today\'s date, %3$s, is its issue date.'), (int) $receipt->getYear(), sprintf(ngettext('%1$d gift totaling %2$s', '%1$d gifts totaling %2$s', (int) $review['gifts']), (int) $review['gifts'], $review['total']), DateTimeUtils::formatDate(DateTimeUtils::getTodayDate()))) ?></p>
         <p class="text-secondary"><?= InputUtils::escapeHTML(sprintf(gettext('Receipt No. %1$s covered %2$s.'), $receipt->getSerial(), CanadianDonationReceiptService::amount($receipt, (int) $receipt->getGrossCents()))) ?></p>
+        <?php if ($changed) : ?><div class="alert alert-warning" role="status" id="replaceGiftsChanged"><?= gettext('The gifts or mailing address changed since you last checked. Review them and confirm the donor again.') ?></div><?php endif; ?>
+        <?php $giftListOpen = $changed; require __DIR__ . '/_gift-list.php'; ?>
         <p><?= nl2br(InputUtils::escapeHTML($review['address'])) ?></p>
         <label class="form-label" for="replaceReason"><?= gettext('Reason for the replacement') ?></label>
         <textarea class="form-control mb-3" id="replaceReason" name="reason" maxlength="400" rows="2" required><?= InputUtils::escapeHTML($answer('reason')) ?></textarea>
@@ -48,7 +51,7 @@ $blocked = $review === [] || $review['problems'] !== [] || $problems !== [];
             <?php $mixed = $perFamily('mixedDonors'); ?>
             <option value=""><?= gettext('Select') ?></option><option value="no" <?= $mixed === 'no' ? 'selected' : '' ?>><?= gettext('Yes — one verified donor set') ?></option><option value="yes" <?= $mixed === 'yes' ? 'selected' : '' ?>><?= gettext('No — different donors; handle outside this feature') ?></option>
         </select>
-        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="donorVerified[<?= $id ?>]" value="1" <?= $checked($perFamily('donorVerified') === '1') ?>><span class="form-check-label"><?= gettext('These are the true donors for every gift in this family/calendar year, and the mailing address is correct.') ?></span></label>
+        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="donorVerified[<?= $id ?>]" value="1" <?= $checked(!$changed && $perFamily('donorVerified') === '1') ?>><span class="form-check-label"><?= gettext('These are the true donors for every gift in this family/calendar year, and the mailing address is correct.') ?></span></label>
         <?php foreach ([
             'signerAuthorized' => [
                 'label' => gettext('The printed giving-statement signer is authorized to sign these receipts.'),
@@ -66,11 +69,11 @@ $blocked = $review === [] || $review['problems'] !== [] || $problems !== [];
             $helpId = $key . 'Help';
         ?>
         <div class="mb-2">
-            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" aria-describedby="<?= InputUtils::escapeAttribute($helpId) ?>" required <?= $checked($answer($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($attestation['label']) ?></span></label>
+            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" aria-describedby="<?= InputUtils::escapeAttribute($helpId) ?>" required <?= $checked($answer($key) === '1' && !($changed && $key !== 'signerAuthorized')) ?>><span class="form-check-label"><?= InputUtils::escapeHTML($attestation['label']) ?></span></label>
             <div class="form-text ms-4" id="<?= InputUtils::escapeAttribute($helpId) ?>"><?= InputUtils::escapeHTML($attestation['help']) ?></div>
         </div>
         <?php endforeach; ?>
-        <label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($answer('includeMemo') === '1') ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
+        <label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($answer('includeMemo') === '1' && !$changed) ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
         <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-secondary" href="<?= InputUtils::escapeAttribute($base) ?>"><?= gettext('Back') ?></a>
             <button class="btn btn-primary" type="submit" id="issueReplacement" <?= $blocked ? 'disabled' : '' ?>><?= gettext('Issue Replacement') ?></button>

@@ -18,9 +18,9 @@ use Propel\Runtime\ActiveQuery\Criteria;
  * with who gave each for a member with the household grant, otherwise only the gifts
  * credited to the member.
  */
-final class PortalGivingHistoryService
+final readonly class PortalGivingHistoryService
 {
-    public function __construct(private readonly Person $actor, private readonly GivingScope $scope)
+    public function __construct(private Person $actor, private GivingScope $scope)
     {
     }
 
@@ -30,25 +30,21 @@ final class PortalGivingHistoryService
     }
 
     /**
-     * Statement years with gifts in scope.
+     * Statement years with gifts in scope dated through the church's today.
      *
      * @return int[]
      */
     public function giftYears(): array
     {
-        $years = [];
-        foreach ($this->payments()->select(['Date'])->find() as $date) {
-            $iso = $date instanceof \DateTimeInterface ? $date->format('Y-m-d') : (string) $date;
-            $years[GivingStatementService::yearForDate($iso)] = true;
-        }
-
-        return array_keys($years);
+        return GivingStatementService::giftYears($this->payments());
     }
 
     /**
      * The year's gifts, newest first, with fund subtotals and the total. A gift on neither the
      * member's statement nor, when the page offers it, the family's household statement names
-     * the statement it is on in `statementElsewhere`.
+     * the statement it is on in `statementElsewhere`. A gift flagged as a problem is on no
+     * statement: it stays listed with `notOnStatement`, outside the subtotals and the total, so
+     * the total matches the statements.
      *
      * @return array{rows: array<int, array<string, mixed>>, funds: array<int, array{name: string, total: float}>, total: float, dateStart: string, dateEnd: string}
      */
@@ -58,16 +54,17 @@ final class PortalGivingHistoryService
         $rows = [];
         $funds = [];
         $total = 0.0;
-        $payments = iterator_to_array($this->payments()
+        $payments = PledgeQuery::markPaymentFlagged(iterator_to_array($this->payments()
             ->filterByDate(['min' => $period['startDate'], 'max' => min($period['endDate'], DateTimeUtils::getTodayDate())])
             ->leftJoinWithDonationFund()
             ->orderByDate(Criteria::DESC)
             ->orderById(Criteria::DESC)
-            ->find());
+            ->find()));
         $elsewhere = $this->statementsElsewhere($year, $payments, $withHouseholdStatement);
         foreach ($payments as $row) {
             $amount = (float) $row->getAmount();
             $fund = $row->getDonationFund()?->getName() ?? gettext('Undesignated');
+            $notOnStatement = $row->isPaymentFlagged();
             $rows[] = [
                 'date'               => DateTimeUtils::formatDate($row->getDate('Y-m-d')),
                 'givenBy'            => $row->getDonor()?->getFullName() ?? gettext('Household'),
@@ -76,7 +73,11 @@ final class PortalGivingHistoryService
                 'amount'             => $amount,
                 'refund'             => self::isRefund($amount),
                 'statementElsewhere' => $elsewhere[(int) $row->getId()] ?? null,
+                'notOnStatement'     => $notOnStatement,
             ];
+            if ($notOnStatement) {
+                continue;
+            }
             $total += $amount;
             $funds[$fund] = ($funds[$fund] ?? 0.0) + $amount;
         }
@@ -94,10 +95,11 @@ final class PortalGivingHistoryService
     /**
      * The statement the member would be mailed for the year under sGivingStatementMode,
      * or, when that mode gives them none, a summary of the gifts credited to them.
+     * With $creditedOnly, a statement only when it holds every gift credited to them and no other.
      *
      * @return array{groups: array<string, Pledge[]>, summary: bool, dateStart: string, dateEnd: string, asOf: string}|null
      */
-    public function statement(int $year): ?array
+    public function statement(int $year, bool $creditedOnly = false): ?array
     {
         $period = GivingStatementService::periodForYear($year);
         $criteria = [
@@ -107,13 +109,18 @@ final class PortalGivingHistoryService
         ] + GivingStatementService::criteriaFromQuery(['familyId' => $this->scope->familyId ?? 0]);
         $own = 'person-' . $this->scope->personId;
         $keys = [$own];
-        if ($this->receivesHouseholdStatement()) {
+        if (!$creditedOnly && $this->receivesHouseholdStatement()) {
             $keys[] = 'family-' . $this->scope->familyId;
         }
 
+        $isCredited = fn (Pledge $payment): bool => (int) $payment->getPerId() === $this->scope->personId;
         $groups = GivingStatementService::paymentsByStatement($criteria);
+        $holdsExactlyCredited = static fn (string $key): bool => array_all(
+            $groups,
+            static fn (array $payments, string $group): bool => array_all($payments, static fn (Pledge $payment): bool => $isCredited($payment) === ($group === $key))
+        );
         foreach ($keys as $key) {
-            if (isset($groups[$key])) {
+            if (isset($groups[$key]) && (!$creditedOnly || $holdsExactlyCredited($key))) {
                 return ['groups' => [$key => $groups[$key]], 'summary' => false, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd'], 'asOf' => $criteria['asOf']];
             }
         }
@@ -122,7 +129,7 @@ final class PortalGivingHistoryService
         // head of household the family's uncredited gifts, which need the household grant.
         $credited = array_values(array_filter(
             GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_INDIVIDUAL)[$own] ?? [],
-            fn (Pledge $payment): bool => (int) $payment->getPerId() === $this->scope->personId
+            $isCredited
         ));
 
         return $credited !== []
@@ -150,6 +157,7 @@ final class PortalGivingHistoryService
         $left = array_filter(
             $payments,
             fn (Pledge $payment): bool => !isset($offered[(int) $payment->getId()])
+                && !$payment->isPaymentFlagged()
                 && !($withHouseholdStatement && (int) $payment->getFamId() === $this->scope->familyId)
         );
 

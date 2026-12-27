@@ -17,7 +17,7 @@ describe("Cart mailing labels", () => {
         cy.request({ method, url: "/api/cart/", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
     before(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
 
         cy.visit("/people/family/new");
         cy.contains("Family Info");
@@ -49,7 +49,7 @@ describe("Cart mailing labels", () => {
     });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cart("DELETE");
         cart("POST", { Family: familyId });
         cy.visit("/people/cart");

@@ -10,6 +10,7 @@ use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\SystemCalendars\AnniversariesCalendar;
 use ChurchCRM\SystemCalendars\BirthdaysCalendar;
 use ChurchCRM\SystemCalendars\FundraisersCalendar;
+use ChurchCRM\SystemCalendars\ImportantDatesCalendar;
 use ChurchCRM\SystemCalendars\SystemCalendar;
 use ChurchCRM\SystemCalendars\UnpinnedEvents;
 use Propel\Runtime\Collection\ObjectCollection;
@@ -32,6 +33,7 @@ class SystemCalendars
             BirthdaysCalendar::class,
             AnniversariesCalendar::class,
             FundraisersCalendar::class,
+            ImportantDatesCalendar::class,
             UnpinnedEvents::class,
         ];
 
@@ -48,7 +50,7 @@ class SystemCalendars
         try {
             PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
             $calendars = HookManager::applyFilters(Hooks::SYSTEM_CALENDARS_REGISTER, $calendars);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Plugin discovery failure must not break core calendars
         }
 
@@ -81,13 +83,7 @@ class SystemCalendars
 
     public static function getCalendarById($id, User $user): ?SystemCalendar
     {
-        $requestedCalendar = null;
-        foreach (self::getCalendarsFor($user) as $calendar) {
-            if ($calendar->getId() == $id) {
-                $requestedCalendar = $calendar;
-                break;
-            }
-        }
+        $requestedCalendar = array_find(self::getCalendarsFor($user), static fn (SystemCalendar $calendar): bool => $calendar->getId() == $id);
 
         return $requestedCalendar;
     }

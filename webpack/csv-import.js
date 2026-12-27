@@ -22,6 +22,7 @@ $(document).ready(() => {
   const headers = { "X-CSRF-Token": $form.data("csrf") };
   let lastUploadHeaders = [];
   let lastUploadSource = "";
+  let pendingExecuteMapping = null;
 
   // --- Uppy ---
   const uppy = new Uppy({
@@ -161,13 +162,23 @@ $(document).ready(() => {
         .filter((select) => select.value)
         .map((select) => [select.dataset.header, select.value]),
     );
-    if (action === "execute" && lastUploadHeaders.length > 0) {
-      const remembered = Object.fromEntries(
-        $(mappingSelects)
-          .toArray()
-          .map((select) => [select.dataset.header, select.value]),
-      );
-      saveMapping(mode, lastUploadSource, lastUploadHeaders, remembered);
+    if (action === "execute") {
+      // Capture the submitted snapshot now, but persist it only when the
+      // execute request succeeds (see executeImport), so a failed import
+      // does not overwrite a usable remembered mapping.
+      pendingExecuteMapping =
+        lastUploadHeaders.length > 0
+          ? {
+              mode,
+              source: lastUploadSource,
+              headers: [...lastUploadHeaders],
+              mapping: Object.fromEntries(
+                $(mappingSelects)
+                  .toArray()
+                  .map((select) => [select.dataset.header, select.value]),
+              ),
+            }
+          : null;
     }
     const groupType = $("#import-group-type").val();
     const resolutions = Object.fromEntries(
@@ -191,6 +202,17 @@ $(document).ready(() => {
       headers,
       data: JSON.stringify({ token, mapping, groupType, resolutions, reviewUnmatched, duplicateDecisions }),
     });
+  }
+
+  // Start Over or a new upload changes the token, so a preview sent before that never settles.
+  function previewRequest(action, reviewUnmatched) {
+    const token = $("#mapping-token").val();
+    const isCurrent = () => $("#mapping-token").val() === token;
+    const preview = $.Deferred();
+    importRequest(action, reviewUnmatched)
+      .done((data) => isCurrent() && preview.resolve(data))
+      .fail((xhr) => isCurrent() && preview.reject(xhr));
+    return preview.promise();
   }
 
   function clearRosterMatches() {
@@ -218,10 +240,12 @@ $(document).ready(() => {
     $("#roster-match-card").removeClass("d-none");
   }
 
-  function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes }) {
+  function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes, hasUnresolvedGroups = false }) {
     const $rows = $("#preview-people-review-rows").empty();
     const repeatedName = i18next.t("Name repeated in the file. Row will be skipped.");
-    const existingName = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
+    const existingName = i18next.t("Name already in ChurchCRM. Row will be skipped.");
+    const sharedExternalId = i18next.t("External Person ID matches multiple people in ChurchCRM. Row will be skipped.");
+    const ambiguousMatch = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
     const newNamesake = i18next.t("Name already in ChurchCRM. A new person will be added.");
     const people = [
       ...reusedPeople.map(({ line, name, matchedName, personId, matchedLine }) => ({
@@ -240,10 +264,17 @@ $(document).ready(() => {
                 interpolation: { escapeValue: false },
               }),
       })),
-      ...ambiguousPeople.map(({ line, name, inChurchCRM }) => ({
-        line,
-        name,
-        match: inChurchCRM ? existingName : repeatedName,
+      ...ambiguousPeople.map((person) => ({
+        line: person.line,
+        name: person.name,
+        match:
+          [
+            person.repeatedName ? repeatedName : null,
+            person.existingName ? existingName : null,
+            person.sharedExternalId ? sharedExternalId : null,
+          ]
+            .filter(Boolean)
+            .join(" ") || ambiguousMatch,
       })),
       ...newNamesakes.map(({ line, name }) => ({ line, name, match: newNamesake })),
     ];
@@ -254,13 +285,22 @@ $(document).ready(() => {
       }
       $rows.append($row);
     }
-    $("#preview-people-review").toggleClass("d-none", people.length === 0);
-    $("#preview-ambiguous-people-help").toggleClass("d-none", ambiguousPeople.length === 0);
+    const hasRetryGuidance = ambiguousPeople.length > 0 || newNamesakes.length > 0 || hasUnresolvedGroups;
+    $("#preview-people-review").toggleClass("d-none", people.length === 0 && !hasRetryGuidance);
+    $("#preview-people-review-table").toggleClass("d-none", people.length === 0);
+    $("#preview-ambiguous-people-help").toggleClass("d-none", !hasRetryGuidance);
     $("#preview-repeated-name-help").toggleClass(
       "d-none",
-      ambiguousPeople.every(({ inChurchCRM }) => inChurchCRM),
+      !ambiguousPeople.some(({ repeatedName: repeated }) => repeated),
     );
-    $("#preview-existing-name-help").toggleClass("d-none", !ambiguousPeople.some(({ inChurchCRM }) => inChurchCRM));
+    $("#preview-existing-name-help").toggleClass(
+      "d-none",
+      !ambiguousPeople.some(({ existingName: existing }) => existing),
+    );
+    $("#preview-shared-external-id-help").toggleClass(
+      "d-none",
+      !ambiguousPeople.some(({ sharedExternalId: shared }) => shared),
+    );
     $("#preview-new-namesake-help").toggleClass("d-none", newNamesakes.length === 0);
   }
 
@@ -331,6 +371,7 @@ $(document).ready(() => {
       $row.append($("<td>").append($matches), $("<td>").append($select));
       $rows.append($row);
     }
+    $("#duplicate-update-warning").toggleClass("d-none", !duplicates.some((duplicate) => duplicate.exact));
     $("#duplicate-review").toggleClass("d-none", duplicates.length === 0);
     updateDuplicateReview();
   }
@@ -382,6 +423,7 @@ $(document).ready(() => {
         reusedPeople: (data.reusedPeople ?? []).filter(({ line }) => !exactLines.has(line)),
         ambiguousPeople: data.ambiguousPeople ?? [],
         newNamesakes: data.newNamesakes ?? [],
+        hasUnresolvedGroups: unresolved.length > 0,
       });
       showDuplicateReview(duplicates);
     }
@@ -394,7 +436,7 @@ $(document).ready(() => {
     const $button = $(this).prop("disabled", true);
     const resolved = this.id === "preview-resolved-roster";
     if (!resolved) clearRosterMatches();
-    importRequest(isRoster ? "preview" : "preview-groups", resolved)
+    previewRequest(isRoster ? "preview" : "preview-groups", resolved)
       .done((data) => {
         if (isRoster && !resolved && data.unmatched.length > 0) {
           showRosterMatches(data.unmatched);
@@ -437,7 +479,7 @@ $(document).ready(() => {
 
     const $button = $(this).prop("disabled", true);
     if (this.id === "execute-import") {
-      importRequest("preview-groups")
+      previewRequest("preview-groups")
         .done((data) => {
           if (data.duplicates?.length) {
             showGroupPreview(data);
@@ -458,10 +500,20 @@ $(document).ready(() => {
   function executeImport($button) {
     importRequest("execute")
       .done((data) => {
+        if (pendingExecuteMapping) {
+          saveMapping(
+            pendingExecuteMapping.mode,
+            pendingExecuteMapping.source,
+            pendingExecuteMapping.headers,
+            pendingExecuteMapping.mapping,
+          );
+          pendingExecuteMapping = null;
+        }
         $("#mapping-card, #group-preview-card").addClass("d-none");
         setStatus("idle");
         $("#summary-imported").text(data.imported);
         $("#summary-updated").text(data.updated ?? 0);
+        $("#summary-household-notice").toggleClass("d-none", !(data.updated > 0));
         $("#summary-families").text(data.families);
         $("#summary-skipped").text(data.skipped ?? 0);
         $("#group-summary").toggleClass("d-none", data.membershipsAdded === undefined);
@@ -492,6 +544,7 @@ $(document).ready(() => {
         $("#summary-card").removeClass("d-none");
       })
       .fail((xhr) => {
+        pendingExecuteMapping = null;
         if (Array.isArray(xhr.responseJSON?.rowErrors) && xhr.responseJSON.rowErrors.length > 0) {
           // The file has to be corrected and uploaded again, so keep the row list
           // on screen until it is dismissed and return to the upload step.
@@ -509,6 +562,8 @@ $(document).ready(() => {
   function resetImport() {
     $.ajax({ url: buildAdminAPIUrl(`import/${mode}/discard`), type: "POST", headers });
     uppy.cancelAll();
+    $("#mapping-token").val("");
+    $("#execute-import, #preview-import, #preview-resolved-roster").prop("disabled", false);
     clearRosterMatches();
     $("#duplicate-review-rows").empty();
     $fileInput.val("");

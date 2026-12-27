@@ -6,61 +6,6 @@ namespace ChurchCRM\Utils;
 class SQLUtils
 {
     /**
-     * Drop every table and view in the connected schema.
-     *
-     * A restore REPLACES the database, so the existing schema must be cleared first.
-     * We cannot rely on the dump to do this for us: ChurchCRM's own backups embed
-     * DROP TABLE IF EXISTS (BackupJob passes add-drop-table), but foreign dumps —
-     * ChurchInfo 1.x, phpMyAdmin exports with "Add DROP TABLE" unchecked — do not,
-     * and would fail on the first CREATE TABLE that collides with an existing table.
-     *
-     * @return int number of tables and views dropped
-     */
-    public static function dropAllTables($connection): int
-    {
-        $tables = [];
-        $views = [];
-
-        $statement = $connection->query('SHOW FULL TABLES');
-        foreach ($statement->fetchAll(\PDO::FETCH_NUM) as $row) {
-            // Column 0: object name. Column 1: 'BASE TABLE' or 'VIEW'.
-            if (strtoupper((string) $row[1]) === 'VIEW') {
-                $views[] = (string) $row[0];
-            } else {
-                $tables[] = (string) $row[0];
-            }
-        }
-
-        if ($tables === [] && $views === []) {
-            return 0;
-        }
-
-        // Circular FKs mean there is no universally safe drop order; disable the checks.
-        $connection->exec('SET FOREIGN_KEY_CHECKS = 0');
-
-        try {
-            foreach ($views as $view) {
-                $connection->exec('DROP VIEW IF EXISTS ' . self::quoteIdentifier($view));
-            }
-            foreach ($tables as $table) {
-                $connection->exec('DROP TABLE IF EXISTS ' . self::quoteIdentifier($table));
-            }
-        } finally {
-            $connection->exec('SET FOREIGN_KEY_CHECKS = 1');
-        }
-
-        return count($tables) + count($views);
-    }
-
-    /**
-     * Backtick-quote a MySQL identifier, escaping any embedded backticks.
-     */
-    private static function quoteIdentifier(string $identifier): string
-    {
-        return '`' . str_replace('`', '``', $identifier) . '`';
-    }
-
-    /**
      * Import SQL from file.
      *
      * @param string $fileName path to sql file
@@ -97,6 +42,9 @@ class SQLUtils
             // 3. parse delimiter row
             if (preg_match('/^DELIMITER\s+[^ ]+/sUi', $row)) {
                 $delimiter = preg_replace('/^DELIMITER\s+([^ ]+)$/sUi', '$1', $row);
+                if (strpbrk($delimiter, '\'"`\\') !== false) {
+                    throw new SQLImportException($row, 'A delimiter with a quote or backslash cannot be told apart from a value.');
+                }
                 continue;
             }
 
@@ -111,6 +59,7 @@ class SQLUtils
                     // A MariaDB 11 dump ends some lines with a stripped comment and its delimiter.
                     if ($sql !== '') {
                         self::query($sql, $connection);
+                        self::assertBackslashEscapes($sql, $connection);
                     }
                     $row = mb_substr($row, $delimiterOffset + strlen($delimiter));
                     $offset = 0;
@@ -121,9 +70,25 @@ class SQLUtils
         }
         if (strlen($sql) > 0) {
             self::query($sql, $connection);
+            self::assertBackslashEscapes($sql, $connection);
         }
 
         fclose($fileHandle);
+    }
+
+    /**
+     * The splitter reads a backslash in a quoted value as an escape, so the server must too:
+     * under NO_BACKSLASH_ESCAPES 'a\'; DROP ...; \'' would run the DROP it read as a value.
+     */
+    private static function assertBackslashEscapes(string $sql, $connection): void
+    {
+        if (stripos($sql, 'sql_mode') === false) {
+            return;
+        }
+        $mode = (string) $connection->query('SELECT @@SESSION.sql_mode')->fetchColumn();
+        if (stripos($mode, 'NO_BACKSLASH_ESCAPES') !== false) {
+            throw new SQLImportException($sql, 'The file turns off backslash escapes, which the importer reads values with.');
+        }
     }
 
     /**
@@ -156,7 +121,8 @@ class SQLUtils
                 if (mb_substr($comment, 0, 2) == '/*') {
                     $closedOn = strpos($sql, '*/', $foundOn);
                     if ($closedOn !== false) {
-                        $sql = mb_substr($sql, 0, $foundOn) . mb_substr($sql, $closedOn + 2);
+                        // The server reads a comment as a space: cr/**/mrb is two words.
+                        $sql = mb_substr($sql, 0, $foundOn) . ' ' . mb_substr($sql, $closedOn + 2);
                     } else {
                         $sql = mb_substr($sql, 0, $foundOn);
                         $isMultiComment = true;

@@ -32,8 +32,13 @@ declare namespace Cypress {
     rememberTestEnv(keys: string[]): Chainable<Record<string, unknown>>;
 
     /**
-     * Clear cookies and log in through the admin form. Use after cy.request(),
-     * which replaces the PHP session cy.session() would restore.
+     * Sign in as the admin with cy.request (GET then POST /session/begin), no page load.
+     */
+    adminRequestLogin(options?: { clearAll?: boolean }): Chainable<void>;
+
+    /**
+     * Clear cookies and log in through the admin form. For sign-in specs only;
+     * every other spec uses adminRequestLogin.
      */
     freshAdminFormLogin(options?: {
       clearAll?: boolean;
@@ -48,6 +53,7 @@ declare namespace Cypress {
      * Assert a staff page is signed in: the user menu is there and the sign-in form is not.
      */
     expectStaffSignedIn(options?: { timeout?: number }): Chainable<void>;
+    waitUntilAppReady(path?: string, timeout?: number): Chainable<void>;
     dismissSystemNotifications(): Chainable<void>;
 
     setupLoginSession(
@@ -110,6 +116,17 @@ declare namespace Cypress {
      * Used to verify ManageGroups role can access Kiosk Manager without Admin.
      */
     setupManageGroupsOnlySession(options?: { forceLogin?: boolean }): Chainable<void>;
+
+    /** Cached cookie session signed in with a form POST to /session/begin; for API specs. */
+    setupAdminApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupStandardApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupNoFinanceApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupNoManageFundraisersApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupFinanceOnlyApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupManageGroupsOnlyApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupPersonaApiSession(persona: string, options?: { forceLogin?: boolean }): Chainable<void>;
+    setupRequestSession(name: string, username: string, password: string, options?: { forceLogin?: boolean; validate?: () => void }): Chainable<void>;
+    freshAdminApiLogin(): Chainable<void>;
 
     /**
      * Log in with arbitrary credentials in a dedicated cached session.
@@ -643,12 +660,12 @@ declare namespace Cypress {
      *
      * @param sql - SQL statement, with `?` placeholders for params
      * @param params - Values bound to the `?` placeholders
-     * @param options - `fixture`: the cypress/support file making the call, approved in cypress/db-access.json
+     * @param options - `fixture`: the cypress/support file making the call, approved in cypress/db-access.json; `charset`: the connection's collation, such as `cp1251_general_ci` (default utf8mb4)
      */
     dbQuery(
       sql: string,
       params?: unknown[],
-      options?: { fixture?: string | null }
+      options?: { fixture?: string | null; charset?: string }
     ): Chainable<{
       rows: any;
       error: { code: string; errno: number; sqlState: string; message: string } | null;

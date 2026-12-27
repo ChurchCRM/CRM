@@ -6,8 +6,10 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\data\GradePresets;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\LocaleInfo;
+use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -27,6 +29,7 @@ use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -305,7 +308,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $hasOrphanedFiles = count($orphanedFiles) > 0;
         $prerequisiteWarnings = array_filter(
             AppIntegrityService::getPhpPrerequisites(),
-            fn ($check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
+            fn (Prerequisite $check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
         );
         $hasWarnings = $integrityCheckFailed || $hasOrphanedFiles || $prerequisiteWarnings !== [];
         
@@ -466,24 +469,33 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             $socialNetworks[$index]['url'] = trim($body[$network['config']] ?? '');
         }
 
-        // Validation: Required fields
-        $validationError = '';
-        if (empty($churchName)) {
-            $validationError = gettext('Church name is required.');
-        } elseif (empty($churchAddress)) {
-            $validationError = gettext('Street address is required.');
-        } elseif (empty($churchCity)) {
-            $validationError = gettext('City is required.');
-        } elseif (empty($churchState)) {
-            $validationError = gettext('State is required.');
-        } elseif (empty($churchZip)) {
-            $validationError = gettext('ZIP code is required.');
-        } elseif (empty($churchCountry)) {
-            $validationError = gettext('Country is required.');
-        } elseif (empty($churchPhone)) {
-            $validationError = gettext('Phone number is required.');
-        } elseif (empty($churchEmail)) {
-            $validationError = gettext('Email address is required.');
+        // All eight identity/contact/location fields are required (setup
+        // checks only the church name because the name cannot be saved until
+        // the whole form is complete). Name every missing field, not just
+        // the first one.
+        $requiredFields = [
+            gettext('Church Name')     => $churchName,
+            gettext('Phone Number')    => $churchPhone,
+            gettext('Email Address')   => $churchEmail,
+            gettext('Street Address')  => $churchAddress,
+            gettext('Country')         => $churchCountry,
+            gettext('City')            => $churchCity,
+            gettext('State / Province') => $churchState,
+            gettext('Postal Code')     => $churchZip,
+        ];
+        $missingFields = [];
+        foreach ($requiredFields as $label => $value) {
+            if ($value === '') {
+                $missingFields[] = $label;
+            }
+        }
+        $validationError = $missingFields === []
+            ? ''
+            : sprintf(gettext('Please fill in the required fields: %s.'), implode(', ', $missingFields));
+
+        if ($churchEmail !== '' && filter_var($churchEmail, FILTER_VALIDATE_EMAIL) === false) {
+            $emailError = gettext('Email address is not valid.');
+            $validationError = $validationError === '' ? $emailError : $validationError . ' ' . $emailError;
         }
 
         // Social link validation — blank is fine ("not set"); anything else
@@ -581,7 +593,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         if ($manualLat !== null && $manualLng !== null) {
             $latitude  = (string) $manualLat;
             $longitude = (string) $manualLng;
-        } elseif ($address !== '') {
+        } elseif ($address !== '' && !$firstSave) {
+            // The first save completes setup; it must not stall on a
+            // synchronous address lookup. Coordinates can be added
+            // afterwards with "Generate Coordinates" on this page.
             $coords = GeoUtils::getLatLong($address, $city, $state, $zip, $country);
             if ($coords['Latitude'] !== 0.0 || $coords['Longitude'] !== 0.0) {
                 $latitude  = (string) $coords['Latitude'];
@@ -658,6 +673,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'sLanguage'              => SystemConfig::getValue('sLanguage'),
             'sTimeZone'              => SystemConfig::getValue('sTimeZone'),
             'sDistanceUnit'          => SystemConfig::getValue('sDistanceUnit') ?: 'miles',
+            // Dates
+            'sFeb29Observance'         => AnnualDate::observance(),
             // Date & Time Formats — fall back to declared defaults when unset.
             'sDateFormatLong'        => SystemConfig::getValue('sDateFormatLong')        ?: SystemConfig::getConfigItem('sDateFormatLong')->getDefault(),
             'sDateFormatNoYear'      => SystemConfig::getValue('sDateFormatNoYear')      ?: SystemConfig::getConfigItem('sDateFormatNoYear')->getDefault(),
@@ -686,10 +703,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         try {
             $availableSystem = LocaleService::getAvailableSystemLocales();
             $availableNormalized = array_unique(array_map(
-                static fn ($l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
+                static fn (string $l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $systemCheckEnabled = false;
         }
 
@@ -715,7 +732,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             try {
                 $showPercentage = $info->shouldShowTranslationPercentage();
                 $percentage     = $showPercentage ? $info->getTranslationPercentage() : 100;
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 $showPercentage = false;
             }
 
@@ -729,6 +746,11 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             ];
         }
 
+        $feb29Counts = [
+            'people'   => PersonQuery::create()->filterByLiving()->filterByBirthMonth(2)->filterByBirthDay(29)->count(),
+            'families' => FamilyQuery::create()->filterByActive()->filterByWeddingMonthDay(2, 29)->count(),
+        ];
+
         $pageArgs = [
             'sRootPath'          => SystemURLs::getRootPath(),
             'sPageTitle'         => gettext('Localization & Formats'),
@@ -738,6 +760,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 [gettext('Localization & Formats')],
             ]),
             'localeSettings'     => $localeSettings,
+            'feb29Counts'        => $feb29Counts,
             'localeStats'        => $localeStats,
             'systemCheckEnabled' => $systemCheckEnabled,
             'messagesFallback'   => LocaleInfo::hasMessagesFallback(),
@@ -760,6 +783,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         SystemConfig::setValue('sTimeZone', in_array($tz, timezone_identifiers_list(), true) ? $tz : date_default_timezone_get());
         $distanceUnit = $body['sDistanceUnit'] ?? 'miles';
         SystemConfig::setValue('sDistanceUnit', in_array($distanceUnit, ['miles', 'kilometers'], true) ? $distanceUnit : 'miles');
+
+        // Dates — an unknown observance falls back to the default.
+        $feb29 = (string) ($body['sFeb29Observance'] ?? '');
+        SystemConfig::setValue('sFeb29Observance', in_array($feb29, [AnnualDate::FEB28, AnnualDate::MAR1, AnnualDate::LEAP], true) ? $feb29 : SystemConfig::getConfigItem('sFeb29Observance')->getDefault());
 
         // Date & Time Formats — fall back to each key's declared default when
         // empty/whitespace. An empty string passed to PHP's date() produces
@@ -817,6 +844,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         'sLanguage'       => 'text',
         'sTimeZone'       => 'text',
         'sDistanceUnit'   => 'text',
+        'sFeb29Observance' => 'text',
         'sDateFormatLong'      => 'text',
         'sDateFormatNoYear'    => 'text',
         'sDateTimeFormat'      => 'text',
@@ -860,6 +888,9 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
 
 });
 
+/**
+ * @param array<string, mixed> $args
+ */
 function adminViewUserAccount(Request $request, Response $response, array $args): Response
 {
     $personId = (int) $args['personId'];
@@ -914,6 +945,9 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
     ]);
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function adminChangeUserPassword(Request $request, Response $response, array $args): Response
 {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -1046,10 +1080,11 @@ function adminUserEditorNew(Request $request, Response $response): Response
             }
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
-            \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed: ' . $e->getMessage(), [
+            \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed', [
+                'error' => $e->getMessage(),
                 'personId'  => $personId,
                 'userName'  => $userName,
-                'exception' => get_class($e),
+                'exception' => $e::class,
                 'file'      => $e->getFile(),
                 'line'      => $e->getLine(),
             ]);
@@ -1102,6 +1137,8 @@ function adminUserEditorNew(Request $request, Response $response): Response
  *
  * GET  /admin/system/users/{personId}/edit  — shows the edit form
  * POST /admin/system/users/{personId}/edit  — saves account + per-user config; re-renders on error
+ *
+ * @param array<string, mixed> $args
  */
 function adminUserEditorEdit(Request $request, Response $response, array $args): Response
 {

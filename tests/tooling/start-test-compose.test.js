@@ -19,7 +19,11 @@ function assertAnonymousPull(options) {
     assert.equal(fs.readFileSync(path.join(options.env.DOCKER_CONFIG, 'config.json'), 'utf8'), '{"auths":{}}\n');
 }
 
-function simulate(failedPulls, dbImage, authFailure) {
+function mirrorOf(image) {
+    return image.includes('/') ? `mirror.gcr.io/${image}` : `mirror.gcr.io/library/${image}`;
+}
+
+function simulate(dbImage, { failMirror = false, failHub = false, authFailure = false } = {}) {
     const calls = [];
     const waits = [];
     const run = (command, parameters, options) => {
@@ -35,18 +39,19 @@ function simulate(failedPulls, dbImage, authFailure) {
                 },
             });
         }
-        if (parameters[0] === 'pull') {
+        if (parameters[0] === 'pull' || parameters[0] === 'tag' || parameters[0] === 'up') {
             assertAnonymousPull(options);
         }
-        if (parameters[0] === 'pull' && parameters[1] === dbImage && failedPulls-- > 0) {
+        const target = parameters[1];
+        const failing = (failMirror && target === mirrorOf(dbImage)) || (failHub && target === dbImage);
+        if (parameters[0] === 'pull' && failing) {
             const error = new Error('registry unavailable');
             if (authFailure) {
                 error.stderr = 'Error response from daemon: unauthorized: incorrect username or password\n';
+            } else {
+                error.stderr = 'Error response from daemon: toomanyrequests: You have reached your unauthenticated pull rate limit\n';
             }
             throw error;
-        }
-        if (parameters[0] === 'up') {
-            assertAnonymousPull(options);
         }
     };
     const start = () => startTestCompose(args, run, async milliseconds => {
@@ -55,31 +60,41 @@ function simulate(failedPulls, dbImage, authFailure) {
     return { calls, waits, start };
 }
 
-test('uses the resolved registry images and waits 20s then 40s before retrying', async () => {
-    const { calls, waits, start } = simulate(2, 'mysql:5.7');
+test('pulls docker hub images from the mirror and tags them for compose', async () => {
+    const { calls, waits, start } = simulate('mysql:5.7');
     await start();
     assert.deepEqual(calls, [
         ['compose', ...args, 'config', '--format', 'json'],
-        ['pull', 'mysql:5.7'],
-        ['pull', 'mysql:5.7'],
-        ['pull', 'mysql:5.7'],
-        ['pull', 'axllent/mailpit:v1'],
+        ['pull', 'mirror.gcr.io/library/mysql:5.7'],
+        ['tag', 'mirror.gcr.io/library/mysql:5.7', 'mysql:5.7'],
+        ['pull', 'mirror.gcr.io/axllent/mailpit:v1'],
+        ['tag', 'mirror.gcr.io/axllent/mailpit:v1', 'axllent/mailpit:v1'],
         ['compose', ...args, 'up', '-d', '--pull', 'never'],
     ]);
-    assert.deepEqual(waits, [20000, 40000]);
+    assert.deepEqual(waits, []);
 });
 
-test('leaves the stack stopped when the third pull fails', async () => {
-    const { calls, waits, start } = simulate(3, 'mariadb:11.8');
+test('leaves the stack stopped when the mirror and docker hub both refuse the image', async () => {
+    const { calls, waits, start } = simulate('mariadb:11.8', { failMirror: true, failHub: true });
     await assert.rejects(start, /Failed to pull mariadb:11\.8 after 3 attempts/);
-    assert.deepEqual(calls.slice(1), Array.from({ length: 3 }, () => ['pull', 'mariadb:11.8']));
-    assert.deepEqual(waits, [20000, 40000]);
+    assert.deepEqual(
+        calls.filter(parameters => parameters[0] === 'pull'),
+        [
+            ...Array.from({ length: 3 }, () => ['pull', 'mirror.gcr.io/library/mariadb:11.8']),
+            ...Array.from({ length: 3 }, () => ['pull', 'mariadb:11.8']),
+        ],
+    );
+    assert.deepEqual(waits, [20000, 40000, 20000, 40000]);
+    assert.equal(calls.some(parameters => parameters[0] === 'up'), false);
 });
 
 test('a rejected Docker Hub login fails the pull once', async () => {
-    const { calls, waits, start } = simulate(1, 'mariadb:10.11', true);
+    const { calls, waits, start } = simulate('mariadb:10.11', { failMirror: true, failHub: true, authFailure: true });
     await assert.rejects(start, /Docker Hub rejected the pull of mariadb:10\.11 \(Error response from daemon: unauthorized: incorrect username or password\)\. Stopping here keeps this failure from counting as another login attempt\./);
-    assert.deepEqual(calls.filter(parameters => parameters[0] === 'pull'), [['pull', 'mariadb:10.11']]);
+    assert.deepEqual(calls.filter(parameters => parameters[0] === 'pull'), [
+        ['pull', 'mirror.gcr.io/library/mariadb:10.11'],
+        ['pull', 'mariadb:10.11'],
+    ]);
     assert.deepEqual(waits, []);
     assert.equal(calls.some(parameters => parameters[0] === 'up'), false);
 });

@@ -51,10 +51,10 @@ use Throwable;
  */
 final class DirectoryListingService
 {
-    public const NOTE_TYPE = 'directory';
+    public const string NOTE_TYPE = 'directory';
 
     /** The person's own details a directory shows unless hidden, with the column that stores the hiding. */
-    public const PERSON_FIELDS = [
+    public const array PERSON_FIELDS = [
         'address' => 'DirectoryHideAddress',
         'homePhone' => 'DirectoryHideHomePhone',
         'cellPhone' => 'DirectoryHideCellPhone',
@@ -66,19 +66,19 @@ final class DirectoryListingService
     ];
 
     /** The family's details, hidden by its head of household, with their `family_fam` column. */
-    public const FAMILY_FIELDS = [
+    public const array FAMILY_FIELDS = [
         'familyAddress' => 'DirectoryHideAddress',
         'familyHomePhone' => 'DirectoryHideHomePhone',
     ];
 
     /** The address columns that decide whether two addresses are the same. */
-    private const ADDRESS_COLUMNS = ['Address1', 'Address2', 'City', 'State', 'Zip'];
+    private const array ADDRESS_COLUMNS = ['Address1', 'Address2', 'City', 'State', 'Zip'];
 
     /** The family's second (mailing) address columns, in ADDRESS_COLUMNS order. */
-    private const SECOND_ADDRESS_COLUMNS = ['SecondAddress1', 'SecondAddress2', 'SecondCity', 'SecondState', 'SecondZip'];
+    private const array SECOND_ADDRESS_COLUMNS = ['SecondAddress1', 'SecondAddress2', 'SecondCity', 'SecondState', 'SecondZip'];
 
     /** Each detail as a directory note stores it, in English; Note translates it for the reader. */
-    private const NOTE_WORDS = [
+    private const array NOTE_WORDS = [
         'familyAddress' => 'family addresses',
         'familyHomePhone' => 'family home phone',
         'address' => 'address',
@@ -92,10 +92,10 @@ final class DirectoryListingService
     ];
 
     /** The sentences of the directory notes that leave the person not listed. */
-    private const NOT_LISTED_SENTENCES = [Note::DIRECTORY_NOT_LISTED, Note::DIRECTORY_NOT_LISTED_HIDES, Note::DIRECTORY_PORTAL_NOT_LISTED, Note::DIRECTORY_PORTAL_NOT_LISTED_HIDES];
+    private const array NOT_LISTED_SENTENCES = [Note::DIRECTORY_NOT_LISTED, Note::DIRECTORY_NOT_LISTED_HIDES, Note::DIRECTORY_PORTAL_NOT_LISTED, Note::DIRECTORY_PORTAL_NOT_LISTED_HIDES];
 
     /** The order the forms list the details in. */
-    public const FIELD_ORDER = ['familyAddress', 'familyHomePhone', 'address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday', 'wedding'];
+    public const array FIELD_ORDER = ['familyAddress', 'familyHomePhone', 'address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday', 'wedding'];
 
     /** @var array<int, array{optOut: bool, hide: array<string, bool>}> person id => that person's directory choice */
     private array $choices = [];

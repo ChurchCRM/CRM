@@ -65,6 +65,23 @@ const checkFieldsTableOnPhone = () => {
             cy.contains("You must enter a name");
         });
 
+        it("shows readable permission labels in the Security Option dropdown", () => {
+            const labels = {
+                1: "All Users",
+                2: "Administrator",
+                3: "Add Records",
+                4: "Edit Records",
+                5: "Delete Records",
+                7: "Manage Groups and Roles",
+                8: "Manage Donations and Finance",
+                9: "Notes",
+            };
+            Object.entries(labels).forEach(([value, label]) => {
+                cy.get(`select[name="newFieldSec"] option[value="${value}"]`).should("have.text", label);
+            });
+            cy.get('select[name="newFieldSec"]').should("not.contain", "bAll").and("not.contain", "bNotes");
+        });
+
         it("adds a drop-down field with its own option list", () => {
             addField(listFieldName, "12");
             fieldRow(listFieldName)
