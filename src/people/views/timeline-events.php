@@ -107,7 +107,7 @@ if (empty($timeline)) { ?>
                             // Treat an empty deleteLink/editLink as "no action" — note-type
                             // items always set these keys, so a redacted private-note
                             // placeholder (no delete for non-admins) carries deleteLink="".
-                            $hasActions = AuthenticationManager::getCurrentUser()->isNotesEnabled()
+                            $hasActions = AuthenticationManager::getCurrentUser()->canWriteNotes()
                                 && (!empty($item["editLink"]) || !empty($item["deleteLink"]));
                             $noteId = !empty($item["deleteLink"])
                                 ? str_replace('api-delete-note-', '', $item['deleteLink'])

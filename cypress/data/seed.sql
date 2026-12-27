@@ -30,6 +30,7 @@ DELETE FROM `property_pro`;
 DELETE FROM `userconfig_ucfg`;
 DELETE FROM `userconfig_default`;
 DELETE FROM `user_settings`;
+DELETE FROM `user_role_uro`;
 DELETE FROM `user_usr`;
 
 ALTER TABLE `person_custom` ADD COLUMN `c1` mediumint(9) DEFAULT NULL, ADD COLUMN `c2` varchar(50) DEFAULT NULL, ADD COLUMN `c3` varchar(100) DEFAULT NULL, ADD COLUMN `c4` tinyint(4) DEFAULT NULL, ADD COLUMN `c5` varchar(100) DEFAULT NULL, ADD COLUMN `c6` date DEFAULT NULL, ADD COLUMN `c7` text DEFAULT NULL, ADD COLUMN `c8` year(4) DEFAULT NULL, ADD COLUMN `c9` enum('false','true') DEFAULT NULL, ADD COLUMN `c10` enum('winter','spring','summer','fall') DEFAULT NULL, ADD COLUMN `c11` int(11) DEFAULT NULL, ADD COLUMN `c12` decimal(10,2) DEFAULT NULL, ADD COLUMN `c13` varchar(30) DEFAULT NULL;
@@ -1726,7 +1727,7 @@ INSERT INTO `version_ver` (`ver_ID`, `ver_version`, `ver_update_start`, `ver_upd
 (91,'7.7.1','2026-09-19 05:49:02','2026-09-19 05:49:02'),
 (92,'7.8.0','2026-09-26 19:44:44','2026-09-26 19:44:44'),
 (93,'7.8.1','2026-10-10 20:13:31','2026-10-10 20:13:31'),
-(94,'7.8.2','2026-10-18 23:31:54','2026-10-18 23:31:54'),(95,'7.8.3','2026-10-25 17:26:57','2026-10-25 17:26:57'),(96,'7.8.4','2026-11-05 23:50:03','2026-11-05 23:50:03'),(97,'7.8.5','2026-11-12 20:16:14','2026-11-12 20:16:14'),(98,'7.8.6','2026-11-17 02:16:50','2026-11-17 02:16:50'),(99,'7.8.7','2026-11-22 07:29:19','2026-11-22 07:29:19'),(100,'7.8.8','2026-11-23 07:45:53','2026-11-23 07:45:53'),(101,'7.9.0','2026-11-25 21:50:59','2026-11-25 21:50:59'),(102,'7.9.1','2026-12-15 07:40:05','2026-12-15 07:40:05'),(103,'7.9.2','2026-12-22 08:37:14','2026-12-22 08:37:14'),(104,'7.9.3','2026-12-22 23:12:47','2026-12-22 23:12:47');
+(94,'7.8.2','2026-10-18 23:31:54','2026-10-18 23:31:54'),(95,'7.8.3','2026-10-25 17:26:57','2026-10-25 17:26:57'),(96,'7.8.4','2026-11-05 23:50:03','2026-11-05 23:50:03'),(97,'7.8.5','2026-11-12 20:16:14','2026-11-12 20:16:14'),(98,'7.8.6','2026-11-17 02:16:50','2026-11-17 02:16:50'),(99,'7.8.7','2026-11-22 07:29:19','2026-11-22 07:29:19'),(100,'7.8.8','2026-11-23 07:45:53','2026-11-23 07:45:53'),(101,'7.9.0','2026-11-25 21:50:59','2026-11-25 21:50:59'),(102,'7.9.1','2026-12-15 07:40:05','2026-12-15 07:40:05'),(103,'7.9.2','2026-12-22 08:37:14','2026-12-22 08:37:14'),(104,'7.9.3','2026-12-22 23:12:47','2026-12-22 23:12:47'),(105,'7.10.0','2026-12-27 19:25:44','2026-12-27 19:25:44');
 
 -- Keep bulk geocoding fast. All ordinary seed addresses have coordinates so the
 -- dedicated Main Street family below is the only address the batch geocodes.

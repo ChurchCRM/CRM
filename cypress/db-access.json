@@ -85,6 +85,10 @@
             "kind": "fixture",
             "reason": "A payment flagged as a problem (plg_Problem), which older tools and migrations set and no route or screen writes (#13437)."
         },
+        "cypress/support/user-access.js": {
+            "kind": "fixture",
+            "reason": "Turns legacy permission switches on for a login (#11718): the user editor only removes a switch, so no route turns one on. Also returns a church from roles only, which the app refuses."
+        },
         "cypress/support/places-fixtures.js": {
             "kind": "fixture",
             "reason": "Sets up stored event-to-place references and an events-only account for the Places API spec."
@@ -136,6 +140,10 @@
         "cypress/support/demo-important-date-fixtures.js": {
             "kind": "fixture",
             "reason": "Demo Important Dates retries (#14602): stage an interrupted import receipt, which has no HTTP write surface. Sample date changes and the retry go through HTTP."
+        },
+        "cypress/support/owner-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Sets or clears the Owner. The app never leaves a church without one again, so no route can return the seed to that state. Also sets the import ID of a seeded login."
         },
         "cypress/support/person-merge-fixtures.js": {
             "kind": "fixture",
@@ -196,7 +204,6 @@
         "cypress/e2e/ui-admin/admin.csvimport-email-audit.spec.js": 7,
         "cypress/e2e/ui-admin/admin.member-portal-members.spec.js": 23,
         "cypress/e2e/ui-admin/admin.ministry-settings.spec.js": 6,
-        "cypress/e2e/ui-admin/admin.user-editor.spec.js": 11,
         "cypress/e2e/ui-admin/admin.volunteer-v2.horizon.spec.js": 6,
         "cypress/e2e/ui-admin/admin.volunteer-v2.schedule-defaults.spec.js": 10,
         "cypress/e2e/ui/groups/volunteer-v2.coordinator.spec.js": 44,

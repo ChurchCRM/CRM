@@ -4,6 +4,8 @@ name: 'CI: schedule'
 # scheduled=true; that run ends green early when its tier already passed the code.
 # The schedules live here because the hourly cron in build-test-package.yml never
 # fired after it was added (December 2026), while dispatches of that file run.
+# A tier with a run already active or green on the master head is not dispatched
+# again: a second run would queue behind the first in the workflow's master lane.
 
 on:
   schedule:
@@ -29,4 +31,13 @@ jobs:
         GH_TOKEN: ${{ github.token }}
         GH_REPO: ${{ github.repository }}
         TIER: ${{ github.event.schedule == '17 3,12,17,22 * * *' && 'full' || 'quick' }}
-      run: gh workflow run build-test-package.yml --ref master -f tier="$TIER" -f scheduled=true
+      run: |
+        head=$(gh api "repos/$GH_REPO/commits/master" --jq .sha)
+        existing=$(gh run list --workflow build-test-package.yml --branch master --commit "$head" --limit 50 \
+          --json status,conclusion,displayTitle \
+          --jq "[.[] | select(.displayTitle | startswith(\"CI ($TIER)\")) | select(.status != \"completed\" or .conclusion == \"success\")] | length")
+        if [ "$existing" -gt 0 ]; then
+          echo "A $TIER run is already active or green on $head; no dispatch."
+          exit 0
+        fi
+        gh workflow run build-test-package.yml --ref master -f tier="$TIER" -f scheduled=true
