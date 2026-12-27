@@ -40,7 +40,7 @@ class TelemetryService
     // Environment variable a channel that cannot write config itself (Docker, a
     // hosting panel) uses to name the install source at install time.
     private const string INSTALL_SOURCE_ENV_VAR = 'CHURCHCRM_INSTALL_SOURCE';
-    private const string UPGRADE_SOURCE_KEY = 'sTelemetryUpgradeFromVersion';
+    private const string UPGRADE_SOURCE_KEY = 'sTelemetryUpgradeSource';
     private const int PLUGIN_ID_LIMIT = 100;
     private const int CAPTURE_TIMEOUT_SECONDS = 5;
 
@@ -281,7 +281,14 @@ class TelemetryService
             $coveredVersion = $send === null
                 ? (ConfigQuery::create()->findOneByName('sTelemetryLifecycleVersion')?->getValue() ?? '')
                 : SystemConfig::getValue('sTelemetryLifecycleVersion');
-            $upgradeSource = self::upgradeSource();
+            try {
+                $upgradeSource = self::upgradeSource();
+            } catch (\Throwable $e) {
+                // Reporting now would send the wrong from_version for good. The next request retries.
+                error_log('TelemetryService could not read the upgrade source: ' . $e->getMessage());
+
+                return;
+            }
             $recordedFrom = $upgradeSource !== null && $upgradeSource['to'] === $currentVersion ? $upgradeSource['from'] : '';
             $lifecycleEvent = self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion, $recordedFrom);
             if ($lifecycleEvent !== null) {
@@ -321,7 +328,10 @@ class TelemetryService
             }
 
             // Also clears a record left by a request that stopped after the marker was written.
-            if ($upgradeSource !== null && ($upgradeSource['to'] !== $currentVersion || $coveredVersion === $currentVersion)) {
+            // A target newer than this code belongs to an upgrade another request is running.
+            if ($upgradeSource !== null && ($upgradeSource['to'] === $currentVersion
+                ? $coveredVersion === $currentVersion
+                : version_compare($upgradeSource['to'], $currentVersion, '<'))) {
                 self::retireUpgradeSource($upgradeSource['raw']);
             }
 
@@ -428,10 +438,9 @@ class TelemetryService
             return;
         }
         $value = json_encode(['from' => $fromVersion, 'to' => $toVersion], JSON_THROW_ON_ERROR);
-        if ($current === null) {
+        // A lifecycle sync can retire the old row after the read above, so no updated row means insert.
+        if ($current === null || ConfigQuery::create()->filterByName(self::UPGRADE_SOURCE_KEY)->update(['Value' => $value]) === 0) {
             (new Config())->setName(self::UPGRADE_SOURCE_KEY)->setValue($value)->save();
-        } else {
-            ConfigQuery::create()->filterByName(self::UPGRADE_SOURCE_KEY)->update(['Value' => $value]);
         }
     }
 
@@ -451,16 +460,12 @@ class TelemetryService
      */
     private static function upgradeSource(): ?array
     {
-        try {
-            $value = self::storedUpgradeSource();
-        } catch (\Throwable) {
-            return null;
-        }
+        $value = self::storedUpgradeSource();
 
         return $value === null ? null : self::decodeUpgradeSource($value) + ['raw' => $value];
     }
 
-    /** @return array{from: string, to: string} A value without a target, such as a bare version, matches no upgrade. */
+    /** @return array{from: string, to: string} A value without a target matches no upgrade. */
     private static function decodeUpgradeSource(string $value): array
     {
         $decoded = json_decode($value, true);
@@ -1340,15 +1345,12 @@ class TelemetryService
         ]);
     }
 
+    /** The installed copy matches the approved registry entry. Uses only the cached registry: logging must not wait on the network. */
     private static function isApprovedCommunityPlugin(string $pluginId): bool
     {
-        if ($pluginId === '') {
-            return false;
-        }
         try {
-            $approved = ApprovedPluginRegistry::all();
-
-            return is_array($approved) && array_key_exists($pluginId, $approved);
+            return ApprovedPluginRegistry::isCached()
+                && PluginManager::getVerificationStatus($pluginId)['source'] === 'registry';
         } catch (\Throwable) {
             return false;
         }
@@ -1358,7 +1360,7 @@ class TelemetryService
     {
         $relative = self::relativeSourcePath($file);
         if (str_starts_with($relative, 'src/plugins/community/')) {
-            $pluginId = explode('/', substr($relative, strlen('src/plugins/community/')))[0] ?? '';
+            $pluginId = explode('/', substr($relative, strlen('src/plugins/community/')))[0];
 
             return self::isApprovedCommunityPlugin($pluginId) ? $relative : 'plugin';
         }

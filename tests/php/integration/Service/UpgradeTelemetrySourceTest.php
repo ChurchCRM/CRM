@@ -7,13 +7,31 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Service\UpgradeService;
+use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
+use Monolog\Handler\TestHandler;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Propel;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/integration/bootstrap.php';
+
+/** Runs a hook before each statement, to act as another request or a failing database. */
+class HookedConnection extends ConnectionWrapper
+{
+    public static ?Closure $beforePrepare = null;
+
+    public function prepare(string $statement, array $driverOptions = [])
+    {
+        if (self::$beforePrepare !== null) {
+            (self::$beforePrepare)($statement);
+        }
+
+        return parent::prepare($statement, $driverOptions);
+    }
+}
 
 $dsn = getenv('UPGRADE_TEST_DSN');
 $user = getenv('UPGRADE_TEST_USER');
@@ -54,7 +72,7 @@ $newDatabase = static function (string $marker) use ($dsn, $admin, $user, $passw
     $container->closeConnections();
     $container->setAdapterClass('default', 'mysql');
     $manager = new ConnectionManagerSingle('default');
-    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $name, 'user' => $user, 'password' => $password]);
+    $manager->setConfiguration(['classname' => HookedConnection::class, 'dsn' => $dsn . ';dbname=' . $name, 'user' => $user, 'password' => $password]);
     $container->setConnectionManager($manager);
     $container->setDefaultDatasource('default');
     Propel::disableInstancePooling();
@@ -106,7 +124,7 @@ $sync = static function (bool $acknowledgeCompletion = true, ?Closure $whileSend
     return $events;
 };
 $stored = static fn (PDO $db, string $key): string|false => $db->query("SELECT cfg_value FROM config_cfg WHERE cfg_name = '$key'")->fetchColumn();
-$source = static fn (PDO $db): string|false => $stored($db, 'sTelemetryUpgradeFromVersion');
+$source = static fn (PDO $db): string|false => $stored($db, 'sTelemetryUpgradeSource');
 
 try {
     // One request: the record lands after SystemConfig loaded, and is still read and retired.
@@ -150,7 +168,7 @@ try {
 
     // A request that stopped after writing the marker leaves the record; the next sync retires it without a second report.
     $db = $newDatabase('7.8.2');
-    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '{\"from\":\"7.8.0\",\"to\":\"7.8.2\"}')");
+    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeSource', '{\"from\":\"7.8.0\",\"to\":\"7.8.2\"}')");
     $db->exec("UPDATE config_cfg SET cfg_value = '2000-01-01' WHERE cfg_name = 'sTelemetryHeartbeatDate'");
     $request('7.8.2');
     Assert::same(['heartbeat'], array_keys($sync()));
@@ -158,25 +176,87 @@ try {
 
     // An upgrade records a newer source after sync read the old one: retirement leaves it.
     $db = $newDatabase('7.5.0');
-    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '{\"from\":\"7.8.0\",\"to\":\"7.8.2\"}')");
+    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeSource', '{\"from\":\"7.8.0\",\"to\":\"7.8.2\"}')");
     $request('7.8.2');
     $sync(true, static function () use ($db): void {
-        $db->exec("UPDATE config_cfg SET cfg_value = '{\"from\":\"7.8.2\",\"to\":\"7.8.3\"}' WHERE cfg_name = 'sTelemetryUpgradeFromVersion'");
+        $db->exec("UPDATE config_cfg SET cfg_value = '{\"from\":\"7.8.2\",\"to\":\"7.8.3\"}' WHERE cfg_name = 'sTelemetryUpgradeSource'");
     });
     Assert::same('{"from":"7.8.2","to":"7.8.3"}', $source($db));
 
     // Another process replaced the record after this one loaded the row into Propel's pool.
     $db = $newDatabase('7.5.0');
-    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '{\"from\":\"7.8.0\",\"to\":\"7.8.1\"}')");
+    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeSource', '{\"from\":\"7.8.0\",\"to\":\"7.8.1\"}')");
     $request('7.8.2');
     Propel::enableInstancePooling();
-    ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion');
-    $db->exec("UPDATE config_cfg SET cfg_value = '{\"from\":\"7.8.1\",\"to\":\"7.8.2\"}' WHERE cfg_name = 'sTelemetryUpgradeFromVersion'");
+    ConfigQuery::create()->findOneByName('sTelemetryUpgradeSource');
+    $db->exec("UPDATE config_cfg SET cfg_value = '{\"from\":\"7.8.1\",\"to\":\"7.8.2\"}' WHERE cfg_name = 'sTelemetryUpgradeSource'");
     TelemetryService::recordUpgradeSource('7.8.0', '7.8.1');
     Assert::same('{"from":"7.8.0","to":"7.8.1"}', $source($db));
     Propel::disableInstancePooling();
 
-    // Without a record for this target, upgrade_completed reports the lifecycle marker; a bare version holds no target.
+    // A sync retires the previous record between the writer's read and its update.
+    $db = $newDatabase('7.5.0');
+    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeSource', '{\"from\":\"7.7.0\",\"to\":\"7.8.0\"}')");
+    $request('7.8.2');
+    HookedConnection::$beforePrepare = static function (string $sql) use ($db): void {
+        if (str_starts_with($sql, 'UPDATE') && str_contains($sql, 'config_cfg')) {
+            $db->exec("DELETE FROM config_cfg WHERE cfg_name = 'sTelemetryUpgradeSource'");
+        }
+    };
+    TelemetryService::recordUpgradeSource('7.8.0', '7.8.2');
+    HookedConnection::$beforePrepare = null;
+    Assert::same('{"from":"7.8.0","to":"7.8.2"}', $source($db));
+
+    // A failed read reports nothing and keeps the marker and the record, so the next sync sends the real source.
+    HookedConnection::$beforePrepare = static function (string $sql): void {
+        if (str_starts_with($sql, 'SELECT') && str_contains($sql, 'config_cfg')) {
+            throw new RuntimeException('Read failed');
+        }
+    };
+    Assert::same([], $sync());
+    HookedConnection::$beforePrepare = null;
+    Assert::same('7.5.0', $stored($db, 'sTelemetryLifecycleVersion'));
+    Assert::same('7.8.0', $sync()['upgrade_completed']['from_version']);
+    Assert::false($source($db));
+
+    // A request still on the older release leaves the record of the upgrade that is replacing it.
+    $db = $newDatabase('7.8.1');
+    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeSource', '{\"from\":\"7.8.1\",\"to\":\"7.8.2\"}')");
+    $db->exec("UPDATE config_cfg SET cfg_value = '2000-01-01' WHERE cfg_name = 'sTelemetryHeartbeatDate'");
+    $request('7.8.1');
+    Assert::same(['heartbeat'], array_keys($sync()));
+    Assert::same('{"from":"7.8.1","to":"7.8.2"}', $source($db));
+
+    // An unrecorded source does not stop the upgrade, and its warning reaches telemetry.
+    $db = $newDatabase('7.5.0');
+    $request('7.8.2');
+    $log = new TestHandler();
+    LoggerUtils::getAppLogger()->pushHandler($log);
+    HookedConnection::$beforePrepare = static function (string $sql): void {
+        if (str_starts_with($sql, 'INSERT') && str_contains($sql, 'config_cfg')) {
+            throw new RuntimeException('Write failed');
+        }
+    };
+    Assert::true(UpgradeService::upgradeDatabaseVersion(false));
+    HookedConnection::$beforePrepare = null;
+    $warnings = array_values(array_filter($log->getRecords(), static fn ($record): bool => str_starts_with($record->message, 'Unable to record pre-upgrade DB version')));
+    Assert::count(1, $warnings);
+    Assert::false(array_key_exists('telemetry', $warnings[0]->context));
+
+    // Upgrade failures are reported by their own events, so their log records opt out.
+    $db = $newDatabase('7.5.0');
+    $request('7.8.2');
+    file_put_contents($tempRoot . '/scripts/bad.sql', 'SELECT missing_upgrade_column;');
+    file_put_contents($tempRoot . '/mysql/upgrade.json', json_encode([['versions' => ['7.8.0'], 'scripts' => ['/scripts/bad.sql'], 'dbVersion' => '7.8.2']], JSON_THROW_ON_ERROR));
+    $log->clear();
+    Assert::exception(static fn (): bool => UpgradeService::upgradeDatabaseVersion(false), Throwable::class);
+    $errors = array_filter($log->getRecords(), static fn ($record): bool => str_starts_with($record->message, 'Failure executing upgrade') || str_starts_with($record->message, 'Database upgrade failed'));
+    Assert::count(2, $errors);
+    foreach ($errors as $record) {
+        Assert::false($record->context['telemetry']);
+    }
+
+    // Without a record for this target, upgrade_completed reports the lifecycle marker. Older releases stored a bare version under another key.
     $db = $newDatabase('7.5.0');
     $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '7.6.0')");
     $request('7.8.2');

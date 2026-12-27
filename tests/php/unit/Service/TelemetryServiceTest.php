@@ -8,6 +8,9 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
 use ChurchCRM\Utils\VersionUtils;
+use Propel\Runtime\Connection\ConnectionWrapper;
+use Propel\Runtime\Connection\PdoConnection;
+use Propel\Runtime\Propel;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -93,6 +96,13 @@ $configs->setValue(null, [
     'sTelemetryLifecycleVersion' => $configValue(''),
     'sTelemetryHeartbeatDate' => $configValue(gmdate('Y-m-d')),
 ]);
+$sqlite = new PdoConnection('sqlite::memory:');
+$sqlite->exec('CREATE TABLE config_cfg (cfg_name TEXT, cfg_value TEXT)');
+$serviceContainer = Propel::getServiceContainer();
+$serviceContainer->setDefaultDatasource('default');
+$serviceContainer->setAdapterClass('default', 'sqlite');
+$serviceContainer->setConnection('default', new ConnectionWrapper($sqlite));
+require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
 $currentVersion = VersionUtils::getInstalledVersion();
 $sentEvents = [];
 $sender = static function (string $event, array $properties) use (&$sentEvents): bool {

@@ -7,6 +7,7 @@ namespace ChurchCRM\Service;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\VersionUtils;
+use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Connection\PdoConnection;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -47,6 +48,7 @@ foreach ([
 $sqlite = new PdoConnection('sqlite::memory:');
 $sqlite->exec('CREATE TABLE person_per (per_ID INTEGER PRIMARY KEY)');
 $sqlite->exec('CREATE TABLE family_fam (fam_ID INTEGER PRIMARY KEY)');
+$sqlite->exec('CREATE TABLE config_cfg (cfg_name TEXT, cfg_value TEXT)');
 $insertPerson = $sqlite->prepare('INSERT INTO person_per (per_ID) VALUES (?)');
 $insertFamily = $sqlite->prepare('INSERT INTO family_fam (fam_ID) VALUES (?)');
 for ($id = 1; $id <= 51; $id++) {
@@ -57,7 +59,7 @@ $insertFamily->execute([1]);
 $container = Propel::getServiceContainer();
 $container->setDefaultDatasource('default');
 $container->setAdapterClass('default', 'sqlite');
-$container->setConnection('default', $sqlite);
+$container->setConnection('default', new ConnectionWrapper($sqlite));
 require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
 
 $configItem = static fn (string $value): object => new class($value) {
@@ -105,7 +107,7 @@ $countingConnection = new class($sqlite) extends PdoConnection {
         return $this->inner->prepare($statement, $driverOptions);
     }
 };
-$container->setConnection('default', $countingConnection);
+$container->setConnection('default', new ConnectionWrapper($countingConnection));
 SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
 TelemetryService::syncLifecycle(static fn (): bool => false);
 Assert::same(2, $countingConnection->sizeCountQueries);

@@ -28,5 +28,11 @@ describe('Upgrade on a configured database below the minimum', () => {
             expect(error).to.be.null;
             expect(rows).to.be.empty;
         });
+        cy.dbQuery('SELECT cfg_name FROM config_cfg WHERE cfg_name = ?', ['sTelemetryUpgradeSource']).then(
+            ({ error, rows }) => {
+                expect(error).to.be.null;
+                expect(rows).to.be.empty;
+            },
+        );
     });
 });

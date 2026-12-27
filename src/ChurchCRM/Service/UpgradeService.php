@@ -88,13 +88,13 @@ class UpgradeService
         // Before the progress table, the zero-date repair, and every upgrade script.
         $blockMessage = DatabaseVersionService::getBlockMessage();
         if ($blockMessage !== null) {
-            $logger->warning($blockMessage, self::NOT_TELEMETRY);
+            $logger->warning($blockMessage);
             throw new DatabaseBelowMinimumException($blockMessage);
         }
 
         $databaseNotice = DatabaseVersionService::getSecurityRiskMessage();
         if ($databaseNotice !== null) {
-            $logger->warning('Upgrading a database without vendor security fixes: ' . $databaseNotice, self::NOT_TELEMETRY);
+            $logger->warning('Upgrading a database without vendor security fixes: ' . $databaseNotice);
         }
 
         // An older release manager may still be loaded during deployment. Its
@@ -117,7 +117,7 @@ class UpgradeService
             try {
                 TelemetryService::recordUpgradeSource(VersionUtils::getDBVersion(), $installed_version);
             } catch (\Throwable $e) {
-                $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage(), self::NOT_TELEMETRY);
+                $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage());
             }
 
             // This journal must work before legacy application tables are migrated.

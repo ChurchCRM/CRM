@@ -85,6 +85,12 @@ describe("Admin Debug", () => {
         cy.contains("#env-app tr", "Install Source").find("code").should("have.text", "Unknown");
     });
 
+    it("discloses the weekly plugin details and the sharing level", () => {
+        cy.visit("/admin/system/debug#telemetry");
+        cy.contains("tr", "Plugin details are also sent each Monday (UTC) at both sharing levels").should("contain", "Keep plugin usage current");
+        cy.contains("tr", "Telemetry sharing level").should("contain", "Record whether Default or Full sharing is selected");
+    });
+
     it("View email debug", () => {
         cy.visit("admin/email/debug");
 

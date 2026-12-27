@@ -69,6 +69,8 @@ $sqlite->exec(
     )'
 );
 
+$sqlite->exec('CREATE TABLE config_cfg (cfg_name TEXT, cfg_value TEXT)');
+
 $configItem = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
@@ -157,11 +159,16 @@ foreach (['pastor-jane', 'deacon-mark', 'clerk-ruth', 'active_users_count'] as $
 }
 
 // Unavailable database omits active_users_bucket without blocking the heartbeat.
-$unavailable = new class extends PdoConnection {
-    public function __construct() {}
+// Only the user count fails: a lifecycle sync sends nothing unless config_cfg is readable.
+$unavailable = new class($sqlite) extends PdoConnection {
+    public function __construct(private readonly object $inner) {}
     public function getAttribute(int $attribute): string { return '8.4.5'; }
     public function prepare(string $statement, array $driverOptions = [])
     {
+        if (str_contains($statement, 'config_cfg')) {
+            return $this->inner->prepare($statement, $driverOptions);
+        }
+
         throw new \RuntimeException('Database unavailable');
     }
 };

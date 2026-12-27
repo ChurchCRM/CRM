@@ -8,7 +8,9 @@ data=/var/lib/churchcrm
 milestones="$app/Include/TelemetryMilestones.php"
 state=${CHURCHCRM_TELEMETRY_STATE_DIR:-}
 if [ -n "$state" ] && [ -w "$state" ] && [ -f "$milestones" ] && [ ! -e "$state/TelemetryMilestones.php" ]; then
-    if ! cp -pn "$milestones" "$state/TelemetryMilestones.php"; then
+    # Copy, then rename: an interrupted start must not leave a partial record that blocks the next import.
+    if ! { cp -p "$milestones" "$state/.TelemetryMilestones.import" && mv -f "$state/.TelemetryMilestones.import" "$state/TelemetryMilestones.php"; }; then
+        rm -f "$state/.TelemetryMilestones.import"
         echo 'ChurchCRM: could not copy the existing telemetry milestone record.' >&2
     fi
 fi

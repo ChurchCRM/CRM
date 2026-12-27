@@ -81,22 +81,32 @@ class ApprovedPluginRegistry
      */
     public static function all(): array
     {
-        if (self::$cache === null) {
-            $cached = InstallCache::get(self::CACHE_NAME, self::registrySource());
-            if ($cached !== null) {
-                if (array_key_exists('available', $cached) && is_bool($cached['available']) && is_array($cached['entries'] ?? null)) {
-                    self::$available = $cached['available'];
-                    self::$cache = $cached['entries'];
-                } else {
-                    self::$available = true;
-                    self::$cache = $cached;
-                }
-            } else {
-                self::fetchRemoteRegistry();
-            }
+        if (!self::isCached()) {
+            self::fetchRemoteRegistry();
         }
 
         return self::$cache;
+    }
+
+    /** Whether the registry can be read without a network request. Loads the shared cache when it is current. */
+    public static function isCached(): bool
+    {
+        if (self::$cache !== null) {
+            return true;
+        }
+        $cached = InstallCache::get(self::CACHE_NAME, self::registrySource());
+        if ($cached === null) {
+            return false;
+        }
+        if (array_key_exists('available', $cached) && is_bool($cached['available']) && is_array($cached['entries'] ?? null)) {
+            self::$available = $cached['available'];
+            self::$cache = $cached['entries'];
+        } else {
+            self::$available = true;
+            self::$cache = $cached;
+        }
+
+        return true;
     }
 
     /**

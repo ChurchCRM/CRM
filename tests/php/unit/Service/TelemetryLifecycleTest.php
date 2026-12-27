@@ -12,6 +12,7 @@ use ChurchCRM\Plugin\ApprovedPluginRegistry;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\Level;
 use Monolog\LogRecord;
+use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Connection\PdoConnection;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -410,6 +411,12 @@ $markerless = TelemetryService::buildLifecycleEvent('default', 'church-guid', ''
 Assert::same('upgrade_completed', $markerless['event']);
 Assert::same('7.8.4', $markerless['properties']['from_version']);
 Assert::same('install_observed', TelemetryService::buildLifecycleEvent('default', 'church-guid', '', '7.9.0', '7.9.0')['event']);
+
+$sqlite = new PdoConnection('sqlite::memory:');
+$sqlite->exec('CREATE TABLE config_cfg (cfg_name TEXT, cfg_value TEXT)');
+$container->setAdapterClass('default', 'sqlite');
+$container->setConnection('default', new ConnectionWrapper($sqlite));
+require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
 
 // syncLifecycle reports an upgrade from the lifecycle marker and records its start.
 $configs->setValue(null, [
