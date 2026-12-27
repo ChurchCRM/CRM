@@ -1,0 +1,198 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Service\UpgradeService;
+use ChurchCRM\Utils\SystemIdentity;
+use ChurchCRM\Utils\VersionUtils;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Propel;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/integration/bootstrap.php';
+
+$dsn = getenv('UPGRADE_TEST_DSN');
+$user = getenv('UPGRADE_TEST_USER');
+$password = getenv('UPGRADE_TEST_PASSWORD');
+$admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$schemas = [];
+$tempRoot = sys_get_temp_dir() . '/crm-upgrade-source-' . bin2hex(random_bytes(6));
+mkdir($tempRoot . '/mysql', 0700, true);
+mkdir($tempRoot . '/scripts');
+symlink(APP_ROOT . '/locale', $tempRoot . '/locale');
+symlink(APP_ROOT . '/vendor', $tempRoot . '/vendor');
+
+(new ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
+(new ReflectionProperty(SystemIdentity::class, 'path'))->setValue(null, $tempRoot . '/SystemID.php');
+
+foreach (['7.8.0', '7.8.1'] as $version) {
+    file_put_contents($tempRoot . "/scripts/$version.sql", "INSERT INTO request_runs VALUES ('$version');");
+}
+$steps = [
+    ['versions' => ['7.8.0'], 'scripts' => ['/scripts/7.8.0.sql'], 'dbVersion' => '7.8.1'],
+    ['versions' => ['7.8.1'], 'scripts' => ['/scripts/7.8.1.sql'], 'dbVersion' => '7.8.2'],
+];
+
+$newDatabase = static function (string $marker) use ($dsn, $admin, $user, $password, &$schemas): PDO {
+    $name = 'upgrade_source_' . bin2hex(random_bytes(6));
+    $admin->exec("CREATE DATABASE `$name`");
+    $schemas[] = $name;
+    $db = new PDO($dsn . ';dbname=' . $name, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $db->exec('CREATE TABLE version_ver (ver_ID INT AUTO_INCREMENT PRIMARY KEY, ver_version VARCHAR(50) UNIQUE, ver_update_start DATETIME, ver_update_end DATETIME)');
+    $db->exec("CREATE TABLE config_cfg (cfg_name VARCHAR(50) NOT NULL DEFAULT '', cfg_value TEXT, PRIMARY KEY (cfg_name))");
+    $db->exec('CREATE TABLE request_runs (version VARCHAR(50) PRIMARY KEY)');
+    $db->exec("INSERT INTO version_ver (ver_version) VALUES ('7.8.0')");
+    $insert = $db->prepare('INSERT INTO config_cfg VALUES (?, ?)');
+    foreach (['sSystemID' => 'church-guid', 'sInstallDataProfile' => 'production', 'sTelemetryLifecycleVersion' => $marker, 'sTelemetryHeartbeatDate' => gmdate('Y-m-d')] as $key => $value) {
+        $insert->execute([$key, $value]);
+    }
+    $container = Propel::getServiceContainer();
+    $container->closeConnections();
+    $container->setAdapterClass('default', 'mysql');
+    $manager = new ConnectionManagerSingle('default');
+    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $name, 'user' => $user, 'password' => $password]);
+    $container->setConnectionManager($manager);
+    $container->setDefaultDatasource('default');
+    Propel::disableInstancePooling();
+    require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
+
+    return $db;
+};
+$request = static function (string $installed) use ($tempRoot, $steps): void {
+    $released = array_values(array_filter($steps, static fn (array $step): bool => version_compare($step['dbVersion'], $installed, '<=')));
+    file_put_contents($tempRoot . '/mysql/upgrade.json', json_encode($released, JSON_THROW_ON_ERROR));
+    file_put_contents($tempRoot . '/composer.json', json_encode(['version' => $installed], JSON_THROW_ON_ERROR));
+    SystemURLs::init('', [], $tempRoot);
+    VersionUtils::resetCache();
+    SystemConfig::init(ConfigQuery::create()->find());
+    $_SESSION = [];
+};
+// Lifecycle telemetry is off for test installs, so only this stubbed sync runs as a production install.
+$sync = static function (bool $acknowledgeCompletion = true, ?Closure $whileSending = null): array {
+    $environment = [];
+    foreach (['PHP_TEST_DISPOSABLE_DB', 'CHURCHCRM_DISABLE_POSTHOG_TELEMETRY', 'CI', 'CONTINUOUS_INTEGRATION'] as $name) {
+        $environment[$name] = [getenv($name), $_ENV[$name] ?? null, $_SERVER[$name] ?? null];
+        putenv($name);
+        unset($_ENV[$name], $_SERVER[$name]);
+    }
+    $events = [];
+    try {
+        TelemetryService::syncLifecycle(static function (string $event, array $properties) use (&$events, $acknowledgeCompletion, $whileSending): bool {
+            $events[$event] = $properties;
+            if ($whileSending !== null) {
+                $whileSending();
+            }
+
+            return $event !== 'upgrade_completed' || $acknowledgeCompletion;
+        });
+    } finally {
+        foreach ($environment as $name => [$value, $env, $server]) {
+            if ($value !== false) {
+                putenv("$name=$value");
+            }
+            if ($env !== null) {
+                $_ENV[$name] = $env;
+            }
+            if ($server !== null) {
+                $_SERVER[$name] = $server;
+            }
+        }
+    }
+
+    return $events;
+};
+$stored = static fn (PDO $db, string $key): string|false => $db->query("SELECT cfg_value FROM config_cfg WHERE cfg_name = '$key'")->fetchColumn();
+$source = static fn (PDO $db): string|false => $stored($db, 'sTelemetryUpgradeFromVersion');
+
+try {
+    // One request: the record lands after SystemConfig loaded, and is still read and retired.
+    $db = $newDatabase('7.5.0');
+    $request('7.8.2');
+    Assert::true(UpgradeService::upgradeDatabaseVersion(false));
+    Assert::same('{"from":"7.8.0","to":"7.8.2"}', $source($db));
+    Assert::same('7.8.0', $sync()['upgrade_completed']['from_version']);
+    Assert::false($source($db), 'The acknowledged record is retired from the database');
+    Assert::same('7.8.2', $stored($db, 'sTelemetryLifecycleVersion'));
+
+    // Several requests: the first request's source survives the later ones.
+    $db = $newDatabase('7.5.0');
+    $request('7.8.2');
+    Assert::false(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::same('7.8.1', VersionUtils::getDBVersion());
+    $request('7.8.2');
+    Assert::true(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::same('{"from":"7.8.0","to":"7.8.2"}', $source($db));
+    Assert::same('7.8.0', $sync()['upgrade_completed']['from_version']);
+    Assert::false($source($db));
+
+    // A failed acknowledgment keeps the record and the marker; the retry reports it and retires it.
+    // A second target before any acknowledgment replaces the first target's source.
+    $db = $newDatabase('7.5.0');
+    $request('7.8.1');
+    Assert::true(UpgradeService::upgradeDatabaseVersion(false));
+    Assert::same('7.8.0', $sync(false)['upgrade_completed']['from_version']);
+    Assert::same('{"from":"7.8.0","to":"7.8.1"}', $source($db));
+    Assert::same('7.5.0', $stored($db, 'sTelemetryLifecycleVersion'));
+    $request('7.8.2');
+    Assert::true(UpgradeService::upgradeDatabaseVersion(false));
+    Assert::same('{"from":"7.8.1","to":"7.8.2"}', $source($db));
+    $request('7.8.2');
+    Assert::same('7.8.1', $sync(false)['upgrade_completed']['from_version']);
+    Assert::same('{"from":"7.8.1","to":"7.8.2"}', $source($db));
+    $request('7.8.2');
+    Assert::same('7.8.1', $sync()['upgrade_completed']['from_version']);
+    Assert::false($source($db));
+    Assert::same('7.8.2', $stored($db, 'sTelemetryLifecycleVersion'));
+
+    // A request that stopped after writing the marker leaves the record; the next sync retires it without a second report.
+    $db = $newDatabase('7.8.2');
+    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '{\"from\":\"7.8.0\",\"to\":\"7.8.2\"}')");
+    $db->exec("UPDATE config_cfg SET cfg_value = '2000-01-01' WHERE cfg_name = 'sTelemetryHeartbeatDate'");
+    $request('7.8.2');
+    Assert::same(['heartbeat'], array_keys($sync()));
+    Assert::false($source($db));
+
+    // An upgrade records a newer source after sync read the old one: retirement leaves it.
+    $db = $newDatabase('7.5.0');
+    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '{\"from\":\"7.8.0\",\"to\":\"7.8.2\"}')");
+    $request('7.8.2');
+    $sync(true, static function () use ($db): void {
+        $db->exec("UPDATE config_cfg SET cfg_value = '{\"from\":\"7.8.2\",\"to\":\"7.8.3\"}' WHERE cfg_name = 'sTelemetryUpgradeFromVersion'");
+    });
+    Assert::same('{"from":"7.8.2","to":"7.8.3"}', $source($db));
+
+    // Another process replaced the record after this one loaded the row into Propel's pool.
+    $db = $newDatabase('7.5.0');
+    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '{\"from\":\"7.8.0\",\"to\":\"7.8.1\"}')");
+    $request('7.8.2');
+    Propel::enableInstancePooling();
+    ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion');
+    $db->exec("UPDATE config_cfg SET cfg_value = '{\"from\":\"7.8.1\",\"to\":\"7.8.2\"}' WHERE cfg_name = 'sTelemetryUpgradeFromVersion'");
+    TelemetryService::recordUpgradeSource('7.8.0', '7.8.1');
+    Assert::same('{"from":"7.8.0","to":"7.8.1"}', $source($db));
+    Propel::disableInstancePooling();
+
+    // Without a record for this target, upgrade_completed reports the lifecycle marker; a bare version holds no target.
+    $db = $newDatabase('7.5.0');
+    $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '7.6.0')");
+    $request('7.8.2');
+    Assert::same('7.5.0', $sync()['upgrade_completed']['from_version']);
+    Assert::false($source($db));
+} finally {
+    Propel::getServiceContainer()->closeConnections();
+    foreach ($schemas as $schema) {
+        $admin->exec("DROP DATABASE `$schema`");
+    }
+    unlink($tempRoot . '/locale');
+    unlink($tempRoot . '/vendor');
+    foreach (glob($tempRoot . '/scripts/*') as $file) { unlink($file); }
+    foreach (glob($tempRoot . '/mysql/*') as $file) { unlink($file); }
+    rmdir($tempRoot . '/scripts');
+    rmdir($tempRoot . '/mysql');
+    foreach (glob($tempRoot . '/*') as $file) { unlink($file); }
+    rmdir($tempRoot);
+}
