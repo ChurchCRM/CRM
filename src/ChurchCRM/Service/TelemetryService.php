@@ -430,7 +430,10 @@ class TelemetryService
         self::captureMilestone('setup_started', ['locale' => $renderedLocale]);
     }
 
-    /** Called once a request has built the schema into an empty database. */
+    /**
+     * Called once a request has built the schema into an empty database.
+     * Every install method reports setup_completed, split by setup_method.
+     */
     public static function captureSchemaInstalled(bool $installedByWizard): void
     {
         // Marks a new install, so the first-use milestones below never fire for an upgraded one.
@@ -439,14 +442,37 @@ class TelemetryService
         }
         if (self::hasMilestone('start_fresh_pending')) {
             self::captureStartFreshCompleted();
-        } elseif ($installedByWizard) {
-            $properties = [];
-            $unconfiguredId = self::unconfiguredInstallId();
-            if ($unconfiguredId !== null && $unconfiguredId !== self::installId()) {
-                $properties['unconfigured_id'] = $unconfiguredId;
-            }
-            self::captureMilestone('setup_completed', $properties);
+
+            return;
         }
+        $properties = ['setup_method' => self::setupMethod($installedByWizard)];
+        $unconfiguredId = self::unconfiguredInstallId();
+        if ($unconfiguredId !== null && $unconfiguredId !== self::installId()) {
+            $properties['unconfigured_id'] = $unconfiguredId;
+        }
+        self::captureMilestone('setup_completed', $properties);
+    }
+
+    /**
+     * How this install got its configuration: the setup wizard, environment values
+     * (a Docker or PaaS image writes Config.php from CHURCHCRM_DB_HOST), or an
+     * installer or hand-written config file.
+     */
+    private static function setupMethod(bool $installedByWizard): string
+    {
+        if ($installedByWizard) {
+            return 'wizard';
+        }
+        $dbHost = self::environmentValue('CHURCHCRM_DB_HOST');
+        if ($dbHost !== null && $dbHost !== '') {
+            return 'env';
+        }
+        $source = strtolower((string) (self::installSource() ?? ''));
+        if (in_array($source, ['docker', 'podman'], true) || self::container() !== null) {
+            return 'env';
+        }
+
+        return 'installer';
     }
 
     /** The database was cleared; the next schema install completes the start fresh. */
