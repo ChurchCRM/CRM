@@ -31,8 +31,12 @@ final class PhotoStorageService
                     $logger->warning('Could not delete dangling photo folder symlink', ['folder' => $name]);
                     continue;
                 }
-                if (in_array($name, ['Person', 'Family'], true) && !is_dir($directory) && !@mkdir($directory, 0755, true)) {
-                    $logger->warning('Could not recreate photo folder', ['folder' => $name]);
+                if (in_array($name, ['Person', 'Family'], true)) {
+                    if (!is_dir($directory) && !@mkdir($directory, 0755, true)) {
+                        $logger->warning('Could not recreate photo folder', ['folder' => $name]);
+                    } elseif (is_dir($directory) && !file_exists($directory . '/.htaccess') && @file_put_contents($directory . '/.htaccess', "Require all denied\n") === false) {
+                        $logger->warning('Could not restore photo folder .htaccess', ['folder' => $name]);
+                    }
                 }
                 continue;
             }
