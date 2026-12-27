@@ -35,7 +35,7 @@ use Propel\Runtime\Propel;
 
 final class ImportBatchService
 {
-    public const MAX_REPORT_BYTES = 60000;
+    public const int MAX_REPORT_BYTES = 60000;
 
     public static function start(string $filename, ConnectionInterface $connection): int
     {
@@ -420,6 +420,7 @@ final class ImportBatchService
      * A login is never part of an import. Custom field values have no batch id.
      * Person and family properties assigned outside the batch are deleted with their records.
      *
+     * @param array<string, mixed> $records
      * @return array{
      *     logins: list<array{personId: int, userName: string, personName: string}>,
      *     customPeople: list<array{0: int, 1: string}>,
@@ -514,6 +515,7 @@ final class ImportBatchService
     }
 
     /**
+     * @param array<string, mixed> $records
      * @return list<string>
      */
     private static function blockers(array $records, int $id, ConnectionInterface $connection): array

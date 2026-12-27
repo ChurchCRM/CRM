@@ -79,7 +79,7 @@ $app->post('/reports/group-directory', function (Request $request, Response $res
     $groupId = InputUtils::filterInt($body['GroupID'] ?? '');
     $roleId = InputUtils::filterInt($body['GroupRole'] ?? '');
 
-    $fields = array_values(array_filter(GroupReportService::FIELDS, fn (string $field) => !empty($body[$field . 'Enable'])));
+    $fields = array_values(array_filter(GroupReportService::FIELDS, fn (string $field): bool => !empty($body[$field . 'Enable'])));
     $propertyIds = [];
     foreach (array_keys($body) as $name) {
         if (preg_match('/^(c\d+)enable$/', (string) $name, $match) === 1) {
@@ -102,7 +102,7 @@ $app->post('/reports/group-directory', function (Request $request, Response $res
 });
 
 // Photo book: the members of each named group with their photos, or every Sunday School class when none is named.
-$app->get('/reports/photo-book', function (Request $request, Response $response) {
+$app->get('/reports/photo-book', function (Request $request, Response $response): Response {
     $groupIds = array_values(array_filter(array_map('intval', explode(',', (string) ($request->getQueryParams()['GroupID'] ?? '')))));
     if ($groupIds === []) {
         $groupIds = array_map('intval', GroupQuery::create()->filterByType(4)->orderByName()->find()->getPrimaryKeys(false));

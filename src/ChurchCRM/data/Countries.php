@@ -6,7 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 
 class Countries
 {
-    private const LEGACY_ALIASES = [
+    private const array LEGACY_ALIASES = [
         'US'            => 'US',
         'USA'           => 'US',
         'United States' => 'US',
@@ -353,7 +353,7 @@ class Countries
             if ($country !== null) {
                 return $country->getCountryCode();
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Unknown name — fall through to return original value
         }
 

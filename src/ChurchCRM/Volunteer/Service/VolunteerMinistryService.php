@@ -94,10 +94,10 @@ class VolunteerMinistryService
     public const POOL_SEARCH_LIMIT = 20;
 
     /** `list_lst.lst_ID` of the group-type list (F11). */
-    private const GROUP_TYPE_LIST_ID = 3;
+    private const int GROUP_TYPE_LIST_ID = 3;
 
     /** The group type a ministry's volunteer pool Group is given (D19). */
-    private const MINISTRY_GROUP_TYPE_NAME = 'Ministry';
+    private const string MINISTRY_GROUP_TYPE_NAME = 'Ministry';
 
     /**
      * Background/foreground pairs a ministry calendar is born with (Member Portal
@@ -115,7 +115,7 @@ class VolunteerMinistryService
      *
      * @var array<int, array{background: string, foreground: string}>
      */
-    private const MINISTRY_CALENDAR_PALETTE = [
+    private const array MINISTRY_CALENDAR_PALETTE = [
         ['background' => '2E7D32', 'foreground' => 'FFFFFF'],
         ['background' => '1565C0', 'foreground' => 'FFFFFF'],
         ['background' => '6A1B9A', 'foreground' => 'FFFFFF'],
@@ -803,6 +803,7 @@ class VolunteerMinistryService
      * Runs inside the caller's transaction, after the caller asserted ministry
      * scope, so a team leader never gets here.
      *
+     * @param array<string, mixed> $fields
      * @return int how many teachers were imported
      *
      * @throws VolunteerException
@@ -843,7 +844,10 @@ class VolunteerMinistryService
         return (new VolunteerQualificationService($this->authz, $this))->importQualifications($teacherIds, $position, $actor);
     }
 
-    /** @throws VolunteerException 400 when no position of this team was named */
+    /**
+     * @param array<string, mixed> $fields
+     * @throws VolunteerException 400 when no position of this team was named
+     */
     private function resolveImportPosition(VolunteerTeam $team, Group $class, int $teacherCount, array $fields, User $actor): VolunteerPosition
     {
         $positionId = (int) ($fields['importPositionId'] ?? 0);

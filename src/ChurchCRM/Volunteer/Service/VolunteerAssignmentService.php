@@ -17,6 +17,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerOccurrence;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerPosition;
 use ChurchCRM\model\ChurchCRM\VolunteerPositionQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerQualification;
 use ChurchCRM\model\ChurchCRM\VolunteerRequirement;
 use ChurchCRM\model\ChurchCRM\VolunteerRequirementDefaultQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerRequirementQuery;
@@ -89,7 +90,7 @@ class VolunteerAssignmentService
      * Statuses that count as "this person served (or is down to serve) on that date"
      * for the last-served rotation ordering. See `getEligiblePeople()`.
      */
-    private const SERVED_STATUSES = [
+    private const array SERVED_STATUSES = [
         VolunteerAssignment::STATUS_PENDING,
         VolunteerAssignment::STATUS_ACCEPTED,
         VolunteerAssignment::STATUS_COMPLETED,
@@ -100,7 +101,7 @@ class VolunteerAssignmentService
      * of the same person to the same position on the same occurrence (I8). Anything
      * else is either live (I1 refuses a duplicate) or history (I6 refuses a rewrite).
      */
-    private const REUSABLE_STATUSES = [
+    private const array REUSABLE_STATUSES = [
         VolunteerAssignment::STATUS_DECLINED,
         VolunteerAssignment::STATUS_CANCELLED,
     ];
@@ -1233,7 +1234,7 @@ class VolunteerAssignmentService
 
         $qualifications = array_filter(
             $this->qualifications->listQualificationsForPerson($personId, [$ministryId]),
-            static fn ($qualification): bool => (bool) $qualification->getActive()
+            static fn (VolunteerQualification $qualification): bool => (bool) $qualification->getActive()
         );
 
         $defaults = $scheduleIds === []

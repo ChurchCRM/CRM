@@ -299,6 +299,8 @@ function buildCsvImportFieldCatalog(): array
  * Excel and headers stay unique across the four extension buckets (a
  * person property and a family property that happen to share a name won't
  * collide).
+ *
+ * @param array<string, mixed> $field
  */
 function csvColumnHeaderFor(array $field): string
 {
@@ -338,9 +340,9 @@ function writeCustomFields(ConnectionInterface $con, string $table, string $pkCo
     if (empty($safeColumns)) {
         return;
     }
-    $columnList   = '`' . $pkColumn . '`, ' . implode(', ', array_map(fn ($c) => '`' . $c . '`', $safeColumns));
+    $columnList   = '`' . $pkColumn . '`, ' . implode(', ', array_map(fn ($c): string => '`' . $c . '`', $safeColumns));
     $placeholders = '?' . str_repeat(', ?', count($safeColumns));
-    $updateClause = implode(', ', array_map(fn ($c) => '`' . $c . '` = VALUES(`' . $c . '`)', $safeColumns));
+    $updateClause = implode(', ', array_map(fn ($c): string => '`' . $c . '` = VALUES(`' . $c . '`)', $safeColumns));
     $sql = sprintf(
         'INSERT INTO `%s` (%s) VALUES (%s) ON DUPLICATE KEY UPDATE %s',
         $table,
@@ -614,6 +616,9 @@ function csvEnvelopeRejected(CsvUnusedValues $unused, string $raw, string $probl
 // import_batch.report is a TEXT column (64 KB), so only this many unused values are kept with the batch.
 const CSV_UNUSED_VALUES_STORED = 200;
 
+/**
+ * @param array<string, mixed> $body
+ */
 function csvGroupType(array $body): ?int
 {
     $type = $body['groupType'] ?? '';
@@ -730,6 +735,9 @@ function csvDuplicateDecisions(array $duplicates, mixed $decisions): array
     return $matches;
 }
 
+/**
+ * @param array<int|string, string> $externalIds
+ */
 function csvHasFamilyId(string $familyId, array $externalIds): bool
 {
     // A mapped External Family ID can identify the household using source ID "0".
@@ -742,7 +750,7 @@ function csvHasFamilyId(string $familyId, array $externalIds): bool
  *
  * @param iterable<int, array<string, string|null>> $records rows keyed by their file offset
  * @param array<string, string> $mapping CSV header => CRM field key
- * @return array{rowErrors: list<array{row: int, column: string, field: string, message: string}>, externalIds: array<string, string>}
+ * @return array{rowErrors: list<array{row: int, column: string, field: string, message: string}>, externalIds: array<int|string, string>}
  */
 function scanCsvExternalIds(iterable $records, array $mapping): array
 {

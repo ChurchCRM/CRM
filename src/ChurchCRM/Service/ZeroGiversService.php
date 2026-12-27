@@ -23,9 +23,10 @@ use Propel\Runtime\ActiveQuery\Criteria;
 class ZeroGiversService
 {
     /** Voting Members / Member classification. Hard-coded to match legacy report. */
-    private const MEMBER_CLASSIFICATION_ID = 1;
+    private const int MEMBER_CLASSIFICATION_ID = 1;
 
     /**
+     * @param array<string, mixed> $query
      * @return array{dateStart: string, dateEnd: string, letterhead: string}
      */
     public static function criteriaFromQuery(array $query): array

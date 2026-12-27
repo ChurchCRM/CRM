@@ -6,7 +6,7 @@ use ChurchCRM\model\ChurchCRM\UserSetting;
 
 class LocaleInfo
 {
-    private const MESSAGES_FALLBACK = ['en_US.UTF-8', 'en_US.utf8', 'en_GB.UTF-8', 'en_GB.utf8'];
+    private const array MESSAGES_FALLBACK = ['en_US.UTF-8', 'en_US.utf8', 'en_GB.UTF-8', 'en_GB.utf8'];
 
     public $systemLocale;
     public $locale;

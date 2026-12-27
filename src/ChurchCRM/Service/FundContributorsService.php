@@ -17,8 +17,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class FundContributorsService
 {
-    private const ANONYMOUS = 0;
-    private const NO_FAMILY = -1;
+    private const int ANONYMOUS = 0;
+    private const int NO_FAMILY = -1;
 
     private readonly LoggerInterface $logger;
 
@@ -282,6 +282,9 @@ class FundContributorsService
         return ['family_id' => (int) $family->getId(), 'family_name' => (string) $family->getName(), 'envelope' => (string) ($family->getEnvelope() ?? '')];
     }
 
+    /**
+     * @return array<string, float|int>
+     */
     private function emptyStats(): array
     {
         return [

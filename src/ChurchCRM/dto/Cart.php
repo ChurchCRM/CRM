@@ -13,7 +13,7 @@ use Propel\Runtime\Propel;
 
 class Cart
 {
-    private const SESSION_KEY = 'aPeopleCart';
+    private const string SESSION_KEY = 'aPeopleCart';
 
     /**
      * @return int[]
@@ -294,7 +294,7 @@ class Cart
      */
     public static function getEmailRecipients(): array
     {
-        $cartIds = array_values(array_filter(self::getPersonIds(), fn ($id) => $id > 0));
+        $cartIds = array_values(array_filter(self::getPersonIds(), fn (int $id): bool => $id > 0));
         if (empty($cartIds)) {
             return [];
         }

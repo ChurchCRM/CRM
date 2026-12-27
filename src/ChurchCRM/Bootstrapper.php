@@ -44,13 +44,13 @@ use Propel\Runtime\ServiceContainer\ServiceContainerInterface;
 class Bootstrapper
 {
     // Constants for magic values
-    private const DEFAULT_MYSQL_PORT = 3306;
-    private const LOCALE_DOMAIN = 'messages';
-    private const SESSION_PREFIX = 'CRM-';
-    private const DEFAULT_CHARSET = 'utf8mb4';
-    private const PROPEL_CONFIG_VERSION = 2; // Perpl ORM configuration version
-    private const LOCALHOST_IDENTIFIER = 'localhost';
-    private const REBUILD_RETRY_SECONDS = 5;
+    private const int DEFAULT_MYSQL_PORT = 3306;
+    private const string LOCALE_DOMAIN = 'messages';
+    private const string SESSION_PREFIX = 'CRM-';
+    private const string DEFAULT_CHARSET = 'utf8mb4';
+    private const int PROPEL_CONFIG_VERSION = 2; // Perpl ORM configuration version
+    private const string LOCALHOST_IDENTIFIER = 'localhost';
+    private const int REBUILD_RETRY_SECONDS = 5;
     
     private static ?ConnectionManagerSingle $manager = null;
     private static ?string $dbClassName = null;
@@ -377,7 +377,7 @@ class Bootstrapper
         $userLocale = "";
         try {
             $userLocale =  AuthenticationManager::getCurrentUser()->getSetting("ui.locale");
-        } catch (\Exception $ex) {
+        } catch (\Exception) {
             //maybe user is logged in
         }
         return new LocaleInfo(SystemConfig::getValue('sLanguage'), $userLocale);

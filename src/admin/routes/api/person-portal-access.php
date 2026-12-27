@@ -34,6 +34,7 @@ $app->group('/api/person/{personId:[0-9]+}/sign-in', function (RouteCollectorPro
  *     @OA\Response(response=403, description="Admin role required, or an invalid CSRF token"),
  *     @OA\Response(response=404, description="No such person, or no such device of theirs")
  * )
+ * @param array<string, mixed> $args
  */
 function removePersonDeviceAPI(Request $request, Response $response, array $args): Response
 {
@@ -60,6 +61,7 @@ function removePersonDeviceAPI(Request $request, Response $response, array $args
  *     @OA\Response(response=403, description="Admin role required, or an invalid CSRF token"),
  *     @OA\Response(response=404, description="No such person, or no such passkey of theirs")
  * )
+ * @param array<string, mixed> $args
  */
 function removePersonPasskeyAPI(Request $request, Response $response, array $args): Response
 {
@@ -139,6 +141,7 @@ function givePersonPortalGrantAPI(Request $request, Response $response): Respons
  *     @OA\Response(response=403, description="Admin role required, or an invalid CSRF token"),
  *     @OA\Response(response=404, description="No such person, or no such given permission of theirs")
  * )
+ * @param array<string, mixed> $args
  */
 function removePersonPortalGrantAPI(Request $request, Response $response, array $args): Response
 {

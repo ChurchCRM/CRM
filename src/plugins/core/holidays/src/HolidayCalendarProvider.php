@@ -33,10 +33,10 @@ class HolidayCalendarProvider implements SystemCalendar
      * Reserve [10000, PHP_INT_MAX) for plugin-contributed system calendars so
      * we never collide with the small core IDs (0..9).
      */
-    private const ID_OFFSET = 10000;
+    private const int ID_OFFSET = 10000;
 
     /** Distinct pastel background colours, one per country (black text works on all). */
-    private const CALENDAR_BG_COLORS = [
+    private const array CALENDAR_BG_COLORS = [
         '91CAF9', // blue
         '95E6B3', // green
         'FAC56E', // amber
@@ -138,7 +138,7 @@ class HolidayCalendarProvider implements SystemCalendar
                     $events->push($this->yasumiHolidayToEvent($holiday));
                 }
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Never break the calendar UI on a Yasumi failure.
         }
 
@@ -163,7 +163,7 @@ class HolidayCalendarProvider implements SystemCalendar
     {
         try {
             return (string) Bootstrapper::getCurrentLocale()->getLocale();
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return HolidayLocale::FALLBACK;
         }
     }
@@ -198,14 +198,14 @@ class HolidayCalendarProvider implements SystemCalendar
         if (!empty($start)) {
             try {
                 $startYear = (int) (new \DateTimeImmutable($start))->format('Y');
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 // ignore, keep default
             }
         }
         if (!empty($end)) {
             try {
                 $endYear = (int) (new \DateTimeImmutable($end))->format('Y');
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 // ignore, keep default
             }
         }

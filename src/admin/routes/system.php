@@ -6,6 +6,7 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\data\GradePresets;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\LocaleInfo;
+use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -307,7 +308,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $hasOrphanedFiles = count($orphanedFiles) > 0;
         $prerequisiteWarnings = array_filter(
             AppIntegrityService::getPhpPrerequisites(),
-            fn ($check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
+            fn (Prerequisite $check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
         );
         $hasWarnings = $integrityCheckFailed || $hasOrphanedFiles || $prerequisiteWarnings !== [];
         
@@ -690,10 +691,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         try {
             $availableSystem = LocaleService::getAvailableSystemLocales();
             $availableNormalized = array_unique(array_map(
-                static fn ($l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
+                static fn (string $l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $systemCheckEnabled = false;
         }
 
@@ -719,7 +720,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             try {
                 $showPercentage = $info->shouldShowTranslationPercentage();
                 $percentage     = $showPercentage ? $info->getTranslationPercentage() : 100;
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 $showPercentage = false;
             }
 
@@ -875,6 +876,9 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
 
 });
 
+/**
+ * @param array<string, mixed> $args
+ */
 function adminViewUserAccount(Request $request, Response $response, array $args): Response
 {
     $personId = (int) $args['personId'];
@@ -929,6 +933,9 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
     ]);
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function adminChangeUserPassword(Request $request, Response $response, array $args): Response
 {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -1117,6 +1124,8 @@ function adminUserEditorNew(Request $request, Response $response): Response
  *
  * GET  /admin/system/users/{personId}/edit  — shows the edit form
  * POST /admin/system/users/{personId}/edit  — saves account + per-user config; re-renders on error
+ *
+ * @param array<string, mixed> $args
  */
 function adminUserEditorEdit(Request $request, Response $response, array $args): Response
 {

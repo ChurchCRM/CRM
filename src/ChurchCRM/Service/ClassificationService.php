@@ -12,8 +12,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class ClassificationService
 {
-    private const INACTIVE_KEY = 'sInactiveClassification';
-    private const DIRECTORY_KEY = 'sDirClassifications';
+    private const string INACTIVE_KEY = 'sInactiveClassification';
+    private const string DIRECTORY_KEY = 'sDirClassifications';
 
     /** @return int[] */
     public function getInactiveIds(): array
