@@ -8418,5 +8418,59 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Visszaállítás sikertelen: ennek az adatbázisnak van egy \"%s\" nevű egyéni triggere, amely a %s karakterkészlettel készült.",
   "Select an event to check the cart in to.": "Válasszon ki egy eseményt, amelyre a kosárban lévőket be szeretné jelentkeztetni.",
   "The cause is this database, not the backup file.": "Az ok ez az adatbázis, nem a biztonsági másolat fájlja.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Az oszlop-egyeztetési vagy elemzési beállítások megváltoztak, vagy ezek a rekordok még nem szerepeltek a listán. Mielőtt kihagyná az olvashatatlan rekordokat, tekintse át azok frissített listáját."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Az oszlop-egyeztetési vagy elemzési beállítások megváltoztak, vagy ezek a rekordok még nem szerepeltek a listán. Mielőtt kihagyná az olvashatatlan rekordokat, tekintse át azok frissített listáját.",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "%1$d hitelkártyás vagy banki beszedési fizetés (%2$s) egy még le nem zárt letétben van. Szerepel a kimutatásokban: erősítse meg, hogy elszámolták, majd zárja le a letétet.",
+    "other": "%1$d hitelkártyás vagy banki beszedési fizetés (%2$s) egy még le nem zárt letétben van. Szerepelnek a kimutatásokban: erősítse meg, hogy elszámolták őket, majd zárja le a letétet."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "%1$d importált fizetés (%2$s) nincs egyetlen letétben sem, mivel az importált fizetések sosem szerepelnek letétben. Szerepel a kimutatásokban.",
+    "other": "%1$d importált fizetés (%2$s) nincs egyetlen letétben sem, mivel az importált fizetések sosem szerepelnek letétben. Szerepelnek a kimutatásokban."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "%1$d fizetés (%2$s) problémásként van megjelölve, ezért minden kimutatásból és a CSV-ből kimarad.",
+    "other": "%1$d fizetés (%2$s) problémásként van megjelölve, ezért minden kimutatásból és a CSV-ből kimarad."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "%1$d fizetés (%2$s) nincs egyetlen letétben sem. Szerepel a kimutatásokban: erősítse meg, vagy tegye letétbe.",
+    "other": "%1$d fizetés (%2$s) nincs egyetlen letétben sem. Szerepelnek a kimutatásokban: erősítse meg őket, vagy tegye őket letétbe."
+  },
+  "%s and %d more": {
+    "one": "%s és még %d",
+    "other": "%s és még %d"
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "A „Nincs az adományigazoláson” jelölésű adomány nem számít bele az összegbe, és nem szerepel a kimutatásaiban sem. Kérjük, érdeklődjön erről az egyház irodájában.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Mindkét szint hibajelentéseket, telepítési/frissítési eseményeket, rendszerinformációkat és széles személy- és családméret-tartományokat küld (a nullát is beleértve). Egyik sem küld egyedi rekordokat.",
+  "Complete this form to unlock the rest of ChurchCRM.": "Töltse ki ezt az űrlapot a ChurchCRM többi részének feloldásához.",
+  "Email address is not valid.": "Az e-mail-cím nem érvényes.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "A külső személyazonosító több személynek is megfelel a ChurchCRM-ben. A sor ki lesz hagyva.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "A külső személyazonosító több személynek is megfelel a ChurchCRM-ben: javítsa a ChurchCRM-ben tárolt külső személyazonosítókat, hogy minden személynek saját azonosítója legyen, vagy adja hozzá a csoporttagságot a ChurchCRM-ben.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "Azoknál az értékeknél, amelyek csak család létrehozásakor importálhatók, szerkessze a család rekordját. Más értékeknél az importálás újrapróbálása előtt tekintse át az okot.",
+  "Grid": "Rács",
+  "Imported, on no deposit: %d": "Importálva, nincs letétben: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "Adja meg a csoport nevét és a személy külső személyazonosítóját, teljes nevét, vagy külön vezetéknév- és keresztnévoszlopokat. Ha van szereposzlopa, adja hozzá azt is.",
+  "Layout": "Elrendezés",
+  "Left off statements as a problem: %d": "Problémaként kihagyva a kimutatásokból: %d",
+  "List": "Lista",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "Készítse el újra a biztonsági mentést minden táblával (Adminisztráció → Adatbázis biztonsági mentése, vagy exportálja a teljes adatbázist a phpMyAdminban), majd próbálja újra.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "A folytatáshoz rendelje hozzá a csoportoszlopot és egy személyoszlopot, vagy a vezetéknév- és keresztnévoszlopot is.",
+  "Name already in ChurchCRM. Row will be skipped.": "A név már szerepel a ChurchCRM-ben. A sor ki lesz hagyva.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "Ebben az évben egyetlen fizetés sincs problémásként megjelölve, nyitott letétben várakozva, vagy letéten kívül.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Egyik szint sem küld egyedi személy- vagy családrekordokat, adományozói vagy adakozási adatokat, tartalmat, az egyház elérhetőségeit, az Ön webcímét vagy a szerver nevét.",
+  "Not on a giving statement": "Nincs az adományigazoláson",
+  "On statements, to confirm: %d": "A kimutatásokban, megerősítésre: %d",
+  "Payments to Confirm": "Megerősítendő fizetések",
+  "People and family counts as ranges, including empty tables": "Személyek és családok száma tartományként, az üres táblákat is beleértve",
+  "Please fill in the required fields: %s.": "Kérjük, töltse ki a kötelező mezőket: %s.",
+  "Postal Code": "Irányítószám",
+  "Province": "Tartomány",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "A visszaállítás sikertelen: a biztonsági mentésből hiányoznak ezek a táblák: %s. Úgy tűnik, az adatbázisnak csak egy része lett exportálva.",
+  "Sample group roster file": "Minta csoportnévsor-fájl",
+  "State / Province": "Állam / Tartomány",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "Az a rekord, amelyhez ezt a sort viszonyították, már nincs a ChurchCRM-ben. Válassza ki, hogy szerepeljen-e.",
+  "This value is only imported for families created by this import": "Ez az érték csak az importálás által létrehozott családoknál kerül importálásra",
+  "This value is only imported on the row that creates the family": "Ez az érték csak a családot létrehozó sorban kerül importálásra",
+  "Understand church size without sending records": "Az egyház méretének megértése rekordok küldése nélkül",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "nem számít bele az összegbe"
 }
