@@ -93,7 +93,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div class="card-body">
         <form id="csv-import-form" enctype="multipart/form-data" data-csrf="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-import-mode="<?= $rosterImport ? 'roster' : 'csv' ?>" data-max-bytes="<?= (int) SystemService::getMaxUploadFileSize(false) ?>" data-too-large="<?= InputUtils::escapeAttribute(sprintf(gettext('File size exceeds the server limit of %s'), SystemService::getMaxUploadFileSize())) ?>">
             <?php if ($rosterImport): ?>
-                <p><?= gettext('Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.') ?></p>
+                <p>
+                    <?= gettext('Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.') ?>
+                    <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/admin/demo/import-pack/group-roster.csv') ?>" download><?= gettext('Sample group roster file') ?></a>
+                </p>
             <?php else: ?>
                 <?php
                 $importSource = ImportSourceProfiles::GENERIC;
