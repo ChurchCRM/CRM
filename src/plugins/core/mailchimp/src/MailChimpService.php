@@ -251,7 +251,7 @@ class MailChimpService
                     $this->unsubscribeFromList($list['id'], $oldEmail);
                     $this->subscribeToList($list['id'], $person);
                 }
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 // Member not in this list, skip
             }
         }

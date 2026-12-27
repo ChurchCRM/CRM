@@ -264,6 +264,9 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
     });
 })->add(FinanceRoleAuthMiddleware::class);
 
+/**
+ * @param array<string, mixed> $draft
+ */
 function financeImportNeedsReviewRefresh(array $draft): bool
 {
     return ($draft['step'] ?? 1) === 6 && ($draft['duplicateReviewVersion'] ?? null) !== FinanceImportService::DUPLICATE_REVIEW_VERSION;
@@ -273,6 +276,9 @@ function financeImportNeedsReviewRefresh(array $draft): bool
  * Review evidence belongs to a gift and is never forgotten while the draft lives: a row that needed a
  * choice imports only when the current preview includes it. Previews and refreshes only add evidence;
  * a new file or mapping moves it with its gift (financeImportReplaceRecords).
+ */
+/**
+ * @param array<string, mixed> $draft
  */
 function financeImportRefreshReview(array $draft, FinanceImportService $service): array
 {
@@ -293,6 +299,8 @@ function financeImportRefreshReview(array $draft, FinanceImportService $service)
  * Row numbers change meaning with a new file or mapping, so evidence is kept per gift. An unchanged row
  * keeps its own; a gift on another row number takes the evidence of a row that is gone; the rest waits
  * in $draft['gifts'] until the gift comes back.
+ *
+ * @param array<string, mixed> $draft
  */
 function financeImportReplaceRecords(array $draft, array $records): array
 {
@@ -331,6 +339,8 @@ function financeImportReplaceRecords(array $draft, array $records): array
 /**
  * The duplicate matches a pending step-six draft was reviewed against, keyed by CSV record number.
  * Drafts from before match-specific review kept them only in the stored preview.
+ *
+ * @param array<string, mixed> $draft
  */
 function financeImportPriorReview(array $draft): array
 {
@@ -356,6 +366,9 @@ function financeImportPriorReview(array $draft): array
     return $prior;
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function renderFinanceImport(Response $response, array $args): Response
 {
     $draft = $args['draft'] ?? [];
@@ -374,6 +387,9 @@ function renderFinanceImport(Response $response, array $args): Response
     ]);
 }
 
+/**
+ * @param array<string, mixed> $body
+ */
 function financeImportChoices(array $body, string $name): array
 {
     $packed = $body[$name . 'Choices'] ?? null;

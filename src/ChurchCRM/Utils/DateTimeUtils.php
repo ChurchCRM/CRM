@@ -356,7 +356,7 @@ class DateTimeUtils
             } else {
                 $dateObj = new \DateTime($dDate);
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return '';
         }
 
