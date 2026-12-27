@@ -675,5 +675,47 @@ describe("Admin - Church Information Page", () => {
                 .should("have.class", "text-warning")
                 .and("contain", "Address changed since coordinates were last set");
         });
+
+        it("keeps blank coordinates empty and preserves setup actions on 422 validation failure (#14562)", () => {
+            let prevName;
+            let prevLat;
+            let prevLng;
+            cy.getSystemConfig("sChurchName").then((v) => {
+                prevName = v;
+            });
+            cy.getSystemConfig("iChurchLatitude").then((v) => {
+                prevLat = v;
+            });
+            cy.getSystemConfig("iChurchLongitude").then((v) => {
+                prevLng = v;
+            });
+
+            cy.setSystemConfig("sChurchName", "");
+            cy.setSystemConfig("iChurchLatitude", "");
+            cy.setSystemConfig("iChurchLongitude", "");
+
+            cy.visit("admin/system/church-info");
+            cy.get("#sChurchName").clear().type("Grace Community Church");
+            cy.get("#sChurchAddress").clear().type("123 Main St");
+            cy.get("#sChurchCity").clear().type("Springfield");
+            cy.get("#sChurchState").clear().type("IL");
+            cy.get("#sChurchZip").clear().type("62701");
+            cy.get("#sChurchPhone").clear().type("555-0100");
+            cy.get("#sChurchEmail").clear().type("not-an-email");
+            cy.get("#iChurchLatitude").clear();
+            cy.get("#iChurchLongitude").clear();
+            cy.get("#church-info-form").submit();
+
+            cy.get("#iChurchLatitude").should("have.value", "");
+            cy.get("#iChurchLongitude").should("have.value", "");
+            cy.get("#church-info-back-to-setup").should("be.visible");
+            cy.get("#church-info-setup-note").should("be.visible");
+
+            cy.then(() => {
+                cy.restoreSystemConfig("sChurchName", prevName);
+                cy.restoreSystemConfig("iChurchLatitude", prevLat);
+                cy.restoreSystemConfig("iChurchLongitude", prevLng);
+            });
+        });
     });
 });
