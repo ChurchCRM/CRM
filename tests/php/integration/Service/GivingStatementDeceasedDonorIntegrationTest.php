@@ -107,7 +107,7 @@ try {
     $unaffiliatedId = (int) $unaffiliatedDonor->getId();
 
     $unaffiliatedPledge = (new Pledge())
-        ->setFamId(0)
+        ->setFamId(null)
         ->setPerId($unaffiliatedId)
         ->setFyId(27)
         ->setDate(new DateTimeImmutable('2025-07-01'))
