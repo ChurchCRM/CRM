@@ -45,6 +45,7 @@ export default defineConfig({
     'nofundraiser.api.key': 'financeNoFundraiserApiKeyForTesting12345',
     'nofundraiser.username': 'finance.nofundraiser',
     'nofundraiser.password': 'changeme',
+    'noperm.api.key': 'noPermUserApiKeyForTesting123456789012345678',
     'plainauth.api.key': 'plainAuthReadOnlyApiKeyForTesting12345678901',
     'editrecords.api.key': 'judithMatthewsEditRecordsNoNotesApiKey1234',
     'teamleader.api.key': 'teamLeaderApiKeyForTesting1234567890123456',

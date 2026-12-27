@@ -1,8 +1,10 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Service\UserService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Slim\Middleware\Api\UserMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -54,6 +56,10 @@ $app->group('/user/{userId:[0-9]+}/setting', function (RouteCollectorProxy $grou
      */
     $group->post('/{settingName}', function (Request $request, Response $response, array $args): Response {
         $user = $request->getAttribute('user');
+        $ownerReason = OwnerService::protectedReason($user, AuthenticationManager::getCurrentUser());
+        if ($ownerReason !== null) {
+            return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
+        }
         $settingName = $args['settingName'];
 
         $value = ((array) $request->getParsedBody())['value'] ?? null;
