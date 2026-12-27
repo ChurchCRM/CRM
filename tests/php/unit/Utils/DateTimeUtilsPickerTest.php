@@ -11,9 +11,9 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 
 SystemURLs::init('', [], APP_ROOT);
 
-final class PickerRow
+final readonly class PickerRow
 {
-    public function __construct(private readonly string $name, private readonly string $value)
+    public function __construct(private string $name, private string $value)
     {
     }
 

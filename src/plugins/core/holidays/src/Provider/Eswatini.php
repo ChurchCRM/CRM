@@ -19,8 +19,6 @@ class Eswatini extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Eswatini.
-     *
-     * @return void
      */
     public function initialize(): void
     {

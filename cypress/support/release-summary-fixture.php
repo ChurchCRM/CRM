@@ -50,6 +50,21 @@ if ($mode === 'plain') {
         }
     }
     file_put_contents($files[0], serialize([new ChurchCRMRelease(['name' => '99.0.1'])]), LOCK_EX);
+    // Seed an empty, unexpired summary cache too: signing in refreshes a
+    // missing summary from the live feed, which would change the notice
+    // text and link the specs assert on. Restore puts the real caches back.
+    InstallCache::put('release-summary', [], 3600, CentralServices::RELEASE_SUMMARY_URL);
+    chmod($files[1], 0644);
+    return;
+}
+
+if ($mode === 'current') {
+    if (!is_dir($backup)) {
+        throw new RuntimeException('Set up the plain update notice fixture first');
+    }
+    // Seed the cache with the installed version: no update is available.
+    $composer = json_decode((string) file_get_contents("$root/composer.json"), true, 512, JSON_THROW_ON_ERROR);
+    file_put_contents($files[0], serialize([new ChurchCRMRelease(['name' => $composer['version']])]), LOCK_EX);
     return;
 }
 

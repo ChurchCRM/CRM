@@ -869,11 +869,11 @@ function listVolunteerGaps(Request $request, Response $response): Response
             : VolunteerScheduleQuery::create()->findPk((int) $occurrence->getScheduleId());
 
         $payload[] = $gap + [
-            'occurrenceDate' => $occurrence === null ? null : $occurrence->getOccurrenceDate('Y-m-d'),
+            'occurrenceDate' => $occurrence?->getOccurrenceDate('Y-m-d'),
             'start' => $window['start'] === null ? null : $window['start']->format('Y-m-d H:i:s'),
             'end' => $window['end'] === null ? null : $window['end']->format('Y-m-d H:i:s'),
             'scheduleId' => $schedule === null ? null : (int) $schedule->getId(),
-            'scheduleName' => $schedule === null ? null : $schedule->getName(),
+            'scheduleName' => $schedule?->getName(),
             'ministryId' => $schedule === null ? null : (int) $schedule->getMinistryId(),
         ];
     }

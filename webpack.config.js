@@ -165,6 +165,7 @@ module.exports = {
     'groups-group-properties-form': './webpack/groups/group-properties-form',
     'groups-sundayschool-dashboard': './webpack/groups-sundayschool-dashboard',
     'groups-sundayschool-class-view': './webpack/groups-sundayschool-class-view',
+    'quill-editor': './webpack/quill-editor-entry',
     'repeat-event-editor': './webpack/repeat-event-editor',
     'event-bulk-delete': './webpack/event-bulk-delete',
     'event-checkin': './webpack/event-checkin',

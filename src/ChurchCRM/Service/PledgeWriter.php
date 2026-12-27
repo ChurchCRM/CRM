@@ -44,12 +44,12 @@ final class PledgeWriter
     /** Entries on different funds can lock the same group-key gap, so creations deadlock more than once. */
     private const CREATE_ATTEMPTS = 5;
 
-    private FinanceAuditService $audit;
+    private readonly FinanceAuditService $audit;
 
     /** @var list<\Closure(): void> */
     private array $heldHooks = [];
 
-    public function __construct(private int $actorPersonId)
+    public function __construct(private readonly int $actorPersonId)
     {
         $this->audit = new FinanceAuditService();
     }
@@ -118,7 +118,7 @@ final class PledgeWriter
             $this->resolveDonor($input, $con);
             self::requireGiver($input);
             if ($input->type === Pledge::TYPE_PAYMENT && $input->depositId !== null && !$historical
-                && self::anyDepositClosed([$input->depositId], $con)) {
+                && self::anyDepositClosed([$input->depositId], $con, mustExist: true)) {
                 throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
             $groupKey = $this->generateGroupKeys([$input], $con)[0];
@@ -185,7 +185,8 @@ final class PledgeWriter
      * Rewrites a group in place: a fund already in the group keeps its row, an
      * added fund gets a new row with the same key, a fund left out is deleted.
      * An allocation that names its row id updates that row; one without an id
-     * takes the next remaining row of its fund, in id order.
+     * takes the next remaining row of its fund, in id order. A group flagged as a
+     * problem stays flagged on every row it keeps or adds.
      *
      * @throws \InvalidArgumentException when the group does not exist
      * @throws \DomainException when the group's deposit or the deposit it would move to is closed
@@ -213,14 +214,18 @@ final class PledgeWriter
             }
             $input->importBatchId ??= $existing->getFirst()?->getImportBatchId();
             $sourceDeposits = PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->select(['DepId'])->find($con)->toArray();
-            if (self::anyDepositClosed(array_map('intval', $sourceDeposits), $con)) {
+            $sourceDeposits = array_map('intval', $sourceDeposits);
+            if (self::anyDepositClosed($sourceDeposits, $con)) {
                 throw new \DomainException(gettext('Cannot edit a payment in a closed deposit'));
             }
-            if ($input->depositId !== null && self::anyDepositClosed([$input->depositId], $con)) {
+            // An upgraded database can hold a payment whose deposit is gone; it stays editable where it is.
+            if ($input->depositId !== null
+                && self::anyDepositClosed([$input->depositId], $con, mustExist: !in_array($input->depositId, $sourceDeposits, true))) {
                 throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
 
             $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($existing));
+            $problem = array_any(iterator_to_array($existing), static fn (Pledge $row): bool => (bool) $row->getProblem());
             if (!$input->personGiven) {
                 $this->keepDonor($input, $existing->getFirst());
             } elseif ($input->personId !== null) {
@@ -239,7 +244,7 @@ final class PledgeWriter
             foreach ($input->funds as $fund) {
                 $rowId = $fund['rowId'] ?? null;
                 if ($rowId === 0) {
-                    $added[] = $this->insertRow($input, $fund, $groupKey, $con);
+                    $added[] = $this->insertRow($input, $fund, $groupKey, $con, $problem);
                     continue;
                 }
                 if ($rowId === null) {
@@ -251,7 +256,7 @@ final class PledgeWriter
                     throw new \UnexpectedValueException(gettext('A fund allocation does not belong to this payment.'));
                 }
                 unset($byId[$rowId]);
-                $this->fillRow($row, $input, $fund)->save($con);
+                $this->keepProblem($this->fillRow($row, $input, $fund), $problem)->save($con);
             }
             $byFund = [];
             foreach ($byId as $row) {
@@ -261,10 +266,10 @@ final class PledgeWriter
             foreach ($withoutId as $fund) {
                 $row = isset($byFund[$fund['fundId']]) ? array_shift($byFund[$fund['fundId']]) : null;
                 if ($row === null) {
-                    $added[] = $this->insertRow($input, $fund, $groupKey, $con);
+                    $added[] = $this->insertRow($input, $fund, $groupKey, $con, $problem);
                     continue;
                 }
-                $this->fillRow($row, $input, $fund)->save($con);
+                $this->keepProblem($this->fillRow($row, $input, $fund), $problem)->save($con);
             }
             foreach ($byFund as $unmatched) {
                 foreach ($unmatched as $removed) {
@@ -382,14 +387,19 @@ final class PledgeWriter
      * the deposits from closing until this write commits.
      *
      * @param list<int> $depositIds
+     *
+     * @throws \UnexpectedValueException when $mustExist and a deposit is gone
      */
-    private static function anyDepositClosed(array $depositIds, ConnectionInterface $con): bool
+    private static function anyDepositClosed(array $depositIds, ConnectionInterface $con, bool $mustExist = false): bool
     {
         $depositIds = array_values(array_unique(array_filter($depositIds, static fn (int $id): bool => $id > 0)));
         if ($depositIds === []) {
             return false;
         }
         $deposits = DepositQuery::create()->filterById($depositIds)->orderById()->lockForShare()->select(['Id', 'Closed'])->find($con);
+        if ($mustExist && $deposits->count() !== count($depositIds)) {
+            throw new \UnexpectedValueException(gettext('Deposit not found'));
+        }
         foreach ($deposits as $deposit) {
             if ((bool) $deposit['Closed']) {
                 return true;
@@ -494,13 +504,19 @@ final class PledgeWriter
     /**
      * @param array{fundId: int, amount: float, nonDeductible: float, comment: string, installmentAmount: ?float, rowId?: ?int} $fund
      */
-    private function insertRow(PledgeGroupInput $input, array $fund, string $groupKey, ConnectionInterface $con): Pledge
+    private function insertRow(PledgeGroupInput $input, array $fund, string $groupKey, ConnectionInterface $con, bool $problem = false): Pledge
     {
         $row = new Pledge();
         $row->setGroupKey($groupKey);
-        $this->fillRow($row, $input, $fund)->save($con);
+        $this->keepProblem($this->fillRow($row, $input, $fund), $problem)->save($con);
 
         return $row;
+    }
+
+    /** The problem flag belongs to the whole group: an edit never clears it. */
+    private function keepProblem(Pledge $row, bool $problem): Pledge
+    {
+        return $problem ? $row->setProblem(true) : $row;
     }
 
     /**
